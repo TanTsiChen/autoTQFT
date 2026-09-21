@@ -6,7 +6,9 @@ The producer-side Python validator and the exact Julia checker both enforce the 
 may rely on the other to make an off-contract object safe.  Run: python3 db_schema_test.py
 """
 import json
+import itertools
 import os
+import random
 import sys
 from unittest.mock import patch
 
@@ -131,7 +133,63 @@ def _schema_definition_reuse():
     print("db_schema_definition_reuse: all five consumed schema drafts/errors preserved; inputs rechecked")
 
 
+def _complete_coordinate_controls():
+    """Independent dense-key oracle; no ring/category law assumed by either arm."""
+    rng = random.Random(29041)
+    count = 0
+    for rank in range(1, 5):
+        labels = [str(i) for i in range(rank)]
+        nonunit = labels[1:]
+        for scalar in (True, False):
+            for _ in range(6):
+                n = {key: rng.randrange(2 if scalar else 3)
+                     for key in itertools.product(labels, repeat=3) if rng.randrange(3) == 0}
+                F, R = {}, {}
+                for a, b, c in itertools.product(nonunit, repeat=3):
+                    for d, e, f in itertools.product(labels, repeat=3):
+                        bounds = [n.get(k, 0) for k in ((a, b, e), (e, c, d), (b, c, f), (a, f, d))]
+                        for indices in itertools.product(*(range(1, size + 1) for size in bounds)):
+                            key = "|".join((a, b, c, d, e, f) + (() if scalar else tuple(map(str, indices))))
+                            F[key] = {"rat": [0, 1]}
+                for a, b in itertools.product(nonunit, repeat=2):
+                    for c in labels:
+                        for alpha in range(1, n.get((a, b, c), 0) + 1):
+                            for beta in range(1, (1 if scalar else n.get((b, a, c), 0)) + 1):
+                                key = "|".join((a, b, c) + (() if scalar else (str(alpha), str(beta))))
+                                R[key] = {"rat": [0, 1]}
+                for braided in (False, True):
+                    spec = dict(schema="spec@v3", indexing="scalar@v1" if scalar else "multiplicity@v2",
+                                ring="structural-control", cat="no-coherence-claim", labels=labels, unit="0",
+                                N=[[*key, value] for key, value in n.items()], F=F, R=R if braided else {},
+                                unrecognised=[], multiplicity_free=scalar)
+                    DBS.validate_complete_spec_v3(spec, braided=braided)
+                    count += 1
+                    for field in ("F", "R"):
+                        if spec[field]:
+                            missing = dict(spec, **{field: dict(spec[field])})
+                            missing[field].pop(next(iter(missing[field])))
+                            _rejects(missing, lambda doc: DBS.validate_complete_spec_v3(doc, braided=braided),
+                                     "missing %s coordinate" % field)
+                    unit_entry = dict(spec, F=dict(F))
+                    unit_entry["F"]["0|0|0|0|0|0" + ("" if scalar else "|1|1|1|1")] = {"rat": [1, 1]}
+                    _rejects(unit_entry, lambda doc: DBS.validate_complete_spec_v3(doc, braided=braided),
+                             "strict-unit coordinates must be omitted")
+    # Completeness must count, not enumerate this impossible output. The
+    # missing m^4 block is a structural nonresult, not nonexistence of a category.
+    huge = dict(schema="spec@v3", indexing="multiplicity@v2", ring="count-only", cat="not-a-category",
+                labels=["1", "x"], unit="1", N=[["x", "x", "x", 10 ** 8]],
+                F={}, R={}, unrecognised=[], multiplicity_free=False)
+    try:
+        DBS.validate_complete_spec_v3(huge, braided=True)
+    except jsonschema.ValidationError as exc:
+        assert "F 0/%d, R 0/%d" % (10 ** 32, 10 ** 16) in str(exc)
+    else:
+        raise AssertionError("an unmaterialized multiplicity block was accepted")
+    print("complete_spec_v3: %d complete scalar/matrix NF/NFR coordinate oracles and missing/unit controls pass" % count)
+
+
 def main():
+    _complete_coordinate_controls()
     assert DBS.CURRENT_BRAIDED_TERMINAL_VERDICTS == frozenset({
         "MTC_pseudounitary", "degenerate_braided_nonunitary",
         "nondegenerate_braided_nonunitary", "premodular",

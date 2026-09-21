@@ -479,6 +479,11 @@ def interpret_retained_category(retained_root, *, profile=PROFILE, progress=None
         result = {"profile": profile, "status": "unsupported",
                   "reason": "No implemented interpreter for the requested profile.",
                   "derived_data": None}
+    elif (category["presentation_summary"]["completeness"] != "complete_N_F_R" or
+          category["complete_presentation"]["indexing"] != "scalar@v1"):
+        result = {"profile": profile, "status": "unsupported",
+                  "reason": "The implemented physical profiles require complete scalar-indexed N/F/R; this is not a category validity or realization obstruction.",
+                  "derived_data": None}
     elif profile in (SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE):
         result = derive_self_dual(category['complete_presentation'], profile=profile, progress=progress)
     else:
@@ -486,7 +491,7 @@ def interpret_retained_category(retained_root, *, profile=PROFILE, progress=None
     return {
         **result,
         "retained_result_reference": category["retained_result_reference"],
-        "complete_presentation_reference": category["retained_result"]["body"]["artifacts"]["complete_presentation"],
+        "complete_presentation_reference": category["construction_context"]["subject"],
         "category_verification": "Reopened by the public evidence owner; this consumer does not replace verification.",
     }
 
@@ -500,9 +505,13 @@ def check_supplied_interpretation(raw, category):
     """
     from autotqft.evidence.exact_json import loads_exact_json
     document = loads_exact_json(raw.decode("utf-8"))
+    # Old task views predate construction_context; their original subject
+    # remains readable without rewriting the immutable task.
+    subject = (category["construction_context"]["subject"] if "construction_context" in category
+               else category["retained_result"]["body"]["artifacts"]["complete_presentation"])
     if (not isinstance(document, dict) or
             document.get("retained_result_reference") != category["retained_result_reference"] or
-            document.get("complete_presentation_reference") != category["retained_result"]["body"]["artifacts"]["complete_presentation"]):
+            document.get("complete_presentation_reference") != subject):
         raise ValueError("A supplied interpretation must bind the selected retained result and complete presentation.")
     if (document.get("status") not in {"interpreted", "unsupported", "inapplicable", "unresolved"}
             or not isinstance(document.get("profile"), str) or not document["profile"].strip()):

@@ -11,11 +11,14 @@ is a read-only terminal observation, not a scientific event or liveness proof.
 With ``--finite-trends``, typed producer elapsed-time observations may instead
 produce bounded whole/trailing-window rate and remaining-work projections.
 Those projections likewise carry no scientific, liveness, or resume meaning.
+``--analyze NAME=PATH`` summarizes complete persisted observations over several
+windows, with optional configuration-matched historical runtime calibration.
 """
 
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import json
 import math
 import os
@@ -285,10 +288,42 @@ def render_event(
     return "%s source=%s" % (rendered, _display_source(source))
 
 
+@contextmanager
+def _open_progress(path: str):
+    """Open one regular log, not a lock or a snapshot of the running writer."""
+    before = os.lstat(path)
+    if not stat.S_ISREG(before.st_mode):
+        raise OperationalProgressRejected("progress input is not a regular file")
+    descriptor = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) |
+                         getattr(os, "O_NONBLOCK", 0))
+    try:
+        observed = os.fstat(descriptor)
+        if (not stat.S_ISREG(observed.st_mode) or
+                (before.st_dev, before.st_ino) != (observed.st_dev, observed.st_ino)):
+            raise OperationalProgressRejected("progress input changed while opening")
+        with os.fdopen(descriptor, "rb") as handle:
+            descriptor = None
+            yield handle, observed
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
+
+
+def _read_regular(path: str) -> tuple[bytes, int]:
+    """Read the opened prefix; a concurrent append belongs to the next read."""
+    try:
+        with _open_progress(path) as (handle, observed):
+            return handle.read(observed.st_size), observed.st_mtime_ns
+    except OSError as exc:
+        raise OperationalProgressRejected("progress input could not be read") from exc
+
+
 class _Tail:
     def __init__(self, path: str, *, start_at_end: bool = False):
         self.path = os.path.abspath(path)
         self.offset = 0
+        self.identity = None
+        self.generation = 0
         self.pending = b""
         self.native_pending_total = 0
         self.native_pending_tail = b""
@@ -300,41 +335,24 @@ class _Tail:
             if (stat.S_ISREG(observed.st_mode) and
                     not stat.S_ISLNK(observed.st_mode)):
                 self.offset = observed.st_size
+                self.identity = (observed.st_dev, observed.st_ino)
 
     def read_complete_lines(self) -> list[bytes]:
-        descriptor = None
         try:
-            observed = os.lstat(self.path)
-            if (not stat.S_ISREG(observed.st_mode) or
-                    stat.S_ISLNK(observed.st_mode)):
-                return []
-            descriptor = os.open(
-                self.path,
-                os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
-            opened = os.fstat(descriptor)
-            if (
-                    not stat.S_ISREG(opened.st_mode) or
-                    (opened.st_dev, opened.st_ino) !=
-                    (observed.st_dev, observed.st_ino)):
-                os.close(descriptor)
-                return []
-            size = opened.st_size
-            if size < self.offset:
-                self.offset = 0
-                self.pending = b""
-                self.native_pending_total = 0
-                self.native_pending_tail = b""
-            with os.fdopen(descriptor, "rb") as handle:
-                descriptor = None
+            with _open_progress(self.path) as (handle, observed):
+                identity = (observed.st_dev, observed.st_ino)
+                if ((self.identity is not None and identity != self.identity) or
+                        observed.st_size < self.offset):
+                    self.offset = 0
+                    self.pending = b""
+                    self.native_pending_total = 0
+                    self.native_pending_tail = b""
+                    self.generation += 1
+                self.identity = identity
                 handle.seek(self.offset)
-                chunk = handle.read()
+                chunk = handle.read(observed.st_size - self.offset)
                 self.offset = handle.tell()
-        except OSError:
-            if descriptor is not None:
-                try:
-                    os.close(descriptor)
-                except OSError:
-                    pass
+        except (OSError, OperationalProgressRejected):
             return []
         if self.native_pending_total:
             newline = chunk.find(b"\n")
@@ -588,8 +606,19 @@ def summarize_finite_progress(
     }
 
 
-def _trend_number(value: float | None) -> str:
-    return "unknown" if value is None else "%.6g" % value
+def _render_fields(prefix: str, fields: dict) -> str:
+    def value(item):
+        if item is None:
+            return "unknown"
+        if type(item) is bool:
+            return str(item).lower()
+        if type(item) is float:
+            if not math.isfinite(item):
+                raise OperationalProgressRejected("non-finite display number")
+            return "%.6g" % item
+        return _display_text(str(item))
+    return prefix + " " + " ".join(
+        key + "=" + value(item) for key, item in fields.items())
 
 
 def _render_finite_trends(
@@ -609,42 +638,15 @@ def _render_finite_trends(
                     _display_text(key[0]), exc),
                 file=sys.stderr, flush=True)
             continue
-        print(
-            "finite_progress_trend source=%s lane=%s context=%s phase=%s "
-            "unit_kind=%s unit_id=%s state=%s completed=%d total=%d "
-            "exact_unit_fraction=%.8f elapsed_seconds=%.3f "
-            "observations=%d whole_rate_units_per_second=%s "
-            "trailing_half_rate_units_per_second=%s "
-            "trailing_quarter_rate_units_per_second=%s "
-            "whole_linear_remaining_seconds=%s "
-            "trailing_half_linear_remaining_seconds=%s "
-            "trailing_quarter_linear_remaining_seconds=%s "
-            "linear_remaining_projection_low_seconds=%s "
-            "linear_remaining_projection_high_seconds=%s "
-            "projection_is_observational=true variable_unit_cost_allowed=true "
-            "scientific_event=false process_liveness_inferred=false "
-            "verdict_authority=false resume_authority=false" % (
-                _display_source(key[0]), summary["lane"],
-                _display_token(summary["context"]), summary["phase"],
-                summary["unit_kind"], _display_token(summary["unit_id"]),
-                summary["state"], summary["completed"], summary["total"],
-                summary["exact_unit_fraction"], summary["elapsed_seconds"],
-                summary["observation_count"],
-                _trend_number(summary["whole_rate_units_per_second"]),
-                _trend_number(
-                    summary["trailing_half_rate_units_per_second"]),
-                _trend_number(
-                    summary["trailing_quarter_rate_units_per_second"]),
-                _trend_number(summary["whole_linear_remaining_seconds"]),
-                _trend_number(
-                    summary["trailing_half_linear_remaining_seconds"]),
-                _trend_number(
-                    summary["trailing_quarter_linear_remaining_seconds"]),
-                _trend_number(
-                    summary["linear_remaining_projection_low_seconds"]),
-                _trend_number(
-                    summary["linear_remaining_projection_high_seconds"])),
-            flush=True)
+        summary["context"] = _display_token(summary["context"])
+        summary["unit_id"] = _display_token(summary["unit_id"])
+        summary["observations"] = summary.pop("observation_count")
+        print(_render_fields("finite_progress_trend", {
+            "source": _display_source(key[0]), **summary,
+            "projection_is_observational": True, "variable_unit_cost_allowed": True,
+            "scientific_event": False, "process_liveness_inferred": False,
+            "verdict_authority": False, "resume_authority": False,
+        }), flush=True)
         emitted += 1
     return emitted
 
@@ -664,7 +666,16 @@ def _render_new(
     if returned_unit_ids is None:
         returned_unit_ids = {}
     for tail in tails:
-        for raw_line in tail.read_complete_lines():
+        generation = tail.generation
+        lines = tail.read_complete_lines()
+        if generation != tail.generation:
+            # A replacement log is another history, even at the same path.
+            for history in (singular_history, returned_unit_ids, finite_history):
+                if history is not None:
+                    for key in list(history):
+                        if (key if isinstance(key, str) else key[0]) == tail.path:
+                            del history[key]
+        for raw_line in lines:
             try:
                 event = parse_event(raw_line)
             except OperationalProgressRejected as exc:
@@ -695,7 +706,8 @@ def _render_new(
                                 _display_text(tail.path), exc),
                             file=sys.stderr, flush=True)
                     else:
-                        if observation is not None:
+                        if (observation is not None or
+                                "singular_exact_gb_stage" in event):
                             retained = singular_history.setdefault(tail.path, [])
                             retained.append(event)
                             # More than 2,048 half-hour observations is over
@@ -712,60 +724,28 @@ def _render_new(
 
 def _render_singular_trends(
         singular_history: dict[str, list[dict[str, Any]]],
-        window_seconds: int = 2 * 60 * 60,
-        ) -> int:
+        window_seconds: int = 2 * 60 * 60) -> int:
     emitted = 0
     for source, events in sorted(singular_history.items()):
         try:
-            summary = SINGULAR_TELEMETRY.summarize_events(
-                events, window_seconds=window_seconds)
-        except SINGULAR_TELEMETRY.SingularTelemetryRejected as exc:
-            print(
-                "singular_trend_rejected source=%s reason=%s" % (
-                    _display_text(source), exc),
-                file=sys.stderr, flush=True)
+            analysis = _analyze_events(
+                events, path=source, mtime_ns=os.stat(source).st_mtime_ns,
+                windows_seconds=(window_seconds,))
+            print(render_analysis(
+                "singular_trend source=" + _display_source(source), analysis),
+                flush=True)
+        except (OSError, OperationalProgressRejected,
+                SINGULAR_TELEMETRY.SingularTelemetryRejected) as exc:
+            print("singular_trend_rejected source=%s reason=%s" %
+                  (_display_text(source), exc), file=sys.stderr, flush=True)
             continue
-        stage = summary["stage"] or {}
-        try:
-            source_age_seconds = max(
-                0.0, time.time() - os.lstat(source).st_mtime)
-        except OSError:
-            source_age_seconds = None
-        stale_after_seconds = max(
-            SINGULAR_STALE_AFTER_SECONDS,
-            summary["suggested_stale_after_seconds"])
-        freshness = (
-            "UNKNOWN" if source_age_seconds is None else
-            "FRESH" if source_age_seconds <= stale_after_seconds else
-            "STALE_REQUIRES_EXTERNAL_LIVENESS_CHECK")
-        print(
-            "singular_trend source=%s state=%s confidence=%s "
-            "window_seconds=%d stage=%s iteration=%s selected=%s "
-            "remaining=%s basis=%s queue=%s queue_slope_per_hour=%s "
-            "basis_per_second=%s zero_reductions_per_second=%s "
-            "log_age_seconds=%s stale_after_seconds=%s freshness=%s "
-            "process_liveness_inferred=false "
-            "completion_fraction=unknown eta=unknown" % (
-                _display_source(source), summary["trend_state"],
-                summary["trend_confidence"], window_seconds,
-                stage.get("stage", "unknown"),
-                stage.get("iteration", "unknown"),
-                stage.get("selected", "unknown"),
-                stage.get("remaining", "unknown"),
-                stage.get("basis_size", "unknown"),
-                summary["latest_critical_pair_queue"],
-                summary["critical_pair_queue_slope_per_hour"],
-                summary["new_standard_basis_elements_per_second"],
-                summary["reductions_to_zero_per_second"],
-                source_age_seconds, stale_after_seconds, freshness),
-            flush=True)
         emitted += 1
     return emitted
 
 
 def _render_pending_singular_streams(
         tails: list[_Tail],
-        history: dict[str, tuple[int, float]],
+        history: dict[str, tuple[int, float, int]],
         *, now_monotonic: float | None = None,
         ) -> int:
     """Render bounded snapshots of identifiable unterminated native lines.
@@ -793,6 +773,8 @@ def _render_pending_singular_streams(
     for tail, snapshot in snapshots:
         total = snapshot["protocol_character_total"]
         previous = history.get(tail.path)
+        if previous is not None and previous[2] != tail.generation:
+            previous = None
         delta = total if previous is None else max(0, total - previous[0])
         window = None if previous is None else max(0.0, now - previous[1])
         rate = (
@@ -817,9 +799,295 @@ def _render_pending_singular_streams(
                 snapshot["latest_leading_term_degree"],
                 snapshot["latest_critical_pair_queue"], log_age),
             flush=True)
-        history[tail.path] = (total, now)
+        history[tail.path] = (total, now, tail.generation)
         emitted += 1
     return emitted
+
+
+def _events(raw: bytes) -> tuple[list[dict], bool]:
+    pieces = raw.splitlines(keepends=True)
+    incomplete_tail = bool(pieces and not pieces[-1].endswith(b"\n"))
+    if incomplete_tail:
+        pieces.pop()
+    events = []
+    for line in pieces:
+        try:
+            event = parse_event(line)
+        except OperationalProgressRejected as exc:
+            raise OperationalProgressRejected(
+                "Singular progress contains a malformed contract line") from exc
+        if event is not None:
+            events.append(event)
+    return events, incomplete_tail
+
+
+def _native_observation_count(events: list[dict]) -> int:
+    count = 0
+    for event in events:
+        try:
+            observation = SINGULAR_TELEMETRY.observation_from_progress_event(event)
+        except SINGULAR_TELEMETRY.SingularTelemetryRejected as exc:
+            raise OperationalProgressRejected(
+                "Singular native observation is malformed") from exc
+        if observation is not None:
+            count += 1
+    return count
+
+
+def _latest_worker_stage(events: list[dict]) -> dict | None:
+    latest = None
+    latest_position = None
+    for event in events:
+        document = event.get("singular_exact_gb_stage")
+        if document is None:
+            continue
+        try:
+            stage = SINGULAR_TELEMETRY.stage_payload_from_event(document)
+        except SINGULAR_TELEMETRY.SingularTelemetryRejected as exc:
+            raise OperationalProgressRejected(
+                "Singular worker stage is malformed") from exc
+        elapsed = event.get("elapsed_nanoseconds")
+        ordinal = event.get("event_ordinal")
+        if (
+                type(elapsed) is not int or elapsed < 0 or
+                type(ordinal) is not int or ordinal < 1):
+            raise OperationalProgressRejected(
+                "Singular worker stage position is malformed")
+        position = (elapsed, ordinal)
+        if latest_position is not None and position <= latest_position:
+            raise OperationalProgressRejected(
+                "Singular worker stages are not strictly increasing")
+        latest_position = position
+        latest = {
+            "elapsed_nanoseconds": elapsed,
+            "event_ordinal": ordinal,
+            "stage": stage,
+        }
+    return latest
+
+
+def analyze_file(path: str, *, windows_seconds=(1800, 7200, 21600),
+                 now_nanoseconds: int | None = None) -> dict:
+    raw, mtime_ns = _read_regular(path)
+    events, incomplete_tail = _events(raw)
+    return {
+        **_analyze_events(events, path=path, mtime_ns=mtime_ns,
+                          windows_seconds=windows_seconds,
+                          now_nanoseconds=now_nanoseconds),
+        "source_byte_count": len(raw),
+        "source_incomplete_tail_ignored": incomplete_tail,
+    }
+
+
+def _analyze_events(events, *, path, mtime_ns, windows_seconds,
+                    now_nanoseconds=None) -> dict:
+    if (not isinstance(windows_seconds, tuple) or not windows_seconds or
+            any(type(value) is not int or value <= 0 for value in windows_seconds) or
+            tuple(sorted(set(windows_seconds))) != windows_seconds):
+        raise OperationalProgressRejected("invalid analysis windows")
+    native_observation_count = _native_observation_count(events)
+    latest_worker_stage = _latest_worker_stage(events)
+    summaries = []
+    if native_observation_count:
+        for seconds in windows_seconds:
+            try:
+                summary = SINGULAR_TELEMETRY.summarize_events(
+                    events, window_seconds=seconds)
+            except SINGULAR_TELEMETRY.SingularTelemetryRejected as exc:
+                raise OperationalProgressRejected(str(exc)) from exc
+            summaries.append({
+                "requested_window_seconds": seconds, **summary})
+    observed_now = time.time_ns() if now_nanoseconds is None else now_nanoseconds
+    if type(observed_now) is not int or observed_now < mtime_ns:
+        raise OperationalProgressRejected(
+            "Singular analysis observation clock precedes its input")
+    source_age_seconds = (observed_now - mtime_ns) / 1_000_000_000
+    stale_after_seconds = (
+        SINGULAR_STALE_AFTER_SECONDS if not summaries else
+        max(SINGULAR_STALE_AFTER_SECONDS,
+            summaries[-1]["suggested_stale_after_seconds"]))
+    source_freshness = (
+        "FRESH" if source_age_seconds <= stale_after_seconds else
+        "STALE_REQUIRES_EXTERNAL_LIVENESS_CHECK")
+    worker_advanced_since_native = None
+    if summaries and latest_worker_stage is not None:
+        worker_advanced_since_native = (
+            latest_worker_stage["elapsed_nanoseconds"] >
+            summaries[0]["latest_elapsed_nanoseconds"])
+    return {
+        "schema": "singular-persisted-progress-analysis@v1-candidate",
+        "source_path": os.path.abspath(path),
+        "source_age_seconds": source_age_seconds,
+        "source_stale_after_seconds": stale_after_seconds,
+        "source_freshness": source_freshness,
+        "analysis_state": (
+            "NATIVE_PROGRESS_OBSERVED" if native_observation_count else
+            "NO_NATIVE_OBSERVATIONS"),
+        "source_event_count": len(events),
+        "native_observation_count": native_observation_count,
+        "latest_worker_stage": latest_worker_stage,
+        "worker_advanced_since_native": worker_advanced_since_native,
+        "process_liveness_inferred": False,
+        "summaries": summaries,
+        "completion_fraction": None,
+        "eta_seconds": None,
+        "scientific_authority": False,
+        "execution_authority": False,
+        "resume_authority": False,
+        "standalone_authority": False,
+    }
+
+
+def _read_calibrations(paths: list[str]) -> list[dict]:
+    rows = []
+    for path in paths:
+        raw, _mtime_ns = _read_regular(path)
+        pieces = raw.splitlines(keepends=True)
+        if pieces and not pieces[-1].endswith(b"\n"):
+            raise OperationalProgressRejected(
+                "Singular calibration file has an incomplete final row")
+        for line in pieces:
+            try:
+                document = loads_exact_json_bytes(line[:-1])
+                rows.append(
+                    SINGULAR_TELEMETRY.validate_terminal_calibration(document))
+            except (
+                    OperationalProgressRejected,
+                    SINGULAR_TELEMETRY.SingularTelemetryRejected) as exc:
+                raise OperationalProgressRejected(
+                    "Singular calibration row is invalid") from exc
+    return rows
+
+
+def _assignment(token: str) -> tuple[str, str]:
+    if "=" not in token:
+        raise OperationalProgressRejected(
+            "Singular progress input must be NAME=PATH")
+    name, path = token.split("=", 1)
+    if not name or _PORTABLE.fullmatch(name) is None or not path:
+        raise OperationalProgressRejected(
+            "Singular progress input name or path is invalid")
+    return name, path
+
+
+def render_analysis(name: str, analysis: dict) -> str:
+    worker = analysis.get("latest_worker_stage") or {}
+    summaries = analysis["summaries"]
+    current = summaries[min(1, len(summaries) - 1)] if summaries else {}
+    estimate = analysis.get("empirical_eta") or {}
+    fields = {
+        "native_state": current.get("trend_state", "NO_NATIVE_OBSERVATIONS"),
+        "confidence": current.get("trend_confidence", "NONE"),
+        "queue": current.get("latest_critical_pair_queue"),
+        "queue_slope_per_hour": current.get("critical_pair_queue_slope_per_hour"),
+        "basis_per_second": current.get("new_standard_basis_elements_per_second"),
+        "zero_reductions_per_second": current.get("reductions_to_zero_per_second"),
+        "worker_advanced_since_native": analysis["worker_advanced_since_native"],
+        "source_events": analysis["source_event_count"],
+        "native_observations": analysis["native_observation_count"],
+        "log_age_seconds": analysis["source_age_seconds"],
+        "stale_after_seconds": analysis["source_stale_after_seconds"],
+        "freshness": analysis["source_freshness"],
+        "process_liveness_inferred": False,
+        "completion_fraction": None,
+        "eta_seconds": estimate.get("eta_seconds"),
+        "eta_kind": estimate.get("estimate_kind", "UNAVAILABLE"),
+    }
+    for prefix, stage in (("current_stage", worker.get("stage")),
+                          ("native_stage", current.get("stage"))):
+        stage = stage or {}
+        fields[prefix] = stage.get("stage")
+        # Keep the stage's own counters adjacent and explicitly labelled.
+        for key in ("iteration", "selected", "remaining", "basis_size"):
+            fields[prefix + "_" + key] = stage.get(key)
+    return _render_fields(name, fields)
+
+
+def _analyze(arguments, parser) -> int:
+    try:
+        assignments = [_assignment(token) for token in arguments.files]
+        names = [name for name, _ in assignments]
+        if len(set(names)) != len(names):
+            raise OperationalProgressRejected(
+                "Singular progress input names are duplicated")
+        analyses = {
+            name: analyze_file(path) for name, path in assignments
+        }
+        configurations = dict(
+            _assignment(token) for token in arguments.configuration)
+        if set(configurations) - set(names):
+            raise OperationalProgressRejected(
+                "Singular configuration names do not match an input")
+        calibrations = _read_calibrations(arguments.calibration)
+        for name, analysis in analyses.items():
+            configuration_id = configurations.get(name)
+            if not analysis["summaries"]:
+                analysis["empirical_eta"] = {
+                    "estimate_kind": "UNAVAILABLE",
+                    "eta_seconds": None,
+                    "matching_terminal_sample_count": 0,
+                    "boundary": (
+                        "no Singular native observation exists for this "
+                        "input"),
+                }
+            elif configuration_id is None:
+                analysis["empirical_eta"] = {
+                    "estimate_kind": "UNAVAILABLE",
+                    "eta_seconds": None,
+                    "matching_terminal_sample_count": 0,
+                    "boundary": "no exact configuration ID was supplied",
+                }
+            else:
+                analysis["empirical_eta"] = SINGULAR_TELEMETRY.empirical_eta(
+                    analysis["summaries"][1],
+                    configuration_id=configuration_id,
+                    terminal_calibrations=calibrations)
+        current_summaries = {
+            name: analysis["summaries"][1]
+            for name, analysis in analyses.items()
+            if analysis["summaries"]
+        }
+        if current_summaries:
+            comparison = SINGULAR_TELEMETRY.compare_summaries(current_summaries)
+        else:
+            comparison = {
+                "schema":
+                    "singular-operational-strategy-comparison@v1-candidate",
+                "rows": [],
+                "winner": None,
+                "winner_boundary": (
+                    "no strategy has a native observation, comparable "
+                    "terminal run, or completion-time basis"),
+                **dict.fromkeys(_FALSE_AUTHORITIES, False),
+            }
+        native_inputs = sorted(current_summaries)
+        no_native_inputs = sorted(set(names) - set(current_summaries))
+    except (
+            OperationalProgressRejected,
+            SINGULAR_TELEMETRY.SingularTelemetryRejected) as exc:
+        parser.error(str(exc))
+    if arguments.json:
+        document = {
+            "schema": "singular-progress-comparison-report@v1-candidate",
+            "analyses": analyses,
+            "comparison": comparison,
+            "native_observation_inputs": native_inputs,
+            "no_native_observation_inputs": no_native_inputs,
+            **dict.fromkeys(_FALSE_AUTHORITIES, False),
+        }
+        print(json.dumps(
+            document, allow_nan=False, ensure_ascii=False, sort_keys=True,
+            separators=(",", ":")))
+    else:
+        for name in names:
+            print(render_analysis(name, analyses[name]))
+        print(
+            "strategy_winner=unknown boundary=no-comparable-terminal-runs "
+            "native_observation_inputs=%s "
+            "no_native_observation_inputs=%s" % (
+                ",".join(native_inputs) or "none",
+                ",".join(no_native_inputs) or "none"))
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -865,7 +1133,24 @@ def main(argv: list[str] | None = None) -> int:
             "retain typed elapsed-time observations for exact finite loops "
             "and render whole/trailing-half/trailing-quarter linear "
             "projections without assuming uniform unit cost"))
+    parser.add_argument("--analyze", action="store_true",
+                        help="analyze persisted NAME=PATH traces instead of following")
+    parser.add_argument("--json", action="store_true",
+                        help="with --analyze, emit the full multi-window report")
+    parser.add_argument("--configuration", action="append", default=[], metavar="NAME=ID",
+                        help="with --analyze, match an exact runtime configuration")
+    parser.add_argument("--calibration", action="append", default=[], metavar="JSONL",
+                        help="with --analyze, read terminal runtime calibrations")
     arguments = parser.parse_args(argv)
+    if arguments.analyze:
+        if (not arguments.files or arguments.follow or arguments.discover_under or
+                arguments.discover_name or arguments.start_at_end or
+                arguments.stable_seconds is not None or arguments.singular_trends or
+                arguments.finite_trends):
+            parser.error("--analyze requires named files, without follow/discovery options")
+        return _analyze(arguments, parser)
+    if arguments.json or arguments.configuration or arguments.calibration:
+        parser.error("--json, --configuration and --calibration require --analyze")
     if not math.isfinite(arguments.poll_seconds) or arguments.poll_seconds <= 0:
         parser.error("--poll-seconds must be positive")
     if arguments.follow and (

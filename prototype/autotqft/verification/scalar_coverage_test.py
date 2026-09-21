@@ -102,6 +102,34 @@ def _premise_controls(coverage, inputs):
         solver_route_profile="different-enumeration-route@v1")
     cases.append(("replacement of embedded candidate", dict(inputs, candidate=changed_candidate)))
     cases.append(("candidate/request route mismatch", dict(inputs, bundle=post_archive, candidate=changed_candidate)))
+    for field, value in (("authority", "trusted_category_admission"),
+                         ("scientific_verdict", "PROVED"),
+                         ("global_quotient_authority", True),
+                         ("coverage_domain_profile", "another-mathematical-domain@v1")):
+        cases.append(("candidate protocol " + field, dict(inputs, bundle=post_archive,
+            candidate=_remint(coverage, inputs["candidate"], **{field: value}))))
+    cases.append(("wrong candidate schema", dict(inputs, bundle=post_archive,
+        candidate=dict(inputs["candidate"], schema="another-coverage-protocol@v1"))))
+    if inputs["candidate"]["body"]["witness_artifacts"]:
+        for name in ("/outside.json", "../outside.json", "nested/../outside.json"):
+            body = copy.deepcopy(inputs["candidate"]["body"])
+            row = body["witness_artifacts"][0]
+            original_name = row["logical_name"]
+            def rename(value):
+                if isinstance(value, dict):
+                    if value.get("file") == original_name:
+                        value["file"] = name
+                    for child in value.values():
+                        rename(child)
+                elif isinstance(value, list):
+                    for child in value:
+                        rename(child)
+            rename(body["coverage"])
+            row["logical_name"] = name
+            row["artifact"]["artifact_id"] = coverage.witness_artifact_id(name, row["artifact"]["sha256"])
+            body["witness_artifacts"].sort(key=lambda item: item["logical_name"])
+            cases.append(("internally consistent unsafe witness name", dict(inputs, bundle=post_archive,
+                candidate=dict(inputs["candidate"], body=body, candidate_id=coverage._candidate_id(body)))))
     for label, mutate in (
             ("incomplete materialization", lambda body: body["materialization_accounting"].update(
                 all_raw_candidate_dispositions_accounted=False)),
@@ -126,7 +154,7 @@ def _premise_controls(coverage, inputs):
         changed = remint_document(receipt, lambda body: body.update(
             parent_receipt_ids=["another-f-parent"]), refresh_reuse_key=True)
         cases.append(("detached R child", dict(inputs, disposition_receipts_by_proposal_id={proposal_id: changed})))
-    with patch("subprocess.Popen", side_effect=AssertionError("invalid premise reached algebra")):
+    with patch.object(coverage, "_execute_coverage", side_effect=AssertionError("invalid premise reached native staging")):
         for label, changed in cases:
             rejects(lambda: coverage.execute_family_coverage(
                 **changed, witness_bytes_by_logical_name={}), label)
@@ -402,8 +430,6 @@ def check(kind):
         _negative_f_member(request, coverage, claim, subject, raw, object_receipt)
     rejects(lambda: pickle.dumps(execution), "a serializable execution")
     rejects(lambda: coverage.loads_candidate(CI.canonical_bytes(candidate) + b"\n"), "noncanonical candidate bytes")
-    rejects(lambda: coverage.validate_candidate(_remint(coverage, candidate, global_quotient_authority=True)),
-            "joint quotient authority" if braided else "global quotient authority")
     rejects(lambda: coverage.execute_family_coverage(**inputs, witness_bytes_by_logical_name={"ambient.json": b"ambient"}),
             "ambient witness bytes")
     print("SCALAR_COVERAGE_QUALIFICATION_PASS", kind, flush=True)

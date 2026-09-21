@@ -1,181 +1,27 @@
-"""Independent reconstruction of the multiplicity D3.4 common-source artifact.
+"""Independent complete strict-unit matrix fusion polynomials and gauge paths.
 
-This module does not call Julia, Singular, or a Gröbner engine.  It rebuilds
-the complete strict-unit coordinate set, every matrix-pentagon contraction,
-both associator-inverse identities, every rigidity-bubble localization, and
-the full product-GL factor/path representation directly as sparse integer
-polynomials.
+This module does not call Julia, Singular, or a Gröbner engine. It rebuilds
+every matrix-pentagon contraction, both associator-inverse identities, every
+rigidity-bubble localization and the full product-GL factor/path census as
+sparse integer polynomials. There is no rank or equation truncation.
 
-The artifact is proposal-only.  Reconstructing this common source neither
-computes the geometric quotient nor chooses an invariant, component, or slice
-presentation.
+The gauge convention is F_target = U_left F_source inverse(U_right);
+left paths use U_ab^e tensor U_ec^d and right paths U_bc^f tensor U_af^d.
+Unit-adjacent factors are fixed to the identity in these coordinates.
+This describes the common polynomial problem, not a category, a geometric
+quotient, a strict-unit/full-group theorem bridge or an orbit decision.
+No persistence protocol, identity authority or current-registry lock belongs
+at this mathematical boundary.
 """
 
-from autotqft.identity import spine as SPINE
-from autotqft.evidence import reference as REFERENCE
 import collections
-import hashlib
 import itertools
-import json
-import os
-
-import jsonschema
 
 from autotqft.evidence import exact_json as CI
-from autotqft.evidence import category_contract as DBS
+from autotqft.identity import spine as SPINE
 
 
-ARTIFACT_SCHEMA = (
-    "matrix-fusion-scheme-and-gauge-action@proposal-v1")
-SOURCE_SCHEME_SCHEMA = (
-    "strict-unit-matrix-fusion-scheme@proposal-v1")
-GAUGE_ACTION_SCHEMA = (
-    "strict-unit-product-gl-action@proposal-v1")
 POLYNOMIAL_SCHEMA = "sparse-rational-polynomial@v1"
-AUTHORITY_SCOPE = (
-    "proposal_only_common_source_for_d3_4_"
-    "quotient_presentations")
-
-SOURCE_RULES = {
-    "coordinate_profile":
-        "complete-strict-unit-matrix-associator-coordinates@v1",
-    "pentagon_profile":
-        "complete-matrix-pentagon-contraction@v1",
-    "associator_localization_profile":
-        "two-sided-explicit-inverse-matrices@v1",
-    "rigidity_localization_profile":
-        "explicit-duality-bubble-inverses@v1",
-    "polynomial_profile":
-        "sparse-rational-monomials-by-coordinate-index@v1",
-    "deduplication_profile":
-        "exact-polynomial-first-occurrence-within-family@v1",
-    "based_ring_coordinates":
-        "unit-duality-layout-lexmin@v1",
-    "configured_truncation": False,
-}
-
-GAUGE_RULES = {
-    "full_group":
-        "product-over-nonzero-Hom(a_tensor_b,c)-of-GL(Nabc)",
-    "strict_unit_subgroup":
-        "unit-adjacent-factors-fixed-to-identity@v1",
-    "strict_unit_bridge":
-        "equivalence@v2-strict-unit-gauge-bridge@proposal",
-    "f_action":
-        "F_target=U_left*F_source*inverse(U_right)",
-    "left_path_action":
-        "U_ab^e[alpha,alpha_prime]*"
-        "U_ec^d[beta,beta_prime]",
-    "right_path_action":
-        "U_bc^f[gamma,gamma_prime]*"
-        "U_af^d[delta,delta_prime]",
-    "parent_witness_profile":
-        "equivalence@v2-matrix-gauge-witness@proposal",
-}
-
-# scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1
-# scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1
-# scientific-ref: ENO_Ocneanu_rigidity_fixed_fusion_rules@arxiv_math_0203060v11
-THEOREM_BINDINGS = {
-    "closed_orbit_stabilizer": {
-        "id": (
-            "Davidovich_Hagge_Wang_fusion_system_"
-            "stabilizer@arxiv_1305_2229v1"),
-        "source": "https://arxiv.org/abs/1305.2229",
-        "source_version": "arXiv:1305.2229v1",
-        "locator": (
-            "Section 4.1 (fusion-system stabilizer paragraph)"),
-        "role": (
-            "the full gauge stabilizer is the point-independent "
-            "scalar coboundary subgroup on the valid fusion-system locus"),
-    },
-    "geometric_quotient": {
-        "id": (
-            "Hagge_Titsworth_geometric_fusion_"
-            "quotient@arxiv_1509_03275v1"),
-        "source": "https://arxiv.org/abs/1509.03275",
-        "source_version": "arXiv:1509.03275v1",
-        "locator": "Theorem 1.5",
-        "role": (
-            "Spec(O(X)^G) is the geometric quotient whose "
-            "set-theoretic fibers are gauge orbits"),
-    },
-    "finite_orbit_support": {
-        "id": (
-            "ENO_Ocneanu_rigidity_fixed_fusion_rules@"
-            "arxiv_math_0203060v11"),
-        "source": "https://arxiv.org/abs/math/0203060",
-        "source_version": "arXiv:math/0203060v11",
-        "locator": "Theorem 2.28",
-        "role": (
-            "fixed fusion rules admit finitely many equivalence "
-            "classes; this does not itself enumerate the quotient"),
-    },
-}
-
-LIMITATIONS = [
-    "NO_GENERAL_PRODUCT_GL_QUOTIENT_COMPUTED",
-    "NO_STRICT_UNIT_FULL_G_THEOREM_BRIDGE_VERIFIED",
-    "NO_MATRIX_F_SYMBOL_SOLVER",
-    "NO_NEGATIVE_ORBIT_DECISION",
-    "NO_QUOTIENT_POINT_COUNT",
-    "NO_BRAIDED_OR_REFINEMENT_EXTENSION",
-    "NO_PRODUCT_OR_DATABASE_AUTHORITY",
-]
-
-CERTIFIED_CLAIMS = {
-    "based_ring_exactly_verified": True,
-    "canonical_based_ring_coordinates": True,
-    "complete_strict_unit_coordinate_set": True,
-    "complete_matrix_pentagon_contraction": True,
-    "all_associator_blocks_two_sided_inverted": True,
-    "all_duality_bubbles_inverted": True,
-    "complete_product_gl_factor_census": True,
-    "complete_associator_action_path_census": True,
-}
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-SCHEMA_PATH = os.path.join(
-    HERE, "schemas",
-    "matrix_fusion_scheme_artifact_proposal_v1.schema.json")
-FIXTURE_PATH = os.path.join(
-    HERE, "fixtures",
-    "matrix_fusion_scheme_a4.artifact.proposal.json")
-
-
-def _schema():
-    with open(SCHEMA_PATH, encoding="utf-8") as handle:
-        return json.load(handle)
-
-
-def _sha(value):
-    return hashlib.sha256(
-        CI.canonical_bytes(value)).hexdigest()
-
-
-def _is_int(value):
-    return isinstance(value, int) and not isinstance(value, bool)
-
-
-def _identity_reference(identity):
-    return REFERENCE.canonical_identity_reference(identity)
-
-
-def _canonical_ring(labels, unit, rows):
-    identity = SPINE.mint_based_ring_identity(
-        labels, unit, rows)
-    SPINE.validate_based_ring_identity(identity)
-    payload = identity["payload"]
-    fusion = {
-        tuple(row[:3]): row[3]
-        for row in payload["N"]
-    }
-    return (
-        payload["labels"],
-        payload["unit"],
-        fusion,
-        identity,
-    )
 
 
 def _nv(fusion, a, b, c):
@@ -453,67 +299,54 @@ def _pentagon_residual(labels, fusion, f_value, coordinate):
     return _poly_add(lhs, rhs, -1)
 
 
-def _pentagon_family(
-        labels, unit, fusion,
-        f_value):
+def _pentagon_coordinates(labels, fusion):
+    """Join the two nonzero fusion trees, in the original label/index order.
+
+    A predicate exists exactly when all six boundary multiplicities are
+    positive. Grouping left trees by e and right trees by k eliminates only
+    empty index ranges; it assumes no F equation, commutativity or unit rule.
+    Only the current (a,b,c,d) tree lists are materialized.
+    """
+    products = {(a, b): [(c, fusion[a, b, c]) for c in labels
+                          if fusion.get((a, b, c), 0)]
+                for a, b in itertools.product(labels, repeat=2)}
+    right_inputs = {(a, e): [(k, fusion[a, k, e]) for k in labels
+                             if fusion.get((a, k, e), 0)]
+                    for a, e in itertools.product(labels, repeat=2)}
+    for a, b, c, d in itertools.product(labels, repeat=4):
+        left, right = {}, {}
+        for f, p in products[a, b]:
+            for g, q in products[f, c]:
+                for e, r in products[g, d]:
+                    left.setdefault(e, []).append((f, g, p, q, r))
+        for ell, p in products[c, d]:
+            for k, q in products[b, ell]:
+                right.setdefault(k, []).append((ell, p, q))
+        for e in labels:
+            for f, g, m1, m2, m3 in left.get(e, ()):
+                for k, r2 in right_inputs[a, e]:
+                    for ell, n1, r1 in right.get(k, ()):
+                        for indices in itertools.product(*(range(1, n + 1)
+                                for n in (m1, m2, m3, n1, r1, r2))):
+                            yield (a, b, c, d, e, f, g, k, ell, *indices)
+
+
+def _pentagon_family(labels, unit, fusion, f_value):
     generators = []
     descriptors = []
     seen = set()
-    for a, b, c, d, e, f in itertools.product(
-            labels, repeat=6):
-        if _nv(fusion, a, b, f) == 0:
+    for coordinate in _pentagon_coordinates(labels, fusion):
+        residual = _pentagon_residual(labels, fusion, f_value, coordinate)
+        key = _poly_key(residual)
+        if not residual or key in seen:
             continue
-        for g in labels:
-            if _nv(fusion, g, d, e) == 0:
-                continue
-            for k in labels:
-                if _nv(fusion, a, k, e) == 0:
-                    continue
-                for ell in labels:
-                    if _nv(fusion, c, d, ell) == 0:
-                        continue
-                    ranges = (
-                        range(1, _nv(fusion, a, b, f) + 1),
-                        range(1, _nv(fusion, f, c, g) + 1),
-                        range(1, _nv(fusion, g, d, e) + 1),
-                        range(1, _nv(fusion, c, d, ell) + 1),
-                        range(1, _nv(fusion, b, ell, k) + 1),
-                        range(1, _nv(fusion, a, k, e) + 1),
-                    )
-                    for (
-                            m1, m2, m3,
-                            n1, r1, r2) in itertools.product(
-                                *ranges):
-                        residual = _pentagon_residual(
-                            labels, fusion, f_value,
-                            (a, b, c, d, e, f, g, k, ell,
-                             m1, m2, m3, n1, r1, r2))
-                        key = _poly_key(residual)
-                        if not residual or key in seen:
-                            continue
-                        seen.add(key)
-                        generators.append(residual)
-                        descriptors.append({
-                            "labels": {
-                                "a": a,
-                                "b": b,
-                                "c": c,
-                                "d": d,
-                                "e": e,
-                                "f": f,
-                                "g": g,
-                                "k": k,
-                                "l": ell,
-                            },
-                            "indices": {
-                                "m1": m1,
-                                "m2": m2,
-                                "m3": m3,
-                                "n1": n1,
-                                "r1": r1,
-                                "r2": r2,
-                            },
-                        })
+        seen.add(key)
+        generators.append(residual)
+        descriptors.append({
+            "labels": dict(zip(("a", "b", "c", "d", "e", "f", "g", "k", "l"),
+                               coordinate[:9])),
+            "indices": dict(zip(("m1", "m2", "m3", "n1", "r1", "r2"), coordinate[9:])),
+        })
     return generators, descriptors
 
 
@@ -656,10 +489,6 @@ def _family(name, generators, descriptors):
         "count": len(polynomials),
         "polynomials": polynomials,
         "descriptors": descriptors,
-        "polynomial_list_sha256":
-            _sha(polynomials),
-        "descriptor_list_sha256":
-            _sha(descriptors),
     }
 
 
@@ -776,13 +605,9 @@ def _source_scheme(labels, unit, fusion):
             len(anchor_generators),
     }
     body = {
-        "schema": SOURCE_SCHEME_SCHEMA,
-        "rules": SOURCE_RULES,
         "metadata": metadata,
         "coordinates":
             coordinates["serialized"],
-        "coordinate_list_sha256":
-            _sha(coordinates["serialized"]),
         "associator_blocks": [
             _block_descriptor(block)
             for block in blocks
@@ -807,8 +632,6 @@ def _gauge_action(labels, unit, fusion, blocks):
         if _nv(fusion, a, b, c) > 0
     ]
     return {
-        "schema": GAUGE_ACTION_SCHEMA,
-        "rules": GAUGE_RULES,
         "full_product_gl_factors":
             full_factors,
         "strict_unit_variable_factors": [
@@ -829,100 +652,31 @@ def _gauge_action(labels, unit, fusion, blocks):
             _block_descriptor(block)
             for block in blocks
         ],
-        "theorem_bindings": THEOREM_BINDINGS,
-        "theorem_hypotheses_verified_by_this_artifact":
-            False,
-        "positive_parent_witness_decider_only":
-            True,
-        "negative_orbit_decision_available":
-            False,
     }
 
 
-def build_artifact(labels, unit, fusion_rows):
-    labels, unit, fusion, identity = (
-        _canonical_ring(
-            labels, unit, fusion_rows))
-    source_scheme, blocks = _source_scheme(
-        labels, unit, fusion)
-    gauge_action = _gauge_action(
-        labels, unit, fusion, blocks)
-    based_ring = _identity_reference(identity)
-    bound_body = {
-        "based_ring": based_ring,
-        "source_scheme": source_scheme,
-        "gauge_action": gauge_action,
-    }
-    return {
-        "schema": ARTIFACT_SCHEMA,
-        "activation": "proposal-only",
-        "authority_scope": AUTHORITY_SCOPE,
-        "product_authority": False,
-        "identity_domain_registry_sha256":
-            SPINE.IDENTITY_DOMAIN_REGISTRY_SHA256,
-        "based_ring": based_ring,
-        "source_scheme": source_scheme,
-        "gauge_action": gauge_action,
-        "bound_body_sha256": _sha(bound_body),
-        "certified_claims": CERTIFIED_CLAIMS,
-        "limitations": LIMITATIONS,
-    }
+def reconstruct(labels, unit, fusion_rows):
+    """Return the complete mathematical problem in canonical based-ring coordinates.
+
+    The shared ring owner checks the exact N axioms and canonicalizes labels.
+    Polynomial construction is independent of the native scheme constructor.
+    The result carries no validity, equivalence or coverage verdict.
+    """
+    ring = SPINE.canonical_based_ring(labels, unit, fusion_rows)
+    labels, unit = ring["labels"], ring["unit"]
+    fusion = {tuple(row[:3]): row[3] for row in ring["N"]}
+    source, blocks = _source_scheme(labels, unit, fusion)
+    return {"based_ring": ring, "source_scheme": source,
+            "gauge_action": _gauge_action(labels, unit, fusion, blocks)}
 
 
-def validate_artifact(artifact):
-    schema = _schema()
-    jsonschema.Draft202012Validator.check_schema(
-        schema)
-    jsonschema.validate(artifact, schema)
-    if (
-            artifact.get("schema") !=
-                ARTIFACT_SCHEMA or
-            artifact.get("activation") !=
-                "proposal-only" or
-            artifact.get("authority_scope") !=
-                AUTHORITY_SCOPE or
-            artifact.get("product_authority") is not
-                False or
-            artifact.get(
-                "identity_domain_registry_sha256") !=
-                SPINE.IDENTITY_DOMAIN_REGISTRY_SHA256 or
-            artifact.get("certified_claims") !=
-                CERTIFIED_CLAIMS or
-            artifact.get("limitations") !=
-                LIMITATIONS):
-        raise ValueError(
-            "matrix fusion-scheme artifact crosses its proposal boundary")
-    reference = artifact["based_ring"]
-    REFERENCE.validate_identity_reference(reference)
-    identity = reference["canonical_identity"]
-    SPINE.validate_based_ring_identity(identity)
-    payload = identity["payload"]
-    expected = build_artifact(
-        payload["labels"],
-        payload["unit"],
-        payload["N"])
-    if CI.canonical_bytes(expected) != CI.canonical_bytes(
-            artifact):
-        raise ValueError(
-            "matrix fusion-scheme artifact differs from independent reconstruction")
-    return artifact
-
-
-def loads_artifact(text):
-    artifact = CI.loads_exact_json(text)
-    return validate_artifact(artifact)
-
-
-def load_artifact(path):
-    with open(path, "rb") as handle:
-        raw = handle.read()
+def check_reconstruction(value):
+    """Rebuild the entire proposed problem, not an orbit or category proof."""
     try:
-        text = raw.decode("utf-8")
-    except UnicodeError as error:
-        raise ValueError(
-            "matrix fusion-scheme artifact is not UTF-8") from error
-    artifact = loads_artifact(text)
-    if raw != CI.canonical_bytes(artifact) + b"\n":
-        raise ValueError(
-            "matrix fusion-scheme artifact is not one canonical exact-JSON line")
-    return artifact
+        ring = value["based_ring"]
+        expected = reconstruct(ring["labels"], ring["unit"], ring["N"])
+        if CI.canonical_bytes(value) != CI.canonical_bytes(expected):
+            raise ValueError("matrix polynomial problem differs from complete reconstruction")
+    except (KeyError, TypeError) as exc:
+        raise ValueError("matrix polynomial problem is malformed") from exc
+    return expected

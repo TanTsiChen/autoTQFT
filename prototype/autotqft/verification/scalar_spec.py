@@ -2,30 +2,20 @@
 
 from __future__ import annotations
 
-import functools
 import math
-from pathlib import Path
 
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
-from autotqft.backends import exact_algebraic as EXACT
+from autotqft.evidence import category_contract as CONTRACT
 
 
 SCHEMA = "spec@v3"
-_PROTOTYPE = Path(__file__).resolve().parents[2]
-_SCHEMA_PATH = _PROTOTYPE / "schemas" / "spec_v3.schema.json"
 
 
 class CompleteScalarSpecRejected(ValueError):
     """The document is not one complete canonical scalar N/F/R presentation."""
-
-
-@functools.lru_cache(maxsize=1)
-def _validator():
-    schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
-    return jsonschema.Draft202012Validator(schema)
 
 
 def _coordinate_universe(document):
@@ -52,10 +42,13 @@ def _coordinate_universe(document):
     return f_keys, r_keys
 
 
-def _validate_common(document):
+def _validate_common(document, *, braided=None):
     try:
         CI.canonical_bytes(document)
-        _validator().validate(document)
+        if braided is None:
+            CONTRACT.validate_spec_v3(document)
+        else:
+            CONTRACT.validate_complete_spec_v3(document, braided=braided)
     except (TypeError, ValueError, jsonschema.ValidationError) as exc:
         raise CompleteScalarSpecRejected(
             "complete scalar presentation fails spec@v3") from exc
@@ -66,24 +59,6 @@ def _validate_common(document):
             document["unrecognised"] != []):
         raise CompleteScalarSpecRejected(
             "presentation is not resolved multiplicity-free scalar data")
-    labels = document["labels"]
-    if len(set(labels)) != len(labels) or document["unit"] not in labels:
-        raise CompleteScalarSpecRejected("basis labels or unit are invalid")
-    seen = set()
-    for a, b, c, value in document["N"]:
-        key = (a, b, c)
-        if key in seen or any(label not in labels for label in key) or value > 1:
-            raise CompleteScalarSpecRejected(
-                "fusion tensor is not aggregated multiplicity-free data")
-        seen.add(key)
-    for name in ("F", "R"):
-        for coordinate, value in document[name].items():
-            try:
-                EXACT.validate_literal(value)
-            except EXACT.ProductExactAlgebraicRejected as exc:
-                raise CompleteScalarSpecRejected(
-                    name + "[" + coordinate + "] is not a canonical exact value") from exc
-    return _coordinate_universe(document)
 
 
 def coordinate_universe(document):
@@ -93,25 +68,20 @@ def coordinate_universe(document):
     diagnostic for a proposer that emitted an incomplete or oversized
     coordinate table.  They are not a validity statement.
     """
-    expected_f, expected_r = _validate_common(document)
+    _validate_common(document)
+    expected_f, expected_r = _coordinate_universe(document)
     return {"F": sorted(expected_f), "R": sorted(expected_r)}
 
 
 def validate_complete(document):
     """Validate one complete exact scalar braided ``N/F/R`` presentation."""
-    expected_f, expected_r = _validate_common(document)
-    if set(document["F"]) != expected_f or set(document["R"]) != expected_r:
-        raise CompleteScalarSpecRejected(
-            "presentation does not materialize its complete scalar F/R universe")
+    _validate_common(document, braided=True)
     return document
 
 
 def validate_complete_fusion(document):
     """Validate one complete exact scalar fusion ``N/F`` presentation."""
-    expected_f, _expected_r = _validate_common(document)
-    if set(document["F"]) != expected_f or document["R"] != {}:
-        raise CompleteScalarSpecRejected(
-            "presentation does not materialize its complete scalar F universe")
+    _validate_common(document, braided=False)
     return document
 
 

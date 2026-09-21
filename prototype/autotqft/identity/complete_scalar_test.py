@@ -435,7 +435,7 @@ def check_eisenstein_backend():
     from autotqft.backends import exact_algebraic as ALG
     import sympy
 
-    parent = REP.double_s3()
+    parent = REP.quantum_double()
     assert any(value == FIX._rat(0) for value in parent["F"].values())
     decoded = ALG.scalar_field_values(value for level in ("F", "R") for value in parent[level].values())
     z = 1 + sympy.sqrt(3)*sympy.I
@@ -503,7 +503,7 @@ def check_ninth_field_backend():
 def check_twentyfourth_backend():
     """Complete normalized D(S3), its gauge orbit and conjugate braiding."""
     from autotqft.completion import representations as REP
-    parent = REP.double_s3(orthonormal=True)
+    parent = REP.quantum_double(orthonormal=True)
     assert tuple(len(parent[k]) for k in ("N", "F", "R")) == (116,2623,101)
     vertex = next(tuple(key.split("|")) for key in parent["R"]
                   if key.split("|")[0] != key.split("|")[1])

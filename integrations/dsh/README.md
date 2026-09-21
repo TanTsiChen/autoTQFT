@@ -36,10 +36,18 @@ depends on a small named set of `autotqft` packages.
 | `extension` | 5 | quadratic forms on the abelian group `Z2 x Z4` (one split extension of `Z2` by `Z4`) | `describe`, `stratum`, `propose`, `validate` |
 | `stacking` | 6 | Deligne product of two retained exact scalar roots | `describe`, `list_retained`, `propose`, `validate` |
 | `orbifold` | 7 | proposal-only | `describe`, `propose` (returns `unsupported`) |
-| `free-exploration` | union | category constructor-backed programs under one budget | `describe`, `propose_program` (quarantine) |
-| `method-development` | loop | a model-proposed method executed in the confined worker backend; outputs bound by the presented-scalar passthrough family (ADR 0057) | `describe`, `propose_method`, `run_method`, `validate`, `feedback`, `revise_method`, `qualify_method`, `conclude_method`, `list_methods`, `apply_method` |
+| `free-exploration` | union | category constructors and method-development under one budget | `describe`; served programs retain their own verbs |
+| `method-development` | loop | confined Python or explicitly granted Julia method; complete scalar/matrix N/F or N/F/R; proof and scoped identity separate (ADR 0057) | `describe`, `propose_method`, `run_method`, `validate`, `feedback`, `revise_method`, `qualify_method`, `conclude_method`, `list_methods`, `apply_method`, `compare_matrix` |
 | `lattice-proposal` | separate role | general formula/v2 authoring and scoped research; no fixed constructor | `describe`, `read`, `write`, `check`, `propose`, `respond`, `recall`, `principle`, `search`, `fetch`, `calculate`, optional `algebra_expand` / `algebra_check` / `algebra_solve` |
 | `operator` | separate web-only role | operations helper: inventory of run roots, fixed transitions through the existing prepared-task writers, human-approved tmux dispatch; no constructor, no science | `describe`, `inventory`, `inspect`, `prepare`, `dispatch` (approval-gated), `status` |
+
+The theory [case-study policy](../../docs/design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
+targets generated matrix data and isolated mathematical program research.
+The current worker accepts complete matrix outputs, but remains confined:
+native subprocesses and shared-repository writes are not enabled. Full matrix
+proofs can be read when identity is unsupported; they do not yet provide a
+public category terminal or method qualification. Finish these consumers and
+case-study execution in the existing owners, not a new harness or trusted plugin.
 
 The normal category path is `propose → validate`: validation owns complete
 construction, exact verification, identity and retention. The separate
@@ -266,7 +274,7 @@ program in order (`finite-symmetry`, `extension`, `stacking`,
    approval panel asks for a validation;
 3. waits for the worker ledger to show the expected typed outcome
    (`verifier_positive_identity_terminal` for `finite-symmetry`, `extension`,
-   and free exploration, plus one quarantined proposal for free exploration;
+   and free exploration;
    `verification_proved` with the identity stage `unresolved` under a 240 s
    budget for `stacking`; `unsupported` for the proposal-only programs), for
    the model to stop, and for the typed outcome to be visible in the

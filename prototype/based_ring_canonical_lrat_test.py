@@ -3,10 +3,12 @@
 from autotqft.identity import spine as SPINE
 import copy
 import hashlib
+import itertools
 import json
 import os
 import subprocess
 import tempfile
+from unittest.mock import patch
 
 import jsonschema
 
@@ -217,15 +219,16 @@ def _write_certificate(path, document):
 
 def _build_and_replay_bundle(
         labels, unit, rows, directory, *, cadical, reference, schema):
-    certificate, generation = LRAT.build_certificate_bundle(
-        labels, unit, rows, directory, cadical_bin=cadical)
+    with patch.object(LRAT, "check_lrat_rup", wraps=LRAT.check_lrat_rup) as checked:
+        certificate, generation = LRAT.build_certificate_bundle(
+            labels, unit, rows, directory, cadical_bin=cadical)
+        assert checked.call_count == 2, "each construction proof is checked once"
     assert all(
         not report["solver_return_is_authority"]
         for report in generation.values())
-    assert LRAT.validate_certificate_bundle(
-        certificate, directory) == certificate
-    assert certificate["canonical_payload"] == SPINE.canonical_based_ring(
-        labels, unit, rows)
+    with patch.object(LRAT, "check_lrat_rup", wraps=LRAT.check_lrat_rup) as checked:
+        assert LRAT.validate_certificate_bundle(certificate, directory) == certificate
+        assert checked.call_count == 2, "external reads must replay both complete proofs"
     assert certificate["canonical_payload"] == SPINE.canonical_based_ring(
         labels, unit, rows)
     jsonschema.validate(certificate, schema)
@@ -376,18 +379,60 @@ def main():
         print("based-ring canonical LRAT proposal tests: PASS")
         return
 
-    labels, unit, rows = _a1_input(2)
+    # Two minimizers allow a genuinely incomplete, nonempty list rather than
+    # a malformed empty-list control which never reaches proof reconstruction.
+    labels, unit, rows = _a1_input(4)
     with tempfile.TemporaryDirectory() as temporary:
         certificate, certificate_path, _generation = _build_and_replay_bundle(
             labels, unit, rows, temporary,
             cadical=cadical, reference=reference, schema=schema)
 
-        def expect_bundle_rejected(document):
+        # A producer's success status is not proof. Reuse the original small
+        # proofs to attack both the just-written and an earlier artifact after
+        # the second call; all checking must occur after producers have exited.
+        for changed_file in ("lex-minimality.cnf", "minimizer-completeness.cnf",
+                             "lex-minimality.lrat", "minimizer-completeness.lrat", None):
+            mutable_labels, mutable_rows = copy.deepcopy((labels, rows))
+            calls = []
+            with tempfile.TemporaryDirectory() as altered:
+                def producer(_binary, cnf_path, proof_path, **_kwargs):
+                    calls.append(cnf_path)
+                    with open(os.path.join(temporary, os.path.basename(proof_path)), "rb") as source, \
+                            open(proof_path, "xb") as target:
+                        target.write(source.read())
+                    if len(calls) == 2:
+                        mutable_labels[0] = "caller-changed"
+                        mutable_rows[0][3] += 1
+                        if changed_file:
+                            with open(os.path.join(altered, changed_file), "ab") as target:
+                                target.write(b"1 0\n")
+                    return {"solver_return_is_authority": False}
+
+                with patch.object(LRAT, "run_cadical_lrat", side_effect=producer):
+                    try:
+                        result, _ = LRAT.build_certificate_bundle(
+                            mutable_labels, unit, mutable_rows, altered, cadical_bin=cadical)
+                    except LRAT.LratEvidenceRejected:
+                        assert changed_file is not None
+                    else:
+                        assert changed_file is None, "mutated producer output was accepted"
+                        assert CI.canonical_bytes(result) == CI.canonical_bytes(certificate)
+                        assert LRAT.validate_certificate_bundle(result, altered) == certificate
+                assert len(calls) == 2
+
+        def expect_bundle_rejected(document, directory=temporary):
             try:
-                LRAT.validate_certificate_bundle(document, temporary)
+                LRAT.validate_certificate_bundle(document, directory)
             except ValueError:
-                return
-            raise AssertionError("mutated proposal-v2 bundle was accepted")
+                pass
+            else:
+                raise AssertionError("mutated proposal-v2 bundle was accepted")
+            path = os.path.join(directory, "rejected-certificate.json")
+            _write_certificate(path, document)
+            rejected = _invoke_julia([
+                os.path.join(HERE, "jl", "based_ring_canonical_lrat_replay.jl"),
+                path, directory])
+            assert rejected.returncode != 0, "independent replay accepted a mutated bundle"
 
         mutated = copy.deepcopy(certificate)
         mutated["claim_boundaries"]["product_authority"] = True
@@ -424,11 +469,48 @@ def main():
         expect_bundle_rejected(mutated)
 
         mutated = copy.deepcopy(certificate)
-        mutated["complete_minimizer_target_to_source_labels"] = []
-        mutated["canonical_payload"]["automorphism_order"] = 0
+        listed = mutated["complete_minimizer_target_to_source_labels"]
+        assert len(listed) > 1
+        listed.remove(next(mapping for mapping in listed
+                           if mapping != mutated["primary_target_to_source_labels"]))
+        mutated["canonical_payload"]["automorphism_order"] = len(listed)
         mutated["canonical_payload_sha256"] = hashlib.sha256(
             CI.canonical_bytes(mutated["canonical_payload"])).hexdigest()
         expect_bundle_rejected(mutated)
+
+        # Rebind the changed complete-minimizer CNF too. A stale digest must
+        # not be the only reason both checkers reject this false proposition.
+        problem = SAT.prepare_problem(labels, unit, rows)
+        positions = {label: index for index, label in enumerate(problem.labels)}
+        listed_indices = tuple(tuple(positions[label] for label in mapping) for mapping in listed)
+        incomplete = SAT.CompactMinimizerCompletenessChallenge(
+            problem, certificate["canonical_payload"]["canonical_cell_vector"], listed_indices)
+        with tempfile.TemporaryDirectory() as altered:
+            for name in ("lex-minimality.cnf", "lex-minimality.lrat", "minimizer-completeness.lrat"):
+                with open(os.path.join(temporary, name), "rb") as source, \
+                        open(os.path.join(altered, name), "wb") as target:
+                    target.write(source.read())
+            mutated["statements"]["unlisted_minimizer_does_not_exist"]["cnf"] = LRAT.write_dimacs_file(
+                incomplete, os.path.join(altered, "minimizer-completeness.cnf"))
+            expect_bundle_rejected(mutated, altered)
+
+        # The native producer cannot turn either satisfiable challenge into
+        # an UNSAT proof. Its refusal is operational, never a category verdict.
+        nonminimal = max(problem.cell_vector((problem.unit_index, *order))
+                         for order in itertools.permutations(range(1, problem.rank)))
+        assert nonminimal > tuple(certificate["canonical_payload"]["canonical_cell_vector"])
+        for challenge in (SAT.CompactStrictlySmallerChallenge(problem, nonminimal), incomplete):
+            with tempfile.TemporaryDirectory() as rejected:
+                cnf = os.path.join(rejected, "claim.cnf")
+                proof = os.path.join(rejected, "claim.lrat")
+                binding = LRAT.write_dimacs_file(challenge, cnf)
+                try:
+                    LRAT.run_cadical_lrat(cadical, cnf, proof, original_clause_count=binding["item_count"])
+                except LRAT.EvidenceUnresolved as exc:
+                    assert "status 10" in str(exc)
+                else:
+                    raise AssertionError("satisfiable challenge received an UNSAT proof")
+                assert not os.path.exists(proof)
 
         mutated = copy.deepcopy(certificate)
         mutated["statements"][
@@ -437,16 +519,18 @@ def main():
         expect_bundle_rejected(mutated)
 
         mutated = copy.deepcopy(certificate)
-        mutated["claim_boundaries"]["product_authority"] = True
-        _write_certificate(certificate_path, mutated)
-        rejected = _invoke_julia([
-            os.path.join(
-                HERE, "jl", "based_ring_canonical_lrat_replay.jl"),
-            certificate_path,
-            temporary,
-        ])
-        assert rejected.returncode != 0
-        _write_certificate(certificate_path, certificate)
+        mutated["canonical_payload"]["canonical_cell_vector"][-1] += 1
+        mutated["canonical_payload_sha256"] = hashlib.sha256(
+            CI.canonical_bytes(mutated["canonical_payload"])).hexdigest()
+        expect_bundle_rejected(mutated)
+
+        mutated = copy.deepcopy(certificate)
+        mutated["challenge_encoding"] = "direct-triple-table@proposal-v1"
+        expect_bundle_rejected(mutated)
+
+        mutated = copy.deepcopy(certificate)
+        mutated["statements"]["strictly_smaller_relabeling_does_not_exist"]["cnf"]["byte_count"] += 1
+        expect_bundle_rejected(mutated)
 
         cnf_path = os.path.join(temporary, "lex-minimality.cnf")
         with open(cnf_path, "rb") as handle:
@@ -454,13 +538,6 @@ def main():
         with open(cnf_path, "wb") as handle:
             handle.write(original_cnf + b"1 0\n")
         expect_bundle_rejected(certificate)
-        rejected = _invoke_julia([
-            os.path.join(
-                HERE, "jl", "based_ring_canonical_lrat_replay.jl"),
-            certificate_path,
-            temporary,
-        ])
-        assert rejected.returncode != 0
         with open(cnf_path, "wb") as handle:
             handle.write(original_cnf)
 
@@ -473,12 +550,28 @@ def main():
         with open(proof_path, "wb") as handle:
             handle.write(original_proof)
 
+        # A well-formed, rebound final-line mutation must fail its logical
+        # antecedent chain even when all physical byte/count bindings agree.
+        lines = original_proof.splitlines(keepends=True)
+        final = lines[-1].split()
+        assert final[1] == b"0"
+        lines[-1] = b" ".join((*final[:3], *final[2:])) + b"\n"
+        corrupted = b"".join(lines)
+        mutated = copy.deepcopy(certificate)
+        binding = mutated["statements"]["strictly_smaller_relabeling_does_not_exist"]["proof"]
+        binding.update(sha256=hashlib.sha256(corrupted).hexdigest(), byte_count=len(corrupted))
+        with open(proof_path, "wb") as handle:
+            handle.write(corrupted)
+        expect_bundle_rejected(mutated)
+        with open(proof_path, "wb") as handle:
+            handle.write(original_proof)
+
         # The same v2 bundle must still validate after the negative controls;
         # the producer and reference tool identities never enter its logic.
         assert LRAT.validate_certificate_bundle(
             certificate, temporary) == certificate
 
-    # Exercise proposal-v2 itself, not only its proposal-v1 oracle, on the
+    # Exercise the maintained proof consumer on the
     # generality boundaries that can otherwise be hidden by A1: rank one,
     # a genuine dual pair with the source unit reordered, noncommutative
     # multiplication, and coefficients beyond native integer widths.

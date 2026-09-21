@@ -1,12 +1,15 @@
-"""Deterministic Deligne-product constructor for two scalar braided presentations.
+"""Complete scalar/matrix Deligne products in an explicit tensor-product basis.
 
 A parameter names two retained verified scalar presentations (their exact
-``spec@v3`` bytes are embedded).  The constructor materializes the complete
-exact N/F/R of their Deligne product: objects are label pairs, fusion
+``spec@v3`` bytes are embedded). The shared constructor materializes complete
+exact N/F or N/F/R of a Deligne product: objects are label pairs, fusion
 multiplicities multiply, and every associator and braiding coordinate is the
-product of the factor coordinates (a factor coordinate with a unit input is 1).
+product of the factor coordinates (unit-input blocks use the strict identity).
 Rational and canonically indexed algebraic coordinates use exact products.
-Construction is complete coordinate materialization, never validity.
+Construction is complete coordinate materialization, never validity. Matrix
+fusion bases use (left_index - 1) * right_multiplicity + right_index.
+The legacy parameter contract below remains scalar braided; general complete
+outputs use the existing presented-data proposal/proof consumer.
 An explicit tensor-closed set of simple pairs selects a complete full
 subcategory directly. Omitting that selection continues to mean the whole
 product, including for all historical parameters.
@@ -17,6 +20,7 @@ from __future__ import annotations
 
 import functools
 import hashlib
+from itertools import product
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any
@@ -25,6 +29,7 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
+from autotqft.evidence import category_contract as CONTRACT
 from autotqft.backends import algebraic_products as PRODUCTS
 from autotqft.verification import scalar_spec as SPEC
 
@@ -45,7 +50,7 @@ _PROTOTYPE = Path(__file__).resolve().parents[2]
 _ROOT = _PROTOTYPE.parent
 _SCHEMA_PATH = _PROTOTYPE / "schemas" / "symmetry_stacked_scalar_parameter_v1_candidate.schema.json"
 _IMPLEMENTATION_FILES = (
-    "prototype/autotqft/search/stacked_scalar.py",
+    "prototype/autotqft/search/deligne.py",
     "prototype/schemas/symmetry_stacked_scalar_parameter_v1_candidate.schema.json",
     "prototype/schemas/spec_v3.schema.json",
 ) + PRODUCTS.SOURCE_FILES
@@ -59,19 +64,23 @@ _FALSE_AUTHORITIES = MappingProxyType({
 })
 
 
-class StackedScalarRejected(ValueError):
+class DeligneProductRejected(ValueError):
     """The parameter, a factor, or the construction crossed its boundary."""
 
 
+class DeligneProductUnavailable(RuntimeError):
+    """Exact coefficient arithmetic did not finish; no category verdict."""
+
+
 def _reject(message):
-    raise StackedScalarRejected(message)
+    raise DeligneProductRejected(message)
 
 
 def _copy_exact(value):
     try:
         return CI.copy_exact(value)
     except (TypeError, UnicodeError, ValueError) as exc:
-        raise StackedScalarRejected("stacked scalar value is not exact JSON") from exc
+        raise DeligneProductRejected("Deligne value is not exact JSON") from exc
 
 
 def _sha256(raw):
@@ -91,7 +100,7 @@ def _component_reference(relative):
     try:
         raw = (_ROOT / relative).read_bytes()
     except OSError as exc:
-        raise StackedScalarRejected("stacked scalar implementation component is unavailable") from exc
+        raise DeligneProductRejected("Deligne implementation component is unavailable") from exc
     suffix = relative.rsplit(".", 1)[-1]
     schema = {"json": "json-schema-source@v1", "jl": "julia-source@v1",
               "py": "python-source@v1"}[suffix]
@@ -147,13 +156,19 @@ def ruleset_document():
     return {"schema": RULESET_SCHEMA, "ruleset_id": _content_id(_RULESET_PREFIX, "RULESET", body), "body": body}
 
 
-def _factor_spec(spec, where):
+def _factor_spec(spec, where, *, braided=True, scalar_only=False):
     exact = _copy_exact(spec)
+    if not braided:
+        # Forget a supplied braiding explicitly when selecting the NF profile.
+        exact["R"] = {}
     try:
-        SPEC.validate_complete(exact)
+        if exact.get("indexing") == "scalar@v1":
+            (SPEC.validate_complete if braided else SPEC.validate_complete_fusion)(exact)
+        else:
+            CONTRACT.validate_complete_spec_v3(exact, braided=braided)
     except (TypeError, ValueError, jsonschema.ValidationError) as exc:
-        raise StackedScalarRejected("stacked scalar factor spec is not complete (%s)" % where) from exc
-    if exact["indexing"] != "scalar@v1" or exact["multiplicity_free"] is not True:
+        raise DeligneProductRejected("Deligne factor spec is not complete (%s)" % where) from exc
+    if scalar_only and (exact["indexing"] != "scalar@v1" or exact["multiplicity_free"] is not True):
         _reject("stacked scalar factor must be a scalar multiplicity-free spec (%s)" % where)
     return exact
 
@@ -182,7 +197,7 @@ def validate_parameter(document):
     try:
         _parameter_validator().validate(exact)
     except jsonschema.ValidationError as exc:
-        raise StackedScalarRejected("stacked scalar parameter is invalid") from exc
+        raise DeligneProductRejected("stacked scalar parameter is invalid") from exc
     body = exact["body"]
     if exact["parameter_id"] != _content_id(_PARAMETER_PREFIX, "PARAMETER", body):
         _reject("stacked scalar parameter identity changed")
@@ -194,7 +209,7 @@ def validate_parameter(document):
     if body["pair_code"] != _sha256(CI.canonical_bytes([body["left"]["retained_root_id"], body["right"]["retained_root_id"]])):
         _reject("stacked scalar pair code changed")
     for side in ("left", "right"):
-        spec = _factor_spec(body[side]["spec"], side)
+        spec = _factor_spec(body[side]["spec"], side, scalar_only=True)
         if legacy and any(set(v) != {"rat"} for table in (spec["F"], spec["R"]) for v in table.values()):
             _reject("historical rational-only parameter has nonrational coordinates")
     if restricted:
@@ -243,32 +258,54 @@ def _product_structure(left, right, simple_pairs):
     return labels, unit, n, components, restricted
 
 
-def product_spec(left, right, *, simple_pairs=None):
+def product_spec(left, right, *, simple_pairs=None, braided=True):
     """Materialize the complete product or selected full tensor subcategory.
 
     Only the selected category's complete F/R universe is constructed. This
     is not a clipped ambient verification; every child equation is still owed.
     """
-    left, right = _factor_spec(left, "left"), _factor_spec(right, "right")
-    return _product_complete_specs(left, right, simple_pairs)
+    if type(braided) is not bool:
+        _reject("Deligne product needs an explicit braided boolean")
+    left = _factor_spec(left, "left", braided=braided)
+    right = _factor_spec(right, "right", braided=braided)
+    return _product_complete_specs(left, right, simple_pairs, braided=braided)
 
 
-def _product_complete_specs(left, right, simple_pairs=None):
+def _product_complete_specs(left, right, simple_pairs=None, *, braided=True):
     """Construct and check a whole output from already checked complete factors."""
-    l_unit, r_unit = left["unit"], right["unit"]
     labels, unit, n, components, restricted = _product_structure(left, right, simple_pairs)
+    matrix = any(factor["indexing"] != "scalar@v1" for factor in (left, right))
+    multiplicities = {(a, b, c): m for a, b, c, m in n}
+    right_multiplicities = {(a, b, c): m for a, b, c, m in right["N"]}
     fusion = {}
     for a, b, c, m in n:
         fusion.setdefault((a, b), []).append(c)
-        if m != 1:
-            _reject("stacked scalar product is not multiplicity-free")
-    def lookup(table, key_parts, unit, inputs):
+
+    def split(indices, channels):
+        widths = [right_multiplicities[tuple(components[a][1] for a in channel)]
+                  for channel in channels]
+        return ([(i - 1) // width + 1 for i, width in zip(indices, widths)],
+                [(i - 1) % width + 1 for i, width in zip(indices, widths)])
+
+    def lookup(factor, kind, parts, indices):
         # Only unit *inputs* trivialize a factor coordinate; unit outputs do not.
-        if any(part == unit for part in key_parts[:inputs]):
-            return {"rat": [1, 1]}
-        value = table.get("|".join(key_parts))
+        unit, scalar = factor["unit"], factor["indexing"] == "scalar@v1"
+        if any(part == unit for part in parts[:3 if kind == "F" else 2]):
+            if scalar:
+                fixed = 1
+            elif kind == "R":
+                fixed = int(indices[0] == indices[1])
+            else:
+                a, b, c, d, e, f = parts
+                alpha, beta, gamma, delta = indices
+                fixed = int((e == b and f == d and beta == gamma) if a == unit else
+                            (e == a and f == c and beta == delta) if b == unit else
+                            (e == d and f == b and alpha == delta))
+            return {"rat": [fixed, 1]}
+        key = "|".join(parts + ([] if scalar else [str(i) for i in indices]))
+        value = factor[kind].get(key)
         if value is None:
-            _reject("stacked scalar factor coordinate is absent: " + "|".join(key_parts))
+            _reject("Deligne factor coordinate is absent: " + key)
         return value
     nonunit = [x for x in labels if x != unit]
     f = {}
@@ -281,34 +318,49 @@ def _product_complete_specs(left, right, simple_pairs=None):
                             if d not in fusion.get((a, g), []):
                                 continue
                             parts = [components[x] for x in (a, b, c, d, e, g)]
-                            lv = lookup(left["F"], [p[0] for p in parts], l_unit, 3)
-                            rv = lookup(right["F"], [p[1] for p in parts], r_unit, 3)
-                            f["|".join((a, b, c, d, e, g))] = [lv, rv]
+                            channels = ((a, b, e), (e, c, d), (b, c, g), (a, g, d))
+                            for indices in (product(*(range(1, multiplicities[ch] + 1) for ch in channels))
+                                            if matrix else [(1, 1, 1, 1)]):
+                                li, ri = split(indices, channels) if matrix else (indices, indices)
+                                key = "|".join((a, b, c, d, e, g) +
+                                               (tuple(map(str, indices)) if matrix else ()))
+                                f[key] = [lookup(left, "F", [p[0] for p in parts], li),
+                                          lookup(right, "F", [p[1] for p in parts], ri)]
     r = {}
-    for a in nonunit:
+    for a in nonunit if braided else []:
         for b in nonunit:
             for c in fusion.get((a, b), []):
                 parts = [components[x] for x in (a, b, c)]
-                lv = lookup(left["R"], [p[0] for p in parts], l_unit, 2)
-                rv = lookup(right["R"], [p[1] for p in parts], r_unit, 2)
-                r["|".join((a, b, c))] = [lv, rv]
-    values = iter(PRODUCTS.multiply(list(f.values()) + list(r.values())))
+                channels = ((a, b, c), (b, a, c))
+                for indices in (product(*(range(1, multiplicities.get(ch, 0) + 1) for ch in channels))
+                                if matrix else [(1, 1)]):
+                    li, ri = split(indices, channels) if matrix else (indices, indices)
+                    key = "|".join((a, b, c) + (tuple(map(str, indices)) if matrix else ()))
+                    r[key] = [lookup(left, "R", [p[0] for p in parts], li),
+                              lookup(right, "R", [p[1] for p in parts], ri)]
+    try:
+        values = iter(PRODUCTS.multiply(list(f.values()) + list(r.values())))
+    except (OSError, RuntimeError, MemoryError, ValueError) as exc:
+        raise DeligneProductUnavailable("Deligne coefficient arithmetic did not complete") from exc
     f = {key: next(values) for key in f}
     r = {key: next(values) for key in r}
     spec = {
-        "schema": "spec@v3", "indexing": "scalar@v1",
+        "schema": "spec@v3", "indexing": "multiplicity@v2" if matrix else "scalar@v1",
         "ring": "stacked(" + left["ring"] + "," + right["ring"] + ")",
         "cat": "stacked(" + left["cat"] + "," + right["cat"] + ")",
         "labels": labels, "unit": unit, "N": n, "F": f, "R": r,
-        "unrecognised": [], "multiplicity_free": True,
+        "unrecognised": [], "multiplicity_free": all(m <= 1 for a, b, c, m in n),
     }
     if restricted:
         for field in ("ring", "cat"):
             spec[field] = "tensor-closed(" + spec[field] + ")"
     try:
-        SPEC.validate_complete(spec)
+        if not matrix:
+            (SPEC.validate_complete if braided else SPEC.validate_complete_fusion)(spec)
+        else:
+            CONTRACT.validate_complete_spec_v3(spec, braided=braided)
     except (TypeError, ValueError, jsonschema.ValidationError) as exc:
-        raise StackedScalarRejected("stacked scalar product spec is not complete") from exc
+        raise DeligneProductRejected("Deligne product spec is not complete") from exc
     return spec
 
 

@@ -8,6 +8,11 @@ This document defines the maintained search design. Current priorities are in
 [the roadmap](ROADMAP.md), and exact live ownership is in
 [the architecture](ARCHITECTURE.md).
 
+The scientific focus is symmetry plus LLM category proposal for nontrivial
+high-rank/multiplicity problems. Low-rank enumeration is a control and bounded
+solving a tool, not a prerequisite census. Whole-repository P1-A/P1-R closeout
+remains distinct from completing any one experiment.
+
 ## Search contract
 
 Every proposal is an immutable method-labelled record containing:
@@ -56,9 +61,11 @@ multiplicity, and solver/completion proposition.
 
 ### Symmetry/structured-construction coordinate
 
-Freeze a family and parameter manifest, construct complete exact categorical
-data for selected parameters, and verify them identically. Coverage is
-family-relative and does not replace category-window completeness.
+Declare the construction, mathematical assumptions and selected inputs, then
+construct and verify complete data. Proposals may include new exact generators
+or restricted ansatze, not just parameters of a preinstalled family. Any
+coverage claim is family-relative and does not replace category-window
+completeness. Finding one witness need not exhaust either window.
 
 The same category may be reached from both coordinates. Their results meet at
 exact identity/equivalence, not at matching names, rank, fusion rules, or
@@ -72,15 +79,18 @@ N/F/R is materialized and ordinarily verified. A failed selection does not
 prove absence of other subcategories. A complete child is not a partial parent,
 ambient coverage, a condensable algebra or a physical symmetry action.
 Own retained N and exact self-braiding may guide selection under the experiment's
-declared information boundary. Compare with an appropriate deterministic
-closure/selection baseline before expanding the model's role.
+declared information boundary. Evaluate this selection task against an
+appropriate deterministic closure/selection baseline; its result does not
+settle the model's usefulness for other construction or method-research tasks.
 
 ## Proposal methods
 
-Supported method classes include deterministic enumeration, LLM-guided
-selection, GAP-backed structure, literature-informed heuristics, and human
-proposal. A method may operate in either coordinate and cannot change the
-downstream success predicate.
+Method classes include deterministic construction/search, LLM category
+proposal and method research, GAP-backed structure, literature-informed
+heuristics and human proposal. A method may operate in either coordinate and
+cannot change trusted acceptance. Current executable support remains separately
+scoped in status. The [case-study policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
+permits authorized isolated experiments, not automatic trusted-source updates.
 
 The initial real-model calibration asked for four bounded pointed-V4 parameters
 and compared them with four deterministic slots. The response had no tools or
@@ -159,6 +169,15 @@ Completion is family/profile-specific but its output contract is common:
 
 Completion is not verification. A source theorem or constructor may justify
 how bytes were produced; the canonical verifier still checks coherence.
+
+For difficult structured candidates, study independent unknowns, matrix blocks,
+coefficient fields, gauge and exact expression growth before enlarging a CAS
+run. A full exact generator requires only expansion; solving residual unknowns
+is completion-assisted work. A discovery ansatz may restrict the solution set,
+but omitted verification predicates require a proof recovering the complete
+claim. Measure whole-path cost, including transformations and reconstruction,
+under the approximately 32-GB time-first policy. A smaller resident footprint
+obtained by expensive repeated calculation is not the primary objective.
 
 ## Verification and identity
 

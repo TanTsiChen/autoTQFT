@@ -47,6 +47,11 @@ class AutotqftMockAdapter extends LlmAdapter {
   async * stream(options) {
     const results = options.messages.flatMap(message => message.content.filter(block => block.type === 'tool-result'))
     const text = results.map(block => block.content.filter(b => b.type === 'text').map(b => b.text).join('')).join('\n')
+    if (process.env.AUTOTQFT_PROGRAM === 'method-development') {
+      if (results.length === 0) yield* callBlocks([toolCall('method-description', 'autotqft_method_development_describe', {})], 0)
+      else yield* textBlocks(`Scripted category proposer inspected its execution grant: ${text.slice(0, 400)}`)
+      return
+    }
     if (results.length === 0) {
       yield* callBlocks([
         toolCall('mock-canary', 'autotqft_policy_canary', {}),

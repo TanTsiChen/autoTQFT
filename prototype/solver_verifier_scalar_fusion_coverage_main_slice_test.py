@@ -73,6 +73,9 @@ def check_family(document, expected_count, expected_orbits, directory, *, enviro
     inputs["disposition_receipts_by_proposal_id"] = {
         row.proposal_id: row.execution.receipt for row in verified}
     _premise_controls(COVERAGE, inputs)
+    with patch("subprocess.Popen", side_effect=AssertionError("changed witness reached native replay")):
+        rejects(lambda: COVERAGE.execute_family_coverage(
+            **inputs, witness_bytes_by_logical_name=changed), "changed admitted witness bytes")
     execution = COVERAGE.execute_family_coverage(
         **inputs, witness_bytes_by_logical_name=witnesses, environment=environment)
     assert execution.receipt["body"]["outcome"] == "PROVED"

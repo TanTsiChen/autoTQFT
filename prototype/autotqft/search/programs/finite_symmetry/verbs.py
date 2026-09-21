@@ -13,7 +13,7 @@ from autotqft.search import candidate as CANDIDATE
 from autotqft.search.pointed_quadratic import BICHARACTER as BICHARACTER
 from autotqft.search import pointed_quadratic as QUADRATIC
 from autotqft.search import braided_ty as TY
-from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, S4, RepresentationConstructor
+from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, A4_DOUBLE, S4, RepresentationConstructor
 from autotqft.search import quantum_group as QUANTUM_GROUP
 from autotqft.search.programs import AUTHORITY, parameters
 
@@ -30,6 +30,7 @@ FAMILIES = {
     "braided-ty-e3": TY.E3,
     "dihedral-representation": DIHEDRAL,
     "s3-drinfeld-double": S3_DOUBLE,
+    "a4-drinfeld-double": A4_DOUBLE,
     "s4-tensor-constructions": S4,
     "a1-wzw": QUANTUM_GROUP.A1,
     "odd-metaplectic-so5": QUANTUM_GROUP.SO5,

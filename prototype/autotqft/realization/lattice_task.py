@@ -14,8 +14,7 @@ import json
 from pathlib import Path
 import re
 
-from autotqft.realization.category_input import export_category_input
-from autotqft.evidence.finite_symmetry import read_retained_artifacts
+from autotqft.realization.category_input import export_category_input, read_category_artifacts
 from autotqft.lattice.expressions import load
 from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, text_page
 
@@ -269,12 +268,19 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         raise ValueError("A nonempty research brief is required.")
     selected = [(name, "reference", _REPO / path) for name, path in REFERENCES.items()]
     context = category.get("construction_context")
+    references = {}
     if context and context["recorded_construction"]["availability"] == "retained_v3":
         references = {**category["retained_result"]["body"]["artifacts"],
                       **context["recorded_construction"]["references"],
                       "result": category["retained_result_reference"]}
+    elif category.get("identity_status") == "not_computed":
+        # A complete primary proof is useful without a classification terminal.
+        # Preserve its existing archive, not a fabricated finite-symmetry RESULT.
+        references = {"complete_presentation": context["subject"],
+                      "verification_receipt": category["retained_result_reference"]}
+    if references:
         readable = []
-        recorded = read_retained_artifacts(category_root, references.values())
+        recorded = read_category_artifacts(category_root, references.values())
         for (role, ref), raw in zip(references.items(), recorded, strict=True):
             name = "retained-" + role + ".json"
             selected.append((name, "reference", raw))

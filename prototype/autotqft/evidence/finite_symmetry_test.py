@@ -21,7 +21,8 @@ from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
-from autotqft.search import stacked_scalar as STACKED
+from autotqft.search import deligne as STACKED
+from autotqft.search import subcategory as SUBCATEGORY
 from autotqft.search.representation import DIHEDRAL, S3_DOUBLE
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC_MODULE
 from autotqft.search.programs import retained as RETAINED
@@ -217,7 +218,9 @@ def _reopen(output, operations):
 def main():
     _exercise_receipt_kernel_join()
     result_schema = CI.loads_exact_json(
-        RESULT._LEGACY_SCHEMA_PATH.read_text(encoding="utf-8"))
+        RESULT._SCHEMA_PATH.read_text(encoding="utf-8"))
+    # One result boundary now retains either full profile. Null identity is
+    # not scalar SP2; the recorded request/proof determines NF versus NFR.
     assert set(result_schema["properties"]["body"]["properties"]
                ["parameter_schema"]["enum"]) == set(COMPLETION.FAMILIES)
     stream = io.StringIO()
@@ -390,8 +393,7 @@ def main():
                      "a missing v3 artifact")
             sidecar.write_bytes(saved)
 
-        for name in sorted(RESULT._FILES | {
-                path.name for path in control_output.glob("*.bin")}):
+        for name in sorted(path.name for path in control_output.iterdir()):
             leaf = control_output / name
             raw = leaf.read_bytes()
             leaf.write_bytes(raw + b"\n")
@@ -519,6 +521,9 @@ def main():
                  POINTED_QUADRATIC_Z3_Z3.build_parameter([1, 1], 0),
                  POINTED_QUADRATIC_Z3_Z3, (81, 512, 64)),
                 ("stacked", stacked, STACKED, (16, 27, 9)),
+                ("braided-subcategory", SUBCATEGORY.BRAIDED.build_parameter(
+                    control["result_id"], pointed_spec, pointed_spec["labels"]),
+                 SUBCATEGORY.BRAIDED, (16, 27, 9)),
                 ("dihedral", DIHEDRAL.build_parameter(3), DIHEDRAL, (11, 24, 6)),
                 ("s3-double", S3_DOUBLE.build_parameter(), S3_DOUBLE, (116, 2623, 101))):
             candidate_file, _candidate = _write_source(
@@ -554,8 +559,10 @@ def main():
                     raise AssertionError("failed owning stage became a positive result")
             assert not output.exists()
 
-        for stem, candidate_file in (
-                ("pointed", control_file), ("stacked", "stacked-candidate.json")):
+        production_cases = (
+                ("pointed", control_file), ("stacked", "stacked-candidate.json"),
+                ("braided-subcategory", "braided-subcategory-candidate.json"))
+        for stem, candidate_file in production_cases:
             real_output = parent / (stem + "-production-output")
             with patch.object(RESULT, "_resolve", wraps=RESULT._resolve) as completed:
                 real = RESULT.run_real(
@@ -628,7 +635,7 @@ def main():
     print(
         "autotqft.evidence.finite_symmetry_test: PASS "
         "finite_and_composition_controls=true complete=true qualified_verifier=true identity=true "
-        "production_vertical=2 completion_calls=1 reopen_completion_calls=0 "
+        f"production_vertical={len(production_cases)} completion_calls=1 reopen_completion_calls=0 "
         "closed_artifacts=true atomic=true resume=false authority=false")
 
 

@@ -217,17 +217,19 @@ def _classify(path):
             bindings = {"model_sha256": _sha(files["model.json"]), "policy_sha256": _sha(files["policy.json"])}
             return {**row, "kind": "numerical_task", "readable": True, "reason": None,
                     "files": sorted(files), "bindings": bindings, "thread": None}
-        if (root / "RESULT.json").is_file() and (root / "SPEC.json").is_file():
+        if ((root / "RESULT.json").is_file() and (root / "SPEC.json").is_file() or
+                (root / "RECEIPT.json").is_file()):
             from autotqft.realization.category_input import export_category_input
             # The public export already checks the complete recorded proof and
             # identity joins. Derive this row from that same checked result.
             category = export_category_input(root)
             result = category["retained_result"]
             sha = _sha(json_text(category).encode("utf-8"))
-            identity = result["body"]["braided_category_identity"]
+            identity = result["body"].get("braided_category_identity")
             return {**row, "kind": "retained_category", "readable": True, "reason": None,
-                    "disposition": "TERMINAL_COMPLETE_VERIFIED_IDENTITY", "result_id": result["result_id"],
-                    "identity": {k: identity.get(k) for k in ("id", "domain")},
+                    "disposition": ("TERMINAL_COMPLETE_VERIFIED_IDENTITY" if identity else "COMPLETE_VERIFIED_IDENTITY_UNRESOLVED"),
+                    "result_id": category["retained_result_reference"]["artifact_id"],
+                    "identity": {k: identity.get(k) for k in ("id", "domain")} if identity else None,
                     "bindings": {"category_sha256": sha}, "thread": sha}
         if root.is_file() and root.suffix == ".json":
             document = _load(root)

@@ -20,7 +20,7 @@ this work.
 
 | Development session | Responsibility | Handoff and excluded authority |
 | --- | --- | --- |
-| Theory | Category/symmetry proposal, exact completion, verification, identity, retained evidence, and their scientific/performance/refactoring work. | Complete typed category data and scoped evidence through public readers; no implicit physical TQFT interpretation. |
+| Theory | Symmetry plus LLM category proposal, candidate-specific mathematical method research, exact completion/verification/identity and retained evidence; high-rank/multiplicity capability and whole-responsibility refactoring. Bounded enumeration supports explicit finite claims and controls. | Complete typed category data and scoped evidence through public readers; experimental code is not trusted acceptance and complete data is not an implicit physical TQFT interpretation. |
 | Full-chain integration | Develop the lattice proposer's autonomous construction research, tools and consequential method evolution; organize F studies, comparison/feedback, public-input receiving and shared-consumer integration. | Research loops preserve independent checking and original evidence. Checked physical inputs enter isolated numerical roles; development context is not an undeclared input. |
 | Numerical methods | ED/DMRG solvers, convergence, spectral coverage, state and measurement semantics, numerical research judgment, complexity reduction and performance; minimal C job/resource tools and durable execution. | Coherent numerical capabilities include affected direct consumers, applicability and validation. Full-chain independently reviews shared integration; category meaning requires theory co-review. |
 

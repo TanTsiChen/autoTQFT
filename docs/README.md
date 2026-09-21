@@ -9,6 +9,7 @@ It is not a second status page.
 |---|---|
 | What is true now? | [Project status](../STATUS.md) |
 | What happens next, and in what order? | [Roadmap](ROADMAP.md) |
+| What must the first theory research release actually deliver? | [Matrix research scope and acceptance](ROADMAP.md#first-matrix-research-release) |
 | Which modules own the live scientific path? | [Architecture](ARCHITECTURE.md) |
 | What scientific problem is the project solving? | [Science overview](SCIENCE_OVERVIEW.md) |
 | How is the repository installed and operated? | [Install and operate](INSTALL_AND_OPERATE.md) |

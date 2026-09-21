@@ -34,20 +34,28 @@ Category coordinates and symmetry coordinates are search lanes. LLM, GAP,
 deterministic constructors, literature, and humans are proposal methods. A
 method never validates its own output.
 
-The first rapid path uses LLM-compatible finite-symmetry parameters because a
-small parameter can often be completed cheaply to full exact data. “Rapid”
-does not weaken the terminal requirement: a retained braided category still
-needs complete exact `N/F/R`, exact verification, and identity accounting.
+The development focus is symmetry plus LLM category proposal for nontrivial
+high-rank/multiplicity problems, including complete generators and isolated
+mathematical method research. Small finite-symmetry controls are not the final
+objective. Whole-repository P1-A/P1-R closeout remains the goal; one case study
+or theory-only cut is not completion. “Rapid” never weakens complete N/F or
+N/F/R verification and the declared identity scope.
 
-There are two qualified result profiles, not two verification frameworks:
-scalar braided finite-symmetry results and supplied-source cyclic matrix
-fusion results. Both use the shared closed-object owner. The latter has full
-N/F and a Corollary-5 source identity, not braiding or unrestricted GL. Use
-the [documented public entrypoints](INSTALL_AND_OPERATE.md), not old experiment
-assembly scripts, and never infer a broader identity or novelty claim.
-Fresh Z5 verification uses that public cyclic result. Its former dedicated
-producer is retired; historical results and general C7/partition consumers
-remain at their existing read and proposition boundaries.
+The shared construction/result path retains complete scalar and matrix N/F
+or N/F/R through the same closed-object owner, preserving unknown identity.
+Supplied-source cyclic fusion results retain their scoped source identity,
+not an implied braiding or unrestricted GL quotient. Selected exact matrix
+pair and finite-partition evidence is separate from global identity. Use the
+[documented public entrypoints](INSTALL_AND_OPERATE.md), not old experiment
+assembly scripts; preserve original data and proof scope.
+
+Generated methods use the same complete-proof and public-read boundary.
+Experimental availability and later reuse do not grant a method theorem;
+every new output is fully verified. Newer matrix delivery still needs actual
+full-chain acceptance as recorded in status. The
+[first matrix research release](ROADMAP.md#first-matrix-research-release)
+requires this usable research chain and whole P1-R, not just the earlier
+scalar M3 evidence or an isolated high-rank constructor.
 
 ## Current code map
 
@@ -76,6 +84,12 @@ current. Do not restore deleted flat owners through compatibility wrappers.
 
 The [roadmap](ROADMAP.md) is the only current ordered backlog and release map;
 read it rather than reconstructing priority from dated reports or task order.
+Use the [case-study policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
+to distinguish intended isolated research permissions from implemented tools
+and trusted-source adoption. Generated complete matrix intake is implemented
+through the existing worker, including scoped method reuse; identity/formal
+receiving and native-backend case-study
+execution remain unfinished, not enabled by a documentation update.
 Existing long computations do not block disjoint development and must not be
 stopped or multiplied without reviewing their scientific value, terminal
 output, and resource cost.
@@ -143,8 +157,6 @@ The structural floor is:
 ```sh
 source .autotqft/env.local
 "$AUTOTQFT_PYTHON" -B scripts/source_lifecycle_inventory.py --check
-"$AUTOTQFT_PYTHON" -B scripts/development_gate_entry_inventory.py --check
-"$AUTOTQFT_PYTHON" -B scripts/validation_gate_policy.py --check
 ```
 
 The ordinary development gate is:

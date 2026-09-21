@@ -17,7 +17,7 @@ module MatrixFusionScheme
 
 include(joinpath(@__DIR__, "Verify.jl"))
 using .Verify
-import Singular
+import Nemo
 
 export MatrixFKey, MatrixInverseKey,
        matrix_f_keys, matrix_associator_blocks,
@@ -229,7 +229,7 @@ end
 
 """Construct the complete strict-unit matrix fusion scheme over QQ.
 
-The returned generators are partitioned into pentagon, two-sided associator
+The returned Nemo/FLINT generators are partitioned into pentagon, two-sided associator
 inverse, rigidity-bubble inverse, and (only for the zero-coordinate trivial
 case) algebraic-anchor equations.  No configured rank, multiplicity, degree,
 term, equation, runtime, or memory cap is applied.  Fusion multiplicities
@@ -277,9 +277,9 @@ function matrix_fusion_scheme(
     uses_algebraic_anchor && push!(
         variable_names, "algebraic_anchor")
 
-    ring, variables = Singular.polynomial_ring(
-        Singular.QQ, variable_names;
-        ordering = ordering)
+    ring, variables = Nemo.polynomial_ring(
+        Nemo.QQ, variable_names;
+        internal_ordering = ordering)
     cursor = 1
     f_variables = Dict{MatrixFKey,Any}()
     for key in fkeys

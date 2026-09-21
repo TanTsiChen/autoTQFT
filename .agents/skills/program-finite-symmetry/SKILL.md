@@ -25,6 +25,8 @@ claim validity, existence, equivalence, novelty, or release.
    `braided-ty-v4`, `braided-ty-e3` (using `(Z/2)^3`) and
    `dihedral-representation` (rotation orders 3–12, group order twice that),
    `s3-drinfeld-double` (one fixed untwisted double of S3, eight simples),
+   `a4-drinfeld-double` (one fixed untwisted double of A4, fourteen simples and
+   multiplicity-two channels),
    `s4-tensor-constructions` (two specified constructions on the S4 fusion ring),
    `a1-wzw` (positive-chiral levels 1–4) and `odd-metaplectic-so5`
    (the one fixed SO(5)₂ member).
@@ -61,6 +63,9 @@ claim validity, existence, equivalence, novelty, or release.
    S3-double input is `{}`: the underlying group has order 6 and the complete
    category has rank 8. This is not a search over groups or cocycle twists,
    and it supplies no physical symmetry action or ribbon qualification.
+   A4-double also takes `{}`. Its underlying group has order 12; the same
+   graded-module algorithm constructs complete matrix N/F/R. These two fixed
+   known inputs qualify capability, not novelty or general group coverage.
    S4-ring input is `{construction: "representation"}` or
    `{construction: "three-fermion-equivariantization"}`. Both have five
    simples and complete braided N/F/R, with the same N but different tensor
@@ -89,11 +94,19 @@ useful model allocation.
 
 ## Rules
 
-- Choose parameters you hypothesize will maximize distinct complete
-  braided-category identities per slot; explain your hypothesis briefly.
-- Do not emit N, F, or R coordinates yourself.
+- Choose parameters that address the supplied scientific question and its
+  declared cost/outcome measure; explain the mathematical hypothesis briefly.
+  Unresolved identity must not masquerade as distinct-category yield.
+- These finite-family verbs take parameters, not supplied N/F/R coordinates.
+  For complete supplied/generated scalar or matrix data, use the separately
+  exposed method-development contract when the session permits it. This
+  parameter interface is not a global limit on category proposal.
 - A `verifier_positive_identity_terminal` outcome is retained evidence owned
   by autoTQFT; it is not novelty and not a census.
+- A matrix validation can have `verification_proved=true`, a `retained_root`
+  containing complete category and construction data, and unresolved identity.
+  Do not count it as a distinct identity or a failed category. Use an explicit
+  selected matrix comparison when identity is part of the research question.
 - A typed nonresult (`unsupported`, `unresolved`, `implementation_failure`,
   `budget_exhausted`) is not a mathematical fact about the parameter.
 - Construction/materialization alone is not verification. These tool-backed

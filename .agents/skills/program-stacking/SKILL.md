@@ -1,6 +1,6 @@
 ---
 name: program-stacking
-description: Use autotqft_stacking tools for whole Deligne products or complete tensor-closed subcategories of retained scalar braided categories and their products. Load for stacking or composition in free-exploration.
+description: Use autotqft_stacking tools for complete scalar/matrix N/F or N/F/R subcategories and Deligne products. Load for stacking or composition in free-exploration.
 ---
 
 # Program stacking
@@ -16,17 +16,23 @@ accounting.
 
 1. `autotqft_stacking_describe`: what the program does and its theorem dependency.
 2. `autotqft_stacking_list_retained`: autoTQFT's own retained verified roots
-   with result id, constructor route, rank, identity class, and whether all
-   coordinates are rational. Both rational and exact algebraic coordinates
-   can be stacked; this flag describes cost, not eligibility or validity.
+   with result id, declared category profile, indexing, rank, identity scope,
+   and whether all coordinates are rational. Complete proof-only N/F or N/F/R
+   inputs use their receipt ID in result_id and have no category identity.
+   They can supply a full subcategory even when global identity is unresolved.
+   Explicit products accept these inputs too; the rational flag describes
+   arithmetic cost, not validity. If either factor is N/F-only, the product is
+   N/F-only, forgetting any supplied braiding of the other factor. Two braided
+   factors produce N/F/R. No R data is invented for an N/F parent.
    Request `include_structure: true` when selection needs labels, unit, full N
    and exact self-braiding. The default view stays compact. These are category
    data in a retained basis, not a physical symmetry group/action certificate.
    For a complete subcategory-selection question, call
    `autotqft_stacking_list_subcategories` with one permitted `parent_id`.
    It enumerates all embedded full fusion subcategories using exact closure,
-   then computes their centralizers and internal transparent simples from one
-   ambient double-braiding relation. Read `total_subcategory_count`,
+   then, for braided parents, computes centralizers and internal transparent
+   simples from one ambient double-braiding relation. N/F-only inputs expose
+   no braiding, transparency or nondegeneracy claim. Read `total_subcategory_count`,
    `complete_list` and `next_ordinal`; pages do not restrict the denominator.
    A non-degenerate child has only the unit in its own transparent center;
    this is not a ribbon/modular TQFT certificate. Distinct embedded simple
@@ -34,22 +40,38 @@ accounting.
    not replace complete child construction, verification or identity checks.
 3. `autotqft_stacking_propose` with `slots` and optional `pairs`: each pair
    is `[left_result_id, right_result_id]`; omit `pairs` for deterministic
-   enumeration of unordered pairs in identity order.
+   enumeration of scalar braided unordered pairs in identity order. Matrix or
+   N/F products require explicit pairs; listing such a parent never launches a
+   potentially large product automatically. General products materialize their
+   complete data during propose, before the ordinary verifier is called. Allow
+   for the full construction cost; each slot's proposal_cost records local wall,
+   Python and child CPU cost separately from validation and model cost. Their
+   presented-data origin is deterministic-construction, not LLM-generated code.
    Alternatively supply `subcategories: [{parent_id, simple_labels}, ...]`,
    exactly one per slot, without `pairs`. Select only from permitted retained
    parents. The selection must contain the unit and be closed under duals and
    every tensor-product summand. A failed selection is not a nonexistence
    proof; it is not automatically enlarged to its closure. This distinct
    operation produces the complete full child, not a partial ambient category.
+   It preserves every matrix Hom index and the parent gauge. The child keeps
+   its N/F versus N/F/R profile and receives full exact verification. A matrix
+   proof may remain identity-unresolved; do not call it a distinct discovery.
    For a child of two factors, instead supply
    `product_subcategories: [{left_id, right_id, simple_pairs}, ...]`, exactly
    one per slot and without the other selection options. Each simple pair
    lists one label from each permitted retained factor. The same unit, dual
    and all-summand closure requirements apply. This directly constructs the
-   complete child N/F/R without first constructing or validating a larger
+   complete child N/F or N/F/R without first constructing or validating a larger
    ambient product. It grants no ambient-category validity or coverage.
 4. `autotqft_stacking_validate`: runs the exact verifier, identity, and
    retention on one candidate; budgeted per run.
+5. For selected matrix children with complete positive proofs and unresolved
+   identity, `autotqft_stacking_compare_matrix` uses the shared exact NF/NFR
+   comparison owner. Select two own candidate IDs, an explicit categorical
+   profile and wall allowance; optionally supply a complete exact label/basis
+   witness. Identical complete subjects need no algebra. A failed witness or
+   interrupted solve is unresolved, not distinctness. This supplies a selected
+   pair claim, never a global category identity or novelty.
 
 A stacked product uses a known construction; its novelty is not established.
 The same applies to a full fusion subcategory. Do not infer ambient-category
@@ -74,8 +96,9 @@ proved the product and the identity stage stopped under its declared wall
 budget; report it exactly that way. It is neither a rejection nor a retained
 root.
 
-Call validate directly after propose; it owns complete construction as well as
-verification, identity and retention. The redundant unverified materialize
+Call validate directly after propose. Legacy scalar parameters are constructed
+there; general product data already materialized by propose is passed unchanged.
+Both receive ordinary verification, identity and retention. The redundant unverified materialize
 verb is retired. A returned complete_verification_root names independently
 reopenable whole verification evidence, even if identity later fails; it is
 not a retained category identity, automatic resume or a database update.

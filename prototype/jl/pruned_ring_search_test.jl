@@ -1,17 +1,13 @@
-"""Complete-tree differential for incremental associativity checking."""
+"""Complete-tree differential for shared pruned search and its reference."""
 
 include(joinpath(@__DIR__, "src", "CanonicalIdentity.jl"))
 include(joinpath(@__DIR__, "src", "Enumerate.jl"))
-include(joinpath(
-    @__DIR__, "src", "L0PartialCanonicalPruningCandidate.jl"))
-include(joinpath(
-    @__DIR__, "src", "L0IncrementalAssociativityCandidate.jl"))
+include(joinpath(@__DIR__, "src", "PrunedRingSearch.jl"))
 
 using Test
 using .CanonicalIdentity: canonical_json
-using .Enumerate
-using .L0PartialCanonicalPruningCandidate
-using .L0IncrementalAssociativityCandidate
+import .Enumerate
+using .PrunedRingSearch
 
 function ring_key(ring)
     dual, tensor, automorphisms = ring
@@ -74,10 +70,10 @@ function main()
     equation_checks = 0
     accepted_count = 0
     total_layouts = sum(
-        length(Enumerate.duality_layouts(rank)) for rank in 2:maximum_rank)
+        length(Enumerate.duality_layouts(rank)) for rank in 1:maximum_rank)
     layout_ordinal = 0
 
-    for rank in 2:maximum_rank
+    for rank in 1:maximum_rank
         layouts = Enumerate.duality_layouts(rank)
         for (rank_layout_index, dual) in enumerate(layouts)
             layout_ordinal += 1
@@ -86,7 +82,7 @@ function main()
                 rank, rank_layout_index,
                 "rank=$(rank) layout=$(rank_layout_index) started")
             partition = Enumerate.layout_partition(rank, dual)
-            layout = build_incremental_layout_plan(rank, dual)
+            layout = prepare_layout(rank, dual)
             @test layout.prefixes == partition.prefixes
             @test layout.prefix_depth == partition.prefix_depth
             @test layout.orbits == partition.orbits
@@ -99,11 +95,12 @@ function main()
             @test all(issorted, watch.watched_by_orbit)
             independently_check_watch_support(rank, layout, watch)
             for (subtree_index, prefix) in enumerate(partition.prefixes)
-                baseline = enumerate_candidate_subtree(
-                    rank, dual, prefix;
-                    prefix_depth = partition.prefix_depth)
+                baseline = enumerate_subtree(layout, prefix; incremental=false)
+                reference = Enumerate.enumerate_subtree(
+                    rank, dual, prefix; prefix_depth=partition.prefix_depth)
+                @test ring_key.(baseline.state.rings) == ring_key.(reference.rings)
                 events = Any[]
-                candidate = enumerate_incremental_subtree(
+                candidate = enumerate_subtree(
                     layout, prefix;
                     progress_callback = event -> push!(events, event))
                 @test candidate.state.nodes == baseline.state.nodes
@@ -139,49 +136,64 @@ function main()
         end
     end
 
-    broken_calls = Ref(0)
     dual = only(Enumerate.duality_layouts(2))
-    layout = build_incremental_layout_plan(2, dual)
+    layout = prepare_layout(2, dual)
     prefix = first(layout.prefixes)
-    ordinary = enumerate_incremental_subtree(layout, prefix)
-    broken = enumerate_incremental_subtree(
-        layout, prefix;
-        progress_callback = _event -> begin
-            broken_calls[] += 1
-            error("focused operational callback failure")
-        end)
-    @test broken_calls[] == 1
-    @test ring_key.(broken.state.rings) == ring_key.(ordinary.state.rings)
-    @test broken.state.nodes == ordinary.state.nodes
+    for incremental in (false, true)
+        broken_calls = Ref(0)
+        ordinary = enumerate_subtree(layout, prefix; incremental)
+        broken = enumerate_subtree(layout, prefix; incremental,
+            progress_callback = _event -> begin
+                broken_calls[] += 1
+                error("focused operational callback failure")
+            end)
+        @test broken_calls[] == 1
+        @test ring_key.(broken.state.rings) == ring_key.(ordinary.state.rings)
+        @test broken.state.nodes == ordinary.state.nodes
+        @test_throws ErrorException enumerate_subtree(layout, Int8[2]; incremental)
+        @test_throws ErrorException enumerate_subtree(layout, Int8[]; incremental)
+    end
+
+    # Pure first-difference control, not a proposed based ring: an unknown
+    # earlier entry defeats pruning even if a later fixed entry is larger.
+    state = Enumerate.fresh_state(2, dual, layout.orbits, layout.stabilizer)
+    comparison = PrunedRingSearch.PartialCanonicalPlan([1,2], [[3,4]])
+    state.Nv[1:4] = Int8[-1,1,0,0]
+    @test partial_canonical_ok(state, comparison)
+    state.Nv[1] = 0
+    @test !partial_canonical_ok(state, comparison)
+    state.Nv[3] = 1
+    @test partial_canonical_ok(state, comparison)
 
     minute = UInt64(60 * 1_000_000_000)
     clock_start = UInt64(100)
-    wall_probe = L0IncrementalAssociativityCandidate.IncrementalProgress(
+    wall_probe = PrunedRingSearch.SearchProgress(
         _event -> nothing,
         typemax(Int),
-        L0IncrementalAssociativityCandidate._PROGRESS_CLOCK_SAMPLE_NODES,
+        PrunedRingSearch._PROGRESS_CLOCK_SAMPLE_NODES,
         clock_start,
         10 * minute,
         2,
+        "L0_INCREMENTAL_ASSOCIATIVITY_SUBTREE",
     )
-    @test !L0IncrementalAssociativityCandidate._wall_observation_due!(
+    @test !PrunedRingSearch._wall_observation_due!(
         wall_probe, 999_999, clock_start + 20 * minute)
-    @test !L0IncrementalAssociativityCandidate._wall_observation_due!(
+    @test !PrunedRingSearch._wall_observation_due!(
         wall_probe, 1_000_000, clock_start + 9 * minute)
-    @test L0IncrementalAssociativityCandidate._wall_observation_due!(
+    @test PrunedRingSearch._wall_observation_due!(
         wall_probe, 2_000_000, clock_start + 10 * minute)
     @test wall_probe.next_elapsed_observation_nanoseconds == 40 * minute
-    @test !L0IncrementalAssociativityCandidate._wall_observation_due!(
+    @test !PrunedRingSearch._wall_observation_due!(
         wall_probe, 3_000_000, clock_start + 39 * minute)
-    @test L0IncrementalAssociativityCandidate._wall_observation_due!(
+    @test PrunedRingSearch._wall_observation_due!(
         wall_probe, 4_000_000, clock_start + 40 * minute)
     @test wall_probe.next_elapsed_observation_nanoseconds == 100 * minute
-    @test L0IncrementalAssociativityCandidate._wall_observation_due!(
+    @test PrunedRingSearch._wall_observation_due!(
         wall_probe, 5_000_000, clock_start + 100 * minute)
     @test wall_probe.next_elapsed_observation_nanoseconds == 160 * minute
 
     println(
-        "l0_incremental_associativity_candidate_test: PASS ranks=2:",
+        "pruned_ring_search_test: PASS ranks=1:",
         maximum_rank,
         " subtrees=", subtree_count,
         " nodes=", node_count,

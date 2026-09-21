@@ -44,6 +44,15 @@ denominators must independently be proved units before substitution. Both
 historical dense and current sparse trace encodings retain that interpretation;
 generator hashes do not establish the coefficient domain.
 
+The current C8 consumer validates the portable candidate, authority, complete
+witness manifest, safe names and exact bytes at its Python boundary, then stages
+those checked inputs for its private native driver. The driver does not repeat
+that admission protocol. It still interprets exact coordinates, reconstructs
+the complete mathematical system and calls the independent witness replayer;
+generator, saturation, field, trace and claim bindings inside that replayer
+remain mandatory. This distinction does not make a standalone witness trusted
+or remove its original proof-reference checks.
+
 ## The replayer (pure Nemo polynomial arithmetic — no Groebner engine)
 
 1. **G ⊆ I**: verify each `g_j = Σ_i c_{ji} f_i` by direct polynomial arithmetic (multiply,

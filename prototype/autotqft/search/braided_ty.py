@@ -635,6 +635,7 @@ class _Elementary2TYContract:
             "prototype/autotqft/completion/tambara_yamagami.py",
             "prototype/schemas/" + self._schema_path.name,
             "prototype/autotqft/verification/scalar_spec.py",
+            "prototype/autotqft/evidence/category_contract.py",
             "prototype/schemas/spec_v3.schema.json",
             "prototype/autotqft/evidence/exact_json.py",
             "prototype/autotqft/evidence/reference.py",

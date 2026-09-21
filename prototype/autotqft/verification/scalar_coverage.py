@@ -18,7 +18,7 @@ from autotqft.evidence import exact_json as CI
 from autotqft.verification.receipt import ReceiptEvidence
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
-from autotqft.verification import local_batch as CHILD
+from autotqft.verification import closed_object as OBJECT
 
 _HERE = os.fspath(Path(__file__).resolve().parents[2])
 _REPO = os.path.dirname(_HERE)
@@ -77,7 +77,7 @@ class _ScalarCoverage:
         'prototype/jl/src/Witness.jl',
         'prototype/jl/src/ChildCharts.jl',
         'prototype/schemas/scientific_scalar_braiding_coverage_candidate_v1_candidate.schema.json',
-        'prototype/autotqft/verification/local_batch.py',
+        'prototype/autotqft/verification/closed_object.py',
     )
     _JULIA_SNAPSHOT_FILES = tuple(
         relative for relative in _COMPONENT_FILES
@@ -221,6 +221,9 @@ class _ScalarCoverage:
             domain_raw, candidate_raw, proposal_raw_in_order,
             witness_bytes_by_logical_name, runtime_attestation, *,
             implementation_snapshot, environment):
+        # The public endpoint has already bound the portable candidate, complete
+        # manifest and exact bytes. This private native bridge interprets those
+        # coordinates and replays the mathematics; it is not a second admission API.
         try:
             runtime = BACKEND.JuliaProcessRuntime.from_environment(environment)
         except BACKEND.ExactBackendProcessConfigurationError:
@@ -1351,7 +1354,7 @@ class _BraidingCoverage(_ScalarCoverage):
         """
         try:
             (parent_receipt, _parent_receipt_reference, _parent_receipt_raw,
-             parent_reference, parent_raw) = CHILD.validate_fusion_parent(parent_execution)
+             parent_reference, parent_raw) = OBJECT.validate_fusion_parent(parent_execution)
         except (TypeError, ValueError, KeyError) as exc:
             raise ScalarCoverageRejected(
                 "empty R-locus replay requires a positive fusion-parent execution") from exc

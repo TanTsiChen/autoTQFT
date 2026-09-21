@@ -35,7 +35,8 @@ METHOD_RULESETS = ("dsh-generated-method@v1", "dsh-reused-generated-method@v1")
 # Column names are report vocabulary, not a second outcome classifier.
 OUTCOME_COLUMN = {"terminal_complete_verified_identity": "terminal_positive",
                   "mathematical_counterexample": "counterexamples", "contract_rejection": "contract_rejections"}
-OUTCOME_COLUMNS = ("terminal_positive", "counterexamples", "contract_rejections", "unsupported", "unresolved", "not_validated")
+OUTCOME_COLUMNS = ("terminal_positive", "complete_verified_identity_unresolved", "counterexamples",
+                   "contract_rejections", "unsupported", "unresolved", "not_validated")
 
 
 def find_manifests(roots):
@@ -195,6 +196,7 @@ def report(paths):
             "validation_requests": 0, "validation_denials": 0,
             "terminal_positive": 0, "verifier_rejections": 0, "unresolved": 0, "identity_ids": set(),
             "verifier_cpu_seconds": 0.0, "validation_cpu_seconds": 0.0,
+            "matrix_comparisons": 0, "matrix_comparison_outcomes": {}, "matrix_comparison_cpu_seconds": 0.0,
             "wall_seconds": 0.0, "run_records": [],
         })
         group["runs"] += 1
@@ -227,6 +229,22 @@ def report(paths):
             elif request["outcome"] == "unresolved":
                 group["unresolved"] += 1
         group["identity_ids"].update(identity_ids(Path(path).parent, body, ledger))
+        # Pair decisions are separate from category-validity requests and
+        # permanent identities. Charge each pair once at run level, not once
+        # per endpoint/method; neither an EQUIVALENT nor DISTINCT pair creates
+        # a category terminal or novelty yield. A missing ledger leaves cost unknown.
+        if ledger is None:
+            group["matrix_comparisons"] = None
+            group["matrix_comparison_cpu_seconds"] = None
+        else:
+            pairs = ledger.get("matrix_comparisons", ledger.get("fusion_comparisons", []))
+            if group["matrix_comparisons"] is not None:
+                group["matrix_comparisons"] += len(pairs)
+            for pair in pairs:
+                outcome = pair.get("outcome", "unresolved")
+                group["matrix_comparison_outcomes"][outcome] = group["matrix_comparison_outcomes"].get(outcome, 0) + 1
+                group["matrix_comparison_cpu_seconds"] = sum_cpu_seconds((
+                    group["matrix_comparison_cpu_seconds"], pair.get("cpu_seconds"), pair.get("native_cpu_seconds")))
         group["verifier_cpu_seconds"] += float(body["terminal"].get("verifier_cpu_seconds", 0.0))
         group["wall_seconds"] += float(body["terminal"].get("seconds", 0.0))
         group["run_records"].append(document.get("run_record_id"))
@@ -243,6 +261,8 @@ def report(paths):
             "distinct_identities": len(group["identity_ids"]),
             "verifier_cpu_seconds": round(group["verifier_cpu_seconds"], 3),
             "validation_cpu_seconds": round(validation_cpu, 3) if validation_cpu is not None else None,
+            "matrix_comparison_cpu_seconds": (round(group["matrix_comparison_cpu_seconds"], 3)
+                if group["matrix_comparison_cpu_seconds"] is not None else None),
             "wall_seconds": round(group["wall_seconds"], 1),
             "verifier_cpu_per_terminal_positive": round(group["verifier_cpu_seconds"] / positives, 3) if positives else None,
             "validation_cpu_per_terminal_positive": round(validation_cpu / positives, 3)
@@ -283,7 +303,7 @@ def method_report(paths):
             return groups.setdefault(base + (ruleset, version_id), {
                 "program": base[0], "route": base[1], "model": base[2], "reasoning_effort": base[3], "ruleset": ruleset,
                 "version_id": version_id,
-                "run_records": set(), "experiments": 0, "experiment_classes": {}, "failed_executions": 0, "candidates": 0,
+                "run_records": set(), "experiments": 0, "experiment_classes": {}, "failed_executions": 0, "research_reports": 0, "candidates": 0,
                 **{column: 0 for column in OUTCOME_COLUMNS}, "identity_ids": set(),
                 "verifier_cpu_seconds": 0.0, "validation_cpu_seconds": 0.0,
                 "diagnostic_cpu_seconds": 0.0, "qualified_runs": 0, "revoked_runs": 0})
@@ -294,6 +314,9 @@ def method_report(paths):
             group["experiments"] += 1
             cls = experiment.get("classification") or "unclassified"
             group["experiment_classes"][cls] = group["experiment_classes"].get(cls, 0) + 1
+            if cls == "research_report":
+                group["research_reports"] += 1
+                continue
             if cls != "candidate_written":
                 group["failed_executions"] += 1
                 continue
@@ -337,14 +360,14 @@ def method_report(paths):
 
 
 def render_methods(rows):
-    columns = ["program", "route", "model", "reasoning_effort", "ruleset", "version_sha8", "runs", "experiments", "failed_executions", "candidates",
+    columns = ["program", "route", "model", "reasoning_effort", "ruleset", "version_sha8", "runs", "experiments", "failed_executions", "research_reports", "candidates",
                *OUTCOME_COLUMNS, "distinct_identities", "validation_cpu_seconds", "verifier_cpu_seconds", "diagnostic_cpu_seconds", "qualified_runs", "revoked_runs"]
     lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
     for row in rows:
         row = {**row, "version_sha8": row["version_id"][-64:][:8] if row.get("version_id") not in (None, "-") else "-"}
         lines.append("| " + " | ".join("-" if row.get(c) is None else str(row[c]) for c in columns) + " |")
     lines.append("")
-    lines.append("authority: none. One row per exact generated-method version (label plus version identity) joined from the worker ledgers; failed executions are typed experiment classes other than candidate_written; counterexamples are recorded bound DISPROVED outcomes classified by the worker's shared rule, never rejection prose. This report does not replay or grant a verdict. Validation CPU includes the Python parent and children, while verifier CPU retains its child-only meaning; diagnostic CPU measures recorded feedback work (current feedback reads original evidence; historical measurements may include re-verification). Qualified and revoked runs count the worker's operational availability records per run, not validity.")
+    lines.append("authority: none. One row per exact generated-method version (label plus version identity) joined from the worker ledgers; research_reports are returned untrusted analyses, neither category yield nor failed execution. Other non-candidate experiment classes count as failed_executions. Counterexamples are recorded bound DISPROVED outcomes classified by the worker's shared rule, never rejection prose. This report does not replay or grant a verdict. Validation CPU includes the Python parent and children, while verifier CPU retains its child-only meaning; diagnostic CPU measures recorded feedback work (current feedback reads original evidence; historical measurements may include re-verification). Qualified and revoked runs count the worker's operational availability records per run, not validity.")
     return "\n".join(lines)
 
 
@@ -353,7 +376,7 @@ def render(summary):
                "deterministic_candidates", "model_candidates", "proposal_occurrences", "proposal_failures",
                "deterministic_occurrences", "model_occurrences", "unattributed_occurrences", "validation_requests",
                "validation_denials", "terminal_positive", "verifier_rejections", "unresolved", "distinct_identities",
-               "validation_cpu_seconds", "validation_cpu_per_terminal_positive"]
+               "validation_cpu_seconds", "validation_cpu_per_terminal_positive", "matrix_comparisons", "matrix_comparison_cpu_seconds"]
     lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
     for row in summary["groups"]:
         lines.append("| " + " | ".join("-" if row.get(c) is None else str(row[c]) for c in columns) + " |")
@@ -363,7 +386,7 @@ def render(summary):
         lines.append("Unaccounted run: %s (%s). Attempts and cost are unknown, not zero." % (row["manifest"], row["reason"]))
     lines.append("authority: none. One row per method label (program, route, model, ruleset, effort, feedback-round count, configured tools); rows are not comparable across labels. Terminal positives are retained evidence of the evidence owner; distinct identities are distinct among the scanned runs only.")
     lines.append("Candidates have emitted artifacts; proposal occurrences also include recorded parameter/read failures. Missing or contradictory worker accounting is unknown, not zero; absent historical method labels remain unattributed.")
-    lines.append("Validation CPU includes worker and child processes for every allowed request, including retries and nonresults. Missing measurements stay unknown. The separate verifier_cpu fields retain the historical child-process-only diagnostic.")
+    lines.append("Candidate-validation CPU includes worker and child processes, including retries and nonresults. Selected fusion-comparison CPU is separate and charged once per pair attempt at run level, including certificate failure; pair outcomes do not create identity-terminal or novelty yield. Missing measurements stay unknown. The separate verifier_cpu fields retain the historical child-process-only diagnostic.")
     return "\n".join(lines)
 
 

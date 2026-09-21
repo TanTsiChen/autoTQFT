@@ -43,6 +43,178 @@ def _reject(raw: bytes) -> None:
     raise AssertionError("progress reader accepted a malformed event")
 
 
+def _native_event(ordinal: int, queue: int) -> bytes:
+    message = (
+        "Singular native protocol advanced by 50000 characters to %d total "
+        "since its last complete line; internal events since last report: "
+        "new_standard_basis_elements=3000, reductions_to_zero=15000, "
+        "postponed_reductions=0, hilbert_criteria=0; "
+        "latest leading-term degree=35; latest critical-pair queue=%d; "
+        "raw protocol tail: s(123)-s; enclosing worker stage: pentagon: "
+        "exact GB basis_start iteration=1 selected=16 basis=0 "
+        "remaining=5488 added=16 inputs=16 basis_engine=std" % (
+            ordinal * 50000, queue))
+    return _raw(
+        lane="category_persistent_proposer", context="focused-session",
+        phase="producer_worker", unit_kind="proposal_request",
+        unit_id="request-000001", unit_ordinal=1, unit_count=None,
+        state="PROGRESS", event_kind="WORKER_NATIVE_PROTOCOL_PROGRESS",
+        event_ordinal=ordinal, elapsed_nanoseconds=ordinal * 1800 * 10**9,
+        message=message) + b"\n"
+
+
+def _heartbeat() -> bytes:
+    return _raw(
+        unit_count=None, state="OBSERVED", event_kind="WORKER_RESPONSE_PENDING",
+        event_ordinal=1, elapsed_nanoseconds=1800 * 10**9,
+        message="worker response pending; no native observation") + b"\n"
+
+
+def _worker_stage(ordinal: int) -> bytes:
+    return _raw(
+        lane="category_persistent_proposer", context="focused-session",
+        phase="producer_worker", unit_kind="proposal_request",
+        unit_id="request-000001", unit_count=None, state="OBSERVED",
+        event_kind="WORKER_PROGRESS", event_ordinal=ordinal,
+        elapsed_nanoseconds=ordinal * 1800 * 10**9,
+        singular_exact_gb_stage=WATCH.SINGULAR_TELEMETRY.build_stage_event(
+            stage="scan_returned", iteration=2, selected=16,
+            basis_size=14601, remaining=5473,
+            details={"input_total": 5490, "resolved_count": 1})) + b"\n"
+
+
+def check_analysis() -> int:
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-singular-analysis-test-") as temporary:
+        first = os.path.join(temporary, "batch16.jsonl")
+        second = os.path.join(temporary, "batch8.jsonl")
+        raw = b"".join(
+            _native_event(index, 2_000_000 + index * 30_000)
+            for index in range(1, 14)) + _worker_stage(14)
+        for path in (first, second):
+            with open(path, "wb") as handle:
+                handle.write(raw)
+        heartbeat = os.path.join(temporary, "heartbeat-only.jsonl")
+        with open(heartbeat, "wb") as handle:
+            handle.write(_heartbeat())
+        calibration_path = os.path.join(temporary, "calibrations.jsonl")
+        calibration = {
+            "schema": "singular-terminal-runtime-calibration@v1-candidate",
+            "configuration_id": "exact-batch16-fixture",
+            "terminal_elapsed_nanoseconds": 30_000 * 10**9,
+            "terminal_observation": "NORMAL_RETURN_REOPENED",
+            "scientific_authority": False,
+            "execution_authority": False,
+            "resume_authority": False,
+            "standalone_authority": False,
+        }
+        with open(calibration_path, "wb") as handle:
+            handle.write(json.dumps(
+                calibration, ensure_ascii=False, sort_keys=True,
+                separators=(",", ":")).encode("utf-8") + b"\n")
+        observed = os.stat(first).st_mtime_ns + 10_000_000_000
+        analysis = WATCH.analyze_file(
+            first, now_nanoseconds=observed)
+        assert analysis["completion_fraction"] is None
+        assert analysis["eta_seconds"] is None
+        assert len(analysis["summaries"]) == 3
+        assert analysis["summaries"][1]["trend_state"] == "EXPANDING"
+        assert analysis["source_age_seconds"] == 10
+        assert analysis["source_stale_after_seconds"] == 4500
+        assert analysis["source_freshness"] == "FRESH"
+        assert analysis["process_liveness_inferred"] is False
+        assert analysis["analysis_state"] == "NATIVE_PROGRESS_OBSERVED"
+        assert analysis["native_observation_count"] == 13
+        assert analysis["latest_worker_stage"]["stage"]["stage"] == \
+            "scan_returned"
+        assert "position" not in analysis["latest_worker_stage"]
+        assert analysis["worker_advanced_since_native"] is True
+        heartbeat_now = os.stat(heartbeat).st_mtime_ns + 1_000_000_000
+        heartbeat_analysis = WATCH.analyze_file(
+            heartbeat, now_nanoseconds=heartbeat_now)
+        assert heartbeat_analysis["analysis_state"] == \
+            "NO_NATIVE_OBSERVATIONS"
+        assert heartbeat_analysis["source_event_count"] == 1
+        assert heartbeat_analysis["native_observation_count"] == 0
+        assert heartbeat_analysis["summaries"] == []
+        assert heartbeat_analysis["completion_fraction"] is None
+        assert heartbeat_analysis["eta_seconds"] is None
+        stale = WATCH.analyze_file(
+            first,
+            now_nanoseconds=(
+                os.stat(first).st_mtime_ns +
+                (analysis["source_stale_after_seconds"] + 1) * 10**9))
+        assert stale["source_freshness"] == (
+            "STALE_REQUIRES_EXTERNAL_LIVENESS_CHECK")
+
+        with open(first, "ab") as handle:
+            handle.write(b'{"incomplete":')
+        incomplete_now = os.stat(first).st_mtime_ns + 1_000_000_000
+        incomplete = WATCH.analyze_file(
+            first, now_nanoseconds=incomplete_now)
+        assert incomplete["source_incomplete_tail_ignored"] is True
+
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            assert WATCH.main(["--analyze",
+                "batch16=" + first, "batch8_mstd=" + second,
+                "heartbeat_only=" + heartbeat]) == 0
+        rendered = output.getvalue()
+        assert "native_state=EXPANDING" in rendered
+        assert "current_stage=scan_returned current_stage_iteration=2" in rendered
+        assert "native_stage=basis_start native_stage_iteration=1" in rendered
+        assert "worker_advanced_since_native=true" in rendered
+        assert "stale_after_seconds=4500" in rendered
+        assert "completion_fraction=unknown eta_seconds=unknown" in rendered
+        assert "strategy_winner=unknown" in rendered
+        assert "heartbeat_only native_state=NO_NATIVE_OBSERVATIONS" in rendered
+        assert "no_native_observation_inputs=heartbeat_only" in rendered
+        no_native_output = io.StringIO()
+        with contextlib.redirect_stdout(no_native_output):
+            assert WATCH.main(["--analyze",
+                "heartbeat_only=" + heartbeat]) == 0
+        assert "native_observation_inputs=none" in \
+            no_native_output.getvalue()
+
+        json_output = io.StringIO()
+        with contextlib.redirect_stdout(json_output):
+            assert WATCH.main(["--analyze",
+                "--json", "batch16=" + first,
+                "batch8_mstd=" + second,
+                "heartbeat_only=" + heartbeat,
+                "--configuration", "batch16=exact-batch16-fixture",
+                "--calibration", calibration_path]) == 0
+        report = json.loads(json_output.getvalue())
+        assert report["comparison"]["winner"] is None
+        assert report["standalone_authority"] is False
+        assert report["native_observation_inputs"] == [
+            "batch16", "batch8_mstd"]
+        assert report["no_native_observation_inputs"] == [
+            "heartbeat_only"]
+        assert report["analyses"]["heartbeat_only"]["analysis_state"] == \
+            "NO_NATIVE_OBSERVATIONS"
+        estimate = report["analyses"]["batch16"]["empirical_eta"]
+        assert estimate["estimate_kind"] == "HISTORICAL_RUNTIME_ONLY"
+        assert estimate["eta_seconds"] is None
+        assert estimate["confidence"] == "NONE"
+        assert estimate["matching_terminal_sample_count"] == 1
+        assert estimate["completion_fraction"] is None
+
+        link = os.path.join(temporary, "linked.jsonl")
+        os.symlink(first, link)
+        try:
+            WATCH.analyze_file(link)
+        except WATCH.OperationalProgressRejected:
+            pass
+        else:
+            raise AssertionError("Singular analysis followed an input symlink")
+
+    print(
+        "persisted_progress_analysis=PASS read_only=true windows=3 "
+        "partial_tail=ignored symlink=false winner=null authority=false")
+    return 0
+
+
 def main() -> int:
     raw = _raw()
     event = WATCH.parse_event(WATCH.PREFIX + raw + b"\n")
@@ -464,33 +636,8 @@ def main() -> int:
 
         singular_history = {}
         native_path = os.path.join(temporary, "native-progress.jsonl")
-        native_events = []
-        for ordinal in range(1, 7):
-            native_events.append(_raw(
-                lane="category_persistent_proposer",
-                context="focused-singular-session",
-                phase="producer_worker",
-                unit_kind="proposal_request",
-                unit_id="request-000001",
-                unit_ordinal=1,
-                unit_count=None,
-                state="PROGRESS",
-                event_kind="WORKER_NATIVE_PROTOCOL_PROGRESS",
-                event_ordinal=ordinal,
-                elapsed_nanoseconds=ordinal * 1800 * 10**9,
-                message=(
-                    "Singular native protocol advanced by 50000 characters "
-                    "to %d total since its last complete line; internal "
-                    "events since last report: "
-                    "new_standard_basis_elements=3000, "
-                    "reductions_to_zero=15000, postponed_reductions=0, "
-                    "hilbert_criteria=0; latest leading-term degree=35; "
-                    "latest critical-pair queue=%d; raw protocol tail: "
-                    "s(123)-s; enclosing worker stage: pentagon: exact GB "
-                    "basis_start iteration=1 selected=16 basis=0 "
-                    "remaining=5488 added=16 inputs=16 basis_engine=std" % (
-                        ordinal * 50000, 2_000_000 + ordinal * 30_000))) +
-                b"\n")
+        native_events = [
+            _native_event(i, 2_000_000 + i * 30_000) for i in range(1, 7)]
         with open(native_path, "wb") as handle:
             handle.write(b"".join(native_events))
         native_output = io.StringIO()
@@ -512,7 +659,7 @@ def main() -> int:
         assert "stale_after_seconds=4500" in native_output.getvalue()
         assert "freshness=FRESH" in native_output.getvalue()
         assert "process_liveness_inferred=false" in native_output.getvalue()
-        assert "completion_fraction=unknown eta=unknown" in \
+        assert "completion_fraction=unknown eta_seconds=unknown" in \
             native_output.getvalue()
 
         one_shot_trend = io.StringIO()
@@ -590,6 +737,77 @@ def main() -> int:
         os.symlink(outside, replaced)
         assert replaced_tail.read_complete_lines() == []
 
+
+        # Same-path replacement must not join pending bytes or trajectory data
+        # across files, regardless of whether the new file is shorter.
+        for content in (returned_raw + b"\n", (returned_raw + b"\n") * 3):
+            rotating = os.path.join(temporary, "rotating.log")
+            with open(rotating, "wb") as handle:
+                handle.write(raw[:split])
+            rotating_tail = WATCH._Tail(rotating)
+            assert rotating_tail.read_complete_lines() == []
+            replacement = rotating + ".next"
+            with open(replacement, "wb") as handle:
+                handle.write(content)
+            os.replace(replacement, rotating)
+            assert rotating_tail.read_complete_lines() == content.splitlines(keepends=True)
+            assert rotating_tail.generation == 1
+            assert rotating_tail.pending == b""
+        with open(rotating, "wb") as handle:
+            handle.write(b"x\n")
+        assert rotating_tail.read_complete_lines() == [b"x\n"]
+        assert rotating_tail.generation == 2
+
+        for old_content, new_content in ((raw+b"\n", raw+b"\n"),
+                                          (raw+b"\n", b"x\n")):
+            with open(rotating, "wb") as handle:
+                handle.write(old_content)
+            started_at_end = WATCH._Tail(rotating, start_at_end=True)
+            with open(replacement, "wb") as handle:
+                handle.write(new_content)
+            os.replace(replacement, rotating)
+            assert started_at_end.read_complete_lines() == [new_content]
+            assert started_at_end.generation == 1
+
+        rotating_history = {rotating: [json.loads(_native_event(1, 100))]}
+        finite_key = (rotating, "lane", "context", "phase", "kind", "id", 100)
+        finite_rotating = {finite_key: [json.loads(raw)]}
+        returned_rotating = {finite_key: {"old-id"}}
+        with open(replacement, "wb") as handle:
+            handle.write(returned_raw + b"\n")
+        os.replace(replacement, rotating)
+        with contextlib.redirect_stdout(io.StringIO()):
+            WATCH._render_new([rotating_tail], rotating_history,
+                              returned_rotating, finite_rotating)
+        assert rotating_history == {} and finite_rotating
+        assert finite_key not in finite_rotating
+        assert all("old-id" not in row for row in returned_rotating.values())
+
+        # A bounded read of the opened prefix accepts an active append without
+        # pretending that unseen bytes or the new partial tail were observed.
+        prefix_path = os.path.join(temporary, "active-prefix.log")
+        with open(prefix_path, "wb") as handle:
+            handle.write(raw + b"\n")
+        original_open = WATCH._open_progress
+
+        @contextlib.contextmanager
+        def append_after_open(path):
+            with original_open(path) as opened:
+                with open(path, "ab") as writer:
+                    writer.write(returned_raw + b"\n")
+                yield opened
+        WATCH._open_progress = append_after_open
+        try:
+            analysis = WATCH.analyze_file(prefix_path)
+            assert analysis["source_event_count"] == 1
+            assert analysis["source_byte_count"] == len(raw) + 1
+        finally:
+            WATCH._open_progress = original_open
+        assert WATCH.analyze_file(prefix_path)["source_event_count"] == 2
+        fifo = os.path.join(temporary, "not-a-log.fifo")
+        os.mkfifo(fifo)
+        assert WATCH._Tail(fifo).read_complete_lines() == []
+
         for arguments in (
                 ["--poll-seconds", "nan", path],
                 ["--poll-seconds", "inf", path],
@@ -628,6 +846,7 @@ def main() -> int:
                 raise AssertionError(
                     "progress reader accepted no file and no discovery root")
 
+    check_analysis()
     print(
         "watch_operational_progress_test=PASS canonical=true "
         "duplicate=false authority=false partial_tail=deferred "

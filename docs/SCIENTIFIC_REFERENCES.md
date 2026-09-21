@@ -273,8 +273,8 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), AMS (2015).
 - **Pin:** published first edition; inspected [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf).
 - **Locator:** Section 8.20, Definition 8.20.1, equation (8.73) and the centralizer paragraph on printed page 239.
-- **Repository role:** supplies double braiding as the exact centralizing condition and the centralizer of a full fusion subcategory as the objects centralizing all its objects. The scalar structural query supplies the complete pair relation; intersections select a full child for ordinary construction and verification.
-- **Applicability:** a separately verified complete braided fusion category, scalar multiplicity-free fusion channels and strict-unit conventions. Every supported channel is checked; scalar multiplication allows one unordered pair to cover both orientations. Independent ordered-channel arithmetic qualifies the relation. The query is conditional structural information, not a new validity proof, a modular/ribbon/physical-symmetry claim, or ambient search coverage.
+- **Repository role:** supplies double braiding as the exact centralizing condition and the centralizer of a full fusion subcategory as the objects centralizing all its objects. The shared scalar/matrix structural query supplies the complete pair relation. The existing scalar construction consumer uses intersections to select a full child for ordinary construction and verification; matrix diagnostics do not broaden that constructor.
+- **Applicability:** a separately verified complete braided fusion category in the declared strict-unit convention. Scalar multiplication permits an unordered pair check; matrices compare every entry of both ordered products with the identity, retaining original-basis counterexamples. Complete N/R coordinate accounting and commutative fusion multiplicities are checked before matrix arithmetic, without rescanning F; complete category validity remains a separate premise. Sparse multiplication omits zero terms, not predicates. Independent dense multiplication controls share the existing exact input codec; they are not independent category-verifier evidence. Unsupported selected-field arithmetic remains uncomputed. The query is conditional structure, not validity, ribbon/modular/physical-symmetry qualification or ambient coverage.
 
 ### `EGNO_full_fusion_subcategory@tensor_categories_2015_section_4_11`
 
@@ -283,6 +283,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Definition 4.11.1 and Corollary 4.11.4, printed page 80.
 - **Repository role:** motivates full subcategory selection by a set of simples containing the unit, duals and every tensor-product summand, with inherited associator and braiding.
 - **Applicability:** the constructor accepts only complete scalar N/F/R parents and explicitly checks the selected set and every child coordinate. The ordinary verifier still checks the complete child; no parent validity, physical symmetry action, ambient coverage or novelty follows from the citation. Completeness of generated-subring traversal uses the local monotone-closure argument, separately checked against exhaustive subsets.
+
+### `EGNO_graded_group_double@tensor_categories_2015_examples_8_5_4_8_5_6`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych and Victor Ostrik, [*Tensor Categories*, author-final edition](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Pin:** AMS first edition (2015), DOI [10.1090/surv/205](https://doi.org/10.1090/surv/205).
+- **Locator:** Examples 8.5.4 and 8.5.6, printed pages 207--208; equation (8.17).
+- **Repository role:** selected untwisted finite-group double constructions use conjugation-equivariant graded modules, conjugacy-class/centralizer representations, and braiding sending a homogeneous tensor to the grade action followed by exchange.
+- **Applicability:** explicit S3/A4 inputs over characteristic zero. Full group laws, grade covariance, character orthogonality, dimension sums, tensor splitting and all F/R coordinates are checked locally. The ordinary complete verifier remains mandatory. Construction lineage does not prove identity, novelty, a physical symmetry or a ribbon/TQFT interpretation. Matrix fusion metrics use the separately derived local inverse-transpose Gram identity, not a convention inferred from this source.
 
 ### `EGNO_based_ring_adjoint_universal_grading@tensor_categories_2015_section_3_6`
 
@@ -547,14 +555,6 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Remark 2.2(ii), Theorem 3.2, Proposition 3.4, and Theorem 3.5.
 - **Repository role:** records the unitary-`F` basis criterion, automatic unitarity of a braiding on a unitary fusion category, the ribbon torsor, and uniqueness of the unitary ribbon structure.
 - **Applicability:** these are theorem applications only after the exact parent metric, braiding, ribbon child, and positivity hypotheses are checked; they do not prove that an arbitrary supplied metric exists or is complete.
-
-### `Wetzler_Heule_Hunt_DRAT_trim@doi_10.1007_978-3-319-09284-3_31`
-
-- **Source:** Nathan Wetzler, Marijn J. H. Heule, and Warren A. Hunt, Jr., [*DRAT-trim: Efficient Checking and Trimming Using Expressive Clausal Proofs*](https://doi.org/10.1007/978-3-319-09284-3_31), in *Theory and Applications of Satisfiability Testing -- SAT 2014*, LNCS 8561, 422--429.
-- **Pin:** published SAT 2014 version, DOI 10.1007/978-3-319-09284-3_31.
-- **Locator:** Sections 2--3, especially Definition 1's AT/RUP condition and the zero-terminated lemma/deletion grammar ending in the empty clause.
-- **Repository role:** supplies the standard clausal RUP/DRUP proof semantics used to certify that the exact based-ring canonicalization challenge and complete-minimizer challenge are unsatisfiable.
-- **Applicability:** autoTQFT accepts only RUP additions and independently reconstructs the complete CNF from the fusion tensor and claimed candidate; it does not use RAT as a fallback. Solver output alone has no authority. Ignoring deletion instructions in the local replay remains sound here because every retained clause is an original clause or an already accepted RUP consequence; this local argument and the mathematical CNF binding are checked independently rather than inherited from the tool paper.
 
 ### `CruzFilipe_Heule_Hunt_Kaufmann_SchneiderKamp_LRAT@arxiv_1612_02353v1`
 

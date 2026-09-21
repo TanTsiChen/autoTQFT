@@ -4,7 +4,7 @@ INPUT -- not a dependency, not redistributed with this repo).
 AnyonWiki (https://anyonwiki.github.io) publishes, per small multiplicity-free fusion ring, a set
 of CSV files under `data/FusionRings/FR_<rank>_<...>/`.  We read them OURSELVES with this exact,
 mechanical parser -- never by eye and never by trusting a paraphrase -- so that the downstream
-cross-check (`db_crosscheck.py`) is a reproducible PROGRAM.  The corpus is sourced from the
+cross-check (`db_numeric_categories.run_corpus`) is a reproducible PROGRAM.  The corpus is sourced from the
 `ANYONWIKI_DIR` environment variable (a local git clone); we commit only our code and our OWN
 computed results, never their raw data (same redistribution caution as Kac; ADR 0006 / 0008).
 

@@ -153,8 +153,6 @@ Run the structural gates from the repository root:
 
 ```sh
 "$AUTOTQFT_PYTHON" -B scripts/source_lifecycle_inventory.py --check
-"$AUTOTQFT_PYTHON" -B scripts/development_gate_entry_inventory.py --check
-"$AUTOTQFT_PYTHON" -B scripts/validation_gate_policy.py --check
 ./scripts/prepush_suites.sh
 ```
 

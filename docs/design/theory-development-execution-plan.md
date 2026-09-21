@@ -27,34 +27,32 @@ coordinate = category | symmetry
 method     = deterministic | LLM | GAP | literature | human | other
 ```
 
-No method receives validity, identity, novelty, writer, or release authority.
+No proposal method receives validity, identity, novelty, trusted-result writer
+or release authority. Authorized experimental code edits are distinct from
+those authorities.
+The goal is whole-repository P1-A/P1-R closeout, with symmetry plus LLM category
+proposal and mathematical method research focused on nontrivial high-rank/
+multiplicity inputs. Completed scalar controls and individual case studies are
+not that goal. See the [case-study policy](agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
+for experimental code, backend and trusted-adoption boundaries.
 
 ## Dependency graph
 
 ```text
-stage-shaped live vertical (M0, closed)
+qualified existing constructors, exact kernels and retained controls
         |
-        +--> symmetry calibration (S1) --> source-blind stratum (S2)
-        |                                  --> non-pointed question audit
+        +--> complete generated/supplied matrix N/F(/R) consumer
+        |       --> authorized method research / selected exact backends
+        |       --> named structured scientific question
+        |       --> complete proof, scoped identity and actual receiving
         |
-        +--> scientific implementation audit --> contraction/kernel differential
-        |                                      (P1-R, concurrent)
-        |
-        +--> Z5 selected exact partition
-        |
-        +--> Z14 exact context qualification --> complete F / verifier cost
-        |
-        +--> qualified category constructions / selected experiments (C1)
-        |
-        +--> R4 generic exact-method research (parallel; feeds completion methods)
+        +--> whole-responsibility contraction and measured language cutovers
+                --> other-owner acceptance --> whole-repository P1-R closeout
 
-external raw assertions --> scoped exact checks --> proofs / counterexamples
-                                      |
-                                      +--> kernel/refactor controls
-
-Selected complete-record reproduction is separate from assertion checks.
-Full external-union closure and product activation remain later work;
-they do not gate S1, P1-R, Z5, or R4.
+Mathematical/performance studies accompany both branches.
+Bounded enumeration and source-native external checks support selected claims.
+Closed S1/S2, R4 and near-group results are controls, not automatic rerun jobs.
+Full external-union closure and product activation remain separate.
 ```
 
 Independent frozen computations may overlap these packages. Core development
@@ -156,18 +154,19 @@ probe; it does not repeat all historical benchmarks or add an audit framework.
 | Category completion, including generic R4 | Keep complete based-ring inputs and the exact solver/verifier boundary. All three frozen cohorts use one Python executor. Existing Presolve/Toric and independent Witness own unit normalization and elimination; do not add another solver or data format. | Use proved quotient-unit implications and reversible sparse elimination only after the complete inverse equations are present. Preserve the full ideal, multiplicity, every denominator, reverse reconstruction and persisted normalization semantics. Compose independent trace replay from the original input before counting a compressed quotient; preserve historical successful witness checks. Treat the selected slice proof and complete gauge-chart accounting as different obligations. Complete verified outputs alone do not prove coverage. Derived units never precede the relations that prove them. Method failure is not a negative category result. |
 | Verification | Keep the qualified scalar/matrix exact kernels and complete coordinate readers. One Python closed-object owner replaces both execution/evidence implementations; one native SpecIO owner replaces duplicate parsing, exact decoding, proposal serialization and finite progress. The public compact proof and full retained reader share exact plan/trace/kernel checks. | Complete byte/value, profile, observer-failure, downstream and historical controls qualify this boundary. A codec never infers completeness or validity, and a receipt must not contradict its referenced kernel. Further equation reduction needs a proof recovering every omitted predicate; until then keep the complete predicate loop. No blanket Julia-to-Python verifier rewrite. |
 | Identity / equivalence | Keep Python domain/lattice/envelope ownership and justified native exact invariant evaluation. Archive-survivor singleton and batch now use the live ScalarIdentity/SpecIO driver, preserving every occurrence and one internally constructed context per complete N group. Cyclic source-artifact, compilation and orbit consumers also avoid serialization-only Solve loading. Matrix GL equivalence actually calls the solver; keep it and independent C7 separate. | Qualify whole outputs, context reuse, atomic rejection and historical readers, not function-body hashes or repeated singleton launches. Reuse the cyclic theorem-scoped source normal form only with complete positive parent-F/metric premises. Arbitrary document reads retain full Python checks but do not require current source; live execution binding remains separate. General gauge, zero support, and multiplicity-bearing GL equivalence do not inherit the cyclic theorem. Preserve the closed selected Z5 partition's entire scope and explicitly labelled assurance. |
-| Retained evidence | One Python public result consumer, using existing content-addressed references and atomic files; v3 results reopen without reconstruction. Closed-object execution/receipt storage now has one owner. The supplied-source cyclic matrix assembly now joins full N/F, the shared proof and a Python Corollary-5 orbit; no unrestricted matrix GL identity follows. | Preserve the recorded request, every proposal artifact, complete spec, positive receipt and identity binding. Actual full old cohorts and matrix receipts reopen without processes or data changes. New execution still requires current implementation. Reopen is not fresh algebra, resume or a signature; historical results lacking bytes keep their explicit historical check. |
+| Retained evidence | One Python public result consumer, using existing content-addressed references and atomic files; v3 results reopen without reconstruction. Closed-object execution/receipt storage now has one owner. The supplied-source cyclic matrix assembly now joins full N/F, the shared proof and a Python Corollary-5 orbit; no unrestricted matrix GL identity follows. | Preserve the recorded request, every proposal artifact, complete spec, positive receipt and identity binding. Actual full old cohorts and matrix receipts reopen without processes or data changes. New execution still requires current implementation. Reopen is not fresh algebra, resume or a signature; historical v2 uses its producing Git revision, not reconstruction on current main. |
 | External coverage / downstream boundary | Keep authenticated external inputs, exact mappings and complete-category outputs separate. Scalar/A1 proposal and closed-object execution each have one implementation; continue with actual whole-consumer retirement and operational live-to-claim dependencies after complete consumer controls. | Mathematical canonicalization can reduce comparisons only after exact equivalence and complete occurrence accounting. External reproduction and novelty remain separate from trial-search validity. |
 | Realization / product | Review the protected integration work through its complete-category input and selected realization output contract before merging. No dynamic qualification of that work is claimed here. | Known verified categories can exercise one downstream consumer now. Any symmetry/block reduction must preserve the selected Hamiltonian/observable sector; discovery and a full rank census are not prerequisites. Product activation remains a separate decision. |
 
 The first delivery is the public result read boundary, before connecting an
 expensive constructor; its [qualification](../reports/public-retained-result-closure-2026-09-07.md)
-preserves the complete scientific body and historical v2 check. This prerequisite
+preserved the complete scientific body and then-supported historical v2 check. This prerequisite
 adds needed storage checks and does not close a physical-contraction wave.
 The current V4 consumer checks one outer completion and two formula evaluations:
 one fresh construction and one check of the supplied construction document.
 Current v3 recorded reads do not reconstruct the category or launch a backend;
-historical v2 keeps its separate missing-byte boundary. This is not the old
+historical v2 is now retired from current main and uses its producing Git
+revision, without changing its original data. This is not the old
 threefold outer-completion defect. Preserve arbitrary-input mathematical
 revalidation, and require an actual complete-consumer cost before selecting
 another cut here. Repeated call count alone is not a major bottleneck.
@@ -621,9 +620,9 @@ promoted into a checkpoint.
 
 ## C1 — broader category-coordinate development
 
-Use observations from R4 and symmetry work to improve category proposals and
-exact solving, without requiring generic R4 completion before an independently
-supported construction or experiment:
+This is supporting work for a named finite question, not the main high-rank
+discovery program. Use observations from R4 and structured construction to
+improve necessary candidate-local solving and explicit coverage methods:
 
 - apply proved algebraic structure before CAS invocation;
 - preserve complete intent/attempt/normal-return accounting;
@@ -648,8 +647,13 @@ the scientific question, weaken verification or hot-patch a running task.
 ## Performance rule
 
 Every optimization freezes a scientific projection before implementation.
-Acceptance requires exact output/accounting equality, focused mutations, and a
-measured benefit on the target workload. Observability is part of the
+Acceptance requires equivalent complete scientific output/accounting, focused
+mutations and a measured benefit on the target workload. A changed gauge or
+field needs exact transport, not an inappropriate byte-equality demand.
+Where the old largest-instance calculation is infeasible, qualify the reduction
+mathematically and through complete feasible positive/adverse controls; samples
+alone prove no general equivalence. Keep measured partial-stage improvements
+distinct from whole-instance results. Observability is part of the
 experiment: phase data should identify the bottleneck before a full expensive
 run is repeated.
 

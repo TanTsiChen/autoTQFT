@@ -1615,6 +1615,7 @@ end
 
 "Rebuild a serialized witness gauge into exact QQBar matrices."
 function witness_gauge_matrices(serialized, labels, Nd)
+    serialized isa AbstractDict || error("witness gauge is not a dictionary")
     gauge = Dict{NTuple{3,String},Any}()
     for (key, rows) in serialized
         parts = split(String(key), "|")
@@ -1623,6 +1624,9 @@ function witness_gauge_matrices(serialized, labels, Nd)
         space = NTuple{3,String}(String.(parts))
         n = get(Nd, space, 0)
         n > 0 || error("witness gauge names a zero fusion space")
+        rows isa AbstractVector && length(rows) == n &&
+            all(row -> row isa AbstractVector && length(row) == n, rows) ||
+            error("witness gauge has the wrong complete block shape")
         block = Nemo.zero_matrix(QQBAR, n, n)
         for row in 1:n, col in 1:n
             block[row, col] =
@@ -1665,6 +1669,7 @@ function _equivalent_result(A, B, sigma, gauge, profile,
                             braided, isomorphism_count;
                             witness_search_route)
     route_arithmetic = Dict(
+        "SUPPLIED_EXACT_WITNESS_REPLAY" => "EXACT_QQBAR",
         "DIRECT_EXACT_WITNESS_REPLAY" => "EXACT_QQBAR",
         "STRUCTURED_PERMUTATION_THEN_EXACT_WITNESS_REPLAY" =>
             "EXACT_QQBAR",
@@ -1705,6 +1710,37 @@ function _equivalent_result(A, B, sigma, gauge, profile,
             "arithmetic" => route_arithmetic[witness_search_route]))
 end
 
+"Check one supplied full gauge; a miss never starts a search or proves distinctness."
+function _supplied_witness_result(A, B, profile, witness; progress = nothing)
+    witness isa AbstractDict && Set(keys(witness)) == Set([
+        "target_side", "target_to_source_labels", "target_basis_gauge"]) ||
+        error("supplied witness fields are malformed")
+    side = witness["target_side"]
+    side in ("candidate", "reference") || error("supplied witness target is unknown")
+    target, source = side == "candidate" ? (A, B) : (B, A)
+    sigma = witness["target_to_source_labels"]
+    sigma isa AbstractDict && Set(keys(sigma)) == Set(target.labels) &&
+        Set(values(sigma)) == Set(source.labels) && length(sigma) == length(source.labels) ||
+        error("supplied witness map is not a complete bijection")
+    gauge = witness_gauge_matrices(witness["target_basis_gauge"], target.labels, target.fusion)
+    if side == "reference"
+        # The portable pair is unordered. Re-express a caller's reverse
+        # witness on its canonical target basis; do not silently reverse sigma.
+        sigma = Dict(value => key for (key, value) in sigma)
+        gauge = Dict(space => inv(gauge[Tuple(sigma[x] for x in space)])
+                     for (space, m) in A.fusion if m > 0)
+    end
+    _emit_progress(progress, "SUPPLIED_GAUGE_REPLAY", "PAIR",
+        "candidate-reference", 1, 1, "STARTED")
+    result = _equivalent_result(A, B, sigma, gauge, profile,
+        profile == "braided_fusion_category", nothing;
+        witness_search_route = "SUPPLIED_EXACT_WITNESS_REPLAY")
+    _emit_progress(progress, "SUPPLIED_GAUGE_REPLAY", "PAIR",
+        "candidate-reference", 1, 1, "RETURNED";
+        message = "outcome=" * result["outcome"] * " no_map_enumeration=true")
+    result
+end
+
 function _decide(
         candidate_path, reference_path, profile; progress = nothing)
     profile in ("fusion_category",
@@ -1740,7 +1776,10 @@ end
 function _decide_loaded(
         A::PairSide, B::PairSide, profile;
         progress = nothing,
+        supplied_witness = nothing,
         coefficient_home_constructor = CoefficientFields.coefficient_home)
+    supplied_witness === nothing || return _supplied_witness_result(
+        A, B, profile, supplied_witness; progress = progress)
     braided = profile == "braided_fusion_category"
 
     _emit_progress(
@@ -2001,6 +2040,7 @@ downstream pair proposition with a qualified non-default exact constructor.
 function _decide_proved_pair(
         candidate_path, reference_path, profile, parent_pair_path;
         progress = nothing,
+        supplied_witness = nothing,
         coefficient_home_constructor = CoefficientFields.coefficient_home)
     profile in ("fusion_category",
                 "braided_fusion_category") ||
@@ -2030,6 +2070,7 @@ function _decide_proved_pair(
         result = _decide_loaded(
             A, B, profile;
             progress = progress,
+            supplied_witness = supplied_witness,
             coefficient_home_constructor = coefficient_home_constructor)
         if !_subject_pair_unchanged(
                 candidate_path, reference_path, subjects) ||
@@ -2091,10 +2132,11 @@ and it grants no quotient, identity, admission, writer, or product authority.
 """
 function decide_proved_pair(
         candidate_path, reference_path, profile, parent_pair_path;
-        progress = nothing)
+        progress = nothing, supplied_witness = nothing)
     _decide_proved_pair(
         candidate_path, reference_path, profile, parent_pair_path;
         progress = progress,
+        supplied_witness = supplied_witness,
         coefficient_home_constructor = CoefficientFields.coefficient_home)
 end
 

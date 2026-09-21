@@ -1,4 +1,4 @@
-"""Focused controls for the presented-scalar passthrough family.
+"""Complete untrusted scalar/matrix N/F(/R) through existing stage owners.
 
 The family binds one complete scalar presentation emitted by an untrusted
 generated method.  These controls check the exact parameter contract, the
@@ -19,7 +19,7 @@ from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import finite_symmetry as RESULT
 from autotqft.search import candidate as CANDIDATE
-from autotqft.search import presented_scalar as PRESENTED
+from autotqft.search.presented import SCALAR as PRESENTED, FUSION, BRAIDED
 from autotqft.search.programs import validate as VALIDATE
 
 METHOD = {"method_id": "cyclic-pointed", "version_id": "method-version-sha256-" + "a" * 64,
@@ -53,7 +53,7 @@ def cyclic_trivial(n):
 def write_candidate(root, stem, parameter, ruleset="dsh-generated-method@v1:test"):
     (root / (stem + "-parameter.json")).write_bytes(CI.canonical_bytes(parameter))
     envelope = CANDIDATE.build_parameter_candidate(
-        os.fspath(root), stem + "-parameter.json", PRESENTED.PARAMETER_SCHEMA,
+        os.fspath(root), stem + "-parameter.json", parameter["schema"],
         "symmetry_coordinate", "untrusted_worker", ruleset)
     (root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
     return envelope
@@ -131,6 +131,68 @@ class PresentedScalarTest(unittest.TestCase):
             self.assertEqual(VALIDATE.stage_of(caught.exception), "verification")
             self.assertFalse((Path(tmp) / "wrong-output").exists())
 
+
+class PresentedMatrixTest(unittest.TestCase):
+    @staticmethod
+    def fusion_spec():
+        path = Path(__file__).resolve().parents[2] / "fixtures" / "a4_neargroup_classification_certificate.json"
+        return CI.loads_exact_json(path.read_text())["classes"][0]["representative_spec"]
+
+    def test_complete_profiles_and_exact_completion(self):
+        nf = self.fusion_spec()
+        self.assertGreater(max(row[3] for row in nf["N"]), 1)
+        self.assertEqual(nf["indexing"], "multiplicity@v2")
+        for constructor, spec in ((FUSION, nf), (BRAIDED, z2()), (FUSION, dict(z2(), R={}))):
+            with self.subTest(profile=constructor.PRESENTATION_PROFILE, indexing=spec["indexing"]), tempfile.TemporaryDirectory() as tmp:
+                parameter = constructor.build_parameter(METHOD, {}, spec)
+                envelope = write_candidate(Path(tmp), "input", parameter)
+                batch = COMPLETION.complete_candidate(CI.canonical_bytes(envelope), root=tmp)
+                subject, raw = batch.proposal(batch.proposal_ids[0])
+                self.assertEqual(raw, CI.canonical_bytes(spec))
+                self.assertEqual(subject["artifact_schema"], constructor.PRESENTATION_PROFILE)
+                self.assertEqual(batch.request["body"]["target_profile"],
+                                 "braided-fusion-category-validity@v1" if constructor.braided else "fusion-category-validity@v1")
+                self.assertEqual(batch.bundle["body"]["proposals"][0]["verification_state"], "NOT_YET_VERIFIED")
+        with self.assertRaises(ValueError):
+            BRAIDED.build_parameter(METHOD, {}, nf)  # Missing R never becomes complete N/F/R.
+        with self.assertRaises(ValueError):
+            FUSION.build_parameter(METHOD, {}, z2())  # No silently discarded braiding.
+        with self.assertRaises(ValueError):
+            PRESENTED.build_parameter(METHOD, {}, nf)  # Existing scalar scope stays scalar.
+        missing = CI.copy_exact(nf)
+        missing["F"].pop(next(iter(missing["F"])))
+        with self.assertRaises(ValueError):
+            FUSION.build_parameter(METHOD, {}, missing)
+        basis = {"simple_modules": [], "fusion_basis": {}}
+        parameter = FUSION.build_parameter(METHOD, {}, nf, splitting_basis=basis)
+        self.assertEqual(FUSION.validate_parameter(parameter), parameter)
+        self.assertEqual(parameter["body"]["splitting_basis"], basis)
+        self.assertEqual(FUSION.construct(parameter)["body"]["spec"], nf)
+        basis["fusion_basis"]["changed"] = True
+        self.assertNotEqual(parameter["body"]["splitting_basis"], basis)
+        with self.assertRaises(ValueError):
+            FUSION.build_parameter(METHOD, {}, nf, splitting_basis=[])
+        with self.assertRaises(ValueError):
+            BRAIDED.build_parameter(METHOD, {}, z2(), splitting_basis={})
+
+    def test_no_global_rank_ceiling_on_complete_profile(self):
+        spec = cyclic_trivial(17)
+        self.assertEqual(len(BRAIDED.build_parameter(METHOD, {}, spec)["body"]["spec"]["labels"]), 17)
+
+    def test_general_braided_scalar_terminal(self):
+        # The shared braided profile may use the already qualified scalar
+        # identity route when its actual coordinates are scalar.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            parameter = BRAIDED.build_parameter(METHOD, {}, z2(semion=True))
+            write_candidate(root, "input", parameter)
+            terminal = root / "terminal"
+            summary = RESULT.run_real("input-candidate.json", source_root=root,
+                                      output_directory=terminal)
+            self.assertEqual(summary["disposition"], "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
+            inspected = RESULT.inspect_retained_result(terminal)
+            self.assertEqual(inspected["complete_spec_raw"], CI.canonical_bytes(z2(semion=True)))
+            self.assertEqual(inspected["result"]["body"]["parameter_schema"], BRAIDED.PARAMETER_SCHEMA)
 
 if __name__ == "__main__":
     unittest.main()

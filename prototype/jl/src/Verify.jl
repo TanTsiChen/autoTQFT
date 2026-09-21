@@ -401,9 +401,13 @@ function _based_ring_domain_key(loaded)
     # and an explicitly supplied zero are the same exact N datum throughout
     # the verifier, so they must name the same reusable C1 domain.
     rows = [
-        (a, b, c, BigInt(get(Nd, (a, b, c), 0)))
+        (a, b, c, deepcopy(BigInt(get(Nd, (a, b, c), 0))))
         for a in labels for b in labels for c in labels]
-    (Tuple(labels), unit, Tuple(rows))
+    # Keep rank-dependent lengths out of the Julia type. Hashing/comparing a
+    # huge NTuple caused substantial compilation before any F equation ran.
+    # Own the vectors and mutable BigInts; later input mutation must not change
+    # a previously proved domain. Dict equality still compares the complete N.
+    (copy(labels), unit, rows)
 end
 
 function _certify_based_ring_domain_loaded(loaded)
@@ -547,11 +551,15 @@ const _EXACT_LITERAL_ZERO_TOKEN = 1
 const _EXACT_LITERAL_ONE_TOKEN = 2
 # Representation choice only; all equations and determinant fallback remain.
 const _MATRIX_COEFFICIENT_FIELD_MIN_DIMENSION = 16
+# A large number of small blocks can dominate just as much as one large block.
+# This is a measured arithmetic heuristic, not an equation or resource bound.
+const _MATRIX_COEFFICIENT_FIELD_MIN_PREDICATES = 1_000_000
 
 function _verify_fusion_category_v2_loaded(
         loaded,
         based_ring::Union{Nothing,_VerifiedBasedRingDomain} = nothing;
-        progress = nothing, coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome} = nothing)
+        progress = nothing, coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome} = nothing,
+        splitting_basis = nothing)
     isempty(loaded.unrecognised) ||
         return (:INPUT_INCOMPLETE,
                 "exact specification has $(length(loaded.unrecognised)) unrecognised symbols")
@@ -632,15 +640,177 @@ function _verify_fusion_category_v2_loaded(
         sum(BigInt(Nv(a,b,e)) * Nv(e,c,d) for e in labels) >=
             _MATRIX_COEFFICIENT_FIELD_MIN_DIMENSION
         for a in labels, b in labels, c in labels, d in labels)
-    if large || coefficient_home!==nothing
-        image = _matrix_coefficient_image(FM; progress=progress,coefficient_home=coefficient_home)
+    pentagon_count = _observed_exact_operation(progress, "MATRIX_PENTAGON_COUNT") do
+        _matrix_pentagon_equation_count(labels, Nv)
+    end
+    certificate = splitting_basis === nothing ? nothing :
+        _try_complete_splitting_basis(loaded, splitting_basis; progress=progress)
+    if certificate !== nothing || large || pentagon_count >= _MATRIX_COEFFICIENT_FIELD_MIN_PREDICATES || coefficient_home!==nothing
+        # The certificate image includes every F and splitting-map value. It
+        # has already discharged the same exact field/image obligations.
+        image = certificate === nothing ?
+            _matrix_coefficient_image(FM; progress=progress,coefficient_home=coefficient_home) : certificate.image
         mapped = Dict(key => Dict(index => image.values[value]
             for (index,value) in block) for (key,block) in FM)
         transported = merge(loaded, (data=(labels,unit,Nd,mapped,loaded.data[5]),))
         return _verify_matrix_equations(
-            transported, image.field, image.conjugates; progress=progress)
+            transported, image.field, image.conjugates; progress=progress,
+            pentagon_count=pentagon_count, splitting_certificate=certificate)
     end
-    _verify_matrix_equations(loaded, QQBAR, nothing; progress=progress)
+    _verify_matrix_equations(loaded, QQBAR, nothing; progress=progress, pentagon_count=pentagon_count)
+end
+
+struct _SplittingBasisRejected <: Exception
+    detail::String
+end
+
+"""Check a sufficient pentagon certificate, not a family or unitarity claim.
+
+Every binary splitting is a basis, and every supplied F is its exact triple
+change of basis. Both four-leaf pentagon paths then express the same basis
+change in ordinary vector spaces. Missing/false auxiliary premises select the
+generic route; they do not refute the category. The caller checks the original
+input, C1 and rigidity first, and still checks F invertibility and all R below.
+See docs/design/multiplicity.md#complete-splitting-basis-certificates.
+"""
+function _try_complete_splitting_basis(loaded, data; progress=nothing)
+    tracker = start_progress(progress,"COMPLETE_SPLITTING_BASIS",()->1)
+    result = try
+        _check_complete_splitting_basis(loaded,data;progress=progress)
+    catch error
+        if error isa _SplittingBasisRejected || error isa SpecificationInputError ||
+                error isa Exact.ExactInputError
+            fail_progress!(tracker,("certificate-rejected",);orientation="generic-pentagon-fallback")
+            return nothing
+        end
+        rethrow() # Backend/resource/implementation failures are not safe fallbacks.
+    end
+    advance_progress!(tracker,("all-premises",);triple_blocks=result.triple_blocks,
+        scalar_equalities=result.scalar_equalities)
+    finish_progress!(tracker)
+    result
+end
+
+function _check_complete_splitting_basis(loaded,data;progress=nothing)
+    labels,unit,N,F,_ = loaded.data
+    require(ok,detail) = ok || throw(_SplittingBasisRejected(detail))
+    require(data isa AbstractDict,"certificate object")
+    modules = get(data,"simple_modules",nothing)
+    require(modules isa AbstractVector && all(row isa AbstractDict &&
+        get(row,"label",nothing) isa String && haskey(row,"vector_space_dimension") for row in modules),
+        "dimension rows")
+    dims = Dict(row["label"]=>row["vector_space_dimension"] for row in modules)
+    require(length(dims)==length(modules) && Set(keys(dims))==Set(labels),"dimension domain")
+    require(all(d isa Integer && !(d isa Bool) && 0<d<=typemax(Int) for d in values(dims)) &&
+        dims[unit]==1,"positive integer dimensions")
+    dims = Dict(a=>Int(d) for (a,d) in dims)
+    basis = get(data,"fusion_basis",nothing)
+    require(basis isa AbstractDict && get(basis,"indexing",nothing) in
+        ("scalar@v1","multiplicity@v2"),"basis indexing")
+    rows = get(basis,"channels",nothing)
+    require(rows isa AbstractVector && all(row isa AbstractDict &&
+        get(row,"labels",nothing) isa AbstractVector && length(row["labels"])==3 &&
+        all(a isa String for a in row["labels"]) for row in rows),"channel rows")
+    channels = Dict(Tuple(row["labels"])=>row for row in rows)
+    require(length(channels)==length(rows) && Set(keys(channels))==
+        Set(key for (key,n) in N if n>0),"complete channel domain")
+    require(get(basis,"tensor_basis_order","left index first, right index fastest")==
+        "left index first, right index fastest","tensor convention")
+    convention="J_ab^c: V_c -> V_a tensor V_b; stored left tree i = sum_j right tree j * F[i,j]"
+    require(get(basis,"injection_convention",convention)==convention,"injection convention")
+    decoder = _ExactSpecValueDecoder()
+    decoded = Dict{Tuple{String,String,String},Any}()
+    for ((a,b,c),row) in channels
+        maps = basis["indexing"]=="scalar@v1" ? [get(row,"injection",nothing)] : get(row,"injections",nothing)
+        require(maps isa AbstractVector && length(maps)==N[(a,b,c)],"map multiplicity")
+        converted=[]
+        for raw in maps
+            require(raw isa AbstractVector && length(raw)==big(dims[a])*dims[b] &&
+                all(r isa AbstractVector && length(r)==dims[c] for r in raw),"map shape")
+            entries=Dict{Tuple{Int,Int},QQBarFieldElem}()
+            for i in eachindex(raw), j in eachindex(raw[i])
+                v=first(_decode_exact_spec_value_and_token!(decoder,raw[i][j]))
+                iszero(v) || (entries[(i,j)]=v)
+            end
+            push!(converted,entries)
+        end
+        decoded[(a,b,c)]=converted
+    end
+    alphabet = vcat([v for block in values(F) for v in values(block)],
+        [v for channel in values(decoded) for m in channel for v in values(m)])
+    image = _matrix_coefficient_image(Dict("all"=>Dict(enumerate(alphabet)));progress=progress)
+    K=image.field; Z=K(0); O=K(1)
+    maps=Dict(key=>[Dict(ij=>image.values[v] for (ij,v) in m) for m in channel]
+        for (key,channel) in decoded)
+    tracker=start_progress(progress,"BINARY_SPLITTINGS",()->length(labels)^2)
+    for a in labels,b in labels
+        dimension=big(dims[a])*dims[b]
+        require(sum(get(N,(a,b,c),0)*big(dims[c]) for c in labels)==dimension,
+            "binary dimension equality")
+        _observe_equation_progress_if_due!(tracker,(a,b);orientation="binary-basis-start",block_dimension=Int(dimension))
+        M=zero_matrix(K,Int(dimension),Int(dimension)); offset=0
+        for c in labels, m in get(maps,(a,b,c),())
+            for ((i,j),v) in m
+                M[i,offset+j]=v
+            end
+            offset+=dims[c]
+        end
+        require(!iszero(det(M)),"singular binary splitting")
+        require(!(unit in (a,b)) || M==identity_matrix(K,size(M,1)),"strict unit splitting")
+        advance_progress!(tracker,(a,b))
+    end
+    finish_progress!(tracker)
+    function tree(a,b,c,d,path,left)
+        e,alpha,beta=path
+        inner,outer = left ? (maps[(a,b,e)][alpha],maps[(e,c,d)][beta]) :
+            (maps[(b,c,e)][alpha],maps[(a,e,d)][beta])
+        grouped=Dict{Int,Vector{Tuple{Int,Int,typeof(Z)}}}()
+        for ((row,l),v) in outer
+            x,k = left ? (div(row-1,dims[c])+1,mod(row-1,dims[c])+1) :
+                (mod(row-1,dims[e])+1,div(row-1,dims[e])+1)
+            push!(get!(grouped,x,Tuple{Int,Int,typeof(Z)}[]),(k,l,v))
+        end
+        out=Dict{NTuple{4,Int},typeof(Z)}()
+        for ((row,x),v) in inner
+            width=left ? dims[b] : dims[c]
+            i,j=div(row-1,width)+1,mod(row-1,width)+1
+            for (k,l,w) in get(grouped,x,())
+                key=left ? (i,j,k,l) : (k,i,j,l)
+                out[key]=get(out,key,Z)+v*w
+            end
+        end
+        filter!(p->!iszero(last(p)),out)
+    end
+    blocks=0; equations=big(0)
+    tracker=start_progress(progress,"TRIPLE_TREE_EQUALITIES",()->length(labels)^4)
+    for a in labels,b in labels,c in labels,d in labels
+        left=[(e,alpha,beta) for e in labels for alpha in 1:get(N,(a,b,e),0) for beta in 1:get(N,(e,c,d),0)]
+        right=[(f,gamma,delta) for f in labels for gamma in 1:get(N,(b,c,f),0) for delta in 1:get(N,(a,f,d),0)]
+        require(length(left)==length(right),"triple multiplicity equality")
+        if !isempty(left)
+            _observe_equation_progress_if_due!(tracker,(a,b,c,d);orientation="triple-tree-start",block_dimension=length(left))
+            blocks+=1
+            R=[tree(a,b,c,d,path,false) for path in right]
+            for (i,(e,alpha,beta)) in enumerate(left)
+                L=tree(a,b,c,d,(e,alpha,beta),true)
+                total=Dict{NTuple{4,Int},typeof(Z)}()
+                for (j,(f,gamma,delta)) in enumerate(right)
+                    v=unit in (a,b,c) ? (i==j ? O : Z) :
+                        image.values[F[(a,b,c,d,e,f)][(alpha,beta,gamma,delta)]]
+                    iszero(v) && continue
+                    for (key,w) in R[j]
+                        total[key]=get(total,key,Z)+v*w
+                    end
+                end
+                filter!(p->!iszero(last(p)),total)
+                require(L==total,"triple tree equality "*join((a,b,c,d,e,string(alpha),string(beta)),"|"))
+                equations+=big(dims[a])*dims[b]*dims[c]*dims[d]
+            end
+        end
+        advance_progress!(tracker,(a,b,c,d))
+    end
+    finish_progress!(tracker)
+    (image=image,triple_blocks=blocks,scalar_equalities=equations,channels=length(channels))
 end
 
 """Re-establish a faithful exact image of every F coefficient and conjugate.
@@ -852,7 +1022,8 @@ end
 # A function barrier gives both exact representations the same fully typed
 # equation loops. The original loaded N and complete F coordinates are retained.
 function _verify_matrix_equations(
-        loaded, coefficient_field, conjugate_values; progress=nothing)
+        loaded, coefficient_field, conjugate_values; pentagon_count, progress=nothing,
+        splitting_certificate=nothing)
     labels,unit,Nd,FM,_=loaded.data
     Nv(a,b,c)=get(Nd,(a,b,c),0)
     Nc(a,b,c)=Nv(a,b,c)>0
@@ -925,14 +1096,17 @@ function _verify_matrix_equations(
             orientation="matrix-block",block_dimension=length(rows),stats()...)
     end
     finish_progress!(associator_progress;stats()...)
+    if splitting_certificate !== nothing
+        return (:PROVED,"all pentagon equations hold (multiplicity lane; complete splitting basis, " *
+            "$(splitting_certificate.triple_blocks) triple blocks, $(splitting_certificate.scalar_equalities) scalar equalities)")
+    end
     # pentagon with multiplicity contractions: for every block (a,b,c,d,e,f|g,k,l) and
     # every external index tuple (m1,m2,m3; n1,r1,r2),
     #   sum_{n2} [F^{fcd}_e]_{(g,m2,m3),(l,n1,n2)} [F^{abl}_e]_{(f,m1,n2),(k,r1,r2)}
     # = sum_{h,s1,s2,t1} [F^{abc}_g]_{(f,m1,m2),(h,s1,s2)} [F^{ahd}_e]_{(g,s2,m3),(k,t1,r2)}
     #                    [F^{bcd}_k]_{(h,s1,t1),(l,n1,r1)}
     pentagon_progress = start_progress(
-        progress, "MATRIX_PENTAGON",
-        () -> _matrix_pentagon_equation_count(labels, Nv))
+        progress, "MATRIX_PENTAGON", () -> pentagon_count)
     strict_unit_identities = 0
     # Index exact nonzero rows of the third RHS factor by its fixed column.
     # Canonical unit entries pass through the same checked accessor. This is

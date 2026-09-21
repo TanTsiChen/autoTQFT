@@ -33,6 +33,20 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
+Published main `909131bb` (PR #54 and PR #57) is locally received over theory
+`4a112dac`, preserving both histories. PR #54's dependent matrix-pair correction
+and the full recorded-proof reader are qualified together, including actual
+high-level C7 retention rather than lower-level replay alone. Complete affected
+consumers and G0/G1 pass; original rank-11/multiplicity-9 data and pre-migration
+proof bytes remain unchanged. PR #57's numerical test-only correction passes
+all 31 partial-study tests in 12.30 s, resolving the ten inherited expectation
+failures without changing numerical implementation or restoring estimate-based
+refusals. The earlier 109 shared controls, 36 DSH controls and original
+category/E2E reads retain their qualified PR #54 scope in the
+[receiving report](docs/reports/theory-progress-receiving-2026-09-20.md).
+Newer matrix research interfaces still require formal downstream acceptance;
+this local merge does not establish that acceptance or remote publication.
+
 Local merge `f17bfcf7` receives published main `4dd16688` (PR #53) over
 theory `8ff2e1d6`, preserving both histories. On that frozen combined source,
 302 affected Python controls pass with one optional PDF skip; all 18 DSH
@@ -75,22 +89,27 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The latest qualified census is **483 executable files /221,030 lines**.
+The latest qualified census is **483 executable files /221,301 lines**.
 The two pruned enumeration strategies now share recursion, leaf checks and
 progress, while the independent reference remains. All 466 rank-1--5 subtree
 outputs match; complete campaign/recovery/replay controls, unchanged reads of
 all 115 original rings and G0/G1 pass. The net cut is one file /183 lines,
 not whole P1-R. The subsequent qualified cyclic-covector/sparse-rank construction
 unit adds 91 executable lines, including its independent/adverse controls;
-this mathematical improvement is not a physical P1-R cut.
+this mathematical improvement is not a physical P1-R cut. Complete dependent
+proof reading and the received tests add a further 271 lines; no executable
+file is removed by that unit. Its architectural correction is not physical
+P1-R contraction.
 [Shared search qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#shared-pruned-ring-search--2026-09-20).
 
 The current matrix research path supports complete supplied/generated N/F
 and N/F/R, all multiplicity indices and exact zeroes, primary/dependent proof
 retention and actual local public/lattice reads. Complete validity remains
 separate from unresolved identity, distinct-category yield and physical
-interpretation. The shared F-parent join checks the full recorded primary
-kernel, not a positive receipt label alone, without rerunning C4.
+interpretation. The shared primary/dependent proof owner checks complete saved
+kernels and parent/batch bindings, not positive receipt labels alone, without
+rerunning C4 or comparing recorded implementations to today's source. The
+selected matrix pair reader uses that same boundary for dependent R endpoints.
 [Consumer and evidence qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-primary-and-dependent-evidence-ownership--2026-09-20).
 
 Experimental method execution uses one confined Python/selected-Julia owner.

@@ -33,7 +33,7 @@ def _reference(identity, raw, schema="complete-exact-nfr-presentation@v1"):
 
 
 def _positive_receipt(subject, suffix, profile, *, route="exact-scalar-closed-object@v1",
-                      outcome="PROVED"):
+                      outcome="PROVED", parent_receipt_ids=None):
     runtime = _reference(
         "runtime-" + suffix, b"runtime:" + suffix.encode("ascii"),
         "runtime-contract@v1")
@@ -86,7 +86,10 @@ def _positive_receipt(subject, suffix, profile, *, route="exact-scalar-closed-ob
     } for item in plan]
     if outcome != "PROVED":
         trace = [dict(trace[0], outcome=outcome)]
-    return RECEIPT.build_primary(
+    builder = (RECEIPT.build_primary if parent_receipt_ids is None else
+               RECEIPT.build_dependent_object_receipt)
+    dependencies = {} if parent_receipt_ids is None else dict(parent_receipt_ids=parent_receipt_ids)
+    return builder(
         subject=subject,
         proposition_profile=profile,
         verification_route_profile=route,
@@ -95,7 +98,7 @@ def _positive_receipt(subject, suffix, profile, *, route="exact-scalar-closed-ob
         component_closure=[component],
         predicate_plan=plan,
         execution_trace=trace,
-        outcome=outcome)
+        outcome=outcome, **dependencies)
 
 
 def _family(raw_a, raw_b, profile="braided-fusion-category-validity@v1", *,
@@ -300,6 +303,26 @@ def pair_contract_controls():
             fusion_resolved, "z3-presentation-a", "z3-presentation-b",
             "braided_fusion_category"),
         "fusion-only parents as braided parents")
+
+    dependent = [_positive_receipt(parent["body"]["subject"], "dependent-" + str(i),
+        resolved.member_proposition_profile, parent_receipt_ids=[_fusion_parents[i]["receipt_id"]])
+        for i, parent in enumerate(parents)]
+    for selected in (dependent, [parents[0], dependent[1]]):
+        members = [dict(subject_reference=p["body"]["subject"], receipt=p,
+            subject_bytes=resolved.subject_bytes(p["body"]["subject"]["artifact_id"]))
+            for p in selected]
+        scoped = RECEIPT.SuppliedParents(resolved.member_proposition_profile, members)
+        scoped_pair = EXECUTOR.build_exact_presentation_pair(scoped, *scoped.member_ids,
+            "braided_fusion_category")
+        assert EXECUTOR.loads_exact_presentation_pair(CI.canonical_bytes(scoped_pair)) == scoped_pair
+        assert [row["parent_receipt"] for row in scoped_pair["body"]["members"]] == [
+            RECEIPT.document_reference(p, primary_only=False) for p in selected]
+    rejects(lambda: RECEIPT.document_reference(dependent[0]), "dependent proof at a primary-only boundary")
+    unresolved = _positive_receipt(dependent[0]["body"]["subject"], "unresolved-child",
+        resolved.member_proposition_profile, outcome="UNRESOLVED",
+        parent_receipt_ids=[_fusion_parents[0]["receipt_id"]])
+    rejects(lambda: RECEIPT.SuppliedParents(resolved.member_proposition_profile,
+        [dict(members[0], receipt=unresolved), members[1]]), "unresolved dependent parent")
 
     print("presentation_pair_test: canonical frozen pair, profile-strength boundary, "
           "exact parent dependencies and no ambient-family authority passed")
@@ -522,6 +545,56 @@ def matrix_controls():
         "passed")
 
 
+def braided_parent_controls():
+    """Actual complete F -> dependent R proofs -> braided matrix C7 and replay."""
+    from autotqft.verification import local_batch as CHILD
+
+    fusion = dict(schema="spec@v3", indexing="multiplicity@v2", ring="Z2_BRAIDED_PAIR_CONTROL",
+        cat="z2-braided-pair-fusion", labels=["1", "s"], unit="1",
+        N=[["1", "1", "1", 1], ["1", "s", "s", 1], ["s", "1", "s", 1], ["s", "s", "1", 1]],
+        F={"s|s|s|s|1|1|1|1|1|1": {"rat": [1, 1]}}, R={}, unrecognised=[], multiplicity_free=True)
+    fusion_raw = CI.canonical_bytes(fusion)
+    parent = OBJECT.execute_closed_presentation(
+        _reference(fusion["cat"], fusion_raw, "complete-exact-nf-presentation@v1"),
+        fusion_raw, "fusion_category")
+    assert parent.receipt["body"]["outcome"] == "PROVED"
+    items = []
+    for name, sign in (("a", 1), ("b", 1), ("c", -1), ("bad", 2)):
+        child = dict(fusion, cat="z2-braided-pair-" + name,
+                     R={"s|s|1|1|1": {"rat": [sign, 1]}})
+        raw = CI.canonical_bytes(child)
+        items.append((_reference(child["cat"], raw), raw))
+    children = CHILD.execute_braided_child_batch(parent, items)
+    assert [p.receipt["body"]["outcome"] for p in children] == [
+        "PROVED", "PROVED", "PROVED", "DISPROVED"]
+    assert all(p.receipt["body"]["verifier_role"] == "dependent_exact" and
+        p.receipt["body"]["parent_receipt_ids"] == [parent.receipt["receipt_id"]] for p in children)
+    members = [dict(subject_reference=ref, subject_bytes=raw, receipt=p.receipt)
+               for (ref, raw), p in zip(items, children)]
+    profile = "braided-fusion-category-validity@v1"
+    rejects(lambda: RECEIPT.SuppliedParents(profile, members), "disproved braided parent")
+    resolved = RECEIPT.SuppliedParents(profile, members[:3])
+    for index, outcome in ((1, "EQUIVALENT"), (2, "DISTINCT")):
+        execution = EXECUTOR.execute_exact_matrix_presentation_pair(resolved,
+            items[0][0]["artifact_id"], items[index][0]["artifact_id"], "braided_fusion_category")
+        exercise_evidence_assembly(execution, resolved)
+        record, artifacts = execution
+        pair_raw, kernel_raw = (artifacts[record[key]["artifact_id"]] for key in ("pair", "kernel"))
+        pair = EXECUTOR.loads_exact_presentation_pair(pair_raw)
+        kernel = EXECUTOR.loads_pair_result_artifact(kernel_raw)
+        assert kernel["outcome"] == outcome
+        keys = [row["subject"]["artifact_id"] for row in pair["body"]["members"]]
+        parents = {key: proof.artifact_bytes(key) for proof in (parent, *children)
+                   for key in proof.artifact_ids}
+        retained, evidence = EXECUTOR.replay_matrix_pair_execution(execution, parents,
+            julia_bin=os.environ["JULIA_BIN"], julia_project=os.environ["JULIA_VERIFY_PROJECT"])
+        with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("retained pair ran a process")):
+            opened = EXECUTOR.read_matrix_pair_evidence(retained, evidence)
+        assert opened["result"]["outcome"] == opened["replay"]["replayed_pair_outcome"] == outcome
+    print("BRAIDED_DEPENDENT_PAIR_PASS complete_fusion=1 positive_children=3 disproved_children=1 "
+          "equivalent_pairs=1 distinct_pairs=1 persisted_replays=2", flush=True)
+
+
 
 
 def _actual_pair(parents, indexes):
@@ -742,6 +815,7 @@ def selected_partition_controls():
 def main():
     supplied_parent_controls()
     pair_contract_controls()
+    braided_parent_controls()
     matrix_controls()
 
 

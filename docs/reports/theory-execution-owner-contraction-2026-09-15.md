@@ -9372,3 +9372,64 @@ material whole-owner contraction. The known rank-11 study is closed, unique
 refinement/source mathematics remains necessary, newer receiving remains open,
 and all 33 retained prerelease tasks remain visible. Neither this unit nor its
 passed gates close the whole-repository goal.
+
+## Dependent matrix evidence and published-baseline receiving — 2026-09-20
+
+Source `4a112dac`, incoming `180d68cd`/`452b1b9a` and the corrected
+public-reader control are qualified together. The incoming pair-builder fix
+admits positive dependent R endpoints; the actual retained C7 reader exposed
+a second, primary-only full-proof lookup. The initial low-level replay test
+missed that defect. The final test exercises complete pair retention and its
+public no-subprocess reader, not manually stripped kernel metadata.
+
+`verification.closed_object` now owns primary and dependent proof validation,
+assembly and original-artifact reading. Batch owns execution. The reader joins
+the complete original NF parent, child kernel, implementation and native batch,
+reassembles the original receipt and preserves nonpositive outcomes. It never
+reruns C4, replaces missing proof with a receipt label or checks equality with
+today's source. Missing/contradictory parent, child and batch controls pass.
+The first ownership attempt failed the live-to-claim-scoped dependency check;
+moving the whole responsibility fixes it without relabelling the inventory.
+
+| Complete affected qualification | Elapsed seconds | Peak RSS bytes |
+| --- | ---: | ---: |
+| Original pre-migration proof read, subprocess/current-source lookup disabled | 0.27 | 99,008,512 |
+| Original rank-11/multiplicity-9 primary NF/NFR, dependent R, exact pair and retained read | 84.50 | 1,944,256,512 |
+| Standalone/persistent batch and adverse consumers | 124.31 | 1,608,908,800 |
+| Actual equivalent/distinct dependent pair and public retention | 184.68 | 2,067,415,040 |
+| Selected partition and retained evidence | 111.91 | 1,974,452,224 |
+| Actual scalar F/R attempt consumer | 66.03 | 2,212,708,352 |
+| Complete scalar coverage/quotient consumer | 36.02 | 1,356,988,416 |
+| Exact empty-R-domain consumer | 76.60 | 2,006,073,344 |
+| G0/G1, including all 18 method-loop controls | 943.01 | 2,736,013,312 |
+| Received PR #57 partial-study tests, all 31 | 12.30 | 162,430,976 |
+
+All pass. The original 623,998-byte category and the 2-receipt/70-artifact,
+2,450,284-byte pre-migration cohort remain unchanged. Same-code replay proves
+persistence, not independent mathematics. G0/G1 has zero swaps. PR #57 changes
+tests only and resolves the inherited numerical expectation failures; it does
+not reintroduce estimate-based scientific refusals.
+
+Local integration receives published `909131bb` (PR #54/#57), preserving both
+histories and the 2,981-event local first-parent ledger prefix. Three unique
+incoming notes are replayed through the writer; all 254 task identities and
+33 open states remain. Selecting the remote prefix first was rejected by the
+append-only commit guard; the corrected resolution obeys that guard. Original
+upstream creation records remain recoverable in the incoming Git parent.
+The retired standalone child suite stays retired because its relevant complete
+and adverse controls are already qualified in the batch owner.
+
+`WORK/theory-dependent-pair-receiving.4NwmvPNd` retains the necessary patches,
+small original-proof cohort, commands and success/failure logs, using the
+existing source/environment. Actual executed patches, not the frozen checkout's
+older HEAD alone, identify the source. Test staging self-cleans; all associated
+workers and their sole passive observers are closed. No new checkout, model
+call or completed DB rewrite occurs.
+
+Self-review: proof ownership is clearer and a real high-multiplicity consumer
+defect is fixed, but the executable delta over `ec539c9e` is **zero files /
+plus 271 lines** (151 own, 74 pair receiving/control, 46 numerical test
+receiving), yielding **483 files /221,301 lines**. This is not physical P1-R
+contraction, discovery or whole P1-A completion. Return to a material
+whole-responsibility replacement; formal receiving of newer matrix/generated-
+method/scoped-native interfaces and all retained prerelease tasks remain open.

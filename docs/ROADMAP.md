@@ -174,6 +174,7 @@ not material whole-repository closure and does not justify more launcher tuning.
 | 3: First substantive method question qualified; broader work open | The supplied Aff1(F11) augmentation-module question yields an unmodified model program, complete rank-11/multiplicity-9 N/F/R proof, actual local public/lattice reads and a complete braided gauge comparison to the strong explicit reference. Retain its approximately 600-second proposal cost and neutral full-path performance result; it is a known-category duplicate, not discovery. The subsequent trusted sparse-rank/cyclic-covector reduction is separately qualified against all affected consumers and the original complete presentation. | Do not repeat this exposed case or another family-size pilot as progress. The sparse-rank predicate supplies most of the measured construction gain; row evaluation requires its directly checked cyclic and intertwining premises. Next connect necessary selected matrix identity/receiving and continue material whole-owner contraction. A known-case capability result does not close general scientific usefulness, all P1-A or global novelty. |
 | Same unit | Mathematics, full-path performance and Python/native ownership. | Check all affected equations, embeddings and certificate premises. Compare equivalent complete scientific outputs, including justified basis transport, and total cost. Proof-backed qualification need not wait for an infeasible old algorithm to finish the largest input; a few matching samples are insufficient. Retain qualified fallback and independent checks. |
 | 4: Whole-repository contraction and integration | Continue whole-responsibility retain/replace/retire units beyond the immediate matrix path, coordinating numerical/full-chain ownership and actual acceptance. | Remove superseded source and exclusive plumbing/tests in the same unit, not unique mathematics. Meet the whole-repository ceilings and maintainable ownership without moving/compressing code to game counts. Neither a completed case study nor a theory-only cut closes this work. |
+| Incremental receiving, qualified | PR #54 receives theory `c08646a1` at `9980fae2`, plus independently checked main-slice/braided-child fixes `65f0455f`: 109 shared controls, complete evidence/worker checks, 36 DSH controls and original category/E2E reads pass. | Preserve the published ledger prefix and the 31 replayed theory notes. Record native G0/G1 and remote identity with publication; keep numerical implementation and test maintenance in separate PRs. |
 | Receiving, qualified | All five public S4/selected-product, optional group/modules, pagination and ordered-member scopes are accepted at `c5d8bdcf`, documented at `c369fde5`. | Preserve the twelve original inputs and actual receiving checks in the [owner report](reports/theory-progress-receiving-2026-09-20.md). Code/scripts/harness match the already received `f17bfcf7`; do not rerun constructors or a model to close this completed obligation. Qualify any later changed consumer at its actual scope. Publication and broader scientific usefulness remain separate. |
 | Final joint review | Qualify the supported scientific chain and whole-repository maintainability together. | Complete advertised profiles, affected original reads, useful public entrypoints, required receiving, physical P1-R ceilings and consistent current docs. Close temporary-material dependencies. Publication, API/product activation and DB admission remain separately authorized. |
 
@@ -192,7 +193,7 @@ mathematical-method question. Do not repeat the same known-family size test as
 a discovery/model comparison.
 Do not manufacture another small exposed model
 calibration or let a fixed-menu scalar profile stand in for this goal.
-The latest qualified physical gap is still 183 files /101,030 lines: preserving unique
+The latest qualified physical gap is still 183 files /101,301 lines: preserving unique
 mathematics is mandatory, and successive small fixture/protocol cuts are not a
 whole-repository completion strategy. Review complete owners and coordinate
 other-owner contraction while scientific work proceeds. Planning alone closes
@@ -212,10 +213,14 @@ the independent reference remain, while duplicate traversal/progress is gone.
 The cyclic-covector/sparse-rank construction study is also qualified: complete
 original output, independent/adverse controls, full proof/public read and
 G0/G1 pass. Retain the full cost breakdown, not just the faster constructor.
-Next receive the demonstrated dependent matrix-pair correction when its owner
-delivers it, and select a material whole-responsibility contraction. Neither
-these bounded mathematical controls nor
-another small metadata cut can stand in for whole-repository closeout.
+The dependent matrix-pair correction is now received with complete primary/
+dependent proof ownership and the actual high-level C7 reader. Published main
+`909131bb` is integrated locally with both histories; its numerical test-only
+correction also passes. Preserve these qualified consumers and move to a
+material whole-responsibility contraction. Neither these bounded mathematical
+controls nor another small metadata cut can stand in for whole-repository
+closeout. Newer matrix/generated-method interfaces still need the receiving
+owner's explicit acceptance; the baseline merge does not supply it.
 
 For the P1-A comparison, a complete witness may be an explicit exact table or
 a finite formula/program that expands every required N/F/R coordinate with no

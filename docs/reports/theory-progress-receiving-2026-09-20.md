@@ -1,5 +1,10 @@
 # Theory progress receiving — 2026-09-20
 
+Current PR #54 cutoff: theory `c08646a1`, received at `9980fae2`, with
+[review fixes received at `65f0455f`](#review-fix-receiving-at-65f0455f). The
+[incremental qualification](#incremental-receiving-through-c08646a1) follows
+the original delivery and its unchanged scientific limitations below.
+
 ## Scope and review boundary
 
 This is a theory progress delivery, based on published main `4dd16688`
@@ -120,3 +125,115 @@ isolated integration worktree, no copied scientific result tree, and temporary
 category-task staging is removed after each case. Local evidence is under
 `WORK/theory-progress-receiving-4zwqpxgu`; credentials and local configuration
 are excluded from the PR. Publication does not merge this PR or activate a DB.
+
+## Incremental receiving through c08646a1
+
+PR #54 additionally receives qualified theory `c08646a1` through merge
+`9980fae2`, preserving the original theory commits and the previously published
+`c369fde5` history. All code, scripts and DSH files match the qualified theory
+cutoff; merge resolution changes only current documentation and coordination.
+The active theory worktree and its later development remain outside this cutoff.
+
+The increment consolidates complete verification, scalar N/F and N/F/R
+identity, completion workers and covered-family quotient execution. The public
+main-slice F-domain route preserves complete point retention and separate
+coverage/quotient claims. Source-only external intake remains separate from
+numeric candidate interpretation. Complete-basis and direct-membership changes
+retain full ideals, exact witness extraction, qualified fallbacks and independent
+checks. The matrix changes discharge only checked strict-unit identities and
+replace dense hexagon channel maps with complete supported-channel contractions.
+They do not turn a failed execution into a mathematical negative, impose
+category enumeration on lattice research or supply physical TQFT interpretation.
+
+The theory-owner mathematical qualification covers ten complete hexagon
+presentations, 852 adverse comparisons and all 1,488 exact residuals, including
+1,142 nonzero residuals. The complete-path cost is effectively unchanged; this
+is implementation simplification, not a demonstrated general search speedup.
+See the [mathematical review](theory-execution-owner-contraction-2026-09-15.md#direct-matrix-hexagon-contractions--2026-09-20)
+for input scope, independent controls, costs and failure records.
+
+Receiving qualification runs on clean merge `9980fae2`, unchanged throughout:
+
+| Check | Result | Seconds |
+| --- | --- | ---: |
+| Original category receiving | 12 complete inputs; 156 original files /75,904,977 bytes unchanged; 13,732 complete pages; constructors and process creation forbidden. | 9.24 |
+| Shared Python consumers | All 109 category-input, lattice-program, category-handoff and selected-product controls pass. | 55.32 |
+| Complete evidence vertical | Two production complete-category paths; once-only completion, exact verification/identity, retention and reopen controls pass. | 3.81 |
+| Canonical verification worker | Complete one-shot and persistent scalar/matrix N/F/R, parent-bound R, original receipt reopening, adverse bindings and whole-operation failure controls pass. | 194.19 |
+| Original real-model E2E reopening | All 2,236 files /128,380,847 bytes unchanged; no new solve or native state load. | 1.55 |
+| TypeScript build | Pass. | 0.09 |
+| DSH runtime composition and authentication controls | All 36 controls pass, including 18 actual-runtime composition tests with a scripted model. | 63.67 |
+
+The historical E2E check reopens the original real-model episode. The runtime
+composition suite executes the actual DSH and worker interfaces with a scripted
+model. Neither is a new autonomous scientific study or evidence of new-category
+or new-phase discovery. The earlier ten numerical test-expectation failures
+remain the separate follow-up above; numerical production code is unchanged.
+
+The 2,933-event published PR ledger prefix is unchanged. The committed writer
+replays all 31 additional theory notes, preserving existing task identities and
+states. The receiving result is appended separately; no theory task or broader
+scientific goal is declared complete by this merge. The combined census is
+487 executable files /221,743 lines. Numerical/full-chain follow-ups stay visible
+in the checkpoint alongside the current theory backlog.
+
+This qualification reuses the existing receiving checkout and qualified
+Python/Julia/Node environments. Outputs are at
+`WORK/theory-progress-receiving-4zwqpxgu/increment-c08646a1`; the original-model
+reopening outputs use the `increment-c086-history` prefix in its parent work
+root. No credentials, local configuration or scientific run trees enter Git.
+The final publication commit changes documentation/coordination only relative
+to tested merge `9980fae2`; the native push hook checks G0/G1 at the actual
+publication head, with the remote identity and outcome recorded in PR #54.
+
+## Review-fix receiving at 65f0455f
+
+The numerical session supplied theory repair `65f0455f` on PR #54. This
+receiving review checks that exact clean head and retains its original commit.
+Its three-file scope contains one production dispatch addition and two
+test migrations/extensions; it includes no numerical implementation or old
+numerical-test update. The separate uncommitted theory refactor is not received.
+
+Both findings in the [review comment](https://github.com/TanTsiChen/autoTQFT/pull/54#issuecomment-5750948229)
+are resolved:
+
+- The public single-proposal verifier now dispatches main-slice F batches to
+  complete fusion verification, preserving the exact subject and refusing an
+  inappropriate parent execution.
+- The braided-child suite uses the canonical worker and campaign evidence
+  schema. Its injected worker failure retains visible stderr and produces no
+  successful result. Full parent-binding, C5 and evidence-reassembly controls
+  execute with the qualified exact runtime; no deleted wrapper is restored.
+
+| Receiving check | Result | Seconds |
+| --- | --- | ---: |
+| Main-slice public proposal chain | Fibonacci: two complete N/F presentations, single-proposal and batch verification, coverage and two-class quotient; wrong-parent control passes. | 91.34 |
+| Braided-child public executor | Positive parent consumption, complete N/F binding, C5-only verification, changed-F rejection, bad-R refutation, failed-worker progress and standalone/campaign evidence round-trips pass. | 36.62 |
+| Original category consumers | 12 complete inputs; 156 files /75,904,977 bytes and 13,732 pages unchanged; constructors and process creation forbidden. | 9.57 |
+| Shared Python consumers | All 109 controls pass. | 57.51 |
+| Original real-model E2E reopening | All 2,236 files /128,380,847 bytes unchanged; zero new solves or native state loads. | 1.54 |
+| TypeScript build | Pass. | 0.12 |
+| DSH composition and authentication controls | All 36 controls pass, including 18 actual-runtime composition tests with a scripted model. | 64.54 |
+
+Further review compares current callers with bindings removed by this PR
+across 315 Python files (139 modules with removed bindings); it finds no
+remaining imported or direct attribute references to those retired bindings.
+Manual review also checks the declared routes through request validation,
+archive reopening, single/batch verification and use of an archived F parent
+for R completion. No additional reproducible regression is identified within
+that reviewed scope. This static check is not a proof about every dynamic
+consumer or mathematical input.
+
+The earlier ten numerical memory-estimate test expectations remain a separate
+numerical follow-up. Passing these theory checks does not claim that the
+previous broader 317-test selection now passes. No new autonomous scientific
+model run, category novelty or phase conclusion follows from this receiving.
+
+The existing checkout and environments are reused. Scoped harnesses, complete
+logs and comparison summaries are retained at
+`WORK/theory-progress-receiving-4zwqpxgu/review-65f0455f`; historical-reopening
+outputs have the `review-65f0455f-history` prefix in its parent work root.
+All checks finish with a clean unchanged source. The compute and observer are
+closed. Final documentation/coordination changes preserve all executable bytes
+of `65f0455f`; the native publication gate and actual remote head are recorded
+with PR #54.

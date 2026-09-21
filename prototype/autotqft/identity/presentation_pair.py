@@ -161,7 +161,7 @@ def build_exact_presentation_pair(
         for key in sorted((left_artifact_id, right_artifact_id)):
             receipt = resolved_family.parent_receipt(key)
             rows.append(dict(subject=receipt["body"]["subject"],
-                parent_receipt=RECEIPT.document_reference(receipt),
+                parent_receipt=RECEIPT.document_reference(receipt, primary_only=False),
                 parent_receipt_id=receipt["receipt_id"]))
     except KeyError as exc:
         raise PairEquivalenceRejected("pair endpoint is not a supplied positive parent") from exc

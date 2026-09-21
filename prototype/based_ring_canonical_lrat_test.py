@@ -8,6 +8,7 @@ import json
 import os
 import subprocess
 import tempfile
+from unittest.mock import patch
 
 import jsonschema
 
@@ -218,13 +219,16 @@ def _write_certificate(path, document):
 
 def _build_and_replay_bundle(
         labels, unit, rows, directory, *, cadical, reference, schema):
-    certificate, generation = LRAT.build_certificate_bundle(
-        labels, unit, rows, directory, cadical_bin=cadical)
+    with patch.object(LRAT, "check_lrat_rup", wraps=LRAT.check_lrat_rup) as checked:
+        certificate, generation = LRAT.build_certificate_bundle(
+            labels, unit, rows, directory, cadical_bin=cadical)
+        assert checked.call_count == 2, "each construction proof is checked once"
     assert all(
         not report["solver_return_is_authority"]
         for report in generation.values())
-    assert LRAT.validate_certificate_bundle(
-        certificate, directory) == certificate
+    with patch.object(LRAT, "check_lrat_rup", wraps=LRAT.check_lrat_rup) as checked:
+        assert LRAT.validate_certificate_bundle(certificate, directory) == certificate
+        assert checked.call_count == 2, "external reads must replay both complete proofs"
     assert certificate["canonical_payload"] == SPINE.canonical_based_ring(
         labels, unit, rows)
     jsonschema.validate(certificate, schema)
@@ -382,6 +386,39 @@ def main():
         certificate, certificate_path, _generation = _build_and_replay_bundle(
             labels, unit, rows, temporary,
             cadical=cadical, reference=reference, schema=schema)
+
+        # A producer's success status is not proof. Reuse the original small
+        # proofs to attack both the just-written and an earlier artifact after
+        # the second call; all checking must occur after producers have exited.
+        for changed_file in ("lex-minimality.cnf", "minimizer-completeness.cnf",
+                             "lex-minimality.lrat", "minimizer-completeness.lrat", None):
+            mutable_labels, mutable_rows = copy.deepcopy((labels, rows))
+            calls = []
+            with tempfile.TemporaryDirectory() as altered:
+                def producer(_binary, cnf_path, proof_path, **_kwargs):
+                    calls.append(cnf_path)
+                    with open(os.path.join(temporary, os.path.basename(proof_path)), "rb") as source, \
+                            open(proof_path, "xb") as target:
+                        target.write(source.read())
+                    if len(calls) == 2:
+                        mutable_labels[0] = "caller-changed"
+                        mutable_rows[0][3] += 1
+                        if changed_file:
+                            with open(os.path.join(altered, changed_file), "ab") as target:
+                                target.write(b"1 0\n")
+                    return {"solver_return_is_authority": False}
+
+                with patch.object(LRAT, "run_cadical_lrat", side_effect=producer):
+                    try:
+                        result, _ = LRAT.build_certificate_bundle(
+                            mutable_labels, unit, mutable_rows, altered, cadical_bin=cadical)
+                    except LRAT.LratEvidenceRejected:
+                        assert changed_file is not None
+                    else:
+                        assert changed_file is None, "mutated producer output was accepted"
+                        assert CI.canonical_bytes(result) == CI.canonical_bytes(certificate)
+                        assert LRAT.validate_certificate_bundle(result, altered) == certificate
+                assert len(calls) == 2
 
         def expect_bundle_rejected(document, directory=temporary):
             try:

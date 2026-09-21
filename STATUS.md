@@ -75,8 +75,8 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **484 executable files /221,080 lines**.
-The proposal-v1 DRUP execution chain is retired: its producers, envelope,
+The current census is **484 executable files /221,126 lines**.
+The proposal-v1 DRUP execution chain is retired at `fb993c3b`: its producers, envelope,
 Python/Julia naive and watched checkers, native driver and exclusive controls
 are replaced by the already-qualified current LRAT evidence path. This removes
 1 executable file and 1,967 executable lines without changing the shared
@@ -86,6 +86,15 @@ LRAT bundles reopen through both independent implementations. Strengthened
 semantic negative controls pass. Combined G0/G1 passes in 790.96 s, with
 2,728,509,440 B peak RSS and zero swaps. This closes the obsolete proof-chain
 unit, not whole-repository P1-R. See the [canonical proof retirement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#obsolete-drup-proof-chain-retirement--2026-09-20).
+
+The following bounded performance fix checks each newly constructed LRAT proof
+once instead of twice. Both untrusted producer calls finish before all written
+CNFs and full proofs are checked; external readers remain complete independent
+operations. Six original bundles are byte-identical, replay calls fall from
+24 to 12, and strengthened complete/adverse/native/reference controls pass in
+84.70 s. The 46-line increase is a correctness-tested runtime improvement,
+not physical contraction or evidence of high-rank speedup. See the
+[single-pass result](docs/reports/theory-execution-owner-contraction-2026-09-15.md#single-construction-proof-pass--2026-09-20).
 
 The matrix-comparison unit at `20a1e5a5` adds 297 executable lines and no files;
 it advances P1-A but is not physical P1-R contraction. The method worker now

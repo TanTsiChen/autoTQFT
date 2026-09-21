@@ -192,7 +192,7 @@ mathematical-method question. Do not repeat the same known-family size test as
 a discovery/model comparison.
 Do not manufacture another small exposed model
 calibration or let a fixed-menu scalar profile stand in for this goal.
-The current physical gap is still 184 files /101,080 lines: preserving unique
+The current physical gap is still 184 files /101,126 lines: preserving unique
 mathematics is mandatory, and successive small fixture/protocol cuts are not a
 whole-repository completion strategy. Review complete owners and coordinate
 other-owner contraction while scientific work proceeds. Planning alone closes

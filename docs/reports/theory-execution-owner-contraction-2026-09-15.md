@@ -9188,3 +9188,33 @@ open: read-only inspection of receiving `69018f8d` confirms its PR #54 cutoff
 predates them. Continue whole-owner contraction and necessary P1-A consumer
 work; neither this retirement nor another exposed model/size pilot closes the
 joint goal or any broader prerelease obligation.
+
+## Single construction proof pass — 2026-09-20
+
+Baseline `fb993c3b`. The current LRAT builder previously checked each of its two
+proofs and immediately repeated both full replays through the external bundle
+reader. Six complete controls confirm 24 replays. The builder now retains its
+validated input before tools execute, finishes both untrusted producer calls,
+then checks actual CNF bytes and fully replays each proof once. Checking after
+both calls prevents the second producer from changing an earlier artifact
+after its check. Existing payload/witness checks, both complete UNSAT claims,
+external Python reconstruction/replay, independent Julia and Lrat-Trim remain.
+There is no public skip-check mode, cache, new envelope or current-code lock.
+
+The six original certificates and all 24 CNF/proof files are byte-identical.
+Construction replay calls fall to 12. Small complete construction time is
+0.099967 s before and 0.067480 s after; this single tiny paired observation
+does not establish a large-input speedup ratio. Complete current controls,
+native/reference checks, mutated earlier/current producer artifacts, caller
+mutation and solver-poisoned original Python/Julia reads pass in **84.70 s**,
+peak RSS **888,782,848 B**, zero swaps. Original evidence remains unchanged.
+The 230-ring differential and G0/G1 were not repeated for this isolated
+claim-scoped builder change; the preceding combined gate belongs to `fb993c3b`.
+
+Evidence remains in `WORK/theory-canonical-proof.N7GWkw`, including patch03,
+paired cost records and the single-pass log. The reused frozen source is idle
+after qualification; compute and observer are closed. Temporary generated
+proofs self-cleaned. Census: **484 files /221,126 lines**; the additional 46
+lines are retained correctness controls and a safe two-phase construction,
+not a P1-R line cut. Self-review returns allocation to the demonstrated
+matrix-method reuse gap and whole-owner contraction, not a larger SAT study.

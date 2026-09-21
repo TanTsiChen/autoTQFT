@@ -1,6 +1,6 @@
 ---
 name: program-method-development
-description: How to develop, execute, diagnose, revise, qualify and reuse a generated construction method with the autotqft_method_development_* tools. Load when the session's program is method-development or free-exploration.
+description: Develop and test generated category constructions or scoped research calculations with the autotqft_method_development_* tools. Load when the session's program is method-development or free-exploration.
 ---
 
 # Program method-development
@@ -22,22 +22,31 @@ correctness of your method, or release.
    `rationale`. The statement declares the subject, every
    assumption, the theorem dependencies, the input domain (a JSON Schema for
    the input object plus prose), an explicit `output_profile` from `describe`, the
-   intended benefit and `max_rank`. The source must define
-   `construct(parameters)` returning one complete `spec@v3` presentation. It
+   intended benefit and, for category output, `max_rank`. The source defines
+   `construct(parameters)` returning the declared JSON object. Category output
+   is one complete `spec@v3` presentation. It
    may import `autotqft_method_kit` (`rational`, `integer`, `root_of_unity`,
    `fkey`, `rkey`, `coordinate_universe`, `presentation`). Version 1 is
    frozen; nothing is executed yet.
    `complete-exact-nf-presentation@v1` accepts complete N/F with R empty;
    `complete-exact-nfr-presentation@v1` requires complete N/F/R. Both accept
    scalar or multiplicity matrix indexing. The existing `scalar-N/F/R`
-   profile remains scalar-only with its rank-16 operational ceiling. Every
-   profile must satisfy the method's declared `max_rank`, output-byte and
+   profile remains scalar-only with its rank-16 operational ceiling. Category
+   profiles satisfy the method's declared `max_rank`, output-byte and
    exact-literal limits. Emit matrix dicts directly: the kit's presentation
    and coordinate helpers remain scalar. Read `describe.conventions.matrix_keys`
    for multiplicity indices, including zero entries and implicit unit blocks.
+   A complete matrix method may supply `{spec: ..., splitting_basis: ...}`
+   in the same output; read `describe.conventions.splitting_basis`. Exact
+   binary splittings and every triple equality must pass the verifier.
+   False premises fall back to full pentagons, never waive other predicates.
+   For an independent analysis, choose `untrusted-research-report`, omit
+   `max_rank` and return a bounded JSON object (finite numbers allowed).
+   Do not manufacture a category to carry a report. Report claims remain
+   untrusted; they cannot grant category validity or method qualification.
    `describe.execution_grant` is fixed by the launch, not by your method.
-   Julia source must define `construct(parameters)` returning a JSON-serializable
-   complete spec; `JSON` and the selected installed exact packages are readable.
+   Julia uses the same declared JSON output; `JSON` and the selected installed
+   exact packages are readable.
    There is no Julia helper kit. This is a native execution choice, not
    permission for a Python program to spawn a child or access the host checkout.
    Source replacement in `revise_method` can change language only when both
@@ -49,8 +58,9 @@ correctness of your method, or release.
    tool-level resource or backend grant overrides. Emit meaningful JSON progress
    lines on stderr around expensive operations and inside long loops. The worker
    exposes them without interpreting a percentage or mathematical verdict.
-   A complete emitted presentation becomes a candidate; every other
-   end is a typed experiment class: `unsupported_input`, `invalid_output`
+   A complete emitted presentation becomes a candidate; an analysis returns
+   `research_report` with metadata, no candidate. Other ends are typed
+   experiment classes: `unsupported_input`, `invalid_output`
    (with the missing or unexpected F/R keys, or a null or malformed output),
    `unsupported_output`, `implementation_failure` (with a bounded stderr
    tail), `resource_stop`, `execution_unavailable`, `ingestion_failure`.
@@ -94,6 +104,12 @@ correctness of your method, or release.
    every candidate's validation outcome, identity and in-run duplicate
    status, and for a counterexample the first failing pentagon or hexagon
    equation with its residue (diagnostic only).
+   For research output, add `report_reference` from the experiment metadata
+   to read that one report. Default feedback does not load all report bodies.
+   `report.untrusted` stays true even if its data claim a proof; unreadable
+   reports are unavailable, never mathematical counterexamples. Revision and
+   further in-run calculations use the same loop. Category qualification and
+   qualified cross-session reuse below do not apply to report-only methods.
    For a finite matrix comparison question, optionally include
    `selected_partition: {candidate_record_ids: [...], categorical_profile: ...}`.
    Select distinct candidate IDs from this method/version, each with its original
@@ -143,13 +159,13 @@ resources; the earlier session's grant is never inherited by reuse.
 
 ## Rules
 
-- Emit exactly the declared complete F or F/R coordinate universe: unit legs and forbidden
+- For category output, emit exactly the declared complete F or F/R coordinate universe: unit legs and forbidden
   channels are implicit and must not be listed; every other allowed
   coordinate must be listed, including matrix zero entries. Unit matrix
   blocks are Kronecker identities, not all-ones matrices. The common intake
   checks completeness without solving for missing data; the scalar kit
   checks its narrower scalar universe.
-- Use canonical exact literals only; `root_of_unity(order, exponent)` and
+- For category data and proposed splittings, use canonical exact literals; `root_of_unity(order, exponent)` and
   `rational(p, q)` produce them. Literals are bounded (see `describe`):
   polynomial degree and integer width; an output outside the bounds, or one
   carrying a local filesystem path, is `invalid_output`.

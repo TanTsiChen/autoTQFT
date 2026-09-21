@@ -330,6 +330,10 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             _refused(self, worker, "propose_method", {"name": "finite-symmetry", "statement": STATEMENT, "python_source": SOURCE_OK, "rationale": "r"}, "invalid_request")
             bad_statement = dict(STATEMENT, output_profile="matrix-N/F")
             _refused(self, worker, "propose_method", {"name": "m", "statement": bad_statement, "python_source": SOURCE_OK, "rationale": "r"}, "invalid_request")
+            for bad in ({k: v for k, v in STATEMENT.items() if k != "max_rank"},
+                        dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)):
+                self.assertIn("max_rank", _refused(self, worker, "propose_method", {
+                    "name": "report", "statement": bad, "python_source": SOURCE_OK, "rationale": "r"}, "invalid_request"))
             # The input schema is a bounded subset: no references, no regular
             # expressions, no composition, an object root, bounded depth.
             for schema, fragment in (
@@ -483,6 +487,86 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
     def tearDownClass(cls):
         if cls._double is not None:
             cls._double.stop()
+
+    def test_bounded_research_report_without_category_carrier(self):
+        """A real high-multiplicity cost calculation returns analysis, not a proof."""
+        from autotqft.verification.coordinates import F
+        n = 10  # Rep(Aff1(F11)): ten invertibles and one dimension-ten object.
+        labels = [str(a) for a in range(n)] + ["X"]
+        fusion = [[str(a), str(b), str((a+b) % n), 1] for a in range(n) for b in range(n)]
+        fusion += [[str(a), "X", "X", 1] for a in range(n)] + [["X", str(a), "X", 1] for a in range(n)]
+        fusion += [["X", "X", str(a), 1] for a in range(n)] + [["X", "X", "X", n-1]]
+        inputs = {"labels": labels, "N": fusion, "unit": "0"}
+        statement = dict(STATEMENT, subject="Count the full associator workload of one supplied fusion tensor",
+                         assumptions=["The supplied fusion tensor is the selected input, not a proved category."],
+                         theorem_dependencies=[], output_profile=VERBS.REPORT_PROFILE,
+                         input_domain={"description": "one fusion tensor", "parameter_schema": {"type": "object"}},
+                         intended_benefit="Inspect multiplicity costs before choosing a completion or proof method.")
+        statement.pop("max_rank")
+        source = '''from itertools import product
+import time
+def construct(p):
+    started = time.perf_counter()
+    labels, unit = p['labels'], p['unit']
+    N = {(a,b,c): m for a,b,c,m in p['N']}
+    entries, mismatches = 0, 0
+    for a,b,c,d in product(labels, repeat=4):
+        left = sum(N.get((a,b,e),0)*N.get((e,c,d),0) for e in labels)
+        right = sum(N.get((b,c,f),0)*N.get((a,f,d),0) for f in labels)
+        mismatches += (left != right)
+        if unit not in (a,b,c): entries += left*right
+    return {'rank':len(labels), 'multiplicity':max(N.values()), 'F_coordinates':entries,
+            'dimension_mismatches':mismatches, 'seconds':time.perf_counter()-started,
+            'claimed_verdict':'PROVED'}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = WORKER.Worker(tmp, PROGRAM)
+            _propose(worker, source, name="workload", statement=statement)
+            with patch.object(BRIDGE, "run_real", side_effect=AssertionError("a report must not enter category validation")):
+                run = _call(worker, "run_method", {"name": "workload", "slots": 1, "parameters": [inputs]})
+                row, = run["experiments"]
+                self.assertEqual((row["classification"], run["candidates"], run["slots_charged"]), ("research_report", [], 1))
+                self.assertNotIn("report", row)
+                self.assertFalse((Path(tmp) / row["path"] / "spec.json").exists())
+                feedback = _call(worker, "feedback", {"name": "workload"})
+                self.assertEqual(feedback["counts"], {"research_report": 1})
+                self.assertNotIn("report", feedback["experiments"][0])
+                request = {"name": "workload", "report_reference": row["reference"]}
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("a report read must not run a process")):
+                    report = _call(worker, "feedback", request)["experiments"][0]["report"]
+                self.assertEqual((report["status"], report["untrusted"]), ("available", True))
+                data = report["data"]
+                self.assertEqual((data["rank"], data["multiplicity"], data["dimension_mismatches"]), (11, 9, 0))
+                coordinates = F._coordinate_universe(({"basis_labels": labels}, {(a,b,c):m for a,b,c,m in fusion}))
+                self.assertEqual(data["F_coordinates"], sum("0" not in key[:3] for key in coordinates))
+                self.assertGreater(data["seconds"], 0)
+                self.assertEqual(data["claimed_verdict"], "PROVED")  # Still untrusted; no promoted field.
+                self.assertEqual(worker.ledger["validations"], [])
+                self.assertIn("no candidate", _refused(self, worker, "qualify_method", {"name": "workload"}, "invalid_request"))
+                _refused(self, worker, "feedback", dict(request, report_reference="v0001/0099"), "invalid_request")
+                path = Path(tmp) / row["path"] / "report.json"
+                original = path.read_bytes()
+                for bad in (b'{"number": NaN}', b'{"same":1,"same":2}', b'x'*(len(original)+1),
+                            json.dumps({"path": os.path.expanduser("~")}).encode()):
+                    path.write_bytes(bad)
+                    self.assertEqual(_call(worker, "feedback", request)["experiments"][0]["report"]["status"], "unavailable")
+                path.write_bytes(original)
+                # Failed/oversized analysis is an execution or intake nonresult,
+                # never a mathematical counterexample or a hidden candidate.
+                for name, result in (("null-report", "None"), ("nan-report", "{'x': float('nan')}"),
+                                     ("private-report", "{'x': p['path']}")):
+                    _propose(worker, "def construct(p):\n    return " + result, name=name, statement=statement)
+                    attempt = _call(worker, "run_method", {"name": name, "slots": 1,
+                        "parameters": [{"path": os.path.expanduser("~")} ]})
+                    self.assertEqual(attempt["experiments"][0]["classification"], "invalid_output")
+                    self.assertEqual(attempt["candidates"], [])
+                _propose(worker, "def construct(p):\n    return {'padding':'x'*2000}", name="oversized-report", statement=statement)
+                grant = dict(VERBS._grant(worker), output_bytes=128)
+                with patch.object(VERBS, "_grant", return_value=grant):
+                    attempt = _call(worker, "run_method", {"name": "oversized-report", "slots": 1, "parameters": [{}]})
+                self.assertIn(attempt["experiments"][0]["classification"], ("resource_stop", "unsupported_output"))
+                self.assertEqual(attempt["candidates"], [])
+                self.assertEqual(worker.ledger["candidates"], [])
 
     @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
                          "exact native verifier is required; no scientific verdict")
@@ -1486,6 +1570,18 @@ end
                         _refused(self, denied, 'apply_method', {'method_root':'native','name':'exact-matrix',
                             'version':2,'slots':1,'parameters':[{'trial':3}]}, 'invalid_request')
             self.assertEqual(originals, {p.relative_to(root):p.read_bytes() for p in root.rglob('*') if p.is_file()})
+            report_worker = WORKER.Worker(Path(tmp)/'native-report', PROGRAM)
+            report_statement = dict(statement, output_profile=VERBS.REPORT_PROFILE)
+            report_statement.pop('max_rank')
+            _call(report_worker, 'propose_method', {'name':'polynomial-study', 'statement':report_statement,
+                'julia_source':'using Nemo\nfunction construct(p)\n P,t=polynomial_ring(QQ,"t")\n return Dict("common_degree"=>degree(gcd(t^3-t,t^2-1)))\nend',
+                'rationale':'Return the actual exact-algebra calculation without a category carrier.'})
+            observed = _call(report_worker, 'run_method', {'name':'polynomial-study','slots':1,'parameters':[{'trial':0}], 'seconds':180})
+            report_row, = observed['experiments']
+            self.assertEqual((report_row['classification'], observed['candidates']), ('research_report', []))
+            read = _call(report_worker, 'feedback', {'name':'polynomial-study','report_reference':report_row['reference']})
+            self.assertEqual(read['experiments'][0]['report'], {'status':'available','untrusted':True,'data':{'common_degree':2}})
+            _refused(self, report_worker, 'qualify_method', {'name':'polynomial-study'}, 'invalid_request')
 
     def test_generated_code_cannot_alter_trusted_validation_or_evidence(self):
         """Writes outside the declared output file are denied; the run root and checkout stay unchanged."""

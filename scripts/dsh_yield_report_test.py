@@ -236,6 +236,15 @@ class DshYieldReportTest(unittest.TestCase):
                         self.assertIsNone(row["diagnostic_cpu_seconds" if field == "diagnostic_cpu_seconds" else "validation_cpu_seconds"])
                         if field == "verifier_cpu_seconds":
                             self.assertIsNone(row["verifier_cpu_seconds"])
+            ledger["method_development"]["experiments"].append({"name":"m", "version":2,
+                "classification":"research_report", "reuse_of":None, "candidate_record_id":None})
+            raw = json.dumps(ledger).encode()
+            (run / "worker" / "ledger.json").write_bytes(raw)
+            analysed = next(r for r in module.method_report([run / module.MANIFEST])
+                            if r["ruleset"] == "dsh-generated-method@v1:m@v2")
+            self.assertEqual((analysed["experiments"], analysed["research_reports"],
+                              analysed["failed_executions"], analysed["candidates"]), (3,1,1,1))
+            self.assertEqual((run / "worker" / "ledger.json").read_bytes(), raw)
         by_ruleset = {(r["ruleset"], r["version_id"][-8:]): r for r in rows}
         self.assertEqual(set(by_ruleset), {("dsh-generated-method@v1:m@v1", "a" * 8), ("dsh-generated-method@v1:m@v2", "b" * 8),
                                            ("dsh-reused-generated-method@v1:m@v2", "b" * 8), ("dsh-reused-generated-method@v1:m@v2", "e" * 8)})
@@ -263,7 +272,7 @@ class DshYieldReportTest(unittest.TestCase):
         self.assertEqual((reused["terminal_positive"], reused["distinct_identities"], reused["runs"]), (1, 1, 1))
         self.assertEqual(reused["version_id"], v2["version_id"])
         table = module.render_methods(rows)
-        self.assertIn("| dsh-generated-method@v1:m@v1 | aaaaaaaa | 1 | 3 | 1 | 2 | 0 | 0 | 1 | 1 |", table)
+        self.assertIn("| dsh-generated-method@v1:m@v1 | aaaaaaaa | 1 | 3 | 1 | 0 | 2 | 0 | 0 | 1 | 1 |", table)
         # A second run with a different implementation under the same name and number stays a separate row.
         with tempfile.TemporaryDirectory() as root:
             for run_name, version_id in (("one", "c" * 64), ("two", "d" * 64)):

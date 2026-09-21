@@ -1267,6 +1267,21 @@ False premises fall back to full pentagons, not a category rejection. This is
 an explicit method choice, not automatic certificate inference or permission
 to omit F/R. No additional output file, backend or verification authority is
 granted.
+For a case-study calculation that returns analysis rather than complete
+category data, set the method statement's `output_profile` to
+`untrusted-research-report` and omit `max_rank`. The same `construct(parameters)`
+entrypoint returns one JSON object under the existing execution/output grant;
+finite JSON numbers are allowed. `run_method` reports `research_report` and
+its byte count, with no candidate or verification verdict. Read a single
+body with `feedback` using its `name`, optional `version`, and
+`report_reference` from the experiment record. Default feedback returns only
+metadata. The returned body is explicitly untrusted, including any apparent
+verdict it contains; malformed, private, non-finite, oversized or unavailable
+output is not a mathematical negative. Report-only methods do not qualify
+for category-method availability or qualified cross-session reuse. Use the
+existing revision/conclusion loop for further in-run research. The yield
+report counts successful research reports separately from failed executions
+and category yield.
 Execution remains confined with no child processes. Python is the unchanged
 default. For an explicitly scoped method study, the launch owner may set
 `AUTOTQFT_METHOD_EXECUTION` to JSON with exactly `backends` (a nonempty subset

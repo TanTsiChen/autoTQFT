@@ -17,10 +17,10 @@ matrix scope nor activate M4, publication or novelty.
 | Capability | Present evidence and remaining gap |
 | --- | --- |
 | Complete matrix construction and verification | Shared exact owners already support genuine-multiplicity N/F and N/F/R, including retained Rep(A4), affine and D(A4) controls. This is not an arbitrary-ring completion or rank-coverage claim. |
-| Generated method research | The local method-development worker accepts complete scalar/matrix profiles and launch-authorized confined Python/Julia programs, revisions and fresh-session reuse. Every fresh output is verified; experimental availability is not a method theorem. The rank-11/multiplicity-9 generated affine study has complete evidence, without novelty or demonstrated overall model advantage. |
+| Generated method research | The local method-development worker accepts complete scalar/matrix profiles and launch-authorized confined Python/Julia programs, revisions and fresh-session reuse. Every fresh category needs verification; reports remain untrusted and experimental availability is not a method theorem. The rank-11/multiplicity-9 generated affine study has complete evidence, without novelty or demonstrated overall model advantage. |
 | Identity and public consumers | Selected matrix witness/pair/finite-partition consumers and local public/lattice reads are qualified. Unknown identity stays unknown. Formal receiving of the newer interfaces and the full shared matrix result/basis information remains open; earlier receiving does not close it. |
 | Mathematical performance | Complete splitting-basis proofs pass exact intake, adversarial controls, retained reads and full regression. D(A4) and rank-11/multiplicity-9 CG public costs improve at their measured scope. Generated matrix methods can explicitly supply the certificate; no automatic inference or universal fast-verifier claim. |
-| Readable research outputs | Existing candidate/proof feedback does not provide a general complete analysis-report channel. Review the concrete study need before extending the existing result owner; no classification/reporting framework is implemented by the plan. |
+| Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Whole-repository quality | The test-inclusive census below remains above both approved P1-R ceilings. Local mathematical or receipt cuts are not whole-repository completion. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
@@ -88,10 +88,10 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The latest qualified contraction baseline `f69c8d59` contains **471 executable
-files /218,905 lines**. Both physical ceilings remain unmet by 171 files
-/98,905 lines. This native primary execution contraction removes 35 executable
-lines and no files; the subsequent mathematical integration is still in progress.
+The current qualified source contains **471 executable files /219,503 lines**.
+Both physical ceilings remain unmet by **171 files /99,503 lines**. The native
+primary execution contraction at `f69c8d59` removed 35 executable lines and no
+files; subsequent qualified proof/method/report capabilities add 598 lines.
 Four complete before/after public paths agree exactly. A rank-sized C1 tuple
 key caused a 16-to-44-second regression; owned vectors preserve the complete
 N comparison and restore the path to 16.74 seconds. Final primary/matrix/batch
@@ -145,9 +145,16 @@ qualification, retained proof and lattice-input controls pass with both valid
 certificates and full generic fallback. An added intake control initially
 exceeded the test run's method quota; it passes in its own run without changing
 the limit. Automatic inference and formal receiving remain open.
-These scientific additions leave **471 /219,359** test-inclusive source,
+The subsequent bounded-report consumer leaves **471 /219,503** test-inclusive source,
 not closer to whole P1-R.
 [Conditions, complete costs and remaining scope](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#existing-verifier-integration-and-complete-public-cost).
+The [report consumer](docs/reports/method-development-loop-2026-09-17.md#bounded-research-results-without-a-category-carrier--2026-09-21)
+passes the full 19-test method/confinement/native loop in **582.85 s**
+(peak RSS **1,915,043,840 B**, zero swaps), plus 24 yield/allocation controls.
+It returns analysis without a dummy category and never grants a proof or
+method qualification. All owned workers/observers are closed; remote main
+`909131bb` remains contained. The next allocation is material whole-responsibility
+contraction and actual receiving, not another exposed model pilot.
 
 The shared [full-subcategory](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-matrix-subcategory-search-consumer--2026-09-21)
 and [Deligne product](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-matrix-deligne-product-consumer--2026-09-21)

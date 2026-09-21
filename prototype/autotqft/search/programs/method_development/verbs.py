@@ -37,6 +37,7 @@ import time
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
+from autotqft.evidence import files as EVIDENCE_FILES
 from autotqft.evidence import finite_symmetry as BRIDGE
 from autotqft.completion import contract as COMPLETION
 from autotqft.backends import confined as CONFINED
@@ -77,13 +78,14 @@ _TEXT_LIMIT = "AUTOTQFT_METHOD_MAX_VERSIONS"
 _PRESENTATIONS = {"scalar-N/F/R": PRESENTED,
                   FUSION.PRESENTATION_PROFILE: FUSION,
                   BRAIDED.PRESENTATION_PROFILE: BRAIDED}
+REPORT_PROFILE = "untrusted-research-report"
 
 # Experiment classifications written by run_method / apply_method. Only
 # `candidate_written` produces a candidate; the others are typed nonresults of
 # the experiment and never statements about a category. `ingestion_failure`
 # is the worker's own failure to read an output; it is retained like any other
 # attempt and blocks qualification of the version like an invalid output.
-EXPERIMENT_CLASSES = ("candidate_written", "unsupported_input", "execution_unavailable", "resource_stop",
+EXPERIMENT_CLASSES = ("candidate_written", "research_report", "unsupported_input", "execution_unavailable", "resource_stop",
                       "implementation_failure", "invalid_output", "unsupported_output", "ingestion_failure")
 # Outcome classes feedback derives for a candidate from the shared validation
 # ledger. `mathematical_counterexample` is reserved for a verifier receipt that
@@ -93,7 +95,7 @@ OUTCOME_CLASSES = ("terminal_complete_verified_identity", "complete_verified_ide
                    "mathematical_counterexample", "contract_rejection",
                    "unsupported", "unresolved", "not_validated")
 _BLOCKING_EXPERIMENTS = ("implementation_failure", "invalid_output", "unsupported_output", "ingestion_failure")
-_LIMITING_EXPERIMENTS = ("unsupported_input", "resource_stop", "execution_unavailable")
+_LIMITING_EXPERIMENTS = ("research_report", "unsupported_input", "resource_stop", "execution_unavailable")
 _BLOCKING_OUTCOMES = ("mathematical_counterexample", "contract_rejection")
 
 # The bounded JSON Schema subset a statement may use for its input domain:
@@ -112,7 +114,7 @@ _SCHEMA_MAX_DEPTH = 4
 STATEMENT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "required": ["subject", "assumptions", "theorem_dependencies", "input_domain", "output_profile",
-                 "intended_benefit", "max_rank"],
+                 "intended_benefit"],
     "properties": {
         "subject": {"type": "string", "minLength": 1, "maxLength": 2000},
         "assumptions": {"type": "array", "minItems": 1, "maxItems": 16,
@@ -123,13 +125,14 @@ STATEMENT_SCHEMA = {
                          "required": ["description", "parameter_schema"],
                          "properties": {"description": {"type": "string", "minLength": 1, "maxLength": 2000},
                                         "parameter_schema": {"type": "object"}}},
-        "output_profile": {"enum": list(_PRESENTATIONS)},
+        "output_profile": {"enum": [*_PRESENTATIONS, REPORT_PROFILE]},
         "intended_benefit": {"type": "string", "minLength": 1, "maxLength": 2000},
         "max_rank": {"type": "integer", "minimum": 1},
     },
 }
 
 CONVENTIONS = {
+    "research_report": "Declare output_profile=untrusted-research-report and omit max_rank for a calculation returning a diagnostic JSON object, not a category. Use the same construct(parameters) function and confined execution grant. Finite JSON numbers are allowed; all assertions, errors, timings and conclusions remain untrusted. No candidate, category verdict, distinctness or experimental category-method qualification is granted. run_method returns report metadata; feedback with report_reference=<experiment reference> reads one bounded report. Revision and further in-run calculations use the existing verbs. Do not fabricate a category to carry analysis.",
     "splitting_basis": "For a complete matrix N/F or N/F/R, construct(parameters) may return {spec: <the unchanged complete spec@v3>, splitting_basis: <an untrusted JSON object>} instead of the spec alone. This is still one output under the same combined byte grant. The basis object supplies simple_modules rows (label, positive integer vector_space_dimension) and fusion_basis (indexing=multiplicity@v2, channels with labels=[a,b,c] and injections, one (d_a*d_b)-by-d_c exact matrix per multiplicity). Tensor rows have left index first/right index fastest, with J_ab^c: V_c -> V_a tensor V_b and left_tree_i=sum_j right_tree_j*F[i,j]. The verifier checks every binary basis and triple equality; false/missing premises use generic pentagons. Full input, rigidity, F invertibility and both requested hexagons remain. This neither proves module/metric/UMTC claims nor supplies missing F or R. A scalar presentation cannot use this optional input.",
     "presentation": "Complete spec@v3 with scalar@v1 or multiplicity@v2 indexing: labels (distinct strings without '|'), unit, N as rows [a,b,c,n] for every nonzero fusion multiplicity, F and R tables, ring and cat strings, unrecognised []. Declare complete-exact-nf-presentation@v1 (R empty, no braiding claim) or complete-exact-nfr-presentation@v1. The retained scalar-N/F/R profile still requires scalar@v1, multiplicity_free true and rank <=16. A complete matrix proof with unsupported identity can support experimental method availability after the worker checks the qualification rule; it is not a distinct search terminal or a theorem about the method.",
     "F_key": "a|b|c|d|e|f is the scalar F^{abc}_d from ((a b) c) with the intermediate e in a*b to (a (b c)) with the intermediate f in b*c; d must lie in e*c and in a*f. Coordinates with the unit in position a, b or c are implicit (Kronecker gauge, value 1) and must not be listed; every other allowed coordinate must be listed.",
@@ -138,7 +141,7 @@ CONVENTIONS = {
     "pentagon": "for all a,b,c,d,e; f in a*b; g in f*c with N(g,d,e); k with N(a,k,e); l in c*d with N(b,l,k): F(f,c,d,e,g,l)*F(a,b,l,e,f,k) = sum over h in b*c with N(a,h,g) and N(h,d,k) of F(a,b,c,g,f,h)*F(a,h,d,e,g,k)*F(b,c,d,k,h,l).",
     "hexagons": "for all a,b,c,d; e in c*a with N(e,b,d); g in c*b with N(a,g,d): R(c,a,e)*F(a,c,b,d,e,g)*R(c,b,g) = sum over f in a*b of F(c,a,b,d,e,f)*F(a,b,c,d,f,g)*R(c,f,d), and the same equation with every R replaced by its inverse and the braiding arguments swapped (R(a,c,e), R(b,c,g), R(f,c,d)).",
     "exact_literals": "{\"rat\": [p, q]} with q > 0 and gcd(p, q) = 1, or {\"coeffs\": [c0, ..., cn], \"root_order\": \"real_imag_lex_exact@v1\", \"root_index\": k} for an irreducible primitive integer polynomial with positive leading coefficient (ascending coefficients, degree >= 2) and the 1-based index of the selected root in the order of increasing real part then increasing imaginary part. autotqft_method_kit.root_of_unity(order, exponent) and rational(p, q) produce these. Bounds: polynomial degree at most %d, every integer at most %d bits; labels at most %d characters, ring and cat at most %d." % (MAX_LITERAL_DEGREE, MAX_LITERAL_BITS, MAX_LABEL_CHARS, MAX_NAME_CHARS),
-    "source_contract": "The Python source must define construct(parameters) returning the spec@v3 dict (or an object json.dump can serialize). It is compiled as its own module (so a leading from __future__ import is allowed) and runs under python -I in a confined process with copied inputs, the interpreter's installed packages (sympy, numpy) readable, no network, no child processes, a wall-clock limit and a memory ceiling. It may import autotqft_method_kit: rational(p, q=1), integer(n), root_of_unity(order, exponent), fkey(a, b, c, d, e, f), rkey(a, b, c), coordinate_universe(labels, unit, fusion), presentation(labels, unit, fusion, F, R, ring='generated', cat='generated') where fusion lists [a, b, c, 1] rows and F, R map keys to exact literals.",
+    "source_contract": "The Python source must define construct(parameters) returning the declared complete spec@v3, optional spec/splitting_basis pair or untrusted research-report JSON object. It is compiled as its own module (so a leading from __future__ import is allowed) and runs under python -I in a confined process with copied inputs, the interpreter's installed packages (sympy, numpy) readable, no network, no child processes, a wall-clock limit and a memory ceiling. It may import autotqft_method_kit: rational(p, q=1), integer(n), root_of_unity(order, exponent), fkey(a, b, c, d, e, f), rkey(a, b, c), coordinate_universe(labels, unit, fusion), presentation(labels, unit, fusion, F, R, ring='generated', cat='generated') where fusion lists [a, b, c, 1] rows and F, R map keys to exact literals.",
     "input_schema": "input_domain.parameter_schema is a bounded JSON Schema subset: keywords type, properties, required, additionalProperties (boolean), enum, const, minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, items, minItems, maxItems, minLength, maxLength, description, title; root type object; at most %d nodes and depth %d; no $ref, $defs, pattern or composition keywords." % (_SCHEMA_MAX_NODES, _SCHEMA_MAX_DEPTH),
 }
 
@@ -314,8 +317,13 @@ def _statement(statement):
         jsonschema.Draft202012Validator(STATEMENT_SCHEMA).validate(statement)
     except jsonschema.ValidationError as exc:
         _refuse("invalid_request", "statement is invalid: " + exc.message[:300])
-    constructor = _PRESENTATIONS[statement["output_profile"]]
-    if constructor.MAX_RANK is not None and statement["max_rank"] > constructor.MAX_RANK:
+    constructor = _PRESENTATIONS.get(statement["output_profile"])
+    if constructor is None:
+        if "max_rank" in statement:
+            _refuse("invalid_request", "research reports do not declare a category max_rank")
+    elif "max_rank" not in statement:
+        _refuse("invalid_request", "a category method must declare max_rank")
+    elif constructor.MAX_RANK is not None and statement["max_rank"] > constructor.MAX_RANK:
         _refuse("invalid_request", "statement exceeds the scalar profile's rank ceiling")
     schema = statement["input_domain"]["parameter_schema"]
     try:
@@ -490,12 +498,12 @@ def describe(params, worker, program):
                    "max_experiments_per_version": MAX_EXPERIMENTS_PER_VERSION,
                    "max_slots_per_run_call": MAX_SLOTS, "max_seconds_per_execution": grant["seconds"],
                    "max_source_bytes": MAX_SOURCE_BYTES, "max_rank": "each method's declared max_rank; scalar-N/F/R <=16",
-                   "output_profiles": list(_PRESENTATIONS),
+                   "output_profiles": [*_PRESENTATIONS, REPORT_PROFILE],
                    "max_input_bytes": MAX_INPUT_BYTES, "max_output_bytes": grant["output_bytes"],
                    "max_literal_degree": MAX_LITERAL_DEGREE, "max_literal_bits": MAX_LITERAL_BITS,
                    "charging": "every admitted experiment (each parameters object of run_method or apply_method, whatever its class) is one proposal slot of this run"},
         "conventions": CONVENTIONS,
-        "native_source_contract": "When the launch explicitly grants julia, supply julia_source instead of python_source. Define construct(parameters) returning a JSON-serializable complete spec@v3. JSON and installed packages in the selected exact environment are readable, with no host checkout, credentials, package installation, child process or network access. There is no Julia helper kit. Generated parsing and top-level code run only in confinement. Backend absence is not permission to execute elsewhere. Emit JSON lines on stderr for meaningful internal phases; observations have no scientific authority.",
+        "native_source_contract": "When the launch explicitly grants julia, supply julia_source instead of python_source. Define construct(parameters) returning the declared JSON output: complete category data or an untrusted research report. JSON and installed packages in the selected exact environment are readable, with no host checkout, credentials, package installation, child process or network access. There is no Julia helper kit. Generated parsing and top-level code run only in confinement. Backend absence is not permission to execute elsewhere. Emit JSON lines on stderr for meaningful internal phases; observations have no scientific authority.",
         "statement_template": {
             "subject": "the mathematical object the method constructs",
             "assumptions": ["each mathematical assumption the implementation relies on"],
@@ -806,6 +814,16 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
         record.update(classification="invalid_output",
                       reason="presentation carries a local filesystem path; nothing personal enters a candidate or the run root")
         return
+    if statement["output_profile"] == REPORT_PROFILE:
+        try:
+            json.dumps(spec, allow_nan=False)
+        except ValueError:
+            record.update(classification="invalid_output", reason="a research report must contain finite JSON numbers")
+            return
+        (experiment_dir / "report.json").write_bytes(files["output-spec.json"])
+        record.update(classification="research_report", reason="Untrusted analysis, not a category proof or method qualification.",
+                      report_bytes=len(files["output-spec.json"]))
+        return
     splitting_basis = None
     if set(spec) == {"spec", "splitting_basis"}:
         spec, splitting_basis = spec["spec"], spec["splitting_basis"]
@@ -937,7 +955,7 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
 
 def _public_experiment(record):
     keys = ("reference", "input", "classification", "reason", "seconds", "exit_code", "peak_sampled_rss",
-            "execution_status", "execution", "language", "candidate_record_id", "artifact", "rank", "coordinate_diagnostics", "reuse_of", "path")
+            "execution_status", "execution", "language", "candidate_record_id", "artifact", "rank", "coordinate_diagnostics", "reuse_of", "path", "report_bytes")
     return {key: record[key] for key in keys if key in record}
 
 
@@ -979,7 +997,7 @@ def run_method(params, worker, program):
             "ruleset": ruleset, "slots_charged": len(experiments),
             "experiments": [_public_experiment(e) for e in experiments], "candidates": written,
             "validated": False, "revoked_qualifications": revoked,
-            "next": "validate each candidate_record_id, then read feedback; complete validity requires the original positive proof, separately from identity and experimental method availability"}
+            "next": "read a research report with feedback.report_reference; validate each actual candidate_record_id before claiming complete validity, separately from identity and experimental method availability"}
 
 
 # ---- outcome classes and the qualification rule ---------------------------
@@ -1182,6 +1200,7 @@ def _reuse_row(worker, root_name, name, version):
         "version": {"type": "integer", "minimum": 1, "description": "Version to report; default the latest (required with method_root)."},
         "method_root": {"type": "string", "description": "Only for a reused method: the authorized method root it was applied from (with its version). Omit for a method of this run."},
         "diagnose": {"type": "boolean", "description": "Read the original exact rejection to report the first failing equation (default true; diagnostic summary, not a new proof)."},
+        "report_reference": {"type": "string", "description": "Read this one research-report experiment of the selected version; its data are untrusted and never a category proof."},
         "selected_partition": {"type": "object", "additionalProperties": False,
             "properties": {
                 "candidate_record_ids": {"type": "array", "minItems": 1, "uniqueItems": True, "items": {"type": "string"}},
@@ -1197,6 +1216,9 @@ def feedback(params, worker, program):
     diagnose = params.get("diagnose", True)
     if type(diagnose) is not bool:
         _refuse("invalid_request", "diagnose must be boolean")
+    report_reference = params.get("report_reference")
+    if report_reference is not None and (type(report_reference) is not str or not report_reference):
+        _refuse("invalid_request", "report_reference must select one research-report experiment")
     name = params.get("name")
     if type(name) is not str or not _NAME.match(name):
         _refuse("invalid_request", "name must match ^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
@@ -1220,6 +1242,18 @@ def feedback(params, worker, program):
         if record["name"] != name or record["version"] != version_number or record.get("reuse_of") != reuse_of:
             continue
         row = _public_experiment(record)
+        if record["classification"] == "research_report" and record["reference"] == report_reference:
+            try:
+                path = worker.run_root / record["path"] / "report.json"
+                if not path.resolve().is_relative_to(worker.run_root.resolve()) or path.stat().st_size > record["report_bytes"]:
+                    raise ValueError("report exceeds its recorded size or is not a regular retained file")
+                payload, problem = _decode_output(EVIDENCE_FILES.read_regular(path), record["report_bytes"])
+                if problem is not None or _mentions_home(payload):
+                    raise ValueError("report is unreadable or carries private data")
+                json.dumps(payload, allow_nan=False)
+                row["report"] = {"status": "available", "untrusted": True, "data": payload}
+            except (OSError, TypeError, ValueError, RecursionError) as exc:
+                row["report"] = {"status": "unavailable", "untrusted": True, "reason": type(exc).__name__}
         if record["classification"] == "candidate_written":
             outcome, validation = candidate_outcome(grouped.get(record["candidate_record_id"], []))
             row["outcome_class"] = outcome
@@ -1234,6 +1268,8 @@ def feedback(params, worker, program):
             row["outcome_class"] = record["classification"]
         counts[row["outcome_class"]] = counts.get(row["outcome_class"], 0) + 1
         rows.append(row)
+    if report_reference is not None and not any("report" in row for row in rows):
+        _refuse("invalid_request", "report_reference does not select a research report of this method/version")
     selected_ids = {row.get("candidate_record_id") for row in rows} - {None}
     selection = params.get("selected_partition")
     if selection is not None:

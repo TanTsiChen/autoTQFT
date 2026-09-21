@@ -303,7 +303,7 @@ def method_report(paths):
             return groups.setdefault(base + (ruleset, version_id), {
                 "program": base[0], "route": base[1], "model": base[2], "reasoning_effort": base[3], "ruleset": ruleset,
                 "version_id": version_id,
-                "run_records": set(), "experiments": 0, "experiment_classes": {}, "failed_executions": 0, "candidates": 0,
+                "run_records": set(), "experiments": 0, "experiment_classes": {}, "failed_executions": 0, "research_reports": 0, "candidates": 0,
                 **{column: 0 for column in OUTCOME_COLUMNS}, "identity_ids": set(),
                 "verifier_cpu_seconds": 0.0, "validation_cpu_seconds": 0.0,
                 "diagnostic_cpu_seconds": 0.0, "qualified_runs": 0, "revoked_runs": 0})
@@ -314,6 +314,9 @@ def method_report(paths):
             group["experiments"] += 1
             cls = experiment.get("classification") or "unclassified"
             group["experiment_classes"][cls] = group["experiment_classes"].get(cls, 0) + 1
+            if cls == "research_report":
+                group["research_reports"] += 1
+                continue
             if cls != "candidate_written":
                 group["failed_executions"] += 1
                 continue
@@ -357,14 +360,14 @@ def method_report(paths):
 
 
 def render_methods(rows):
-    columns = ["program", "route", "model", "reasoning_effort", "ruleset", "version_sha8", "runs", "experiments", "failed_executions", "candidates",
+    columns = ["program", "route", "model", "reasoning_effort", "ruleset", "version_sha8", "runs", "experiments", "failed_executions", "research_reports", "candidates",
                *OUTCOME_COLUMNS, "distinct_identities", "validation_cpu_seconds", "verifier_cpu_seconds", "diagnostic_cpu_seconds", "qualified_runs", "revoked_runs"]
     lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
     for row in rows:
         row = {**row, "version_sha8": row["version_id"][-64:][:8] if row.get("version_id") not in (None, "-") else "-"}
         lines.append("| " + " | ".join("-" if row.get(c) is None else str(row[c]) for c in columns) + " |")
     lines.append("")
-    lines.append("authority: none. One row per exact generated-method version (label plus version identity) joined from the worker ledgers; failed executions are typed experiment classes other than candidate_written; counterexamples are recorded bound DISPROVED outcomes classified by the worker's shared rule, never rejection prose. This report does not replay or grant a verdict. Validation CPU includes the Python parent and children, while verifier CPU retains its child-only meaning; diagnostic CPU measures recorded feedback work (current feedback reads original evidence; historical measurements may include re-verification). Qualified and revoked runs count the worker's operational availability records per run, not validity.")
+    lines.append("authority: none. One row per exact generated-method version (label plus version identity) joined from the worker ledgers; research_reports are returned untrusted analyses, neither category yield nor failed execution. Other non-candidate experiment classes count as failed_executions. Counterexamples are recorded bound DISPROVED outcomes classified by the worker's shared rule, never rejection prose. This report does not replay or grant a verdict. Validation CPU includes the Python parent and children, while verifier CPU retains its child-only meaning; diagnostic CPU measures recorded feedback work (current feedback reads original evidence; historical measurements may include re-verification). Qualified and revoked runs count the worker's operational availability records per run, not validity.")
     return "\n".join(lines)
 
 

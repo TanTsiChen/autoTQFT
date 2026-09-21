@@ -158,9 +158,13 @@ the existing confined output collection and method-result reader with a
 declared bound and explicit untrusted status. Do not fabricate a control
 category solely to carry a report, grant qualification from report export,
 or bypass confinement to write an undeclared file. Mathematical assertions
-in the report need their own evidence. The release plan selects any missing
-implementation; this policy does not claim a general report channel or
-modular/Witt/condensation classifier already exists.
+in the report need their own evidence. The existing method loop now supports
+the explicit `untrusted-research-report` output profile: one bounded JSON
+object, no category carrier, candidate or qualification. Feedback reads one
+selected report on request; failures remain typed nonresults. This is a
+diagnostic data channel, not a modular/Witt/condensation classifier or a
+general report-based method theorem. Current qualification is recorded in
+status and the method-loop report.
 
 The ADR 0057 path now accepts generated complete scalar/matrix N/F or N/F/R
 through explicit profiles, while retaining the existing scalar contract. It

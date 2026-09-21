@@ -154,12 +154,18 @@ abelian-group/N predicate. The exporter checks recorded cyclic-factor label
 coordinates against complete N, with the bounded V4 presentation-order
 fallback when no supported recorded map exists. This separates recorded reads,
 new group enrichment and physical claims without a second evidence framework.
-The same exporter consumes `search.scalar_subcategory.braiding_transparency`
-for optional scalar double-braiding data. Its existing exact-product owner
-can forbid native execution: products outside its qualified rational/48th-root domain leave
-only this diagnostic uncomputed. Other errors propagate. No mathematical
-algorithm is duplicated in receiving, and complete data, original proofs and
-physical interpretation retain their separate meanings.
+The same exporter consumes `identity.spine.braiding_transparency` for optional
+scalar or matrix double-braiding structure. Search selection shares that
+mathematical owner; the old scalar-proposal-owned query is removed without a
+forwarding wrapper. Scalar products retain their existing arithmetic; matrix
+channels use complete exact sparse contractions in the supplied bases, with
+separate ordered-channel witnesses. Matrix diagnostics check complete N/R
+accounting without rescanning F; public intake still requires the full original
+N/F/R proof. The existing rational/selected-field
+backends suffice for admitted local arithmetic; unsupported optional arithmetic
+leaves this diagnostic uncomputed. Public export starts no native process.
+Other errors propagate. Receiving duplicates no algorithm, and complete data,
+original proofs and physical interpretation retain their separate meanings.
 For fresh public dihedral/S3-double sources, `completion.representations`
 returns optional module coordinates and complete scalar splitting bases from
 the same construction. The separate module-reconstruction helper is retired.

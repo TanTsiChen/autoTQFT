@@ -622,7 +622,7 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(view["fusion_grading"], FUSION.fusion_grading(spec))
             self.assertEqual(view["fusion_grading"]["adjoint_simple_labels"], [spec["unit"]])
             self.assertEqual(len(view["fusion_grading"]["universal_grading"]["components"]), 4)
-            self.assertEqual(view["braiding_transparency"], SUBCATEGORY.braiding_transparency(spec))
+            self.assertEqual(view["braiding_transparency"], FUSION.braiding_transparency(spec))
             self.assertIn("conditional", view["braiding_transparency"]["scope"])
             all_rows = []
             start = 1

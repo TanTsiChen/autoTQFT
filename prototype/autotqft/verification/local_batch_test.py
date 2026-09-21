@@ -1243,7 +1243,7 @@ def check_persistent():
 
 
 def check_matrix_child():
-    """A genuine multiplicity-two F parent supports only C5 on complete R."""
+    """Multiplicity-two dependent C5 and the separate primary public reader."""
     if not (os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT")):
         print("local_batch_test: matrix child runtime unavailable; no scientific verdict")
         return
@@ -1266,6 +1266,11 @@ def check_matrix_child():
         children = session.execute_braided_child_batch(parent, items)
         assert [row.receipt["body"]["outcome"] for row in children] == ["PROVED", "DISPROVED", "INPUT_INVALID"]
         assert session.telemetry["batch_request_count"] == 2
+        # Public category roots consume a complete primary proof, not a child
+        # receipt on its own. Qualify that distinct contract in the same worker.
+        primary, = session.execute_primary_batch([items[0]], "braided_fusion_category")
+        assert primary.receipt["body"]["outcome"] == "PROVED"
+        assert session.telemetry["batch_request_count"] == 3
     for child in children:
         _assert_dependent_evidence(parent, child)
     diagnostics = _batch_document(children[0])["diagnostics"]
@@ -1273,7 +1278,42 @@ def check_matrix_child():
     assert diagnostics["based_ring_evaluation_count"] == diagnostics["fusion_presentation_evaluation_count"] == 0
     assert diagnostics["braided_presentation_evaluation_count"] == 2
     assert all(parent.artifact_bytes(key) == raw for key, raw in before.items())
-    print("MATRIX_DEPENDENT_PASS complete Rep(A4), positive/zero-R/changed-F, exact parent retained; no repeated C1/C4", flush=True)
+    from autotqft.realization import category_input, lattice_task
+    from autotqft.dshworker import Worker
+    with tempfile.TemporaryDirectory(prefix="matrix-primary-input-") as temporary:
+        root = Path(temporary) / "proof"
+        OBJECT.persist_closed_execution(primary, root)
+        proof_bytes = {path: path.read_bytes() for path in root.rglob("*") if path.is_file()}
+        with patch("subprocess.Popen", side_effect=AssertionError("matrix input read launched a process")):
+            exported = category_input.export_category_input(root)
+        assert exported["complete_presentation"] == spec
+        assert exported["presentation_summary"]["completeness"] == "complete_N_F_R"
+        structure, = (row for row in exported["construction_context"]["structures"]
+                      if row["role"] == "double_braiding")
+        assert structure["kind"] == "matrix_braiding"
+        assert structure["data"]["transparent_simple_objects"] == spec["labels"]
+        assert structure["checks"][0]["predicate"] == "complete_N_R_matrix_double_braiding"
+        brief = Path(temporary) / "brief.md"
+        brief.write_text("Read supplied exact category structure; no physical realization is assumed.\n")
+        task = Path(temporary) / "task"
+        with patch("subprocess.Popen", side_effect=AssertionError("matrix task read launched a process")):
+            lattice_task.prepare_lattice_task(task, category_root=root, brief=brief)
+            worker = Worker(Path(temporary) / "reader", "lattice-proposal", task)
+            index = exported["construction_context"]["structures"].index(structure)
+            answer = worker.dispatch("lattice-proposal.read", {
+                "resource": "inputs/category.json",
+                "json_path": ["construction_context", "structures", index, "data"]})
+        assert CI.loads_exact_json(answer["text"]) == structure["data"]
+        assert all(path.read_bytes() == raw for path, raw in proof_bytes.items())
+        old_view = copy.deepcopy(exported)
+        old_view["construction_context"]["structures"].remove(structure)
+        category_input.check_category_input(old_view, exported)
+        forged = copy.deepcopy(exported)
+        next(row for row in forged["construction_context"]["structures"]
+             if row["role"] == "double_braiding")["data"]["transparent_simple_objects"] = []
+        _rejects(lambda: category_input.check_category_input(forged, exported), ValueError,
+                 "forged matrix monodromy in category input")
+    print("MATRIX_DEPENDENT_PASS complete Rep(A4), positive/zero-R/changed-F, exact parent retained; no repeated C1/C4 for children; separate primary public task/worker read PASS", flush=True)
 
 
 if __name__ == "__main__":

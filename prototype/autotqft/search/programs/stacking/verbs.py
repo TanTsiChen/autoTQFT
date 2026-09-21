@@ -62,7 +62,7 @@ def list_retained(params, worker, program):
                 "stored_self_braiding": {key: value for key, value in spec["R"].items()
                                          if key.split("|")[0] == key.split("|")[1]},
                 "unit_braiding_implicit_one": True,
-                "braiding_transparency": SUBCATEGORY.braiding_transparency(spec),
+                "braiding_transparency": FUSION.braiding_transparency(spec),
                 "scope": "exact fusion and self-braiding in the retained basis; not a physical symmetry action",
             }
         output.append(view)

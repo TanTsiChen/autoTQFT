@@ -9515,3 +9515,97 @@ ceilings. All 33 open tasks remain. This unit resolves the explicitly approved
 engineering question, not high-multiplicity research, formal newer matrix/
 method receiving or whole P1-A/P1-R closeout. Return to those scientific
 consumers and material whole-owner contraction, not another metadata project.
+
+## Complete matrix double-braiding consumer — 2026-09-21
+
+Over `24eaa646`, `identity.spine` owns the scalar and matrix double-braiding
+query. The old `search.scalar_subcategory` implementation is removed without a
+forwarding wrapper; scalar search and the public category-input exporter share
+the mathematical owner. Scalar subcategory construction is not widened to
+matrix parents. No verifier, identity rule, schema or completed DB changes.
+
+Given separately verified complete N/F/R, the source-row/target-column
+convention requires `R(a,b;c) R(b,a;c) = I` in every channel. The matrix query
+checks every entry of both ordered products, with original-basis exact entry
+witnesses. Sparse multiplication omits zero summands, not predicates. Trace,
+determinant or eigenvalues cannot replace this test. Strict-unit identities
+use the complete presentation contract. This is conditional centralizing and
+transparency information, not fresh coherence verification or a ribbon,
+modular, categorical-action or physical-realization result.
+
+Matrix arithmetic uses rational values or the existing selected small-field
+alphabets. That selector is sufficient, not complete field membership:
+`i*(sqrt(2)-1)` is unselected despite lying in a small cyclotomic field.
+An unsupported alphabet leaves the entire optional structure uncomputed.
+The exporter never starts native work for this enrichment. Other errors remain
+visible, old views may omit the optional structure, and supplied inconsistent
+structure is rejected. An NF proof does not acquire braided authority merely
+because its subject includes an R table.
+
+| Affected qualification | Result | Elapsed seconds | Peak RSS bytes |
+| --- | --- | ---: | ---: |
+| Final structure, DSH worker, lattice program and category-input tests | 134 pass | 59.14 | 1,258,782,720 |
+| Final Rep(A4) dependent C5 and distinct complete primary N/F/R public task/worker contracts | Pass | 10.62 | 1,607,204,864 |
+| Final original rank-11/multiplicity-9 proof, dense oracle and actual public/task/worker reads | Pass | 18.06 | 1,770,782,720 |
+| Final original dependent evidence, no subprocess/current-source lookup | Pass | 0.26 | 98,762,752 |
+| Combined G0/G1 before the bounded N/R-query reduction | Pass; zero swaps | 914.79 | 2,781,986,816 |
+
+Ten complete scalar inputs preserve the entire predecessor result, not merely
+transparent-object counts. Matrix controls cover off-diagonal nonidentity
+with trace equal to dimension and determinant one, asymmetric ordered-basis
+witnesses, rational/algebraic change of basis, four complete A4 braid choices,
+missing explicit zeros, invalid indices/multiplicities and unselected fields.
+The dense SymPy matrix oracle shares the exact codec; it is an independent
+contraction check, not independent category-verifier qualification. The
+nonrigid arithmetic fixtures intentionally make no category-validity claim.
+
+For the original known `Rep(Aff1(F11))`, all **190 nonunit matrix entries**
+agree with that oracle and all simples are transparent. An initial read
+measurement exposed an unnecessary full F-table scan in the new diagnostic.
+Double braiding only uses N/R: the final query reuses exact schema/index
+checks on those tables, then proves complete R accounting from admissible
+canonical keys and the full block-size sum. It requires strict-unit omissions
+and keeps full category validity as a separate premise. The public consumer
+still requires the complete original proof; no F/R verification predicate is
+removed. Controls explicitly show that this conditional query does not read F.
+
+Five alternating query-only measurements give medians **0.2851 s** with the F
+scan and **0.00579 s** without it, with the entire result equal. The final
+three rotated public-read comparisons give **0.3066 s** before and **0.0216 s**
+after, including unchanged proof reopening and the exact same full export.
+The diagnostic-suppressed control has median 0.0250 s; that small-sample
+variation is not evidence that deriving extra information is cheaper than
+omitting it. Full primary N/F/R verification still takes **16.138 s**.
+This is a selected reader/query improvement, not a verifier, constructor or
+overall search speedup. All **623,998 original presentation bytes** and the
+older **2-receipt/70-artifact/2,450,284-byte** evidence cohort remain unchanged.
+
+Initial integration controls exposed test-scope mistakes: a dependent child
+was passed to the primary-only root writer, then a default NF proof was used
+where N/F/R was required. The corrected test requests the explicit complete
+primary profile; no production API is broadened. A one-time comparison script
+also overestimated a parameter count and now uses the constructor's declared
+complete list. Failure logs are retained, not classified as scientific
+refutations. Combined G0/G1, including all 18 method-loop tests (518.164 s),
+passes before the final N/R-query reduction. Only after that worker exits are
+the two affected source/test files updated in the reused snapshot. All affected
+tests and complete native/public/original-read consumers then pass again as
+shown above. Unchanged global/native checks are not rerun for this bounded
+query change; the two actual source scopes remain explicit in retained patches.
+
+`WORK/theory-matrix-monodromy.xtVVLjGm` retains the plan, executed source
+delta, scripts and qualification logs. The existing frozen source/environment
+is reused; no new checkout, original-data copy or environment is created.
+Temporary primary proof stores and prepared tasks self-clean. Both sequential
+workers and their sole passive observer are closed. Refreshed remote main is
+still `909131bb`, already contained locally; no merge or push was needed. Formal
+full-chain receiving of this new matrix structure remains separate from the
+actual local consumer tests.
+
+Self-review: the query now has one mathematical owner and serves a genuine
+multiplicity-bearing consumer, but the test-inclusive delta is **zero files /
+plus 230 lines**, yielding **477 files /219,845 lines**. This is P1-A capability
+and ownership clarification, not physical P1-R contraction. The whole-repo
+ceilings, newer receiving and all 33 open tasks remain unmet. The next unit
+must target an entire redundant responsibility, not add another small
+diagnostic or repeat the known rank-11/model study.

@@ -109,16 +109,36 @@ on four invertible labels has invertible-group order four, but universal-grading
 order two and an adjoint component of rank four. Neither group is a microscopic
 symmetry or a categorical action.
 
-An optional `scalar_braiding` / `double_braiding` structure comes from the
-existing scalar centralizer algorithm. It records every simple object's
-centralizing labels, the transparent simple objects, exact nontransparency
-witnesses and full channel counts. Its inline check is
-`complete_N_R_scalar_double_braiding`, conditional on the retained complete
-category proof. The exporter permits only qualified rational/48th-root
-products without a native process. If any product requires native arithmetic,
-the whole optional diagnostic is absent (uncomputed), not partial, false or
-evidence for trivial braiding. Other errors remain visible. Old category views
-may omit this structure; claimed data must match the current qualified view.
+An optional `double_braiding` structure comes from
+`identity.spine.braiding_transparency`. Its kind is `scalar_braiding` or
+`matrix_braiding`, matching the supplied indexing. It records every simple
+object's centralizing labels, transparent simples, exact nontransparency
+witnesses and complete channel counts. The inline check is respectively
+`complete_N_R_scalar_double_braiding` or
+`complete_N_R_matrix_double_braiding`, conditional on the retained complete
+category proof.
+
+For matrices, the supplied source-row/target-column convention gives
+`R(a,b;c) * R(b,a;c)` on the original `a,b` fusion-space basis. Every entry is
+compared with the Kronecker identity; trace, determinant and eigenvalues are
+not substitutes. One nonidentity entry is retained per nontransparent simple,
+in its offending ordered channel's basis, with 1-based source/target indices,
+`double_braiding_entry` and `identity_entry`; the reverse witness is not copied.
+The full nonunit entry count is retained. Matrix input checks cover every
+admissible N/R coordinate, not the unrelated F table: the query is conditional
+on the complete category proof already required at public intake. Strict-unit
+R entries must be omitted, and unit identities follow that verified convention.
+No basis change or new F/R verification is performed. The pre-existing scalar
+query retains its complete scalar-input check.
+
+The read-only exporter permits scalar rational/48th-root products and matrix
+contractions using rational arithmetic or the existing selected small-field
+alphabets, without a native process. The latter selection is sufficient, not
+complete field-membership recognition: even an unselected literal lying in
+a small field leaves the optional diagnostic uncomputed. If any required
+arithmetic is unsupported, the whole structure is absent, not partial, false
+or evidence for trivial braiding. Other errors remain visible. Old category
+views may omit this structure; claimed data must match the qualified view.
 Neither a trivial center nor a nontrivial one supplies a ribbon, modular,
 bosonic/spin, action or microscopic-realization qualification.
 

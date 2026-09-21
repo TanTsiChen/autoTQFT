@@ -193,7 +193,7 @@ mathematical-method question. Do not repeat the same known-family size test as
 a discovery/model comparison.
 Do not manufacture another small exposed model
 calibration or let a fixed-menu scalar profile stand in for this goal.
-The current physical gap is still 177 files /99,615 lines: preserving unique
+The current physical gap is still 177 files /99,845 lines: preserving unique
 mathematics is mandatory, and successive small fixture/protocol cuts are not a
 whole-repository completion strategy. Review complete owners and coordinate
 other-owner contraction while scientific work proceeds. Planning alone closes
@@ -230,6 +230,11 @@ reads and G0/G1 are qualified. Preserve that closed boundary: its two-file /
 approved gate-mirror retirement is also closed at its focused engineering
 scope. Newer downstream receiving remains open; neither retirement replaces
 the substantive matrix/research and whole-owner obligations.
+
+The complete matrix double-braiding consumer and its N/R-only exact query
+are now locally qualified; formal receiving remains separate. Preserve this
+boundary and return to material whole-responsibility contraction rather than
+another small structural query or the already exposed rank-11 study.
 
 For the P1-A comparison, a complete witness may be an explicit exact table or
 a finite formula/program that expands every required N/F/R coordinate with no

@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-20. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-21. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -89,22 +89,20 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The latest test-inclusive census is **477 executable files /219,615 lines**.
-The approved push-gate mirror retirement removes four executable files and
-1,567 lines, without changing mathematical implementations/tests or the native
-Julia aggregate. Command preservation, shell failure propagation at every
-retained call, native-hook and lifecycle controls pass. This is focused
-qualification, not a fresh full scientific gate or a category speedup.
-[Gate simplification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-duplicate-push-gate-mirrors--2026-09-21).
-The preceding [program-surface qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-inert-program-quarantine--2026-09-20)
-at `b861c99c` retains the latest full G0/G1 result: 901.37 s,
-2,869,133,312 B peak RSS and zero swaps. Its actual Python/DSH consumers and
-original proof reads passed; free exploration uses the existing constructor/
-method-development union, not an inert draft store. Earlier enumeration,
-matrix-proof and cyclic-covector qualifications remain in the same report.
-Original evidence is unchanged and retired source is recoverable from Git.
-Neither small retirement closes either whole-repository ceiling.
-[Shared search qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#shared-pruned-ring-search--2026-09-20).
+The latest test-inclusive census is **477 executable files /219,845 lines**.
+The approved [gate-mirror retirement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-duplicate-push-gate-mirrors--2026-09-21)
+removed four executable files /1,567 lines while preserving every actual
+scientific command. The subsequent matrix structural consumer adds 230 lines
+and no files; ownership consolidation is not physical contraction. Both
+whole-repository ceilings remain unmet. Free exploration uses the existing
+constructor/method-development union, not an inert draft store. Original
+evidence is unchanged and retired source is recoverable from Git. Earlier
+enumeration, matrix-proof and mathematical cost qualifications remain in the
+[execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
+Combined G0/G1 passes in 914.79 s with 2,781,986,816 B peak RSS and zero swaps.
+The subsequent N/R-only query reduction passes all 134 affected tests, actual
+matrix public consumers and original-data checks; unrelated global checks are
+not repeated.
 
 The current matrix research path supports complete supplied/generated N/F
 and N/F/R, all multiplicity indices and exact zeroes, primary/dependent proof
@@ -115,6 +113,18 @@ kernels and parent/batch bindings, not positive receipt labels alone, without
 rerunning C4 or comparing recorded implementations to today's source. The
 selected matrix pair reader uses that same boundary for dependent R endpoints.
 [Consumer and evidence qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-primary-and-dependent-evidence-ownership--2026-09-20).
+
+The shared structural query now supplies optional exact matrix double-braiding,
+centralizing and transparent-object information to the actual public/lattice
+consumer. It checks every ordered-channel entry in the retained basis using
+selected exact arithmetic; unsupported arithmetic stays uncomputed. Complete
+rank-11/multiplicity-9 data and 190 entries pass the dense comparison and
+no-subprocess consumer checks; all original bytes remain unchanged. Removing
+the unrelated F-table scan lowers public-read median from 0.3066 to 0.0216 s
+in three interleaved observations with exactly the same full export. Complete
+category verification still takes about 16 s; this is not a verifier/search
+speedup claim. Formal downstream acceptance remains open.
+[Scope, controls and costs](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-matrix-double-braiding-consumer--2026-09-21).
 
 Experimental method execution uses one confined Python/selected-Julia owner.
 Launch-owned grants, full fresh-output verification, feedback, revision,

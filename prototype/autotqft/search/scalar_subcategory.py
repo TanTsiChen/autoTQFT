@@ -14,7 +14,6 @@ import hashlib
 from pathlib import Path
 
 from autotqft.evidence import exact_json as CI, reference as REFERENCE
-from autotqft.backends import algebraic_products as PRODUCTS
 from autotqft.verification import scalar_spec as SPEC
 from autotqft.identity import spine as FUSION
 
@@ -24,49 +23,6 @@ PARAMETER_SCHEMA = "symmetry-scalar-subcategory-parameter@v1-candidate"
 STRATUM_SCHEMA = "symmetry-scalar-subcategory-stratum@v1-candidate"
 RULESET_SCHEMA = "symmetry-scalar-subcategory-ruleset@v1-candidate"
 CONSTRUCTION_SCHEMA = "symmetry-scalar-subcategory-construction@v1-candidate"
-
-
-def braiding_transparency(parent, *, allow_native=True):
-    # scientific-ref:EGNO_centralizer@tensor_categories_2015_section_8_20
-    """Exact scalar double-braiding diagnostics, conditional on category validity.
-
-    EGNO, Tensor Categories, Definition 8.20.1: a simple object is transparent
-    iff R(b,a;c) R(a,b;c) = 1 on every supported channel. Scalar multiplication
-    permits one unordered (a,b) check to cover both orientations. Strict-unit
-    channels are implicitly one. The complete pair relation also selects the
-    centralizer of any full fusion subcategory by intersecting its simple-object
-    rows (EGNO section 8.20). No pivotal, ribbon or physical data is inferred.
-    """
-    SPEC.validate_complete(parent)
-    labels, unit = parent["labels"], parent["unit"]
-    positions = {label: index for index, label in enumerate(labels)}
-    channels = [(a, b, c) for a, b, c, n in parent["N"] if n]
-    support = set(channels)
-    if any((b, a, c) not in support for a, b, c in channels):
-        raise ValueError("scalar braiding transparency requires commutative fusion support")
-    selected = [(a, b, c) for a, b, c in channels
-                if a != unit and b != unit and positions[a] <= positions[b]]
-    products = PRODUCTS.multiply([
-        [parent["R"]["|".join((a, b, c))], parent["R"]["|".join((b, a, c))]]
-        for a, b, c in selected], allow_native=allow_native)
-    witnesses = {}
-    noncentralizing = {a: set() for a in labels}
-    for (a, b, c), value in zip(selected, products, strict=True):
-        if value != {"rat": [1, 1]}:
-            for subject, partner in ((a, b), (b, a)):
-                noncentralizing[subject].add(partner)
-                witnesses.setdefault(subject, {"partner": partner, "fusion_channel": c,
-                                                "double_braiding": value})
-    return {
-        "transparent_simple_objects": [a for a in labels if a not in witnesses],
-        "centralizing_simple_objects": {
-            a: [b for b in labels if b not in noncentralizing[a]] for a in labels},
-        "nontransparent_witnesses": {a: witnesses[a] for a in labels if a in witnesses},
-        "nonzero_fusion_channel_count": len(channels),
-        "implicit_unit_channel_count": sum(a == unit or b == unit for a, b, _ in channels),
-        "evaluated_nonunit_channel_products": len(selected),
-        "scope": "exact scalar double-braiding diagnostics conditional on a separately verified complete category; no ribbon, modular TQFT or physical symmetry claim",
-    }
 
 
 def subcategory_structure(parent):
@@ -79,8 +35,10 @@ def subcategory_structure(parent):
     No child is constructed, verified, identified or assigned ribbon data here.
     """
     # scientific-ref:EGNO_centralizer@tensor_categories_2015_section_8_20
+    if parent.get("indexing") != "scalar@v1":
+        raise ValueError("subcategory construction selection still requires a scalar parent")
     subsets = FUSION.full_fusion_subcategories(parent)
-    view = braiding_transparency(parent)
+    view = FUSION.braiding_transparency(parent)
     relation = {a: set(row) for a, row in view["centralizing_simple_objects"].items()}
     rows = []
     for labels in subsets:

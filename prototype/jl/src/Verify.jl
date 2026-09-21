@@ -401,9 +401,13 @@ function _based_ring_domain_key(loaded)
     # and an explicitly supplied zero are the same exact N datum throughout
     # the verifier, so they must name the same reusable C1 domain.
     rows = [
-        (a, b, c, BigInt(get(Nd, (a, b, c), 0)))
+        (a, b, c, deepcopy(BigInt(get(Nd, (a, b, c), 0))))
         for a in labels for b in labels for c in labels]
-    (Tuple(labels), unit, Tuple(rows))
+    # Keep rank-dependent lengths out of the Julia type. Hashing/comparing a
+    # huge NTuple caused substantial compilation before any F equation ran.
+    # Own the vectors and mutable BigInts; later input mutation must not change
+    # a previously proved domain. Dict equality still compares the complete N.
+    (copy(labels), unit, rows)
 end
 
 function _certify_based_ring_domain_loaded(loaded)

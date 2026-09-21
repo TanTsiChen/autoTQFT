@@ -88,15 +88,18 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current test-inclusive census is **471 executable files /218,940 lines**.
-Both physical ceilings remain unmet by 171 files /98,940 lines. The latest
-matrix C7 replay unit removes 428 executable lines, including tests, and no
-files. Its complete public/native/finite-partition consumers and G0/G1 pass;
-the latter takes **1,006.25 s**, maximum RSS 2,735,734,784 bytes, zero swaps.
-The original rank-11/multiplicity-nine braided pair reopens with 19 adverse
-controls and all 64 files /2,787,776 bytes unchanged, without new algebra or
-a current-source lock. This is one qualified responsibility contraction,
-not whole P1-R, new category discovery or formal downstream acceptance.
+The current test-inclusive census is **471 executable files /218,905 lines**.
+Both physical ceilings remain unmet by 171 files /98,905 lines. The latest
+native primary execution contraction removes 35 executable lines and no files.
+Four complete before/after public paths agree exactly. A rank-sized C1 tuple
+key caused a 16-to-44-second regression; owned vectors preserve the complete
+N comparison and restore the path to 16.74 seconds. Final primary/matrix/batch
+controls pass, as do actual original-result reads; the post-fix full G0/G1
+is still running. This is not whole P1-R or formal downstream acceptance.
+[Scope, costs and qualification state](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-native-primary-execution-owner--2026-09-21).
+The preceding matrix C7 replay contraction remains qualified: 428 lines
+removed, full G0/G1 passed, and all 64 original rank-11 pair files preserved
+without new algebra or a current-source lock.
 An earlier matrix-gauge factorization trial is not adopted: complete exact
 comparisons pass, but a roughly ten-percent gain on one rank-11/multiplicity-9
 witness accompanies a roughly fifty-percent regression on D(A4). Production

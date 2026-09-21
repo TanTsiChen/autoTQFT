@@ -419,6 +419,25 @@ catch error
 end
 @assert threw[]
 @assert calls[] == 1
+labels=["1","x"]
+coefficients=Dict(("1","1","1")=>big(1),("1","x","x")=>big(1),
+                  ("x","1","x")=>big(1),("x","x","1")=>big(1))
+loaded=(data=(labels,"1",coefficients,nothing,nothing),)
+certified=Verify._certify_based_ring_domain_loaded(loaded)
+@assert certified.verdict[1]==:PROVED
+saved=certified.domain.key
+@assert saved==Verify._based_ring_domain_key(loaded)
+for row in saved[3]
+    key=row[1:3]
+    haskey(coefficients,key) && @assert row[4] !== coefficients[key]
+end
+coefficients[("x","x","x")]=big(0)
+@assert saved==Verify._based_ring_domain_key(loaded)
+labels[2]="changed"
+@assert saved!=Verify._based_ring_domain_key(loaded)
+labels[2]="x"
+coefficients[("x","x","1")]=big(2)
+@assert saved!=Verify._based_ring_domain_key(loaded)
 '''
     completed = subprocess.run(
         [
@@ -582,6 +601,21 @@ def check_python():
     rejects(lambda: BATCH._python_batch(parents, "F", verify), "partial result tuple")
     assert verify.call_count == 1
     print("PYTHON_COMPLETE_BATCH_PASS full_F=true parent_bound_R=true native_fallback=true observer_inert=true")
+
+
+def check_worker_cleanup():
+    for returncode in (None, 0, 1):
+        process = Mock(stdin=StringIO(), stdout=StringIO(), stderr=None)
+        process.poll.return_value = returncode
+        session = object.__new__(BATCH.LocalVerificationCampaignSession)
+        session._process, session._temporary = process, Mock()
+        temporary = session._temporary
+        session._abort()
+        assert process.stdin.closed and process.stdout.closed
+        assert process.kill.call_count == process.wait.call_count == int(returncode is None)
+        temporary.cleanup.assert_called_once()
+        assert session._process is session._temporary is None
+        session._abort()
 
 
 def check_one_shot():
@@ -1343,6 +1377,7 @@ def check_matrix_child():
 
 
 if __name__ == "__main__":
+    check_worker_cleanup()
     check_python()
     print("local_batch_test: one-shot complete controls START", flush=True)
     check_one_shot()

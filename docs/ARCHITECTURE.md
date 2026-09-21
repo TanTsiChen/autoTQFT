@@ -884,26 +884,36 @@ and positive-outcome requirement. A proved dependent R endpoint is not forced
 through the primary-only reader. Original R4 family-accounting receipts remain readable;
 completed evidence is not reminted to match current source.
 
-`verification.local_batch` uses one canonical native worker protocol for both
-disposable and persistent batches. A disposable call sends one immutable
-request and closes the worker; a persistent consumer sends several. Selected
-Python inputs keep their ordinary exact receipts. The separate one-shot
-native batch launcher, its result producer and envelope conversion are retired.
+`verification.local_batch` is the live native execution owner for single
+primary inputs, dependent children, disposable batches and persistent consumers.
+They use one worker protocol, input staging, runtime observation and cleanup.
+A disposable call sends one immutable request and closes the worker; a
+persistent consumer sends several. Selected Python inputs keep their ordinary
+exact receipts. The separate single-object and one-shot batch native launchers
+and result producers are retired.
 Each eligible presentation still receives its complete C4/C5 checks; only the
 same complete exact N domain within a batch can share C1. No proof cache crosses
-batches. A worker failure makes the operation unavailable, without a successful
+batches. The C1 domain owns its label/coefficient vectors and arbitrary-precision
+integers: rank-dependent tuple types must not turn domain lookup into a large
+compilation, and later input mutation must not change an already proved key.
+Every exact N coordinate, including zero-omission equivalence, remains compared.
+A worker failure makes the operation unavailable, without a successful
 prefix or manufactured per-item verdicts; the completed proposal archive remains
-the retry input. Actual worker evidence is not relabelled as historical one-shot
-evidence. Original records remain read-only at `verification.closed_object`,
+the retry input. A fresh worker for exactly one primary input retains the
+ordinary primary proof; an operational failure after runtime observation retains
+an implementation-failure non-proof. This cannot convert an existing shared
+batch into fresh evidence. Actual shared-batch evidence is not relabelled as
+historical one-shot evidence. Original records remain read-only at `verification.closed_object`,
 which owns implementation reconstruction and receipt/evidence joining.
 One implementation-record builder serves the current object/child/worker
 profiles and the retained primary-batch reader. The unused historical
 one-shot child producer and its broken standalone test entry are retired;
 current batch tests retain its scientific and evidence assertions.
 
-The specialized single-object entry retains scalar cold specialization and
-optional matrix coefficient coordinates. All native execution uses
-`backends.julia_process`; persistent reuse is not algorithmic independence.
+The common worker retains scalar cold specialization and single-input optional
+matrix coefficient coordinates, including exact input binding. There is no new
+public batch-coordinate API. All native execution uses `backends.julia_process`;
+persistent reuse is not algorithmic independence.
 Independent C6/C7 remain separate. This retirement changes neither attempt
 lifetime nor mathematical domains, and it does not make a disposable cold
 worker universally cheaper than a warm persistent one.

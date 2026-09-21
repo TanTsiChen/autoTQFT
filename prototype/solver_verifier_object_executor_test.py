@@ -14,6 +14,7 @@ from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import closed_object as EXECUTOR
+from autotqft.verification import local_batch as BATCH
 from autotqft.completion import representations as REPRESENTATIONS
 
 
@@ -80,10 +81,9 @@ def _exercise_python_scalar():
                    for key in execution.artifact_ids)
     def run(value):
         encoded = CI.canonical_bytes(value)
-        return EXECUTOR._run_kernel(encoded, "braided_fusion_category",
-            implementation_snapshot={}, environment={}, scalar_only=True,
-            python_input=scalar.selected_presentation(encoded))[0]
-    with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
+        return EXECUTOR._run_python_kernel(scalar.selected_presentation(encoded),
+            "braided_fusion_category", environment={})[0]
+    with mock.patch.object(BATCH.PROCESS, "resolve_configured_julia_process",
             side_effect=AssertionError("selected Python math invoked native")), \
             mock.patch.object(scalar, "check", wraps=scalar.check) as fusion:
         kernel = run(spec)
@@ -137,13 +137,13 @@ def _exercise_python_scalar():
     # Q(sqrt(-3), i) is inside the qualified Q(zeta_24) arithmetic domain.
     # Arithmetic selection is not scientific acceptance of the changed R.
     assert scalar.selected_presentation(CI.canonical_bytes(changed_phase)) is not None
-    with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
+    with mock.patch.object(BATCH.PROCESS, "resolve_configured_julia_process",
             side_effect=AssertionError("admitted phase invoked native")):
         assert run(changed_phase)["outcome"] == "DISPROVED"
     outside = copy.deepcopy(double)
     outside["R"][next(iter(outside["R"]))] = scalar.NF.serialize(scalar.sympy.sqrt(5))
     assert scalar.selected_presentation(CI.canonical_bytes(outside)) is None
-    with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
+    with mock.patch.object(BATCH.PROCESS, "resolve_configured_julia_process",
             side_effect=AssertionError("selected rational rank 7--9 math invoked native")):
         for order in (8, 10, 11, 12):
             rational = REPRESENTATIONS.dihedral(order)
@@ -161,7 +161,7 @@ def _exercise_python_scalar():
     for invalid in (b"{}", b"not json", b'{} {"extra":true}', b"\xff"):
         assert scalar.selected_presentation(invalid) is None
     from autotqft.search import pointed_quadratic as Q
-    with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
+    with mock.patch.object(BATCH.PROCESS, "resolve_configured_julia_process",
             side_effect=AssertionError("selected pointed math invoked native")):
         for constructor in (Q.V4, Q.Z2_Z4, Q.Z3_Z3):
             pointed = constructor.construct(constructor.all_parameters()[-1])["body"]["spec"]
@@ -182,40 +182,15 @@ def _exercise_python_scalar():
 
 
 def _exercise_progress_transport():
-    observed = {}
-    original_run = EXECUTOR.subprocess.run
-
-    class Completed:
-        returncode = 7
-
-    def fake_run(argv, **kwargs):
-        observed["argv"] = tuple(argv)
-        observed["kwargs"] = dict(kwargs)
-        return Completed()
-
-    try:
-        EXECUTOR.subprocess.run = fake_run
-        try:
-            EXECUTOR._run_kernel(
-                b"{}", "fusion_category",
-                implementation_snapshot={relative: b"source" for relative in EXECUTOR._JULIA_SNAPSHOT_FILES},
-                environment={"JULIA_BIN": "/operational/fake-julia",
-                             "JULIA_VERIFY_PROJECT": "/operational/fake-project"})
-        except EXECUTOR.ClosedObjectUnavailable:
-            pass
-        else:
-            raise AssertionError("a missing worker observation became a verification result")
-    finally:
-        EXECUTOR.subprocess.run = original_run
-
-    assert observed["kwargs"]["stdout"] is EXECUTOR.subprocess.DEVNULL
-    assert observed["kwargs"]["stderr"] is None
-    assert observed["kwargs"]["check"] is False
+    with mock.patch.object(subprocess, "Popen") as launch:
+        BATCH._launch_worker(["exact-worker", "campaign"], environment={})
+    assert launch.call_args.kwargs["stdout"] is subprocess.PIPE
+    assert launch.call_args.kwargs["stderr"] is None
     assert "prototype/jl/scientific_exact_verifier_progress.jl" in (
-        EXECUTOR._JULIA_SNAPSHOT_FILES)
+        BATCH._JULIA_SNAPSHOT_FILES)
     assert "prototype/jl/src/CanonicalIdentity.jl" in (
-        EXECUTOR._JULIA_SNAPSHOT_FILES)
-    for paths in (EXECUTOR._JULIA_SNAPSHOT_FILES, EXECUTOR._COMPONENT_FILES):
+        BATCH._JULIA_SNAPSHOT_FILES)
+    for paths in (BATCH._JULIA_SNAPSHOT_FILES, BATCH._COMPONENT_FILES):
         assert "prototype/jl/src/CoefficientFields.jl" in paths
 
 
@@ -234,7 +209,9 @@ def _exercise_retention(execution):
         # require the current source fingerprint or run a fresh kernel.
         with mock.patch.object(EXECUTOR, "_implementation_snapshot",
                 side_effect=AssertionError("reopen requested current source")), \
-                mock.patch.object(EXECUTOR, "_run_kernel",
+                mock.patch.object(BATCH, "snapshot_implementation",
+                side_effect=AssertionError("reopen requested current native source")), \
+                mock.patch.object(subprocess, "Popen",
                 side_effect=AssertionError("reopen reran category algebra")):
             assert EXECUTOR.reopen_closed_execution(destination).receipt == execution.receipt
         rejects(lambda: EXECUTOR.persist_closed_execution(execution, destination),
@@ -443,8 +420,8 @@ def main():
         assert body["solver_invoked"] is False
         assert body["search_authority"] is False
         assert body["writer_authority"] is False
-        kernel_reference = body["execution_trace"][-1][
-            "evidence_artifacts"][0]
+        kernel_reference, = [ref for ref in body["execution_trace"][-1]["evidence_artifacts"]
+                             if ref["artifact_schema"] == EXECUTOR.KERNEL_SCHEMA]
         kernel_raw = execution.artifact_bytes(
             kernel_reference["artifact_id"])
         assert hashlib.sha256(kernel_raw).hexdigest() == (

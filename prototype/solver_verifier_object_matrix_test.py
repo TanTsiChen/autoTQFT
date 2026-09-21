@@ -11,6 +11,7 @@ from autotqft.evidence import exact_json as CI
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import closed_object as EXECUTOR
+from autotqft.verification import local_batch as BATCH
 from solver_verifier_object_executor_test import _exercise_retention, rejects
 
 
@@ -45,8 +46,8 @@ def main():
         "exact-matrix-closed-object@v1")
     assert [row["cost_class"] for row in body["predicate_plan"]] == [
         "C0_contract_bytes", "C4_global_coherence"]
-    kernel_reference = body["execution_trace"][-1][
-        "evidence_artifacts"][0]
+    kernel_reference, = [ref for ref in body["execution_trace"][-1]["evidence_artifacts"]
+                         if ref["artifact_schema"] == EXECUTOR.KERNEL_SCHEMA]
     kernel = CI.loads_exact_json(
         execution.artifact_bytes(
             kernel_reference["artifact_id"]).decode("utf-8"))
@@ -73,11 +74,25 @@ JSON.print(stdout, CF.coefficient_home_coordinates(home; encode_scalar=Verify.Ex
 ''', os.path.join(HERE, "jl"), str(source)], check=True, capture_output=True)
         coordinates = CI.loads_exact_json(encoded.stdout.decode("utf-8"))
         coordinate_raw = CI.canonical_bytes(coordinates)
-        transported = EXECUTOR.execute_closed_presentation(
-            subject, raw, "fusion_category", coefficient_home_raw=coordinate_raw)
+        with mock.patch.object(BATCH, "_launch_worker", wraps=BATCH._launch_worker) as launch, \
+                mock.patch.object(BATCH, "snapshot_implementation", wraps=BATCH.snapshot_implementation) as snapshot, \
+                mock.patch.object(BATCH, "validate_kernel_batch", wraps=BATCH.validate_kernel_batch) as validate:
+            transported = EXECUTOR.execute_closed_presentation(
+                subject, raw, "fusion_category", coefficient_home_raw=coordinate_raw)
+        assert launch.call_count == snapshot.call_count == validate.call_count == 1
+        arguments, keywords = validate.call_args
+        emitted = copy.deepcopy(arguments[0])
+        emitted["results"][0]["coefficient_home_sha256"] = "0" * 64
+        rejects(lambda: BATCH.validate_kernel_batch(emitted, *arguments[1:], **keywords),
+                "worker silently substituted coordinate input")
+        rejects(lambda: BATCH.validate_kernel_batch(*arguments, **(keywords | {"coefficient_evidence": None})),
+                "worker used unrequested coordinates")
         transported_body = transported.receipt["body"]
         assert transported_body["outcome"] == "PROVED"
-        assert transported_body["execution_trace"][-1] == body["execution_trace"][-1]
+        assert transported_body["verification_route_profile"] == body["verification_route_profile"]
+        assert transported_body["execution_trace"][1:] == body["execution_trace"][1:]
+        assert not any(ref["artifact_schema"] == BATCH.CAMPAIGN_BATCH_SCHEMA
+                       for ref in RECEIPT.artifact_references(transported.receipt).values())
         assert transported.artifact_bytes(kernel_reference["artifact_id"]) == execution.artifact_bytes(
             kernel_reference["artifact_id"])
         refs = [ref for ref in transported_body["execution_trace"][0]["evidence_artifacts"]
@@ -106,7 +121,7 @@ JSON.print(stdout, CF.coefficient_home_coordinates(home; encode_scalar=Verify.Ex
             assert failed.receipt["body"]["outcome"] == "IMPLEMENTATION_FAILURE", label
             destination = Path(temporary) / label
             EXECUTOR.persist_closed_execution(failed, destination)
-            with mock.patch.object(EXECUTOR, "_run_kernel", side_effect=AssertionError("no reexecution")):
+            with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("no reexecution")):
                 assert EXECUTOR.reopen_closed_execution(destination).receipt == failed.receipt
         scalar = CI.canonical_bytes(dict(presentation, indexing="scalar@v1"))
         rejects(lambda: EXECUTOR.execute_closed_presentation(

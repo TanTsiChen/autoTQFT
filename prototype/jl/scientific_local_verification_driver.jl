@@ -2,13 +2,13 @@
 
 """Exact primary/dependent verification for a single input, batch or campaign.
 
-Python owns execution and evidence. These native entry modes share
-one complete primary verification operation, not validity between inputs.
+Python owns execution and evidence. All native calls use the same worker
+protocol and primary verification operation, not validity between inputs.
 A batch alone can reuse its exact N-domain checks; a campaign reuses only
 the process. Dependent batches consume one proved parent without fusion replay.
 Single matrix inputs retain optional coefficient coordinates.
 The actual worker reports its runtime once. Python validates that observation
-before accepting a single result or submitting the first campaign request.
+before submitting the first request.
 
 The driver is an execution-topology adapter around ``Verify.jl``.  It does
 not change any equation or terminal outcome.  In primary mode it interns only
@@ -174,7 +174,7 @@ end
 
 function verify_closed_object(
         path, profile; progress = nothing, coefficient_home = nothing,
-        based_ring_cache = nothing, counters = nothing,
+        based_ring_cache, counters,
         scalar_only::Val{SCALAR_ONLY} = Val(false)) where {SCALAR_ONLY}
     (SCALAR_ONLY ? profile == "braided_fusion_category" :
      profile in ("fusion_category", "braided_fusion_category")) ||
@@ -201,15 +201,7 @@ function verify_closed_object(
     contract = Dict{String,Any}(
         "outcome" => "PROVED",
         "detail" => "exact spec@v3 bytes, indexing, and coefficient domains loaded")
-    fusion_verdict = if SCALAR_ONLY
-        Verify.ClosedScalar.verify_fusion(loaded; progress = progress)
-    elseif based_ring_cache === nothing
-        indexing == "scalar@v1" ?
-        Verify._verify_fusion_category_loaded(
-            loaded; progress = progress) :
-        Verify._verify_fusion_category_v2_loaded(
-            loaded; progress = progress, coefficient_home = coefficient_home)
-    else
+    fusion_verdict = begin
         metadata_error = _metadata_gate(loaded, indexing)
         if metadata_error !== nothing
             metadata_error
@@ -223,11 +215,11 @@ function verify_closed_object(
                 certified.verdict
             else
                 counters["fusion_presentation_evaluation_count"] += 1
-                indexing == "scalar@v1" ?
+                SCALAR_ONLY || indexing == "scalar@v1" ?
                     Verify._verify_fusion_category_loaded(
                         loaded, certified.domain; progress = progress) :
                     Verify._verify_fusion_category_v2_loaded(
-                        loaded, certified.domain; progress = progress)
+                        loaded, certified.domain; progress = progress, coefficient_home = coefficient_home)
             end
         end
     end
@@ -244,7 +236,7 @@ function verify_closed_object(
             contract = contract, fusion = fusion)
 
     counters === nothing || (counters["braided_presentation_evaluation_count"] += 1)
-    braided_verdict = indexing == "scalar@v1" ?
+    braided_verdict = SCALAR_ONLY || indexing == "scalar@v1" ?
         Verify._verify_braided_after_fusion_loaded(
             loaded; progress = progress) :
         Verify._verify_braided_after_fusion_v2_loaded(
@@ -257,14 +249,36 @@ function verify_closed_object(
 end
 
 function _primary_item(
-        path, profile, based_ring_cache, counters; progress = nothing)
+        path, profile, based_ring_cache, counters; progress = nothing,
+        coefficient_path = nothing, scalar_only = Val(false))
     try
         profile in ("fusion_category", "braided_fusion_category") ||
             throw(Verify.SpecificationInputError(
                 "unsupported closed-object categorical profile"))
+        home = if coefficient_path === nothing
+            nothing
+        else
+            # A failed arithmetic proposal is an execution nonresult, never
+            # a refutation of the independently supplied category.
+            try
+                started = time_ns()
+                native_progress = (phase,kind,id,ordinal,count,state;message=nothing) -> progress === nothing ? nothing : progress((
+                    phase=phase, state=state, total=count,
+                    completed=state=="RETURNED" ? ordinal : max(0,ordinal-1),
+                    coordinate=(kind,id,message), orientation="coefficient-coordinates",
+                    elapsed_nanoseconds=Int(time_ns()-started)))
+                Verify.CoefficientFields.coefficient_home_from_coordinates(
+                    Verify.SpecIO.load_spec_document(coefficient_path);
+                    decode_scalar=Verify.SpecIO.rebuild_exact, progress=native_progress)
+            catch error
+                error isa InterruptException || error isa OutOfMemoryError ? rethrow() :
+                    Base.error("the untrusted coefficient coordinate proposal could not be loaded")
+            end
+        end
         verify_closed_object(
             path, profile; based_ring_cache = based_ring_cache,
-            counters = counters, progress = progress)
+            counters = counters, progress = progress, coefficient_home = home,
+            scalar_only = scalar_only)
     catch error
         _item_failure("primary", profile, error)
     end
@@ -401,7 +415,9 @@ function _load_request(path)
     expected_fields = mode == "primary" ?
         Set(["item_id", "subject_path", "categorical_profile"]) :
         Set(["item_id", "subject_path"])
-    all(row -> row isa AbstractDict && Set(keys(row)) == expected_fields,
+    all(row -> row isa AbstractDict && (Set(keys(row)) == expected_fields ||
+               (mode == "primary" && Set(keys(row)) == union(expected_fields, Set(["coefficient_path"])) &&
+                row["coefficient_path"] isa String && !isempty(row["coefficient_path"]))),
         items) || error("local-verification batch item fields changed")
     ids = [row["item_id"] for row in items]
     all(value -> value isa String && !isempty(value), ids) ||
@@ -448,7 +464,8 @@ end
 function verify_batch(
         request;
         primary_evaluator = _primary_item,
-        child_evaluator = _child_item)
+        child_evaluator = _child_item,
+        scalar_only::Val{SCALAR_ONLY} = Val(false)) where {SCALAR_ONLY}
     mode = request["mode"]
     items = request["items"]
     counters = Dict{String,Int}(
@@ -466,14 +483,19 @@ function verify_batch(
             progress = verifier_progress_callback(
                 "category_local_verifier", PRIMARY_CONTEXT,
                 "primary-item-$(item_ordinal)")
+            arithmetic = haskey(row, "coefficient_path") ? (; coefficient_path = row["coefficient_path"]) : (;)
+            domain = SCALAR_ONLY ? (; scalar_only = scalar_only) : (;)
             kernel = primary_evaluator(
                 row["subject_path"], row["categorical_profile"],
-                cache, counters; progress = progress)
+                cache, counters; progress = progress, arithmetic..., domain...)
             push!(results, Dict{String,Any}(
                 "item_id" => row["item_id"],
                 "subject_sha256" => _sha256_file(row["subject_path"]),
                 "evaluation" => _item_evaluation(before, counters),
                 "kernel" => kernel))
+            if haskey(row, "coefficient_path")
+                results[end]["coefficient_home_sha256"] = _sha256_file(row["coefficient_path"])
+            end
         end
         exact_n_domain_count = length(cache)
     else
@@ -539,74 +561,6 @@ function verify_batch(
         "writer_invoked" => false)
 end
 
-function _single_main(; scalar_only::Val{SCALAR_ONLY} = Val(false)) where {SCALAR_ONLY}
-    length(ARGS) in (4, 5) || error(
-        "usage: scientific_local_verification_driver.jl single " *
-        "SUBJECT PROFILE RUNTIME_OUTPUT OUTPUT [COEFFICIENT_COORDINATES]")
-    subject_path, profile, runtime_path, output_path = ARGS[1:4]
-    SCALAR_ONLY && length(ARGS) != 4 && error("scalar input has no coefficient-home argument")
-    open(runtime_path, "w") do handle
-        JSON.print(handle, ExactRuntimeProbe.observe_julia_runtime())
-    end
-    progress = ScientificExactVerifierProgress.verifier_progress_callback(
-        "category_closed_object", "PRIMARY_CLOSED_OBJECT", "subject")
-    result = try
-        home = if !SCALAR_ONLY && length(ARGS) == 5
-            # A failed arithmetic proposal is an execution nonresult, never a
-            # claim that the independently supplied category is invalid.
-            try
-                started = time_ns()
-                native_progress = (phase,kind,id,ordinal,count,state;message=nothing) -> progress((
-                    phase=phase, state=state, total=count,
-                    completed=state=="RETURNED" ? ordinal : max(0,ordinal-1),
-                    coordinate=(kind,id,message), orientation="coefficient-coordinates",
-                    elapsed_nanoseconds=Int(time_ns()-started)))
-                Verify.CoefficientFields.coefficient_home_from_coordinates(
-                    Verify.SpecIO.load_spec_document(ARGS[5]);
-                    decode_scalar=Verify.SpecIO.rebuild_exact, progress=native_progress)
-            catch error
-                error isa InterruptException || error isa OutOfMemoryError ? rethrow() :
-                    Base.error("the untrusted coefficient coordinate proposal could not be loaded")
-            end
-        else
-            nothing
-        end
-        verify_closed_object(
-            subject_path, profile; progress = progress, coefficient_home = home,
-            scalar_only = scalar_only)
-    catch error
-        if error isa Verify.SpecificationInputError ||
-           error isa Verify.Exact.ExactInputError
-            _object_result(
-                "INPUT_INVALID", profile, "UNKNOWN",
-                "the subject failed the exact closed-presentation contract";
-                contract = Dict{String,Any}(
-                    "outcome" => "INPUT_INVALID",
-                    "detail" => "exact closed-presentation contract failure"))
-        elseif error isa Verify.VerifierCapabilityError
-            _object_result(
-                "UNSUPPORTED", profile, "UNKNOWN",
-                "the exact verifier does not implement this subject profile";
-                contract = Dict{String,Any}(
-                    "outcome" => "UNSUPPORTED",
-                    "detail" => "exact verifier capability boundary"))
-        elseif error isa InterruptException || error isa OutOfMemoryError
-            rethrow()
-        else
-            _object_result(
-                "IMPLEMENTATION_FAILURE", profile, "UNKNOWN",
-                "the exact closed-object process did not close";
-                contract = Dict{String,Any}(
-                    "outcome" => "IMPLEMENTATION_FAILURE",
-                    "detail" => "closed-object implementation failure"))
-        end
-    end
-    open(output_path, "w") do handle
-        JSON.print(handle, result)
-    end
-end
-
-
 const CAMPAIGN_COMMAND_SCHEMA =
     "scientific-local-verification-campaign-command@v1-candidate"
 const CAMPAIGN_BATCH_SCHEMA =
@@ -663,7 +617,7 @@ function _command(line, session_root)
     command
 end
 
-function _campaign_main()
+function _campaign_main(; scalar_only = Val(false))
     length(ARGS) == 1 || error(
         "usage: scientific_local_verification_driver.jl campaign " *
         "SESSION_ROOT")
@@ -682,7 +636,7 @@ function _campaign_main()
             return
         end
         request = _load_request(command["request_path"])
-        result = verify_batch(request)
+        result = verify_batch(request; scalar_only = scalar_only)
         # The session directory is private to this single worker and the
         # command validator has already rejected an existing output.  Recheck
         # immediately before the only write; Julia has no Python-style `x`
@@ -699,13 +653,12 @@ function _campaign_main()
 end
 
 if abspath(PROGRAM_FILE) == abspath(@__FILE__)
-    # Select before compiling a mode; a child must not compile campaign entry.
-    isempty(ARGS) && error("expected one verification mode: single, scalar, campaign")
+    isempty(ARGS) && error("expected campaign or scalar-campaign")
     mode = popfirst!(ARGS)
-    if mode in ("single", "scalar")
+    if mode == "scalar-campaign"
         # Specialize the selected input domain; a narrow scalar invocation must
         # not compile the unused matrix/coefficient-coordinate branches.
-        _single_main(; scalar_only = Val(mode == "scalar"))
+        _campaign_main(; scalar_only = Val(true))
     elseif mode == "campaign"
         _campaign_main()
     else

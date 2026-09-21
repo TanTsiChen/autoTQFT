@@ -286,8 +286,7 @@ def _matrix_parent(run_root, candidate, validation, profile):
     body = receipt["body"]
     spec = CI.loads_canonical_document(opened["complete_spec_raw"])
     if (body["proposition_profile"] != _MATRIX_PROPOSITIONS[profile] or
-            body["verification_route_profile"] != "exact-matrix-closed-object@v1" or
-            spec["indexing"] != "multiplicity@v2" or
+            spec.get("indexing") != "multiplicity@v2" or
             (profile == "fusion_category" and spec["R"])):
         raise ValueError("selected comparison requires complete matrix proofs of the requested NF/NFR profile")
     return execution

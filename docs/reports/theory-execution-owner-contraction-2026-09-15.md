@@ -10611,3 +10611,75 @@ of `f2d684f9` and the whole P1-A/P1-R goal remain open. The next mathematical
 review concerns a sufficient full splitting-basis proof of pentagon coherence,
 not another exposed model trial or an adopted shortcut. Its premises, complete
 coordinate coverage and whole cost must be qualified before trusted use.
+
+## One native primary execution owner — 2026-09-21
+
+Baseline `3886e7b4`. The public complete-object, dependent-child and batch
+paths now use the existing native worker owner. The duplicate single-object
+launcher, staging/runtime protocol and Julia result producer are removed.
+Python scalar selection, native scalar specialization, matrix coefficient
+coordinates, complete mathematical predicates and independent checks remain.
+A newly executed singleton keeps its ordinary primary proof; shared batches
+keep their whole-batch evidence. No existing batch is converted into a fresh
+proof. A singleton's observed runtime failure remains a retained non-proof;
+unexpected shared failures still invalidate the entire operation.
+
+Full-cost comparison found and corrected a real regression before closeout.
+The first shared-worker candidate took 44.325 s on the retained rank-11,
+multiplicity-nine input, versus 16.186 s on the original single-input path.
+Both pentagon stages took about 4.8 s. External event-arrival timing located
+27.177 s between exact decoding and pentagon counting. Primary-only compiler
+selection did not fix it and is removed, not retained as another worker mode.
+The actual cause is the existing C1 proof-domain key's rank-sized tuple types.
+Owned vectors retain the full exact coefficient function, including omitted
+versus explicit zeros, without length-specific compilation. Mutable BigInts
+are copied too: subsequent input mutation cannot alter a proved key. No
+predicate, coefficient, stratum or exact comparison is omitted. The same timed
+interval becomes 1.451 s; complete profiled return falls from 42.157 to 15.653 s.
+
+| Complete supplied input | Baseline public path, s | Corrected public path, s |
+| --- | ---: | ---: |
+| Native scalar N/F/R control | 9.214 | 7.890 |
+| Rep(A4), complete N/F | 7.992 | 8.641 |
+| D(A4), complete N/F/R | 53.780 | 55.851 |
+| Retained CG Rep(Aff1(F11)), complete N/F/R | 16.186 | 16.736 |
+
+Each path includes fresh exact verification, persistence and complete reopening.
+All four kernels, subjects, propositions, routes, predicate plans and traces
+agree exactly; all original inputs remain unchanged. These single cold paired
+observations qualify the recovered cost, not an overall speedup claim. The
+initial regression and unsuccessful specialization remain in the logs.
+
+Final focused primary, genuine-matrix and whole-batch controls pass, including
+malformed/missing coordinate inputs, coefficient binding, worker poisoning,
+exact C1 reuse and input-mutation isolation. The existing category-input and
+handoff consumers pass 44 and 15 tests. The actual recorded matrix comparison
+consumer reopens original D(A4) without a subprocess or current-source snapshot:
+43 files /16,379,286 bytes remain unchanged, 2.849 s. The first full G0/G1 run
+passes in 1,092.85 s, peak RSS 2,793,209,856 bytes, zero swaps, including 38
+worker and 18 method-loop controls. That run precedes the final C1-carrier fix;
+the post-fix full gate is still running, not yet claimed complete. Its resource
+warnings also expose unclosed parent-side worker pipes. The shared owner now
+explicitly closes them after either normal exit or abort; focused normal,
+failed and still-running worker cleanup controls pass. This small lifecycle
+fix is not yet in the running frozen gate and requires its own focused check.
+
+The test-inclusive change removes 35 executable lines and no files, leaving
+471 /218,905. `local_batch` is now correctly classified as a live execution
+owner; this label change is not contraction. Whole P1-R remains 171 files and
+98,905 lines above its ceilings. This supporting unit does not close either
+whole goal or justify a sequence of tiny helper cuts. Next integrate the
+qualified splitting-basis method in this existing complete-proof boundary,
+with actual cost and receiving; do not repeat an exposed model pilot.
+
+`WORK/theory-primary-owner.4lMDO0` contains the sole new source snapshot and
+small controls/logs; the older source had retained experimental changes and
+could not safely be overwritten. Existing environments and original category
+inputs are reused. Initial setup failures occurred before mathematics and were
+corrected without installing packages. A stale lifecycle classification caused
+the first structural gate to stop; the actual new live ownership is now
+recorded without relaxing its check. Source changes occur only between ended
+runs; the final gate has one compute pane and one passive observer. Temporary
+native staging is cleaned by the existing owner. Retain this snapshot for the
+immediately following mathematical integration, then remove it when those
+dependencies finish. No DB copy, remote operation or formal receiving is claimed.

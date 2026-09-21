@@ -13,7 +13,6 @@ import hashlib
 import os
 from pathlib import Path, PurePosixPath
 import stat
-import subprocess
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import files as EVIDENCE_FILES
@@ -22,7 +21,6 @@ from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import scalar as SCALAR
 from autotqft.backends import exact_runtime as RUNTIME
-from autotqft.backends import julia_process as PROCESS
 
 
 KERNEL_SCHEMA = "scientific-closed-object-kernel@v1-candidate"
@@ -61,31 +59,8 @@ _COMPONENT_FILES = (
     "prototype/autotqft/evidence/exact_json.py",
     "prototype/theory_boundary_registry.json",
     "prototype/autotqft/backends/exact_runtime.py",
-    "prototype/autotqft/backends/julia_process.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
-    "prototype/jl/scientific_local_verification_driver.jl",
-    "prototype/jl/scientific_exact_verifier_progress.jl",
-    "prototype/jl/exact_runtime_probe.jl",
-    "prototype/jl/Project.toml",
-    "prototype/jl/Manifest.toml",
-    "prototype/jl/src/Exact.jl",
-    "prototype/jl/src/CanonicalIdentity.jl",
-    "prototype/jl/src/Verify.jl",
-    "prototype/jl/src/ClosedScalar.jl",
-    "prototype/jl/src/SpecIO.jl",
-    "prototype/jl/src/CoefficientFields.jl",
-)
-_JULIA_SNAPSHOT_FILES = (
-    "prototype/jl/scientific_local_verification_driver.jl",
-    "prototype/jl/scientific_exact_verifier_progress.jl",
-    "prototype/jl/exact_runtime_probe.jl",
-    "prototype/jl/src/Exact.jl",
-    "prototype/jl/src/CanonicalIdentity.jl",
-    "prototype/jl/src/Verify.jl",
-    "prototype/jl/src/ClosedScalar.jl",
-    "prototype/jl/src/SpecIO.jl",
-    "prototype/jl/src/CoefficientFields.jl",
 )
 SCALAR_PYTHON_FILES = (
     "prototype/autotqft/verification/scalar.py",
@@ -378,92 +353,29 @@ def _kernel_result(profile, outcome, detail, *, contract, indexing="UNKNOWN",
     }
 
 
-def _run_kernel(
-        subject_raw, categorical_profile, *,
-        implementation_snapshot, environment, scalar_only=False,
-        coefficient_home_raw=None, python_input=None):
-    if python_input is not None:
-        if (scalar_only and categorical_profile != "braided_fusion_category" or
-                not scalar_only and categorical_profile != "fusion_category"):
-            raise ClosedObjectRejected("Python scalar arithmetic has the wrong profile")
-        runtime = RUNTIME.observe(environment, repo=_REPO, python_exact=True)
-        try:
-            if categorical_profile == "fusion_category":
-                f_result, r_result = SCALAR.check(python_input), None
-            else:
-                f_result, r_result = SCALAR.check_stages(python_input)
-        except MemoryError:
-            raise
-        except Exception:
-            return implementation_failure(categorical_profile, "the Python scalar predicates did not close"), runtime
-        fusion = {"outcome": f_result["outcome"], "detail": (
-            "all pentagon equations hold" if f_result["outcome"] == "PROVED" else f_result["detail"])}
-        braided = None if r_result is None else {"outcome": r_result["outcome"], "detail": (
-            "both hexagon equations hold" if r_result["outcome"] == "PROVED" else r_result["detail"])}
-        last = fusion if braided is None else braided
-        detail = ("the supplied complete presentation satisfies the exact fusion-category proposition"
-                  if categorical_profile == "fusion_category" and last["outcome"] == "PROVED"
-                  else last["detail"])
-        return _kernel_result(categorical_profile, last["outcome"], detail,
-            indexing="scalar@v1", contract={"outcome": "PROVED", "detail":
-                "exact spec@v3 bytes, indexing, and coefficient domains loaded"},
-            fusion=fusion, braided=braided), runtime
+def _run_python_kernel(python_input, categorical_profile, *, environment):
+    runtime = RUNTIME.observe(environment, repo=_REPO, python_exact=True)
     try:
-        resolved = PROCESS.resolve_configured_julia_process(environment, repo=_REPO)
-    except ValueError as exc:
-        raise ClosedObjectUnavailable("the configured exact closed-object runtime is unavailable") from exc
-    files = {
-        "subject.spec.json": subject_raw,
-        **{"jl/" + relative.removeprefix("prototype/jl/"): implementation_snapshot[relative]
-           for relative in _JULIA_SNAPSHOT_FILES},
-    }
-    if coefficient_home_raw is not None:
-        files["coefficient-coordinates.json"] = coefficient_home_raw
-    with PROCESS.staged_julia_inputs(files, prefix="autotqft-closed-object-") as temporary:
-        subject_path = os.path.join(temporary, "subject.spec.json")
-        runtime_path = os.path.join(temporary, "runtime-observation.json")
-        output_path = os.path.join(temporary, "closed-object-kernel.json")
-        driver = os.path.join(temporary, "jl", "scientific_local_verification_driver.jl")
-        arithmetic_args = ([os.path.join(temporary, "coefficient-coordinates.json")]
-                           if coefficient_home_raw is not None else [])
-        try:
-            completed = subprocess.run(
-                resolved.command(
-                    driver,
-                    "scalar" if scalar_only else "single",
-                    subject_path,
-                    categorical_profile,
-                    runtime_path,
-                    output_path,
-                    *arithmetic_args,
-                ),
-                cwd=_REPO,
-                env=environment,
-                check=False,
-                stdout=subprocess.DEVNULL,
-                # Science is read only from the exact output-file protocol;
-                # structured equation progress stays verdict-inert on the
-                # caller's inherited stderr transcript.
-                stderr=None,
-            )
-        except OSError as exc:
-            raise ClosedObjectUnavailable("the exact closed-object process could not start") from exc
-        try:
-            runtime = RUNTIME.observe(environment, repo=_REPO,
-                native_observation=CI.loads_exact_json(Path(runtime_path).read_text(encoding="utf-8")))
-        except (OSError, UnicodeError, TypeError, ValueError) as exc:
-            raise ClosedObjectUnavailable("the executing closed-object runtime was not observed") from exc
-        if completed.returncode != 0 or not os.path.isfile(output_path):
-            return implementation_failure(
-                categorical_profile,
-                "the exact closed-object process did not emit a result"), runtime
-        try:
-            raw = Path(output_path).read_bytes()
-            return CI.loads_exact_json(raw.decode("utf-8")), runtime
-        except (OSError, UnicodeError, ValueError):
-            return implementation_failure(
-                categorical_profile,
-                "the exact closed-object result was not exact JSON"), runtime
+        if categorical_profile == "fusion_category":
+            f_result, r_result = SCALAR.check(python_input), None
+        else:
+            f_result, r_result = SCALAR.check_stages(python_input)
+    except MemoryError:
+        raise
+    except Exception:
+        return implementation_failure(categorical_profile, "the Python scalar predicates did not close"), runtime
+    fusion = {"outcome": f_result["outcome"], "detail": (
+        "all pentagon equations hold" if f_result["outcome"] == "PROVED" else f_result["detail"])}
+    braided = None if r_result is None else {"outcome": r_result["outcome"], "detail": (
+        "both hexagon equations hold" if r_result["outcome"] == "PROVED" else r_result["detail"])}
+    last = fusion if braided is None else braided
+    detail = ("the supplied complete presentation satisfies the exact fusion-category proposition"
+              if categorical_profile == "fusion_category" and last["outcome"] == "PROVED"
+              else last["detail"])
+    return _kernel_result(categorical_profile, last["outcome"], detail,
+        indexing="scalar@v1", contract={"outcome": "PROVED", "detail":
+            "exact spec@v3 bytes, indexing, and coefficient domains loaded"},
+        fusion=fusion, braided=braided), runtime
 
 
 def _validate_stage(stage, label):
@@ -676,12 +588,15 @@ def validate_kernel_batch(
     normalized_results = []
     evaluation_counts = {field: 0 for field in BATCH_EVALUATION_FIELDS}
     for (identity, digest), row in zip(subject_bindings, document["results"]):
+        coordinate_digest = row.get("coefficient_home_sha256") if isinstance(row, dict) else None
+        coordinate_fields = {"coefficient_home_sha256"} if coordinate_digest is not None else set()
         if (
                 not isinstance(row, dict) or
-                set(row) != {
-                    "item_id", "subject_sha256", "evaluation", "kernel"} or
+                set(row) != {"item_id", "subject_sha256", "evaluation", "kernel"} | coordinate_fields or
                 row["item_id"] != identity or
-                row["subject_sha256"] != digest):
+                row["subject_sha256"] != digest or
+                (coordinate_fields and (not persistent_worker or mode != "primary" or not isinstance(coordinate_digest, str) or
+                    len(coordinate_digest) != 64 or any(c not in "0123456789abcdef" for c in coordinate_digest)))):
             raise ClosedObjectRejected(
                 "local-verification batch changed an item binding")
         evaluation = row["evaluation"]
@@ -742,6 +657,7 @@ def validate_kernel_batch(
             "subject_sha256": row["subject_sha256"],
             "evaluation": CI.copy_exact(evaluation),
             "kernel": kernel,
+            **({"coefficient_home_sha256": coordinate_digest} if coordinate_fields else {}),
         })
     if (
             evaluation_counts["based_ring_c1_evaluated"] !=
@@ -878,7 +794,8 @@ def validate_proof(receipt_raw, kernel_raw, categorical_profile, *, scalar_only=
                               persistent_worker=persistent)
         matches = [row for row in batch["results"] if row["item_id"] == body["subject"]["artifact_id"]]
         if (len(matches) != 1 or matches[0]["subject_sha256"] != body["subject"]["sha256"] or
-                CI.canonical_bytes(matches[0]["kernel"]) != kernel_raw):
+                CI.canonical_bytes(matches[0]["kernel"]) != kernel_raw or
+                matches[0].get("coefficient_home_sha256") is not None):
             raise ClosedObjectRejected("retained batch changed this subject or kernel")
         batch_reference = REFERENCE.build(
             ("local-verification-campaign-batch-sha256-" if persistent else
@@ -964,47 +881,39 @@ def execute_closed_presentation(
         raise ClosedObjectRejected("scalar-only execution requires the braided profile")
     if not isinstance(subject_raw, bytes):
         raise ClosedObjectRejected("closed-object subject bytes are not frozen")
-    coefficient_reference = None
-    if coefficient_home_raw is not None:
-        if scalar_only or not isinstance(coefficient_home_raw, bytes):
-            raise ClosedObjectRejected("coefficient coordinates require a matrix subject and frozen bytes")
-        try:
-            document = CI.loads_exact_json(subject_raw.decode("utf-8"))
-        except (UnicodeError, ValueError) as exc:
-            raise ClosedObjectRejected("coefficient coordinates require an exact matrix subject") from exc
-        if not isinstance(document, dict) or document.get("indexing") != "multiplicity@v2":
-            raise ClosedObjectRejected("coefficient coordinates require a matrix subject and frozen bytes")
-        coefficient_reference = REFERENCE.build(
-            "coefficient-home-sha256-" + _sha256(coefficient_home_raw),
-            COEFFICIENT_COORDINATES_SCHEMA, coefficient_home_raw)
-    try:
-        REFERENCE.validate(subject_reference)
-        expected_subject = REFERENCE.build(
-            subject_reference["artifact_id"],
-            subject_reference["artifact_schema"],
-            subject_raw,
-            media_type=subject_reference["media_type"])
-    except (TypeError, ValueError, KeyError) as exc:
-        raise ClosedObjectRejected(
-            "closed-object subject reference is invalid") from exc
-    if expected_subject != subject_reference:
-        raise ClosedObjectRejected(
-            "closed-object subject bytes differ from their reference")
     python_input = (SCALAR.selected_presentation(
         subject_raw, braided=categorical_profile == "braided_fusion_category")
         if scalar_only or categorical_profile == "fusion_category" else None)
+    if python_input is None:
+        from autotqft.verification import local_batch
+        try:
+            return local_batch.execute_native_presentation(
+                subject_reference, subject_raw, categorical_profile,
+                environment=environment, scalar_only=scalar_only,
+                coefficient_home_raw=coefficient_home_raw)
+        except local_batch.LocalVerificationBatchRejected as exc:
+            raise ClosedObjectRejected(str(exc)) from exc
+        except local_batch.LocalVerificationBatchUnavailable as exc:
+            raise ClosedObjectUnavailable(str(exc)) from exc
+    if coefficient_home_raw is not None:
+        raise ClosedObjectRejected("coefficient coordinates require a matrix subject and frozen bytes")
+    try:
+        REFERENCE.validate(subject_reference)
+        expected_subject = REFERENCE.build(
+            subject_reference["artifact_id"], subject_reference["artifact_schema"],
+            subject_raw, media_type=subject_reference["media_type"])
+    except (TypeError, ValueError, KeyError) as exc:
+        raise ClosedObjectRejected("closed-object subject reference is invalid") from exc
+    if expected_subject != subject_reference:
+        raise ClosedObjectRejected("closed-object subject bytes differ from their reference")
     (implementation, implementation_raw, implementation_reference,
      component_closure, implementation_snapshot) = _implementation_snapshot(
-         scalar_only=scalar_only, python_exact=python_input is not None)
+         scalar_only=scalar_only, python_exact=True)
     scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
         environment, registry_raw=implementation_snapshot["prototype/theory_boundary_registry.json"])
     try:
-        kernel, runtime = _run_kernel(
-            subject_raw, categorical_profile,
-            implementation_snapshot=implementation_snapshot,
-            environment=scientific_environment, scalar_only=scalar_only,
-            **({"python_input": python_input} if python_input is not None else {}),
-            **({"coefficient_home_raw": coefficient_home_raw} if coefficient_reference else {}))
+        kernel, runtime = _run_python_kernel(
+            python_input, categorical_profile, environment=scientific_environment)
     except (OSError, ValueError) as exc:
         raise ClosedObjectUnavailable(
             "the pinned exact closed-object runtime could not be attested") from exc
@@ -1013,9 +922,7 @@ def execute_closed_presentation(
         (subject_reference, subject_raw), kernel, runtime=_runtime_reference(runtime),
         implementation=(implementation, implementation_raw, implementation_reference,
                         component_closure, implementation_snapshot),
-        scalar_only=scalar_only,
-        coefficient_evidence=(None if coefficient_reference is None else
-                              (coefficient_reference, coefficient_home_raw)))
+        scalar_only=scalar_only)
 
 
 def _recorded_artifacts(receipt, read_artifact):

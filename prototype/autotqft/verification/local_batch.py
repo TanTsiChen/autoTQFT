@@ -1,11 +1,13 @@
 """Exact dependent and batched C1/C4/C5 verification.
 
-Selected Python batches return ordinary item receipts without a native batch
-envelope. All native batches use the canonical worker; a disposable call closes
+Selected Python calls return ordinary item receipts without a native batch
+envelope. All native calls use the canonical worker; a disposable call closes
 it after one request. Complete exact N-domain C1 work is reused only within one
 batch. Unexpected failures poison the operation without a successful prefix.
-No verdict is reused across batches. Independent C6/C7 do not use this worker.
-The archive-facing interfaces remain claim-scoped, not a new live search API.
+No verdict is reused across batches. A fresh single-input primary call retains
+its ordinary proof, including optional matrix coefficient coordinates. Shared
+batches retain their whole-batch evidence. Independent C6/C7 do not use this
+worker. Archive-facing interfaces remain claim-scoped, not a new search API.
 """
 
 import hashlib
@@ -319,9 +321,18 @@ def _write_snapshot(snapshot_root, sources):
 
 
 def _write_request_files(root, mode, items, categorical_profile, *,
-                         parent_raw=None, parent_receipt_raw=None, telemetry=None):
+                         parent_raw=None, parent_receipt_raw=None, telemetry=None,
+                         coefficient_evidence=None):
     """Write one complete immutable request for the canonical worker."""
     item_rows = []
+    coefficient_path = None
+    if coefficient_evidence is not None:
+        coefficient_path = os.path.join(root, "coefficient-coordinates.json")
+        with open(coefficient_path, "xb") as handle:
+            handle.write(coefficient_evidence[1])
+        if telemetry is not None:
+            telemetry["temporary_request_file_write_count"] += 1
+            telemetry["temporary_request_byte_count"] += len(coefficient_evidence[1])
     for ordinal, (reference, raw) in enumerate(items):
         path = os.path.join(root, "subject-%06d.spec.json" % ordinal)
         with open(path, "xb") as handle:
@@ -332,6 +343,8 @@ def _write_request_files(root, mode, items, categorical_profile, *,
         row = {"item_id": reference["artifact_id"], "subject_path": path}
         if mode == "primary":
             row["categorical_profile"] = categorical_profile
+            if coefficient_path is not None:
+                row["coefficient_path"] = coefficient_path
         item_rows.append(row)
     parent_path = parent_receipt_path = None
     if mode == "braided_child":
@@ -358,10 +371,11 @@ def _write_request_files(root, mode, items, categorical_profile, *,
 
 def validate_kernel_batch(
         document, mode, items, categorical_profile, *,
-        parent_raw=None, parent_receipt_raw=None, persistent_worker=True):
+        parent_raw=None, parent_receipt_raw=None, persistent_worker=True,
+        coefficient_evidence=None):
     """Bind actual inputs and apply the shared whole-batch poison policy."""
     try:
-        return OBJECT.validate_kernel_batch(
+        checked = OBJECT.validate_kernel_batch(
             document, mode,
             tuple((ref["artifact_id"], _sha256(raw)) for ref, raw in items),
             categorical_profile,
@@ -370,6 +384,10 @@ def validate_kernel_batch(
                                    _sha256(parent_receipt_raw)),
             persistent_worker=persistent_worker,
             child_validator=OBJECT.validate_braided_child_kernel)
+        expected = None if coefficient_evidence is None else coefficient_evidence[0]["sha256"]
+        if any(row.get("coefficient_home_sha256") != expected for row in checked["results"]):
+            raise OBJECT.ClosedObjectRejected("worker changed the coefficient-coordinate input")
+        return checked
     except OBJECT.ClosedObjectRejected as exc:
         raise LocalVerificationBatchRejected(str(exc)) from exc
 
@@ -447,6 +465,51 @@ def verify_one_proposal(
             request_inputs=body["input_artifacts"])
     raise LocalVerificationBatchRejected(
         "proposal batch has no registered one-object verifier dispatch")
+
+
+def _coefficient_evidence(items, raw, *, scalar_only=False):
+    if raw is None:
+        return None
+    if scalar_only or not isinstance(raw, bytes):
+        raise LocalVerificationBatchRejected("coefficient coordinates require matrix subjects and frozen bytes")
+    try:
+        for _, subject_raw in items:
+            document = CI.loads_exact_json(subject_raw.decode("utf-8"))
+            if not isinstance(document, dict) or document.get("indexing") != "multiplicity@v2":
+                raise ValueError("not a matrix input")
+    except (UnicodeError, ValueError) as exc:
+        raise LocalVerificationBatchRejected("coefficient coordinates require exact matrix subjects") from exc
+    return REFERENCE.build("coefficient-home-sha256-" + _sha256(raw),
+                           OBJECT.COEFFICIENT_COORDINATES_SCHEMA, raw), raw
+
+
+def execute_native_presentation(reference, raw, categorical_profile, *, environment=None,
+                                scalar_only=False, coefficient_home_raw=None):
+    """One fresh worker, one complete input, the ordinary single-object proof.
+
+    This executes a fresh singleton request; it cannot convert an existing
+    shared batch or session into fresh evidence. Operational failure after the
+    runtime observation retains a non-proof, as the single-object API requires.
+    """
+    if (categorical_profile not in OBJECT.PROPOSITION_PROFILES or type(scalar_only) is not bool or
+            scalar_only and categorical_profile != "braided_fusion_category"):
+        raise LocalVerificationBatchRejected("unsupported single-object domain")
+    items = _normalize_items(((reference, raw),))
+    coefficients = _coefficient_evidence(items, coefficient_home_raw, scalar_only=scalar_only)
+    with LocalVerificationCampaignSession(environment=environment, scalar_only=scalar_only) as session:
+        try:
+            state = session._state("primary", items, categorical_profile, coefficient_evidence=coefficients)
+            kernel = state["batch"]["results"][0]["kernel"]
+            OBJECT.validate_closed_object_kernel(kernel, categorical_profile, scalar_only=scalar_only)
+        except LocalVerificationCampaignUnavailable:
+            kernel = OBJECT.implementation_failure(categorical_profile, "the exact closed-object process did not close")
+        sources = session._sources
+        rows = [{"logical_name": name, "artifact": OBJECT.component_reference(name, data)}
+                for name, data in sources.items()]
+        implementation = (*OBJECT.implementation_document(rows, OBJECT._IMPLEMENTATION_PROFILES[scalar_only]), sources)
+        return OBJECT.ClosedObjectExecution.from_validated_kernel(items[0], kernel,
+            runtime=(session._runtime_references["primary"], session._runtime_raws["primary"]),
+            implementation=implementation, scalar_only=scalar_only, coefficient_evidence=coefficients)
 
 
 def execute_primary_batch(
@@ -545,7 +608,10 @@ def _launch_worker(arguments, *, environment):
 class LocalVerificationCampaignSession:
     """One content-bound persistent exact C1/C4/C5 verifier worker."""
 
-    def __init__(self, *, environment=None):
+    def __init__(self, *, environment=None, scalar_only=False):
+        if type(scalar_only) is not bool:
+            raise LocalVerificationCampaignRejected("scalar-only worker selection must be Boolean")
+        self._scalar_only = scalar_only
         self._process = None
         self._temporary = None
         self._poisoned = False
@@ -592,7 +658,7 @@ class LocalVerificationCampaignSession:
             self._telemetry["worker_process_launch_attempt_count"] = 1
             started = time.perf_counter_ns()
             self._process = _launch_worker(
-                resolved.command(driver, "campaign", self._root),
+                resolved.command(driver, "scalar-campaign" if scalar_only else "campaign", self._root),
                 environment=self._environment)
             self._telemetry["worker_process_started_count"] = 1
             self._read_marker("AUTOTQFT_CAMPAIGN_READY canonical")
@@ -654,6 +720,13 @@ class LocalVerificationCampaignSession:
                 process.wait()
             except OSError:
                 pass
+        if process is not None:
+            for stream in (process.stdin, process.stdout, getattr(process, "stderr", None)):
+                if stream is not None:
+                    try:
+                        stream.close()
+                    except OSError:
+                        pass
         if self._temporary is not None:
             self._temporary.cleanup()
             self._temporary = None
@@ -678,7 +751,7 @@ class LocalVerificationCampaignSession:
 
     def _write_request(
             self, mode, items, categorical_profile, *,
-            parent_raw=None, parent_receipt_raw=None):
+            parent_raw=None, parent_receipt_raw=None, coefficient_evidence=None):
         self._require_live()
         self._request_ordinal += 1
         request_id = "request-%06d" % self._request_ordinal
@@ -688,7 +761,7 @@ class LocalVerificationCampaignSession:
         request_path = _write_request_files(
             request_directory, mode, items, categorical_profile,
             parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw,
-            telemetry=self._telemetry)
+            telemetry=self._telemetry, coefficient_evidence=coefficient_evidence)
         output_path = os.path.join(request_directory, "batch-result.json")
         self._telemetry["request_transport_write_elapsed_ns"] += (
             time.perf_counter_ns() - transport_started)
@@ -740,15 +813,17 @@ class LocalVerificationCampaignSession:
 
     def _state(
             self, mode, items, categorical_profile, *,
-            parent_raw=None, parent_receipt_raw=None):
+            parent_raw=None, parent_receipt_raw=None, coefficient_evidence=None):
         emitted = self._write_request(
             mode, items, categorical_profile,
-            parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw)
+            parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw,
+            coefficient_evidence=coefficient_evidence)
         try:
             batch = validate_kernel_batch(
                 emitted, mode, items, categorical_profile,
                 parent_raw=parent_raw,
-                parent_receipt_raw=parent_receipt_raw, persistent_worker=True)
+                parent_receipt_raw=parent_receipt_raw, persistent_worker=True,
+                coefficient_evidence=coefficient_evidence)
         except (KeyError, TypeError, ValueError) as exc:
             self._poison(
                 "persistent exact worker emitted an invalid batch", exc)

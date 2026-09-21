@@ -128,6 +128,36 @@ a trusted main implementation.
 
 ## Decision and next integration boundary
 
+The next bounded integration candidate implements sparse tree contractions in
+the existing native arithmetic domain, reusing `Verify`'s exact field/image
+checks rather than adding another number-field implementation. On the original
+D(A4), all 497 binary channels, 10,100 nonempty triple blocks and 2,985,984
+scalar equalities pass. The entire cold process takes **16.52 s**, peak RSS
+2,118,303,744 bytes, zero swaps; the certificate call is 9.780 s. This is not
+the complete category/public-path cost and is not a paired Python/native
+speedup claim.
+
+Its small matrix controls reject each of 123 separately changed F coordinates
+and six channel/dimension/map/convention adverses. A rejected proposed basis
+does not invalidate the unchanged presentation under the full generic verifier;
+a wrong R passes the pentagon-only certificate but fails the retained native
+hexagons. The final controls take **17.36 s**, peak RSS 1,849,245,696 bytes, zero
+swaps. Original inputs remain unchanged. The same work root retains
+`native.jl`, the complete/adverse drivers and their logs; no additional source
+checkout, environment or category DB is created, and both observers are closed.
+
+This is still an isolated integration candidate, not trusted adoption. The
+routine assumes the original full matrix input prefix; that owner must still
+check redundant unit entries, completeness, C1 and rigidity. A further
+**13.56 s** control passes a coherent complex non-diagonal gauge under both
+this certificate and full original N/F/R verification, rejects another coherent
+gauge's bases, and preserves results when observation fails. Canonical redundant
+unit entries pass; contradictory unit entries and missing F remain rejected by
+the original prefix. Peak RSS is 1,489,518,592 bytes, zero swaps; private input
+staging is removed. Complete proof binding, fallback semantics and actual public
+cost remain required. No production predicate or receipt is changed by this
+candidate.
+
 Continue toward a scoped trusted implementation; do not claim that it has
 landed. The mathematical and measured results justify that next unit, not a
 larger census, new model pilot or open-ended gauge-tuning campaign.

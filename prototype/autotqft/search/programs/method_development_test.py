@@ -521,7 +521,7 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 self.assertEqual(validation["identity"]["status"], "not_computed")
                 self.assertEqual((Path(tmp) / "validations" / "0001").exists(), verdict == "PROVED")
                 proof_root = Path(tmp) / validation["complete_verification_root"]
-                with patch.object(CLOSED, "_run_kernel", side_effect=AssertionError("reopening must not recompute")):
+                with patch("subprocess.Popen", side_effect=AssertionError("reopening must not recompute")):
                     execution = CLOSED.reopen_closed_execution(proof_root)
                     feedback = _call(worker, "feedback", {"name": name})
                 body = execution.receipt["body"]

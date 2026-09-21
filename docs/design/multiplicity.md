@@ -48,9 +48,12 @@ replayed exhaustion certificate. “Includes a multiplicity example” is not
 With fusion multiplicities N^{ab}_c > 1 every hom space Hom(a⊗b, c) carries a basis
 index α ∈ {1..N^{ab}_c}:
 
-- **F-symbols become MATRICES**: [F^{abc}_d]_{(e,α,β),(f,γ,δ)} — block-indexed by the
-  internal channel AND its multiplicity indices; the pentagon becomes matrix identities
-  with sums over internal multiplicity labels.
+- **F-matrices gain multiplicity indices**:
+  [F^{abc}_d]_{(e,α,β),(f,γ,δ)} is indexed by the internal channel and its
+  multiplicity indices. Even multiplicity-free F can be a nontrivial matrix
+  because there can be several internal channels. Its left path-space
+  dimension is sum_e N^{ab}_e N^{ec}_d, with the equal right dimension fixed
+  by associativity. Pentagon contractions sum over the full path indices.
 - **R-symbols become matrices** [R^{ab}_c]_{α,β}. In the accepted joint-gauge
   convention they are basis-expansion matrices
   `c_ab(B_ab)=R^{ab}_c B_ba`: the first index is the source-basis row and the

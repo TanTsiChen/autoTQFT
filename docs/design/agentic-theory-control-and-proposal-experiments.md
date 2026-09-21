@@ -147,6 +147,16 @@ or transfer copy. Use the existing task/checkpoint and result owners; do not add
 current-code hash locks, permanent experiment compatibility or an approval
 framework.
 
+Necessary diagnostic or analysis results are research outputs, not category
+presentations. When a selected study requires such data, return them through
+the existing confined output collection and method-result reader with a
+declared bound and explicit untrusted status. Do not fabricate a control
+category solely to carry a report, grant qualification from report export,
+or bypass confinement to write an undeclared file. Mathematical assertions
+in the report need their own evidence. The release plan selects any missing
+implementation; this policy does not claim a general report channel or
+modular/Witt/condensation classifier already exists.
+
 The ADR 0057 path now accepts generated complete scalar/matrix N/F or N/F/R
 through explicit profiles, while retaining the existing scalar contract. It
 uses confined Python by default, or Julia when the launch explicitly grants

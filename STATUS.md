@@ -5,31 +5,30 @@ Reviewed: 2026-09-21. This file owns current facts, not experiment chronology.
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
 
-autoTQFT is in scientific development, not production. The selected scalar
-braided reference chain passed its **local M3 first developer-release controls**
-on the recorded producing source. That combined-source qualification covers
-runtime, original-evidence, actual receiving and documentation review, as
-recorded in the [current qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md#current-local-receiving-review-2026-09-13).
-It has not been published as that release,
-activated M4 or established global category novelty. Bounded real 1A
-structure-selection and dependent-subcategory pilots are closed controls;
-**whole-repository P1-A and P1-R remain open.** Existing high-multiplicity
-constructors and exact matrix verification do not yet form a general generated
-matrix research loop. The method-development worker now accepts explicit
-complete scalar/matrix N/F and N/F/R profiles through the shared presented-data
-owner. It retains full verification independently of unresolved identity.
-The public reader and local lattice-task/worker consumers now accept complete
-primary matrix proofs, retaining unresolved identity and explicit physical
-nonpredictions. Bound complete proofs now support experimental matrix-method
-qualification and authorized fresh-session reuse, with unresolved identity
-explicit and each new output fully verified. Formal full-chain receiving is
-separate. Candidate-specific methods can now use explicitly granted confined
-Python or Julia execution, sharing one process owner; broader identity/receiving
-and substantive scientific usefulness remain open. Neither language can spawn
-children or change trusted acceptance, shared source or completed data. No new
-model study or category discovery follows from this execution qualification.
-External-database exhaustion is not a prerequisite
-for useful complete-category search or lattice research.
+autoTQFT is in scientific development, not production. The next theory target
+is the [first matrix research release](docs/ROADMAP.md#first-matrix-research-release):
+complete high-rank/multiplicity-bearing research capability together with
+whole-repository P1-A/P1-R closeout. **That expanded release is not ready.**
+The earlier selected scalar braided chain passed its local M3 controls at the
+[recorded scope](docs/reports/theory-first-developer-release-qualification-2026-09-11.md#current-local-receiving-review-2026-09-13).
+Those controls remain valid baseline evidence; they neither qualify the new
+matrix scope nor activate M4, publication or novelty.
+
+| Capability | Present evidence and remaining gap |
+| --- | --- |
+| Complete matrix construction and verification | Shared exact owners already support genuine-multiplicity N/F and N/F/R, including retained Rep(A4), affine and D(A4) controls. This is not an arbitrary-ring completion or rank-coverage claim. |
+| Generated method research | The local method-development worker accepts complete scalar/matrix profiles and launch-authorized confined Python/Julia programs, revisions and fresh-session reuse. Every fresh output is verified; experimental availability is not a method theorem. The rank-11/multiplicity-9 generated affine study has complete evidence, without novelty or demonstrated overall model advantage. |
+| Identity and public consumers | Selected matrix witness/pair/finite-partition consumers and local public/lattice reads are qualified. Unknown identity stays unknown. Formal receiving of the newer interfaces and the full shared matrix result/basis information remains open; earlier receiving does not close it. |
+| Mathematical performance | Complete-path construction reductions are qualified. The splitting-basis pentagon study remains experimental: trusted intake, full public cost and consumer qualification are still open. |
+| Readable research outputs | Existing candidate/proof feedback does not provide a general complete analysis-report channel. Review the concrete study need before extending the existing result owner; no classification/reporting framework is implemented by the plan. |
+| Whole-repository quality | The test-inclusive census below remains above both approved P1-R ceilings. Local mathematical or receipt cuts are not whole-repository completion. |
+
+The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
+joins these gaps with actual receiving, substantive contraction and retained
+bounded obligations. Its issue review does not adopt the full proposals in
+#55/#56/#29 or close them remotely. Generated programs cannot change trusted
+acceptance, shared source or completed data. External-database exhaustion and
+a guaranteed new discovery are not prerequisites for this research release.
 
 ## Current code state
 

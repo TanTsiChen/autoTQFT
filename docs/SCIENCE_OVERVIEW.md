@@ -62,6 +62,14 @@ records the mathematical, source-data, and implementation boundaries.
 This page explains the scientific hierarchy. [Status](../STATUS.md) owns
 current results and the [roadmap](ROADMAP.md) owns execution order.
 
+The [first matrix research release](ROADMAP.md#first-matrix-research-release)
+is a finite step toward this objective: executable structured/generated
+high-rank and multiplicity-bearing category research, not merely reproduction
+of low-rank scalar records. Objects, useful methods and checked relations are
+scientific outputs; unrestricted classification, universal physical realization
+and guaranteed novelty are not engineering completion conditions. Existing
+bounded external and enumeration obligations keep their agreed scopes.
+
 ## The objects are not interchangeable
 
 A based ring records fusion multiplicities

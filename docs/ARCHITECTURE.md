@@ -106,7 +106,7 @@ The live Python code is under `prototype/autotqft/`:
 | `search` | method-neutral candidate envelope and exact finite-symmetry constructors | validate/build parameter candidates; construct complete family data |
 | `completion` | request/bundle accounting and deterministic materialization | bind the existing solver quantifiers and complete supported proposals into one exact batch |
 | `verification` | complete-spec validation, shared scalar/matrix execution, and typed receipts | `closed_object.execute_closed_presentation`; freeze or reopen one complete presentation |
-| `identity` | based-ring spine, gauge lattice, complete scalar SP2 and scoped cyclic source orbits | compute or validate identity at the declared scope for the same complete proof |
+| `identity` | based-ring spine, scalar SP2, scoped cyclic source orbits and exact matrix pair/finite-partition evidence | compute or validate the selected identity/equivalence claim for the same complete proofs; no implicit global matrix quotient |
 | `evidence` | canonical JSON, references, atomic files, and retained result | run or reopen one complete finite-symmetry result |
 | `backends` | runtime adapters and scoped exact kernels | observe the configured exact runtime; evaluate explicitly supplied finite operator questions without assigning category or phase evidence |
 | `lattice` | v2 model-definition interpretation, independent of the theory loop | `Geometry`/`expand_domain`, `LocalSpace`, `resolve_terms`, and unified `interpret` |
@@ -124,6 +124,15 @@ Public interfaces and physical representations may evolve through
 [implemented, validated proposals](FULLCHAIN_PARALLEL_WORK.md#public-contract-evolution).
 Full-chain coordinates acceptance; changes to category meaning need theory
 co-review, not a transfer of the interpretation implementation into theory.
+
+The [first matrix research release](ROADMAP.md#first-matrix-research-release)
+uses these same owners. A matrix proposal, candidate-local proof reduction or
+necessary research-result output does not introduce another lane, verifier
+framework or evidence registry. Python owns control and readable results;
+selected native mathematics remains where justified by exactness, independence
+or complete-path cost. A report channel is not currently a general classification
+capability and cannot carry category-validity authority. Release work qualifies
+real consumers and removes replaced responsibilities, not just adapters.
 
 `evidence.exact_json` owns exact JSON parsing, detached exact-value copying and
 canonical object-byte intake.

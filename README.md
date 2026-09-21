@@ -57,8 +57,10 @@ loop accepts complete data, exact formulas/programs and structured ansatze,
 with candidate-specific mathematical improvements to completion and verification.
 Generated complete matrix intake, selected fusion comparison and explicitly
 granted Python/Julia method experiments now use the existing exact owners.
-Substantive high-multiplicity method research and formal consumer acceptance
-remain open; constructors and execution controls alone do not imply them.
+The completed high-multiplicity generated-method study qualifies its named
+known-case question, not general research effectiveness, novelty or model
+advantage. Broader usefulness and formal consumer acceptance remain open;
+constructors and execution controls alone do not imply them.
 Only complete verifier-positive categories count as positive scientific
 outputs. Proposal/failure records and incomplete attempts remain separately
 labelled diagnostic evidence, never category results.
@@ -67,7 +69,7 @@ External source assertions also support [targeted exact validation](sources/READ
 without category enumeration. Such field-level proofs and counterexamples
 test the mathematics but do not substitute for complete category data.
 
-The live scalar theory implementation is stage-shaped:
+The maintained scalar/matrix theory implementation is stage-shaped:
 
 | Stage | Current owner |
 | --- | --- |
@@ -118,10 +120,13 @@ group/module/fusion-basis data. It uses the ordinary full verifier and public
 category-to-lattice input. Identity remains unresolved, so this known-category
 capability is not counted as a distinct discovery or a physical TQFT result.
 
-The [first theory developer-release qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md)
-records bounded local M3 readiness for the complete scalar braided reference
-chain, with selected independent evidence and actual receiving checks. This is
-not remote publication, production activation, novelty or refactor completion.
+The [first matrix research release](docs/ROADMAP.md#first-matrix-research-release)
+requires usable high-rank/multiplicity-bearing construction and method research,
+complete exact verification, scoped identity, actual receiving and whole-repository
+P1-A/P1-R closeout. It does not promise arbitrary-rank completion or discovery
+on demand. The [earlier scalar qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md)
+retains its bounded local M3 evidence; it is not qualification of the expanded
+matrix release, remote publication, production activation or refactor completion.
 
 The original cold Z14 chain and the selected C2 source now have complete
 exact N/F, verification, scoped source-orbit identity and retained evidence;

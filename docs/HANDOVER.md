@@ -41,25 +41,21 @@ objective. Whole-repository P1-A/P1-R closeout remains the goal; one case study
 or theory-only cut is not completion. “Rapid” never weakens complete N/F or
 N/F/R verification and the declared identity scope.
 
-There are two qualified result profiles, not two verification frameworks:
-scalar braided finite-symmetry results and supplied-source cyclic matrix
-fusion results. Both use the shared closed-object owner. The latter has full
-N/F and a Corollary-5 source identity, not braiding or unrestricted GL. Use
-the [documented public entrypoints](INSTALL_AND_OPERATE.md), not old experiment
-assembly scripts, and never infer a broader identity or novelty claim.
-Fresh Z5 verification uses that public cyclic result. Its former dedicated
-producer is retired; historical results and general C7/partition consumers
-remain at their existing read and proposition boundaries.
+The shared construction/result path retains complete scalar and matrix N/F
+or N/F/R through the same closed-object owner, preserving unknown identity.
+Supplied-source cyclic fusion results retain their scoped source identity,
+not an implied braiding or unrestricted GL quotient. Selected exact matrix
+pair and finite-partition evidence is separate from global identity. Use the
+[documented public entrypoints](INSTALL_AND_OPERATE.md), not old experiment
+assembly scripts; preserve original data and proof scope.
 
-Complete primary proofs also have a public construction-input route for exact
-scalar/matrix N/F and N/F/R. It preserves the original receipt and complete
-coordinates, reports unresolved identity and does not invent construction
-provenance or physical predictions. This is not a third identity profile.
-Presented-worker proof joins and local lattice consumers are tested. The same
-evidence-owner join supports experimental matrix-method availability and
-fresh-session reuse, without granting identity or a method theorem. Later
-counterexamples revoke availability; each new output is fully verified.
-Formal full-chain acceptance and selected identity remain roadmap tasks.
+Generated methods use the same complete-proof and public-read boundary.
+Experimental availability and later reuse do not grant a method theorem;
+every new output is fully verified. Newer matrix delivery still needs actual
+full-chain acceptance as recorded in status. The
+[first matrix research release](ROADMAP.md#first-matrix-research-release)
+requires this usable research chain and whole P1-R, not just the earlier
+scalar M3 evidence or an isolated high-rank constructor.
 
 ## Current code map
 

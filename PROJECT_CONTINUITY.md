@@ -475,6 +475,19 @@ or binding completed results to today's source tree.
 
 ### Prefer minimal scientific machinery
 
+Review a release expansion against the final scientific objective, exact
+acceptance requirements, executable workloads and maintainable ownership.
+Earlier scalar or narrower-profile qualification remains evidence only for
+that scope; it does not automatically qualify high-rank/multiplicity research.
+Keep the capability, present evidence and remaining acceptance gap together
+in the existing roadmap/status owners, not a new release framework.
+
+An open issue is a problem report, not an accepted design or automatic gate.
+Separate its reproduced defect or scientific need from its proposed mechanism
+and priority. Reuse existing owners, preserve prior bounded obligations and
+reject unnecessary compatibility/hash machinery. A real correctness defect
+can change the work order; a new issue cannot silently expand the release.
+
 Confirmed scientific objectives and evidence boundaries guide development.
 Concrete interfaces, algorithms, and numerical protocols are proposals until
 reviewed together at the relevant increment with bounded evidence. A design

@@ -80,6 +80,15 @@ longer than the core check.
 
 ## Mathematical construction research
 
+For theory-category work, use the existing [DSH program surface](#deepseek-harness-surface)
+and its method-development entry, not the separate lattice research role.
+Check the [advertised first-release scope](ROADMAP.md#first-matrix-research-release)
+and [current qualification](../STATUS.md) before interpreting a successful
+command: a scalar test does not qualify matrix research, and a local proof or
+report does not establish identity, downstream acceptance or publication.
+Use launch-declared resources and existing output readers; do not bypass
+confinement to export an undeclared research result.
+
 Use the existing [lattice proposer session](#lattice-proposer-session) for
 short confined calculations, `algebra_expand`, `algebra_check`, `algebra_solve`
 and retained construction programs. A separate `proposal-check` session can

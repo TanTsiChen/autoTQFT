@@ -10854,3 +10854,86 @@ source-native negatives still need the applicable independent mathematical
 certificate under the retained negative/coverage tasks. No remote issue was
 closed and no completed DB was rewritten. The ledger now has **32 open
 tasks**, not a new universal runtime or proof-capability claim.
+
+## Complete polynomial path join and native backend — 2026-09-21
+
+Baseline `95951bca`; work `WORK/theory-matrix-paths.gc3M05`. This unit improves
+complete fixed-N polynomial construction, not a solve, category witness,
+quotient, rank census or general high-multiplicity complexity bound.
+
+The Python constructor now joins left trees `(ab)->f, (fc)->g, (gd)->e`
+with right trees `(cd)->l, (bl)->k, (ak)->e`. A boundary predicate exists
+exactly when these six multiplicities are positive; the iterator preserves
+the original label order and all six complete multiplicity ranges. Only the
+current four-input tree lists are materialized. No commutativity, gauge slice,
+unit identity or F equation is assumed. Residual construction, both inverse
+identities, all rigidity bubbles, zero strata and duplicate-removal rules are
+unchanged. An independent Cartesian oracle checks all **12,101 ordered
+predicates** on six tensors, including noncommutative pointed S3, relocated
+units and multiplicity three. The full Python mathematical suite passes in
+**4.05 s**, RSS **179,748,864 B**, zero swaps.
+
+All canonical mathematical output bytes agree with the old Python constructor
+for each complete fixed-N workload below. Seven interleaved pairs use matched
+object lifetimes, equal pre-call collection and identical serialization; this
+collection is only a measurement control, not a production optimization.
+
+| Complete N input | Coordinates / equations | Complete bytes | Old / new construction + serialization median (s) |
+| --- | ---: | ---: | ---: |
+| Rep(A4), multiplicity two | 249 /1,461 | 766,936 | 0.076883 /0.075123 |
+| Rank-five near-group tensor, multiplicity three | 756 /7,293 | 7,847,504 | 1.045432 /1.062258 |
+| Noncommutative pointed S3 | 255 /754 | 264,212 | 0.036666 /0.023304 |
+| Pointed Z12 | 2,673 /15,978 | 5,274,373 | 1.318217 /0.543975 |
+
+The sparse larger-rank case benefits; the multiplicity-three case shows no
+clear benefit and is not reported as an improvement. The first differential
+driver retained the previous large object across calls, so its three-pair
+timings are not the matched cost evidence; its complete-byte comparisons
+remain valid. The corrected cost run takes **30.05 s**, RSS **332,906,496 B**,
+zero swaps. Concurrent native work uses a separate single-threaded worker;
+these are local complete-workload observations, not universal speedups.
+
+The original native comparison returns on the first three workloads, but its
+Z12 construction remains nonterminal. A one-second stack sample places all
+762 main-thread samples in Singular polynomial allocation/copying, including
+`omTakeOutConsecutivePages`; no standard-basis solve is involved. This points
+to representation/allocation cost, not proof of an engine defect or a hang.
+The constructor only requires exact rational polynomial arithmetic.
+[Nemo's polynomial documentation](https://nemocas.github.io/Nemo.jl/stable/mpolynomial/)
+and pinned Nemo 0.56.1 source identify the existing FLINT rational backend.
+
+An isolated replacement keeps every native mathematical formula and swaps
+only the polynomial-ring construction to Nemo. It passes the full original
+native suite and all four complete Python comparisons in **29.87 s**, RSS
+**3,402,907,648 B**, zero swaps. The old Singular worker is then deliberately
+interrupted at **791.56 s** aggregate wall time, reported peak RSS
+**5,373,034,496 B**, zero swaps. Its nonterminal state is retained; it supplies
+no completed speedup denominator and no mathematical negative. Temporary
+polynomial inputs are removed by the driver's ordinary exception cleanup.
+
+The adopted source uses Nemo directly, with no backend selector, new
+dependency, alternate algorithm or wrapper. The independent scalar embedding
+still compares the native contraction to `Solve` using Singular; the generic
+scalar solver and canonical category verifier are not migrated. A fresh run
+of the actual edited sources passes **28,564 complete common-source checks**,
+both A4 monomial orders, all original rank-one-through-four scalar embeddings,
+complete Rep(A4), malformed-input, singular/mutated F, rigidity and capability
+controls. All four Python outputs agree with baseline and the original A4
+fixture is unchanged. Total **49.25 s**, RSS **3,326,902,272 B**, zero swaps,
+exit zero. No full G0/G1 rerun is claimed for this isolated mathematical owner.
+
+Net change is **31 additional executable lines, zero files**; census
+**471 /219,325**. This is a measured mathematical/backend improvement, not
+physical P1-R contraction. It does not close the **171-file /99,325-line** gap,
+formal matrix/method receiving or the 32 open task scopes. The self-review
+therefore keeps the next allocation on whole-responsibility replacement and
+actual receiving; repeating this sparse-input experiment is not the closure
+strategy. The approved ceilings stay unchanged while their first-release
+applicability is under explicit user review.
+
+`qualification.log` retains the nonterminal original comparison;
+`cost.log`, `nemo-study.log` and `qualification-adopted.log` retain the matched
+cost, isolated backend trial and actual-source qualification. Compute and
+passive observers are closed; no original category/DB, other-owner worktree,
+model credential or remote state was changed. The sole source copy is kept
+only until this unit is committed and its recovery/consumer check completes.

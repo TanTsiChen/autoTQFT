@@ -23,11 +23,9 @@ const FIXTURE = joinpath(
 function evaluate_polynomial(polynomial, values)
     result = Q(0)
     for (exponents, raw_coefficient) in zip(
-            Singular.exponent_vectors(polynomial),
-            Singular.coefficients(polynomial))
-        coefficient = Q(Nemo.QQ(
-            Rational{BigInt}(
-                Singular.QQ(raw_coefficient))))
+            Nemo.exponent_vectors(polynomial),
+            Nemo.coefficients(polynomial))
+        coefficient = Q(raw_coefficient)
         term = coefficient
         for (index, exponent) in enumerate(exponents)
             exponent == 0 && continue
@@ -286,7 +284,7 @@ function problem_polynomial(row, scheme)
     result = zero(scheme.ring)
     for term in row["terms"]
         numerator, denominator = BigInt.(term["coefficient"])
-        value = scheme.ring(Singular.QQ(numerator) / Singular.QQ(denominator))
+        value = scheme.ring(Nemo.QQ(numerator) / Nemo.QQ(denominator))
         for (index, exponent) in term["monomial"]
             value *= scheme.variables[Int(index)]^Int(exponent)
         end

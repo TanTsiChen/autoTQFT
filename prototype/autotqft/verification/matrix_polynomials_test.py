@@ -2,7 +2,7 @@
 
 import copy
 from collections import Counter
-from itertools import product
+from itertools import permutations, product, zip_longest
 from pathlib import Path
 
 from autotqft.evidence import exact_json as CI
@@ -65,6 +65,51 @@ def _strict_unit_identities(ring):
     return counts
 
 
+def _cartesian_coordinates(labels, fusion):
+    """Independent full-coordinate oracle; no production support/path joins."""
+    for a, b, c, d, e, f in product(labels, repeat=6):
+        if not fusion.get((a, b, f), 0):
+            continue
+        for g, k, ell in product(labels, repeat=3):
+            sizes = [fusion.get(edge, 0) for edge in (
+                (a, b, f), (f, c, g), (g, d, e),
+                (c, d, ell), (b, ell, k), (a, k, e))]
+            if all(sizes):
+                for indices in product(*(range(1, n + 1) for n in sizes)):
+                    yield (a, b, c, d, e, f, g, k, ell, *indices)
+
+
+def _path_join_controls(ring):
+    controls = [(ring["labels"], {tuple(row[:3]): row[3] for row in ring["N"]})]
+    for order in (1, 2, 5):
+        group = list(range(order))
+        fusion = {(a, b, (a + b) % order): 1 for a, b in product(group, repeat=2)}
+        controls.append((group, fusion))
+    # A rank-five, multiplicity-three near-group tensor exercises every index.
+    group, x = list(range(4)), "x"
+    fusion = {(a, b, (a + b) % 4): 1 for a, b in product(group, repeat=2)}
+    fusion.update({(a, x, x): 1 for a in group})
+    fusion.update({(x, a, x): 1 for a in group})
+    fusion.update({(x, x, a): 1 for a in group})
+    fusion[x, x, x] = 3
+    controls.append(([x, *reversed(group)], fusion))
+    # Pointed S3 prevents an accidental commutative-fusion assumption.
+    group = list(permutations(range(3)))
+    controls.append((group, {(a, b, tuple(a[b[i]] for i in range(3))): 1
+                              for a, b in product(group, repeat=2)}))
+    total = 0
+    for labels, fusion in controls:
+        count = 0
+        for expected, actual in zip_longest(_cartesian_coordinates(labels, fusion),
+                                           MFA._pentagon_coordinates(labels, fusion)):
+            assert actual == expected, (labels, expected, actual)
+            count += 1
+        assert count > 0
+        total += count
+    print("MATRIX PATH JOIN PASS:", len(controls), "complete ordered tensors;", total,
+          "predicates, including units, noncommutative fusion and multiplicity three", flush=True)
+
+
 def main():
     expected = retained_mathematics()
     ring = expected["based_ring"]
@@ -79,6 +124,7 @@ def main():
     assert len(gauge["strict_unit_variable_factors"]) == 12
     assert len(gauge["strict_unit_fixed_identity_factors"]) == 7
     assert len(source["associator_blocks"]) == 48
+    _path_join_controls(ring)
     unit_counts = _strict_unit_identities(ring)
 
     rename = {"1": "vacuum", "2": "x", "3": "y", "4": "z"}

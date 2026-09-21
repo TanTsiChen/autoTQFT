@@ -1286,6 +1286,10 @@ revision; current main does not keep their temporary proposition protocol.
 
 Python `verification.matrix_polynomials` and native `MatrixFusionScheme.jl`
 independently reconstruct the full polynomial problem and gauge paths.
+Python joins the two supported fusion trees in the original coordinate order;
+native construction uses the existing Nemo/FLINT rational polynomial ring.
+Neither performs a Gröbner solve. The independent native contraction formulas
+and their scalar-specialization comparison against Singular remain distinct.
 The dedicated artifact protocol, schema and current-registry lock are retired;
 the unchanged A4 fixture supplies mathematical expectations, not an active
 artifact-admission contract. No coordinate, equation, inverse, rigidity

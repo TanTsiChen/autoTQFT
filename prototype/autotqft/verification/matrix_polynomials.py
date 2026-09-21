@@ -299,67 +299,54 @@ def _pentagon_residual(labels, fusion, f_value, coordinate):
     return _poly_add(lhs, rhs, -1)
 
 
-def _pentagon_family(
-        labels, unit, fusion,
-        f_value):
+def _pentagon_coordinates(labels, fusion):
+    """Join the two nonzero fusion trees, in the original label/index order.
+
+    A predicate exists exactly when all six boundary multiplicities are
+    positive. Grouping left trees by e and right trees by k eliminates only
+    empty index ranges; it assumes no F equation, commutativity or unit rule.
+    Only the current (a,b,c,d) tree lists are materialized.
+    """
+    products = {(a, b): [(c, fusion[a, b, c]) for c in labels
+                          if fusion.get((a, b, c), 0)]
+                for a, b in itertools.product(labels, repeat=2)}
+    right_inputs = {(a, e): [(k, fusion[a, k, e]) for k in labels
+                             if fusion.get((a, k, e), 0)]
+                    for a, e in itertools.product(labels, repeat=2)}
+    for a, b, c, d in itertools.product(labels, repeat=4):
+        left, right = {}, {}
+        for f, p in products[a, b]:
+            for g, q in products[f, c]:
+                for e, r in products[g, d]:
+                    left.setdefault(e, []).append((f, g, p, q, r))
+        for ell, p in products[c, d]:
+            for k, q in products[b, ell]:
+                right.setdefault(k, []).append((ell, p, q))
+        for e in labels:
+            for f, g, m1, m2, m3 in left.get(e, ()):
+                for k, r2 in right_inputs[a, e]:
+                    for ell, n1, r1 in right.get(k, ()):
+                        for indices in itertools.product(*(range(1, n + 1)
+                                for n in (m1, m2, m3, n1, r1, r2))):
+                            yield (a, b, c, d, e, f, g, k, ell, *indices)
+
+
+def _pentagon_family(labels, unit, fusion, f_value):
     generators = []
     descriptors = []
     seen = set()
-    for a, b, c, d, e, f in itertools.product(
-            labels, repeat=6):
-        if _nv(fusion, a, b, f) == 0:
+    for coordinate in _pentagon_coordinates(labels, fusion):
+        residual = _pentagon_residual(labels, fusion, f_value, coordinate)
+        key = _poly_key(residual)
+        if not residual or key in seen:
             continue
-        for g in labels:
-            if _nv(fusion, g, d, e) == 0:
-                continue
-            for k in labels:
-                if _nv(fusion, a, k, e) == 0:
-                    continue
-                for ell in labels:
-                    if _nv(fusion, c, d, ell) == 0:
-                        continue
-                    ranges = (
-                        range(1, _nv(fusion, a, b, f) + 1),
-                        range(1, _nv(fusion, f, c, g) + 1),
-                        range(1, _nv(fusion, g, d, e) + 1),
-                        range(1, _nv(fusion, c, d, ell) + 1),
-                        range(1, _nv(fusion, b, ell, k) + 1),
-                        range(1, _nv(fusion, a, k, e) + 1),
-                    )
-                    for (
-                            m1, m2, m3,
-                            n1, r1, r2) in itertools.product(
-                                *ranges):
-                        residual = _pentagon_residual(
-                            labels, fusion, f_value,
-                            (a, b, c, d, e, f, g, k, ell,
-                             m1, m2, m3, n1, r1, r2))
-                        key = _poly_key(residual)
-                        if not residual or key in seen:
-                            continue
-                        seen.add(key)
-                        generators.append(residual)
-                        descriptors.append({
-                            "labels": {
-                                "a": a,
-                                "b": b,
-                                "c": c,
-                                "d": d,
-                                "e": e,
-                                "f": f,
-                                "g": g,
-                                "k": k,
-                                "l": ell,
-                            },
-                            "indices": {
-                                "m1": m1,
-                                "m2": m2,
-                                "m3": m3,
-                                "n1": n1,
-                                "r1": r1,
-                                "r2": r2,
-                            },
-                        })
+        seen.add(key)
+        generators.append(residual)
+        descriptors.append({
+            "labels": dict(zip(("a", "b", "c", "d", "e", "f", "g", "k", "l"),
+                               coordinate[:9])),
+            "indices": dict(zip(("m1", "m2", "m3", "n1", "r1", "r2"), coordinate[9:])),
+        })
     return generators, descriptors
 
 

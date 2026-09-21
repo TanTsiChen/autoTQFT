@@ -376,8 +376,16 @@ and associator-path census. Rep(A4) has 249 coordinates, 1,461 equations,
 19 full-group factors, 12 strict-unit variable factors, seven unit-adjacent
 identity factors and 48 associator blocks. `check_reconstruction` rebuilds
 the entire proposed problem from N and compares every mathematical field.
-The independent Julia/Singular kernel reconstructs every coordinate,
+The independent Julia/Nemo kernel reconstructs every coordinate,
 polynomial, descriptor and finite path directly from N as well.
+The Python implementation joins the two nonzero boundary fusion trees,
+preserving the full label/index order and every multiplicity range. This
+discards only empty ranges, not unit predicates or assumed F identities.
+Native construction uses FLINT rational polynomials through Nemo; it needs
+no Gröbner operation. The independent scalar-embedding comparison still uses
+Singular. Complete matched-output qualification and the measured sparse-input
+benefit, without a general multiplicity speedup claim, are recorded in the
+[construction study](../reports/theory-execution-owner-contraction-2026-09-15.md#complete-polynomial-path-join-and-native-backend--2026-09-21).
 
 The dedicated proposal-artifact producer, schema, nested digests and
 current identity-registry lock are retired. They were a persistence protocol,

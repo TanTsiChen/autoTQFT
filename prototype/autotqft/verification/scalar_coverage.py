@@ -221,6 +221,9 @@ class _ScalarCoverage:
             domain_raw, candidate_raw, proposal_raw_in_order,
             witness_bytes_by_logical_name, runtime_attestation, *,
             implementation_snapshot, environment):
+        # The public endpoint has already bound the portable candidate, complete
+        # manifest and exact bytes. This private native bridge interprets those
+        # coordinates and replays the mathematics; it is not a second admission API.
         try:
             runtime = BACKEND.JuliaProcessRuntime.from_environment(environment)
         except BACKEND.ExactBackendProcessConfigurationError:

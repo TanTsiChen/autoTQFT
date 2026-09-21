@@ -216,12 +216,16 @@ to material whole-owner contraction and actual receiving. The source-native
 catalog review preserves its used mapping and independent parsers; they are
 not an obsolete chain. The subsequent actual-worker runtime observation removes
 duplicate native preflight execution, but supplies no material physical cut.
-Do not extend this into a launcher-tuning queue. The next bounded P1-R review
-is the complete native witness emission/replay and Python coverage-consumer
-boundary: identify a whole superseded responsibility before replacing it,
-preserve exact membership mathematics and independent replay, and compare
-complete emitted/retained claims rather than restarting a rank census.
-Matrix/method formal receiving continues separately. These consumer expansions
+Do not extend this into a launcher-tuning queue. The complete witness/coverage
+review preserves the distinct independent arithmetic, saturation, strata,
+trace-form and count obligations. Its duplicate native candidate-admission
+protocol is now retired in favor of the existing Python intake, with complete
+consumer and original-evidence comparisons. The 73-line cut is limited, not
+a whole-repository contraction strategy. Close this protocol boundary instead
+of continuing local witness-wrapper cleanup. Return to the matrix/generated
+method's actual receiving and substantive scientific gaps, alternating with
+whole-owner replacements outside these already-qualified transport boundaries.
+Do not restart a rank census. These consumer expansions
 are not physical P1-R completion or discovery; do not repeat the original
 known-case model study to qualify deterministic construction.
 

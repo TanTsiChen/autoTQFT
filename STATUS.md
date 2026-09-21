@@ -89,16 +89,12 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The latest test-inclusive census is **471 executable files /219,137 lines**.
-The numerical-source owner contraction removes two files /224 lines: retained
-recognizers, full S-block diagnostics and Verlinde controls share one owner;
-duplicate calibration and old partial-data writers are retired. All ten retained
-functions are AST-identical, with complete affected-output and adverse controls
-passing. The following matrix-product capability adds 301 lines without adding
-an executable file. The subsequent runtime-observation unit removes a duplicate
-process/transport responsibility but adds eight net lines with its failure
-controls. These units do not close the whole goal: both physical ceilings
-remain unmet by 171 files /99,137 lines.
+The latest test-inclusive census is **471 executable files /219,064 lines**.
+The latest C8 unit retires its duplicate native candidate-admission protocol;
+Python retains exact intake and Julia retains complete mathematical replay.
+With strengthened refusal controls, the net cut is 73 lines and no files.
+This remains limited contraction, not whole-repository closure: both physical
+ceilings remain unmet by 171 files /99,064 lines.
 Recent physical cuts retire source-bound v2 reconstruction, the fixed S1
 exporter, old GHY/WZW capture/stamping protocols and inert free-exploration
 storage. Free exploration uses the existing constructor/method union. Unique
@@ -148,6 +144,15 @@ probe. G0/G1 passes on the preceding frozen source; the final correction passes
 full runtime, four complete proof paths and full batch controls separately.
 All 471 final executable sources match the reused qualification copy; no owned
 computation remains. [Exact scope](docs/reports/theory-execution-owner-contraction-2026-09-15.md#actual-worker-runtime-observation--2026-09-21).
+
+The C8 protocol contraction passes ten complete before/after calls: nine
+proved coverage claims and one correctly unresolved tampered witness. All
+complete inputs, witnesses and mathematical results agree, with actual F/R
+quotient and empty-domain consumers exercised. Five original C8 receipts and
+173 evidence objects reopen unchanged. Whole-chain times of 257.93 and
+255.59 s establish no stable speedup. No shared witness mathematics, completed
+DB or public candidate schema changed; this is focused qualification, not a
+new G0/G1 or receiving claim. [Evidence and boundary](docs/reports/theory-execution-owner-contraction-2026-09-15.md#single-c8-candidate-admission-boundary--2026-09-21).
 
 The current matrix research path supports complete supplied/generated N/F
 and N/F/R, all multiplicity indices and exact zeroes, primary/dependent proof

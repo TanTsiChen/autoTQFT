@@ -955,6 +955,12 @@ algebra. The quotient consumer reopens these original C8 premises and the
 recorded kernel, without rebuilding a second declaration, rechecking object
 validity or repeating coverage. Julia retains the complete ideal, zero-stratum,
 atlas and Aut(N)/gauge mathematics; Python owns intake and retained reading.
+The internal C8 native driver consumes only the Python owner's validated,
+isolated staging directory. It does not maintain another candidate-admission
+protocol, authority policy, witness manifest or file-hash pass. Native exact
+coordinate loading, distinct-point checks and complete mathematical replay
+remain; standalone witness replay still binds its own generators and proof
+references. The internal driver is not a public untrusted-input admission API.
 `verification.receipt.SuppliedParents` checks supplied positive parents once
 for C7 and terminal accounting. It replaces the separate family builder plus
 two-map resolver: exact subject bytes, positive closed-object receipts, profile

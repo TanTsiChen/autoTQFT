@@ -10118,3 +10118,74 @@ Self-review: implementation removes 33 lines, added failure controls contribute
 physical gap or close any of the 33 open tasks. Do not continue a probe/launcher
 tuning queue; next allocation must target a complete duplicated responsibility
 and necessary matrix/method receiving, preserving the qualified mathematics.
+
+## Single C8 candidate-admission boundary — 2026-09-21
+
+Baseline: `49093edc`. The witness/coverage review retained the independent
+SparsePolys arithmetic, sparse Laurent representation, complete membership,
+saturation, gauge strata, trace-form counts and atlas obligations. These are
+not interchangeable or dead mathematics. It identified one duplicate
+responsibility: the private native C8 driver maintained another candidate
+protocol, authority policy, witness index and file-hash pass after the Python
+owner had validated and staged the same complete inputs.
+
+That second admission layer is retired. `verification.scalar_coverage` still
+validates the public schema, exact request/domain/parent correspondence,
+complete witness manifest, safe logical names and immutable bytes. The existing
+staging owner creates fresh private files and cleans them on exit. Native exact
+coordinate loading, complete point distinctness, main-slice membership,
+pivot-zero cover, atlas leaves/origins and hexagon replay remain. The second
+quadratic R-distinctness loop is also removed; the exact loader's existing loop
+remains. No shared mathematical source, schema or completed DB changed.
+Standalone witness/atlas replay retains its own proof-reference and generator
+bindings; the internal driver is not a public candidate-admission API.
+
+The same four actual consumer suites run before and after on the reused
+qualification copy. They cover rank-one F/R, Fibonacci main slice, Vec(Z2)
+full atlas and both fixed-parent R families, plus Vec(S3) direct and causal
+empty-R accounting. Ten C8 calls produce nine proved coverage claims and one
+correctly unresolved tampered witness. Complete domains, proposals, witness
+documents and all mathematical kernel results agree. Only the duplicate
+`all_candidate_witnesses_consumed` and second `all_r_points_exactly_distinct`
+diagnostic fields are omitted from the comparison. The former had checked
+file hashes, not independent mathematical consumption. Actual F and joint
+F/R quotient consumers pass; no coverage result is promoted to category
+identity or novelty.
+
+| Complete consumer chain | Before (s) | After (s) |
+|---|---:|---:|
+| Rank-one F/R coverage, quotient and refusals | 33.910 | 34.636 |
+| Fibonacci complete main-slice/public chain | 56.632 | 58.056 |
+| Vec(Z2) atlas, dependent R covers and joint quotient | 85.773 | 86.840 |
+| Vec(S3) empty-domain and tampered-proof controls | 81.403 | 75.837 |
+| Total measured process wall time | 257.93 | 255.59 |
+
+Peak RSS is **2,207,645,696 /2,207,793,152 B**, with zero swaps. This establishes
+no stable whole-path acceleration. New public-entry controls refuse changed
+schema/authority/domain, internally consistent unsafe witness paths and
+changed witness bytes before native staging. A test-only remint keyword
+collision was exposed and corrected before qualification; the original failure
+log remains. The staging regression was rerun successfully as a package module
+after an incorrect direct-file invocation.
+
+Five original C8 receipts reopen without subprocesses, with **173 objects
+/3,023,209 B** unchanged; the strengthened premise controls also pass on those
+original inputs in **0.58 s**. Lifecycle, 68 scientific references, 69 boundary
+entries, existing staging controls, privacy self-test and diff checks pass.
+This is complete affected-consumer qualification, not a fresh G0/G1 pass,
+formal downstream acceptance or new enumeration result.
+
+`WORK/theory-coverage-contract.B9B0Lw4K` retains approximately **560 KiB** of
+comparison inputs/results, scripts, logs and the recoverable four-source delta
+over the baseline. It reuses the existing source/environment; ordinary test
+staging self-cleans. No new checkout, environment or DB copy was created.
+Compute and its one observer are closed. Refreshed origin main `909131bb` is
+already contained; no merge or remote publication was needed.
+
+Self-review: production source contracts by 102 lines and tests add 29,
+giving **0 files /73 lines removed**, census **471 /219,064**. This limited
+unit leaves **171 files /99,064 lines** above the whole-repository target and
+does not close any of the 33 open tasks. Stop local protocol polishing; the
+next allocation returns to substantive matrix/generated-method receiving and
+scientific gaps, alternating with whole-owner contraction outside these
+already-qualified transport boundaries.

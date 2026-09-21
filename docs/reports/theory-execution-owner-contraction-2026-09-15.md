@@ -10686,3 +10686,48 @@ native staging is cleaned by the existing owner. Retain this snapshot for the
 immediately following mathematical integration; its preceding compute and watcher
 are closed before reuse. Remove the source copy when those
 dependencies finish. No DB copy, remote operation or formal receiving is claimed.
+
+## L0 cross-attempt scientific comparison — 2026-09-21
+
+The current Python plan/replay owner still exhibited the narrowed issue #29:
+an execution-bound plan could not be freshly compared after only a thread or
+runtime change. Over `6caa2bc5`, `compare-replay` now reconstructs the entire
+mathematical partition in the new environment and executes every recorded
+subtree. Original plan content addresses still bind their own bytes; only the
+source, runtime and enclosing attempt identity can differ. Complete leaf
+equality and counter equality are reported separately, with all mismatching
+subtrees and the new actual attempt. No extra ID, schema, runner, partial
+resume or completed-result migration is introduced. The original strict
+replay, release and recovery paths remain unchanged. Comparison is read-only
+and grants none of their authority.
+
+The complete L0 module passes in **91.28 s**, peak RSS **904,790,016 B**, zero
+swaps. It preserves reference/partial/incremental algorithms, actual one/two
+thread output agreement, whole-subtree recovery, refusal of partial inputs,
+changed denominator/rules and corrupt bindings, complete differing-output
+reporting, operational failure and failed progress observers. Subsequent
+public parser/real-native calculation and source-firewall checks pass with
+the same campaign controls in **10.98 s**, RSS **905,216,000 B**, zero swaps.
+Fixture snapshot cleanliness/process entry are substituted only for that
+public-command test; the fresh native computation is real. No successful
+comparison writes evidence or upgrades a scientific claim. All original
+seven rank files /115 based rings reopen without launching a process; all
+nine recorded canon files /183,238 bytes remain unchanged.
+
+The existing `WORK/theory-primary-owner.4lMDO0/source` and qualified environment
+were reused. `l0-cross-attempt.log` and `l0-public-command.log` retain both
+qualifications; their compute/observer is closed and temporary fixtures are
+cleaned. No R4 categorification, larger census, model invocation, remote issue
+closure or publication was performed. This is a bounded engineering repair,
+not an algorithmic speedup or P1-R contraction: **471 executable files
+/219,626 lines**, a net addition of 123 lines, no files. No new full G0/G1
+run is claimed for this locally scoped repair.
+
+Self-review: the scalar coverage/refinement and independent matrix-scheme
+sources examined here retain distinct mathematics, not merely obsolete
+wrappers. That finding neither proves every current line necessary nor
+supplies the missing whole-repository contraction plan. A sequence of such
+repairs cannot meet the remaining 171-file/99,626-line gap. Keep physical
+P1-R and actual receiving open; the next allocation must remove a whole
+superseded responsibility, or expose a concrete scope conflict for decision,
+not relabel another capability addition as refactoring completion.

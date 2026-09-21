@@ -1161,6 +1161,18 @@ implementation hashes. The same command retains `build`, `validate` and the
 `canon-*` release/read actions; no forwarding Julia campaign or separate test
 fixture command remains. Apply the heavy-run rules before a real large window.
 
+For a fresh scientific comparison across execution environments, use
+`compare-replay <original-complete-campaign-root> --code-snapshot <current-clean-commit>`
+from the current frozen source. It reuses the existing partition/subtree
+executor and computes the **entire** recorded workload, including empty
+subtrees; it does not skip prior results. The mathematical cover must agree,
+but source/runtime and execution-envelope identities may differ. The JSON
+report on stdout includes the new attempt, complete leaf/counter equality and
+any differing subtree IDs. It does not write into the original root, grant
+exhaustion/release authority or broaden resume. `plan_id` remains the complete
+attempt-document identity; no additional hash protocol is introduced. A
+partial campaign or a failed comparison computation remains a nonresult.
+
 The frozen category cohorts use one current command:
 
 ```sh

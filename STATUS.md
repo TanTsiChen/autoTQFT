@@ -88,10 +88,11 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current qualified source contains **471 executable files /219,503 lines**.
-Both physical ceilings remain unmet by **171 files /99,503 lines**. The native
+The current qualified source contains **471 executable files /219,626 lines**.
+Both physical ceilings remain unmet by **171 files /99,626 lines**. The native
 primary execution contraction at `f69c8d59` removed 35 executable lines and no
-files; subsequent qualified proof/method/report capabilities add 598 lines.
+files; subsequent qualified proof/method/report capabilities and the L0 repair
+add 721 lines.
 Four complete before/after public paths agree exactly. A rank-sized C1 tuple
 key caused a 16-to-44-second regression; owned vectors preserve the complete
 N comparison and restore the path to 16.74 seconds. Final primary/matrix/batch
@@ -100,6 +101,12 @@ passes in 1,047.45 seconds. Final worker cleanup passes its complete batch and
 consumer controls in 108.80 seconds without resource warnings. This is not
 whole P1-R or formal downstream acceptance.
 [Scope, costs and qualification state](docs/reports/theory-execution-owner-contraction-2026-09-15.md#one-native-primary-execution-owner--2026-09-21).
+The subsequent [L0 comparison repair](docs/reports/theory-execution-owner-contraction-2026-09-15.md#l0-cross-attempt-scientific-comparison--2026-09-21)
+adds read-only fresh cross-runtime comparison through the existing owner,
+without loosening resume or changing old results. Full L0 controls pass in
+91.28 s, public-command/campaign controls in 10.98 s; the original 115-ring
+canon reopens unchanged without computation. Issue #29 is locally addressed,
+not remotely closed. This is an engineering repair, not physical contraction.
 The preceding matrix C7 replay contraction remains qualified: 428 lines
 removed, full G0/G1 passed, and all 64 original rank-11 pair files preserved
 without new algebra or a current-source lock.

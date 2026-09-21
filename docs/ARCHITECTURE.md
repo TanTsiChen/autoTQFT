@@ -1566,6 +1566,16 @@ construction arithmetic; the independent native category verifier is unchanged.
 The [local injectivity argument](design/symmetry-native-proposal-lane.md#finite-group-route)
 does not omit category equations or change a fusion basis.
 
+The same module owns one Reynolds seed/basis implementation for ordinary and
+coherent group projections and graded-double injections. Checked cyclic row
+or column evaluation selects independent seeds and reconstructs each full
+intertwiner; noncyclic modules use full averaging. Character/graded Hom counts,
+all group and grade equations, complete splitting and the established gauges
+remain at their mathematical owners. This is distinct from the generator
+route's later tree-evaluation reduction. Full before/after data and independent
+matrix-averaging controls qualify the shared Python implementation; it adds
+no constructor family, native verifier shortcut or current-source DB lock.
+
 Parameter orbits use the full declared group, not a sample. They reduce
 construction/search redundancy but are not verified category identity;
 repeat parameters remain representable. Structural N and exact double-braiding

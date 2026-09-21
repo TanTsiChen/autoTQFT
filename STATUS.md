@@ -89,12 +89,12 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The latest test-inclusive census is **471 executable files /219,064 lines**.
-The latest C8 unit retires its duplicate native candidate-admission protocol;
-Python retains exact intake and Julia retains complete mathematical replay.
-With strengthened refusal controls, the net cut is 73 lines and no files.
-This remains limited contraction, not whole-repository closure: both physical
-ceilings remain unmet by 171 files /99,064 lines.
+The latest test-inclusive census is **471 executable files /219,172 lines**.
+The shared Reynolds mathematical owner replaces two seed/basis loops and
+qualifies checked row/column reconstruction with complete-matrix controls.
+Production adds 22 lines and independent tests add 86: this is mathematical
+ownership consolidation, **not physical P1-R contraction**. Both physical
+ceilings remain unmet by 171 files /99,172 lines.
 Recent physical cuts retire source-bound v2 reconstruction, the fixed S1
 exporter, old GHY/WZW capture/stamping protocols and inert free-exploration
 storage. Free exploration uses the existing constructor/method union. Unique
@@ -105,54 +105,35 @@ records their exact cuts, focused qualification and unchanged original reads,
 including 956 v3 and 89 preserved v2 roots. These are limited contractions,
 not global scientific or maintainability completion.
 
-The shared full-subcategory owner now accepts complete scalar/matrix N/F or
-N/F/R parents. The actual category worker selects unit/dual/tensor-closed
-simple sets, preserves every child coordinate in the original gauge, fully
-verifies the children and joins original proofs to public handoff and selected
-matrix comparison. Failed and duplicate selections remain visible. This is
-local consumer qualification, not ambient coverage, novelty or formal receiving.
-The [work-unit report](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-matrix-subcategory-search-consumer--2026-09-21)
-records 97 focused controls, all 36 worker controls, original-data reads and
-the 120.07-second native kernel pass. G0/G1 exposed a terminal-registration
-omission and then two error-text assertions; both are fixed, with all affected
-NF/NFR method controls rerun. This is not a new single-pass full-gate claim.
-The renamed owner replaces the scalar-only module without a compatibility
-wrapper; scalar parameter and complete-spec bytes remain equal to the
-predecessor. No owned computation remains from this unit.
+The shared [full-subcategory](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-matrix-subcategory-search-consumer--2026-09-21)
+and [Deligne product](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-matrix-deligne-product-consumer--2026-09-21)
+owners accept complete scalar/matrix N/F or N/F/R through the existing proof,
+public-read and selected-identity consumers. All tensor/multiplicity indices,
+exact zeroes, strict-unit identities and selected-child closure are retained.
+Failed and duplicate selections remain visible; deterministic construction
+origin is distinct from model selection. Complete scalar predecessors and
+original retained data are unchanged. Actual local worker outputs include
+rank-8/multiplicity-2 profiles. Formal receiving and novelty remain separate.
 
-The shared Deligne owner now also supplies explicit complete matrix N/F and
-N/F/R products and their tensor-closed subcategories. General products use the
-existing presented-data proof/public-read boundary, with deterministic
-construction origin distinct from model selection. Default pairs remain scalar
-braided only. Full tensor-index and strict-unit controls, 77 affected regressions
-and four actual worker outputs pass, including rank-8/multiplicity-2 NF/NFR
-and selected duplicate accounting. The final complete consumer test takes
-64.43 s /1,590,771,712 B peak RSS. All 37 original scalar-product exports,
-24 complete predecessor comparisons and the original rank-11/multiplicity-9
-read remain unchanged. This is local capability qualification, not novelty,
-a search-speedup or formal downstream acceptance.
-[Scope, failures and full costs](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-matrix-deligne-product-consumer--2026-09-21).
+Two duplicate execution protocols are retired: single/batch verification uses
+the [actual worker's runtime observation](docs/reports/theory-execution-owner-contraction-2026-09-15.md#actual-worker-runtime-observation--2026-09-21),
+and C8 keeps [candidate admission at the Python boundary](docs/reports/theory-execution-owner-contraction-2026-09-15.md#single-c8-candidate-admission-boundary--2026-09-21).
+Null/malformed observations cannot substitute a preflight. Complete native
+witness/coverage mathematics and original evidence readers remain. Full
+affected consumers and adverse controls pass, without an established speedup
+or broader scientific authority.
 
-Single and persistent local verification now consume the actual worker's
-runtime observation, without a separate native preflight. Four complete
-rank-11/multiplicity-9 proof paths agree with the predecessor; 78 affected
-product/worker/evidence controls and original positive/negative reads pass.
-Against a 70.92-second baseline, the two complete after-runs take 68.61 and
-71.72 s: no stable whole-path speedup is established. Review fixed a JSON-null
-fallback ambiguity: null/malformed observations cannot launch a substitute
-probe. G0/G1 passes on the preceding frozen source; the final correction passes
-full runtime, four complete proof paths and full batch controls separately.
-All 471 final executable sources match the reused qualification copy; no owned
-computation remains. [Exact scope](docs/reports/theory-execution-owner-contraction-2026-09-15.md#actual-worker-runtime-observation--2026-09-21).
-
-The C8 protocol contraction passes ten complete before/after calls: nine
-proved coverage claims and one correctly unresolved tampered witness. All
-complete inputs, witnesses and mathematical results agree, with actual F/R
-quotient and empty-domain consumers exercised. Five original C8 receipts and
-173 evidence objects reopen unchanged. Whole-chain times of 257.93 and
-255.59 s establish no stable speedup. No shared witness mathematics, completed
-DB or public candidate schema changed; this is focused qualification, not a
-new G0/G1 or receiving claim. [Evidence and boundary](docs/reports/theory-execution-owner-contraction-2026-09-15.md#single-c8-candidate-admission-boundary--2026-09-21).
+The shared Reynolds owner retains exact A4, twisted A4, ordinary/coherent S4
+and both D(S3) gauges, including all supplied construction data. Exact cyclic
+row/column selection reconstructs full intertwiners; noncyclic inputs retain
+full averaging. All six complete proofs and recorded reads agree. Coherent
+S4 construction improves in the bounded comparison, while smaller ordinary
+cases incur modest overhead; the whole experiment is effectively unchanged
+at 59.68 /59.58 s. A cache-scope regression was found and corrected before
+adoption. This neither widens the fixed double nor proves a search speedup.
+G0/G1 passes on the reused source in 1,028.19 s, including the full method
+consumer and native mathematical controls. Its compute and observer are closed.
+[Proof, costs and limitations](docs/reports/theory-execution-owner-contraction-2026-09-15.md#shared-reynolds-basis-and-checked-reconstruction--2026-09-21).
 
 The current matrix research path supports complete supplied/generated N/F
 and N/F/R, all multiplicity indices and exact zeroes, primary/dependent proof

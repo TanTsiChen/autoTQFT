@@ -189,9 +189,28 @@ The complete intertwining equations and tensor decompositions justify applying
 that argument to the two tree bases and the ordinary tensor-factor flip.
 Every F/R coefficient is still determined and checked, including zeroes and
 all multiplicity indices. Generic injection/Reynolds/twisted constructions do
-not acquire this row restriction. Exact sparse rank checks decide the required
-nonsingularity without computing unused determinant values. This changes
+not acquire this tree-evaluation restriction. Exact sparse rank checks decide
+the required nonsingularity without computing unused determinant values. This changes
 construction cost, not the complete independent category-verifier predicates.
+
+The separate finite-group Reynolds basis owner uses a checked row/column
+reduction only while selecting elementary seeds. Write an intertwiner as
+`A(g) T = T B(g)`. If selected rows `l A(g_i)` form an invertible matrix W,
+then `T = W^-1 stack(l T B(g_i))`. Dually, when selected columns `B(g_i) v`
+form an invertible matrix H, `T = hstack(A(g_i) T v) H^-1`. These are local
+identities: exact RREF checks the spanning premise, so evaluation is injective
+on the entire Hom space and preserves the first independent seed order.
+Failure of that premise uses full Reynolds images, not refusal or sampling.
+
+Ordinary/coherent group projections and graded-double injections share this
+owner. Their character denominators, grading restrictions and normalization
+gauges remain distinct. The inverse group reindexing and division by group
+order do not change the double's first-pivot gauge. Every selected full matrix
+is reconstructed, all group intertwining equations and grade supports remain
+checked, and the whole tensor splitting must be nonsingular. Normalized
+projection bases retain their exact Frobenius Gram--Schmidt convention.
+This reduces seed construction, not the independent verifier's equations, and
+does not by itself widen the fixed S3-double family or prove a speedup.
 
 ## Closure operations
 

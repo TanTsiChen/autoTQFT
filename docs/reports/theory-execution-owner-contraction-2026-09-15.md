@@ -10189,3 +10189,97 @@ does not close any of the 33 open tasks. Stop local protocol polishing; the
 next allocation returns to substantive matrix/generated-method receiving and
 scientific gaps, alternating with whole-owner contraction outside these
 already-qualified transport boundaries.
+
+## Shared Reynolds basis and checked reconstruction — 2026-09-21
+
+Baseline: `48e8faa9`. The two elementary-seed averaging/basis-selection loops
+in `completion.representations` are replaced by one mathematical owner.
+Ordinary and coherent group projections and graded S3-double injections keep
+their own exact character denominators, grade restrictions and gauges.
+This is not a new family, a high-rank discovery result or a matrix-verifier
+shortcut. The fixed double remains multiplicity-free; the normalized A4
+control retains its genuine multiplicity-two channel.
+
+The [local reconstruction proof](../design/symmetry-native-proposal-lane.md#finite-group-route)
+uses exact cyclic row/column evaluation to select independent Reynolds seeds.
+RREF checks the spanning premise; deficient evaluation falls back to full
+averaging. Every selected matrix is reconstructed, with complete group and
+grade equations, full tensor splitting, original normalization and all F/R
+coordinates still checked. No intermediate seed cap or equation sampling is
+introduced. Tree evaluation, complete native predicates and identity code are
+unchanged. Frobenius conjugation retains one cache per whole group construction,
+not repeated algebraic field conversion in each Hom channel.
+
+Six complete presentations, all construction metadata and observation event
+denominators agree exactly with the baseline. Each construction is repeated
+three times; the table reports median constructor time and one complete proof
+plus persist/reopen time per presentation. Ordinary proof staging self-cleans.
+Recorded reads cannot invoke a subprocess or inspect today's implementation.
+Both complete proof outcomes and their complete mathematical kernels agree.
+
+| Complete output | Constructor before/final (s) | Proof/read before/final (s) |
+|---|---:|---:|
+| Ordinary A4, complete N/F/R | 0.10565 /0.10200 | 8.202 /8.072 |
+| Twisted A4, complete N/F only | 0.11829 /0.11425 | 7.384 /7.355 |
+| Ordinary S4, complete N/F/R and modules | 0.08261 /0.09162 | 6.623 /6.623 |
+| Coherent S4, complete N/F/R | 0.25370 /0.20592 | 6.948 /6.969 |
+| D(S3), original full gauge and splitting data | 0.52547 /0.53622 | 9.268 /9.389 |
+| D(S3), orthonormal full gauge and splitting data | 1.54483 /1.56105 | 12.902 /12.975 |
+
+The coherent S4 intertwiner stage decreases from 0.12893 to 0.08009 s in the
+retained third repeat. Small ordinary S4 and double cases incur modest extra
+cost. The whole measured experiment takes **59.68 /59.58 s**, with peak RSS
+**1,607,172,096 /1,605,730,304 B**, zero swaps. There is **no established
+whole-search/proof acceleration**. A first version incorrectly narrowed the
+conjugation cache and slowed A4 to 0.22877 s; it was not adopted. Its complete
+passing scientific comparison, regression timing and source delta are retained.
+A test-oracle scalar-division error was also corrected before qualification.
+
+New independent full elementary-matrix averaging controls compare every seed,
+including complex nonunitary coordinates, three-copy Hom spaces and noncyclic
+fallbacks. A separate full linear-system rank check supplies the Hom dimension.
+All four affected constructor routes agree in their full outputs with that
+oracle. Mutating reconstructed entries outside the selected row/column is
+rejected by the retained full intertwining checks. Existing complete A4/S4,
+graded-double, metric, wrong-dimension, equation and observer-failure controls
+remain. **Ordinary G0/G1 passes in 1,028.19 s /2,890,088,448 B peak RSS**,
+zero swaps, including all 38 category-worker tests, all 18 method-development
+tests and the complete native scientific kernel. All 471 executable sources
+match the reused qualification copy. Lifecycle, scientific-reference, privacy
+self-test/incremental and 315 local documentation-link checks pass.
+
+`WORK/theory-reynolds.4KoVnJ9D` retains one baseline output collection, compact
+after/final comparisons, logs and recoverable source deltas. The qualified
+source/environment are reused; compute and its one passive observer are now
+closed. The retained work unit is approximately 2.6 MiB. No
+new checkout, environment or DB copy is created. Refreshed main `909131bb`
+is already contained, so no merge or remote publication is needed.
+
+Self-review: the shared reduction adds 22 production lines and 86 independent
+test lines: **0 files /108 lines added**, census **471 /219,172**. It removes
+duplicated mathematical ownership but does **not** supply physical P1-R
+contraction. The remaining physical gap is **171 files /99,172 lines**; all
+33 open tasks and newer formal receiving remain. Do not extend this into a
+small-control tuning queue or claim high-multiplicity double support. The next
+allocation must pair actual high-multiplicity consumer work with a whole-owner
+replacement, not another transport/cache cleanup or a larger rank census.
+
+While the ordinary gate ran, a bounded next-domain check inspected explicit
+graded A4 modules, not F/R completion or another rank census. The selected
+domain has **14 labels, maximum fusion multiplicity 2, 497 nonzero N entries,
+62,317 required F entries, 539 required R entries and largest F block 7**.
+All finite group actions, grading covariance, character inner products and
+the entire unit/dual/associativity tensor are checked. The corrected run takes
+**0.57 s /85,704,704 B RSS**, zero swaps. It produces no complete category,
+identity, modular/TQFT qualification, DB record or model observation.
+
+The first isolated script mistakenly reused the S3-only private inverse on
+four-point permutations; its class loop did not progress. The owned diagnostic
+was terminated at **45.59 s /9,020,899,328 B RSS**, zero swaps, without stopping
+the separate gate. The corrected script uses an explicitly local generic
+inverse and checks that each conjugacy class contains its representative and
+lies in the declared group before removing it. No main/snapshot source was
+changed by this diagnostic. `WORK/theory-double-domain.QUYXBRLU` retains the
+script and both logs. This identifies a concrete scope boundary to address
+before a higher-multiplicity double construction; it is not a production fix
+or a claim that the existing S3 constructor is wrong.

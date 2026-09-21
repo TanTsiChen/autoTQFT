@@ -222,8 +222,14 @@ trace-form and count obligations. Its duplicate native candidate-admission
 protocol is now retired in favor of the existing Python intake, with complete
 consumer and original-evidence comparisons. The 73-line cut is limited, not
 a whole-repository contraction strategy. Close this protocol boundary instead
-of continuing local witness-wrapper cleanup. Return to the matrix/generated
-method's actual receiving and substantive scientific gaps, alternating with
+of continuing local witness-wrapper cleanup. The subsequent shared Reynolds
+unit qualifies exact cyclic seed selection and full reconstruction for both
+projection and graded-injection consumers; it preserves all complete data and
+does not widen the fixed S3-double family. Its bounded cost comparison is not
+a whole-search speedup, and the necessary new tests mean net source growth,
+not physical P1-R progress. Preserve that mathematical unit instead of extending
+a small-case optimization queue. Return to the matrix/generated method's
+actual receiving and substantive high-multiplicity gaps, alternating with
 whole-owner replacements outside these already-qualified transport boundaries.
 Do not restart a rank census. These consumer expansions
 are not physical P1-R completion or discovery; do not repeat the original

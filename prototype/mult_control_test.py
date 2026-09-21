@@ -251,6 +251,91 @@ def cyclic_evaluation_controls():
           len(rank_checks), "exact rank/determinant comparisons", flush=True)
 
 
+def reynolds_controls():
+    # Independent full elementary-matrix averaging: no cyclic evaluation or
+    # reconstruction. Both gauges must select the same ordered seeds, including
+    # noncyclic modules and complex nonunitary coordinates.
+    def full_basis(target, source, inverses, dimension, *, projections, inner=None, seeds=None):
+        field, rows, columns = target[0].domain, target[0].shape[0], source[0].shape[0]
+        basis = []
+        for i,j in (product(range(rows),range(columns)) if seeds is None else seeds):
+            seed = REP.DM.from_dok({(i,j):field.one},(rows,columns),field)
+            t = REP.DM.zeros((rows,columns),field)
+            for g in range(len(inverses)):
+                t += target[inverses[g]]*seed*source[g]
+            t = t*(field.one/field(len(inverses)))
+            if not t.to_dok() or (basis and REP.DM.hstack(*map(REP._column,basis+[t])).rank() == len(basis)):
+                continue
+            if inner is not None:
+                def product_inner(a,b):
+                    return field.from_sympy(sum(x*S.conjugate(y) for x,y in zip(a.to_Matrix(),b.to_Matrix())))
+                for previous in basis:
+                    t -= previous*product_inner(t,previous)
+                t = t*field.from_sympy(1/S.sqrt(field.to_sympy(product_inner(t,t))))
+            else:
+                t = t*(field.one/next(v for row in t.to_list() for v in row if v != field.zero))
+            basis.append(t)
+        assert len(basis) == dimension
+        return basis
+    group, _, modules, _ = REP._s3_modules()
+    inverses = [group.index(REP._inverse(g)) for g in group]
+    for field in (S.QQ, S.QQ.algebraic_field(S.I)):
+        change = S.Matrix([[1,1 if field == S.QQ else S.I],[0,1]])
+        simple = [REP.DM.from_Matrix(change.inv()*modules["C"]["actions"][g].to_Matrix()*change)
+                  .convert_to(field).to_sparse() for g in group]
+        repeated = [REP._kron(REP._eye(3,field),m) for m in simple]
+        for projections in (True, False):
+            target,source = (simple,repeated) if projections else (repeated,simple)
+            expected = full_basis(target,source,inverses,3,projections=projections)
+            actual = REP._reynolds_basis(target,source,inverses,3,projections=projections)
+            assert actual == expected and len(actual) == 3
+            assert all(a*t == t*b for t in actual for a,b in zip(target,source))
+            # Whole linear intertwining equations independently give dim Hom=3.
+            rows,columns = actual[0].shape
+            equations = REP.DM.vstack(*(REP._kron(REP._eye(columns,field),a) -
+                REP._kron(b.transpose(),REP._eye(rows,field)) for a,b in zip(target,source)))
+            assert rows*columns-equations.rank() == 3
+            try:
+                REP._reynolds_basis(target,source,inverses,4,projections=projections)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError("incomplete Hom basis admitted")
+            trivial = [REP._eye(2,field)]*2  # neither first row nor first column is cyclic
+            assert REP._reynolds_basis(trivial,trivial,[0,1],4,projections=projections) == \
+                full_basis(trivial,trivial,[0,1],4,projections=projections)
+            assert REP._reynolds_basis(trivial,trivial,[0,1],2,projections=projections,
+                seeds=[(0,0),(1,1)]) == full_basis(trivial,trivial,[0,1],2,
+                projections=projections,seeds=[(0,0),(1,1)])
+    # Every complete public output agrees with full averaging, including the
+    # normalized multiplicity-two gauge, coherent tensor action and grading.
+    for constructor,kwargs in ((REP.alternating_four,{}), (REP.symmetric_four,{}),
+            (REP.symmetric_four,{"construction":"three-fermion-equivariantization"}),
+            (REP.double_s3,{"with_construction_data":True})):
+        actual = constructor(**kwargs)
+        with patch.object(REP,"_reynolds_basis",full_basis):
+            assert constructor(**kwargs) == actual
+    original = REP._reynolds_basis
+    for constructor in (REP.alternating_four,REP.double_s3):
+        damaged = []
+        def corrupt(*args, **kwargs):
+            basis = original(*args,**kwargs)
+            t = basis[0]
+            coordinate = (1,0) if kwargs["projections"] else (0,1)
+            if not damaged and all(i < n for i,n in zip(coordinate,t.shape)):
+                damaged.append(coordinate)
+                basis[0] = t + REP.DM.from_dok({coordinate:t.domain.one},t.shape,t.domain)
+            return basis
+        with patch.object(REP,"_reynolds_basis",corrupt):
+            try:
+                constructor()
+            except AssertionError:
+                assert damaged
+            else:
+                raise AssertionError("unchecked reconstructed matrix entry admitted")
+    print("REYNOLDS_CONTROLS_PASS full matrices, cyclic/noncyclic, multiplicities, gauges and grading", flush=True)
+
+
 def group_controls():
     # Independent full linear systems qualify the monomial-orbit reduction.
     # vec(G*T-T*H)=(I tensor G-H^T tensor I)vec(T); no orbit/phase solver
@@ -360,6 +445,7 @@ def group_controls():
 
 def main(*, julia=False):
     _check_cocycle()
+    reynolds_controls()
     cyclic_evaluation_controls()
     group_controls()
     raw = FIXTURE.read_bytes()

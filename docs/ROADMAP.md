@@ -174,7 +174,7 @@ consumer or scientific question, not an idle compute slot.
 | Order | Concrete work and existing owners | Exit evidence and dependency |
 | --- | --- | --- |
 | 1. Finish actual matrix receiving | Use the qualified PR #58/theory combined baseline; do not repeat its completed receiving gate. Supply the matrix/method cutoff to full-chain for generated/supplied N/F and N/F/R, full fusion bases/metrics, optional splitting-basis proofs and readable research results through the existing owners. | Receiving-owner checks preserve all coordinates, profiles, original proofs and unresolved identity and name the accepting source. Earlier numerical acceptance, baseline integration or theory-local lattice tests cannot close this separate delivery. Reuse retained inputs without new model or constructor campaigns. |
-| 2. Whole-repository P1-R responsibility replacements | Select an entire superseded completion, proof-consumer, source/characterization or refinement responsibility with a named successor and affected consumers; coordinate other owners' retained responsibilities. Remove replaced source and exclusive tests/protocols in the same unit, while preserving unique mathematics and independent checks. Use Python for control and a measured justified native kernel, not duplicate implementations for language migration alone. | Complete mathematical output/accounting, negative controls and required original reads agree; full cost and physical census are recorded. The remaining approximately 100,000-line gap needs a credible whole-responsibility plan, not another micro-cut series. The requested first-release ceiling review is pending explicit user decision; 300 files /120,000 lines remain binding until then. No count gaming or weakened scientific scope. |
+| 2. Whole-repository P1-R responsibility replacements | Select an entire superseded completion, proof-consumer, source/characterization or refinement responsibility with a named successor and affected consumers; coordinate other owners' retained responsibilities. Remove replaced source and exclusive tests/protocols in the same unit, while preserving unique mathematics and independent checks. Use Python for control and a measured justified native kernel, not duplicate implementations for language migration alone. | Complete mathematical output/accounting, negative controls and required original reads agree; full cost and physical census are recorded. The remaining approximately 100,000-line gap needs a credible whole-responsibility plan, not another micro-cut series. The proposed ceiling relaxation is withdrawn; 300 files /120,000 lines remain binding and the running core needs a separately justified tighter target. No count gaming or weakened scientific scope. |
 | 3. Retained scoped obligations and demonstrated gaps | Finish the retained finite enumeration, source-native comparisons, reference/GAP, program/refinement and real issue obligations at their existing scopes. Preserve the closed original R4 join and R3_002 public quotient. Reconcile the implemented #29/#56 boundaries and actual #55 matrix consumers; only a demonstrated residual calls for new implementation or a named method study. | Each retained pre-release obligation has completion evidence or an explicit approved scope change. Lower priority or a newer focus closes nothing. Keep global/product obligations separate; do not turn a broad historical title or new issue proposal into a universal gate. Any new mathematical reduction retains all premises and is measured on complete affected outputs. |
 | 4. Joint first-release closeout | Reconcile the release capabilities below against actual scientific evidence, public entrypoints, receiving, physical/architectural P1-R and remaining task scopes. Update current documentation in place and review it again. | Every advertised profile and affected original read is qualified; no scalar report, isolated test or merge promotes its scope. Necessary evidence/source/environment remain recoverable and temporary dependencies close. Publication, product/API activation and DB release still need separate authority. |
 
@@ -187,7 +187,13 @@ largest run; a few matching samples do not establish its theorem. Neither a
 rank increase nor a lower RSS alone proves scientific or performance progress.
 
 For P1-R, the first review boundary is the complete matrix proof/public-reader
-consumer. The remaining large native solver/witness/verification modules and
+consumer. Its duplicate batch-access validation and construction reread are
+[locally qualified repairs](reports/p1r-release-target-review-2026-09-21.md#first-complete-path-repair),
+not a whole-repository contraction plan. Do not repeat that closed micro-unit
+or expand it into an archive framework. Next review the complete generic
+completion/proof/coverage responsibility across its Python controls, native
+kernels and retained consumers; name an actual replacement before removing
+unique mathematics. The remaining large native solver/witness/verification modules and
 external-source/physical consumers are review regions, not presumed dead code.
 Required Cuntz/source exactification, independent C6/C7, scalar-versus-matrix
 specializations and reference enumeration have distinct mathematical roles.
@@ -1328,6 +1334,13 @@ goal remains at most 300 executable sources /120,000 source lines unless a
 later reviewed engineering decision changes it. The
 [current census](../STATUS.md#current-code-state) is far above both ceilings.
 Lifecycle labels, shorter documents, file moves and a gate pass do not close it.
+The requested [target review](reports/p1r-release-target-review-2026-09-21.md)
+prioritizes a substantially smaller actual core, separately from the unchanged
+whole-repository census. Review the complete scalar construction, supplied/
+generated matrix and retained/public-read paths, including selected native
+dependencies, then set a justified stricter core target. The earlier proposed
+numeric-gate relaxation is withdrawn. Startup-only lazy imports, lifecycle
+relabelling and excluding tests cannot substitute for physical contraction.
 
 A unit names a complete consumer, fixed-workload kernel or obsolete protocol and
 maps its static/dynamic/artifact/gate/process/historical dependencies. Qualify

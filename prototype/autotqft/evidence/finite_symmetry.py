@@ -264,11 +264,13 @@ def _parse_source(candidate_raw, parameter_raw):
         body = candidate["body"]
         payload = body["payload"]
         family = _family(payload["payload_schema"])
-        parameter_reference, expected_raw = family[
-            "constructor"].parameter_reference(parameter)
-        if (
-                body["origin"]["coordinate_lane"] != "symmetry_coordinate" or
-                expected_raw != parameter_raw):
+        # This is an untrusted proposal's recorded reference, not permission
+        # to rerun today's parameter validator on a completed database.
+        # Fresh completion owns family-input validation; the closure below
+        # binds these original bytes to the complete, separately proved spec.
+        parameter_reference = _reference(
+            parameter["parameter_id"], payload["payload_schema"], parameter_raw)
+        if body["origin"]["coordinate_lane"] != "symmetry_coordinate":
             _reject("finite-symmetry source changed its proposal boundary")
         return {
             "candidate": candidate,
@@ -339,12 +341,14 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
     try:
         artifacts = {}
 
+        def raw_member(artifact_id):
+            if artifact_id not in artifacts:
+                artifacts[artifact_id] = read_artifact(artifact_id)
+            return artifacts[artifact_id]
+
         def read(reference):
-            raw = read_artifact(reference["artifact_id"])
+            raw = raw_member(reference["artifact_id"])
             COMPLETION_CONTRACT.validate_artifact_bytes(reference, raw, "proposal")
-            prior = artifacts.setdefault(reference["artifact_id"], raw)
-            if prior != raw:
-                _reject("one proposal artifact changed during validation")
             return raw
 
         COMPLETION_CONTRACT.validate_bundle(bundle, request)
@@ -398,7 +402,7 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
                 CI.canonical_bytes(spec) != spec_raw):
             _reject("finite-symmetry completion changed its exact contract")
         origin_id, = proposal_rows[0]["origin_ids"]
-        origin_raw = read_artifact(origin_id)
+        origin_raw = raw_member(origin_id)
         origin = CI.loads_exact_json(origin_raw.decode("utf-8"))
         producer, = origin["body"]["producer_artifacts"]
         raw_origin_id = origin["body"]["raw_origin_id"]
@@ -412,7 +416,8 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
                 CI.canonical_bytes(origin) != origin_raw or
                 producer["artifact_schema"] != constructor.CONSTRUCTION_SCHEMA):
             _reject("finite-symmetry recorded origin changed")
-        read(_reference(origin_id, COMPLETION_CONTRACT.ORIGIN_SCHEMA, origin_raw))
+        origin_reference = _reference(origin_id, COMPLETION_CONTRACT.ORIGIN_SCHEMA, origin_raw)
+        read(origin_reference)
         construction_raw = read(producer)
         construction = CI.loads_exact_json(construction_raw.decode("utf-8"))
         body = construction["body"]
@@ -436,8 +441,16 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
                 (proposal_reference, spec_raw)):
             if read(reference) != raw:
                 _reject("finite-symmetry recorded proposal bytes changed")
+        metadata = []
         for reference in inputs[2:]:
-            read(reference)
+            record = CI.loads_canonical_document(read(reference), "retained construction metadata")
+            if record.get("schema") != reference["artifact_schema"]:
+                _reject("retained construction metadata schema changed")
+            metadata.append(record)
+        stratum, ruleset = metadata
+        provenance = ruleset["body"].get("components", [])
+        for component in provenance:
+            REFERENCE.validate(component["artifact"])
         return {
             "request": request,
             "request_raw": CI.canonical_bytes(request),
@@ -448,6 +461,13 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
             "proposal_reference": proposal_reference,
             "spec": spec,
             "spec_raw": spec_raw,
+            "construction_artifacts": {
+                "availability": "retained_v3",
+                "references": dict(stratum=inputs[2], ruleset=inputs[3],
+                                   origin=origin_reference, construction=producer),
+                "provenance_only": provenance,
+            },
+            "construction_data": {"stratum": stratum, "construction": construction},
             "artifact_inventory": [{
                 "artifact_id": artifact_id, "byte_count": len(raw),
                 "sha256": _sha256(raw),
@@ -596,11 +616,17 @@ def _summary(document):
 def reopen(output_directory, *, repo=DEFAULT_REPO):
     """Validate the complete recorded result without rerunning its producer."""
     del repo
-    return _summary(_read_retained_result(output_directory)[0])
+    return _summary(inspect_retained_result(output_directory)["result"])
 
 
-def _read_retained_result(output_directory):
-    """One fresh, complete evidence transaction shared by both public views."""
+def inspect_retained_result(output_directory, reopened=None):
+    """Validate one complete recorded result and expose its checked data.
+
+    The optional prior summary is a comparison hint, never proof authority.
+    Each call freezes the recorded members once and checks all proof/identity
+    joins. Construction data comes from that same closure, not a second read
+    or a current constructor. Nothing is cached between calls.
+    """
     output = Path(output_directory).absolute()
     result, result_raw = _read_exact(
         output / RESULT_FILE, "stored finite-symmetry result")
@@ -658,19 +684,6 @@ def _read_retained_result(output_directory):
     expected = _document(source, resolved, proof, identity_kernel, identity_raw)
     if result != expected:
         _reject("finite-symmetry result join changed")
-    return result, result_raw, candidate_raw, parameter_raw, spec_raw
-
-
-def inspect_retained_result(output_directory, reopened=None):
-    """Validate and expose one complete recorded result in a single read.
-
-    The optional prior summary is a comparison hint, never proof authority.
-    Each call freshly checks all recorded proof/identity joins. Callers need
-    not first call ``reopen``; no result or current-code state is cached.
-    """
-    result, result_raw, candidate_raw, parameter_raw, spec_raw = (
-        _read_retained_result(output_directory))
-    output = Path(output_directory).absolute()
     if reopened is not None and (not isinstance(reopened, dict) or
             reopened.get("public_durable_reopen_passed") is not True or
             reopened.get("result_id") != result["result_id"] or
@@ -687,7 +700,8 @@ def inspect_retained_result(output_directory, reopened=None):
         "complete_presentation_reference": _copy_exact(references["complete_presentation"]),
         "result": _copy_exact(result),
         "result_reference": _reference(result["result_id"], result["schema"], result_raw),
-        "construction_artifacts": _construction_artifacts(output, result),
+        "construction_artifacts": resolved["construction_artifacts"],
+        "construction_data": resolved["construction_data"],
     }
 
 
@@ -749,36 +763,6 @@ def read_retained_artifacts(output_directory, references):
     _topology(output, result)
     return [_read_retained_artifact(output, result, reference)[1]
             for reference in references]
-
-
-def _construction_artifacts(output, result):
-    try:
-        def read(reference):
-            return _read_retained_artifact(output, result, reference)[0]
-
-        artifacts = result["body"]["artifacts"]
-        request, bundle = (read(artifacts[role])
-                           for role in ("solver_request", "proposal_bundle"))
-        origin_id, = bundle["body"]["proposals"][0]["origin_ids"]
-        origin, raw = _read_exact(output / _sidecars(result)[origin_id], "retained origin")
-        origin_reference = _reference(origin_id, COMPLETION_CONTRACT.ORIGIN_SCHEMA, raw)
-        construction, = origin["body"]["producer_artifacts"]
-        references = dict(stratum=request["body"]["input_artifacts"][2],
-                          ruleset=request["body"]["input_artifacts"][3],
-                          origin=origin_reference, construction=construction)
-        records = {role: read(ref) for role, ref in references.items()}
-        # These source references are provenance, not promises that the task or
-        # retained result contains executable source files. Never open them.
-        provenance = records["ruleset"]["body"].get("components", [])
-        for component in provenance:
-            REFERENCE.validate(component["artifact"])
-        return {"availability": "retained_v3", "references": _copy_exact(references),
-                "provenance_only": _copy_exact(provenance)}
-    except FiniteSymmetryVerifiedCategoryRejected:
-        raise
-    except (AttributeError, KeyError, TypeError, ValueError) as exc:
-        raise FiniteSymmetryVerifiedCategoryRejected(
-            "retained construction references are invalid") from exc
 
 
 def _fresh_target(path, repo):

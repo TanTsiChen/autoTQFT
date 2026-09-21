@@ -80,6 +80,12 @@ v3 references to the recorded stratum, ruleset, proposal origin and construction
 plus the ruleset's implementation-component references as `provenance_only`.
 The latter are not advertised as archived executable files. Unsupported
 historical storage fails explicitly without reconstruction or migration.
+The same inspection returns `construction_data`, containing the stratum and
+construction documents already read and bound in that operation. The exporter
+uses those values directly; it does not reopen the closure for metadata. They
+are detached caller data, not a cache or a new archive format. Parameter byte
+references do not rerun today's family parameter validator; complete proof,
+profile, presented-data and selected-subcategory joins remain required.
 
 `finite_symmetry.read_retained_artifact(retained_root, reference)` reads an
 original v3 member by its existing scientific-artifact reference. It supports
@@ -95,7 +101,7 @@ or ruleset, and completed evidence is never changed.
 checks for an ordered batch, sharing one fresh terminal and directory check.
 Repeated references retain their occurrences; any unavailable or changed
 member rejects the call. There is no retained cache or new evidence format.
-The exporter uses it for stratum/construction data. Task assembly uses
+Separate task assembly uses
 `category_input.read_category_artifacts`, which selects this reader or the
 existing primary-proof reader and checks exact membership of each requested
 reference. For a primary proof, the task stages the original complete

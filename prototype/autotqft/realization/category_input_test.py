@@ -381,8 +381,14 @@ class CategoryInputTest(unittest.TestCase):
     def test_complete_data_across_constructor_routes(self):
         routes = set()
         for case in self.cases.values():
-            with self.subTest(root=case["root"].name):
+            with self.subTest(root=case["root"].name), patch.object(
+                    finite_symmetry, "_read_regular", wraps=finite_symmetry._read_regular) as reads, patch.object(
+                    category_input, "read_retained_artifacts",
+                    side_effect=AssertionError("export reread its checked construction closure")):
                 exported = category_input.export_category_input(case["root"])
+                paths = [Path(call.args[0]) for call in reads.call_args_list]
+                self.assertEqual(len(paths), len(set(paths)))
+                self.assertEqual(set(paths), set(case["root"].iterdir()))
                 self.assertEqual(exported["complete_presentation"], case["spec"])
                 self.assertEqual(exported["source_parameter"], case["parameter"])
                 self.assertEqual(exported["source_candidate"], case["candidate"])
@@ -409,8 +415,8 @@ class CategoryInputTest(unittest.TestCase):
         session = Session(self.parent / "operator-read", [self.parent])
         for case in self.cases.values():
             with self.subTest(root=case["root"].name), patch.object(
-                    finite_symmetry, "_read_retained_result",
-                    wraps=finite_symmetry._read_retained_result) as read:
+                    finite_symmetry, "_proved_proof",
+                    wraps=finite_symmetry._proved_proof) as read:
                 row = session.row(os.fspath(case["root"]))
                 self.assertEqual(row["kind"], "retained_category")
                 self.assertEqual(row["result_id"], case["result_id"])
@@ -637,9 +643,10 @@ class CategoryInputTest(unittest.TestCase):
         self.assertEqual(structure["data"]["cyclic_orders"], [2, 4])
         self.assertEqual(structure["checks"][0]["checked_products"], 64)
         self.assertTrue(any(x != {"rat": [1, 1]} for x in exported["complete_presentation"]["F"].values()))
-        raw = finite_symmetry.read_retained_artifact(case["root"], stratum)
+        inspected = finite_symmetry.inspect_retained_result(case["root"])
         for mutation in ("wrong-coordinate", "duplicate-label", "wrong-order", "missing", "bool"):
-            body = json.loads(raw)["body"]
+            supplied = copy.deepcopy(inspected)
+            body = supplied["construction_data"]["stratum"]["body"]
             if mutation == "wrong-coordinate":
                 body["label_coordinates"][0]["coordinate"] = [1, 0]
             elif mutation == "duplicate-label":
@@ -653,8 +660,7 @@ class CategoryInputTest(unittest.TestCase):
             # Only the optional group hint is adversarial here. The unchanged
             # category still has its actual complete positive retained proof.
             with self.subTest(mutation=mutation), patch.object(
-                    category_input, "read_retained_artifacts",
-                    return_value=[exact_json.canonical_bytes({"body": body})] * 2):
+                    category_input, "inspect_retained_result", return_value=supplied):
                 changed = category_input.export_category_input(case["root"])
                 self.assertEqual(changed["construction_context"]["structures"], context["structures"][1:])
                 self.assertEqual(changed["complete_presentation"], exported["complete_presentation"])

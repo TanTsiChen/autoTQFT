@@ -633,8 +633,8 @@
       "id": "matrix_multiplicity_stack_boundary",
       "semantic_class": "capability_boundary",
       "status": "open_gap",
-      "summary": "Matrix pentagon and matrix hexagon verification, a no-truncation strict-unit matrix fusion-scheme constructor, a proposal artifact embedding the complete common equation source and product-GL factor/path census, both theorem-required exact Rep(A4)-ring parents, and a deterministic independently replayed ring-specific proposal certificate now exist. The common artifact is reconstructed independently in Julia/Singular and pure Python, but verifies no geometric-quotient theorem hypothesis and explicitly lacks the strict-unit-to-full-G theorem bridge. General matrix F/R solving, complete metric-existence evidence, child quotienting, and released equivalence@v2 under the nonabelian product of GL gauge groups remain unfinished.",
-      "current_scope": "spec@v2 and multiplicity spec@v3 intake; exact matrix pentagon and hexagon checkers; complete symbolic pentagon, associator-inverse, and rigidity-bubble equations for fixed N; a canonical proposal-only common-source artifact with complete embedded sparse polynomials and product-GL path data; both Rep(A4)-ring parent classes with N^33_3=2; a proposal-only exactly-once theorem certificate for that named ring; and proposal-only exact positive gauge and metric witnesses",
+      "summary": "Matrix pentagon and matrix hexagon verification, a no-truncation strict-unit matrix fusion-scheme constructor, independently reconstructed complete polynomials and product-GL factor/path data, both theorem-required exact Rep(A4)-ring parents, and a deterministic independently replayed ring-specific proposal certificate now exist. Julia/Singular and pure Python reconstruct the common mathematical problem independently, without a dedicated persistence protocol or current-registry lock. This verifies no geometric-quotient theorem hypothesis or strict-unit-to-full-G theorem bridge. General matrix F/R solving, complete metric-existence evidence, child quotienting, and released equivalence@v2 under the nonabelian product of GL gauge groups remain unfinished.",
+      "current_scope": "spec@v2 and multiplicity spec@v3 intake; exact matrix pentagon and hexagon checkers; complete symbolic pentagon, associator-inverse, and rigidity-bubble equations for fixed N; independent complete sparse polynomials and product-GL path data, not a category or orbit verdict; both Rep(A4)-ring parent classes with N^33_3=2; a proposal-only exactly-once theorem certificate for that named ring; and proposal-only exact positive gauge and metric witnesses",
       "locations": [
         "prototype/jl/src/Verify.jl",
         "prototype/jl/src/MatrixFusionScheme.jl",
@@ -642,12 +642,11 @@
         "prototype/jl/matrix_fusion_scheme_test.jl",
         "prototype/jl/a4_neargroup_classification_test.jl",
         "prototype/jl/a4_neargroup_certificate_replay.jl",
-        "prototype/matrix_fusion_scheme_artifact.py",
-        "prototype/matrix_fusion_scheme_artifact_test.py",
+        "prototype/autotqft/verification/matrix_polynomials.py",
+        "prototype/autotqft/verification/matrix_polynomials_test.py",
         "prototype/a4_neargroup_certificate_test.py",
         "prototype/fixtures/matrix_fusion_scheme_a4.artifact.proposal.json",
         "prototype/fixtures/a4_neargroup_classification_certificate.json",
-        "prototype/schemas/matrix_fusion_scheme_artifact_proposal_v1.schema.json",
         "prototype/schemas/a4_neargroup_classification_certificate_proposal_v1.schema.json",
         "prototype/autotqft/completion/representations.py",
         "prototype/mult_control_test.py",
@@ -677,23 +676,19 @@
         },
         {
           "path": "prototype/jl/matrix_fusion_scheme_test.jl",
-          "token": "independent complete common-source artifact"
+          "token": "independent complete matrix polynomials"
         },
         {
-          "path": "prototype/matrix_fusion_scheme_artifact.py",
+          "path": "prototype/autotqft/verification/matrix_polynomials.py",
           "token": "This module does not call Julia, Singular, or a Gr\u00f6bner engine."
         },
         {
-          "path": "prototype/matrix_fusion_scheme_artifact_test.py",
+          "path": "prototype/autotqft/verification/matrix_polynomials_test.py",
           "token": "independent full polynomial/action reconstruction"
         },
         {
           "path": "prototype/fixtures/matrix_fusion_scheme_a4.artifact.proposal.json",
           "token": "NO_STRICT_UNIT_FULL_G_THEOREM_BRIDGE_VERIFIED"
-        },
-        {
-          "path": "prototype/schemas/matrix_fusion_scheme_artifact_proposal_v1.schema.json",
-          "token": "Proposal-only complete matrix fusion-scheme and gauge-action artifact"
         },
         {
           "path": "prototype/jl/a4_neargroup_classification_test.jl",

@@ -88,11 +88,18 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current qualified source contains **471 executable files /219,626 lines**.
-Both physical ceilings remain unmet by **171 files /99,626 lines**. The native
+The current source contains **471 executable files /219,294 lines**.
+Both physical ceilings remain unmet by **171 files /99,294 lines**. The native
 primary execution contraction at `f69c8d59` removed 35 executable lines and no
 files; subsequent qualified proof/method/report capabilities and the L0 repair
 add 721 lines.
+The subsequent [matrix polynomial protocol retirement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#matrix-polynomial-protocol-retirement--2026-09-21)
+removes 332 executable lines and a 743-line schema. Complete independent
+Python/native mathematics and the original A4 fixture remain; no category or
+DB is migrated. Focused qualification and the combined ordinary gate pass;
+the latter takes 1,116.61 s, peak RSS 2,805,563,392 B, zero swaps on the reused
+frozen source. Both owned compute/observer sessions are closed. This does not
+settle the physical gap.
 Four complete before/after public paths agree exactly. A rank-sized C1 tuple
 key caused a 16-to-44-second regression; owned vectors preserve the complete
 N comparison and restore the path to 16.74 seconds. Final primary/matrix/batch
@@ -348,7 +355,10 @@ establish it.
 
 The **300-file /120,000-line P1-R ceilings remain far unmet**. Small cuts,
 lifecycle labels, moves, shorter documents and passed gates do not close P1-R.
-All 33 open ledger tasks remain visible. Current ownership belongs to
+All 32 open ledger tasks remain visible. AUD-2's original missing-runtime-
+version attribution is now reconciled against the existing result bindings
+and passing focused tests; this does not grant mathematical proof authority.
+Current ownership belongs to
 [architecture](docs/ARCHITECTURE.md#2-live-owners); completed cuts, exact
 before/after bytes, failures, costs and storage closeouts belong to the
 [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md),

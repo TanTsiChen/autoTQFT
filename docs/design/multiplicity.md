@@ -341,6 +341,16 @@ scheme. The theorem audit, proof obligations, and exact Rep(A4) acceptance bar
 are recorded in
 `docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md`.
 
+Scientific bindings belong to this quotient research obligation, not an
+artifact's self-declared certification flags:
+
+- scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1 —
+  Theorem 1.5, the geometric quotient under its stated hypotheses.
+- scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1 —
+  Section 4.1, the stabilizer statement on the valid fusion-system locus.
+- scientific-ref: ENO_Ocneanu_rigidity_fixed_fusion_rules@arxiv_math_0203060v11 —
+  Theorem 2.28, finiteness for fixed fusion rules, not a computed quotient.
+
 The two exact Rep(A4)-ring parents described above and the positive
 parent-witness replay in D3.1 are the lower-bound foundation for this
 mini-trial. The Etingof--Gelaki--Ostrik classification supplies a
@@ -359,20 +369,25 @@ the common source ideal on which every general quotient presentation must
 operate. The ring-specific theorem certificate does not choose or close that
 general quotient algorithm.
 
-The common source now also has a proposal-only persistent artifact. It
-canonicalizes the based ring before construction, embeds the full coordinate
-list and all sparse equations, and records the complete product-`GL` factor
-and associator-path census. Rep(A4) binds 249 coordinates, 1,461 equations,
+The common source is ordinary mathematical data from
+`verification.matrix_polynomials.reconstruct`: the canonical based ring,
+every coordinate and sparse equation, and the complete product-`GL` factor
+and associator-path census. Rep(A4) has 249 coordinates, 1,461 equations,
 19 full-group factors, 12 strict-unit variable factors, seven unit-adjacent
-identity factors, and 48 associator blocks. Python owns complete artifact
-construction and validation. The independent Julia/Singular scheme kernel
-reconstructs every coordinate, polynomial, descriptor and finite path directly
-from N; its existing test compares these against the full artifact. The
-duplicate native persistence layer is retired after complete byte comparison;
-mutations and authority overclaims still fail closed. The artifact deliberately verifies no
-geometric-quotient theorem hypothesis, supplies no negative orbit decision,
-and records the still-open strict-unit-to-full-`G` theorem bridge. It is the
-common exact input to the quotient pilots, not an `equivalence@v2` result.
+identity factors and 48 associator blocks. `check_reconstruction` rebuilds
+the entire proposed problem from N and compares every mathematical field.
+The independent Julia/Singular kernel reconstructs every coordinate,
+polynomial, descriptor and finite path directly from N as well.
+
+The dedicated proposal-artifact producer, schema, nested digests and
+current identity-registry lock are retired. They were a persistence protocol,
+not a second mathematical proof. The original A4 fixture remains unchanged
+as a qualification vector; its historical protocol is recoverable at
+`f1ab4af8`. No completed category or database is migrated. Reconstruction
+establishes neither a category nor a geometric-quotient theorem hypothesis,
+negative orbit decision or strict-unit-to-full-`G` theorem bridge. These
+complete polynomials remain inputs to quotient research, not an
+`equivalence@v2` result.
 
 ### D3.5 Window re-close (milestone B)
 

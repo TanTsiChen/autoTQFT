@@ -10714,6 +10714,16 @@ comparison writes evidence or upgrades a scientific claim. All original
 seven rank files /115 based rings reopen without launching a process; all
 nine recorded canon files /183,238 bytes remain unchanged.
 
+A subsequent real public CLI smoke on clean frozen `f1ab4af8` uses no
+substituted source/runtime/firewall checks. All five rank-3 subtrees and four
+accepted rings agree between one and two threads; ordinary cross-attempt
+replay is refused, every authority remains false and all seven attempt files
+stay unchanged. It passes in **14.68 s**, RSS **904,806,400 B**, zero swaps.
+The local setup initially emitted two path warnings before the explicitly
+configured runtime/project took effect; the actual commands and all checks
+completed successfully. `l0-real-cli.log` retains the result, its owned tmux
+session is closed and its temporary output was removed.
+
 The existing `WORK/theory-primary-owner.4lMDO0/source` and qualified environment
 were reused. `l0-cross-attempt.log` and `l0-public-command.log` retain both
 qualifications; their compute/observer is closed and temporary fixtures are
@@ -10731,3 +10741,110 @@ repairs cannot meet the remaining 171-file/99,626-line gap. Keep physical
 P1-R and actual receiving open; the next allocation must remove a whole
 superseded responsibility, or expose a concrete scope conflict for decision,
 not relabel another capability addition as refactoring completion.
+
+## Matrix polynomial protocol retirement — 2026-09-21
+
+Over `f1ab4af8`, the complete independent Python matrix-polynomial owner moves
+to `verification.matrix_polynomials`. The flat artifact producer/replayer,
+its schema, nested digests, current identity-registry lock, self-declared
+certification/theorem flags and exclusive protocol tests are retired together.
+No forwarding wrapper or replacement persistence protocol is added.
+`reconstruct` returns the complete canonical N problem, all polynomial
+coordinates/equations and product-GL factor/path data; `check_reconstruction`
+rebuilds all of that mathematics. It cannot approve a category, a quotient,
+theorem applicability or an orbit decision. This is a research/qualification
+boundary, not another ordinary category verifier.
+
+Fifteen retained polynomial/path functions are AST-identical. The three
+changed data assemblers remove only wrapper metadata/digests. Canonical
+based-ring construction calls the existing checked owner once instead of
+minting and then repeatedly validating an identity envelope. The native
+`MatrixFusionScheme.jl` kernel is unchanged and remains an independent
+construction. Both inverse identities, every rigidity bubble, explicit zero
+coordinates, strict units and complete equation denominators remain.
+
+Qualification:
+
+- Original Python artifact suite: **8.98 s**, RSS **210,206,720 B**.
+  The new mathematical suite: **3.10 s**, RSS **172,867,584 B**; these are
+  different suite scopes, not a like-for-like algorithmic speedup.
+- A4's complete mathematical payload agrees with its unchanged original
+  fixture: 249 coordinates, 1,461 equations, 19 full GL factors, 12 variable
+  factors, seven unit factors and 48 associator blocks. Relabelling and all
+  595 unit-containing polynomial predicates across 15 unit-position masks
+  pass. Fifteen mathematical/claim mutations plus malformed-input controls
+  are rejected. Obsolete schema/hash/byte-codec tests are removed; the shared
+  exact-JSON tests retain codec qualification.
+- The native comparison passes **4,819** checks for the full common-source
+  controls. It includes fresh Python A4, Vec and rank-two multiplicities
+  zero/one/two, both original A4 monomial orders, and the pre-existing
+  rank-one-through-four scalar embedding, exact parent, mutation, singular
+  associator, rigidity and unaddressable-input controls. Total **22.17 s**,
+  RSS **2,259,566,592 B**, zero swaps. A rank-two polynomial problem is not a
+  categorifiability claim.
+- One paired complete A4 observation: construction **0.1037 -> 0.0470 s**;
+  reconstruction **0.6857 -> 0.0968 s**. These compare the former complete
+  artifact operation with the new complete mathematical operation, including
+  their canonical N work. They show removed boundary overhead, not a changed
+  polynomial algorithm, category-wide speedup or universal complexity bound.
+- The ordinary combined G0/G1 gate passes in **1,116.61 s**, peak RSS
+  **2,805,563,392 B**, zero swaps, exit zero. This includes the complete
+  19-test method-development chain and final native scientific kernel.
+  Lifecycle, boundary, scientific-reference and affected-file privacy checks
+  pass. The first
+  reference check exposed the removed ENO marker; it is now attached to the
+  actual D3.4 research obligation in the design, not restored as a runtime flag.
+
+The original A4 artifact stays byte-identical as a mathematical test vector;
+the old protocol is recoverable at `f1ab4af8`. Completed category DBs are not
+rewritten. Existing source/environment storage was reused; focused temporary
+inputs were removed. `WORK/theory-primary-owner.4lMDO0` retains the small
+qualification sources and `matrix-polynomials-{before,before-cost,after,native,gate}.log`.
+The gate compute and passive observer are closed after the terminal success;
+no new scientific background calculation was launched by this unit.
+
+Net change: **332 fewer executable lines, no executable-file reduction**;
+the retired schema removes a further **743 non-executable lines**. The
+test-inclusive census is **471 /219,294**, leaving **171 files /99,294 lines**
+above the approved ceilings. A location/name-based split is 99,950 theory
+implementation lines plus 51,345 theory test lines; full-chain/numerical
+30,908 plus 25,052; operations/integration 7,644 plus 4,395. This is an
+accounting aid, not a semantic dead-code analysis or a mathematical minimum.
+Implementation alone is 138,502 lines, so deleting tests cannot meet the
+physical target and is not an acceptable strategy. This unit removes one
+real protocol but supplies no justified 99,294-line retirement plan. Actual
+newer full-chain receiving and whole P1-A/P1-R remain open; neither this
+refactor nor another micro-cut series can be recorded as joint completion.
+
+## AUD-2 runtime attribution reconciliation — 2026-09-21
+
+The original ticket concerned three retired entrypoints that produced results
+without Julia/Singular version attribution. The current native execution
+observes Julia's running version, loaded Hecke/Nemo/Singular package versions
+and the pinned Singular_jll distribution version. Python-exact execution
+instead records Python, SymPy and python-flint; it does not pretend to have
+used Julia. The Singular_jll value is distribution provenance, not an
+independent query of a running algebra engine or a mathematical certificate.
+
+The existing `backends.exact_runtime` owner and native probe supply these
+observations. Primary/child, persistent local batch, scalar coverage and
+quotient receipts bind the runtime artifact. Recorded-result readers check
+the original observation's consistency without requiring today's packages
+or source pins; only fresh execution performs current-environment checks.
+No new attestation, hash lock, compatibility layer or old-data migration was
+added for this audit.
+
+The focused existing runtime suite passes in **14.26 s**, peak RSS
+**1,036,664,832 B**, zero swaps. It covers native and Python observations,
+shared-worker bindings, explicit independent-C7 context, inconsistent/missing
+versions, operational limits, path-free portability, historical/current
+separation and configured-project acceptance/rejection. It reused the same
+qualified source/environment; its temporary project copies were removed.
+Evidence: `WORK/theory-primary-owner.4lMDO0/runtime-attribution-audit.log`.
+
+AUD-2 is closed at that original attribution scope. The adjacent historical
+suggestion about `EMPTY`/`NOCAT` is not established by version metadata;
+source-native negatives still need the applicable independent mathematical
+certificate under the retained negative/coverage tasks. No remote issue was
+closed and no completed DB was rewritten. The ledger now has **32 open
+tasks**, not a new universal runtime or proof-capability claim.

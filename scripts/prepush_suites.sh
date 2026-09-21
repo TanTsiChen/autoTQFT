@@ -76,7 +76,7 @@ cd prototype
 for t in fusion_rings_test.py \
          fusion_realization_test.py \
          mult_control_test.py \
-         matrix_fusion_scheme_artifact_test.py \
+         autotqft/verification/matrix_polynomials_test.py \
          completeness_semantics_test.py \
          recognition_semantics_test.py \
          autotqft/evidence/exact_json_test.py \

@@ -242,6 +242,8 @@ prototype/autotqft/verification/independent_based_ring.py,live-core
 prototype/autotqft/verification/independent_scalar_c6.py,live-core
 prototype/autotqft/verification/local_batch.py,live-core
 prototype/autotqft/verification/local_batch_test.py,claim-scoped
+prototype/autotqft/verification/matrix_polynomials.py,claim-scoped
+prototype/autotqft/verification/matrix_polynomials_test.py,claim-scoped
 prototype/autotqft/verification/receipt.py,live-core
 prototype/autotqft/verification/scalar.py,live-core
 prototype/autotqft/verification/scalar_coverage.py,claim-scoped
@@ -400,8 +402,6 @@ prototype/lean/BasedRing.lean,claim-scoped
 prototype/lean/IncrementalAssociativity.lean,claim-scoped
 prototype/lean/PartialCanonical.lean,claim-scoped
 prototype/lean/check_certs.sh,claim-scoped
-prototype/matrix_fusion_scheme_artifact.py,claim-scoped
-prototype/matrix_fusion_scheme_artifact_test.py,claim-scoped
 prototype/metamorphic_test.py,claim-scoped
 prototype/mult_control_test.py,claim-scoped
 prototype/negative_test.py,claim-scoped

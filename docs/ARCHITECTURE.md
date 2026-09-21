@@ -1284,8 +1284,13 @@ identity are still different claims. Decoding is not a pentagon or hexagon
 proof. Historical envelope experiments remain recoverable at their producing
 revision; current main does not keep their temporary proposition protocol.
 
-The Python matrix-fusion-scheme artifact owner and native
-`MatrixFusionScheme.jl` independently reconstruct the full polynomial problem.
+Python `verification.matrix_polynomials` and native `MatrixFusionScheme.jl`
+independently reconstruct the full polynomial problem and gauge paths.
+The dedicated artifact protocol, schema and current-registry lock are retired;
+the unchanged A4 fixture supplies mathematical expectations, not an active
+artifact-admission contract. No coordinate, equation, inverse, rigidity
+localization or independent mathematical check is removed. A reconstruction
+result is neither a category nor a quotient or theorem certificate.
 Scalar refinement retains its native complete parent checks, independent
 Smith/count and stabilizer/lineage predicates, canonical child identities and
 complete mathematical replay. The unused Python bundle-schema/structure mirror

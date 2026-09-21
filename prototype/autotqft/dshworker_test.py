@@ -601,7 +601,7 @@ class DshWorkerTest(unittest.TestCase):
 
     def test_stacking_full_subcategory_structure_selection_and_refusal(self):
         from autotqft.evidence import exact_json as CI
-        from autotqft.search import scalar_subcategory as SUBCATEGORY
+        from autotqft.search import subcategory as SUBCATEGORY
         from autotqft.search.pointed_quadratic import V4
         from autotqft.search.programs import retained as RETAINED
         spec = V4.construct(V4.build_parameter([1, 0], 0))["body"]["spec"]
@@ -656,7 +656,7 @@ class DshWorkerTest(unittest.TestCase):
             retained.assert_called_with(worker, result_ids={row["result_id"]}, unavailable=[], include_representation=True)
             self.assertEqual(answer["candidates"][0]["outcome"], "proposed")
             parameter = CI.loads_exact_json((Path(root) / "candidates/0001-parameter.json").read_text())
-            self.assertEqual(parameter, SUBCATEGORY.build_parameter(row["result_id"], spec, chosen))
+            self.assertEqual(parameter, SUBCATEGORY.SCALAR.build_parameter(row["result_id"], spec, chosen))
             for parent_id, selected in ((row["result_id"], spec["labels"][:3]), ("unknown", chosen)):
                 result = worker.dispatch("stacking.propose", {"slots": 1, "subcategories": [
                     {"parent_id": parent_id, "simple_labels": selected}]})
@@ -808,6 +808,113 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(good[0]["result_id"], "inspected-result")
                 self.assertEqual(good[0]["rank"], 4)
                 self.assertEqual(good[0]["spec"], spec)
+
+    def test_complete_matrix_proofs_drive_subcategory_proposal_and_verification(self):
+        from autotqft.completion import representations as REP, contract as CONTRACT
+        from autotqft.evidence import exact_json as CI
+        from autotqft.verification import closed_object as CLOSED
+        from autotqft.search.programs import retained as RETAINED
+        from autotqft.realization.category_input import export_category_input
+        from autotqft.realization import category_handoff as HANDOFF
+        from autotqft.search.programs import validate as VALIDATE
+        from autotqft.identity import spine as SPINE
+        from autotqft.search import subcategory as SUBCATEGORY
+        spec = REP.alternating_four()
+        with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}):
+            worker = WORKER.Worker(root, "stacking")
+            proofs = Path(root) / "verification"
+            proofs.mkdir()
+            original = {}
+            parents = []
+            for braided in (False, True):
+                source = spec if braided else dict(spec, R={})
+                profile = "complete-exact-nfr-presentation@v1" if braided else "complete-exact-nf-presentation@v1"
+                raw = CI.canonical_bytes(source)
+                subject = CONTRACT.presentation_reference(raw, profile)
+                execution = CLOSED.execute_closed_presentation(subject, raw,
+                    "braided_fusion_category" if braided else "fusion_category")
+                self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
+                parent_root = proofs / ("parent-nfr" if braided else "parent-nf")
+                CLOSED.persist_closed_execution(execution, parent_root)
+                original.update({path: path.read_bytes() for path in parent_root.iterdir()})
+                parents.append((source, execution.receipt["receipt_id"], braided))
+            with patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("reader recomputed proof")), \
+                    patch.object(REP, "alternating_four", side_effect=AssertionError("reader reconstructed parent")), \
+                    patch("subprocess.Popen", side_effect=AssertionError("reader launched native process")):
+                listed = worker.dispatch("stacking.list_retained", {"include_structure": True})
+                self.assertEqual(len(listed["retained"]), 2)
+                self.assertEqual(listed["unavailable_inputs"], [])
+                for row in listed["retained"]:
+                    self.assertTrue(row["complete_proof_only"])
+                    self.assertIsNone(row["identity_id"])
+                    self.assertEqual(row["indexing"], "multiplicity@v2")
+                    self.assertEqual("braiding_transparency" in row["structure"],
+                                     row["categorical_profile"] == "braided-fusion-category-validity@v1")
+                for source, parent_id, braided in parents:
+                    page = worker.dispatch("stacking.list_subcategories", {"parent_id": parent_id})
+                    self.assertEqual([row["simple_labels"] for row in page["subcategories"]],
+                                     SPINE.full_fusion_subcategories(source))
+                    if not braided:
+                        self.assertTrue(all("nondegenerate" not in row for row in page["subcategories"]))
+                    # Whole and proper children, duplicate selection, and a nonclosed failure.
+                    selections = [source["labels"], ["1", "1p", "1pp"], source["labels"], ["1", "3"]]
+                    rows = worker.dispatch("stacking.propose", {"slots": 4, "subcategories": [
+                        {"parent_id": parent_id, "simple_labels": labels} for labels in selections]})["candidates"]
+                    self.assertEqual([row["outcome"] for row in rows], ["proposed"] * 3 + ["malformed_or_off_stratum"])
+            # Matrix categories are not silently sent to scalar-only product construction.
+            with self.assertRaises(WORKER.WorkerRefused) as refusal:
+                worker.dispatch("stacking.propose", {"slots": 1})
+            self.assertEqual(refusal.exception.cls, "unsupported")
+            proposed = [row for row in worker.ledger["candidates"] if row["outcome"] == "proposed"]
+            with patch.object(WORKER, "Worker", return_value=worker):
+                replies = _serve(root, "stacking", [{"id": i, "method": "stacking.validate", "params": {
+                    "candidate_record_id": row["candidate_record_id"]}} for i, row in enumerate(proposed, 1)] +
+                    [{"id": 100, "method": "shutdown", "params": {}}])
+            for i, row in enumerate(proposed, 1):
+                self.assertNotIn("error", replies[i], replies[i])
+                result = replies[i]["result"]
+                self.assertTrue(result["verification_proved"], result)
+                self.assertEqual(result["verification_outcome"], "PROVED")
+                self.assertEqual(result["identity"]["status"], "not_computed")
+                self.assertIsNotNone(result["complete_verification_root"])
+                exported = export_category_input(Path(root) / result["complete_verification_root"])
+                source, _, braided = next(p for p in parents if p[1] == row["subcategory"]["parent_id"])
+                expected = SUBCATEGORY.restrict_spec(source, row["subcategory"]["simple_labels"], braided=braided)
+                self.assertEqual(exported["complete_presentation"], expected)
+                self.assertEqual(exported["presentation_summary"]["completeness"], "complete_N_F_R" if braided else "complete_N_F")
+            self.assertEqual({path: path.read_bytes() for path in original}, original)
+            with patch("subprocess.Popen", side_effect=AssertionError("consumer reverified a recorded proof")), \
+                    patch.object(SUBCATEGORY.BRAIDED, "construct", side_effect=AssertionError("reader reconstructed child")), \
+                    patch.object(SUBCATEGORY.FUSION, "construct", side_effect=AssertionError("reader reconstructed child")):
+                receiving = HANDOFF.inspect_category_run(root)
+                self.assertEqual(len(receiving["complete_category_input_ordinals"]), 6)
+                self.assertEqual(receiving["positive_validation_ordinals"], [])
+                for source, parent_id, braided in parents:
+                    ids = [row["candidate_record_id"] for row in worker.ledger["candidates"]
+                           if row["subcategory"] == {"parent_id": parent_id, "simple_labels": source["labels"]}]
+                    partition = VALIDATE.read_matrix_partition(root, ids,
+                        "braided_fusion_category" if braided else "fusion_category")
+                    self.assertEqual(partition["status"], "COMPLETE")
+                    self.assertEqual(len(partition["classes"]), 1)
+                    with patch.object(WORKER, "Worker", return_value=worker):
+                        reply = _serve(root, "stacking", [{"id": 1, "method": "stacking.compare_matrix", "params": {
+                            "candidate_record_ids": ids, "categorical_profile": partition["categorical_profile"],
+                            "seconds": 5}}, {"id": 2, "method": "shutdown", "params": {}}])[1]
+                    self.assertNotIn("error", reply, reply)
+                    same = reply["result"]
+                    self.assertEqual(same["outcome"], "EQUIVALENT")
+                    self.assertEqual(VALIDATE.read_matrix_comparison(root, same)["proof_kind"],
+                                     "IDENTICAL_COMPLETE_PRESENTATION")
+                self.assertEqual(len(worker.ledger["candidates"]), 8)
+                self.assertEqual(sum("candidate_record_id" not in row for row in worker.ledger["candidates"]), 2)
+            # Damaged selected proof is unavailable, not an absent or disproved category.
+            path = next(p for p in original if p.name.endswith(".bin"))
+            path.write_bytes(b"damaged test-only evidence")
+            failures = []
+            self.assertEqual(RETAINED.retained_roots(worker, result_ids={parents[0][1]}, unavailable=failures), [])
+            self.assertEqual(len(failures), 1)
+            path.write_bytes(original[path])
+            self.assertEqual(len(RETAINED.retained_roots(worker, result_ids={parents[0][1]})), 1)
 
     def test_unreadable_retained_inputs_remain_operational(self):
         from autotqft.search.programs import retained as RETAINED

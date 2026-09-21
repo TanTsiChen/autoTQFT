@@ -2,8 +2,9 @@
 
 Sources: the colon-separated directories in ``AUTOTQFT_RETAINED_ROOTS`` (each
 holding retained roots as immediate subdirectories) and the current run
-root's ``validations``.  Exposes ids, constructor route, rank, and identity
-class only; never external status or novelty.  Our own canon is not an
+root's ``validations`` and ``verification``. Complete proof-only N/F and
+N/F/R inputs have receipt IDs and no asserted category identity. Exposes
+only recorded scientific scope, never external status or novelty. Our canon is not an
 external record, so this knowledge is source-blind-safe.
 """
 
@@ -15,6 +16,7 @@ from pathlib import Path
 
 from autotqft.evidence import finite_symmetry as BRIDGE
 from autotqft.evidence import files as FILES
+from autotqft.verification import closed_object as CLOSED
 
 def _roots(worker):
     candidates = []
@@ -22,12 +24,12 @@ def _roots(worker):
         if entry:
             candidates.append(Path(entry))
     if worker.run_root is not None:
-        candidates.append(worker.run_root / "validations")
+        candidates.extend((worker.run_root / "validations", worker.run_root / "verification"))
     for base in candidates:
         if not base.is_dir():
             continue
         for child in sorted(base.iterdir()):
-            if (child / "RESULT.json").is_file():
+            if (child / "RESULT.json").is_file() or (child / "RECEIPT.json").is_file():
                 yield child
 
 
@@ -45,22 +47,35 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
         # Each observation crosses the public evidence boundary. A path's old
         # verdict cannot authorize new bytes or permanently hide a repaired root.
         try:
+            proof_only = not (directory / "RESULT.json").is_file()
+            identifier_key = "receipt_id" if proof_only else "result_id"
             if result_ids is not None:
-                header = json.loads(FILES.read_regular(directory / "RESULT.json"))
-                if not isinstance(header, dict) or header.get("result_id") not in result_ids:
+                header = json.loads(FILES.read_regular(directory / ("RECEIPT.json" if proof_only else "RESULT.json")))
+                if not isinstance(header, dict) or header.get(identifier_key) not in result_ids:
                     continue
-            inspected = BRIDGE.inspect_retained_result(directory)
-            result = inspected["result"]
-            if result_ids is not None and result.get("result_id") not in result_ids:
-                continue
-            spec = json.loads(inspected["complete_spec_raw"])
             representation = None
-            if include_representation:
-                construction = inspected["construction_artifacts"]
-                if construction["availability"] == "retained_v3":
-                    raw = BRIDGE.read_retained_artifact(
-                        directory, construction["references"]["construction"])
-                    representation = json.loads(raw)["body"].get("representation_data")
+            if proof_only:
+                execution = CLOSED.reopen_closed_execution(directory)
+                result = execution.receipt
+                body = result["body"]
+                profile = body["proposition_profile"]
+                if (body["outcome"] != "PROVED" or profile not in {
+                        "fusion-category-validity@v1", "braided-fusion-category-validity@v1"}):
+                    raise ValueError("retained input requires a complete positive N/F or N/F/R proof")
+                spec = json.loads(execution.artifact_bytes(body["subject"]["artifact_id"]))
+            else:
+                inspected = BRIDGE.inspect_retained_result(directory)
+                result = inspected["result"]
+                profile = "braided-fusion-category-validity@v1"
+                spec = json.loads(inspected["complete_spec_raw"])
+                if include_representation:
+                    construction = inspected["construction_artifacts"]
+                    if construction["availability"] == "retained_v3":
+                        raw = BRIDGE.read_retained_artifact(
+                            directory, construction["references"]["construction"])
+                        representation = json.loads(raw)["body"].get("representation_data")
+            if result_ids is not None and result.get(identifier_key) not in result_ids:
+                continue
         except (OSError, ValueError) as exc:
             if unavailable is not None:
                 unavailable.append({"input_ordinal": ordinal, "error_type": type(exc).__name__})
@@ -70,7 +85,7 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
         body = result.get("body", {})
         identity = body.get("braided_category_identity") or {}
         rows.append({
-            "result_id": result.get("result_id"),
+            "result_id": result.get(identifier_key),
             "reopened_by_evidence_owner": True,
             "directory": os.fspath(directory),
             "constructor_route": body.get("constructor_route"),
@@ -78,6 +93,9 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
             "rank": len(spec.get("labels", [])),
             "identity_id": identity.get("id"),
             "identity_domain": identity.get("domain"),
+            "categorical_profile": profile,
+            "indexing": spec["indexing"],
+            "complete_proof_only": proof_only,
             "rational_only": all(set(v) == {"rat"} for v in list(spec.get("F", {}).values()) + list(spec.get("R", {}).values())),
             "spec": spec,
         })
@@ -88,4 +106,4 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
 
 
 def public_view(row):
-    return {k: row[k] for k in ("result_id", "constructor_route", "parameter_schema", "rank", "identity_id", "identity_domain", "rational_only", "reopened_by_evidence_owner")}
+    return {k: row[k] for k in ("result_id", "constructor_route", "parameter_schema", "rank", "identity_id", "identity_domain", "rational_only", "reopened_by_evidence_owner", "categorical_profile", "indexing", "complete_proof_only") if k in row}

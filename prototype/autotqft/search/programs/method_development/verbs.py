@@ -985,7 +985,7 @@ def _reopen_bound(run_root, record, validation, expected_method, constructor):
         identity = result["body"]["braided_category_identity"]["id"]
     else:
         candidate_raw = Path(CANDIDATE.resolve_file(run_root, record.get("artifact"))).read_bytes()
-        inspected = BRIDGE.inspect_presented_proof(
+        inspected = BRIDGE.inspect_candidate_proof(
             run_root / relative, candidate_raw, parameter_root=run_root / "candidates")
         if inspected is None:
             raise ValueError("complete proof is not bound to a presented candidate")

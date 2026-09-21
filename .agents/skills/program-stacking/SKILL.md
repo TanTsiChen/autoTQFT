@@ -1,6 +1,6 @@
 ---
 name: program-stacking
-description: Use autotqft_stacking tools for whole Deligne products or complete tensor-closed subcategories of retained scalar braided categories and their products. Load for stacking or composition in free-exploration.
+description: Use autotqft_stacking tools for complete scalar/matrix N/F or N/F/R subcategories and scalar braided Deligne products. Load for stacking or composition in free-exploration.
 ---
 
 # Program stacking
@@ -16,17 +16,21 @@ accounting.
 
 1. `autotqft_stacking_describe`: what the program does and its theorem dependency.
 2. `autotqft_stacking_list_retained`: autoTQFT's own retained verified roots
-   with result id, constructor route, rank, identity class, and whether all
-   coordinates are rational. Both rational and exact algebraic coordinates
-   can be stacked; this flag describes cost, not eligibility or validity.
+   with result id, declared category profile, indexing, rank, identity scope,
+   and whether all coordinates are rational. Complete proof-only N/F or N/F/R
+   inputs use their receipt ID in result_id and have no category identity.
+   They can supply a full subcategory even when global identity is unresolved.
+   Products still require scalar braided inputs; the rational flag describes
+   arithmetic cost, not validity. No R data is invented for an N/F parent.
    Request `include_structure: true` when selection needs labels, unit, full N
    and exact self-braiding. The default view stays compact. These are category
    data in a retained basis, not a physical symmetry group/action certificate.
    For a complete subcategory-selection question, call
    `autotqft_stacking_list_subcategories` with one permitted `parent_id`.
    It enumerates all embedded full fusion subcategories using exact closure,
-   then computes their centralizers and internal transparent simples from one
-   ambient double-braiding relation. Read `total_subcategory_count`,
+   then, for braided parents, computes centralizers and internal transparent
+   simples from one ambient double-braiding relation. N/F-only inputs expose
+   no braiding, transparency or nondegeneracy claim. Read `total_subcategory_count`,
    `complete_list` and `next_ordinal`; pages do not restrict the denominator.
    A non-degenerate child has only the unit in its own transparent center;
    this is not a ribbon/modular TQFT certificate. Distinct embedded simple
@@ -41,15 +45,25 @@ accounting.
    every tensor-product summand. A failed selection is not a nonexistence
    proof; it is not automatically enlarged to its closure. This distinct
    operation produces the complete full child, not a partial ambient category.
+   It preserves every matrix Hom index and the parent gauge. The child keeps
+   its N/F versus N/F/R profile and receives full exact verification. A matrix
+   proof may remain identity-unresolved; do not call it a distinct discovery.
    For a child of two factors, instead supply
    `product_subcategories: [{left_id, right_id, simple_pairs}, ...]`, exactly
    one per slot and without the other selection options. Each simple pair
-   lists one label from each permitted retained factor. The same unit, dual
+   lists one label from each permitted retained scalar braided factor. The same unit, dual
    and all-summand closure requirements apply. This directly constructs the
    complete child N/F/R without first constructing or validating a larger
    ambient product. It grants no ambient-category validity or coverage.
 4. `autotqft_stacking_validate`: runs the exact verifier, identity, and
    retention on one candidate; budgeted per run.
+5. For selected matrix children with complete positive proofs and unresolved
+   identity, `autotqft_stacking_compare_matrix` uses the shared exact NF/NFR
+   comparison owner. Select two own candidate IDs, an explicit categorical
+   profile and wall allowance; optionally supply a complete exact label/basis
+   witness. Identical complete subjects need no algebra. A failed witness or
+   interrupted solve is unresolved, not distinctness. This supplies a selected
+   pair claim, never a global category identity or novelty.
 
 A stacked product uses a known construction; its novelty is not established.
 The same applies to a full fusion subcategory. Do not infer ambient-category

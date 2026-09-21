@@ -22,7 +22,7 @@ from autotqft.search.pointed_quadratic import BICHARACTER as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search.presented import SCALAR as PRESENTED_SCALAR, FUSION as PRESENTED_FUSION, BRAIDED as PRESENTED_BRAIDED
 from autotqft.search import stacked_scalar as STACKED_SCALAR
-from autotqft.search import scalar_subcategory as SCALAR_SUBCATEGORY
+from autotqft.search import subcategory as SUBCATEGORY
 from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, S4
 from autotqft.verification import scalar_spec as SPEC
 
@@ -66,9 +66,15 @@ FAMILIES = MappingProxyType({
         (STACKED_SCALAR, "stacked scalar",
          lambda p: "pair-" + p["body"]["pair_code"][:16],
          "one frozen pair of retained scalar presentations materialized complete unverified exact N/F/R for their Deligne product or explicitly selected full tensor subcategory"),
-        (SCALAR_SUBCATEGORY, "full scalar fusion subcategory",
+        (SUBCATEGORY.SCALAR, "full scalar fusion subcategory",
          lambda _p: "full-subcategory",
          "one closed simple-object set in a complete scalar parent materialized the child's complete unverified exact N/F/R, not ambient coverage"),
+        (SUBCATEGORY.FUSION, "full fusion subcategory",
+         lambda _p: "full-subcategory",
+         "one closed simple-object set in a complete scalar or matrix parent materialized every child N/F coordinate, without braiding or ambient coverage"),
+        (SUBCATEGORY.BRAIDED, "full braided fusion subcategory",
+         lambda _p: "full-subcategory",
+         "one closed simple-object set in a complete scalar or matrix parent materialized every child N/F/R coordinate, without ambient coverage"),
         (DIHEDRAL, "dihedral representation",
          lambda p: "rotation-" + str(p["body"]["rotation_order"]),
          "one selected rotation order materialized complete unverified symmetric Rep(D_n) N/F/R, not a modular or physical TQFT"),
@@ -180,7 +186,7 @@ def complete_candidate(
         construction_raw)
     spec = construction["body"]["spec"]
     try:
-        if constructor in (PRESENTED_FUSION, PRESENTED_BRAIDED):
+        if constructor in (PRESENTED_FUSION, PRESENTED_BRAIDED, SUBCATEGORY.FUSION, SUBCATEGORY.BRAIDED):
             SPEC_CONTRACT.validate_complete_spec_v3(spec, braided=braided)
         else:
             SPEC.validate_complete(spec)

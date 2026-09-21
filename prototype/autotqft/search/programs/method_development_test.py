@@ -411,7 +411,7 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
         rule = VERBS._rule([{"reference": "v0001/0001", "classification": "candidate_written", "candidate_record_id": "c", "input": {}}],
                            {"c": [integrity]}, lambda *a: None)
         self.assertTrue(any("contract rejection" in b for b in rule[2]))
-        with patch.object(BRIDGE, "inspect_presented_proof", side_effect=ValueError("missing original proof")) as reopen:
+        with patch.object(BRIDGE, "inspect_candidate_proof", side_effect=ValueError("missing original proof")) as reopen:
             qualified, _, blockers = VERBS._rule(
                 [{"reference": "v0001/0001", "classification": "candidate_written", "candidate_record_id": "c", "input": {}}],
                 {"c": [complete]}, reopen)
@@ -833,7 +833,7 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
             self.assertEqual(feedback["counts"], {"complete_verified_identity_unresolved":4, "invalid_output":1})
             with patch.object(subprocess, "Popen", side_effect=AssertionError("partition ran algebra")), \
                     patch.object(CLOSED, "_implementation_snapshot", side_effect=AssertionError("current-code lock")), \
-                    patch.object(BRIDGE, "inspect_presented_proof", wraps=BRIDGE.inspect_presented_proof) as parent_read:
+                    patch.object(BRIDGE, "inspect_candidate_proof", wraps=BRIDGE.inspect_candidate_proof) as parent_read:
                 complete = _call(worker, "feedback", feedback_request)
             self.assertEqual(parent_read.call_count, 4)  # each candidate/proof join once, not once per edge
             view = complete["selected_partition"]

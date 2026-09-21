@@ -388,10 +388,18 @@ also require the original declared KB/evidence snapshot. Do not rewrite the
 catalog, its declarations or old assertions to match new source.
 
 Current proposer inventory uses `stacking.list_retained` and
-`AUTOTQFT_RETAINED_ROOTS`. Only complete retained result markers cross the
-public proof/identity reader; historical assertions or their rank/N mappings
-are not accepted as verified categories. Unreadable results remain operational
-nonresults, not category nonexistence or proof of novelty.
+`AUTOTQFT_RETAINED_ROOTS` (containers with immediate retained-root children),
+plus the current run's `validations` and `verification` directories. Complete
+scalar terminals cross their proof/identity reader; complete N/F or N/F/R
+`RECEIPT.json` roots cross the complete-proof reader and must be positive.
+Proof-only inputs expose their receipt ID as `result_id`, explicit indexing
+and categorical profile, and no invented category identity.
+`stacking.propose` accepts their explicit full `subcategories` selections;
+scalar braided inputs remain required for `pairs` and `product_subcategories`.
+`list_subcategories` does not report braiding or nondegeneracy for N/F-only
+parents. Historical assertions or rank/N mappings are not verified categories.
+Unreadable results remain operational nonresults, not category nonexistence or
+proof of novelty. None of these reads reconstructs original F/R or changes a DB.
 
 The AnyonWiki native source-record check uses the same pinned source plus the
 recorded Git history objects needed for its table-semantics transitions:

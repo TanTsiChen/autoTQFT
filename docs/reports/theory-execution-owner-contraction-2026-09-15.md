@@ -9814,3 +9814,119 @@ matrix/method interfaces. Continue the outstanding high-multiplicity research
 consumer and broader whole-owner contractions, not another v2 audit or repeated
 known-category model pilot. The review retained pointed/TY structural checks:
 their independent formula diagnostics are not dead verification wrappers.
+
+## Complete matrix subcategory search consumer — 2026-09-21
+
+Baseline `476ce93f`. The category-search consumer now uses complete scalar or
+matrix N/F and N/F/R proof-only inputs as well as scalar identified terminals.
+It exposes actual receipt IDs without inventing category identity or
+construction provenance. The original evidence owner checks the whole positive
+proof before intake; a marker, negative proof or unreadable archive is not an
+accepted category. Roots are observed afresh, so repair is visible without a
+cache or completed-DB mutation.
+
+`search.subcategory` replaces the scalar-only module, with one shared
+restriction algorithm and explicit legacy-scalar, NF and NFR contracts. The
+selected simples must contain the unit, their unique two-sided duals and every
+positive tensor-product summand. In this semisimple setting they define the
+full tensor subcategory; see [EGNO, Definition 4.11.1](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+Every selected N/F(/R) coordinate, exact zero and Hom index remains in the
+original basis. Relabelling changes only the six F or three R simple-label
+positions, never the trailing multiplicity indices. The complete parent is
+accounted for before restriction: a missing unselected coordinate cannot hide
+behind a small child. Projection precedes the exact detached copy, avoiding
+copies of discarded ambient entries; no full-path speedup is claimed.
+
+Construction proves neither the parent nor child. Every fresh child passes
+the ordinary complete exact verifier. NF acquires no braiding, centralizer or
+nondegeneracy assertion. Products and product-subcategory construction remain
+scalar braided; the new matrix capability is restriction of a supplied complete
+parent, not a new general matrix Deligne-product implementation.
+
+The existing candidate/proof reader now joins presented and restricted
+candidates. It checks every recorded child coordinate against its recorded
+parameter, without calling a constructor; the actual positive child proof is
+required independently. The same reader supplies public handoff and selected
+matrix pair/partition consumers. The stacking program exposes the existing
+`compare_matrix`, with no duplicate pair algorithm or new archive. A genuine
+failure-accounting defect was fixed in both pair selection and partition reads:
+malformed proposal slots may have no candidate ID and must not crash selection
+of other, fully proved candidates. Those failed slots remain in the ledger.
+
+Qualification:
+
+- All **97 focused scalar/matrix restriction, presented-data and public
+  category/handoff controls** pass in **51.573 s**. The original rank-four
+  A1 even-subcategory consumer passes in **44.43 s**. The independent direct
+  coordinate oracle covers all selected A4 full subcategories for both profiles,
+  numeric label transport, invalid closure and missing complete-parent data.
+- The final **36 actual worker controls pass in 74.894 s**, including the
+  selected-pair assertion. Across both profiles, eight proposal slots retain
+  six complete positive children, two nonclosed failures and two duplicate
+  occurrences. All six children enter public handoff, preserving unresolved
+  identity; the selected duplicate partition is complete only for that set.
+  Both selected identical-complete pair claims reopen without native work;
+  two nonclosed slots lacking IDs remain intact. The earlier single new
+  consumer pass took **68.893 s**, before the selected-pair assertion.
+- All **12 predecessor/current complete scalar specs and parameter documents**
+  are identical. All **57 original v3 scalar-subcategory roots**, **741 files /
+  5,745,633 bytes**, have unchanged complete public exports and original bytes;
+  the final read takes **2.331 s**. No historical result is reconstructed.
+- The original rank-11/multiplicity-nine generated result enters retained
+  inventory, complete public read, selected feedback and whole/invertible-child
+  coordinate checks in **2.371 s**; all **43 files /2,736,523 bytes** remain
+  unchanged, with complete 131 N /12,520 F /190 R accounting. This is read and
+  restriction qualification, not another model study or a fresh proof of every
+  high-rank child.
+
+Failed development attempts are retained in the same work unit. An obsolete
+scalar-only rejection assertion and an unwrapped schema exception were
+corrected in focused controls. The first native worker test (**67.570 s**) used
+direct dispatch without the real protocol's final checkpoint; the test now
+uses the actual stdin protocol, with no product checkpoint change. The next
+attempt (**0.306 s**) rejected an invalid free-text manifest profile; the
+existing profile enum is retained. The third (**67.997 s**) exposed the real
+missing-ID selection defect above. The first full gate (**245.44 s**, peak RSS
+**2,002,845,696 B**, zero swaps) reached the terminal test and found the missing
+new braided-parameter registration. Its single enum entry is added to v3,
+preserving all prior members and NF exclusion; scalar data through that general
+contract gets an actual full verifier/identity/writer/read control. Matrix data
+still cannot claim scalar SP2 identity.
+
+The second gate reaches all 18 method tests (**487.487 s**), but its two NF/NFR
+subtests stop at an error-text assertion: wrong data are correctly refused,
+while the split reader's message omitted the expected words `and profile`.
+This run remains failed (**823.47 s**, peak RSS **2,056,650,752 B**, zero swaps),
+not a full G0/G1 pass. The prior wording is restored without changing a
+predicate. Both affected complete method paths and all six matrix structure
+controls then pass together: **seven tests /71.216 s**, peak RSS
+**1,538,867,200 B**, zero swaps. This includes every unit/name/N/F/R provenance
+mutation, with reconstruction forbidden; the additional short control also
+passes independently in **1.243 s**. The remaining ordinary native scientific
+kernel, including all C4 controls, passes in **120.07 s**, peak RSS
+**2,859,974,656 B**, zero swaps. All ordinary scientific components therefore
+have their stated qualification across these runs; no single-pass full-gate
+success or unrelated stronger assurance campaign is claimed. Terminal
+writer/read controls are rerun after making their displayed production count
+derive from all three actual cases instead of a stale literal two.
+
+`WORK/theory-matrix-subcategory.binx6W7h` holds the small audit scripts, source
+delta and qualification logs. The known-long gate reuses the idle qualified
+source/environment, uses one tmux worker and one passive observer, and does
+not copy category DBs or launch a model/census. Tests clean their temporary
+proof stores. The source is not edited while consumers run. Every changed
+executable/schema/runtime-skill byte matches the reused qualified source;
+completed workers and the one observer are closed. The retained material is
+approximately **4 MiB**, not another source, environment or category DB copy.
+Refreshed remote main remains `909131bb`, already contained. Links, privacy,
+lifecycle and diff checks pass. No remote write or actual owner acceptance
+is inferred from these local checks.
+
+Self-review: **zero new executable files /287 added lines**, currently
+**473 /219,052** (176 live /73,387; 296 claim-scoped /145,548; one historical
+/117). This advances complete matrix research usability and consolidates
+subcategory ownership; it is not physical P1-R contraction. The remaining
+physical gap is **173 files /99,052 lines**. All 33 open tasks and actual
+full-chain receiving of newer matrix/method/storage interfaces remain. Next
+return to material whole-owner contraction and actual receiving, not repeated
+known-category model runs, tiny format audits or deletion of unique mathematics.

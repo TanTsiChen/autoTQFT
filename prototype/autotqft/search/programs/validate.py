@@ -267,12 +267,12 @@ def _matrix_parent(run_root, candidate, validation, profile):
         raise ValueError("matrix comparison changed its candidate/validation occurrence")
     CANDIDATE.resolve_file(run_root, relative + "/RECEIPT.json")
     raw = Path(CANDIDATE.resolve_file(run_root, candidate["artifact"])).read_bytes()
-    opened = BRIDGE.inspect_presented_proof(run_root / relative, raw, parameter_root=run_root / "candidates")
+    opened = BRIDGE.inspect_candidate_proof(run_root / relative, raw, parameter_root=run_root / "candidates")
     if (opened is None or opened["source_candidate"]["candidate_record_id"] != candidate["candidate_record_id"] or
             opened["receipt"]["receipt_id"] != validation.get("verification_receipt_id")):
         raise ValueError("matrix comparison does not bind its original presented proof")
     body = opened["receipt"]["body"]
-    spec = opened["source_parameter"]["body"]["spec"]
+    spec = opened["complete_spec"]
     if (body["proposition_profile"] != _MATRIX_PROPOSITIONS[profile] or
             body["verification_route_profile"] != "exact-matrix-closed-object@v1" or
             spec["indexing"] != "multiplicity@v2" or
@@ -289,7 +289,7 @@ def _matrix_read_context(run_root):
     def parent(endpoint, profile):
         key = (endpoint["candidate_record_id"], endpoint["validation_ordinal"], profile)
         if key not in checked:
-            candidate, = (r for r in ledger["candidates"] if r["candidate_record_id"] == key[0])
+            candidate, = (r for r in ledger["candidates"] if r.get("candidate_record_id") == key[0])
             validation, = (r for r in ledger["validations"] if r["ordinal"] == key[1])
             checked[key] = _matrix_parent(root, candidate, validation, profile)
         return checked[key]
@@ -430,7 +430,7 @@ def compare_matrix(params, worker, program):
         raise WorkerRefused("invalid_request", "supplied witness must name one of the selected target candidates")
     selected = []
     for key in ids:
-        candidate = next((r for r in worker.ledger["candidates"] if r["candidate_record_id"] == key), None)
+        candidate = next((r for r in worker.ledger["candidates"] if r.get("candidate_record_id") == key), None)
         if candidate is None or candidate.get("program") != program.manifest["name"]:
             raise WorkerRefused("invalid_request", "comparison endpoint must belong to this program and run")
         outcome, validation = candidate_outcome([r for r in worker.ledger["validations"] if r["candidate_record_id"] == key])

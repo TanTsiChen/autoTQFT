@@ -13,7 +13,7 @@ import json
 from pathlib import Path, PurePosixPath
 
 from autotqft.evidence.exact_json import canonical_bytes
-from autotqft.evidence.finite_symmetry import inspect_presented_proof
+from autotqft.evidence.finite_symmetry import inspect_candidate_proof
 from autotqft.realization.category_input import export_category_input
 from autotqft.realization.lattice_task import binding, json_text, prepare_lattice_task
 from autotqft.realization.tqft_interpretation import PROFILE, InterpretationUnavailable
@@ -113,7 +113,7 @@ def inspect_category_run(run_root):
                     raise ValueError("A saved complete proof must bind this validation attempt.")
                 _read(root, relative + "/RECEIPT.json")
                 for match in matches:
-                    inspected = inspect_presented_proof(
+                    inspected = inspect_candidate_proof(
                         root / relative, _read(root, match.get("artifact")), parameter_root=root / "candidates")
                     if inspected is None:
                         # Other constructors need their own recorded construction

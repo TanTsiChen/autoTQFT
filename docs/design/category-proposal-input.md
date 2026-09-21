@@ -39,6 +39,18 @@ or novelty. Complete fusion N/F is a construction input, not a braided target
 or an identification of its center. Validity, identity and physical
 interpretation remain separate; none requires reminting the original archive.
 
+The category-search worker can now derive a complete full fusion subcategory
+from a retained scalar or matrix N/F or N/F/R proof. Its original child proof
+uses the same public primary reader; the run handoff additionally binds the
+recorded selection and all retained parent coordinates through
+`finite_symmetry.inspect_candidate_proof`. This checks provenance without
+constructing a category or treating the parent as the child's proof. The child
+is independently fully verified. Multiplicity indices, exact zeroes and gauge
+are preserved, with identity uncomputed unless separately established.
+Fusion-only input acquires no R, and construction-group metadata does not
+identify the child with the entire representation category of that group.
+Local receiving controls do not replace the full-chain owner's acceptance.
+
 The exported JSON contains:
 
 | Field | Content and purpose |

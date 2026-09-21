@@ -204,6 +204,18 @@ adjoint/universal-grading queries on complete retained N. They need no full
 subring enumeration or new F/R verification. Neither group defines a categorical
 or microscopic symmetry action.
 
+`search.subcategory` owns full restriction of scalar or matrix N/F and N/F/R
+parents. It replaces the scalar-only source without a compatibility wrapper;
+the retained scalar parameter contract is unchanged. Explicit profile bindings
+share the same closure and coordinate restriction: only simple-label positions
+are filtered or relabelled, never multiplicity indices. N/F input does not gain
+R. Every child still receives complete ordinary exact verification.
+The retained-input inventory accepts original positive complete-proof roots as
+well as scalar identity terminals. Receipt IDs do not become category identities.
+Stacking's existing selection verbs consume these parents; whole products and
+product-subcategory construction remain scalar braided operations. Optional
+centralizer information is computed only for declared braided parents.
+
 The full-subcategory owner can carry supplied parent modules and fusion bases
 through the same construction record. It checks all parent labels, channels
 and matrix shapes before restricting the original coordinates. Within one
@@ -1386,9 +1398,13 @@ feedback, qualification/reuse and the yield report. Reporting maps its typed
 classes to columns without parsing prose, re-verifying or granting a verdict.
 Complete positive matrix proofs with unresolved identity have their own outcome
 class and report column; they never increase identity-terminal yield. Handoff
-and method qualification share `evidence.finite_symmetry.inspect_presented_proof`
+and method qualification share `evidence.finite_symmetry.inspect_candidate_proof`
 for the exact candidate/profile/proof join, without constructor replay or public
-N-derived enrichment. Method qualification additionally binds the frozen
+N-derived enrichment. Presented inputs bind their exact supplied spec; full
+subcategories check every recorded child coordinate against the selected parent
+coordinates, without materializing a replacement category. This establishes
+provenance, not parent validity. The same original complete child proof reaches
+selected matrix comparisons and downstream handoff. Method qualification additionally binds the frozen
 version, input, candidate and receipt; it controls experimental availability,
 not validity beyond the verified output. Every reused output is fully verified,
 and later blocking evidence revokes availability without rewriting prior proofs.

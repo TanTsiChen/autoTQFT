@@ -10,7 +10,7 @@ from itertools import combinations_with_replacement, islice
 from autotqft.evidence import exact_json as CI
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import stacked_scalar as CONSTRUCTOR
-from autotqft.search import scalar_subcategory as SUBCATEGORY
+from autotqft.search import subcategory as SUBCATEGORY
 from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.search.programs import retained as RETAINED
 
@@ -26,7 +26,7 @@ def _refuse(cls, reason):
 
 @parameters({"type": "object", "properties": {}})
 def describe(params, worker, program):
-    """Describe complete products and full tensor subcategories selected from retained factors."""
+    """Describe scalar products and scalar/matrix full subcategories of proved parents."""
     del params, worker
     m = program.manifest
     return {"authority": AUTHORITY, "program": m["name"], "coordinate": m["coordinate"],
@@ -34,6 +34,7 @@ def describe(params, worker, program):
             "theorem_dependencies": m["theorem_dependencies"], "constructor_state": m["constructor_state"],
             "family": CONSTRUCTOR.FAMILY, "constructor_route": CONSTRUCTOR.CONSTRUCTOR_ROUTE,
             "operations": ["whole_deligne_product", "full_fusion_subcategory", "tensor_closed_product_subcategory"],
+            "profiles": "Full subcategories accept complete scalar or matrix N/F and N/F/R parents, preserving the declared profile and every multiplicity index. Products still require scalar braided factors. A proof-only parent is named by its receipt_id in result_id; it has no asserted category identity.",
             "product_subcategory_selection": "Use product_subcategories with left_id, right_id and explicit simple_pairs. Unit, dual and every positive tensor summand must stay inside the selection. Construct and verify the child's complete N/F/R directly; do not first validate a larger ambient product or infer its validity from the child.",
             "subcategory_selection": "list_subcategories(parent_id) pages every embedded full fusion subcategory, its ambient centralizer and its internal transparent center. Use the full count and next_ordinal; no identity quotient or child validity follows from this conditional exact selection floor.",
             "how": "Call list_retained (include_structure=true for exact N, invertible fusion group, adjoint/universal grading, self-braiding and transparency/centralizers), then propose with slots and one of pairs, subcategories or product_subcategories. invertible_fusion_group.simple_labels selects the maximal pointed full subcategory. fusion_grading.adjoint_simple_labels selects the adjoint full subcategory; the neutral grading degree is 1, and nonneutral components need not be fusion subcategories. Grading and invertible groups are distinct and neither supplies a physical symmetry action or identifies the constructor group. Intersect centralizing_simple_objects rows to select a full subcategory's centralizer, not necessarily the ambient transparent center. Omit all selection options for deterministic pairs. Validation owns complete child construction, exact checking, identity and retention; no ambient coverage follows."}
@@ -54,17 +55,21 @@ def list_retained(params, worker, program):
         view = RETAINED.public_view(row)
         if include_structure:
             spec = row["spec"]
+            braided = row.get("categorical_profile", "braided-fusion-category-validity@v1") == "braided-fusion-category-validity@v1"
             view["structure"] = {
                 "labels": spec["labels"], "unit": spec["unit"], "N": spec["N"],
                 "zero_N_implicit": True,
                 "invertible_fusion_group": FUSION.invertible_fusion_group(spec),
                 "fusion_grading": FUSION.fusion_grading(spec),
-                "stored_self_braiding": {key: value for key, value in spec["R"].items()
-                                         if key.split("|")[0] == key.split("|")[1]},
-                "unit_braiding_implicit_one": True,
-                "braiding_transparency": FUSION.braiding_transparency(spec),
-                "scope": "exact fusion and self-braiding in the retained basis; not a physical symmetry action",
+                "scope": "exact fusion structure in the retained basis; no inferred braiding or physical symmetry action",
             }
+            if braided:
+                view["structure"].update(
+                    stored_self_braiding={key: value for key, value in spec["R"].items()
+                                         if key.split("|")[0] == key.split("|")[1]},
+                    braiding_transparency=FUSION.braiding_transparency(spec))
+                view["structure"]["unit_braiding_implicit_one" if spec["indexing"] == "scalar@v1"
+                                  else "unit_braiding_implicit_identity"] = True
         output.append(view)
     return {"authority": AUTHORITY, "retained": output, "unavailable_inputs": unavailable,
             "scope": "Observed completed-root markers only; unreadable inputs are not absent categories or negative verdicts."}
@@ -89,7 +94,9 @@ def list_subcategories(params, worker, program):
         if unavailable:
             _refuse("unavailable", "a retained input could not be reopened; no subcategory conclusion")
         _refuse("invalid_request", "subcategory selection requires an allowed complete retained parent")
-    view = SUBCATEGORY.subcategory_structure(parents[parent_id]["spec"])
+    parent = parents[parent_id]
+    view = SUBCATEGORY.subcategory_structure(parent["spec"], braided=(
+        parent.get("categorical_profile", "braided-fusion-category-validity@v1") == "braided-fusion-category-validity@v1"))
     rows = view.pop("subcategories")
     selected = rows[start - 1:start - 1 + limit]
     return {"authority": AUTHORITY, "parent_id": parent_id, **view,
@@ -159,7 +166,9 @@ def propose(params, worker, program):
         worker, result_ids=selected_ids, unavailable=unavailable,
         include_representation=subcategories is not None)}
     if subcategories is None and product_subcategories is None and (pairs is None or pairs == []):
-        pairs = [list(pair) for pair in islice(combinations_with_replacement(rows, 2), slots)]
+        scalar_ids = [key for key, row in rows.items() if row["spec"]["indexing"] == "scalar@v1" and
+                      row.get("categorical_profile", "braided-fusion-category-validity@v1") == "braided-fusion-category-validity@v1"]
+        pairs = [list(pair) for pair in islice(combinations_with_replacement(scalar_ids, 2), slots)]
         if len(pairs) < slots:
             if unavailable:
                 _refuse("unavailable", "unreadable retained inputs prevent the requested pair allocation")
@@ -170,7 +179,7 @@ def propose(params, worker, program):
     root.mkdir(parents=True, exist_ok=True)
     ordinal = len(worker.ledger["candidates"])
     out = []
-    constructor = SUBCATEGORY if subcategories is not None else CONSTRUCTOR
+    constructor = CONSTRUCTOR
     selections = (product_subcategories if product_subcategories is not None else
                   subcategories if subcategories is not None else pairs)
     for selection in selections:
@@ -188,6 +197,10 @@ def propose(params, worker, program):
                                                         simple_pairs=selection["simple_pairs"])
             elif subcategories is not None:
                 parent = rows[selection["parent_id"]]
+                braided = parent.get("categorical_profile", "braided-fusion-category-validity@v1") == "braided-fusion-category-validity@v1"
+                constructor = (SUBCATEGORY.FUSION if not braided else
+                               SUBCATEGORY.SCALAR if parent["spec"]["indexing"] == "scalar@v1"
+                               else SUBCATEGORY.BRAIDED)
                 parameter = constructor.build_parameter(
                     selection["parent_id"], parent["spec"], selection["simple_labels"],
                     representation_data=parent.get("representation_data"))

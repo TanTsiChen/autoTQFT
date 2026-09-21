@@ -228,9 +228,9 @@ prototype/autotqft/search/rings_test.py,claim-scoped
 prototype/autotqft/search/scalar_attempt.py,claim-scoped
 prototype/autotqft/search/scalar_attempt_persistent_test.py,claim-scoped
 prototype/autotqft/search/scalar_attempt_test.py,claim-scoped
-prototype/autotqft/search/scalar_subcategory.py,live-core
 prototype/autotqft/search/stacked_scalar.py,live-core
 prototype/autotqft/search/stacked_scalar_test.py,claim-scoped
+prototype/autotqft/search/subcategory.py,live-core
 prototype/autotqft/verification/__init__.py,live-core
 prototype/autotqft/verification/based_ring.py,live-core
 prototype/autotqft/verification/closed_object.py,live-core

@@ -193,7 +193,7 @@ mathematical-method question. Do not repeat the same known-family size test as
 a discovery/model comparison.
 Do not manufacture another small exposed model
 calibration or let a fixed-menu scalar profile stand in for this goal.
-The current physical gap is still 174 files /99,017 lines: preserving unique
+The current physical gap is recorded in [status](../STATUS.md): preserving unique
 mathematics is mandatory, and successive small fixture/protocol cuts are not a
 whole-repository completion strategy. Review complete owners and coordinate
 other-owner contraction while scientific work proceeds. Planning alone closes
@@ -203,6 +203,16 @@ LRAT evidence remain. Its complete focused consumers and combined G0/G1
 qualification pass; this responsibility is closed. Do not turn its
 1-file /1,967-line cut into a larger canonicalization experiment or infer
 whole-repository closure.
+
+The shared subcategory consumer now extends retained scalar selection to
+complete matrix N/F and N/F/R. It preserves every selected coordinate and uses
+ordinary full proof, selected-pair and public-read owners; NF has no implied
+braiding. Its affected consumers and ordinary scientific kernel are qualified
+at the scope recorded in [status](../STATUS.md); formal downstream receiving
+remains separate. Return to material whole-owner contraction and actual
+receiving. This consumer expansion is not physical P1-R progress or a new
+category discovery. Do not repeat the original known-case model study to
+qualify this deterministic restriction.
 
 Frozen experimental-method reuse no longer depends on today's driver: the
 existing version/proof join binds the actual program, and complete scalar,

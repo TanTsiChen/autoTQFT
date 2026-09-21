@@ -369,7 +369,8 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
         if request != expected_request:
             _reject("finite-symmetry recorded request changed")
         spec = CI.loads_exact_json(spec_raw.decode("utf-8"))
-        if constructor in (COMPLETION.PRESENTED_FUSION, COMPLETION.PRESENTED_BRAIDED):
+        if constructor in (COMPLETION.PRESENTED_FUSION, COMPLETION.PRESENTED_BRAIDED,
+                           COMPLETION.SUBCATEGORY.FUSION, COMPLETION.SUBCATEGORY.BRAIDED):
             SPEC_CONTRACT.validate_complete_spec_v3(spec, braided=braided)
         else:
             SPEC.validate_complete(spec)
@@ -645,17 +646,19 @@ def _read_retained_result(output_directory):
     return result, result_raw, candidate_raw, parameter_raw, spec_raw
 
 
-def inspect_presented_proof(output_directory, candidate_raw, *, parameter_root):
-    """Join a supplied complete presentation to its original positive proof.
+def inspect_candidate_proof(output_directory, candidate_raw, *, parameter_root):
+    """Join a presented or restricted category to its original positive proof.
 
     This reads recorded bytes, not a constructor or fresh algebra. A different
-    construction family returns None: its proposal needs its own construction
-    join. A positive proof supplies neither category identity nor a method
+    construction family returns None: its proposal needs its own recorded
+    construction join. Restriction checks exact coordinate membership, without
+    reconstructing missing output or proving parent validity. A positive proof supplies neither category identity nor a method
     theorem; callers separately bind their experiment/version/receipt records.
     """
     candidate = CI.loads_canonical_document(candidate_raw, "source candidate")
     _, parameter, _ = CANDIDATE.load_parameter_candidate(candidate, root=parameter_root)
-    constructor = next((p for p in (SCALAR, FUSION, BRAIDED)
+    restrictions = (COMPLETION.SUBCATEGORY.SCALAR, COMPLETION.SUBCATEGORY.FUSION, COMPLETION.SUBCATEGORY.BRAIDED)
+    constructor = next((p for p in (SCALAR, FUSION, BRAIDED) + restrictions
                         if p.PARAMETER_SCHEMA == parameter.get("schema")), None)
     if constructor is None:
         return None
@@ -665,12 +668,17 @@ def inspect_presented_proof(output_directory, candidate_raw, *, parameter_root):
     profile = "braided_fusion_category" if constructor.braided else "fusion_category"
     if proof["outcome"] != "PROVED":
         _reject("presented candidate requires a complete positive proof")
+    spec_raw = execution.artifact_bytes(proof["subject"]["artifact_id"])
+    spec = CI.loads_canonical_document(spec_raw, "complete proved presentation")
+    if constructor in restrictions:
+        constructor.check_presentation(parameter, spec)
+    elif spec_raw != CI.canonical_bytes(body.get("spec")):
+        _reject("Presented candidate and complete proof do not bind the same data and profile.")
     if (body.get("requested_output") != constructor.PRESENTATION_PROFILE or
             proof["subject"]["artifact_schema"] != constructor.PRESENTATION_PROFILE or
-            proof["proposition_profile"] != CLOSED.PROPOSITION_PROFILES[profile] or
-            execution.artifact_bytes(proof["subject"]["artifact_id"]) != CI.canonical_bytes(body.get("spec"))):
+            proof["proposition_profile"] != CLOSED.PROPOSITION_PROFILES[profile]):
         _reject("Presented candidate and complete proof do not bind the same data and profile.")
-    return {"source_candidate": candidate, "source_parameter": parameter, "execution": execution,
+    return {"source_candidate": candidate, "source_parameter": parameter, "execution": execution, "complete_spec": spec,
             "receipt": receipt, "receipt_reference": RECEIPT.document_reference(receipt)}
 
 

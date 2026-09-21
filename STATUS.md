@@ -89,29 +89,36 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The latest test-inclusive census is **473 executable files /218,765 lines**.
-The [v2 replay/exporter retirement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-v2-reconstruction-and-the-fixed-s1-exporter--2026-09-21)
-removes one executable file /252 net lines. All 956 original v3 public exports
-are unchanged; 89 historical v2 roots are preserved and now require their
-producing Git revision. The exact reference-study mathematics and actual
-consumer checks remain. This is limited P1-R progress, not a search speedup
-or whole-repository closeout. Selected-matrix feedback remains qualified.
-The preceding [GHY protocol retirement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-unconsumed-ghy-observation-and-wzw-stamping-protocols--2026-09-21)
-removes three executable files /978 lines: the unused seven-page support
-capture and the old WZW source-stamping/fixture-writing campaign. All 13
-Kac--Peterson/Verlinde functions remain unchanged; complete output comparisons,
-retained source-consumer controls and original-byte checks pass. No new
-external census, category proof or runtime speedup is claimed. Both
-whole-repository ceilings remain unmet. Free exploration uses the existing
-constructor/method-development union, not an inert draft store. Original
-evidence is unchanged and retired source is recoverable from Git. Earlier
-enumeration, matrix-proof and mathematical cost qualifications remain in the
-[execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
-The preceding matrix-boundary G0/G1 passes in 914.79 s with 2,781,986,816 B
-peak RSS and zero swaps. Its subsequent N/R-only query reduction passes all
-134 affected tests, actual matrix public consumers and original-data checks.
-The protocol retirement has focused qualification; unrelated global checks
-are not repeated or claimed for the new head.
+The latest test-inclusive census is **473 executable files /219,052 lines**.
+The complete-matrix subcategory consumer adds no executable file and 287 lines.
+Its affected scientific consumers and ordinary native kernel are qualified;
+the interrupted full-gate run and focused completion are distinguished below.
+This is P1-A capability, not physical P1-R contraction. Both physical ceilings
+remain unmet by 173 files /99,052 lines.
+Recent physical cuts retire source-bound v2 reconstruction, the fixed S1
+exporter, old GHY/WZW capture/stamping protocols and inert free-exploration
+storage. Free exploration uses the existing constructor/method union. Unique
+reference and Kac--Peterson/Verlinde mathematics, independent checks and
+completed DBs remain; historical replay uses producing Git revisions.
+The [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md)
+records their exact cuts, focused qualification and unchanged original reads,
+including 956 v3 and 89 preserved v2 roots. These are limited contractions,
+not global scientific or maintainability completion.
+
+The shared full-subcategory owner now accepts complete scalar/matrix N/F or
+N/F/R parents. The actual category worker selects unit/dual/tensor-closed
+simple sets, preserves every child coordinate in the original gauge, fully
+verifies the children and joins original proofs to public handoff and selected
+matrix comparison. Failed and duplicate selections remain visible. This is
+local consumer qualification, not ambient coverage, novelty or formal receiving.
+The [work-unit report](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-matrix-subcategory-search-consumer--2026-09-21)
+records 97 focused controls, all 36 worker controls, original-data reads and
+the 120.07-second native kernel pass. G0/G1 exposed a terminal-registration
+omission and then two error-text assertions; both are fixed, with all affected
+NF/NFR method controls rerun. This is not a new single-pass full-gate claim.
+The renamed owner replaces the scalar-only module without a compatibility
+wrapper; scalar parameter and complete-spec bytes remain equal to the
+predecessor. No owned computation remains from this unit.
 
 The current matrix research path supports complete supplied/generated N/F
 and N/F/R, all multiplicity indices and exact zeroes, primary/dependent proof

@@ -8,17 +8,16 @@ import copy
 import io
 import tempfile
 from contextlib import redirect_stdout
+from collections import Counter
 from unittest.mock import patch
 
 import sympy
 
 import characterize as CH
-import coverage_audit as CA
-import gh_s_level as GH
+import solver_verifier_exact_modular_datum_comparison as MODULAR_COMPARISON
 import identity as ID
 from autotqft.backends import exact_algebraic as NF
 import obstructions as OB
-import oracle as OR
 import negative_test as NEGATIVE
 from autotqft.verification import scalar as FC
 import verify_modular as MOD
@@ -91,12 +90,67 @@ def negative_cli_controls():
             _assert_raises(FileExistsError, lambda: NEGATIVE.main(["--output", output]))
 
 
+def unit_coherence_controls(spec):
+    """Every unit-sector polynomial, with arbitrary independent nonunit F/R.
+
+    None is zero and () is one. A monomial is a sorted tuple of formal
+    factors; Counter comparison checks polynomials without numeric examples
+    or using the category's actual associator/braiding solutions.
+    """
+    labels, unit, Nc, _ = FC.fusion_data(spec)
+    def F(a, b, c, d, e, f):
+        if not (Nc(a,b,e) and Nc(e,c,d) and Nc(b,c,f) and Nc(a,f,d)):
+            return None
+        return () if unit in (a,b,c) else (("F",a,b,c,d,e,f),)
+    def R(a, b, c, inverse):
+        if not Nc(a,b,c):
+            return None
+        return () if unit in (a,b) else (("Rinv" if inverse else "R",a,b,c),)
+    def mul(*factors):
+        return (None if None in factors else
+                tuple(sorted(itertools.chain.from_iterable(factors))))
+    def polynomial(terms):
+        return Counter(term for term in terms if term is not None)
+    counts = [0, 0]
+    for a,b,c,d in itertools.product(labels, repeat=4):
+        if unit not in (a,b,c,d):
+            continue
+        for e,f,g,k,l in itertools.product(labels, repeat=5):
+            lhs = mul(F(f,c,d,e,g,l), F(a,b,l,e,f,k))
+            rhs = [mul(F(a,b,c,g,f,h), F(a,h,d,e,g,k), F(b,c,d,k,h,l)) for h in labels]
+            assert polynomial([lhs]) == polynomial(rhs), (a,b,c,d,e,f,g,k,l)
+            counts[0] += 1
+    for a,b,c,d,e,g in itertools.product(labels, repeat=6):
+        if unit not in (a,b,c):
+            continue
+        for inverse in (False, True):
+            lhs = mul(R(a,c,e,True), F(a,c,b,d,e,g), R(b,c,g,True)) if inverse else \
+                  mul(R(c,a,e,False), F(a,c,b,d,e,g), R(c,b,g,False))
+            rhs = [mul(F(c,a,b,d,e,f), F(a,b,c,d,f,g),
+                       R(f,c,d,True) if inverse else R(c,f,d,False)) for f in labels]
+            assert polynomial([lhs]) == polynomial(rhs), (a,b,c,d,e,g,inverse)
+            counts[1] += 1
+    n = len(labels)
+    assert counts == [(n**4 - (n-1)**4)*n**5, 2*(n**3 - (n-1)**3)*n**3]
+
+
 def main():
+    # Resource stops leave a scientific obligation unresolved, even when a
+    # historical campaign requests a bounded proposer before exact fallback.
+    with open(os.path.join(_HERE, "campaigns", "c4_nocat_v2.json")) as handle:
+        policy = json.load(handle)["execution"]["resource_policy"]
+    assert policy["resource_exit"] == "UNRESOLVED"
+    assert all(policy[key] is False for key in (
+        "time_is_hard_constraint", "memory_is_hard_constraint"))
+    assert all(policy[key] is True for key in (
+        "retry_may_raise_or_disable_limits", "closure_requires_zero_resource_exits",
+        "algorithmic_controls_are_proposer_only", "exact_fallback_required_after_miss"))
     negative_cli_controls()
     # Canonical exact decoders hand off values, not expression strings to
     # reparse. Both profiles retain their whole legacy outcome and evidence.
     for name in NEGATIVE.GOOD:
         spec = _fixture(name)
+        unit_coherence_controls(spec)
         expected = (FC.check(spec), FC.check_braided(spec))
         for table in ("f_symbols", "r_symbols"):
             spec[table] = {key: FC.exact_value(value) for key, value in spec[table].items()}
@@ -109,98 +163,30 @@ def main():
         result = OB.VBR.check(spec)
         assert result["outcome"] == ("PROVED" if associative else "DISPROVED")
         assert result["predicate"] == (None if associative else "associativity")
-    # An engine-side radical count is valuable exact evidence, but it cannot
-    # enter the release-facing completeness lane before an independent replay.
-    assert not CA._hex_admitted(
-        {"certified": True, "trust": "engine"})
-    assert CA._hex_admitted(
-        {"certified": True, "trust": "theorem"})
-    assert CA._hex_admitted(
-        {"certified": True, "trust": "witnessed",
-         "replay": {"replayed": True}})
-    assert not CA._hex_admitted(
-        {"certified": True, "trust": "witnessed",
-         "replay": {"replayed": False}})
-
-    # Historical NOCAT schema/grade validity is not an independent replay of
-    # the certificate content and therefore cannot close current coverage.
-    assert not CA._nocat_admitted({}, {})
-    assert not CA._nocat_admitted(
-        {"classification": {"type": "no_categorification"}},
-        {"NOCAT:forged": {"evidence_validity": "VALID"}})
-
-    # Exhaustive accounting is necessary but not sufficient for scientific
-    # closure: a named timeout/capability wall remains an open obligation.
-    accounting_only = CA._summary([
-        {"unaccounted": 0, "deferred": 1},
-    ])
-    assert accounting_only["accounting_green"]
-    assert not accounting_only["audited_scope_complete"]
-    fully_closed = CA._summary([
-        {"unaccounted": 0, "deferred": 0},
-    ])
-    assert fully_closed["audited_scope_complete"]
-
-    # Prose cannot certify a ring or change the evidence denominator. Missing
-    # per-ring bindings are explicitly deferred, without rewriting the ledger.
-    for verdict in ("353/353 DEFINITIVE", "999999/353", "not a count", None):
-        rings = CA._union_ring_coverage({"count": 353, "verdict": verdict})
-        assert (rings["total"], rings["definitive"], rings["deferred"],
-                rings["unaccounted"]) == (353, 0, 353, 0)
-        assert CA._summary([rings])["accounting_green"]
-        assert not CA._summary([rings])["audited_scope_complete"]
-    assert CA._union_ring_coverage({"count": 353}) == rings
-    for invalid_count in (-1, True, "353"):
-        _assert_raises(ValueError, lambda: CA._union_ring_coverage(
-            {"count": invalid_count, "verdict": "353/353"}))
-
-    # A historical R-spine minted under the inverted relative R character is a
-    # named remint obligation, never current equivalence or coverage evidence.
-    # An entry also covered by a current F/R spine remains definitive.
-    entry_ids = {
-        "SOLVED:FR_2_1/current-f",
-        "SOLVED:FR_2_1/current-r",
-        "SOLVED:FR_2_1/stale-r",
-        "SOLVED:FR_2_1/both",
-        "SOLVED:FR_8_1_0_1/tail",
-        "SOLVED:FR_2_1/leak",
-    }
-    spines = [
-        {"level": "F", "members": [
-            "SOLVED:FR_2_1/current-f",
-            "SOLVED:FR_2_1/both",
-        ]},
-        {"level": "R",
-         "equivalence_ruleset": CA.JOINT_GAUGE_RULESET,
-         "members": ["SOLVED:FR_2_1/current-r"]},
-        {"level": "R", "equivalence_ruleset": "equivalence@v1",
-         "members": [
-             "SOLVED:FR_2_1/stale-r",
-             "SOLVED:FR_2_1/both",
-         ]},
-    ]
-    spine_coverage = CA._spine_coverage(entry_ids, spines)
-    assert spine_coverage["n_current"] == 2
-    assert spine_coverage["n_stale_r"] == 1
-    assert spine_coverage["covered"] == {
-        "SOLVED:FR_2_1/current-f",
-        "SOLVED:FR_2_1/current-r",
-        "SOLVED:FR_2_1/both",
-    }
-    assert spine_coverage["stale_r"] == {
-        "SOLVED:FR_2_1/stale-r"}
-    assert spine_coverage["rank8_tail"] == {
-        "SOLVED:FR_8_1_0_1/tail"}
-    assert spine_coverage["unaccounted"] == {
-        "SOLVED:FR_2_1/leak"}
-
-    # The former implementation silently stopped after 20,000 relabelings.  The
-    # streaming exact iterator must continue beyond that historical boundary.
-    invariant = [0.0] * 9
-    prefix = list(itertools.islice(GH.matchings(invariant, invariant), 20001))
-    assert len(prefix) == 20001
-    assert len({tuple(p) for p in prefix}) == 20001
-    assert not hasattr(GH, "MAX_MATCHINGS")
+    # The retired GH diagnostic once stopped after 20,000 relabelings.
+    # Exercise both CURRENT exact comparison kernels through all 8! supplied
+    # unit-preserving bijections, with the only match last. These synthetic
+    # S/h arrays test matching, not modular validity or a based-ring fibre;
+    # those are independently checked at the public comparison boundary.
+    labels = [str(i) for i in range(9)]
+    mappings = [{"images": [{"source_label": a, "product_label": b}
+                 for a, b in zip(labels, [labels[0], *permutation]) ]}
+                for permutation in itertools.permutations(labels[1:])]
+    phases = {a: [int(value.p), int(value.q)] for a, value in
+              zip(labels, (sympy.Rational(i, 9) for i in range(9)))}
+    datum = {"labels": labels, "twist_phases_mod_1": phases,
+             "anyonwiki_convention_s": [
+                 {"row_label": a, "column_label": b, "exact_value": {"rat": [0, 1]}}
+                 for a in labels for b in labels]}
+    source = {**datum, "twist_phases_mod_1": {
+        row["source_label"]: phases[row["product_label"]]
+        for row in mappings[-1]["images"]}}
+    primary = MODULAR_COMPARISON._primary_evaluate(source, datum, mappings)
+    independent = MODULAR_COMPARISON.INDEPENDENT._evaluate_validated(source, datum, mappings)
+    assert primary == independent and len(primary) == 40320
+    assert [i for i, row in enumerate(primary) if row["state"] == "EXACT_MATCH"] == [40319]
+    assert all(row["s_coordinate_comparison_count"] == 81 and
+               row["h_coordinate_comparison_count"] == 9 for row in primary)
 
     # An undecidable exact nonzero test cannot establish braiding
     # invertibility. It is operationally unresolved, never silently treated as
@@ -300,15 +286,6 @@ def main():
         sympy.exp(2 * sympy.pi * sympy.I / 841))
     assert exact_large_order == (841, None)
 
-    # A secondary-oracle equality miss that is exact-decision-unknown is not a
-    # scientific disagreement or novelty claim.
-    original_oracle_zero_status = OR.NF.zero_status
-    OR.NF.zero_status = lambda _x: "unknown"
-    try:
-        assert OR._exact_multiset_match([1], [1]) == "unknown"
-    finally:
-        OR.NF.zero_status = original_oracle_zero_status
-
     # A failed exact minimal-polynomial computation is an unresolved obstruction,
     # never permission to substitute a heuristic algebraic reconstruction.
     original_minpoly = OB.sympy.minimal_polynomial
@@ -336,7 +313,7 @@ def main():
     # including a reducible noncommutative group-ring operator. No assumption
     # of simple spectrum, irreducibility or braiding may enter this reduction.
     original_real_roots = OB.sympy.real_roots
-    from category_l0_release import based_ring_spec_from_l0_leaf
+    from autotqft.search.rings import based_ring_spec_from_l0_leaf
     ring_specs = []
     for rank in range(1, 8):
         with open(os.path.join(_HERE, "..", "rings", "rings_rank%d.json" % rank)) as handle:

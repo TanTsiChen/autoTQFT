@@ -1,6 +1,8 @@
 """Independent and adversarial controls for the D3.4 common-source artifact."""
 
 import copy
+from collections import Counter
+from itertools import product
 import json
 import os
 import tempfile
@@ -21,6 +23,32 @@ def rejects(function, label):
         return
     raise AssertionError(
         "invalid matrix fusion-scheme artifact accepted: " + label)
+
+
+def _strict_unit_identities(ring):
+    """Every unit-containing A4 predicate is zero with all other F entries free."""
+    labels, unit = ring["labels"], ring["unit"]
+    fusion = {tuple(row[:3]): row[3] for row in ring["N"]}
+    coordinates = MFA._coordinate_data(
+        labels, unit, fusion, MFA._associator_blocks(labels, unit, fusion))
+    f_value = MFA._f_accessor(labels, unit, fusion, {
+        key: MFA._var(index) for index, key in enumerate(coordinates["fkeys"], 1)})
+    counts = Counter()
+    for a, b, c, d, e, f in product(labels, repeat=6):
+        mask = sum(1 << i for i, label in enumerate((a, b, c, d)) if label == unit)
+        if not mask:
+            continue
+        for g, k, ell in product(labels, repeat=3):
+            ranges = [range(1, fusion.get(edge, 0) + 1) for edge in (
+                (a, b, f), (f, c, g), (g, d, e),
+                (c, d, ell), (b, ell, k), (a, k, e))]
+            for indices in product(*ranges):
+                coordinate = (a, b, c, d, e, f, g, k, ell, *indices)
+                assert not MFA._pentagon_residual(labels, fusion, f_value, coordinate), coordinate
+                counts[mask] += 1
+    assert set(counts) == set(range(1, 16))
+    assert max(fusion.values()) == 2
+    return counts
 
 
 def main():
@@ -62,6 +90,7 @@ def main():
         ring["N"])
     assert CI.canonical_bytes(rebuilt) == CI.canonical_bytes(
         artifact)
+    unit_counts = _strict_unit_identities(ring)
 
     # A complete source relabel and reorder is presentation data only.
     rename = {
@@ -85,6 +114,10 @@ def main():
         relabeled_rows)
     assert CI.canonical_bytes(relabeled) == CI.canonical_bytes(
         artifact)
+    assert _strict_unit_identities(dict(
+        labels=["z", "vacuum", "y", "x"], unit="vacuum", N=relabeled_rows)) == unit_counts
+    print("independent matrix strict-unit polynomials: PASS", sum(unit_counts.values()),
+          "complete predicates; all 15 unit-position masks; arbitrary nonunit F")
 
     vec = MFA.build_artifact(
         ["u"], "u",

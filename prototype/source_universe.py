@@ -22,11 +22,13 @@ import json
 import os
 import posixpath
 import unicodedata
+import zipfile
 
 import jsonschema
 
-import db_schema as DBS
+from autotqft.evidence import category_contract as DBS
 from autotqft.evidence import exact_json as CI
+from autotqft.evidence import files as FILES
 
 
 UNIVERSE_SCHEMA = "source-local-universe@v1"
@@ -185,7 +187,8 @@ def _portable_relative(path, label):
     return path
 
 
-def _artifact(root, binding, label):
+def read_bound_artifact(root, binding, label):
+    """Read the exact retained comparison bytes; do not grant mapping authority."""
     relative = _portable_relative(binding["file"], label + " file")
     root_real = os.path.realpath(root)
     direct = os.path.abspath(os.path.join(root_real, relative))
@@ -264,12 +267,15 @@ def _assert_acyclic(records):
 
 def validate_source_universe(
         document, *, artifact_root, source_registry=None):
-    """Validate the lossless envelope, not its completeness assertion.
+    """Return the checked envelope and its decoded artifacts by mapping ID.
 
     Raw external bytes are deliberately *not* resolved below ``artifact_root``.
     They are bound by snapshot-relative paths and hashes and must be replayed by
     the registered source adapter against the pinned local snapshot.  Only our
     validation-derived comparison artifacts resolve below ``artifact_root``.
+    These operation-local values do not authenticate source extraction or
+    establish the envelope's completeness assertion. Consumers use them directly;
+    there is no persistent cache or second read of the same artifact.
     """
     CI.reject_floats(document)
     jsonschema.Draft202012Validator(
@@ -336,7 +342,7 @@ def validate_source_universe(
     if enumeration["unresolved_source_record_count"] != unresolved_records:
         raise ValueError("unresolved source-record count is stale")
 
-    mapping_ids = []
+    mapping_ids, comparisons = [], {}
     reverse = {item_id: [] for item_id in item_by_id}
     for record in records:
         record_id = record["record_id"]
@@ -410,7 +416,7 @@ def validate_source_universe(
                 "validation_derived")
             if artifact["artifact_layer"] != expected_layer:
                 raise ValueError("comparison mapping changed provenance layer")
-            comparison = _artifact(
+            comparison = read_bound_artifact(
                 artifact_root, artifact, "source comparison mapping")
             if mapping["mapping_kind"] == "exact_presentation":
                 if artifact["schema"] != "spec@v3":
@@ -428,6 +434,7 @@ def validate_source_universe(
                         invariant_body["mapping_id"] != mapping["mapping_id"]):
                     raise ValueError(
                         "necessary-invariant mapping is bound to another record")
+            comparisons[mapping["mapping_id"]] = comparison
 
     if len(mapping_ids) != len(set(mapping_ids)):
         raise ValueError("mapping IDs are not source-universe unique")
@@ -436,7 +443,7 @@ def validate_source_universe(
             raise ValueError(
                 "source item and source record membership disagree")
     _assert_acyclic(records)
-    return document
+    return document, comparisons
 
 
 def seal_source_universe(body, *, artifact_root, source_registry=None):
@@ -448,15 +455,15 @@ def seal_source_universe(body, *, artifact_root, source_registry=None):
 
 
 def load_source_universe(path, *, artifact_root=None, source_registry=None):
+    """Read once; return the complete checked envelope and mapping values."""
     document, _raw = _load_json(path, "source-local universe")
-    validate_source_universe(
+    return validate_source_universe(
         document,
         artifact_root=artifact_root or os.path.dirname(os.path.abspath(path)),
         source_registry=source_registry)
-    return document
 
 
-def _rank_window_record(source_id, record, root, bound):
+def _rank_window_record(source_id, record, comparisons, bound):
     mappings = [mapping for mapping in record["comparison_mappings"]
                 if mapping["mapping_kind"] == "exact_necessary_invariants"]
     available = [mapping for mapping in mappings if mapping["state"] == "AVAILABLE"]
@@ -478,10 +485,7 @@ def _rank_window_record(source_id, record, root, bound):
     }
     if len(available) != 1:
         return row
-    # The universe reader already checked the entire profile and record join.
-    # Reopening its bound bytes here cannot substitute another profile; do not
-    # repeat its schema and mathematical-input validation in the same query.
-    profile = _artifact(root, available[0]["artifact"], "rank-window invariants")
+    profile = comparisons[available[0]["mapping_id"]]
     invariants = profile["body"]["invariants"]
     row["exact_invariant_profile_id"] = profile["profile_id"]
     rank = invariants["rank"]
@@ -560,8 +564,8 @@ def rank_window(universe_paths, *, categorical_rank_max_inclusive, source_regist
     sources, rows, seen = [], [], set()
     for path in universe_paths:
         root = os.path.dirname(os.path.abspath(path))
-        universe = load_source_universe(path, artifact_root=root,
-                                        source_registry=source_registry)
+        universe, comparisons = load_source_universe(
+            path, artifact_root=root, source_registry=source_registry)
         body = universe["body"]
         source_id, enumeration = body["source_id"], body["enumeration"]
         if source_id not in _EXTERNAL_IDS or source_id in seen:
@@ -581,7 +585,7 @@ def rank_window(universe_paths, *, categorical_rank_max_inclusive, source_regist
                 "source_item_count", "source_record_count",
                 "unresolved_source_item_count", "unresolved_source_record_count")},
         })
-        rows.extend(_rank_window_record(source_id, record, root, bound)
+        rows.extend(_rank_window_record(source_id, record, comparisons, bound)
                     for record in body["records"])
     if seen != _EXTERNAL_IDS:
         raise ValueError("rank-window query requires all three external sources")
@@ -612,15 +616,101 @@ def rank_window(universe_paths, *, categorical_rank_max_inclusive, source_regist
     }
 
 
-def _main():
+def check_source_snapshots(environment, source_registry, *, repo=REPO):
+    """Check recorded input bytes, not equality with today's producer code.
+
+    This reads the selected, already-reviewed source registry. It neither
+    creates a new acquisition identity nor requalifies its recorded science.
+    Source-universe generation, independent mapping replay and Kac derivation
+    remain separate consumers of these same immutable inputs.
+    """
+    import source_universe_anyonwiki as ANYONWIKI
+    import source_universe_ghy_online as GHY
+
+    if source_registry.get("schema") != "sources-manifest@v3":
+        raise ValueError("unsupported source registry")
+    pins = source_registry["sources"]
+    ANYONWIKI.check_snapshot(environment["ANYONWIKI_DIR"], source_registry,
+        os.path.join(repo, "sources", "anyonwiki_universe_manifest_v1.json"))
+    authentication = pins["anyonwiki"]["online_authentication"]
+    authentication_path = "sources/anyonwiki_online_authentication_v1.json"
+    if authentication["path"] != authentication_path:
+        raise ValueError("AnyonWiki authentication names another contract")
+    authentication_document, authentication_raw = _load_json(
+        os.path.join(repo, authentication_path), "retained AnyonWiki authentication")
+    if hashlib.sha256(authentication_raw).hexdigest() != authentication["sha256"]:
+        raise ValueError("AnyonWiki retained authentication bytes differ from their pin")
+    if (authentication_document.get("schema") != "anyonwiki-online-authentication@v1" or
+            authentication_document.get("artifact_layer") != "external_source_authentication" or
+            authentication_document.get("source") != {
+                "url": "https://github.com/AnyonWiki/anyonwiki.github.io.git", "branch": "main"}):
+        raise ValueError("AnyonWiki authentication names another source")
+    head = pins["anyonwiki"]["public_membership_snapshot"]["components"]["git_head"]
+    lines = ["ref: refs/heads/main\tHEAD", head + "\tHEAD", head + "\trefs/heads/main"]
+    response = ("\n".join(lines) + "\n").encode("utf-8")
+    observation = authentication_document["observation"]
+    if (observation.get("method") != "git-ls-remote-symref-over-https" or
+            observation.get("raw_response_lines") != lines or
+            observation.get("raw_response_byte_length_with_terminal_lf") != len(response) or
+            observation.get("raw_response_sha256_with_terminal_lf") != hashlib.sha256(response).hexdigest()):
+        raise ValueError("AnyonWiki recorded response does not authenticate this snapshot")
+    for result in (authentication_document["result"], authentication):
+        if any(result[key] != head for key in (
+                "remote_head_oid", "remote_main_oid", "local_snapshot_head_oid")):
+            raise ValueError("AnyonWiki snapshot differs from the authenticated commit")
+        if (result["remote_head_symref"] != "refs/heads/main" or
+                result["exact_oid_match"] is not True or
+                result["authentication_terminal_for_frozen_snapshot"] is not True):
+            raise ValueError("AnyonWiki authentication is not terminal")
+
+    GHY.check_snapshot(environment["GANNONHOEHN_DIR"], source_registry)
+    kac = pins["kac"]
+    for variable, digest in (
+            ("KAC_ARCHIVE", kac["archive_sha256"]),
+            ("KAC_BIN", kac["pristine_binary_sha256"]),
+            ("KAC_SOURCE_CAPTURE", kac["source_capture_snapshot"]["sha256"]),
+            ("KAC_VALIDATION_DERIVED", kac["validation_derived_snapshot"]["sha256"])):
+        if FILES.file_sha256(environment[variable]) != digest:
+            raise ValueError(variable + " bytes differ from the recorded source pin")
+    with zipfile.ZipFile(environment["KAC_ARCHIVE"]) as archive:
+        member = kac["archive_member"]
+        if member.endswith("/") or archive.namelist().count(member) != 1:
+            raise ValueError("Kac archive must contain exactly one pinned binary member")
+        digest = hashlib.sha256()
+        with archive.open(member) as handle:
+            for block in iter(lambda: handle.read(1 << 20), b""):
+                digest.update(block)
+        if digest.hexdigest() != kac["archive_member_sha256"] or (
+                kac["archive_member_sha256"] != kac["pristine_binary_sha256"]):
+            raise ValueError("Kac archive member differs from the pristine binary")
+    query_path = os.path.join(repo, "sources", "kac_query_manifest_v2.json")
+    if FILES.file_sha256(query_path) != kac["query_manifest"]["sha256"]:
+        raise ValueError("Kac query bytes differ from the recorded contract")
+    return {source_id: source_snapshot_from_registry(source_id, source_registry)
+            for source_id in ("anyonwiki", "gannon_hoehn", "kac")}
+
+
+def _main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("universe", nargs="+")
+    parser.add_argument("universe", nargs="*")
+    parser.add_argument("--check-sources", action="store_true",
+        help="authenticate configured snapshot bytes without reminting the source registry")
     parser.add_argument("--artifact-root")
     parser.add_argument("--source-registry", default=SOURCE_REGISTRY_PATH)
     parser.add_argument("--categorical-rank-max-inclusive", type=int)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    if args.check_sources and (args.universe or args.artifact_root or
+            args.categorical_rank_max_inclusive is not None):
+        parser.error("source-byte checking is separate from universe/rank-window replay")
+    if not args.check_sources and not args.universe:
+        parser.error("provide a universe or --check-sources")
     registry, _raw = _load_json(
         args.source_registry, "source registry")
+    if args.check_sources:
+        check_source_snapshots(os.environ, registry)
+        print("source_snapshots=PASS sources=anyonwiki,gannon_hoehn,kac "
+              "scope=recorded_input_bytes_no_new_scientific_verdict")
+        return
     if args.categorical_rank_max_inclusive is not None:
         if args.artifact_root:
             parser.error("rank-window artifacts resolve beside each universe")
@@ -630,7 +720,7 @@ def _main():
         return
     if len(args.universe) != 1:
         parser.error("multiple universes require an explicit rank window")
-    document = load_source_universe(
+    document, _comparisons = load_source_universe(
         args.universe[0],
         artifact_root=args.artifact_root,
         source_registry=registry)

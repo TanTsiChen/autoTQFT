@@ -9,7 +9,7 @@ a separately graded numerical/provenance claim."""
 import json, os, glob, sys
 from collections import Counter
 import db_anyonwiki as AW, db_numeric_categories as DNC
-import db_schema as DBS
+from autotqft.evidence import category_contract as DBS
 
 def export_ring_only(ring_id, out):
     """N-only spec@v1 (no F/R layers) from the FusionRings LIST alone -- the lane for rings with

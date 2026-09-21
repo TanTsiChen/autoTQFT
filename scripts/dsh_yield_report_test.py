@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Controls for the dsh yield report: grouping, counting, distinct identities, and denials."""
 
+import copy
+import contextlib
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -30,6 +33,9 @@ def _manifest(program, model, effort, validations, candidates, cpu, state="compl
     body["dsh"]["model"] = model
     body["dsh"]["reasoning_effort"] = effort
     body["validation_requests"] = validations
+    allowed = [request for request in validations if request["policy_decision"] == "allow"]
+    for request in allowed:
+        request["cpu_seconds"] += cpu / len(allowed)
     body["candidates"] = candidates
     body["terminal"]["state"] = state
     body["terminal"]["verifier_cpu_seconds"] = cpu
@@ -48,6 +54,35 @@ def _candidate(ordinal, outcome, reference=None):
 
 
 class DshYieldReportTest(unittest.TestCase):
+    def test_cli_discloses_preterminal_and_invalid_manifests_without_zero_cost(self):
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("complete", "preterminal", "invalid", "web"):
+                (root / name).mkdir()
+            (root / "complete" / module.MANIFEST).write_text(json.dumps(_manifest("finite-symmetry", "test", "max", [], [], 0.0)))
+            (root / "preterminal/launch.json").write_text(json.dumps({"mode": "run", "program": "finite-symmetry"}))
+            (root / "invalid" / module.MANIFEST).write_text("{")
+            (root / "web/launch.json").write_text(json.dumps({"mode": "web", "program": "finite-symmetry"}))
+            original = {p: p.read_bytes() for p in root.rglob("*.json")}
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(module.main([str(root), "--json"]), 0)
+            report = json.loads(output.getvalue())
+            self.assertEqual(report.get("selected_run_count"), 3)
+            self.assertFalse(report["manifest_intake_complete"])
+            self.assertEqual(sum(row["runs"] for row in report["groups"]), 1)
+            self.assertEqual({row["reason"] for row in report["unaccounted_runs"]},
+                             {"missing terminal run manifest", "not a run manifest"})
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(module.main([str(root)]), 0)
+            self.assertIn("missing terminal run manifest", output.getvalue())
+            self.assertIn("not a run manifest", output.getvalue())
+            self.assertIn("unknown, not zero", output.getvalue())
+            self.assertTrue(all(p.read_bytes() == data for p, data in original.items()))
+            self.assertFalse((root / "preterminal" / module.MANIFEST).exists())
+
     def test_groups_by_program_and_method_label_and_counts(self):
         module = _load_module()
         with tempfile.TemporaryDirectory() as root:
@@ -68,7 +103,8 @@ class DshYieldReportTest(unittest.TestCase):
                 (run / "worker" / "ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
             (runs / "not-a-run").mkdir()
             (runs / "not-a-run" / module.MANIFEST).write_text("{not json", encoding="utf-8")
-            rows = module.report(list(module.find_manifests([root])))
+            summary = module.report(list(module.find_manifests([root])))
+            rows = summary["groups"]
         by_key = {(r["program"], r["model"]): r for r in rows}
         self.assertEqual(set(by_key), {("finite-symmetry", "gpt-x"), ("stacking", "gpt-x"), ("finite-symmetry", "other")})
         fs = by_key[("finite-symmetry", "gpt-x")]
@@ -81,18 +117,20 @@ class DshYieldReportTest(unittest.TestCase):
         self.assertEqual(fs["distinct_identities"], 1)
         self.assertEqual(fs["verifier_cpu_seconds"], 63.0)
         self.assertEqual(fs["verifier_cpu_per_terminal_positive"], 31.5)
-        self.assertEqual(fs["validation_cpu_seconds"], 3.0)
-        self.assertEqual(fs["validation_cpu_per_terminal_positive"], 1.5)
+        self.assertEqual(fs["validation_cpu_seconds"], 66.0)
+        self.assertEqual(fs["validation_cpu_per_terminal_positive"], 33.0)
         self.assertEqual(fs["reasoning_effort"], "high")
         other = by_key[("finite-symmetry", "other")]
         self.assertEqual(other["terminal_positive"], 0)
         self.assertIsNone(other["verifier_cpu_per_terminal_positive"])
         self.assertIsNone(other["validation_cpu_per_terminal_positive"])
         self.assertEqual(other["reasoning_effort"], "-")
-        table = module.render(rows)
+        table = module.render(summary)
         self.assertIn("| finite-symmetry | relay-test | gpt-x | high | 1 | 3 |", table)
         self.assertEqual(fs["feedback_round_count"], 1)
         self.assertIn("authority: none", table)
+        self.assertFalse(fs["proposal_accounting_complete"])
+        self.assertIsNone(fs["proposal_occurrences"])
 
     def test_generated_method_versions_are_attributed_from_the_worker_ledger(self):
         module = _load_module()
@@ -109,7 +147,9 @@ class DshYieldReportTest(unittest.TestCase):
                                {"candidate_record_id": cid(4), "ruleset": "dsh-reused-generated-method@v1:m@v2"}],
                 "validations": [
                     {"candidate_record_id": cid(1), "outcome": "verifier_rejection", "stage": "verification",
-                     "reason": "FiniteSymmetryVerificationRejected: not exactly proved (receipt outcome DISPROVED)", "cpu_seconds": 0.75, "verifier_cpu_seconds": 0.5},
+                     "verification_outcome": "DISPROVED", "verification_receipt_id": "original-receipt",
+                     "complete_verification_root": "verification/0001",
+                     "reason": "the exact pentagon equation fails", "cpu_seconds": 0.75, "verifier_cpu_seconds": 0.5},
                     {"candidate_record_id": cid(2), "outcome": "verifier_rejection", "stage": "completion",
                      "reason": "FiniteSymmetryCompletionRejected: parameter bytes changed", "cpu_seconds": 1.25, "verifier_cpu_seconds": 0.0},
                     {"candidate_record_id": cid(3), "outcome": positive, "identity": {"id": "SP2-a"}, "cpu_seconds": 3.0, "verifier_cpu_seconds": 0.0},
@@ -134,11 +174,52 @@ class DshYieldReportTest(unittest.TestCase):
             }
             (run / "worker" / "ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
             rows = module.method_report(list(module.find_manifests([root])))
+            original = copy.deepcopy(ledger["validations"][0])
+            prose = "rejected (receipt outcome DISPROVED)"
+            controls = [(dict(original, reason=reason), 1, 1, 0)
+                        for reason in ("", None, prose, "different human wording")]
+            controls += [(dict(original, reason=prose, **{field: value}), 0, 2, 0)
+                         for field in ("verification_outcome", "verification_receipt_id", "complete_verification_root")
+                         for value in (None, "")]
+            controls += [(dict(original, reason=prose, verification_outcome="INPUT_INVALID"), 0, 2, 0),
+                         (dict(original, reason=prose, stage="completion"), 0, 2, 0),
+                         (dict(original, reason=prose, outcome="unresolved"), 0, 1, 1)]
+            for record, counterexamples, rejections, unresolved in controls:
+                with self.subTest(record=record):
+                    ledger["validations"][0] = record
+                    raw = json.dumps(ledger).encode()
+                    (run / "worker" / "ledger.json").write_bytes(raw)
+                    checked = module.method_report([run / module.MANIFEST])
+                    row = next(r for r in checked if r["ruleset"] == "dsh-generated-method@v1:m@v1")
+                    self.assertEqual((row["counterexamples"], row["contract_rejections"], row["unresolved"]),
+                                     (counterexamples, rejections, unresolved))
+                    self.assertEqual((row["experiments"], row["candidates"], row["failed_executions"]), (3, 2, 1))
+                    self.assertEqual((row["validation_cpu_seconds"], row["verifier_cpu_seconds"]), (2.5, 0.5))
+                    self.assertEqual((run / "worker" / "ledger.json").read_bytes(), raw)
+            ledger["validations"][0] = original
+            # A missing or invalid parent/child/diagnostic measurement must
+            # not give a method an apparently free validation or diagnosis.
+            for field in ("cpu_seconds", "verifier_cpu_seconds", "diagnostic_cpu_seconds"):
+                for value in (None, -1, True, "1", float("nan"), float("inf"), 10**400):
+                    with self.subTest(field=field, value=value):
+                        ledger["validations"][3].update(cpu_seconds=0.5, verifier_cpu_seconds=1.0)
+                        ledger["method_development"]["diagnoses"][0]["cpu_seconds"] = 0.25
+                        if field == "diagnostic_cpu_seconds":
+                            ledger["method_development"]["diagnoses"][0]["cpu_seconds"] = value
+                        else:
+                            ledger["validations"][3][field] = value
+                        (run / "worker" / "ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
+                        checked = module.method_report([run / module.MANIFEST])
+                        ruleset = "dsh-generated-method@v1:m@v1" if field == "diagnostic_cpu_seconds" else "dsh-reused-generated-method@v1:m@v2"
+                        row = next(r for r in checked if r["ruleset"] == ruleset and r["version_id"][-8:] != "e" * 8)
+                        self.assertIsNone(row["diagnostic_cpu_seconds" if field == "diagnostic_cpu_seconds" else "validation_cpu_seconds"])
+                        if field == "verifier_cpu_seconds":
+                            self.assertIsNone(row["verifier_cpu_seconds"])
         by_ruleset = {(r["ruleset"], r["version_id"][-8:]): r for r in rows}
         self.assertEqual(set(by_ruleset), {("dsh-generated-method@v1:m@v1", "a" * 8), ("dsh-generated-method@v1:m@v2", "b" * 8),
                                            ("dsh-reused-generated-method@v1:m@v2", "b" * 8), ("dsh-reused-generated-method@v1:m@v2", "e" * 8)})
         by_ruleset = {key[0]: row for key, row in by_ruleset.items() if key[1] != "e" * 8}
-        self.assertEqual(module._candidate_outcome([{"outcome": positive}, {"outcome": "verifier_rejection", "stage": "completion", "reason": "x"}]), "contract_rejections")
+        self.assertEqual(module.candidate_outcome([{"outcome": positive}, {"outcome": "verifier_rejection", "stage": "completion", "reason": "x"}])[0], "contract_rejection")
         v1 = by_ruleset["dsh-generated-method@v1:m@v1"]
         self.assertEqual((v1["experiments"], v1["failed_executions"], v1["candidates"]), (3, 1, 2))
         self.assertEqual((v1["counterexamples"], v1["contract_rejections"], v1["terminal_positive"]), (1, 1, 0))
@@ -152,7 +233,7 @@ class DshYieldReportTest(unittest.TestCase):
         self.assertEqual(v2["validation_cpu_seconds"], 3.0)
         self.assertEqual(v2["verifier_cpu_seconds"], 0.0)
         reused = by_ruleset["dsh-reused-generated-method@v1:m@v2"]
-        self.assertEqual(reused["validation_cpu_seconds"], 1.0)
+        self.assertIsNone(reused["validation_cpu_seconds"])
         self.assertEqual(reused["verifier_cpu_seconds"], 1.0)
         self.assertIn("validation_cpu_seconds", module.render_methods(rows))
         self.assertEqual((v2["terminal_positive"], v2["distinct_identities"], v2["failed_executions"], v2["verifier_cpu_seconds"]), (1, 1, 1, 0.0))
@@ -179,9 +260,53 @@ class DshYieldReportTest(unittest.TestCase):
 
     def test_example_manifest_is_a_valid_input(self):
         module = _load_module()
-        rows = module.report([EXAMPLE])
+        rows = module.report([EXAMPLE])["groups"]
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["runs"], 1)
+
+    def test_complete_occurrences_include_failures_and_preserve_unknown_old_method_labels(self):
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as root:
+            run = Path(root)
+            (run / "worker").mkdir()
+            first, second = _candidate(1, "proposed"), _candidate(3, "proposed")
+            first["producer_kind"], second["producer_kind"] = "deterministic_enumerator", "untrusted_worker"
+            candidates = [first, second]
+            ledger = {"candidates": [first,
+                {"ordinal": 2, "outcome": "malformed_or_off_stratum", "producer_kind": "untrusted_worker"},
+                second, {"ordinal": 4, "outcome": "unresolved"}], "validations": []}
+            manifest = run / module.MANIFEST
+            manifest.write_text(json.dumps(_manifest("finite-symmetry", "gpt-x", "high", [], candidates, 0.0)), encoding="utf-8")
+            (run / "worker/ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
+            original = (run / "worker/ledger.json").read_bytes()
+            row = module.report([manifest])["groups"][0]
+            self.assertTrue(row["proposal_accounting_complete"])
+            self.assertEqual((row["candidates"], row["proposal_occurrences"], row["proposal_failures"]), (2, 4, 2))
+            self.assertEqual((row["deterministic_occurrences"], row["model_occurrences"], row["unattributed_occurrences"]), (1, 2, 1))
+            self.assertEqual((row["terminal_positive"], row["distinct_identities"]), (0, 0))
+            self.assertEqual((run / "worker/ledger.json").read_bytes(), original)
+            for broken in (None, {}, {"candidates": []}, {"candidates": [first, first]},
+                           {"candidates": [dict(first, outcome="verifier_positive_identity_terminal"), *ledger["candidates"][1:]]}):
+                self.assertIsNone(module.proposal_occurrences(json.loads(manifest.read_bytes())["body"], broken))
+
+    def test_all_allowed_request_cpu_includes_retries_and_preserves_missing_measurements(self):
+        module = _load_module()
+        with tempfile.TemporaryDirectory() as root:
+            manifest = Path(root) / module.MANIFEST
+            requests = [_validation(1, "unresolved"), _validation(2, module.TERMINAL_POSITIVE),
+                        _validation(3, "budget_exhausted", "deny")]
+            requests[1]["candidate_record_id"] = requests[0]["candidate_record_id"]
+            document = _manifest("finite-symmetry", "gpt-x", "high", requests,
+                                 [_candidate(1, module.TERMINAL_POSITIVE)], 20.0)
+            manifest.write_text(json.dumps(document))
+            row = module.report([manifest])["groups"][0]
+            self.assertEqual((row["validation_requests"], row["validation_denials"], row["terminal_positive"]), (2, 1, 1))
+            self.assertEqual(row["validation_cpu_seconds"], 22.0)
+            del document["body"]["validation_requests"][0]["cpu_seconds"]
+            manifest.write_text(json.dumps(document))
+            original = manifest.read_bytes()
+            self.assertIsNone(module.report([manifest])["groups"][0]["validation_cpu_seconds"])
+            self.assertEqual(manifest.read_bytes(), original)
 
     def test_original_python_and_mixed_request_costs_do_not_add_terminal_cpu_again(self):
         module = _load_module()
@@ -194,13 +319,14 @@ class DshYieldReportTest(unittest.TestCase):
             requests[1]["cpu_seconds"] = 7.0   # Parent 3 plus child 4.
             requests[2]["cpu_seconds"] = 0.0
             document = _manifest("symmetry", "test", "max", requests,
-                                 [_candidate(1, positive)], 4.0)
+                                 [_candidate(1, positive)], 0.0)
+            document["body"]["terminal"]["verifier_cpu_seconds"] = 4.0
             for has_total in (False, True):
                 if has_total:
                     document["body"]["terminal"]["validation_cpu_seconds"] = 18.0
                 path.write_text(json.dumps(document))
                 original = path.read_bytes()
-                row = module.report([path])[0]
+                row = module.report([path])["groups"][0]
                 self.assertEqual(row["validation_cpu_seconds"], 18.0)
                 self.assertEqual(row["validation_cpu_per_terminal_positive"], 18.0)
                 self.assertEqual(row["verifier_cpu_seconds"], 4.0)

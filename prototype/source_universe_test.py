@@ -4,13 +4,16 @@ import copy
 import hashlib
 import json
 import os
+from pathlib import Path
 import shutil
 import tempfile
+import zipfile
 from unittest.mock import patch
 
 import jsonschema
 
 import source_universe as SOURCE
+from autotqft.evidence import files as FILES
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -258,7 +261,9 @@ def rank_window_controls(registry):
                 categorical_rank_max_inclusive=bound, source_registry=registry)
 
         write_inputs()
-        report = query()
+        with patch.object(SOURCE, "read_bound_artifact", wraps=SOURCE.read_bound_artifact) as read:
+            report = query()
+            assert read.call_count == 6  # one checked value, not two filesystem reads
         assert report["summary"]["source_local_record_count"] == 6
         assert report["summary"]["record_disposition_counts"] == {"EXACT_SOURCE_N_SINGLETON": 6}
         assert report["summary"]["external_rank_window_fusion_multiplicity_max"] == 3
@@ -287,7 +292,7 @@ def rank_window_controls(registry):
             _must_fail(lambda bound=bound: query(bound))
         _must_fail(lambda: query(selected=paths[:2]))
         _must_fail(lambda: query(selected=[paths[0], paths[0], paths[2]]))
-        with patch.object(SOURCE, "_artifact", side_effect=MemoryError):
+        with patch.object(SOURCE, "read_bound_artifact", side_effect=MemoryError):
             _must_fail(query, errors=(MemoryError,))
 
         # Query inputs really reopen: a valid prior result does not permit
@@ -307,7 +312,153 @@ def rank_window_controls(registry):
         _must_fail(lambda: (write_inputs(), query()))
 
 
+def _source_pin_controls():
+    import source_universe_anyonwiki_test as AW_TEST
+    import source_universe_ghy_online_test as GH_TEST
+    import source_universe_kac_test as KAC_TEST
+
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        aw, gh, repo = root / "aw", root / "gh", root / "repo"
+        AW_TEST._fixture(str(aw))
+        GH_TEST.CAPTURE.capture(str(gh), fetcher=GH_TEST._fetch,
+            clock=GH_TEST._clock(), transport_parallelism=1)
+        registry = AW_TEST._registry(str(aw))
+        registry["sources"].update(GH_TEST._registry(str(gh))["sources"])
+        sources = repo / "sources"
+        sources.mkdir(parents=True)
+        for name in ("anyonwiki_universe_manifest_v1.json", "kac_query_manifest_v2.json"):
+            shutil.copyfile(Path(REPO) / "sources" / name, sources / name)
+        head = registry["sources"]["anyonwiki"]["public_membership_snapshot"]["components"]["git_head"]
+        auth_name = "anyonwiki_online_authentication_v1.json"
+        authentication = json.loads((Path(REPO) / "sources" / auth_name).read_text())
+        result = authentication["result"]
+        for key in ("remote_head_oid", "remote_main_oid", "local_snapshot_head_oid"):
+            result[key] = head
+        lines = ["ref: refs/heads/main\tHEAD", head + "\tHEAD", head + "\trefs/heads/main"]
+        raw = ("\n".join(lines) + "\n").encode()
+        authentication["observation"].update(raw_response_lines=lines,
+            raw_response_byte_length_with_terminal_lf=len(raw),
+            raw_response_sha256_with_terminal_lf=hashlib.sha256(raw).hexdigest())
+        _write_json(str(sources / auth_name), authentication)
+        registry["sources"]["anyonwiki"]["online_authentication"] = dict(result,
+            path="sources/" + auth_name, sha256=FILES.file_sha256(sources / auth_name))
+        binary, archive = root / "Kac8", root / "Kac8.zip"
+        binary.write_bytes(b"synthetic-pristine-kac")
+        with zipfile.ZipFile(archive, "w") as handle:
+            handle.writestr("Kac8", binary.read_bytes())
+        with patch.object(KAC_TEST, "BINARY_SHA", FILES.file_sha256(binary)):
+            capture = KAC_TEST.KAC_REFERENCE._build_source_capture(
+                capture=KAC_TEST._capture, types_ranks={"A": [1]}, levels=[1, 2], max_primaries=2)
+        derived = KAC_TEST.KAC_REFERENCE._build_validation_derived(capture)
+        capture_path, derived_path = root / "capture.json", root / "derived.json"
+        _write_json(str(capture_path), capture)
+        _write_json(str(derived_path), derived)
+        registry["sources"]["kac"] = {
+            "archive_sha256": FILES.file_sha256(archive), "archive_member": "Kac8",
+            "archive_member_sha256": FILES.file_sha256(binary),
+            "pristine_binary_sha256": FILES.file_sha256(binary),
+            "source_capture_snapshot": {"schema": "KacSourceCapture@v1",
+                "sha256": FILES.file_sha256(capture_path)},
+            "validation_derived_snapshot": {"sha256": FILES.file_sha256(derived_path)},
+            "query_manifest": {"sha256": FILES.file_sha256(sources / "kac_query_manifest_v2.json")},
+        }
+        environment = {"ANYONWIKI_DIR": str(aw), "GANNONHOEHN_DIR": str(gh),
+            "KAC_BIN": str(binary), "KAC_ARCHIVE": str(archive),
+            "KAC_SOURCE_CAPTURE": str(capture_path), "KAC_VALIDATION_DERIVED": str(derived_path)}
+
+        read_snapshots = SOURCE.check_source_snapshots
+
+        def check(pin=registry, env=environment):
+            return read_snapshots(env, pin, repo=str(repo))
+
+        original = {path: path.read_bytes() for path in root.rglob("*") if path.is_file()}
+        with patch.object(AW_TEST.ANYONWIKI, "generate", side_effect=AssertionError("record generation")), \
+                patch.object(GH_TEST.CAPTURE, "capture", side_effect=AssertionError("online capture")), \
+                patch.object(KAC_TEST.KAC_REFERENCE.KAC, "available", side_effect=AssertionError("Kac execution")):
+            expected = check()
+        assert set(expected) == {"anyonwiki", "gannon_hoehn", "kac"}
+        # Producer/replay history is not a lock on the current implementation.
+        historical = copy.deepcopy(registry)
+        for pin in historical["sources"].values():
+            pin["capture_implementation"] = {"retired": {"path": "not-present.py", "sha256": "a" * 64}}
+            pin["source_universe_replay"] = {"retained_historical_proof": "not-reexecuted"}
+        assert check(historical) == expected
+        assert {path: path.read_bytes() for path in root.rglob("*") if path.is_file()} == original
+        # Every configured source byte and both retained source contracts stay bound.
+        mutations = [aw / "data/FusionRings/FR_1_1_0_1/qdims.csv",
+            aw / "pages/FRPages/FR_1_1_0_1.md", aw / "pages/Lists/losmffr.md",
+            next(gh.rglob("*.body")), binary, archive, capture_path, derived_path,
+            sources / auth_name, sources / "kac_query_manifest_v2.json"]
+        for path in mutations:
+            path.write_bytes(original[path] + b"\nchanged-source")
+            _must_fail(check)
+            path.write_bytes(original[path])
+        for name in environment:
+            missing = dict(environment, **{name: str(root / "absent")})
+            _must_fail(lambda: check(env=missing), errors=(OSError, ValueError))
+        wrong = copy.deepcopy(registry)
+        wrong["sources"]["anyonwiki"]["online_authentication"]["remote_main_oid"] = "f" * 40
+        _must_fail(lambda: check(wrong))
+        bad_authentication = copy.deepcopy(authentication)
+        bad_authentication["observation"]["raw_response_lines"][1] = "f" * 40 + "\tHEAD"
+        _write_json(str(sources / auth_name), bad_authentication)
+        wrong = copy.deepcopy(registry)
+        wrong["sources"]["anyonwiki"]["online_authentication"]["sha256"] = FILES.file_sha256(sources / auth_name)
+        _must_fail(lambda: check(wrong))
+        (sources / auth_name).write_bytes(original[sources / auth_name])
+        wrong = copy.deepcopy(registry)
+        wrong["sources"]["kac"]["archive_member_sha256"] = "f" * 64
+        _must_fail(lambda: check(wrong))
+        wrong = copy.deepcopy(registry)
+        wrong["sources"]["kac"]["archive_member"] = "absent"
+        _must_fail(lambda: check(wrong))
+        registry_path = root / "registry.json"
+        _write_json(str(registry_path), registry)
+        with patch.object(SOURCE, "check_source_snapshots") as reader, \
+                patch.dict(os.environ, environment):
+            # The CLI routes to the same byte reader; use the explicit fixture repository.
+            reader.side_effect = lambda env, pin: check(pin, env)
+            SOURCE._main(["--check-sources", "--source-registry", str(registry_path)])
+            assert reader.call_count == 1
+        for argv in ([], ["--check-sources", "universe.json"],
+                     ["--check-sources", "--categorical-rank-max-inclusive", "1"]):
+            _must_fail(lambda: SOURCE._main(argv), errors=(SystemExit,))
+
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        data = root / "data"
+        ring = data / "FusionRings/FR_1_1_0_1"
+        ring.mkdir(parents=True)
+        (ring / "qdims.csv").write_bytes(b"1,1\n")
+        (ring / "source-copy.zip").write_bytes(b"packaged-source")
+        identity = FILES.portable_tree_identity(data)
+        assert identity == ("a547606aeff4cecc4642386cdb4ef65b35b3032858e90b84c3cacfbc20b333a0",
+                            2, {".csv": 1, ".zip": 1})
+        shutil.copytree(data, root / "elsewhere")
+        assert FILES.portable_tree_identity(root / "elsewhere") == identity
+        os.utime(ring / "qdims.csv", (1, 1))
+        os.chmod(ring / "qdims.csv", 0o600)
+        assert FILES.portable_tree_identity(data) == identity
+        empty = data / "empty"
+        empty.mkdir()
+        assert FILES.portable_tree_identity(data) != identity
+        empty.rmdir()
+        link = data / "link"
+        link.symlink_to(ring / "qdims.csv")
+        _must_fail(lambda: FILES.portable_tree_identity(data))
+        link.unlink()
+        fifo = data / "fifo"
+        os.mkfifo(fifo)
+        _must_fail(lambda: FILES.portable_tree_identity(data))
+        fifo.unlink()
+        with patch.object(FILES.unicodedata, "normalize", return_value="collision"):
+            _must_fail(lambda: FILES.portable_tree_identity(data))
+        _must_fail(lambda: FILES.portable_tree_identity(root / "absent"))
+
+
 def main():
+    _source_pin_controls()
     registry = json.load(open(
         os.path.join(REPO, "sources", "manifest.json"), encoding="utf-8"))
     rank_window_controls(registry)
@@ -315,8 +466,12 @@ def main():
         body = _body(root, registry)
         universe = SOURCE.seal_source_universe(
             body, artifact_root=root, source_registry=registry)
-        SOURCE.validate_source_universe(
+        checked, comparisons = SOURCE.validate_source_universe(
             universe, artifact_root=root, source_registry=registry)
+        assert checked == universe
+        assert set(comparisons) == {mapping["mapping_id"]
+            for record in body["records"] for mapping in record["comparison_mappings"]
+            if mapping["state"] == "AVAILABLE"}
 
         def bad_body(change):
             candidate = copy.deepcopy(body)

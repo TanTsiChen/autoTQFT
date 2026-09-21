@@ -126,7 +126,7 @@ _E3_GEOMETRY = _TYGeometry(
 
 def _copy_exact(value: object):
     try:
-        return CI.loads_exact_json(CI.canonical_bytes(value).decode("utf-8"))
+        return CI.copy_exact(value)
     except (TypeError, UnicodeError, ValueError) as exc:
         raise BraidedTYV4Rejected(
             "braided TY V4 value is not exact JSON") from exc
@@ -682,18 +682,6 @@ class _Elementary2TYContract:
             "body": body,
         }
 
-    def validate_stratum(self, document):
-        exact = _copy_exact(document)
-        if (
-                type(exact) is not dict or
-                set(exact) != {"schema", "stratum_id", "body"} or
-                exact.get("schema") != self.STRATUM_SCHEMA or
-                exact.get("body") != self._stratum_body() or
-                exact.get("stratum_id") != self._content_id(
-                    self._stratum_prefix, "STRATUM", exact.get("body"))):
-            _reject("braided TY stratum changed")
-        return exact
-
     def _component_reference(self, relative):
         try:
             raw = (_ROOT / relative).read_bytes()
@@ -751,18 +739,6 @@ class _Elementary2TYContract:
                 self._ruleset_prefix, "RULESET", body),
             "body": body,
         }
-
-    def validate_ruleset(self, document):
-        exact = _copy_exact(document)
-        if (
-                type(exact) is not dict or
-                set(exact) != {"schema", "ruleset_id", "body"} or
-                exact.get("schema") != self.RULESET_SCHEMA or
-                exact.get("body") != self._ruleset_body() or
-                exact.get("ruleset_id") != self._content_id(
-                    self._ruleset_prefix, "RULESET", exact.get("body"))):
-            _reject("braided TY ruleset changed")
-        return exact
 
     def build_parameter(
             self, matrix, tau_sign, generator_delta_signs, epsilon_sign):
@@ -882,21 +858,6 @@ class _Elementary2TYContract:
         exact = self.validate_parameter(parameter)
         return self._construction_document(exact)
 
-    def validate_construction(self, document, *, parameter=None):
-        exact = _copy_exact(document)
-        if (
-                type(exact) is not dict or
-                set(exact) != {"schema", "construction_id", "body"} or
-                exact.get("schema") != self.CONSTRUCTION_SCHEMA or
-                exact.get("construction_id") != self._content_id(
-                    self._construction_prefix, "CONSTRUCTION",
-                    exact.get("body")) or parameter is None):
-            _reject("braided TY construction identity changed")
-        exact_parameter = self.validate_parameter(parameter)
-        if exact != self._construction_document(exact_parameter):
-            _reject("braided TY construction changed")
-        return exact
-
     def all_parameters(self):
         stratum = self.stratum_document()
         return tuple(self._parameter_document(point, stratum["stratum_id"])
@@ -953,11 +914,6 @@ class _Elementary2TYContract:
     def ruleset_reference(self):
         return _reference(
             self.ruleset_document(), "ruleset_id", self.RULESET_SCHEMA)
-
-    def construction_reference(self, construction, *, parameter):
-        exact = self.validate_construction(construction, parameter=parameter)
-        return _reference(
-            exact, "construction_id", self.CONSTRUCTION_SCHEMA)
 
 
 V4 = _Elementary2TYContract(_V4_GEOMETRY)

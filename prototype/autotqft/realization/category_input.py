@@ -18,7 +18,7 @@ from autotqft.evidence.exact_json import canonical_bytes, loads_exact_json
 from autotqft.evidence.finite_symmetry import (
     FiniteSymmetryVerifiedCategoryRejected,
     inspect_retained_result,
-    read_retained_artifact,
+    read_retained_artifacts,
 )
 from autotqft.identity.spine import fusion_grading, invertible_fusion_group
 from autotqft.search.scalar_subcategory import braiding_transparency
@@ -47,7 +47,10 @@ def export_category_input(retained_root):
     representation_data = None
     if construction["availability"] == "retained_v3":
         stratum = construction["references"]["stratum"]
-        body = loads_exact_json(read_retained_artifact(retained_root, stratum).decode("utf-8"))["body"]
+        construction_reference = construction["references"]["construction"]
+        stratum_raw, construction_raw = read_retained_artifacts(
+            retained_root, [stratum, construction_reference])
+        body = loads_exact_json(stratum_raw.decode("utf-8"))["body"]
         # Recorded coordinates are a proposed group map, not proof or a
         # family-name dispatch. The complete N predicate below must pass.
         try:
@@ -62,9 +65,7 @@ def export_category_input(retained_root):
                     sources.append(stratum)
         except (KeyError, TypeError, ValueError):
             pass  # No supported source coordinates; not a category verdict.
-        construction_reference = construction["references"]["construction"]
-        recorded_body = loads_exact_json(read_retained_artifact(
-            retained_root, construction_reference).decode("utf-8"))["body"]
+        recorded_body = loads_exact_json(construction_raw.decode("utf-8"))["body"]
         representation_data = recorded_body.get("representation_data")
         if representation_data is not None:
             if (type(representation_data) is not dict or

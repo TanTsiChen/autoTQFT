@@ -91,8 +91,8 @@ continues until the whole executable checkout is at most 300 sources and
 120,000 physical source lines, or a later reviewed engineering decision
 changes that ceiling. Every P1-R cut still requires a whole-consumer audit and
 proposition-sized non-weakening control. M0/P1-R changes repository shape, not
-mathematical claims, and neither is a prerequisite for running the already
-executable S1 path.
+mathematical claims, and neither gates new supported complete-category questions.
+S1 is a closed calibration, not a current execution prerequisite.
 
 The protected refactor checkpoint and current physical inventory are owned by
 [status](../../STATUS.md#current-code-state).
@@ -247,10 +247,11 @@ The completed V4 bicharacter experiment used two equal four-slot arms:
 - deterministic control; and
 - a real tool-free LLM response under the same source firewall.
 
-The direct proposer owns both request messages in its current module. The
-system and task prompts agree on exactly four V4 matrix-code slots, forbid
-N/F/R output and off-stratum tensors, and configure no tools or feedback. A
-generated generic agent profile is not part of this execution boundary.
+The recorded system and task prompts agreed on exactly four V4 matrix-code
+slots, forbade N/F/R output and off-stratum tensors, and configured no tools or
+feedback. Those fixed prompt/response/launcher owners are now retired; original
+evidence uses its producing source. Current `backends.proposal` accepts an
+explicit new question and validator through either local or API transport.
 
 Both arms enter the same deterministic constructor, complete-coordinate
 accounting, canonical verifier, logical replay, and SP2 identity kernel. Keep
@@ -366,9 +367,11 @@ census, ten distinct categories or a braided/TQFT result.
 
 At its preserved source, the historical reader requires exactly one positive
 complete root for every ordinal and exact coordinate in the same frozen
-inventory. Generic category-v2 planning then uses canonical subject order,
-one equivalence edge per non-anchor member and exact distinctness between
-every two class anchors. Contradictions anywhere in the supplied terminal
+inventory. Generic category-v2 planning uses canonical component order,
+a spanning equivalence proof inside each class and exact separation between
+every two classes. A proved distinct edge between non-anchor members suffices
+through those same retained paths; it does not require another C7 call.
+Contradictions anywhere in the supplied terminal
 graph are rejected before returning a missing pair. A partial comparison does
 not shrink the denominator or establish a quotient; no separate Z5 planner is
 needed for these two existing ownership boundaries.
@@ -383,7 +386,9 @@ needed for these two existing ownership boundaries.
 4. Compare the complete Corollary-5 source tuples under every cyclic
    automorphism, with explicitly theorem-labelled pair assurance.
 5. Retain a spanning proof inside each class and a distinction between every
-   pair of class anchors through the existing partition/archive owner.
+   pair of classes through the existing partition/archive owner. The fresh
+   theorem producer selects anchor edges; the general consumer also accepts
+   already proved non-anchor separations with their full paths.
 
 The source/parent verifier reuses the existing strict construction and metric
 kernels. The category-v2 handoff consumes those complete premises; it does not

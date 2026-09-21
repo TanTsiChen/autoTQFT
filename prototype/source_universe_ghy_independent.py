@@ -214,7 +214,7 @@ def replay(
     capture_root = os.path.realpath(capture_root)
     artifact_root = os.path.realpath(artifact_root)
     capture = CAPTURE.validate_capture(capture_root)
-    universe = SOURCE.load_source_universe(
+    universe, _comparisons = SOURCE.load_source_universe(
         universe_path, artifact_root=artifact_root,
         source_registry=source_registry)
     if universe["body"]["universe_definition_id"] != (

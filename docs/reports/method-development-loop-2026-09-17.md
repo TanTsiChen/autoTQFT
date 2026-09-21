@@ -308,3 +308,495 @@ family coverage, novelty, general correctness or efficiency claim follows
 from the retained identities; a counterexample refutes the method on one
 input only; unresolved, unsupported, contract-rejection, ingestion and
 resource outcomes are not mathematical statements.
+
+## 9. Bound original negative feedback — 2026-09-19
+
+The synthetic control retained with the independent-coordinate review exposes
+a scope error in feedback, not category acceptance. A structurally valid
+DISPROVED receipt for another subject is correctly refused by the finite-
+symmetry verifier wrapper, but the worker and method feedback parse its human
+error text as a mathematical counterexample to the current input. No actual
+historical research run is shown to have encountered this injected condition.
+
+Implementation `0c1d11bd` separates receipt integrity, role, scope, subject,
+proposition and route from a matching exact outcome. Only the latter can carry
+the original execution through the failure path. The existing closed-object
+writer preserves that execution before rejection; no new schema, duplicate
+verification, cache or current-code lock is added. The worker reports the
+typed outcome and receipt only after reopening this attempt's evidence and
+checking it against the rejected execution. Failed, missing or substituted
+negative evidence remains unresolved. DISPROVED, INPUT_INVALID and operational
+nonresults retain different meanings. Positive category/identity behavior and
+all mathematical implementations remain unchanged.
+
+Method feedback reads the original kernel's first failure, using the existing
+completion presentation-reference function and selected validation ordinal.
+It does not recompute the category. The diagnostic summary remains non-proof
+material and identifies the original verification root. The initial new read
+controls expose the old diagnostic's hand-built presentation ID: it happened
+to work for a new verifier call but did not name the completion's original
+subject. Reusing the public reference function fixes the binding; no comparison
+is relaxed. Historical experiments without the new negative evidence use
+their producing revision, without invented attachments or DB rewriting.
+
+All **104 worker, method, category-input and handoff tests pass in 15.68 s**,
+RSS **160,612,352 bytes**, zero swaps. Added controls distinguish valid bound
+negatives from wrong subject/profile/route, malformed role/scope/nonclaims,
+message-only errors and operational outcomes. Real complete negative evidence
+survives read-only feedback with verifier/subprocess entrypoints poisoned.
+A rank-two negative cannot refute the rank-three candidate; failed and no-op
+evidence writers cannot supply mathematical feedback. Original files remain
+unchanged, a true later pentagon failure revokes the method qualification, and
+the corrected method still qualifies on the complete positive output.
+
+A separate matched full loop uses actual confinement and a scripted proposer:
+positive category, qualification, later pentagon failure, revocation and
+feedback. Frozen `e531c8dd` and `0c1d11bd` preserve all **10,075 scientific
+comparison bytes**, including complete positive/negative inputs and kernels,
+positive identity output, dispositions and exact failure details. Verifier
+calls decrease **3 to 2**. Whole-process times are **0.84 /0.90 s**, peak RSS
+**95,862,784 /97,140,736 bytes**, zero swaps; feedback itself takes about
+**0.009835 /0.009178 s**. This pair does not establish a full-path speedup:
+retaining original negative evidence is an additional scientific obligation.
+It is not a model-usefulness experiment or an independent-verifier claim.
+
+Full **G0/G1 passes in 329.21 s**, RSS **2,733,408,256 bytes**, zero swaps,
+on the same frozen candidate. Its single expanded checkout was reused
+sequentially and is now removed after terminal/process/open-file checks,
+recovering approximately **109 MiB**. The worker and sole watcher are closed;
+both source revisions remain reachable in Git. The shared environment and
+completed DBs are unchanged. `WORK/theory-negative-feedback.65Cax7J8` retains
+**696 KiB** of complete comparisons, drivers, logs and a lightweight baseline
+for the next source-reference review. Disposable episode directories clean up
+on exit. The next baseline checks all 3,848 policy assignments in 0.32 s; it
+does not independently authenticate external sources or prove categories.
+
+Self-review: this correctness repair adds **117 executable lines**, including
+**74 test lines**, and no files. Census is **526 /237,564** (181 live /73,591;
+344 claim-scoped /163,856; one historical /117). It is not P1-R contraction or
+whole P1-A completion. Actual receiver `cd240642` is not modified or declared
+to have accepted this repair; its five existing public-category receiving
+scopes remain pending. Next review the complete source-native reference input
+consumer, preserving source semantics and all record/rank/N denominators.
+
+## 10. One typed outcome rule for method reporting — 2026-09-19
+
+Implementation `1072871c` closes a downstream omission from section 9. The
+yield report still parsed `DISPROVED` from human rejection prose: changing a
+real negative's wording lost its counterexample classification, while typed
+invalidity or missing original receipt/root references could be counted as
+counterexamples. The actual worker's scripted positive, qualification, later
+pentagon failure, revocation and feedback episode reproduces four such
+disagreements. Its host manifest is a labelled test fixture, not a real model
+observation or a TypeScript-host E2E. No historical-run misclassification is
+claimed.
+
+One public `method_development.candidate_outcome` now serves feedback, method
+qualification/reuse and reporting. It preserves the worker's rule across all
+validations; an exact rejection is not displaced by a retry or positive
+identity. Reporting only maps the existing classes to column names. The prose
+regex and second classifier are removed, without a compatibility wrapper,
+new schema, source lock or repeated verifier. Recorded outcomes remain
+operational accounting, not a fresh mathematical verdict. The report also
+distinguishes current original-evidence diagnostic reads from historical
+re-verification CPU. Documented commands use the existing project environment.
+
+New regression controls fail eleven assertions before the correction, then
+pass while preserving experiments, failures, method versions, identities and
+cost. All **65** affected report/allocation/worker/method tests pass in
+**8.428 s** (8.72 s whole process), RSS **133,693,440 bytes**, zero swaps. The
+first combined test invocation omitted `scripts` from its module search path;
+the resulting thirteen import errors disappear with the correct launch
+environment. No production behavior or assertion was weakened to fix that
+test invocation.
+
+The matched full episode on `a463f278` and `1072871c` preserves **10,075
+scientific bytes**, including full inputs, positive/negative verifier kernels,
+positive identity and failure details. All six report cases agree with the
+worker after the repair, and every case preserves its two experiments and
+one positive identity. Reporting changes none of the **45** original proof
+files or the selected ledger bytes and succeeds with verifier/process creation
+forbidden. Both runs make exactly **two verifier calls**. Whole-process costs
+are **0.89 /0.83 s**, RSS **98,500,608 /98,582,528 bytes**, zero swaps; these
+short measurements establish no general speedup. Confinement is actually
+available. All completion, verification, identity, backend/native and fixture
+source outside the classification owner remains byte-identical.
+
+Frozen `1072871c` passes full **G0/G1 in 311.72 s**, RSS **2,819,768,320 bytes**,
+zero swaps. The source was reused from the preceding refinement unit; after
+terminal, clean-tree and open-file checks its **109 MiB** checkout and empty
+staging are removed. Both source revisions remain Git-reachable. Compute and
+the sole watcher are closed; shared environment and original DBs are unchanged.
+`WORK/theory-method-yield.8O0XeJAA` retains **668 KiB** of complete comparisons,
+drivers, metrics, red/failing-launch evidence and full logs; the preceding
+refinement unit retains **436 KiB** after releasing the shared source. Neither
+unit has an outstanding receiver dependency on a temporary path.
+
+Self-review: production shrinks **15 lines**, tests add **26**, so this repair
+adds **11 executable lines /zero files** overall. Census is **520 /234,797**
+(181 live /73,576; 338 claim-scoped /161,104; one historical /117), still far
+above **300 /120,000**. Matrix polynomial reconstruction and canonical-SAT
+proof replay remain genuine independent capabilities, not deletion targets
+inferred from size or call counts. Next review the complete generic scalar
+producer/witness/verification responsibility for obsolete strategy plumbing
+and justified language boundaries, preserving all equations, strata and
+certificate premises. This does not restart closed R4 or model experiments.
+Receiving owner `cd240642` and the five pending public deliveries are unchanged;
+method qualification, actual receiving and publication remain separate.
+
+## 11. Complete selected manifest intake — 2026-09-19
+
+Implementation `74f51c34` corrects the shared run discovery used by yield
+reporting and allocation. The old parent-depth limit silently omitted deeper
+selected runs; overlapping/repeated roots and symbolic aliases could count one
+physical run more than once. A controlled two-run comparison reproduces five
+failing cases before the repair. This is a demonstrated selection/accounting
+defect, not a claim that a historical model experiment was misreported.
+
+The existing finder now traverses the selected tree without a depth cutoff,
+resolves manifest paths, and returns their sorted set. A manifest still marks
+a run boundary: its artifact subdirectories are not additional runs. An
+explicit nested run root may select that run separately. Distinct copied
+directories are not deduplicated by content or record identity. No manifest,
+ledger, verifier, worker, constructor, scientific output or original evidence
+is rewritten; no identity/hash lock or new launch framework is introduced.
+
+The regression compares complete reports, allocation metrics/decisions and
+skipped records for parent-only, overlapping, repeated, aliased and reordered
+roots. One run is five directories below the selected parent. The deterministic
+arm has four occurrences of one identity; the model arm has four different
+identities, so omission or duplication can change the allocation. Boundary
+pruning and explicit nested selection have their own control. Every original
+JSON byte remains unchanged. An intermediate implementation found all runs
+but changed report record order; canonical path ordering fixes that mismatch
+without excluding output fields from comparison.
+
+All **67** affected report/allocation/actual-worker/method tests pass in
+**9.108 s** (9.41 s whole process), RSS **138,985,472 bytes**, zero swaps.
+These include actual confined method execution, not a new model experiment or
+a TypeScript-host E2E. Combined with the C4 contraction, frozen `74f51c34`
+passes full **G0/G1 in 315.16 s**, RSS **2,732,883,968 bytes**, zero swaps.
+This repair adds **45 executable lines /zero files**, including 42 test lines.
+The combined census and completed source/staging cleanup are recorded in the
+[C4 qualification](theory-execution-owner-contraction-2026-09-15.md#retire-the-historical-c4-strategy-portfolio--2026-09-19).
+The retained `WORK/theory-c4-strategies.E7PSifO5` includes the initial failing
+controls and focused-test metrics; it has no outstanding temporary dependency.
+
+Scope remains manifest-based. A launch interrupted before its terminal
+manifest, a malformed/unreadable record, distinct copied run directories and
+whole provider/research cost are not resolved by deeper traversal. The existing
+host writes `launch.json` before the accounted task and its run manifest last;
+the next intake review should use those actual boundaries and keep missing
+accounting explicit, not invent zero cost or start a new supervisor. No new
+scientific verdict, model advantage, family coverage or receiver acceptance
+follows from this repair.
+
+## 12. Account for recorded launches before their terminal — 2026-09-19
+
+Implementation `d821ec61` extends the preceding intake through the host's
+existing `launch.json` boundary. The real host records launch before execution
+and writes the terminal manifest last. Discovery previously omitted a selected
+launch with no terminal, and reporting skipped unreadable manifests. Such an
+omission could make allocation appear favorable. Five controlled failing
+subcases reproduce the defect; this is not a finding about a historical model
+experiment or proof that an unfinished launch has crashed.
+
+The shared finder now returns expected manifest paths for both recorded
+launches and terminals. Either file marks a run boundary; explicit nested
+selection remains possible. Known web-only launches without a terminal are
+not one-shot observations. For allocation, a valid launch naming another
+program is unrelated; malformed or unknown launch metadata remains an explicit
+gap, not a reason to discard the observation. Missing selected root directories
+are errors. Existing depth/alias handling and deterministic ordering remain.
+
+Reports expose selected-run count, terminal-intake completeness and unaccounted
+paths/reasons alongside the existing groups. Allocation with a relevant gap
+stays in calibration rather than using a favorable incomplete comparison.
+Missing cost is unknown, not zero. No manifest is synthesized, and no original
+launch, worker ledger, scientific result or database is rewritten. No live
+job query, supervisor, version lock or additional run-record protocol is added.
+Terminal-intake completeness is not worker success, whole-cost availability
+or scientific completeness; a launch leaving no record is still undiscoverable.
+Physically copied directories are not deduplicated by content.
+
+All **70** report/allocation/actual-worker/method controls pass in **8.427 s**
+(**8.72 s** whole process), RSS **138,870,784 bytes**, zero swaps. They cover a
+previously model-favorable comparison, missing/malformed launch metadata,
+unrelated programs, web runs, nested staging, explicit nested roots, missing
+input roots and complete JSON/text reporting. Original bytes remain unchanged.
+The actual confined worker executes in these controls; no TypeScript-host E2E
+or model experiment ran. The test root is canonicalized for the platform's
+temporary-directory alias, matching the existing public path contract.
+
+This repair adds **107 executable lines /zero files**: 36 production and 71
+test lines. It does not close whole provider/research cost accounting or prove
+model usefulness. Combined-source qualification, work-unit storage disposition
+and the full-repository self-review are recorded in the
+[witness qualification](theory-execution-owner-contraction-2026-09-15.md#lift-known-targets-without-a-second-discovery-basis--2026-09-19).
+The original failing controls, full focused log and metrics remain at
+`WORK/theory-launch-accounting.vgsAyl0V`.
+
+## 13. One complete read per selected method result — 2026-09-19
+
+Implementation `38fcdd0f` follows a whole-consumer review from proposed source
+and confined execution through validation, feedback, qualification, revocation,
+conclusion and authorized fresh-input reuse. Generated code remains untrusted;
+every new emitted candidate still crosses ordinary exact verification and
+identity. No constructor, equation, verifier, identity domain, confinement or
+proposal-budget rule changes. This is a scripted qualification, not a model
+experiment or a claim of new categories or general method correctness.
+
+Three avoidable operational costs were found:
+
+- Method qualification called both public `reopen` and `inspect_retained_result`
+  for the same retained root. Inspection already performs the full fresh
+  evidence transaction; the earlier summary is only a comparison hint.
+- Applying one named version first checked every qualified version in its
+  authorized root. It now selects that method/version before proof reads.
+  Listing still checks every advertised version; the selected version still
+  rechecks all its experiments and bound original evidence on each request.
+- `METHOD.json`, the method index and `CONCLUSION.json` duplicated mutable
+  worker-ledger state. Production reporting, the manifest and reuse consume
+  the ledger, frozen versions and qualification evidence, not these mirrors.
+  Their writes are removed. Source/kit/program bytes, statements, rationale,
+  full experiments, `QUALIFICATION.json`, conclusion prose and reuse evidence
+  remain. Old mirror files are neither read nor rewritten.
+
+The qualification digest now uses the same captured bytes that were parsed,
+not a second path read. This binds the observed operational record; it adds no
+current-code lock or persistent checked-result cache. Exact method/input
+binding and all existing damaged-source/record/evidence refusals remain.
+
+The complete comparison drives eight methods through sixteen frozen versions,
+sixteen initial positive outputs, a later bound pentagon counterexample and
+qualification revocation, an explicit conclusion, complete listing and a
+second session's two fresh outputs. Repeated inputs, revoked and missing
+versions are refused; an out-of-domain input remains a charged typed nonresult.
+All public responses, complete category data, method/input bindings and ledger
+state agree over **568,979 comparison bytes**, excluding only six measured
+operational cost fields. The **18 complete N/F/R occurrences** include repeats;
+they are not eighteen distinct categories or a model-yield observation.
+
+| Complete phase | Evidence transactions before / after | Seconds before / after |
+| --- | --- | --- |
+| Development, validation, qualification, revocation and conclusion | 892 /454 | 11.220 /6.834 |
+| Full listing | 30 /15 | 0.313 /0.167 |
+| Selected reuse, both validations and feedback | 32 /3 | 0.734 /0.419 |
+| Complete refusal/unsupported-input sequence | 120 /2 | 1.268 /0.025 |
+
+Whole process cost is **14.15 /8.05 s**, peak RSS **103,989,248 /103,235,584
+bytes**, zero swaps. The two reused outputs still incur their ordinary positive
+validation reads; the saved transactions concern redundant or unrelated
+evidence. The fixture writes ten fewer status files (**1,107 /1,097**, before
+comparison/metric files). This is an operational full-path gain, not an algebraic
+speedup or a general timing guarantee.
+
+All **56** affected actual-worker, presented-scalar, method-loop and yield-report
+tests pass in **9.297 s** (9.62 s whole process), including real confinement,
+source/record remint attacks, typed execution failures and original negative
+feedback. The first focused run exposed one stale test reading the removed
+index; it now checks the same revocation in the persisted worker ledger.
+That failed run is retained, not labelled passing. A separate public read of
+the original sixteen versions agrees completely, with fifteen available and
+one revoked, while subprocesses, method execution and category reconstruction
+are prohibited. All **1,109 original test files /18,027,350 bytes** remain
+unchanged; the read takes **0.206 s**. Existing databases are untouched.
+
+The test-inclusive executable delta is only **three lines removed /zero files**:
+fourteen production lines removed and eleven test lines added. This qualifies
+a named P1-A consumer-cost repair and retires redundant operational state; it
+earns no material whole-repository P1-R contraction claim. The source census is
+**509 files /228,691 lines** (181 live-core /73,202; 327 claim-scoped /155,372;
+one historical /117), far above the 300 /120,000 ceilings.
+
+Frozen `38fcdd0f` passes full **G0/G1 in 320.12 s**, RSS **2,905,440,256
+bytes**, zero swaps. The original public method read passes again in **0.201 s**
+with the same complete output and unchanged bytes. All owned computation and
+observation is closed. The clean 112-MiB expanded checkout, both ended
+20-MiB-on-disk short-test trees and the empty gate staging directory are removed
+after terminal, source-cleanliness, open-file and receiver-dependency review.
+The original 1,109-file evidence is preserved byte-for-byte in
+`original-test-evidence.tar.gz` (**4,146,801 bytes**), checked against every
+original file before cleanup; the duplicate new-run evidence is not retained.
+This is one recoverable test-evidence set, not a new category database.
+
+`WORK/theory-method-consumer.CiRHli1p` retains **4.8 MiB** of necessary original
+test evidence, complete comparison, metrics, drivers and passing/failing logs.
+The archive includes the full original comparison and before metrics; after
+metrics remain beside it. Extract it into a fresh temporary directory to use
+`reopen.py`; reproduction uses the retained `compare.py` and Git-reachable
+baseline `dcf0ab7b` or implementation `38fcdd0f`. The qualified environment is
+reused, not copied. No receiver depends on removed paths. Existing databases,
+original research proofs and other-owner work remain untouched. No model,
+inherited R4 task, subagent, receiver mutation or remote operation was started.
+
+Self-review keeps the whole P1-A/P1-R goal active. The current method cost gap
+is closed, but its tiny source delta cannot substitute for whole-owner
+contraction. The next review covers three-source provenance/intake and its
+actual consumers, while required P1-A receiving remains pending. Read-only
+receiver observation at `f359dda8` still lists all five theory interface scopes
+as unaccepted; unrelated numerical changes do not accept this delivery.
+
+## 14. Full supported proposer review and explicit selection refusal — 2026-09-20
+
+The review follows the actual program/skill declarations through parameter
+selection, shared completion, complete exact verification, SP2 identity,
+original evidence and public category input. It reuses the qualified category
+and model experiments rather than allocating another exposed model question.
+The finite constructor registry and completion dispatch agree on all eleven
+advertised families:
+
+| Public family | Parameter denominator |
+| --- | ---: |
+| Pointed bicharacter V4 | 8 |
+| Pointed quadratic V4 | 32 |
+| Pointed quadratic Z2 x Z4 | 64 |
+| Pointed quadratic Z3 x Z3 | 27 |
+| Braided TY V4 | 64 |
+| Braided TY E3 | 896 |
+| Dihedral representations, rotation order 3 through 12 | 10 |
+| Fixed untwisted S3 double | 1 |
+| Two S4 tensor constructions | 2 |
+| A1/WZW levels 1 through 4 | 4 |
+| Fixed SO(5)2 | 1 |
+
+These are **1,109 parameter points**, not distinct categories, newly verified
+outputs or a complete family census. Every successful ordinary validation
+still requires complete N/F/R, the qualified verifier and identity. Whole
+products, full subcategories, direct tensor-closed product selections and
+generated methods use that same terminal boundary. Optional construction
+groups/modules and double-braiding information do not assert physical symmetry
+or a qualified ribbon/unitary/TQFT interpretation. The five already-recorded
+actual receiving scopes remain pending; this sender review does not accept
+them on the receiving owner's behalf.
+
+The review finds one concrete input-semantics defect. Explicit null selection
+fields could silently become omitted selections: for example,
+`stacking.propose(subcategories=null)` proposed a default whole product, while
+`finite-symmetry.propose(parameters=null)` proposed the first deterministic
+point. Ordinary category verification was not bypassed, but the request's
+method and failure accounting could be replaced by a different proposal.
+
+Local implementation `a10e93ef` rejects non-list selection fields at the two
+existing verb boundaries, before reading retained parents or writing a
+candidate. It introduces no schema, adapter, cache or second validation
+framework. Existing omitted/empty-list deterministic conventions and valid
+explicit choices are unchanged. The public worker retains invalid-request
+errors without creating candidate or validation rows.
+
+The new regression first fails on all four serving programs on the original
+implementation. After the correction, **60 malformed requests** (null, empty
+string, object and Boolean across the advertised selection fields) are typed
+refusals. All **35 worker tests pass in 3.422 s**; whole process **3.54 s**,
+peak RSS **129,318,912 bytes**, zero swaps. A separate differential loads the
+two original proposal functions from Git `cdeaf23f` against the unchanged
+shared dependencies. All responses, full ledger and candidate/parameter files
+for **75 valid proposal occurrences** agree over **213,443 bytes**, with no
+excluded fields. It covers every family and program alias, omitted/empty
+selection, repeated first/last source points and the three composition choices.
+Its **0.46 s** is qualification cost, not a claimed performance improvement.
+Mock permitted parents in that proposal-only differential are not new category
+proofs; ordinary complete verification remains separately qualified.
+
+Frozen `a10e93ef` passes the complete ordinary **G0/G1 in 354.45 s**, peak
+RSS **2,793,766,912 bytes**, zero swaps, including ordinary complete categories,
+method execution, matrix equivalence and native C4. This is a gate result,
+not a new scientific milestone or proof of general method usefulness.
+
+Evidence is in `WORK/theory-proposer-review.KDVLyPVD` (**448 KiB**): the
+differential and gate drivers, original passing controls, expected pre-fix
+failures and corrected/final logs. Temporary proposal trees are removed on
+exit. After the worker returned, its one passive observer closed; clean-source,
+open-file and receiver-dependency checks preceded removal of the **113-MiB**
+expanded Git checkout and empty staging directory. Both actual source commits
+remain Git-reachable, and the qualified environment was reused, not copied.
+No receiver depends on removed material. No model, old R4 computation,
+subagent, receiver edit, database rewrite or remote operation is involved.
+
+Self-review: the executable change adds **27 lines /zero files**, leaving
+**508 files /227,724 lines** (181 live /73,250; 326 claim-scoped /154,357;
+one historical /117). It fixes scientific request accounting, not mathematical
+capability or material P1-R contraction. The whole goal remains active. The
+next owned P1-R review concerns the whole generic-completion mathematical
+consumer, not another input helper or another replay of closed model questions.
+
+## 15. Direct complete-data versus formula — 2026-09-20
+
+Predeclared plan, prompts and complete evidence:
+`WORK/theory-complete-data-study.GJx7yk`; executable source `1a4bccdb`.
+The finite question fixes labels `1,x`, `x*x=1+x`, and the two exact phases
+`R(x,x;1)=exp(2*pi*i*nu/5)`, `nu=2,3`. Every candidate must contain all
+**5 N /5 F /2 R** coordinates under the existing strict-unit convention.
+
+Independent local-login `gpt-6-astra/max` sessions use the existing
+method-development program, with six total execution/validation slots and
+three versions available per arm. They receive the same scientific question
+and normal kit/conventions, only their own feedback and pretrained knowledge;
+no source records, retained parents, previous methods or cross-arm answers.
+This familiar family is not held out from training. The strong operator floor
+freshly generates A1 level three, restricts the full parent to labels 0,2 and
+uses opposite braiding for the other phase. Its constructor access differs
+from the model arms; no equal-information causal comparison is claimed.
+
+| Arm | Complete targets / distinct identities | Versions / execution slots used | Whole process |
+| --- | --- | --- | --- |
+| Direct complete literal tables | 2/2; two identities | 1 /2 | 243.93 s |
+| Fully specified formula/program | 2/2; two identities | 1 /2 | 233.16 s |
+| Fresh deterministic floor | 2/2; the same two identities | operator construction | 32.98 s |
+
+Both model arms have no failed candidate, repair, duplicate or unresolved
+result. Source inspection confirms the literal arm stores two complete exact
+dictionaries and only selects/deep-copies them; its 2,713 source bytes and
+literal outputs agree. The 1,321-byte formula arm specifies the same F
+radicals, with braiding `zeta5^nu` and `zeta10^(5-4*nu)`; the kit expands
+these determined values. Neither calls a coherence solver or fills an unknown
+coefficient. All branch/root choices are explicit. Neither run requests the
+separate reusable-method qualification, so both qualification flags remain
+false; complete-category validity does not imply a qualified general method.
+
+Each episode records twelve model requests. After deduplicating session usage
+by turn/step, direct-data reports 23,636 noncached input, 88,576 cache-read and
+5,442 output tokens (117,654 total); formula reports 33,766, 68,864 and 4,527
+(107,157 total). These are provider-reported counts, not hardware compute or
+billed cost. Driver spans are 236.395/226.308 s; complete validation spans use
+29.802/29.229 CPU seconds. The manifest's historical `verifier_cpu_seconds`
+field measures child CPU across validation, including identity/retention
+children: it is not a pure pentagon/hexagon timing. Whole peak RSS is
+1,364,148,224/1,365,966,848 bytes, versus 1,366,425,600 for the floor; zero swaps.
+All tool calls, including the expected denied policy canary, remain recorded.
+These tools-on loop times do not measure the minimum possible cost of a
+single tool-free literal-data response. No model superiority follows.
+
+The floor's initial harness invocation passed an absolute candidate path to
+an API requiring a relative name. It failed before verification in **3.15 s**;
+its inputs, log and failed driver remain. The corrected attempt uses a fresh
+root and includes a fresh constructor call. This harness failure is neither a
+model failure nor a mathematical negative, and its cost is not discarded.
+
+All six complete presentations match their required fusion rule/phase and
+same-phase floor identity. Independent native C6 checks **six F /seven R**
+occurrences, including one intentionally zero R. Every positive proves and
+the bound negative is **DISPROVED**. Independent work takes **6.687 s**; whole
+comparison/public-read process **7.80 s**, peak RSS **1,033,256,960 bytes**, zero
+swaps. The actual lattice-task preparation and worker read agree with the full
+public export for all six inputs, with process creation forbidden during reads.
+All **78 original files /259,028 bytes** are unchanged. This sender-side check
+does not claim receiving-owner acceptance or microscopic realization.
+
+No new runtime code, family, agent framework, current-code lock, API key or
+source/environment copy is added. The existing inactive checkout and a
+lockfile-matching environment are reused. All workers and their one-to-one
+observers close. Twelve temporary task/receiver directories are removed after
+process/dependency checks; original category data, input/code, complete model
+records, independent evidence and failures remain in the **8.1-MiB** work
+root. The checkout is temporarily reusable, not a permanent second repository.
+
+Self-review: this closes the finite direct-data question with positive
+feasibility and no demonstrated speed/yield advantage. It does not change the
+**502-file /226,443-line** census or close whole P1-A/P1-R. Default allocation
+retains the deterministic floor and only justified new model questions;
+there is no repeat of these exposed inputs to seek a better score. Next
+owned implementation returns to whole-responsibility P1-R contraction and
+outstanding actual receiving, not a new toy family or another small metadata
+repair. The approximately 32-GB time-first mathematical/performance review
+continues on complete paths; these small inputs establish no general cost bound.

@@ -87,10 +87,10 @@
     },
     "verificationRow": {
       "type": "object", "additionalProperties": false,
-      "required": ["proposal_reference", "selection_qualification", "receipt"],
+      "required": ["proposal_reference", "selection", "receipt"],
       "properties": {
         "proposal_reference": {"$ref": "#/$defs/artifactReference"},
-        "selection_qualification": {"type": "object"},
+        "selection": {"type": "object"},
         "receipt": {"type": "object"}
       }
     },
@@ -101,7 +101,7 @@
           "type": "object", "additionalProperties": false,
           "required": [
             "role", "attempt_id", "terminal_manifest_id", "terminal_reference",
-            "proposal_ids", "verification_rows",
+            "proposal_bundle", "proposal_ids", "verification_rows",
             "all_archived_proposals_locally_verified", "batch_verifier_process_count"
           ],
           "properties": {
@@ -109,6 +109,7 @@
             "attempt_id": {"type": "string", "pattern": "^causal-category-attempt-sha256-[0-9a-f]{64}$"},
             "terminal_manifest_id": {"type": "string", "pattern": "^closed-artifact-closure-manifest-sha256-[0-9a-f]{64}$"},
             "terminal_reference": {"$ref": "#/$defs/artifactReference"},
+            "proposal_bundle": {"$ref": "#/$defs/artifactReference"},
             "proposal_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
             "verification_rows": {"type": "array", "items": {"$ref": "#/$defs/verificationRow"}},
             "all_archived_proposals_locally_verified": {"const": true},

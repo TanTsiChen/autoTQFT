@@ -24,7 +24,7 @@ for _path in (_HERE, _PROTOTYPE):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-import singular_native_protocol_telemetry as TELEMETRY  # noqa: E402
+from autotqft.backends import singular_progress as TELEMETRY  # noqa: E402
 import watch_operational_progress as WATCH  # noqa: E402
 
 

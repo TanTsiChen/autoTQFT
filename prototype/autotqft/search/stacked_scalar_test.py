@@ -17,6 +17,7 @@ from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
 from autotqft.search import stacked_scalar as STACKED
 from autotqft.search import scalar_subcategory as SUBCATEGORY
 from autotqft.verification import scalar_spec as SPEC
+from autotqft.verification import scalar as SCALAR
 from autotqft.backends import algebraic_products as PRODUCTS
 from autotqft.evidence import exact_json as CI
 
@@ -175,7 +176,7 @@ class StackedScalarTest(unittest.TestCase):
         subjects = [_z2(), _z2(semion=True),
                     *[POINTED.construct(p)["body"]["spec"] for p in POINTED.all_parameters()],
                     *[V4.construct(p)["body"]["spec"] for p in V4.all_parameters()],
-                    REP.dihedral(3), TY.construct(TY.all_parameters()[0])["body"]["spec"]]
+                    REP.dihedral(3), REP.double_s3(), TY.construct(TY.all_parameters()[0])["body"]["spec"]]
         for spec in subjects:
             before = CI.canonical_bytes(spec)
             result = SUBCATEGORY.braiding_transparency(spec)
@@ -233,9 +234,10 @@ class StackedScalarTest(unittest.TestCase):
                 SUBCATEGORY.restrict_spec(parent, parent["labels"], label_map=mapping)
 
     def test_complete_subcategory_selection_uses_one_ambient_monodromy(self):
+        from autotqft.completion import representations as REP
         parents = [_v4(i) for i in range(len(POINTED.all_parameters()))]
         parents += [_z2(), _z2(semion=True),
-                    STACKED.product_spec(_z2(semion=True), _z2(semion=True))]
+                    STACKED.product_spec(_z2(semion=True), _z2(semion=True)), REP.double_s3()]
         for parent in parents:
             with patch.object(PRODUCTS, "multiply", wraps=PRODUCTS.multiply) as products:
                 view = SUBCATEGORY.subcategory_structure(parent)
@@ -263,6 +265,22 @@ class StackedScalarTest(unittest.TestCase):
                         frozenset(r["transparent_simple_labels"]), r["nondegenerate"]) for r in rows}
             self.assertEqual(unordered(view["subcategories"]), unordered(reordered["subcategories"]))
             self.assertEqual(parent["labels"], list(reversed(changed["labels"])))
+        # D(S3): two symmetric self-centralizing embeddings, not two asserted
+        # category identities. The complete public/C6/identity receiving run
+        # qualifies that separate claim; this control keeps the whole lattice.
+        self.assertEqual(view["total_subcategory_count"], 8)
+        self.assertEqual(view["ambient_transparent_simple_labels"], ["A"])
+        self_centralizing = [row["simple_labels"] for row in view["subcategories"]
+                            if row["simple_labels"] == row["centralizer_simple_labels"]]
+        self.assertEqual(self_centralizing, [["A", "B", "C"], ["A", "B", "F"]])
+        dimensions = dict(zip(parent["labels"], (1, 1, 2, 3, 3, 2, 2, 2)))
+        dimension = lambda labels: sum(dimensions[a] ** 2 for a in labels)
+        for row in view["subcategories"]:
+            self.assertEqual(dimension(row["simple_labels"]) * dimension(row["centralizer_simple_labels"]), 36)
+        for labels in self_centralizing:
+            child = SUBCATEGORY.restrict_spec(parent, labels)
+            self.assertEqual(tuple(len(child[key]) for key in ("N", "F", "R")), (11, 24, 6))
+            self.assertEqual(SCALAR.check_braided(SCALAR.selected_presentation(CI.canonical_bytes(child)))["outcome"], "PROVED")
 
     def test_centralizer_selection_is_not_ambient_transparency(self):
         parent = STACKED.product_spec(_z2(semion=True), _z2(semion=True))
@@ -320,6 +338,8 @@ class StackedScalarTest(unittest.TestCase):
                     with patch.object(PRODUCTS, "multiply", side_effect=AssertionError("unclosed arithmetic")):
                         with self.assertRaises(STACKED.StackedScalarRejected):
                             STACKED.product_spec(left, right, simple_pairs=chosen)
+                        with self.assertRaises(STACKED.StackedScalarRejected):
+                            STACKED.build_parameter("left", left, "right", right, simple_pairs=chosen)
                     continue
                 actual = STACKED.product_spec(left, right, simple_pairs=list(reversed(chosen)))
                 expected = copy.deepcopy(whole)
@@ -332,6 +352,17 @@ class StackedScalarTest(unittest.TestCase):
                     for field in ("ring", "cat"):
                         expected[field] = "tensor-closed(" + expected[field] + ")"
                 self.assertEqual(CI.canonical_bytes(actual), CI.canonical_bytes(expected))
+                with patch.object(PRODUCTS, "multiply", side_effect=AssertionError("proposal constructed F/R")), \
+                        patch.object(SPEC, "validate_complete", wraps=SPEC.validate_complete) as checks:
+                    selected_parameter = STACKED.build_parameter("left", left, "right", right,
+                                                                simple_pairs=list(reversed(chosen)))
+                self.assertEqual([c.args[0] for c in checks.call_args_list], [left, right])
+                with patch.object(SPEC, "validate_complete", wraps=SPEC.validate_complete) as checks:
+                    selected_construction = STACKED.construct(selected_parameter)["body"]
+                self.assertEqual([c.args[0] for c in checks.call_args_list], [left, right, expected])
+                self.assertEqual(selected_construction["spec"], expected)
+                self.assertEqual(selected_construction["stratum"], STACKED.stratum_reference(tensor_closed=True)[0])
+                self.assertFalse(selected_construction["structural_checks"]["ambient_product_verified"])
                 # The public parent-restriction constructor retains the very
                 # same complete child, including unit-output coordinates.
                 restricted = SUBCATEGORY.restrict_spec(whole, list(reversed(expected["labels"])))
@@ -380,7 +411,11 @@ class StackedScalarTest(unittest.TestCase):
         original = CI.canonical_bytes(data)
         for labels in FUSION.full_fusion_subcategories(parent):
             parameter = SUBCATEGORY.build_parameter("parent", parent, labels, representation_data=data)
-            body = SUBCATEGORY.construct(parameter)["body"]
+            with patch.object(SPEC, "validate_complete", wraps=SPEC.validate_complete) as checks:
+                body = SUBCATEGORY.construct(parameter)["body"]
+            self.assertEqual(checks.call_count, 2)  # whole parent, then whole child
+            self.assertEqual(checks.call_args_list[0].args[0], parent)
+            self.assertEqual(checks.call_args_list[1].args[0], body["spec"])
             self.assertEqual(body["spec"], SUBCATEGORY.restrict_spec(parent, labels))
             child = body["representation_data"]
             self.assertEqual(child["group"], data["group"])
@@ -456,7 +491,6 @@ class StackedScalarTest(unittest.TestCase):
         self.assertEqual(spec["R"]["e12*e12|e12*e12|0*0"]["rat"][0], left["R"]["e12|e12|0"]["rat"][0] * right["R"]["e12|e12|0"]["rat"][0])
         # Deterministic: same inputs give the same construction id.
         self.assertEqual(STACKED.construct(parameter)["construction_id"], construction["construction_id"])
-        STACKED.validate_construction(construction, parameter=parameter)
 
     def test_malformed_or_incomplete_factor_is_refused(self):
         left = _v4(0)
@@ -565,13 +599,12 @@ class StackedScalarTest(unittest.TestCase):
         self.assertEqual((len(spec["N"]), len(spec["F"]), len(spec["R"])), (16, 27, 9))
         self.assertEqual(spec["R"]["x*x|x*x|1*1"], {"rat": [-1, 1]})
         self.assertFalse(construction["body"]["structural_checks"]["all_coordinates_exact_rational"])
-        STACKED.validate_construction(construction, parameter=parameter)
-        changed = copy.deepcopy(construction)
-        changed["body"]["spec"]["R"]["x*x|x*x|1*1"] = {"rat": [1, 1]}
-        changed["construction_id"] = STACKED._content_id(
-            STACKED._CONSTRUCTION_PREFIX, "CONSTRUCTION", changed["body"])
-        with self.assertRaises(ValueError):
-            STACKED.validate_construction(changed, parameter=parameter)
+        changed = copy.deepcopy(spec)
+        changed["R"]["x*x|x*x|1*1"] = {"rat": [1, 1]}
+        for value, expected in ((spec, "PROVED"), (changed, "DISPROVED")):
+            selected = SCALAR.selected_presentation(CI.canonical_bytes(value))
+            self.assertIsNotNone(selected)
+            self.assertEqual(SCALAR.check_braided(selected)["outcome"], expected)
 
     def test_old_rational_parameter_remains_readable_without_reconstruction(self):
         parameter = STACKED.build_parameter("a", _z2(), "b", _z2())
@@ -610,6 +643,16 @@ class StackedScalarTest(unittest.TestCase):
         tampered = dict(parameter); tampered["body"] = dict(parameter["body"]); tampered["body"]["pair_code"] = "0" * 64
         with self.assertRaises(ValueError):
             STACKED.validate_parameter(tampered)
+
+    def test_selected_product_cannot_borrow_whole_or_legacy_domain(self):
+        parameter = STACKED.build_parameter("a", _z2(), "b", _z2(),
+                                           simple_pairs=[["1", "1"], ["x", "x"]])
+        for rational in (False, True):
+            changed = copy.deepcopy(parameter)
+            changed["body"]["stratum_id"] = STACKED.stratum_document(rational_only=rational)["stratum_id"]
+            changed["parameter_id"] = STACKED._content_id(STACKED._PARAMETER_PREFIX, "PARAMETER", changed["body"])
+            with self.assertRaises(STACKED.StackedScalarRejected):
+                STACKED.validate_parameter(changed)
 
 
 if __name__ == "__main__":

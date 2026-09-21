@@ -8,43 +8,49 @@ solver/spec/identity boundary changes, through the repository environment:
 """
 
 import os
-import subprocess
+from pathlib import Path
 import tempfile
 from unittest import mock
 
-import db_schema
+from autotqft.evidence import category_contract as db_schema
+from autotqft.completion import scalar as PROPOSAL
 
 from autotqft.evidence import exact_json as CI
+from autotqft.evidence import files as FILES
 from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import independent_scalar_c6 as C6
+from autotqft.verification import local_batch as VERIFY
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-DRIVER = os.path.join(HERE, "jl", "spec_v3_e2e_driver.jl")
 
 
-def _julia_command(*args):
-    julia = os.environ.get("JULIA_BIN", "").strip()
-    project = os.environ.get("JULIA_VERIFY_PROJECT", "").strip()
-    if not julia or not project:
-        raise RuntimeError(
-            "JULIA_BIN and JULIA_VERIFY_PROJECT must be set by "
-            ".autotqft/env.local")
-    subprocess.run(
-        [
-            julia,
-            "--startup-file=no",
-            "--history-file=no",
-            "--project=" + project,
-            DRIVER,
-            *args,
-        ],
-        cwd=ROOT,
-        check=True)
+def _emit_solved(directory):
+    """Exercise the current N-only solver and whole ordinary F verifier."""
+    ring = CI.loads_exact_json(Path(HERE, "fixtures", "ising.json").read_text())
+    labels = {"1": "1", "psi": "p", "sigma": "s"}
+    spec = dict(schema="spec@v3", indexing="scalar@v1", labels=["1", "p", "s"],
+                unit="1", ring="R3_V3E2E", cat="", F={}, R={},
+                N=sorted([[labels[row[key]] for key in ("a", "b", "c")] + [row["n"]]
+                         for row in ring["fusion_coefficients"]]),
+                unrecognised=[], multiplicity_free=True)
+    raw = CI.canonical_bytes(spec)
+    reference = REFERENCE.build("ising-N-only", "complete-exact-n-presentation@v1", raw)
+    batch = PROPOSAL.propose_scalar_fusion(reference, raw)
+    assert batch.bundle["body"]["execution_outcome"] == "COMPLETED"
+    assert batch.bundle["body"]["materialization_accounting"]["raw_engine_candidates_seen"] == 4
+    items = [batch.proposal(proposal_id) for proposal_id in batch.proposal_ids]
+    proofs = VERIFY.execute_primary_batch(items)
+    assert len(items) == len(proofs) == 4
+    assert all(proof.receipt["body"]["outcome"] == "PROVED" for proof in proofs)
+    documents = [CI.loads_exact_json(raw.decode()) for _,raw in items]
+    for index, document in enumerate(sorted(documents, key=lambda row: CI.canonical_json(row["F"])), 1):
+        document["cat"] = "cat_%d" % index
+        FILES.write_bytes_new(Path(directory, "solved_%d.json" % index), CI.canonical_bytes(document))
+    print("spec_v3_e2e emit: four whole solver tables ordinarily verified", flush=True)
 
 
 def _emitted_files(directory):
@@ -114,11 +120,12 @@ def main():
             os.makedirs(first)
             os.makedirs(second)
 
-            # Both independent processes solve and verify every emitted table.
+            # Both independent producer processes solve every emitted table;
+            # the current ordinary verifier checks each complete returned batch.
             # Repeated execution establishes reproducibility, not independent
             # algorithmic assurance or generic rank-three coverage.
-            _julia_command("emit", first)
-            _julia_command("emit", second)
+            _emit_solved(first)
+            _emit_solved(second)
             names = _emitted_files(first)
             assert len(names) == 4
             assert names == _emitted_files(second)

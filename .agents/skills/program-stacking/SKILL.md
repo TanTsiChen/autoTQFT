@@ -1,6 +1,6 @@
 ---
 name: program-stacking
-description: Use autotqft_stacking tools for whole Deligne products or complete full fusion subcategories of retained scalar braided categories. Load for stacking or composition in free-exploration.
+description: Use autotqft_stacking tools for whole Deligne products or complete tensor-closed subcategories of retained scalar braided categories and their products. Load for stacking or composition in free-exploration.
 ---
 
 # Program stacking
@@ -41,6 +41,13 @@ accounting.
    every tensor-product summand. A failed selection is not a nonexistence
    proof; it is not automatically enlarged to its closure. This distinct
    operation produces the complete full child, not a partial ambient category.
+   For a child of two factors, instead supply
+   `product_subcategories: [{left_id, right_id, simple_pairs}, ...]`, exactly
+   one per slot and without the other selection options. Each simple pair
+   lists one label from each permitted retained factor. The same unit, dual
+   and all-summand closure requirements apply. This directly constructs the
+   complete child N/F/R without first constructing or validating a larger
+   ambient product. It grants no ambient-category validity or coverage.
 4. `autotqft_stacking_validate`: runs the exact verifier, identity, and
    retention on one candidate; budgeted per run.
 

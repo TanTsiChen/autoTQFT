@@ -67,6 +67,14 @@ or construction theorem. Unretained references fail without a current-source
 fallback. This is not a recursive archive of every reference nested in a proof
 or ruleset, and completed evidence is never changed.
 
+`read_retained_artifacts(retained_root, references)` performs the same member
+checks for an ordered batch, sharing one fresh terminal and directory check.
+Repeated references retain their occurrences; any unavailable or changed
+member rejects the call. There is no retained cache or new evidence format.
+The exporter uses it for stratum/construction data, and task assembly uses it
+for the complete resource list. Original bytes, complete category input and
+the separate proof/identity qualification are unchanged.
+
 The exporter adds one small `construction_context` index to the development
 view. Its `subject` is the existing complete-presentation reference;
 `recorded_construction` is the inspector's catalogue. `relations` remains empty:
@@ -182,7 +190,7 @@ data was supplied; a failed supplied witness does not prove that another
 witness cannot exist. Speculative construction ideas remain research notes
 with their sources, separate from checked mathematical relations.
 
-Fresh public dihedral-representation and untwisted S3-double construction
+Fresh public dihedral-representation, ordinary S4-representation and untwisted S3-double construction
 records now supply `representation_data`. The existing exporter carries it
 as `construction_group_and_modules`, bound to the original construction
 record and the complete presentation:
@@ -195,6 +203,10 @@ record and the complete presentation:
   eight simple-module labels, basis gradings and every group-action matrix.
   Matrix entries use the existing exact-value codec. Its underlying group has
   order six; the sum of squared simple-module dimensions is 36, not six.
+- Ordinary S4 data gives all 24 permutations, their complete multiplication
+  table and all five simple modules with exact group-action matrices. It has
+  no grading field. The coherent three-fermion construction shares its fusion
+  ring but not this ordinary tensor action, so it supplies no such record.
 
 `recorded_construction_data_binding` checks the retained-byte link only. It is
 not an independent representation/group-identification certificate. The
@@ -207,7 +219,7 @@ as H is rejected despite preserving group laws, grading covariance and squared
 dimensions. These are producer controls, not a new exported certificate.
 The module bases belong to underlying vector spaces, not fusion spaces; in
 particular S3 module C is not orthonormal in its recorded basis. Fresh
-constructions additionally retain `representation_data.fusion_basis`, using
+dihedral and S3-double constructions additionally retain `representation_data.fusion_basis`, using
 the already-computed intertwiners rather than reconstructing the category:
 
 - Every admissible scalar channel, including units, supplies its exact
@@ -238,7 +250,11 @@ The existing self-dual positive-cup profile independently checks all its
 premises and now accepts the fully verified normalized fixed S3 double.
 Original nonorthonormal records retain their original interpretation status.
 No new physical profile, categorical/physical action or microscopic realization
-is introduced by this basis change.
+is introduced.
+The S4 constructor uses projection intertwiners, not this injection convention.
+Its group/module export does not invent a `fusion_basis` or metric by relabeling
+those projections. Complete category verification and scoped identity remain
+unchanged, and this optional S4 delivery has its own receiving obligation.
 
 Reading never regenerates these records with today's constructor. Historical
 absence stays absence; a malformed optional record prevents that enriched
@@ -248,7 +264,8 @@ the [full-chain receiving](../reports/representation-construction-input-receivin
 records group/module acceptance at `78dc9353` and original public results
 through the actual lattice worker. The later
 [fusion-basis delivery](../reports/theory-representation-basis-delivery-2026-09-15.md)
-adds exact splitting and metric candidates, accepted at `fa732519`; scientific
+adds exact splitting and metric candidates, accepted at `fa732519` and published
+in PR #43; scientific
 use remains separate from producer and consumer qualification. No new schema/version, routine native
 execution, model allocation or
 completed-data migration is required for this optional enrichment.

@@ -61,7 +61,7 @@ opposite = Dict(key => conj(value) for (key, value) in braiding)
 presentations = [(labels, "1", multiplicities, fusion, R)
     for R in (braiding, opposite, braiding)]
 batch_events = Any[]
-batch = ScalarIdentity.braided_orbit_batch(presentations;
+batch = ScalarIdentity.scalar_orbit_batch(presentations;
     progress=payload -> push!(batch_events, payload))
 @assert batch[1] == batch[3] == fields
 @assert batch[2] == ScalarIdentity.braided_orbit_fields(
@@ -75,7 +75,7 @@ batch = ScalarIdentity.braided_orbit_batch(presentations;
     e.state == "RETURNED", batch_events) == 3
 @assert [(e.completed, e.total) for e in batch_events
     if e.phase == "OCCURRENCE" && e.state == "RETURNED"] == [(1,3), (2,3), (3,3)]
-@assert ScalarIdentity.braided_orbit_batch(presentations;
+@assert ScalarIdentity.scalar_orbit_batch(presentations;
     progress=_ -> error("broken batch observer")) == batch
 for damage in (:F, :R, :N)
     invalid = copy(presentations)
@@ -84,7 +84,7 @@ for damage in (:F, :R, :N)
     observed = Any[]
     failed = false
     try
-        ScalarIdentity.braided_orbit_batch(invalid;
+        ScalarIdentity.scalar_orbit_batch(invalid;
             progress=event -> push!(observed, event))
     catch
         failed = true
@@ -112,6 +112,36 @@ f_only = ScalarIdentity.fusion_identity(
     labels, "1", multiplicities, fusion, rows;
     progress=payload -> push!(fusion_events, (payload.phase, payload.state)))
 @assert f_only == fields["fusion_semantic_parent"]
+dense_N = Dict((a,b,c) => get(multiplicities, (a,b,c), 0)
+    for a in labels for b in labels for c in labels)
+@assert ScalarIdentity.scalar_orbit_batch([
+    (labels, "1", multiplicities, fusion, braiding),
+    (labels, "1", dense_N, fusion, braiding)]) == [fields, fields]
+@assert ScalarIdentity.scalar_orbit_batch([
+    (labels, "1", multiplicities, fusion, empty(braiding)),
+    (labels, "1", dense_N, fusion, empty(braiding))]; fusion_only=true) == [f_only, f_only]
+@assert length(dense_N) == length(labels)^3 && length(multiplicities) == 4
+f_events = Any[]
+f_presentations = [(labels, "1", multiplicities, fusion, empty(braiding)) for _ in 1:3]
+@assert ScalarIdentity.scalar_orbit_batch(f_presentations; fusion_only=true,
+    progress=event -> push!(f_events, event)) == fill(f_only, 3)
+@assert count(e -> e.phase == "CANONICAL_ORBIT_CONTEXT" && e.state == "STARTED", f_events) == 1
+@assert count(e -> e.phase == "F_CHARACTER_LATTICE" && e.state == "RETURNED", f_events) == 3
+@assert !any(e -> e.phase == "JOINT_CHARACTER_LATTICE", f_events)
+@assert ScalarIdentity.scalar_orbit_batch(f_presentations; fusion_only=true,
+    progress=_ -> error("broken F observer")) == fill(f_only, 3)
+for damage in (:F, :R, :N)
+    invalid = copy(f_presentations)
+    invalid[end] = (labels, "1", damage == :N ? empty(multiplicities) : multiplicities,
+        damage == :F ? empty(fusion) : fusion, damage == :R ? braiding : empty(braiding))
+    failed = false
+    try
+        ScalarIdentity.scalar_orbit_batch(invalid; fusion_only=true)
+    catch
+        failed = true
+    end
+    @assert failed
+end
 @assert fusion_events == [
     (phase, state) for phase in (
         "SCALAR_COORDINATE_UNIVERSE", "CANONICAL_ORBIT_CONTEXT",

@@ -15,12 +15,12 @@ internal identity/equivalence in their owning components.
 The committed files here are point-in-time outputs from earlier bounded
 proposal experiments. Each accepted artifact sits next to its portable
 `agent-run@v1` manifest: task, kind, profile, backend, model, content hashes,
-verdict, and adjudicator. The retired scheduler is not needed to inspect or
-validate those bytes. Mechanical validators remain with the artifacts they
-describe:
-
-- `prototype/lattice_contracts.py` for `lattice_models/`;
-- `prototype/report_contracts.py` for advisory `audits/`.
+verdict, and adjudicator. The retired scheduler is not needed to inspect those
+bytes. `prototype/lattice_contracts.py` still validates `lattice_models/`.
+The advisory audit validator and its old debug reporting consumers are retired;
+their qualified source is recoverable at Git revision `2f4b2097`. Historical
+`audits/` and `ops/` records retain their original bytes and then-current command
+names, not a promise of execution on today's main branch.
 
 The old algorithm-plan validator is retired with the closed scheduler's
 advisory route. Its original example and documenting schema remain unchanged

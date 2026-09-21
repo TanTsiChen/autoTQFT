@@ -1,8 +1,6 @@
 module BasedRingCanonicalSAT
 
 export RelabelingProblem, prepare_problem, admissible, cell_vector,
-       strictly_smaller_clauses, minimizer_completeness_clauses,
-       strictly_smaller_num_vars, minimizer_completeness_num_vars,
        compact_strictly_smaller_clauses,
        compact_minimizer_completeness_clauses,
        compact_strictly_smaller_num_vars,
@@ -34,10 +32,6 @@ rank(problem::RelabelingProblem) = length(problem.labels)
 vector_length(problem::RelabelingProblem) = (rank(problem) - 1)^3
 coefficient(problem::RelabelingProblem, left, right, target) =
     get(problem.coefficients, (left, right, target), BigInt(0))
-strictly_smaller_num_vars(problem::RelabelingProblem) =
-    rank(problem)^2 + 2 * vector_length(problem) + 1
-minimizer_completeness_num_vars(problem::RelabelingProblem) =
-    rank(problem)^2
 
 function permutation_variable(problem::RelabelingProblem, target, source)
     1 <= target <= rank(problem) &&
@@ -166,49 +160,6 @@ function cell_vector(problem::RelabelingProblem, target_to_source)
     ]
 end
 
-function _normalize_clause(literals)
-    seen = Set{Int}()
-    clause = Int[]
-    for literal in literals
-        literal isa Integer && !(literal isa Bool) && literal != 0 ||
-            error("CNF literals must be nonzero exact integers")
-        value = Int(literal)
-        -value in seen && return nothing
-        if !(value in seen)
-            push!(seen, value)
-            push!(clause, value)
-        end
-    end
-    clause
-end
-
-function _source_assignments(
-        problem::RelabelingProblem,
-        targets::NTuple{3,Int})
-    assignments = NTuple{3,Int}[]
-    for first in problem.source_domains[targets[1]],
-            second in problem.source_domains[targets[2]],
-            third in problem.source_domains[targets[3]]
-        sources = (first, second, third)
-        valid = all(
-            (targets[left] == targets[right]) ==
-                (sources[left] == sources[right])
-            for left in 1:3 for right in 1:3)
-        valid && push!(assignments, sources)
-    end
-    assignments
-end
-
-function _negative_assignment(
-        problem::RelabelingProblem,
-        targets::NTuple{3,Int},
-        sources::NTuple{3,Int})
-    Int[
-        -permutation_variable(problem, target, source)
-        for (target, source) in zip(targets, sources)
-    ]
-end
-
 function _permutation_clauses(problem::RelabelingProblem)
     clauses = Vector{Vector{Int}}()
     ring_rank = rank(problem)
@@ -273,82 +224,6 @@ function _candidate(problem::RelabelingProblem, candidate)
         all(value >= 0 for value in values) ||
         error("invalid canonical-cell-vector candidate")
     values
-end
-
-function strictly_smaller_clauses(
-        problem::RelabelingProblem, candidate)
-    candidate = _candidate(problem, candidate)
-    clauses = _permutation_clauses(problem)
-    length_vector = vector_length(problem)
-    prefix_base = rank(problem)^2 + 1
-    prefix(index) = prefix_base + index
-    hit_base = prefix_base + length_vector + 1
-    hit(index) = hit_base + index
-    push!(clauses, [prefix(0)])
-    hits = Int[]
-    index = 0
-    for left in 2:rank(problem),
-            right in 2:rank(problem),
-            target in 2:rank(problem)
-        targets = (left, right, target)
-        value_candidate = candidate[index + 1]
-        push!(hits, hit(index))
-        push!(clauses, [-prefix(index + 1), prefix(index)])
-        push!(clauses, [-hit(index), prefix(index)])
-        for sources in _source_assignments(problem, targets)
-            value = coefficient(problem, sources...)
-            negative = _negative_assignment(problem, targets, sources)
-            clause = if value == value_candidate
-                _normalize_clause([
-                    -prefix(index); negative; prefix(index + 1)])
-            else
-                _normalize_clause([-prefix(index + 1); negative])
-            end
-            clause === nothing || push!(clauses, clause)
-            if value >= value_candidate
-                clause = _normalize_clause([-hit(index); negative])
-                clause === nothing || push!(clauses, clause)
-            end
-        end
-        index += 1
-    end
-    push!(clauses, hits)
-    clauses
-end
-
-function minimizer_completeness_clauses(
-        problem::RelabelingProblem,
-        candidate,
-        listed_mappings)
-    candidate = _candidate(problem, candidate)
-    mappings = [Int.(mapping) for mapping in listed_mappings]
-    mappings == sort!(unique(mappings)) ||
-        error("listed minimizer mappings must be unique canonical order")
-    all(cell_vector(problem, mapping) == candidate
-        for mapping in mappings) ||
-        error("listed mapping does not realize the candidate")
-    clauses = _permutation_clauses(problem)
-    index = 1
-    for left in 2:rank(problem),
-            right in 2:rank(problem),
-            target in 2:rank(problem)
-        targets = (left, right, target)
-        for sources in _source_assignments(problem, targets)
-            coefficient(problem, sources...) == candidate[index] &&
-                continue
-            clause = _normalize_clause(
-                _negative_assignment(problem, targets, sources))
-            clause === nothing || push!(clauses, clause)
-        end
-        index += 1
-    end
-    for mapping in mappings
-        push!(clauses, Int[
-            -permutation_variable(problem, target, source)
-            for (target, source) in enumerate(mapping)
-        ])
-    end
-    clauses
 end
 
 """Shared exact bit circuit for the relabeled non-unit fusion tensor.

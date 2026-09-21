@@ -106,10 +106,6 @@ function parent_pair(candidate_path, reference_path)
             "scientific-verification-receipt@v1-candidate",
             collect(codeunits("receipt-b"))),
     ]
-    family = artifact_reference(
-        "matrix-frozen-parent-family",
-        "scientific-frozen-parent-family@v1-candidate",
-        collect(codeunits("family")))
     members = Any[
         Dict{String,Any}(
             "subject" => subject,
@@ -123,13 +119,12 @@ function parent_pair(candidate_path, reference_path)
     body = Dict{String,Any}(
         "authority" =>
             "frozen_proved_parent_pair_no_equivalence_verdict_no_quotient_no_writer",
-        "frozen_parent_family" => family,
         "categorical_profile" => "fusion_category",
         "member_proposition_profile" =>
             "fusion-category-validity@v1",
         "members" => members,
         "pair_semantics" =>
-            "one_unordered_pair_from_one_supplied_frozen_parent_family",
+            "one_unordered_pair_of_proved_presentations",
         "scientific_verdict" => "NONE",
         "solution_family_exhaustion_authority" => false,
         "exact_equivalence_authority" => false,

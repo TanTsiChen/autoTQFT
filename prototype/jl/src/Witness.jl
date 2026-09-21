@@ -171,38 +171,35 @@ function _coeff_field_doc(K, conductor, field_descriptor)
         field_descriptor
 end
 
-_pq(s::AbstractString) = (p = split(s, "/"); parse(BigInt, p[1]) // parse(BigInt, p[2]))
+function _pq(s::AbstractString)
+    p = split(s, "/")
+    length(p) == 2 || throw(ArgumentError("invalid rational coefficient"))
+    n, d = parse.(BigInt, p)
+    iszero(d) && throw(ArgumentError("zero rational denominator"))
+    n // d
+end
+
+"Dense witness exponents are polynomial unless an elimination trace explicitly allows Laurent terms."
+function _parse_exponents(raw, nv::Int; laurent::Bool = false)
+    raw isa AbstractVector && length(raw) == nv &&
+        all(k -> k isa Integer && !(k isa Bool) && (laurent || k >= 0), raw) ||
+        throw(ArgumentError("invalid witness polynomial exponents"))
+    Int.(raw)
+end
 
 "deserialize one polynomial; `K === nothing` reads QQ coefficients, else power-basis vectors of K."
 function parse_poly(v, nv::Int, K)
     if K === nothing
         d = Dict{Vector{Int},Rational{BigInt}}()
-        for t in v; d[Int.(t[2])] = _pq(t[1]); end
+        for t in v; d[_parse_exponents(t[2], nv)] = _pq(t[1]); end
         return SPoly{Rational{BigInt}}(nv, d)
     end
     z = Nemo.gen(K)
     d = Dict{Vector{Int},typeof(zero(K))}()
     for t in v
-        d[Int.(t[2])] = sum(K(_pq(t[1][i])) * z^(i - 1) for i in 1:length(t[1]); init = zero(K))
+        d[_parse_exponents(t[2], nv)] = sum(K(_pq(t[1][i])) * z^(i - 1) for i in 1:length(t[1]); init = zero(K))
     end
     SPoly{typeof(zero(K))}(nv, d)
-end
-
-function parse_trace_poly(v, nv::Int)
-    d = Dict{Vector{Int},Rational{BigInt}}()
-    for t in v
-        e = zeros(Int, nv)
-        seen = Set{Int}()
-        for pair in t[2]
-            i, k = Int(pair[1]), Int(pair[2])
-            (1 <= i <= nv && k != 0 && !(i in seen)) ||
-                error("invalid sparse trace monomial")
-            e[i] = k
-            push!(seen, i)
-        end
-        d[e] = _pq(t[1])
-    end
-    SPoly{Rational{BigInt}}(nv, d)
 end
 
 # ---- emitters (Singular side) ----
@@ -365,174 +362,137 @@ function _membership_power(
     nothing
 end
 
-"""Find an exact one-generator monomial membership identity `b^s = q*g_i`.
-
-This is a linear scan over generator supports and does not invoke a Groebner
-engine.  It is especially important after Laurent presolve: cleared generators
-can contain large monomial factors in variables already known to be units, so a
-localized contradiction may be a single exact divisibility check even when a
-degree-bounded standard-basis heuristic misses it.
-"""
-function _direct_monomial_membership(
-        R, gens, b, smax::Int; indices = eachindex(gens),
-        required_power = nothing)
-    smax >= 0 || error("monomial membership exponent bound must be nonnegative")
-    required_power === nothing ||
-        (0 <= required_power <= smax) ||
-        error("required monomial membership power is outside the declared range")
-    bindices = collect(Int, indices)
-    all(i -> i in eachindex(gens), bindices) ||
-        error("monomial membership generator index is out of range")
-    bevs = collect(Singular.exponent_vectors(b))
-    length(bevs) == 1 || return nothing
-    be = bevs[1]
-    proposals = Tuple{Int,Int}[]
-    for i in bindices
-        evs = collect(Singular.exponent_vectors(gens[i]))
-        length(evs) == 1 || continue
-        ge = evs[1]
-        minimum_s = 0
-        possible = true
-        for j in eachindex(ge)
-            ge[j] == 0 && continue
-            if be[j] == 0
-                possible = false
-                break
-            end
-            minimum_s = max(minimum_s, cld(Int(ge[j]), Int(be[j])))
-        end
-        possible || continue
-        s = required_power === nothing ? minimum_s : Int(required_power)
-        minimum_s <= s <= smax || continue
-        push!(proposals, (s, i))
-    end
-    sort!(proposals)
-    for (s, i) in proposals
-        p = b^s
-        divisible, quotient = Singular.divides(p, gens[i])
-        divisible || continue
-        quotient * gens[i] == p ||
-            error("Singular returned an invalid exact monomial quotient")
-        return (s = s, indices = [i],
-                cofactors = [(i, quotient)])
-    end
-    nothing
-end
-
 function _singular_term(R, exponent, coefficient)
     builder = Singular.MPolyBuildCtx(R)
     Singular.push_term!(builder, coefficient, exponent)
     Singular.finish(builder)
 end
 
-"""Find a two-generator contradiction after localizing at a monomial `b`.
+"""Propose a direct membership identity from ordinary monomial supports.
 
-The recognized exact pattern is
-
-    g = u*x,                 f = t + x*h,
-
-where `u` and `t` are monomials in variables inverted by `b`.  For a
-sufficiently large `s`, polynomial divisibility constructs
-
-    b^s = A*f - B*g
-
-directly.  No radical inference is trusted here: the returned cofactors are
-accepted only after the polynomial identity is checked exactly.
+`supports[i]` lists the nonzero terms of generator i as sparse (variable,
+exponent) pairs; `bubble` gives the positive exponents of one monomial b.
+One generator may divide b^s. Otherwise recognize g=u*x, f=t+x*h, where
+u and t are supported on the units of b and x occurs linearly in g.
+The least power follows from s*beta >= tau and
+s*beta >= tau + gamma - exponent(h*x), coordinate by coordinate.
+This replaces both a sparse Boolean recognizer and a separate CAS power
+ladder. Coefficients are deliberately absent: exact division and complete
+identity replay, not this proposal, authorize a witness.
 """
-function _direct_localized_pair_membership(
-        R, gens, b, smax::Int; indices = eachindex(gens),
+function direct_membership_support(
+        supports, bubble, smax::Int; indices = keys(supports),
         required_power = nothing)
-    smax >= 0 || error("localized-pair exponent bound must be nonnegative")
+    smax >= 0 || error("direct membership exponent bound must be nonnegative")
     required_power === nothing ||
         (0 <= required_power <= smax) ||
-        error("required localized-pair power is outside the declared range")
-    selected = collect(Int, indices)
-    all(i -> i in eachindex(gens), selected) ||
-        error("localized-pair generator index is out of range")
-    bevs = collect(Singular.exponent_vectors(b))
-    length(bevs) == 1 || return nothing
-    be = bevs[1]
-    unit_variable = BitVector(e > 0 for e in be)
-    any(unit_variable) || return nothing
-
-    # A monomial u*x with exactly one nonlocalized variable, occurring linearly,
-    # is an exact localized pivot for x.
-    pivots = Dict{Int,Vector{Int}}()
-    exponent_cache = Dict{Int,Vector{Vector{Int}}}()
-    coefficient_cache = Dict{Int,Vector{Any}}()
+        error("required direct membership power is outside the declared range")
+    all(>(0), values(bubble)) || error("bubble support must have positive exponents")
+    selected = unique(collect(Int, indices))
+    all(i -> haskey(supports, i), selected) ||
+        error("direct membership generator index is out of range")
+    # Laurent terms cannot establish an ordinary polynomial membership identity.
+    filter!(i -> all(e >= 0 for m in supports[i] for (_, e) in m), selected)
+    unit_term(m) = all(e == 0 || haskey(bubble, v) for (v, e) in m)
+    power(m, v) = sum((e for (j, e) in m if j == v); init = 0)
+    unit_power(m) = maximum((cld(e, bubble[v]) for (v, e) in m if e > 0); init = 0)
+    proposed_power(s) = required_power === nothing ? s : Int(required_power)
+    best = nothing
+    best_key = nothing
     for i in selected
-        evs = [Vector{Int}(ev) for ev in Singular.exponent_vectors(gens[i])]
-        exponent_cache[i] = evs
-        coefficient_cache[i] =
-            Any[c for c in Singular.coefficients(gens[i])]
-        length(evs) == 1 || continue
-        outside = [j for j in eachindex(evs[1])
-                   if evs[1][j] > 0 && !unit_variable[j]]
+        length(supports[i]) == 1 || continue
+        m = only(supports[i])
+        unit_term(m) || continue
+        minimum_s = unit_power(m)
+        s = proposed_power(minimum_s)
+        minimum_s <= s <= smax || continue
+        key = (s, i)
+        if best_key === nothing || key < best_key
+            best_key = key
+            best = (s = s, indices = [i], method = "direct_monomial",
+                    polynomial = i, pivot = nothing, unit_term = 1)
+        end
+    end
+    best === nothing || return best
+    isempty(bubble) && return nothing
+    pivots = Dict{Int,Vector{Int}}()
+    for i in selected
+        length(supports[i]) == 1 || continue
+        outside = [(v, e) for (v, e) in only(supports[i])
+                   if e > 0 && !haskey(bubble, v)]
         length(outside) == 1 || continue
-        v = only(outside)
-        evs[1][v] == 1 || continue
+        v, e = only(outside)
+        e == 1 || continue
         push!(get!(pivots, v, Int[]), i)
     end
     isempty(pivots) && return nothing
-
-    candidates = Tuple{Int,Int,Int,Int}[]
-    unit_term_index = Dict{Int,Int}()
-    for i in selected
-        evs = exponent_cache[i]
-        length(evs) >= 2 || continue
-        unit_terms = [k for k in eachindex(evs)
-                      if all(evs[k][j] == 0 || unit_variable[j]
-                             for j in eachindex(evs[k]))]
+    for fi in selected
+        terms = supports[fi]
+        length(terms) >= 2 || continue
+        unit_terms = findall(unit_term, terms)
         length(unit_terms) == 1 || continue
         k0 = only(unit_terms)
-        others = [k for k in eachindex(evs) if k != k0]
-        common = Set(j for j in eachindex(evs[first(others)])
-                     if evs[first(others)][j] > 0 && !unit_variable[j])
-        for k in Iterators.drop(others, 1)
-            intersect!(common, Set(j for j in eachindex(evs[k])
-                                   if evs[k][j] > 0 && !unit_variable[j]))
-        end
-        for v in sort!(collect(common))
+        residuals = [terms[k] for k in eachindex(terms) if k != k0]
+        t = terms[k0]
+        for (v, e) in first(residuals)
+            e > 0 && !haskey(bubble, v) || continue
             haskey(pivots, v) || continue
-            for pivot in pivots[v]
-                push!(candidates, (length(evs), i, pivot, v))
-                unit_term_index[i] = k0
+            all(m -> power(m, v) >= 1, residuals) || continue
+            for gi in pivots[v]
+                minimum_s = unit_power(t)
+                for (j, gamma) in only(supports[gi])
+                    haskey(bubble, j) || continue
+                    for m in residuals
+                        minimum_s = max(minimum_s,
+                            cld(power(t, j) + gamma - power(m, j), bubble[j]))
+                    end
+                end
+                s = proposed_power(minimum_s)
+                minimum_s <= s <= smax || continue
+                key = (s, length(terms), min(fi, gi), max(fi, gi))
+                if best_key === nothing || key < best_key
+                    best_key = key
+                    best = (s = s, indices = sort!([fi, gi]),
+                            method = "direct_localized_pair",
+                            polynomial = fi, pivot = gi, unit_term = k0)
+                end
             end
-        end
-    end
-    sort!(unique!(candidates))
-    powers = required_power === nothing ?
-             collect(0:smax) : [Int(required_power)]
-    power_cache = Dict(s => b^s for s in powers)
-    best = nothing
-    best_key = nothing
-    for (_, fi, gi, _) in candidates
-        k0 = unit_term_index[fi]
-        t = _singular_term(
-            R, exponent_cache[fi][k0], coefficient_cache[fi][k0])
-        residual = gens[fi] - t
-        for s in powers
-            best_key === nothing || s <= best_key[1] || break
-            p = power_cache[s]
-            divides_t, A = Singular.divides(p, t)
-            divides_t || continue
-            divides_g, B = Singular.divides(A * residual, gens[gi])
-            divides_g || continue
-            row = [(fi, A), (gi, -B)]
-            sum((c * gens[i] for (i, c) in row); init = zero(R)) == p ||
-                error("localized-pair cofactor identity failed")
-            cofactor_terms =
-                sum(length(Singular.coefficients(c)) for (_, c) in row)
-            key = (s, cofactor_terms, min(fi, gi), max(fi, gi))
-            if best_key === nothing || key < best_key
-                best_key = key
-                best = (s = s, indices = sort!([fi, gi]),
-                        cofactors = row)
-            end
-            break
         end
     end
     best
+end
+
+"""Extract exact coefficients for the shared support proposal, then check its identity."""
+function _direct_membership(R, gens, b, smax::Int;
+                            indices = eachindex(gens), required_power = nothing)
+    selected = unique(collect(Int, indices))
+    all(i -> i in eachindex(gens), selected) ||
+        error("direct membership generator index is out of range")
+    bevs = collect(Singular.exponent_vectors(b))
+    length(bevs) == 1 || return nothing
+    supports = Dict(i => [[(v, Int(e)) for (v, e) in enumerate(ev) if e != 0]
+                         for ev in Singular.exponent_vectors(gens[i])] for i in selected)
+    bubble = Dict(v => Int(e) for (v, e) in enumerate(only(bevs)) if e > 0)
+    candidate = direct_membership_support(supports, bubble, smax;
+        indices = selected, required_power = required_power)
+    candidate === nothing && return nothing
+    fi, gi = candidate.polynomial, candidate.pivot
+    p = b^candidate.s
+    t = gi === nothing ? gens[fi] : _singular_term(R,
+        collect(Singular.exponent_vectors(gens[fi]))[candidate.unit_term],
+        collect(Singular.coefficients(gens[fi]))[candidate.unit_term])
+    divisible, A = Singular.divides(p, t)
+    divisible || error("direct support target is not divisible by its unit term")
+    row = [(fi, A)]
+    if gi !== nothing
+        divisible, B = Singular.divides(A * (gens[fi] - t), gens[gi])
+        divisible || error("direct support residual is not divisible by its pivot")
+        push!(row, (gi, -B))
+    end
+    sum((c * gens[i] for (i, c) in row); init = zero(R)) == p ||
+        error("direct membership cofactor identity failed")
+    (s = candidate.s, indices = candidate.indices,
+     method = candidate.method, cofactors = row)
 end
 
 function _bounded_gb(I, degBound, engine::String; progress = nothing)
@@ -566,7 +526,7 @@ Base.showerror(io::IO, err::ExactProbeBudgetExceeded) =
     print(io, "isolated exact proposer exceeded its ", err.seconds,
           " second operational budget")
 
-const _BOUNDED_WATCHDOG_READY = Ref(false)
+const _MEMBERSHIP_WATCHDOG_READY = Ref(false)
 const _SIGKILL = 9
 
 function _pid_exists(pid::Int)
@@ -666,10 +626,10 @@ The library watchdog forks a second Singular process.  A killed Groebner
 proposal therefore cannot poison the parent kernel, which remains available
 for the required exact fallback.
 """
-function _ensure_bounded_watchdog!()
-    _BOUNDED_WATCHDOG_READY[] && return
+function _ensure_membership_watchdog!()
+    _MEMBERSHIP_WATCHDOG_READY[] && return
     Singular.libSingular.call_interpreter(raw"""
-proc autotqft_bounded_probe_v1(ideal I, poly b, int smax, int db, string engine)
+proc autotqft_membership_probe_v1(ideal I, poly b, int smax, int db, string engine)
 {
   int olddb=degBound;
   degBound=db;
@@ -685,147 +645,55 @@ proc autotqft_bounded_probe_v1(ideal I, poly b, int smax, int db, string engine)
   }
   return(-1);
 }
-proc autotqft_unit_ideal_probe_v1(ideal I, string engine)
-{
-  ideal G;
-  if (engine=="std") { G=std(I); }
-  else { G=slimgb(I); }
-  if (reduce(1,G)==0) { return(1); }
-  return(0);
-}
-proc autotqft_exact_membership_probe_v1(ideal I, poly b, int smax, string engine)
-{
-  ideal G;
-  if (engine=="std") { G=std(I); }
-  else { G=slimgb(I); }
-  poly p=1;
-  for (int s=0; s<=smax; s++)
-  {
-    if (reduce(p,G)==0) { return(s); }
-    p=p*b;
-  }
-  return(-1);
-}
+
 """)
-    _BOUNDED_WATCHDOG_READY[] = true
+    _MEMBERSHIP_WATCHDOG_READY[] = true
 end
 
-"""Run one exact membership proposal in a killable Singular child process."""
-function _bounded_membership_probe_isolated(
-        R, selected, b, smax, degBound, engine, timeout_seconds::Int)
-    timeout_seconds > 0 ||
-        throw(BoundedProbeBudgetExceeded(timeout_seconds))
+"""Propose the first `s` in `0:smax` with `b^s` in the selected ideal.
+
+All modes share one isolated Singular call and child cleanup. A supplied
+`degree_bound` selects a degree-bounded proposal; `nothing` selects an exact
+standard basis. Unit-ideal probing is the case `b=1, smax=0`. Every hit still
+requires an exact cofactor certificate and independent replay. A miss concerns
+only this proposer and a timeout is operational, never a scientific negative.
+"""
+function isolated_membership_probe(
+        R, selected, b, smax::Int, engine, timeout_seconds::Int;
+        degree_bound::Union{Nothing,Int} = nothing)
+    budget_error = degree_bound === nothing ?
+        ExactProbeBudgetExceeded : BoundedProbeBudgetExceeded
+    timeout_seconds > 0 || throw(budget_error(timeout_seconds))
+    smax >= 0 || error("isolated membership exponent bound must be nonnegative")
+    (degree_bound === nothing || degree_bound >= 0) ||
+        error("isolated membership degree bound must be nonnegative")
     isempty(selected) &&
-        error("isolated bounded probe requires at least one generator")
+        error("isolated membership probe requires at least one generator")
     engine in ("std", "slimgb") ||
-        error("unsupported bounded Groebner engine")
-    _ensure_bounded_watchdog!()
+        error("unsupported isolated membership Groebner engine")
+    _ensure_membership_watchdog!()
     ideal_expr =
         "ideal(" *
         join((_watchdog_poly_expr(g) for g in selected), ",") *
         ")"
     command =
-        "autotqft_bounded_probe_v1(" * ideal_expr * ",(" *
+        "autotqft_membership_probe_v1(" * ideal_expr * ",(" *
         _watchdog_poly_expr(b) * ")," * string(smax) * "," *
-        string(degBound) *
+        string(degree_bound === nothing ? 0 : degree_bound) *
         ",\"" * engine * "\")"
     before = Set(keys(_direct_child_states()))
     result = try
-        Singular.LibGeneral.watchdog(
-            R, timeout_seconds, command)
+        Singular.LibGeneral.watchdog(R, timeout_seconds, command)
     finally
         _cleanup_watchdog_children(before)
     end
-    result == "Killed" &&
-        throw(BoundedProbeBudgetExceeded(timeout_seconds))
+    result == "Killed" && throw(budget_error(timeout_seconds))
     result isa Integer ||
-        error("isolated bounded probe returned an unsupported result")
+        error("isolated membership probe returned an unsupported result")
     value = Int(result)
     value == -1 && return nothing
     0 <= value <= smax ||
-        error("isolated bounded probe returned an invalid exponent")
-    value
-end
-
-"""Run an unbounded exact unit-ideal proposal in a killable Singular child.
-
-A `true` result is still only a proposal: the caller must extract an exact
-cofactor identity against the original generators and independently replay it.
-A `false` result concerns only the selected subideal and cannot support a
-scientific negative.  Timeout is purely operational.
-"""
-function _unit_ideal_probe_isolated(
-        R, selected, engine, timeout_seconds::Int)
-    timeout_seconds > 0 ||
-        throw(ExactProbeBudgetExceeded(timeout_seconds))
-    isempty(selected) &&
-        error("isolated exact proposer requires at least one generator")
-    engine in ("std", "slimgb") ||
-        error("unsupported exact proposer Groebner engine")
-    _ensure_bounded_watchdog!()
-    ideal_expr =
-        "ideal(" *
-        join((_watchdog_poly_expr(g) for g in selected), ",") *
-        ")"
-    command =
-        "autotqft_unit_ideal_probe_v1(" * ideal_expr *
-        ",\"" * engine * "\")"
-    before = Set(keys(_direct_child_states()))
-    result = try
-        Singular.LibGeneral.watchdog(
-            R, timeout_seconds, command)
-    finally
-        _cleanup_watchdog_children(before)
-    end
-    result == "Killed" &&
-        throw(ExactProbeBudgetExceeded(timeout_seconds))
-    result isa Integer ||
-        error("isolated exact proposer returned an unsupported result")
-    Int(result) in (0, 1) ||
-        error("isolated exact proposer returned an invalid result")
-    Int(result) == 1
-end
-
-"""Run unbounded exact localized-membership discovery in a killable child.
-
-The exponent limit only bounds this proposer.  A miss or timeout has no
-scientific meaning and must fall through to a complete route.
-"""
-function _exact_membership_probe_isolated(
-        R, selected, b, smax::Int, engine,
-        timeout_seconds::Int)
-    timeout_seconds > 0 ||
-        throw(ExactProbeBudgetExceeded(timeout_seconds))
-    smax >= 0 ||
-        error("isolated exact proposer exponent bound must be nonnegative")
-    isempty(selected) &&
-        error("isolated exact proposer requires at least one generator")
-    engine in ("std", "slimgb") ||
-        error("unsupported exact proposer Groebner engine")
-    _ensure_bounded_watchdog!()
-    ideal_expr =
-        "ideal(" *
-        join((_watchdog_poly_expr(g) for g in selected), ",") *
-        ")"
-    command =
-        "autotqft_exact_membership_probe_v1(" * ideal_expr *
-        ",(" * _watchdog_poly_expr(b) * ")," * string(smax) *
-        ",\"" * engine * "\")"
-    before = Set(keys(_direct_child_states()))
-    result = try
-        Singular.LibGeneral.watchdog(
-            R, timeout_seconds, command)
-    finally
-        _cleanup_watchdog_children(before)
-    end
-    result == "Killed" &&
-        throw(ExactProbeBudgetExceeded(timeout_seconds))
-    result isa Integer ||
-        error("isolated exact proposer returned an unsupported result")
-    value = Int(result)
-    value == -1 && return nothing
-    0 <= value <= smax ||
-        error("isolated exact proposer returned an invalid exponent")
+        error("isolated membership probe returned an invalid exponent")
     value
 end
 
@@ -838,8 +706,8 @@ function _bounded_membership_probe_with_deadline(
             progress = progress)
     remaining = ceil(Int, deadline - time())
     remaining > 0 || throw(BoundedProbeBudgetExceeded(0))
-    _bounded_membership_probe_isolated(
-        R, selected, b, smax, degBound, engine, remaining)
+    isolated_membership_probe(
+        R, selected, b, smax, engine, remaining; degree_bound = degBound)
 end
 
 """Run one untracked membership probe and release its Singular-owned working set immediately."""
@@ -1667,25 +1535,14 @@ function bounded_membership_candidate(R, gens; bub = nothing, smax::Int = 16,
     end
     direct_scope = search_strategy == "priority_only" ?
                    sort!(unique(core_priority)) : collect(eachindex(gens))
-    direct = _direct_monomial_membership(
+    direct = _direct_membership(
         R, gens, b, smax; indices = direct_scope)
     if direct !== nothing
         db = first(degree_bounds)
         _emit_progress(
-            progress, "done_direct_monomial", db, 1, direct.s, 0.0)
+            progress, "done_" * direct.method, db, length(direct.indices), direct.s, 0.0)
         return result(
-            db, direct.s, direct.indices; method = "direct_monomial")
-    end
-    direct_pair = _direct_localized_pair_membership(
-        R, gens, b, smax; indices = direct_scope)
-    if direct_pair !== nothing
-        db = first(degree_bounds)
-        _emit_progress(
-            progress, "done_direct_localized_pair", db, 2,
-            direct_pair.s, 0.0)
-        return result(
-            db, direct_pair.s, direct_pair.indices;
-            method = "direct_localized_pair")
+            db, direct.s, direct.indices; method = direct.method)
     end
     direct_only && return nothing
     if search_strategy == "priority_only"
@@ -1835,16 +1692,9 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
             error("exact generator core is empty or out of range")
         idx
     end
-    direct = _direct_monomial_membership(
+    direct = _direct_membership(
         R, gens, b, effective_smax; indices = declared_core,
         required_power = exact_power)
-    direct_strategy = "direct_monomial_division"
-    if direct === nothing
-        direct = _direct_localized_pair_membership(
-            R, gens, b, effective_smax; indices = declared_core,
-            required_power = exact_power)
-        direct_strategy = "direct_localized_pair_identity"
-    end
     active = collect(eachindex(gens))
     core_context = nothing
     if direct !== nothing
@@ -1853,7 +1703,8 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
         p = b^s
         row = direct.cofactors
         core_context = Dict{String,Any}(
-            "strategy" => direct_strategy,
+            "strategy" => direct.method == "direct_monomial" ?
+                "direct_monomial_division" : "direct_localized_pair_identity",
             "threshold" => generator_core_threshold,
             "discovery_gb" => "none",
             "lift_strategy" => "direct_exact_division",
@@ -1869,13 +1720,25 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
             active = exact_core === nothing ?
                 collect(eachindex(gens)) : declared_core
             full_I = Singular.Ideal(R, gens[active])
-            G = Solve._c4_observed_std(full_I, core_progress)
-            Tm = nothing
+            # A supplied power is a proposal, not a membership proof. Lift it
+            # directly, then check the full cofactor identity below. Computing
+            # a separate discovery basis cannot strengthen that identity and
+            # was unused when the target power was already known. For b=1,
+            # every power is the same target, so no exponent search is needed.
+            discover_power = exact_power === nothing && !isone(b)
+            s = if discover_power
+                G = Solve._c4_observed_std(full_I, core_progress)
+                _membership_power(
+                    R, b, G, smax; progress = core_progress,
+                    selected = length(active))
+            else
+                exact_power === nothing ? 0 : Int(exact_power)
+            end
             core_context = Dict{String,Any}(
                 "strategy" => exact_core === nothing ?
                     "full_unbounded" : "exact_candidate_core",
                 "threshold" => generator_core_threshold,
-                "discovery_gb" => "std",
+                "discovery_gb" => discover_power ? "std" : "none",
                 "lift_strategy" => "unbounded_exact_lift",
                 "priority" => length(core_priority),
                 "selected" => length(active),
@@ -1908,6 +1771,7 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
                 tracked_basis_route_threshold =
                     generator_core_threshold,
                 progress = core_progress)
+            s = bounded_lift.s
             core_context = Dict{String,Any}(
                 "strategy" => exact_core !== nothing ? "exact_candidate_core" :
                               length(gens) <= generator_core_threshold ?
@@ -1944,22 +1808,17 @@ function emit_empty(path, R, gens; bub = nothing, smax::Int = 16, system::String
                     normalization.localization_power
             end
         end
-        s = if degBound === nothing
-            exact_power === nothing ?
-                _membership_power(
-                    R, b, G, smax;
-                    progress = core_progress,
-                    degBound = degBound,
-                    selected = length(active)) :
-                Int(exact_power)
-        else
-            bounded_lift.s
-        end
         s === nothing &&
             error("no s <= $smax with bub^s in the ideal (claim not witnessable)")
         p = b^s
         row = if degBound === nothing
-            lifted = _lift_rows(full_I, Singular.Ideal(R, [p]))[1]
+            lift_started = time()
+            lift_progress = core_progress === nothing ? nothing :
+                (event, _args...; _details...) -> _emit_progress(
+                    core_progress, event, nothing, length(active), s,
+                    time() - lift_started)
+            lifted = _lift_rows(
+                full_I, Singular.Ideal(R, [p]); progress = lift_progress)[1]
             [(active[i], c) for (i, c) in enumerate(lifted) if !iszero(c)]
         else
             combined = bounded_lift.row
@@ -2346,7 +2205,7 @@ function toric_global_membership_candidate(
     end
     if hit === nothing && exact_stage_budget_seconds > 0
         exact_s = try
-            _exact_membership_probe_isolated(
+            isolated_membership_probe(
                 system.ring, system.generators,
                 system.bubble, smax, gb_engine,
                 exact_stage_budget_seconds)
@@ -2437,7 +2296,7 @@ function toric_branch_membership_candidates(
         end
         if hit === nothing && exact_stage_budget_seconds > 0
             exact_s = try
-                _exact_membership_probe_isolated(
+                isolated_membership_probe(
                     system.ring, system.generators,
                     system.bubble, smax, gb_engine,
                     exact_stage_budget_seconds)
@@ -3456,15 +3315,23 @@ implementation are not used.
 """
 function _trace_form_rank(
         G::Vector{SPoly{T}}, ord::Symbol;
-        progress = nothing) where {T}
+        progress = nothing, expected_count = nothing) where {T}
     _trace_form_progress(
         progress, "trace_form_standard_monomials_start",
         0, length(G), 0;
         generator_count = length(G))
-    basis = standard_monomials(G, ord)
+    expected = expected_count === nothing ? standard_monomial_count(G, ord;
+        progress = visited -> Solve._c4_emit_progress(
+            progress, "trace_form_count_progress", visited, length(G), 0, 0;
+            visited_states = visited)) : expected_count
+    expected === nothing && return nothing
+    basis = standard_monomials(G, ord; progress = completed -> Solve._c4_emit_progress(
+        progress, "trace_form_standard_monomials_progress", completed,
+        expected, completed, max(expected - completed, 0);
+        completed_count = completed, unit_count = expected))
     basis === nothing && return nothing
     d = length(basis)
-    standard_monomial_count(G, ord) == d || return nothing
+    expected == d || return nothing
     _trace_form_progress(
         progress, "trace_form_standard_monomials_returned",
         length(G), length(G), d;
@@ -3685,18 +3552,26 @@ function _replay(doc, gens_sp::Vector{SPoly{T}}, K;
     _emit_progress(progress, checks["buchberger"] ? "buchberger_returned" : "buchberger_failed", (total = length(G),))
     checks["buchberger"] || return out(false)
     _emit_progress(progress, "standard_monomials_start", (total = length(G),))
-    smc = standard_monomial_count(G, ord)                  # 4. the claim, combinatorially
+    smc = standard_monomial_count(G, ord; progress = visited ->
+        _emit_progress(progress, "standard_monomials_progress", (visited_states = visited,)))
     _emit_progress(progress, "standard_monomials_returned", (count = smc,))
     checks["standard_monomials"] = smc
-    checks["claim_vdim"] =
-        smc !== nothing && smc == Int(claim["vdim"])
+    claimed_vdim = get(claim, "vdim", nothing)
+    checks["claim_vdim"] = smc !== nothing &&
+        claimed_vdim isa Integer && !(claimed_vdim isa Bool) && smc == claimed_vdim
     checks["claim_vdim"] || return out(false)
     if haskey(claim, "distinct_points")
         checks["binding_point_count_method"] =
             get(claim, "point_count_method", nothing) ==
             "trace_form_rank_char0"
         checks["binding_point_count_method"] || return out(false)
-        trace_rank = _trace_form_rank(G, ord; progress = progress)
+        # Trace-form arithmetic also serves the emitter's five-coordinate
+        # progress interface. Keep the public witness replay's (event, details)
+        # callback while forwarding its complete finite-loop counts.
+        trace_progress = progress === nothing ? nothing :
+            (event, _coordinates...; details...) ->
+                _emit_progress(progress, event, (; details...))
+        trace_rank = _trace_form_rank(G, ord; progress = trace_progress, expected_count = smc)
         checks["trace_form_rank"] = trace_rank
         claimed = claim["distinct_points"]
         checks["claim_distinct_points"] =
@@ -3848,7 +3723,7 @@ end
 
 function _parse_ltrace_poly(v, nv::Int, encoding::String)
     if encoding == "dense_exponents@v1"
-        return _sp_to_lpoly(parse_poly(v, nv, nothing))
+        return _parse_lpoly_dense(v, nv; laurent = true)
     end
     d = Dict{LMono,Rational{BigInt}}()
     for t in v
@@ -3856,6 +3731,8 @@ function _parse_ltrace_poly(v, nv::Int, encoding::String)
         seen = Set{Int}()
         last_i = 0
         for pair in t[2]
+            all(x -> x isa Integer && !(x isa Bool), pair) && length(pair) == 2 ||
+                throw(ArgumentError("invalid sparse trace exponent pair"))
             i, k = Int(pair[1]), Int(pair[2])
             (1 <= i <= nv && k != 0 && !(i in seen) && i > last_i) ||
                 error("invalid sparse trace monomial")
@@ -3894,11 +3771,10 @@ function gens_sha(gens_sp::Vector{LPoly{T}}; encoding = "sparse_stream@v1") wher
     SHA.bytes2hex(SHA.digest!(ctx))
 end
 
-function _parse_lpoly_dense(v, nv::Int)
+function _parse_lpoly_dense(v, nv::Int; laurent::Bool = false)
     d = Dict{LMono,Rational{BigInt}}()
     for t in v
-        e = Int.(t[2])
-        length(e) == nv || error("witness polynomial exponent length mismatch")
+        e = _parse_exponents(t[2], nv; laurent = laurent)
         d[[(i, k) for (i, k) in enumerate(e) if k != 0]] = _pq(t[1])
     end
     LPoly{Rational{BigInt}}(nv, _lnorm!(d))
@@ -3952,101 +3828,6 @@ function _replay_empty_laurent(doc, gens::Vector{LPoly{Rational{BigInt}}};
     out(checks["cofactor_identity_bub_s"])
 end
 
-_spterm(nv::Int, e::Vector{Int}, c::T) where {T} =
-    iszero(c) ? spzero(T, nv) : SPoly{T}(nv, Dict{Vector{Int},T}(copy(e) => c))
-
-function _lpow(p::SPoly{T}, n::Int) where {T}
-    n >= 0 || error("negative polynomial power in localized trace replay")
-    out = spconst(p.nv, one(T))
-    base = p
-    k = n
-    while k > 0
-        isodd(k) && (out *= base)
-        k >>= 1
-        k > 0 && (base *= base)
-    end
-    out
-end
-
-"""All mathematically admissible expressions `x_i = q` exposed by one current generator under
-the presolve rules.  Engineering guards and greedy order are deliberately absent: replay
-checks the exact transformation, not the proposal strategy."""
-function _trace_candidates(p::SPoly{T}, i::Int, units::Set{Int}) where {T}
-    ts = collect(p.terms)
-    out = SPoly{T}[]
-    # Rule 0: c*x_i*u = 0, with u supported only on independently known
-    # units, gives x_i = 0 in the localization.  A power of x_i or a second
-    # nonunit factor is not an admissible trace step.
-    if length(ts) == 1
-        e, _ = only(ts)
-        if e[i] == 1 &&
-           all(v == i || e[v] == 0 || v in units for v in eachindex(e))
-            push!(out, spzero(T, p.nv))
-        end
-    end
-    # Rule 1: c*x_i + rest = 0, with x_i absent from rest.
-    for (j, (e, c)) in enumerate(ts)
-        (e[i] == 1 && count(!iszero, e) == 1) || continue
-        all(k == j || ts[k][1][i] == 0 for k in eachindex(ts)) || continue
-        rest = spzero(T, p.nv)
-        for (k, (er, cr)) in enumerate(ts)
-            k == j || (rest += _spterm(p.nv, er, cr))
-        end
-        push!(out, spconst(p.nv, -inv(c)) * rest)
-    end
-    # Rule 2: c1*x_i*u + c2*v = 0, with u a Laurent monomial in M1 units.
-    if length(ts) == 2
-        for j in 1:2
-            e1, c1 = ts[j]; e2, c2 = ts[3 - j]
-            (e1[i] == 1 && e2[i] == 0) || continue
-            all(v == i || e1[v] == 0 || v in units for v in eachindex(e1)) || continue
-            er = e2 .- e1
-            er[i] += 1
-            push!(out, _spterm(p.nv, er, -c2 / c1))
-        end
-    end
-    unique(out)
-end
-
-"Exact Laurent substitution x_i := q; a negative occurrence of x_i is not an admissible step."
-function _lsubst(p::SPoly{T}, i::Int, q::SPoly{T}) where {T}
-    out = spzero(T, p.nv)
-    for (e, c) in p.terms
-        e[i] >= 0 || return nothing
-        rest = copy(e); k = rest[i]; rest[i] = 0
-        out += _spterm(p.nv, rest, c) * _lpow(q, k)
-    end
-    out
-end
-
-"Clear every negative exponent by one monomial multiplication, matching Presolve._clear_denoms."
-function _clear_laurent(p::SPoly{T}) where {T}
-    iszero(p) && return p
-    shift = zeros(Int, p.nv)
-    for e in keys(p.terms), i in eachindex(e)
-        e[i] < 0 && (shift[i] = max(shift[i], -e[i]))
-    end
-    all(iszero, shift) && return p
-    _spterm(p.nv, shift, one(T)) * p
-end
-
-function _compact(p::SPoly{T}, kept::Vector{Int}) where {T}
-    gone = setdiff(1:p.nv, kept)
-    all(all(e[i] == 0 for i in gone) for e in keys(p.terms)) || return nothing
-    d = Dict{Vector{Int},T}()
-    for (e, c) in p.terms
-        d[e[kept]] = c
-    end
-    SPoly{T}(length(kept), d)
-end
-
-function _dense_vars(p::SPoly)
-    out = Set{Int}()
-    for e in Base.keys(p.terms), i in eachindex(e)
-        e[i] == 0 || push!(out, i)
-    end
-    out
-end
 
 _lmexp(m::LMono, i::Int) = begin
     for (v, k) in m
@@ -4056,6 +3837,7 @@ _lmexp(m::LMono, i::Int) = begin
     0
 end
 
+"""All admissible exact pivot expressions, independent of proposer guards and order."""
 function _trace_candidates(p::LPoly{T}, i::Int, units::Set{Int}) where {T}
     ts = collect(p.terms)
     out = LPoly{T}[]
@@ -4920,97 +4702,20 @@ function _replay_toric_branch_pentagon(
     checks["binding_trace_denominators"] = denominators_ok
     denominators_ok || return out(false)
 
-    # Validate every proposed elimination against an independently rebuilt
-    # current generator and update only its exact occurrence component.
-    current = Vector{Union{Nothing,LPoly{Rational{BigInt}}}}(
-        undef, length(generators))
-    occurrence = [Set{Int}() for _ in 1:original_nvars]
-    for (generator_index, generator) in enumerate(generators)
-        if iszero(generator)
-            current[generator_index] = nothing
-        else
-            current[generator_index] = generator
-            for variable in _dense_vars(generator)
-                push!(occurrence[variable], generator_index)
-            end
-        end
-    end
+    # The same independent sparse replay owns every trace substitution.
+    # Toric-specific full-determinant and branch premises remain below.
     report(
         "trace_replay_start",
         (steps = length(trace), generators = length(generators)))
-    trace_exact = true
-    denominator_clear_boundaries = 0
-    for (trace_index, (variable, expression)) in enumerate(trace)
-        if !(1 <= variable <= original_nvars) ||
-           any(_lmexp(monomial, variable) != 0
-               for monomial in Base.keys(expression.terms))
-            trace_exact = false
-            break
-        end
-        pivot_index, normalized, normalization_valid =
-            _trace_replay_pivot!(
-                current, occurrence, variable, expression,
-                mathematical_units)
-        normalization_valid || (trace_exact = false; break)
-        normalized && (denominator_clear_boundaries += 1)
-        if pivot_index === nothing
-            trace_exact = false
-            break
-        end
-        pivot = current[pivot_index]
-        for v in _dense_vars(pivot)
-            delete!(occurrence[v], pivot_index)
-        end
-        current[pivot_index] = nothing
-        for generator_index in sort!(
-                collect(occurrence[variable]))
-            generator = current[generator_index]
-            generator === nothing && continue
-            old_variables = _dense_vars(generator)
-            substituted = _lsubst(
-                generator, variable, expression)
-            if substituted === nothing
-                trace_exact = false
-                break
-            end
-            new_variables = iszero(substituted) ?
-                            Set{Int}() :
-                            _dense_vars(substituted)
-            for v in setdiff(old_variables, new_variables)
-                delete!(occurrence[v], generator_index)
-            end
-            for v in setdiff(new_variables, old_variables)
-                push!(occurrence[v], generator_index)
-            end
-            current[generator_index] =
-                iszero(substituted) ? nothing : substituted
-        end
-        trace_exact || break
-        empty!(occurrence[variable])
-        if trace_index % 100 == 0 ||
-           trace_index == length(trace)
-            report(
-                "trace_replay_progress",
-                (completed = trace_index, total = length(trace)))
-        end
-    end
-    checks["trace_exact"] = trace_exact
-    checks["trace_denominator_clear_boundaries"] =
-        denominator_clear_boundaries
-    trace_exact || return out(false)
+    trace_replay = _replay_localized_trace(
+        generators, trace, kept, original_nvars, mathematical_units;
+        progress = (event, details) -> event == "trace_progress" &&
+            report("trace_replay_progress",
+                   (completed = details.completed, total = details.total)))
+    merge!(checks, trace_replay.checks)
+    trace_replay.generators === nothing && return out(false)
     report("trace_replay_done", (steps = length(trace),))
-
-    compact_laurent = LPoly{Rational{BigInt}}[]
-    for generator in current
-        generator === nothing && continue
-        compact_generator = _compact(
-            _clear_laurent(generator), kept)
-        compact_generator === nothing &&
-            return out(false)
-        iszero(compact_generator) ||
-            push!(compact_laurent, compact_generator)
-    end
-    compact = _lpoly_to_presolve.(compact_laurent)
+    compact = _lpoly_to_presolve.(trace_replay.generators)
     report(
         "compact_reduced_done",
         (generators = length(compact),
@@ -5340,7 +5045,7 @@ function _replay_localized_pentagon(doc, labels, unit, Nc; progress = nothing)
     Dict{String,Any}("replayed" => Bool(rep["replayed"]), "checks" => checks)
 end
 
-function _replay_strata_laurent_docs(docs, labels, unit, Nc)
+function _replay_strata_laurent_docs(docs, labels, unit, Nc; progress = nothing)
     isempty(docs) && return Dict{String,Any}[]
     first_ctx = docs[1]["context"]
     gauge_fixed = Bool(first_ctx["gauge_fixed"])
@@ -5378,7 +5083,8 @@ function _replay_strata_laurent_docs(docs, labels, unit, Nc)
     expected_bub = Solve.bubble_product(
         labels, unit, Nc, U, _lconst(nv, one(Rational{BigInt})))
     out = Dict{String,Any}[]
-    for doc in docs
+    for (ordinal, doc) in enumerate(docs)
+        _emit_progress(progress, "stratum_start", (completed = ordinal - 1, total = length(docs),))
         ctx = doc["context"]
         system = String(get(ctx, "system", ""))
         same_scope = (system in ("strata", "strata_product") &&
@@ -5443,6 +5149,7 @@ function _replay_strata_laurent_docs(docs, labels, unit, Nc)
             doc, proof_gens; expected_bub = expected_bub)
         merge!(rep["checks"], scope_checks)
         push!(out, rep)
+        _emit_progress(progress, "stratum_returned", (completed = ordinal, total = length(docs), replayed = rep["replayed"]))
     end
     out
 end
@@ -5450,13 +5157,13 @@ end
 """Replay a set of stratum witnesses against one independently rebuilt pentagon system.  Every
 witness still checks its own full generator hash and cofactor identity; sharing the immutable
 base system only removes repeated parsing and allocation."""
-function replay_pentagon_strata(paths::Vector{String}, labels, unit, Nc)
+function replay_pentagon_strata(paths::Vector{String}, labels, unit, Nc; progress = nothing)
     docs = [JSON.parsefile(path) for path in paths]
     all(get(doc, "gens_hash_encoding", "dense_exponents@v1") == "sparse_stream@v1" &&
         !haskey(doc["context"], "localization_model")
         for doc in docs) ||
-        return [replay_pentagon(path, labels, unit, Nc) for path in paths]
-    _replay_strata_laurent_docs(docs, labels, unit, Nc)
+        return [replay_pentagon(path, labels, unit, Nc; progress = progress) for path in paths]
+    _replay_strata_laurent_docs(docs, labels, unit, Nc; progress = progress)
 end
 
 function _presolve_to_replay_poly(p, total_nvars::Int)
@@ -5490,7 +5197,7 @@ backend reconstructs all Pentagon equations, zero premises, gauge equations,
 M1 conditions, F-block determinants, and Rabinowitsch equations without
 reading stored generators or invoking a Groebner engine.
 """
-function _replay_full_ideal_chart(doc, labels, unit, Nc)
+function _replay_full_ideal_chart(doc, labels, unit, Nc; progress = nothing)
     ctx = doc["context"]
     checks = Dict{String,Any}()
     out(ok) = Dict{String,Any}(
@@ -5616,7 +5323,7 @@ function _replay_full_ideal_chart(doc, labels, unit, Nc)
             variables[original_nvars + j] *
                 condition - one_sp)
     end
-    replay = _replay(doc, generators, nothing)
+    replay = _replay(doc, generators, nothing; progress = progress)
     merge!(replay["checks"], checks)
     replay
 end
@@ -5628,7 +5335,7 @@ check chain.  Returns the verdict Dict; "replayed" => true flips the claim's tru
 from "engine: Singular" to "replayed: SparsePolys"."""
 function replay_pentagon(
         path::String, labels, unit, Nc;
-        progress = (_event, _details) -> nothing)
+        progress = nothing)
     doc = JSON.parsefile(path)
     ctx = doc["context"]
     if get(ctx, "system", "") == "strata" && haskey(ctx, "localization_model")
@@ -5637,7 +5344,7 @@ function replay_pentagon(
     get(ctx, "system", "") ==
         "pentagon_full_ideal_chart" &&
         return _replay_full_ideal_chart(
-            doc, labels, unit, Nc)
+            doc, labels, unit, Nc; progress = progress)
     get(ctx, "system", "") == "pentagon_toric_full_determinant" &&
         return _replay_toric_branch_pentagon(
             doc, labels, unit, Nc; progress = progress)
@@ -5648,7 +5355,7 @@ function replay_pentagon(
         return _replay_localized_pentagon(doc, labels, unit, Nc; progress = progress)
     if get(ctx, "system", "") in ("strata", "strata_product") &&
        get(doc, "gens_hash_encoding", "dense_exponents@v1") == "sparse_stream@v1"
-        return _replay_strata_laurent_docs([doc], labels, unit, Nc)[1]
+        return _replay_strata_laurent_docs([doc], labels, unit, Nc; progress = progress)[1]
     end
     K, _ = _field_of(doc)
     K === nothing || return Dict{String,Any}("replayed" => false, "checks" =>
@@ -5676,7 +5383,7 @@ function replay_pentagon(
         expected_bub = Solve.bubble_product(labels, unit, Nc, U,
                                             spconst(nv, one(Rational{BigInt})))
     end
-    _replay(doc, gens, nothing; expected_bub = expected_bub)
+    _replay(doc, gens, nothing; expected_bub = expected_bub, progress = progress)
 end
 
 function _parse_hexagon_relation(raw, nrows::Int)
@@ -5724,7 +5431,7 @@ recomputes a complete integer-kernel basis over `ZZ`, verifies every constant
 relation, and then recomputes the Smith invariants.  Singular is absent from
 both proof paths.
 """
-function _replay_hexagon_toric(doc, gens)
+function _replay_hexagon_toric(doc, gens; progress = nothing)
     checks = Dict{String,Any}()
     out(ok) = Dict{String,Any}(
         "replayed" => ok, "checks" => checks)
@@ -5858,7 +5565,9 @@ function _replay_hexagon_toric(doc, gens)
             SHA.bytes2hex(SHA.sha256(
                 Solve.canonical_json(row_document)))
         matrix = _hexagon_character_matrix(rows, nv)
+        _emit_progress(progress, "character_rank_start", (rows = length(rows), columns = nv))
         rank = Int(Nemo.rank(matrix))
+        _emit_progress(progress, "character_rank_returned", (rank = rank,))
         relation_rank = length(rows) - rank
         checks["binding_character_lattice"] =
             get(stored, "character_rows", nothing) ==
@@ -5976,8 +5685,10 @@ function _replay_hexagon_toric(doc, gens)
                 "character_relation_contradiction"
         elseif reason === nothing &&
                get(stored, "inconsistent", true) === false
+            _emit_progress(progress, "integer_relations_start", (rows = length(rows), columns = nv))
             relations =
                 Nemo.kernel(matrix; side = :left)
+            _emit_progress(progress, "integer_relations_returned", (rows = Nemo.nrows(relations),))
             checks["complete_integer_relation_basis"] =
                 Nemo.nrows(relations) == relation_rank &&
                 relations * matrix ==
@@ -5986,6 +5697,7 @@ function _replay_hexagon_toric(doc, gens)
             all_relations_trivial =
                 checks["complete_integer_relation_basis"]
             if all_relations_trivial
+                _emit_progress(progress, "character_relations_start", (completed = 0, total = Nemo.nrows(relations)))
                 for i in 1:Nemo.nrows(relations)
                     relation =
                         [
@@ -5996,7 +5708,11 @@ function _replay_hexagon_toric(doc, gens)
                         all_relations_trivial = false
                         break
                     end
+                    if i % 128 == 0 || i == Nemo.nrows(relations)
+                        _emit_progress(progress, "character_relations_progress", (completed = i, total = Nemo.nrows(relations)))
+                    end
                 end
+                _emit_progress(progress, all_relations_trivial ? "character_relations_returned" : "character_relations_failed", (total = Nemo.nrows(relations),))
             end
             checks["all_character_relations_trivial"] =
                 all_relations_trivial
@@ -6010,7 +5726,9 @@ function _replay_hexagon_toric(doc, gens)
                 get(stored, "dimension", nothing) ==
                 dimension
             dimension == 0 || return out(false)
+            _emit_progress(progress, "smith_start", (rows = length(rows), columns = nv))
             smith = Nemo.snf(matrix)
+            _emit_progress(progress, "smith_returned", (rank = rank,))
             invariants = [
                 abs(BigInt(smith[i, i]))
                 for i in 1:rank]
@@ -6091,7 +5809,7 @@ function _replay_hexagon_toric(doc, gens)
 end
 
 "Replay a hexagon-system witness (Groebner or Laurent-character) against (N, F) alone."
-function replay_hexagon(path::String, labels, unit, Nd, Ftab)
+function replay_hexagon(path::String, labels, unit, Nd, Ftab; progress = nothing)
     doc = JSON.parsefile(path)
     declared_field = get(doc, "coeff_field", nothing)
     declared_field === nothing &&
@@ -6101,6 +5819,7 @@ function replay_hexagon(path::String, labels, unit, Nd, Ftab)
                 "binding_coefficient_field" => false,
                 "coefficient_field_error" =>
                     "missing coefficient-field descriptor"))
+    _emit_progress(progress, "hexagon_system_start", (simple_objects = length(labels),))
     sys = try
         _hexagon_sparse(
             labels, unit, Nd, Ftab;
@@ -6117,22 +5836,25 @@ function replay_hexagon(path::String, labels, unit, Nd, Ftab)
         Dict{String,Any}("binding_system" =>
             "no nontrivial sparse hexagon system"))
     gens, nv, K, field_descriptor = sys
+    _emit_progress(progress, "hexagon_system_returned", (generators = length(gens), variables = nv))
     checks0 = Dict{String,Any}("binding_nvars" => (nv == Int(doc["nvars"])),
                                "binding_coefficient_field" =>
                                    declared_field == field_descriptor)
     (checks0["binding_nvars"] &&
      checks0["binding_coefficient_field"]) ||
         return Dict{String,Any}("replayed" => false, "checks" => checks0)
+    _emit_progress(progress, "hexagon_witness_start", (schema = get(doc, "schema", ""),))
     replay =
         get(doc, "schema", "") ==
         "hexagon-toric-witness@v1" ?
-        _replay_hexagon_toric(doc, gens) :
-        _replay(doc, gens, K)
+        _replay_hexagon_toric(doc, gens; progress = progress) :
+        _replay(doc, gens, K; progress = progress)
     replay_checks = get!(
         replay, "checks", Dict{String,Any}())
     for (key, value) in checks0
         replay_checks[key] = value
     end
+    _emit_progress(progress, "hexagon_witness_returned", (replayed = replay["replayed"],))
     replay
 end
 

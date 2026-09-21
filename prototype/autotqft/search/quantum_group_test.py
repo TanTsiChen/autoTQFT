@@ -45,8 +45,7 @@ def _write_source(root, parameter):
 
 def _a1_controls():
     """Preserve whole mathematics and original reads, not old S1 wrappers."""
-    import category_l0_canon as L0
-    import category_l0_release as RELEASE
+    from autotqft.search import rings as RELEASE
 
     repo = Path(__file__).resolve().parents[3]
     release = repo / "symmetry/a1_s1_levels_1_4_release_v1"
@@ -54,7 +53,7 @@ def _a1_controls():
     originals = {p: p.read_bytes() for root in (release, cross_root)
                  for p in root.rglob("*") if p.is_file()}
     family = CI.loads_exact_json(originals[release / "family_replay.json"].decode())["family_replay"]
-    canon, documents = L0.load_canon(str(repo))
+    canon, documents = RELEASE.load_canon(str(repo))
     ranks = {row["categorical_rank"]: row for row in canon["rank_files"]}
     rings = {rank: RELEASE.validate_l0_replay(document["replay"])
         for rank, document in documents.items()}

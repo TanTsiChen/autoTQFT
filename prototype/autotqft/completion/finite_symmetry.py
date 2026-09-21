@@ -23,7 +23,7 @@ from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search import presented_scalar as PRESENTED_SCALAR
 from autotqft.search import stacked_scalar as STACKED_SCALAR
 from autotqft.search import scalar_subcategory as SCALAR_SUBCATEGORY
-from autotqft.search.representation import DIHEDRAL, S3_DOUBLE
+from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, S4
 from autotqft.verification import scalar_spec as SPEC
 
 
@@ -65,7 +65,7 @@ FAMILIES = MappingProxyType({
          "one frozen Z2 x Z4 quadratic-form parameter materialized one complete unverified exact N/F/R presentation"),
         (STACKED_SCALAR, "stacked scalar",
          lambda p: "pair-" + p["body"]["pair_code"][:16],
-         "one frozen pair of retained scalar presentations materialized one complete unverified exact Deligne-product N/F/R presentation"),
+         "one frozen pair of retained scalar presentations materialized complete unverified exact N/F/R for their Deligne product or explicitly selected full tensor subcategory"),
         (SCALAR_SUBCATEGORY, "full scalar fusion subcategory",
          lambda _p: "full-subcategory",
          "one closed simple-object set in a complete scalar parent materialized the child's complete unverified exact N/F/R, not ambient coverage"),
@@ -75,6 +75,9 @@ FAMILIES = MappingProxyType({
         (S3_DOUBLE, "untwisted S3 Drinfeld double",
          lambda _p: "S3-untwisted",
          "one fixed graded S3-module construction materialized complete unverified N/F/R, not all doubles or a physical TQFT"),
+        (S4, "S4-ring tensor construction",
+         lambda p: p["body"]["construction"],
+         "one selected ordinary representation or coherent three-fermion equivariantization materialized complete unverified N/F/R, not a braiding change on fixed F or a census"),
         (POINTED_QUADRATIC.Z3_Z3, "pointed quadratic-form Z3 x Z3",
          lambda p: p["body"]["parameter_code"],
          "one frozen Z3 x Z3 quadratic-form parameter materialized one complete unverified exact N/F/R presentation"),
@@ -137,7 +140,10 @@ def complete_candidate(
     if expected_parameter_raw != parameter_raw:
         raise FiniteSymmetryCompletionRejected(
             label + " parameter bytes changed during validation")
-    stratum_reference, stratum_raw = constructor.stratum_reference()
+    stratum_reference, stratum_raw = (
+        constructor.stratum_reference(tensor_closed=True)
+        if constructor is STACKED_SCALAR and "simple_pairs" in parameter["body"]
+        else constructor.stratum_reference())
     ruleset_reference, ruleset_raw = constructor.ruleset_reference()
     request = CONTRACT.build_request(
         target_profile="braided-fusion-category-validity@v1",

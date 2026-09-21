@@ -53,12 +53,10 @@
       }
     },
     "F": {
-      "type": "object",
-      "additionalProperties": {"$ref": "#/$defs/algnum"}
+      "type": "object"
     },
     "R": {
-      "type": "object",
-      "additionalProperties": {"$ref": "#/$defs/algnum"}
+      "type": "object"
     },
     "unrecognised": {
       "type": "array",

@@ -24,7 +24,7 @@ export const PROGRAM: WorkerProgram = {
 
 export function fakeWorker(runRoot: string, program: WorkerProgram = PROGRAM): { calls: Array<[string, Record<string, unknown>]>; service: Record<string, unknown> } {
   const calls: Array<[string, Record<string, unknown>]> = []
-  const hello: WorkerHello = { module: 'autotqft.dshworker', module_sha256: 'b'.repeat(64), python_version: '3.12.3', checkout_commit: 'c'.repeat(40), dirty_tree: false, programs: [program] }
+  const hello: WorkerHello = { module: 'autotqft.dshworker', module_sha256: 'b'.repeat(64), python_version: '3.12.3', checkout_commit: 'c'.repeat(40), dirty_tree: false, checkout_kind: 'main-worktree', programs: [program] }
   const service = {
     config: { python: 'python', checkout: '/checkout', runRoot, program: program.name, requestTimeoutMs: 1000 },
     ready: Promise.resolve(hello),

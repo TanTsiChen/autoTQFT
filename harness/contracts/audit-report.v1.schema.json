@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "autotqft:audit-report@v1",
  "title": "audit-report@v1 -- agent audit report (ADVISORY, never a verdict)",
- "description": "Documenting schema; the AUTHORITATIVE validator is prototype/report_contracts.py (code judges, schemas document -- same split as lattice-model@v1). verdict_scope is the literal 'advisory': audit agents report evidence, adjudication belongs to verifiers and the two human gates.",
+ "description": "Historical documenting schema; the retired validator is prototype/report_contracts.py at Git revision 2f4b2097. This schema alone is not semantic revalidation. verdict_scope remains the literal 'advisory': reports never establish scientific verdicts.",
  "type": "object",
  "required": ["schema", "audit", "verdict_scope", "summary", "findings", "provenance"],
  "properties": {

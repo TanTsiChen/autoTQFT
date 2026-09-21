@@ -4,11 +4,13 @@ import copy
 import os
 import subprocess
 import tempfile
+from io import StringIO
+from unittest.mock import patch
 from pathlib import Path
 
 from autotqft.evidence import exact_json as CI
 from autotqft.verification import local_batch as CHILD
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import local_batch as BATCH
 from autotqft.verification import closed_object as OBJECT
@@ -26,7 +28,7 @@ def rejects(action, label):
 
 
 def _reference(artifact_id, schema, raw):
-    return CONTRACT.artifact_reference(artifact_id, schema, raw)
+    return REFERENCE.build(artifact_id, schema, raw)
 
 
 def _rank_one(cat):
@@ -60,7 +62,7 @@ def _kernel(execution, schema):
 
 
 def _batch_document(execution):
-    return _kernel(execution, BATCH.BATCH_SCHEMA)
+    return _kernel(execution, BATCH.CAMPAIGN_BATCH_SCHEMA)
 
 
 def _scientific_signature(execution, kernel_schema):
@@ -99,15 +101,15 @@ def _instrumented(action):
         "kernel_launch": 0,
     }
     originals = {
-        "implementation": BATCH._implementation_snapshot,
+        "implementation": BATCH.snapshot_implementation,
         "write": BATCH._write_snapshot,
         "observe": BATCH.RUNTIME.observe,
-        "launch": BATCH._launch_kernel_process,
+        "launch": BATCH._launch_worker,
     }
 
-    def implementation(mode):
+    def implementation(*args, **kwargs):
         counts["implementation_snapshot"] += 1
-        return originals["implementation"](mode)
+        return originals["implementation"](*args, **kwargs)
 
     def write(root, sources):
         counts["snapshot_write"] += 1
@@ -119,19 +121,22 @@ def _instrumented(action):
 
     def launch(arguments, *, environment):
         counts["kernel_launch"] += 1
+        assert arguments[-4] == "campaign"
+        assert arguments == BATCH.PROCESS.configured_julia_command(
+            environment, *arguments[-5:], repo=BATCH._REPO)
         return originals["launch"](arguments, environment=environment)
 
-    BATCH._implementation_snapshot = implementation
+    BATCH.snapshot_implementation = implementation
     BATCH._write_snapshot = write
     BATCH.RUNTIME.observe = observe
-    BATCH._launch_kernel_process = launch
+    BATCH._launch_worker = launch
     try:
         result = action()
     finally:
-        BATCH._implementation_snapshot = originals["implementation"]
+        BATCH.snapshot_implementation = originals["implementation"]
         BATCH._write_snapshot = originals["write"]
         BATCH.RUNTIME.observe = originals["observe"]
-        BATCH._launch_kernel_process = originals["launch"]
+        BATCH._launch_worker = originals["launch"]
     assert counts == {
         "implementation_snapshot": 1,
         "snapshot_write": 1,
@@ -157,12 +162,17 @@ def _public_roundtrip(executions):
 def _receiving_tamper_controls(execution):
     """Rebind changed batch bytes, so rejection must reach semantic joins."""
     old_batch = _batch_document(execution)
-    old_reference, _ = BATCH._batch_reference(old_batch)
+    def batch_reference(batch):
+        raw = CI.canonical_bytes(batch)
+        return REFERENCE.build("local-verification-campaign-batch-sha256-" +
+            BATCH._sha256(raw), BATCH.CAMPAIGN_BATCH_SCHEMA, raw), raw
+
+    old_reference, _ = batch_reference(old_batch)
 
     def changed_batch(alter):
         batch = copy.deepcopy(old_batch)
         alter(batch)
-        reference, raw = BATCH._batch_reference(batch)
+        reference, raw = batch_reference(batch)
         body = execution.receipt["body"]
         trace = copy.deepcopy(body["execution_trace"])
         for row in trace:
@@ -187,7 +197,7 @@ def _receiving_tamper_controls(execution):
     rejects(lambda: changed_batch(lambda b: b["diagnostics"].update(fusion_presentation_evaluation_count=0)),
             "a re-bound batch with incomplete aggregate evaluation")
     rejects(lambda: changed_batch(lambda b: b["diagnostics"].update(
-                validated_kernel_result_completed=False, kernel_runtime_binding_validation_count=0)),
+                worker_runtime_binding_consumed=False)),
             "scientific results without a validated shared runtime")
 
 
@@ -201,7 +211,7 @@ def _assert_subject_receipts(executions, references, route):
     for execution, reference, expected_route in zip(
             executions, references, routes):
         receipt = execution.receipt
-        CONTRACT.validate_verification_receipt(receipt)
+        RECEIPT.validate_scoped(receipt)
         body = receipt["body"]
         assert body["subject"] == reference
         assert body["verification_scope"] == "one_closed_presentation"
@@ -280,6 +290,8 @@ def check_python():
     """Complete selected F/R consumers, no native or fabricated batch evidence."""
     from unittest.mock import Mock, patch
     from autotqft.completion import representations as REP
+    from autotqft.completion import scalar as COMPLETION
+    from autotqft.evidence.scalar_batch_test import category_output
     scalar = OBJECT.SCALAR
     braided = REP.dihedral(3)
     fusion = dict(braided, R={})
@@ -299,7 +311,7 @@ def check_python():
             assert body["outcome"] == "PROVED" and body["fresh_process"] is False
             assert body["verification_route_profile"] == "exact-scalar-closed-object@v1"
             assert _kernel(execution, OBJECT.KERNEL_SCHEMA)["braided"] is None
-            assert not any(ref["artifact_schema"] == BATCH.BATCH_SCHEMA
+            assert not any(ref["artifact_schema"] == BATCH.CAMPAIGN_BATCH_SCHEMA
                 for stage in body["execution_trace"] for ref in stage["evidence_artifacts"])
         bad = copy.deepcopy(braided)
         bad["R"][sorted(bad["R"])[0]] = {"rat": [0, 1]}
@@ -319,6 +331,39 @@ def check_python():
             assert body["parent_receipt_ids"] == [executions[0].receipt["receipt_id"]]
             assert body["fresh_process"] is False
             assert _kernel(row, CHILD.CHILD_KERNEL_SCHEMA)["fusion_validity_recomputed"] is False
+        # Equal N/F values do not authorize replacing the request's exact
+        # parent occurrence or positive receipt. Both R quantifiers use the
+        # same guard, before any child predicate/runtime observation.
+        for full_domain in (False, True):
+            prepared = COMPLETION.prepare_scalar_braiding(
+                executions[0], full_domain=full_domain, source_mode="synthetic_regression")
+            proposal = COMPLETION.complete_scalar_return(prepared, category_output(
+                "braiding", [{"origin_id": "exact-parent/r", "spec": braided}]))
+            proposal_id, = proposal.proposal_ids
+            before = {key: proposal.artifact_bytes(key) for key in proposal.artifact_ids}
+            with patch.object(BATCH, "validate_fusion_parent", wraps=BATCH.validate_fusion_parent) as checked, \
+                    patch.object(scalar, "check", side_effect=AssertionError("request-bound R repeated C4")):
+                routed = BATCH.verify_one_proposal(
+                    proposal, proposal_id, parent_execution=executions[0], environment={})
+                assert checked.call_count == 1
+            assert _scientific_signature(routed, CHILD.CHILD_KERNEL_SCHEMA) == (
+                _scientific_signature(verified[0], CHILD.CHILD_KERNEL_SCHEMA))
+            assert routed.receipt["body"]["parent_receipt_ids"] == [executions[0].receipt["receipt_id"]]
+            with patch.object(BATCH, "_python_child_kernel", side_effect=AssertionError("wrong parent ran child algebra")), \
+                    patch.object(BATCH.RUNTIME, "observe", side_effect=AssertionError("wrong parent observed runtime")):
+                _rejects(lambda: BATCH.verify_one_proposal(
+                    proposal, proposal_id, parent_execution=executions[1], environment={}),
+                    BATCH.BraidedChildRejected, "same N/F under another requested parent occurrence")
+                parent_inputs = prepared["request"]["body"]["input_artifacts"]
+                other = COMPLETION.prepare_scalar_braiding(executions[1])["request"]["body"]["input_artifacts"]
+                for changed_inputs in ([], list(reversed(parent_inputs)),
+                        [other[0], parent_inputs[1]], [parent_inputs[0], other[1]]):
+                    _rejects(lambda: BATCH.execute_braided_child_presentation(
+                        executions[0], *proposal.proposal(proposal_id),
+                        request_inputs=changed_inputs, environment={}),
+                        BATCH.BraidedChildRejected, "changed exact request parent fields")
+            assert before == {key: proposal.artifact_bytes(key) for key in proposal.artifact_ids}
+        print("EXACT_REQUEST_PARENT_PASS full Rep(D3) child; both R quantifiers; occurrence and receipt swaps refused")
         with patch.object(BATCH.sys, "stderr", Mock(write=Mock(side_effect=OSError("observer")))):
             observed = BATCH.execute_braided_child_batch(executions[0], [positive], environment={})
         assert observed[0].receipt == verified[0].receipt
@@ -326,7 +371,7 @@ def check_python():
         assert all(observed[0].artifact_bytes(key) == verified[0].artifact_bytes(key)
                    for key in verified[0].artifact_ids)
         # A route name does not replace complete N/F versus N/F/R typing.
-        import solver_verifier_causal_category_attempt as ATTEMPT
+        from autotqft.search import scalar_attempt as ATTEMPT
         nfr_primary = OBJECT.execute_closed_presentation(*positive,
             "braided_fusion_category", environment={}, scalar_only=True)
         wrongly_typed = dict(role="fusion", proposal_ids=[positive[0]["artifact_id"]],
@@ -342,10 +387,18 @@ def check_python():
     missing = copy.deepcopy(fusion)
     del missing["F"][sorted(missing["F"])[0]]
     mixed = [parents[0], item("missing-f", missing, "f")]
-    with patch.object(BATCH, "_common_execution_state", side_effect=RuntimeError("native fallback")) as native, \
+    with patch.object(BATCH.LocalVerificationCampaignSession, "_state", side_effect=RuntimeError("native fallback")) as native, \
+            patch.object(BATCH.LocalVerificationCampaignSession, "__init__", return_value=None), \
+            patch.object(BATCH.LocalVerificationCampaignSession, "__enter__", lambda self: self), \
+            patch.object(BATCH.LocalVerificationCampaignSession, "__exit__", return_value=False), \
             patch.object(BATCH, "_python_batch", side_effect=AssertionError("part of mixed batch ran")):
         rejects(lambda: BATCH.execute_primary_batch(mixed), "native fallback unavailable")
         assert len(native.call_args.args[1]) == 2
+        with patch.object(scalar, "selected_presentation", return_value=None):
+            rejects(lambda: CHILD.execute_braided_child_presentation(executions[0], *positive),
+                    "single-child native fallback unavailable")
+        assert native.call_args.args[:3] == ("braided_child", (positive,), "fusion_category")
+        assert native.call_args.kwargs["parent_raw"] == parents[0][1]
     failure = Mock(receipt={"body": {"outcome": "IMPLEMENTATION_FAILURE"}})
     verify = Mock(return_value=failure)
     rejects(lambda: BATCH._python_batch(parents, "F", verify), "partial result tuple")
@@ -413,7 +466,7 @@ def check_one_shot():
         primary_batch, "primary", tuple(primary_items), "fusion_category") == primary_batch
     rejects(lambda: BATCH.validate_kernel_batch(
         primary_batch, "primary", tuple(primary_items), "fusion_category",
-        persistent_worker=True), "a one-shot result selected as persistent")
+        persistent_worker=False), "a worker result relabelled as historical one-shot")
     for field in ("item_count", "result_count"):
         changed = copy.deepcopy(primary_batch)
         changed[field] = float(changed[field])
@@ -426,19 +479,12 @@ def check_one_shot():
     assert primary_batch["item_ids"] == [
         reference["artifact_id"] for reference, _raw in primary_items]
     assert primary_batch["diagnostics"] == {
-        "kernel_process_launch_attempt_count": 1,
-        "kernel_process_started_count": 1,
-        "runtime_attestation_observation_count": 1,
-        "kernel_runtime_binding_validation_count": 1,
+        **BATCH._CAMPAIGN_BOOLEAN_DIAGNOSTICS,
         "exact_n_domain_count": 2,
         "based_ring_evaluation_count": 2,
         "fusion_presentation_evaluation_count": 4,
         "braided_presentation_evaluation_count": 0,
         "parent_load_count": 0,
-        "shared_process_local_batch": True,
-        "fresh_process_per_item": False,
-        "independent_replay_shared": False,
-        "validated_kernel_result_completed": True,
     }
 
     # A malformed row violates a shared-kernel output invariant.  It poisons
@@ -446,52 +492,23 @@ def check_one_shot():
     # per-item evaluation-accounting disagreement has the same disposition.
     malformed_row = copy.deepcopy(primary_batch)
     del malformed_row["results"][0]["kernel"]["outcome"]
-    poisoned = BATCH.validate_kernel_batch(
-        malformed_row, "primary", tuple(primary_items), "fusion_category")
-    assert [row["kernel"]["outcome"] for row in poisoned["results"]] == [
-        "IMPLEMENTATION_FAILURE"] * len(primary_items)
-    assert poisoned["diagnostics"][
-        "validated_kernel_result_completed"] is False
-    assert all(
-        not any(row["evaluation"].values()) for row in poisoned["results"])
-    original_run_kernel = BATCH._run_kernel
-    BATCH._run_kernel = (
-        lambda *_arguments, **_keywords: copy.deepcopy(malformed_row))
-    try:
-        poisoned_executions = BATCH.execute_primary_batch(primary_items)
-    finally:
-        BATCH._run_kernel = original_run_kernel
-    assert len(poisoned_executions) == len(primary_items)
-    assert [
-        row.receipt["body"]["outcome"]
-        for row in poisoned_executions] == [
-            "IMPLEMENTATION_FAILURE"] * len(primary_items)
-    assert all(
-        row.receipt["body"]["outcome"] != "PROVED"
-        for row in poisoned_executions)
-    assert _batch_document(poisoned_executions[0])["diagnostics"][
-        "validated_kernel_result_completed"] is False
-    _public_roundtrip(poisoned_executions)
-    unauthenticated = copy.deepcopy(primary_batch)
-    unauthenticated["diagnostics"].update(
-        validated_kernel_result_completed=False, kernel_runtime_binding_validation_count=0)
-    poisoned_unbound = BATCH.validate_kernel_batch(
-        unauthenticated, "primary", tuple(primary_items), "fusion_category")
-    assert all(row["kernel"]["outcome"] == "IMPLEMENTATION_FAILURE"
-               for row in poisoned_unbound["results"])
+    _rejects(lambda: BATCH.validate_kernel_batch(
+        malformed_row, "primary", tuple(primary_items), "fusion_category"),
+        BATCH.LocalVerificationBatchRejected, "malformed sibling as a partial batch")
+    with patch.object(BATCH.LocalVerificationCampaignSession, "_write_request",
+                      return_value=malformed_row):
+        _rejects(lambda: BATCH.execute_primary_batch(primary_items),
+                 BATCH.LocalVerificationCampaignUnavailable,
+                 "a successful prefix from malformed worker output")
     bad_count = copy.deepcopy(primary_batch)
-    bad_count["diagnostics"][
-        "fusion_presentation_evaluation_count"] -= 1
-    poisoned_count = BATCH.validate_kernel_batch(
-        bad_count, "primary", tuple(primary_items), "fusion_category")
-    assert [
-        row["kernel"]["outcome"]
-        for row in poisoned_count["results"]] == [
-            "IMPLEMENTATION_FAILURE"] * len(primary_items)
+    bad_count["diagnostics"]["fusion_presentation_evaluation_count"] -= 1
+    _rejects(lambda: BATCH.validate_kernel_batch(
+        bad_count, "primary", tuple(primary_items), "fusion_category"),
+        BATCH.LocalVerificationBatchRejected, "incomplete evaluation accounting")
 
-    # The old single-object endpoint stays an independent focused oracle for
-    # this same implementation family.  Runtime/source identities differ by
-    # design; exact scientific stages and outcomes must not.
+    # The single-object endpoint is a scientific differential for the same
+    # implementation family, not an algorithmically independent verifier.
+    # Runtime/source identities differ; exact scientific stages must not.
     primary_oracles = tuple(
         OBJECT.execute_closed_presentation(
             reference, raw, "fusion_category")
@@ -603,19 +620,12 @@ def check_one_shot():
     child_batch = _batch_document(children[0])
     assert all(_batch_document(row) == child_batch for row in children)
     assert child_batch["diagnostics"] == {
-        "kernel_process_launch_attempt_count": 1,
-        "kernel_process_started_count": 1,
-        "runtime_attestation_observation_count": 1,
-        "kernel_runtime_binding_validation_count": 1,
+        **BATCH._CAMPAIGN_BOOLEAN_DIAGNOSTICS,
         "exact_n_domain_count": 0,
         "based_ring_evaluation_count": 0,
         "fusion_presentation_evaluation_count": 0,
         "braided_presentation_evaluation_count": 3,
         "parent_load_count": 1,
-        "shared_process_local_batch": True,
-        "fresh_process_per_item": False,
-        "independent_replay_shared": False,
-        "validated_kernel_result_completed": True,
     }
     child_oracles = tuple(
         CHILD.execute_braided_child_presentation(parent, reference, raw)
@@ -637,9 +647,9 @@ def check_one_shot():
         "complete-exact-nfr-presentation@v1", noncanonical)
     launches = {"snapshot": 0, "runtime": 0, "kernel": 0}
     originals = (
-        BATCH._implementation_snapshot,
+        BATCH.snapshot_implementation,
         BATCH.RUNTIME.observe,
-        BATCH._launch_kernel_process,
+        BATCH._launch_worker,
     )
 
     def counted_snapshot(*arguments, **keywords):
@@ -654,87 +664,47 @@ def check_one_shot():
         launches["kernel"] += 1
         return originals[2](*arguments, **keywords)
 
-    BATCH._implementation_snapshot = counted_snapshot
+    BATCH.snapshot_implementation = counted_snapshot
     BATCH.RUNTIME.observe = counted_runtime
-    BATCH._launch_kernel_process = counted_kernel
+    BATCH._launch_worker = counted_kernel
     try:
         rejects(
             lambda: BATCH.execute_braided_child_batch(
                 parent, [(noncanonical_reference, noncanonical)]),
             "noncanonical child JSON")
     finally:
-        (BATCH._implementation_snapshot, BATCH.RUNTIME.observe,
-         BATCH._launch_kernel_process) = originals
+        (BATCH.snapshot_implementation, BATCH.RUNTIME.observe,
+         BATCH._launch_worker) = originals
     assert launches == {"snapshot": 0, "runtime": 0, "kernel": 0}
     rejects(
         lambda: CHILD.execute_braided_child_presentation(
             parent, noncanonical_reference, noncanonical),
         "the old child oracle's noncanonical boundary")
 
-    # A started kernel process that stops without an output produces one
-    # item-scoped non-verdict receipt per input.  It never becomes DISPROVED
-    # and never drops a sibling from the returned accounting.
-    original_launch = BATCH._launch_kernel_process
-
+    # Startup failure or premature death returns no partial tuple and creates
+    # no manufactured item receipt. The archived producer input remains the
+    # retry unit; native worker failures are not category refutations.
     class Stopped:
-        returncode = 137
+        stdin = StringIO()
+        stdout = StringIO()
 
-    BATCH._launch_kernel_process = (
-        lambda _arguments, *, environment: Stopped())
-    try:
-        # Genuine multiplicity inputs still require the native process.
-        # A failed unused backend must not stop qualified Python scalar work.
-        stopped = BATCH.execute_primary_batch(matrix_items)
-    finally:
-        BATCH._launch_kernel_process = original_launch
-    assert len(stopped) == 2
-    assert [row.receipt["body"]["outcome"] for row in stopped] == [
-        "IMPLEMENTATION_FAILURE", "IMPLEMENTATION_FAILURE"]
-    stopped_batch = _batch_document(stopped[0])
-    assert stopped_batch["diagnostics"][
-        "validated_kernel_result_completed"] is False
-    assert stopped_batch["diagnostics"][
-        "kernel_process_launch_attempt_count"] == 1
-    assert stopped_batch["diagnostics"]["kernel_process_started_count"] == 1
-    assert all(
-        row.receipt["body"]["outcome"] != "DISPROVED" for row in stopped)
-    _public_roundtrip(stopped)
+        def poll(self):
+            return 137
 
-    def could_not_start(_arguments, *, environment):
-        del environment
-        raise OSError("focused launch failure")
-
-    BATCH._launch_kernel_process = could_not_start
-    try:
-        unstarted = BATCH.execute_primary_batch(matrix_items)
-    finally:
-        BATCH._launch_kernel_process = original_launch
-    assert len(unstarted) == 2
-    assert [row.receipt["body"]["outcome"] for row in unstarted] == [
-        "IMPLEMENTATION_FAILURE", "IMPLEMENTATION_FAILURE"]
-    unstarted_batch = _batch_document(unstarted[0])
-    assert unstarted_batch["diagnostics"][
-        "kernel_process_launch_attempt_count"] == 1
-    assert unstarted_batch["diagnostics"][
-        "kernel_process_started_count"] == 0
-    assert unstarted_batch["diagnostics"][
-        "validated_kernel_result_completed"] is False
-    _public_roundtrip(unstarted)
+    with patch.object(BATCH, "_launch_worker", return_value=Stopped()):
+        _rejects(lambda: BATCH.execute_primary_batch(matrix_items),
+                 BATCH.LocalVerificationCampaignUnavailable,
+                 "premature worker death as a mathematical result")
+    with patch.object(BATCH, "_launch_worker", side_effect=OSError("focused launch failure")):
+        _rejects(lambda: BATCH.execute_primary_batch(matrix_items),
+                 BATCH.LocalVerificationCampaignUnavailable,
+                 "an unstarted worker as a mathematical result")
 
     print(
-        "local_batch_test: one snapshot, one "
-        "runtime observation, and one kernel launch serve each immutable "
-        "multi-item F/R batch; exact N-domain C1 is reused only under the "
-        "complete canonical coefficient-function key (including sparse vs "
-        "explicit-zero N storage), every surviving scalar or matrix F and "
-        "every R presentation keeps its full C4/C5 scientific checks and "
-        "subject-bound receipt, bad "
-        "items are isolated, duplicate exact bytes remain separately bound "
-        "when separately addressed, old single-object scientific signatures "
-        "match, noncanonical child bytes fail before launch, generic backend "
-        "or malformed shared-output failures poison every sibling, and "
-        "process launch failures/stops remain distinguished complete-"
-        "accounting non-verdicts")
+        "local_batch_test: disposable canonical worker; complete scalar/matrix "
+        "N/F/R and parent-dependent science match single-input controls; "
+        "within-batch exact-N reuse, current retained reads, adverse bindings "
+        "and whole-operation failure controls PASS")
 
 
 def _rejects(action, expected, label):
@@ -746,7 +716,7 @@ def _rejects(action, expected, label):
 
 
 def _assert_campaign_receipt(execution, expected_subject, expected_mode):
-    CONTRACT.validate_verification_receipt(execution.receipt)
+    RECEIPT.validate_scoped(execution.receipt)
     body = execution.receipt["body"]
     assert "telemetry" not in CI.canonical_json(execution.receipt)
     assert body["subject"] == expected_subject
@@ -787,53 +757,7 @@ def _assert_campaign_receipt(execution, expected_subject, expected_mode):
 
 
 def _instrumented_session():
-    counts = {
-        "implementation_snapshot": 0,
-        "snapshot_write": 0,
-        "runtime_observation": 0,
-        "worker_launch": 0,
-    }
-    originals = {
-        "implementation": BATCH._implementation_snapshot,
-        "write": BATCH._write_snapshot,
-        "observe": BATCH.RUNTIME.observe,
-        "launch": BATCH._launch_worker,
-    }
-
-    def implementation():
-        counts["implementation_snapshot"] += 1
-        return originals["implementation"]()
-
-    def write(root, sources):
-        counts["snapshot_write"] += 1
-        return originals["write"](root, sources)
-
-    def observe(*arguments, **keywords):
-        counts["runtime_observation"] += 1
-        return originals["observe"](*arguments, **keywords)
-
-    def launch(arguments, *, environment):
-        counts["worker_launch"] += 1
-        return originals["launch"](arguments, environment=environment)
-
-    BATCH._implementation_snapshot = implementation
-    BATCH._write_snapshot = write
-    BATCH.RUNTIME.observe = observe
-    BATCH._launch_worker = launch
-    try:
-        session = BATCH.LocalVerificationCampaignSession()
-    finally:
-        BATCH._implementation_snapshot = originals["implementation"]
-        BATCH._write_snapshot = originals["write"]
-        BATCH.RUNTIME.observe = originals["observe"]
-        BATCH._launch_worker = originals["launch"]
-    assert counts == {
-        "implementation_snapshot": 1,
-        "snapshot_write": 1,
-        "runtime_observation": 1,
-        "worker_launch": 1,
-    }
-    return session
+    return _instrumented(BATCH.LocalVerificationCampaignSession)
 
 
 def _assert_telemetry(telemetry, *, batch_count, primary_count, child_count):
@@ -940,9 +864,9 @@ def check_persistent():
     assert CI.canonical_bytes(validated) == original_batch_bytes
     assert CI.canonical_bytes(rank_one_batch) == original_batch_bytes
     _rejects(lambda: BATCH.validate_kernel_batch(
-        rank_one_batch, "primary", (rank_one_item,), "fusion_category"),
-        BATCH.LocalVerificationBatchRejected,
-        "a persistent result selected as one-shot")
+        rank_one_batch, "primary", (rank_one_item,), "fusion_category",
+        persistent_worker=False), BATCH.LocalVerificationBatchRejected,
+        "a worker result selected as historical one-shot")
     for field in ("item_count", "result_count"):
         for value in (True, 1.0):
             changed = copy.deepcopy(rank_one_batch)
@@ -971,6 +895,7 @@ def check_persistent():
     assert (
         primary_fusion[0].receipt["body"]["runtime_contract"] ==
         primary_rank_one[0].receipt["body"]["runtime_contract"])
+    _public_roundtrip((*primary_fusion, *primary_rank_one))
     _assert_telemetry(
         session.telemetry, batch_count=2, primary_count=2, child_count=0)
     assert session.telemetry["result_outcome_counts"]["PROVED"] == 2
@@ -982,9 +907,8 @@ def check_persistent():
         "scientific_braided_presentation_evaluation_count"] == 0
     assert session.telemetry["scientific_parent_load_count"] == 0
 
-    # The current one-shot implementation is the development differential.
-    # Only the execution topology differs; scientific stage outcomes and the
-    # complete predicate trace are identical.
+    # The ordinary selected Python batch is a distinct exact mathematical
+    # differential; no independent-algorithm claim follows from worker reuse.
     one_shot_primary = BATCH.execute_primary_batch(
         [fusion_item, rank_one_item])
     assert [

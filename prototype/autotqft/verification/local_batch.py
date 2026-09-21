@@ -1,11 +1,10 @@
-"""Exact standalone dependent, one-shot batch and persistent C1/C4/C5 verification.
+"""Exact dependent and batched C1/C4/C5 verification.
 
-The execution modes share source transport, parent checks and receipt assembly.
 Selected Python batches return ordinary item receipts without a native batch
-envelope. Native one-shot and persistent modes keep their distinct protocols,
-runtime accounting and failure policies, reusing only complete exact N-domain
-C1 work within a batch. No verdict is reused across batches. Independent C6/C7
-and release readers do not use this worker.
+envelope. All native batches use the canonical worker; a disposable call closes
+it after one request. Complete exact N-domain C1 work is reused only within one
+batch. Unexpected failures poison the operation without a successful prefix.
+No verdict is reused across batches. Independent C6/C7 do not use this worker.
 The archive-facing interfaces remain claim-scoped, not a new live search API.
 """
 
@@ -19,21 +18,21 @@ import time
 from pathlib import Path
 
 from autotqft.evidence import exact_json as CI
+from autotqft.completion import contract as COMPLETION
 from autotqft.backends import exact_runtime as RUNTIME
 from autotqft.backends import julia_process as PROCESS
-import solver_verifier_contract as CONTRACT
+from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import closed_object as OBJECT
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import scalar as SCALAR
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification.closed_object import (
-    BATCH_SCHEMA, BATCH_SCOPE, CAMPAIGN_BATCH_SCHEMA, CAMPAIGN_BATCH_SCOPE,
+    CAMPAIGN_BATCH_SCHEMA, CAMPAIGN_BATCH_SCOPE,
+    CAMPAIGN_COMMAND_SCHEMA, CAMPAIGN_IMPLEMENTATION_SCHEMA,
     BATCH_PRIMARY_ROUTES as PRIMARY_ROUTE,
     SCIENTIFIC_COUNTER_FIELDS,
     BATCH_FALSE_FIELDS as _FALSE_BATCH_FIELDS,
-    BATCH_DIAGNOSTIC_FIELDS as _DIAGNOSTIC_FIELDS,
     CAMPAIGN_BOOLEAN_DIAGNOSTICS as _CAMPAIGN_BOOLEAN_DIAGNOSTICS,
-    BATCH_EVALUATION_FIELDS as _EVALUATION_FIELDS,
 )
 
 
@@ -75,7 +74,6 @@ _COMPONENT_FILES = (
     "prototype/autotqft/evidence/files.py",
     "prototype/autotqft/backends/exact_runtime.py",
     "prototype/autotqft/backends/julia_process.py",
-    "prototype/solver_verifier_contract.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
     "prototype/theory_boundary_registry.json",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
@@ -103,19 +101,6 @@ _JULIA_SNAPSHOT_FILES = (
     "prototype/jl/src/SpecIO.jl",
     "prototype/jl/src/CoefficientFields.jl",
 )
-CAMPAIGN_COMMAND_SCHEMA = (
-    "scientific-local-verification-campaign-command@v1-candidate")
-
-
-CAMPAIGN_IMPLEMENTATION_SCHEMA = (
-    "scientific-local-verification-campaign-implementation@v1-candidate")
-
-
-CAMPAIGN_IMPLEMENTATION_AUTHORITY = (
-    "candidate_persistent_process_local_exact_batch_worker_no_independence_"
-    "no_set_no_identity_no_writer")
-
-
 _TELEMETRY_INTEGER_FIELDS = {
     "implementation_snapshot_count",
     "implementation_snapshot_elapsed_ns",
@@ -169,23 +154,20 @@ def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
-
-
 class BraidedChildRejected(ValueError):
     """The child, parent receipt, runtime, or typed kernel is invalid."""
 
 class BraidedChildUnavailable(RuntimeError):
     """The pinned exact runtime needed by the child checker is unavailable."""
 
-def validate_fusion_parent(parent_execution):
+def validate_fusion_parent(parent_execution, *, request_inputs=None):
+    """Check the complete positive F evidence and any declared request parent."""
     if not isinstance(parent_execution, OBJECT.ClosedObjectExecution):
         raise BraidedChildRejected(
             "braided child requires a process-local fusion-parent execution")
     receipt = parent_execution.receipt
     try:
-        CONTRACT.validate_verification_receipt(receipt)
+        RECEIPT.validate_scoped(receipt)
     except (TypeError, ValueError) as exc:
         raise BraidedChildRejected(
             "braided-child fusion-parent receipt is invalid") from exc
@@ -197,7 +179,7 @@ def validate_fusion_parent(parent_execution):
             body["outcome"] != "PROVED"):
         raise BraidedChildRejected(
             "braided child requires one exact positive fusion-category parent")
-    receipt_reference = CONTRACT.document_reference(receipt)
+    receipt_reference = RECEIPT.document_reference(receipt, primary_only=False)
     receipt_raw = parent_execution.artifact_bytes(receipt["receipt_id"])
     _validate_subject(
         receipt_reference, receipt_raw, "fusion-parent receipt",
@@ -222,6 +204,9 @@ def validate_fusion_parent(parent_execution):
     if parent_document.get("R"):
         raise BraidedChildRejected(
             "braided child NF parent contains supplied R coordinates")
+    if request_inputs is not None and request_inputs != [parent_reference, receipt_reference]:
+        raise BraidedChildRejected(
+            "R verifier parent differs from the exact producer request")
     return (
         receipt, receipt_reference, receipt_raw,
         parent_reference, parent_raw)
@@ -257,7 +242,7 @@ def _child_implementation(rows):
         "body": body,
     }
     raw = CI.canonical_bytes(document)
-    reference = CONTRACT.artifact_reference(
+    reference = REFERENCE.build(
         implementation_id, CHILD_IMPLEMENTATION_SCHEMA, raw)
     closure = sorted(
         [row["artifact"] for row in rows],
@@ -288,88 +273,38 @@ def child_implementation_failure(detail):
         "writer_invoked": False,
     }
 
-def _run_child_kernel(
-        parent_raw, child_raw, parent_receipt_raw, runtime_attestation, *,
-        implementation_snapshot, environment, python_inputs=None):
-    if python_inputs is not None:
-        parent, child = python_inputs
-        # Preserve the native loaded-data join, including explicit zero N
-        # coordinates. The positive parent receipt was checked by this owner.
-        parent_n = {tuple(row[:3]): row[3] for row in CI.loads_exact_json(parent_raw.decode())["N"]}
-        child_n = {tuple(row[:3]): row[3] for row in CI.loads_exact_json(child_raw.decode())["N"]}
-        same = (parent["basis_labels"] == child["basis_labels"]
-                and parent["unit_label"] == child["unit_label"]
-                and parent_n == child_n and parent["f_symbols"] == child["f_symbols"])
-        result = child_implementation_failure("parent binding not evaluated")
-        result.update(indexing="scalar@v1", parent_fusion_receipt_consumed=True,
-            contract={"outcome": "PROVED", "detail":
-                "exact parent receipt and complete parent/child spec@v3 bytes loaded"})
-        if not same:
-            result.update(outcome="INPUT_INVALID", detail=
-                "braided child N/F coordinates do not exactly match its proved fusion parent",
-                parent_binding={"outcome": "INPUT_INVALID", "detail":
-                    "child labels, unit, N, or complete F data differ from the parent"})
-            return result
-        try:
-            verdict = SCALAR.check_braiding_after_fusion(child)
-        except MemoryError:
-            raise
-        except Exception:
-            return child_implementation_failure("the Python scalar child predicates did not close")
-        detail = "both hexagon equations hold" if verdict["outcome"] == "PROVED" else verdict["detail"]
-        result.update(outcome=verdict["outcome"], detail=detail,
-            parent_binding={"outcome": "PROVED", "detail":
-                "child labels, unit, N, indexing, and complete F data exactly match the proved parent"},
-            braided={"outcome": verdict["outcome"], "detail": detail},
-            braided_child_predicate_evaluated=True)
+def _python_child_kernel(parent_raw, child_raw, python_inputs):
+    parent, child = python_inputs
+    # Preserve the native loaded-data join, including explicit zero N
+    # coordinates. The positive parent receipt was checked by this owner.
+    parent_n = {tuple(row[:3]): row[3] for row in CI.loads_exact_json(parent_raw.decode())["N"]}
+    child_n = {tuple(row[:3]): row[3] for row in CI.loads_exact_json(child_raw.decode())["N"]}
+    same = (parent["basis_labels"] == child["basis_labels"]
+            and parent["unit_label"] == child["unit_label"]
+            and parent_n == child_n and parent["f_symbols"] == child["f_symbols"])
+    result = child_implementation_failure("parent binding not evaluated")
+    result.update(indexing="scalar@v1", parent_fusion_receipt_consumed=True,
+        contract={"outcome": "PROVED", "detail":
+            "exact parent receipt and complete parent/child spec@v3 bytes loaded"})
+    if not same:
+        result.update(outcome="INPUT_INVALID", detail=
+            "braided child N/F coordinates do not exactly match its proved fusion parent",
+            parent_binding={"outcome": "INPUT_INVALID", "detail":
+                "child labels, unit, N, or complete F data differ from the parent"})
         return result
     try:
-        resolved = PROCESS.resolve_configured_julia_process(environment, repo=_REPO)
-    except PROCESS.ExactBackendProcessConfigurationError:
-        return child_implementation_failure(
-            "the pinned exact braided-child runtime is unavailable")
-    files = {
-        "fusion-parent.spec.json": parent_raw,
-        "braided-child.spec.json": child_raw,
-        "fusion-parent-receipt.json": parent_receipt_raw,
-        "runtime-attestation.json": CI.canonical_bytes(runtime_attestation),
-        **{"jl/" + relative.removeprefix("prototype/jl/"): implementation_snapshot[relative]
-           for relative in _JULIA_SNAPSHOT_FILES},
-    }
-    with PROCESS.staged_julia_inputs(files,
-            prefix="autotqft-braided-child-") as temporary:
-        parent_path = os.path.join(temporary, "fusion-parent.spec.json")
-        child_path = os.path.join(temporary, "braided-child.spec.json")
-        receipt_path = os.path.join(temporary, "fusion-parent-receipt.json")
-        runtime_path = os.path.join(temporary, "runtime-attestation.json")
-        output_path = os.path.join(temporary, "braided-child-kernel.json")
-        driver = os.path.join(
-            temporary, "jl", "scientific_local_verification_driver.jl")
-        try:
-            completed = subprocess.run(
-                resolved.command(driver, "child", parent_path, child_path, receipt_path,
-                                 runtime_path, output_path),
-                cwd=_REPO,
-                env=environment,
-                check=False,
-                stdout=subprocess.DEVNULL,
-                # Science is read only from the exact output-file protocol;
-                # structured equation progress stays verdict-inert on the
-                # caller's inherited stderr transcript.
-                stderr=None,
-            )
-        except OSError:
-            return child_implementation_failure(
-                "the exact braided-child process could not start")
-        if completed.returncode != 0 or not os.path.isfile(output_path):
-            return child_implementation_failure(
-                "the exact braided-child process did not emit a result")
-        raw = open(output_path, "rb").read()
-        try:
-            return CI.loads_exact_json(raw.decode("utf-8"))
-        except (UnicodeDecodeError, ValueError):
-            return child_implementation_failure(
-                "the exact braided-child result was not exact JSON")
+        verdict = SCALAR.check_braiding_after_fusion(child)
+    except MemoryError:
+        raise
+    except Exception:
+        return child_implementation_failure("the Python scalar child predicates did not close")
+    detail = "both hexagon equations hold" if verdict["outcome"] == "PROVED" else verdict["detail"]
+    result.update(outcome=verdict["outcome"], detail=detail,
+        parent_binding={"outcome": "PROVED", "detail":
+            "child labels, unit, N, indexing, and complete F data exactly match the proved parent"},
+        braided={"outcome": verdict["outcome"], "detail": detail},
+        braided_child_predicate_evaluated=True)
+    return result
 
 def _validate_child_stage(stage, label):
     if not isinstance(stage, dict) or set(stage) != {"outcome", "detail"}:
@@ -448,7 +383,7 @@ def validate_braided_child_kernel(kernel):
 
 def _child_kernel_reference(kernel):
     raw = CI.canonical_bytes(kernel)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         "braided-child-kernel-sha256-" + _sha256(raw),
         CHILD_KERNEL_SCHEMA, raw), raw
 
@@ -469,8 +404,8 @@ class BraidedChildExecution(RECEIPT.ReceiptEvidence):
             fresh_process, batch_evidence=None):
         """Assemble one dependent result after its caller validates the kernel.
 
-        Standalone, one-shot batch and persistent callers retain their own
-        validation, runtime and source-snapshot boundaries. Only dependent-R
+        Python and native callers retain their actual validation, runtime
+        and source-snapshot boundaries. Only dependent-R
         receipt/evidence assembly is shared; a batch never becomes fresh or
         independent, and no parent fusion predicate is recomputed here.
         """
@@ -572,15 +507,16 @@ class BraidedChildExecution(RECEIPT.ReceiptEvidence):
                    [(reference["artifact_id"], raw) for reference, raw in bindings])
 
 def execute_braided_child_presentation(
-        parent_execution, child_reference, child_raw, *, environment=None):
+        parent_execution, child_reference, child_raw, *, environment=None,
+        request_inputs=None):
     """Check one complete R child while consuming, not replaying, its F parent."""
-    parent_state = validate_fusion_parent(parent_execution)
+    parent_state = validate_fusion_parent(parent_execution, request_inputs=request_inputs)
     _, _, parent_receipt_raw, _, parent_raw = parent_state
     if not isinstance(child_raw, bytes):
         raise BraidedChildRejected("braided-child subject bytes are not frozen")
     try:
-        CONTRACT.validate_artifact_reference(child_reference)
-        expected_child = CONTRACT.artifact_reference(
+        REFERENCE.validate(child_reference)
+        expected_child = REFERENCE.build(
             child_reference["artifact_id"],
             child_reference["artifact_schema"], child_raw,
             media_type=child_reference["media_type"])
@@ -598,10 +534,15 @@ def execute_braided_child_presentation(
     python_inputs = (SCALAR.selected_presentation(parent_raw, braided=False),
                      SCALAR.selected_presentation(child_raw))
     if any(value is None for value in python_inputs):
-        python_inputs = None
+        items = ((child_reference, child_raw),)
+        with LocalVerificationCampaignSession(environment=environment) as session:
+            state = session._state(
+                "braided_child", items, "fusion_category",
+                parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw)
+        return _braided_executions_from_state(parent_execution, parent_state, items, state)[0]
     (implementation, implementation_raw, implementation_reference,
-     component_closure, implementation_snapshot) = _implementation_snapshot(
-         "standalone_child", python_exact=python_inputs is not None)
+     component_closure, implementation_snapshot) = snapshot_implementation(
+         "standalone_child", python_exact=True)
     scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
         environment, registry_raw=implementation_snapshot["prototype/theory_boundary_registry.json"])
     try:
@@ -610,16 +551,12 @@ def execute_braided_child_presentation(
             observation_context=(
                 "braided_child_from_fusion_parent_process"),
             operational_timeout_seconds=None,
-            repo=_REPO, python_exact=python_inputs is not None)
+            repo=_REPO, python_exact=True)
     except (OSError, ValueError) as exc:
         raise BraidedChildUnavailable(
             "the pinned exact braided-child runtime could not be attested") from exc
     runtime_reference, runtime_raw = _runtime_reference(runtime)
-    kernel = _run_child_kernel(
-        parent_raw, child_raw, parent_receipt_raw, runtime,
-        implementation_snapshot=implementation_snapshot,
-        environment=scientific_environment,
-        **({"python_inputs": python_inputs} if python_inputs is not None else {}))
+    kernel = _python_child_kernel(parent_raw, child_raw, python_inputs)
     validate_braided_child_kernel(kernel)
     return BraidedChildExecution.from_validated_kernel(
         parent_execution, parent_state, (child_reference, child_raw), kernel,
@@ -628,11 +565,11 @@ def execute_braided_child_presentation(
                         implementation_reference, component_closure,
                         implementation_snapshot),
         verification_route_profile=CHILD_VERIFICATION_ROUTE_PROFILE,
-        fresh_process=python_inputs is None)
+        fresh_process=False)
 
 
-def _implementation_snapshot(mode=None, *, python_exact=False):
-    if mode not in {None, "primary", "braided_child", "standalone_child"}:
+def snapshot_implementation(mode=None, *, python_exact=False):
+    if mode not in {None, "standalone_child"}:
         raise LocalVerificationBatchRejected("local-verification implementation mode is invalid")
     sources, rows = {}, []
     for relative in (*_COMPONENT_FILES, *(OBJECT.SCALAR_PYTHON_FILES if python_exact else ())):
@@ -645,71 +582,21 @@ def _implementation_snapshot(mode=None, *, python_exact=False):
             raise LocalVerificationCampaignUnavailable(
                 "persistent local-verification component is unavailable") from exc
         sources[relative] = raw
-        reference = (OBJECT.component_reference(relative, raw, batch=True)
-                     if mode in {"primary", "braided_child"} else CONTRACT.source_component_reference(
-                         relative, raw, profile=("braided-child" if mode == "standalone_child"
-                                                       else "local-verification-campaign")))
+        reference = REFERENCE.source_component_reference(
+            relative, raw, profile=("braided-child" if mode == "standalone_child"
+                                    else "local-verification-campaign"))
         rows.append({"logical_name": relative, "artifact": reference})
     if mode == "standalone_child":
         return (*_child_implementation(rows), sources)
-    if mode is not None:
-        return (*OBJECT.batch_implementation(rows, mode), sources)
-    rows.sort(key=lambda row: row["logical_name"])
-    body = {
-        "authority": CAMPAIGN_IMPLEMENTATION_AUTHORITY,
-        "implementation_profile": (
-            "exact-local-c1-c4-c5-persistent-worker@v1"),
-        "execution_modes": ["primary", "braided_child"],
-        "worker_protocol": CAMPAIGN_COMMAND_SCHEMA,
-        "components": rows,
-        "one_implementation_snapshot_per_worker": True,
-        "runtime_observations_per_worker": 1,
-        "one_runtime_observation_per_verifier_context": False,
-        "one_julia_process_per_worker": True,
-        "multiple_separately_bound_immutable_batches": True,
-        "fresh_process_per_batch": False,
-        "exact_n_domain_reuse_across_batches": False,
-        "complete_f_coordinates_checked_per_eligible_presentation": True,
-        "all_pentagons_checked_per_eligible_presentation": True,
-        "parent_nf_binding_checked_per_child": True,
-        "complete_r_and_both_hexagons_checked_per_eligible_child": True,
-        "unexpected_backend_failure_poisons_worker": True,
-        "untrusted_proposer_process_shared": False,
-        "independent_replay_shared": False,
-        "equivalence_shared": False,
-        "admission_shared": False,
-        "release_shared": False,
-        "writer_shared": False,
-        "product_shared": False,
-    }
-    implementation_id = (
-        "local-verification-campaign-implementation-sha256-" +
-        _sha256(CI.canonical_bytes([
-            "autotqft-local-verification-campaign-implementation@v1",
-            body,
-        ])))
-    document = {
-        "schema": CAMPAIGN_IMPLEMENTATION_SCHEMA,
-        "canonicalizer": CONTRACT.CANONICALIZER,
-        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
-        "implementation_id": implementation_id,
-        "body": body,
-    }
-    raw = CI.canonical_bytes(document)
-    reference = CONTRACT.artifact_reference(
-        implementation_id, CAMPAIGN_IMPLEMENTATION_SCHEMA, raw)
-    closure = sorted(
-        [row["artifact"] for row in rows],
-        key=lambda item: item["artifact_id"])
-    return document, raw, reference, closure, sources
+    return (*OBJECT.campaign_implementation(rows), sources)
 
 
 def _validate_subject(reference, raw, label, *, error_type=LocalVerificationBatchRejected):
     if not isinstance(raw, bytes):
         raise error_type(label + " bytes are not frozen")
     try:
-        CONTRACT.validate_artifact_reference(reference)
-        expected = CONTRACT.artifact_reference(
+        REFERENCE.validate(reference)
+        expected = REFERENCE.build(
             reference["artifact_id"], reference["artifact_schema"], raw,
             media_type=reference["media_type"])
     except (KeyError, TypeError, ValueError) as exc:
@@ -749,58 +636,8 @@ def _normalize_items(items, *, require_canonical_json=False):
             raise LocalVerificationBatchRejected(
                 "local-verification batch repeats a subject identity")
         seen.add(artifact_id)
-        normalized.append((_copy_exact(reference), raw))
+        normalized.append((CI.copy_exact(reference), raw))
     return tuple(normalized)
-
-
-def _implementation_failure_kernel(mode, profile, detail):
-    if mode == "primary":
-        return OBJECT.implementation_failure(profile, detail)
-    return child_implementation_failure(detail)
-
-
-def _failure_batch(
-        mode, items, profile, detail, *,
-        parent_raw=None, parent_receipt_raw=None,
-        kernel_launch_attempt_count=0, kernel_process_started_count=0):
-    results = [{
-        "item_id": reference["artifact_id"],
-        "subject_sha256": _sha256(raw),
-        "evaluation": {field: False for field in _EVALUATION_FIELDS},
-        "kernel": _implementation_failure_kernel(
-            mode, profile, detail),
-    } for reference, raw in items]
-    return {
-        "schema": BATCH_SCHEMA,
-        "scope": BATCH_SCOPE,
-        "mode": mode,
-        "item_ids": [row["item_id"] for row in results],
-        "item_count": len(results),
-        "result_count": len(results),
-        "results": results,
-        "parent_sha256": (
-            None if parent_raw is None else _sha256(parent_raw)),
-        "parent_receipt_sha256": (
-            None if parent_receipt_raw is None else
-            _sha256(parent_receipt_raw)),
-        "diagnostics": {
-            "kernel_process_launch_attempt_count":
-                kernel_launch_attempt_count,
-            "kernel_process_started_count": kernel_process_started_count,
-            "runtime_attestation_observation_count": 1,
-            "kernel_runtime_binding_validation_count": 0,
-            "exact_n_domain_count": 0,
-            "based_ring_evaluation_count": 0,
-            "fusion_presentation_evaluation_count": 0,
-            "braided_presentation_evaluation_count": 0,
-            "parent_load_count": 0,
-            "shared_process_local_batch": True,
-            "fresh_process_per_item": False,
-            "independent_replay_shared": False,
-            "validated_kernel_result_completed": False,
-        },
-        **{field: False for field in _FALSE_BATCH_FIELDS},
-    }
 
 
 def _write_snapshot(snapshot_root, sources):
@@ -812,18 +649,9 @@ def _write_snapshot(snapshot_root, sources):
             handle.write(sources[relative])
 
 
-def _launch_kernel_process(arguments, *, environment):
-    """One instrumentable launch point for the snapshotted batch kernel."""
-    return subprocess.run(
-        arguments,
-        cwd=_REPO, env=environment, check=False,
-        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-        stderr=None)
-
-
 def _write_request_files(root, mode, items, categorical_profile, *,
                          parent_raw=None, parent_receipt_raw=None, telemetry=None):
-    """Write the same complete request for either process-lifetime contract."""
+    """Write one complete immutable request for the canonical worker."""
     item_rows = []
     for ordinal, (reference, raw) in enumerate(items):
         path = os.path.join(root, "subject-%06d.spec.json" % ordinal)
@@ -859,89 +687,9 @@ def _write_request_files(root, mode, items, categorical_profile, *,
     return path
 
 
-def _run_kernel(
-        mode, items, categorical_profile, runtime, sources, environment,
-        *, parent_raw=None, parent_receipt_raw=None):
-    julia = environment.get("JULIA_BIN", "").strip()
-    project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
-    if not julia or not project:
-        return _failure_batch(
-            mode, items, categorical_profile,
-            "the pinned exact local-verification batch runtime is unavailable",
-            parent_raw=parent_raw,
-            parent_receipt_raw=parent_receipt_raw,
-            kernel_launch_attempt_count=0,
-            kernel_process_started_count=0)
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-local-verification-batch-") as temporary:
-        request_path = _write_request_files(
-            temporary, mode, items, categorical_profile,
-            parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw)
-        runtime_path = os.path.join(temporary, "runtime-attestation.json")
-        output_path = os.path.join(temporary, "batch-kernel.json")
-        with open(runtime_path, "xb") as handle:
-            handle.write(CI.canonical_bytes(runtime))
-        snapshot_root = os.path.join(temporary, "jl")
-        _write_snapshot(snapshot_root, sources)
-        driver = os.path.join(
-            snapshot_root, "scientific_local_verification_driver.jl")
-        try:
-            completed = _launch_kernel_process(
-                [
-                    julia, "--startup-file=no", "--history-file=no",
-                    "--project=" + project, driver, "batch",
-                    request_path, runtime_path, output_path,
-                ],
-                environment=environment)
-        except OSError:
-            return _failure_batch(
-                mode, items, categorical_profile,
-                "the exact local-verification batch process could not start",
-                parent_raw=parent_raw,
-                parent_receipt_raw=parent_receipt_raw,
-                kernel_launch_attempt_count=1,
-                kernel_process_started_count=0)
-        if completed.returncode != 0 or not os.path.isfile(output_path):
-            return _failure_batch(
-                mode, items, categorical_profile,
-                "the exact local-verification batch process did not emit a result",
-                parent_raw=parent_raw,
-                parent_receipt_raw=parent_receipt_raw,
-                kernel_launch_attempt_count=1,
-                kernel_process_started_count=1)
-        with open(output_path, "rb") as handle:
-            raw = handle.read()
-    try:
-        document = CI.loads_exact_json(raw.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError):
-        return _failure_batch(
-            mode, items, categorical_profile,
-            "the exact local-verification batch result was not exact JSON",
-            parent_raw=parent_raw,
-            parent_receipt_raw=parent_receipt_raw,
-            kernel_launch_attempt_count=1,
-            kernel_process_started_count=1)
-    try:
-        # This means an accepted protocol completion, not merely that the OS
-        # process exited.  A zero-exit process with malformed output remains
-        # false after whole-batch poisoning below.
-        document["diagnostics"]["validated_kernel_result_completed"] = True
-        document["diagnostics"][
-            "runtime_attestation_observation_count"] = 1
-    except (KeyError, TypeError):
-        return _failure_batch(
-            mode, items, categorical_profile,
-            "the exact local-verification batch result was malformed",
-            parent_raw=parent_raw,
-            parent_receipt_raw=parent_receipt_raw,
-            kernel_launch_attempt_count=1,
-            kernel_process_started_count=1)
-    return document
-
-
 def validate_kernel_batch(
         document, mode, items, categorical_profile, *,
-        parent_raw=None, parent_receipt_raw=None, persistent_worker=False):
+        parent_raw=None, parent_receipt_raw=None, persistent_worker=True):
     """Bind actual inputs and apply the shared whole-batch poison policy."""
     try:
         return OBJECT.validate_kernel_batch(
@@ -953,72 +701,14 @@ def validate_kernel_batch(
                                    _sha256(parent_receipt_raw)),
             persistent_worker=persistent_worker,
             child_validator=validate_braided_child_kernel)
-    except OBJECT.BatchProtocolRejected as exc:
-        if persistent_worker:
-            raise LocalVerificationBatchRejected(str(exc)) from exc
-        diagnostics = document["diagnostics"]
-        return _failure_batch(
-            mode, items, categorical_profile, str(exc),
-            parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw,
-            kernel_launch_attempt_count=diagnostics["kernel_process_launch_attempt_count"],
-            kernel_process_started_count=diagnostics["kernel_process_started_count"])
     except OBJECT.ClosedObjectRejected as exc:
         raise LocalVerificationBatchRejected(str(exc)) from exc
 
 
 def _runtime_reference(runtime):
     raw = CI.canonical_bytes(runtime)
-    return CONTRACT.artifact_reference(
+    return REFERENCE.build(
         runtime["attestation_id"], RUNTIME.SCHEMA, raw), raw
-
-
-def _batch_reference(batch):
-    raw = CI.canonical_bytes(batch)
-    return CONTRACT.artifact_reference(
-        "local-verification-batch-kernel-sha256-" + _sha256(raw),
-        BATCH_SCHEMA, raw), raw
-
-
-def _common_execution_state(
-        mode, items, categorical_profile, environment, *, parent=None):
-    (implementation, implementation_raw, implementation_reference,
-     component_closure, sources) = _implementation_snapshot(mode)
-    clean = VERIFY_ENVIRONMENT.scrub_source_blind(
-        environment, registry_raw=sources["prototype/theory_boundary_registry.json"])
-    context = PRIMARY_CONTEXT if mode == "primary" else CHILD_CONTEXT
-    try:
-        runtime = RUNTIME.observe(
-            clean, observation_context=context,
-            operational_timeout_seconds=None, repo=_REPO)
-    except (OSError, ValueError) as exc:
-        raise LocalVerificationBatchUnavailable(
-            "the pinned exact local-verification batch runtime could not be "
-            "attested") from exc
-    parent_raw = None
-    parent_receipt_raw = None
-    if parent is not None:
-        parent_raw = parent["raw"]
-        parent_receipt_raw = parent["receipt_raw"]
-    emitted = _run_kernel(
-        mode, items, categorical_profile, runtime, sources, clean,
-        parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw)
-    batch = validate_kernel_batch(
-        emitted, mode, items, categorical_profile,
-        parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw)
-    runtime_reference, runtime_raw = _runtime_reference(runtime)
-    batch_reference, batch_raw = _batch_reference(batch)
-    return {
-        "implementation": implementation,
-        "implementation_raw": implementation_raw,
-        "implementation_reference": implementation_reference,
-        "component_closure": component_closure,
-        "sources": sources,
-        "runtime_reference": runtime_reference,
-        "runtime_raw": runtime_raw,
-        "batch": batch,
-        "batch_reference": batch_reference,
-        "batch_raw": batch_raw,
-    }
 
 
 def _primary_executions_from_state(normalized, categorical_profile, state):
@@ -1046,12 +736,56 @@ def _braided_executions_from_state(parent_execution, parent_state, normalized, s
         for subject, row in zip(normalized, state["batch"]["results"]))
 
 
+def verify_one_proposal(
+        batch, proposal_id, *, parent_execution=None, environment=None):
+    """Dispatch exactly one archived proposal to its route-scoped verifier.
+
+    The immutable proposal bundle remains ``NOT_YET_VERIFIED``; the returned
+    process-local execution capability carries the separate scoped receipt.
+    No set, quotient, category-identity, admission, or writer operation is
+    scheduled here.
+    """
+    if not isinstance(batch, COMPLETION.MaterializedProposalBatch):
+        raise LocalVerificationBatchRejected(
+            "proposal verification requires a resolved proposal batch")
+    request = batch.request
+    batch.bundle  # Validate the complete proposal accounting at this boundary.
+    reference, raw = batch.proposal(proposal_id)
+    body = request["body"]
+    route = body["solver_route_profile"]
+    if route in COMPLETION.DIRECT_REQUEST_FIELDS:
+        try:
+            COMPLETION.validate_direct_request(request)
+        except COMPLETION.CompletionContractRejected as exc:
+            raise LocalVerificationBatchRejected("proposal has the wrong direct verifier binding") from exc
+    if route in {
+            "scalar-pentagon-normal-return-batch@v1",
+            "scalar-pentagon-main-slice-normal-return-batch@v1",
+            "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1",
+            "scalar-pentagon-global-empty-locus@v1"}:
+        if parent_execution is not None:
+            raise LocalVerificationBatchRejected("scalar F proposal has the wrong verifier dispatch binding")
+        return OBJECT.execute_closed_presentation(
+            reference, raw, "fusion_category", environment=environment)
+    if route in {
+            "scalar-hexagon-normal-return-batch@v1",
+            "scalar-hexagon-enumeration-normal-return-batch@v1"}:
+        if parent_execution is None:
+            raise LocalVerificationBatchRejected(
+                "scalar R proposal has the wrong verifier dispatch binding")
+        return execute_braided_child_presentation(
+            parent_execution, reference, raw, environment=environment,
+            request_inputs=body["input_artifacts"])
+    raise LocalVerificationBatchRejected(
+        "proposal batch has no registered one-object verifier dispatch")
+
+
 def execute_primary_batch(
         items, categorical_profile="fusion_category", *, environment=None):
-    """Full ordinary Python N/F receipts, or one complete native batch.
+    """Full ordinary Python receipts, or one request in a disposable worker.
 
-    An explicitly requested persistent campaign retains its native protocol.
-    Selected Python work never fabricates a Julia batch envelope or counters.
+    Operational failure raises without returning a successful prefix. A native
+    result records its actual worker protocol, not a historical one-shot batch.
     """
     if categorical_profile not in OBJECT.PROPOSITION_PROFILES:
         raise LocalVerificationBatchRejected(
@@ -1063,8 +797,8 @@ def execute_primary_batch(
         return _python_batch(normalized, "F", lambda item:
             OBJECT.execute_closed_presentation(*item, categorical_profile,
                                               environment=environment))
-    state = _common_execution_state(
-        "primary", normalized, categorical_profile, environment)
+    with LocalVerificationCampaignSession(environment=environment) as session:
+        state = session._state("primary", normalized, categorical_profile)
     return _primary_executions_from_state(
         normalized, categorical_profile, state)
 
@@ -1081,9 +815,10 @@ def execute_braided_child_batch(
         return _python_batch(normalized, "R", lambda item:
             execute_braided_child_presentation(parent_execution, *item,
                                               environment=environment))
-    state = _common_execution_state(
-        "braided_child", normalized, "fusion_category", environment,
-        parent={"raw": parent_raw, "receipt_raw": parent_receipt_raw})
+    with LocalVerificationCampaignSession(environment=environment) as session:
+        state = session._state(
+            "braided_child", normalized, "fusion_category",
+            parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw)
     return _braided_executions_from_state(
         parent_execution, parent_state, normalized, state)
 
@@ -1125,7 +860,7 @@ class LocalVerificationCampaignRejected(ValueError):
     """A request, worker response, or exact binding is malformed."""
 
 
-class LocalVerificationCampaignUnavailable(RuntimeError):
+class LocalVerificationCampaignUnavailable(LocalVerificationBatchUnavailable):
     """The configured persistent exact worker is operationally unavailable."""
 
 
@@ -1159,7 +894,7 @@ class LocalVerificationCampaignSession:
                 self._implementation, self._implementation_raw,
                 self._implementation_reference, self._component_closure,
                 self._sources,
-            ) = _implementation_snapshot()
+            ) = snapshot_implementation()
             self._telemetry["implementation_snapshot_elapsed_ns"] = (
                 time.perf_counter_ns() - started)
             self._telemetry["implementation_snapshot_count"] = 1
@@ -1211,20 +946,14 @@ class LocalVerificationCampaignSession:
             driver = os.path.join(
                 snapshot_root,
                 _DRIVER_RELATIVE.removeprefix("prototype/jl/"))
-            julia = self._environment.get("JULIA_BIN", "").strip()
-            project = self._environment.get(
-                "JULIA_VERIFY_PROJECT", "").strip()
-            if not julia or not project:
-                raise LocalVerificationCampaignUnavailable(
-                    "persistent exact worker runtime is not configured")
+            resolved = PROCESS.resolve_configured_julia_process(
+                self._environment, repo=_REPO)
             self._telemetry["worker_process_launch_attempt_count"] = 1
             started = time.perf_counter_ns()
-            self._process = _launch_worker([
-                julia, "--startup-file=no", "--history-file=no",
-                "--project=" + project, driver, "campaign",
-                runtime_paths["primary"],
-                runtime_paths["braided_child"], self._root,
-            ], environment=self._environment)
+            self._process = _launch_worker(
+                resolved.command(driver, "campaign", runtime_paths["primary"],
+                                 runtime_paths["braided_child"], self._root),
+                environment=self._environment)
             self._telemetry["worker_process_started_count"] = 1
             self._read_marker("AUTOTQFT_CAMPAIGN_READY canonical")
             self._telemetry["worker_startup_elapsed_ns"] = (
@@ -1249,7 +978,7 @@ class LocalVerificationCampaignSession:
 
     @property
     def telemetry(self):
-        return _copy_exact(self._telemetry)
+        return CI.copy_exact(self._telemetry)
 
     def _read_marker(self, expected):
         if self._process is None or self._process.stdout is None:
@@ -1373,7 +1102,7 @@ class LocalVerificationCampaignSession:
             self._poison(
                 "persistent exact worker emitted an invalid batch", exc)
         batch_raw = CI.canonical_bytes(batch)
-        batch_reference = CONTRACT.artifact_reference(
+        batch_reference = REFERENCE.build(
             "local-verification-campaign-batch-sha256-" +
             _sha256(batch_raw), CAMPAIGN_BATCH_SCHEMA, batch_raw)
         diagnostics = batch["diagnostics"]

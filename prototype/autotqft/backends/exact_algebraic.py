@@ -29,29 +29,54 @@ def phase_values_24():
     return tuple((CI.canonical_json(serialize(value)), value) for value in values)
 
 
-def eisenstein_values(values):
-    """Decode canonical literals in Q(sqrt(-3)), or return None outside it.
+def scalar_field_values(values):
+    """Select bounded alphabets in Q(zeta_16) or Q(sqrt(2),sqrt(3),i).
 
-    An irreducible quadratic over Q belongs to this field exactly when its
-    discriminant is -3 times a rational square (here an integer square).
-    The existing decoder still checks every selected literal and root index.
-    This selects arithmetic only, not category validity or identity.
+    The latter is Q(zeta_24): its quadratic square classes are +/-1, +/-2,
+    +/-3 and +/-6. Selected even quartics have roots +/-u +/-i*v with rational
+    u^2, v^2 in classes 1,2,3,6; hence they lie in this same degree-eight field.
+    Phi_8/Phi_16 additionally admit their complete primitive-root sets.
+    Intersect domains over the WHOLE alphabet: Phi_16 mixed with sqrt(3), for
+    example, stays native. This is a sufficient arithmetic selection, not an
+    exhaustive field-membership test, category validity or identity.
+    Canonical decoding still checks every selected literal and root index.
     """
-    decoded = {}
+    decoded, domains = {}, {"sixteenth", "twentyfourth"}
     for value in values:
         key = CI.canonical_json(value)
         if key in decoded:
             continue
         if set(value) != {"rat"}:
             coefficients = value.get("coeffs", ())
-            if len(coefficients) != 3:
-                return None
-            c, b, a = coefficients
-            discriminant = b*b - 4*a*c
-            if discriminant >= 0 or (-discriminant) % 3:
-                return None
-            square = (-discriminant) // 3
-            if math.isqrt(square)**2 != square:
+            memberships = set()
+            if len(coefficients) == 3:
+                c, b, a = coefficients
+                discriminant = b*b - 4*a*c
+                for square_class in (-6, -3, -2, -1, 2, 3, 6):
+                    square, remainder = divmod(discriminant, square_class)
+                    if not remainder and square > 0 and math.isqrt(square)**2 == square:
+                        memberships.add("twentyfourth")
+                        if square_class in (-1, 2, -2):
+                            memberships.add("sixteenth")
+            elif tuple(coefficients) == (1, 0, 0, 0, 0, 0, 0, 0, 1):
+                memberships.add("sixteenth")
+            elif len(coefficients) == 5 and coefficients[1] == coefficients[3] == 0:
+                c, _, b, _, a = coefficients
+                if tuple(coefficients) == (1, 0, 0, 0, 1):
+                    memberships.add("sixteenth")
+                # For a*x^4+b*x^2+c, |x|^2=sqrt(c/a). Negative
+                # discriminant gives u^2=(2*sqrt(a*c)-b)/(4*a) and
+                # v^2=(2*sqrt(a*c)+b)/(4*a). Test their square classes
+                # using numerator*denominator; no approximate root test.
+                if a > 0 and a*c > 0 and b*b < 4*a*c:
+                    radius = math.isqrt(a*c)
+                    if radius*radius == a*c and all(
+                            any((square := product//d) > 0 and product % d == 0
+                                and math.isqrt(square)**2 == square for d in (1,2,3,6))
+                            for product in ((2*radius-b)*4*a, (2*radius+b)*4*a)):
+                        memberships.add("twentyfourth")
+            domains &= memberships
+            if not domains:
                 return None
         decoded[key] = decode(value)
     return decoded
@@ -60,8 +85,10 @@ def eisenstein_values(values):
 # equality of algebraic numbers over the algebraic closure of Q with no primitive-element / minpoly
 # construction, so it stays cheap on the number-field TOWERS (e.g. degree-6 CRootOf composites) where
 # sympy's minimal_polynomial stalls in Hensel lifting. UNTRUSTED like any tool but for `is_zero` it is
-# the exact test itself; it is validated against the sympy path on a battery (`is_zero_battery.py`)
-# and, ultimately, against Lean. Absent (not running under the Sage env) -> None -> sympy fallback.
+# the exact test itself. Selected substrate controls live in
+# `numberfield_test.py --full-composita`; they use exact expectations, not
+# numerical proximity. A pass is not Lean evidence or qualification of an
+# untested backend. Absent (outside Sage) -> None -> sympy fallback.
 _QQBAR = None
 
 
@@ -440,21 +467,6 @@ def as_root_of_unity(v):
     return None if data is None else data[0]
 
 
-def field_of(generators):
-    """A number field Q(theta) containing all `generators`.
-
-    Returns (theta, theta_minpoly) where theta is a primitive element (a sympy
-    expression) and theta_minpoly is its minimal polynomial. Cyclotomic inputs
-    give a cyclotomic field.
-    """
-    gens = [g for g in generators if not (getattr(g, "is_rational", False))]
-    if not gens:
-        return sympy.Integer(1), sympy.Poly(_T - 1, _T)
-    res = sympy.primitive_element(gens, _T)
-    theta_minpoly = res[0] if isinstance(res, (tuple, list)) else res
-    return None, sympy.Poly(theta_minpoly, _T)
-
-
 ROOT_ORDER = "real_imag_lex_exact@v1"
 _X = sympy.Symbol("_product_exact_root")
 
@@ -698,8 +710,8 @@ def _compare_roots(
 def _quadratic_tower_roots(polynomial: sympy.Poly) -> list[Any] | None:
     """Exact ordered radicals avoid repeated RootOf isolation in common fields.
 
-    For an even quartic, solve the quadratic in x^2. When its discriminant
-    is positive, exact signs distinguish real, imaginary and mixed roots;
+    For an even quartic, solve the quadratic in x^2. Its discriminant and
+    exact signs distinguish real, imaginary, mixed and off-axis roots;
     each returned list is in the same real/imaginary lexicographic order.
     An undecided sign leaves the complete generic isolating-root path intact.
     """
@@ -716,8 +728,17 @@ def _quadratic_tower_roots(polynomial: sympy.Poly) -> list[Any] | None:
         return [center-delta, center+delta]
     a, odd3, b, odd1, c = polynomial.all_coeffs()
     discriminant = b*b - 4*a*c
-    if odd3 or odd1 or discriminant <= 0:
+    if odd3 or odd1 or discriminant == 0:
         return None
+    if discriminant < 0:
+        # ac>0 and sqrt(c/a)>abs(b/(2a)), so both squared magnitudes
+        # are strictly positive. For z=u+iv they give u^2-v^2=-b/(2a)
+        # and (u^2+v^2)^2=c/a. Thus these are all four distinct roots,
+        # ordered first by real part (-u,+u), then by imaginary part.
+        radius, center = sympy.sqrt(c/a), -b/(2*a)
+        u = sympy.sqrtdenest(sympy.sqrt((radius+center)/2))
+        v = sympy.sqrtdenest(sympy.sqrt((radius-center)/2))
+        return [-u-sympy.I*v, -u+sympy.I*v, u-sympy.I*v, u+sympy.I*v]
     center, delta = -b/(2*a), sympy.sqrt(discriminant)/(2*abs(a))
     lower, upper = center-delta, center+delta
     signs = (exact_sign(lower), exact_sign(upper))

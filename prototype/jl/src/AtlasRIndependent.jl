@@ -9,61 +9,14 @@ equivalence class, modularity, ribbon structure, census, or semantic identity.
 module AtlasRIndependent
 
 include(joinpath(@__DIR__, "AtlasFIndependent.jl"))
-include(joinpath(@__DIR__, "Exact.jl"))
 using .AtlasFIndependent
-using .Exact
-import JSON
+import .AtlasFIndependent: _integer, _algnum
 import Nemo
 
 const QQB = Nemo.QQBarField()
 
 
-function _integer(value, label)
-    value isa Integer && !(value isa Bool) ||
-        error("$label must be an integer")
-    try
-        Int(value)
-    catch
-        error("$label is outside this replay's addressable range")
-    end
-end
-
-
-function _algnum(value)
-    value isa AbstractDict ||
-        error("exact algebraic value must be an object")
-    fields = Set(String.(keys(value)))
-    if fields == Set(["rat"])
-        pair = value["rat"]
-        pair isa AbstractVector && length(pair) == 2 ||
-            error("exact rational value is malformed")
-        numerator = BigInt(pair[1])
-        denominator = BigInt(pair[2])
-        denominator > 0 ||
-            error("exact rational denominator must be positive")
-        gcd(abs(numerator), denominator) == 1 ||
-            error("exact rational value must be reduced")
-        return QQB(Nemo.QQ(numerator, denominator))
-    end
-    fields == Set(["coeffs", "root_order", "root_index"]) ||
-        error("unsupported exact algebraic value fields")
-    coefficients = BigInt.(value["coeffs"])
-    root_index = value["root_index"]
-    root_index isa Integer && !(root_index isa Bool) ||
-        error("exact root index must be an integer")
-    Exact.qqbar_from_root_index(
-        coefficients, String(value["root_order"]), BigInt(root_index))
-end
-
-
-function _load_r(path, labels, multiplicities)
-    document = JSON.parsefile(path)
-    get(document, "schema", nothing) == "spec@v3" ||
-        error("independent R replay requires spec@v3")
-    get(document, "indexing", nothing) == "multiplicity@v2" ||
-        error("independent R replay requires multiplicity@v2")
-    isempty(get(document, "unrecognised", Any[])) ||
-        error("independent R replay rejects unrecognised values")
+function _load_r(document, labels, multiplicities)
     Nv(a, b, c) = get(multiplicities, (a, b, c), 0)
     blocks = Dict{
         NTuple{3,String},
@@ -93,25 +46,34 @@ end
 
 
 function verify(path; progress=nothing)
-    f_result = AtlasFIndependent.verify(path; progress=progress)
-    f_result[1] == :PROVED || return f_result
-    loaded = try
-        AtlasFIndependent._load(path)
+    # One input reconstruction feeds both complete independent predicates.
+    # This is operation-local reuse, not a retained proof or validity cache.
+    document, loaded = try
+        parsed = AtlasFIndependent.JSON.parsefile(path)
+        parsed, AtlasFIndependent._load(parsed)
     catch failure
         return (
             :UNRESOLVED,
-            "independent R replay could not reconstruct its F transport: " *
+            "independent exact replay could not reconstruct its transport: " *
             sprint(showerror, failure))
     end
-    labels, unit, multiplicities, f_blocks = loaded
+    f_result = AtlasFIndependent._verify_loaded(loaded; progress=progress)
+    f_result[1] == :PROVED || return f_result
+    labels, _unit, multiplicities, _f_blocks = loaded
     r_blocks = try
-        _load_r(path, labels, multiplicities)
+        _load_r(document, labels, multiplicities)
     catch failure
         return (
             :UNRESOLVED,
             "independent R replay could not reconstruct its transport: " *
             sprint(showerror, failure))
     end
+    _verify_braiding_after_proved_f(loaded, r_blocks; progress=progress)
+end
+
+
+function _verify_braiding_after_proved_f(loaded, r_blocks; progress=nothing)
+    labels, unit, multiplicities, f_blocks = loaded
     Nv(a, b, c) = get(multiplicities, (a, b, c), 0)
     zero_value = QQB(0)
     one_value = QQB(1)

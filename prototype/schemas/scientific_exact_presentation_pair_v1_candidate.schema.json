@@ -19,7 +19,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "authority", "frozen_parent_family", "categorical_profile",
+        "authority", "categorical_profile",
         "member_proposition_profile", "members", "pair_semantics",
         "scientific_verdict", "solution_family_exhaustion_authority",
         "exact_equivalence_authority", "global_quotient_authority",
@@ -30,7 +30,6 @@
         "authority": {
           "const": "frozen_proved_parent_pair_no_equivalence_verdict_no_quotient_no_writer"
         },
-        "frozen_parent_family": {"$ref": "#/$defs/artifactReference"},
         "categorical_profile": {
           "enum": ["fusion_category", "braided_fusion_category"]
         },
@@ -42,7 +41,7 @@
           "items": {"$ref": "#/$defs/member"}
         },
         "pair_semantics": {
-          "const": "one_unordered_pair_from_one_supplied_frozen_parent_family"
+          "const": "one_unordered_pair_of_proved_presentations"
         },
         "scientific_verdict": {"const": "NONE"},
         "solution_family_exhaustion_authority": {"const": false},

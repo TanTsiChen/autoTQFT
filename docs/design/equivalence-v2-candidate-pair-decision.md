@@ -32,16 +32,15 @@ non-claims:
   rather than proved (Section 2 below), and item 3's stabilizer statement
   is used only to steer the proposer. The ADR 0016 D6 re-key is untouched.
 - NO matrix solver claim (D3.3 stays open).
-- NO released rule: every emitted artifact carries a `@proposal` ruleset
-  tag, and the retained native scalar candidate-equivalence boundary is unchanged — it
-  keeps failing closed on matrix pairs at
-  `MATRIX_EQUIVALENCE_UNRELEASED`, with no opt-in of any kind, until the
-  rule-evolution human gate.
+- NO released rule: every emitted matrix artifact carries a `@proposal`
+  ruleset tag. Complete scalar SP2 identity rejects matrix coordinates; a
+  matrix pair is never silently routed through scalar equivalence. The
+  rule-evolution human gate remains separate.
 - Failure to extract a witness or to finish a Gröbner basis is
   `INDETERMINATE`, never a refutation or acceptance (no verdict collapse).
 
 The orchestration-facing route consumes two already positive, exact parent
-receipts from one resolved frozen parent family. It validates the frozen pair,
+receipts selected from checked inputs. It validates the frozen pair,
 profile and exact byte bindings, reconstructs the complete matrix
 presentations, and then executes C7 only. In particular, it does not replay
 either endpoint's C1--C5 based-ring, coordinate-completeness, pentagon or
@@ -53,11 +52,31 @@ required exhaustive unit-ideal evidence. The historical standalone route,
 which verifies both endpoints before the same pair engine, remains the
 differential/full-verification oracle.
 
-The category-v2 record owner retains exact pair, finite scope and partition
-validation, including recorded classified subjects. Standalone historical
-evidence/membership formats use their producing reader; their retired
-validators are not a new prerequisite for current proved-parent matrix pairs.
-This contraction does not change C7 mathematics or grant released identities.
+The pair binds exactly these two original positive parents, not the ambient
+supplied-family manifest. Adding or removing an unrelated supplied parent
+cannot change the pair proposition or its evidence. The selected partition
+and global quotient separately own their complete finite member denominators;
+they still check every selected parent and reject out-of-scope pairs. Current
+experimental pair envelopes use this direct two-parent contract. Earlier
+family-bound envelopes remain readable at qualified source `e657bcb8`; no
+completed evidence is rewritten and no permanent compatibility branch is added.
+
+The pair executor retains exact proved-presentation pair/result/replay evidence
+directly. Its selected-scope entry checks complete positive parents and every
+supplied pair before calling `autotqft.identity.selected_partition` for finite
+graph planning. The category-v2 identity/registry/archive protocol is retired;
+its completed archives use qualified pre-cut `4c798992`, without current-main
+compatibility branches or data migration. Scientific views do not replace the
+original evidence dependencies. Current SP2 and independent C7 remain separate;
+this contraction does not change C7 mathematics or grant released identities.
+
+Selected partition planning uses all supplied equivalence components. A proved
+distinct pair between any two components separates them: if their anchors were
+equivalent, the retained equivalence paths would contradict that pair. Retain
+the actual separating edge and spanning proofs, not an invented anchor-pair
+certificate. Missing separation still requires an exact pair; any distinct edge
+inside an equivalence component rejects the entire supplied graph. All subjects
+must have the same profile and ruleset. This does not exhaust any larger domain.
 
 ## 2. The decision semantics
 
@@ -207,7 +226,7 @@ freshly.  A historical terminal pair or database is not eligible merely
 because it contains the same presentation values.
 
 A multiplicity-free pair is decided by the same code path; the released
-scalar `equivalence@v1` invariants stay authoritative in the v1 adapter and
+scalar `equivalence@v1` invariants stay authoritative in the SP2 identity owner and
 serve as the embedding cross-check in tests.
 
 A step-by-step account of how a pair is judged, with the soundness
@@ -246,13 +265,16 @@ argument for each verdict, is
   authority only and explicitly grants no solution-family exhaustion,
   category identity, C8/global quotient, admission, writer or product
   authority.
-- `prototype/solver_verifier_matrix_equivalence_executor.py` — validates the
-  resolved frozen-family/positive-receipt dependency, freezes the exact
-  presentation pair, invokes the receipt-bound Julia process, and emits a
-  C0-binding-then-C7 verification receipt. Its implementation record states
-  that the standalone full-verification oracle is retained and that no
-  independent matrix assurance is claimed. Fresh-process execution and
-  content binding are not implementation-independent assurance.
+- `prototype/autotqft/identity/presentation_pair.py` — selects the two checked
+  positive-receipt dependencies, freezes the exact
+  presentation pair and invokes the receipt-bound Julia process. Execution
+  returns the original pair, kernel and runtime references with their bytes
+  and the two subjects/parent receipts, not a generic C0/C7 receipt or per-call
+  source copies. The caller retains actual Git source/environment and runs
+  known-long work from an immutable qualified checkout. The standalone
+  full-verification oracle remains. Old generic execution receipts use qualified
+  `7d122cf1`; complete original data is not rewritten. Fresh-process execution
+  and content binding are not implementation-independent assurance.
 - `prototype/jl/src/MatrixEquivalencePersistedReplay.jl` plus
   `prototype/jl/matrix_equivalence_replay_driver.jl` — proposal-only replay of
   one serialized terminal result against exact candidate, reference, and
@@ -274,8 +296,8 @@ argument for each verdict, is
 - `replay_proved_pair` in the existing matrix executor — takes exact pair,
   subject, result and positive-parent bytes, checks their common proposition,
   launches the unchanged persisted checker in a private input directory, and
-  validates its full returned certificate contract. The existing category-v2
-  handoff then assembles the pair and selected partition. There is no separate
+  validates its full returned certificate contract. The same owner retains
+  original pair evidence and checks the full selected partition. There is no separate
   Python adapter, mutable caller-file observation or serialized-verdict-to-
   terminal path. Recorded receipt readers remain with this executor; standalone
   native replay retains its complete-parent checks and differential controls.
@@ -283,8 +305,8 @@ argument for each verdict, is
 - `prototype/jl/matrix_equivalence_test.jl` — the exact test battery
   (Section 6).
 - `prototype/jl/matrix_equivalence_parent_receipt_test.jl` and
-  `prototype/solver_verifier_matrix_equivalence_executor_test.py` — focused
-  differential and outer-receipt controls. The Julia test poisons both
+  `prototype/autotqft/identity/presentation_pair_test.py` — focused
+  differential, original-evidence and selected-partition controls. The Julia test poisons both
   endpoint validity entry points after running the standalone oracle, then
   requires the receipt-consuming route to return the same positive and
   negative proof kinds; this mechanically demonstrates that C1--C5 are not
@@ -294,24 +316,26 @@ argument for each verdict, is
   binding, cross-profile rejection, equal-rank nonisomorphic ring exhaustion,
   and complete multi-map unit-ideal coverage.
 - `prototype/jl/matrix_equivalence_driver.jl` — a dedicated proposal driver
-  (candidate, reference, profile, output). The retained
-  `prototype/jl/candidate_equivalence_driver.jl` keeps its scalar/N-only
-  mathematics. The existing `solver_verifier_equivalence_executor.py` owns its
-  current process protocol and proved-parent receipt path; matrix execution
-  shares only its public environment selector. The obsolete standalone Python
-  record producer/reader and schema are retired, with old records readable at
-  producing source `259c5da6`, not rewritten under current source. The native
-  scalar boundary still fails closed on matrix pairs
-  (`MATRIX_EQUIVALENCE_UNRELEASED`) — the Python gate test asserts exactly
-  that, so the proposal lane cannot silently become a release.
-  Its full scalar/N-only and internal-progress controls run through
-  `solver_verifier_equivalence_executor_test.py --standalone`; this explicit
-  scope is not added to every ordinary gate. Canonical pair/receipt and matrix
-  controls remain with their existing owners.
-- `prototype/matrix_equivalence_test.py` — ordinary structural gate for
-  proposal markers, reference bindings and the released-adapter boundary.
-  Its `--julia` battery is selected for affected C7 mathematical claims; it is
-  not an automatic repeated full C7 solve in every development gate.
+  (candidate, reference, profile, output).
+  `autotqft.identity.presentation_pair` owns matrix pair execution and evidence
+  assembly. Complete scalar comparisons use `identity.complete_scalar` and
+  its existing SP2/native kernel, including ordered N/F and N/F/R batches.
+  The separate scalar native pair driver and exclusive execution controls
+  are retired; their records use qualified `dc8e779f`. Earlier standalone
+  Python records use `259c5da6`. Neither protocol requires completed-data
+  rewriting or perpetual compatibility in current main. Based-ring canonical
+  identity/bijections retain N-only necessary exclusions, which are not
+  complete-category proofs. Complete scalar scientific and progress controls
+  belong to `complete_scalar_test` and the native scalar-identity tests;
+  canonical pair, matrix and independent C7 controls retain their owners.
+- `prototype/jl/matrix_equivalence_test.jl` — complete mathematical pair
+  controls, already included by `development_push_scientific_kernel.jl`.
+  The redundant source-string inspection/launcher is retired. The separate
+  `prototype/jl/matrix_equivalence_parent_receipt_test.jl` remains directly
+  runnable for parent-receipt and coefficient-home claims. No mathematical
+  case or independent checker is removed, and no extra solver run is added
+  to the ordinary gate. Scientific reference binding retains its existing
+  `scripts/scientific_reference_check.py` owner.
 
 ## 6. Literature validation (the known example)
 

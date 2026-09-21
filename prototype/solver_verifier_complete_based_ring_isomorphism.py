@@ -1,6 +1,6 @@
 """Complete exact unit/dual-preserving based-ring isomorphism fibre.
 
-The primary path uses minimum-domain constraint backtracking. The separate
+The primary path uses the shared product-guided exact tensor search. The separate
 ``solver_verifier_complete_based_ring_isomorphism_independent`` implementation
 uses fixed-order backtracking, necessary partial-assignment constraints and a
 complete tensor check at surviving leaves. Both compute the entire fibre;
@@ -12,17 +12,16 @@ category equivalence.
 
 from __future__ import annotations
 
-from collections import Counter
-import math
+from copy import deepcopy
 from typing import Any, Callable
 
 from autotqft.evidence import exact_json as CI
+from autotqft.identity import spine as SPINE
 import solver_verifier_complete_based_ring_isomorphism_independent as INDEPENDENT
 
 
 SCHEMA = INDEPENDENT.SCHEMA
 PROFILE = INDEPENDENT.PROFILE
-_PRIMARY_PROGRESS_CHUNK = 1 << 14
 
 
 class CompleteBasedRingIsomorphismRejected(ValueError):
@@ -33,124 +32,22 @@ def _reject(message: str) -> None:
     raise CompleteBasedRingIsomorphismRejected(message)
 
 
-def _parsed(value: Any) -> dict[str, Any]:
-    try:
-        return INDEPENDENT._subject(value)
-    except INDEPENDENT.CompleteBasedRingIndependentRejected as exc:
-        raise CompleteBasedRingIsomorphismRejected(str(exc)) from exc
-
-
-def _colour(parsed: dict[str, Any], label: str) -> tuple[Any, ...]:
-    labels = parsed["labels"]
-    n = parsed["tensor"]
-    left = [[n.get((label, b, c), 0) for c in labels] for b in labels]
-    right = [[n.get((b, label, c), 0) for c in labels] for b in labels]
-    return (
-        label == parsed["unit"], parsed["dual"][label] == label,
-        tuple(sorted(value for row in left for value in row)),
-        tuple(sorted(value for row in right for value in row)),
-        tuple(sorted(sum(row) for row in left)),
-        tuple(sorted(sum(row) for row in right)),
-    )
-
-
 def _complete_primary(
-        source_value: Any, product_value: Any, *,
+        source: dict[str, Any], product: dict[str, Any], *,
         progress: Callable[[dict[str, Any]], Any] | None = None,
         ) -> dict[str, Any]:
-    source = _parsed(source_value)
-    product = _parsed(product_value)
+    """Primary search on the two inputs checked by the public fibre boundary."""
     source_labels = source["labels"]
     product_labels = product["labels"]
-    solutions: list[dict[str, str]] = []
-    candidate_count = 0
-    search_nodes = 0
-    candidate_denominator = 0
-    if len(source_labels) == len(product_labels):
-        candidates = {
-            a: [b for b in product_labels
-                if _colour(source, a) == _colour(product, b)]
-            for a in source_labels}
-        source_colours = Counter(_colour(source, a) for a in source_labels)
-        product_colours = Counter(_colour(product, b) for b in product_labels)
-        if source_colours == product_colours:
-            candidate_denominator = math.prod(
-                math.factorial(size) for size in source_colours.values())
-        mapping: dict[str, str] = {}
-        used: set[str] = set()
-
-        INDEPENDENT._observe(
-            progress, phase="PRIMARY_CONSTRAINT_BACKTRACK",
-            state="STARTED", metrics={
-                "search_nodes_visited": 0,
-                "complete_candidates_checked": 0,
-                "colour_preserving_candidate_bijection_count":
-                    candidate_denominator,
-            })
-
-        def compatible(a: str, target: str) -> bool:
-            if (a == source["unit"]) != (target == product["unit"]):
-                return False
-            trial = dict(mapping)
-            trial[a] = target
-            for x, tx in trial.items():
-                dual = source["dual"][x]
-                if dual in trial and trial[dual] != product["dual"][tx]:
-                    return False
-            domain = tuple(trial)
-            return all(
-                source["tensor"].get((x, y, z), 0) ==
-                product["tensor"].get(
-                    (trial[x], trial[y], trial[z]), 0)
-                for x in domain for y in domain for z in domain)
-
-        def search() -> None:
-            nonlocal candidate_count, search_nodes
-            if len(mapping) == len(source_labels):
-                candidate_count += 1
-                if all(
-                        source["tensor"].get((a, b, c), 0) ==
-                        product["tensor"].get(
-                            (mapping[a], mapping[b], mapping[c]), 0)
-                        for a in source_labels for b in source_labels
-                        for c in source_labels):
-                    solutions.append(dict(mapping))
-                return
-            remaining = [a for a in source_labels if a not in mapping]
-            a = min(remaining, key=lambda row: (
-                sum(target not in used for target in candidates[row]),
-                source_labels.index(row)))
-            for target in candidates[a]:
-                search_nodes += 1
-                if (
-                        progress is not None and
-                        search_nodes % _PRIMARY_PROGRESS_CHUNK == 0):
-                    INDEPENDENT._observe(
-                        progress, phase="PRIMARY_CONSTRAINT_BACKTRACK",
-                        state="OBSERVED", metrics={
-                            "search_nodes_visited": search_nodes,
-                            "complete_candidates_checked": candidate_count,
-                            "colour_preserving_candidate_bijection_count":
-                                candidate_denominator,
-                        })
-                if target in used or not compatible(a, target):
-                    continue
-                mapping[a] = target
-                used.add(target)
-                search()
-                used.remove(target)
-                del mapping[a]
-
-        if all(candidates[a] for a in source_labels):
-            search()
-        INDEPENDENT._observe(
-            progress, phase="PRIMARY_CONSTRAINT_BACKTRACK",
-            state="RETURNED", metrics={
-                "search_nodes_visited": search_nodes,
-                "complete_candidates_checked": candidate_count,
-                "colour_preserving_candidate_bijection_count":
-                    candidate_denominator,
-            })
+    tables = [
+        [[[parsed["tensor"].get((a,b,c),0) for c in parsed["labels"]]
+          for b in parsed["labels"]] for a in parsed["labels"]]
+        for parsed in (source, product)]
+    images = SPINE.based_ring_isomorphisms(
+        *tables, source_labels.index(source["unit"]), product_labels.index(product["unit"]),
+        progress=progress)
+    solutions = [{label: product_labels[row[i]] for i, label in enumerate(source_labels)}
+                 for row in images]
     positions = {label: index for index, label in enumerate(product_labels)}
     solutions.sort(key=lambda mapping: tuple(
         positions[mapping[label]] for label in source_labels))
@@ -169,7 +66,7 @@ def _complete_primary(
             INDEPENDENT._mapping_row(source_labels, mapping)
             for mapping in solutions],
         "mapping_count": len(solutions),
-        "enumerated_candidate_bijection_count": candidate_count,
+        "enumerated_candidate_bijection_count": len(solutions),
         "all_unit_constraints_checked": True,
         "all_dual_constraints_checked": True,
         "all_fusion_coefficients_checked": True,
@@ -191,13 +88,22 @@ def _complete_primary(
 def enumerate_complete_fibre(
         source_subject: Any, product_subject: Any, *,
         progress: Callable[[dict[str, Any]], Any] | None = None,
-        ) -> dict[str, Any]:
-    """Require exact equality of two complete enumeration implementations."""
-    primary = _complete_primary(
-        source_subject, product_subject, progress=progress)
+        with_duals: bool = False,
+        ) -> dict[str, Any] | tuple[dict[str, Any], dict[str, dict[str, str]]]:
+    """Check both inputs once, then require both complete searches to agree.
+
+    The two searches already share the exact N-axiom validator. Reusing its
+    checked values inside this call is not independent algorithmic evidence
+    or a persistent cache. The searches receive separate mutable copies.
+    Optional dual maps come from the original checked inputs;
+    ordinary callers still receive the unchanged complete fibre result.
+    """
     try:
-        independent = INDEPENDENT.reconstruct(
-            source_subject, product_subject, progress=progress)
+        source = INDEPENDENT._subject(source_subject)
+        product = INDEPENDENT._subject(product_subject)
+        duals = {"source": dict(source["dual"]), "product": dict(product["dual"])} if with_duals else None
+        primary = _complete_primary(deepcopy(source), deepcopy(product), progress=progress)
+        independent = INDEPENDENT._reconstruct(source, product, progress=progress)
     except INDEPENDENT.CompleteBasedRingIndependentRejected as exc:
         raise CompleteBasedRingIsomorphismRejected(str(exc)) from exc
     # Candidate-count telemetry is algorithm-specific; every scientific field
@@ -215,7 +121,10 @@ def enumerate_complete_fibre(
     result["enumerated_candidate_bijection_count"] = primary_count
     result["independent_enumerated_candidate_bijection_count"] = independent_count
     result["primary_independent_exact_fibre_equal"] = True
-    return validate_result(result)
+    result = validate_result(result)
+    if with_duals:
+        return result, duals
+    return result
 
 
 def validate_result(value: Any) -> dict[str, Any]:
@@ -224,12 +133,8 @@ def validate_result(value: Any) -> dict[str, Any]:
     except (TypeError, ValueError) as exc:
         raise CompleteBasedRingIsomorphismRejected(
             "two-path complete fibre is not exact JSON") from exc
-    if set(result) != set(INDEPENDENT.validate_result({
-            key: result[key] for key in result
-            if key not in {"independent_enumerated_candidate_bijection_count",
-                           "primary_independent_exact_fibre_equal"}
-        })) | {"independent_enumerated_candidate_bijection_count",
-               "primary_independent_exact_fibre_equal"}:
+    if not {"independent_enumerated_candidate_bijection_count",
+            "primary_independent_exact_fibre_equal"}.issubset(result):
         _reject("two-path complete fibre changed its exact field set")
     base = {key: result[key] for key in result if key not in {
         "independent_enumerated_candidate_bijection_count",

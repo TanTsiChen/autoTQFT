@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+from unittest.mock import patch
 
 import sympy
 
@@ -134,6 +135,36 @@ def main():
         "root_index": 2,
         "root_order": "ascending_real_roots_exact@v1",
     }
+
+    # The retired S+h alias envelope added no FP mathematics. Keep its unit
+    # and nontrivial exact-N/root obligations at the actual derivation owner.
+    unit = FP.SOURCE.fusion_tensor_from_multtab(b"1,1,1,1", "FR_1_1_0_1")
+    dimensions, _ = FP.derive_exact_dimensions(unit)
+    assert dimensions == {"1": 1}
+    assert FP._real_root_identity(dimensions["1"]) == {
+        "minimal_polynomial_coefficients": [1, -1], "root_index": 1,
+        "root_order": "ascending_real_roots_exact@v1",
+    }
+    fusion = FP.SOURCE.fusion_tensor_from_multtab(MULTTAB, RING)
+    assert fusion == FP.SOURCE.fusion_tensor_from_page(PAGE, RING)
+    dimensions, _ = FP.derive_exact_dimensions(fusion)
+    assert FP._real_root_identity(dimensions["2"]) == identity
+    assert FP._real_root_identity(sum(value ** 2 for value in dimensions.values())) == {
+        "minimal_polynomial_coefficients": [1, -5, 5], "root_index": 2,
+        "root_order": "ascending_real_roots_exact@v1",
+    }
+    for multiplicity in (2, True):
+        malformed = {**unit, "coefficients": [["1", "1", "1", multiplicity]]}
+        _must_fail(lambda: FP.derive_exact_dimensions(malformed))
+    _must_fail(lambda: FP.derive_exact_dimensions(
+        {**unit, "coefficients": unit["coefficients"] * 2}))
+    with patch.object(FP.VBR, "check", side_effect=MemoryError):
+        try:
+            FP.derive_exact_dimensions(unit)
+        except MemoryError:
+            pass
+        else:
+            raise AssertionError("resource exhaustion became a scientific verdict")
 
     # The selection is explicit, checked before arithmetic, and never a cap.
     # The default full result keeps its original shape and mathematical data.

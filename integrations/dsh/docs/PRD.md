@@ -16,6 +16,12 @@ and are not restated here.
 documents keep their owners. Decisions and dates are in
 [DECISIONS.md](DECISIONS.md).
 
+Current theory amendment (2026-09-15): the completed S1 calibration no longer
+supplies a task verb, launcher flag, persona override or pinned prompt gate.
+New category runs take an explicit question; general local/API transports and
+all current constructors remain. Section 16 records the historical phase exit,
+not current performance, experiment status or active code ownership.
+
 ## 1. Purpose
 
 Make dsh the native agent platform of autoTQFT: where a model proposes,
@@ -103,8 +109,8 @@ tmux session (compute + progress windows)
 
 python -B -m autotqft.dshworker  (Python, one per dsh process)
    methods: hello, list_programs, ledger, validate_run_manifest, <program>.<verb>
-   verbs:   describe, stratum, task, propose, validate, list_retained, propose_program
-   calls only: autotqft.search.programs.<name>, autotqft.search.candidate, autotqft.search.finite_symmetry_task,
+   verbs:   describe, stratum, parameter_orbits, propose, validate, list_retained, propose_program
+   calls only: autotqft.search.programs.<name>, autotqft.search.candidate,
                autotqft.evidence.finite_symmetry.run_real (completion → verification → identity → evidence)
 ```
 
@@ -121,19 +127,18 @@ integrations/dsh/
   e2e/dsh_e2e.py          interactive browser end-to-end test (claim-scoped)
 prototype/autotqft/dshworker.py                Python worker (live-core), imports public owners only
 prototype/autotqft/search/programs/<name>/     program.json and verbs.py (all live-core)
-prototype/autotqft/search/finite_symmetry_task.py   the frozen S1 request shared with the standalone runner
 .agents/skills/program-<name>/SKILL.md         hand-maintained program skills, copied into each run's $DSH_HOME
 scripts/dsh_yield_report.py, scripts/dsh_allocation_controller.py   yield by method label; allocation per ADR 0051 D3
 ```
 
 Lifecycle: every bundle module, `dshworker.py`, the program manifests and
-verbs, the task module, the yield report, and the allocation controller are
+verbs, the yield report, and the allocation controller are
 `live-core`; tests, fixtures, and the e2e driver are `claim-scoped`.
 
 ## 7. Bundle and profiles
 
 `packages/bundle/cordis.patch.yml` against the pinned base: the persona row
-(untrusted proposer; the tools-on rule for the frozen S1 request), disabled
+(untrusted proposer using the selected question and program), disabled
 rows for every shell, filesystem, web, subagent, workflow, goal, jobs,
 messaging, agent-listing, and plan-mode tool, and one `insert` block with
 the rows `autotqft-worker`, `autotqft-tools`, `autotqft-policy`, and
@@ -259,13 +264,13 @@ authority flags.
 
 1. Inside a named `tmux` session the operator runs
    `node packages/bundle/lib/launch.js --mode run --program finite-symmetry
-   --slots 4 --s1-task --run-root <dir>` (or passes a task text); the
+   --slots 4 --run-root <dir> "<reviewed question>"`; the
    launcher creates the run root, a fresh `DSH_HOME` with the `autotqft-run`
    profile and relay route, and an empty workspace, then execs
    `dsh --profile autotqft-run "<task>"`.
 2. Boot: `worker` spawns the Python worker (which validates every program
    manifest against the contract), `tools` registers
-   `autotqft_finite_symmetry_{describe,stratum,task,propose,validate}`,
+   `autotqft_finite_symmetry_{describe,stratum,parameter_orbits,propose,validate}`,
    `policy` restricts and guards, `run-surface` runs the canary, records the
    registry's tool names, then creates one Agent with the task.
 3. The model reads the skill, calls `describe` and `propose` (four slots);
@@ -287,7 +292,7 @@ authority flags.
 | FR-4 | Policy restricts, guards, and denies as in §9; denials appear as `tool/result` errors; canary required | M |
 | FR-5 | Run surface writes a conforming manifest last, exit code by outcome, `accounting_mismatch` and `profile_drift` typed | M |
 | FR-6 | Relay route through `llm-pi-ai`; route and model recorded; no DeepSeek credential needed | M |
-| FR-7 | The dsh finite-symmetry LLM arm is a new method label (tools on); its task prompt and stratum bytes equal the standalone S1 runner's under a focused control; the standalone runner remains the only tool-free calibration arm | M |
+| FR-7 | Preserve the actual task and method label for each run. Any new matched comparison declares its allowed information and deterministic floor; the fixed S1 byte-equality experiment and its runtime gate are retired. Tool-free and tools-on observations remain distinct. | M |
 | FR-8 | `autotqft-web` profile for exploration; cannot write a manifest | S |
 | FR-9 | Program 6 stacking; programs 1, 2, 4, 5, 7 as `unsupported`-returning verbs | S |
 | FR-10 | Free-exploration manifest and `propose_program` quarantine | S |

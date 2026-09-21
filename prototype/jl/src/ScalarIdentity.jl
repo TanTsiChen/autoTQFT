@@ -9,13 +9,12 @@ loads a catalogue, or grants admission/product authority.
 module ScalarIdentity
 
 include(joinpath(@__DIR__, "CanonicalIdentity.jl"))
-include(joinpath(@__DIR__, "IdentityDomainRegistry.jl"))
 include(joinpath(@__DIR__, "CanonicalGaugeLattice.jl"))
 
 import ..SpecIO: Exact
 import Nemo
 
-export fusion_identity, braided_orbit_fields, braided_orbit_batch, encode,
+export fusion_identity, braided_orbit_fields, scalar_orbit_batch, encode,
        SCALAR_GAUGE_SIGNATURE_SCHEMA
 
 const QQBAR = Nemo.QQBarField()
@@ -31,12 +30,11 @@ const IDENTITY_DOMAIN_REGISTRY_SHA256 =
     "59630fd7729056299c6cf48e0031178b" *
     "5c5a1212344720b841e708db63d67439"
 const IDENTITY_DOMAIN_REGISTRY =
-    IdentityDomainRegistry.load_registry(
+    CanonicalIdentity.load_identity_domains(
         normpath(joinpath(
             @__DIR__, "..", "..",
             "identity_domain_registry_proposal.json"));
-        expected_sha256 = IDENTITY_DOMAIN_REGISTRY_SHA256,
-        require_released = false)
+        expected_sha256 = IDENTITY_DOMAIN_REGISTRY_SHA256)
 const BASED_RING_PROFILE = (
     object_kind = "based_ring",
     identity_profile = BASED_RING_KEY_SCHEMA,
@@ -1013,15 +1011,19 @@ _mint_based_ring_identity(labels, unit, Nrows) =
     _mint_based_ring_identity(_canonical_based_ring_layout(labels, unit, Nrows).payload)
 
 function _mint_based_ring_identity(payload)
-    IdentityDomainRegistry.mint_registered_identity(
+    CanonicalIdentity.mint_registered_identity(
         IDENTITY_DOMAIN_REGISTRY,
         BASED_RING_PROFILE,
-        payload;
-        expected_registry_sha256 = IDENTITY_DOMAIN_REGISTRY_SHA256)
+        payload)
 end
 
 function _orbit_context(labels, unit, Nrows)
-    layout = _canonical_based_ring_layout(labels, unit, Nrows)
+    _orbit_context(_canonical_based_ring_layout(labels, unit, Nrows))
+end
+
+# A caller with a checked canonical layout need not repeat its exact-N search.
+# Both entry paths share coordinate, gauge-matrix and support-kernel ownership.
+function _orbit_context(layout)
     payload = layout.payload
     canonical_labels = String.(payload["labels"])
     canonical_unit = String(payload["unit"])
@@ -1051,6 +1053,11 @@ function _orbit_context(labels, unit, Nrows)
         fkeys = fkeys,
         rkeys = rkeys,
         fmatrix = fusion_matrix,
+        # One exact-N operation owns these support-restricted integer kernels.
+        # F and joint characters have different matrices and separate tables;
+        # coordinates/invariants/verdicts are never retained here.
+        f_bases = Dict{Vector{Int},_SparseKernelBasis{BigInt}}(),
+        joint_bases = Dict{Vector{Int},_SparseKernelBasis{BigInt}}(),
         joint_matrix = commutative ?
             _joint_gauge_matrix(
                 fusion_matrix, rkeys, canonical_labels,
@@ -1341,7 +1348,8 @@ _signature_from_literals(memo, sparse, support, literals, coordinate_count) = (
 function _minimum_orbit_signature(
         values::Vector{Nemo.QQBarFieldElem},
         exponent_matrix::Nemo.ZZMatrix,
-        index_maps)
+        index_maps;
+        bases_by_support=Dict{Vector{Int},_SparseKernelBasis{BigInt}}())
     length(values) == Nemo.nrows(exponent_matrix) ||
         error("gauge values/exponent-matrix row count mismatch")
     distinct, own_ids = _intern_coordinates(values)
@@ -1361,7 +1369,10 @@ function _minimum_orbit_signature(
     bases = _SparseKernelBasis{BigInt}[]
     for support in supports
         get!(basis_index, support) do
-            push!(bases, _sparse_kernel_basis(exponent_matrix, support))
+            sparse = get!(bases_by_support, support) do
+                _sparse_kernel_basis(exponent_matrix, support)
+            end
+            push!(bases, sparse)
             length(bases)
         end
     end
@@ -1426,7 +1437,8 @@ function _f_orbit_signature(table, context)
     _minimum_orbit_signature(
         values, context.fmatrix,
         _relabeling_index_maps(
-            context.fkeys, context.labels, context.automorphisms))
+            context.fkeys, context.labels, context.automorphisms);
+        bases_by_support=context.f_bases)
 end
 
 function _joint_orbit_signature(f_table, r_table, context)
@@ -1449,7 +1461,8 @@ function _joint_orbit_signature(f_table, r_table, context)
             f_map,
             Int[index == 0 ? 0 : offset + index for index in r_map])
         for (f_map, r_map) in zip(f_maps, r_maps)]
-    _minimum_orbit_signature(values, context.joint_matrix, index_maps)
+    _minimum_orbit_signature(values, context.joint_matrix, index_maps;
+        bases_by_support=context.joint_bases)
 end
 
 function _mint_spine_identity(
@@ -1482,11 +1495,10 @@ function _mint_spine_identity(
     else
         error("unsupported scalar identity level $level")
     end
-    IdentityDomainRegistry.mint_registered_identity(
+    CanonicalIdentity.mint_registered_identity(
         IDENTITY_DOMAIN_REGISTRY,
         profile,
-        payload;
-        expected_registry_sha256 = IDENTITY_DOMAIN_REGISTRY_SHA256)
+        payload)
 end
 
 function _prepare_fusion_orbit(
@@ -1542,10 +1554,14 @@ The context is constructed here, once; no caller-supplied context or stored
 cache is trusted. Every occurrence still receives complete coordinate and
 invariant evaluation. An error returns no result prefix.
 """
-function braided_orbit_batch(presentations; progress=nothing)
+function scalar_orbit_batch(presentations; fusion_only=false, progress=nothing)
+    fusion_only isa Bool || error("scalar identity profile must be explicit")
     isempty(presentations) && return Dict{String,Any}[]
-    labels, unit, Nd, _F, _R = first(presentations)
-    all(p -> p[1] == labels && p[2] == unit && p[3] == Nd, presentations) ||
+    labels, unit, raw_N, _F, _R = first(presentations)
+    # Omitted and explicit zero coefficients define the same labelled tensor.
+    Nd = Dict(key => value for (key, value) in raw_N if value != 0)
+    all(p -> p[1] == labels && p[2] == unit &&
+        Dict(key => value for (key, value) in p[3] if value != 0) == Nd, presentations) ||
         error("scalar identity batch changed its exact N domain")
     Nrows = Any[Any[a, b, c, value] for ((a, b, c), value) in Nd if value > 0]
     _observe(progress, "CANONICAL_ORBIT_CONTEXT", "STARTED")
@@ -1557,10 +1573,18 @@ function braided_orbit_batch(presentations; progress=nothing)
         _observe(progress, "OCCURRENCE", "STARTED";
             completed=index, total=length(presentations))
         try
+            fusion_only && !isempty(R) && error("F-only identity requires an explicit empty R table")
             prepared = _prepare_fusion_orbit(labels, unit, Nd, F, Nrows, progress;
-                braiding=R, context=context)
-            push!(results, _braided_orbit_fields(
-                labels, unit, Nd, F, R, Nrows, prepared, progress))
+                braiding=fusion_only ? nothing : R, context=context)
+            if fusion_only
+                _observe(progress, "SP2_ENVELOPE_MINT", "STARTED")
+                push!(results, _mint_spine_identity("F", context.based_ring_identity;
+                    f_signature=prepared.f_signature.serialized))
+                _observe(progress, "SP2_ENVELOPE_MINT", "RETURNED")
+            else
+                push!(results, _braided_orbit_fields(
+                    labels, unit, Nd, F, R, Nrows, prepared, progress))
+            end
         catch
             _observe(progress, "OCCURRENCE", "FAILED";
                 completed=index, total=length(presentations))

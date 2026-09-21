@@ -5,7 +5,7 @@
 Python owns execution and evidence. These native entry modes share
 one complete primary verification operation, not validity between inputs.
 A batch alone can reuse its exact N-domain checks; a campaign reuses only
-the process. Fresh child mode consumes one proved parent without fusion replay.
+the process. Dependent batches consume one proved parent without fusion replay.
 Single matrix inputs retain optional coefficient coordinates.
 
 The driver is an execution-topology adapter around ``Verify.jl``.  It does
@@ -36,10 +36,6 @@ import SHA
 
 const REQUEST_SCHEMA =
     "scientific-local-verification-batch-request@v1-candidate"
-const BATCH_SCHEMA =
-    "scientific-local-verification-batch-kernel@v1-candidate"
-const BATCH_SCOPE =
-    "one_immutable_batch_one_process_item_scoped_exact_local_verification"
 const PRIMARY_CONTEXT =
     "archived_proposal_batch_primary_process"
 const CHILD_CONTEXT =
@@ -329,11 +325,6 @@ function _same_fusion_parent(parent, child)
         parent_F == child_F
 end
 
-_role_progress(progress, role) =
-    progress === nothing ? nothing :
-    event -> progress(merge(
-        event, (subject_role = String(role),)))
-
 function _verify_braided_child_loaded(
         parent, child, indexing; progress = nothing, counters = nothing)
     Base.@nospecialize parent child
@@ -380,38 +371,6 @@ function _verify_braided_child_loaded(
         braided = braided,
         parent_receipt_consumed = true,
         braided_child_predicate_evaluated = true)
-end
-
-function verify_braided_child(
-        parent_path, child_path, parent_receipt_path; progress = nothing)
-    _validate_parent_receipt(parent_receipt_path, parent_path)
-    parent_document = Verify.load_spec_document(parent_path)
-    child_document = Verify.load_spec_document(child_path)
-    parent_indexing = get(parent_document, "indexing", nothing)
-    child_indexing = get(child_document, "indexing", nothing)
-    indexing = parent_indexing == child_indexing &&
-               parent_indexing in ("scalar@v1", "multiplicity@v2") ?
-               parent_indexing : "UNKNOWN"
-    contract = _stage(
-        :PROVED,
-        "exact parent receipt and complete parent/child spec@v3 bytes loaded")
-    indexing == "UNKNOWN" &&
-        return _child_result(
-            "INPUT_INVALID", indexing,
-            "braided child and fusion parent have incompatible indexing";
-            contract = contract,
-            parent_binding = _stage(
-                :INPUT_INVALID,
-                "parent and child indexing do not match"),
-            parent_receipt_consumed = true)
-
-    _, parent = _load_v3(
-        parent_path; document = parent_document,
-        progress = _role_progress(progress, "parent"))
-    _, child = _load_v3(
-        child_path; document = child_document,
-        progress = _role_progress(progress, "child"))
-    _verify_braided_child_loaded(parent, child, indexing; progress = progress)
 end
 
 function _child_item(
@@ -566,8 +525,8 @@ function verify_batch(
         exact_n_domain_count = 0
     end
     Dict{String,Any}(
-        "schema" => BATCH_SCHEMA,
-        "scope" => BATCH_SCOPE,
+        "schema" => CAMPAIGN_BATCH_SCHEMA,
+        "scope" => CAMPAIGN_BATCH_SCOPE,
         "mode" => mode,
         "item_ids" => [row["item_id"] for row in items],
         "item_count" => length(items),
@@ -576,9 +535,6 @@ function verify_batch(
         "parent_sha256" => parent_sha256,
         "parent_receipt_sha256" => parent_receipt_sha256,
         "diagnostics" => Dict{String,Any}(
-            "kernel_process_launch_attempt_count" => 1,
-            "kernel_process_started_count" => 1,
-            "kernel_runtime_binding_validation_count" => 1,
             "exact_n_domain_count" => exact_n_domain_count,
             "based_ring_evaluation_count" =>
                 counters["based_ring_evaluation_count"],
@@ -587,9 +543,11 @@ function verify_batch(
             "braided_presentation_evaluation_count" =>
                 counters["braided_presentation_evaluation_count"],
             "parent_load_count" => counters["parent_load_count"],
-            "shared_process_local_batch" => true,
-            "fresh_process_per_item" => false,
-            "independent_replay_shared" => false),
+            "worker_runtime_binding_consumed" => true,
+            "shared_process_campaign_worker" => true,
+            "fresh_process_per_batch" => false,
+            "independent_replay_shared" => false,
+            "validated_campaign_result_completed" => true),
         "unknown_coordinates_selected" => false,
         "solver_invoked" => false,
         "heuristic_pruning_used" => false,
@@ -597,66 +555,6 @@ function verify_batch(
         "equivalence_computed" => false,
         "category_identity_computed" => false,
         "writer_invoked" => false)
-end
-
-function _batch_main()
-    length(ARGS) == 3 || error(
-        "usage: scientific_local_verification_driver.jl batch " *
-        "REQUEST RUNTIME_ATTESTATION OUTPUT")
-    request_path, runtime_path, output_path = ARGS
-    request = _load_request(request_path)
-    context = request["mode"] == "primary" ?
-        PRIMARY_CONTEXT : CHILD_CONTEXT
-    _validate_runtime_request(runtime_path, context)
-    result = verify_batch(request)
-    open(output_path, "w") do handle
-        JSON.print(handle, result)
-    end
-end
-
-function _child_main()
-    length(ARGS) == 5 || error(
-        "usage: scientific_local_verification_driver.jl child " *
-        "PARENT_SPEC CHILD_SPEC PARENT_RECEIPT RUNTIME_ATTESTATION OUTPUT")
-    parent_path, child_path, parent_receipt_path, runtime_path, output_path =
-        ARGS
-    progress = ScientificExactVerifierProgress.verifier_progress_callback(
-        "category_braided_child", "PARENT_BOUND_CHILD", "child")
-    result = try
-        _validate_runtime_request(runtime_path, "braided_child_from_fusion_parent_process")
-        verify_braided_child(
-            parent_path, child_path, parent_receipt_path;
-            progress = progress)
-    catch error
-        if error isa Verify.SpecificationInputError ||
-           error isa Verify.Exact.ExactInputError
-            _child_result(
-                "INPUT_INVALID", "UNKNOWN",
-                "the parent or child failed the exact closed-presentation contract";
-                contract = _stage(
-                    :INPUT_INVALID,
-                    "exact parent/child presentation contract failure"))
-        elseif error isa Verify.VerifierCapabilityError
-            _child_result(
-                "UNSUPPORTED", "UNKNOWN",
-                "the exact verifier does not implement this child profile";
-                contract = _stage(
-                    :UNSUPPORTED,
-                    "exact braided-child verifier capability boundary"))
-        elseif error isa InterruptException || error isa OutOfMemoryError
-            rethrow()
-        else
-            _child_result(
-                "IMPLEMENTATION_FAILURE", "UNKNOWN",
-                "the exact braided-child process did not close";
-                contract = _stage(
-                    :IMPLEMENTATION_FAILURE,
-                    "braided-child implementation failure"))
-        end
-    end
-    open(output_path, "w") do handle
-        JSON.print(handle, result)
-    end
 end
 
 function _single_main(; scalar_only::Val{SCALAR_ONLY} = Val(false)) where {SCALAR_ONLY}
@@ -781,41 +679,6 @@ function _command(line, session_root)
     command
 end
 
-function _campaign_batch(legacy)
-    diagnostics = legacy["diagnostics"]
-    Dict{String,Any}(
-        "schema" => CAMPAIGN_BATCH_SCHEMA,
-        "scope" => CAMPAIGN_BATCH_SCOPE,
-        "mode" => legacy["mode"],
-        "item_ids" => legacy["item_ids"],
-        "item_count" => legacy["item_count"],
-        "result_count" => legacy["result_count"],
-        "results" => legacy["results"],
-        "parent_sha256" => legacy["parent_sha256"],
-        "parent_receipt_sha256" => legacy["parent_receipt_sha256"],
-        "diagnostics" => Dict{String,Any}(
-            "exact_n_domain_count" => diagnostics["exact_n_domain_count"],
-            "based_ring_evaluation_count" =>
-                diagnostics["based_ring_evaluation_count"],
-            "fusion_presentation_evaluation_count" =>
-                diagnostics["fusion_presentation_evaluation_count"],
-            "braided_presentation_evaluation_count" =>
-                diagnostics["braided_presentation_evaluation_count"],
-            "parent_load_count" => diagnostics["parent_load_count"],
-            "worker_runtime_binding_consumed" => true,
-            "shared_process_campaign_worker" => true,
-            "fresh_process_per_batch" => false,
-            "independent_replay_shared" => false,
-            "validated_campaign_result_completed" => true),
-        "unknown_coordinates_selected" => false,
-        "solver_invoked" => false,
-        "heuristic_pruning_used" => false,
-        "solution_family_exhaustion_computed" => false,
-        "equivalence_computed" => false,
-        "category_identity_computed" => false,
-        "writer_invoked" => false)
-end
-
 function _campaign_main()
     length(ARGS) == 3 || error(
         "usage: scientific_local_verification_driver.jl campaign " *
@@ -835,7 +698,7 @@ function _campaign_main()
             return
         end
         request = _load_request(command["request_path"])
-        result = _campaign_batch(verify_batch(request))
+        result = verify_batch(request)
         # The session directory is private to this single worker and the
         # command validator has already rejected an existing output.  Recheck
         # immediately before the only write; Julia has no Python-style `x`
@@ -853,16 +716,12 @@ end
 
 if abspath(PROGRAM_FILE) == abspath(@__FILE__)
     # Select before compiling a mode; a child must not compile campaign entry.
-    isempty(ARGS) && error("expected one verification mode: single, child, batch, campaign")
+    isempty(ARGS) && error("expected one verification mode: single, scalar, campaign")
     mode = popfirst!(ARGS)
     if mode in ("single", "scalar")
         # Specialize the selected input domain; a narrow scalar invocation must
         # not compile the unused matrix/coefficient-coordinate branches.
         _single_main(; scalar_only = Val(mode == "scalar"))
-    elseif mode == "child"
-        _child_main()
-    elseif mode == "batch"
-        _batch_main()
     elseif mode == "campaign"
         _campaign_main()
     else

@@ -1175,6 +1175,7 @@ end
                event.state == "RETURNED"])
         @test pentagon_returned.completed ==
               pentagon_returned.total == 16
+        @test pentagon_returned.strict_unit_identities == 15
         @test all(
             !hasproperty(pentagon_returned, field)
             for field in (
@@ -1229,6 +1230,7 @@ end
             @test document["phase"] == "MATRIX_PENTAGON"
             @test document["state"] == "OBSERVED"
             @test occursin("|1|", document["message"])
+            @test occursin("strict_unit_identities=15", document["message"])
             for field in (
                     "formal_zero_predicates",
                     "exact_residual_evaluations",
@@ -1268,6 +1270,36 @@ end
                     "determinant_evaluations")
                 @test occursin("$field=", document["message"])
             end
+        end
+    end
+end
+
+@testset "strict matrix unit identities preserve their input premises" begin
+    original = JSON.parsefile(joinpath(@__DIR__, "..", "fixtures", "mult_control_a4.spec.json"))
+    unit = original["unit"]
+    repeated = only(row[1] for row in original["N"]
+        if row[1] == row[2] == row[3] && row[4] == 2)
+    for coordinate in (
+            (unit,repeated,repeated,repeated,repeated,repeated,1,1,2,1),
+            (repeated,unit,repeated,repeated,repeated,repeated,1,1,1,2),
+            (repeated,repeated,unit,repeated,repeated,repeated,1,1,1,2))
+        key = join(coordinate, "|")
+        valid = deepcopy(original)
+        valid["F"][key] = Dict("rat" => [0,1])
+        _with_spec(valid) do path
+            events = Any[]
+            @test Verify.verify_fusion_category_v2(path;
+                progress=event->push!(events,event))[1] == :PROVED
+            returned = only(event for event in events
+                if event.phase == "MATRIX_PENTAGON" && event.state == "RETURNED")
+            @test returned.strict_unit_identities == 595
+            @test returned.completed == returned.total
+        end
+        valid["F"][key] = Dict("rat" => [1,1])
+        _with_spec(valid) do path
+            verdict = Verify.verify_fusion_category_v2(path)
+            @test verdict[1] == :INPUT_INVALID
+            @test occursin("canonical value", verdict[2])
         end
     end
 end

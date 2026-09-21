@@ -7,11 +7,8 @@ roundoff imaginary parts must never change the proposed algebraic object.
 import db_numeric_categories as DNC
 import db_anyonwiki as AW
 import db_crosscheck as DX
-import db_roundtrip_julia as RJ
-import db_verify_julia as DVJ
+import export_spec
 import gen_kac_reference as GKR
-import gen_sources_manifest as GSM
-import ghy_online_capture as GHY_CAPTURE
 import kac_peterson as KP
 import st_intake as STI
 
@@ -20,7 +17,6 @@ import contextlib
 import io
 import os
 import tempfile
-import zipfile
 from unittest import mock
 
 
@@ -113,175 +109,49 @@ def main():
             raise AssertionError(
                 "unpaired twist block was silently ignored")
 
-    # Numeric-category parsers retain malformed and duplicate/matrix rows as
-    # explicit incomplete-input evidence. They never let dict overwrite choose
-    # one displayed scalar and continue as a complete category.
+    # The current exact-candidate exporter retains malformed and duplicate
+    # source rows, not just the retired lower-precision presentation parser.
+    # A later repeated row may never restore a previously ambiguous entry.
     with tempfile.TemporaryDirectory() as td:
-        ring = os.path.join(td, "FR_1_1_0_1")
+        ring = os.path.join(td, "data", "NumericCategories", "FR_1_1_0_1")
         cat = os.path.join(ring, "cat_1_1_1")
         os.makedirs(cat)
         with open(os.path.join(
                 ring, "FR_1_1_0_1_structconst.txt"), "w") as fh:
             fh.write("1 1 1\n")
-        pent = os.path.join(cat, "1_1_1_pentsol.txt")
-        with open(pent, "w") as fh:
-            fh.write("1 1\n")
-        _spec, unrec = DNC.parse_category(ring, cat)
-        assert any(x.startswith("MALFORMED_F_ROW") for x in unrec)
-
-        with open(pent, "w") as fh:
-            fh.write("1 1 1 1 1 1 1 0\n")
-            fh.write("1 1 1 1 1 1 1 0\n")
-        spec, unrec = DNC.parse_category(ring, cat)
-        assert any(
-            x.startswith("DUPLICATE_OR_MATRIX_F") for x in unrec)
-        assert "1|1|1|1|1|1" not in spec["f_symbols"]
-
-    # A user-requested corpus cap is a diagnostic selection and is bound into
-    # a source-enumeration manifest. Export failures are retained in that
-    # manifest and fail the phase closed.
-    with tempfile.TemporaryDirectory() as td:
-        root = os.path.join(td, "source")
-        nc = os.path.join(
-            root, "data", "NumericCategories", "FR_1_1_0_1")
-        os.makedirs(os.path.join(root, "data", "FusionRings"))
-        os.makedirs(os.path.join(nc, "cat_1"))
-        os.makedirs(os.path.join(nc, "cat_2"))
-        original_root = DVJ.AW.corpus_dir
-        original_export = DVJ.export_spec.export
-        DVJ.AW.corpus_dir = lambda: root
-        try:
-            def fake_export(_ring, out, cat):
-                with open(out, "w") as fh:
-                    json.dump({"source_cat": cat}, fh)
-                return {"unrecognised": 0}
-
-            DVJ.export_spec.export = fake_export
-            batch = os.path.join(td, "batch")
-            manifest = DVJ.export_phase(1, 1, batch, cap_cats=1)
-            assert manifest["counts"] == {
-                "rings": 1,
-                "source_categorifications": 2,
-                "exported": 1,
-                "not_selected": 1,
-                "export_errors": 0,
-            }
-            assert manifest["selection"]["scope_complete"] is False
-            with open(os.path.join(
-                    batch, "source_enumeration.json")) as fh:
-                assert json.load(fh) == manifest
-
-            def fail_export(*_args, **_kwargs):
-                raise ValueError("forced export failure")
-
-            DVJ.export_spec.export = fail_export
-            failed_batch = os.path.join(td, "failed")
-            try:
-                DVJ.export_phase(1, 1, failed_batch)
-            except RuntimeError as exc:
-                assert "failed export" in str(exc)
-            else:
-                raise AssertionError(
-                    "source export failure did not fail closed")
-            with open(os.path.join(
-                    failed_batch, "source_enumeration.json")) as fh:
-                failed = json.load(fh)
-            assert failed["counts"]["export_errors"] == 2
-            assert failed["selection"]["scope_complete"] is False
-        finally:
-            DVJ.AW.corpus_dir = original_root
-            DVJ.export_spec.export = original_export
-
-    # Equal cardinality is insufficient: a different occurrence cannot fill
-    # the selected source position. This tests the actual report consumer.
-    with tempfile.TemporaryDirectory() as td:
-        selected = "FR_1_1_0_1/cat_1"
-        manifest = {"selection": {"scope_complete": True},
-            "counts": {"exported": 1},
-            "rows": [{"source_id": selected, "status": "EXPORTED"}]}
-        with open(os.path.join(td, "source_enumeration.json"), "w") as handle:
-            json.dump(manifest, handle)
-        verdicts = os.path.join(td, "verdicts.json")
-        for filename, complete in ((selected.replace("/", "__") + ".json", True),
-                ("foreign.json", False)):
-            with open(verdicts, "w") as handle:
-                json.dump({"schema": "verdicts@v1", "results": {filename:
-                    {"verdict": "UNRESOLVED", "detail": "control", "time": 0}}}, handle)
-            output = io.StringIO()
-            with contextlib.redirect_stdout(output):
-                assert DVJ.aggregate(verdicts) == {"UNRESOLVED": 1}
-            assert ("full selected-source capability envelope" in output.getvalue()) == complete
-
-    # Source parse failure and source-row recognition failure are both
-    # unresolved external comparisons.  Neither may be collapsed into the
-    # scientifically stronger statement that the source contains no T data.
-    with tempfile.TemporaryDirectory() as td:
-        fr_root = os.path.join(td, "data", "FusionRings")
-        os.makedirs(fr_root)
-
-        def make_rank_one(name, twist=None):
-            ring = os.path.join(fr_root, name)
-            os.makedirs(ring)
-            with open(os.path.join(ring, "qdims.csv"), "w") as fh:
-                fh.write("1,1\n")
-            with open(os.path.join(ring, "multtab.csv"), "w") as fh:
-                fh.write("1,1,1,1\n")
-            if twist is not None:
-                with open(os.path.join(ring, "smat_1.csv"), "w") as fh:
-                    fh.write("1\n")
-                with open(
-                        os.path.join(ring, "twistfactors_1.csv"), "w") as fh:
-                    fh.write(twist + "\n")
-
-        make_rank_one(
-            "FR_1_UNADMITTED",
-            "1.414213562373095048801688724209698")
-        make_rank_one("FR_1_NO_T")
-        os.makedirs(os.path.join(fr_root, "FR_1_BROKEN"))
-
-        make_rank_one("FR_1_MATCH", "0")
-        make_rank_one("FR_1_MISMATCH", "0.5")
-        # Exercise the actual annex comparison consumer, not the deleted
-        # matcher of a disabled KB writer. These rows test comparison routing;
-        # they do not assert category validity or source-error authority.
-        rings = ("FR_1_UNADMITTED", "FR_1_BROKEN", "FR_1_NO_T",
-                 "FR_1_MATCH", "FR_1_MISMATCH")
-        verdicts = {"schema": "verdicts@v1", "results": {
-            ring + "__cat_1.json": {
-                "verdict": "MTC_pseudounitary", "detail": "routing control",
-                "time": 0.0, "rank": 1, "pseudo_unitary": True,
-                "unitarizability": "UNRESOLVED", "twist_h_exact": ["0"],
-                "twist_h_by_label_exact": {"1": "0"},
-                "gauss_phase_exact": "0", "central_charge_mod_8_exact": "0",
-            } for ring in rings}}
-        verdict_path = os.path.join(td, "verdicts.json")
-        with open(verdict_path, "w", encoding="utf-8") as target:
-            json.dump(verdicts, target)
-        compared = RJ.roundtrip(verdict_path, td)
-        assert set(compared) == set(verdicts["results"])
-        assert [compared[ring + "__cat_1.json"]["grade"] for ring in rings] == [
-            RJ.EXTERNAL_TWIST_RECOGNITION_UNRESOLVED,
-            RJ.EXTERNAL_TWIST_RECOGNITION_UNRESOLVED,
-            RJ.VERIFIED_NO_EXTERNAL_TWIST_DATA,
-            RJ.EXTERNAL_TWIST_CANDIDATE_MATCH,
-            RJ.EXTERNAL_TWIST_CANDIDATE_MISMATCH,
-        ]
-        report_path = os.path.join(td, "comparison.json")
-        RJ.write_report(compared, report_path)
-        with open(report_path, "rb") as handle:
-            original_report = handle.read()
-        assert json.loads(original_report)["results"] == compared
-        alias = os.path.join(td, "comparison-link.json")
-        os.symlink(report_path, alias)
-        for existing in (report_path, alias):
-            try:
-                RJ.write_report({}, existing)
-            except FileExistsError:
-                pass
-            else:
-                raise AssertionError("completed comparison report was overwritten")
-        with open(report_path, "rb") as handle:
-            assert handle.read() == original_report
+        filenames = {"F": "1_1_1_pentsol.txt", "R": "1_1_1_hexsol.txt"}
+        valid_rows = {"F": "1 1 1 1 1 1 1 0\n", "R": "1 1 1 1 0\n"}
+        with mock.patch.object(AW, "corpus_dir", return_value=td):
+            for field in ("F", "R"):
+                for kind in ("malformed", "duplicate", "repeated"):
+                    for layer, filename in filenames.items():
+                        text = valid_rows[layer]
+                        if layer == field:
+                            text = ("1 1\n" if kind == "malformed" else
+                                    text * (2 if kind == "duplicate" else 3))
+                        with open(os.path.join(cat, filename), "w") as handle:
+                            handle.write(text)
+                    output = os.path.join(td, field + "-" + kind + ".json")
+                    result = export_spec.export("FR_1_1_0_1", output, "cat_1_1_1")
+                    with open(output) as handle:
+                        spec = json.load(handle)
+                    prefix = ("MALFORMED_" + field + "_ROW" if kind == "malformed"
+                              else "DUPLICATE_OR_MATRIX_" + field)
+                    assert any(value.startswith(prefix) for value in spec["unrecognised"])
+                    assert not spec[field] and result["unrecognised"] > 0
+                    if kind != "malformed":
+                        assert spec["multiplicity_free"] is False
+            for layer, filename in filenames.items():
+                with open(os.path.join(cat, filename), "w") as handle:
+                    handle.write(valid_rows[layer])
+            with mock.patch.object(DNC, "recognize_minpoly_hp", return_value=None):
+                output = os.path.join(td, "unrecognised.json")
+                result = export_spec.export("FR_1_1_0_1", output, "cat_1_1_1")
+                with open(output) as handle:
+                    spec = json.load(handle)
+                assert not spec["F"] and not spec["R"]
+                assert spec["unrecognised"] == ["F[1|1|1|1|1|1]", "R[1|1|1]"]
+                assert result["unrecognised"] == 2
 
     # Corpus-wide S/T calibration accounts for every source ring and checks
     # every S block, not merely the first block of each successfully parsed
@@ -379,6 +249,26 @@ def main():
         assert not rejected["ok"]
         assert not next(row["ok"] for row in rejected["checks"]
             if row["check"] == "S[0] Verlinde reproduces N")
+
+    # Equal ratios on supp(S^2) do not prove the whole modular relation.
+    # For this exact S and T=diag(1,-1), S^2=I but (ST)^3 has nonzero
+    # off-diagonals despite equal diagonal entries. Both semion twists pass.
+    S = AW.sympy.Matrix([[1, 1], [1, -1]]) / AW.sympy.sqrt(2)
+    assert S*S == AW.sympy.eye(2)
+    false_cube = (S * AW.sympy.diag(1, -1)) ** 3
+    assert false_cube[0, 0] == false_cube[1, 1] and false_cube[0, 1] != 0
+    modular = dict(id="complete-modular-relation", rank=2, dims=[1, 1], fpdim=2,
+        dual=[0, 1], N={(a, b, a ^ b): 1 for a in range(2) for b in range(2)},
+        smatrices=[[[complex(x) for x in row] for row in S.tolist()]])
+    for twist, valid in ((AW.sympy.Rational(1, 2), False),
+                         (AW.sympy.Rational(1, 4), True),
+                         (AW.sympy.Rational(3, 4), True)):
+        checked = DX.selfcheck(dict(modular, twist_blocks=[[[0, twist]]]))
+        relation = next(row for row in checked["checks"]
+                        if row["check"] == "S[0] (ST)^3 scalar*S^2")
+        assert relation["ok"] is valid
+        if valid:
+            assert checked["ok"]
 
     # A T fingerprint is not an object-identity key. Kac source capture retains
     # every query point and only what the source printed. Exact c/T and
@@ -528,329 +418,6 @@ def main():
     wrong_exact_kac["entries"][0]["central_charge"] = "15000000001/10000000000"
     wrong_exact_audit = GKR._audit_legacy_v0_document(wrong_exact_kac)
     assert wrong_exact_audit["all_affine_formula_checks_agree"] is False
-
-    # The validation-source manifest pins all three local snapshots without
-    # claiming that local presence closes source correctness or object-level
-    # entity resolution. Every regular source file is represented; GHY uses a
-    # listing-complete online response capture rather than a partial crawl log.
-    with tempfile.TemporaryDirectory() as td:
-        aw = os.path.join(td, "aw")
-        aw_ring = os.path.join(
-            aw, "data", "FusionRings", "FR_1_1_0_1")
-        gh = os.path.join(td, "gh")
-        os.makedirs(aw_ring)
-        with open(os.path.join(aw_ring, "qdims.csv"), "w") as fh:
-            fh.write("1,1\n")
-        with open(os.path.join(aw_ring, "source-copy.zip"), "wb") as fh:
-            fh.write(b"packaged-source")
-        aw_lists = os.path.join(aw, "pages", "Lists")
-        os.makedirs(aw_lists)
-        with open(os.path.join(aw_lists, "losmffr.md"), "w") as fh:
-            fh.write(
-                "{% link pages/FRPages/FR_1_1_0_1.md %}\n")
-        with open(os.path.join(aw_lists, "losmffc.md"), "w") as fh:
-            fh.write("{% link data/NumericCategories.zip%}\n")
-        ghy_base = "https://www.math.ksu.edu/~gerald/voas/mtc/"
-        ghy_table = {}
-        for listing in (
-                "index.html", "mtc-bycc.html", "mtc-bydisc.html",
-                "mtc-bylevel.html", "mtc-byrank.html"):
-            url = ghy_base + listing
-            ghy_table[url] = (
-                200, url,
-                b'<html><a href="control.html">control</a></html>\n')
-        ghy_table[ghy_base + "glossary.txt"] = (
-            200, ghy_base + "glossary.txt", b"glossary\n")
-        for suffix in (".html", ".m", ".std"):
-            url = ghy_base + "control" + suffix
-            ghy_table[url] = (200, url, ("control%s\n" % suffix).encode())
-        ghy_times = iter((
-            "2026-07-28T00:00:00Z", "2026-07-28T00:00:01Z"))
-        GHY_CAPTURE.capture(
-            gh, fetcher=lambda url, **_kwargs: ghy_table[url],
-            clock=lambda: next(ghy_times), transport_parallelism=1)
-        aw_clone = os.path.join(td, "aw-at-another-absolute-path")
-        aw_clone_ring = os.path.join(
-            aw_clone, "data", "FusionRings", "FR_1_1_0_1")
-        os.makedirs(aw_clone_ring)
-        with open(os.path.join(aw_clone_ring, "qdims.csv"), "w") as fh:
-            fh.write("1,1\n")
-        with open(os.path.join(aw_clone_ring, "source-copy.zip"), "wb") as fh:
-            fh.write(b"packaged-source")
-        aw_clone_lists = os.path.join(aw_clone, "pages", "Lists")
-        os.makedirs(aw_clone_lists)
-        with open(os.path.join(aw_clone_lists, "losmffr.md"), "w") as fh:
-            fh.write(
-                "{% link pages/FRPages/FR_1_1_0_1.md %}\n")
-        with open(os.path.join(aw_clone_lists, "losmffc.md"), "w") as fh:
-            fh.write("{% link data/NumericCategories.zip%}\n")
-        aw_tree_identity = GSM._tree_sha(os.path.join(aw, "data"))
-        assert aw_tree_identity[0] == (
-            "a547606aeff4cecc4642386cdb4ef65b35b3032858e90b84c3cacfbc20b333a0")
-        assert aw_tree_identity == GSM._tree_sha(
-            os.path.join(aw_clone, "data"))
-        os.utime(os.path.join(aw_ring, "qdims.csv"), (1, 1))
-        os.chmod(os.path.join(aw_ring, "qdims.csv"), 0o600)
-        assert GSM._tree_sha(os.path.join(aw, "data")) == aw_tree_identity
-        empty_source_record = os.path.join(
-            aw, "data", "FusionRings", "FR_EMPTY_TEST")
-        os.makedirs(empty_source_record)
-        assert GSM._tree_sha(os.path.join(aw, "data")) != aw_tree_identity
-        os.rmdir(empty_source_record)
-        assert GSM._tree_sha(os.path.join(aw, "data")) == aw_tree_identity
-        symlink_path = os.path.join(aw_ring, "machine-local-link")
-        try:
-            os.symlink(os.path.join(aw_ring, "qdims.csv"), symlink_path)
-            try:
-                GSM._tree_sha(os.path.join(aw, "data"))
-            except RuntimeError as exc:
-                assert "symbolic links" in str(exc)
-            else:
-                raise AssertionError("machine-local symlink entered source identity")
-        finally:
-            if os.path.lexists(symlink_path):
-                os.unlink(symlink_path)
-        kac_bin = os.path.join(td, "kac")
-        with open(kac_bin, "wb") as fh:
-            fh.write(b"kac-test-binary")
-        kac_archive = os.path.join(td, "Kac8.zip")
-        with zipfile.ZipFile(kac_archive, "w") as archive:
-            archive.writestr("Kac8", b"kac-test-binary")
-        kac_source_path = os.path.join(td, "kac_source_capture.json")
-        kac_derived_path = os.path.join(
-            td, "kac_validation_derived.json")
-        kac_legacy_path = os.path.join(td, "kac_reference.json")
-        query_manifest_path = os.path.join(td, "kac_query_manifest_v2.json")
-        aw_authentication_path = os.path.join(
-            td, "anyonwiki_online_authentication_v1.json")
-        synthetic_head = "a" * 40
-        authentication_lines = [
-            "ref: refs/heads/main\tHEAD",
-            "%s\tHEAD" % synthetic_head,
-            "%s\trefs/heads/main" % synthetic_head,
-        ]
-        authentication_raw = ("\n".join(authentication_lines) + "\n").encode()
-        with open(aw_authentication_path, "w") as fh:
-            json.dump({
-                "schema": "anyonwiki-online-authentication@v1",
-                "artifact_layer": "external_source_authentication",
-                "source": {
-                    "url": (
-                        "https://github.com/AnyonWiki/"
-                        "anyonwiki.github.io.git"),
-                    "branch": "main",
-                },
-                "observation": {
-                    "observed_at_utc": "2026-07-28T00:00:00Z",
-                    "method": "git-ls-remote-symref-over-https",
-                    "command_profile": (
-                        "git ls-remote --symref <official-url> HEAD "
-                        "refs/heads/main"),
-                    "raw_response_lines": authentication_lines,
-                    "raw_response_byte_length_with_terminal_lf": len(
-                        authentication_raw),
-                    "raw_response_sha256_with_terminal_lf": (
-                        GSM.hashlib.sha256(authentication_raw).hexdigest()),
-                },
-                "result": {
-                    "remote_head_symref": "refs/heads/main",
-                    "remote_head_oid": synthetic_head,
-                    "remote_main_oid": synthetic_head,
-                    "local_snapshot_head_oid": synthetic_head,
-                    "exact_oid_match": True,
-                    "authentication_terminal_for_frozen_snapshot": True,
-                },
-                "claim_scope": (
-                    "The frozen local commit exactly matched the official "
-                    "online main and HEAD refs at the recorded observation "
-                    "time; this is not a timeless claim about later remote "
-                    "state."),
-            }, fh)
-        query_manifest = {
-            "schema": "kac-query-manifest@v2",
-            "id": "synthetic-kac-query-v2",
-            "query_points": [
-                {"algebra_type": "A", "lie_rank": 1, "level": 1},
-                {"algebra_type": "A", "lie_rank": 1, "level": 2},
-            ],
-        }
-        with open(query_manifest_path, "w") as fh:
-            json.dump(query_manifest, fh)
-        manifest_kac_source = json.loads(json.dumps(kac_source))
-        manifest_kac_source["query_contract"] = {
-            "id": query_manifest["id"],
-            "schema": query_manifest["schema"],
-            "manifest_sha256": GSM._sha(query_manifest_path),
-            "path": "sources/kac_query_manifest_v2.json",
-            "capability_boundary": False,
-            "source_membership_boundary": False,
-        }
-        manifest_kac_source["capture_summary"].update({
-            "query_coordinate_mode": "EXPLICIT_VERSIONED_POINTS",
-            "query_points": query_manifest["query_points"],
-        })
-        manifest_kac_source["capture_summary"].pop("types_ranks", None)
-        manifest_kac_source["capture_summary"].pop("levels", None)
-        for record in manifest_kac_source["records"]:
-            query = record["query"]
-            record["source_record_id"] = GKR._source_id(
-                query["algebra_type"], query["lie_rank"], query["level"],
-                manifest_id=query_manifest["id"])
-        manifest_kac_derived = GKR._build_validation_derived(
-            manifest_kac_source)
-        with open(kac_source_path, "w") as fh:
-            json.dump(manifest_kac_source, fh)
-        with open(kac_derived_path, "w") as fh:
-            json.dump(manifest_kac_derived, fh)
-        with open(kac_legacy_path, "w") as fh:
-            json.dump(historical_kac, fh)
-
-        source_manifest = GSM._build_manifest(
-            aw, gh, kac_bin, kac_archive,
-            git_head_reader=lambda _root: "a" * 40,
-            query_manifest_path=query_manifest_path,
-            anyonwiki_online_authentication_path=aw_authentication_path,
-            kac_source_capture_path=kac_source_path,
-            kac_validation_derived_path=kac_derived_path,
-            kac_legacy_reference_path=kac_legacy_path)
-        assert source_manifest["local_snapshot_presence_complete"] is True
-        assert source_manifest["content_hash_contract"][
-            "migration_rule"].startswith("Copy the same snapshot bytes")
-        assert source_manifest["content_hash_contract"][
-            "tree_identity_algorithm"] == "autotqft-tree-sha256-nul@v1"
-        assert source_manifest["external_union_inventory_status"].startswith(
-            "INCOMPLETE:")
-        assert set(source_manifest["sources"]) == {
-            "anyonwiki", "gannon_hoehn", "kac"}
-        assert source_manifest["source_roles"] == {
-            "external_database_membership_sources": [
-                "anyonwiki", "gannon_hoehn", "kac"],
-            "online_external_databases": [
-                "anyonwiki", "gannon_hoehn"],
-            "local_generated_external_databases": ["kac"],
-            "union_semantics": (
-                "All three source-local record sets enter the versioned "
-                "three-source record union without deduplication. Exact "
-                "category mappings, not source-record membership, determine "
-                "any separately claimed object-level resolution; common-mode "
-                "provenance changes corroboration independence, not "
-                "membership."),
-        }
-        assert source_manifest["sources"]["anyonwiki"][
-            "n_fusion_ring_directories"] == 1
-        assert source_manifest["sources"]["anyonwiki"][
-            "tree_root_contract"]["id"] == "anyonwiki-data-root@v1"
-        assert source_manifest["sources"]["anyonwiki"][
-            "n_hashed_files"] == 2
-        assert source_manifest["sources"]["anyonwiki"][
-            "file_suffix_counts"] == {".csv": 1, ".zip": 1}
-        assert source_manifest["sources"]["anyonwiki"][
-            "public_membership_snapshot"]["identity"] == (
-                "anyonwiki-public-membership-snapshot@v1")
-        assert source_manifest["sources"]["anyonwiki"][
-            "public_membership_snapshot"]["components"][
-                "data_tree"]["tree_sha256"] == aw_tree_identity[0]
-        assert source_manifest["sources"]["anyonwiki"][
-            "source_universe_contract"]["id"] == (
-                "anyonwiki-public-record-universe-v1")
-        assert source_manifest["sources"]["anyonwiki"][
-            "online_authentication"]["remote_main_oid"] == synthetic_head
-        assert source_manifest["sources"]["anyonwiki"][
-            "online_authentication"]["exact_oid_match"] is True
-        assert set(source_manifest["sources"]["anyonwiki"][
-            "capture_implementation"]) == {
-                "source_universe_replayer",
-                "independent_source_universe_replayer", "role"}
-        assert source_manifest["sources"]["gannon_hoehn"][
-            "file_suffix_counts"] == {".body": 9, ".json": 1}
-        assert source_manifest["sources"]["gannon_hoehn"][
-            "tree_root_contract"]["id"] == (
-                "gannon-hoehn-online-capture-root@v1")
-        assert source_manifest["sources"]["gannon_hoehn"][
-            "online_capture_snapshot"]["n_source_records"] == 1
-        assert source_manifest["sources"]["kac"][
-            "archive_member_sha256"] == source_manifest["sources"]["kac"][
-                "pristine_binary_sha256"]
-        assert set(source_manifest["sources"]["kac"][
-            "capture_implementation"]) == {
-                "generator", "backend", "source_universe_replayer",
-                "independent_source_universe_replayer", "role"}
-        assert source_manifest["sources"]["kac"][
-            "capture_implementation"]["generator"]["path"] == (
-                "prototype/gen_kac_reference.py")
-        assert source_manifest["sources"]["kac"][
-            "capture_implementation"]["backend"]["path"] == (
-                "prototype/kac_backend.py")
-        assert len(source_manifest["sources"]["kac"][
-            "capture_implementation"]["backend"]["sha256"]) == 64
-        assert source_manifest["sources"]["kac"][
-            "source_capture_snapshot"]["artifact_layer"] == (
-                "external_source_capture")
-        assert source_manifest["sources"]["kac"][
-            "validation_derived_snapshot"]["artifact_layer"] == (
-                "validation_derived")
-        assert source_manifest["sources"]["kac"][
-            "historical_mixed_layer_reference"]["status"] == (
-                "AUDIT_HISTORY_ONLY_NOT_EXTERNAL_SOURCE_CAPTURE")
-        assert source_manifest["artifact_layer_contract"][
-            "product_database"].startswith("union-blind")
-        assert td not in json.dumps(source_manifest)
-        try:
-            GSM._build_manifest(
-                aw, os.path.join(td, "missing"), kac_bin, kac_archive,
-                git_head_reader=lambda _root: "a" * 40,
-                query_manifest_path=query_manifest_path,
-                anyonwiki_online_authentication_path=aw_authentication_path,
-                kac_source_capture_path=kac_source_path,
-                kac_validation_derived_path=kac_derived_path,
-                kac_legacy_reference_path=kac_legacy_path)
-        except RuntimeError as exc:
-            assert "GANNONHOEHN_DIR" in str(exc)
-        else:
-            raise AssertionError("partial source manifest was admitted")
-        with open(kac_bin, "ab") as fh:
-            fh.write(b"-mutated")
-        try:
-            GSM._build_manifest(
-                aw, gh, kac_bin, kac_archive,
-                git_head_reader=lambda _root: "a" * 40,
-                query_manifest_path=query_manifest_path,
-                anyonwiki_online_authentication_path=aw_authentication_path,
-                kac_source_capture_path=kac_source_path,
-                kac_validation_derived_path=kac_derived_path,
-                kac_legacy_reference_path=kac_legacy_path)
-        except RuntimeError as exc:
-            assert "differ" in str(exc)
-        else:
-            raise AssertionError("mutated KAC_BIN was admitted as official source")
-
-    # Help and dry-run are mechanically non-mutating; every write requires the
-    # explicit --write action.
-    candidate = {
-        "schema": "sources-manifest@test",
-        "sources": {},
-    }
-    with mock.patch.object(
-            GSM, "_configured_manifest",
-            side_effect=AssertionError("--help evaluated source inputs")):
-        try:
-            GSM.main(["--help"])
-        except SystemExit as exc:
-            assert exc.code == 0
-        else:
-            raise AssertionError("argparse --help did not terminate")
-    with tempfile.TemporaryDirectory() as td:
-        output = os.path.join(td, "manifest.json")
-        with mock.patch.object(
-                GSM, "_configured_manifest", return_value=candidate):
-            assert GSM.main(["--dry-run", "--output", output]) == 0
-            assert not os.path.exists(output)
-            assert GSM.main(["--write", "--output", output]) == 0
-            assert json.load(open(output)) == candidate
-            assert GSM.main(["--check", "--output", output]) == 0
-            with open(output, "w") as fh:
-                json.dump({"schema": "sources-manifest@old", "sources": {}}, fh)
-            assert GSM.main(["--check", "--output", output]) == 1
 
     with mock.patch.object(
             GKR.KAC, "available",

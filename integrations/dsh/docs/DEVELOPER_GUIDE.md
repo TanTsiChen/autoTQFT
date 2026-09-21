@@ -277,6 +277,12 @@ candidate count. Reuse reads `AUTOTQFT_METHOD_ROOTS` (`--method-roots`),
 excludes the run's own root, recomputes the qualification rule from the
 root's `worker/ledger.json` and reopens the bound evidence before a version
 is listed; `feedback` accepts `method_root` for reused experiments.
+Applying one version selects it before any proof reads, then checks all of
+its bound evidence. Listing still checks every advertised version. Each
+retained result is inspected once per qualification pass; no checked result
+is cached across requests. Operational method state has one owner in
+`worker/ledger.json`; frozen source, rationale, experiments and qualification
+evidence remain separate, not redundant mutable status files.
 
 ### 4.1 Adding a program
 
@@ -413,10 +419,10 @@ after the evidence owner's `reopen` accepted it; Boolean tokens in
 
 | check | command | gate |
 |---|---|---|
-| worker, programs, refusals through `python -m`, outcome classes, non-blocking stdin, contract enforcement, the frozen task verb | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py` | G1 entry |
-| S1 byte-equality control (standalone runner and dsh arm send the same pinned request bytes) | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/finite_symmetry_task_control_test.py` (from the repository root, with `PYTHONPATH=prototype`) | G1 entry |
-| presented-scalar family: contract, refusals, one real vertical and a DISPROVED counterexample | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/presented_scalar_test.py` (from the repository root with `PYTHONPATH=prototype`) | G1 entry |
-| method-development loop: natural loop and reuse, labelled controlled failure injection, typed nonresults, exhausted revisions, escape attempts | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/programs/method_development_test.py` (confined-execution cases skip where the backend is unavailable) | G1 entry |
+| worker, programs, refusals through `python -m`, outcome classes, non-blocking stdin, contract enforcement, retired-verb rejection | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py` | G1 entry |
+| generic local/API transport, zero-tool trace and output validation | `"$AUTOTQFT_PYTHON" -B -m autotqft.backends.proposal_test` (with `PYTHONPATH=prototype`) | focused control, not an ordinary gate |
+| presented-scalar family: complete contract, refusals, real vertical and DISPROVED counterexample | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/presented_scalar_test.py` (with `PYTHONPATH=prototype`) | G1 entry |
+| method development: confined execution, revision, qualification, scoped reuse and nonresults | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/programs/method_development_test.py` (backend-specific cases skip where confinement is unavailable) | G1 entry |
 | operator inventory classification, path confinement, catalogue-only preparation through the existing writers, code-assembled dispatch argv and immutable records | `(cd prototype && "$AUTOTQFT_PYTHON" -B autotqft/realization/operator_program_test.py)` | G1 entry |
 | operator composes only in ask mode; `dispatch` returns `ask`; the real worker's operator verbs compile through the dsh parameter projection | `policy.test.ts` and `operator-role.smoke.test.ts` inside the vitest run | G2 selector |
 | yield report | `"$AUTOTQFT_PYTHON" -B scripts/dsh_yield_report_test.py` | G0 entry |

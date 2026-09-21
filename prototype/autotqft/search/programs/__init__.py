@@ -58,11 +58,14 @@ class Program:
         verbs = []
         for verb in self.manifest["verbs"]:
             function = self._bind(verb)
+            schema = getattr(function, "parameters", {"type": "object", "properties": {}})
+            if callable(schema):
+                schema = schema(self)
             verbs.append({
                 "name": verb["name"], "role": verb["role"],
                 "firewall_class": verb["firewall_class"],
                 "description": (function.__doc__ or verb["name"]).strip().splitlines()[0],
-                "parameters": getattr(function, "parameters", {"type": "object", "properties": {}}),
+                "parameters": schema,
                 "output_schema": verb["output_schema"],
             })
         return {
@@ -97,7 +100,7 @@ def registry():
 
 
 def parameters(schema):
-    """Decorator attaching the model-facing JSON-Schema parameters to a verb."""
+    """Attach a static or program-local model-facing parameter schema to a verb."""
     def attach(function):
         function.parameters = schema
         return function

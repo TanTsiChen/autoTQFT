@@ -156,20 +156,20 @@ def validate_canonical_saturated_left_kernel(exponent_matrix, basis):
     if basis and basis_width != support_size:
         raise ValueError("gauge-character basis has the wrong ambient dimension")
 
-    matrix_dm = _domain_matrix(matrix, support_size, gauge_dimension)
-    # Explicit sparse Gauss-Jordan is a different algorithm from the native
-    # HNF producer, even when installing python-flint changes SymPy's default
-    # dense matrix backend. Scalar field operations remain exact.
-    expected_rank = support_size - len(
-        matrix_dm.to_sparse().rref(method="GJ")[1])
-    if len(basis) != expected_rank:
-        raise ValueError("gauge-character basis has the wrong rank")
-    if not basis:
-        return basis
-    if not _is_row_hnf(basis):
+    if basis and not _is_row_hnf(basis):
         raise ValueError("gauge-character basis is not canonical row-Hermite")
-
     _validate_sparse_left_annihilation(matrix, basis, gauge_dimension)
+
+    # HNF proves the supplied r rows independent and B*M=0 gives
+    # rank_Q(M) <= m-r. Reduction modulo a prime gives a lower bound. Equality
+    # closes the exact rank proof, not a probabilistic estimate. A bad prime
+    # or incomplete basis still goes through the full rational calculation.
+    if _rank_mod_prime(matrix, 65521) != support_size - len(basis):
+        matrix_dm = _domain_matrix(matrix, support_size, gauge_dimension)
+        expected_rank = support_size - len(
+            matrix_dm.to_sparse().rref(method="GJ")[1])
+        if len(basis) != expected_rank:
+            raise ValueError("gauge-character basis has the wrong rank")
     _validate_saturated_row_lattice(basis)
     return basis
 
@@ -228,19 +228,21 @@ def _observe(observer, phase, state, rows, columns, elapsed_seconds=None):
             pass
 
 
-def _unit_pivot_kernel(matrix):
-    """Solve M^t u=0 integrally when every rightmost pivot is a unit.
+def _unit_pivot_kernel(matrix, *, observer=None):
+    """Solve M^t u=0 integrally while a unit pivot exists.
 
     Dividing a whole equation by its nonzero integer content preserves its
     integer solutions. A unit pivot then eliminates exactly one variable,
     without denominators or congruence loss. Rightmost pivots express dependent
-    variables only in earlier free variables. The free-coordinate unit basis
-    is consequently already left-pivot row-HNF and spans the entire kernel.
-    A nonunit pivot declines this method; it never truncates a residual system.
+    variables only in earlier free variables, giving row-HNF directly. If only
+    an earlier column has a unit, it is equally valid for integral elimination;
+    normalize the final free-coordinate basis once. With no unit anywhere,
+    decline this method; never truncate or discard the residual constraints.
     """
     equations = [{i:row[j] for i,row in enumerate(matrix) if row[j]}
                  for j in range(len(matrix[0]))]
     pivots = {}
+    needs_hnf = False
     while equations:
         equations = [row for row in equations if row]
         if not equations:
@@ -254,7 +256,12 @@ def _unit_pivot_kernel(matrix):
         selected = next((i for i,row in enumerate(equations)
                          if abs(row.get(column, 0)) == 1), None)
         if selected is None:
-            return None
+            units = [(j, i) for i,row in enumerate(equations)
+                     for j,value in row.items() if abs(value) == 1]
+            if not units:
+                return None
+            column, selected = max(units)
+            needs_hnf = True
         pivot = equations.pop(selected)
         sign = pivot.pop(column)
         pivot = {j:sign*value for j,value in pivot.items()}
@@ -276,6 +283,20 @@ def _unit_pivot_kernel(matrix):
             for j,pivot in pivots.items():
                 row[j] = -pivot.get(i, 0)
             basis.append(row)
+    if needs_hnf and basis:
+        from flint import fmpz_mat
+
+        start = perf_counter()
+        _observe(observer, "UNIT_KERNEL_HNF", "STARTED", len(basis), len(matrix))
+        try:
+            basis = [[int(value) for value in row]
+                     for row in fmpz_mat(basis).hnf().tolist()]
+        except Exception:
+            _observe(observer, "UNIT_KERNEL_HNF", "FAILED", len(basis),
+                     len(matrix), perf_counter() - start)
+            raise
+        _observe(observer, "UNIT_KERNEL_HNF", "RETURNED", len(basis),
+                 len(matrix), perf_counter() - start)
     return basis
 
 
@@ -303,7 +324,7 @@ def integer_left_kernel_candidate(exponent_matrix, *, observer=None):
     start = perf_counter()
     _observe(observer, "UNIT_PIVOT_KERNEL", "STARTED", support_size, gauge_dimension)
     try:
-        canonical = _unit_pivot_kernel(matrix)
+        canonical = _unit_pivot_kernel(matrix, observer=observer)
     except Exception:
         _observe(observer, "UNIT_PIVOT_KERNEL", "FAILED", support_size,
                  gauge_dimension, perf_counter() - start)

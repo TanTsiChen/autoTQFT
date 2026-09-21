@@ -21,6 +21,7 @@ const ROOT = resolve(import.meta.dirname, '..', '..', '..')
 const LAUNCH = join(ROOT, 'packages', 'bundle', 'lib', 'launch.js')
 const FIXTURES = resolve(import.meta.dirname, 'fixtures')
 const SMOKE_TIMEOUT_MS = 240_000
+const CATEGORY_TASK = 'Exercise two scripted category proposals and retain every outcome; no scientific search requested.'
 
 // Bounded synchronous CLI calls can otherwise starve acknowledgements for
 // earlier test reports across several tests. Yield before starting the next
@@ -41,12 +42,10 @@ function launch(label: string, patch: string, extra: string[] = [], latticeTask?
   mkdirSync(runs, { recursive: true })
   const runRoot = join(runs, `smoke-${label}-${new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14)}-${String(process.pid)}`)
   const categoryProgram = environment.AUTOTQFT_PROGRAM ?? 'finite-symmetry'
-  const categoryRequest = categoryProgram === 'finite-symmetry'
-    ? ['--s1-task'] : ['Exercise the selected category program and retain every declared outcome.']
   const result = spawnSync(process.execPath, [
     LAUNCH, '--mode', 'run', '--program', latticeTask === undefined ? categoryProgram : 'lattice-proposal', '--route', 'autotqft-mock',
     ...projectDefaults ? [] : ['--model', 'mock', '--effort', ''],
-    '--run-root', runRoot, ...latticeTask === undefined ? ['--slots', '2', ...categoryRequest] : ['--lattice-task', latticeTask, 'Exercise scripted authoring, repair and feedback.'],
+    '--run-root', runRoot, ...latticeTask === undefined ? ['--slots', '2', CATEGORY_TASK] : ['--lattice-task', latticeTask, 'Exercise scripted authoring, repair and feedback.'],
     '--dsh-patch', join(FIXTURES, patch), '--keep-home', '--no-tmux-check', ...extra,
   ], { env: { ...process.env, ...environment, AUTOTQFT_PYTHON: python,
     ...projectDefaults ? { AUTOTQFT_DSH_MODEL: undefined, AUTOTQFT_DSH_EFFORT: undefined } : {},
@@ -827,6 +826,13 @@ print(json_text(result))
       expect(run.workerAlive).toBe('')
       const body = run.manifest?.body
       expect(body).toBeDefined()
+      const checkout = resolve(ROOT, '../..')
+      const branch = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: checkout, encoding: 'utf8' })
+      expect(branch.status).toBe(0)
+      const expectedKind = branch.stdout.trim() === 'HEAD' ? 'detached-worktree'
+        : branch.stdout.trim() === 'main' ? 'main-worktree' : 'branch-worktree'
+      expect(body!.source.checkout_kind).toBe(expectedKind)
+      expect(body!.source.snapshot_root).toBeNull()
       expect(body!.terminal.state).toBe('completed')
       expect(body!.session.canary_denied).toBe(true)
       expect(body!.session.policy_denials).toBeGreaterThanOrEqual(2)
@@ -835,10 +841,7 @@ print(json_text(result))
       expect(body!.candidates[0].ruleset).toBe('dsh-tools-on-v4-bicharacter-selection@v1')
       expect(body!.dsh.registered_tools).toContain('autotqft_finite_symmetry_propose')
       expect(body!.dsh.bundles.map((b: { name: string }) => b.name)).toEqual(['@deepseek-ai/dsh-base', '@autotqft/dsh-bundle', 'profile-patch:autotqft-run'])
-      const digests = JSON.parse(spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-m', 'autotqft.search.finite_symmetry_task', '--digests'], {
-        env: { ...process.env, PYTHONPATH: join(ROOT, '..', '..', 'prototype') }, encoding: 'utf8',
-      }).stdout) as { task_prompt_sha256: string }
-      expect(body!.session.task_sha256).toBe(digests.task_prompt_sha256)
+      expect(body!.session.task_sha256).toBe(createHash('sha256').update(CATEGORY_TASK).digest('hex'))
       const log = readFileSync(join(run.runRoot, 'session', 'session.jsonl'), 'utf8')
       expect(log).toContain('canary: policy active')
       expect(existsSync(join(run.runRoot, 'session', 'contract-violations.json'))).toBe(false)

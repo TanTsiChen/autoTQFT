@@ -64,7 +64,7 @@ class PointedConstructionRejected(ValueError):
 
 def _copy_exact(value: object):
     try:
-        return CI.loads_exact_json(CI.canonical_bytes(value).decode("utf-8"))
+        return CI.copy_exact(value)
     except (TypeError, UnicodeError, ValueError) as exc:
         raise PointedConstructionRejected(
             "pointed quadratic value is not exact JSON") from exc
@@ -151,19 +151,6 @@ class _PointedConstructor:
             "body": body,
         }
 
-    def validate_stratum(self, document: object) -> dict[str, Any]:
-        exact = _copy_exact(document)
-        if (
-                type(exact) is not dict or
-                set(exact) != {"schema", "stratum_id", "body"} or
-                exact.get("schema") != self.STRATUM_SCHEMA or
-                exact.get("body") != self._stratum_body() or
-                exact.get("stratum_id") != self._content_id(
-                    self._profile.stratum_prefix, "STRATUM",
-                    exact.get("body"))):
-            self._reject("stratum changed")
-        return exact
-
     def _component_reference(self, relative: str):
         try:
             raw = (_ROOT / relative).read_bytes()
@@ -220,19 +207,6 @@ class _PointedConstructor:
                 self._profile.ruleset_prefix, "RULESET", body),
             "body": body,
         }
-
-    def validate_ruleset(self, document: object) -> dict[str, Any]:
-        exact = _copy_exact(document)
-        if (
-                type(exact) is not dict or
-                set(exact) != {"schema", "ruleset_id", "body"} or
-                exact.get("schema") != self.RULESET_SCHEMA or
-                exact.get("body") != self._ruleset_body() or
-                exact.get("ruleset_id") != self._content_id(
-                    self._profile.ruleset_prefix, "RULESET",
-                    exact.get("body"))):
-            self._reject("ruleset changed")
-        return exact
 
     @functools.cached_property
     def _parameter_validator(self):
@@ -340,25 +314,6 @@ class _PointedConstructor:
         exact = self.validate_parameter(parameter)
         return self._construction_document(exact)
 
-    def validate_construction(
-            self, document: object, *,
-            parameter: object | None = None) -> dict[str, Any]:
-        exact = _copy_exact(document)
-        if (
-                type(exact) is not dict or
-                set(exact) != {"schema", "construction_id", "body"} or
-                exact.get("schema") != self.CONSTRUCTION_SCHEMA or
-                exact.get("construction_id") != self._content_id(
-                    self._profile.construction_prefix, "CONSTRUCTION",
-                    exact.get("body"))):
-            self._reject("construction identity changed")
-        if parameter is None:
-            self._reject("construction validation requires its exact parameter")
-        exact_parameter = self.validate_parameter(parameter)
-        if exact != self._construction_document(exact_parameter):
-            self._reject("construction changed")
-        return exact
-
     def parameter_reference(self, parameter: object):
         exact = self.validate_parameter(parameter)
         return self._reference(exact, "parameter_id", self.PARAMETER_SCHEMA)
@@ -370,11 +325,6 @@ class _PointedConstructor:
     def ruleset_reference(self):
         return self._reference(
             self.ruleset_document(), "ruleset_id", self.RULESET_SCHEMA)
-
-    def construction_reference(self, construction: object, *, parameter: object):
-        exact = self.validate_construction(construction, parameter=parameter)
-        return self._reference(
-            exact, "construction_id", self.CONSTRUCTION_SCHEMA)
 
 
 class PointedQuadraticConstructor(_PointedConstructor):

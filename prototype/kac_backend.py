@@ -533,41 +533,6 @@ def parse_source_output(out, include_full_data):
     }
 
 
-def _parse_c(out):
-    parsed = parse_source_output(out, include_full_data=False)
-    field = parsed["fields"]["central_charge"]
-    return (
-        float(field["token"])
-        if field["state"] == SOURCE_PRESENT_PARSED else None)
-
-
-def _parse_weights(out):
-    import sympy
-    parsed = parse_source_output(out, include_full_data=False)
-    field = parsed["fields"]["display"]
-    if field["state"] != SOURCE_PRESENT_PARSED:
-        return None
-    return [
-        sympy.Rational(row["conformal_weight_token"])
-        for row in field["rows"]]
-
-
-def _parse_qdims(out):
-    """Quantum dimensions d_a = S(0,a)/S(0,0) from Kac's `S` command (row 0 is real positive)."""
-    parsed = parse_source_output(out, include_full_data=True)
-    field = parsed["fields"]["s_matrix"]
-    if field["state"] != SOURCE_PRESENT_PARSED:
-        return None
-    row0 = {
-        entry["column"]: float(entry["real_token"])
-        for entry in field["entries"]
-        if entry["row"] == 0 and float(entry["imag_token"]) == 0.0
-    }
-    if 0 not in row0 or abs(row0[0]) < 1e-12:
-        return None
-    return [row0[a] / row0[0] for a in sorted(row0)] or None
-
-
 def capture_source_record(algtype, rank, level, include_full_data):
     """Capture exactly the requested Kac source fields for one WZW query."""
     commands = [

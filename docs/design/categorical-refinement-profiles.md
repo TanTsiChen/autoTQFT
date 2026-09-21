@@ -352,12 +352,18 @@ to equal the independently replayed parent-stabilizer quotient. Solver order
 and an arbitrary tie-breaking representative therefore cannot enter
 scientific identity.
 
-Fresh Julia replay regenerates the mathematical bundle from its embedded
-parent and compares canonical bytes. Independent Python code replays the
-strict schema, exact root syntax, registry-bound full identity envelopes,
-reference closure, partitions, counts, and classifications. This is
-cross-language persistence validation, not a second implementation of the
-category-theoretic checker. Pointed `Z3` passes gauge and presentation
+Fresh native replay regenerates the complete mathematical bundle from its
+embedded parent and compares canonical bytes, including every exact identity,
+reference, partition, count and classification. A persisted load also checks
+its canonical exact-JSON file form. The former unused Python structural mirror
+and exclusive schema are retired; all of its semantic negative and byte-form
+controls belong to the existing native suite. That mirror never supplied a
+second mathematical implementation. Its historical structural-only read is
+recoverable at `82494170`, without rewriting original artifacts or binding
+completed results to current code. A new write constructs the fully checked
+bundle once; it does not repeat that same builder as supposed independent
+assurance. Explicit replay and later loads still reconstruct all mathematics.
+Pointed `Z3` passes gauge and presentation
 invariance, conjugate-braiding separation, and mutation controls; rank-one
 `Vec` proves that an empty explicit F/R coordinate universe remains valid.
 A complete empty character solution set also stays representable. Release,

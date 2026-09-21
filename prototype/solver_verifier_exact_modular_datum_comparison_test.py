@@ -137,6 +137,8 @@ def main():
             x*x-x-1, x*x+x-1, 2*x*x+3*x+4, 2*x*x+3*x-4, x*x+2,
             x**4+3*x*x+1, x**4-5*x*x+5, x**4+x*x-1,
             2*x**4+3*x*x-1, 2*x**4+7*x*x+2,
+            16*x**4+12*x*x+9, 4*x**4+2*x*x+1,
+            4*x**4-2*x*x+1, 81*x**4+18*x*x+4, 9*x**4+3*x*x+1,
             x**4+x+1, x**4+x*x+2)}
     polynomials = set(roundtrips)
     for degree in (2, 4):
@@ -147,8 +149,6 @@ def main():
                         a*x**degree+b*x**(degree//2)+c, x,
                         domain=sympy.ZZ).primitive()[1]
                     if not polynomial.is_irreducible:
-                        continue
-                    if degree == 4 and b*b-4*a*c <= 0:
                         continue
                     polynomials.add(tuple(polynomial.all_coeffs()))
     root_count = 0
@@ -297,19 +297,21 @@ def main():
     assert all(result[key] is False for key in result
                if key.endswith("_authority"))
 
-    prepared = COMPARISON.prepare_complete_fibre(
-        source_subject, product_subject)
+    with patch.object(COMPARISON.FIBRE.INDEPENDENT, "_subject",
+                      wraps=COMPARISON.FIBRE.INDEPENDENT._subject) as parse:
+        prepared = COMPARISON.prepare_complete_fibre(source_subject, product_subject)
+    assert parse.call_count == 2
     prepared_source = COMPARISON.prepare_source_datum(source)
     prepared_product = COMPARISON.prepare_product_datum(product)
     original_enumerator = COMPARISON.FIBRE.enumerate_complete_fibre
-    original_parser = COMPARISON.FIBRE._parsed
+    original_parser = COMPARISON.FIBRE.INDEPENDENT._subject
     original_fibre_validator = COMPARISON.FIBRE.validate_result
 
     def no_reenumeration(*_args, **_kwargs):
         raise AssertionError("prepared comparison repeated ring mathematics")
 
     COMPARISON.FIBRE.enumerate_complete_fibre = no_reenumeration
-    COMPARISON.FIBRE._parsed = no_reenumeration
+    COMPARISON.FIBRE.INDEPENDENT._subject = no_reenumeration
     COMPARISON.FIBRE.validate_result = no_reenumeration
     COMPARISON.INDEPENDENT.validate_source_datum = no_reenumeration
     COMPARISON.PRODUCT.validate_kernel = no_reenumeration
@@ -320,7 +322,7 @@ def main():
             prepared_product_datum=prepared_product)) == CI.canonical_bytes(result)
     finally:
         COMPARISON.FIBRE.enumerate_complete_fibre = original_enumerator
-        COMPARISON.FIBRE._parsed = original_parser
+        COMPARISON.FIBRE.INDEPENDENT._subject = original_parser
         COMPARISON.FIBRE.validate_result = original_fibre_validator
         COMPARISON.INDEPENDENT.validate_source_datum = original_source_validator
         COMPARISON.PRODUCT.validate_kernel = original_product_validator

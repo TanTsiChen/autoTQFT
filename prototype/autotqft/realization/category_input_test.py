@@ -335,8 +335,8 @@ class CategoryInputTest(unittest.TestCase):
             (source / candidate_file).write_bytes(exact_json.canonical_bytes(proposed))
             root = cls.parent / name
             proof_root = cls.parent / (name + "-complete-proof") if name == "z2_z4" else None
-            with patch.object(finite_symmetry.VERIFICATION, "verify_complete_presentation",
-                              wraps=finite_symmetry.VERIFICATION.verify_complete_presentation) as verifier:
+            with patch.object(finite_symmetry.CLOSED, "execute_closed_presentation",
+                              wraps=finite_symmetry.CLOSED.execute_closed_presentation) as verifier:
                 completed = finite_symmetry.run_real(
                     candidate_file, source_root=source, output_directory=root,
                     verification_output_directory=proof_root)
@@ -372,6 +372,28 @@ class CategoryInputTest(unittest.TestCase):
         self.assertTrue(roots)
         self.assertTrue(all(value["root_order"] == "real_imag_lex_exact@v1" for value in roots))
         self.assertEqual(exact_json.loads_exact_json(exact_json.canonical_json(exported)), exported)
+
+    def test_operator_uses_one_complete_read_and_rejects_corruption(self):
+        from autotqft.realization.operator_program import Session
+
+        session = Session(self.parent / "operator-read", [self.parent])
+        for case in self.cases.values():
+            with self.subTest(root=case["root"].name), patch.object(
+                    finite_symmetry, "_read_retained_result",
+                    wraps=finite_symmetry._read_retained_result) as read:
+                row = session.row(os.fspath(case["root"]))
+                self.assertEqual(row["kind"], "retained_category")
+                self.assertEqual(row["result_id"], case["result_id"])
+                self.assertEqual(row["disposition"], "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
+                self.assertEqual(read.call_count, 1)
+                self.assertEqual({p.name: p.read_bytes() for p in case["root"].iterdir()}, case["files"])
+        damaged = self.parent / "operator-damaged"
+        shutil.copytree(self.cases["strict"]["root"], damaged)
+        (damaged / "SPEC.json").write_bytes(b"{}")
+        row = session.row(os.fspath(damaged))
+        self.assertEqual(row["kind"], "unreadable")
+        self.assertFalse(row["readable"])
+        self.assertNotIn("result_id", row)
 
     def test_source_and_identity_scope_are_preserved_without_physical_promotion(self):
         for case in self.cases.values():
@@ -601,8 +623,8 @@ class CategoryInputTest(unittest.TestCase):
             # Only the optional group hint is adversarial here. The unchanged
             # category still has its actual complete positive retained proof.
             with self.subTest(mutation=mutation), patch.object(
-                    category_input, "read_retained_artifact",
-                    return_value=exact_json.canonical_bytes({"body": body})):
+                    category_input, "read_retained_artifacts",
+                    return_value=[exact_json.canonical_bytes({"body": body})] * 2):
                 changed = category_input.export_category_input(case["root"])
                 self.assertEqual(changed["construction_context"]["structures"], context["structures"][1:])
                 self.assertEqual(changed["complete_presentation"], exported["complete_presentation"])
@@ -639,7 +661,7 @@ class CategoryInputTest(unittest.TestCase):
         # boundary. No synthetic or mocked mathematical verdict is supplied.
         category, saved = self.parent / "failed-identity-category", self.parent / "saved-complete-proof"
         with patch.object(subprocess, "Popen", side_effect=AssertionError("persistence control ran a process")), \
-                patch.object(finite_symmetry.VERIFICATION, "verify_complete_presentation", return_value=execution), \
+                patch.object(finite_symmetry.CLOSED, "execute_closed_presentation", return_value=execution), \
                 patch.object(finite_symmetry.IDENTITY, "compute_complete_scalar_braided_identity_kernel",
                              side_effect=RuntimeError("identity failure control")), \
                 self.assertRaises(finite_symmetry.FiniteSymmetryVerifiedCategoryRejected):
@@ -669,8 +691,8 @@ class CategoryInputTest(unittest.TestCase):
                            identity.CompleteScalarIdentityUnavailable("identity failure control"))
                            if fail_identity else contextlib.nullcontext())
                 with failure, patch.object(finite_symmetry, "_resolve", wraps=finite_symmetry._resolve) as construct, \
-                        patch.object(finite_symmetry.VERIFICATION, "verify_complete_presentation",
-                                     wraps=finite_symmetry.VERIFICATION.verify_complete_presentation) as verify:
+                        patch.object(finite_symmetry.CLOSED, "execute_closed_presentation",
+                                     wraps=finite_symmetry.CLOSED.execute_closed_presentation) as verify:
                     result = worker.dispatch("finite-symmetry.validate", {
                         "candidate_record_id": record["candidate_record_id"]})
                 self.assertEqual((construct.call_count, verify.call_count), (1, 1))
@@ -746,8 +768,11 @@ class CategoryInputTest(unittest.TestCase):
         brief = self.parent / "construction-brief.md"
         brief.write_text("Inspect the supplied mathematical construction; no physical claim is assumed.\n")
         task = self.parent / "construction-task"
-        with patch.object(subprocess, "Popen", side_effect=AssertionError("native handoff")):
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("native handoff")), \
+                patch.object(lattice_task, "read_retained_artifacts",
+                             wraps=finite_symmetry.read_retained_artifacts) as read:
             lattice_task.prepare_lattice_task(task, category_root=case["root"], brief=brief)
+            self.assertEqual(read.call_count, 1)
             index = json.loads((task / "construction-context.json").read_bytes())
             self.assertEqual(index["subject"], exported["construction_context"]["subject"])
             self.assertEqual(index["category_resource"], "category.json")
@@ -775,7 +800,7 @@ class CategoryInputTest(unittest.TestCase):
                                 ("collision-task", (("construction-context.json", "reference", b"{}"),))):
             output = self.parent / name
             if name.startswith("missing"):
-                with patch.object(lattice_task, "read_retained_artifact", side_effect=ValueError("missing bytes")), \
+                with patch.object(lattice_task, "read_retained_artifacts", side_effect=ValueError("missing bytes")), \
                         self.assertRaisesRegex(ValueError, "missing bytes"):
                     lattice_task.prepare_lattice_task(output, category_root=case["root"], brief=brief)
             else:

@@ -28,8 +28,9 @@ Singular-dependent work requires process isolation, not a shared threaded kernel
 Read completed categories through their recorded evidence, without current-code
 locks. Historical NOCAT records still distinguish 18 `UNDER_REVIEW` cases from
 six exact-positive invalidations; reading them neither replays a certificate nor
-authorizes a remint. Use `coverage_audit.py` for its declared historical accounting
-scope, not as a substitute for the selected campaign's complete denominator.
+authorizes a remint. The debug coverage report is retired; historical replay
+uses its producing Git source. Account for the selected campaign through its
+own complete ring, F-parent, R-child and quotient denominators.
 
 Update task status through `scripts/task_ledger.py` and the existing checkpoint.
 Report the complete result or unresolved residual and measured cost. A finished

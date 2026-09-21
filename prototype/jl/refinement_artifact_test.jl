@@ -12,6 +12,29 @@ const Solve = RA.Solve
 const Verify = RA.Verify
 const Q = Solve.QQBAR
 
+@testset "exact residual gauge index" begin
+    G = RA.GaugeClasses
+    # Independent determinantal divisors for every two-dimensional matrix
+    # with entries in -2:2, not an SNF replay of the implementation.
+    for a in -2:2, b in -2:2, c in -2:2, d in -2:2
+        matrix = Nemo.matrix(Nemo.ZZ, 2, 2, [a, b, c, d])
+        determinant = a*d - b*c
+        expected = determinant != 0 ? nothing :
+            a == b == 0 ? (c == d == 0 ? BigInt(1) : nothing) :
+            BigInt(div(gcd(a, b), gcd(gcd(a, b), gcd(c, d))))
+        @test G.residual_gauge_order(matrix, [1], [2]) == expected
+        @test G.residual_gauge_order(matrix, [1, 2], [2]) == 1
+    end
+    @test G.residual_gauge_order(Nemo.zero_matrix(Nemo.ZZ, 0, 0), Int[], Int[]) == 1
+    # Each Smith factor fits Int64, but their product does not. The legacy
+    # diagnostic silently overflowed here; the true index is 2^80.
+    n = big(2)^40
+    matrix = Nemo.matrix(Nemo.ZZ, 4, 2, [n, 0, 0, n, 1, 0, 0, 1])
+    @test G.residual_gauge_order(matrix, [1, 2], [3, 4]) == big(2)^80
+    @test G.residual_gauge_order(matrix, [1, 2], [1, 2]) == 1
+    @test_throws BoundsError G.residual_gauge_order(matrix, [5], [1])
+end
+
 function pointed_z3()
     labels = ["1", "a", "b"]
     exponent = Dict("1" => 0, "a" => 1, "b" => 2)
@@ -69,6 +92,28 @@ end
                 labels, "1", Nd, F, R)
         artifact =
             RA.build_scalar_refinement_artifact(path)
+
+        # Reversal changes the full braided category, not its fusion parent.
+        # It remains untrusted until the same complete refinement consumer
+        # checks N/F/R, child completeness, quotients and exact identities.
+        reverse_R = RA.GaugeClasses.reverse_braiding(R)
+        @test RA.GaugeClasses.reverse_braiding(reverse_R) == R
+        @test R != reverse_R
+        asymmetric = Dict(("a", "b", "1") => Q(2), ("b", "a", "1") => Q(3))
+        @test RA.GaugeClasses.reverse_braiding(asymmetric) ==
+            Dict(("a", "b", "1") => inv(Q(3)), ("b", "a", "1") => inv(Q(2)))
+        reverse_path = emit_parent(directory, "reverse-z3", labels, "1", Nd, F, reverse_R)
+        reverse_artifact = RA.build_scalar_refinement_artifact(reverse_path)
+        @test RA.replay_scalar_refinement_artifact(reverse_artifact)["replayed"] === true
+        @test reverse_artifact["parent_spec"]["N"] == artifact["parent_spec"]["N"]
+        @test reverse_artifact["parent_spec"]["F"] == artifact["parent_spec"]["F"]
+        @test reverse_artifact["parent_spec"]["R"] != artifact["parent_spec"]["R"]
+        missing_R = copy(R)
+        delete!(missing_R, ("a", "b", "1"))
+        @test_throws KeyError RA.GaugeClasses.reverse_braiding(missing_R)
+        zero_R = copy(R)
+        zero_R[("a", "b", "1")] = Q(0)
+        @test_throws DivideError RA.GaugeClasses.reverse_braiding(zero_R)
 
         @test artifact["schema"] ==
               "scalar-refinement-bundle@proposal-v1"
@@ -336,6 +381,122 @@ end
     @test isempty(complete_empty.solutions)
     @test complete_empty.point_count == 0
     @test isempty(complete_empty.smith_invariants)
+end
+
+@testset "original refinement record and persistence boundary" begin
+    original_path = joinpath(
+        @__DIR__, "..", "fixtures",
+        "scalar_refinement_z3.artifact.proposal.json")
+    original_raw = read(original_path, String)
+    original = RA.load_scalar_refinement_artifact(original_path)
+    @test original_raw == RA.CanonicalIdentity.canonical_json(original) * "\n"
+
+    function reject_change(change, label)
+        artifact = deepcopy(original)
+        change(artifact)
+        @testset "$label" begin
+            @test RA.replay_scalar_refinement_artifact(artifact)["replayed"] === false
+        end
+    end
+
+    function remint_completeness(artifact)
+        artifact["completeness_identity"] =
+            RA.CanonicalIdentity.mint_registered_identity(
+                RA.ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
+                RA.COMPLETENESS_PROFILE,
+                artifact["completeness_identity"]["payload"])
+    end
+
+    # These are the full old Python persistence suite's semantic controls.
+    # Fresh native replay checks their mathematical claims too; no separate
+    # structural/schema result can authorize a category or a child.
+    reject_change("proposal promoted to product") do artifact
+        artifact["product_authority"] = true
+    end
+    reject_change("wrong identity registry") do artifact
+        artifact["identity_domain_registry_sha256"] = "0"^64
+    end
+    reject_change("braided-to-fusion parent mismatch") do artifact
+        fusion = artifact["parent_identities"]["fusion"]["canonical_identity"]
+        wrong = RA.ScalarIdentity._mint_spine_identity(
+            "F", fusion["payload"]["based_ring_identity"];
+            f_signature = "{\"control\":\"different-f-parent\"}")
+        artifact["parent_identities"]["fusion"] = RA._identity_reference(wrong)
+    end
+    reject_change("missing raw balanced child") do artifact
+        pop!(artifact["raw_children"]["balanced"])
+    end
+    reject_change("duplicate raw index") do artifact
+        artifact["raw_children"]["pivotal"][2]["raw_index"] = 1
+    end
+    reject_change("noncanonical exact coordinate") do artifact
+        artifact["raw_children"]["pivotal"][1]["coordinates"][1] =
+            Dict("rat" => [2, 2])
+    end
+    reject_change("quotient partition omission") do artifact
+        pop!(artifact["quotient_children"]["pivotal"][2]["raw_members"])
+    end
+    reject_change("quotient partition overlap") do artifact
+        push!(artifact["quotient_children"]["pivotal"][1]["raw_members"], 1)
+    end
+    reject_change("child identity digest") do artifact
+        artifact["quotient_children"]["pivotal"][1]["identity"]["digest"] = "0"^64
+    end
+    reject_change("child parent full-envelope mismatch") do artifact
+        reference = artifact["quotient_children"]["pivotal"][1]["identity"]["payload"]["parent"]
+        reference["canonical_identity"]["payload"]["level"] = "R"
+    end
+    reject_change("missing lineage identity") do artifact
+        pop!(artifact["lineage_edges"])
+    end
+    reject_change("lineage classification disagreement") do artifact
+        artifact["lineage_edges"][1]["payload"]["ribbon_spherical_agreement"] = false
+    end
+    reject_change("completeness raw count") do artifact
+        artifact["completeness_identity"]["payload"]["balanced"]["raw_child_count"] += 1
+    end
+    reject_change("false completeness claim") do artifact
+        artifact["completeness_identity"]["payload"]["certified_claims"]["balanced_raw_set_smith_complete"] = false
+    end
+    reject_change("omitted completeness claim") do artifact
+        delete!(artifact["completeness_identity"]["payload"]["certified_claims"],
+            "balanced_raw_set_smith_complete")
+        remint_completeness(artifact)
+    end
+    reject_change("Smith invariant count mismatch") do artifact
+        artifact["completeness_identity"]["payload"]["balanced"]["smith_invariants"] = [1, 1, 2]
+        remint_completeness(artifact)
+    end
+    reject_change("stabilizer order mismatch") do artifact
+        artifact["completeness_identity"]["payload"]["balanced"]["parent_stabilizer_order"] = 1
+        remint_completeness(artifact)
+    end
+    reject_change("invalid braided stabilizer") do artifact
+        push!(artifact["replay_diagnostics"]["braided_parent_stabilizer_label_actions"],
+            ["1", "missing", "labels"])
+    end
+    reject_change("duplicate forgetful witness") do artifact
+        witnesses = artifact["replay_diagnostics"]["forgetful_membership_witnesses"]
+        push!(witnesses, deepcopy(first(witnesses)))
+    end
+    reject_change("wrong Drinfeld action target") do artifact
+        witness = first(artifact["replay_diagnostics"]["complete_action_lineage_witnesses"])
+        witness["target_balanced_child"] = 2
+        witness["target_induced_pivotal_child"] = 2
+    end
+    reject_change("wrong orbit-lineage target") do artifact
+        artifact["replay_diagnostics"]["orbit_lineage_witnesses"][1]["induced_pivotal_child_orbit"] = 2
+    end
+
+    duplicate_key = chop(rstrip(original_raw)) *
+        ",\"schema\":\"scalar-refinement-bundle@proposal-v1\"}"
+    @test_throws ErrorException RA.CanonicalIdentity.loads_exact_json(duplicate_key)
+    mktempdir() do directory
+        path = joinpath(directory, "noncanonical.json")
+        write(path, " " * original_raw)
+        @test_throws ErrorException RA.load_scalar_refinement_artifact(path)
+    end
+    @test read(original_path, String) == original_raw
 end
 
 println("SCALAR REFINEMENT ARTIFACT TESTS PASS")

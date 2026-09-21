@@ -10,10 +10,6 @@ module MatrixEquivalenceSuite
 Base.include(@__MODULE__, joinpath(@__DIR__, "matrix_equivalence_test.jl"))
 end
 
-module RingRunnerContractSuite
-Base.include(@__MODULE__, joinpath(@__DIR__, "ring_runner_v2_contract_test.jl"))
-end
-
 module BasedRingGateSuite
 Base.include(@__MODULE__, joinpath(@__DIR__, "gate_test.jl"))
 end

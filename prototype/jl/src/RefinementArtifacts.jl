@@ -16,8 +16,11 @@ orbit representative becomes scientific identity.
 """
 module RefinementArtifacts
 
-include(joinpath(@__DIR__, "Spine.jl"))
-using .Spine
+include(joinpath(@__DIR__, "Solve.jl"))
+include(joinpath(@__DIR__, "GaugeClasses.jl"))
+include(joinpath(@__DIR__, "SpecIO.jl"))
+include(joinpath(@__DIR__, "ScalarIdentity.jl"))
+using .Solve, .GaugeClasses, .ScalarIdentity
 import Nemo
 
 export build_scalar_refinement_artifact,
@@ -26,11 +29,8 @@ export build_scalar_refinement_artifact,
        load_scalar_refinement_artifact,
        canonical_scalar_refinement_child_identity
 
-const Solve = Spine.Solve
 const Verify = Solve.Verify
-const GaugeClasses = Spine.GaugeClasses
-const CanonicalIdentity = Spine.CanonicalIdentity
-const IdentityDomainRegistry = Spine.IdentityDomainRegistry
+const CanonicalIdentity = ScalarIdentity.CanonicalIdentity
 const QQBAR = Nemo.QQBarField()
 
 const ARTIFACT_SCHEMA =
@@ -210,10 +210,10 @@ function _parent_signature_candidates(
     kind in (:pivotal, :balanced) ||
         error("unsupported scalar refinement child kind")
     canonical_F =
-        Spine._pull_f_to_canonical(F, context)
+        ScalarIdentity._pull_f_to_canonical(F, context)
     canonical_R =
         kind == :balanced ?
-            Spine._pull_r_to_canonical(R, context) :
+            ScalarIdentity._pull_r_to_canonical(R, context) :
             nothing
     matrix =
         kind == :pivotal ?
@@ -245,13 +245,13 @@ function _parent_signature_candidates(
                         sigma) :
                     nothing
             signature =
-                Spine.ScalarIdentity._canonical_lattice_signature(
+                ScalarIdentity._canonical_lattice_signature(
                     values(relabeled_F, relabeled_R),
                     matrix, cache)
             (
                 sigma = sigma,
                 serialized =
-                    Spine.ScalarIdentity._serialize_signature(
+                    ScalarIdentity._serialize_signature(
                         signature),
             )
         end
@@ -263,9 +263,8 @@ function _parent_signature_candidates(
         minimum(candidate.serialized for candidate in candidates)
     expected =
         kind == :pivotal ?
-            Spine._canonical_f_orbit_signature_v2(F, context) :
-            Spine._canonical_joint_fr_orbit_signature_v2(
-                F, R, context)
+            ScalarIdentity._f_orbit_signature(F, context).serialized :
+            ScalarIdentity._joint_orbit_signature(F, R, context).serialized
     minimum_signature == expected ||
         error("canonical parent signature minimizer disagrees with spine identity")
     minimum_signature, [
@@ -289,7 +288,7 @@ function _canonical_child_identity_data(
             "refinement child must contain one nonzero exact coordinate per simple label")
     Nrows = _canonical_sparse_fusion_rows(Nd)
     context =
-        Spine._canonical_orbit_context(
+        ScalarIdentity._orbit_context(
             labels, unit, Nrows)
     signature, minimizers =
         _parent_signature_candidates(
@@ -314,17 +313,16 @@ function _canonical_child_identity_data(
         for key in sort!(collect(keys(coordinate_sets)))
     ]
     parent_identity = if kind == :pivotal
-        Spine._full_spine_identity(
-            "F", labels, unit, Nrows;
-            f_orbit_signature = signature)
+        ScalarIdentity._mint_spine_identity(
+            "F", context.based_ring_identity;
+            f_signature = signature)
     else
         fsignature =
-            Spine._canonical_f_orbit_signature_v2(
-                F, context)
-        Spine._full_spine_identity(
-            "R", labels, unit, Nrows;
-            f_orbit_signature = fsignature,
-            joint_fr_orbit_signature = signature)
+            ScalarIdentity._f_orbit_signature(F, context).serialized
+        ScalarIdentity._mint_spine_identity(
+            "R", context.based_ring_identity;
+            f_signature = fsignature,
+            joint_signature = signature)
     end
     profile =
         kind == :pivotal ?
@@ -344,12 +342,10 @@ function _canonical_child_identity_data(
         "canonical_parent_minimizer_coordinate_orbit" =>
             orbit)
     identity =
-        IdentityDomainRegistry.mint_registered_identity(
-            Spine.IDENTITY_DOMAIN_REGISTRY,
+        CanonicalIdentity.mint_registered_identity(
+            ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
             profile,
-            payload;
-            expected_registry_sha256 =
-                Spine.IDENTITY_DOMAIN_REGISTRY_SHA256)
+            payload)
     (
         identity = identity,
         parent_identity = parent_identity,
@@ -554,12 +550,10 @@ function _lineage_identities(
             "ribbon_spherical_agreement" => true)
         push!(
             identities,
-            IdentityDomainRegistry.mint_registered_identity(
-                Spine.IDENTITY_DOMAIN_REGISTRY,
+            CanonicalIdentity.mint_registered_identity(
+                ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
                 LINEAGE_PROFILE,
-                payload;
-                expected_registry_sha256 =
-                    Spine.IDENTITY_DOMAIN_REGISTRY_SHA256))
+                payload))
     end
     length(seen_balanced_ids) == length(balanced_groups) ||
         error(
@@ -710,12 +704,10 @@ function _completeness_identity(
             "drinfeld_action_equivariance_complete" => true,
             "child_parent_stabilizer_quotients_replayed" => true,
             "lineage_orbit_descent_replayed" => true))
-    IdentityDomainRegistry.mint_registered_identity(
-        Spine.IDENTITY_DOMAIN_REGISTRY,
+    CanonicalIdentity.mint_registered_identity(
+        ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
         COMPLETENESS_PROFILE,
-        payload;
-        expected_registry_sha256 =
-            Spine.IDENTITY_DOMAIN_REGISTRY_SHA256)
+        payload)
 end
 
 function _normalized_quotient_groups(groups)
@@ -866,23 +858,21 @@ function build_scalar_refinement_artifact(document::AbstractDict)
             "balanced child identities disagree with the independently replayed quotient")
 
     context =
-        Spine._canonical_orbit_context(
+        ScalarIdentity._orbit_context(
             labels, unit, parent.Nrows)
     fsignature =
-        Spine._canonical_f_orbit_signature_v2(
-            parent.F, context)
+        ScalarIdentity._f_orbit_signature(parent.F, context).serialized
     joint_signature =
-        Spine._canonical_joint_fr_orbit_signature_v2(
-            parent.F, parent.R, context)
+        ScalarIdentity._joint_orbit_signature(parent.F, parent.R, context).serialized
     fusion_parent_identity =
-        Spine._full_spine_identity(
-            "F", labels, unit, parent.Nrows;
-            f_orbit_signature = fsignature)
+        ScalarIdentity._mint_spine_identity(
+            "F", context.based_ring_identity;
+            f_signature = fsignature)
     braided_parent_identity =
-        Spine._full_spine_identity(
-            "R", labels, unit, parent.Nrows;
-            f_orbit_signature = fsignature,
-            joint_fr_orbit_signature =
+        ScalarIdentity._mint_spine_identity(
+            "R", context.based_ring_identity;
+            f_signature = fsignature,
+            joint_signature =
                 joint_signature)
 
     for group in pivotal_groups
@@ -932,7 +922,7 @@ function build_scalar_refinement_artifact(document::AbstractDict)
         "authority_scope" => AUTHORITY_SCOPE,
         "product_authority" => false,
         "identity_domain_registry_sha256" =>
-            Spine.IDENTITY_DOMAIN_REGISTRY_SHA256,
+            ScalarIdentity.IDENTITY_DOMAIN_REGISTRY_SHA256,
         "parent_spec" => parent.document,
         "parent_identities" => Dict{String,Any}(
             "fusion" =>
@@ -998,16 +988,12 @@ function _validate_registered_bundle_identities(artifact)
         _validate_identity_reference(
             parent_identities["braided"])[
                 "canonical_identity"]
-    IdentityDomainRegistry.validate_registered_identity(
-        Spine.IDENTITY_DOMAIN_REGISTRY,
-        Spine.F_SPINE_PROFILE, fusion;
-        expected_registry_sha256 =
-            Spine.IDENTITY_DOMAIN_REGISTRY_SHA256)
-    IdentityDomainRegistry.validate_registered_identity(
-        Spine.IDENTITY_DOMAIN_REGISTRY,
-        Spine.R_SPINE_PROFILE, braided;
-        expected_registry_sha256 =
-            Spine.IDENTITY_DOMAIN_REGISTRY_SHA256)
+    CanonicalIdentity.validate_registered_identity(
+        ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
+        ScalarIdentity.F_SPINE_PROFILE, fusion)
+    CanonicalIdentity.validate_registered_identity(
+        ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
+        ScalarIdentity.R_SPINE_PROFILE, braided)
     for kind in ("pivotal", "balanced")
         profile =
             kind == "pivotal" ?
@@ -1016,27 +1002,21 @@ function _validate_registered_bundle_identities(artifact)
         for group in
                 artifact[
                     "quotient_children"][kind]
-            IdentityDomainRegistry.validate_registered_identity(
-                Spine.IDENTITY_DOMAIN_REGISTRY,
+            CanonicalIdentity.validate_registered_identity(
+                ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
                 profile,
-                group["identity"];
-                expected_registry_sha256 =
-                    Spine.IDENTITY_DOMAIN_REGISTRY_SHA256)
+                group["identity"])
         end
     end
     for identity in artifact["lineage_edges"]
-        IdentityDomainRegistry.validate_registered_identity(
-            Spine.IDENTITY_DOMAIN_REGISTRY,
-            LINEAGE_PROFILE, identity;
-            expected_registry_sha256 =
-                Spine.IDENTITY_DOMAIN_REGISTRY_SHA256)
+        CanonicalIdentity.validate_registered_identity(
+            ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
+            LINEAGE_PROFILE, identity)
     end
-    IdentityDomainRegistry.validate_registered_identity(
-        Spine.IDENTITY_DOMAIN_REGISTRY,
+    CanonicalIdentity.validate_registered_identity(
+        ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
         COMPLETENESS_PROFILE,
-        artifact["completeness_identity"];
-        expected_registry_sha256 =
-            Spine.IDENTITY_DOMAIN_REGISTRY_SHA256)
+        artifact["completeness_identity"])
     true
 end
 
@@ -1060,7 +1040,7 @@ function replay_scalar_refinement_artifact(artifact)
                 artifact,
                 "identity_domain_registry_sha256",
                 nothing) ==
-            Spine.IDENTITY_DOMAIN_REGISTRY_SHA256
+            ScalarIdentity.IDENTITY_DOMAIN_REGISTRY_SHA256
         all(values(checks)) ||
             return Dict{String,Any}(
                 "replayed" => false,
@@ -1096,9 +1076,11 @@ function replay_scalar_refinement_artifact(artifact)
 end
 
 function load_scalar_refinement_artifact(path::AbstractString)
+    raw = read(path, String)
     artifact =
-        CanonicalIdentity.loads_exact_json(
-            read(path, String))
+        CanonicalIdentity.loads_exact_json(raw)
+    raw == CanonicalIdentity.canonical_json(artifact) * "\n" ||
+        error("scalar refinement artifact is not one canonical exact-JSON line")
     replay =
         replay_scalar_refinement_artifact(artifact)
     get(replay, "replayed", false) ||
@@ -1112,11 +1094,9 @@ function write_scalar_refinement_artifact(
         output_path::AbstractString)
     artifact =
         build_scalar_refinement_artifact(spec_path)
-    replay =
-        replay_scalar_refinement_artifact(artifact)
-    get(replay, "replayed", false) ||
-        error(
-            "new scalar refinement artifact failed its own fresh replay")
+    # The builder already checks the full parent, child sets and exact
+    # quotient. A second invocation of that same builder is not independent
+    # assurance. A subsequent load freshly replays all original evidence.
     open(output_path, "w") do io
         write(
             io,

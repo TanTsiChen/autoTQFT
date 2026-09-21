@@ -141,116 +141,96 @@ def _candidate_block(raw_block, block_index, rank, max_den=100000, tol="1e-12"):
     return candidates, errors
 
 
-def _parse_matrix(path):
-    return [[_parse_complex(tok) for tok in row] for row in _read_rows(path)]
+def parse_fusion_coefficients(rows, rank, name):
+    """Read complete sparse integer N (zero-indexed), without testing categorifiability."""
+    if type(rank) is not int or rank < 1:
+        raise ValueError("%s: fusion rank must be a positive integer" % name)
+    coefficients = {}
+    for row_index, row in enumerate(rows, 1):
+        if len(row) != 4:
+            raise ValueError("%s: multtab row %d has %d tokens, expected 4"
+                             % (name, row_index, len(row)))
+        i, j, k, n = (int(token) for token in row)
+        if not (1 <= min(i, j, k) <= max(i, j, k) <= rank) or n <= 0:
+            raise ValueError("%s: multtab row %d has an out-of-rank label or nonpositive multiplicity"
+                             % (name, row_index))
+        key = (i - 1, j - 1, k - 1)
+        if key in coefficients:
+            raise ValueError("%s: duplicate multtab coefficient at row %d for %s"
+                             % (name, row_index, key))
+        coefficients[key] = n
+    if not coefficients:
+        raise ValueError("%s: multtab.csv has no nonzero coefficients" % name)
+    if {a for key in coefficients for a in key} != set(range(rank)):
+        raise ValueError("%s: multtab does not expose every declared label" % name)
+    return coefficients
 
 
-def parse_ring(ring_dir):
-    """Parse one `FR_*` directory into a structured, exact-where-possible record.  Deterministic."""
+def parse_ring(ring_dir, *, source_only=False):
+    """Read exact N and raw tokens; numeric candidates are a separate, optional stage.
+
+    Source-only intake neither converts decimal tokens nor constructs duals or
+    rational candidates. Its output asserts no mathematical validity. The default
+    numeric reader retains its complete prior output and rejection checks.
+    """
     name = os.path.basename(ring_dir.rstrip("/"))
-
     qd_rows = _read_rows(os.path.join(ring_dir, "qdims.csv"))
     if len(qd_rows) != 1 or len(qd_rows[0]) < 2:
         raise ValueError(
             "%s: qdims.csv must contain exactly one nonempty row with "
             "at least one object dimension and FPdim" % name)
     qd = qd_rows[0]
-    vals = [float(t) for t in qd]
-    dims, fpdim = vals[:-1], vals[-1]
-    r = len(dims)
+    r = len(qd) - 1
+    N = parse_fusion_coefficients(
+        _read_rows(os.path.join(ring_dir, "multtab.csv")), r, name)
 
-    # fusion tensor N^k_{ij} (0-indexed), from the 1-indexed multtab
-    N = {}
-    for row_index, row in enumerate(
-            _read_rows(os.path.join(ring_dir, "multtab.csv")), 1):
-        if len(row) != 4:
-            raise ValueError(
-                "%s: multtab row %d has %d tokens, expected 4"
-                % (name, row_index, len(row)))
-        i, j, k, n = (
-            int(row[0]) - 1, int(row[1]) - 1,
-            int(row[2]) - 1, int(row[3]))
-        if not (0 <= i < r and 0 <= j < r and 0 <= k < r):
-            raise ValueError(
-                "%s: multtab row %d has label outside 1..%d"
-                % (name, row_index, r))
-        if n <= 0:
-            raise ValueError(
-                "%s: multtab row %d has nonpositive multiplicity %d"
-                % (name, row_index, n))
-        key = (i, j, k)
-        if key in N:
-            raise ValueError(
-                "%s: duplicate multtab coefficient at row %d for %s"
-                % (name, row_index, key))
-        N[key] = n
-    if not N:
-        raise ValueError("%s: multtab.csv has no nonzero coefficients" % name)
-    max_label = max(max(t[:3]) for t in N) + 1
-    if max_label != r:
-        raise ValueError("%s: multtab rank %d != qdims rank %d" % (name, max_label, r))
+    smat_by_id = {
+        int(re.search(r"smat_(\d+)\.csv$", path).group(1)): path
+        for path in sorted(glob.glob(os.path.join(ring_dir, "smat_*.csv")))}
+    twist_by_id = {
+        int(re.search(r"twistfactors_(\d+)\.csv$", path).group(1)): path
+        for path in sorted(glob.glob(os.path.join(ring_dir, "twistfactors_*.csv")))}
+    if set(smat_by_id) != set(twist_by_id):
+        raise ValueError("%s: S/twist block ids differ (S=%s, twist=%s)"
+                         % (name, sorted(smat_by_id), sorted(twist_by_id)))
+    smatrix_token_blocks, twist_token_blocks = [], []
+    modular_block_ids = sorted(smat_by_id)
+    for block_id in modular_block_ids:
+        raw_s = _read_rows(smat_by_id[block_id])
+        if len(raw_s) != r or any(len(row) != r for row in raw_s):
+            raise ValueError("%s/s%d: S matrix shape %s, expected %dx%d"
+                             % (name, block_id, [len(row) for row in raw_s], r, r))
+        smatrix_token_blocks.append(raw_s)
+        twist_token_blocks.append(_read_rows(twist_by_id[block_id]))
+    record = {
+        "id": name, "rank": r, "qdim_tokens": qd[:-1], "fpdim_token": qd[-1],
+        "N": N, "smatrix_token_blocks": smatrix_token_blocks,
+        "modular_block_ids": modular_block_ids, "twist_token_blocks": twist_token_blocks,
+        "n_twist_rows": sum(len(block) for block in twist_token_blocks),
+        "has_modular_data": bool(smatrix_token_blocks),
+    }
+    if source_only:
+        return record
 
-    # dual involution a* : the unique b with N^{unit}_{a,b} = 1 (Frobenius reciprocity, unit = 0)
+    vals = [float(token) for token in qd]
     dual = []
     for a in range(r):
         stars = [b for b in range(r) if N.get((a, b, 0), 0) == 1]
         if len(stars) != 1:
             raise ValueError("%s: object %d has %d duals (expected 1)" % (name, a, len(stars)))
         dual.append(stars[0])
-
-    # modular data: paired (S-matrix, twist-block) sets, indexed by <t>
-    smatrices, smatrix_token_blocks = [], []
-    twist_blocks, twist_token_blocks, modular_block_ids = [], [], []
-    twist_candidate_errors = []
-    smat_paths = sorted(glob.glob(os.path.join(ring_dir, "smat_*.csv")))
-    twist_paths = sorted(glob.glob(os.path.join(ring_dir, "twistfactors_*.csv")))
-    smat_by_id = {
-        int(re.search(r"smat_(\d+)\.csv$", path).group(1)): path
-        for path in smat_paths
-    }
-    twist_by_id = {
-        int(re.search(r"twistfactors_(\d+)\.csv$", path).group(1)): path
-        for path in twist_paths
-    }
-    if set(smat_by_id) != set(twist_by_id):
-        raise ValueError(
-            "%s: S/twist block ids differ (S=%s, twist=%s)"
-            % (name, sorted(smat_by_id), sorted(twist_by_id)))
-    for block_id in sorted(smat_by_id):
-        spath = smat_by_id[block_id]
-        t = str(block_id)
-        tpath = os.path.join(ring_dir, "twistfactors_%s.csv" % t)
-        raw_s = _read_rows(spath)
-        if len(raw_s) != r or any(len(row) != r for row in raw_s):
-            raise ValueError(
-                "%s/s%d: S matrix shape %s, expected %dx%d"
-                % (name, block_id, [len(row) for row in raw_s], r, r))
-        S = [[_parse_complex(tok) for tok in row] for row in raw_s]
-        raw_block = _read_rows(tpath)
-        block, errors = _candidate_block(raw_block, block_id, r)
-        smatrices.append(S)
-        smatrix_token_blocks.append(raw_s)
-        twist_blocks.append(block)
-        twist_token_blocks.append(raw_block)
-        modular_block_ids.append(block_id)
+    smatrices = [
+        [[_parse_complex(token) for token in row] for row in block]
+        for block in smatrix_token_blocks]
+    twist_blocks, twist_candidate_errors = [], []
+    for block_id, raw_block in zip(modular_block_ids, twist_token_blocks):
+        candidates, errors = _candidate_block(raw_block, block_id, r)
+        twist_blocks.append(candidates)
         twist_candidate_errors.extend(errors)
-
-    n_twist_rows = sum(len(block) for block in twist_token_blocks)
-    n_twist_candidates = sum(
-        row is not None for block in twist_blocks for row in block)
-
-    return {
-        "id": name, "rank": r, "dims": dims, "fpdim": fpdim,
-        "qdim_tokens": qd[:-1], "fpdim_token": qd[-1],
-        "N": N, "dual": dual,
-        "smatrices": smatrices,
-        "smatrix_token_blocks": smatrix_token_blocks,
-        "modular_block_ids": modular_block_ids,
-        "twist_blocks": twist_blocks,
-        "twist_token_blocks": twist_token_blocks,
-        "twist_candidate_errors": twist_candidate_errors,
-        "n_twist_rows": n_twist_rows,
-        "n_twist_candidates": n_twist_candidates,
+    record.update({
+        "dims": vals[:-1], "fpdim": vals[-1], "dual": dual, "smatrices": smatrices,
+        "twist_blocks": twist_blocks, "twist_candidate_errors": twist_candidate_errors,
+        "n_twist_candidates": sum(row is not None for block in twist_blocks for row in block),
         "twist_candidate_policy": {
             "kind": "unique-bounded-rational-candidate",
             "max_denominator": 100000,
@@ -258,8 +238,8 @@ def parse_ring(ring_dir):
             "uniqueness_gate": "1/(4*max_denominator^2)",
             "external_source_identity": "UNPROVED",
         },
-        "has_modular_data": bool(smatrices),
-    }
+    })
+    return record
 
 
 def to_based_ring_spec(record):
@@ -278,7 +258,7 @@ def to_based_ring_spec(record):
     }
 
 
-def iter_corpus(root=None):
+def iter_corpus(root=None, *, source_only=False):
     """Yield parsed records for every fusion ring in the corpus, in sorted (rank, index) order.
     Rings that fail to parse yield an {'id','error'} record instead of raising -- the caller
     reports them; nothing is skipped silently."""
@@ -295,7 +275,7 @@ def iter_corpus(root=None):
         if not os.path.isdir(d):
             continue
         try:
-            yield parse_ring(d)
+            yield parse_ring(d, source_only=source_only)
         except Exception as exc:                                    # noqa: BLE001
             yield {"id": os.path.basename(d), "error": "%s: %s" % (type(exc).__name__, exc)}
 

@@ -329,7 +329,7 @@ def main():
     solve_path = "prototype/jl/src/Solve.jl"
     solve_source = open(_repo_path(solve_path), encoding="utf-8").read()
     declared_strategies = {row["token"] for name in (
-        "c4_exact_fallback_and_probe_controls", "incremental_groebner_batch_size")
+        "c4_exact_fallback_and_probe_controls", "localized_exact_standard_basis")
         for row in entries_by_id[name]["source_tokens"] if row["path"] == solve_path}
     for strategy in _exact_strategy_coverage(solve_source, declared_strategies):
         try:
@@ -374,6 +374,11 @@ def main():
         "unclassified": sorted(discovered_tokens - expected_tokens),
         "stale_registry": sorted(expected_tokens - discovered_tokens),
     }
+    # Register stderr diagnostics without turning visibility into a scientific
+    # knob or accidentally disabling it at the source-blind input firewall.
+    from autotqft.verification.environment import scrub_source_blind
+    visible = scrub_source_blind({"AUTOTQFT_REPLAY_DEBUG": "1", "AUTOTQFT_PENTAGON_PRESOLVE": "1"})
+    assert visible == {"AUTOTQFT_REPLAY_DEBUG": "1"}
 
     # Python command-line bounds are another explicit control surface.  A new
     # rank/window/cap/budget/thread-like option must be classified by one
@@ -425,7 +430,7 @@ def main():
 
     # Profiling knobs must not leak into the retained production runner/core.
     production_paths = [
-        os.path.join(REPO, "prototype", "jl", "ring_runner.jl"),
+        os.path.join(REPO, "prototype", "jl", "scientific_scalar_category_proposal_driver.jl"),
         *glob.glob(os.path.join(REPO, "prototype", "jl", "src", "*.jl")),
     ]
     production_text = "\n".join(
@@ -433,10 +438,9 @@ def main():
     assert "AUTOTQFT_C4_PROFILE_" not in production_text
 
     # Historical semantic truncations have dedicated negative guards.
-    gh_text = open(
-        os.path.join(HERE, "gh_s_level.py"),
-        encoding="utf-8").read()
-    assert "MAX_MATCHINGS" not in gh_text
+    for name in ("solver_verifier_exact_modular_datum_comparison.py",
+                 "solver_verifier_exact_modular_datum_comparison_independent.py"):
+        assert "MAX_MATCHINGS" not in open(os.path.join(HERE, name), encoding="utf-8").read()
     coefficient_text = open(
         os.path.join(HERE, "jl", "src", "CoefficientFields.jl"),
         encoding="utf-8").read()
@@ -461,6 +465,30 @@ def main():
         os.path.join(HERE, "gen_kac_reference.py"),
         encoding="utf-8").read()
     assert "Build every query record without exactifying or dropping any point." in kac_text
+
+    # Historical diagnostic bytes are still readable, but their old prose
+    # grades do not establish source error. This is a current scientific
+    # boundary, not a test of the retired dossier-only admission predicate.
+    def recorded(name):
+        with open(os.path.join(HERE, "fixtures", name), encoding="utf-8") as handle:
+            return json.load(handle)
+
+    legacy = recorded("convention_sweep_FR_7_1_2_12.json")
+    outcomes = collections.Counter(verdict for row in legacy["cats"].values()
+                                   for verdict in row["variants"].values())
+    assert outcomes == {"DISPROVED": 16, "INPUT_INCOMPLETE": 8, "ERROR": 8}
+    for ring, size in (("6_1_0_6", 32), ("7_1_2_12", 4)):
+        numerical = recorded("corpus_finding_fr_" + ring + ".json")
+        assert numerical["ring"] == "FR_" + ring
+        assert len(numerical["rows"]) == len({row["cat"] for row in numerical["rows"]}) == size
+        assert numerical["precision_dps"] == 30
+    gh = recorded("gh_s_level.json")
+    assert len(gh["rows"]) == gh["aggregate"]["n_rows"] == len({row["id"] for row in gh["rows"]}) == 85
+    grades = recorded("gh_one_by_one_grades.json")
+    assert len(grades["rows"]) == sum(grades["aggregate"].values()) == 476
+    for name in ("finite_external_convention_variant_sweep", "ghy_residual_adjudication_boundary"):
+        assert entries_by_id[name]["terminal_verdict_allowed"] is False
+        assert entries_by_id[name]["status"] == "open_gap"
 
     print(
         "theory boundary registry: OK "

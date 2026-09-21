@@ -91,6 +91,13 @@ tick. Preserve the full remaining backlog. An inconclusive or unfavorable
 matched model result can complete an experiment; advance knowledge without
 requiring an LLM advantage, novelty, unrestricted enumeration or a new framework.
 
+The review must affect execution allocation. Repeatedly qualifying small
+receipt, hash or read helpers while whole responsibilities remain duplicated
+is drift even when every local check passes. Finish a material retain/replace/
+retire unit and remove its predecessor in the same delivery. Match test scope
+to the changed scientific proposition; do not rerun unrelated closed studies
+or stronger assurance campaigns after ordinary prose or control edits.
+
 ### Track concurrent theory development
 
 During full-chain development, follow the active category/TQFT worktree at
@@ -195,9 +202,14 @@ coordinates. Do not make “LLM lane” a third scientific coordinate or assign 
 a permanent share before measuring terminal verified yield, distinct identity
 yield, failure modes, and cost under the same downstream chain.
 
-An LLM is most useful for proposing compact structure, parameters, ansätze, or
-heuristics that deterministic code can complete. It must not be asked to
-certify its own proposal or to replace exact F/R construction.
+The useful role of an LLM is an experimental question, not a prior restriction
+to constructor parameters. It may propose structure, a complete exact N/F(/R)
+table, or a fully specified formula/program that emits every required entry.
+Materializing such a witness needs no missing-data solve. Compare those roles
+against strong deterministic methods using complete verified yield, failures,
+duplicates and total cost. Solving unknown coefficients is completion-assisted
+work and must be labelled and costed separately. The model never certifies its
+own output; every accepted category crosses the same full exact verifier.
 
 ### Separate existence, enumeration, and novelty
 
@@ -407,24 +419,38 @@ experiment. In particular, each scientific milestone selects the current
 checks required by its proposition; a completed package-specific replay must
 not become the universal G5 implementation.
 
-The large flat prototype corpus is claim-scoped history and laboratory code.
-It can remain when an exact claim or replay needs it, but it must not silently
-re-enter the live dependency graph. Retirement requires source-binding and
-artifact review, not file-count enthusiasm.
-That review includes completed archives in ignored external work/data roots,
-not just Git-tracked fixtures and databases. No tracked import or schema hit
-does not prove there is no persisted consumer. A retired producer's original
-records may still need a small exact reader at the surviving scientific owner.
-Completed data does not require retaining its obsolete producer. The cyclic
-compiler retirement qualifies all ten actual historical source/F byte joins,
-ordinary complete verification, adverse controls and no-process history
-reading using the retained owners. Preserve those scientific obligations,
-not a second receipt-producing compiler or a compatibility wrapper.
+### Retire obsolete experiments without perpetual compatibility
+
+The main branch maintains the current scientific workflow, not every historical
+experiment protocol. Completed obsolete protocols and their exclusive harnesses,
+readers and tests may leave main when no current scientific or consumer
+obligation needs them. Their producing revisions remain in Git; no compatibility
+wrapper, parallel archive framework or new version lock is required. An old test
+or stored artifact alone does not create a perpetual current-code obligation.
+
+Review actual static/dynamic, artifact and process dependencies, including
+relevant completed archives outside Git. Distinguish immutable scientific data,
+still-needed mathematics and supported current consumers from obsolete operating
+protocols. Preserve or qualify a replacement for required exact verification,
+independent mathematics, complete accounting, minimal resume and current result
+readers. Combine static review with dynamic checks of the retained scientific
+capabilities and affected consumers; do not require main to execute every retired
+protocol. Historical replay can use the producing revision. Git preserves code,
+not missing data or runtimes, so do not claim an untested replay succeeded.
+
+Completed databases and retained scientific evidence are not rewritten or deleted
+by protocol retirement. A needed original-result reader may remain small and
+read-only at the current scientific owner without retaining its producer. The
+cyclic compiler retirement preserves all ten actual source/F byte joins, complete
+verification and adverse controls this way. Routine qualified retirements within
+this boundary do not need repeated approval; a concrete unresolved consumer or
+scientific compatibility loss needs a scoped decision, not a blanket blocker.
+
 An aggregate positive inventory is not the complete trial history: retain
 failed slots, repeated exact sources and their original denominator when
-retiring a producer. Qualify those through the existing completed-run reader,
-without rebuilding a second inventory framework or binding completed results
-to today's source tree.
+retiring a producer. When a current claim consumes that history, qualify those
+through its completed-run reader, without rebuilding a second inventory framework
+or binding completed results to today's source tree.
 
 ### Prefer minimal scientific machinery
 

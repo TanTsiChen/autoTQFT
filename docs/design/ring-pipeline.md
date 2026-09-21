@@ -3,7 +3,8 @@
 This document defines the bounded-enumeration path from a finite based-ring
 intent to retained verified presentations. Existing `category_coordinate`
 artifact identifiers keep their historical meaning. Most current implementations
-of this generic path remain claim-scoped in the flat prototype corpus; it is
+of this generic path remain claim-scoped: Python stage owners select and account
+for the work, while selected native kernels implement exact mathematics. It is
 not the first rapid-search critical path.
 
 Current priority is owned by [the roadmap](../ROADMAP.md). The scientific
@@ -64,14 +65,26 @@ proved equivalence back to the asserted presentation domain.
 
 ### Solver and certificate boundary
 
-The solver is untrusted. It may use structural elimination, Singular, msolve,
-decomposition, numerical seeding followed by exactification, or another exact
-strategy. It proposes complete solutions or a certificate for a scoped
-negative/completeness claim.
+The solver is untrusted. The maintained generic path uses structural
+elimination, Singular and exact algebraic point extraction. Another strategy
+requires a concrete complete workload and qualification against the same
+normalized input; its engine name grants no authority. It proposes complete
+solutions or a certificate for a scoped negative/completeness claim.
 
 The downstream checker independently validates every complete presentation.
 An engine's “done”, empty list, quotient dimension, or process exit does not by
 itself prove that all exact points were extracted.
+
+The maintained exact-basis choices are direct `std`/`slimgb`, deterministic
+term-count incremental `std`, complete M1-localized incremental `std`, and the
+subset-unit probe with complete `std` fallback. The incremental algorithm keeps
+the entire pending-generator denominator; its internal batch parameters remain
+available for controlled mathematical comparisons. Historical v2–v6
+coverage-ordering and batch-8/4 `mstd` experiments use their producing revision
+(`bdb752cd` retains the full portfolio), not permanent current-main branches.
+Their old selectors are refused, never silently translated into another
+algorithm. This retirement changes neither certificate replay nor completed
+result reading, and does not establish a faster algorithm for arbitrary rings.
 
 ### Braiding
 
@@ -80,12 +93,39 @@ both complete hexagons using the frozen convention. Raw hexagon roots are not
 catalog entries until paired with the exact verified `F` parent and deduplicated
 under the declared joint action.
 
+The scalar solver uses the existing exact character extractor when every
+nonzero hexagon generator is monomial or binomial. This is a local exact
+reduction: the complete system contains each `r_i*s_i=1`, so eliminating
+`s_i` identifies its solution set with nonzero `r_i` assignments. A binomial
+becomes one integer-exponent character with its exact embedded coefficient
+ratio; a nonzero monomial has no solution on that torus. Only identical
+characters and `1=1` disappear. Exponents are not divided by their gcd, and
+conflicting constants remain constraints.
+
+The shared Smith extractor enumerates all diagonal roots and checks the
+transformation, every assignment and the full character count. General
+non-binomial systems retain their exact Groebner/triangular route; unresolved
+extraction is not an empty set. These remain untrusted proposals. Ordinary
+full category verification and the independently reconstructed original
+hexagon point-count witness are still required by their respective claims.
+Progress reports system size, Smith entry/return, root and assignment counts,
+and replay entry/return; it is not a percentage for the opaque native Smith
+call. Failed observation cannot change the scientific output.
+
 ### Identity/equivalence
 
 Separate based-ring isomorphism, `F` gauge, joint `F/R` gauge, and category
 identity. Positive-dimensional quotient problems remain unresolved unless a
 complete exact quotient theorem covers them. Sampling representatives is not
 an exact partition.
+
+A completed occurrence reader must join its recorded logical N/F/R to the
+actual presentation bytes selected by its original F and dependent-R archives.
+Matching archive references, a based-ring identity or coordinate counts alone
+does not establish that binding. Carry the bytes from the same full archive
+read; do not run another solver or apply attempt-resume source locks. Checking
+the recorded input and character lattices is distinct from independently
+re-evaluating the identity kernel's invariant values.
 
 ## Outcome semantics
 
@@ -163,44 +203,81 @@ Do not persist partial Gröbner bases or infer that an interrupted solver state
 is valid. Completed retained databases are immutable scientific inputs and are
 outside attempt-resume policy.
 
-The rank-four v2 whole-ring recovery route consumes the frozen v1 cohort's
-ten-ring input denominator; it does not claim to execute that manifest's
-cohort-persistent proposer and global request-ordinal topology. Its proposers
-are per-ring, with ring-local ordinals. Every closed ring is deeply reopened,
-all C4/C5 checks run in a fresh shared verification session, and every surviving
-occurrence enters one atomic SP2 batch. Independent ring producer units change
-scheduling, not the required inputs or verified outputs. New final completion
-markers record this `execution_topology`. The field is optional only for
-historical reads: absence is not evidence of v1 topology conformance. Original
-manifests and completed results are not migrated, and no extra resume stage or
-route-validation framework is introduced.
+`search.bounded_scalar.BoundedCohort` owns one cohort plan, one complete marker
+per ring and one final result. Fresh rings share one proposer and verifier;
+recovered rings run every C4/C5 predicate in the new verifier and compare the
+complete recorded result. All positive occurrences enter one atomic SP2 batch.
+The plan owns the complete ring denominator and conservative same-attempt
+reuse bindings. Old cohort-v1 and rank-four-resume-v2 protocols use their
+qualified producing revisions, not separate current executors. Original
+manifests and completed results are not migrated. A completed-result read
+checks its recorded evidence without running algebra or matching today's
+producing source; this is separate from attempt recovery.
 
 The old Python ring scheduler is retired. Its per-ring concurrency, watchdog,
 quarantine and ingestion loop are not a second recovery framework. Use the
 causal attempt and qualified whole-ring recovery consumers for their declared
 scope; every new experiment uses a fresh output root. A directory name or
 terminal status never binds old output to a new scientific request. Native
-one-ring invocation remains a claim-scoped computation, not a recovery or
-database-admission interface.
+one-ring orchestration is also retired. Current Python completion owners select
+distinct proposal, full-atlas, coverage and quotient queries over the retained
+exact kernels; no producer status is a recovery or database-admission interface.
+
+Global F emptiness selects `propose_scalar_fusion(..., empty_domain=True)`, using the
+same native C4 certificate and every required gauge-zero witness. It may return
+positive F candidates or an unresolved result instead. Full-atlas proposals
+remain a separate available route after a miss; no automatic sequence is
+required for a scientific verdict. A zero proposal count, partial gauge slice
+or per-F empty R domain never proves global F emptiness. The proposal envelope
+retains complete proof/witness bytes but grants no downstream empty-locus
+authority. Existing independent C4 replay and maintained result readers remain.
+
+The source-blind public entry clears ambient scientific controls. The native
+`fusion_empty` entry can still run a deliberately configured exact algorithm;
+compare matched controls when evaluating routes. Diagnostic stderr visibility
+is independent of scientific inputs. No new resume or current-source lock is
+introduced, and completed databases are not regenerated.
 
 ## Implementation surfaces
 
 Claim-scoped category-coordinate code includes:
 
-- `prototype/solver_verifier_causal_category_attempt.py`
-- `prototype/causal_discovery_bounded_multi_n_runner_core.py`
-- `prototype/causal_discovery_bounded_rank4_ring_resume_v2.py`
-- `prototype/jl/ring_runner.jl` for its retained native claim consumers
+- `prototype/autotqft/completion/scalar.py`: N-only F queries and parent-bound R completion
+- `prototype/autotqft/verification/local_batch.py`: ordinary and dependent verification
+- `prototype/autotqft/identity/scalar_quotient.py`: covered-family quotient proposals and checks
+- `prototype/autotqft/search/scalar_attempt.py`: prelaunch request, complete batch and exact parent handoff
+- `prototype/autotqft/search/bounded_scalar.py`: complete cohorts and whole-ring recovery
+- `prototype/jl/scientific_scalar_category_proposal_driver.jl`
 - `prototype/jl/src/Enumerate.jl`
 - `prototype/jl/src/Solve.jl`
 - `prototype/jl/src/Presolve.jl`
-- `prototype/jl/src/MSolveEngine.jl`
 - `prototype/jl/src/MatrixFusionScheme.jl`
 - related exact verifier, witness, and equivalence tests
 
-These files remain bound to their named claims. They must not be imported as a
-second live package beneath `prototype/autotqft/` without a proposition-scoped
-cutover and exact differential.
+The mixed proposal/verification/quotient adapter is retired. Direct callers use
+`completion.scalar.propose_scalar_fusion` with explicit `full_domain` or
+`empty_domain`, and `propose_scalar_braiding` with explicit `full_domain`.
+All returned rows are materialized; the flags select the request's quantifier,
+not a hidden candidate cap. Causal consumers use the same prepared request and
+complete-return assembler. A small durable request record binds the invocation
+and original F parent; the existing complete batch is the only return root.
+Recorded reads check original bytes without a current-source lock. Obsolete
+three-archive attempt experiments use their producing revision, not a second
+current compatibility reader.
+These generic capabilities remain claim-scoped; their package location alone
+does not broaden the supported live search or confer mathematical authority.
+
+The obsolete native `ring_result@v2` replay command and its exclusive rank-one
+test use the preserved pre-retirement revision `eed34033`. They are not current
+entrypoints. The original four-file rank-one fixture remains unchanged; current
+completion rejects supplied F/F/R in N-only queries, and current scalar coverage
+tests independently exercise complete rank-one F/R validity, coverage, both
+quotients and their refusal controls. The obsolete structural ring-result and
+compact KB-grade reader is qualified at `ad954dd7`, not a current endpoint.
+`evidence.category_contract` retains the actual scalar/multiplicity input and
+verdict contracts plus NOCAT pivot/witness accounting. Shared NOCAT definitions
+in the ring-result schema remain necessary for current empty-domain proposals;
+their shape checks do not substitute for independent mathematical replay.
 
 ## Release boundary
 

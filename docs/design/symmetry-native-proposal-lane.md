@@ -212,6 +212,19 @@ projection bases retain their exact Frobenius Gram--Schmidt convention.
 This reduces seed construction, not the independent verifier's equations, and
 does not by itself widen the fixed S3-double family or prove a speedup.
 
+The selected untwisted-double consumer now applies those same owners to S3
+and A4. Conjugacy-class/centralizer data constructs full graded modules;
+all fusion multiplicities select that many independent injections, and the
+complete tensor splitting determines every matrix F/R coordinate. The public
+A4 point has rank fourteen and maximum multiplicity two. It is a fixed known
+construction, not an arbitrary-group center algorithm or a novelty result.
+Complete module/injection metrics are exported in the original F/R gauge;
+their inverse-transpose convention is specified in the
+[category input](category-proposal-input.md). The ordinary exact verifier
+still checks the entire category. Its separate coefficient-field cost
+selection reduces arithmetic cost without pruning equations or accepting
+construction provenance as proof.
+
 ## Closure operations
 
 Extensions, equivariantization, de-equivariantization, condensation, centers,

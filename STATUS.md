@@ -89,12 +89,13 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The latest test-inclusive census is **471 executable files /219,172 lines**.
-The shared Reynolds mathematical owner replaces two seed/basis loops and
-qualifies checked row/column reconstruction with complete-matrix controls.
-Production adds 22 lines and independent tests add 86: this is mathematical
-ownership consolidation, **not physical P1-R contraction**. Both physical
-ceilings remain unmet by 171 files /99,172 lines.
+The current test-inclusive census is **471 executable files /219,353 lines**.
+The selected graded-double unit shares full-multiplicity construction and
+retires the presented-data proof-only handoff in favor of the existing complete
+result reader. Production adds 59 lines and tests add 122: this is capability
+and ownership work, **not physical P1-R contraction**. Both physical ceilings
+remain unmet by 171 files /99,353 lines. G0/G1 and the final affected-consumer
+controls pass at the scopes reported below.
 Recent physical cuts retire source-bound v2 reconstruction, the fixed S1
 exporter, old GHY/WZW capture/stamping protocols and inert free-exploration
 storage. Free exploration uses the existing constructor/method union. Unique
@@ -126,14 +127,36 @@ or broader scientific authority.
 The shared Reynolds owner retains exact A4, twisted A4, ordinary/coherent S4
 and both D(S3) gauges, including all supplied construction data. Exact cyclic
 row/column selection reconstructs full intertwiners; noncyclic inputs retain
-full averaging. All six complete proofs and recorded reads agree. Coherent
-S4 construction improves in the bounded comparison, while smaller ordinary
-cases incur modest overhead; the whole experiment is effectively unchanged
-at 59.68 /59.58 s. A cache-scope regression was found and corrected before
-adoption. This neither widens the fixed double nor proves a search speedup.
-G0/G1 passes on the reused source in 1,028.19 s, including the full method
-consumer and native mathematical controls. Its compute and observer are closed.
+full averaging. The six original complete outputs and prior ordinary-gate
+qualification remain preserved; that shared seed-selection unit did not
+establish whole-search acceleration.
 [Proof, costs and limitations](docs/reports/theory-execution-owner-contraction-2026-09-15.md#shared-reynolds-basis-and-checked-reconstruction--2026-09-21).
+
+The shared `quantum_double` owner now constructs the selected **complete
+D(A4), rank fourteen /maximum multiplicity two**: 497 nonzero N records,
+62,317 F coordinates, 539 R coordinates and all 497 splitting channels.
+The entire original N/F/R, full module/basis/metric reconstruction, 8,982,806
+pentagon predicates and 127,948 hexagon predicates pass. Both original S3
+gauges and their construction data remain exactly unchanged. The normal
+A4 worker now selects a checked exact coefficient field from its total
+workload, reducing complete validation from **425.11 to 74.19 s** and the
+actual construction/retention/lattice-input path from **443.56 to 93.21 s**.
+The full proof kernel is unchanged. These are bounded paired observations,
+not a general search-speed or model-superiority claim.
+
+Matrix NF/NFR and scalar operational identity failure now retain their
+complete category and construction through the same v3 result reader. Null
+identity is neither a positive identity terminal nor novelty; malformed
+identity output still rejects. Existing method feedback, selected comparison
+and real lattice task/worker reads pass focused controls. Formal full-chain
+acceptance, general matrix identity and physical interpretation remain open.
+No model or broader enumeration was launched. G0/G1 passes in **1,053.31 s**,
+before the last retained-inventory correction: that consumer now uses the
+proved NF/NFR profile instead of assuming braided input. Its final eight
+controls pass in **66.57 s**. All 59 public input/handoff tests pass in **6.96 s**;
+four original v3 categories reopen with all 52 files /189,427,715 bytes unchanged.
+Detailed costs, failures, scope and storage closeout are in the
+[graded-double report](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-graded-double-and-shared-matrix-receiving--2026-09-21).
 
 The current matrix research path supports complete supplied/generated N/F
 and N/F/R, all multiplicity indices and exact zeroes, primary/dependent proof

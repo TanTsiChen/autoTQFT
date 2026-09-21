@@ -15,7 +15,7 @@
  "skill": ".agents/skills/program-free-exploration/SKILL.md",
  "backends": ["julia_process"],
  "denominator": {"kind": "budget"},
- "output_profile": "scalar-N/F/R",
+ "output_profile": "complete-N/F-or-N/F/R",
  "theorem_dependencies": ["each served program carries its own theorem dependencies; the union adds none"],
  "constructor_state": "proposal_only"
 }

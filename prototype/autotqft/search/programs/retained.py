@@ -66,7 +66,10 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
             else:
                 inspected = BRIDGE.inspect_retained_result(directory)
                 result = inspected["result"]
-                profile = "braided-fusion-category-validity@v1"
+                profile = {
+                    "complete-exact-nf-presentation@v1": "fusion-category-validity@v1",
+                    "complete-exact-nfr-presentation@v1": "braided-fusion-category-validity@v1",
+                }[inspected["complete_presentation_reference"]["artifact_schema"]]
                 spec = json.loads(inspected["complete_spec_raw"])
                 if include_representation:
                     construction = inspected["construction_artifacts"]

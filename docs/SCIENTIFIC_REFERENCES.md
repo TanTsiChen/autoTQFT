@@ -284,6 +284,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** motivates full subcategory selection by a set of simples containing the unit, duals and every tensor-product summand, with inherited associator and braiding.
 - **Applicability:** the constructor accepts only complete scalar N/F/R parents and explicitly checks the selected set and every child coordinate. The ordinary verifier still checks the complete child; no parent validity, physical symmetry action, ambient coverage or novelty follows from the citation. Completeness of generated-subring traversal uses the local monotone-closure argument, separately checked against exhaustive subsets.
 
+### `EGNO_graded_group_double@tensor_categories_2015_examples_8_5_4_8_5_6`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych and Victor Ostrik, [*Tensor Categories*, author-final edition](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Pin:** AMS first edition (2015), DOI [10.1090/surv/205](https://doi.org/10.1090/surv/205).
+- **Locator:** Examples 8.5.4 and 8.5.6, printed pages 207--208; equation (8.17).
+- **Repository role:** selected untwisted finite-group double constructions use conjugation-equivariant graded modules, conjugacy-class/centralizer representations, and braiding sending a homogeneous tensor to the grade action followed by exchange.
+- **Applicability:** explicit S3/A4 inputs over characteristic zero. Full group laws, grade covariance, character orthogonality, dimension sums, tensor splitting and all F/R coordinates are checked locally. The ordinary complete verifier remains mandatory. Construction lineage does not prove identity, novelty, a physical symmetry or a ribbon/TQFT interpretation. Matrix fusion metrics use the separately derived local inverse-transpose Gram identity, not a convention inferred from this source.
+
 ### `EGNO_based_ring_adjoint_universal_grading@tensor_categories_2015_section_3_6`
 
 - **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015), MR3242743.

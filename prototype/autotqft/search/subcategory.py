@@ -154,9 +154,11 @@ def _representation_subset(parent, labels, data):
             if any(type(row["labels"]) is not list or len(row["labels"]) != 3 for row in channels):
                 raise ValueError("fusion channels must name three simple labels")
             keys = [tuple(row["labels"]) for row in channels]
-            expected = {(a, b, c) for a, b, c, n in parent["N"] if n}
-            if (basis["indexing"] != "scalar@v1" or len(keys) != len(set(keys)) or
-                    set(keys) != expected or
+            expected = {(a, b, c): n for a, b, c, n in parent["N"] if n}
+            matrix = basis["indexing"] == "multiplicity@v2"
+            if (basis["indexing"] not in ("scalar@v1", "multiplicity@v2") or
+                    (not matrix and any(n != 1 for n in expected.values())) or
+                    len(keys) != len(set(keys)) or set(keys) != set(expected) or
                     set(basis["object_gram_matrices"]) != set(parent["labels"])):
                 raise ValueError("supplied fusion basis omits or repeats parent coordinates")
             def shape(matrix, rows, columns):
@@ -165,8 +167,12 @@ def _representation_subset(parent, labels, data):
             if any(not shape(basis["object_gram_matrices"][a], n, n) for a, n in dimensions.items()):
                 raise ValueError("object Gram matrix shape differs from its supplied module")
             for row, (a, b, c) in zip(channels, keys, strict=True):
-                if (not shape(row["injection"], dimensions[a] * dimensions[b], dimensions[c]) or
-                        type(row["coordinate_metric"]) is not dict):
+                injections = row["injections"] if matrix else [row["injection"]]
+                n = expected[a,b,c]
+                if (type(injections) is not list or len(injections) != n or
+                        any(not shape(m, dimensions[a]*dimensions[b], dimensions[c]) for m in injections) or
+                        (not shape(row["coordinate_metric"],n,n) if matrix else
+                         type(row["coordinate_metric"]) is not dict)):
                     raise ValueError("fusion injection/metric shape differs from its supplied channel")
             selected = set(labels)
             basis["channels"] = [row for row in channels if set(row["labels"]) <= selected]

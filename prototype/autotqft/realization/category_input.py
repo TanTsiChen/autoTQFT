@@ -54,7 +54,7 @@ def export_category_input(retained_root):
         braided = body["proposition_profile"] == "braided-fusion-category-validity@v1"
     else:
         inspected = inspect_retained_result(retained_root)
-        braided = True
+        braided = inspected["complete_presentation_reference"]["artifact_schema"] == "complete-exact-nfr-presentation@v1"
     spec = loads_exact_json(inspected["complete_spec_raw"].decode("utf-8"))
     subject = inspected["complete_presentation_reference"]
     structures = []
@@ -199,16 +199,18 @@ def export_category_input(retained_root):
             "Optional complete double-braiding diagnostics use the selected local exact arithmetic; "
             "omission means uncomputed, not trivial or absent braiding. "
             "No construction provenance, metric, categorical action, identity or physical symmetry is inferred.")
-        if spec["indexing"] == "multiplicity@v2":
-            document["presentation_conventions"].update(
-                F="Keys a|b|c|d|e|f|alpha|beta|gamma|delta; source-row (e,alpha,beta), target-column (f,gamma,delta), with bounds N_ab^e,N_ec^d,N_bc^f,N_af^d. All entries including zeros preserve the recorded gauge.",
-                R="Keys a|b|c|alpha|beta; source-row alpha<=N_ab^c and target-column beta<=N_ba^c, in the same gauge.",
-                unit_normalization="Missing unit coordinates are Kronecker identity blocks, not all-ones matrices; recorded coordinates are unchanged.")
-        if not braided:
-            document["presentation_conventions"]["R"] = "No braiding is supplied or proved; absence is not nonexistence."
-            document["physical_interpretation"]["scope"] = (
-                "Complete fusion N/F is a construction input, not a braided target or an identification of its center. "
-                "Unitary/pivotal structure and a relation to any physical target require separate qualification.")
+    elif inspected["result"]["body"]["braided_category_identity"] is None:
+        document["identity_status"] = "not_computed"
+    if spec["indexing"] == "multiplicity@v2":
+        document["presentation_conventions"].update(
+            F="Keys a|b|c|d|e|f|alpha|beta|gamma|delta; source-row (e,alpha,beta), target-column (f,gamma,delta), with bounds N_ab^e,N_ec^d,N_bc^f,N_af^d. All entries including zeros preserve the recorded gauge.",
+            R="Keys a|b|c|alpha|beta; source-row alpha<=N_ab^c and target-column beta<=N_ba^c, in the same gauge.",
+            unit_normalization="Missing unit coordinates are Kronecker identity blocks, not all-ones matrices; recorded coordinates are unchanged.")
+    if not braided:
+        document["presentation_conventions"]["R"] = "No braiding is supplied or proved; absence is not nonexistence."
+        document["physical_interpretation"]["scope"] = (
+            "Complete fusion N/F is a construction input, not a braided target or an identification of its center. "
+            "Unitary/pivotal structure and a relation to any physical target require separate qualification.")
     return document
 
 

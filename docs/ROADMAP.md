@@ -222,18 +222,21 @@ trace-form and count obligations. Its duplicate native candidate-admission
 protocol is now retired in favor of the existing Python intake, with complete
 consumer and original-evidence comparisons. The 73-line cut is limited, not
 a whole-repository contraction strategy. Close this protocol boundary instead
-of continuing local witness-wrapper cleanup. The subsequent shared Reynolds
-unit qualifies exact cyclic seed selection and full reconstruction for both
-projection and graded-injection consumers; it preserves all complete data and
-does not widen the fixed S3-double family. Its bounded cost comparison is not
-a whole-search speedup, and the necessary new tests mean net source growth,
-not physical P1-R progress. Preserve that mathematical unit instead of extending
-a small-case optimization queue. Return to the matrix/generated method's
-actual receiving and substantive high-multiplicity gaps, alternating with
-whole-owner replacements outside these already-qualified transport boundaries.
-Do not restart a rank census. These consumer expansions
-are not physical P1-R completion or discovery; do not repeat the original
-known-case model study to qualify deterministic construction.
+of continuing local witness-wrapper cleanup. Preserve shared Reynolds seed
+selection and full reconstruction for projection and graded-injection consumers.
+Its selected graded-double continuation now constructs complete D(A4),
+rank fourteen /multiplicity two, through the shared S3/A4 mathematical owner.
+Full exact N/F/R, matrix splitting data and actual local category-to-lattice
+reads pass. Its complete proof/construction uses the existing v3 result
+boundary, retiring the presented-data-only proof handoff; unresolved identity
+is not a distinct result. The same ordinary verifier now selects coefficient
+arithmetic using whole-workload cost as well as block size, with every original
+equation preserved. Combined qualification, final typed-inventory controls,
+original reads and temporary-storage closeout pass. Obtain actual full-chain acceptance of the shared
+matrix result and complete fusion-basis input. Alternate that receiving with
+material whole-owner contraction. Do not expand this fixed known case into
+another saturated model trial, restart a rank census, or let its measured
+acceleration stand in for the still-unmet whole-repository physical target.
 
 Frozen experimental-method reuse no longer depends on today's driver: the
 existing version/proof join binds the actual program, and complete scalar,

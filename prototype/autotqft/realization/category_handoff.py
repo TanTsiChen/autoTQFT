@@ -13,7 +13,6 @@ import json
 from pathlib import Path, PurePosixPath
 
 from autotqft.evidence.exact_json import canonical_bytes
-from autotqft.evidence.finite_symmetry import inspect_candidate_proof
 from autotqft.realization.category_input import export_category_input
 from autotqft.realization.lattice_task import binding, json_text, prepare_lattice_task
 from autotqft.realization.tqft_interpretation import PROFILE, InterpretationUnavailable
@@ -73,59 +72,43 @@ def inspect_category_run(run_root):
         matches = [c for c in candidates if c.get("candidate_record_id") == row.get("candidate_record_id")]
         if not matches or not row.get("candidate_record_id"):
             raise ValueError("A validation must join a recorded category proposal.")
-        if row.get("outcome") == POSITIVE:
+        view["identity_comparison"] = {
+            "status": "not_computed", "prior_validation_ordinals": [], "novelty_assessed": False}
+        if row.get("outcome") == POSITIVE or row.get("retained_root") is not None:
             relative = "validations/%04d" % ordinal
-            if (row.get("retained_root") != relative or row.get("stage") != "retention" or
+            identified = row["outcome"] == POSITIVE
+            if (row.get("retained_root") != relative or
+                    row.get("stage") != ("retention" if identified else "identity") or
                     row.get("verification_proved") is not True):
-                raise ValueError("A positive validation must bind its retained terminal.")
+                raise ValueError("A complete positive validation must bind its retained construction and proof.")
             _read(root, relative + "/RESULT.json")
             exported = export_category_input(root / relative)
             result = exported["retained_result"]
-            identity = {k: result["body"]["braided_category_identity"][k] for k in ("id", "domain")}
+            original_identity = result["body"]["braided_category_identity"]
+            identity = {k: original_identity[k] for k in ("id", "domain")} if original_identity else None
             source_raw = canonical_bytes(exported["source_candidate"])
             if (row.get("retained_root_reference") != result["result_id"] or
                     row.get("identity") != identity or
+                    bool(identity) != identified or
                     row["candidate_record_id"] != exported["source_candidate"]["candidate_record_id"] or
                     any(_read(root, c.get("artifact")) != source_raw for c in matches)):
                 raise ValueError("Category proposal, validation and retained evidence do not match.")
-            previous = [i for i, value in prior_identities if value == identity]
-            prior_identities.append((ordinal, identity))
+            if row.get("verification_receipt_id") != result["body"]["artifacts"]["verification_receipt"]["artifact_id"]:
+                raise ValueError("The recorded validation receipt differs from the retained complete proof.")
+            previous = [i for i, value in prior_identities if value == identity] if identified else []
+            if identified:
+                prior_identities.append((ordinal, identity))
             view.update({
                 "retained_root": relative,
                 "retained_result_reference": exported["retained_result_reference"],
+                "complete_category_input_ready": True,
                 "identity": identity,
                 "identity_comparison": {
                     "scope": "earlier successful validations in this run and identity domain",
-                    "status": "duplicate" if previous else "first_observed",
+                    "status": ("duplicate" if previous else "first_observed") if identified else "not_computed",
                     "prior_validation_ordinals": previous, "novelty_assessed": False,
                 },
             })
-        else:
-            view["identity_comparison"] = {
-                "status": "not_computed", "prior_validation_ordinals": [],
-                "novelty_assessed": False,
-            }
-            if row.get("verification_proved") is True:
-                relative = "verification/%04d" % ordinal
-                if (row["outcome"] not in {"unsupported", "unresolved"} or
-                        row.get("complete_verification_root") != relative or
-                        row.get("verification_outcome") != "PROVED"):
-                    raise ValueError("A saved complete proof must bind this validation attempt.")
-                _read(root, relative + "/RECEIPT.json")
-                for match in matches:
-                    inspected = inspect_candidate_proof(
-                        root / relative, _read(root, match.get("artifact")), parameter_root=root / "candidates")
-                    if inspected is None:
-                        # Other constructors need their own recorded construction
-                        # join. A positive ledger field alone cannot supply it.
-                        break
-                    if (inspected["source_candidate"]["candidate_record_id"] != row["candidate_record_id"] or
-                            inspected["receipt_reference"]["artifact_id"] != row.get("verification_receipt_id")):
-                        raise ValueError("The saved candidate/proof differs from this validation's receipt.")
-                else:
-                    view.update(complete_verification_root=relative,
-                                retained_result_reference=inspected["receipt_reference"],
-                                complete_category_input_ready=True)
         outcomes.append(view)
     accounting = None
     if (root / "autotqft-dsh-run.json").exists():
@@ -180,8 +163,7 @@ def select_category(*, category_run=None, validation=None, category_root=None):
     if type(validation) is not int or not 1 <= validation <= len(category["validations"]):
         raise ValueError("Select a recorded category validation explicitly.")
     selected = category["validations"][validation - 1]
-    relative = (selected.get("retained_root") if selected["outcome"] == POSITIVE else
-                selected.get("complete_verification_root") if selected.get("complete_category_input_ready") else None)
+    relative = selected.get("retained_root") if selected.get("complete_category_input_ready") else None
     root = Path(category_run) / relative if relative else None
     return category, root
 

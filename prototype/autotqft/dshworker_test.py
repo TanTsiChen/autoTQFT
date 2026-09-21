@@ -455,42 +455,43 @@ class DshWorkerTest(unittest.TestCase):
             self.assertTrue(all(r["producer_kind"] == "deterministic_enumerator" for r in records))
             self.assertEqual(worker.ledger["validations"], [])
 
-    def test_s3_double_is_fixed_and_proposal_does_not_construct(self):
-        from autotqft.search.representation import S3_DOUBLE
+    def test_graded_doubles_are_fixed_and_proposal_does_not_construct(self):
+        from autotqft.search.representation import S3_DOUBLE, A4_DOUBLE
         from autotqft.completion import representations as REP
         worker = WORKER.Worker(None, "free-exploration")
-        described = worker.dispatch("finite-symmetry.describe", {"family": "s3-drinfeld-double"})
-        self.assertEqual(described["denominator"], {"kind": "finite", "count": 1})
-        self.assertEqual(described["output_scope"], S3_DOUBLE.stratum_document()["body"]["output_scope"])
-        # The actual proposer context must expose this live domain too.
         program = next(p for p in worker.dispatch("list_programs", {})["programs"]
                        if p["name"] == "finite-symmetry")
-        self.assertIn("s3-drinfeld-double", program["description"])
         skill = (Path(WORKER.__file__).resolve().parents[2] /
                  worker.registry["finite-symmetry"].manifest["skill"])
-        self.assertIn("`s3-drinfeld-double`", skill.read_text())
-        for argument in (None, True, 3, "S3", {}, []):
-            with self.assertRaises(ValueError):
-                S3_DOUBLE.build_parameter(argument)
-        parameter = S3_DOUBLE.build_parameter()
-        self.assertEqual(S3_DOUBLE.validate_parameter(parameter), parameter)
-        with self.assertRaises(ValueError):
-            S3_DOUBLE.validate_parameter({**parameter, "unexpected": False})
-        with tempfile.TemporaryDirectory() as root:
-            worker = WORKER.Worker(root, "free-exploration")
-            with patch.object(REP, "double_s3", side_effect=AssertionError("construction during proposal")):
-                for selection in ({}, {"point_ordinals": [1]}, {"parameters": [{}]}):
-                    record = worker.dispatch("finite-symmetry.propose", {
-                        "family": "s3-drinfeld-double", "slots": 1, **selection})["candidates"][0]
-                    self.assertEqual(record["outcome"], "proposed")
-                    self.assertEqual(record["point_ordinal"], 1)
-                for selection in ({"point_ordinals": [2]}, {"parameters": [{"group": "S4"}]},
-                                  {"parameters": [{"rotation_order": None}]}):
-                    record = worker.dispatch("finite-symmetry.propose", {
-                        "family": "s3-drinfeld-double", "slots": 1, **selection})["candidates"][0]
-                    self.assertEqual(record["outcome"], "malformed_or_off_stratum")
-                    self.assertNotIn("artifact", record)
-            self.assertEqual(worker.ledger["validations"], [])
+        for constructor in (S3_DOUBLE, A4_DOUBLE):
+            with self.subTest(family=constructor.key), tempfile.TemporaryDirectory() as root:
+                worker = WORKER.Worker(root, "free-exploration")
+                described = worker.dispatch("finite-symmetry.describe", {"family": constructor.key})
+                self.assertEqual(described["denominator"], {"kind": "finite", "count": 1})
+                self.assertEqual(described["output_scope"], constructor.stratum_document()["body"]["output_scope"])
+                # Both domains must reach the actual proposer context.
+                self.assertIn(constructor.key, program["description"])
+                self.assertIn("`" + constructor.key + "`", skill.read_text())
+                for argument in (None, True, 3, "S3", {}, []):
+                    with self.assertRaises(ValueError):
+                        constructor.build_parameter(argument)
+                parameter = constructor.build_parameter()
+                self.assertEqual(constructor.validate_parameter(parameter), parameter)
+                with self.assertRaises(ValueError):
+                    constructor.validate_parameter({**parameter, "unexpected": False})
+                with patch.object(REP, "quantum_double", side_effect=AssertionError("construction during proposal")):
+                    for selection in ({}, {"point_ordinals": [1]}, {"parameters": [{}]}):
+                        record = worker.dispatch("finite-symmetry.propose", {
+                            "family": constructor.key, "slots": 1, **selection})["candidates"][0]
+                        self.assertEqual(record["outcome"], "proposed")
+                        self.assertEqual(record["point_ordinal"], 1)
+                    for selection in ({"point_ordinals": [2]}, {"parameters": [{"group": "S4"}]},
+                                      {"parameters": [{"rotation_order": None}]}):
+                        record = worker.dispatch("finite-symmetry.propose", {
+                            "family": constructor.key, "slots": 1, **selection})["candidates"][0]
+                        self.assertEqual(record["outcome"], "malformed_or_off_stratum")
+                        self.assertNotIn("artifact", record)
+                self.assertEqual(worker.ledger["validations"], [])
 
     def test_s4_tensor_constructions_use_existing_candidate_boundary(self):
         from autotqft.search.representation import S4
@@ -755,6 +756,7 @@ class DshWorkerTest(unittest.TestCase):
         from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
         spec = POINTED.construct(POINTED.all_parameters()[0])["body"]["spec"]
         inspected = {"result": {"result_id": "wanted", "body": {}},
+                     "complete_presentation_reference": {"artifact_schema": "complete-exact-nfr-presentation@v1"},
                      "complete_spec_raw": CI.canonical_bytes(spec)}
         with tempfile.TemporaryDirectory() as root, \
                 patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}):
@@ -785,6 +787,7 @@ class DshWorkerTest(unittest.TestCase):
                 "constructor_route": "inspected-route", "parameter_schema": "inspected-schema",
                 "braided_category_identity": {"id": "inspected-identity", "domain": "test"}}},
             "complete_spec_raw": CI.canonical_bytes(spec),
+            "complete_presentation_reference": {"artifact_schema": "complete-exact-nfr-presentation@v1"},
         }
         # These are reader-routing controls, not actual verified category roots.
         for initially_valid in (True, False):

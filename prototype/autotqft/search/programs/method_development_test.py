@@ -411,7 +411,7 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
         rule = VERBS._rule([{"reference": "v0001/0001", "classification": "candidate_written", "candidate_record_id": "c", "input": {}}],
                            {"c": [integrity]}, lambda *a: None)
         self.assertTrue(any("contract rejection" in b for b in rule[2]))
-        with patch.object(BRIDGE, "inspect_candidate_proof", side_effect=ValueError("missing original proof")) as reopen:
+        with patch.object(BRIDGE, "inspect_retained_result", side_effect=ValueError("missing original proof")) as reopen:
             qualified, _, blockers = VERBS._rule(
                 [{"reference": "v0001/0001", "classification": "candidate_written", "candidate_record_id": "c", "input": {}}],
                 {"c": [complete]}, reopen)
@@ -515,11 +515,11 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 self.assertEqual(validation["verification_outcome"], verdict)
                 self.assertEqual(validation["verification_proved"], verdict == "PROVED")
                 self.assertEqual(validation["outcome"],
-                                 "unsupported" if verdict == "PROVED" else "verifier_rejection")
+                                 "unresolved" if verdict == "PROVED" else "verifier_rejection")
                 self.assertEqual(validation["stage_reached"], "identity" if verdict == "PROVED" else "verification")
-                self.assertIsNone(validation["retained_root"])
+                self.assertEqual(validation["retained_root"], "validations/0001" if verdict == "PROVED" else None)
                 self.assertEqual(validation["identity"]["status"], "not_computed")
-                self.assertFalse((Path(tmp) / "validations" / "0001").exists())
+                self.assertEqual((Path(tmp) / "validations" / "0001").exists(), verdict == "PROVED")
                 proof_root = Path(tmp) / validation["complete_verification_root"]
                 with patch.object(CLOSED, "_run_kernel", side_effect=AssertionError("reopening must not recompute")):
                     execution = CLOSED.reopen_closed_execution(proof_root)
@@ -552,14 +552,21 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                     brief, task = Path(consumer) / "brief.md", Path(consumer) / "task"
                     brief.write_text("Inspect this complete fusion input; no physical target is assumed.")
                     with patch.object(subprocess, "Popen", side_effect=AssertionError("receiving must not reconstruct or verify")):
-                        exported = category_input.export_category_input(proof_root)
+                        bare_proof = category_input.export_category_input(proof_root)
+                        self.assertIsNone(bare_proof["source_candidate"])
+                        category_root = Path(tmp) / validation["retained_root"]
+                        exported = category_input.export_category_input(category_root)
                         self.assertEqual(exported["complete_presentation"], spec)
-                        self.assertIsNone(exported["source_candidate"])
+                        self.assertEqual(exported["source_candidate"]["candidate_record_id"], validation["candidate_record_id"])
                         self.assertEqual(exported["identity_status"], "not_computed")
+                        from autotqft.search.programs import retained as RETAINED
+                        pooled, = RETAINED.retained_roots(worker, result_ids={validation["retained_root_reference"]})
+                        self.assertEqual(pooled["categorical_profile"], body["proposition_profile"])
+                        self.assertFalse(pooled["complete_proof_only"])
+                        self.assertIsNone(pooled["identity_id"])
                         self.assertIn('"not_computed"', category_input.render_category_input(exported))
-                        with patch.object(category_handoff, "export_category_input", side_effect=AssertionError("proof binding needs no public enrichment")):
-                            selected, root = category_handoff.select_category(category_run=tmp, validation=1)
-                        self.assertEqual(root, proof_root)
+                        selected, root = category_handoff.select_category(category_run=tmp, validation=1)
+                        self.assertEqual(root, category_root)
                         self.assertEqual(selected["positive_validation_ordinals"], [])
                         self.assertEqual(selected["complete_category_input_ordinals"], [1])
                         self.assertEqual(category_handoff.select_category(category_root=proof_root)[0]["identity"], None)
@@ -628,7 +635,7 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                         candidate_path.write_bytes(CI.canonical_bytes(changed))
                         ledger["candidate_record_id"] = proposed["candidate_record_id"] = changed["candidate_record_id"]
                         worker.checkpoint()
-                        with self.assertRaisesRegex(ValueError, "same data and profile"):
+                        with self.assertRaisesRegex(ValueError, "do not match"):
                             category_handoff.inspect_category_run(tmp)
                     parameter_path.write_bytes(parameter_raw)
                     candidate_path.write_bytes(candidate_raw)
@@ -643,11 +650,11 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "version, input or output profile"):
                             VERBS._reopen_bound(Path(tmp), changed_record, ledger, changed_method, profile)
                     with patch.object(subprocess, "Popen", side_effect=AssertionError("qualification must only read evidence")), \
-                            patch.object(CLOSED, "reopen_closed_execution", wraps=CLOSED.reopen_closed_execution) as reopen:
+                            patch.object(BRIDGE, "inspect_retained_result", wraps=BRIDGE.inspect_retained_result) as reopen:
                         qualified = _call(worker, "qualify_method", {"name": name})
                     self.assertEqual(reopen.call_count, 1)
                     self.assertEqual(qualified["scope"], "experimental")
-                    self.assertEqual(qualified["qualified_inputs"][0]["result_id"], receipt_id)
+                    self.assertEqual(qualified["qualified_inputs"][0]["result_id"], validation["retained_root_reference"])
                     self.assertIsNone(qualified["qualified_inputs"][0]["identity_id"])
                     self.assertEqual(qualified["limitations"][0]["class"], "complete_verified_identity_unresolved")
                     # A later, explicitly authorized session reuses the frozen
@@ -665,8 +672,8 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                         self.assertEqual(applied["fresh_inputs"], 1)
                         reused = _call(reuser, "validate", {"candidate_record_id": applied["candidates"][0]["candidate_record_id"]})
                         self.assertEqual(reused["verification_outcome"], "PROVED")
-                        self.assertEqual(reused["outcome"], "unsupported")
-                        self.assertIsNone(reused["retained_root"])
+                        self.assertEqual(reused["outcome"], "unresolved")
+                        self.assertEqual(reused["retained_root"], "validations/0001")
                         self.assertEqual(_call(reuser, "feedback", {
                             "name": name, "version": 1, "method_root": Path(tmp).name})["counts"],
                             {"complete_verified_identity_unresolved": 1})
@@ -833,7 +840,7 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
             self.assertEqual(feedback["counts"], {"complete_verified_identity_unresolved":4, "invalid_output":1})
             with patch.object(subprocess, "Popen", side_effect=AssertionError("partition ran algebra")), \
                     patch.object(CLOSED, "_implementation_snapshot", side_effect=AssertionError("current-code lock")), \
-                    patch.object(BRIDGE, "inspect_candidate_proof", wraps=BRIDGE.inspect_candidate_proof) as parent_read:
+                    patch.object(BRIDGE, "inspect_retained_result", wraps=BRIDGE.inspect_retained_result) as parent_read:
                 complete = _call(worker, "feedback", feedback_request)
             self.assertEqual(parent_read.call_count, 4)  # each candidate/proof join once, not once per edge
             view = complete["selected_partition"]

@@ -736,12 +736,18 @@ class CategoryInputTest(unittest.TestCase):
                 if fail_identity:
                     self.assertEqual((result["outcome"], result["stage_reached"]), ("unresolved", "identity"))
                     self.assertEqual(result["identity"], {"status": "not_computed"})
-                    self.assertIsNone(result["retained_root"])
-                    self.assertFalse((root / "validations" / "0001").exists())
+                    self.assertEqual(result["retained_root"], "validations/0001")
+                    self.assertIn("CompleteScalarIdentityUnavailable", worker.ledger["validations"][0]["reason"])
                 else:
                     self.assertEqual(result["outcome"], "verifier_positive_identity_terminal")
+                worker.checkpoint()  # the actual dispatch loop persists before receiving
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("receiving repeated computation")):
                     exported = category_input.export_category_input(root / result["retained_root"])
-                    self.assertEqual(exported["complete_presentation"], self.cases["strict"]["spec"])
+                    from autotqft.realization.category_handoff import inspect_category_run
+                    received = inspect_category_run(root)
+                self.assertEqual(exported["complete_presentation"], self.cases["strict"]["spec"])
+                self.assertEqual(received["complete_category_input_ordinals"], [1])
+                self.assertEqual(received["positive_validation_ordinals"], [] if fail_identity else [1])
 
     def test_worker_never_adopts_or_overwrites_a_preexisting_whole_proof(self):
         from autotqft.dshworker import Worker

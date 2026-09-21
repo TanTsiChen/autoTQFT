@@ -277,7 +277,7 @@ def reynolds_controls():
             basis.append(t)
         assert len(basis) == dimension
         return basis
-    group, _, modules, _ = REP._s3_modules()
+    group, _, modules, _ = REP._double_modules()
     inverses = [group.index(REP._inverse(g)) for g in group]
     for field in (S.QQ, S.QQ.algebraic_field(S.I)):
         change = S.Matrix([[1,1 if field == S.QQ else S.I],[0,1]])
@@ -311,12 +311,12 @@ def reynolds_controls():
     # normalized multiplicity-two gauge, coherent tensor action and grading.
     for constructor,kwargs in ((REP.alternating_four,{}), (REP.symmetric_four,{}),
             (REP.symmetric_four,{"construction":"three-fermion-equivariantization"}),
-            (REP.double_s3,{"with_construction_data":True})):
+            (REP.quantum_double,{"with_construction_data":True})):
         actual = constructor(**kwargs)
         with patch.object(REP,"_reynolds_basis",full_basis):
             assert constructor(**kwargs) == actual
     original = REP._reynolds_basis
-    for constructor in (REP.alternating_four,REP.double_s3):
+    for constructor in (REP.alternating_four,REP.quantum_double):
         damaged = []
         def corrupt(*args, **kwargs):
             basis = original(*args,**kwargs)

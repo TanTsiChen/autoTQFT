@@ -42,7 +42,7 @@ def _identity_of(output):
     """Read the retained identity envelope (id and domain only) from RESULT.json."""
     result = json.loads((output / "RESULT.json").read_text(encoding="utf-8"))
     identity = result["body"]["braided_category_identity"]
-    return {"id": identity["id"], "domain": identity["domain"]}
+    return {"id": identity["id"], "domain": identity["domain"]} if identity else None
 
 
 def _chain(exc):
@@ -194,15 +194,20 @@ def validate_candidate(params, worker, program):
             error.execution is not None), None)
         record["outcome"] = entry["outcome"]
     else:
-        entry["outcome"] = "verifier_positive_identity_terminal"
-        entry["stage"] = "retention"
+        entry["outcome"] = "verifier_positive_identity_terminal" if identity else "unresolved"
+        entry["stage"] = "retention" if identity else "identity"
+        if identity is None:
+            entry["reason"] = "complete category and construction retained; exact identity is not computed"
+            if summary.get("identity_unavailable"):
+                entry["reason"] += "; " + summary["identity_unavailable"]
         entry["verification_proved"] = True
         entry["retained_root_reference"] = summary["result_id"]
         entry["identity"] = identity
         entry["retained_root"] = "validations/%04d" % ordinal
-        record["outcome"] = "verifier_positive_identity_terminal"
+        record["outcome"] = entry["outcome"]
         record["retained_root_reference"] = entry["retained_root_reference"]
-        record["identity_id"] = identity["id"]
+        if identity:
+            record["identity_id"] = identity["id"]
     finally:
         # Only this attempt's independently reopened whole execution can
         # establish the saved-proof claim. Never adopt a pre-existing root or
@@ -245,7 +250,7 @@ def validate_candidate(params, worker, program):
             "reason": entry.get("reason"),
             "retained_root_reference": entry.get("retained_root_reference"),
             "identity": ({"status": "computed", **entry["identity"]}
-                         if entry.get("retained_root_reference") else {"status": "not_computed"}),
+                         if entry.get("identity") else {"status": "not_computed"}),
             "identity_comparison": entry["identity_comparison"],
             "complete_verification_root": entry["complete_verification_root"],
             "retained_root": entry.get("retained_root"),
@@ -266,19 +271,26 @@ def _matrix_parent(run_root, candidate, validation, profile):
             validation.get("candidate_record_id") != candidate.get("candidate_record_id")):
         raise ValueError("matrix comparison changed its candidate/validation occurrence")
     CANDIDATE.resolve_file(run_root, relative + "/RECEIPT.json")
-    raw = Path(CANDIDATE.resolve_file(run_root, candidate["artifact"])).read_bytes()
-    opened = BRIDGE.inspect_candidate_proof(run_root / relative, raw, parameter_root=run_root / "candidates")
-    if (opened is None or opened["source_candidate"]["candidate_record_id"] != candidate["candidate_record_id"] or
-            opened["receipt"]["receipt_id"] != validation.get("verification_receipt_id")):
-        raise ValueError("matrix comparison does not bind its original presented proof")
-    body = opened["receipt"]["body"]
-    spec = opened["complete_spec"]
+    result_root = "validations/%04d" % ordinal
+    if validation.get("retained_root") != result_root:
+        raise ValueError("matrix comparison needs the original complete construction join")
+    CANDIDATE.resolve_file(run_root, result_root + "/RESULT.json")
+    opened = BRIDGE.inspect_retained_result(run_root / result_root)
+    execution = CLOSED.reopen_closed_execution(run_root / relative)
+    receipt = execution.receipt
+    if (opened["source_candidate_raw"] != Path(CANDIDATE.resolve_file(run_root, candidate["artifact"])).read_bytes() or
+            opened["result"]["result_id"] != validation.get("retained_root_reference") or
+            opened["result"]["body"]["artifacts"]["verification_receipt"] != RECEIPT.document_reference(receipt) or
+            receipt["receipt_id"] != validation.get("verification_receipt_id")):
+        raise ValueError("matrix comparison does not bind its original complete proof and construction")
+    body = receipt["body"]
+    spec = CI.loads_canonical_document(opened["complete_spec_raw"])
     if (body["proposition_profile"] != _MATRIX_PROPOSITIONS[profile] or
             body["verification_route_profile"] != "exact-matrix-closed-object@v1" or
             spec["indexing"] != "multiplicity@v2" or
             (profile == "fusion_category" and spec["R"])):
         raise ValueError("selected comparison requires complete matrix proofs of the requested NF/NFR profile")
-    return opened["execution"]
+    return execution
 
 
 def _matrix_read_context(run_root):

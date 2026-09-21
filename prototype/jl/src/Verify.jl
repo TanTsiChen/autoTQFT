@@ -547,6 +547,9 @@ const _EXACT_LITERAL_ZERO_TOKEN = 1
 const _EXACT_LITERAL_ONE_TOKEN = 2
 # Representation choice only; all equations and determinant fallback remain.
 const _MATRIX_COEFFICIENT_FIELD_MIN_DIMENSION = 16
+# A large number of small blocks can dominate just as much as one large block.
+# This is a measured arithmetic heuristic, not an equation or resource bound.
+const _MATRIX_COEFFICIENT_FIELD_MIN_PREDICATES = 1_000_000
 
 function _verify_fusion_category_v2_loaded(
         loaded,
@@ -632,15 +635,18 @@ function _verify_fusion_category_v2_loaded(
         sum(BigInt(Nv(a,b,e)) * Nv(e,c,d) for e in labels) >=
             _MATRIX_COEFFICIENT_FIELD_MIN_DIMENSION
         for a in labels, b in labels, c in labels, d in labels)
-    if large || coefficient_home!==nothing
+    pentagon_count = _observed_exact_operation(progress, "MATRIX_PENTAGON_COUNT") do
+        _matrix_pentagon_equation_count(labels, Nv)
+    end
+    if large || pentagon_count >= _MATRIX_COEFFICIENT_FIELD_MIN_PREDICATES || coefficient_home!==nothing
         image = _matrix_coefficient_image(FM; progress=progress,coefficient_home=coefficient_home)
         mapped = Dict(key => Dict(index => image.values[value]
             for (index,value) in block) for (key,block) in FM)
         transported = merge(loaded, (data=(labels,unit,Nd,mapped,loaded.data[5]),))
         return _verify_matrix_equations(
-            transported, image.field, image.conjugates; progress=progress)
+            transported, image.field, image.conjugates; progress=progress, pentagon_count=pentagon_count)
     end
-    _verify_matrix_equations(loaded, QQBAR, nothing; progress=progress)
+    _verify_matrix_equations(loaded, QQBAR, nothing; progress=progress, pentagon_count=pentagon_count)
 end
 
 """Re-establish a faithful exact image of every F coefficient and conjugate.
@@ -852,7 +858,7 @@ end
 # A function barrier gives both exact representations the same fully typed
 # equation loops. The original loaded N and complete F coordinates are retained.
 function _verify_matrix_equations(
-        loaded, coefficient_field, conjugate_values; progress=nothing)
+        loaded, coefficient_field, conjugate_values; pentagon_count, progress=nothing)
     labels,unit,Nd,FM,_=loaded.data
     Nv(a,b,c)=get(Nd,(a,b,c),0)
     Nc(a,b,c)=Nv(a,b,c)>0
@@ -931,8 +937,7 @@ function _verify_matrix_equations(
     # = sum_{h,s1,s2,t1} [F^{abc}_g]_{(f,m1,m2),(h,s1,s2)} [F^{ahd}_e]_{(g,s2,m3),(k,t1,r2)}
     #                    [F^{bcd}_k]_{(h,s1,t1),(l,n1,r1)}
     pentagon_progress = start_progress(
-        progress, "MATRIX_PENTAGON",
-        () -> _matrix_pentagon_equation_count(labels, Nv))
+        progress, "MATRIX_PENTAGON", () -> pentagon_count)
     strict_unit_identities = 0
     # Index exact nonzero rows of the third RHS factor by its fixed column.
     # Canonical unit entries pass through the same checked accessor. This is

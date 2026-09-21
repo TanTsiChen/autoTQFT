@@ -47,7 +47,8 @@
       ],
       "properties": {
         "authority": {
-          "const": "one_finite_symmetry_parameter_completed_verified_and_identified_no_method_or_lifecycle_authority"
+          "enum": ["one_finite_symmetry_parameter_completed_verified_and_identified_no_method_or_lifecycle_authority",
+                   "one_finite_symmetry_parameter_completed_verified_no_identity_or_method_or_lifecycle_authority"]
         },
         "parameter_schema": {
           "enum": [
@@ -59,13 +60,16 @@
             "symmetry-stacked-scalar-parameter@v1-candidate",
             "symmetry-scalar-subcategory-parameter@v1-candidate",
             "symmetry-braided-subcategory-parameter@v1-candidate",
+            "symmetry-fusion-subcategory-parameter@v1-candidate",
             "symmetry-dihedral-representation-parameter@v1-candidate",
             "symmetry-s3-drinfeld-double-parameter@v1-candidate",
+            "symmetry-a4-drinfeld-double-parameter@v1-candidate",
             "symmetry-s4-tensor-constructions-parameter@v1-candidate",
             "symmetry-pointed-quadratic-form-z3-z3-parameter@v1-candidate",
             "symmetry-a1-wzw-parameter@v1-candidate",
             "symmetry-odd-metaplectic-so5-parameter@v1-candidate",
             "symmetry-presented-scalar-parameter@v1-candidate",
+            "symmetry-presented-fusion-parameter@v1-candidate",
             "symmetry-presented-braided-parameter@v1-candidate"
           ]
         },
@@ -108,8 +112,7 @@
             "proposal_bundle",
             "complete_presentation",
             "verification_receipt",
-            "verification_kernel",
-            "identity_kernel"
+            "verification_kernel"
           ],
           "properties": {
             "source_candidate": {
@@ -147,13 +150,13 @@
           }
         },
         "braided_category_identity": {
-          "$ref": "#/$defs/canonicalIdentity"
+          "anyOf": [{"$ref": "#/$defs/canonicalIdentity"}, {"type": "null"}]
         },
         "proposal_slot_count": {
           "const": 1
         },
         "complete_exact_nfr_materialized_count": {
-          "const": 1
+          "enum": [0, 1]
         },
         "verified_category_count": {
           "const": 1
@@ -174,10 +177,10 @@
           "const": false
         },
         "identity_domain_lattice_and_envelope_validated_against_complete_spec": {
-          "const": true
+          "type": "boolean"
         },
         "scalar_sp2_identity_established": {
-          "const": true
+          "type": "boolean"
         },
         "complete_result_is_resume_input": {
           "const": false

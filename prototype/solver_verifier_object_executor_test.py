@@ -118,7 +118,7 @@ def _exercise_python_scalar():
             else:
                 raise AssertionError("resource failure became a kernel verdict")
     assert CI.canonical_bytes(spec) == raw
-    double = REPRESENTATIONS.double_s3()
+    double = REPRESENTATIONS.quantum_double()
     parsed = scalar.selected_presentation(CI.canonical_bytes(double))
     assert parsed is not None
     with mock.patch("subprocess.Popen", side_effect=AssertionError("quadratic primary invoked native")):

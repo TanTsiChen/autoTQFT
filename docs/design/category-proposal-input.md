@@ -40,10 +40,10 @@ or an identification of its center. Validity, identity and physical
 interpretation remain separate; none requires reminting the original archive.
 
 The category-search worker can now derive a complete full fusion subcategory
-from a retained scalar or matrix N/F or N/F/R proof. Its original child proof
-uses the same public primary reader; the run handoff additionally binds the
-recorded selection and all retained parent coordinates through
-`finite_symmetry.inspect_candidate_proof`. This checks provenance without
+from a retained scalar or matrix N/F or N/F/R proof. Its complete child result
+uses the same `finite_symmetry.inspect_retained_result` boundary as other
+complete categories. The run handoff binds the recorded selection, complete
+child proof and all retained parent coordinates. This checks provenance without
 constructing a category or treating the parent as the child's proof. The child
 is independently fully verified. Multiplicity indices, exact zeroes and gauge
 are preserved, with identity uncomputed unless separately established.
@@ -238,7 +238,7 @@ data was supplied; a failed supplied witness does not prove that another
 witness cannot exist. Speculative construction ideas remain research notes
 with their sources, separate from checked mathematical relations.
 
-Fresh public dihedral-representation, ordinary S4-representation and untwisted S3-double construction
+Fresh public dihedral-representation, ordinary S4-representation and selected untwisted S3/A4-double construction
 records now supply `representation_data`. The existing exporter carries it
 as `construction_group_and_modules`, bound to the original construction
 record and the complete presentation:
@@ -251,6 +251,11 @@ record and the complete presentation:
   eight simple-module labels, basis gradings and every group-action matrix.
   Matrix entries use the existing exact-value codec. Its underlying group has
   order six; the sum of squared simple-module dimensions is 36, not six.
+- A4-double data gives all twelve permutations, the full multiplication table,
+  and fourteen simple modules with exact actions and grades. Its complete
+  N/F/R has maximum fusion multiplicity two. Group order twelve, category rank
+  fourteen and squared-dimension sum 144 are different quantities. This is a
+  fixed known untwisted double, not a new-category or classification claim.
 - Ordinary S4 data gives all 24 permutations, their complete multiplication
   table and all five simple modules with exact group-action matrices. It has
   no grading field. The coherent three-fermion construction shares its fusion
@@ -267,16 +272,28 @@ as H is rejected despite preserving group laws, grading covariance and squared
 dimensions. These are producer controls, not a new exported certificate.
 The module bases belong to underlying vector spaces, not fusion spaces; in
 particular S3 module C is not orthonormal in its recorded basis. Fresh
-dihedral and S3-double constructions additionally retain `representation_data.fusion_basis`, using
+dihedral and selected graded-double constructions additionally retain `representation_data.fusion_basis`, using
 the already-computed intertwiners rather than reconstructing the category:
 
 - Every admissible scalar channel, including units, supplies its exact
   injection `J_ab^c: V_c -> V_a tensor V_b`. The tensor index order and the
   relation of the two tree bases to the stored F matrix are explicit.
+- A `multiplicity@v2` basis instead supplies all ordered `injections` and a
+  matrix `coordinate_metric` for every channel, including multiplicity-one
+  and unit channels. Their lengths and shapes use the full original N table,
+  before any selected subcategory restriction.
 - `object_gram_matrices` supplies the module inner products. If
   `J^dagger (H_a tensor H_b) J = lambda H_c`, the compatible fusion-coordinate
   metric in the stored convention is **G = 1/lambda**, not lambda. All values
   retain the existing exact encoding and belong to the supplied F/R basis.
+- In the matrix convention, define `Lambda_ij` by
+  `J_i^dagger (H_a tensor H_b) J_j = Lambda_ij H_c`. The coordinate metric is
+  **G = (Lambda inverse) transpose**. The transpose matters for complex
+  nonorthogonal fusion bases; it is not generally `Lambda inverse`. Complete
+  independent tree/braiding reconstruction and complex-gauge controls check
+  this convention, with positive module and coordinate metrics. The A4-double
+  producer preserves its full nonorthogonal matrix basis; it does not claim
+  the scalar normalized physical profile.
 - These are supplied witness candidates, not a verdict. Complete F/R isometry
   checks are separate. Qualification against the existing independent native
   checker covers Rep(D_n), n=3..12, and the full untwisted S3 double. A missing,
@@ -286,7 +303,8 @@ the already-computed intertwiners rather than reconstructing the category:
 The fixed public S3-double constructor now chooses normalized scalar fusion
 bases: with positive u = sqrt(G), it supplies J' = u J and G' = 1, and changes
 every F/R coordinate by the corresponding exact basis factors. Object/module
-bases and their Grams are unchanged. Its low-level `double_s3` API retains
+bases and their Grams are unchanged. Its shared low-level
+`quantum_double(group="S3")` API retains
 the original basis by default and selects normalization with
 `orthonormal=True`. This is a presentation choice for the same category, not
 a new family parameter or a new identity. Completed results are never regauged

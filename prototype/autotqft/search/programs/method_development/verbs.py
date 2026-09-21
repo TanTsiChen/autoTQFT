@@ -970,29 +970,19 @@ def _reopen_bound(run_root, record, validation, expected_method, constructor):
     if (type(ordinal) is not int or ordinal < 1 or
             validation.get("candidate_record_id") != record.get("candidate_record_id")):
         raise ValueError("validation does not bind this experiment's candidate and ordinal")
-    terminal = validation["outcome"] == "verifier_positive_identity_terminal"
-    relative = "%s/%04d" % ("validations" if terminal else "verification", ordinal)
-    root_key = "retained_root" if terminal else "complete_verification_root"
-    if validation.get(root_key) != relative:
+    relative = "validations/%04d" % ordinal
+    if validation.get("retained_root") != relative:
         raise ValueError("retained root does not bind the validation ordinal")
-    CANDIDATE.resolve_file(run_root, relative + ("/RESULT.json" if terminal else "/RECEIPT.json"))
-    if terminal:
-        inspected = BRIDGE.inspect_retained_result(run_root / relative)
-        result = inspected["result"]
-        result_id, expected_id = result["result_id"], validation.get("retained_root_reference")
-        candidate = CI.loads_canonical_document(inspected["source_candidate_raw"], "retained source candidate")
-        parameter = CI.loads_canonical_document(inspected["source_parameter_raw"], "retained source parameter")
-        identity = result["body"]["braided_category_identity"]["id"]
-    else:
-        candidate_raw = Path(CANDIDATE.resolve_file(run_root, record.get("artifact"))).read_bytes()
-        inspected = BRIDGE.inspect_candidate_proof(
-            run_root / relative, candidate_raw, parameter_root=run_root / "candidates")
-        if inspected is None:
-            raise ValueError("complete proof is not bound to a presented candidate")
-        candidate, parameter = inspected["source_candidate"], inspected["source_parameter"]
-        result_id, expected_id = inspected["receipt_reference"]["artifact_id"], validation.get("verification_receipt_id")
-        identity = None
-    if result_id != expected_id or candidate["candidate_record_id"] != record["candidate_record_id"]:
+    CANDIDATE.resolve_file(run_root, relative + "/RESULT.json")
+    inspected = BRIDGE.inspect_retained_result(run_root / relative)
+    result = inspected["result"]
+    result_id, expected_id = result["result_id"], validation.get("retained_root_reference")
+    candidate = CI.loads_canonical_document(inspected["source_candidate_raw"], "retained source candidate")
+    parameter = CI.loads_canonical_document(inspected["source_parameter_raw"], "retained source parameter")
+    identity = result["body"]["braided_category_identity"]
+    if (result_id != expected_id or candidate["candidate_record_id"] != record["candidate_record_id"] or
+            result["body"]["artifacts"]["verification_receipt"]["artifact_id"] != validation.get("verification_receipt_id") or
+            bool(identity) != (validation["outcome"] == "verifier_positive_identity_terminal")):
         raise ValueError("retained evidence differs from the recorded candidate or receipt")
     body = parameter["body"]
     if (parameter.get("schema") != constructor.PARAMETER_SCHEMA or
@@ -1000,7 +990,7 @@ def _reopen_bound(run_root, record, validation, expected_method, constructor):
             body.get("method") != expected_method or
             CI.canonical_bytes(body.get("input_parameters")) != CI.canonical_bytes(record["input"])):
         raise ValueError("retained evidence binds a different method version, input or output profile")
-    return {"retained_root": relative, "result_id": result_id, "identity_id": identity}
+    return {"retained_root": relative, "result_id": result_id, "identity_id": identity["id"] if identity else None}
 
 
 def _rule(experiments, validations_by_candidate, reopen):

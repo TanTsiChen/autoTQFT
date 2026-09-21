@@ -1,7 +1,7 @@
 """Complete representation categories from exact tensor splitting bases.
 
 Dihedral groups use rotation charges and rational reflection matrices.
-The S3 double uses graded modules, exact character multiplicities and Reynolds images.
+Selected S3/A4 doubles use graded modules, exact multiplicities and Reynolds images.
 A4 uses exact projection bases, including its genuine multiplicity-two channel.
 S4 shares the Reynolds construction in a rational nonorthonormal gauge.
 All construct complete F/R through the same exact basis-change mathematics.
@@ -319,8 +319,7 @@ def dihedral(rotation_order, *, stage_observer=None, with_construction_data=Fals
             rotation_order)
         metrics = {a: _eye(dimensions[a], S.QQ) for a in labels}
         data["fusion_basis"] = _fusion_basis_data(
-            labels, {key: values[0] for key, values in maps.items()},
-            metrics, S.QQ, observe)
+            labels, maps, metrics, S.QQ, observe)
         return spec, data
     return spec
 
@@ -330,61 +329,106 @@ def _compose(left, right):
 
 
 def _inverse(element):
-    return tuple(element.index(i) for i in range(3))
+    return tuple(element.index(i) for i in range(len(element)))
 
 
 def _conjugate(x, g):
     return _compose(_compose(x, g), _inverse(x))
 
 
-def _s3_modules():
-    group = tuple(permutations(range(3)))
+def _induced_graded_module(group, field, representative, character):
+    """Induce a selected one-dimensional centralizer representation, exactly.
+
+    EGNO, Tensor Categories, Examples 8.5.4/8.5.6: equivariant graded modules
+    and their braiding. This materializes coordinates, not a validity verdict.
+    """
+    # scientific-ref: EGNO_graded_group_double@tensor_categories_2015_examples_8_5_4_8_5_6
+    subgroup = tuple(x for x in group if _compose(x,representative) == _compose(representative,x))
+    assert all(character(_compose(x,y)) == character(x)*character(y) for x,y in product(subgroup,repeat=2))
+    unseen, reps, cosets = set(group), [], {}
+    while unseen:
+        t = min(unseen)
+        coset = {_compose(t,h) for h in subgroup}
+        assert t in coset and coset <= unseen
+        for h in subgroup:
+            cosets[_compose(t,h)] = (len(reps),h)
+        reps.append(t)
+        unseen.difference_update(coset)
+    actions = {}
+    for x in group:
+        entries = {}
+        for column,t in enumerate(reps):
+            row,h = cosets[_compose(x,t)]
+            entries[row,column] = character(h)
+        actions[x] = DM.from_dok(entries,(len(reps),len(reps)),field)
+    return dict(grades=tuple(_conjugate(t,representative) for t in reps),actions=actions)
+
+
+def _double_modules(group_name="S3"):
+    if group_name not in ("S3", "A4"):
+        raise ValueError("selected double group must be S3 or A4")
     identity, transposition, cycle = (0,1,2), (1,0,2), (1,2,0)
     omega = (-1+S.sqrt(3)*S.I)/2
     field = S.QQ.algebraic_field(omega)
     phase = field.from_sympy(omega)
-    powers = [identity, cycle, _compose(cycle, cycle)]
-    sign = lambda p: (-1)**sum(p[i] > p[j] for i in range(3) for j in range(i+1,3))
     def induced(representative, character):
-        subgroup = tuple(x for x in group if _compose(x,representative) == _compose(representative,x))
-        unseen, reps = set(group), []
+        return _induced_graded_module(group,field,representative,character)
+    if group_name == "A4":
+        labels,dimensions,images,_,_ = _a4_modules(field=field)
+        vertices = ((1,1,1),(1,-1,-1),(-1,1,-1),(-1,-1,1))
+        group = tuple(tuple(vertices.index(tuple(m.to_Matrix()*Matrix(v))) for v in vertices)
+                      for m in images["3"])
+        identity = tuple(range(4))
+        assert len(set(group)) == 12 and group[0] == identity
+        modules = {"0:"+a:dict(grades=(identity,)*dimensions[a],actions=dict(zip(group,images[a])))
+                   for a in labels}
+        unseen, ordinal = set(group)-{identity}, 1
         while unseen:
-            t = min(unseen)
-            reps.append(t)
-            unseen.difference_update({_compose(t,h) for h in subgroup})
+            representative = min(unseen)
+            conjugates = {_conjugate(t,representative) for t in group}
+            assert representative in conjugates and conjugates <= unseen
+            unseen.difference_update(conjugates)
+            subgroup = tuple(g for g in group if _compose(g,representative) == _compose(representative,g))
+            if len(subgroup) == 3:
+                powers = [identity,representative,_compose(representative,representative)]
+                assert set(powers) == set(subgroup)
+                characters = [{g:phase**(k*powers.index(g)) for g in subgroup} for k in range(3)]
+            else:
+                assert len(subgroup) == 4 and all(_compose(g,g) == identity for g in subgroup)
+                first,second = [g for g in subgroup if g != identity][:2]
+                coordinates = {identity:(0,0),first:(1,0),second:(0,1),_compose(first,second):(1,1)}
+                assert set(coordinates) == set(subgroup)
+                characters = [{g:field((-1)**sum(a*b for a,b in zip(bits,coordinates[g])))
+                               for g in subgroup} for bits in product(range(2),repeat=2)]
+            for k,character in enumerate(characters):
+                modules[str(ordinal)+":"+str(k)] = induced(representative,character.__getitem__)
+            ordinal += 1
+    else:
+        group = tuple(permutations(range(3)))
+        powers = [identity, cycle, _compose(cycle, cycle)]
+        sign = lambda p: (-1)**sum(p[i] > p[j] for i in range(3) for j in range(i+1,3))
+        modules = {
+            "A": induced(identity, lambda x: field.one),
+            "B": induced(identity, lambda x: field(sign(x))),
+            "D": induced(transposition, lambda x: field.one),
+            "E": induced(transposition, lambda x: field.one if x == identity else -field.one),
+            "F": induced(cycle, lambda x: field.one),
+            "G": induced(cycle, lambda x: phase**powers.index(x)),
+            "H": induced(cycle, lambda x: phase**(2*powers.index(x))),
+        }
         actions = {}
-        for x in group:
-            rows = [[field.zero for _ in reps] for _ in reps]
-            for column, t in enumerate(reps):
-                matches = [(row,h) for row,target in enumerate(reps) for h in subgroup if _compose(x,t) == _compose(target,h)]
-                assert len(matches) == 1
-                row,h = matches[0]
-                rows[row][column] = character(h)
-            actions[x] = _dm(rows,field)
-        return dict(grades=tuple(_conjugate(t,representative) for t in reps),actions=actions)
-    modules = {
-        "A": induced(identity, lambda x: field.one),
-        "B": induced(identity, lambda x: field(sign(x))),
-        "D": induced(transposition, lambda x: field.one),
-        "E": induced(transposition, lambda x: field.one if x == identity else -field.one),
-        "F": induced(cycle, lambda x: field.one),
-        "G": induced(cycle, lambda x: phase**powers.index(x)),
-        "H": induced(cycle, lambda x: phase**(2*powers.index(x))),
-    }
-    actions = {}
-    for p in group:
-        columns = []
-        for vector in ((1,0,-1),(0,1,-1)):
-            image = [0,0,0]
-            for i,v in enumerate(vector):
-                image[p[i]] += v
-            columns.append(image[:2])
-        actions[p] = _dm([[field(columns[j][i]) for j in range(2)] for i in range(2)],field)
-    modules["C"] = dict(grades=(identity,identity),actions=actions)
-    modules = {name:modules[name] for name in "ABCDEFGH"}
+        for p in group:
+            columns = []
+            for vector in ((1,0,-1),(0,1,-1)):
+                image = [0,0,0]
+                for i,v in enumerate(vector):
+                    image[p[i]] += v
+                columns.append(image[:2])
+            actions[p] = _dm([[field(columns[j][i]) for j in range(2)] for i in range(2)],field)
+        modules["C"] = dict(grades=(identity,identity),actions=actions)
+        modules = {name:modules[name] for name in "ABCDEFGH"}
     dimensions = {name:len(module["grades"]) for name,module in modules.items()}
-    assert dimensions == dict(A=1,B=1,C=2,D=3,E=3,F=2,G=2,H=2)
-    assert sum(d*d for d in dimensions.values()) == 36
+    assert sum(d*d for d in dimensions.values()) == len(group)**2
     for a,module in modules.items():
         assert module["actions"][identity] == _eye(dimensions[a],field)
         for x in group:
@@ -394,11 +438,10 @@ def _s3_modules():
     return group,field,modules,dimensions
 
 
-def _double_intertwiners(observe):
-    group,field,modules,dimensions = _s3_modules()
+def _double_intertwiners(source, observe):
+    group,field,modules,dimensions = source
     labels = tuple(modules)
     fusion = _double_fusion(group,field,modules,dimensions,observe)
-    assert all(n in (0,1) for n in fusion.values())
     injections = {}
     inverses = [group.index(_inverse(g)) for g in group]
     images = {c:[modules[c]["actions"][g] for g in group] for c in labels}
@@ -412,22 +455,21 @@ def _double_intertwiners(observe):
                 continue
             dc = dimensions[c]
             # Averaging on grading-preserving Hom is an invariant projector.
-            # Its exact character trace proves this Hom has dimension one.
-            # The first nonzero image therefore spans it, in the original
-            # row-major first-pivot gauge; no external N table or seed cap.
-            first, = _reynolds_basis(list(tensor_maps.values()), images[c], inverses, 1,
+            # Its exact character trace gives the COMPLETE Hom denominator.
+            basis = _reynolds_basis(list(tensor_maps.values()), images[c], inverses, fusion[a,b,c],
                 projections=False, seeds=((i,j) for i,j in product(range(da*db),range(dc))
                                           if grades[i] == modules[c]["grades"][j]))
-            assert first.rank() == dc
-            assert all(tensor_maps[g]*first == first*modules[c]["actions"][g] for g in group)
-            assert all(v == field.zero or grades[i] == modules[c]["grades"][j]
-                       for i,row in enumerate(first.to_list()) for j,v in enumerate(row))
-            injections[a,b,c] = first
-        whole = DM.hstack(*[injections[a,b,c] for c in labels if fusion[a,b,c]])
+            for injection in basis:
+                assert injection.rank() == dc
+                assert all(tensor_maps[g]*injection == injection*modules[c]["actions"][g] for g in group)
+                assert all(grades[i] == modules[c]["grades"][j] for i,j in injection.to_dok())
+            injections[a,b,c] = basis
+        whole = DM.hstack(*[m for c in labels for m in injections.get((a,b,c),[])])
         assert whole.shape == (da*db,da*db) and whole.det() != field.zero
         if b == labels[-1]:
             observe("INTERTWINERS",ordinal,len(labels)**2)
-    assert all(injections["A",a,a] == injections[a,"A",a] == _eye(dimensions[a],field) for a in labels)
+    unit = labels[0]
+    assert all(injections[unit,a,a] == injections[a,unit,a] == [_eye(dimensions[a],field)] for a in labels)
     return labels,dimensions,injections,fusion,field,modules
 
 
@@ -451,7 +493,7 @@ def _representation_construction_data(kind, source, rotation_order=None):
                                   for row in reflections[label].tolist()],
         } for label in labels]
         construction = "ordinary_group_representations"
-    elif kind in ("s3-drinfeld-double", "s4-representation") and rotation_order is None:
+    elif kind in ("untwisted-double", "s4-representation") and rotation_order is None:
         elements, field, source, dimensions = source
         positions = {element: i for i, element in enumerate(elements)}
         group = {
@@ -471,12 +513,12 @@ def _representation_construction_data(kind, source, rotation_order=None):
         modules = [{
             "label": label, "vector_space_dimension": dimensions[label],
             **({"basis_grading_indices": [positions[g] for g in module["grades"]]}
-               if kind == "s3-drinfeld-double" else {}),
+               if kind == "untwisted-double" else {}),
             "group_action_matrices": [
                 [[deepcopy(encoded[value]) for value in row] for row in module["actions"][g].to_list()]
                 for g in elements],
         } for label, module in source.items()]
-        construction = ("untwisted_quantum_double_graded_modules" if kind == "s3-drinfeld-double"
+        construction = ("untwisted_quantum_double_graded_modules" if kind == "untwisted-double"
                         else "ordinary_group_representations")
     else:
         raise ValueError("unsupported recorded representation construction")
@@ -491,11 +533,12 @@ def _representation_construction_data(kind, source, rotation_order=None):
 
 
 def _fusion_basis_data(labels, injections, metrics, field, observe):
-    """Retain complete scalar splitting bases and their inverse-norm metrics.
+    """Retain complete splitting bases and their inverse-transpose Gram metrics.
 
-    J^dagger (H_a tensor H_b) J = lambda_ab^c H_c. Stored F rows
-    expand left injections in the right injection basis, so the compatible
-    coordinate metric is G_ab^c = 1/lambda_ab^c, not lambda_ab^c.
+    J_i^dagger (H_a tensor H_b) J_j = Lambda[i,j] H_c. Stored F rows
+    expand left injections in the right basis, hence Lambda_L = conj(F)
+    Lambda_R F^T. G = Lambda^{-T} therefore obeys F^dagger G_L F = G_R.
+    The transpose matters for complex off-diagonal multiplicity metrics.
     No square-root gauge change or repeated intertwiner solve is needed.
     """
     encoded, conjugates = {}, {}
@@ -514,19 +557,34 @@ def _fusion_basis_data(labels, injections, metrics, field, observe):
     tensor_metrics = {(a,b): _kron(metrics[a],metrics[b]) for a,b in product(labels,repeat=2)}
     rows = []
     selected = [(key,m) for key,m in injections.items() if all(a in labels for a in key)]
+    matrix = any(len(basis) > 1 for _,basis in selected)
     observe("FUSION_METRICS",0,len(selected))
-    for ordinal,((a,b,c),injection) in enumerate(selected,1):
-        pulled = dagger(injection)*tensor_metrics[a,b]*injection
-        factor = (metrics[c].inv()*pulled).to_list()[0][0]
-        assert pulled == metrics[c].scalarmul(factor)
-        assert field.to_sympy(factor).is_positive is True
-        rows.append({"labels": [a,b,c], "injection": matrix_values(injection),
-                     "coordinate_metric": encode(field.one/factor)})
+    for ordinal,((a,b,c),basis) in enumerate(selected,1):
+        inverse = metrics[c].inv()
+        gram = []
+        for left in basis:
+            row = []
+            for right in basis:
+                pulled = dagger(left)*tensor_metrics[a,b]*right
+                factor = (inverse*pulled).to_list()[0][0]
+                assert pulled == metrics[c].scalarmul(factor)
+                row.append(factor)
+            gram.append(row)
+        gram = _dm(gram,field)
+        assert gram == dagger(gram)
+        assert all(field.to_sympy(gram.extract(list(range(n)),list(range(n))).det()).is_positive is True
+                   for n in range(1,len(basis)+1))
+        metric = gram.inv().transpose()
+        rows.append({"labels": [a,b,c], **(
+            {"injections": [matrix_values(m) for m in basis], "coordinate_metric": matrix_values(metric)} if matrix else
+            {"injection": matrix_values(basis[0]), "coordinate_metric": encode(metric.to_list()[0][0])})})
         observe("FUSION_METRICS",ordinal,len(selected))
     return {
-        "indexing": "scalar@v1", "tensor_basis_order": "left index first, right index fastest",
+        "indexing": "multiplicity@v2" if matrix else "scalar@v1",
+        "tensor_basis_order": "left index first, right index fastest",
         "injection_convention": "J_ab^c: V_c -> V_a tensor V_b; stored left tree i = sum_j right tree j * F[i,j]",
-        "metric_convention": "J^dagger (H_a tensor H_b) J = lambda H_c; fusion coordinate metric G_ab^c = 1/lambda",
+        "metric_convention": ("J_i^dagger (H_a tensor H_b) J_j = Lambda[i,j] H_c; fusion coordinate metric G_ab^c = Lambda^{-T}"
+                              if matrix else "J^dagger (H_a tensor H_b) J = lambda H_c; fusion coordinate metric G_ab^c = 1/lambda"),
         "object_gram_matrices": {a: matrix_values(metrics[a]) for a in labels},
         "channels": sorted(rows,key=lambda row: row["labels"]),
         "scope": "Complete supplied splitting and positive coordinate-metric candidates, including unit channels; "
@@ -572,9 +630,9 @@ def _double_fusion(group, field, modules, dimensions, observe):
     return fusion
 
 
-def double_s3_fusion(*, stage_observer=None):
+def quantum_double_fusion(*, group="S3", stage_observer=None):
     """Full dense N by exact character inner products; no F/R bases needed."""
-    return _double_fusion(*_s3_modules(), _observation(stage_observer))
+    return _double_fusion(*_double_modules(group), _observation(stage_observer))
 
 
 def _orthonormal_fusion_basis(spec, data, observe):
@@ -618,26 +676,32 @@ def _orthonormal_fusion_basis(spec, data, observe):
     observe("ORTHONORMAL_FUSION_BASIS", total, total)
 
 
-def double_s3(simple_labels=None, *, stage_observer=None, with_construction_data=False,
-              orthonormal=False):
-    """Complete Rep(D(S3)), optionally in its normalized scalar fusion basis.
+def quantum_double(simple_labels=None, *, group="S3", stage_observer=None, with_construction_data=False,
+                   orthonormal=False):
+    """Complete the selected S3/A4 double through one exact graded-module path.
 
-    The low-level default retains the original gauge. Normalization changes
-    the F/R presentation and supplied injections together, not the category.
+    S3 retains its original gauge and optional scalar normalization. A4 uses
+    the raw multiplicity-bearing splitting gauge over Q(sqrt(-3)); its full
+    positive matrix metric is supplied, without a physical/TQFT verdict.
     """
     if type(orthonormal) is not bool:
         raise ValueError("orthonormal must select an explicit Boolean basis choice")
-    labels = tuple("ABCDEFGH") if simple_labels is None else simple_labels
-    if (not isinstance(labels,(list,tuple)) or not labels or labels[0] != "A" or
-            any(type(a) is not str or a not in tuple("ABCDEFGH") for a in labels) or
+    if orthonormal and group != "S3":
+        raise ValueError("normalized fusion basis is qualified only for the S3 double")
+    source = _double_modules(group)
+    elements,field,modules,dimensions = source
+    parent,unit = tuple(modules),next(iter(modules))
+    labels = parent if simple_labels is None else simple_labels
+    if (not isinstance(labels,(list,tuple)) or not labels or labels[0] != unit or
+            any(type(a) is not str or a not in parent for a in labels) or
             len(set(labels)) != len(labels)):
-        raise ValueError("double S3 labels must be distinct known simples, with A first")
+        raise ValueError("double labels must be distinct known simples, with the unit first")
     observe = _observation(stage_observer)
-    parent,dimensions,injections,fusion,field,modules = _double_intertwiners(observe)
+    parent,dimensions,injections,fusion,field,modules = _double_intertwiners(source,observe)
     if any(fusion[a,b,c] for a,b in product(labels,repeat=2) for c in parent if c not in labels):
-        raise ValueError("double S3 selected simples are not tensor closed")
-    if any(sum(fusion[a,b,"A"] for b in labels) != 1 for a in labels):
-        raise ValueError("double S3 selected simples are not dual closed")
+        raise ValueError("double selected simples are not tensor closed")
+    if any(sum(fusion[a,b,unit] for b in labels) != 1 for a in labels):
+        raise ValueError("double selected simples are not dual closed")
     def braid(a,b):
         da,db = dimensions[a],dimensions[b]
         rows = [[field.zero for _ in range(da*db)] for _ in range(da*db)]
@@ -647,15 +711,14 @@ def double_s3(simple_labels=None, *, stage_observer=None, with_construction_data
             for k in range(db):
                 rows[k*da+i][i*db+j] = action[k][j]
         return _dm(rows,field)
-    spec = _complete(labels,dimensions,{key:[m] for key,m in injections.items()},fusion,field,braid,
-                     "D-S3-rank-%d"%len(labels),"exact-Reynolds-splitting-basis",observe)
+    spec = _complete(labels,dimensions,injections,fusion,field,braid,
+                     "D-%s-rank-%d"%(group,len(labels)),"exact-Reynolds-splitting-basis",observe)
     if with_construction_data or orthonormal:
         selected = {a: modules[a] for a in labels}
-        group = tuple(permutations(range(3)))
         data = _representation_construction_data(
-            "s3-drinfeld-double", (group,field,selected,dimensions))
+            "untwisted-double", (elements,field,selected,dimensions))
         metrics = {a: _eye(dimensions[a],field) for a in labels}
-        if "C" in labels:
+        if group == "S3" and "C" in labels:
             # Euclidean metric induced by the recorded basis e_0-e_2, e_1-e_2.
             metrics["C"] = _dm([[field(2),field(1)],[field(1),field(2)]],field)
         data["fusion_basis"] = _fusion_basis_data(
@@ -676,10 +739,10 @@ def a4_cocycle(x, y, z):
     return (-1)**exponent
 
 
-def _a4_modules():
+def _a4_modules(*, field=None):
     labels = ("1","1p","1pp","3")
     dimensions = dict(zip(labels, (1,1,1,3)))
-    field = S.QQ.algebraic_field(S.I, S.sqrt(3))
+    field = S.QQ.algebraic_field(S.I, S.sqrt(3)) if field is None else field
     def matrix(rows):
         return _dm([[field.from_sympy(S.sympify(x)) for x in row] for row in rows], field)
     omega = (-1+S.I*S.sqrt(3))/2

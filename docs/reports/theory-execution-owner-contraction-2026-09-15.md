@@ -10283,3 +10283,133 @@ changed by this diagnostic. `WORK/theory-double-domain.QUYXBRLU` retains the
 script and both logs. This identifies a concrete scope boundary to address
 before a higher-multiplicity double construction; it is not a production fix
 or a claim that the existing S3 constructor is wrong.
+
+## Complete graded double and shared matrix receiving — 2026-09-21
+
+This unit over `1d00918d` addresses a real braided multiplicity-bearing input,
+not a larger rank census or another exposed LLM contest. One `quantum_double`
+owner replaces the S3-only constructor and uses the existing Reynolds,
+complete F/R and representation-data owners for selected S3/A4 groups.
+The S3 raw and normalized complete outputs, labels, gauges and construction
+records remain byte-for-byte equal to the preceding qualified outputs.
+
+The fixed public `a4-drinfeld-double` point yields complete **rank-14,
+maximum-multiplicity-2 N/F/R**: **497** nonzero N records, **62,317** F
+coordinates, **539** R coordinates and **497** complete splitting channels.
+Class/centralizer induction, full finite group actions, grades, Hom
+denominators and all tensor decompositions are checked. All multiplicity maps
+are retained, including exact zero coordinates and unit channels. The
+class/centralizer construction cites the primary EGNO source in the scientific
+reference registry; that citation does not replace local verification.
+
+The independent basis checker reconstructs all **10,100 associator blocks**
+and every braid map from the original modules/injections. It verifies full
+positive module and fusion-coordinate metrics in the supplied gauge. For
+`J_i^dagger (H_a tensor H_b) J_j = Lambda_ij H_c`, the coordinate metric is
+`G = (Lambda inverse) transpose`, not generally `Lambda inverse`. Complex
+nonunitary multiplicity-gauge controls distinguish them. Independent full
+linear Hom equations check every A4-double multiplicity-two channel;
+duplicated intertwiners, missing parent maps/metric rows and the wrong
+transpose are rejected. Selected-child metadata must satisfy the entire
+parent denominator before restriction, including discarded channels.
+
+The first complete qualification takes **665.26 s** including construction,
+full independent basis reconstruction, ordinary proof, persistence and reopen.
+Construction is **11.25 s**; through independent basis reconstruction it is
+**258.93 s**. The ordinary proof accounts for **8,982,806 pentagon predicates**
+(including **252,555** proved strict-unit identities), **127,948 hexagon
+predicates** and all 10,100 invertibility blocks. Peak RSS is **2,480,439,296 B**,
+zero swaps. This is a complete known-category capability, not novelty,
+general matrix identity, modular/ribbon qualification or a physical TQFT.
+
+### Whole-workload arithmetic, not a producer-specific verifier
+
+The largest A4-double F block is only seven. The old large-block selector
+therefore used QQBar for almost nine million pentagon predicates. A supplied,
+fully checked degree-two coordinate proposal for the same complete input
+takes **0.60 s /3,805 bytes**; complete proof/persist/reopen takes **55.62 s**,
+peak RSS **3,097,985,024 B**. Its whole mathematical kernel equals the baseline.
+
+The normal native C4 route now also uses the existing sparse exact pentagon
+count for arithmetic selection. The one-million-predicate threshold is a
+cost heuristic, not a scientific bound or an optimality claim; the count is
+reused for progress. Field discovery, faithful embedding, every input value
+and required conjugate remain checked. The same complete equation loops run
+in either representation, retaining isometry/determinant fallbacks. No A4
+special case, solver bypass, coordinate sampling or new arithmetic framework
+is introduced. Normal worker construction and public receiving are measured:
+
+| Complete scope | Previous /normal field route (s) |
+|---|---:|
+| Worker completion, full verification and retention | 425.11 /74.19 |
+| Above plus public reopen, prepared lattice task and actual worker read | 443.56 /93.21 |
+| Full pentagon stage | 390.00 /37.35 |
+
+The two public runs peak at **2,491,858,944 /3,357,016,064 B** RSS, zero swaps.
+All four retained complete subjects (initial qualification, supplied field,
+before worker, after worker) and the public parameters agree exactly; all
+complete proof kernels agree. These are bounded paired observations, not a
+statistical universal speedup or LLM-efficiency result. Matrix arithmetic
+positive, incomplete and malformed-coordinate controls pass in **57.72 s**.
+The scalar S3 route keeps its established normalized-data and SP2 behavior.
+
+### One complete result consumer
+
+The existing v3 finite-symmetry result now retains complete NF or NFR with
+construction provenance even when identity is not computed. The special
+presented-data proof-only inspection/handoff is removed. Actual category
+worker, experimental-method feedback, selected matrix comparison, public
+export and lattice input share the complete recorded result join. Identity
+flags, optional identity-kernel bytes and counts agree with the actual profile;
+a scalar operational identity failure is retained as unidentified, whereas a
+malformed/disagreeing identity still rejects. Original completed data is not
+rewritten or pinned to current sources. Bare primary proofs remain readable
+without fabricated construction provenance.
+
+The two complete method/selected-comparison tests pass in **437.21 s**, with
+full negative, parent/profile binding and fresh-read controls. Both real A4
+workers reach actual task preparation and lattice-worker matrix R reads; the
+497 fusion-basis channels and full group/module data survive receiving. No
+subprocess or constructor may run during those reads. The fixed S3/A4
+proposal-only control passes without constructing either category. Operational
+identity failure and representation receiving pass four focused tests in
+**1.66 s**; the retained-result positive/adverse suite passes in **4.09 s**.
+Formal full-chain-owner receiving is still required. Skill/program exposure
+is updated through the existing category-proposal skill; no new agent or
+permission surface is introduced.
+
+Qualification caught a dense-versus-sparse zero comparison in the independent
+SymPy checker; explicitly using the same matrix storage representation fixes
+the test without changing mathematics. A missing test checkpoint was corrected
+before disk-based receiving, and old scalar-only/schema and private file-set
+test assumptions were updated without dropping corrupt-byte controls. One
+native control was initially launched with a working-directory-dependent local
+environment from the wrong directory; the correctly reused environment passes,
+without installing a new runtime. **G0/G1 passes in 1,053.31 s**, peak RSS
+**2,766,618,624 B**, zero swaps, including all 38 worker and 18 method-loop
+controls and the native scientific kernel. A final consumer review then found
+the inventory's former hardcoded braided profile. It now reads the proved
+presentation profile; no N/F root can be promoted to N/F/R by listing it.
+Eight final targeted tests, including real positive NF/NFR worker inputs and
+negative feedback, pass in **66.57 s** after that correction. The full gate
+precedes this final inventory correction; no second unchanged mathematical
+campaign is claimed. All **59** public input/handoff tests pass in **6.96 s**.
+Four original v3 categories (including raw/normalized S3) reopen without
+construction or subprocesses: **52 files /189,427,715 bytes** remain unchanged.
+
+`WORK/theory-graded-double.49czJ5AF` retains original complete proofs, the
+usable final worker output, focused comparisons and logs. Source/environment
+are reused. Four completed lattice-task/consumer copies were removed after
+their receiving checks, reducing the unit from approximately 139 to 44 MiB.
+They can be regenerated from the retained category roots; original proofs,
+both measured public-worker results and the final usable category remain.
+No model, broad enumeration, other-owner edit or remote
+publication occurs. Refreshed main `909131bb` is already contained.
+
+Self-review: production adds **59 lines**, tests **122**, net **0 files /181
+lines added**. The whole-repository census is **471 files /219,353 lines**;
+the remaining physical gap is **171 files /99,353 lines**. Shared mathematical
+ownership and removal of the proof-only responsibility do not close physical
+P1-R. Preserve this now-usable complete braided input, obtain its actual owner
+receiving, and resume material whole-owner contraction rather than another
+small protocol optimization, known-case model trial or larger rank census.

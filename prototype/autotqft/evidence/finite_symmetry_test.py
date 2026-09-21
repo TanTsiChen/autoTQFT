@@ -219,16 +219,10 @@ def main():
     _exercise_receipt_kernel_join()
     result_schema = CI.loads_exact_json(
         RESULT._SCHEMA_PATH.read_text(encoding="utf-8"))
-    # This retained terminal proves N/F/R and scalar SP2, not arbitrary
-    # completion. A fusion-only constructor must not enter its schema.
-    braided_families = {
-        name for name, binding in COMPLETION.FAMILIES.items()
-        if getattr(binding["constructor"], "PRESENTATION_PROFILE",
-                   COMPLETION.BRAIDED_PRESENTATION_PROFILE)
-        == COMPLETION.BRAIDED_PRESENTATION_PROFILE
-    }
+    # One result boundary now retains either full profile. Null identity is
+    # not scalar SP2; the recorded request/proof determines NF versus NFR.
     assert set(result_schema["properties"]["body"]["properties"]
-               ["parameter_schema"]["enum"]) == braided_families
+               ["parameter_schema"]["enum"]) == set(COMPLETION.FAMILIES)
     stream = io.StringIO()
     with contextlib.redirect_stdout(stream):
         assert RESULT.main([]) == 0
@@ -399,8 +393,7 @@ def main():
                      "a missing v3 artifact")
             sidecar.write_bytes(saved)
 
-        for name in sorted(RESULT._FILES | {
-                path.name for path in control_output.glob("*.bin")}):
+        for name in sorted(path.name for path in control_output.iterdir()):
             leaf = control_output / name
             raw = leaf.read_bytes()
             leaf.write_bytes(raw + b"\n")

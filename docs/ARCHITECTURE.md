@@ -182,8 +182,8 @@ backends suffice for admitted local arithmetic; unsupported optional arithmetic
 leaves this diagnostic uncomputed. Public export starts no native process.
 Other errors propagate. Receiving duplicates no algorithm, and complete data,
 original proofs and physical interpretation retain their separate meanings.
-For fresh public dihedral/S3-double sources, `completion.representations`
-returns optional module coordinates and complete scalar splitting bases from
+For fresh public dihedral/selected S3/A4-double sources, `completion.representations`
+returns optional module coordinates and complete scalar or matrix splitting bases from
 the same construction. The separate module-reconstruction helper is retired.
 `search.representation` records them with the complete construction; the same
 category-input exporter reads only those retained bytes as
@@ -191,8 +191,10 @@ category-input exporter reads only those retained bytes as
 vector-space bases and group actions on those vector spaces are not categorical
 or physical symmetry actions. This optional record gains no independent
 mathematical authority from its byte binding. Its optional `fusion_basis`
-supplies every injection, module Gram and inverse-norm scalar coordinate-metric
-candidate in the same basis as F/R. The fixed public S3 constructor applies
+supplies every injection, module Gram and coordinate-metric candidate in the
+same basis as F/R. For the recorded injection-Gram matrix Lambda, the metric
+is its inverse transpose; the scalar case is the inverse norm. All multiplicity
+indices and complete channel denominators remain explicit. The fixed public S3 constructor applies
 the positive scalar change of fusion basis to all F/R entries and injections,
 yielding identity fusion metrics; its low-level default preserves the original
 gauge. Exact coherence, identity and the existing physical interpreter still
@@ -271,7 +273,12 @@ N/F/R remain distinct; the original receipt is not converted to a scalar
 identity terminal. A bare proof carries no invented construction provenance.
 `category_handoff` connects actual category-program validations to a prepared
 lattice task through public readers and existing writers, preserving all
-recorded outcomes. Supplied/generated full presentations with positive proof
+recorded outcomes. The existing v3 finite-symmetry result now retains complete
+NF/NFR construction and full proof even without an identity. The special
+presented-data proof-only handoff is retired; actual worker, method feedback
+and lattice input use the same complete result join. A standalone primary
+proof is still readable without invented construction provenance.
+Supplied/generated full presentations with positive proof
 and unresolved identity need an exact candidate/spec/profile join; readiness
 for construction input is separate from identity-terminal counts. Category
 validation exposes immediate same-run identity feedback; the handoff owns no
@@ -753,10 +760,12 @@ must be contracted without erasing the propositions they still supply.
 | Evidence | `evidence.finite_symmetry`, `cyclic_near_group`, public category readers | One complete retention/reopen boundary; typed consumer output |
 | Backend | `backends`, selected Julia/native kernels | Exact arithmetic/process transport; no scientific authority from engine choice |
 
-The public scalar worker uses `propose → validate`. The latter constructs once,
-verifies the complete presentation, computes qualified identity, and retains the
-result. A valid proof can survive a later identity failure but is not a successful
-search terminal. Missing or corrupt retained input is unavailable, not evidence
+The public worker uses `propose → validate`. The latter constructs once,
+verifies the complete presentation, computes identity where supported, and
+retains the result. Matrix NF/NFR and operationally unavailable scalar identity
+retain complete category/construction evidence with null identity; they are not
+identified search terminals. A malformed or disagreeing identity still rejects
+and preserves a separately requested original proof. Missing or corrupt retained input is unavailable, not evidence
 that no category exists. Unexpected programming/resource failures propagate.
 
 `evidence.finite_symmetry.run_real` and `reopen` call their stage owners directly.
@@ -1423,7 +1432,7 @@ feedback, qualification/reuse and the yield report. Reporting maps its typed
 classes to columns without parsing prose, re-verifying or granting a verdict.
 Complete positive matrix proofs with unresolved identity have their own outcome
 class and report column; they never increase identity-terminal yield. Handoff
-and method qualification share `evidence.finite_symmetry.inspect_candidate_proof`
+and method qualification share `evidence.finite_symmetry.inspect_retained_result`
 for the exact candidate/profile/proof join, without constructor replay or public
 N-derived enrichment. Presented inputs bind their exact supplied spec; full
 subcategories check every recorded child coordinate against the selected parent
@@ -1438,7 +1447,7 @@ The public program bindings share mathematical owners:
 
 | Program | Current executable scope |
 |---|---|
-| `finite-symmetry` | Eleven registered constructor families below |
+| `finite-symmetry` | Twelve registered constructor families below |
 | `symmetry` | A1 WZW levels 1–4 and fixed SO(5) odd-metaplectic input |
 | `extension` | Pointed quadratic Z/2 × Z/4 |
 | `stacking` | Verified retained parents, complete products and embedded subcategories |
@@ -1529,9 +1538,9 @@ separate. Scalar specializations and genuinely independent mathematics stay;
 duplicate execution/evidence implementations should not grow a second matrix
 stack.
 
-The eleven finite families are V4 sign bicharacters; pointed quadratic V4,
+The twelve finite families are V4 sign bicharacters; pointed quadratic V4,
 Z/2 × Z/4 and Z/3 × Z/3; braided TY(V4) and TY((Z/2)^3);
-Rep(D_n) for n=3..12; A1 levels 1–4; fixed SO(5); untwisted D(S3);
+Rep(D_n) for n=3..12; A1 levels 1–4; fixed SO(5); untwisted D(S3) and D(A4);
 and the two specified S4-ring tensor constructions. The S4 domain chooses
 ordinary representations or coherent three-fermion equivariantization:
 the latter changes F, not just R on a fixed Rep(S4) tensor structure. Both
@@ -1573,8 +1582,14 @@ intertwiner; noncyclic modules use full averaging. Character/graded Hom counts,
 all group and grade equations, complete splitting and the established gauges
 remain at their mathematical owners. This is distinct from the generator
 route's later tree-evaluation reduction. Full before/after data and independent
-matrix-averaging controls qualify the shared Python implementation; it adds
-no constructor family, native verifier shortcut or current-source DB lock.
+matrix-averaging controls qualify the shared Python implementation. The shared
+`quantum_double` constructor now uses the same full-multiplicity induction,
+Reynolds, F/R and metric owners for the selected S3 and A4 groups. The old
+S3-only constructor is retired, preserving its complete raw/normalized data.
+The public A4 entry is fixed rank fourteen/multiplicity two, not arbitrary-group
+classification. Independent full Hom and F/R reconstruction, ordinary exact
+verification and actual local receiving qualify its own scope. No native
+verifier shortcut or current-source DB lock is introduced.
 
 Parameter orbits use the full declared group, not a sample. They reduce
 construction/search redundancy but are not verified category identity;
@@ -1713,6 +1728,18 @@ there is no separate native child CLI or loader. The Python exact child kernel
 remains in the same Python owner. Both consume a proved parent's complete N/F
 without rerunning fusion verification. Old standalone receipts retain their
 recorded topology, while fresh native receipts record the actual batch route.
+
+Matrix C4 chooses exact coefficient-field arithmetic for a large associator
+block, a large total pentagon workload, or explicitly supplied coordinates.
+The sparse exact equation count is computed once and reused for progress;
+one million predicates is a cost-selection heuristic, not an admissibility,
+verification or resource cutoff. Faithful embeddings, every original value
+and required conjugate are checked before field arithmetic decides equations.
+The same complete equation loops run in QQBar or the checked field; isometry
+certificates retain exact determinant fallback. This covers many small F
+blocks as well as a single large block, without another producer-specific
+verification path. The selected A4-double full-path comparison and ordinary
+consumer qualification are recorded in the execution-owner report.
 
 `Solve`, `Presolve`, `Toric` and `Witness` retain full exact ideals,
 unit/nonzero localization, reversible elimination and completeness certificates.

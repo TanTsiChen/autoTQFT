@@ -176,7 +176,7 @@ class StackedScalarTest(unittest.TestCase):
         subjects = [_z2(), _z2(semion=True),
                     *[POINTED.construct(p)["body"]["spec"] for p in POINTED.all_parameters()],
                     *[V4.construct(p)["body"]["spec"] for p in V4.all_parameters()],
-                    REP.dihedral(3), REP.double_s3(), TY.construct(TY.all_parameters()[0])["body"]["spec"]]
+                    REP.dihedral(3), REP.quantum_double(), TY.construct(TY.all_parameters()[0])["body"]["spec"]]
         for spec in subjects:
             before = CI.canonical_bytes(spec)
             result = FUSION.braiding_transparency(spec)
@@ -237,7 +237,7 @@ class StackedScalarTest(unittest.TestCase):
         from autotqft.completion import representations as REP
         parents = [_v4(i) for i in range(len(POINTED.all_parameters()))]
         parents += [_z2(), _z2(semion=True),
-                    STACKED.product_spec(_z2(semion=True), _z2(semion=True)), REP.double_s3()]
+                    STACKED.product_spec(_z2(semion=True), _z2(semion=True)), REP.quantum_double()]
         for parent in parents:
             with patch.object(PRODUCTS, "multiply", wraps=PRODUCTS.multiply) as products:
                 view = SUBCATEGORY.subcategory_structure(parent)
@@ -407,7 +407,7 @@ class StackedScalarTest(unittest.TestCase):
 
     def test_subcategory_retains_only_supplied_original_gauge_representation_data(self):
         from autotqft.completion import representations as REP
-        parent, data = REP.double_s3(with_construction_data=True)
+        parent, data = REP.quantum_double(with_construction_data=True)
         original = CI.canonical_bytes(data)
         for labels in FUSION.full_fusion_subcategories(parent):
             parameter = SUBCATEGORY.SCALAR.build_parameter("parent", parent, labels, representation_data=data)

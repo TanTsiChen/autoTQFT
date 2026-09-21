@@ -3,9 +3,9 @@
 
 The input is one method-labelled, untrusted symmetry-parameter candidate.
 Completion materializes complete N/F or N/F/R; qualified closed-object
-verification can retain either proof. The compact category terminal currently
-requires scalar N/F/R with exact SP2 identity; other proved profiles remain
-identity-unsupported, not distinct search results. This module checks the
+verification retains either proof with its complete construction provenance.
+Scalar N/F/R can additionally retain exact SP2 identity; other proved profiles
+remain identity-unresolved, not distinct search results. This module checks the
 bindings and retains the terminal's complete proposal closure atomically.
 Reopening checks recorded evidence, not today's constructor or fresh algebra.
 Historical v2 lacks those bytes; use its producing Git revision for replay.
@@ -37,7 +37,6 @@ from autotqft.evidence import files as EVIDENCE_FILES, category_contract as SPEC
 from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.search import candidate as CANDIDATE
-from autotqft.search.presented import SCALAR, FUSION, BRAIDED
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import scalar_spec as SPEC
@@ -48,6 +47,7 @@ ID_PREFIX = "finite-symmetry-verified-category-sha256-"
 AUTHORITY = (
     "one_finite_symmetry_parameter_completed_verified_and_identified_"
     "no_method_or_lifecycle_authority")
+_UNIDENTIFIED_AUTHORITY = "one_finite_symmetry_parameter_completed_verified_no_identity_or_method_or_lifecycle_authority"
 _DOMAIN = b"autoTQFT\0finite-symmetry-verified-category@v3\0"
 _PROTOTYPE = Path(__file__).resolve().parents[2]
 DEFAULT_REPO = os.fspath(_PROTOTYPE.parent)
@@ -74,7 +74,6 @@ _ARTIFACT_FILES = {
     "verification_kernel": _VERIFIER_KERNEL_FILE,
     "identity_kernel": _IDENTITY_KERNEL_FILE,
 }
-_FILES = set(_ARTIFACT_FILES.values()) | {RESULT_FILE}
 
 _PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
 _PROGRESS_SCHEMA = "scientific-operational-progress-event@v1-candidate"
@@ -369,11 +368,15 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
         if request != expected_request:
             _reject("finite-symmetry recorded request changed")
         spec = CI.loads_exact_json(spec_raw.decode("utf-8"))
-        if constructor in (COMPLETION.PRESENTED_FUSION, COMPLETION.PRESENTED_BRAIDED,
-                           COMPLETION.SUBCATEGORY.FUSION, COMPLETION.SUBCATEGORY.BRAIDED):
+        if spec.get("indexing") == "multiplicity@v2" or not braided:
             SPEC_CONTRACT.validate_complete_spec_v3(spec, braided=braided)
         else:
             SPEC.validate_complete(spec)
+        if constructor in (COMPLETION.PRESENTED_SCALAR, COMPLETION.PRESENTED_FUSION, COMPLETION.PRESENTED_BRAIDED):
+            if spec != source["parameter"]["body"]["spec"]:
+                _reject("presented parameter and complete construction differ")
+        elif constructor in (COMPLETION.SUBCATEGORY.SCALAR, COMPLETION.SUBCATEGORY.FUSION, COMPLETION.SUBCATEGORY.BRAIDED):
+            constructor.check_presentation(source["parameter"], spec)
         proposal_reference = COMPLETION_CONTRACT.presentation_reference(
             spec_raw, presentation_profile)
         proposal_rows = bundle["body"]["proposals"]
@@ -477,13 +480,15 @@ def _artifacts(source, resolved, proof, identity_kernel, identity_raw):
             proof["receipt"]["receipt_id"], RECEIPT.SCHEMA,
             proof["receipt_raw"]),
         "verification_kernel": _copy_exact(proof["kernel_reference"]),
-        "identity_kernel": _identity_reference(identity_kernel, identity_raw),
+        **({"identity_kernel": _identity_reference(identity_kernel, identity_raw)}
+           if identity_kernel is not None else {}),
     }
 
 
 def _document(source, resolved, proof, identity_kernel, identity_raw):
+    identified = identity_kernel is not None
     body = {
-        "authority": AUTHORITY,
+        "authority": AUTHORITY if identified else _UNIDENTIFIED_AUTHORITY,
         "parameter_schema": source["parameter"]["schema"],
         "constructor_route": source["family"]["route"],
         "proposal_method_origin": _copy_exact(
@@ -492,10 +497,9 @@ def _document(source, resolved, proof, identity_kernel, identity_raw):
             source, resolved, proof, identity_kernel, identity_raw),
         "proposal_artifact_inventory": _copy_exact(
             resolved["artifact_inventory"]),
-        "braided_category_identity": _copy_exact(
-            identity_kernel["semantic_subject"]),
+        "braided_category_identity": _copy_exact(identity_kernel["semantic_subject"]) if identified else None,
         "proposal_slot_count": 1,
-        "complete_exact_nfr_materialized_count": 1,
+        "complete_exact_nfr_materialized_count": int(resolved["request"]["body"]["presentation_profile"] == COMPLETION.BRAIDED_PRESENTATION_PROFILE),
         "verified_category_count": 1,
         "all_submitted_slots_accounted": True,
         "proposal_method_origin_is_accounting_only": True,
@@ -503,8 +507,8 @@ def _document(source, resolved, proof, identity_kernel, identity_raw):
         "verifier_selected_unknown_coordinates": False,
         "verifier_invoked_solver": False,
         "identity_domain_lattice_and_envelope_validated_against_complete_spec":
-            True,
-        "scalar_sp2_identity_established": True,
+            identified,
+        "scalar_sp2_identity_established": identified,
         "complete_result_is_resume_input": False,
         "partial_step_reusable": False,
         "published_last_inside_atomic_result": True,
@@ -529,9 +533,13 @@ def validate_document(document):
         raise FiniteSymmetryVerifiedCategoryRejected(
             "finite-symmetry result fails its strict schema") from exc
     body = document["body"]
+    identified = body["braided_category_identity"] is not None
     inventory_ids = [row["artifact_id"] for row in body["proposal_artifact_inventory"]]
     if (document["result_id"] != _content_id(body) or
-            body["authority"] != AUTHORITY or
+            body["authority"] != (AUTHORITY if identified else _UNIDENTIFIED_AUTHORITY) or
+            ("identity_kernel" in body["artifacts"]) != identified or
+            body["identity_domain_lattice_and_envelope_validated_against_complete_spec"] != identified or
+            body["scalar_sp2_identity_established"] != identified or
             body["authorities"] != dict(_FALSE_AUTHORITIES) or
             inventory_ids != sorted(set(inventory_ids))):
         _reject("finite-symmetry result identity or accounting changed")
@@ -550,7 +558,8 @@ def _topology(output, document):
     try:
         if output.is_symlink() or not output.is_dir():
             _reject("finite-symmetry result root is unavailable")
-        if {path.name for path in output.iterdir()} != _FILES | set(_sidecars(document).values()):
+        files = {_ARTIFACT_FILES[role] for role in document["body"]["artifacts"]} | {RESULT_FILE}
+        if {path.name for path in output.iterdir()} != files | set(_sidecars(document).values()):
             _reject("finite-symmetry result topology changed")
         for path in output.iterdir():
             info = path.lstat()
@@ -574,11 +583,11 @@ def _summary(document):
             "complete_presentation"]["artifact_id"],
         "verification_receipt_id": document["body"]["artifacts"][
             "verification_receipt"]["artifact_id"],
-        "disposition": "TERMINAL_COMPLETE_VERIFIED_IDENTITY",
-        "braided_category_identity_id": identity["id"],
+        "disposition": "TERMINAL_COMPLETE_VERIFIED_IDENTITY" if identity else "COMPLETE_VERIFIED_IDENTITY_UNRESOLVED",
+        "braided_category_identity_id": identity["id"] if identity else None,
         "proposal_method_origin": _copy_exact(
             document["body"]["proposal_method_origin"]),
-        "complete_exact_nfr_materialized": True,
+        "complete_exact_nfr_materialized": document["body"]["complete_exact_nfr_materialized_count"] == 1,
         "public_durable_reopen_passed": True,
         **dict(_FALSE_AUTHORITIES),
     }
@@ -626,60 +635,30 @@ def _read_retained_result(output_directory):
         output / _RECEIPT_FILE, "stored verification receipt")
     verifier_kernel_raw = _read_regular(
         output / _VERIFIER_KERNEL_FILE, "stored verification kernel")
+    braided = resolved["request"]["body"]["presentation_profile"] == COMPLETION.BRAIDED_PRESENTATION_PROFILE
+    scalar_only = braided and spec["indexing"] == "scalar@v1"
+    identified = result["body"]["braided_category_identity"] is not None
+    if identified and not scalar_only:
+        _reject("retained identity is outside its scalar braided domain")
     try:
         proof = _proved_proof(
             resolved["proposal_reference"], receipt_raw,
-            verifier_kernel_raw)
+            verifier_kernel_raw, categorical_profile="braided_fusion_category" if braided else "fusion_category",
+            scalar_only=scalar_only)
     except (KeyError, TypeError, ValueError) as exc:
         raise FiniteSymmetryVerifiedCategoryRejected(
             "stored finite-symmetry verification proof is invalid") from exc
-    identity_kernel, identity_raw = _read_exact(
-        output / _IDENTITY_KERNEL_FILE, "stored identity kernel")
-    try:
-        IDENTITY.validate_complete_scalar_braided_identity_kernel(spec_raw, identity_kernel)
-    except (KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
-        raise FiniteSymmetryVerifiedCategoryRejected(
-            "stored finite-symmetry identity proof is invalid") from exc
+    identity_kernel, identity_raw = None,None
+    if identified:
+        identity_kernel, identity_raw = _read_exact(output / _IDENTITY_KERNEL_FILE, "stored identity kernel")
+        try:
+            IDENTITY.validate_complete_scalar_braided_identity_kernel(spec_raw, identity_kernel)
+        except (KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
+            raise FiniteSymmetryVerifiedCategoryRejected("stored finite-symmetry identity proof is invalid") from exc
     expected = _document(source, resolved, proof, identity_kernel, identity_raw)
     if result != expected:
         _reject("finite-symmetry result join changed")
     return result, result_raw, candidate_raw, parameter_raw, spec_raw
-
-
-def inspect_candidate_proof(output_directory, candidate_raw, *, parameter_root):
-    """Join a presented or restricted category to its original positive proof.
-
-    This reads recorded bytes, not a constructor or fresh algebra. A different
-    construction family returns None: its proposal needs its own recorded
-    construction join. Restriction checks exact coordinate membership, without
-    reconstructing missing output or proving parent validity. A positive proof supplies neither category identity nor a method
-    theorem; callers separately bind their experiment/version/receipt records.
-    """
-    candidate = CI.loads_canonical_document(candidate_raw, "source candidate")
-    _, parameter, _ = CANDIDATE.load_parameter_candidate(candidate, root=parameter_root)
-    restrictions = (COMPLETION.SUBCATEGORY.SCALAR, COMPLETION.SUBCATEGORY.FUSION, COMPLETION.SUBCATEGORY.BRAIDED)
-    constructor = next((p for p in (SCALAR, FUSION, BRAIDED) + restrictions
-                        if p.PARAMETER_SCHEMA == parameter.get("schema")), None)
-    if constructor is None:
-        return None
-    execution = CLOSED.reopen_closed_execution(output_directory)
-    receipt = execution.receipt
-    proof, body = receipt["body"], parameter["body"]
-    profile = "braided_fusion_category" if constructor.braided else "fusion_category"
-    if proof["outcome"] != "PROVED":
-        _reject("presented candidate requires a complete positive proof")
-    spec_raw = execution.artifact_bytes(proof["subject"]["artifact_id"])
-    spec = CI.loads_canonical_document(spec_raw, "complete proved presentation")
-    if constructor in restrictions:
-        constructor.check_presentation(parameter, spec)
-    elif spec_raw != CI.canonical_bytes(body.get("spec")):
-        _reject("Presented candidate and complete proof do not bind the same data and profile.")
-    if (body.get("requested_output") != constructor.PRESENTATION_PROFILE or
-            proof["subject"]["artifact_schema"] != constructor.PRESENTATION_PROFILE or
-            proof["proposition_profile"] != CLOSED.PROPOSITION_PROFILES[profile]):
-        _reject("Presented candidate and complete proof do not bind the same data and profile.")
-    return {"source_candidate": candidate, "source_parameter": parameter, "execution": execution, "complete_spec": spec,
-            "receipt": receipt, "receipt_reference": RECEIPT.document_reference(receipt)}
 
 
 def inspect_retained_result(output_directory, reopened=None):
@@ -696,7 +675,7 @@ def inspect_retained_result(output_directory, reopened=None):
             reopened.get("public_durable_reopen_passed") is not True or
             reopened.get("result_id") != result["result_id"] or
             reopened.get("braided_category_identity_id") !=
-                result["body"]["braided_category_identity"]["id"]):
+                _summary(result)["braided_category_identity_id"]):
         _reject("finite-symmetry retained result binding changed")
     references = result["body"]["artifacts"]
     return {
@@ -866,7 +845,9 @@ def run_real(source_candidate_file, *, source_root, output_directory,
     The optional fresh, separate directory receives the same execution's
     source/runtime artifacts through the existing closed-object writer. No
     verification is repeated and the compact category result is unchanged.
-    A completed proof can remain if a later identity step fails. A matching
+    An operationally unavailable identity does not discard a complete category;
+    it remains explicitly unidentified. Malformed identity output still rejects.
+    A matching
     negative or operational verifier result is also retained before rejection;
     neither it nor a positive proof alone establishes successful search.
     """
@@ -911,20 +892,23 @@ def run_real(source_candidate_file, *, source_root, output_directory,
             _observed("RETAIN_COMPLETE_VERIFICATION", "complete verification evidence",
                       CLOSED.persist_closed_execution, execution, proof_target)
         stage = "identity"
-        if (resolved["spec"]["indexing"] != "scalar@v1" or
-                resolved["request"]["body"]["presentation_profile"] != COMPLETION.BRAIDED_PRESENTATION_PROFILE):
-            # The complete proof is retained above. Do not relabel a fusion
-            # proof as braided, invent a GL class, or count it as a distinct
-            # search terminal. General matrix receiving is a separate consumer.
-            _reject("retained identity terminal for this complete presentation profile is unsupported")
-        identity_kernel = _observed(
-            "SP2_IDENTITY", "exact SP2 identity",
-            IDENTITY.compute_complete_scalar_braided_identity_kernel,
-            resolved["spec_raw"], configured)
+        identity_kernel, identity_raw, identity_unavailable = None, None, None
+        if (resolved["spec"]["indexing"] == "scalar@v1" and
+                resolved["request"]["body"]["presentation_profile"] == COMPLETION.BRAIDED_PRESENTATION_PROFILE):
+            try:
+                identity_kernel = _observed(
+                    "SP2_IDENTITY", "exact SP2 identity",
+                    IDENTITY.compute_complete_scalar_braided_identity_kernel,
+                    resolved["spec_raw"], configured)
+            except IDENTITY.CompleteScalarIdentityUnavailable as exc:
+                # This operational failure cannot refute an already proved
+                # category. Do not catch a malformed/disagreeing identity.
+                identity_unavailable = type(exc).__name__
+            else:
+                identity_raw = CI.canonical_bytes(identity_kernel)
         # Construction checks its output; the retained-data boundary below
         # checks the complete serialized proof before publication.
         stage = "retention"
-        identity_raw = CI.canonical_bytes(identity_kernel)
         for name, raw, label in (
                 (_SOURCE_CANDIDATE_FILE, source["candidate_raw"],
                  "source candidate"),
@@ -937,7 +921,8 @@ def run_real(source_candidate_file, *, source_root, output_directory,
                 (_VERIFIER_KERNEL_FILE, proof["kernel_raw"],
                  "verification kernel"),
                 (_IDENTITY_KERNEL_FILE, identity_raw, "identity kernel")):
-            _write(staging / name, raw, label)
+            if raw is not None:
+                _write(staging / name, raw, label)
         result = _document(
             source, resolved, proof, identity_kernel, identity_raw)
         for artifact_id, name in _sidecars(result).items():
@@ -961,7 +946,8 @@ def run_real(source_candidate_file, *, source_root, output_directory,
         _emit_progress(
             "ATOMIC_RESULT_PUBLICATION", "RETURNED",
             "root-last result publication returned")
-        return reopened
+        return dict(reopened, **({"identity_unavailable": identity_unavailable}
+                                if identity_unavailable else {}))
     except FiniteSymmetryVerifiedCategoryRejected as exc:
         exc.stage_reached = stage
         raise

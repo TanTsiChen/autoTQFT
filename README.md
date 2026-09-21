@@ -112,6 +112,12 @@ The goal remains whole-repository P1-A/P1-R implementation, qualification,
 integration and closeout. A scalar pilot, high-multiplicity case study or local
 refactor is an intermediate result, not completion of either whole goal.
 
+The shared symmetry route includes a fixed complete untwisted A4 double
+(rank fourteen, maximum multiplicity two), with all exact N/F/R and
+group/module/fusion-basis data. It uses the ordinary full verifier and public
+category-to-lattice input. Identity remains unresolved, so this known-category
+capability is not counted as a distinct discovery or a physical TQFT result.
+
 The [first theory developer-release qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md)
 records bounded local M3 readiness for the complete scalar braided reference
 chain, with selected independent evidence and actual receiving checks. This is

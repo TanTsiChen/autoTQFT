@@ -48,7 +48,7 @@ def verify_realization(path_or_doc):
 
     family = doc["construction"]["family"]
     if family == "drinfeld_double_rep":
-        canonical = REP.double_s3_fusion()
+        canonical = REP.quantum_double_fusion()
         parent_simples = _SIMPLES
         construction = "Rep(D(S3)) fusion subcategory"
         parent_checks = {

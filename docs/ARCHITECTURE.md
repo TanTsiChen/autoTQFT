@@ -797,15 +797,23 @@ primary scope; a consumer of other declared roles must request scoped handling
 explicitly. Recorded kernel bytes, outcome and reference must agree; a receipt
 container alone grants no mathematical authority.
 Primary assembly uses that same evidence store, not a second collision table.
-The dependent F-parent receiver delegates the complete recorded kernel, trace,
-implementation and batch join to `closed_object.resolve_recorded_execution`,
-then checks its positive fusion scope, empty R and exact request occurrence.
-It does not recompute C1/C4 or accept a positive label over a negative kernel.
+`closed_object` owns both complete primary and parent-dependent proof contracts,
+kernel validation, receipt assembly and recorded reading. Its dependent reader
+resolves the full primary N/F proof, positive fusion scope and empty R before
+joining the original child kernel, implementation and any complete native batch.
+The fresh-child entry additionally checks the exact request occurrence. Both
+roles share direct artifact loading and stage validation; their mathematical
+propositions remain distinct. `local_batch` owns execution, not a second proof
+implementation. Reading does not recompute C1/C4/C5 or compare recorded source
+to today's checkout, and a positive label cannot replace the full kernel.
 Unused independent/composite-assurance/state factories and the generic pair
 receipt protocol are retired. Independent C6/C7 mathematics retains its own
 qualified evidence; distinct implementation names or a fresh process are not
 its substitute. Exact pairs use `identity.presentation_pair` and complete
-original parent proofs. Original R4 family-accounting receipts remain readable;
+original parent proofs. Matrix comparison and retained C7 reading dispatch by
+the checked primary/dependent role, preserving the exact N/F or N/F/R proposition
+and positive-outcome requirement. A proved dependent R endpoint is not forced
+through the primary-only reader. Original R4 family-accounting receipts remain readable;
 completed evidence is not reminted to match current source.
 
 `verification.local_batch` uses one canonical native worker protocol for both

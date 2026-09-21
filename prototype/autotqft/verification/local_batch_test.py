@@ -75,7 +75,7 @@ def _assert_dependent_evidence(parent, execution):
     assert body["parent_receipt_ids"] == [parent.receipt["receipt_id"]]
     assert [row["cost_class"] for row in body["predicate_plan"]] == [
         "C0_contract_bytes", "C0_contract_bytes", "C5_child_profile"]
-    kernel = _kernel(execution, CHILD.CHILD_KERNEL_SCHEMA)
+    kernel = _kernel(execution, OBJECT.CHILD_KERNEL_SCHEMA)
     stages = ["parent_receipt_contract"]
     if kernel["contract"]["outcome"] == "PROVED":
         stages.append("parent_nf_binding")
@@ -87,7 +87,7 @@ def _assert_dependent_evidence(parent, execution):
     implementation_raw = raw(body["implementation"])
     implementation = CI.loads_exact_json(implementation_raw.decode())
     references = RECEIPT.artifact_references(execution.receipt)
-    kernel_ref, = [ref for ref in references.values() if ref["artifact_schema"] == CHILD.CHILD_KERNEL_SCHEMA]
+    kernel_ref, = [ref for ref in references.values() if ref["artifact_schema"] == OBJECT.CHILD_KERNEL_SCHEMA]
     arguments = dict(runtime=(body["runtime_contract"], raw(body["runtime_contract"])),
         implementation=(implementation, implementation_raw, body["implementation"], body["component_closure"],
                         {row["logical_name"]: raw(row["artifact"]) for row in implementation["body"]["components"]}),
@@ -96,13 +96,14 @@ def _assert_dependent_evidence(parent, execution):
     if batches:
         batch_ref, = batches
         arguments["batch_evidence"] = batch_ref, raw(batch_ref)
-    parent_state = CHILD.validate_fusion_parent(parent)
+    parent_state = OBJECT.validate_fusion_parent(parent)
     subject = body["subject"], raw(body["subject"])
-    rebuild = lambda **changes: CHILD.BraidedChildExecution.from_validated_kernel(
+    rebuild = lambda **changes: OBJECT.BraidedChildExecution.from_validated_kernel(
         parent, parent_state, subject, kernel, **(arguments | changes))
     rebuilt = rebuild()
     assert rebuilt.artifact_ids == execution.artifact_ids
     assert all(rebuilt.artifact_bytes(key) == execution.artifact_bytes(key) for key in execution.artifact_ids)
+    _recorded_dependent_controls(parent, execution)
     rejects(lambda: rebuild(runtime=(body["runtime_contract"], b"{}")), "changed dependent runtime evidence")
     rejects(lambda: rebuild(batch_evidence=(kernel_ref, raw(kernel_ref))), "repeated dependent batch identity")
     rejects(lambda: rebuild(batch_evidence=(REFERENCE.build("assembly-batch", "test-batch@v1", b"{}"),
@@ -118,7 +119,7 @@ def _assert_dependent_evidence(parent, execution):
                          for a in labels for b in labels for c in labels for d in labels)
             detail = "both matrix hexagon equations hold on %d path-space blocks" % blocks
         assert kernel == {
-            "schema": CHILD.CHILD_KERNEL_SCHEMA, "scope": CHILD.CHILD_KERNEL_SCOPE,
+            "schema": OBJECT.CHILD_KERNEL_SCHEMA, "scope": OBJECT.CHILD_KERNEL_SCOPE,
             "outcome": "PROVED", "indexing": spec["indexing"], "detail": detail,
             "contract": {"outcome": "PROVED", "detail":
                 "exact parent receipt and complete parent/child spec@v3 bytes loaded"},
@@ -134,6 +135,73 @@ def _assert_dependent_evidence(parent, execution):
         family = RECEIPT.SuppliedParents(body["proposition_profile"], [{
             "subject_reference": subject[0], "subject_bytes": subject[1], "receipt": execution.receipt}])
         assert family.parent_receipt(subject[0]["artifact_id"]) == execution.receipt
+
+
+def _recorded_dependent_controls(parent, execution):
+    receipt = execution.receipt
+    receipt_raw = CI.canonical_bytes(receipt)
+    read = lambda ref: execution.artifact_bytes(ref["artifact_id"])
+    with patch.object(subprocess, "Popen", side_effect=AssertionError("retained child ran a process")), \
+            patch.object(OBJECT, "_implementation_snapshot", side_effect=AssertionError("current primary source")), \
+            patch.object(CHILD, "snapshot_implementation", side_effect=AssertionError("current child source")):
+        reopened = OBJECT.resolve_recorded_braided_child(receipt_raw, read)
+    assert reopened.artifact_ids == execution.artifact_ids
+    assert all(reopened.artifact_bytes(key) == execution.artifact_bytes(key) for key in execution.artifact_ids)
+    rejects(lambda: OBJECT.resolve_recorded_execution(receipt_raw, read), "dependent proof at a primary-only reader")
+    parent_kernel, = [ref for ref in RECEIPT.artifact_references(parent.receipt).values()
+                     if ref["artifact_schema"] == OBJECT.KERNEL_SCHEMA]
+    def missing_parent(ref):
+        if ref == parent_kernel:
+            raise KeyError("missing complete F proof")
+        return read(ref)
+    rejects(lambda: OBJECT.resolve_recorded_braided_child(receipt_raw, missing_parent), "child without its complete F proof")
+
+    body = receipt["body"]
+    def rebound(old_ref, new_ref, changed_raw, label, *, extra=None, parent_ids=None):
+        trace = copy.deepcopy(body["execution_trace"])
+        for row in trace:
+            row["evidence_artifacts"] = sorted(
+                [new_ref if ref == old_ref else ref for ref in row["evidence_artifacts"]],
+                key=lambda ref: ref["artifact_id"])
+        changed = RECEIPT.build_dependent_object_receipt(
+            **{key: body[key] for key in ("subject", "proposition_profile", "verification_route_profile",
+                "runtime_contract", "implementation", "component_closure", "predicate_plan", "outcome", "fresh_process")},
+            parent_receipt_ids=parent_ids or body["parent_receipt_ids"], execution_trace=trace)
+        replacements = dict(extra or {})
+        replacements[new_ref["artifact_id"]] = changed_raw
+        def supplied(ref):
+            return replacements[ref["artifact_id"]] if ref["artifact_id"] in replacements else read(ref)
+        rejects(lambda: OBJECT.resolve_recorded_braided_child(CI.canonical_bytes(changed), supplied), label)
+
+    references = RECEIPT.artifact_references(receipt)
+    child_kernel, = [ref for ref in references.values() if ref["artifact_schema"] == OBJECT.CHILD_KERNEL_SCHEMA]
+    false_kernel = OBJECT.child_implementation_failure("recorded failure cannot be presented as another outcome")
+    if body["outcome"] != "IMPLEMENTATION_FAILURE":
+        ref, changed_raw = OBJECT._child_kernel_reference(false_kernel)
+        rebound(child_kernel, ref, changed_raw, "child receipt contradicts its re-bound kernel")
+    if body["outcome"] == "PROVED":
+        bad_parent = OBJECT.implementation_failure("fusion_category", "parent proof unavailable")
+        ref, changed_raw = OBJECT.kernel_reference(bad_parent)
+        parent_body = parent.receipt["body"]
+        trace = copy.deepcopy(parent_body["execution_trace"])
+        for row in trace:
+            row["evidence_artifacts"] = sorted(
+                [ref if r == parent_kernel else r for r in row["evidence_artifacts"]], key=lambda r:r["artifact_id"])
+        contradictory = RECEIPT.build_primary(
+            **{key: parent_body[key] for key in ("subject", "proposition_profile", "verification_route_profile",
+                "runtime_contract", "implementation", "component_closure", "predicate_plan", "outcome")}, execution_trace=trace)
+        old_parent = RECEIPT.document_reference(parent.receipt)
+        new_parent = RECEIPT.document_reference(contradictory)
+        rebound(old_parent, new_parent, CI.canonical_bytes(contradictory), "positive child over a contradictory full F proof",
+            extra={ref["artifact_id"]:changed_raw}, parent_ids=[contradictory["receipt_id"]])
+    for batch_ref in (ref for ref in references.values() if ref["artifact_schema"] == CHILD.CAMPAIGN_BATCH_SCHEMA):
+        for key in ("parent_sha256", "parent_receipt_sha256"):
+            batch = CI.loads_canonical_document(read(batch_ref))
+            batch[key] = "0"*64
+            changed_raw = CI.canonical_bytes(batch)
+            ref = REFERENCE.build("local-verification-campaign-batch-sha256-" + CHILD._sha256(changed_raw),
+                                  CHILD.CAMPAIGN_BATCH_SCHEMA, changed_raw)
+            rebound(batch_ref, ref, changed_raw, "dependent batch rebound to another " + key)
 
 
 def _scientific_signature(execution, kernel_schema):
@@ -152,7 +220,7 @@ def _scientific_signature(execution, kernel_schema):
         kernel["detail"] = "the " + subject + " failed the exact closed-presentation contract"
         kernel["contract"]["detail"] = detail
     python_zero = "R^{aa}_b = 0: a degenerate (non-invertible) braiding eigenvalue, not a braiding"
-    if kernel_schema == CHILD.CHILD_KERNEL_SCHEMA and kernel["detail"] == python_zero:
+    if kernel_schema == OBJECT.CHILD_KERNEL_SCHEMA and kernel["detail"] == python_zero:
         # Exact native/Python diagnostic pair for this supplied Z3 zero-R
         # counterexample. Preserve the coordinate, full stage trace and every
         # outcome/authority field; no generic diagnostic stripping.
@@ -263,7 +331,7 @@ def _receiving_tamper_controls(execution):
         store[reference["artifact_id"]] = raw
         parent = OBJECT.ClosedObjectExecution(receipt_raw, store)
         with patch.object(OBJECT, "resolve_recorded_execution", wraps=OBJECT.resolve_recorded_execution) as read:
-            rejects(lambda: CHILD.validate_fusion_parent(parent), label + " used as an F parent")
+            rejects(lambda: OBJECT.validate_fusion_parent(parent), label + " used as an F parent")
             assert read.call_count == 1
 
     changed_batch(lambda b: b["results"][0].update(subject_sha256="0" * 64),
@@ -418,7 +486,7 @@ def check_python():
         store[kernel_ref["artifact_id"]] = kernel_raw
         forged = OBJECT.ClosedObjectExecution(CI.canonical_bytes(receipt), store)
         with patch.object(scalar, "check", side_effect=AssertionError("parent receiving repeated C4")):
-            rejects(lambda: CHILD.validate_fusion_parent(forged), "positive F label over a disproved kernel")
+            rejects(lambda: OBJECT.validate_fusion_parent(forged), "positive F label over a disproved kernel")
         bad = copy.deepcopy(braided)
         bad["R"][sorted(bad["R"])[0]] = {"rat": [0, 1]}
         changed = copy.deepcopy(braided)
@@ -436,7 +504,7 @@ def check_python():
             body = row.receipt["body"]
             assert body["parent_receipt_ids"] == [executions[0].receipt["receipt_id"]]
             assert body["fresh_process"] is False
-            assert _kernel(row, CHILD.CHILD_KERNEL_SCHEMA)["fusion_validity_recomputed"] is False
+            assert _kernel(row, OBJECT.CHILD_KERNEL_SCHEMA)["fusion_validity_recomputed"] is False
             _assert_dependent_evidence(executions[0], row)
         rejects(lambda: BATCH.execute_braided_child_presentation(object(), *positive), "non-capability F parent")
         rejects(lambda: BATCH.execute_braided_child_presentation(executions[0], positive[0], positive[1] + b"\n"),
@@ -451,19 +519,19 @@ def check_python():
                 "braiding", [{"origin_id": "exact-parent/r", "spec": braided}]))
             proposal_id, = proposal.proposal_ids
             before = {key: proposal.artifact_bytes(key) for key in proposal.artifact_ids}
-            with patch.object(BATCH, "validate_fusion_parent", wraps=BATCH.validate_fusion_parent) as checked, \
+            with patch.object(OBJECT, "validate_fusion_parent", wraps=OBJECT.validate_fusion_parent) as checked, \
                     patch.object(scalar, "check", side_effect=AssertionError("request-bound R repeated C4")):
                 routed = BATCH.verify_one_proposal(
                     proposal, proposal_id, parent_execution=executions[0], environment={})
                 assert checked.call_count == 1
-            assert _scientific_signature(routed, CHILD.CHILD_KERNEL_SCHEMA) == (
-                _scientific_signature(verified[0], CHILD.CHILD_KERNEL_SCHEMA))
+            assert _scientific_signature(routed, OBJECT.CHILD_KERNEL_SCHEMA) == (
+                _scientific_signature(verified[0], OBJECT.CHILD_KERNEL_SCHEMA))
             assert routed.receipt["body"]["parent_receipt_ids"] == [executions[0].receipt["receipt_id"]]
             with patch.object(BATCH, "_python_child_kernel", side_effect=AssertionError("wrong parent ran child algebra")), \
                     patch.object(BATCH.RUNTIME, "observe", side_effect=AssertionError("wrong parent observed runtime")):
                 _rejects(lambda: BATCH.verify_one_proposal(
                     proposal, proposal_id, parent_execution=executions[1], environment={}),
-                    BATCH.BraidedChildRejected, "same N/F under another requested parent occurrence")
+                    OBJECT.BraidedChildRejected, "same N/F under another requested parent occurrence")
                 parent_inputs = prepared["request"]["body"]["input_artifacts"]
                 other = COMPLETION.prepare_scalar_braiding(executions[1])["request"]["body"]["input_artifacts"]
                 for changed_inputs in ([], list(reversed(parent_inputs)),
@@ -471,7 +539,7 @@ def check_python():
                     _rejects(lambda: BATCH.execute_braided_child_presentation(
                         executions[0], *proposal.proposal(proposal_id),
                         request_inputs=changed_inputs, environment={}),
-                        BATCH.BraidedChildRejected, "changed exact request parent fields")
+                        OBJECT.BraidedChildRejected, "changed exact request parent fields")
             assert before == {key: proposal.artifact_bytes(key) for key in proposal.artifact_ids}
         print("EXACT_REQUEST_PARENT_PASS full Rep(D3) child; both R quantifiers; occurrence and receipt swaps refused")
         with patch.object(BATCH.sys, "stderr", Mock(write=Mock(side_effect=OSError("observer")))):
@@ -719,7 +787,7 @@ def check_one_shot():
     assert [row.receipt["body"]["outcome"] for row in children] == [
         "PROVED", "PROVED", "DISPROVED", "INPUT_INVALID", "INPUT_INVALID"]
     _assert_subject_receipts(
-        children, [row[0] for row in child_items], BATCH.CHILD_ROUTE)
+        children, [row[0] for row in child_items], OBJECT.CHILD_ROUTE)
     assert all(
         row.receipt["body"]["parent_receipt_ids"] == [
             parent.receipt["receipt_id"]]
@@ -751,10 +819,10 @@ def check_one_shot():
     rejects(lambda: CHILD.execute_braided_child_presentation(parent_with_r, *child_items[0]),
             "NF parent carrying supplied R coordinates")
     new_child_signatures = [
-        _scientific_signature(row, CHILD.CHILD_KERNEL_SCHEMA)
+        _scientific_signature(row, OBJECT.CHILD_KERNEL_SCHEMA)
         for row in children]
     old_child_signatures = [
-        _scientific_signature(row, CHILD.CHILD_KERNEL_SCHEMA)
+        _scientific_signature(row, OBJECT.CHILD_KERNEL_SCHEMA)
         for row in child_oracles]
     assert new_child_signatures == old_child_signatures, (
         new_child_signatures, old_child_signatures)
@@ -1104,10 +1172,10 @@ def check_persistent():
         one_shot_children = BATCH.execute_braided_child_batch(
             primary_fusion[0], [braided_item, bad_braided_item])
         assert [
-            _scientific_signature(row, CHILD.CHILD_KERNEL_SCHEMA)
+            _scientific_signature(row, OBJECT.CHILD_KERNEL_SCHEMA)
             for row in (*child_good, *child_bad)
         ] == [
-            _scientific_signature(row, CHILD.CHILD_KERNEL_SCHEMA)
+            _scientific_signature(row, OBJECT.CHILD_KERNEL_SCHEMA)
             for row in one_shot_children
         ]
 

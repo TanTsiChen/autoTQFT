@@ -21,6 +21,7 @@ from autotqft.evidence import exact_json as CI, files as EVIDENCE_FILES
 from autotqft.evidence import reference as REFERENCE, scalar_batch as BATCH_ARCHIVE
 from autotqft.verification import environment as VERIFY_ENVIRONMENT, receipt as RECEIPT
 from autotqft.verification import local_batch as LOCAL_BATCH
+from autotqft.verification import closed_object as OBJECT
 from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
 
 REPO = os.fspath(Path(__file__).resolve().parents[3])
@@ -158,7 +159,7 @@ def validate_record(record):
                     inputs[1] != RECEIPT.document_reference(receipt) or proof["subject"] != inputs[0] or
                     proof["outcome"] != "PROVED" or proof["verifier_role"] != "primary_exact" or
                     proof["verification_scope"] != "one_closed_presentation" or
-                    proof["proposition_profile"] != LOCAL_BATCH.CHILD_PARENT_PROPOSITION_PROFILE):
+                    proof["proposition_profile"] != OBJECT.CHILD_PARENT_PROPOSITION_PROFILE):
                 raise ValueError("R request changed its complete F return or positive parent receipt")
         return record
     except ScalarAttemptRejected:
@@ -472,7 +473,7 @@ def validate_verification_summary(summary, role):
         {"shared-process-local-batch-exact-scalar-closed-object@v1",
          "exact-scalar-closed-object@v1"}
         if role == "fusion" else
-        {LOCAL_BATCH.CHILD_ROUTE, LOCAL_BATCH.CHILD_VERIFICATION_ROUTE_PROFILE})
+        {OBJECT.CHILD_ROUTE, OBJECT.CHILD_VERIFICATION_ROUTE_PROFILE})
     for index, row in enumerate(rows):
         receipt = row["receipt"]
         try:
@@ -652,7 +653,7 @@ def reopen_braided_occurrences(occurrences):
                 braided["receipt"]["body"]["parent_receipt_ids"] != [
                     fusion["receipt"]["receipt_id"]]):
             raise ScalarAttemptRejected("braided occurrence changed its original F attempt or receipt")
-        LOCAL_BATCH.validate_fusion_parent(fusion["execution"],
+        OBJECT.validate_fusion_parent(fusion["execution"],
             request_inputs=braided["state"]["request"]["body"]["input_artifacts"])
         prepared.append({"occurrence_id": row["occurrence_id"],
             "fusion_archive_binding": _artifact_binding(fusion),
@@ -713,7 +714,7 @@ def _fusion_parent_binding(parent_verification):
             "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1"}:
         raise ScalarAttemptRejected("R producer parent is not an archived F verification")
     try:
-        LOCAL_BATCH.validate_fusion_parent(reopened["execution"])
+        OBJECT.validate_fusion_parent(reopened["execution"])
     except (KeyError, TypeError, ValueError) as exc:
         raise ScalarAttemptRejected("R producer parent is not an exact positive F verification") from exc
     state = reopened["state"]
@@ -824,7 +825,7 @@ def verify_many_archived_proposals(
             raise ScalarAttemptRejected(
                 "R verifier parent differs from the prelaunch parent binding")
         try:
-            LOCAL_BATCH.validate_fusion_parent(
+            OBJECT.validate_fusion_parent(
                 upstream_parent["execution"], request_inputs=body["input_artifacts"])
         except (KeyError, TypeError, ValueError) as exc:
             raise ScalarAttemptRejected(
@@ -1047,7 +1048,7 @@ def propose_archived_scalar_braiding_coverage_candidate(
         raise ScalarAttemptRejected(
             "braiding coverage proposer parent differs from the R archive")
     try:
-        LOCAL_BATCH.validate_fusion_parent(
+        OBJECT.validate_fusion_parent(
             upstream["execution"], request_inputs=request["body"]["input_artifacts"])
     except (KeyError, TypeError, ValueError) as exc:
         raise ScalarAttemptRejected(

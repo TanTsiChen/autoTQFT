@@ -865,15 +865,20 @@ def _resolve_matrix_parent(member, artifacts, proposition="fusion-category-valid
     if member["subject"]["artifact_schema"] not in {
             "complete-exact-nf-presentation@v1", "complete-exact-nfr-presentation@v1", "spec@v3"}:
         raise MatrixPairEquivalenceRejected("matrix selection requires its qualified complete v3 subject domain")
-    parent = OBJECT.resolve_recorded_execution(
-        _read_pair_artifact(member["parent_receipt"], artifacts),
+    receipt_raw = _read_pair_artifact(member["parent_receipt"], artifacts)
+    receipt = RECEIPT.loads_exact_document(receipt_raw, primary_only=False)
+    role = receipt["body"]["verifier_role"]
+    if role not in {"primary_exact", "dependent_exact"}:
+        raise MatrixPairEquivalenceRejected("matrix parent is not a qualified complete object proof")
+    resolve = (OBJECT.resolve_recorded_execution if role == "primary_exact" else
+               OBJECT.resolve_recorded_braided_child)
+    parent = resolve(receipt_raw,
         lambda ref: _read_pair_artifact(ref, artifacts))
     receipt = parent.receipt
-    if (RECEIPT.document_reference(receipt) != member["parent_receipt"] or
+    if (RECEIPT.document_reference(receipt, primary_only=False) != member["parent_receipt"] or
             receipt["body"]["subject"] != member["subject"] or
             receipt["body"]["outcome"] != "PROVED" or
-            receipt["body"]["proposition_profile"] != proposition or
-            receipt["body"]["verification_route_profile"] != "exact-matrix-closed-object@v1"):
+            receipt["body"]["proposition_profile"] != proposition):
         raise MatrixPairEquivalenceRejected("matrix parent proves another complete proposition")
     loads_matrix_presentation_artifact(parent.artifact_bytes(member["subject"]["artifact_id"]), "spec@v3")
     return parent
@@ -892,7 +897,7 @@ def _resolve_matrix_pair_parents(pair, artifacts, checked=None):
         else:
             parent = checked.get(member["subject"]["artifact_id"])
             if (parent is None or parent.receipt["body"]["subject"] != member["subject"] or
-                    RECEIPT.document_reference(parent.receipt) != member["parent_receipt"]):
+                    RECEIPT.document_reference(parent.receipt, primary_only=False) != member["parent_receipt"]):
                 raise MatrixPairEquivalenceRejected("matrix pair changed an already checked selected parent")
         if parent.receipt["body"]["proposition_profile"] != body["member_proposition_profile"]:
             raise MatrixPairEquivalenceRejected("matrix parent and pair proposition disagree")

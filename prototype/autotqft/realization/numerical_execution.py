@@ -1030,7 +1030,7 @@ def numerical_sources(checkout):
                "low_energy", "matrix_free", "conserved_sectors", "translation_sectors", "low_energy_run", "slepc_solver", "pauli_count", "pauli_reference", "pauli_block_counts", "majorana_reference", "spectral_window", "spectral_guard")]
     paths += [p.relative_to(root).as_posix() for p in (root / "prototype/autotqft/lattice").glob("*.py")
               if not p.name.endswith("_test.py") and p.name not in
-              {"hu_worker_conformance.py", "target_handoff_example.py"}]
+              {"hu_worker_conformance.py"}]
     # Preserve explicit package initializers when the checkout supplies them.
     for directory in ("prototype/autotqft", "prototype/autotqft/search", "prototype/autotqft/realization"):
         if (root / directory / "__init__.py").exists():

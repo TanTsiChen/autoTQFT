@@ -702,10 +702,12 @@ module imports the historical flat validator.
 The separate claim-scoped `lattice.hu_worker_conformance` probe consumes a
 pinned external test worker for complete small-Hamiltonian comparisons; no
 live module depends on that probe or on a numerical contributor's checkout.
-The claim-scoped `lattice.target_handoff_example` exporter consumes public
-retained-category readers and the public lattice interpreter to produce one
-reviewable target/proposal/request example. It owns no theory verifier,
-general TQFT profile, solver or live admission path.
+The claim-scoped `realization.reference_study` owns its exact pointed
+interpretation and independent Pauli-action controls. Saved-example request
+and region checks live with their qualification tests. The fixed two-record
+S1/v2 exporter is retired; the generated example stays unchanged and its writer
+remains in Git. Current category exports use `realization.category_input`,
+not fixed-record hash pins.
 
 Theory follows the six scientific stage packages below. The claim-scoped flat
 corpus is not an additional execution architecture; its remaining consumers
@@ -729,8 +731,9 @@ that no category exists. Unexpected programming/resource failures propagate.
 `evidence.finite_symmetry.run_real` and `reopen` call their stage owners directly.
 Current v3 reads use the saved proposal, request/bundle, spec, stratum/ruleset,
 construction and origin bytes; they do not rerun a constructor or lock a result
-to today's source. Historical v2 construction replay retains its explicit
-producing-source boundary. Neither rule rewrites a completed database.
+to today's source. Historical v2 construction replay is retired from current
+main and remains recoverable from its producing Git revision; its completed
+bytes are not migrated, reminted or deleted.
 The unused pointed/TY/stacked construction-reference and current-source replay
 facades are retired. Parameter validation and exact construction stay with
 their existing owners; completion consumes fresh output without reconstructing

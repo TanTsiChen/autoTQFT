@@ -217,7 +217,7 @@ def _reopen(output, operations):
 def main():
     _exercise_receipt_kernel_join()
     result_schema = CI.loads_exact_json(
-        RESULT._LEGACY_SCHEMA_PATH.read_text(encoding="utf-8"))
+        RESULT._SCHEMA_PATH.read_text(encoding="utf-8"))
     # This retained terminal proves N/F/R and scalar SP2, not arbitrary
     # completion. A fusion-only constructor must not enter its schema.
     braided_families = {

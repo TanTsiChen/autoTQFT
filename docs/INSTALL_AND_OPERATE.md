@@ -845,25 +845,20 @@ raw results, matrix observations and logs. See the
 [scoped result](reports/lattice-ed-input-conformance-2026-09-07.md) before treating
 the command as evidence for a broader numerical claim.
 
-Export the selected category-to-proposal/request example through the public
-retained-result reader:
+Check the saved category-to-proposal/request example and its retained exact
+pointed interpretation and independent Pauli-action controls:
 
 ```sh
-"$AUTOTQFT_PYTHON" -B -m autotqft.lattice.target_handoff_example \
-  --members-root "$AUTOTQFT_S1_MEMBERS" \
-  --output "$AUTOTQFT_WORK/target-handoff-example"
 "$AUTOTQFT_PYTHON" -B -m unittest autotqft.lattice.target_handoff_example_test
 ```
 
-Set `AUTOTQFT_S1_MEMBERS` to the immutable S1 collection's member directory
-containing the previously reviewed `deterministic-01` and `llm-guided-04`
-records. The exporter pins their complete-spec hashes, calls public `reopen`
-and `inspect_retained_result`, and performs the bounded interpretation and
-source-action checks. The output must be a fresh directory outside the
-checkout. It contains the generated target input, walkthrough, physical model,
-staged request and exporter source. Compare the generated files to
-`docs/design/examples/` when reviewing reproducibility. This command performs
-no eigensolve or new category search. See the
+The fixed two-record S1/v2 exporter is retired from current main; its writer
+and then-supported reader remain at `61c51c30` and the historical producing
+revisions. The generated files under `docs/design/examples/` stay unchanged.
+These controls remain in use by the reference study; this is not a deletion
+of physical mathematics or independent Hamiltonian checks. For a current
+category export use the public command below, without a fixed S1 member or
+hash allowlist. The example tests perform no eigensolve or category search. See the
 [handoff review](reports/category-target-lattice-handoff-2026-09-07.md) for the
 selected data, assumptions and missing observations.
 
@@ -902,12 +897,14 @@ writer/verifier, so it requires the configured native exact runtime:
 This test also checks read-only export, preserved origin and algebraic-root
 values, corrupt/missing evidence, matching human/JSON views and fresh-output
 behavior. It also checks V4 and recorded Z/2 x Z/4 maps against complete N,
-wrong/duplicate/missing coordinates, historical v2 storage, original
+wrong/duplicate/missing coordinates, explicit rejection of retired v2 storage, original
 construction reads and explicit task-resource transport. Optional complete
 proof retention is checked against the same single real verification call,
 invalid destinations and a later identity failure. Exporting an already
-retained v3 result starts no native process or constructor; v2 keeps its
-historical constructor replay and reports unretained construction artifacts.
+retained v3 result starts no native process or constructor. Historical v2
+storage requires its producing Git revision; current main rejects it without
+reconstruction or migration. Preserve those original files, and do not treat
+unsupported storage as a negative category verdict.
 Complete primary-proof reads also start no native process or constructor.
 Matrix navigation exposes the full ordered multiplicity bases and exact blocks;
 missing unit coordinates are Kronecker identities. Fusion-only input carries no R.

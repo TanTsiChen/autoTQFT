@@ -7,8 +7,8 @@ verification can retain either proof. The compact category terminal currently
 requires scalar N/F/R with exact SP2 identity; other proved profiles remain
 identity-unsupported, not distinct search results. This module checks the
 bindings and retains the terminal's complete proposal closure atomically.
-Reopening v3 checks recorded evidence, not today's constructor or fresh algebra.
-Historical v2 lacks those bytes and retains its original reconstruction check.
+Reopening checks recorded evidence, not today's constructor or fresh algebra.
+Historical v2 lacks those bytes; use its producing Git revision for replay.
 
 No partial output is reusable.  The result grants no family-exhaustion,
 novelty, admission, release, writer, or product authority.
@@ -29,7 +29,6 @@ import time
 from types import MappingProxyType
 
 import jsonschema
-from referencing import Registry, Resource
 
 from autotqft.evidence import exact_json as CI
 from autotqft.completion import contract as COMPLETION_CONTRACT
@@ -45,24 +44,16 @@ from autotqft.verification import scalar_spec as SPEC
 
 
 SCHEMA = "finite-symmetry-verified-category@v3-candidate"
-LEGACY_SCHEMA = "finite-symmetry-verified-category@v2-candidate"
-SUPPORTED_SCHEMAS = frozenset({SCHEMA, LEGACY_SCHEMA})
 ID_PREFIX = "finite-symmetry-verified-category-sha256-"
 AUTHORITY = (
     "one_finite_symmetry_parameter_completed_verified_and_identified_"
     "no_method_or_lifecycle_authority")
-_DOMAINS = {
-    SCHEMA: b"autoTQFT\0finite-symmetry-verified-category@v3\0",
-    LEGACY_SCHEMA: b"autoTQFT\0finite-symmetry-verified-category@v2\0",
-}
+_DOMAIN = b"autoTQFT\0finite-symmetry-verified-category@v3\0"
 _PROTOTYPE = Path(__file__).resolve().parents[2]
 DEFAULT_REPO = os.fspath(_PROTOTYPE.parent)
 _SCHEMA_PATH = (
     _PROTOTYPE / "schemas" /
     "finite_symmetry_verified_category_v3_candidate.schema.json")
-_LEGACY_SCHEMA_PATH = (
-    _PROTOTYPE / "schemas" /
-    "finite_symmetry_verified_category_v2_candidate.schema.json")
 
 _SOURCE_CANDIDATE_FILE = "SOURCE_CANDIDATE.json"
 _SOURCE_PARAMETER_FILE = "SOURCE_PARAMETER.json"
@@ -132,25 +123,20 @@ def _copy_exact(value):
             "finite-symmetry evidence value is not exact JSON") from exc
 
 
-def _content_id(body, schema=SCHEMA):
-    return ID_PREFIX + _sha256(_DOMAINS[schema] + CI.canonical_bytes(body))
+def _content_id(body):
+    return ID_PREFIX + _sha256(_DOMAIN + CI.canonical_bytes(body))
 
 
-@functools.lru_cache(maxsize=2)
-def _schema_validator(schema_name=SCHEMA):
+@functools.lru_cache(maxsize=1)
+def _schema_validator():
     try:
-        legacy = CI.loads_exact_json(
-            _LEGACY_SCHEMA_PATH.read_text(encoding="utf-8"))
-        schema = (legacy if schema_name == LEGACY_SCHEMA else
-                  CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8")))
+        schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
         jsonschema.Draft202012Validator.check_schema(schema)
     except (OSError, TypeError, UnicodeError, ValueError,
             jsonschema.SchemaError) as exc:
         raise FiniteSymmetryVerifiedCategoryRejected(
             "finite-symmetry result schema is unavailable") from exc
-    registry = Registry().with_resource(
-        legacy["$id"], Resource.from_contents(legacy))
-    return jsonschema.Draft202012Validator(schema, registry=registry)
+    return jsonschema.Draft202012Validator(schema)
 
 
 def _reference(artifact_id, artifact_schema, raw):
@@ -471,15 +457,6 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
             "finite-symmetry recorded proposal closure is invalid") from exc
 
 
-def _source_replay(candidate_raw, parameter_raw):
-    """Historical v2 only: missing retained bytes cannot be invented on read."""
-    source = _parse_source(candidate_raw, parameter_raw)
-    resolved = _resolve(source)
-    resolved.pop("batch")
-    resolved.pop("proposal_id")
-    return source, resolved
-
-
 def _identity_reference(kernel, raw):
     return _reference(
         "finite-symmetry-identity-kernel-sha256-" + _sha256(raw),
@@ -503,8 +480,7 @@ def _artifacts(source, resolved, proof, identity_kernel, identity_raw):
     }
 
 
-def _document(source, resolved, proof, identity_kernel, identity_raw, *,
-              schema=SCHEMA):
+def _document(source, resolved, proof, identity_kernel, identity_raw):
     body = {
         "authority": AUTHORITY,
         "parameter_schema": source["parameter"]["schema"],
@@ -537,23 +513,23 @@ def _document(source, resolved, proof, identity_kernel, identity_raw, *,
         "authorities": dict(_FALSE_AUTHORITIES),
     }
     return validate_document({
-        "schema": schema,
-        "result_id": _content_id(body, schema),
+        "schema": SCHEMA,
+        "result_id": _content_id(body),
         "body": body,
     })
 
 
 def validate_document(document):
-    if not isinstance(document, dict) or document.get("schema") not in SUPPORTED_SCHEMAS:
-        _reject("finite-symmetry result has an unsupported schema")
+    if not isinstance(document, dict) or document.get("schema") != SCHEMA:
+        _reject("unsupported finite-symmetry storage; historical archives require their producing Git revision, not reconstruction or migration")
     try:
-        _schema_validator(document["schema"]).validate(document)
+        _schema_validator().validate(document)
     except jsonschema.ValidationError as exc:
         raise FiniteSymmetryVerifiedCategoryRejected(
             "finite-symmetry result fails its strict schema") from exc
     body = document["body"]
     inventory_ids = [row["artifact_id"] for row in body["proposal_artifact_inventory"]]
-    if (document["result_id"] != _content_id(body, document["schema"]) or
+    if (document["result_id"] != _content_id(body) or
             body["authority"] != AUTHORITY or
             body["authorities"] != dict(_FALSE_AUTHORITIES) or
             inventory_ids != sorted(set(inventory_ids))):
@@ -562,8 +538,6 @@ def validate_document(document):
 
 
 def _sidecars(document):
-    if document["schema"] == LEGACY_SCHEMA:
-        return {}
     named = {reference["artifact_id"] for reference in
              document["body"]["artifacts"].values()}
     return {row["artifact_id"]: row["sha256"] + ".bin"
@@ -631,30 +605,22 @@ def _read_retained_result(output_directory):
     bundle, bundle_raw = _read_exact(
         output / _BUNDLE_FILE, "stored proposal bundle")
     spec, spec_raw = _read_exact(output / _SPEC_FILE, "stored complete spec")
-    if result["schema"] == LEGACY_SCHEMA:
-        source, resolved = _source_replay(candidate_raw, parameter_raw)
-        if (request_raw != resolved["request_raw"] or
-                bundle_raw != resolved["bundle_raw"] or
-                spec_raw != resolved["spec_raw"]):
-            _reject("historical finite-symmetry completion changed on reopen")
-    else:
-        source = _parse_source(candidate_raw, parameter_raw)
-        references = result["body"]["artifacts"]
-        core = {references[name]["artifact_id"]: raw for name, raw in (
-            ("source_candidate", candidate_raw),
-            ("source_parameter", parameter_raw),
-            ("solver_request", request_raw), ("proposal_bundle", bundle_raw),
-            ("complete_presentation", spec_raw))}
-        sidecars = _sidecars(result)
+    source = _parse_source(candidate_raw, parameter_raw)
+    references = result["body"]["artifacts"]
+    core = {references[name]["artifact_id"]: raw for name, raw in (
+        ("source_candidate", candidate_raw),
+        ("source_parameter", parameter_raw),
+        ("solver_request", request_raw), ("proposal_bundle", bundle_raw),
+        ("complete_presentation", spec_raw))}
+    sidecars = _sidecars(result)
 
-        def read_artifact(artifact_id):
-            if artifact_id in core:
-                return core[artifact_id]
-            return _read_regular(
-                output / sidecars[artifact_id], "retained proposal artifact")
+    def read_artifact(artifact_id):
+        if artifact_id in core:
+            return core[artifact_id]
+        return _read_regular(
+            output / sidecars[artifact_id], "retained proposal artifact")
 
-        resolved = _closed_proposal(
-            source, request, bundle, spec_raw, read_artifact)
+    resolved = _closed_proposal(source, request, bundle, spec_raw, read_artifact)
     receipt_raw = _read_regular(
         output / _RECEIPT_FILE, "stored verification receipt")
     verifier_kernel_raw = _read_regular(
@@ -673,9 +639,7 @@ def _read_retained_result(output_directory):
     except (KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
         raise FiniteSymmetryVerifiedCategoryRejected(
             "stored finite-symmetry identity proof is invalid") from exc
-    expected = _document(
-        source, resolved, proof, identity_kernel, identity_raw,
-        schema=result["schema"])
+    expected = _document(source, resolved, proof, identity_kernel, identity_raw)
     if result != expected:
         _reject("finite-symmetry result join changed")
     return result, result_raw, candidate_raw, parameter_raw, spec_raw
@@ -744,8 +708,6 @@ def _read_retained_artifact(output, result, reference):
     """Resolve only recorded members; a reference never supplies a path."""
     try:
         REFERENCE.validate(reference)
-        if result["schema"] != SCHEMA:
-            _reject("construction-artifact reading requires retained v3; no legacy replay")
         named = {ref["artifact_id"]: (ref, _ARTIFACT_FILES[role])
                  for role, ref in result["body"]["artifacts"].items()}
         artifact_id = reference["artifact_id"]
@@ -792,22 +754,17 @@ def read_retained_artifacts(output_directory, references):
     Every requested occurrence is checked; duplicates and order are preserved.
     The parsed terminal is local to this call, not a cache or proof authority.
     References nested in rulesets are not automatically archived dependencies.
-    Historical v2 is unsupported here; its existing reader is unchanged.
+    Historical v2 requires its producing Git revision.
     """
     output = Path(output_directory).absolute()
     result, _raw = _read_exact(output / RESULT_FILE, "stored finite-symmetry result")
     validate_document(result)
     _topology(output, result)
-    if result["schema"] != SCHEMA:
-        _reject("construction-artifact reading requires retained v3; no legacy replay")
     return [_read_retained_artifact(output, result, reference)[1]
             for reference in references]
 
 
 def _construction_artifacts(output, result):
-    if result["schema"] == LEGACY_SCHEMA:
-        return {"availability": "not_retained_in_v2", "references": {},
-                "provenance_only": []}
     try:
         def read(reference):
             return _read_retained_artifact(output, result, reference)[0]

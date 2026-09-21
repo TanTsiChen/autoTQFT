@@ -308,7 +308,7 @@ grant and full verification of every new output.
    (`autotqft.completion.finite_symmetry`) can complete, one family entry in
    that owner's `FAMILIES` table, and
    its parameter schema in
-   `prototype/schemas/finite_symmetry_verified_category_v2_candidate.schema.json`;
+   `prototype/schemas/finite_symmetry_verified_category_v3_candidate.schema.json`;
    the evidence and verifier owners derive their bindings from the shared
    table. Expose only the genuinely supported program subset; do not recreate
    the deleted per-family completion wrappers or duplicate route tables.

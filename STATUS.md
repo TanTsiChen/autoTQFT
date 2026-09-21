@@ -89,9 +89,13 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The latest test-inclusive census is **474 executable files /219,017 lines**.
-The selected-matrix feedback consumer adds 150 lines with no new source file;
-it advances scientific usability, not physical P1-R contraction.
+The latest test-inclusive census is **473 executable files /218,765 lines**.
+The [v2 replay/exporter retirement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-v2-reconstruction-and-the-fixed-s1-exporter--2026-09-21)
+removes one executable file /252 net lines. All 956 original v3 public exports
+are unchanged; 89 historical v2 roots are preserved and now require their
+producing Git revision. The exact reference-study mathematics and actual
+consumer checks remain. This is limited P1-R progress, not a search speedup
+or whole-repository closeout. Selected-matrix feedback remains qualified.
 The preceding [GHY protocol retirement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-unconsumed-ghy-observation-and-wzw-stamping-protocols--2026-09-21)
 removes three executable files /978 lines: the unused seven-page support
 capture and the old WZW source-stamping/fixture-writing campaign. All 13

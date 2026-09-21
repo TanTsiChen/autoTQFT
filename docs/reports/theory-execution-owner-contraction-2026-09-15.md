@@ -9755,3 +9755,62 @@ by 174 files /99,017 lines, and all 33 open tasks remain. Formal receiving of
 the newer matrix/generated-method interfaces is still separate. Next return
 to a material whole-responsibility contraction and its actual consumers; do
 not repeat this graph/known-case qualification or add a matrix archive wrapper.
+
+## Retire v2 reconstruction and the fixed S1 exporter — 2026-09-21
+
+Baseline `61c51c30`. Current finite-symmetry reads no longer reconstruct v2's
+unretained proposal closure using today's constructor. V3 retains its exact
+schema semantics, result IDs, complete proof/identity joins and corruption
+checks; its schema is now self-contained. Original v2 evidence is neither
+deleted nor migrated: replay uses its producing Git revision. This is an
+unsupported historical storage boundary, not category refutation.
+
+The fixed two-S1-record walkthrough writer, hash allowlist, renderer and source
+copying CLI are retired together. The entire exporter module is removed. Its
+exact pointed interpretation and independent Pauli formula move unchanged to
+their scientific consumer, `realization.reference_study`; example-only region
+and request checks move unchanged to their existing qualification test.
+Current general export remains `realization.category_input`. All six retained
+functions are AST-identical, four original example artifacts are byte-identical,
+and the blind numerical executor's 38 source paths are unchanged. This is
+responsibility consolidation, not replacement of independent mathematics.
+
+Qualification:
+
+- **956 original v3 directories** have identical complete public-export bytes
+  before/after; **12,428 files /5,800,465,573 bytes** remain unchanged. These are
+  retained occurrences, not 956 distinct categories. Full audits take
+  **318.22 /322.34 s**, with candidate peak RSS **4,639,342,592 B**, zero swaps.
+  This single ordered comparison establishes no performance gain.
+- All **89 original v2 roots** reject explicitly without reconstruction or a
+  process; **802 files /29,252,129 bytes** remain unchanged. The earlier S2
+  producing-revision replay and eight complete v3 reproductions retain their
+  [qualification](complete-theory-input-qualification-2026-09-10.md#historical-s2-and-current-scientific-reproduction).
+- Complete writer/proof/identity/atomicity controls pass in **3.98 s**; all
+  **120 actual category-input, handoff, worker and reference controls** pass
+  in **11.019 s**. After the helper ownership cutover, all **69 affected
+  example/reference/numerical-execution tests** pass in **32.791 s**. The first
+  local test after moving helpers exposed a missing test import; it is fixed,
+  with every original assertion retained. No mathematical predicate changed.
+- The original rank-11/multiplicity-nine proof, selected feedback and public
+  input reopen in **0.123 s** with all 131 N /12,520 F /190 R entries and
+  **43 files /2,736,523 bytes** unchanged; no current-source check or process.
+
+`WORK/theory-v2-retirement.hom4U29y` retains the small audit scripts, two tested
+source deltas, read summaries and logs, using the existing frozen source and
+environment. No category data or checkout is copied for the audit. Ordinary
+test staging is temporary. Baseline and candidate workers run sequentially
+with one passive observer; both complete and their owned session is closed.
+Refreshed main remains `909131bb`, already contained. No remote write, model
+run, new search/census or fresh full G0/G1 claim is made. The preceding complete
+G0/G1 qualification remains at its recorded scope.
+
+Self-review: **one executable file /252 net lines removed**, leaving
+**473 /218,765** (176 live /73,289; 296 claim-scoped /145,359; one historical
+/117). This is real but small P1-R contraction: the whole target still has a
+**173-file /98,765-line gap**. All 33 open tasks remain; local consumer tests
+are not formal full-chain acceptance of the storage/ownership change or newer
+matrix/method interfaces. Continue the outstanding high-multiplicity research
+consumer and broader whole-owner contractions, not another v2 audit or repeated
+known-category model pilot. The review retained pointed/TY structural checks:
+their independent formula diagnostics are not dead verification wrappers.

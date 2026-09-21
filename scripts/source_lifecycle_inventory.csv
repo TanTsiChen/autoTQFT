@@ -95,7 +95,6 @@ prototype/autotqft/lattice/model.py,live-core
 prototype/autotqft/lattice/operators.py,live-core
 prototype/autotqft/lattice/release_test.py,claim-scoped
 prototype/autotqft/lattice/render.py,live-core
-prototype/autotqft/lattice/target_handoff_example.py,claim-scoped
 prototype/autotqft/lattice/target_handoff_example_test.py,claim-scoped
 prototype/autotqft/realization/__init__.py,live-core
 prototype/autotqft/realization/adaptive_low_energy_test.py,claim-scoped

@@ -32,8 +32,7 @@ def export_category_input(retained_root):
     """Reopen one immutable result and preserve its data, origin and claim scope.
 
     Reopening validates recorded proof and identity joins; this function does
-    not rerun the category verifier or infer physical structures. Historical
-    v2 still performs its original constructor replay. The optional group
+    not rerun the category verifier or infer physical structures. The optional group
     enrichment checks only N against explicitly supplied group coordinates. The
     original retained root remains necessary to reopen the complete evidence.
     No method, family name or selected target determines acceptance here.
@@ -140,9 +139,7 @@ def export_category_input(retained_root):
             "reopen": "autotqft.evidence.finite_symmetry.reopen",
             "inspect": "autotqft.evidence.finite_symmetry.inspect_retained_result",
             "scope": "Validated retained proof/identity joins; no new category verification or physical interpretation.",
-            "construction": ("historical_constructor_replay" if
-                             inspected["construction_artifacts"]["availability"] == "not_retained_in_v2"
-                             else "recorded_bytes_only"),
+            "construction": "recorded_bytes_only",
         },
         "retained_result_reference": inspected["result_reference"],
         "retained_result": inspected["result"],

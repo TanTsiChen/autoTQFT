@@ -264,7 +264,11 @@ dynamic/source-bound uses, active processes and relevant original results.
 Historical experiment protocols may use qualified producing Git revisions;
 they do not impose perpetual current-main compatibility. Deleting a protocol
 does not authorize deleting its completed data, unique mathematics or still-
-needed consumer. The remaining flat Python theory, native drivers/tests and
+needed consumer. The v2 constructor-on-read protocol and fixed S1 walkthrough
+exporter are now retired; original v3 public reads and retained mathematical
+consumers pass. Do not recreate that obsolete compatibility layer. Its limited
+cut does not close the whole physical target or formal downstream receiving.
+The remaining flat Python theory, native drivers/tests and
 native mathematical modules are review regions, not deletion quotas. In
 particular, the multiplicity-bearing Python enumerator, canonical-SAT proof
 normalization, matrix reconstruction and independent C6/C7 still have distinct

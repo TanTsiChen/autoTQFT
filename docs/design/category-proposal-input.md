@@ -10,7 +10,7 @@ not a newly registered scientific contract or an admission record.
 ## Supported input and public boundary
 
 `autotqft.realization.category_input.export_category_input(retained_root)` uses
-the existing reader for the selected archive: finite-symmetry v2/v3 results use
+the existing reader for the selected archive: finite-symmetry v3 results use
 `autotqft.evidence.finite_symmetry.inspect_retained_result`; complete primary
 verification roots containing `RECEIPT.json` use
 `autotqft.verification.closed_object.reopen_closed_execution`. The latter must
@@ -24,11 +24,13 @@ does not execute a fresh category verifier. Missing or changed evidence
 causes the read to fail; it never produces a negative category verdict or a
 partial successful export. The original retained root is read-only; the CLI
 rejects output inside it, including through a directory symlink.
-For v3 it reads recorded construction bytes; historical v2 retains its original
-constructor replay. `read_boundary.construction` makes this difference explicit.
-V2 can require its exact producing checkout when archived constructor/ruleset
-bytes are absent. Do not advertise a current-code replay failure as a category
-refutation or manufacture a complete v3 archive from hashes alone.
+Construction reads use recorded bytes only. Historical v2 omitted part of the
+proposal closure and is no longer accepted by current main: use its producing
+Git revision when replay is required. This storage retirement neither changes
+the original category data nor refutes it. Do not manufacture a complete v3
+archive from hashes or rerun today's constructor to fill missing old evidence.
+The original eight-slot S2 and its complete v3 reproduction remain documented
+in the [qualification](../reports/complete-theory-input-qualification-2026-09-10.md#historical-s2-and-current-scientific-reproduction).
 
 A complete primary proof remains useful when category identity is unresolved.
 Its export preserves the original receipt, reports `identity_status=not_computed`
@@ -64,8 +66,8 @@ indexed, reference-based view when an actual consumer demonstrates that need.
 `finite_symmetry.inspect_retained_result` now includes `construction_artifacts`:
 v3 references to the recorded stratum, ruleset, proposal origin and construction,
 plus the ruleset's implementation-component references as `provenance_only`.
-The latter are not advertised as archived executable files. Historical v2
-returns `not_retained_in_v2` with no reconstructed artifact catalogue.
+The latter are not advertised as archived executable files. Unsupported
+historical storage fails explicitly without reconstruction or migration.
 
 `finite_symmetry.read_retained_artifact(retained_root, reference)` reads an
 original v3 member by its existing scientific-artifact reference. It supports

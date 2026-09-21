@@ -6,6 +6,7 @@ from autotqft.identity import spine as FUSION
 
 import contextlib
 import copy
+import hashlib
 import io
 from itertools import permutations, product
 import json
@@ -759,28 +760,31 @@ class CategoryInputTest(unittest.TestCase):
         self.assertIsNone(result["complete_verification_root"])
         self.assertEqual(closed_object.reopen_closed_execution(proof).receipt, original)
 
-    def test_v2_storage_control_discloses_replay_without_fabricating_artifacts(self):
+    def test_retired_v2_storage_never_reconstructs_or_migrates_on_read(self):
         # Same real positive evidence in the historical storage layout. This
         # is a format control, not a newly claimed historical computation.
         root = self.parent / "legacy-layout"
         shutil.copytree(self.cases["strict"]["root"], root)
         result_path = root / finite_symmetry.RESULT_FILE
         result = json.loads(result_path.read_bytes())
-        result["schema"] = finite_symmetry.LEGACY_SCHEMA
-        result["result_id"] = finite_symmetry._content_id(result["body"], result["schema"])
+        result["schema"] = "finite-symmetry-verified-category@v2-candidate"
+        result["result_id"] = finite_symmetry.ID_PREFIX + hashlib.sha256(
+            b"autoTQFT\0finite-symmetry-verified-category@v2\0" +
+            exact_json.canonical_bytes(result["body"])).hexdigest()
         result_path.write_bytes(exact_json.canonical_bytes(result))
         for path in root.glob("*.bin"):
             path.unlink()
         original = {path.name: path.read_bytes() for path in root.iterdir()}
-        with patch.object(finite_symmetry, "_source_replay", wraps=finite_symmetry._source_replay) as replay:
-            exported = category_input.export_category_input(root)
-        self.assertEqual(replay.call_count, 1)
-        self.assertEqual(exported["read_boundary"]["construction"], "historical_constructor_replay")
-        self.assertEqual(exported["construction_context"]["recorded_construction"], {
-            "availability": "not_retained_in_v2", "references": {}, "provenance_only": []})
-        with patch.object(finite_symmetry, "_source_replay", side_effect=AssertionError("legacy replay")):
-            with self.assertRaises(finite_symmetry.FiniteSymmetryVerifiedCategoryRejected):
-                finite_symmetry.read_retained_artifact(root, result["body"]["artifacts"]["complete_presentation"])
+        with patch.object(finite_symmetry, "_resolve", side_effect=AssertionError("constructor replay")), \
+                patch.object(subprocess, "Popen", side_effect=AssertionError("native process")):
+            for read in (finite_symmetry.reopen, finite_symmetry.inspect_retained_result,
+                         category_input.export_category_input,
+                         lambda root: finite_symmetry.read_retained_artifact(
+                             root, result["body"]["artifacts"]["complete_presentation"])):
+                with self.subTest(reader=read), self.assertRaisesRegex(
+                        finite_symmetry.FiniteSymmetryVerifiedCategoryRejected,
+                        "producing Git revision"):
+                    read(root)
         self.assertEqual({path.name: path.read_bytes() for path in root.iterdir()}, original)
 
     def test_explicit_resource_handoff_preserves_original_bytes_and_role_boundary(self):

@@ -1751,10 +1751,13 @@ read-only and explicitly scoped.
 
 ## 9. Validation architecture
 
-Ordinary development runs G0/G1 only. The exact command inventory is
-`scripts/development_gate_entry_inventory.json`; applicability is governed by
-`scripts/validation_gate_policy.py`. Named G2--G6 work is selected by the
-proposition being changed or released, never inferred from a path heuristic.
+Ordinary development runs G0/G1 only. `scripts/prepush_suites.sh` owns the
+executable sequence, including the native Julia aggregate; there is no second
+command inventory or literal wrapper-source mirror. The native push hook
+enforces clean final-tip binding and propagates test failures. Layer selection
+follows the [governance contract](REPOSITORY_GOVERNANCE.md#gate-applicability-contract).
+Named G2--G6 work is selected by the proposition being changed or released,
+never inferred from a path heuristic.
 G5 has no universal command: a named milestone declares and runs its own exact
 current evidence closure.
 

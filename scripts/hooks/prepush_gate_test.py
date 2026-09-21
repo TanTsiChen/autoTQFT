@@ -79,6 +79,8 @@ def _native_case(mode):
                 'git -C "$HOOK_REPO" commit --allow-empty -qm moved')
         elif mode == "dirty-during":
             gate_lines.append('printf changed > "$HOOK_REPO/during-gate"')
+        elif mode == "suite-fails":
+            gate_lines.append("exit 23")
         with open(gate, "w", encoding="utf-8") as handle:
             handle.write("\n".join(gate_lines) + "\n")
         os.chmod(gate, 0o755)
@@ -122,6 +124,9 @@ def _native_case(mode):
 def _check_native_exact_commit_boundary():
     result, count = _native_case("pass")
     assert result.returncode == 0 and count == 1, result.stderr
+
+    result, count = _native_case("suite-fails")
+    assert result.returncode == 23 and count == 1, result.stderr
 
     result, count = _native_case("no-update")
     assert result.returncode == 0 and count == 0, result.stderr
@@ -233,7 +238,8 @@ def main():
 
     print(
         "prepush_gate_test: exact native HEAD/worktree binding, native "
-        "delegation, fail-closed hook installation/missing-native handling, "
+        "delegation and suite failure propagation, fail-closed hook "
+        "installation/missing-native handling, "
         "no harness timeout or hosted scientific execution, and stash "
         "exclusion pass")
 

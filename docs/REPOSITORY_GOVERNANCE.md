@@ -96,10 +96,9 @@ activation gates remain separate, stronger propositions under
 
 ## Gate applicability contract
 
-[`scripts/validation_gate_policy.json`](../scripts/validation_gate_policy.json)
-is the single executable routing policy for ADR 0044's G0--G6 layers. Its
-validator runs before the expensive development suite and mechanically fixes
-these boundaries:
+ADR 0044's G0--G6 scientific layers remain in force. This section owns their
+selection rules; [`scripts/prepush_suites.sh`](../scripts/prepush_suites.sh)
+owns the executable ordinary-push sequence:
 
 - only the fixed G0/G1 development proposition is automatic on an ordinary
   supported local push;
@@ -113,23 +112,24 @@ these boundaries:
 - G6 runs only for Stage-I product activation and is currently
   `not_implemented`.
 
-The validator rejects automatic G3--G6 escalation, default pre-release
-compatibility, path-based or learned selection authority, and any policy that
-lets an unknown change skip focused validation. It intentionally does not
-infer the actual semantics of a diff or certify that a contributor named the
-complete dependency closure; that remains an explicit scientific review
-obligation. Evolving the matrix is rule evolution, not an incidental test-list
-edit.
+Automatic escalation into G3--G6, default pre-release compatibility and
+path-based or learned selection authority remain prohibited. An unknown
+change cannot skip focused validation. Contributors must review the actual
+proposition and known dependency closure; neither a metadata validator nor a
+gate pass can establish that semantic review.
 
-[`scripts/development_gate_entry_inventory.json`](../scripts/development_gate_entry_inventory.json)
-is the separate static binding of the active ordered G0/G1 shell sequence.
-The inventory validator reports the current entry, owner, wrapper, and
-aggregate counts; prose does not duplicate those generated values. The
-inventory and its one-fault controls reject omission, duplication, reorder,
-unknown commands, hidden work after PASS, temporary-transition entries,
-stronger default gates, and Julia wrapper/body drift. It grants no semantic
-classification or impact-selection authority. A coordinated inventory and
-shell change is human-reviewed rule evolution; an unknown entry fails closed.
+The human-approved simplification of 2026-09-21 supersedes ADR 0044's static
+entry/applicability mirror implementation, not its scientific layering.
+Duplicate JSON command/policy lists, their validators and exclusive tests are
+retired. All actual scientific tests and the native gate remain. Do not create
+another count lock, literal Julia source mirror or replacement selector.
+
+Changes to scientific coverage require explicit proposition/dependency review
+of the actual shell and Julia entrypoints. There is no longer an automatic
+comparison to a second command list: accidental omissions or reordered tests
+must be caught in that review and affected execution. Native-hook controls
+retain clean-tip binding, single execution, failure propagation and refusal
+when source changes during a push. The harness still only delegates.
 
 ## Repository validation boundary
 

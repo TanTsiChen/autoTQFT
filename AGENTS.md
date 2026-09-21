@@ -253,8 +253,6 @@ Run focused tests for the exact changed proposition. Structural checks:
 
 ```sh
 "$AUTOTQFT_PYTHON" -B scripts/source_lifecycle_inventory.py --check
-"$AUTOTQFT_PYTHON" -B scripts/development_gate_entry_inventory.py --check
-"$AUTOTQFT_PYTHON" -B scripts/validation_gate_policy.py --check
 ```
 
 Ordinary development gate:
@@ -264,9 +262,10 @@ Ordinary development gate:
 ```
 
 Only G0/G1 is automatic. G2--G6 requires an explicit proposition, assurance,
-archive, milestone, or release scope. The applicability and exact entry
-inventories are routing/binding controls, not semantic authority to omit a
-dependency. Never hard-code their current entry counts in prose.
+archive, milestone, or release scope. The shell gate owns its executable
+sequence; [governance](docs/REPOSITORY_GOVERNANCE.md#gate-applicability-contract)
+owns layer selection. Review changed propositions and dependencies directly;
+do not duplicate the command list or pin literal test-wrapper source.
 
 A gate pass proves only its declared proposition. It does not mint a milestone,
 release, external-union result, writer state, or product authority.

@@ -450,8 +450,6 @@ prototype/trace_form_independent_test.py,claim-scoped
 prototype/verify_modular.py,claim-scoped
 scripts/check_environment.py,live-core
 scripts/check_environment_test.py,claim-scoped
-scripts/development_gate_entry_inventory.py,live-core
-scripts/development_gate_entry_inventory_test.py,claim-scoped
 scripts/dsh_allocation_controller.py,live-core
 scripts/dsh_allocation_controller_test.py,claim-scoped
 scripts/dsh_bundle_vitest.sh,claim-scoped
@@ -476,7 +474,5 @@ scripts/source_lifecycle_inventory.py,live-core
 scripts/source_lifecycle_inventory_test.py,claim-scoped
 scripts/task_ledger.py,live-core
 scripts/test_privacy_scan.sh,claim-scoped
-scripts/validation_gate_policy.py,live-core
-scripts/validation_gate_policy_test.py,claim-scoped
 scripts/watch_operational_progress.py,live-core
 scripts/watch_operational_progress_test.py,claim-scoped

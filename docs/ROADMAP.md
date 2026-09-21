@@ -165,7 +165,7 @@ not material whole-repository closure and does not justify more launcher tuning.
 | Order | Complete work unit | Required result |
 | --- | --- | --- |
 | Closed boundaries; preserve | The canonical scalar-completion worker, covered-family quotient and exact-verification worker pass their complete scientific comparisons, actual consumers, original reads and G0/G1. | Preserve these qualified boundaries, not another transport-polishing queue. Their modest cuts do not close whole P1-R. Do not repeat closed model or R4 studies. |
-| Shared-rule decision pending | Proposed retirement of duplicate gate inventory/applicability frameworks awaits the existing human rule-evolution decision; do not implement it yet. | Preserve every actual scientific test, native push gate, source lifecycle and proposition-scoped validation. Read-only command comparison removes only four metadata self-check invocations. This pending decision does not prevent disjoint theory work or justify deleting unique matrix/refinement/source mathematics. |
+| Approved and closed; preserve | The duplicate gate inventory/applicability frameworks are retired with human approval. The actual scientific tests, native push gate, source lifecycle and proposition-scoped validation remain. | Command preservation and complete shell/native failure-path controls pass; no mathematical source changes or fresh full scientific-gate claim. Return to scientific consumers and whole-owner contraction, not another metadata framework. |
 | Reviewed; retain | Cyclic-near-group exactification, invariant-target/artifact and Cuntz construction remain active mathematical capabilities for complete cyclic and noncyclic N/F consumers. The 9,579 native core/driver/test lines are not an obsolete execution chain. | Preserve the used mathematics, independent checks, original evidence and unresolved Z17 backlog. No automatic restart, deletion-by-size or unqualified theorem-based omission. Move to another responsibility rather than repeatedly reviewing this same retained chain. |
 | Closed; preserve | The shared matrix-presentation test-input owner at `ef3e0a25` passes actual hexagon, metric, coordinate-reader, persisted-C7 and G0/G1 consumers. Eight complete before/after presentations agree. | All five duplicate producers are retired; every scientific/adverse assertion and independent checker remains. The 397-line cut with one added support file is limited contraction, not whole-repository completion. |
 | Closed mathematical unit; preserve | Matrix C5 at `b5835b88` uses direct supported-channel contractions for both orientations; the six dense channel maps and duplicate orientation code are gone. Ten complete presentations, 852 adverse controls and 1,488 residuals agree. Actual R receiving, persisted C7, progress and G0/G1 pass; compute/observer and storage closeout are complete. | Keep the justified scalar specialization, all multiplicity indices, checked unit/dimension premises, invertibility/duality and independent C6/C7. Complete-path cost is effectively unchanged, not a search speedup. The 73-line cut is limited; do not turn it into a new kernel-tuning queue. |
@@ -193,7 +193,7 @@ mathematical-method question. Do not repeat the same known-family size test as
 a discovery/model comparison.
 Do not manufacture another small exposed model
 calibration or let a fixed-menu scalar profile stand in for this goal.
-The latest qualified physical gap is still 181 files /101,182 lines: preserving unique
+The current physical gap is still 177 files /99,615 lines: preserving unique
 mathematics is mandatory, and successive small fixture/protocol cuts are not a
 whole-repository completion strategy. Review complete owners and coordinate
 other-owner contraction while scientific work proceeds. Planning alone closes
@@ -226,8 +226,10 @@ The inert free-exploration program quarantine is retired. Generated research
 uses the existing confined method-development loop; no second draft store or
 tool-installation path remains. Actual Python/DSH consumers, original proof
 reads and G0/G1 are qualified. Preserve that closed boundary: its two-file /
-119-line cut is not a material whole-repository closeout strategy. The pending
-shared-rule retirement decision and newer downstream receiving remain open.
+119-line cut is not a material whole-repository closeout strategy. The subsequent
+approved gate-mirror retirement is also closed at its focused engineering
+scope. Newer downstream receiving remains open; neither retirement replaces
+the substantive matrix/research and whole-owner obligations.
 
 For the P1-A comparison, a complete witness may be an explicit exact table or
 a finite formula/program that expands every required N/F/R coordinate with no

@@ -10,13 +10,9 @@ scientific calculation and never stacks two identical gate executions.
 Scientific-milestone and production-activation propositions have their own
 stronger gates; a push pass grants neither.
 
-    scripts/validation_gate_policy.py  G0--G6 routing contract, no verdict
-    scripts/test_privacy_scan.sh          privacy-rule self-test
-    scripts/privacy_scan.sh incremental   content scan against the verified frontier
-    prototype/db_schema_test.py           contract schema gate
-    prototype/jl/development_push_scientific_kernel.jl  exact Julia kernel aggregate
-    prototype/negative_test.py            80-case axiom-perturbation rejection
-    prototype/metamorphic_test.py         18-invariant relabel/gauge/conjugate sweep
+The executable suite is owned by scripts/prepush_suites.sh; validation-layer
+selection is reviewed under docs/REPOSITORY_GOVERNANCE.md. This adapter neither
+duplicates that command list nor selects scientific tests.
 
 Any missing native hook blocks the push before Git starts.  Once delegated,
 output streams from Git's native hook so a long exact calculation remains

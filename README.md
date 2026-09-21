@@ -192,8 +192,6 @@ Useful structural checks are:
 
 ```sh
 python3 scripts/source_lifecycle_inventory.py --check
-python3 scripts/development_gate_entry_inventory.py --check
-python3 scripts/validation_gate_policy.py --check
 ```
 
 Long tests and real searches run from frozen safe copies, preferably in a

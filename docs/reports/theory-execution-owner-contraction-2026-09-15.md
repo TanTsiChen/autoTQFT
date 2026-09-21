@@ -9469,3 +9469,49 @@ Self-review: **two files /119 executable lines removed**, yielding
 new mathematics or whole P1-A/P1-R completion. Both physical ceilings remain
 far unmet, all 33 open tasks remain, and formal newer matrix/research receiving
 and the shared gate-metadata rule decision are still separate dependencies.
+
+## Retire duplicate push-gate mirrors — 2026-09-21
+
+The user approved this bounded shared-rule simplification over `b861c99c`.
+The two JSON inventory/applicability mirrors, their Python validators and
+exclusive self-tests are removed: six files, including four executable
+sources. The actual shell sequence, native Git hook and scientific test
+implementations remain. The existing hook test now injects a nonzero suite
+exit and requires the same failure from the hook, after exactly one execution.
+Current governance supersedes only the static-mirror implementation of
+ADR 0044; G0--G6 scientific layering and affected-proposition review remain.
+
+Focused qualification:
+
+- Original versus current command extraction: only the four metadata calls
+  are removed; every other command, order, working directory and interpreter
+  agrees. The native hook, Julia aggregate and all six separately selected
+  test sources are unchanged. No mathematical implementation/test changes.
+- The actual shell script, with temporary stub executables, succeeds once
+  with all 32 retained calls and stops at each of 32 injected failure
+  positions without reporting PASS. This tests control flow, not science.
+- Native-hook/delegation/failure controls, source lifecycle checks and their
+  adversarial tests, shell syntax and privacy self-test (20 cases) pass.
+  Incremental privacy review passes; this is not an all-ref history audit.
+
+No fresh full scientific G0/G1 run is claimed: mathematical inputs, commands
+and bodies are unchanged, and the preceding complete run remains qualified
+at the baseline. The retired metadata checks previously cost about 0.16 s;
+this is maintenance simplification, not a meaningful gate or category speedup.
+Future command omissions/reordering no longer have a second-list alarm and
+require review of the executable entrypoints and affected execution. No new
+selector, count lock or wrapper-source mirror replaces the retired machinery.
+
+The one-time audit script remains under `WORK/theory-push-gate.1TgNTCpz`;
+temporary test repositories self-clean. No new frozen checkout, environment,
+DB copy or worker was created. Original evidence is untouched; removed source
+is recoverable from Git. Refreshed remote `main` is still `909131bb`, already
+contained in local theory main, so no merge was needed. Recheck incoming main
+at complete work-unit boundaries without editing other sessions' worktrees.
+
+Self-review: net **four executable files /1,567 lines removed**, leaving
+**477 files /219,615 lines**, or **177 files /99,615 lines** above the agreed
+ceilings. All 33 open tasks remain. This unit resolves the explicitly approved
+engineering question, not high-multiplicity research, formal newer matrix/
+method receiving or whole P1-A/P1-R closeout. Return to those scientific
+consumers and material whole-owner contraction, not another metadata project.

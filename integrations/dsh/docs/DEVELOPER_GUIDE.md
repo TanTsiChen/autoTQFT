@@ -327,7 +327,8 @@ grant and full verification of every new output.
    plan entry to `e2e/dsh_e2e.py` with the operator's request and the
    expected outcome.
 5. Run `dshworker_test.py`, the evidence test, `./scripts/dsh_bundle_vitest.sh`,
-   the lifecycle and gate inventories, and one e2e program.
+   the source lifecycle check, and one e2e program. The ordinary push sequence
+   is owned directly by `scripts/prepush_suites.sh`, without a mirrored list.
 
 ## 5. Policy and budget
 
@@ -444,7 +445,7 @@ after the evidence owner's `reopen` accepted it; Boolean tokens in
 | allocation controller | `"$AUTOTQFT_PYTHON" -B scripts/dsh_allocation_controller_test.py` | G0 entry |
 | evidence owner family/route agreement | `"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test` (with `PYTHONPATH=prototype`) | G1 entry |
 | policy, tools, firewall class, budgets, allocation, drift, version pin, and the composition smoke (real CLI, bundle, worker, scripted model; drifted variant; disposal) | `./scripts/dsh_bundle_vitest.sh` with `.autotqft/env.local` sourced | G2 selector |
-| lifecycle, entry inventory, gate policy | `scripts/source_lifecycle_inventory.py --check` and the other two `--check` scripts | G0 |
+| source lifecycle and scientific ownership | `scripts/source_lifecycle_inventory.py --check` | G0 |
 | the whole surface with a real model | `e2e/dsh_e2e.py` | claim-scoped, outside the gate |
 
 The version pin test reads `.agents/skills/deepseek-harness/references/pin.json`

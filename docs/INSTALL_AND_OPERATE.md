@@ -738,12 +738,10 @@ braided profile. Identity does not repeat coherence verification, and its
 stored-envelope validator is not an independent invariant-value evaluator.
 The former Atlas-F wrapper/driver is not a supported entrypoint.
 
-Run repository structure and policy checks with:
+Run the repository source-ownership check with:
 
 ```sh
 "$AUTOTQFT_PYTHON" -B scripts/source_lifecycle_inventory.py --check
-"$AUTOTQFT_PYTHON" -B scripts/development_gate_entry_inventory.py --check
-"$AUTOTQFT_PYTHON" -B scripts/validation_gate_policy.py --check
 ```
 
 The ordinary pre-push gate includes the existing based-ring SAT comparison.
@@ -1038,8 +1036,20 @@ Before invoking a flat `prototype/*.py` or non-live Julia driver:
 3. freeze exact inputs, output root, commit/tree, runtime, and expected terminal
    artifact;
 4. distinguish a control from a real scientific observation; and
-5. choose the applicable validation level from
-   `scripts/validation_gate_policy.py`.
+5. choose the applicable validation level under the
+   [governance contract](REPOSITORY_GOVERNANCE.md#gate-applicability-contract),
+   including the changed proposition's known dependencies.
+
+Claim-selected checks remain directly executable; they do not need another
+machine-readable selector. From `prototype/`, use the configured Python for
+the applicable test: `db_schema_test.py` for data contracts,
+`trace_form_independent_test.py` for independent trace-form qualification,
+`negative_test.py` for axiom perturbations, `metamorphic_test.py` for
+relabel/gauge/conjugation controls, and `rung0_differential.py` for the
+Python/Julia based-ring differential. DSH changes use
+`./scripts/dsh_bundle_vitest.sh` from the repository root. These examples are
+not an exhaustive dependency list or an instruction to run them all on every
+push; the selected claim determines the complete affected checks.
 
 Do not infer a current command from a historical README paragraph. Git and
 dated reports preserve old execution recipes; they are not necessarily

@@ -463,53 +463,63 @@ class LocalExecution:
         job_id = request_id or "nexec-" + uuid.uuid4().hex
         if not re.fullmatch(r"nexec-[0-9a-f]{32}", job_id):
             raise ValueError("Invalid submission request identity.")
-        job = self.root / "jobs" / job_id
-        job.mkdir()
-        for directory in ("source", "input", "work", "logs", "controls", "tmp", "observations"):
-            (job / directory).mkdir()
-        files = {"source/driver.py": Path(__file__).read_bytes()}
-        source_root = Path(source_root)
-        for name in source_paths:
-            _relative(name)
-            if name == "driver.py":
-                raise ValueError("The frozen execution driver is reserved.")
-            source = source_root / name
-            _binding(source)
-            files["source/" + name] = source.read_bytes()
-        for name, raw in inputs.items():
-            _relative(name)
-            if not isinstance(raw, (bytes, Path)):
-                raise ValueError("Freeze exact input bytes or a retained private file before preparing execution.")
-            if isinstance(raw, Path) and (raw.is_symlink() or not raw.is_file() or raw.stat().st_nlink != 1):
-                raise ValueError("Retained inputs must be private regular files.")
-            files["input/" + name] = raw
-        for name, raw in files.items():
-            path = job / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with path.open("xb") as stream:
-                if isinstance(raw, Path):
-                    # Native state archives may be much larger than the
-                    # research worker. Freeze them with bounded I/O storage.
-                    with raw.open('rb') as source:
-                        shutil.copyfileobj(source, stream, length=2**20)
-                else:
-                    stream.write(raw)
-                stream.flush()
-                os.fsync(stream.fileno())
-            path.chmod(0o444)
-        request = {"job": job_id, "created_at": time.time(), "stages": stages,
-                   "threads": threads, "thread_selection": thread_selection,
-                   "memory_bytes": memory_bytes, "wall_seconds": wall_seconds,
-                   "memory_capacity_bytes": min(memory_capacity_bytes, self.config['memory_bytes']),
-                   "estimate_policy": "requirements_only",
-                   "review_after_seconds": review_after_seconds,
-                   "files": {name: _binding(job / name) for name in sorted(files)},
-                   "pool": _binding(self.root / "pool.json"), "runtime": _runtime()}
-        _write(job / "request.json", request)
-        (job / "request.json").chmod(0o444)
-        _write(job / "state.json", {"state": "PREPARED", "observed_at": time.time(),
-                                    "completed_stages": 0, "total_stages": len(stages)})
-        return {"job": job_id, "request": _binding(job / "request.json")}
+        destination = self.root / "jobs" / job_id
+        if destination.exists():
+            raise FileExistsError(destination)
+        # Publish only a complete prepared request. An interrupted input/runtime
+        # preparation must not occupy the deterministic request identifier.
+        with tempfile.TemporaryDirectory(prefix=".prepare-", dir=self.root) as temporary:
+            job = Path(temporary) / job_id
+            job.mkdir()
+            for directory in ("source", "input", "work", "logs", "controls", "tmp", "observations"):
+                (job / directory).mkdir()
+            files = {"source/driver.py": Path(__file__).read_bytes()}
+            source_root = Path(source_root)
+            for name in source_paths:
+                _relative(name)
+                if name == "driver.py":
+                    raise ValueError("The frozen execution driver is reserved.")
+                source = source_root / name
+                _binding(source)
+                files["source/" + name] = source.read_bytes()
+            for name, raw in inputs.items():
+                _relative(name)
+                if not isinstance(raw, (bytes, Path)):
+                    raise ValueError("Freeze exact input bytes or a retained private file before preparing execution.")
+                if isinstance(raw, Path) and (raw.is_symlink() or not raw.is_file() or raw.stat().st_nlink != 1):
+                    raise ValueError("Retained inputs must be private regular files.")
+                files["input/" + name] = raw
+            for name, raw in files.items():
+                path = job / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with path.open("xb") as stream:
+                    if isinstance(raw, Path):
+                        # Native state archives may be much larger than the
+                        # research worker. Freeze them with bounded I/O storage.
+                        with raw.open('rb') as source:
+                            shutil.copyfileobj(source, stream, length=2**20)
+                    else:
+                        stream.write(raw)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                path.chmod(0o444)
+            request = {"job": job_id, "created_at": time.time(), "stages": stages,
+                       "threads": threads, "thread_selection": thread_selection,
+                       "memory_bytes": memory_bytes, "wall_seconds": wall_seconds,
+                       "memory_capacity_bytes": min(memory_capacity_bytes, self.config['memory_bytes']),
+                       "estimate_policy": "requirements_only",
+                       "review_after_seconds": review_after_seconds,
+                       "files": {name: _binding(job / name) for name in sorted(files)},
+                       "pool": _binding(self.root / "pool.json"), "runtime": _runtime()}
+            _write(job / "request.json", request)
+            (job / "request.json").chmod(0o444)
+            _write(job / "state.json", {"state": "PREPARED", "observed_at": time.time(),
+                                        "completed_stages": 0, "total_stages": len(stages)})
+            with _lock(self.root / "admission.lock"):
+                if destination.exists():
+                    raise FileExistsError(destination)
+                job.rename(destination)
+        return {"job": job_id, "request": _binding(destination / "request.json")}
 
     def _frozen(self, job, *, environment=True):
         request = _read(job / "request.json")

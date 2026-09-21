@@ -412,21 +412,25 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
             self.assertEqual(reopened.summary(), result.summary())
             self.assertEqual(original, {p.name: p.read_bytes() for p in root.iterdir()})
 
-    def test_iteration_and_workspace_exhaustion_never_accept_shorter_native_frames(self):
+    def test_iteration_exhaustion_never_accepts_shorter_native_frames(self):
         result = low.solve_iterative(tiny_document(), initial_count=4, max_count=4,
             memory_bytes=MEMORY, solver="default", max_iterations=1)
         self.assertEqual(result.window["status"], "unresolved")
         self.assertEqual(result.states.shape, (256, 0))
         self.assertEqual([a["requested_count"] for a in result.attempts], [4, 4])
         self.assertTrue(all(a["native"]["status"] != "returned" for a in result.attempts))
+
+    def test_memory_prior_does_not_veto_an_ordinary_native_solve(self):
         operator = low.compile_hamiltonian(tiny_document(), memory_bytes=MEMORY)
-        budget = low.iterative_storage_estimate(operator.model, 4, working_count=4,
+        prior = low.iterative_storage_estimate(operator.model, 4, working_count=4,
             max_iterations=800, dtype=operator.dtype,
             local_matrix_bytes=operator.local_matrix_bytes)['estimated_peak_bytes']-1
-        with patch.object(slepc_solver, "solve", side_effect=AssertionError("unallocated workspace")):
-            with self.assertRaises(dense.ReferenceUnavailable):
-                low.solve_iterative(tiny_document(), initial_count=4, max_count=4,
-                    memory_bytes=budget, solver="default")
+        result = low.solve_iterative(tiny_document(), initial_count=4, max_count=4,
+            memory_bytes=prior, solver="default")
+        reference = dense.solve(tiny_document(), max_dimension=256, tolerance=1e-9)
+        self.assertEqual(result.states.shape, (256, 4))
+        np.testing.assert_allclose(result.energies, reference.energies[:4], atol=1e-9)
+        self.assertEqual(result.window['status'], 'unresolved')
 
     def test_nested_prefix_can_recover_but_consistent_bias_stays_unresolved(self):
         doc = tiny_document()

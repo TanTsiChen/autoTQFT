@@ -2582,6 +2582,26 @@ def _measurement_request(params, known, read, *, historical=False):
     return resolved, mes
 
 
+def measurement_dependencies(params, ledger, read, *, history=None):
+    """Bind the selected MES/sector evidence through the ordinary source resolver.
+
+    A resource name is not its scientific identity. Capture the original
+    bindings actually read, including a MES basis's underlying sector snapshot;
+    unrelated catalogue additions do not change the calculation.
+    """
+    known = evidence_sources(ledger, history)
+    known.update({r['resource']: r for r in ledger.get('measurements', [])})
+    dependencies = {}
+    def bound_read(ref):
+        value = read(ref)
+        dependencies[ref['resource']] = {k: ref[k] for k in ('resource', 'sha256', 'byte_count')}
+        return value
+    resolved, _ = _measurement_request(params, known, bound_read)
+    if 'sector_analysis' in resolved:
+        _sector_comparison_source(resolved['sector_analysis'], known, bound_read)
+    return [dependencies[name] for name in sorted(dependencies)]
+
+
 def _mes_overlap(params, request, session, mes):
     """Interferometry of saved small matrices; no state load or contraction."""
     from autotqft.realization import observables as obs, topological_observables as topo, mps_observables as native
@@ -3132,10 +3152,18 @@ def _sector_comparison_source(resource, known, read):
     comparison = read(ref)
     request = deepcopy(comparison['request'])
     request['plans'] = [experiment_reference(ref['resource'], {'resource': p})['resource'] for p in request['plans']]
-    document, charges, entries, sources, spectra, _ = _sector_inputs(request, known, read)
     expected = [experiment_reference(ref['resource'], r) for r in comparison['sources']]
-    if sources != expected:
-        raise ValueError('The comparison changed its original sector sources.')
+    if any(known.get(r['resource']) != r for r in expected):
+        raise ValueError('The comparison lost an original sector source.')
+    # An earlier comparison remains a snapshot, including then-pending runs.
+    # Later spectra belong to a new comparison, never to this saved result.
+    snapshot = {r['resource']: r for r in expected}
+    document, charges, entries, sources, spectra, _ = _sector_inputs(request, snapshot, read)
+    expected_spectra = [{**row, 'plan': experiment_reference(ref['resource'], {'resource': row['plan']})['resource'],
+        **{k: experiment_reference(ref['resource'], row[k]) if row[k] else None
+           for k in ('source_run', 'summary', 'spectral_evidence_reference')}} for row in comparison['source_spectra']]
+    if sources != expected or spectra != expected_spectra:
+        raise ValueError('Sector comparison dropped or changed an original experiment or spectral source.')
     return ref, comparison, document, entries, spectra
 
 
@@ -3275,9 +3303,7 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
             if field == 'sector_analyses':
                 if not jsonschema.Draft202012Validator(compare_sectors.retained_parameters).is_valid(result['request']):
                     raise ValueError('Sector comparison changed its declared request.')
-                _, _, _, expected, spectra, _ = _sector_inputs(result['request'], known, read)
-                if sources != expected or result.get('source_spectra') != spectra:
-                    raise ValueError('Sector comparison dropped or changed an original experiment or spectral source.')
+                _sector_comparison_source(ref['resource'], known, read)
             if field == 'size_analyses' and 'samples' in result['request']:
                 if not jsonschema.Draft202012Validator(compare_measurements.retained_parameters).is_valid(result['request']):
                     raise ValueError('Retained measurement comparison changed its declared selection.')
@@ -3423,7 +3449,7 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                     request['plans'] = [experiment_reference(reference['resource'], {'resource': p})['resource'] for p in request['plans']]
                     if result['request'].get('plan') and result['request']['plan'] not in request['plans']:
                         raise ValueError('The union measurement anchor is not a compared sector.')
-                    _, _, entries, _, spectra, _ = _sector_inputs(request, known, read)
+                    _, _, _, entries, spectra = _sector_comparison_source(reference['resource'], known, read)
                     qs = mes[3]['qs'] if mes is not None else result['request']['qs']
                     levels = deepcopy(comparison['result']['levels'][:max(qs)])
                     for level in levels:

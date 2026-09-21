@@ -91,6 +91,290 @@ class JobsTest(unittest.TestCase):
         worker.checkpoint()
         return reopen_numerical(worker.run_root, worker.numerical_session.document)
 
+    def checkpoint_call(self, worker, verb, **params):
+        try:
+            return worker.dispatch('numerical-study.' + verb, params)
+        finally:
+            # The actual server retains failed requests as well as successes.
+            worker.checkpoint()
+
+    def solved_checkpoint(self):
+        task, receipt, job = self.prepare(memory=512*MIB)
+        worker = self.worker('base', task, receipt)
+        self.checkpoint_call(worker, 'submit', experiment_id='p0001')
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        self.checkpoint_call(worker, 'collect', experiment_id='p0001')
+        return task, receipt, worker
+
+    def branch(self, name, task, receipt, base):
+        return Worker(self.root/name, 'numerical-study', numerical_task=task,
+                      numerical_execution=receipt, numerical_context=base.run_root)
+
+    def launch_measurement(self, worker, request):
+        submitted = self.checkpoint_call(worker, 'submit', measurement=request)
+        self.job_ids.append(submitted['job'])
+        terminal = self.done(submitted['job'])
+        self.assertEqual(terminal['last_observation']['state'], 'SUCCEEDED', terminal['log_tail'])
+        return submitted
+
+    def measured(self, worker, ref):
+        return json.loads(worker.numerical_session.resources[ref['resource']])
+
+    def assert_reopen(self, worker):
+        return reopen_numerical(worker.run_root, worker.numerical_session.document, stage='research')
+
+    def check_changed_mes(self, *, native):
+        import numpy as np
+        from autotqft.realization import observables as obs
+        if native:
+            from autotqft.realization.mps_test import document, OPTIONS, add
+            doc = document('spin_half', shape=[2, 2])
+            doc['terms'], doc['domains'] = [], {}
+            for i in range(4):
+                add(doc, -1, [('z', i), ('z', (i+1) % 4)])
+            self.source.write_bytes(numerical.encoded(doc))
+            task, receipt = self.root/'mps-task', self.root/'mps-execution.json'
+            numerical.prepare_task(self.source, task, {**POLICY, 'max_cells': 4})
+            jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
+            base = self.worker('base', task, receipt)
+            ids = []
+            for seed in (0, 2):
+                key = self.checkpoint_call(base, 'create_experiment', method='dmrg', mps_options=OPTIONS, seed=seed)['experiment_id']
+                self.assertEqual(self.checkpoint_call(base, 'run', experiment_id=key)['status'], 'computed')
+                ids.append(key)
+            mes_request = {'kind': 'mes', 'candidate_experiment_ids': ids, 'regions': [[0, 2]],
+                'boundary_cycle': [1, 0], 'mes_options': {'starts': 8, 'seed': 3},
+                'reason': 'Native basis identity control; no phase inference.'}
+            changed = {**mes_request, 'mes_options': {'starts': 8, 'seed': 4}}
+        else:
+            task, receipt, base = self.solved_checkpoint()
+            mes_request = {'experiment_id': 'p0001', 'kind': 'mes', 'qs': [2], 'regions': [[0]],
+                'boundary_cycle': [1, 0], 'mes_options': {'starts': 2, 'seed': 7},
+                'state_coefficients': obs.matrix_record(np.eye(2)[:, [0]]),
+                'reason': 'One selected pure state in a degenerate finite frame.'}
+            changed = {**mes_request, 'state_coefficients': obs.matrix_record(np.eye(2)[:, [1]])}
+        a = self.branch('a', task, receipt, base)
+        ra = self.checkpoint_call(a, 'measure', **mes_request)
+        request = {'kind': 'mapping_class',
+            'mes_bases': [{'measurement': ra['resource'], 'basis_index': 0, 'column_order': [0, 1] if native else [0]}],
+            'action': [{'factor_indices': [0], 'matrix': obs.matrix_record(np.diag([1., -1.]))}],
+            'mapping_class': 'internal unitary', 'cycle_action': [[1, 0], [0, 1]],
+            'framing': 'Explicit local action, not a modular identification.', 'reason': 'Use the selected original basis.'}
+        launched = self.launch_measurement(a, request)
+        original = numerical.file_binding(self.pool.root/'jobs'/launched['job']/'result.json')
+        same = self.branch('same', task, receipt, a)
+        self.assertEqual(self.checkpoint_call(same, 'submit', measurement=request)['job'], launched['job'])
+        kept = self.checkpoint_call(same, 'collect', job=launched['job'])
+        self.assertEqual(kept['status'], 'computed')
+        self.assert_reopen(same)
+        b = self.branch('b', task, receipt, base)
+        rb = self.checkpoint_call(b, 'measure', **changed)
+        self.assertEqual(ra['resource'], rb['resource'])
+        self.assertNotEqual(ra['sha256'], rb['sha256'])
+        direct = self.checkpoint_call(b, 'measure', **request)
+        expected = obs.matrix_from_record(self.measured(b, direct)['result']['matrix'])
+        old = obs.matrix_from_record(self.measured(same, kept['measurement'])['result']['matrix'])
+        self.assertGreater(float(np.linalg.norm(expected-old)), 1.)
+        # An explicit old job ID also cannot deliver the wrong basis.
+        with self.assertRaises(WorkerRefused):
+            self.checkpoint_call(b, 'collect', job=launched['job'])
+        self.assert_reopen(b)
+        fresh = self.launch_measurement(b, request)
+        self.assertNotEqual(fresh['job'], launched['job'])
+        collected = self.checkpoint_call(b, 'collect', job=fresh['job'])
+        value = self.measured(b, collected['measurement'])
+        np.testing.assert_allclose(obs.matrix_from_record(value['result']['matrix']), expected, atol=1e-9)
+        self.assertEqual(value['source_measurements'][0]['sha256'], rb['sha256'])
+        self.assert_reopen(b)
+        missing = self.branch('missing', task, receipt, base)
+        with self.assertRaises(WorkerRefused):
+            self.checkpoint_call(missing, 'collect', job=launched['job'])
+        self.assertFalse(missing.numerical_session.ledger.get('measurements'))
+        self.assert_reopen(missing)
+        self.assertEqual(numerical.file_binding(self.pool.root/'jobs'/launched['job']/'result.json'), original)
+
+    def test_changed_ed_mes_cannot_reuse_or_collect_another_basis(self):
+        self.check_changed_mes(native=False)
+
+    def test_changed_native_mps_mes_cannot_reuse_or_collect_another_basis(self):
+        self.check_changed_mes(native=True)
+
+    def test_sector_progress_preserves_original_comparison_and_measurement(self):
+        from autotqft.realization.conserved_sectors_test import model_for
+        document, charges = model_for('spinless_fermion')
+        self.source.write_bytes(numerical.encoded(document))
+        task = self.root/'sector-task'
+        numerical.prepare_task(self.source, task, {**POLICY, 'max_cells': 3, 'max_dimension': 8})
+        worker = self.worker('sector-progress', task)
+        ids = [self.checkpoint_call(worker, 'create_experiment', sector={'charges': charges, 'label': [i]})['experiment_id']
+               for i in (1, 2)]
+        self.checkpoint_call(worker, 'run', experiment_id=ids[0])
+        old = self.checkpoint_call(worker, 'compare_sectors', experiment_ids=ids, qs=[1, 2],
+            reason='One sector is still pending.')
+        request = {'sector_analysis': old['resource'], 'kind': 'entanglement', 'qs': [1],
+                   'regions': [[0]], 'reason': 'Keep the actual incomplete evidence.'}
+        before = self.checkpoint_call(worker, 'measure', **request)
+        original = worker.numerical_session.resources[old['resource']]
+        self.assert_reopen(worker)
+        self.checkpoint_call(worker, 'run', experiment_id=ids[1])
+        self.assert_reopen(worker)
+        after = self.checkpoint_call(worker, 'measure', **request)
+        for field in ('request', 'result', 'source_sector_analysis', 'source_sectors', 'sector_levels', 'sector_prefix_evidence'):
+            self.assertEqual(self.measured(worker, before)[field], self.measured(worker, after)[field])
+        new = self.checkpoint_call(worker, 'compare_sectors', experiment_ids=ids, qs=[1, 2],
+            reason='New spectra create a separate comparison.')
+        self.assertNotEqual(self.measured(worker, old)['sources'], self.measured(worker, new)['sources'])
+        self.assertEqual(worker.numerical_session.resources[old['resource']], original)
+        completed = self.finish(worker)
+        physical = worker.numerical_session.document
+        numerical.validate_history(blind_history(completed, physical), physical)
+
+    def test_changed_sector_snapshot_cannot_reuse_stronger_coverage(self):
+        task, receipt = self.root/'union-task', self.root/'union-execution.json'
+        numerical.prepare_task(self.source, task, POLICY)
+        jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
+        base = self.worker('union-base', task, receipt)
+        ids = []
+        for momentum in (0, 1):
+            key = self.checkpoint_call(base, 'create_experiment', shape=[2, 1], sector={
+                'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*4}], 'label': [1],
+                'translation': {'axes': [0], 'momenta': [momentum]}})['experiment_id']
+            self.checkpoint_call(base, 'run', experiment_id=key)
+            ids.append(key)
+        a = self.branch('union-a', task, receipt, base)
+        ra = self.checkpoint_call(a, 'compare_sectors', experiment_ids=ids, charge_label=[1], qs=[1], reason='Declared momentum domain.')
+        first = self.measured(a, ra)['result']['levels'][0]['source']
+        request = {'sector_analysis': ra['resource'], 'kind': 'entanglement', 'qs': [1],
+                   'regions': [[0]], 'reason': 'Preserve original coverage.'}
+        launched = self.launch_measurement(a, request)
+        b = self.branch('union-b', task, receipt, base)
+        rb = self.checkpoint_call(b, 'compare_sectors', experiment_ids=[first], charge_label=[1], qs=[1], reason='Declared momentum domain.')
+        self.assertEqual(ra['resource'], rb['resource'])
+        self.assertNotEqual(ra['sha256'], rb['sha256'])
+        with self.assertRaises(WorkerRefused):
+            self.checkpoint_call(b, 'collect', job=launched['job'])
+        direct = self.checkpoint_call(b, 'measure', **request)
+        fresh = self.launch_measurement(b, request)
+        self.assertNotEqual(fresh['job'], launched['job'])
+        imported = self.checkpoint_call(b, 'collect', job=fresh['job'])
+        value = self.measured(b, imported['measurement'])
+        self.assertEqual(value['source_sector_analysis']['sha256'], rb['sha256'])
+        self.assertEqual(value['sector_prefix_evidence'], self.measured(b, direct)['sector_prefix_evidence'])
+        self.assertFalse(value['sector_prefix_evidence'][0]['lowest_indices_checked'])
+        self.assert_reopen(b)
+
+    def test_collection_read_failure_remains_pending_and_reconnects(self):
+        task, receipt, job = self.prepare(memory=512*MIB)
+        worker = self.worker('collect-failure', task, receipt)
+        self.checkpoint_call(worker, 'submit', experiment_id='p0001')
+        self.done(job)
+        with patch('autotqft.realization.study_handoff.reopen_numerical', side_effect=OSError('transient read failure')):
+            with self.assertRaises(WorkerRefused):
+                self.checkpoint_call(worker, 'collect', experiment_id='p0001')
+        self.assertIsNone(worker.numerical_session.ledger['jobs']['p0001']['collection'])
+        self.assertFalse(worker.numerical_session.jobs['p0001'].collected)
+        self.assert_reopen(worker)
+        continued = self.branch('continued', task, receipt, worker)
+        self.assertEqual(self.checkpoint_call(continued, 'collect', experiment_id='p0001')['status'], 'computed')
+        self.assertEqual(len(self.finish(continued)['runs']), 1)
+        self.assertEqual([p.name for p in (self.pool.root/'jobs').iterdir()], [job])
+
+    def test_collection_write_failures_roll_back_and_retry_original_outputs(self):
+        task, receipt, worker = self.solved_checkpoint()
+        request = {'experiment_id': 'p0001', 'kind': 'entanglement', 'qs': [2], 'regions': [[0]],
+                   'reason': 'Retry original completed measurement after an output write failure.'}
+        launched = self.launch_measurement(worker, request)
+        session = worker.numerical_session
+        original = numerical.file_binding(self.pool.root/'jobs'/launched['job']/'result.json')
+        for prefix in ('measurements/', 'jobs/'):
+            with self.subTest(failed_write=prefix):
+                store = session.store
+                def failing(key, raw):
+                    result = store(key, raw)
+                    if key.startswith(prefix):
+                        raise OSError('transient failure after writing the file')
+                    return result
+                with patch.object(session, 'store', side_effect=failing), self.assertRaises(WorkerRefused):
+                    self.checkpoint_call(worker, 'collect', job=launched['job'])
+                self.assertIsNone(session.ledger['jobs'][launched['job']]['collection'])
+                self.assertFalse(session.ledger.get('measurements'))
+                self.assert_reopen(worker)
+        continued = self.branch('write-retry', task, receipt, worker)
+        self.assertEqual(self.checkpoint_call(continued, 'collect', job=launched['job'])['status'], 'computed')
+        self.assertEqual(len(self.finish(continued)['measurements']), 1)
+        self.assertEqual(numerical.file_binding(self.pool.root/'jobs'/launched['job']/'result.json'), original)
+
+    def test_solve_and_cancelled_collection_writes_remain_retryable(self):
+        for succeeded in (True, False):
+            with self.subTest(succeeded=succeeded):
+                name = 'solved' if succeeded else 'cancelled'
+                task, receipt, job = self.prepare(name=name, memory=512*MIB)
+                worker = self.worker(name+'-collect', task, receipt)
+                if succeeded:
+                    self.checkpoint_call(worker, 'submit', experiment_id='p0001')
+                    self.done(job)
+                else:
+                    view = self.pool.inspect(job)
+                    self.pool.control(job, control_id='c'*32, action='cancel',
+                        expected_request=view['request'], observed_at=view['last_observation']['observed_at'])
+                session = worker.numerical_session
+                store = session.store
+                def failing(key, raw):
+                    value = store(key, raw)
+                    if key.startswith('jobs/'):
+                        raise OSError('provenance write failed after bytes reached disk')
+                    return value
+                with patch.object(session, 'store', side_effect=failing), self.assertRaises(WorkerRefused):
+                    self.checkpoint_call(worker, 'collect', experiment_id='p0001')
+                self.assertIsNone(session.ledger['jobs']['p0001']['collection'])
+                self.assertFalse(session.ledger['runs'])
+                self.assert_reopen(worker)
+                continued = self.branch(name+'-retry', task, receipt, worker)
+                outcome = self.checkpoint_call(continued, 'collect', experiment_id='p0001')
+                self.assertEqual(outcome['status'], 'computed' if succeeded else 'unavailable')
+                self.assertEqual(len(self.finish(continued)['runs']), 1)
+
+    def test_preparation_failure_does_not_occupy_request_identity(self):
+        task, receipt = self.root/'task', self.root/'execution.json'
+        numerical.prepare_task(self.source, task, POLICY)
+        jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
+        worker = self.worker('prepare-failure', task, receipt)
+        self.checkpoint_call(worker, 'create_experiment', shape=[1, 1])
+        before = receipt.read_bytes()
+        with patch.object(execution, '_runtime', side_effect=OSError('unavailable runtime descriptor')):
+            with self.assertRaises(WorkerRefused):
+                self.checkpoint_call(worker, 'submit', experiment_id='p0001')
+        self.assertEqual(before, receipt.read_bytes())
+        self.assertEqual(list((self.pool.root/'jobs').iterdir()), [])
+        self.assertEqual(list(self.pool.root.glob('.prepare-*')), [])
+        self.assert_reopen(worker)
+        continued = self.branch('prepare-retry', task, receipt, worker)
+        job = self.checkpoint_call(continued, 'submit', experiment_id='p0001')['job']
+        self.job_ids.append(job)
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual(self.checkpoint_call(continued, 'collect', experiment_id='p0001')['status'], 'computed')
+        self.finish(continued)
+
+    def test_prepared_measurement_retry_ignores_unrelated_new_observations(self):
+        task, receipt, worker = self.solved_checkpoint()
+        request = {'experiment_id': 'p0001', 'kind': 'entanglement', 'qs': [2], 'regions': [[0]],
+                   'reason': 'One selected physical contraction.'}
+        with patch.object(jobs, 'StudyJob', side_effect=OSError('lost acceptance acknowledgement')):
+            with self.assertRaises(WorkerRefused):
+                self.checkpoint_call(worker, 'submit', measurement=request)
+        prepared = next(p for p in (self.pool.root/'jobs').iterdir()
+                        if p.name != worker.numerical_session.jobs['p0001'].job)
+        frozen = numerical.file_binding(prepared/'input/measurement.json')
+        self.checkpoint_call(worker, 'measure', experiment_id='p0001', kind='entanglement', qs=[1],
+            regions=[[1]], reason='Unrelated observation before retrying the original job.')
+        launched = self.launch_measurement(worker, request)
+        self.assertEqual(launched['job'], prepared.name)
+        self.assertEqual(numerical.file_binding(prepared/'input/measurement.json'), frozen)
+        imported = self.checkpoint_call(worker, 'collect', job=launched['job'])
+        direct = self.checkpoint_call(worker, 'measure', **request)
+        self.assertEqual(self.measured(worker, imported['measurement'])['result'], self.measured(worker, direct)['result'])
+        self.assertEqual(len(self.finish(worker)['measurements']), 3)
+
     def test_restore_unfinished_research_with_pending_and_collected_jobs(self):
         import hashlib
         task, receipt, job = self.prepare()

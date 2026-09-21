@@ -959,11 +959,24 @@ completed work at their recorded scopes. New correctness defects take P0
 precedence when reproduced; there is no new mandatory solver or all-size
 benchmark campaign after this merge.
 
-The post-PR53 numerical P1 sequence is **locally complete and qualified on
-main `909131bb`** through `ab5478de`, `cbb8d088` and `ac210df7`. Its original
+The post-PR53 numerical P1 sequence has **recorded local qualification on
+main `909131bb`** through `ab5478de`, `cbb8d088` and `ac210df7`. The subsequent
+[PR58 lifecycle corrections](reports/numerical-lifecycle-audit-2026-09-21.md#correction-and-qualification)
+are locally qualified: selected MES/sector identity, original sector snapshots,
+retryable preparation/collection and the actual agent reminder consumer are
+covered. The stale estimate-refusal test is replaced by a real native solve
+against full diagonalization. These repair obligations are complete.
+
+The remaining order is publication of the corrected PR head, independent
+full-chain receiving on that head, then demand-driven numerical P2 work below.
+Do not reopen a mandatory all-size or all-model campaign, add an orchestration
+framework, or turn memory estimates into scientific limits for publication.
+
+The earlier delivery's original
 [capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and
 [current-main receiving](reports/numerical-p1-main-receiving-2026-09-20.md)
-retain distinct producing-source scopes:
+retain distinct producing-source scopes; the following completed work remains
+separate from the lifecycle qualification:
 
 1. **P1-1 complete: retained-state measurement execution.** The existing C
    owner now handles selected expensive ED/native-MPS entanglement, TEE, MES

@@ -352,7 +352,7 @@ and conditional modular interpretation. It constructs no full ket and owns
 no DMRG candidate-discovery or phase-classification policy.
 The MPS trial comparison reports energy, state and measurement differences without
 ground-space certification. The method is independently callable. Complete
-resource planning, public plan/run/measure, retained-state history/refinement
+resource planning, public create_experiment/run/measure, retained-state history/refinement
 and C's prepared computation closure are connected and qualified. Actual
 C lifecycle and selected cost-aware ED/DMRG research choices have separate
 receiving evidence; method-side tests do not establish broader autonomous
@@ -371,7 +371,7 @@ selection's original binding, per-value limit and continuation. Unused space
 from short selections is available to longer selections within that allowance.
 Detached C includes this small utility in its declared numerical source
 closure, without importing lattice research inputs.
-`numerical_program.plan` owns individual instance/method choices and freezes
+`numerical_program.create_experiment` owns individual instance/method choices and freezes
 solver allocations. `run` executes that choice; `measure` reuses retained states
 on explicitly selected prefix counts and supports; `compare_sizes` freezes an
 explicit comparison and optional declared scaling assumptions. Failed attempts
@@ -472,7 +472,7 @@ scientific choices belong to the numerical agent, within its authorized research
 `numerical_jobs.preview` proposes a fresh numerical policy from caller ceilings
 and the local executor's numeric capacity/reservation observation. It performs
 no submission or task mutation and separates feasibility from temporary
-admission readiness. `numerical_program.plan` and `method_request` retain method-specific resource
+admission readiness. `numerical_program.create_experiment` and `method_request` retain method-specific resource
 estimates and method availability. Numerical-policy memory values are prior
 requirements, including dense preflight; they are not capacity or refusal thresholds.
 `dense_reference` and `low_energy` own their representation-specific estimates.

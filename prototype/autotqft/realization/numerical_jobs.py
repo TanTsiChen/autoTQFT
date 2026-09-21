@@ -189,14 +189,35 @@ def submit_experiment(session, key, allocation):
     return _submit(session, key, inputs, EXPERIMENT_STAGES, estimate, allocation)
 
 
+def measurement_identity(payload, inputs):
+    """Identify selected science in an existing frozen measurement catalogue."""
+    from autotqft.realization.numerical_program import binding, encoded, measurement_dependencies
+    history = json.loads(inputs['history.json']) if 'history.json' in inputs else None
+    def read(ref):
+        name = ref['resource']
+        if name.startswith('history/'):
+            _, study, resource = name.split('/', 2)
+            raw = history['studies'][int(study[1:])-1]['files'][resource].encode()
+        else:
+            raw = payload['resources'][name].encode()
+        if binding(raw) != {k: ref[k] for k in ('sha256', 'byte_count')}:
+            raise ValueError('A frozen measurement changed its selected evidence.')
+        return json.loads(raw)
+    identity = {k: payload[k] for k in ('request', 'sources')}
+    dependencies = measurement_dependencies(payload['request'], payload['ledger'], read, history=history)
+    if dependencies:
+        identity['dependencies'] = dependencies
+    return encoded(identity)
+
+
 def submit_measurement(session, params, allocation):
     """Submit a selected ordinary measurement, preserving its physical sources."""
-    from autotqft.realization.numerical_program import prepare_measurement, encoded
+    from autotqft.realization.numerical_program import prepare_measurement
     if session.executor is None:
         raise ValueError('Connect the existing execution pool before submitting a measurement.')
     preview, inputs = prepare_measurement(session, params)
     payload = json.loads(inputs['measurement.json'])
-    identity = encoded({'request': payload['request'], 'sources': payload['sources']})
+    identity = measurement_identity(payload, session.executor['inputs'])
     key = 'nexec-' + hashlib.sha256(session.executor['config']['session_id'].encode()+identity).hexdigest()[:32]
     if key in session.jobs:
         if set(allocation)-{'memory_bytes'}:
@@ -220,7 +241,8 @@ def _submit(session, key, inputs, stages, estimate, allocation):
                 same = job.experiment == json.loads(inputs['experiment.json'])
             else:
                 payload = json.loads(inputs['measurement.json'])
-                same = all(payload[name] == job.measurement[name] for name in ('request', 'sources'))
+                same = measurement_identity(payload, session.executor['inputs']) == measurement_identity(
+                    job.measurement, session.executor['inputs'])
             if not same:
                 raise ValueError('Another session bound this identifier to a different calculation.')
         else:
@@ -237,8 +259,17 @@ def _submit(session, key, inputs, stages, estimate, allocation):
                 prepared = pool.prepared(job_id, load_inputs=False)
                 from autotqft.realization.numerical_program import binding, file_binding
                 bindings = {name: file_binding(raw) if isinstance(raw, Path) else binding(raw) for name, raw in inputs.items()}
-                if {name.removeprefix('input/'): ref for name, ref in prepared['specification']['files'].items()
-                        if name.startswith('input/')} != bindings:
+                original = {name.removeprefix('input/'): ref for name, ref in prepared['specification']['files'].items()
+                            if name.startswith('input/')}
+                if stages == MEASUREMENT_STAGES:
+                    frozen = json.loads(prepared['inputs']['measurement.json'].read_bytes())
+                    if measurement_identity(frozen, session.executor['inputs']) != measurement_identity(
+                            json.loads(inputs['measurement.json']), session.executor['inputs']):
+                        raise ValueError('A previous preparation differs from this measurement.')
+                    # Recover the original prepared bytes, not today's incidental
+                    # catalogue. All task and physical archive bindings still match.
+                    bindings['measurement.json'] = original['measurement.json']
+                if original != bindings or prepared['specification']['stages'] != stages:
                     raise ValueError('A previous preparation differs from this calculation.')
                 identity = {'job': job_id, 'request': prepared['request']}
             else:
@@ -393,8 +424,47 @@ class StudyJob:
                                  expected_request=self.ledger["request"], observed_at=observed_at,
                                  review_after_seconds=review_after_seconds, review_notes=review_notes)
 
+    def _retain_collection(self, session, source, raw, texts, *, succeeded):
+        """Install one collection before publishing its ledger entry.
+
+        Only previously absent, owned destinations are touched. A write/copy
+        failure rolls them back, leaving the original C output and research
+        checkpoint available for the same collection retry.
+        """
+        target = session.root / 'executions' / self.key
+        paths = {name: session.root / name for name in texts}
+        if (target.exists() or target.is_symlink() or any(name in session.resources or p.exists() or p.is_symlink()
+                                                       for name, p in paths.items())):
+            raise ValueError('Collection destinations already contain unaccepted evidence.')
+        target.parent.mkdir(exist_ok=True)
+        installed = False
+        try:
+            with tempfile.TemporaryDirectory(prefix='.collect-', dir=target.parent) as temporary:
+                retained = Path(temporary) / 'collected'
+                shutil.copytree(source, retained if succeeded else retained / 'work')
+                (retained / 'execution-result.json').write_bytes(raw)
+                (retained / 'execution-request.json').write_bytes(self.request_bytes)
+                if self.measurement is not None:
+                    from autotqft.realization.numerical_program import encoded
+                    (retained / 'measurement-input.json').write_bytes(encoded(self.measurement))
+                retained.rename(target)
+                installed = True
+                for name, value in texts.items():
+                    session.store(name, value)
+        except BaseException:
+            # No ledger or scientific catalogue entry has been accepted.
+            # Remove even a partially written file owned by this attempt.
+            for name, path in paths.items():
+                session.resources.pop(name, None)
+                path.unlink(missing_ok=True)
+                if path.parent.is_dir() and not any(path.parent.iterdir()):
+                    path.parent.rmdir()
+            if installed:
+                shutil.rmtree(target)
+            raise
+
     def collect(self, session):
-        """Retain the complete producer and import exactly its one planned outcome."""
+        """Retain the complete producer and then publish its one planned outcome."""
         from autotqft.realization.numerical_program import encoded, binding
         from autotqft.realization.study_handoff import reopen_numerical
         if self.collected:
@@ -407,71 +477,62 @@ class StudyJob:
             raise ValueError("Collected experiment differs from its original C request.")
         if self.measurement is not None:
             return self._collect_measurement(session, collected, raw)
-        self.ledger.update(state=result["state"], collection=binding(raw))
-        if result["state"] != "SUCCEEDED":
-            # Keep the actual operational record; it does not provide states.
-            target = session.root / "executions" / self.experiment_id
-            target.parent.mkdir(exist_ok=True)
-            temporary = Path(tempfile.mkdtemp(prefix=".collect-", dir=target.parent))
-            try:
-                retained = temporary / "collected"
-                shutil.copytree(collected["output_root"], retained / "work")
-                (retained / "execution-result.json").write_bytes(raw)
-                (retained / "execution-request.json").write_bytes(self.request_bytes)
-                retained.rename(target)
-            finally:
-                shutil.rmtree(temporary)
-            ref = session.store("jobs/" + self.experiment_id + ".json", encoded({
-                "execution_result_binding": binding(raw), "execution_request_binding": binding(self.request_bytes)}))
-            self.ledger["source"] = ref
+        succeeded = result['state'] == 'SUCCEEDED'
+        provenance = {"execution_result_binding": binding(raw), "execution_request_binding": binding(self.request_bytes)}
+        texts, resources = {}, {}
+        source = collected['output_root']
+        if succeeded:
+            source = source / 'study'
+            reopened = reopen_numerical(source, session.document, stage="computation")
+            original = json.loads((source / "worker/ledger.json").read_bytes())["numerical_study"]
+            if (reopened["input_bindings"] != session.ledger["input_bindings"] or
+                    len(original["runs"]) != 1 or original["runs"][0]["plan"] != self.experiment_id or
+                    json.loads(reopened["files"][original["plans"][0]["resource"]]) != self.experiment["request"]):
+                raise ValueError("The worker did not compute this exact selected experiment.")
+            provenance.update(ledger_binding=reopened['ledger_binding'], completion_binding=reopened['computation'])
+            record = deepcopy(original['runs'][0])
+            resources = {name: value for name, value in reopened['files'].items() if name.startswith(('plans/', 'runs/'))}
+        else:
+            # Retain the operational nonresult without inventing states.
             record = {"plan": self.experiment_id, "model": session.experiments[self.experiment_id][1]["model"], "arrays": None,
                       "status": "unavailable", "reason": "execution_" + result["state"].lower()}
-            run_ref = session.store("runs/" + self.experiment_id + "/record.json", encoded(record))
-            session.runs[self.experiment_id] = {**record, **run_ref}
-            session.ledger["runs"].append(session.runs[self.experiment_id])
-            self.collected = True
-            return {"plan": self.experiment_id, "state": result["state"], "computation_collected": True, "status": "unavailable"}
-        source = collected["output_root"] / "study"
-        reopened = reopen_numerical(source, session.document, stage="computation")
-        original = json.loads((source / "worker/ledger.json").read_bytes())["numerical_study"]
-        if (reopened["input_bindings"] != session.ledger["input_bindings"] or
-                len(original["runs"]) != 1 or original["runs"][0]["plan"] != self.experiment_id or
-                json.loads(reopened["files"][original["plans"][0]["resource"]]) != self.experiment["request"]):
-            raise ValueError("The worker did not compute this exact selected experiment.")
-        target = session.root / "executions" / self.experiment_id
-        target.parent.mkdir(exist_ok=True)
-        temporary = Path(tempfile.mkdtemp(prefix=".collect-", dir=target.parent))
-        try:
-            shutil.copytree(source, temporary / "study")
-            (temporary / "study/execution-result.json").write_bytes(raw)
-            (temporary / "study/execution-request.json").write_bytes(self.request_bytes)
-            (temporary / "study").rename(target)
-        finally:
-            shutil.rmtree(temporary)
-        provenance = {"ledger_binding": reopened["ledger_binding"], "completion_binding": reopened["computation"],
-                      "execution_result_binding": binding(raw), "execution_request_binding": binding(self.request_bytes)}
-        self.ledger["source"] = session.store("jobs/" + self.experiment_id + ".json", encoded(provenance))
-        record = deepcopy(original["runs"][0])
+            name = 'runs/' + self.experiment_id + '/record.json'
+            texts[name] = encoded(record)
+            record = {**record, 'resource': name, **binding(texts[name])}
+        name = 'jobs/' + self.key + '.json'
+        texts[name] = encoded(provenance)
+        ref = {'resource': name, **binding(texts[name])}
+        self._retain_collection(session, source, raw, texts, succeeded=succeeded)
+        session.resources.update(resources)
         session.runs[self.experiment_id] = record
-        session.ledger["runs"].append(record)
-        for name, value in reopened["files"].items():
-            if name.startswith(("plans/", "runs/")):
-                session.resources[name] = value
+        session.ledger['runs'].append(record)
+        self.ledger.update(state=result['state'], collection=binding(raw), source=ref)
         self.collected = True
-        return {"plan": self.experiment_id, "state": result["state"], "computation_collected": True,
-                "status": record["status"], "source": self.ledger["source"]}
+        return {'plan': self.experiment_id, 'state': result['state'], 'computation_collected': True,
+                'status': record['status'], 'source': ref}
 
     def _collect_measurement(self, session, collected, raw):
-        from autotqft.realization.numerical_program import encoded, binding, experiment
+        from autotqft.realization.numerical_program import encoded, binding, experiment, measurement_dependencies
         from autotqft.realization.study_handoff import read_file
         for key, source in self.measurement['sources'].items():
             original = experiment(session, key)
             if any(getattr(original, field) != source[field] for field in ('document', 'request', 'record')):
                 raise ValueError('Retain or reconnect the original source experiments before collecting their measurement.')
+        def read(ref):
+            value = session.resources[ref['resource']]
+            if binding(value) != {k: ref[k] for k in ('sha256', 'byte_count')}:
+                raise ValueError('A measurement dependency changed its original bytes.')
+            return json.loads(value)
+        current = measurement_dependencies(self.measurement['request'], session.ledger, read, history=session.history)
+        frozen = json.loads(measurement_identity(self.measurement, session.executor['inputs'])).get('dependencies', [])
+        if current != frozen:
+            raise ValueError('Retain the original MES and sector evidence before collecting this measurement.')
         result = collected['result']
         succeeded = result['state'] == 'SUCCEEDED'
         source = collected['output_root']/'measurement' if succeeded else collected['output_root']
-        record, measured = None, None
+        texts, ref, measured = {}, None, None
+        provenance = {'execution_result_binding': binding(raw), 'execution_request_binding': binding(self.request_bytes),
+                      'measurement_input_binding': binding(encoded(self.measurement))}
         if succeeded:
             measured = json.loads(read_file(source, 'result.json'))
             record = read_file(source/'numerical', measured['resource'], measured)
@@ -479,33 +540,23 @@ class StudyJob:
             if (value['request'] != self.measurement['request'] or
                     value['input_bindings'] != session.ledger['input_bindings'] or value['status'] != measured['status']):
                 raise ValueError('The producer changed the selected measurement or its research inputs.')
-        target = session.root/'executions'/self.key
-        target.parent.mkdir(exist_ok=True)
-        temporary = Path(tempfile.mkdtemp(prefix='.collect-', dir=target.parent))
-        try:
-            retained = temporary/'collected'
-            shutil.copytree(source, retained if succeeded else retained/'work')
-            (retained/'execution-result.json').write_bytes(raw)
-            (retained/'execution-request.json').write_bytes(self.request_bytes)
-            (retained/'measurement-input.json').write_bytes(encoded(self.measurement))
-            retained.rename(target)
-        finally:
-            shutil.rmtree(temporary)
-        provenance = {'execution_result_binding': binding(raw), 'execution_request_binding': binding(self.request_bytes),
-                      'measurement_input_binding': binding(encoded(self.measurement))}
-        if record is not None:
-            # The catalogue identifier is assigned on collection. The physical
-            # state and scientific output bytes are those of the producer.
-            ref = session.store('measurements/m%04d.json' % (len(session.ledger.get('measurements', []))+1), record)
-            session.ledger.setdefault('measurements', []).append(ref)
+            # Assign the receiving catalogue name without changing producer bytes.
+            name = 'measurements/m%04d.json' % (len(session.ledger.get('measurements', []))+1)
+            texts[name] = record
+            ref = {'resource': name, **binding(record)}
             provenance['measurement'] = ref
             provenance['producer_measurement'] = {k: measured[k] for k in ('resource', 'sha256', 'byte_count')}
-        self.ledger.update(state=result['state'], collection=binding(raw))
-        self.ledger['source'] = session.store('jobs/'+self.key+'.json', encoded(provenance))
+        name = 'jobs/' + self.key + '.json'
+        texts[name] = encoded(provenance)
+        source_ref = {'resource': name, **binding(texts[name])}
+        self._retain_collection(session, source, raw, texts, succeeded=succeeded)
+        if ref is not None:
+            session.ledger.setdefault('measurements', []).append(ref)
+        self.ledger.update(state=result['state'], collection=binding(raw), source=source_ref)
         self.collected = True
         return {'job': self.job, 'state': result['state'], 'computation_collected': True,
                 'status': measured['status'] if measured is not None else 'unavailable',
-                **({'measurement': ref} if record is not None else {}), 'source': self.ledger['source']}
+                **({'measurement': ref} if ref is not None else {}), 'source': source_ref}
 
 
 def main():

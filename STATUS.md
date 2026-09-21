@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-20. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-21. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -32,16 +32,26 @@ is used conditionally; this one pair proves no general learning advantage.
 One role exposed an invalid parity component in a local witness; `ac210df7`
 fixes its normalization, with 135 affected controls and original-state replay
 passing. The [current-main receiving report](docs/reports/numerical-p1-main-receiving-2026-09-20.md)
-records original failures, costs and limits. Numerical P1 is locally complete
-at its supported scope; publication and full-chain-owner acceptance are
-recorded separately.
+records original failures, costs and limits. That qualification retains its
+recorded scope; the lifecycle corrections below qualify its execution and
+evidence boundaries. Publication and full-chain-owner acceptance are recorded separately.
 
 The PR #58 follow-up unifies the live numerical interface around
 `create_experiment` / `experiment_id` and repairs repeated-source transport
 submission plus failed-request connection poisoning. Original archive bytes
 remain readable. Its [interface and transport qualification](docs/reports/numerical-experiment-interface-transport-2026-09-21.md)
 records the affected native controls, actual DSH execution and unchanged
-original research evidence.
+original research evidence. The [lifecycle correction](docs/reports/numerical-lifecycle-audit-2026-09-21.md#correction-and-qualification)
+closes all five reproduced implementation findings: measurement reuse and
+collection bind actual MES/sector evidence; old sector comparisons retain their
+recorded snapshot; preparation and collection failures remain retryable; and
+unrelated observations do not invalidate an unchanged prepared calculation.
+The 404-control affected scope has passing complete-run/focused-rerun evidence,
+with 41 adaptive/precision controls and 20 actual DSH controls passing. The
+existing agent review loop now sees failed collection as pending, and two
+original Hu studies/197 files reopen unchanged. No new numerical algorithm or
+LLM research experiment is part of this correction. Full-chain receiving of
+the corrected PR head remains separate from numerical qualification.
 
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their

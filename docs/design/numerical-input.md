@@ -270,6 +270,22 @@ research checkpoint that owns those states. Native MPS dispatch currently
 covers entanglement, TEE, MES and explicit mapping actions; small saved-matrix
 and correlation postprocessing stays direct.
 
+Measurement reuse binds the selected MES/sector evidence and its original
+sources, not just their resource names or solver archives. Collection checks
+those bindings against the receiving context before returning scientific
+output. An older checkpoint without that evidence cannot collect the result;
+continue from its original owning checkpoint. Unrelated new observations do
+not invalidate recovery of the same prepared calculation. Sector comparisons
+retain the source snapshot recorded when they were made, including pending
+sectors; later spectra require a new comparison.
+
+Preparation publishes only a complete frozen job. Collection validates the join
+and installs all required evidence before marking the job collected. A
+recoverable copy/write failure removes only that attempt's unaccepted files,
+leaves the original C output unchanged, and keeps collection pending for review
+and retry after reconnection. These boundaries do not provide arbitrary
+host-crash recovery between filesystem operations.
+
 At the 2026-09-08 source review, these mechanisms are available in separate
 places, but the adaptive loop above is not connected to the current worker:
 

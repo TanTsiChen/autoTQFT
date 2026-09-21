@@ -53,6 +53,12 @@ or execution history.
 - [LLM-driven lattice proposer](design/lattice-proposer.md): research inputs,
   model proposal, optional mechanisms, independent checks and feedback, with
   initial DSH authoring/feedback tools and capability gaps for incremental review.
+- [Lattice proposer model inventory](reports/lattice-proposer-model-inventory-2026-09-20.md):
+  submitted candidates, research-only physical trials, construction paradigms
+  and the actual scope of retained mathematical and numerical evidence.
+- [Consequential lattice method revision](reports/lattice-method-evolution-2026-09-21.md):
+  actual independent checks, normalized-block research improvement, preserved
+  numerical uncertainty and explicit operational pause after PR #58.
 - [Mathematical construction research](design/symbolic-study.md): optional general
   calculations, finite algebra, independent checks and retained-program reuse
   within the existing lattice research loop. The

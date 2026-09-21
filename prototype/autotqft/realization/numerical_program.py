@@ -907,7 +907,7 @@ def describe(params, session):
             "resources": ([{"resource": key, **binding(raw)} for key, raw in session.resources.items()] +
                           [deepcopy(row["arrays"]) for row in session.runs.values() if row.get("arrays")]),
             "capability": {"method": "dense_iterative_ed_and_finite_mps", "local_spaces": "finite",
-                           'dmrg': 'Explicit method=dmrg with native mps_options and a product seed or initial_plan from a retained MPS of the identical physical model/sector; optional orthogonal_plans supplies explicit retained MPS constraints for native projected DMRG, with final overlaps and no level-index guarantee. measure supports products (with candidate_plans for full operator matrices and connected contrasts), prefix or explicit-region entanglement, KP/LW tee, candidate_plans for MES or physical actions, mes_bases alone for retained MES overlap/action reuse, plus mps_comparison without qs. Each measurement declares exactly one source selector. Candidates must share the physical model/native sector; they do not certify multiplicity. Physical actions accept explicit graded permutations and contiguous parity-even charge-preserving unitary gates. Budget includes increased MPS bonds. No ground-space, gap or TQFT certification.',
+                           'dmrg': 'Explicit method=dmrg with native mps_options and a product seed or initial_plan from a retained MPS of the identical physical model/sector; optional orthogonal_plans supplies explicit retained MPS constraints for native projected DMRG, with final overlaps and no level-index guarantee. measure supports products (with candidate_plans for full operator matrices and connected contrasts), prefix or explicit-region entanglement, KP/LW tee, candidate_plans for MES or physical actions, mes_bases alone for retained MES overlap/action reuse, plus mps_comparison without qs. Each measurement declares exactly one source selector. Candidates must share the physical model/native sector; they do not certify multiplicity. Physical actions accept explicit graded permutations and contiguous parity-even charge-preserving unitary gates. Memory requirements include increased MPS bonds. No ground-space, gap or TQFT certification.',
                            "basis": "geometry-owned product order; full or explicit conserved-sector coordinates",
                            "symmetry_reduction": "verified additive integer charges, product parity and ordinary translations along declared periodic lattice axes; invariance of the actual Hamiltonian is checked",
                            "sector_selection": "plan.sector supplies charges (kind and local_values in physical factor order), one label per charge, and optional translation axes/momenta; charges and label may be empty for momentum alone; all other sectors remain unsolved",
@@ -1521,7 +1521,8 @@ ACTION_CONVENTION = ("Apply steps to ket columns in listed order. For factor_per
                      "destination factor i receives source factor order[i]; invert an old-to-new site map before supplying it.")
 
 
-MEASUREMENT_PROPERTIES = {"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison", "ed_overlap", "energy_variance"]}, "qs": COUNTS,
+MEASUREMENT_PROPERTIES = {"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class", "transport", "chern", "mps_comparison", "ed_overlap", "energy_variance"]}, "qs": {
+           **COUNTS, "description": "Retained ED prefix sizes, not individual state indices. TEE, MES, modular/action, transport and Chern requests select exactly one q; compare different q in separate requests. Native MPS and saved MES source selectors determine their own span; omit qs there, except for an ED-overlap comparison."},
        "other_plan": TEXT,
        "candidate_plans": {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
        "energy_tolerance": {'type': 'number', 'exclusiveMinimum': 0},
@@ -1583,8 +1584,10 @@ def estimate_measurement(params, session):
 
     Requirements arrange concurrent work; they neither change the requested
     science nor impose an admission/termination limit. The original measure
-    parameters can be passed unchanged to submit(measurement=...). Small
-    retained-matrix postprocessing stays direct.
+    parameters can be passed unchanged to submit(measurement=...). For native
+    MPS, only entanglement, tee, mes and mapping_class use this route. Use
+    measure directly for MPS products, energy_variance, mps_comparison,
+    ed_overlap and saved-MES matrix postprocessing.
     """
     return _measure(params, session, estimate_only=True)
 
@@ -1695,7 +1698,7 @@ def _measure(params, session, *, estimate_only=False):
     if 'state_coefficients' in params and len(qs) != 1:
         raise ValueError("Explicit state coefficients require one source prefix count.")
     if kind in {'tee', 'mes', 'modular_s', 'mapping_class', 'transport', 'chern'} and len(qs) != 1:
-        raise ValueError('A topological measurement uses one explicitly chosen source span.')
+        raise ValueError('A topological measurement uses one explicitly chosen source span: supply qs=[q], a prefix size. Compare different q in separate requests; use state_coefficients to select states inside a prefix.')
     if max(qs) > len(summary["energies"]):
         raise ValueError("A requested prefix extends beyond the retained frame.")
     if kind == 'transport' and 'state_coefficients' in params and any(
@@ -1826,7 +1829,7 @@ def _mps_measurement_estimate(params, session, request):
     _mps_measurement_request(params)
     kind = params['kind']
     if kind not in {'entanglement', 'tee', 'mes', 'mapping_class'}:
-        raise ValueError('Persistent native measurement currently supports entanglement, TEE, MES and physical mapping actions.')
+        raise ValueError('Persistent native measurement currently supports entanglement, TEE, MES and physical mapping actions. Use measure directly for products, energy_variance, mps_comparison and ed_overlap.')
     keys = params.get('candidate_plans', [params['plan']])
     metadata = [mps_source(session, key) for key in keys]
     selected = metadata[0][0]
@@ -3583,7 +3586,7 @@ def main():
         return execute()
     if len(sys.argv) > 1 and sys.argv[1] == 'execute-measurement':
         return execute_measurement()
-    parser = argparse.ArgumentParser(description="Prepare explicit model, budget and optional research inputs for a numerical session.")
+    parser = argparse.ArgumentParser(description="Prepare a physical model, explicit study limits and optional research inputs for a numerical session.")
     parser.add_argument("--model", required=True)
     parser.add_argument("--output", required=True)
     for name in ("max-dimension", "max-cells", "max-runs"):

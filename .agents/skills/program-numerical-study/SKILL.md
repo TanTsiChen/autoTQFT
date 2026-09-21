@@ -459,8 +459,7 @@ These tools reuse the original arrays without diagonalization. They observe
 the requested numerical prefixes even when ground-manifold coverage is
 unresolved, and retain the source's spectral/subspace error scope. Read the
 returned resource; a computed observation does not certify its prefix as a
-complete ground space. Allocation refusals and estimator failures remain bound
-records. Pair/onsite probes use the qualified parity-even local operator basis;
+complete ground space. Pair/onsite probes use the qualified parity-even local operator basis;
 q=1 scalar projection is vacuous. Ordinary EE/ES include fermionic grading;
 an entanglement spectrum alone does not establish an edge CFT. Ordered products preserve complex and parity-changing
 matrix elements, without making a parity-breaking expectation physically

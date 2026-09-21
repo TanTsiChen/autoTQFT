@@ -76,13 +76,17 @@ def text_page(raw, params, *, default_characters, max_characters, total_characte
             if not isinstance(path, list):
                 raise ValueError("A JSON path must be a list of object keys or array indices.")
             value = root
-            for step in path:
+            for index, step in enumerate(path):
                 if isinstance(value, dict) and isinstance(step, str) and step in value:
                     value = value[step]
                 elif isinstance(value, list) and type(step) is int and 0 <= step < len(value):
                     value = value[step]
                 else:
-                    raise ValueError("The requested JSON key or array index is absent.")
+                    raise ValueError(
+                        "The requested JSON key or array index is absent at "
+                        + json.dumps(path[:index + 1], ensure_ascii=False)
+                        + ". Read json_path=" + json.dumps(path[:index], ensure_ascii=False)
+                        + " in this resource to inspect the parent value and its member_keys or element_count.")
             selection = {"json_path": list(path)}
             if isinstance(value, dict):
                 selection["member_keys"] = list(value)

@@ -482,6 +482,19 @@ class NumericalProgramTest(unittest.TestCase):
                 self.call('read', resource=ref['resource'], json_path=path)
         self.assertEqual(before, self.worker.numerical_session.resources[ref['resource']])
 
+        # A failed multi-field read identifies the missing selection and a
+        # valid parent. The caller can navigate original evidence, without a
+        # guessed alias, partial successful response or another computation.
+        with self.assertRaises(WorkerRefused) as refused:
+            self.call('read', resource=ref['resource'],
+                      json_paths=[['energies'], ['quality', 'absent']])
+        self.assertIn('["quality", "absent"]', str(refused.exception))
+        self.assertIn('json_path=["quality"]', str(refused.exception))
+        parent = self.call('read', resource=ref['resource'], json_path=['quality'])
+        self.assertEqual(parent['member_keys'], list(expected['quality']))
+        self.assertEqual(json.loads(parent['text']), expected['quality'])
+        self.assertEqual(before, self.worker.numerical_session.resources[ref['resource']])
+
     def test_batch_read_preserves_scientific_values_and_refuses_partial_evidence(self):
         planned = self.call('plan', shape=[1, 1], reason='Read several original spectral fields together.')
         computed = self.call('run', plan=planned['plan'])

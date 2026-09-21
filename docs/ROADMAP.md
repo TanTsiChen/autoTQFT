@@ -567,18 +567,18 @@ and a favorable candidate remain optional outcomes.
 
 | Priority and work unit | Concrete work | Reviewable completion boundary |
 | --- | --- | --- |
-| P0-1: receive published PR #53 | Published main `4dd16688` includes correlation, entropy/source-quality and [resource-semantics receiving](reports/numerical-resource-semantics-handoff-2026-09-19.md). Whole-calculation peaks, removal of estimate-as-limit refusals and same-request reconsideration of `PREPARED` work are implemented. | The recorded numerical and full-chain controls retain their producing scope. The constrained nine-role E2E does not qualify autonomous size growth or TQFT identification. Theory's combined-source receiving must preserve its newer category consumers and qualify affected shared reads; it is not another numerical scientific campaign. Preserve original authors/evidence and replay incoming ledger events through the writer. |
+| P0-1: shared numerical baseline received | Published main `84d22b4a` includes PR #53, PR #57 and PR #58: correlation, entropy/source-quality, requirement-only estimates, and retained ED/MPS measurement execution with original-source collection and recovery. | Reviewed public consumers and original-evidence boundaries are received. The constrained nine-role E2E and scripted integration controls retain their scopes; neither qualifies general autonomous size growth or TQFT identification. Preserve original authors/evidence and replay later incoming ledger events through the writer. |
 | P0-2: selected public category increments received | Splitting-basis delivery `461230b2` and named symmetry entry `804e85a3` pass [public receiving](reports/category-public-receiving-2026-09-16.md). Child-construction and complete-reader increments pass [receiving at b0e3035e](reports/subcategory-construction-receiving-2026-09-16.md). | Original records and actual lattice readers preserve complete data; affected controls and ordinary G0/G1 pass. No reconstruction on read, physical-profile upgrade or unrelated ongoing theory refactor. |
 | P1-1: autonomous microscopic construction | Pursue an unanswered construction or correspondence question using a qualified category, explicit optional context and existing tools. | A defined candidate when justified, or substantive scoped progress/counterevidence about microscopic degrees of freedom, interactions, controlled regimes or low-energy correspondence. Neither a full analytic proof nor a selected candidate is compulsory. A research-only allocation does not close the capability objective. |
 | P1-2: consequential method evolution | Retain, revise, combine or reject methods based on feedback; observe their use or reasoned rejection in a fresh relevant inquiry. | Useful changed construction steps or avoided errors. More notes, retrievals or tool calls alone are not improvement. A maintained tool requires a useful further application and independent qualification of its asserted domain. |
 | P1-3: independent evidence and consequential feedback | Independently check selected construction claims. For a selected candidate, receive the numerical role's original observations before target/alternative comparison and execute the lattice proposer's justified next action. | Traceable effects on the model, physical hypothesis or next experiment; retain target failure, alternative phases, conventional/coexisting order and unresolved outcomes. The runtime numerical role selects sizes, methods and analyses through numerical-owner tools. |
 | P1-4: review at complete boundaries | Assess microscopic progress, declared inputs, method use, failures and whole cost. Use matched controls when making a causal improvement claim. | A scoped keep/change/retire decision; distinguish supplied/recalled constructions, known-model reproduction, generalization and new frameworks. Test affected interfaces and reopen original evidence. |
-| Parallel P1: receive coherent numerical capabilities | ED/MPS research, measurements, general MPO compilation and source corrections are published through PR #52; PR #53 adds correlation and requirement/consumer corrections. Receive further complete useful capabilities when required by research, including their direct consumers. | Full-chain owns shared joins and consequential feedback; numerical methods owns numerical semantics, direct consumers, convergence and cost. Complete ground-manifold discovery, thermodynamic identification and general causal learning remain open. C stays minimal. |
+| Parallel P1: receive coherent public capabilities | Numerical capabilities through PR #58 are received. Receive subsequent complete useful numerical changes when research requires them, including their direct consumers. Select a separately qualified cutoff for the newer theory matrix/generated-method interfaces and complete basis/proof output. | Full-chain owns shared joins and consequential feedback; numerical methods owns numerical semantics, direct consumers, convergence and cost. Theory owns complete-category mathematics and co-reviews interpretation changes. Keep theory and numerical/full-chain publication heads separate. Complete ground-manifold discovery, thermodynamic identification and general causal learning remain open. C stays minimal. |
 | Parallel F: useful physical evidence | Let numerical research select justified retained-state or size/geometry studies that discriminate remaining physical explanations. | Useful finite evidence with honest assessment of coverage, geometry, convergence and scaling adequacy. A physical research question is not automatically a numerical release obligation. |
 | P2-1: measured maintenance | [Parent-CPU accounting is corrected](reports/fullchain-cost-accounting-2026-09-16.md). Fix further observed input/navigation costs when they matter to a scientific consumer. | Original request totals and method costs agree without double counting; historical child-only fields remain readable. No additional profiler or scheduler. |
 | P2-2: broader scientific outputs | Exercise existing research/evidence indexes and add justified dynamics or platform-specific observables through their owners. Preserve coupled-wire, continuum/FQHE and effective-action routes. | Explicit physical mapping, applicability and provenance. Materials, analog and digital simulators remain distinct; material DFT and production DB activation stay later scope. |
 
-On the published PR #53 baseline, full-chain continues independent
+On the published PR #58 baseline, full-chain continues independent
 **P1-1 -> P1-2 -> P1-3**, with P1-4 at complete boundaries and a bounded
 receiving step when the coherent repair is delivered. Use an explicitly
 selected tested baseline; theory receiving does not block construction research.
@@ -598,9 +598,9 @@ TQFTs and insufficient evidence. A constrained regression or an operational
 pause does not close this scientific qualification; no universal measurement
 checklist or positive phase verdict is required.
 
-Selected public inputs and earlier numerical receiving retain their documented
-scopes; P0-1 implementation is qualified by full-chain tests, while its
-numerical-session independent review remains pending. Theory's S4 public
+Selected public inputs and numerical receiving retain their documented
+scopes; the PR #53 and PR #58 independent reviews and publication are closed.
+Theory's S4 public
 construction, group/module context, complete selected product and retained-reader
 increments are explicitly accepted at `c5d8bdcf`; see the
 [receiving report](reports/theory-progress-receiving-2026-09-20.md).
@@ -1007,7 +1007,8 @@ separate from the lifecycle qualification:
    qualification also passes, including two actual scientific roles. A real
    role detected a parity-forbidden local witness; the focused correction
    passes direct physical-coordinate receiving. Full-chain owner acceptance
-   and remote publication remain distinct from this local closure.
+   and remote publication are complete through PR #58; the original producing
+   experiments retain their separate scopes.
 5. **P2: extend methods or experience use only for a demonstrated missing
    consumer.** Candidates include controlled MPS measurement compression,
    justified physical/adiabatic transport, compressed-frame gate/sector joins,

@@ -18,9 +18,11 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-Published main `909131bb` includes PR #54 and PR #57. The latter receives the
-numerical partial-study test migration; those ten stale expectations are no
-longer a pending main-branch repair.
+Published main `84d22b4a` includes PR #54, PR #57 and PR #58. PR #57 receives
+the numerical partial-study test migration; PR #58 publishes retained ED/MPS
+measurement execution and the reviewed reuse, collection and recovery fixes.
+Full-chain development continues from this shared baseline. The newer theory
+matrix/method delivery remains separately owned and awaits scoped receiving.
 
 The numerical retained-measurement P1 delivery is received at `ab5478de` on
 that published baseline; `cbb8d088` clarifies its public request/read interface.
@@ -34,7 +36,9 @@ fixes its normalization, with 135 affected controls and original-state replay
 passing. The [current-main receiving report](docs/reports/numerical-p1-main-receiving-2026-09-20.md)
 records original failures, costs and limits. That qualification retains its
 recorded scope; the lifecycle corrections below qualify its execution and
-evidence boundaries. Publication and full-chain-owner acceptance are recorded separately.
+evidence boundaries. Full-chain acceptance and publication are complete through
+[PR #58](https://github.com/TanTsiChen/autoTQFT/pull/58); these do not establish
+general autonomous research improvement or phase identification.
 
 The PR #58 follow-up unifies the live numerical interface around
 `create_experiment` / `experiment_id` and repairs repeated-source transport
@@ -62,8 +66,11 @@ streams states without loading them or repeating a file check within the call.
 A sixth test restores collection from a context whose source experiment has
 not yet been collected, retaining the same solve and measurement jobs.
 Both original Hu studies still reopen with 197 files unchanged. No new numerical
-algorithm or LLM research experiment is part of these corrections. Full-chain
-receiving of the corrected PR head remains separate from numerical qualification.
+algorithm or LLM research experiment is part of these corrections. Independent
+review of the final head `1b646f3e` reports 307 focused tests passing. Full-chain
+also reruns nine affected fault/recovery controls before merging; all pass.
+The merge tree equals that reviewed head, and the three review findings are
+closed. Subsequent work follows the continuing lattice construction allocation.
 
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their

@@ -9258,3 +9258,48 @@ qualified census **484 /221,122**. This closes a demonstrated P1-A reuse defect,
 not a material physical P1-R cut. The next shared-pruned-search implementation
 is separate, with complete baseline outputs already retained and independent
 reference mathematics preserved; it is not qualified by this gate.
+
+## Shared pruned ring search — 2026-09-20
+
+Over `e19cc0a9`, `PrunedRingSearch` replaces the separate partial-canonical
+and incremental-associativity recursion/progress owners. Both mathematical
+strategies, complete prefix cover, canonical first-difference rule, full leaf
+association and stabilizer/automorphism checks remain. The independent
+`Enumerate` recursion is unchanged. Python still owns all persisted campaigns,
+recovery, replay, release and original-DB reads. No category completion,
+larger census, source-compatible old attempt or product activation is implied.
+
+Complete rank-1--5 comparison covers every duality layout and 466 subtrees.
+Both strategies agree with the independent reference; all prefixes, accepted
+tensors, automorphism orders and counters match the 156,065-byte before record.
+Cold comparison takes 3.03 s before and 2.87 s after, not a robust speedup
+estimate. The first baseline run failed only at an unsupported Julia output
+mode after comparison; the corrected writer reran successfully. The native
+control passes in 3.50 s /493,666,304 B peak RSS, including complete independent
+orbit/equation incidence, unknown-earlier-coordinate pruning and observer
+failure controls. There is no partial-state or sampled-category acceptance.
+
+Full Python campaign/recovery/replay/release controls pass in **94.11 s**,
+peak RSS **904,839,168 B**, including all three profiles, two-thread scheduling,
+failed observation and immutable completed artifacts ahead of their index.
+All 115 original rank-1--7 rings reopen with subprocess/current-source checks
+poisoned: **10 files /186,021 B unchanged**, 0.274 s read. This does not rerun
+or extend the historical complete rank-1--7 enumeration.
+Combined G0/G1 passes in **818.08 s**, peak RSS **2,859,712,512 B**, zero swaps,
+including all 18 method-loop controls in 516.500 s and the native kernel.
+
+`WORK/theory-pruned-search.sepYkUSm` retains about **1.3 MiB** of necessary
+source patch, complete comparison, original-read summary and logs. It reuses
+the existing source/environment; ordinary campaign staging self-cleans. The
+compute and its sole passive observer are closed. No DB was rewritten or copied.
+The qualified source delta is **minus one executable file /183 lines**,
+giving **483 /220,939**. The concurrently developed representation mathematics
+is not included in this qualification or census.
+
+Self-review: this closes one duplicated mathematical execution responsibility,
+not all P1-R or P1-A. Current status prose was also shortened to remove
+superseded matrix-interface and method-study claims; their historical evidence
+remains here and in Git. The next unit is actual representation-construction
+mathematics and complete-path measurement, not a higher-rank enumeration,
+another exposed model pilot or a metadata-polishing queue. Formal newer
+consumer receiving and all retained prerelease obligations remain open.

@@ -1133,7 +1133,7 @@ def _implementation_sources():
              "prototype/autotqft/identity/spine.py", "prototype/autotqft/verification/based_ring.py",
              *("prototype/jl/src/" + name + ".jl" for name in (
                  "CanonicalIdentity", "Enumerate", "Verify", "RingSearch",
-                 "L0PartialCanonicalPruningCandidate", "L0IncrementalAssociativityCandidate")),
+                 "PrunedRingSearch")),
              "prototype/jl/Project.toml", "prototype/jl/Manifest.toml"]
     return [{"path": name, "sha256": _sha256(Path(_ROOT, name).read_bytes())} for name in names]
 

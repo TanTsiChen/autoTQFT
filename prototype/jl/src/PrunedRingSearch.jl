@@ -1,31 +1,71 @@
-"""Incremental associativity checking for the partial-canonical L0 search.
+"""One partial-canonical subtree search with two exact associativity strategies.
 
-This successor candidate leaves the qualified partial-canonical rule unchanged.
-For one fixed Frobenius-orbit assignment it rechecks only associativity
-equations containing a coordinate in that orbit.  Every other equation has
-exactly the same inputs as at the accepted parent node and therefore cannot
-change its truth value.  The retained equations are evaluated in the original
-lexicographic order with the exact original partial-determination rule, and a
-full associativity check remains mandatory at every leaf.
+Full checks scan every determined equation; incremental checks visit only
+equations touched by the newly assigned Frobenius orbit. Untouched equations
+have the same inputs as at the accepted parent. Both strategies keep the
+original lexical equation order and complete leaf check. Canonical pruning
+rejects only a fixed first unequal cell after a completely fixed equal prefix;
+an earlier unknown cell leaves the comparison undecided.
 
-The candidate is not activated and grants no scientific or exhaustion
-authority.  Its focused differential compares complete trees, counters, and
-accepted rings against the already-qualified partial-canonical implementation.
+The independent Enumerate recursion remains the complete reference. These
+operations propose rings and grant no exhaustion, release or product authority.
 """
-module L0IncrementalAssociativityCandidate
+module PrunedRingSearch
 
-using ..Enumerate
-using ..L0PartialCanonicalPruningCandidate
+import ..Enumerate
 
-export enumerate_incremental_subtree, build_associativity_watch_plan,
-       build_incremental_layout_plan
+export enumerate_subtree, prepare_layout, partial_canonical_ok
+
+struct PartialCanonicalPlan
+    lexical_indices::Vector{Int}
+    relabelled_indices::Vector{Vector{Int}}
+end
+
+function _partial_canonical_plan(n::Int, stabilizer)
+    linear(a, b, c) = a + (b - 1) * n + (c - 1) * n * n
+    lexical = Int[
+        linear(a, b, c) for a in 2:n for b in 2:n for c in 2:n]
+    relabelled = Vector{Vector{Int}}()
+    for sigma in stabilizer
+        all(sigma[index] == index for index in 1:n) && continue
+        inverse = zeros(Int, n)
+        for index in 1:n
+            inverse[sigma[index]] = index
+        end
+        push!(relabelled, Int[
+            linear(inverse[a], inverse[b], inverse[c])
+            for a in 2:n for b in 2:n for c in 2:n])
+    end
+    PartialCanonicalPlan(lexical, relabelled)
+end
+
+"""Return false only when every completion is lexicographically noncanonical."""
+function partial_canonical_ok(
+        st::Enumerate.SState,
+        plan::PartialCanonicalPlan = _partial_canonical_plan(st.n, st.stab))
+    Nv = st.Nv
+    for relabelled in plan.relabelled_indices
+        for index in eachindex(plan.lexical_indices)
+            left = Nv[plan.lexical_indices[index]]
+            right = Nv[relabelled[index]]
+            if left < 0 || right < 0
+                break
+            elseif left < right
+                break
+            elseif left > right
+                return false
+            end
+        end
+    end
+    true
+end
 
 struct AssociativityWatchPlan
     equations::Vector{NTuple{4,Int}}
     watched_by_orbit::Vector{Vector{Int}}
 end
 
-struct IncrementalLayoutPlan
+struct PrunedLayout
     n::Int
     dual::Vector{Int}
     orbits::Vector{Vector{NTuple{3,Int}}}
@@ -37,18 +77,19 @@ struct IncrementalLayoutPlan
     prefix_equation_checks::Int
 end
 
-mutable struct IncrementalCounters
+mutable struct SearchCounters
     canonical_prunes::Int
     associativity_equation_checks::Int
 end
 
-mutable struct IncrementalProgress
+mutable struct SearchProgress
     callback
     next_node_milestone::Int
     next_clock_sample_node::Int
     started_nanoseconds::UInt64
     next_elapsed_observation_nanoseconds::UInt64
     wall_interval_index::Int
+    phase::String
 end
 
 const _PROGRESS_CLOCK_SAMPLE_NODES = 1_000_000
@@ -131,7 +172,7 @@ function _assoc_ok_after_orbit!(
         state::Enumerate.SState,
         plan::AssociativityWatchPlan,
         orbit_index::Int,
-        counters::IncrementalCounters)
+        counters::SearchCounters)
     for equation_index in plan.watched_by_orbit[orbit_index]
         counters.associativity_equation_checks = Base.Checked.checked_add(
             counters.associativity_equation_checks, 1)
@@ -164,7 +205,7 @@ function _incremental_prefixes(
     state = Enumerate.fresh_state(n, dual, orbits, stabilizer)
     Enumerate.assoc_ok_partial(state) ||
         error("fixed-unit root fails the reference partial associativity check")
-    counters = IncrementalCounters(0, 0)
+    counters = SearchCounters(0, 0)
     prefixes = Vector{Vector{Int8}}()
     function walk(orbit_index, prefix)
         if orbit_index > depth
@@ -190,7 +231,7 @@ function _incremental_prefixes(
 end
 
 """Prepare one reusable layout plan and its exact consistent-prefix cover."""
-function build_incremental_layout_plan(
+function prepare_layout(
         n::Int,
         dual::Vector{Int};
         prefix_depth::Int = Enumerate.PREFIX_DEPTH)
@@ -204,16 +245,15 @@ function build_incremental_layout_plan(
     associativity = build_associativity_watch_plan(n, orbits)
     prefixes, prefix_equation_checks = _incremental_prefixes(
         n, dual, orbits, stabilizer, depth, associativity)
-    canonical = L0PartialCanonicalPruningCandidate._partial_canonical_plan(
-        n, stabilizer)
-    IncrementalLayoutPlan(
+    canonical = _partial_canonical_plan(n, stabilizer)
+    PrunedLayout(
         n, copy(dual), orbits, stabilizer, depth, prefixes,
         associativity, canonical, prefix_equation_checks)
 end
 
-function _progress_event(state, search, counters)
+function _progress_event(state, search, counters, phase)
     (
-        phase = "L0_INCREMENTAL_ASSOCIATIVITY_SUBTREE",
+        phase = phase,
         state = state,
         nodes = search.nodes,
         associativity_prunes = search.prunes,
@@ -231,7 +271,7 @@ function _progress_event(state, search, counters)
     )
 end
 
-function _emit!(progress::IncrementalProgress, event)
+function _emit!(progress::SearchProgress, event)
     progress.callback === nothing && return nothing
     try
         progress.callback(event)
@@ -245,7 +285,7 @@ function _emit!(progress::IncrementalProgress, event)
 end
 
 function _wall_observation_due!(
-        progress::IncrementalProgress,
+        progress::SearchProgress,
         node_count::Int,
         observed_nanoseconds::UInt64)
     node_count >= progress.next_clock_sample_node || return false
@@ -272,7 +312,7 @@ function _node_progress!(progress, search, counters)
             progress, search.nodes, time_ns())
     end
     (node_due || wall_due) || return nothing
-    _emit!(progress, _progress_event("OBSERVED", search, counters))
+    _emit!(progress, _progress_event("OBSERVED", search, counters, progress.phase))
     if node_due
         progress.next_node_milestone = Base.Checked.checked_mul(
             progress.next_node_milestone, 10)
@@ -285,8 +325,9 @@ function _recurse!(
         orbit_index::Int,
         canonical_plan,
         associativity_plan::AssociativityWatchPlan,
-        counters::IncrementalCounters,
-        progress::IncrementalProgress)
+        counters::SearchCounters,
+        progress::SearchProgress,
+        incremental::Bool)
     state.nodes = Base.Checked.checked_add(state.nodes, 1)
     _node_progress!(progress, state, counters)
     if orbit_index > length(state.orbits)
@@ -311,17 +352,17 @@ function _recurse!(
         for coordinate in state.orbits[orbit_index]
             state.Nv[coordinate...] = value
         end
-        if !_assoc_ok_after_orbit!(
-                state, associativity_plan, orbit_index, counters)
+        consistent = incremental ? _assoc_ok_after_orbit!(
+            state, associativity_plan, orbit_index, counters) : Enumerate.assoc_ok_partial(state)
+        if !consistent
             state.prunes = Base.Checked.checked_add(state.prunes, 1)
-        elseif !L0PartialCanonicalPruningCandidate.partial_canonical_ok(
-                state, canonical_plan)
+        elseif !partial_canonical_ok(state, canonical_plan)
             counters.canonical_prunes = Base.Checked.checked_add(
                 counters.canonical_prunes, 1)
         else
             _recurse!(
                 state, orbit_index + 1, canonical_plan,
-                associativity_plan, counters, progress)
+                associativity_plan, counters, progress, incremental)
         end
     end
     for coordinate in state.orbits[orbit_index]
@@ -329,10 +370,11 @@ function _recurse!(
     end
 end
 
-"""Exhaust one existing deterministic subtree with incremental checks."""
-function enumerate_incremental_subtree(
-        layout::IncrementalLayoutPlan,
+"""Exhaust one deterministic subtree with the selected complete check strategy."""
+function enumerate_subtree(
+        layout::PrunedLayout,
         prefix::AbstractVector{<:Integer};
+        incremental::Bool = true,
         progress_callback = nothing)
     values = Int8[]
     for value in prefix
@@ -351,26 +393,26 @@ function enumerate_incremental_subtree(
             state.Nv[coordinate...] = value
         end
     end
-    counters = IncrementalCounters(0, 0)
+    counters = SearchCounters(0, 0)
     started_nanoseconds = time_ns()
-    progress = IncrementalProgress(
+    progress = SearchProgress(
         progress_callback,
         1,
         _PROGRESS_CLOCK_SAMPLE_NODES,
         started_nanoseconds,
         _PROGRESS_WALL_INTERVAL_NANOSECONDS[1],
         2,
+        incremental ? "L0_INCREMENTAL_ASSOCIATIVITY_SUBTREE" : "L0_PARTIAL_CANONICAL_SUBTREE",
     )
-    _emit!(progress, _progress_event("STARTED", state, counters))
-    if L0PartialCanonicalPruningCandidate.partial_canonical_ok(
-            state, layout.canonical)
+    _emit!(progress, _progress_event("STARTED", state, counters, progress.phase))
+    if partial_canonical_ok(state, layout.canonical)
         _recurse!(
             state, length(values) + 1, layout.canonical,
-            layout.associativity, counters, progress)
+            layout.associativity, counters, progress, incremental)
     else
         counters.canonical_prunes = 1
     end
-    _emit!(progress, _progress_event("RETURNED", state, counters))
+    _emit!(progress, _progress_event("RETURNED", state, counters, progress.phase))
     (
         state = state,
         canonical_prunes = counters.canonical_prunes,
@@ -380,18 +422,6 @@ function enumerate_incremental_subtree(
         scientific_authority = false,
         exhaustion_authority = false,
     )
-end
-
-function enumerate_incremental_subtree(
-        n::Int,
-        dual::Vector{Int},
-        prefix::AbstractVector{<:Integer};
-        prefix_depth::Int = length(prefix),
-        progress_callback = nothing)
-    layout = build_incremental_layout_plan(
-        n, dual; prefix_depth = prefix_depth)
-    enumerate_incremental_subtree(
-        layout, prefix; progress_callback = progress_callback)
 end
 
 end

@@ -319,7 +319,6 @@ prototype/jl/development_push_scientific_kernel.jl,claim-scoped
 prototype/jl/exact_runtime_probe.jl,live-core
 prototype/jl/finite_group_matrix_rep_category_test.jl,claim-scoped
 prototype/jl/gate_test.jl,claim-scoped
-prototype/jl/l0_incremental_associativity_candidate_test.jl,claim-scoped
 prototype/jl/latest_sysimage.sh,claim-scoped
 prototype/jl/matrix_equivalence_driver.jl,claim-scoped
 prototype/jl/matrix_equivalence_parent_receipt_driver.jl,claim-scoped
@@ -332,6 +331,7 @@ prototype/jl/matrix_hexagon_test.jl,claim-scoped
 prototype/jl/obstructions.jl,claim-scoped
 prototype/jl/pauli_reference_driver.jl,live-core
 prototype/jl/positive_completeness_test.jl,claim-scoped
+prototype/jl/pruned_ring_search_test.jl,claim-scoped
 prototype/jl/quantum_group_generate.jl,live-core
 prototype/jl/refinement_artifact_replay.jl,claim-scoped
 prototype/jl/refinement_artifact_test.jl,claim-scoped
@@ -373,8 +373,6 @@ prototype/jl/src/CyclicNearGroupSeedExactification.jl,claim-scoped
 prototype/jl/src/Enumerate.jl,claim-scoped
 prototype/jl/src/Exact.jl,live-core
 prototype/jl/src/GaugeClasses.jl,claim-scoped
-prototype/jl/src/L0IncrementalAssociativityCandidate.jl,claim-scoped
-prototype/jl/src/L0PartialCanonicalPruningCandidate.jl,claim-scoped
 prototype/jl/src/MatrixEquivalence.jl,claim-scoped
 prototype/jl/src/MatrixEquivalencePersistedReplay.jl,claim-scoped
 prototype/jl/src/MatrixFusionScheme.jl,claim-scoped
@@ -383,6 +381,7 @@ prototype/jl/src/Obstructions.jl,claim-scoped
 prototype/jl/src/OddMetaplecticSO5.jl,live-core
 prototype/jl/src/PauliAlgebra.jl,live-core
 prototype/jl/src/Presolve.jl,claim-scoped
+prototype/jl/src/PrunedRingSearch.jl,claim-scoped
 prototype/jl/src/RefinementArtifacts.jl,claim-scoped
 prototype/jl/src/RingSearch.jl,claim-scoped
 prototype/jl/src/ScalarIdentity.jl,live-core

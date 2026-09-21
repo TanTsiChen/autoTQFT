@@ -1059,8 +1059,10 @@ enumeration release. Ordinary completed reads do not rerun it or lock old
 evidence to today's implementation. No selected-rank shortcut is introduced.
 The same Python owner now holds finite plans, complete-subtree persistence,
 conservative attempt recovery, replay assembly and the public command.
-`RingSearch` is a process-local native partition/subtree worker over unchanged
-reference, partial-canonical and incremental-associativity mathematics.
+`RingSearch` is a process-local native partition/subtree worker. The independent
+`Enumerate` reference recursion remains; `PrunedRingSearch` shares traversal,
+leaf checks and progress between partial-canonical search with full checks and
+its orbit-affected incremental-associativity strategy.
 It retains greedy native threading and ordinary native based-ring checking;
 Python independently checks complete leaves and identities. Native workers do
 not own files or release decisions. Fresh multi-rank release replay reuses one

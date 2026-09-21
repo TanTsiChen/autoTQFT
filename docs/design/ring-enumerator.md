@@ -30,18 +30,21 @@ The reference kernel `prototype/jl/src/Enumerate.jl` works as follows:
    stabilizer and compute its automorphism order. Every accepted table crosses
    the ordinary native based-ring checker.
 
-The maintained partial-canonical and incremental-associativity kernels add
-their separately qualified pruning and equation scheduling. They are distinct
-mathematical routes, not obsolete control wrappers. Their candidate profiles
-and counters remain distinct from the reference release profile. Neither a
-source move nor equal small-window outputs activates a broader release claim.
+`PrunedRingSearch.jl` adds the separately qualified partial-canonical pruning
+and selects either full partial-associativity checks or orbit-affected equation
+scheduling. These mathematical strategies share one recursion, leaf check,
+prefix validation and progress owner; the independent reference recursion is
+retained. Their candidate profiles and counters remain distinct from the
+reference release profile. Neither a source move nor equal small-window outputs
+activates a broader release claim.
 
 ## Ownership and execution
 
 `autotqft.search.rings` owns complete plans, filesystem behavior, whole-subtree
 recovery, replay assembly, finite-release construction and completed canon
 reading. `RingSearch.jl` exposes only native partition/subtree operations over
-the three kernels. It owns no persisted files, release state or admission.
+the reference kernel and the two pruned strategies. It owns no persisted files,
+release state or admission.
 The old `L0Exhaustion` control owner, Julia campaign CLI and fixture CLI are
 retired; historical attempts use their producing Git revision.
 

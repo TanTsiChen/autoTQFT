@@ -9609,3 +9609,82 @@ and ownership clarification, not physical P1-R contraction. The whole-repo
 ceilings, newer receiving and all 33 open tasks remain unmet. The next unit
 must target an entire redundant responsibility, not add another small
 diagnostic or repeat the known rank-11/model study.
+
+## Retire unconsumed GHY observation and WZW stamping protocols — 2026-09-21
+
+Producing baseline: `22dac31a`. This unit removes two obsolete source-operation
+protocols, not the independent source-universe mathematics or a current
+scientific obligation. Static imports, dynamic names, schema references,
+current commands, historical records and active processes were checked before
+editing. The seven-page semantic-support module had only its exclusive test
+and boundary inventory as callers; the old GHY mirror parser was consumed
+only by the retired WZW stamping path. There is no active worker on either
+protocol and no current search or reference-input consumer depends on them.
+
+Removed together:
+
+- `ghy_current_semantic_support_capture.py`, its exclusive test and two
+  exclusive schemas: the fixed seven-page network/retry/capture/reauthentication
+  protocol, not the observations or source-semantic declarations;
+- `db_gannonhoehn.py` and the source matcher, source-status assembler, fixture
+  writer and CLI in `kac_peterson.py`.
+
+The old source matcher compared separately sorted twist and numerical-dimension
+multisets; that is not exact source/category identity. Its historical labels
+are not promoted to stronger claims. All 13 mathematical functions remain
+AST-identical: G2 Weyl sums, A2 neutral-factor construction and numerical
+Verlinde recognition retain their actual precision and residual checks. The
+existing recognition test now checks both complete control calculations and
+rejects deliberately nonintegral corrupted inputs, without reconstructing
+the obsolete fixture-writing protocol. No wrapper or replacement campaign is
+introduced. The maintained GHY listing capture, source-local occurrence
+accounting, exact mapping, independent reconstruction and three-source
+reference-input selection remain unchanged.
+
+Qualification is focused, not a new global algebra or external-census run:
+
+- Complete predecessor/current output equality in three alternating runs:
+  ranks six and five, **61 S entries**, all **117 and 53 nonzero N entries**,
+  all weights, twists and unitarity/integer residuals. Both maximum
+  multiplicities are two. Calculation medians **0.03987 /0.03969 s** are
+  effectively unchanged; this is not a mathematical or runtime speedup.
+- Recognition, maintained GHY capture, GHY primary/independent source-universe,
+  general source-universe, three-source reference policy and boundary tests
+  pass. These include omitted/duplicate occurrences, missing/404 responses,
+  aliases, conflicting representations, malformed bytes, transport failures
+  and forbidden reference admission. The policy control accounts for all
+  **3,848 recorded occurrences**; it does not freshly validate every external
+  category or refetch the Internet. Individual suite wall times are
+  **0.28 /0.08 /0.22 /0.51 /0.27 /0.59 s**; peak RSS across them is
+  **96,272,384 bytes**, with zero swaps.
+- Five original fixtures/source declarations, **6,691 bytes**, equal their
+  baseline bytes and remain unchanged after the calculations. Completed DBs,
+  source captures and all historical results are untouched. Producing code
+  remains Git-recoverable; no new historical capture replay is claimed.
+- Lifecycle and its adverse controls, all 68 scientific-reference bindings,
+  changed-document links, privacy checks and `git diff --check` pass.
+
+The first boundary test exposed a stale `Implemented determinations:` token
+in the campaign inventory. The retired campaign location/token were removed;
+the retained numerical-tolerance classification stays in force. This was an
+inventory failure, not a scientific failure or a reason to restore the writer.
+No test failed in the final focused qualification. The existing global gate
+command list is unchanged and is not rerun for this nonmathematical retirement.
+
+`WORK/theory-ghy-retirement.R0c0MH` retains the one-time comparison script and
+qualification log. These short tests run directly and clean their temporary
+source/test directories. No checkout, environment, database copy, model run,
+network capture or heavy task was created; no worker or observer remains from
+this unit. Remote main was refreshed and remains `909131bb`, already contained;
+no merge or remote publication was needed.
+
+Self-review: **three executable files /978 lines removed**, leaving
+**474 /218,867** (176 live /73,241; 297 claim-scoped /145,509; one historical
+/117). This is actual whole-protocol contraction, not P1-A scientific expansion
+or whole-repository completion. The physical target still has a **174-file /
+98,867-line gap**; all 33 open tasks and formal newer matrix/method receiving
+remain. Large `Solve/Witness`, matrix/refinement and three-source independent
+mathematics were inspected but not deleted by size. Do not repeatedly audit
+those same retained owners or reopen this retired chain as progress; the next
+unit must advance an outstanding matrix consumer or another genuinely
+superseded whole responsibility.

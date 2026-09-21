@@ -62,6 +62,16 @@ mapping, independent replay and validation-derived Kac reconstruction remain
 separate scientific consumers. The original registry is not reminted during
 refactoring; its retired producer is recoverable in Git.
 
+The separate GHY seven-page semantic-support capture protocol is retired;
+its original query, semantic declarations and captured observations remain
+historical data. The maintained listing capture and source-universe readers
+retain their complete URL/occurrence accounting and independent exact replay.
+`kac_peterson` retains the independent Weyl-sum/Verlinde numerical controls,
+not the old local-mirror parser, fingerprint source matcher or fixture writer.
+Agreement of twist and dimension multisets never becomes an exact source or
+category identification. Current source-native comparisons use their existing
+exact consumers; neither retired producer is replaced by a compatibility layer.
+
 External-error admission is not implemented by a generic dossier predicate.
 The old structural validator, schema and exclusive tests are retired; they
 checked declared grades, checker names and review strings without resolving

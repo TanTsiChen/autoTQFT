@@ -19,11 +19,15 @@ In this document `m_max` always means the maximum fusion coefficient
 budget.
 
 **Test vectors in hand:** the (G2)_3 Kac–Peterson determination (rank 6, `m_max = 2`,
-exact-margin modular data, `prototype/fixtures/kac_peterson_mult.json`); the neutral
+numerical modular data with a checked rounding margin,
+`prototype/fixtures/kac_peterson_mult.json`); the neutral
 rank-5 factor of (A2)_4 (`m_max = 2`,
 `prototype/fixtures/a2_level4_factor_mult.json`); and the union ledger's out-of-window
 `multiplicity` boundary annotations. The latter are validation targets, not a substitute
-for bounded ring enumeration.
+for bounded ring enumeration. The Weyl-sum and Verlinde recognition functions
+remain current mathematical controls. Their old source-fingerprint and
+fixture-writing campaign is retired; the historical observations are neither
+exact category certificates nor a current source-identity decision.
 **Corpus reality check (AUD-13, 2026-07-24):** AnyonWiki carries NO true multiplicity
 F/R data — all 353 rings are multiplicity-free (multtab N>1 rows: zero corpus-wide),
 and the round-trip's lone MULTIPLICITY grade traced to an upstream file shipped with

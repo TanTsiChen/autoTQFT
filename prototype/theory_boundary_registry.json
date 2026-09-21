@@ -455,15 +455,12 @@
       "id": "ghy_online_capture_transport_controls",
       "semantic_class": "operational_stop",
       "status": "active",
-      "summary": "GHY HTTPS listing and current semantic-support capture parallelism, per-attempt timeout, and attempt count affect transport scheduling and observation opportunity only. They cannot alter the committed requested-resource set or URL identity, and a transport failure cannot become a source or semantic verdict. Failed new capture leaves no completed new artifact; failed reauthentication preserves the existing pinned artifact and yields no terminal current-state verdict.",
-      "current_scope": "Both capture CLIs default to transport_parallelism=4, request_timeout_seconds=60, max_attempts_per_request=3; each completed pinned capture records the actual operational values used",
+      "summary": "GHY HTTPS listing capture parallelism, per-attempt timeout, and attempt count affect transport scheduling and observation opportunity only. They cannot alter the committed requested-resource set or URL identity, and a transport failure cannot become a source or semantic verdict. Failed new capture leaves no completed new artifact; failed reauthentication preserves the existing pinned artifact and yields no terminal current-state verdict. The separate seven-page semantic-support protocol is retired; historical source material is not rewritten.",
+      "current_scope": "The listing capture CLI defaults to transport_parallelism=4, request_timeout_seconds=60, max_attempts_per_request=3; each completed pinned capture records the actual operational values used",
       "locations": [
         "prototype/ghy_online_capture.py",
         "prototype/schemas/ghy_online_capture_v1.schema.json",
         "prototype/ghy_online_capture_test.py",
-        "prototype/ghy_current_semantic_support_capture.py",
-        "prototype/schemas/ghy_current_semantic_support_capture_v1.schema.json",
-        "prototype/ghy_current_semantic_support_capture_test.py",
         "sources/README.md"
       ],
       "source_tokens": [
@@ -481,22 +478,6 @@
         },
         {
           "path": "prototype/schemas/ghy_online_capture_v1.schema.json",
-          "token": "CAPTURE_ABORTED_NO_ARTIFACT"
-        },
-        {
-          "path": "prototype/ghy_current_semantic_support_capture.py",
-          "token": "--transport-parallelism"
-        },
-        {
-          "path": "prototype/ghy_current_semantic_support_capture.py",
-          "token": "--request-timeout-seconds"
-        },
-        {
-          "path": "prototype/ghy_current_semantic_support_capture.py",
-          "token": "--max-attempts-per-request"
-        },
-        {
-          "path": "prototype/schemas/ghy_current_semantic_support_capture_v1.schema.json",
           "token": "CAPTURE_ABORTED_NO_ARTIFACT"
         }
       ],
@@ -562,8 +543,7 @@
         "prototype/campaigns/c4_nocat_v2.json",
         "prototype/campaigns/positive_strata_v1.json",
         "prototype/campaigns/braided_multfree_v1.json",
-        "prototype/autotqft/search/bounded_scalar.py",
-        "prototype/kac_peterson.py"
+        "prototype/autotqft/search/bounded_scalar.py"
       ],
       "source_tokens": [
         {
@@ -585,10 +565,6 @@
         {
           "path": "prototype/autotqft/search/bounded_scalar.py",
           "token": "choices=(2, 3, 4)"
-        },
-        {
-          "path": "prototype/kac_peterson.py",
-          "token": "Implemented determinations:"
         }
       ],
       "controls": [],

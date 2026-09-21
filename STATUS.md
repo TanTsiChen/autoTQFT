@@ -89,20 +89,23 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The latest test-inclusive census is **477 executable files /219,845 lines**.
-The approved [gate-mirror retirement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-duplicate-push-gate-mirrors--2026-09-21)
-removed four executable files /1,567 lines while preserving every actual
-scientific command. The subsequent matrix structural consumer adds 230 lines
-and no files; ownership consolidation is not physical contraction. Both
+The latest test-inclusive census is **474 executable files /218,867 lines**.
+The [GHY protocol retirement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#retire-unconsumed-ghy-observation-and-wzw-stamping-protocols--2026-09-21)
+removes three executable files /978 lines: the unused seven-page support
+capture and the old WZW source-stamping/fixture-writing campaign. All 13
+Kac--Peterson/Verlinde functions remain unchanged; complete output comparisons,
+retained source-consumer controls and original-byte checks pass. No new
+external census, category proof or runtime speedup is claimed. Both
 whole-repository ceilings remain unmet. Free exploration uses the existing
 constructor/method-development union, not an inert draft store. Original
 evidence is unchanged and retired source is recoverable from Git. Earlier
 enumeration, matrix-proof and mathematical cost qualifications remain in the
 [execution report](docs/reports/theory-execution-owner-contraction-2026-09-15.md).
-Combined G0/G1 passes in 914.79 s with 2,781,986,816 B peak RSS and zero swaps.
-The subsequent N/R-only query reduction passes all 134 affected tests, actual
-matrix public consumers and original-data checks; unrelated global checks are
-not repeated.
+The preceding matrix-boundary G0/G1 passes in 914.79 s with 2,781,986,816 B
+peak RSS and zero swaps. Its subsequent N/R-only query reduction passes all
+134 affected tests, actual matrix public consumers and original-data checks.
+The protocol retirement has focused qualification; unrelated global checks
+are not repeated or claimed for the new head.
 
 The current matrix research path supports complete supplied/generated N/F
 and N/F/R, all multiplicity indices and exact zeroes, primary/dependent proof

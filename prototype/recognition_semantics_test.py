@@ -428,33 +428,33 @@ def main():
             assert exc.code == 0
         else:
             raise AssertionError("Kac writer --help did not terminate")
-    # The second currently known external multiplicity row, GH:5fieldsx, is
-    # independently reconstructed as the neutral rank-5 factor of A2 level 4.
-    # Together with (G2)_3 it supplies provisional evidence for max N=2 in the
-    # accepted rank<=6 external-reproduction policy. It neither freezes that cap
-    # before the lossless pinned-source census nor makes it a permanent boundary.
-    old_gh_dir = os.environ.pop("GANNONHOEHN_DIR", None)
-    try:
-        a2_factor = KP.a2_level4_factor_document()
+    # Retain both independent Weyl-sum/Verlinde controls, not the retired
+    # fixture writer's source-identity labels. Numerical recognition supplies
+    # neither exact category data nor a universal multiplicity ceiling.
+    for fixture, calculate in (
+            ("kac_peterson_mult.json", lambda: KP.g2_modular_data(3)),
+            ("a2_level4_factor_mult.json", KP.a2_level4_factor_modular_data)):
+        with open(os.path.join(os.path.dirname(__file__), "fixtures", fixture)) as fh:
+            recorded = json.load(fh)
+        weights, twists, matrix, unitarity_error = calculate()
+        tensor, integer_error = KP.verlinde(matrix)
+        assert [list(w) for w in weights] == recorded["weights"]
+        assert [str(t) for t in twists] == recorded["twists"]
+        assert len(tensor) == recorded["determination"]["nonzero_N"]
+        assert max(tensor.values()) == recorded["determination"]["max_multiplicity"] == 2
+        assert sorted(
+            [list(weights[a]), list(weights[b]), list(weights[c]), n]
+            for (a, b, c), n in tensor.items() if n > 1
+        ) == recorded["determination"]["multiplicity_triples"]
+        assert unitarity_error < KP.TOL and integer_error < KP.TOL
+        corrupted = [list(row) for row in matrix]
+        corrupted[0][0] += KP.mp.mpf("0.1")
         try:
-            KP.main([])
-        except RuntimeError as exc:
-            assert "refusing fixture write" in str(exc)
+            KP.verlinde(corrupted)
+        except AssertionError:
+            pass
         else:
-            raise AssertionError(
-                "Kac-Peterson fixture writer admitted unpinned source ids")
-    finally:
-        if old_gh_dir is not None:
-            os.environ["GANNONHOEHN_DIR"] = old_gh_dir
-    with open(os.path.join(
-            os.path.dirname(__file__), "fixtures",
-            "a2_level4_factor_mult.json")) as fh:
-        assert a2_factor == json.load(fh)
-    assert a2_factor["determination"]["max_multiplicity"] == 2
-    assert a2_factor["object"]["id_status"] == (
-        "CANDIDATE_PENDING_PINNED_SOURCE_CROSSCHECK")
-    assert a2_factor["determination"]["multiplicity_triples"] == [
-        [[1, 1], [1, 1], [1, 1], 2]]
+            raise AssertionError("nonintegral Verlinde proposal was admitted")
 
     print("recognition_semantics_test: all exact-candidate proposal assertions pass")
 

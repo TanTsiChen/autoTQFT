@@ -582,8 +582,13 @@ def braided_parent_controls():
         kernel = EXECUTOR.loads_pair_result_artifact(kernel_raw)
         assert kernel["outcome"] == outcome
         keys = [row["subject"]["artifact_id"] for row in pair["body"]["members"]]
+        # The persisted replayer consumes the mathematical result separately
+        # from kernel runtime/parent metadata, as in replay_matrix_pair_execution.
+        result = copy.deepcopy(kernel)
+        for field in EXECUTOR.matrix_parent_evidence(pair):
+            result["evidence"].pop(field)
         replay = EXECUTOR.replay_proved_pair(pair_raw,
-            [resolved.subject_bytes(key) for key in keys], kernel_raw,
+            [resolved.subject_bytes(key) for key in keys], CI.canonical_bytes(result),
             [CI.canonical_bytes(resolved.parent_receipt(key)) for key in keys],
             julia_bin=os.environ["JULIA_BIN"], julia_project=os.environ["JULIA_VERIFY_PROJECT"])
         assert replay["receipt"]["replayed_pair_outcome"] == outcome

@@ -407,10 +407,10 @@ def _program_text(source_raw, kit_source=_KIT_SOURCE, language="python"):
     return driver.encode("utf-8")
 
 
-def _version_id(name, version, statement, source_raw, kit_sha256, language="python"):
-    material = [name, version, statement, _sha256(source_raw), kit_sha256]
-    if language != "python":
-        material.append(language)
+def _version_id(name, version, statement, source_raw, kit_sha256, program_sha256, language="python"):
+    # Bind the actual frozen executable, not whichever driver is current when
+    # a later session reopens the qualified evidence. No current-code lookup.
+    material = [name, version, statement, _sha256(source_raw), kit_sha256, program_sha256, language]
     return "method-version-sha256-" + _sha256(CI.canonical_bytes(material))
 
 
@@ -423,11 +423,12 @@ def _write_version(worker, method, version, statement, source_raw, rationale, pr
     extension = "py" if language == "python" else "jl"
     kit_raw = _KIT_SOURCE.encode() if language == "python" else b""
     kit_sha256 = _sha256(kit_raw)
+    program_sha256 = _sha256(program_raw)
     record = {
         "name": name, "version": version, "language": language,
-        "version_id": _version_id(name, version, statement, source_raw, kit_sha256, language),
+        "version_id": _version_id(name, version, statement, source_raw, kit_sha256, program_sha256, language),
         "source_sha256": _sha256(source_raw), "statement_sha256": _sha256(CI.canonical_bytes(statement)),
-        "kit_sha256": kit_sha256, "program_sha256": _sha256(program_raw),
+        "kit_sha256": kit_sha256, "program_sha256": program_sha256,
         "predecessor": predecessor, "addresses": list(addresses),
         "path": "%s/%s/v%04d" % (ROOT_DIRECTORY, name, version), "experiment_count": 0,
         "qualified": False, "revoked": False, "created_ordinal": len(_state(worker)["versions"]) + 1,
@@ -1340,13 +1341,10 @@ def _check_root_version(root, method_dir, version_dir):
     statement = _read_json(version_dir / "STATEMENT.json")
     if record.get("schema") != QUALIFICATION_SCHEMA or record.get("scope") != "experimental":
         raise ValueError("not an experimental qualification record")
-    # The program a version runs is a pure function of its frozen source and
-    # kit, whose digests are inside the version identifier that the retained
-    # evidence binds; a replaced program file can never match.
+    # Source, kit and actual program bytes are all bound by the version in the
+    # retained candidate evidence; never reconstruct with today's driver.
     if _sha256(kit_raw) != record.get("kit_sha256"):
         raise ValueError("the frozen kit bytes disagree with the qualified kit digest")
-    if program_raw != _program_text(source_raw, kit_raw.decode("utf-8"), language):
-        raise ValueError("the frozen program is not the composition of the frozen source and kit under the current driver")
     if "revoked" in record:
         raise ValueError("the qualification was revoked: " + "; ".join(record["revoked"].get("blockers", []))[:300])
     number = record.get("version")
@@ -1354,9 +1352,11 @@ def _check_root_version(root, method_dir, version_dir):
             version.get("version_id") != record.get("version_id") or version.get("kit_sha256") != record.get("kit_sha256") or
             _sha256(source_raw) != record.get("source_sha256") or _sha256(program_raw) != record.get("program_sha256") or
             version.get("program_sha256") != record.get("program_sha256") or
-            _sha256(CI.canonical_bytes(statement)) != record.get("statement_sha256") or
-            _version_id(record["name"], number, statement, source_raw, record["kit_sha256"], language) != record["version_id"]):
+            _sha256(CI.canonical_bytes(statement)) != record.get("statement_sha256")):
         raise ValueError("qualification record, version record, source, program or statement bytes disagree")
+    if _version_id(record["name"], number, statement, source_raw, record["kit_sha256"],
+                   record["program_sha256"], language) != record["version_id"]:
+        raise ValueError("the frozen program is not bound by the qualified version; obsolete experimental availability needs current qualification, not an in-place upgrade")
     expected_domain = {"description": statement["input_domain"]["description"],
                        "parameter_schema": statement["input_domain"]["parameter_schema"],
                        "max_rank": statement["max_rank"], "output_profile": statement["output_profile"]}

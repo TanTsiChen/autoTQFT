@@ -9218,3 +9218,43 @@ proofs self-cleaned. Census: **484 files /221,126 lines**; the additional 46
 lines are retained correctness controls and a safe two-phase construction,
 not a P1-R line cut. Self-review returns allocation to the demonstrated
 matrix-method reuse gap and whole-owner contraction, not a larger SAT study.
+
+## Frozen-program reuse without a current-driver lock — 2026-09-20
+
+Baseline `f914aa39`. The existing method version/proof join now binds the full
+frozen program digest that the record already retained. The reader no longer
+recomposes source and helper kit with the current driver. This removes a false
+dependency on current code without dropping the actual executed-program join.
+No schema, separate compatibility reader, hash record or execution framework
+is added. Confinement, launch grants, declared domain, every-output complete
+verification, unresolved identity and counterexample revocation are unchanged.
+
+All 18 existing method tests pass in **522.063 s**. Scalar, full matrix N/F
+and N/F/R and selected Julia reuse succeed with current program composition
+poisoned. Replacing either source plus program or program alone, while rebinding
+the version ID and outer records/ledger, still fails against the original
+complete candidate evidence. Ordinary G0/G1 passes in **818.60 s**, peak RSS
+**2,738,864,128 B**, zero swaps. This is consumer qualification, not a speedup
+or new-category result. The initial manual static-test selection named a
+nonexistent class and did not execute a test; the corrected five-control class
+passes in 0.100 s before combined qualification.
+
+The original rank-11/multiplicity-nine program's older experimental availability
+is explicitly unavailable under the new binding; it is not reminted in place.
+Its complete N/F/R remains PROVED and reaches actual local lattice task/worker
+reading with subprocesses and current program composition poisoned. All **43
+original files /2,736,523 bytes** remain unchanged; the read takes **0.106458 s**
+(whole process 0.37 s, peak RSS 112,361,472 B). Its declared single prime-11
+input was already exercised, so no artificial fresh parameter, model rerun or
+duplicate category proof was introduced to upgrade an operational record.
+Future use of an older program needs ordinary current qualification at the
+actual permitted domain. Formal receiving is still separate.
+
+`WORK/theory-method-program.h3pVDbRo` retains about 484 KiB of necessary source
+patch, log and original-read evidence, reusing the existing source/environment.
+Its compute and passive observer are closed. The two qualified executable files
+match the frozen source. Source delta is **zero files /minus four lines**;
+qualified census **484 /221,122**. This closes a demonstrated P1-A reuse defect,
+not a material physical P1-R cut. The next shared-pruned-search implementation
+is separate, with complete baseline outputs already retained and independent
+reference mathematics preserved; it is not qualified by this gate.

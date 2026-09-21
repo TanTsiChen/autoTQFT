@@ -75,7 +75,18 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The current census is **484 executable files /221,126 lines**.
+The latest qualified census is **484 executable files /221,122 lines**.
+Method reuse now binds the full frozen executable through its existing
+version/proof join; ordinary current-driver changes do not invalidate it.
+Complete scalar, matrix N/F and N/F/R, native reuse and rebound tampering
+controls pass, including all 18 method tests and G0/G1 in 818.60 s. Older
+experimental availability is not silently upgraded, while its original
+complete category remains readable: 43 files from the rank-11/multiplicity-nine
+study are unchanged through actual local lattice reading. See the
+[frozen-program qualification](docs/reports/theory-execution-owner-contraction-2026-09-15.md#frozen-program-reuse-without-a-current-driver-lock--2026-09-20).
+The separate pruned-enumerator contraction is still undergoing qualification;
+it is not included in this completed-unit census.
+
 The proposal-v1 DRUP execution chain is retired at `fb993c3b`: its producers, envelope,
 Python/Julia naive and watched checkers, native driver and exclusive controls
 are replaced by the already-qualified current LRAT evidence path. This removes

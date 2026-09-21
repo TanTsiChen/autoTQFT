@@ -153,6 +153,11 @@ worker binds the exact candidate, version, input and declared output profile.
 They do not count as distinct categories or prove the method's domain. Authorized
 later sessions verify every new output completely; later counterexamples or
 contract failures revoke availability while prior valid proofs remain intact.
+The version/proof join binds the full frozen executable, not today's driver.
+Ordinary refactoring does not invalidate a bound program. Older experimental
+availability lacking this binding is not silently upgraded: a new reuse needs
+ordinary current qualification, while its original complete category evidence
+remains readable without recomputation or rewritten provenance.
 Local public/lattice consumption is qualified, not formal full-chain acceptance.
 The worker can select two complete matrix candidates for a budgeted C7
 comparison with certificate replay and an explicit N/F or N/F/R profile. A

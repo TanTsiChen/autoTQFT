@@ -1412,12 +1412,18 @@ Typed feedback, revision and worker-evaluated operational qualification never
 install generated code in trusted source or change the tool roster. Later
 reuse requires an explicitly allowed earlier method root and fresh input;
 each new output crosses the complete verifier and identity owners again.
+The existing method version binds its actual frozen program, including its
+driver and helper kit. Reading does not reconstruct it with today's driver.
+Program replacement cannot inherit the earlier candidate's qualification,
+even when outer records are rebound. Older experimental availability without
+that program binding needs ordinary current qualification for new reuse;
+its complete category proofs remain independently readable and are not rewritten.
 Qualification is experimental availability, not a theorem about the method.
 A complete bound positive N/F or N/F/R proof suffices without resolved identity;
 the worker additionally checks the exact version, input and declared profile.
-Matrix public reads/local lattice consumers work. Selected matrix fusion C7
+Matrix public reads/local lattice consumers work. Selected complete NF/NFR C7
 pairs retain complete parent and certificate evidence separately from category
-terminals, braided/global identity and novelty. Native generated-method execution
+terminals, global identity and novelty. Native generated-method execution
 has passed focused complete-proof/reuse controls; formal downstream acceptance
 and substantive mathematical case-study usefulness remain separate obligations.
 The worker ledger alone owns mutable method status and conclusions. Frozen

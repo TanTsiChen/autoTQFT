@@ -192,7 +192,7 @@ mathematical-method question. Do not repeat the same known-family size test as
 a discovery/model comparison.
 Do not manufacture another small exposed model
 calibration or let a fixed-menu scalar profile stand in for this goal.
-The current physical gap is still 184 files /101,126 lines: preserving unique
+The latest qualified physical gap is still 184 files /101,122 lines: preserving unique
 mathematics is mandatory, and successive small fixture/protocol cuts are not a
 whole-repository completion strategy. Review complete owners and coordinate
 other-owner contraction while scientific work proceeds. Planning alone closes
@@ -202,6 +202,14 @@ LRAT evidence remain. Its complete focused consumers and combined G0/G1
 qualification pass; this responsibility is closed. Do not turn its
 1-file /1,967-line cut into a larger canonicalization experiment or infer
 whole-repository closure.
+
+Frozen experimental-method reuse no longer depends on today's driver: the
+existing version/proof join binds the actual program, and complete scalar,
+matrix and native consumers are qualified. Original category proofs remain
+readable; old experimental availability is not silently upgraded. Continue the
+in-progress pruned-enumerator whole-owner cut, retaining both mathematical
+check strategies and the independent reference; its pending source change is
+not yet counted as qualified contraction.
 
 For the P1-A comparison, a complete witness may be an explicit exact table or
 a finite formula/program that expands every required N/F/R coordinate with no

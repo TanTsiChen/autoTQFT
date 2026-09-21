@@ -655,7 +655,8 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                     # category claim even though its method input is fresh.
                     reuser = WORKER.Worker(Path(consumer) / "matrix-reuse", PROGRAM)
                     self.assertEqual(_call(reuser, "list_methods", {})["qualified_methods"], [])
-                    with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": tmp}):
+                    with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": tmp}), \
+                            patch.object(VERBS, "_program_text", side_effect=AssertionError("reuse consulted the current driver")):
                         listed, = _call(reuser, "list_methods", {})["qualified_methods"]
                         self.assertTrue(listed["available"])
                         request = {"method_root": Path(tmp).name, "name": name, "version": 1, "slots": 1}
@@ -882,7 +883,8 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
 
             with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": os.fspath(first)}):
                 reuser = WORKER.Worker(second, PROGRAM)
-                listed = _call(reuser, "list_methods", {})["qualified_methods"]
+                with patch.object(VERBS, "_program_text", side_effect=AssertionError("listing consulted the current driver")):
+                    listed = _call(reuser, "list_methods", {})["qualified_methods"]
                 self.assertEqual([(m["name"], m["version"], m["available"]) for m in listed],
                                  [("cyclic-pointed", 1, True), ("other-cyclic", 1, True)])
                 self.assertTrue(listed[0]["evidence_reopened_by_evidence_owner"])
@@ -893,6 +895,7 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 self.assertIn("not fresh", reason)
                 self.assertEqual(reuser.ledger["candidates"], [])
                 with patch.object(VERBS, "_check_root_version", wraps=VERBS._check_root_version) as checks, \
+                        patch.object(VERBS, "_program_text", side_effect=AssertionError("reuse consulted the current driver")), \
                         patch.object(BRIDGE, "reopen", side_effect=AssertionError("duplicate complete evidence read")):
                     applied = _call(reuser, "apply_method", {"method_root": "develop", "name": "cyclic-pointed", "version": 1,
                                                               "slots": 1, "parameters": [{"n": 3, "k": 2}]})
@@ -942,32 +945,22 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 # is still unavailable: the retained evidence binds the original version.
                 kept = {name: (version_dir / name).read_bytes() for name in ("method.py.txt", "program.py.txt", "VERSION.json", "QUALIFICATION.json")}
                 kept_ledger = (first / "worker" / "ledger.json").read_bytes()
-                try:
-                    self._replace_source_consistently(first, "cyclic-pointed", 1, SOURCE_MIXED.encode("utf-8"))
-                    swapped = _call(reuser, "list_methods", {})["qualified_methods"][0]
-                    self.assertFalse(swapped["available"])
-                    self.assertIn("bound", swapped["reason"])
-                finally:
-                    for name, raw in kept.items():
-                        (version_dir / name).write_bytes(raw)
-                    (first / "worker" / "ledger.json").write_bytes(kept_ledger)
-                # Replacing only the frozen program (with its recorded digest) is
-                # unavailable too: the program must be the composition of the frozen
-                # source and kit, whose digests the retained evidence binds.
-                kept = {name: (version_dir / name).read_bytes() for name in ("program.py.txt", "VERSION.json", "QUALIFICATION.json")}
-                try:
-                    swapped_program = VERBS._program_text(SOURCE_MIXED.encode("utf-8"))
-                    (version_dir / "program.py.txt").write_bytes(swapped_program)
-                    for name in ("VERSION.json", "QUALIFICATION.json"):
-                        document = json.loads(kept[name])
-                        document["program_sha256"] = VERBS._sha256(swapped_program)
-                        (version_dir / name).write_text(json.dumps(document, sort_keys=True, indent=1))
-                    swapped = _call(reuser, "list_methods", {})["qualified_methods"][0]
-                    self.assertFalse(swapped["available"])
-                    self.assertIn("composition", swapped["reason"])
-                finally:
-                    for name, raw in kept.items():
-                        (version_dir / name).write_bytes(raw)
+                # Also replace only the full program while keeping the source
+                # unchanged. Rebind its version ID and every outer ledger too:
+                # the original complete candidate proof must defeat both swaps.
+                for source_replacement, program_replacement in (
+                        (SOURCE_MIXED.encode("utf-8"), None),
+                        (kept["method.py.txt"], VERBS._program_text(SOURCE_MIXED.encode("utf-8")))):
+                    try:
+                        self._replace_source_consistently(first, "cyclic-pointed", 1,
+                            source_replacement, program=program_replacement)
+                        swapped = _call(reuser, "list_methods", {})["qualified_methods"][0]
+                        self.assertFalse(swapped["available"])
+                        self.assertIn("bound", swapped["reason"])
+                    finally:
+                        for name, raw in kept.items():
+                            (version_dir / name).write_bytes(raw)
+                        (first / "worker" / "ledger.json").write_bytes(kept_ledger)
                 # Damaged retained evidence likewise withdraws availability.
                 leaf = first / validations[0]["retained_root"] / BRIDGE._SPEC_FILE
                 original = leaf.read_bytes()
@@ -979,14 +972,16 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 self.assertTrue(_call(reuser, "list_methods", {})["qualified_methods"][0]["available"])
 
     @staticmethod
-    def _replace_source_consistently(root, name, version, new_source):
+    def _replace_source_consistently(root, name, version, new_source, *, program=None):
         """Rewrite one version's source, program, records and ledger digests as a tamperer with root access could."""
         version_dir = root / "method-experiments" / name / ("v%04d" % version)
         record = json.loads((version_dir / "VERSION.json").read_text())
         statement = json.loads((version_dir / "STATEMENT.json").read_text())
-        program = VERBS._program_text(new_source)
+        if program is None:
+            program = VERBS._program_text(new_source)
         digests = {"source_sha256": VERBS._sha256(new_source), "program_sha256": VERBS._sha256(program),
-                   "version_id": VERBS._version_id(name, version, statement, new_source, record["kit_sha256"])}
+                   "version_id": VERBS._version_id(name, version, statement, new_source, record["kit_sha256"],
+                                                    VERBS._sha256(program))}
         (version_dir / "method.py.txt").write_bytes(new_source)
         (version_dir / "program.py.txt").write_bytes(program)
         for file in ("VERSION.json", "QUALIFICATION.json"):
@@ -1371,7 +1366,8 @@ end
             qualification = _call(worker, 'qualify_method', {'name':'exact-matrix'})
             self.assertEqual(qualification['language'], 'julia')
             originals = {p.relative_to(root):p.read_bytes() for p in root.rglob('*') if p.is_file()}
-            with patch.dict(os.environ, {'AUTOTQFT_METHOD_ROOTS':str(root)}):
+            with patch.dict(os.environ, {'AUTOTQFT_METHOD_ROOTS':str(root)}), \
+                    patch.object(VERBS, '_program_text', side_effect=AssertionError('native reuse consulted the current driver')):
                 consumer = WORKER.Worker(Path(tmp)/'fresh', PROGRAM)
                 with patch.object(VERBS.JULIA, 'isolated_julia', side_effect=AssertionError('Read must not execute')):
                     available = _call(consumer, 'list_methods', {})

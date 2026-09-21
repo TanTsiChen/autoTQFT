@@ -14,7 +14,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
-from autotqft.search import stacked_scalar as STACKED
+from autotqft.search import deligne as STACKED
 from autotqft.search import subcategory as SUBCATEGORY
 from autotqft.verification import scalar_spec as SPEC
 from autotqft.verification import scalar as SCALAR
@@ -336,9 +336,9 @@ class StackedScalarTest(unittest.TestCase):
                     if m and a in selected and b in selected))
                 if not closed:
                     with patch.object(PRODUCTS, "multiply", side_effect=AssertionError("unclosed arithmetic")):
-                        with self.assertRaises(STACKED.StackedScalarRejected):
+                        with self.assertRaises(STACKED.DeligneProductRejected):
                             STACKED.product_spec(left, right, simple_pairs=chosen)
-                        with self.assertRaises(STACKED.StackedScalarRejected):
+                        with self.assertRaises(STACKED.DeligneProductRejected):
                             STACKED.build_parameter("left", left, "right", right, simple_pairs=chosen)
                     continue
                 actual = STACKED.product_spec(left, right, simple_pairs=list(reversed(chosen)))
@@ -454,11 +454,11 @@ class StackedScalarTest(unittest.TestCase):
         z2 = _z2()
         for selection in (["1", "x"], [["1", "1", "1"]], [["1", 1]],
                           [["1", "1"], ["1", "1"]], [["unknown", "1"]]):
-            with self.assertRaises(STACKED.StackedScalarRejected):
+            with self.assertRaises(STACKED.DeligneProductRejected):
                 STACKED.product_spec(z2, z2, simple_pairs=selection)
         incomplete = copy.deepcopy(z2)
         incomplete["F"].clear()
-        with self.assertRaises(STACKED.StackedScalarRejected):
+        with self.assertRaises(STACKED.DeligneProductRejected):
             STACKED.product_spec(incomplete, z2, simple_pairs=[("1", "1")])
         # Structurally complete monoid input, but x has no dual: no arithmetic
         # or inherited-category assertion is allowed for its closed subset.
@@ -467,7 +467,7 @@ class StackedScalarTest(unittest.TestCase):
         monoid["F"] = {"x|x|x|x|x|x": {"rat": [1, 1]}}
         monoid["R"] = {"x|x|x": {"rat": [1, 1]}}
         SPEC.validate_complete(monoid)
-        with self.assertRaisesRegex(STACKED.StackedScalarRejected, "dual closed"):
+        with self.assertRaisesRegex(STACKED.DeligneProductRejected, "dual closed"):
             STACKED.product_spec(monoid, z2, simple_pairs=[("1", "1"), ("x", "1")])
         nested = STACKED.product_spec(z2, z2)
         selected = [(a, "1") for a in nested["labels"]]
@@ -651,8 +651,119 @@ class StackedScalarTest(unittest.TestCase):
             changed = copy.deepcopy(parameter)
             changed["body"]["stratum_id"] = STACKED.stratum_document(rational_only=rational)["stratum_id"]
             changed["parameter_id"] = STACKED._content_id(STACKED._PARAMETER_PREFIX, "PARAMETER", changed["body"])
-            with self.assertRaises(STACKED.StackedScalarRejected):
+            with self.assertRaises(STACKED.DeligneProductRejected):
                 STACKED.validate_parameter(changed)
+
+
+
+class MatrixDeligneTest(unittest.TestCase):
+    @staticmethod
+    def _rational_control():
+        # Associative nonrigid based algebra: an arithmetic oracle, not a category.
+        # Every nonunit matrix entry is explicit and distinguishable.
+        n = [["1", "1", "1", 1], ["1", "x", "x", 1],
+             ["x", "1", "x", 1], ["x", "x", "x", 2]]
+        indices = list(itertools.product((1, 2), repeat=4))
+        return dict(schema="spec@v3", indexing="multiplicity@v2", labels=["1", "x"],
+            unit="1", ring="arithmetic-only", cat="not-a-category", N=n,
+            F={"|".join(["x"] * 6 + list(map(str, row))): {"rat": [i, 1]}
+               for i, row in enumerate(indices)},
+            R={"x|x|x|1|1": {"rat": [2, 1]}, "x|x|x|1|2": {"rat": [3, 1]},
+               "x|x|x|2|1": {"rat": [5, 1]}, "x|x|x|2|2": {"rat": [7, 1]}},
+            multiplicity_free=False, unrecognised=[])
+
+    def test_dense_kronecker_blocks_retain_all_indices_and_unit_identities(self):
+        import sympy
+        from autotqft.evidence import category_contract as CONTRACT
+        factor = self._rational_control()
+        CONTRACT.validate_complete_spec_v3(factor, braided=True)
+        whole = STACKED.product_spec(factor, factor)
+        self.assertEqual(max(row[3] for row in whole["N"]), 4)
+        tensor = {(a, b, c): m for a, b, c, m in factor["N"]}
+
+        def paths(a, b, c, d, left):
+            return [(e, i, j) for e in factor["labels"]
+                    for i in range(1, tensor.get((a, b, e) if left else (b, c, e), 0) + 1)
+                    for j in range(1, tensor.get((e, c, d) if left else (a, e, d), 0) + 1)]
+
+        def block(labels):
+            a, b, c, d = labels
+            rows, columns = paths(a, b, c, d, True), paths(a, b, c, d, False)
+            if "1" in labels[:3]:
+                return rows, columns, sympy.eye(len(rows))
+            matrix = sympy.Matrix([[factor["F"]["|".join(
+                [a, b, c, d, e, f] + list(map(str, (i, j, k, l))))]["rat"][0]
+                for f, k, l in columns] for e, i, j in rows])
+            return rows, columns, matrix
+
+        expected = {}
+        pairs = [(a, b) for a in factor["labels"] for b in factor["labels"]]
+        for objects in itertools.product(pairs, repeat=4):
+            labels = tuple("*".join(p) for p in objects)
+            if "1*1" in labels[:3]:
+                continue
+            factors = [tuple(p[side] for p in objects) for side in (0, 1)]
+            lr, lc, lm = block(factors[0])
+            rr, rc, rm = block(factors[1])
+            if not lr or not lc or not rr or not rc:
+                continue
+            combined = sympy.kronecker_product(lm, rm)
+
+            def join_paths(first, second, left):
+                a, b, c, d = factors[1]
+                joined = []
+                for e1, i1, j1 in first:
+                    for e2, i2, j2 in second:
+                        width_i = tensor[(a, b, e2) if left else (b, c, e2)]
+                        width_j = tensor[(e2, c, d) if left else (a, e2, d)]
+                        joined.append((e1 + "*" + e2,
+                                       (i1 - 1) * width_i + i2, (j1 - 1) * width_j + j2))
+                return joined
+
+            for ri, (e, i, j) in enumerate(join_paths(lr, rr, True)):
+                for ci, (f, k, l) in enumerate(join_paths(lc, rc, False)):
+                    key = "|".join(labels + (e, f) + tuple(map(str, (i, j, k, l))))
+                    expected[key] = {"rat": [int(combined[ri, ci]), 1]}
+        self.assertEqual(whole["F"], expected)
+        rblock = sympy.kronecker_product(sympy.Matrix([[2, 3], [5, 7]]),
+                                        sympy.Matrix([[2, 3], [5, 7]]))
+        for i in range(4):
+            for j in range(4):
+                self.assertEqual(whole["R"][f"x*x|x*x|x*x|{i+1}|{j+1}"],
+                                 {"rat": [int(rblock[i, j]), 1]})
+        # Unit in one factor is an identity matrix, not an all-ones matrix.
+        self.assertEqual(whole["F"]["x*1|x*x|1*x|x*x|x*x|x*x|1|1|2|1"], {"rat": [0, 1]})
+
+    def test_complete_matrix_product_with_unit_and_explicit_nf_profile(self):
+        from autotqft.completion import representations as REP
+        from autotqft.evidence import category_contract as CONTRACT
+        matrix = REP.alternating_four()
+        original = CI.canonical_bytes(matrix)
+        unit = dict(schema="spec@v3", indexing="scalar@v1", labels=["u"], unit="u",
+                    ring="Vec", cat="Vec", N=[["u", "u", "u", 1]], F={}, R={},
+                    multiplicity_free=True, unrecognised=[])
+        for braided in (False, True):
+            for left_unit in (False, True):
+                left, right = (unit, matrix) if left_unit else (matrix, unit)
+                actual = STACKED.product_spec(left, right, braided=braided)
+                mapping = {a: "u*" + a if left_unit else a + "*u" for a in matrix["labels"]}
+                expected = SUBCATEGORY.restrict_spec(matrix if braided else dict(matrix, R={}),
+                    matrix["labels"], label_map=mapping, braided=braided)
+                for name in ("labels", "unit", "N", "F", "R", "indexing", "multiplicity_free"):
+                    self.assertEqual(actual[name], expected[name])
+                CONTRACT.validate_complete_spec_v3(actual, braided=braided)
+        child = STACKED.product_spec(matrix, _z2(), simple_pairs=[[a, "1"] for a in matrix["labels"]])
+        self.assertEqual(len(child["labels"]), 4)
+        self.assertEqual((len(child["F"]), len(child["R"])), (len(matrix["F"]), len(matrix["R"])))
+        self.assertEqual(CI.canonical_bytes(matrix), original)
+        # A proper child must not conceal a missing ambient factor coordinate.
+        for table in ("F", "R"):
+            broken = copy.deepcopy(matrix)
+            broken[table].pop(next(iter(broken[table])))
+            with self.assertRaises(ValueError):
+                STACKED.product_spec(broken, unit)
+        with self.assertRaises(STACKED.DeligneProductRejected):
+            STACKED.build_parameter("matrix", matrix, "unit", unit)
 
 
 class MatrixBraidingStructureTest(unittest.TestCase):

@@ -5,11 +5,14 @@ from __future__ import annotations
 from autotqft.identity import spine as FUSION
 
 import os
+import resource
+import time
 from itertools import combinations_with_replacement, islice
 
 from autotqft.evidence import exact_json as CI
 from autotqft.search import candidate as CANDIDATE
-from autotqft.search import stacked_scalar as CONSTRUCTOR
+from autotqft.search import deligne as CONSTRUCTOR
+from autotqft.search import presented as PRESENTED
 from autotqft.search import subcategory as SUBCATEGORY
 from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.search.programs import retained as RETAINED
@@ -19,6 +22,37 @@ DETERMINISTIC_RULESET = "deterministic-retained-pair-enumeration@v1"
 MODEL_RULESET = "dsh-tools-on-retained-pair-selection@v1"
 
 
+def _product_parameter(left, right, simple_pairs=None):
+    """Use one product algorithm and the existing complete-data proof boundary.
+
+    General products are explicit complete-data proposals, not a new retained
+    construction certificate. Their origin is deterministic, not an LLM method.
+    The old scalar parameter contract and default pair selection stay intact.
+    """
+    import hashlib
+    from pathlib import Path
+    braided = all(row.get("categorical_profile", "braided-fusion-category-validity@v1") ==
+                  "braided-fusion-category-validity@v1" for row in (left, right))
+    if braided and all(row["spec"]["indexing"] == "scalar@v1" for row in (left, right)):
+        return CONSTRUCTOR, CONSTRUCTOR.build_parameter(
+            left["result_id"], left["spec"], right["result_id"], right["spec"], simple_pairs=simple_pairs)
+    spec = CONSTRUCTOR.product_spec(left["spec"], right["spec"],
+                                    simple_pairs=simple_pairs, braided=braided)
+    source_digest = hashlib.sha256(Path(CONSTRUCTOR.__file__).read_bytes()).hexdigest()
+    statement = ("Materialize the complete selected Deligne product in the lexicographic tensor "
+                 "basis. Full verification is separate; no factor equivalence, global identity or novelty claim.")
+    method = {"method_id": "deterministic-deligne-product@v1",
+              "version_id": source_digest,
+              "source_sha256": source_digest,
+              "statement_sha256": hashlib.sha256(statement.encode()).hexdigest(),
+              "origin": "deterministic-construction"}
+    parameters = {"left_id": left["result_id"], "right_id": right["result_id"]}
+    if simple_pairs is not None:
+        parameters["simple_pairs"] = simple_pairs
+    constructor = PRESENTED.BRAIDED if braided else PRESENTED.FUSION
+    return constructor, constructor.build_parameter(method, parameters, spec)
+
+
 def _refuse(cls, reason):
     from autotqft.dshworker import WorkerRefused
     raise WorkerRefused(cls, reason)
@@ -26,7 +60,7 @@ def _refuse(cls, reason):
 
 @parameters({"type": "object", "properties": {}})
 def describe(params, worker, program):
-    """Describe scalar products and scalar/matrix full subcategories of proved parents."""
+    """Describe complete products and full subcategories of proved parents."""
     del params, worker
     m = program.manifest
     return {"authority": AUTHORITY, "program": m["name"], "coordinate": m["coordinate"],
@@ -34,8 +68,8 @@ def describe(params, worker, program):
             "theorem_dependencies": m["theorem_dependencies"], "constructor_state": m["constructor_state"],
             "family": CONSTRUCTOR.FAMILY, "constructor_route": CONSTRUCTOR.CONSTRUCTOR_ROUTE,
             "operations": ["whole_deligne_product", "full_fusion_subcategory", "tensor_closed_product_subcategory"],
-            "profiles": "Full subcategories accept complete scalar or matrix N/F and N/F/R parents, preserving the declared profile and every multiplicity index. Products still require scalar braided factors. A proof-only parent is named by its receipt_id in result_id; it has no asserted category identity.",
-            "product_subcategory_selection": "Use product_subcategories with left_id, right_id and explicit simple_pairs. Unit, dual and every positive tensor summand must stay inside the selection. Construct and verify the child's complete N/F/R directly; do not first validate a larger ambient product or infer its validity from the child.",
+            "profiles": "Products and full subcategories accept complete scalar or matrix N/F and N/F/R parents. An explicit pair containing an NF factor produces NF, forgetting any other factor's braiding; two braided factors produce NFR. Matrix Hom indices use the lexicographic tensor-product basis. Default pairs remain scalar braided, so no larger matrix product is silently launched. A proof-only parent is named by its receipt_id in result_id; it has no asserted category identity.",
+            "product_subcategory_selection": "Use product_subcategories with left_id, right_id and explicit simple_pairs. Unit, dual and every positive tensor summand must stay inside the selection. Construct and verify the child's complete N/F or N/F/R directly; do not first validate a larger ambient product or infer its validity from the child. General products materialize during propose and use the existing complete-data proposal/proof boundary; proposal_cost records local construction and artifact cost, separate from validation and model cost.",
             "subcategory_selection": "list_subcategories(parent_id) pages every embedded full fusion subcategory, its ambient centralizer and its internal transparent center. Use the full count and next_ordinal; no identity quotient or child validity follows from this conditional exact selection floor.",
             "how": "Call list_retained (include_structure=true for exact N, invertible fusion group, adjoint/universal grading, self-braiding and transparency/centralizers), then propose with slots and one of pairs, subcategories or product_subcategories. invertible_fusion_group.simple_labels selects the maximal pointed full subcategory. fusion_grading.adjoint_simple_labels selects the adjoint full subcategory; the neutral grading degree is 1, and nonneutral components need not be fusion subcategories. Grading and invertible groups are distinct and neither supplies a physical symmetry action or identifies the constructor group. Intersect centralizing_simple_objects rows to select a full subcategory's centralizer, not necessarily the ambient transparent center. Omit all selection options for deterministic pairs. Validation owns complete child construction, exact checking, identity and retention; no ambient coverage follows."}
 
@@ -188,13 +222,15 @@ def propose(params, worker, program):
                    {"subcategory": selection} if subcategories is not None else {"pair": selection})
         record = {"ordinal": ordinal, "program": program_name, **subject,
                   "ruleset": ruleset, "producer_kind": kind}
+        started, cpu = time.monotonic(), time.process_time()
+        children = resource.getrusage(resource.RUSAGE_CHILDREN)
+        children_cpu = children.ru_utime + children.ru_stime
         try:
             if product_subcategories is not None:
                 if selection["simple_pairs"] is None:
                     raise ValueError("a product subcategory requires explicit simple pairs")
                 left_id, right_id = selection["left_id"], selection["right_id"]
-                parameter = constructor.build_parameter(left_id, rows[left_id]["spec"], right_id, rows[right_id]["spec"],
-                                                        simple_pairs=selection["simple_pairs"])
+                constructor, parameter = _product_parameter(rows[left_id], rows[right_id], selection["simple_pairs"])
             elif subcategories is not None:
                 parent = rows[selection["parent_id"]]
                 braided = parent.get("categorical_profile", "braided-fusion-category-validity@v1") == "braided-fusion-category-validity@v1"
@@ -206,7 +242,9 @@ def propose(params, worker, program):
                     representation_data=parent.get("representation_data"))
             else:
                 left_id, right_id = selection
-                parameter = constructor.build_parameter(left_id, rows[left_id]["spec"], right_id, rows[right_id]["spec"])
+                constructor, parameter = _product_parameter(rows[left_id], rows[right_id])
+        except (CONSTRUCTOR.DeligneProductUnavailable, OSError, MemoryError) as exc:
+            record.update(outcome="unresolved", reason="complete product construction unavailable: " + type(exc).__name__)
         except (KeyError, TypeError, ValueError) as exc:
             unreadable = isinstance(exc, KeyError) and bool(unavailable)
             record.update(outcome="unresolved" if unreadable else "malformed_or_off_stratum",
@@ -220,6 +258,10 @@ def propose(params, worker, program):
             (root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
             record.update(candidate_record_id=envelope["candidate_record_id"],
                           artifact="candidates/" + stem + "-candidate.json", outcome="proposed")
+        children = resource.getrusage(resource.RUSAGE_CHILDREN)
+        record["proposal_cost"] = {"wall_seconds": time.monotonic() - started,
+                                   "python_cpu_seconds": time.process_time() - cpu,
+                                   "child_cpu_seconds": children.ru_utime + children.ru_stime - children_cpu}
         worker.ledger["candidates"].append(dict(record)); out.append(record)
     return {"authority": AUTHORITY, "ruleset": ruleset, "candidates": out,
             "unavailable_inputs": unavailable}

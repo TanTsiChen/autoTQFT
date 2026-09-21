@@ -21,7 +21,7 @@ from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
-from autotqft.search import stacked_scalar as STACKED
+from autotqft.search import deligne as STACKED
 from autotqft.search import subcategory as SUBCATEGORY
 from autotqft.search.representation import DIHEDRAL, S3_DOUBLE
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC_MODULE

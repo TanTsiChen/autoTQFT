@@ -218,9 +218,22 @@ are filtered or relabelled, never multiplicity indices. N/F input does not gain
 R. Every child still receives complete ordinary exact verification.
 The retained-input inventory accepts original positive complete-proof roots as
 well as scalar identity terminals. Receipt IDs do not become category identities.
-Stacking's existing selection verbs consume these parents; whole products and
-product-subcategory construction remain scalar braided operations. Optional
-centralizer information is computed only for declared braided parents.
+Stacking's existing selection verbs consume these parents. `search.deligne`
+replaces the scalar-only product source and shares one complete scalar/matrix
+tensor-product algorithm. Explicit whole products and product subcategories
+accept N/F or N/F/R; either N/F factor selects N/F, explicitly forgetting any
+other braiding. Both braided factors select N/F/R. Hom indices use the
+lexicographic product basis; strict-unit blocks retain the identity matrix,
+not a table of ones. Optional centralizer information is computed only for
+declared braided parents.
+
+Default pairs and the retained scalar parameter contract stay scalar braided.
+Other explicit pairs materialize complete data during proposal and use the
+existing presented-data proof/public-read owner with origin
+`deterministic-construction`. Factor IDs are input provenance, not category
+equivalence. This introduces no second proof store or construction-certificate
+format. Proposal cost is separate from ordinary full verification and model
+cost; original reads do not run the current product constructor.
 
 The full-subcategory owner can carry supplied parent modules and fusion bases
 through the same construction record. It checks all parent labels, channels

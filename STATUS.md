@@ -89,14 +89,14 @@ inferred from the upstream merge or sender tests. The retired debug coverage
 report is historical accounting, not complete coverage or a current gate.
 Theory and numerical/full-chain publication heads remain separate.
 
-The latest test-inclusive census is **471 executable files /218,828 lines**.
+The latest test-inclusive census is **471 executable files /219,129 lines**.
 The numerical-source owner contraction removes two files /224 lines: retained
 recognizers, full S-block diagnostics and Verlinde controls share one owner;
 duplicate calibration and old partial-data writers are retired. All ten retained
 functions are AST-identical, with complete affected-output and adverse controls
-passing. This limited P1-R cut follows the complete-matrix subcategory capability
-expansion; neither closes the whole goal. Both physical ceilings remain unmet
-by 171 files /98,828 lines.
+passing. The following matrix-product capability adds 301 lines without adding
+an executable file; neither unit closes the whole goal. Both physical ceilings
+remain unmet by 171 files /99,129 lines.
 Recent physical cuts retire source-bound v2 reconstruction, the fixed S1
 exporter, old GHY/WZW capture/stamping protocols and inert free-exploration
 storage. Free exploration uses the existing constructor/method union. Unique
@@ -121,6 +121,19 @@ NF/NFR method controls rerun. This is not a new single-pass full-gate claim.
 The renamed owner replaces the scalar-only module without a compatibility
 wrapper; scalar parameter and complete-spec bytes remain equal to the
 predecessor. No owned computation remains from this unit.
+
+The shared Deligne owner now also supplies explicit complete matrix N/F and
+N/F/R products and their tensor-closed subcategories. General products use the
+existing presented-data proof/public-read boundary, with deterministic
+construction origin distinct from model selection. Default pairs remain scalar
+braided only. Full tensor-index and strict-unit controls, 77 affected regressions
+and four actual worker outputs pass, including rank-8/multiplicity-2 NF/NFR
+and selected duplicate accounting. The final complete consumer test takes
+64.43 s /1,590,771,712 B peak RSS. All 37 original scalar-product exports,
+24 complete predecessor comparisons and the original rank-11/multiplicity-9
+read remain unchanged. This is local capability qualification, not novelty,
+a search-speedup or formal downstream acceptance.
+[Scope, failures and full costs](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-matrix-deligne-product-consumer--2026-09-21).
 
 The current matrix research path supports complete supplied/generated N/F
 and N/F/R, all multiplicity indices and exact zeroes, primary/dependent proof

@@ -204,15 +204,19 @@ qualification pass; this responsibility is closed. Do not turn its
 1-file /1,967-line cut into a larger canonicalization experiment or infer
 whole-repository closure.
 
-The shared subcategory consumer now extends retained scalar selection to
-complete matrix N/F and N/F/R. It preserves every selected coordinate and uses
-ordinary full proof, selected-pair and public-read owners; NF has no implied
-braiding. Its affected consumers and ordinary scientific kernel are qualified
-at the scope recorded in [status](../STATUS.md); formal downstream receiving
-remains separate. Return to material whole-owner contraction and actual
-receiving. This consumer expansion is not physical P1-R progress or a new
-category discovery. Do not repeat the original known-case model study to
-qualify this deterministic restriction.
+The shared subcategory and Deligne consumers now extend retained scalar
+selection to complete matrix N/F and N/F/R. Full tensor Hom indices,
+strict-unit blocks, selected coordinates and ordinary proof/public-read owners
+are qualified; NF has no implied braiding. General products are explicit
+complete-data proposals with deterministic construction origin, not a new
+experimental-method or certificate framework. Default pairing stays scalar
+braided. The affected consumers are qualified at the scope recorded in
+[status](../STATUS.md); formal downstream receiving remains separate. Return
+to material whole-owner contraction and actual receiving, including reviewing
+the source-native catalog/validation responsibilities rather than another
+small wrapper cut. These consumer expansions are not physical P1-R progress
+or discovery. Do not repeat the original known-case model study to qualify
+deterministic construction.
 
 Frozen experimental-method reuse no longer depends on today's driver: the
 existing version/proof join binds the actual program, and complete scalar,

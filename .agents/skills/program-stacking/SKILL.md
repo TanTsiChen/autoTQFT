@@ -1,6 +1,6 @@
 ---
 name: program-stacking
-description: Use autotqft_stacking tools for complete scalar/matrix N/F or N/F/R subcategories and scalar braided Deligne products. Load for stacking or composition in free-exploration.
+description: Use autotqft_stacking tools for complete scalar/matrix N/F or N/F/R subcategories and Deligne products. Load for stacking or composition in free-exploration.
 ---
 
 # Program stacking
@@ -20,8 +20,10 @@ accounting.
    and whether all coordinates are rational. Complete proof-only N/F or N/F/R
    inputs use their receipt ID in result_id and have no category identity.
    They can supply a full subcategory even when global identity is unresolved.
-   Products still require scalar braided inputs; the rational flag describes
-   arithmetic cost, not validity. No R data is invented for an N/F parent.
+   Explicit products accept these inputs too; the rational flag describes
+   arithmetic cost, not validity. If either factor is N/F-only, the product is
+   N/F-only, forgetting any supplied braiding of the other factor. Two braided
+   factors produce N/F/R. No R data is invented for an N/F parent.
    Request `include_structure: true` when selection needs labels, unit, full N
    and exact self-braiding. The default view stays compact. These are category
    data in a retained basis, not a physical symmetry group/action certificate.
@@ -38,7 +40,13 @@ accounting.
    not replace complete child construction, verification or identity checks.
 3. `autotqft_stacking_propose` with `slots` and optional `pairs`: each pair
    is `[left_result_id, right_result_id]`; omit `pairs` for deterministic
-   enumeration of unordered pairs in identity order.
+   enumeration of scalar braided unordered pairs in identity order. Matrix or
+   N/F products require explicit pairs; listing such a parent never launches a
+   potentially large product automatically. General products materialize their
+   complete data during propose, before the ordinary verifier is called. Allow
+   for the full construction cost; each slot's proposal_cost records local wall,
+   Python and child CPU cost separately from validation and model cost. Their
+   presented-data origin is deterministic-construction, not LLM-generated code.
    Alternatively supply `subcategories: [{parent_id, simple_labels}, ...]`,
    exactly one per slot, without `pairs`. Select only from permitted retained
    parents. The selection must contain the unit and be closed under duals and
@@ -51,9 +59,9 @@ accounting.
    For a child of two factors, instead supply
    `product_subcategories: [{left_id, right_id, simple_pairs}, ...]`, exactly
    one per slot and without the other selection options. Each simple pair
-   lists one label from each permitted retained scalar braided factor. The same unit, dual
+   lists one label from each permitted retained factor. The same unit, dual
    and all-summand closure requirements apply. This directly constructs the
-   complete child N/F/R without first constructing or validating a larger
+   complete child N/F or N/F/R without first constructing or validating a larger
    ambient product. It grants no ambient-category validity or coverage.
 4. `autotqft_stacking_validate`: runs the exact verifier, identity, and
    retention on one candidate; budgeted per run.
@@ -88,8 +96,9 @@ proved the product and the identity stage stopped under its declared wall
 budget; report it exactly that way. It is neither a rejection nor a retained
 root.
 
-Call validate directly after propose; it owns complete construction as well as
-verification, identity and retention. The redundant unverified materialize
+Call validate directly after propose. Legacy scalar parameters are constructed
+there; general product data already materialized by propose is passed unchanged.
+Both receive ordinary verification, identity and retention. The redundant unverified materialize
 verb is retired. A returned complete_verification_root names independently
 reopenable whole verification evidence, even if identity later fails; it is
 not a retained category identity, automatic resume or a database update.

@@ -209,6 +209,18 @@ versioned construction contract that states:
 Do not implement a generic closure framework before one selected operation has
 a complete executable proposition.
 
+The shared Deligne product constructs complete scalar/matrix N/F or N/F/R in
+the lexicographic tensor-product Hom basis. Multiplicities multiply; F/R entries
+are products of the corresponding factor entries, with strict-unit identity
+blocks. An explicit tensor-closed simple-pair selection constructs only that
+complete full subcategory. These are the standard product-category operations
+of [EGNO, Section 4.6](https://math.mit.edu/~etingof/egnobookfinal.pdf), not a
+novelty argument or an exemption from the ordinary exact verifier.
+The proposal's deterministic-construction origin is distinct from its selector
+and from experimental generated code. Factor IDs retain input provenance;
+neither a product formula nor a complete proof alone asserts global identity,
+prime decomposition or physical symmetry.
+
 ## Realization seed
 
 A symmetry construction may retain a typed realization seed: group action,

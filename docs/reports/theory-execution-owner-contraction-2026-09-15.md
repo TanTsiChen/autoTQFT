@@ -9971,3 +9971,74 @@ remain. This closes one duplicate diagnostic protocol, not whole P1-R.
 Next inspect the actual scalar-only product consumer's complete-matrix gap,
 with full tensor/basis accounting and ordinary verification; do not repeat
 the closed diagnostic or known-category model studies.
+
+## Complete matrix Deligne product consumer — 2026-09-21
+
+Over `aee17b27`, `search.deligne` replaces the scalar-only product module and
+shares its mathematical owner across complete scalar/matrix N/F and N/F/R.
+The legacy scalar parameter contract remains unchanged. General explicit
+products use the existing presented-data parameter/proof/public-read owner
+with `deterministic-construction` origin; no second archive, schema, verifier
+or construction-certificate framework is introduced. Factor IDs record input
+provenance, not equivalence. Model/human selection is separate from construction.
+Default pairing remains scalar braided, so retained high-rank proofs do not
+automatically trigger larger products. Each slot records local proposal cost
+separately from validation and model cost.
+
+Multiplicities multiply; product Hom indices follow lexicographic tensor
+order. Every F/R coordinate, including zeroes, follows the factor entries and
+strict-unit identity blocks. Either NF factor selects NF, explicitly forgetting
+the other's braiding; two braided factors select NFR. Tensor-closed simple-pair
+selection constructs the complete child without ambient F/R materialization.
+All output predicates still cross ordinary complete verification. The
+[mathematical scope](../design/symmetry-native-proposal-lane.md#closure-operations)
+is standard Deligne construction, not a method theorem or novelty claim.
+
+Qualification:
+
+- Independent dense rational Kronecker/permutation controls compare every
+  matrix F/R entry, including a multiplicity-four arithmetic-only control,
+  strict-unit off-diagonal zeroes and both placements of a trivial factor.
+  That synthetic nonrigid control is not advertised as a category.
+- All **77 affected tests pass in 125.799 s** (126.10 s wall), peak RSS
+  **1,572,945,920 B**, zero swaps. Existing scalar, presented-data, worker and
+  evidence controls remain. Missing coordinates are malformed proposals;
+  arithmetic/memory/runtime failures retain unresolved slots, not refutations.
+- The actual worker proves three rank-8/multiplicity-2 products (NF, NFR and
+  duplicate NFR), then a complete selected NF subcategory. All four public
+  handoffs agree with their entire proposed data; the selected duplicate
+  partition is complete. Validation cannot reconstruct the product; reads
+  cannot call constructors or subprocesses. Parent bytes are unchanged.
+  Final whole test: **64.326 s** (64.43 s wall), peak RSS **1,590,771,712 B**,
+  zero swaps. The preceding three-output test also passed in 55.469 s.
+- **24** legacy scalar full-product/closed-selection specs and parameters are
+  exactly equal to the predecessor. **37** original product exports remain
+  equal, with **481 files /886,266,649 bytes** unchanged. The original
+  rank-11/multiplicity-9 proof/public read preserves all 131 N, 12,520 F and
+  190 R coordinates, **43 files /2,736,523 bytes** unchanged. No reconstruction
+  or current-source matching is used by readers. The one-time comparison/read
+  script takes 47.28 s wall, peak RSS 4,604,559,360 B, zero swaps; that diagnostic
+  holds original bytes for equality and is not a production-reader cost claim.
+
+Initial tests exposed the scalar validation hook changing and a missing test
+import. Restoring the existing scalar input/output validator and adding the
+import fixed both; no mathematical assertion was weakened. The first verbose
+terminal output was truncated and is not retained as a full raw log. Subsequent
+focused failures and complete passing runs are retained. Boundary/lifecycle,
+all 68 scientific references, privacy and diff checks pass. This is affected
+qualification, not a new full G0/G1, model experiment or search-speedup claim.
+
+`WORK/theory-matrix-product.I4dCNPuy` retains small scripts, logs and the source
+delta. Tests reuse the qualified source/environment with independent temporary
+outputs; no new checkout or DB copy is created. Temporary proof stores clean
+themselves; the owned worker and observer are closed. Newer matrix/product/
+method formal receiving remains open; sender tests are not acceptance.
+
+Self-review: **0 additional executable files /301 additional lines**, now
+**471 /219,129** (176 live /73,483; 294 claim-scoped /145,529; one historical
+/117), leaving **171 files /99,129 lines** above the physical ceilings.
+This is P1-A capability expansion with one shared owner, not physical P1-R
+contraction. All 33 open tasks remain. Next review complete source-native
+catalog/validation ownership and its actual consumers for material contraction;
+preserve unique parsing/mathematics and independent checks. Do not revisit the
+closed product or exposed model study without a demonstrated defect.

@@ -394,8 +394,16 @@ scalar terminals cross their proof/identity reader; complete N/F or N/F/R
 `RECEIPT.json` roots cross the complete-proof reader and must be positive.
 Proof-only inputs expose their receipt ID as `result_id`, explicit indexing
 and categorical profile, and no invented category identity.
-`stacking.propose` accepts their explicit full `subcategories` selections;
-scalar braided inputs remain required for `pairs` and `product_subcategories`.
+`stacking.propose` accepts their explicit full `subcategories`, `pairs` and
+`product_subcategories` selections. Default pair enumeration remains scalar
+braided only. Explicit matrix or N/F products materialize complete data during
+proposal; allow for that cost before validation. Each candidate slot's
+`proposal_cost` records local wall/Python/child CPU cost separately from
+verification and model cost. If either factor is N/F-only, the product is
+N/F-only; two braided factors produce N/F/R. These are deterministic
+constructions selected by the proposer, not generated method-code claims.
+All outputs still need full ordinary verification. Selecting a complete
+product subcategory avoids ambient F/R construction, not child predicates.
 `list_subcategories` does not report braiding or nondegeneracy for N/F-only
 parents. Historical assertions or rank/N mappings are not verified categories.
 Unreadable results remain operational nonresults, not category nonexistence or

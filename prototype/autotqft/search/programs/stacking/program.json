@@ -7,7 +7,7 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "Full fusion subcategories of complete proved scalar or matrix N/F and N/F/R parents, preserving the exact profile and every multiplicity coordinate. Proof-only inputs have receipt IDs, not category identities. Deligne products and tensor-closed product selections still require scalar braided factors; default deterministic mode enumerates only those pairs. Every child crosses complete exact verification; identity may remain unresolved. No ambient coverage, SymTFT sandwich or physical symmetry action is inferred.",
+ "description": "Complete full fusion subcategories and explicit Deligne products of proved scalar or matrix N/F and N/F/R parents, preserving every multiplicity coordinate. A product is braided only when both factors are braided. General products materialize during propose and enter the existing complete-data proof/receiving boundary with deterministic-construction origin. Default pair enumeration remains scalar braided. Every output receives full verification; identity may remain unresolved. No novelty, ambient coverage, SymTFT sandwich or physical symmetry action is inferred.",
  "verbs": [
   {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs.stacking.verbs", "function": "describe", "output_schema": {"type": "object"}},
   {"name": "list_retained", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.stacking.verbs", "function": "list_retained", "output_schema": {"type": "object"}},

@@ -1,7 +1,9 @@
 """Bind untrusted complete exact scalar/matrix N/F(/R), without a verdict.
 
 One passthrough owner serves the existing scalar method contract and explicit
-fusion/braided profiles. Completeness is coordinate accounting, not coherence,
+fusion/braided profiles, with generated/reused methods and explicitly labelled
+deterministic constructions. Recorded method origin is accounting, not proof.
+Completeness is coordinate accounting, not coherence,
 identity, method correctness or coverage. No missing data is solved here.
 """
 
@@ -16,7 +18,7 @@ from autotqft.evidence import exact_json as CI, reference as REFERENCE
 from autotqft.evidence import category_contract as CONTRACT
 
 _METHOD_KEYS = ("method_id", "version_id", "source_sha256", "statement_sha256", "origin")
-_ORIGINS = ("generated-method", "reused-generated-method")
+_ORIGINS = ("generated-method", "reused-generated-method", "deterministic-construction")
 _MAX_INPUT_BYTES = 16384
 
 

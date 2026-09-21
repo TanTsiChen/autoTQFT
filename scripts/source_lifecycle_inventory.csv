@@ -199,6 +199,8 @@ prototype/autotqft/search/braided_ty.py,live-core
 prototype/autotqft/search/braided_ty_e3_test.py,claim-scoped
 prototype/autotqft/search/braided_ty_v4_test.py,claim-scoped
 prototype/autotqft/search/candidate.py,live-core
+prototype/autotqft/search/deligne.py,live-core
+prototype/autotqft/search/deligne_test.py,claim-scoped
 prototype/autotqft/search/pointed_quadratic.py,live-core
 prototype/autotqft/search/pointed_quadratic_test.py,claim-scoped
 prototype/autotqft/search/presented.py,live-core
@@ -228,8 +230,6 @@ prototype/autotqft/search/rings_test.py,claim-scoped
 prototype/autotqft/search/scalar_attempt.py,claim-scoped
 prototype/autotqft/search/scalar_attempt_persistent_test.py,claim-scoped
 prototype/autotqft/search/scalar_attempt_test.py,claim-scoped
-prototype/autotqft/search/stacked_scalar.py,live-core
-prototype/autotqft/search/stacked_scalar_test.py,claim-scoped
 prototype/autotqft/search/subcategory.py,live-core
 prototype/autotqft/verification/__init__.py,live-core
 prototype/autotqft/verification/based_ring.py,live-core

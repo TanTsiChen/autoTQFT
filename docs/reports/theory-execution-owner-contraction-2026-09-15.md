@@ -10413,3 +10413,62 @@ ownership and removal of the proof-only responsibility do not close physical
 P1-R. Preserve this now-usable complete braided input, obtain its actual owner
 receiving, and resume material whole-owner contraction rather than another
 small protocol optimization, known-case model trial or larger rank census.
+
+## Retired protocol schema closure — 2026-09-21
+
+The post-`f2d684f9` review finds a concrete incomplete retirement: the old
+atlas subject/artifact registry, identity-overlay and scalar/A1 category-v2
+release/callback implementations have left main, but their exclusive schema
+succession remains. Remove these 53 definitions, not their original data:
+
+| Retired protocol | Removed schema scope | Files /lines |
+| --- | --- | --- |
+| Atlas subject/artifact succession | Registry v2--v12 and effective v12 | 12 /576 |
+| Identity-domain overlay succession | Artifact v2--v19 | 18 /1,432 |
+| Scalar/A1 category-v2 release callbacks and replay envelopes | All `scalar_a1_release_` definitions, including the historical layer37--layer85 replay envelopes | 20 /3,254 |
+| Category-v2 release submission | Release candidate, origin-support and qualification definitions | 3 /204 |
+
+This is the exclusive declarative remainder of already retired protocols,
+not a mathematical replacement or deletion by age/count. Source-level,
+dynamic-loader and cross-schema review finds no maintained consumer or local
+schema reference to these definitions. Current identity readers select the
+unchanged flat domain tables, not the old overlay-succession API. Current
+coordinate, complete-result, C6/C7, refinement and data-contract owners stay
+unchanged. Original JSON registry/release/proof records may still name old
+schemas; those immutable historical records and their producing-source replay
+remain intact. All removed source is recoverable at `f2d684f9` and the older
+qualified producing revisions. This does not claim a new replay of every old
+release artifact.
+
+Qualification reuses the previous idle source/environment, without another
+checkout or category copy. All **169** baseline and **116** retained schema
+definitions validate; every retained local cross-schema reference resolves.
+Current identity-domain and legacy/exact-root data-contract controls pass,
+including **115** off-contract rejections. The retained-result adverse suite
+and **59** category-input/handoff tests pass (the latter **6.49 s**). Five
+original complete results--one rank-three, three raw/normalized rank-eight and
+the rank-fourteen/multiplicity-two D(A4)--reopen without subprocesses. Their
+whole exported views have the same content fingerprints before/after; all
+**64 files /200,012,834 bytes** remain byte-for-byte unchanged. This is a
+recorded-read check, not a new category proof or receiving-owner acceptance.
+Lifecycle and all **69** scientific dependencies pass. The complete focused
+run takes **59.73 s**, zero swaps; no new G0/G1 or speedup claim is made.
+
+`WORK/theory-retired-schemas.87YDpadS` retains only the small qualification
+script and logs. No scientific worker, temporary checkout or new database was
+created. The source/environment remains shared; no other worktree, completed
+artifact or remote state was changed. Remote main `909131bb` is already
+contained. The new matrix-result/basis handoff at `f2d684f9` has been requested
+from the full-chain owner; its accepting commit remains outstanding.
+
+Self-review: this removes **53 repository files /5,466 schema lines**, but
+**zero executable files or lines**. The test-inclusive physical census remains
+**471 /219,353**, with a **171 /99,353** gap. A coarse navigation census finds
+149,710 lines in theory/external implementation and controls, 55,960 in
+lattice/numerical/full-chain, 7,427 in shared runtime and 6,256 in repository
+operations. These are review regions, not independence proofs, irreducible
+lower bounds or deletion quotas. Neither schema retirement nor this census
+justifies revising the physical ceilings. Resume whole executable-responsibility
+contraction and actual receiving, not another schema/metadata cleanup queue;
+preserve the complete high-multiplicity scientific path and its separate
+candidate-specific research/identity obligations.

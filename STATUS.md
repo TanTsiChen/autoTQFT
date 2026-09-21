@@ -96,6 +96,13 @@ result reader. Production adds 59 lines and tests add 122: this is capability
 and ownership work, **not physical P1-R contraction**. Both physical ceilings
 remain unmet by 171 files /99,353 lines. G0/G1 and the final affected-consumer
 controls pass at the scopes reported below.
+The subsequent retirement removes 53 exclusive schemas /5,466 non-executable
+lines from already retired atlas/identity-registry succession and category-v2
+release/callback protocols. It changes neither this executable census nor any
+mathematics or completed data. All 116 remaining schema definitions and their
+local references, current identity/data contracts, original scalar/matrix
+category reads and 59 public input/handoff controls pass. Historical protocols
+use their producing revisions; this is not a new gate or release claim.
 Recent physical cuts retire source-bound v2 reconstruction, the fixed S1
 exporter, old GHY/WZW capture/stamping protocols and inert free-exploration
 storage. Free exploration uses the existing constructor/method union. Unique

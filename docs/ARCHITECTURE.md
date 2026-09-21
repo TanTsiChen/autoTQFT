@@ -1221,6 +1221,15 @@ tables, every full identity preimage and native mathematical independence
 remain. Neither language rechecks an unchanged table for each identity or
 uses its data binding as a current-code lock or mathematical proof.
 
+The retired atlas subject-registry succession, identity-domain overlays and
+category-v2 scalar/A1 callback/release protocols no longer keep their 53
+exclusive schema definitions on current main. These are obsolete submission
+formats, not the current read-only domain tables or exact coordinate schemas.
+Original registry/proof/release artifacts remain unchanged; their old protocol
+readers and schemas are recoverable together at producing Git revisions.
+Current C6/C7, complete results, coordinate/refinement mathematics and the
+maintained scalar/matrix schema contracts retain their existing owners.
+
 Supplied external scalar candidates use the native
 `Verify.verify_modular_batch` kernel with at most one process-local proved
 fusion parent. Exact labels/unit/N/F equality permits reusing only that lower

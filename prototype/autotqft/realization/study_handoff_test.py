@@ -1944,6 +1944,85 @@ class EpisodeHandoffTest(unittest.TestCase):
             self.assertEqual(episode["candidate_summary"], record["candidate_summary"])
             self.assertEqual(len(episode["numerical"]["runs"]), policy["max_runs"])
 
+    def test_fresh_research_receives_only_matching_original_numerical_history(self):
+        old = self.sources['numerical_run']
+        original = {p: p.read_bytes() for p in Path(old).rglob('*') if p.is_file()}
+        sources = {key: value for key, value in self.sources.items()
+                   if key not in {'numerical_run', 'comparison_run', 'feedback_run'}}
+        policy = {'max_dimension': 256, 'max_cells': 8, 'max_runs': 1, 'quality_tolerance': 1e-9}
+        for change in (False, True):
+            with self.subTest(change=change):
+                selected = dict(sources)
+                if change:
+                    author = Worker(self.root/'changed-proposal', 'lattice-proposal',
+                                    lattice_task=self.root/'proposal-input')
+                    model = json.loads((self.root/'proposal/lattice/revisions/r0001/model.json').read_bytes())
+                    model['terms'][-1]['coefficient'] = 17
+                    author.dispatch('lattice-proposal.write', {'name': 'model.json', 'text': json_text(model)})
+                    author.dispatch('lattice-proposal.write', {'name': 'source.md', 'text': 'Changed physical coupling control.'})
+                    author.dispatch('lattice-proposal.propose', {'model': 'model.json', 'source': 'source.md',
+                        'assembly_notes': ['Same geometry, different Hamiltonian; prior states are not this study.']})
+                    author.checkpoint()
+                    selected.update(proposal_run=author.run_root,
+                        checks=[self.check_report(author.run_root, 'r0001', 'changed-check.json')])
+                root, calls = self.root/('fresh-changed' if change else 'fresh-same'), []
+                result = research_loop.run_loop(root, sources=selected, policy=policy,
+                    max_rounds=0, initial=True, previous_numerical_run=old,
+                    launch=self.loop_launcher(['stop'], calls, initial=True))
+                self.assertEqual(result['status'], 'stopped_by_proposer', result)
+                self.assertEqual(calls, ['numerical-study', 'target-comparison', 'lattice-proposal'])
+                route = json.loads((root/'step-0000/route.json').read_bytes())
+                self.assertEqual(route['history_studies'], 0 if change else 1)
+                if not change:
+                    history = json.loads((root/'step-0000/numerical-input/history.json').read_bytes())
+                    self.assertEqual(history['studies'][0]['attempts'], [
+                        {'plan': 'p0001', 'status': 'computed'}, {'plan': 'p0002', 'status': 'unavailable'}])
+                    exposed = b'\n'.join(p.read_bytes() for p in (root/'step-0000/numerical-input').iterdir() if p.is_file())
+                    self.assertNotIn(b'TARGET_AWARE_', exposed)
+                    self.assertNotIn(b'conditional target data', exposed)
+                request = json.loads((root/'initial-request.json').read_bytes())
+                self.assertEqual(request['previous_numerical_run'], str(Path(old).resolve()))
+                round0 = json.loads((root/'round-0000.json').read_bytes())
+                episode = handoff.inspect_episode(**round0['sources'])
+                self.assertEqual(episode['candidate_summary'], result['candidate_summary'])
+        self.assertEqual({p: p.read_bytes() for p in original}, original)
+        request = dict(sources=sources, policy=policy, max_rounds=0,
+                       initial=True, previous_numerical_run=old)
+        for entry in (research_loop.run_loop, research_loop.run_cohort):
+            output = Path(old)/'forbidden-fresh-research'
+            with self.assertRaisesRegex(ValueError, 'outside'):
+                options = request if entry is research_loop.run_loop else {'requests': [request]}
+                entry(output, launch=lambda *_: self.fail('No launch inside original evidence.'), **options)
+            self.assertFalse(output.exists())
+        with self.assertRaisesRegex(ValueError, 'initial=True'):
+            self.run_loop('ambiguous-history', previous_numerical_run=old)
+
+    def test_fresh_numerical_history_preserves_declared_target_exposure(self):
+        self.prepare('informed-input', target_blind=False, research={
+            'question': 'Consider a supplied target hypothesis in this transport control.',
+            'resources': {'hypothesis.txt': {'kind': 'reference',
+                          'text': 'The supplied target predicts four ground states.'}},
+            'target_answers': 'supplied'})
+        previous = self.execute(task='informed-input', run='informed-run').run_root
+        sources = {key: value for key, value in self.sources.items()
+                   if key not in {'numerical_run', 'comparison_run', 'feedback_run'}}
+        for allow in (False, True):
+            with self.subTest(allow=allow):
+                root, calls = self.root/('fresh-informed' if allow else 'fresh-restricted'), []
+                result = research_loop.run_loop(root, sources=sources,
+                    policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 1, 'quality_tolerance': 1e-9},
+                    initial=True, previous_numerical_run=previous, target_blind=not allow, max_rounds=0,
+                    launch=self.loop_launcher(['stop'], calls, initial=True))
+                if allow:
+                    self.assertEqual(result['status'], 'stopped_by_proposer', result)
+                    history = json.loads((root/'step-0000/numerical-input/history.json').read_bytes())
+                    self.assertEqual(json.loads(history['studies'][-1]['files']['inputs/research.json'])['target_answers'], 'supplied')
+                else:
+                    self.assertEqual(result['status'], 'stage_incomplete', result)
+                    self.assertEqual(result['stage'], 'prepare_initial')
+                    self.assertEqual(calls, [])
+                    self.assertFalse((root/'step-0000/numerical-input').exists())
+
     def test_initial_candidate_receives_a_completed_study_without_recomputation(self):
         sources = {key: value for key, value in self.sources.items()
                    if key not in {"numerical_run", "comparison_run", "feedback_run"}}
@@ -2113,7 +2192,10 @@ class EpisodeHandoffTest(unittest.TestCase):
     def test_initial_cli_prepares_distinct_connections_without_inherited_context(self):
         self.cli_execution_connections(initial=True)
 
-    def cli_execution_connections(self, *, initial):
+    def test_initial_cli_receives_explicit_numerical_history(self):
+        self.cli_execution_connections(initial=True, previous_numerical=True)
+
+    def cli_execution_connections(self, *, initial, previous_numerical=False):
         from autotqft.realization.numerical_execution import LocalExecution
         pool = self.root / "pool"
         LocalExecution.create(pool, threads=1, memory_bytes=512*1024**2)
@@ -2124,6 +2206,8 @@ class EpisodeHandoffTest(unittest.TestCase):
                 "--review-after-seconds", "30", "--max-rounds", "2", "--output", str(self.root / "cli")]
         if initial:
             args.append("--initial")
+        if previous_numerical:
+            args.extend(['--previous-numerical-run', str(self.sources['numerical_run'])])
         for key, value in self.sources.items():
             if initial and key in {"numerical_run", "comparison_run", "feedback_run"}:
                 continue
@@ -2156,7 +2240,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(len(receipts), 2)
         self.assertNotEqual(receipts[0]["session_id"], receipts[1]["session_id"])
         self.assertNotEqual(receipts[0]["input_bindings"].get("history.json"), receipts[1]["input_bindings"]["history.json"])
-        self.assertEqual("history.json" not in receipts[0]["input_bindings"], initial)
+        self.assertEqual("history.json" not in receipts[0]["input_bindings"], initial and not previous_numerical)
         self.assertTrue(all(row["allocation"]["threads"] == 1 and row["jobs"] == {} for row in receipts))
 
     def test_second_continuation_preserves_both_studies_without_nested_history(self):

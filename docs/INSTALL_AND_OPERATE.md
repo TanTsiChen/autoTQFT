@@ -2570,6 +2570,14 @@ checks retain their meaning and reported definition/source defects require
 repair before numerical work. Do not combine initial mode with successor or
 completed-episode selectors.
 
+For a fresh study with retained numerical evidence, add
+`--previous-numerical-run PATH` (Python: `previous_numerical_run=...`). The existing
+handoff reopens that original study, preserves its successes and nonresults,
+and supplies its history only when the selected physical model is identical.
+Changed models start without that history. Target-exposure rules still apply.
+The new numerical role chooses its work from the retained evidence; this input
+does not mark the new study complete or require another solve.
+
 To include initial candidate generation, replace the proposal/revision/check
 selectors with a brief and enable check routing:
 

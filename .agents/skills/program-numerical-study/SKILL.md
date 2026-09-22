@@ -154,6 +154,9 @@ retained MES bases or an explicitly justified physical circuit. A torus-cut
 route requires contiguous, parity-even, native-charge-preserving unitaries;
 general adiabatic MPS transport is unavailable. Region rearrangement and
 candidate sums can increase bonds; memory estimates include this added work.
+For a declared native charge sector, estimates use its complete physical
+Schmidt dimensions through each rearrangement; a full-space rank forecast is
+unnecessarily pessimistic for, for example, a low fixed particle number.
 These tools retain finite-state, candidate-span, geometry and operation
 limitations. Their availability does not establish complete ground-space
 coverage, observable convergence or a physical modular interpretation.

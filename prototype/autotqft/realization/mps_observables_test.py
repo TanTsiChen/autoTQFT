@@ -49,6 +49,84 @@ def values(record):
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSObservableControls(unittest.TestCase):
+    def test_sector_rearrangement_bounds_cover_native_tensors_and_preserve_the_state(self):
+        from tenpy.linalg import np_conserved as npc
+        from tenpy.networks.mps import MPS
+        from tenpy.networks.site import Site
+
+        rng = np.random.default_rng(431)
+        for family in FAMILIES:
+            doc = document(family, n=6)
+            model = interpret(doc)
+            dims = [model.spaces[name].dimension for name in model.assignment]
+            local = list(range(dims[0]))
+            charges = [{'kind': 'sum', 'local_values': [local]*6}]
+            label = [2]
+            if family == 'spinful_fermion':
+                charges = [{'kind': 'sum', 'local_values': [row]*6}
+                           for row in ([0, 1, 0, 1], [0, 0, 1, 1])]
+                label = [1, 1]
+            elif family == 'spinless_fermion':
+                charges += [{'kind': 'product', 'local_values': [[1, -1]]*6}]
+                label += [1]
+            elif family == 'spin_one':
+                # Negative, nonuniform local charge tables exercise physical
+                # region identities rather than just a cut's site count.
+                charges[0]['local_values'] = [[i-1 for i in local] if a % 2 else local for a in range(6)]
+            sector = {'charges': charges, 'label': label}
+            info = npc.ChargeInfo([1 if c['kind'] == 'sum' else 2 for c in charges])
+            sites = []
+            for axis, d in enumerate(dims):
+                values = [[c['local_values'][axis][i] if c['kind'] == 'sum'
+                           else (1-c['local_values'][axis][i])//2 for c in charges] for i in range(d)]
+                sites.append(Site(npc.LegCharge.from_qflat(info, values), sort_charge=False))
+            column = rng.normal(size=model.dimension)+1j*rng.normal(size=model.dimension)
+            for index, digits in enumerate(itertools.product(*[range(d) for d in dims])):
+                found = [sum(c['local_values'][i][v] for i, v in enumerate(digits)) if c['kind'] == 'sum'
+                         else math.prod(c['local_values'][i][v] for i, v in enumerate(digits)) for c in charges]
+                if found != label:
+                    column[index] = 0
+            column /= linalg.norm(column)
+            total = [v if c['kind'] == 'sum' else (1-v)//2 for v, c in zip(label, charges)]
+            tensor = npc.Array.from_ndarray(column.reshape(dims), [s.leg for s in sites],
+                labels=[f'p{i}' for i in range(6)], qtotal=total, cutoff=0.)
+            state = MPS.from_full(sites, tensor, cutoff=0.)
+            result = mps.MPSResult(model, state, 0., {'sector': sector})
+            order = [4, 2, 0, 5, 3, 1]
+            planned = measured._swap_layout(dims, list(map(int, state.chi)), order,
+                                           measured._sector_cuts(dims, sector))
+            native_swap = MPS.swap_sites
+            storage = []
+            def observed(candidate, *args, **kwargs):
+                value = native_swap(candidate, *args, **kwargs)
+                storage.append(sum(np.prod(candidate.get_B(i).shape)*16 for i in range(6)))
+                return value
+            with self.subTest(family=family), patch.object(MPS, 'swap_sites', observed):
+                changed, movement = measured._prepare(result, order)
+                self.assertLessEqual(max(storage), planned['tensor_bytes'])
+                self.assertTrue(all(a <= b for a, b in zip(changed.chi, planned['bond_bounds'][1:-1])))
+                expected = obs.unitary_action(model, column[:, None], [{'factor_permutation': order}], memory_bytes=MEMORY)
+                np.testing.assert_allclose(ket(changed), expected[:, 0], atol=3e-13)
+                np.testing.assert_allclose(ket(state), column, atol=3e-14)
+                self.assertEqual(movement['discarded_weight_sum'], 0.)
+
+    def test_fixed_charge_rotation_estimate_uses_sector_without_changing_unrestricted_scope(self):
+        model = interpret(document('hardcore_boson', n=32))
+        sector = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*32}], 'label': [4]}
+        bonds = [[min(16, 2**i, 2**(32-i)) for i in range(1, 32)]]
+        order = [25, 0, 1, 8, 9, 16, 17, 24, 31, 6, 7, 14, 15, 22, 23, 30,
+                 29, 4, 5, 12, 13, 20, 21, 28, 27, 2, 3, 10, 11, 18, 19, 26]
+        operations = [{'factor_permutation': order}]
+        unrestricted = measured.action_estimate_layouts(model, bonds, 0, operations)
+        selected = measured.action_estimate_layouts(model, bonds, 0, operations, sector=sector)
+        self.assertGreater(unrestricted['estimated_peak_bytes'], 10**12)
+        self.assertLess(selected['estimated_peak_bytes'], 2*10**9)
+        self.assertGreater(selected['workspace_bytes_upper'], 128*2**20)
+        region = measured.estimate_layouts([2]*32, bonds*4, 0, orders=[order],
+                                           superpositions=True, sector=sector)
+        self.assertLess(region['estimated_peak_bytes'], 32*10**9)
+        self.assertEqual(sector['label'], [4])
+
     def test_charge_superpositions_remain_pure_without_a_parity_obstruction(self):
         # Distinct N/Sz labels are not statistical mixing or, by themselves,
         # the fermionic parity obstruction. The two fermion components below

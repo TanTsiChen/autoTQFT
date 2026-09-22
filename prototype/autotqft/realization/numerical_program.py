@@ -1910,7 +1910,8 @@ def _mps_measurement_estimate(params, session, request):
             regions = [region for region, sign in topo.subtraction_regions(model, regions, params['construction'])]
         obs.selected_regions(model, regions)
         orders = [list(region)+[i for i in range(len(dimensions)) if i not in region] for region in regions]
-        cost = native.estimate_layouts(dimensions, bonds, retained, orders=orders, superpositions=kind == 'mes')
+        cost = native.estimate_layouts(dimensions, bonds, retained, orders=orders, superpositions=kind == 'mes',
+            sector=selected.request.get('sector'))
     # A new C process does not inherit the research worker's allocator/cache
     # history. Its serialized context expansion is counted by execution_estimate.
     overhead = resident_overhead(session, mps.RUNTIME_ALLOWANCE_BYTES, observe_process=False)['resident_overhead_bytes']

@@ -134,8 +134,23 @@ state distance and original coverage, and stops with six unused solve slots.
 Independent Hamiltonian/entropy/overlap checks pass; 336 public files reopen
 and 416 on-disk scientific files stay unchanged after 193.80 MB duplicate
 cleanup. This qualifies finite state/observable judgment and the corrected
-measurement path, not interacting-model MPS S/T extraction. The latter still
-needs a matched multi-candidate benchmark; publication/receiving remain separate.
+measurement path, not interacting-model MPS S/T extraction. Its matched
+multi-candidate follow-up is now completed below; publication/receiving remain separate.
+
+The [native candidate/MES/action qualification](docs/reports/numerical-mps-candidate-modular-2026-09-22.md)
+uses five actual solves for four independent Hu 4x4, N=4 candidates. Independent
+same-state entropy and rotation checks agree within 4.7e-15; matched ED MES
+entropies agree within 2.2e-5 nats. The aligned complex action differs by
+1.42e-4 and retains leakage around 3.94e-4, so the initial uniform 1e-4 goal is
+not met. The agent preserves that limitation and stops with three unused solve
+slots. This qualifies finite measurement and judgment, not complete S/T or a phase.
+A reproduced native Krylov-warning visibility defect is fixed; 286 affected
+tests, actual C diagnostic controls and G0/G1 pass. Excessive completed-log
+paging is identified and the existing review instructions are clarified, without
+a new monitoring module or a demonstrated speedup claim. Final receiving reopens
+the current and two original studies, with 552 scientific files unchanged;
+duplicate staging and unused source are retired. Further candidate precision
+work uses existing tools and remains a selected numerical-agent research task.
 
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their

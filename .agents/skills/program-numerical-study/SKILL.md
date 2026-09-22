@@ -124,7 +124,7 @@ solver vector's norm before renormalization. Its values remain in
 canonical precision and zero discarded weight.
 In the qualified TeNPy Lanczos backend, `lanczos_params.E_tol` compares the
 previous minus current lowest Ritz energy with a threshold in energy units;
-`P_tol` bounds the squared Ritz-residual/gap estimate. Neither is a requested
+`P_tol` bounds the squared Ritz-residual/local-gap estimate. Neither is a requested
 number of accurate digits. A scalar MPO shift can affect floating-point
 resolution but does not turn `E_tol` into a relative tolerance. Distinguish
 these local criteria from sweep convergence and measured state/observable
@@ -400,8 +400,13 @@ Collect every submitted job before freezing the research analysis.
 
 Review initialization promptly after submission: read allocation, driver/stage
 movement and numerical output, not just process liveness. `progress` paginates
-numerical events; follow `next_offset`, including earlier stages when needed.
-The bounded `inspect` tail is a preview. Inspect residuals, expansions, counts,
+numerical events; use `next_offset` to investigate the relevant intervals,
+including earlier stages when needed. The bounded `inspect` tail is a preview.
+For a completed job, start with its retained quality, diagnostics and measurement
+results; investigate iteration logs for a specific question or anomaly. Complete
+log retention does not require reading every page into the agent context, and
+draining logs is not a prerequisite for collection or scientific assessment.
+Inspect residuals, expansions, counts,
 method movement and resource use. Native candidate residual samples are not
 full-frame convergence or coverage checks. Unparsed lines stay in operator
 logs; missing diagnostics cannot imply successful initialization or convergence.

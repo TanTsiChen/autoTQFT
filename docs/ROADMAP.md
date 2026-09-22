@@ -1007,13 +1007,23 @@ completed ED S/twist tests. The
 at `4ec668d9` removes a reproduced unrestricted-rank forecast from declared
 charge-sector measurements. A real numerical role then qualifies warm
 refinement, three finite-region entropies and an evidence-based stop. Its
-positive entropy agreement does not close MPS MES/S/T qualification. The next
-specific consumer is a matched interacting-model native candidate-span,
-MES and justified physical-action benchmark against retained ED evidence;
-reuse the new states, check missing directions and finite basis conventions,
-and keep this developer qualification distinct from the agent's phase research.
-Extend tools only if that consumer reveals a real unsupported operation or
-correctness/cost defect. No larger paper lattice or new eigensolver is required.
+positive entropy agreement does not close MPS MES/S/T qualification. The matched
+[native candidate/MES/action consumer](reports/numerical-mps-candidate-modular-2026-09-22.md)
+now completes with independently checked rank, same-state measurements, original
+ED comparisons and evidence-preserving closure. Entropy agreement meets the
+selected 1e-4 goal; the complex action comparison and strict subspace leakage do
+not. The agent retains these limits and proposes controlled precision work on
+the two slower directions, with unchanged model, observable and target. This is
+a research choice using existing tools, not a reason to add a solver or a larger
+paper lattice. Complete S/T or a phase is not established by this finite control.
+
+Developer work remains scoped receiving/publication of the demonstrated cost
+and diagnostic fixes when requested, and observing whether the clarified
+progress-reading procedure avoids the measured completed-log overhead in the
+next useful agent qualification. Do not rerun this full campaign merely to
+exercise a documentation change. Extend tools only for a demonstrated unsupported
+physical operation or correctness/cost defect; keep future candidate, geometry
+and precision studies distinct from release engineering.
 
 The earlier delivery's original
 [capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and

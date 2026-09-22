@@ -22,11 +22,17 @@ The numerical published baseline includes PR #61 at `abef1744`, following the
 PR #57 test migration and PR #58 retained-measurement lifecycle corrections.
 The subsequent supported ED/MPS developer increment is
 [independently closed](docs/reports/numerical-ed-mps-developer-closeout-2026-09-22.md)
-on qualified source `7fa6917d`: all 335 affected tests and G0/G1 pass; five
+with the subsequent [native variance correction](docs/reports/numerical-mps-variance-centering-2026-09-22.md)
+qualified at `c288091c`: all 336 affected tests and G0/G1 pass; five
 original studies reopen 781 files and 35 C jobs without a solve, state loading,
 evidence changes or a current-runtime equality requirement. The increment
 includes the native measurement/diagnostic and binding corrections below, plus
 the reviewed native variance route through existing C measurement jobs.
+Sparse native MPO addition now avoids dense-grid reconstruction during
+centering. The original retained S3 variance is reproduced within 2.22e-16
+in 59.138 s, compared with its original 3,212.448 s measurement; the signed
+diagnostic and state identity are unchanged. Centering and second-moment
+timings are separately visible, without a new algorithm or resource limit.
 Numerical completion does not wait for full-chain receiving or publication.
 Applicable finite TEE/MES/action evidence is supported; accurate universal T,
 global spectral coverage and arbitrary-model phase identification are not

@@ -64,6 +64,7 @@ Evidence is retained in
 | Retained-history measurement | The same saved state remains measurable in a fresh zero-solve-slot study; no new solve or alteration of its original bytes. |
 | Original S3 public preflight | Passes on `5bb170ce` in 34.868 s, peak RSS 409,059,328 bytes. State loading, expectation and variance contractions are prohibited in the receiving process. |
 | Original input preservation | All five selected task files, 37,832,291 bytes, remain unchanged. The preflight estimates 17,093,760,591 bytes; this is not an observed contraction peak. |
+| Current-episode receiving on `2f9d4f53` | Three completed inner MPS computations and the completed lattice feedback reopen in 2.612 s with launches and state loading prohibited. All 2,390 selected files, 676,633,847 bytes, remain unchanged. Original pilot history and current spectra retain separate resource names. The outer numerical study and next independent construction check are still running. |
 
 The actual S3 preflight is a consumer check, not a second variance computation.
 It does not justify rerunning the existing long contraction to qualify a new

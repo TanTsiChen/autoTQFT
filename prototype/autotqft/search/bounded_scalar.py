@@ -965,6 +965,7 @@ def _identity_implementation():
         "prototype/autotqft/identity/spine.py", "prototype/autotqft/backends/exact_algebraic.py",
         "prototype/autotqft/backends/julia_process.py",
         "prototype/autotqft/evidence/exact_json.py", "prototype/autotqft/verification/scalar_spec.py",
+        "prototype/autotqft/evidence/category_contract.py",
         "prototype/autotqft/verification/environment.py", "prototype/jl/scalar_identity_driver.jl",
         "prototype/jl/src/ScalarIdentity.jl", "prototype/jl/src/SpecIO.jl",
         "prototype/jl/src/CanonicalGaugeLattice.jl")

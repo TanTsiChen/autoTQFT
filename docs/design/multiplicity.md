@@ -19,11 +19,15 @@ In this document `m_max` always means the maximum fusion coefficient
 budget.
 
 **Test vectors in hand:** the (G2)_3 Kac–Peterson determination (rank 6, `m_max = 2`,
-exact-margin modular data, `prototype/fixtures/kac_peterson_mult.json`); the neutral
+numerical modular data with a checked rounding margin,
+`prototype/fixtures/kac_peterson_mult.json`); the neutral
 rank-5 factor of (A2)_4 (`m_max = 2`,
 `prototype/fixtures/a2_level4_factor_mult.json`); and the union ledger's out-of-window
 `multiplicity` boundary annotations. The latter are validation targets, not a substitute
-for bounded ring enumeration.
+for bounded ring enumeration. The Weyl-sum and Verlinde recognition functions
+remain current mathematical controls. Their old source-fingerprint and
+fixture-writing campaign is retired; the historical observations are neither
+exact category certificates nor a current source-identity decision.
 **Corpus reality check (AUD-13, 2026-07-24):** AnyonWiki carries NO true multiplicity
 F/R data — all 353 rings are multiplicity-free (multtab N>1 rows: zero corpus-wide),
 and the round-trip's lone MULTIPLICITY grade traced to an upstream file shipped with
@@ -44,9 +48,12 @@ replayed exhaustion certificate. “Includes a multiplicity example” is not
 With fusion multiplicities N^{ab}_c > 1 every hom space Hom(a⊗b, c) carries a basis
 index α ∈ {1..N^{ab}_c}:
 
-- **F-symbols become MATRICES**: [F^{abc}_d]_{(e,α,β),(f,γ,δ)} — block-indexed by the
-  internal channel AND its multiplicity indices; the pentagon becomes matrix identities
-  with sums over internal multiplicity labels.
+- **F-matrices gain multiplicity indices**:
+  [F^{abc}_d]_{(e,α,β),(f,γ,δ)} is indexed by the internal channel and its
+  multiplicity indices. Even multiplicity-free F can be a nontrivial matrix
+  because there can be several internal channels. Its left path-space
+  dimension is sum_e N^{ab}_e N^{ec}_d, with the equal right dimension fixed
+  by associativity. Pentagon contractions sum over the full path indices.
 - **R-symbols become matrices** [R^{ab}_c]_{α,β}. In the accepted joint-gauge
   convention they are basis-expansion matrices
   `c_ab(B_ab)=R^{ab}_c B_ba`: the first index is the source-basis row and the
@@ -115,7 +122,7 @@ index α ∈ {1..N^{ab}_c}:
   the released candidate-equivalence adapter still fails closed on matrix
   pairs until the rule-evolution gate.
 
-### D3.2 Checker first (verify before solve — the cheap half, and test data exists)
+### D3.2 Checker first (verify before solve)
 
 Extend the E2 ladder to matrix-valued data: pentagon/hexagon evaluation with
 multiplicity sums and explicit rigidity predicates. Unitarity is a separate
@@ -174,6 +181,93 @@ Etingof--Gelaki--Ostrik `n=3` classification shows why both parents, not only
 `Rep(A4)`, are mandatory in the D3.4 control quotient. This theorem-backed
 ring-specific route does not replace a general product-`GL` quotient
 algorithm.
+
+#### Complete splitting-basis certificates
+
+Structured inputs can propose a sufficient pentagon certificate without
+enumerating a ring window or expanding every four-object pentagon. This is a
+mathematical method for a supplied presentation, not permission for a producer
+to approve itself. Trusted adoption follows the
+[candidate-specific method policy](agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research).
+
+Fix an exact characteristic-zero field K and positive integer vector-space
+dimensions `d_a`, with `d_unit = 1`. For every positive `N[a,b,c]`, supply
+exact maps `J_ab^(c,alpha): V_c -> V_a tensor V_b`, one per multiplicity
+index. Require every concatenated binary splitting
+`direct_sum_(c,alpha) V_c -> V_a tensor V_b` to be square and invertible,
+and every unit map to be the identity. Dimensions, all channels and all
+matrix entries are part of the certificate, not inferred from a family name.
+
+In the stored row-expansion convention, check the following entire matrix
+equality for every triple of input simples, output simple and left path:
+
+```text
+(J_ab^(e,alpha) tensor I_c) J_ec^(d,beta)
+  = sum_(f,gamma,delta) (I_a tensor J_bc^(f,gamma)) J_af^(d,delta)
+      F[a,b,c,d,e,f,alpha,beta,gamma,delta].
+```
+
+This quantifier includes every non-unit F coordinate, explicit zeros and the
+contract-fixed unit blocks. A pivot, selected row, numerical residual or
+weighted-isometry test alone is insufficient. A proposed coefficient field
+must represent every exact input faithfully; failed field construction or
+undecided arithmetic cannot become a mathematical negative.
+
+The local sufficiency proof is as follows. Composition of complete invertible
+binary splittings gives an invertible realization of each full labelled
+binary tree in the same ordinary tensor-product vector space. The checked
+triple equalities identify each elementary reassociation with its actual
+change of basis, acting on multiplicity coordinates and as the identity on
+the terminal simple vector space. Tensoring and composing those equalities
+identifies either four-object pentagon path with the same endpoint change of
+basis. The endpoint realization is injective, and every terminal dimension
+is positive, so equality of the realized maps implies equality of **every**
+pentagon coefficient. This derives the pentagon; it does not assume source
+coherence or invoke Mac Lane coherence backwards. The tensor-functor
+compatibility diagram supplies the standard context, not a substitute for
+these explicit premises and this local argument
+([EGNO, section 1.4](https://math.mit.edu/~etingof/tenscat1.pdf)).
+
+A complete projection-gauge presentation can supply the same type of
+certificate on vector-space duals: transpose each projection P to obtain J.
+Transposing `P_ec (P_ab tensor I)` reverses its composition into
+`(P_ab^T tensor I) P_ec^T` and preserves its scalar F coefficients. Full
+vertical splitting becomes full horizontal splitting. Use the ordinary
+transpose, not an inverse or conjugate transpose. These dual-space maps are
+not automatically the original representation/module/metric export.
+
+This is a **sufficient certificate**, not a necessary condition on fusion
+categories or an algorithm deciding whether a fiber realization exists.
+Some valid categories have no such certificate. Missing or rejected bases
+do not refute the category. C1, rigidity, the full input contract and any
+requested braiding, metric or higher structure remain separate obligations.
+The verifier integration retains the existing canonical checks of those
+obligations, including associator invertibility. It grants no TQFT,
+equivalence, novelty, unitarity or representation-theoretic claim.
+
+The existing closed-object interface accepts optional frozen
+`splitting_basis_raw` bytes. They contain `simple_modules` with labels and
+positive integer `vector_space_dimension`, and the existing `fusion_basis`
+channel/injection layout. No new category-spec field is introduced. The
+original auxiliary bytes are bound and retained alongside the complete
+subject. The native `Verify` owner checks every premise using its existing
+exact algebraic decoder and independently checked coefficient image, then
+performs sparse binary/triple contractions; absent sparse entries mean exact
+zero, not omitted checks. It reuses that checked field image for F
+invertibility. Bad/missing certificate premises select the full generic
+pentagon path, while backend, resource or unexpected implementation failures
+remain nonresults. Neither a saved certificate verdict nor current-source
+hash matching is used to read a completed result. Generated matrix methods
+can explicitly return the complete spec and optional basis through the existing
+single-output consumer. Automatic inference is not implemented. Measured
+cost and consumer qualification are recorded in the
+[integration study](../reports/splitting-basis-pentagon-study-2026-09-21.md).
+
+Cost depends on the complete vector dimensions, multiplicities, sparsity,
+field degree and coefficient sizes, not rank alone. Measure certificate
+construction or transport, all binary and triple checks, the remaining
+verification and affected consumers against the current qualified route.
+An improvement on one structured input is not a universal fast verifier.
 
 ### D3.3 Solver (matrix-valued pentagon)
 
@@ -247,6 +341,16 @@ scheme. The theorem audit, proof obligations, and exact Rep(A4) acceptance bar
 are recorded in
 `docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md`.
 
+Scientific bindings belong to this quotient research obligation, not an
+artifact's self-declared certification flags:
+
+- scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1 —
+  Theorem 1.5, the geometric quotient under its stated hypotheses.
+- scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1 —
+  Section 4.1, the stabilizer statement on the valid fusion-system locus.
+- scientific-ref: ENO_Ocneanu_rigidity_fixed_fusion_rules@arxiv_math_0203060v11 —
+  Theorem 2.28, finiteness for fixed fusion rules, not a computed quotient.
+
 The two exact Rep(A4)-ring parents described above and the positive
 parent-witness replay in D3.1 are the lower-bound foundation for this
 mini-trial. The Etingof--Gelaki--Ostrik classification supplies a
@@ -265,20 +369,33 @@ the common source ideal on which every general quotient presentation must
 operate. The ring-specific theorem certificate does not choose or close that
 general quotient algorithm.
 
-The common source now also has a proposal-only persistent artifact. It
-canonicalizes the based ring before construction, embeds the full coordinate
-list and all sparse equations, and records the complete product-`GL` factor
-and associator-path census. Rep(A4) binds 249 coordinates, 1,461 equations,
+The common source is ordinary mathematical data from
+`verification.matrix_polynomials.reconstruct`: the canonical based ring,
+every coordinate and sparse equation, and the complete product-`GL` factor
+and associator-path census. Rep(A4) has 249 coordinates, 1,461 equations,
 19 full-group factors, 12 strict-unit variable factors, seven unit-adjacent
-identity factors, and 48 associator blocks. Python owns complete artifact
-construction and validation. The independent Julia/Singular scheme kernel
-reconstructs every coordinate, polynomial, descriptor and finite path directly
-from N; its existing test compares these against the full artifact. The
-duplicate native persistence layer is retired after complete byte comparison;
-mutations and authority overclaims still fail closed. The artifact deliberately verifies no
-geometric-quotient theorem hypothesis, supplies no negative orbit decision,
-and records the still-open strict-unit-to-full-`G` theorem bridge. It is the
-common exact input to the quotient pilots, not an `equivalence@v2` result.
+identity factors and 48 associator blocks. `check_reconstruction` rebuilds
+the entire proposed problem from N and compares every mathematical field.
+The independent Julia/Nemo kernel reconstructs every coordinate,
+polynomial, descriptor and finite path directly from N as well.
+The Python implementation joins the two nonzero boundary fusion trees,
+preserving the full label/index order and every multiplicity range. This
+discards only empty ranges, not unit predicates or assumed F identities.
+Native construction uses FLINT rational polynomials through Nemo; it needs
+no Gröbner operation. The independent scalar-embedding comparison still uses
+Singular. Complete matched-output qualification and the measured sparse-input
+benefit, without a general multiplicity speedup claim, are recorded in the
+[construction study](../reports/theory-execution-owner-contraction-2026-09-15.md#complete-polynomial-path-join-and-native-backend--2026-09-21).
+
+The dedicated proposal-artifact producer, schema, nested digests and
+current identity-registry lock are retired. They were a persistence protocol,
+not a second mathematical proof. The original A4 fixture remains unchanged
+as a qualification vector; its historical protocol is recoverable at
+`f1ab4af8`. No completed category or database is migrated. Reconstruction
+establishes neither a category nor a geometric-quotient theorem hypothesis,
+negative orbit decision or strict-unit-to-full-`G` theorem bridge. These
+complete polynomials remain inputs to quotient research, not an
+`equivalence@v2` result.
 
 ### D3.5 Window re-close (milestone B)
 

@@ -33,9 +33,8 @@
 # release verticals do not run here.  Tests outside this fixed kernel remain callable at
 # the claim or implementation boundary they actually validate; no scientific proposition
 # is weakened by a development-push pass.
-# The exact entry inventory and its adversarial controls run first. The
-# applicability policy then revalidates that inventory and mechanically
-# prevents a stronger claim-scoped gate from entering this ordinary-push path.
+# This script owns the executable sequence. Review changes against the declared
+# proposition; do not maintain a second command list or literal source mirror.
 set -e
 cd "$(dirname "$0")/.."
 
@@ -51,18 +50,10 @@ done
 [ -f .autotqft/env.local ] && . .autotqft/env.local
 export PYTHONPATH="$(pwd)/prototype"
 PY="${AUTOTQFT_PYTHON:-python3}"
-echo "suite: development_gate_entry_inventory.py"
-"$PY" scripts/development_gate_entry_inventory.py --check
-echo "suite: development_gate_entry_inventory_test.py"
-"$PY" scripts/development_gate_entry_inventory_test.py
 echo "suite: source_lifecycle_inventory.py"
 "$PY" scripts/source_lifecycle_inventory.py --check
 echo "suite: source_lifecycle_inventory_test.py"
 "$PY" scripts/source_lifecycle_inventory_test.py
-echo "suite: validation_gate_policy.py"
-"$PY" scripts/validation_gate_policy.py --check
-echo "suite: validation_gate_policy_test.py"
-"$PY" scripts/validation_gate_policy_test.py
 echo "suite: privacy self-test"
 ./scripts/test_privacy_scan.sh
 echo "suite: privacy scan (incremental, verified frontier)"
@@ -85,7 +76,7 @@ cd prototype
 for t in fusion_rings_test.py \
          fusion_realization_test.py \
          mult_control_test.py \
-         matrix_fusion_scheme_artifact_test.py \
+         autotqft/verification/matrix_polynomials_test.py \
          completeness_semantics_test.py \
          recognition_semantics_test.py \
          autotqft/evidence/exact_json_test.py \
@@ -100,7 +91,7 @@ for t in fusion_rings_test.py \
          autotqft/identity/spine_canonical_layout_test.py \
          autotqft/realization/operator_program_test.py \
          autotqft/dshworker_test.py \
-         autotqft/search/presented_scalar_test.py \
+         autotqft/search/presented_test.py \
          autotqft/search/programs/method_development_test.py; do
     echo "suite: $t"
     "$PY" "$t"

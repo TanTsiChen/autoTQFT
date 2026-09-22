@@ -23,11 +23,9 @@ const FIXTURE = joinpath(
 function evaluate_polynomial(polynomial, values)
     result = Q(0)
     for (exponents, raw_coefficient) in zip(
-            Singular.exponent_vectors(polynomial),
-            Singular.coefficients(polynomial))
-        coefficient = Q(Nemo.QQ(
-            Rational{BigInt}(
-                Singular.QQ(raw_coefficient))))
+            Nemo.exponent_vectors(polynomial),
+            Nemo.coefficients(polynomial))
+        coefficient = Q(raw_coefficient)
         term = coefficient
         for (index, exponent) in enumerate(exponents)
             exponent == 0 && continue
@@ -272,21 +270,21 @@ end
         valid_but_unaddressable)
 end
 
-function artifact_coordinate(row)
+function problem_coordinate(row)
     kind = row["kind"]
     kind == "F" && return (:F, (Tuple(row["base"]), Tuple(row["indices"])))
     kind == "associator_inverse" && return (:inverse, (
         Tuple(row["block"]), Tuple(row["column_path"]), Tuple(row["row_path"])))
     kind == "duality_bubble_inverse" && return (:bubble_inverse, row["label"])
     kind == "zero_coordinate_anchor" && return (:algebraic_anchor, nothing)
-    error("unknown artifact coordinate")
+    error("unknown polynomial coordinate")
 end
 
-function artifact_polynomial(row, scheme)
+function problem_polynomial(row, scheme)
     result = zero(scheme.ring)
     for term in row["terms"]
         numerator, denominator = BigInt.(term["coefficient"])
-        value = scheme.ring(Singular.QQ(numerator) / Singular.QQ(denominator))
+        value = scheme.ring(Nemo.QQ(numerator) / Nemo.QQ(denominator))
         for (index, exponent) in term["monomial"]
             value *= scheme.variables[Int(index)]^Int(exponent)
         end
@@ -295,20 +293,18 @@ function artifact_polynomial(row, scheme)
     result
 end
 
-# This is a direct independent mathematical comparison, not another artifact
-# producer or same-code replay. The pure-Python owner checks the exact JSON,
-# digests and proposal-only envelope; the native kernel reconstructs every
-# coordinate, polynomial and finite path from N alone.
-function test_common_source(artifact; ordering=:degrevlex)
-    payload = artifact["based_ring"]["canonical_identity"]["payload"]
+# This is a direct independent mathematical comparison, not a persistence
+# protocol. Each implementation reconstructs every coordinate, polynomial and
+# finite path from N alone. Neither computes the quotient or a category.
+function test_common_source(problem; ordering=:degrevlex)
+    payload = problem["based_ring"]
     labels, unit = String.(payload["labels"]), String(payload["unit"])
     Nd = Dict((String(a), String(b), String(c)) => BigInt(n)
         for (a, b, c, n) in payload["N"])
     scheme = MatrixFusionScheme.matrix_fusion_scheme(labels, unit, Nd; ordering)
-    source, gauge = artifact["source_scheme"], artifact["gauge_action"]
-    @test artifact["product_authority"] === false
-    @test source["rules"]["configured_truncation"] === false
-    @test artifact_coordinate.(source["coordinates"]) == scheme.coordinate_descriptors
+    source, gauge = problem["source_scheme"], problem["gauge_action"]
+    @test source["metadata"]["configured_truncation"] === false
+    @test problem_coordinate.(source["coordinates"]) == scheme.coordinate_descriptors
     metadata = Dict(String(k) => v for (k, v) in pairs(scheme.metadata))
     metadata["configured_truncation"] = !pop!(metadata, "no_configured_truncation")
     @test source["metadata"] == metadata
@@ -322,7 +318,7 @@ function test_common_source(artifact; ordering=:degrevlex)
         @test family["count"] == length(generators) == length(descriptors)
         @test length(family["polynomials"]) == length(generators)
         @test length(family["descriptors"]) == length(descriptors)
-        @test [artifact_polynomial(row, scheme) for row in family["polynomials"]] == generators
+        @test [problem_polynomial(row, scheme) for row in family["polynomials"]] == generators
         for (row, descriptor) in zip(family["descriptors"], descriptors)
             expected = Dict(String(k) => (v isa Tuple ? collect(v) : v)
                 for (k, v) in pairs(descriptor))
@@ -350,17 +346,18 @@ function test_common_source(artifact; ordering=:degrevlex)
         filter(f -> !(unit in f["vertex"][1:2]), factors)
     @test gauge["strict_unit_fixed_identity_factors"] ==
         filter(f -> unit in f["vertex"][1:2], factors)
-    @test gauge["theorem_hypotheses_verified_by_this_artifact"] === false
-    @test gauge["negative_orbit_decision_available"] === false
-    @test "NO_STRICT_UNIT_FULL_G_THEOREM_BRIDGE_VERIFIED" in artifact["limitations"]
     nothing
 end
 
-@testset "independent complete common-source artifact" begin
+@testset "independent complete matrix polynomials" begin
+    # Original mathematical control bytes stay unchanged. The retired wrapper
+    # is only test-vector storage, not a supported producer/admission protocol.
     artifact = Verify.SpecIO.parse_exact_json(read(joinpath(
         @__DIR__, "..", "fixtures", "matrix_fusion_scheme_a4.artifact.proposal.json"), String))
-    test_common_source(artifact)
-    test_common_source(artifact; ordering=:lex)
+    problem = Dict("based_ring" => artifact["based_ring"]["canonical_identity"]["payload"],
+        "source_scheme" => artifact["source_scheme"], "gauge_action" => artifact["gauge_action"])
+    test_common_source(problem)
+    test_common_source(problem; ordering=:lex)
     # Additional complete Python-produced inputs can exercise this same check
     # during an explicitly selected qualification, without a second CLI owner.
     for filename in ARGS

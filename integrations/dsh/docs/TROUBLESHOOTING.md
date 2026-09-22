@@ -206,7 +206,9 @@ or "lack lifecycle review".** Classify new sources in the CSV; never call a
 private helper of another stage from live code (derive what you need from
 public results or exception chains).
 
-**The gate's entry-count test fails after adding a test.** The ordinary gate
-lists exact entries: add the command to `scripts/prepush_suites.sh` in
-order, the entry to `scripts/development_gate_entry_inventory.json`, and
-update the counts asserted in `development_gate_entry_inventory_test.py`.
+**Where should a new test run?** Select its validation layer from the changed
+proposition and known dependencies. Edit `scripts/prepush_suites.sh` only when
+the test belongs to the ordinary G0/G1 kernel; deeper tests remain callable at
+their owning claim boundary. Review additions and removals against
+`docs/REPOSITORY_GOVERNANCE.md`. There is no duplicate entry-count inventory to
+update. Run the affected tests and retain native failure propagation.

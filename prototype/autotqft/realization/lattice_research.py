@@ -12,15 +12,10 @@ from html.parser import HTMLParser
 import base64
 import importlib.util
 import json
-import math
 import os
 from pathlib import Path
 import re
-import signal
 import socket
-import subprocess
-import sys
-import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -29,9 +24,10 @@ import xml.etree.ElementTree as ET
 
 import jsonschema
 
+from autotqft.backends import confined
+
 
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
-MAX_OUTPUT_BYTES = 4 * 1024 * 1024
 ATOM = "{http://www.w3.org/2005/Atom}"
 OPEN_SEARCH = "{http://a9.com/-/spec/opensearch/1.1/}"
 ARXIV_ID = r"(?:[0-9]{4}\.[0-9]{4,5}|[a-z-]+(?:\.[A-Z]{2})?/[0-9]{7})(?:v[1-9][0-9]*)?"
@@ -85,7 +81,7 @@ def pdf_page(raw, params):
               "view_scope": "Visible PDF page with annotations; no OCR or mathematical interpretation. Original source bytes remain authoritative. The model host may rescale the displayed attachment."}
     if importlib.util.find_spec("pymupdf") is None:
         return {**result, "status": "unavailable", "reason": "Optional PyMuPDF is unavailable in the selected Python runtime."}
-    execution, files = isolated_python(_PDF_VIEW_CODE,
+    execution, files = confined.isolated_python(_PDF_VIEW_CODE,
         {"input.pdf": raw, "request.json": json_text({"pdf_page": page, "dpi": dpi}).encode()},
         ["page.json"], seconds=30)
     result.update(execution=execution, renderer_code_binding=binding(_PDF_VIEW_CODE))
@@ -256,7 +252,7 @@ def fetch_arxiv(identifier, representation="html"):
         # Parsing also runs confined. A PDF is retained even if the optional
         # parser or execution backend is unavailable; no abstract substitutes.
         code = b'import io\nfrom pypdf import PdfReader\np=PdfReader("input.pdf")\nfor n,page in enumerate(p.pages,1):\n print("\\n--- Page",n,"---\\n",page.extract_text())\n'
-        extraction, outputs = isolated_python(code, {"input.pdf": raw}, [], seconds=30)
+        extraction, outputs = confined.isolated_python(code, {"input.pdf": raw}, [], seconds=30)
         result["extraction"] = extraction
         files["extraction-stderr.txt"] = outputs.get("stderr.txt", b"")
         if extraction["status"] == "completed":
@@ -274,147 +270,6 @@ def fetch_arxiv(identifier, representation="html"):
     result["text_scope"] = ("Abstract/metadata only." if representation == "abs" else
                             "Extracted text may lose mathematical layout; original bytes remain authoritative for source review.")
     return result, files
-
-
-def execution_capability():
-    raw = os.environ.get('AUTOTQFT_EXECUTION_THREADS')
-    if raw is not None and not re.fullmatch(r'[1-9][0-9]*', raw):
-        raise ValueError('Execution thread allocation must be a positive integer.')
-    threads = int(raw) if raw is not None else os.cpu_count()
-    if threads is None:
-        raise ValueError('Execution CPU capacity is unavailable.')
-    return {"backend": "macos-seatbelt", "available": sys.platform == "darwin" and Path("/usr/bin/sandbox-exec").is_file(),
-            "network": "denied", "child_processes": "denied", "environment": "explicit_clean_allowlist",
-            "max_seconds": 60, "max_output_bytes_per_file": MAX_OUTPUT_BYTES,
-            "polled_resident_bytes": 2 * 1024**3,
-            "threads": threads,
-            "thread_allocation_source": "execution_grant" if raw is not None else "logical_cpu_capacity_hint",
-            "memory_limit_scope": "RSS sampled every 0.1 seconds; transient overshoot is possible",
-            "authority": "proposal_diagnostic_only_not_independent_verification_or_blind_numerics"}
-
-
-def isolated_python(code, inputs, outputs, *, seconds=30):
-    """Run one diagnostic with only copied inputs and declared output files.
-
-    stdout/stderr are private capture descriptors. The child cannot read them
-    back, access other sessions, inherit login settings, or spawn descendants.
-    Runtime libraries are trusted local installation inputs, never drafts.
-    """
-    capability = execution_capability()
-    result = {"status": "unavailable", "execution": capability}
-    files = {"code.txt": code, **{"input-" + name: raw for name, raw in inputs.items()}}
-    if not capability["available"]:
-        return {**result, "reason": "No qualified confined execution backend on this platform."}, files
-    import resource  # The qualified backend is POSIX; unavailable hosts need no POSIX import.
-    if (type(seconds) is not int or not 1 <= seconds <= 60 or
-            len(outputs) > 8 or len(set(outputs)) != len(outputs) or
-            any(not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", n) or ".." in n
-                for n in [*inputs, *outputs])):
-        raise ValueError("Invalid diagnostic limits or flat input/output names.")
-    began = time.monotonic()
-    with tempfile.TemporaryDirectory(prefix="autotqft-research-") as temporary:
-        root = Path(temporary).resolve()
-        source, destination = root / "inputs", root / "outputs"
-        source.mkdir()
-        destination.mkdir()
-        (source / "code.txt").write_bytes(code)
-        for name, raw in inputs.items():
-            if name == "code.txt":
-                raise ValueError("Reserved diagnostic input name.")
-            (source / name).write_bytes(raw)
-        executable = Path(sys.executable).resolve()
-        executables = [executable]
-        # Framework Python's venv entrypoint execs its app binary before user
-        # code runs. Permit that exact runtime, while process-fork stays denied.
-        framework = Path(sys.base_prefix).resolve() / "Resources/Python.app/Contents/MacOS/Python"
-        if framework.is_file():
-            executables.append(framework.resolve())
-        runtime = [str(Path(sys.base_prefix).resolve()), str(Path(sys.prefix).resolve()),
-                   "/System/Library", "/usr/lib", "/private/var/db/dyld"]
-        quote = lambda path: json.dumps(str(path), ensure_ascii=False)
-        read_roots = " ".join("(subpath " + quote(path) + ")" for path in [*runtime, source, destination])
-        write_files = " ".join("(literal " + quote(destination / name) + ")" for name in outputs)
-        profile = ('(version 1)\n(deny default)\n'
-                   '(allow process-exec ' + ' '.join('(literal ' + quote(p) + ')' for p in executables) + ')\n'
-                   '(allow file-read* (literal "/") ' + read_roots + ')\n'
-                   '(allow file-read-metadata)\n(allow sysctl-read)\n'
-                   '(allow mach-lookup (global-name "com.apple.system.logger"))\n'
-                   '(allow file-read* file-write* (literal "/dev/null"))\n' +
-                   ('(allow file-write* ' + write_files + ')\n' if outputs else ''))
-        (root / "profile.sb").write_text(profile)
-        # -I excludes environment settings and user-site imports. The selected
-        # interpreter's own installed packages are trusted runtime inputs and
-        # remain read-only. Use its venv entrypoint, not a hand-built import path.
-        runner = "import runpy; runpy.run_path(" + repr(str(source / "code.txt")) + ",run_name='__main__')"
-        from autotqft.realization.numerical_execution import THREAD_ENV
-        env = {"PATH": "/usr/bin:/bin", "TMPDIR": str(destination),
-               "RESEARCH_OUTPUT": str(destination),
-               **{key: str(capability['threads']) for key in THREAD_ENV}}
-
-        def limits():
-            # RLIMIT_CPU counts aggregate CPU time across threads, while the
-            # request's seconds and polling deadline are elapsed wall time.
-            for kind, value in ((resource.RLIMIT_CPU, math.ceil(seconds)*capability['threads']),
-                                (resource.RLIMIT_FSIZE, MAX_OUTPUT_BYTES),
-                                (resource.RLIMIT_NOFILE, 64), (resource.RLIMIT_CORE, 0)):
-                resource.setrlimit(kind, (value, value))
-
-        with (root / "stdout").open("wb") as stdout, (root / "stderr").open("wb") as stderr:
-            try:
-                child = subprocess.Popen(["/usr/bin/sandbox-exec", "-f", str(root / "profile.sb"),
-                    sys.executable, "-I", "-B", "-c", runner], cwd=source, env=env,
-                    stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
-                    close_fds=True, start_new_session=True, preexec_fn=limits)
-            except (OSError, subprocess.SubprocessError) as exc:
-                return {**result, "reason": "Confined process launch failed: " + type(exc).__name__}, files
-            status, peak_rss = "execution_failed", 0
-            try:
-                while child.poll() is None:
-                    sampled = subprocess.run(["/bin/ps", "-o", "rss=", "-p", str(child.pid)],
-                        capture_output=True, text=True, timeout=2, env={"PATH": "/usr/bin:/bin"})
-                    if sampled.returncode == 0:
-                        peak_rss = max(peak_rss, int(sampled.stdout.strip()) * 1024)
-                    elif child.poll() is None:
-                        raise OSError("Unable to sample diagnostic memory.")
-                    if time.monotonic() - began >= seconds or peak_rss > capability["polled_resident_bytes"]:
-                        status = "resource_limit"
-                        break
-                    try:
-                        child.wait(timeout=0.1)
-                    except subprocess.TimeoutExpired:
-                        pass
-                if status != "resource_limit" and child.poll() is not None:
-                    status = "completed" if child.returncode == 0 else "execution_failed"
-            except (OSError, ValueError, subprocess.SubprocessError) as exc:
-                status = "implementation_failure"
-                result["reason"] = "Diagnostic resource observation failed: " + type(exc).__name__
-            finally:
-                if child.poll() is None:
-                    try:
-                        os.killpg(child.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass  # The owned process exited between observation and termination.
-                exit_code = child.wait()
-        for name in ("stdout", "stderr"):
-            files[name + ".txt"] = (root / name).read_bytes()
-            if len(files[name + ".txt"]) >= MAX_OUTPUT_BYTES:
-                status = "resource_limit"
-        if exit_code in {-signal.SIGXCPU, -signal.SIGXFSZ}:
-            status = "resource_limit"
-        missing = []
-        for name in outputs:
-            path = destination / name
-            if not path.exists():
-                missing.append(name)
-            elif path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1:
-                status = "invalid_output"
-            else:
-                files["output-" + name] = path.read_bytes()
-        if missing and status == "completed":
-            status = "incomplete_output"
-        result.update(status=status, exit_code=exit_code, seconds=round(time.monotonic() - began, 3),
-                      requested_seconds=seconds, peak_sampled_rss=peak_rss, missing_outputs=missing)
-        return result, files
 
 
 # Shared tool arguments for selecting physical Hamiltonian columns. These are
@@ -497,7 +352,7 @@ Path(os.environ['RESEARCH_OUTPUT'], 'action.json').write_text(json.dumps(result,
     inputs = {name + ".py": package_files("autotqft.lattice").joinpath(name + ".py").read_bytes()
               for name in modules}
     inputs.update({"model.json": raw, "states.json": states_raw})
-    result, files = isolated_python(code, inputs, ["action.json"], seconds=seconds)
+    result, files = confined.isolated_python(code, inputs, ["action.json"], seconds=seconds)
     result.update(model_binding=binding(raw))
     if result["status"] == "completed" and "output-action.json" in files:
         result["action"] = {key: value for key, value in json.loads(files["output-action.json"]).items()

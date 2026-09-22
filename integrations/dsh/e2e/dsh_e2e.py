@@ -8,8 +8,8 @@ validation in the UI, waits for the typed outcome, checks the retained root
 through the public evidence owner, and cleans up.
 
 Programs without an exact constructor are asked the same way and must answer
-with the typed nonresult ``unsupported``; free exploration must additionally
-write one quarantined program proposal; method-development runs three
+with the typed nonresult ``unsupported``; free exploration uses the same
+served construction/method tools; method-development runs three
 sessions (a natural development loop, an operator-labelled controlled failure
 injection, and a reuse session over the natural session's kept run root);
 stacking's smallest available product
@@ -50,7 +50,7 @@ INTEGRATION = REPO / "integrations" / "dsh"
 E2E_TMUX_PREFIX = "autotqft-dsh-e2e-"
 URL_LINE = re.compile(r"dsh web: (http://\S+)")
 LAUNCHER_REFUSAL = re.compile(r"^autotqft(-run)?: .*(required|must be|not found|refusing|has no base URL|failed)", re.M)
-OUTCOME_WORDS = ("verifier_positive_identity_terminal", "unsupported", "quarantined", "unresolved", "verification_proved")
+OUTCOME_WORDS = ("verifier_positive_identity_terminal", "unsupported", "unresolved", "verification_proved")
 
 
 def resolve_model_options(model=None, route=None, effort=None):
@@ -74,8 +74,8 @@ PLAN = [
      "request": "Please read the program-extension skill first. Then propose one slot on Z2 x Z4 with a simple parameter code you expect to pass the exact verifier, and validate that candidate. Report the typed outcome and the retained root reference verbatim."},
     {"program": "stacking", "expect": "verifier_proved", "retains": False, "needs_retained": True, "identity_budget": 1200,
      "request": "Please read the program-stacking skill first. List the retained roots, propose one slot stacking the smallest-rank root with itself (deterministic enumeration does this), and validate that candidate. Report the typed outcome, the stage reached, and whether the exact verifier proved the product, verbatim."},
-    {"program": "free-exploration", "expect": "verifier+quarantine", "retains": False,
-     "request": "Please read the program-free-exploration skill and list the programs. Then propose one finite-symmetry slot with a simple matrix code and validate it. Finally call describe on free-exploration to get the manifest template, and propose a new program named near-group-z3 into quarantine using exactly that template's keys, a short skill, and a short Python source. Report every typed outcome verbatim."},
+    {"program": "free-exploration", "expect": "verifier", "retains": False,
+     "request": "Please read the program-free-exploration skill and list the programs. Then propose one finite-symmetry slot with a simple matrix code and validate it. Report every typed outcome verbatim."},
     {"program": "rings", "expect": "unsupported", "retains": False,
      "request": "Please read the program-rings skill, call describe, then propose one slot with a short sketch of a simple fusion ring, and report the typed outcome verbatim."},
     {"program": "symmetry", "expect": "verifier", "retains": True,
@@ -278,14 +278,12 @@ def summarize(ledger, expect):
     positive = [v for v in validations if v.get("outcome") == "verifier_positive_identity_terminal"]
     proved = [v for v in validations if v.get("verification_proved")]
     unsupported = [e for e in errors if e.get("class") == "unsupported"]
-    proposals = ledger.get("program_proposals", [])
     state = {
         "candidates": len(ledger.get("candidates", [])),
         "validations": [(v.get("outcome"), v.get("stage"), bool(v.get("verification_proved"))) for v in validations],
         "positive": len(positive),
         "verifier_proved": len(proved),
         "unsupported": len(unsupported),
-        "program_proposals": [p.get("name") for p in proposals],
         "retained_root": positive[0].get("retained_root") if positive else None,
         "identity_id": (positive[0].get("identity") or {}).get("id") if positive else None,
         "verifier_cpu_seconds": round(sum(v.get("verifier_cpu_seconds", 0) for v in validations), 3),
@@ -362,8 +360,6 @@ def summarize(ledger, expect):
         # the identity stage (a wall budget); any other end is a failure.
         state["satisfied"] = state["positive"] >= 1 or any(
             p.get("seconds", 0) > 0 and p.get("outcome") == "unresolved" and p.get("stage") == "identity" for p in proved)
-    elif expect == "verifier+quarantine":
-        state["satisfied"] = state["positive"] >= 1 and bool(proposals)
     else:
         state["satisfied"] = state["unsupported"] >= 1
     return state
@@ -457,7 +453,7 @@ def run_program(entry, index, args, report_root, retained_dirs, method_roots):
         if not result["operator_saw_outcome"]:
             result["error"] = "the assistant transcript never showed the typed outcome to the operator"
             return result
-        if entry["expect"] in ("verifier", "verifier+quarantine"):
+        if entry["expect"] == "verifier":
             reopened = reopen_retained(args.python, run_root, state["retained_root"])
             result["reopen"] = reopened
             if not reopened.get("reopened") or reopened.get("disposition") != "TERMINAL_COMPLETE_VERIFIED_IDENTITY":
@@ -472,12 +468,6 @@ def run_program(entry, index, args, report_root, retained_dirs, method_roots):
         if entry["expect"] == "verifier_proved":
             ended = next((v for v in state["validations"] if v[2]), state["validations"][-1])
             result["steps"].append("exact verifier proved the product; the chain ended as %s at stage %s under a %d s wall budget" % (ended[0], ended[1], entry["identity_budget"]))
-        if entry["expect"] == "verifier+quarantine":
-            proposal = run_root / "program-proposals" / state["program_proposals"][0] / "program.json"
-            if not proposal.is_file():
-                result["error"] = "quarantined proposal manifest missing"
-                return result
-            result["steps"].append("quarantined proposal written: %s" % state["program_proposals"][0])
         if entry["expect"].startswith("method_"):
             # Every retained identity of the session is reopened by the evidence owner.
             positives = [v for v in (read_json(run_root / "worker" / "ledger.json") or {}).get("validations", [])

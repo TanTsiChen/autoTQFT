@@ -1,4 +1,4 @@
-"""Canonical based-ring and SP2 identities; identity designations are not validity proofs."""
+"""Exact category identities and conditional structure, not validity proofs."""
 
 from __future__ import annotations
 
@@ -881,3 +881,111 @@ def invertible_fusion_group(parent):
         "abelian": all(table[a, b] == table[b, a] for a in elements for b in elements),
         "scope": "complete labelled invertible fusion group conditional on separately verified category validity; no construction-group identification, F/R, grading or physical symmetry claim",
     }
+
+
+def braiding_transparency(parent, *, allow_native=True):
+    # scientific-ref:EGNO_centralizer@tensor_categories_2015_section_8_20
+    """Complete N/R double-braiding relation, conditional on category validity.
+
+    In the source-row/target-column convention, R_ab R_ba acts in the
+    original (a,b,c) fusion basis.
+    Compare the entire matrix with the identity, not its trace/eigenvalues.
+    Scalar products commute and share the two orientations. Matrix witnesses
+    use each ordered channel's own basis; the reverse product is not copied.
+    Strict-unit identities may be implicit or explicitly recorded. Their
+    validity is part of the separate category proof, not this diagnostic.
+    No F/R coherence, ribbon, modular or physical symmetry verdict is produced.
+    """
+    from autotqft.backends import algebraic_products as PRODUCTS
+    from autotqft.evidence import category_contract as CONTRACT
+    from autotqft.verification import scalar_spec as SPEC
+
+    scalar = parent.get("indexing") == "scalar@v1"
+    if scalar:
+        SPEC.validate_complete(parent)
+    else:
+        # Only N and R enter this conditional relation. Reuse exact shape and
+        # index checks without rescanning or materializing the unrelated F
+        # universe. Full category proof remains a separate required premise.
+        CONTRACT.validate_spec_v3(dict(parent, F={}))
+    labels, unit = parent["labels"], parent["unit"]
+    positions = {label: index for index, label in enumerate(labels)}
+    channels = {(a, b, c): n for a, b, c, n in parent["N"] if n}
+    if any(channels.get((b, a, c)) != n for (a, b, c), n in channels.items()):
+        raise ValueError("braiding transparency requires commutative fusion multiplicities")
+    selected = [(a, b, c) for a, b, c in channels
+                if a != unit and b != unit and (not scalar or positions[a] <= positions[b])]
+    # Canonical bounded keys establish inclusion in the R universe; equality
+    # with its full block-size sum proves completeness without a second key set.
+    if not scalar and (sum(unit not in key.split("|")[:2] for key in parent["R"])
+                       != sum(channels[key]**2 for key in selected)):
+        raise ValueError("matrix double braiding requires complete strict-unit N/R accounting")
+    witnesses = {}
+    noncentralizing = {a: set() for a in labels}
+    matrix_entries = 0
+    if scalar:
+        products = PRODUCTS.multiply([
+            [parent["R"]["|".join((a, b, c))], parent["R"]["|".join((b, a, c))]]
+            for a, b, c in selected], allow_native=allow_native)
+        for (a, b, c), value in zip(selected, products, strict=True):
+            if value != {"rat": [1, 1]}:
+                for subject, partner in ((a, b), (b, a)):
+                    noncentralizing[subject].add(partner)
+                    witnesses.setdefault(subject, {"partner": partner, "fusion_channel": c,
+                                                    "double_braiding": value})
+    else:
+        from fractions import Fraction
+        from autotqft.backends import exact_algebraic as EXACT
+
+        if all(set(value) == {"rat"} for value in parent["R"].values()):
+            entries = {key: Fraction(*value["rat"]) for key, value in parent["R"].items()}
+            zero, one = Fraction(0), Fraction(1)
+            encode = lambda value: {"rat": [value.numerator, value.denominator]}
+        else:
+            # Select the whole R alphabet before computing any relation. Reuse
+            # bounded exact fields; an optional read never starts native work
+            # or an unbounded primitive-element search for an arbitrary field.
+            decoded = EXACT.scalar_field_values(parent["R"].values())
+            if decoded is None:
+                raise PRODUCTS.ExactProductRequiresNative(
+                    "matrix double braiding is outside the selected local exact fields")
+            field = EXACT.Field(decoded.values())
+            values = {key: field(value) for key, value in decoded.items()}
+            entries = {key: values[CI.canonical_json(value)] for key, value in parent["R"].items()}
+            zero, one = field.zero, field.one
+            encode = lambda value: EXACT.serialize(field.K.to_sympy(value))
+        for a, b, c in selected:
+            dimension = channels[a, b, c]
+            forward, reverse = "|".join((a, b, c)), "|".join((b, a, c))
+            right_rows = [[(j, value) for j in range(dimension)
+                           if (value := entries[f"{reverse}|{k+1}|{j+1}"]) != zero]
+                          for k in range(dimension)]
+            for i in range(dimension):
+                row = [zero] * dimension
+                for k in range(dimension):
+                    left = entries[f"{forward}|{i+1}|{k+1}"]
+                    if left != zero:
+                        for j, right in right_rows[k]:
+                            row[j] += left * right
+                for j, value in enumerate(row):
+                    matrix_entries += 1
+                    if value != (one if i == j else zero):
+                        noncentralizing[a].add(b)
+                        if a not in witnesses:
+                            witnesses[a] = {"partner": b, "fusion_channel": c,
+                                            "source_basis_index": i+1, "target_basis_index": j+1,
+                                            "double_braiding_entry": encode(value),
+                                            "identity_entry": {"rat": [int(i == j), 1]}}
+    result = {
+        "transparent_simple_objects": [a for a in labels if a not in witnesses],
+        "centralizing_simple_objects": {
+            a: [b for b in labels if b not in noncentralizing[a]] for a in labels},
+        "nontransparent_witnesses": {a: witnesses[a] for a in labels if a in witnesses},
+        "nonzero_fusion_channel_count": len(channels),
+        "implicit_unit_channel_count": sum(a == unit or b == unit for a, b, _ in channels),
+        "evaluated_nonunit_channel_products": len(selected),
+        "scope": "exact " + ("scalar" if scalar else "matrix") + " double-braiding diagnostics conditional on a separately verified complete category; no ribbon, modular TQFT or physical symmetry claim",
+    }
+    if not scalar:
+        result["evaluated_nonunit_matrix_entries"] = matrix_entries
+    return result

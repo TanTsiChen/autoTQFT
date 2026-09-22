@@ -260,18 +260,25 @@ argument is never inferred, and `stop` still requires its `stop_kind`.
 
 Worker selection: `AUTOTQFT_PROGRAM=<name>` serves that one program;
 `free-exploration` serves every `constructor_state: exists` program plus
-the `free-exploration` manifest itself (`describe`, `propose_program`).
+the `free-exploration` manifest itself (`describe`). Its registry-owned view
+adds no second code-proposal store: generated research uses method-development.
 `method-development` (`programs/method_development/`) is constructor-backed
-through the presented-scalar passthrough family: its `run_method` and
+through the shared complete presented-data profiles: its `run_method` and
 `apply_method` verbs carry role `propose` and write ordinary candidates,
 `validate` wraps the shared verb and then reconciles (revokes) affected
 qualifications in the same request, and every artifact of a method lives under
 `<run root>/method-experiments/`. Generated code executes only through
-`autotqft.realization.lattice_research.isolated_python`; the program a
-version executes (a driver that compiles `programs/method_development/kit.py`
+`autotqft.backends.confined.isolated_python` or the explicitly granted
+`autotqft.backends.julia_process.isolated_julia`; both share one confined process
+lifecycle. `AUTOTQFT_METHOD_EXECUTION` is a launch-owned backend/time/memory/output
+grant, passed only to category research workers. It changes neither lattice
+diagnostic defaults nor a generated process's filesystem/child/network authority.
+The Python program a version executes (a driver that compiles `programs/method_development/kit.py`
 as the module `autotqft_method_kit` and the generated source as its own
 module) is frozen with the version as `program.py.txt` and digested into the
-version identifier. `run_method` and `apply_method` return `slots_charged`
+version identifier. Julia versions retain `method.jl.txt` and `program.jl.txt`,
+with no Python kit; generated parsing and top-level code run only in confinement.
+`run_method` and `apply_method` return `slots_charged`
 (every admitted experiment), which the policy charges instead of the
 candidate count. Reuse reads `AUTOTQFT_METHOD_ROOTS` (`--method-roots`),
 excludes the run's own root, recomputes the qualification rule from the
@@ -283,6 +290,14 @@ retained result is inspected once per qualification pass; no checked result
 is cached across requests. Operational method state has one owner in
 `worker/ledger.json`; frozen source, rationale, experiments and qualification
 evidence remain separate, not redundant mutable status files.
+The statement selects complete scalar/matrix N/F or N/F/R; successful intake
+does not construct a second expected-coordinate set. Missing-coordinate
+examples remain available for rejected bounded scalar outputs. Full matrix
+proofs and negative feedback use the existing exact owners. Identity and public
+receiving are not implied. A complete positive bound proof can qualify an
+experimental method with unresolved identity; this is not distinct-category
+yield or a method theorem. Reuse requires the destination launch's own backend
+grant and full verification of every new output.
 
 ### 4.1 Adding a program
 
@@ -293,7 +308,7 @@ evidence remain separate, not redundant mutable status files.
    (`autotqft.completion.finite_symmetry`) can complete, one family entry in
    that owner's `FAMILIES` table, and
    its parameter schema in
-   `prototype/schemas/finite_symmetry_verified_category_v2_candidate.schema.json`;
+   `prototype/schemas/finite_symmetry_verified_category_v3_candidate.schema.json`;
    the evidence and verifier owners derive their bindings from the shared
    table. Expose only the genuinely supported program subset; do not recreate
    the deleted per-family completion wrappers or duplicate route tables.
@@ -312,7 +327,8 @@ evidence remain separate, not redundant mutable status files.
    plan entry to `e2e/dsh_e2e.py` with the operator's request and the
    expected outcome.
 5. Run `dshworker_test.py`, the evidence test, `./scripts/dsh_bundle_vitest.sh`,
-   the lifecycle and gate inventories, and one e2e program.
+   the source lifecycle check, and one e2e program. The ordinary push sequence
+   is owned directly by `scripts/prepush_suites.sh`, without a mirrored list.
 
 ## 5. Policy and budget
 
@@ -421,15 +437,15 @@ after the evidence owner's `reopen` accepted it; Boolean tokens in
 |---|---|---|
 | worker, programs, refusals through `python -m`, outcome classes, non-blocking stdin, contract enforcement, retired-verb rejection | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py` | G1 entry |
 | generic local/API transport, zero-tool trace and output validation | `"$AUTOTQFT_PYTHON" -B -m autotqft.backends.proposal_test` (with `PYTHONPATH=prototype`) | focused control, not an ordinary gate |
-| presented-scalar family: complete contract, refusals, real vertical and DISPROVED counterexample | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/presented_scalar_test.py` (with `PYTHONPATH=prototype`) | G1 entry |
-| method development: confined execution, revision, qualification, scoped reuse and nonresults | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/programs/method_development_test.py` (backend-specific cases skip where confinement is unavailable) | G1 entry |
+| untrusted presented scalar/matrix profiles: complete accounting, refusals, scalar identity and matrix proof retention | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/presented_test.py` (with `PYTHONPATH=prototype`) | G1 entry; matrix proof alone does not establish identity or a method theorem |
+| method development: confined execution, scalar/matrix qualification, fresh-session reuse, full revalidation, counterexample revocation and nonresults | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/programs/method_development_test.py` (backend-specific cases skip where confinement is unavailable) | G1 entry; runtime availability uses original bound complete evidence, not self-approval |
 | operator inventory classification, path confinement, catalogue-only preparation through the existing writers, code-assembled dispatch argv and immutable records | `(cd prototype && "$AUTOTQFT_PYTHON" -B autotqft/realization/operator_program_test.py)` | G1 entry |
 | operator composes only in ask mode; `dispatch` returns `ask`; the real worker's operator verbs compile through the dsh parameter projection | `policy.test.ts` and `operator-role.smoke.test.ts` inside the vitest run | G2 selector |
 | yield report | `"$AUTOTQFT_PYTHON" -B scripts/dsh_yield_report_test.py` | G0 entry |
 | allocation controller | `"$AUTOTQFT_PYTHON" -B scripts/dsh_allocation_controller_test.py` | G0 entry |
 | evidence owner family/route agreement | `"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test` (with `PYTHONPATH=prototype`) | G1 entry |
 | policy, tools, firewall class, budgets, allocation, drift, version pin, and the composition smoke (real CLI, bundle, worker, scripted model; drifted variant; disposal) | `./scripts/dsh_bundle_vitest.sh` with `.autotqft/env.local` sourced | G2 selector |
-| lifecycle, entry inventory, gate policy | `scripts/source_lifecycle_inventory.py --check` and the other two `--check` scripts | G0 |
+| source lifecycle and scientific ownership | `scripts/source_lifecycle_inventory.py --check` | G0 |
 | the whole surface with a real model | `e2e/dsh_e2e.py` | claim-scoped, outside the gate |
 
 The version pin test reads `.agents/skills/deepseek-harness/references/pin.json`

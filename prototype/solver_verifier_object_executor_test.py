@@ -14,6 +14,7 @@ from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import closed_object as EXECUTOR
+from autotqft.verification import local_batch as BATCH
 from autotqft.completion import representations as REPRESENTATIONS
 
 
@@ -80,10 +81,9 @@ def _exercise_python_scalar():
                    for key in execution.artifact_ids)
     def run(value):
         encoded = CI.canonical_bytes(value)
-        return EXECUTOR._run_kernel(encoded, "braided_fusion_category", {},
-            implementation_snapshot={}, environment={}, scalar_only=True,
-            python_input=scalar.selected_presentation(encoded))
-    with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
+        return EXECUTOR._run_python_kernel(scalar.selected_presentation(encoded),
+            "braided_fusion_category", environment={})[0]
+    with mock.patch.object(BATCH.PROCESS, "resolve_configured_julia_process",
             side_effect=AssertionError("selected Python math invoked native")), \
             mock.patch.object(scalar, "check", wraps=scalar.check) as fusion:
         kernel = run(spec)
@@ -118,7 +118,7 @@ def _exercise_python_scalar():
             else:
                 raise AssertionError("resource failure became a kernel verdict")
     assert CI.canonical_bytes(spec) == raw
-    double = REPRESENTATIONS.double_s3()
+    double = REPRESENTATIONS.quantum_double()
     parsed = scalar.selected_presentation(CI.canonical_bytes(double))
     assert parsed is not None
     with mock.patch("subprocess.Popen", side_effect=AssertionError("quadratic primary invoked native")):
@@ -137,13 +137,13 @@ def _exercise_python_scalar():
     # Q(sqrt(-3), i) is inside the qualified Q(zeta_24) arithmetic domain.
     # Arithmetic selection is not scientific acceptance of the changed R.
     assert scalar.selected_presentation(CI.canonical_bytes(changed_phase)) is not None
-    with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
+    with mock.patch.object(BATCH.PROCESS, "resolve_configured_julia_process",
             side_effect=AssertionError("admitted phase invoked native")):
         assert run(changed_phase)["outcome"] == "DISPROVED"
     outside = copy.deepcopy(double)
     outside["R"][next(iter(outside["R"]))] = scalar.NF.serialize(scalar.sympy.sqrt(5))
     assert scalar.selected_presentation(CI.canonical_bytes(outside)) is None
-    with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
+    with mock.patch.object(BATCH.PROCESS, "resolve_configured_julia_process",
             side_effect=AssertionError("selected rational rank 7--9 math invoked native")):
         for order in (8, 10, 11, 12):
             rational = REPRESENTATIONS.dihedral(order)
@@ -161,7 +161,7 @@ def _exercise_python_scalar():
     for invalid in (b"{}", b"not json", b'{} {"extra":true}', b"\xff"):
         assert scalar.selected_presentation(invalid) is None
     from autotqft.search import pointed_quadratic as Q
-    with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
+    with mock.patch.object(BATCH.PROCESS, "resolve_configured_julia_process",
             side_effect=AssertionError("selected pointed math invoked native")):
         for constructor in (Q.V4, Q.Z2_Z4, Q.Z3_Z3):
             pointed = constructor.construct(constructor.all_parameters()[-1])["body"]["spec"]
@@ -182,41 +182,15 @@ def _exercise_python_scalar():
 
 
 def _exercise_progress_transport():
-    observed = {}
-    original_run = EXECUTOR.subprocess.run
-
-    class Completed:
-        returncode = 7
-
-    def fake_run(argv, **kwargs):
-        observed["argv"] = tuple(argv)
-        observed["kwargs"] = dict(kwargs)
-        return Completed()
-
-    try:
-        EXECUTOR.subprocess.run = fake_run
-        kernel = EXECUTOR._run_kernel(
-            b"{}", "fusion_category", {},
-            implementation_snapshot={
-                relative: b"source"
-                for relative in EXECUTOR._JULIA_SNAPSHOT_FILES
-            },
-            environment={
-                "JULIA_BIN": "/operational/fake-julia",
-                "JULIA_VERIFY_PROJECT": "/operational/fake-project",
-            })
-    finally:
-        EXECUTOR.subprocess.run = original_run
-
-    assert kernel["outcome"] == "IMPLEMENTATION_FAILURE"
-    assert observed["kwargs"]["stdout"] is EXECUTOR.subprocess.DEVNULL
-    assert observed["kwargs"]["stderr"] is None
-    assert observed["kwargs"]["check"] is False
+    with mock.patch.object(subprocess, "Popen") as launch:
+        BATCH._launch_worker(["exact-worker", "campaign"], environment={})
+    assert launch.call_args.kwargs["stdout"] is subprocess.PIPE
+    assert launch.call_args.kwargs["stderr"] is None
     assert "prototype/jl/scientific_exact_verifier_progress.jl" in (
-        EXECUTOR._JULIA_SNAPSHOT_FILES)
+        BATCH._JULIA_SNAPSHOT_FILES)
     assert "prototype/jl/src/CanonicalIdentity.jl" in (
-        EXECUTOR._JULIA_SNAPSHOT_FILES)
-    for paths in (EXECUTOR._JULIA_SNAPSHOT_FILES, EXECUTOR._COMPONENT_FILES):
+        BATCH._JULIA_SNAPSHOT_FILES)
+    for paths in (BATCH._JULIA_SNAPSHOT_FILES, BATCH._COMPONENT_FILES):
         assert "prototype/jl/src/CoefficientFields.jl" in paths
 
 
@@ -235,7 +209,9 @@ def _exercise_retention(execution):
         # require the current source fingerprint or run a fresh kernel.
         with mock.patch.object(EXECUTOR, "_implementation_snapshot",
                 side_effect=AssertionError("reopen requested current source")), \
-                mock.patch.object(EXECUTOR, "_run_kernel",
+                mock.patch.object(BATCH, "snapshot_implementation",
+                side_effect=AssertionError("reopen requested current native source")), \
+                mock.patch.object(subprocess, "Popen",
                 side_effect=AssertionError("reopen reran category algebra")):
             assert EXECUTOR.reopen_closed_execution(destination).receipt == execution.receipt
         rejects(lambda: EXECUTOR.persist_closed_execution(execution, destination),
@@ -275,13 +251,15 @@ def _exercise_retention(execution):
         assert EXECUTOR.reopen_closed_execution(destination).receipt == execution.receipt
 
         body = execution.receipt["body"]
+        wrong_trace = copy.deepcopy(body["execution_trace"][:2])
+        forged_outcome = "DISPROVED" if wrong_trace[-1]["outcome"] != "DISPROVED" else "IMPLEMENTATION_FAILURE"
+        wrong_trace[-1]["outcome"] = forged_outcome
         wrong_receipt = RECEIPT.build_primary(
             subject=body["subject"], proposition_profile=body["proposition_profile"],
             verification_route_profile=body["verification_route_profile"],
             runtime_contract=body["runtime_contract"], implementation=body["implementation"],
             component_closure=body["component_closure"], predicate_plan=body["predicate_plan"],
-            execution_trace=[body["execution_trace"][0], dict(
-                body["execution_trace"][1], outcome="DISPROVED")], outcome="DISPROVED")
+            execution_trace=wrong_trace, outcome=forged_outcome)
         artifacts = {key: execution.artifact_bytes(key) for key in execution.artifact_ids
                      if key != execution.receipt["receipt_id"]}
         artifacts[wrong_receipt["receipt_id"]] = CI.canonical_bytes(wrong_receipt)
@@ -302,11 +280,11 @@ def _exercise_retention(execution):
 def _exercise_recorded_implementation():
     rows = [dict(logical_name=name, artifact=EXECUTOR.component_reference(name, b"source"))
             for name in ("src/a.jl", "src/b.py", "src/c.json", "schemas/d.json", "Project.toml")]
-    document, raw, _, _ = EXECUTOR._implementation_document(rows)
+    document, raw, _, _ = EXECUTOR.implementation_document(rows)
     assert EXECUTOR.loads_recorded_implementation(raw) == document
     assert EXECUTOR.loads_recorded_implementation(raw, scalar_only=False) == document
     rejects(lambda: EXECUTOR.loads_recorded_implementation(raw, scalar_only=True), "matrix/scalar profile switch")
-    scalar_raw = EXECUTOR._implementation_document(rows, scalar_only=True)[1]
+    scalar_raw = EXECUTOR.implementation_document(rows, "exact-spec-v3-scalar-braided-closed-object@v1")[1]
     assert EXECUTOR.loads_recorded_implementation(scalar_raw)["body"]["implementation_profile"] != document["body"]["implementation_profile"]
     rejects(lambda: EXECUTOR.loads_recorded_implementation(scalar_raw, scalar_only=False), "scalar/matrix profile switch")
     for field, value in (("authority", "different"), ("solver_invoked", True),
@@ -319,13 +297,30 @@ def _exercise_recorded_implementation():
     for name in ("/absolute.jl", "../parent.py", "src/../a.jl", "src//a.jl", "src\\a.jl", ""):
         changed = [dict(logical_name=name, artifact=EXECUTOR.component_reference(name, b"source"))]
         rejects(lambda: EXECUTOR.loads_recorded_implementation(
-            EXECUTOR._implementation_document(changed)[1]), "noncanonical component name")
+            EXECUTOR.implementation_document(changed)[1]), "noncanonical component name")
     for changed in (rows + rows[:1], [dict(rows[0], extra=False)],
                     [dict(rows[0], artifact=dict(rows[0]["artifact"], media_type="application/json"))],
                     [dict(rows[0], artifact=dict(rows[0]["artifact"], sha256="0" * 64))]):
         rejects(lambda: EXECUTOR.loads_recorded_implementation(
-            EXECUTOR._implementation_document(changed)[1]), "malformed component closure")
+            EXECUTOR.implementation_document(changed)[1]), "malformed component closure")
     rejects(lambda: EXECUTOR.loads_recorded_implementation(raw + b"\n"), "noncanonical bytes")
+    for profile, namespace, primary in (
+            ("exact-local-primary-batch@v1", "local-verification-batch", True),
+            ("exact-local-c1-c4-c5-persistent-worker@v1", "local-verification-campaign", True),
+            ("exact-parent-bound-scalar-or-matrix-braided-child@v1", "braided-child", False)):
+        components = [dict(logical_name=row["logical_name"], artifact=REFERENCE.source_component_reference(
+            row["logical_name"], b"source", profile=namespace)) for row in reversed(rows)]
+        document, raw, reference, closure = EXECUTOR.implementation_document(components, profile)
+        assert reference == REFERENCE.build(document["implementation_id"], document["schema"], raw)
+        assert closure == sorted((row["artifact"] for row in components), key=lambda ref: ref["artifact_id"])
+        assert document["body"]["components"] == sorted(components, key=lambda row: row["logical_name"])
+        if primary:
+            assert EXECUTOR.loads_recorded_implementation(raw) == document
+        else:
+            rejects(lambda: EXECUTOR.loads_recorded_implementation(raw), "dependent record as primary proof")
+    rejects(lambda: EXECUTOR.implementation_document(rows, "unknown@v1"), "unknown implementation profile")
+    rejects(lambda: EXECUTOR.implementation_document(rows, "exact-local-parent-dependent-braided-batch@v1"),
+            "retired one-shot child implementation producer")
 
 
 def _exercise_matrix_cli():
@@ -427,8 +422,8 @@ def main():
         assert body["solver_invoked"] is False
         assert body["search_authority"] is False
         assert body["writer_authority"] is False
-        kernel_reference = body["execution_trace"][-1][
-            "evidence_artifacts"][0]
+        kernel_reference, = [ref for ref in body["execution_trace"][-1]["evidence_artifacts"]
+                             if ref["artifact_schema"] == EXECUTOR.KERNEL_SCHEMA]
         kernel_raw = execution.artifact_bytes(
             kernel_reference["artifact_id"])
         assert hashlib.sha256(kernel_raw).hexdigest() == (

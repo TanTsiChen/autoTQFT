@@ -37,7 +37,7 @@ def preflight(*, programs=("lattice-proposal", "proposal-check", "numerical-stud
               required_capabilities=(), repository=None):
     """Check local executable readiness without inference, credentials or jobs."""
     from autotqft.search.programs import Program
-    from autotqft.realization.lattice_research import execution_capability, isolated_python
+    from autotqft.backends.confined import execution_capability, isolated_python
     repo = Path(repository) if repository else Path(__file__).resolve().parents[3]
     integration = repo / "integrations/dsh"
     launcher = integration / "packages/bundle/lib/launch.js"
@@ -630,11 +630,19 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                 if category_root is None:
                     return finish("category_not_ready")
                 manifest, inputs, raw_manifest = read_task(proposal_task)
-                check_category_input(json.loads(inputs["category.json"]), export_category_input(category_root))
-                prepared = freeze_task(destination, role="lattice_proposer", files={
-                    e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]})
+                uncomputed = check_category_input(json.loads(inputs["category.json"]), export_category_input(category_root))
+                files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+                diagnostic_resource = None
+                if uncomputed:
+                    raw = json_text({"source_task_binding": binding(raw_manifest),
+                        "uncomputed_category_diagnostics": uncomputed}).encode()
+                    diagnostic_resource = reference_name("category-reopen.json", raw, prefix="category-reopen")
+                    files.setdefault(diagnostic_resource, ("reference", raw))
+                prepared = freeze_task(destination, role="lattice_proposer", files=files)
                 route = {"task_created": True, "status": "proposal_input_ready", "category": category,
                          "source_task_binding": binding(raw_manifest), "input_manifest": prepared}
+                if diagnostic_resource:
+                    route["category_diagnostic_resource"] = diagnostic_resource
             else:
                 brief = root / "proposal-brief.md"
                 with brief.open("x", encoding="utf-8") as stream:

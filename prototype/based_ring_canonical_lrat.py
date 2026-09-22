@@ -549,6 +549,13 @@ def build_certificate_bundle(
     artifact_directory = os.path.abspath(os.fspath(artifact_directory))
     os.makedirs(artifact_directory, exist_ok=True)
     problem = SAT.prepare_problem(labels, unit, fusion_tensor)
+    # The producer runs outside this process. Retain the validated input now,
+    # not a later view of mutable caller-owned lists after tool execution.
+    source_presentation = {
+        "labels": list(labels),
+        "unit": unit,
+        "N": [list(row) for row in fusion_tensor],
+    }
     result = SAT.solve_lexmin_compact_with_pysat(problem)
     candidate = result["candidate"]
     primary_mapping = result["target_to_source"]
@@ -595,17 +602,20 @@ def build_certificate_bundle(
             original_clause_count=cnf_binding["item_count"],
             original_empty_clause_id=original_empty_clause_id,
         )
-        replay = check_lrat_rup(challenge, proof_path)
-        statements[statement] = {
-            "cnf": cnf_binding,
-            "proof": _proof_binding(proof_name, replay),
-        }
+        statements[statement] = {"cnf": cnf_binding}
 
-    source_presentation = {
-        "labels": list(labels),
-        "unit": unit,
-        "N": [list(row) for row in fusion_tensor],
-    }
+    # Check after BOTH untrusted producer calls: the second call can modify
+    # an earlier artifact. Each complete proof is replayed once against the
+    # exact in-memory challenge; written CNFs must still equal those we sent.
+    # An external bundle reader continues to reconstruct and replay afresh.
+    for statement, cnf_name, proof_name, challenge in challenges:
+        cnf_binding = statements[statement]["cnf"]
+        if _file_content_binding(os.path.join(artifact_directory, cnf_name)) != (
+                cnf_binding["sha256"], cnf_binding["byte_count"]):
+            raise LratEvidenceRejected(
+                "%s differs from exact CNF reconstruction" % cnf_name)
+        replay = check_lrat_rup(challenge, os.path.join(artifact_directory, proof_name))
+        statements[statement]["proof"] = _proof_binding(proof_name, replay)
     certificate = {
         "schema": CERTIFICATE_SCHEMA,
         "authority": CERTIFICATE_AUTHORITY,
@@ -630,7 +640,6 @@ def build_certificate_bundle(
         "statements": statements,
         "claim_boundaries": _certificate_claim_boundaries(),
     }
-    validate_certificate_bundle(certificate, artifact_directory)
     return certificate, generation
 
 

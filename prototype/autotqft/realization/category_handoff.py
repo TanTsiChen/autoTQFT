@@ -72,38 +72,43 @@ def inspect_category_run(run_root):
         matches = [c for c in candidates if c.get("candidate_record_id") == row.get("candidate_record_id")]
         if not matches or not row.get("candidate_record_id"):
             raise ValueError("A validation must join a recorded category proposal.")
-        if row.get("outcome") == POSITIVE:
+        view["identity_comparison"] = {
+            "status": "not_computed", "prior_validation_ordinals": [], "novelty_assessed": False}
+        if row.get("outcome") == POSITIVE or row.get("retained_root") is not None:
             relative = "validations/%04d" % ordinal
-            if (row.get("retained_root") != relative or row.get("stage") != "retention" or
+            identified = row["outcome"] == POSITIVE
+            if (row.get("retained_root") != relative or
+                    row.get("stage") != ("retention" if identified else "identity") or
                     row.get("verification_proved") is not True):
-                raise ValueError("A positive validation must bind its retained terminal.")
+                raise ValueError("A complete positive validation must bind its retained construction and proof.")
             _read(root, relative + "/RESULT.json")
             exported = export_category_input(root / relative)
             result = exported["retained_result"]
-            identity = {k: result["body"]["braided_category_identity"][k] for k in ("id", "domain")}
+            original_identity = result["body"]["braided_category_identity"]
+            identity = {k: original_identity[k] for k in ("id", "domain")} if original_identity else None
             source_raw = canonical_bytes(exported["source_candidate"])
             if (row.get("retained_root_reference") != result["result_id"] or
                     row.get("identity") != identity or
+                    bool(identity) != identified or
                     row["candidate_record_id"] != exported["source_candidate"]["candidate_record_id"] or
                     any(_read(root, c.get("artifact")) != source_raw for c in matches)):
                 raise ValueError("Category proposal, validation and retained evidence do not match.")
-            previous = [i for i, value in prior_identities if value == identity]
-            prior_identities.append((ordinal, identity))
+            if row.get("verification_receipt_id") != result["body"]["artifacts"]["verification_receipt"]["artifact_id"]:
+                raise ValueError("The recorded validation receipt differs from the retained complete proof.")
+            previous = [i for i, value in prior_identities if value == identity] if identified else []
+            if identified:
+                prior_identities.append((ordinal, identity))
             view.update({
                 "retained_root": relative,
                 "retained_result_reference": exported["retained_result_reference"],
+                "complete_category_input_ready": True,
                 "identity": identity,
                 "identity_comparison": {
                     "scope": "earlier successful validations in this run and identity domain",
-                    "status": "duplicate" if previous else "first_observed",
+                    "status": ("duplicate" if previous else "first_observed") if identified else "not_computed",
                     "prior_validation_ordinals": previous, "novelty_assessed": False,
                 },
             })
-        else:
-            view["identity_comparison"] = {
-                "status": "not_computed", "prior_validation_ordinals": [],
-                "novelty_assessed": False,
-            }
         outcomes.append(view)
     accounting = None
     if (root / "autotqft-dsh-run.json").exists():
@@ -126,6 +131,8 @@ def inspect_category_run(run_root):
         "errors": [{k: e[k] for k in ("method", "class", "reason") if k in e}
                    for e in ledger["errors"]],
         "positive_validation_ordinals": [r["ordinal"] for r in outcomes if r["outcome"] == POSITIVE],
+        "complete_category_input_ordinals": [r["ordinal"] for r in outcomes
+                                            if r["outcome"] == POSITIVE or r.get("complete_category_input_ready")],
         "limits": ["Retained evidence, not a worker status, establishes complete category validity.",
                    "Identity comparisons are scoped to this run, not global novelty.",
                    "Category validity does not supply a physical interpretation or lattice realization."],
@@ -137,17 +144,17 @@ def select_category(*, category_run=None, validation=None, category_root=None):
 
     Both routes use the public complete-category reader. A retained archive
     does not invent search accounting, global novelty or physical validity.
-    A recorded nonpositive validation returns no target root.
+    A validation without a bound complete positive proof returns no target root.
     """
     if category_root is not None:
         if category_run is not None or validation is not None:
             raise ValueError("Select a retained category or a worker validation, not both.")
         root = Path(category_root).resolve(strict=True)
         category = export_category_input(root)
-        identity = category["retained_result"]["body"]["braided_category_identity"]
+        identity = category["retained_result"]["body"].get("braided_category_identity")
         return {"source_scope": "explicit_retained_category",
                 "retained_result_reference": category["retained_result_reference"],
-                "identity": {k: identity[k] for k in ("id", "domain")},
+                "identity": {k: identity[k] for k in ("id", "domain")} if identity else None,
                 "limits": ["No category-worker outcomes or novelty assessment are supplied.",
                            "Complete category validity does not establish physical interpretation or realization."]}, root
     if category_run is None:
@@ -156,7 +163,8 @@ def select_category(*, category_run=None, validation=None, category_root=None):
     if type(validation) is not int or not 1 <= validation <= len(category["validations"]):
         raise ValueError("Select a recorded category validation explicitly.")
     selected = category["validations"][validation - 1]
-    root = Path(category_run) / selected["retained_root"] if selected["outcome"] == POSITIVE else None
+    relative = selected.get("retained_root") if selected.get("complete_category_input_ready") else None
+    root = Path(category_run) / relative if relative else None
     return category, root
 
 
@@ -166,17 +174,14 @@ def prepare_category_run_task(output, *, run_root, validation, brief, profile=PR
     root = Path(run_root).resolve(strict=True)
     if Path(output).resolve().is_relative_to(root):
         raise ValueError("The task output must be outside the source category run.")
-    feedback = inspect_category_run(root)
-    if type(validation) is not int or not 1 <= validation <= len(feedback["validations"]):
-        raise ValueError("Select an existing validation ordinal explicitly.")
-    selected = feedback["validations"][validation - 1]
+    feedback, selected_root = select_category(category_run=root, validation=validation)
     summary = {"selected_validation": validation, "category_feedback": feedback,
                "task_created": False}
-    if selected["outcome"] != POSITIVE:
+    if selected_root is None:
         return {**summary, "status": "category_not_ready", "interpretation": None}
     try:
         manifest = prepare_lattice_task(
-            output, category_root=root / selected["retained_root"], brief=brief,
+            output, category_root=selected_root, brief=brief,
             interpretation_profile=profile if interpretation is None else None,
             interpretation=interpretation, allow_uninterpreted=allow_uninterpreted,
             resources=[("category-feedback.json", "reference", json_text(feedback).encode("utf-8")),

@@ -49,6 +49,7 @@ _COMPONENT_FILES = (
     "prototype/autotqft/verification/independent_scalar_c6.py",
     "prototype/autotqft/verification/environment.py",
     "prototype/autotqft/verification/scalar_spec.py",
+    "prototype/autotqft/evidence/category_contract.py",
     "prototype/autotqft/backends/exact_runtime.py",
     "prototype/autotqft/evidence/exact_json.py",
     "prototype/autotqft/evidence/reference.py",

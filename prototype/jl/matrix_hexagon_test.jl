@@ -230,6 +230,21 @@ end
     @test fusion_matrix_witness[3][
               "r_blocks_checked"] == 0
 
+    # The independent dense transform above exercises all four Hom indices.
+    # A nonorthogonal complex gauge also distinguishes transpose from adjoint
+    # in the full gauge action. Every explicit zero is a coordinate.
+    @test GaugeClasses.verify_matrix_parent_gauge_witness(
+        labels, unit, Nd, FM, RM, complex_F, complex_R,
+        identity_sigma, complex_gauge)[1] == :PROVED
+    for table in (complex_F, complex_R), block in values(table), index in keys(block)
+        original = block[index]
+        block[index] = original + Q(1)
+        @test GaugeClasses.verify_matrix_parent_gauge_witness(
+            labels, unit, Nd, FM, RM, complex_F, complex_R,
+            identity_sigma, complex_gauge)[1] == :DISPROVED
+        block[index] = original
+    end
+
     identity_gauge = Dict(
         key => identity_matrix(Q, multiplicity)
         for (key, multiplicity) in Nd

@@ -103,8 +103,8 @@ def _recorded_representation_controls():
                          for x in elements),field.zero)/field(2*n)
             assert value == field(dense[a,b,c])
         print("RECORDED_MODULES_PASS", "dihedral", n, len(elements), len(labels), flush=True)
-    with patch.object(FR.REP, "_s3_modules", wraps=FR.REP._s3_modules) as modules:
-        _, data = FR.REP.double_s3(with_construction_data=True)
+    with patch.object(FR.REP, "_double_modules", wraps=FR.REP._double_modules) as modules:
+        _, data = FR.REP.quantum_double(with_construction_data=True)
     assert modules.call_count == 1
     assert CI.loads_exact_json(CI.canonical_json(data)) == data
     group = data["group"]
@@ -160,7 +160,7 @@ def _recorded_representation_controls():
                 if any(row):
                     rows.append(row)
         return len(positions) - (DM(rows, (len(rows),len(positions)), field).rank() if rows else 0)
-    fusion = FR.REP.double_s3_fusion()
+    fusion = FR.REP.quantum_double_fusion()
     def check_module_fusion(modules):
         for a,b in product(modules, repeat=2):
             assert hom_dimension(modules[a], modules[b]) == int(a == b), (a,b)
@@ -197,7 +197,7 @@ def _recorded_representation_controls():
     assert any(m.T*m != S.eye(2) for m in matrices)
     original = CI.canonical_bytes(data)
     c["group_action_matrices"][0][0][0]["rat"][0] = 123
-    assert CI.canonical_bytes(FR.REP.double_s3(with_construction_data=True)[1]) == original
+    assert CI.canonical_bytes(FR.REP.quantum_double(with_construction_data=True)[1]) == original
     print("RECORDED_MODULES_PASS", "s3-double", 6, 8, flush=True)
 
 
@@ -250,7 +250,9 @@ def _check_fusion_basis(spec, data, field=None):
     assert len(modules) == len(data["simple_modules"]) and set(modules) == set(labels)
     dims = {a:modules[a]["vector_space_dimension"] for a in labels}
     identities = {a:DM.eye(dims[a],field).to_dense() for a in labels}
-    injections = {key:matrix(row["injection"]) for key,row in channels.items()}
+    matrix_basis = basis["indexing"] == "multiplicity@v2"
+    injections = {key:list(map(matrix,row["injections"])) if matrix_basis else [matrix(row["injection"])]
+                  for key,row in channels.items()}
     ordinary = data["construction"] == "ordinary_group_representations"
     if ordinary:
         assert data["group"]["kind"] == "dihedral"
@@ -265,50 +267,73 @@ def _check_fusion_basis(spec, data, field=None):
         assert all(len(row) == len(multiplication) for row in actions.values())
     for a,b in product(labels,repeat=2):
         pair = [c for c in labels if (a,b,c) in n]
-        whole = DM.hstack(*[injections[a,b,c] for c in pair])
+        whole = DM.hstack(*[m for c in pair for m in injections[a,b,c]])
         assert whole.shape == (dims[a]*dims[b],dims[a]*dims[b]) and whole.det() != field.zero
         for c in pair:
-            injection = injections[a,b,c]
-            assert n[a,b,c] == 1 and injection.shape == (dims[a]*dims[b],dims[c])
-            for i,k in injection.to_dok():
-                left,right = divmod(i,dims[b])
-                if ordinary:
-                    assert (charges[a][left]+charges[b][right]-charges[c][k]) % order == 0
-                else:
-                    assert multiplication[grades[a][left]][grades[b][right]] == grades[c][k]
-            assert all(tensor(x,y)*injection == injection*z
-                       for x,y,z in zip(actions[a],actions[b],actions[c]))
+            assert len(injections[a,b,c]) == n[a,b,c]
+            for injection in injections[a,b,c]:
+                assert injection.shape == (dims[a]*dims[b],dims[c])
+                for i,k in injection.to_dok():
+                    left,right = divmod(i,dims[b])
+                    if ordinary:
+                        assert (charges[a][left]+charges[b][right]-charges[c][k]) % order == 0
+                    else:
+                        assert multiplication[grades[a][left]][grades[b][right]] == grades[c][k]
+                assert all(tensor(x,y)*injection == injection*z
+                           for x,y,z in zip(actions[a],actions[b],actions[c]))
     for a,metric in h.items():
         assert metric.shape == (dims[a],dims[a]) and metric == dagger(metric)
         assert all(field.to_sympy(metric.extract(list(range(k)),list(range(k))).det()).is_positive is True
                    for k in range(1,metric.shape[0]+1))
+        assert all(dagger(action)*metric*action == metric for action in actions[a])
     g = {}
     for (a,b,c),row in channels.items():
-        injection = injections[a,b,c]
-        g[a,b,c] = value(row["coordinate_metric"])
-        assert field.to_sympy(g[a,b,c]).is_positive is True
-        assert (dagger(injection)*tensor(h[a],h[b])*injection).scalarmul(g[a,b,c]) == h[c]
+        basis_maps = injections[a,b,c]
+        gram = []
+        for left in basis_maps:
+            entries = []
+            for right in basis_maps:
+                pulled = dagger(left)*tensor(h[a],h[b])*right
+                factor = (h[c].inv()*pulled).to_list()[0][0]
+                assert pulled == h[c].scalarmul(factor).to_dense()
+                entries.append(factor)
+            gram.append(entries)
+        count = n[a,b,c]
+        g[a,b,c] = matrix(row["coordinate_metric"]) if matrix_basis else matrix([[row["coordinate_metric"]]])
+        assert g[a,b,c] == dagger(g[a,b,c]) and g[a,b,c].shape == (count,count)
+        assert all(field.to_sympy(g[a,b,c].extract(list(range(k)),list(range(k))).det()).is_positive is True
+                   for k in range(1,count+1))
+        assert DM(gram,(count,count),field)*g[a,b,c].transpose() == DM.eye(count,field).to_dense()
         if unit in (a,b):
-            assert g[a,b,c] == field.one and injection == DM.eye(h[c].shape[0],field).to_dense()
+            assert g[a,b,c] == DM.eye(1,field).to_dense() and basis_maps == [identities[c]]
     f = {tuple(key.split("|")):value(raw) for key,raw in spec["F"].items()}
     blocks = 0
     for a,b,c,d in product(labels,repeat=4):
-        left = [e for e in labels if (a,b,e) in n and (e,c,d) in n]
-        right = [e for e in labels if (b,c,e) in n and (a,e,d) in n]
+        left = [(e,alpha,beta) for e in labels for alpha in range(n.get((a,b,e),0))
+                for beta in range(n.get((e,c,d),0))]
+        right = [(e,gamma,delta) for e in labels for gamma in range(n.get((b,c,e),0))
+                 for delta in range(n.get((a,e,d),0))]
         assert len(left) == len(right)
         if not left:
             continue
         count = len(left)
-        F = DM([[field.one if unit in (a,b,c) else f[a,b,c,d,e,q]
-                 for q in right] for e in left],(count,count),field)
-        L = DM.from_dok({(i,i):g[a,b,e]*g[e,c,d] for i,e in enumerate(left)},(count,count),field).to_dense()
-        R = DM.from_dok({(i,i):g[b,c,e]*g[a,e,d] for i,e in enumerate(right)},(count,count),field).to_dense()
+        F = DM([[field(int(i == j)) if unit in (a,b,c) else
+                 f[(a,b,c,d,e,q) + (tuple(str(k+1) for k in (alpha,beta,gamma,delta))
+                   if spec["indexing"] == "multiplicity@v2" else ())]
+                 for j,(q,gamma,delta) in enumerate(right)] for i,(e,alpha,beta) in enumerate(left)],(count,count),field)
+        L = DM([[g[a,b,e].to_list()[alpha][other_alpha]*g[e,c,d].to_list()[beta][other_beta]
+                 if e == q else field.zero for q,other_alpha,other_beta in left]
+                for e,alpha,beta in left],(count,count),field)
+        R = DM([[g[b,c,e].to_list()[gamma][other_gamma]*g[a,e,d].to_list()[delta][other_delta]
+                 if e == q else field.zero for q,other_gamma,other_delta in right]
+                for e,gamma,delta in right],(count,count),field)
         assert dagger(F)*L*F == R, (a,b,c,d)
         # Reconstruct the complete stored equality, not only F^dagger L F=R.
         # Each left injection tree is sum_j right_tree_j * F[i,j].
-        right_trees = [tensor(identities[a],injections[b,c,q])*injections[a,q,d] for q in right]
-        for e,coefficients in zip(left,F.to_list()):
-            actual = tensor(injections[a,b,e],identities[c])*injections[e,c,d]
+        right_trees = [tensor(identities[a],injections[b,c,q][gamma])*injections[a,q,d][delta]
+                       for q,gamma,delta in right]
+        for (e,alpha,beta),coefficients in zip(left,F.to_list()):
+            actual = tensor(injections[a,b,e][alpha],identities[c])*injections[e,c,d][beta]
             expected = sum((tree.scalarmul(coefficient) for tree,coefficient in zip(right_trees,coefficients)),
                            DM.zeros(actual.shape,field).to_dense())
             assert actual == expected, ("F recoupling",a,b,c,d,e)
@@ -323,10 +348,16 @@ def _check_fusion_basis(spec, data, field=None):
                 rows[k*da+i][i*db+j] = action[k][j]
         braids[a,b] = DM(rows,(da*db,da*db),field)
     for a,b,c in n:
-        r = field.one if unit in (a,b) else value(spec["R"]["|".join((a,b,c))])
-        conjugate = field.from_sympy(S.conjugate(field.to_sympy(r)))
-        assert conjugate*g[a,b,c]*r == g[b,a,c]
-        assert braids[a,b]*injections[a,b,c] == injections[b,a,c].scalarmul(r), ("R intertwining",a,b,c)
+        count = n[a,b,c]
+        r = DM([[field(int(i == j)) if unit in (a,b) else
+                 value(spec["R"]["|".join((a,b,c) + ((str(i+1),str(j+1))
+                       if spec["indexing"] == "multiplicity@v2" else ()))])
+                 for j in range(count)] for i in range(count)],(count,count),field)
+        assert dagger(r)*g[a,b,c]*r == g[b,a,c]
+        for injection,coefficients in zip(injections[a,b,c],r.to_list()):
+            expected = sum((m.scalarmul(v) for m,v in zip(injections[b,a,c],coefficients)),
+                           DM.zeros(injection.shape,field).to_dense())
+            assert braids[a,b]*injection == expected, ("R intertwining",a,b,c)
     print("COMPLETE_FUSION_BASIS_PASS",len(labels),len(channels),blocks,flush=True)
 
 
@@ -414,12 +445,12 @@ def _dihedral_complete_controls():
 def _double_complete_controls():
     import solver_verifier_causal_product_modular_projection_independent as P
     n_events = []
-    dense = FR.REP.double_s3_fusion(stage_observer=lambda *row: n_events.append(row))
+    dense = FR.REP.quantum_double_fusion(stage_observer=lambda *row: n_events.append(row))
     assert n_events[0] == ("CHARACTER_PRODUCTS", 0, 64) and n_events[-1] == ("CHARACTER_PRODUCTS", 64, 64)
     for labels in (("A", "B", "C"), ("A", "B", "C", "F", "G", "H"), tuple("ABCDEFGH")):
         print("COMPLETE_S3_START", len(labels), flush=True)
         events = []
-        spec, metadata = FR.REP.double_s3(labels, stage_observer=lambda *row: events.append(row),
+        spec, metadata = FR.REP.quantum_double(labels, stage_observer=lambda *row: events.append(row),
                                         with_construction_data=True)
         _check_fusion_basis(spec,metadata)
         sparse = {(a,b,c): m for a,b,c,m in spec["N"]}
@@ -446,10 +477,10 @@ def _double_complete_controls():
     def broken_observer(*_row):
         raise RuntimeError("injected observation failure")
     labels = ("A", "B", "C")
-    assert FR.REP.double_s3_fusion(stage_observer=broken_observer) == dense
-    assert (FR.REP.double_s3(labels, stage_observer=broken_observer, with_construction_data=True)
-            == FR.REP.double_s3(labels, with_construction_data=True))
-    spec, data = FR.REP.double_s3(labels, with_construction_data=True)
+    assert FR.REP.quantum_double_fusion(stage_observer=broken_observer) == dense
+    assert (FR.REP.quantum_double(labels, stage_observer=broken_observer, with_construction_data=True)
+            == FR.REP.quantum_double(labels, with_construction_data=True))
+    spec, data = FR.REP.quantum_double(labels, with_construction_data=True)
     for alteration in ("missing", "inverse", "embedding", "indefinite"):
         changed = copy.deepcopy(data)
         rows = changed["fusion_basis"]["channels"]
@@ -477,14 +508,14 @@ def _double_complete_controls():
         changed["C", "C", "A"] = wrong
         with patch.object(FR.REP, "_double_fusion", return_value=changed):
             try:
-                FR.REP.double_s3()
+                FR.REP.quantum_double()
             except AssertionError:
                 pass
             else:
                 raise AssertionError("wrong Hom dimension was accepted")
     for labels in (True, "ABC", [], ["B", "A"], ["A", "AB"], ["A", "C"], ["A", "B", "B"]):
         try:
-            FR.REP.double_s3(labels)
+            FR.REP.quantum_double(labels)
         except ValueError:
             pass
         else:
@@ -494,9 +525,9 @@ def _double_complete_controls():
 def _orthonormal_double_controls():
     import sympy as S
     from autotqft.search.representation import S3_DOUBLE
-    original, old_data = FR.REP.double_s3(with_construction_data=True)
+    original, old_data = FR.REP.quantum_double(with_construction_data=True)
     events = []
-    normalized, data = FR.REP.double_s3(with_construction_data=True, orthonormal=True,
+    normalized, data = FR.REP.quantum_double(with_construction_data=True, orthonormal=True,
                                       stage_observer=lambda *row: events.append(row))
     assert normalized["N"] == original["N"] and normalized["F"] != original["F"]
     assert (len(normalized["F"]), len(normalized["R"])) == (2623, 101)
@@ -508,20 +539,101 @@ def _orthonormal_double_controls():
     assert rows == [("ORTHONORMAL_FUSION_BASIS", 0, 2840), ("ORTHONORMAL_FUSION_BASIS", 2840, 2840)]
     def broken(*_):
         raise RuntimeError("observer failed")
-    assert FR.REP.double_s3(orthonormal=True, stage_observer=broken) == normalized
-    with patch.object(FR.REP, "double_s3", wraps=FR.REP.double_s3) as constructor:
+    assert FR.REP.quantum_double(orthonormal=True, stage_observer=broken) == normalized
+    with patch.object(FR.REP, "quantum_double", wraps=FR.REP.quantum_double) as constructor:
         public = S3_DOUBLE.construct(S3_DOUBLE.build_parameter())["body"]
     assert constructor.call_count == 1
     assert public["spec"] == normalized and public["representation_data"] == data
-    assert FR.REP.double_s3(with_construction_data=True) == (original, old_data)
+    assert FR.REP.quantum_double(with_construction_data=True) == (original, old_data)
     for invalid in (None, 0, 1, "true"):
         try:
-            FR.REP.double_s3(orthonormal=invalid)
+            FR.REP.quantum_double(orthonormal=invalid)
         except ValueError:
             pass
         else:
             raise AssertionError("non-Boolean fusion-basis choice accepted")
     print("COMPLETE_ORTHONORMAL_DOUBLE_PASS full embeddings and F/R isometries; original gauge retained", flush=True)
+
+
+def _graded_double_controls():
+    """Nonabelian matrix Gram convention and complete independent Hom counts."""
+    from itertools import product
+    import sympy as S
+    from autotqft.search import subcategory as SUB
+    source = FR.REP._double_modules("A4")
+    group,field,modules,dimensions = source
+    fusion = FR.REP.quantum_double_fusion(group="A4")
+    assert len(modules) == 14 and max(fusion.values()) == 2
+    assert sum(n > 0 for n in fusion.values()) == 497
+    # Solve full grade-restricted linear equations independently of Reynolds
+    # averaging and its character traces, for every multiplicity-two channel.
+    for (a,b,c),n in fusion.items():
+        if n < 2:
+            continue
+        grades = [FR.REP._compose(g,h) for g in modules[a]["grades"] for h in modules[b]["grades"]]
+        positions = [(i,j) for i,g in enumerate(grades) for j,h in enumerate(modules[c]["grades"]) if g == h]
+        equations = []
+        for g in group:
+            left = S.kronecker_product(modules[a]["actions"][g].to_Matrix(),modules[b]["actions"][g].to_Matrix())
+            right = modules[c]["actions"][g].to_Matrix()
+            for i,j in product(range(len(grades)),range(dimensions[c])):
+                row = [(right[v,j] if i == u else 0)-(left[i,u] if v == j else 0) for u,v in positions]
+                if any(row):
+                    equations.append(row)
+        exact = FR.REP.DM([[field.from_sympy(S.sympify(v)) for v in row] for row in equations],
+                         (len(equations),len(positions)),field)
+        assert len(positions)-exact.rank() == n, (a,b,c)
+    labels = ["0:1","0:1p","0:1pp","0:3"]
+    spec,data = FR.REP.quantum_double(labels,group="A4",with_construction_data=True)
+    _check_fusion_basis(spec,data)
+    original = FR.REP._double_intertwiners
+    def complex_basis(*args):
+        result = original(*args)
+        maps,field = result[2],result[4]
+        key = ("0:3",)*3
+        first,second = maps[key]
+        omega = field.from_sympy((-1+S.I*S.sqrt(3))/2)
+        maps[key] = [first,second+first*omega]
+        return result
+    with patch.object(FR.REP,"_double_intertwiners",complex_basis):
+        changed,construction = FR.REP.quantum_double(labels,group="A4",with_construction_data=True)
+    _check_fusion_basis(changed,construction)
+    assert changed["F"] != spec["F"] and changed["N"] == spec["N"]
+    channel = next(row for row in construction["fusion_basis"]["channels"] if row["labels"] == ["0:3"]*3)
+    assert channel["coordinate_metric"][0][1] != channel["coordinate_metric"][1][0]
+    wrong = copy.deepcopy(construction)
+    row = next(row for row in wrong["fusion_basis"]["channels"] if row["labels"] == ["0:3"]*3)
+    row["coordinate_metric"] = list(map(list,zip(*row["coordinate_metric"])))
+    try:
+        _check_fusion_basis(changed,wrong)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("inverse Gram without the required transpose passed")
+    # Even discarded parent channels must be complete before a restriction.
+    assert len(SUB._representation_subset(changed,labels[:3],construction)["fusion_basis"]["channels"]) == 9
+    for key in ("injections","coordinate_metric"):
+        incomplete = copy.deepcopy(construction)
+        row = next(row for row in incomplete["fusion_basis"]["channels"] if row["labels"] == ["0:3"]*3)
+        row[key].pop()
+        try:
+            SUB._representation_subset(changed,labels[:3],incomplete)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("incomplete discarded multiplicity channel accepted")
+    reynolds = FR.REP._reynolds_basis
+    def duplicate(*args,**kwargs):
+        basis = reynolds(*args,**kwargs)
+        return [basis[0]]*len(basis) if len(basis) > 1 else basis
+    with patch.object(FR.REP,"_reynolds_basis",duplicate):
+        try:
+            FR.REP.quantum_double(labels,group="A4")
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("duplicate multiplicity maps passed the complete splitting check")
+    print("GRADED_DOUBLE_CONTROLS_PASS all m=2 Hom spaces; complex matrix gauge; incomplete and duplicate bases rejected",flush=True)
 
 
 def main():
@@ -530,7 +642,8 @@ def main():
     _dihedral_complete_controls()
     _double_complete_controls()
     _orthonormal_double_controls()
-    fusion = FR.REP.double_s3_fusion()
+    _graded_double_controls()
+    fusion = FR.REP.quantum_double_fusion()
     # Full published D(S3) fusion table (Cui--Hong--Wang, Quantum
     # Information Processing 14 (2015), Table 2).  The implementation does
     # not consume this table; matching all 64 products is an independent

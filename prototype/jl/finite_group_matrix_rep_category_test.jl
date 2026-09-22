@@ -156,10 +156,11 @@ mktempdir() do directory
         "af60573ebb6160f5517f531cad8cd9cd2a83af61e24114828727d8200747df36",
     ) || error("A4 canonical exact bytes changed")
     aff5_raw = read(aff5_path)
-    (length(aff5_raw), bytes2hex(SHA.sha256(aff5_raw))) == (
-        23707,
-        "ed4d214edb94a641b55a0388d0a6bb1066e40522b087869bcebcec5a088eb666",
-    ) || error("Aff1(F5) canonical exact bytes changed")
+    Solve.Verify.load_spec_v2(aff5_path) ==
+        (aff5.labels,aff5.unit,aff5.fusion,aff5.F,aff5.R) ||
+        error("Aff1(F5) complete exact emitter round trip changed")
+    Solve.Verify.verify_braided_v2(aff5_path)[1] == :PROVED ||
+        error("Aff1(F5) charge-orbit presentation failed full verification")
 
     events = Any[]
     verification = Solve.Verify.verify_braided_v2(

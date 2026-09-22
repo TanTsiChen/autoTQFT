@@ -36,7 +36,7 @@ class LatticeProgramTest(unittest.TestCase):
         # The task-boundary unit tests substitute a public reader value, never
         # a synthetic positive verifier receipt. The real-reader composition
         # control separately uses an actually retained category.
-        with patch.object(lattice_task, "export_category_input", return_value={"fixture": "transport only"}) as reader:
+        with patch.object(lattice_task, "read_category_input", return_value=({"fixture": "transport only"}, {})) as reader:
             lattice_task.prepare_lattice_task(
                 self.task, category_root=self.category_root, brief=self.root / "brief.md",
                 resources=[("blind.json", "blind_feedback", self.root / "blind.json"),
@@ -215,7 +215,7 @@ class LatticeProgramTest(unittest.TestCase):
         self.write("states.json", "[]")
         reopened = self.call("action", model="model.json", states=ref)
         self.assertEqual(self.action_result(reopened), self.action_result(saved))
-        with patch("autotqft.realization.lattice_research.isolated_python") as execute:
+        with patch("autotqft.backends.confined.isolated_python") as execute:
             for invalid in ("[]", "{}", "[", "[[true]]", "[[-1]]", "[[0.5]]", json.dumps([[0]]*17)):
                 self.write("states.json", invalid)
                 with self.subTest(invalid=invalid), self.assertRaises(WorkerRefused):
@@ -227,7 +227,7 @@ class LatticeProgramTest(unittest.TestCase):
 
     def test_action_preserves_execution_nonresults_and_registered_resource_boundary(self):
         self.write("model.json", EXAMPLE.read_text())
-        with patch("autotqft.realization.lattice_research.isolated_python") as isolated:
+        with patch("autotqft.backends.confined.isolated_python") as isolated:
             for status in ("unavailable", "resource_limit", "implementation_failure"):
                 isolated.return_value = ({"status": status}, {"output-action.json": b'{"status":"computed"}'})
                 result = self.call("action", model="drafts/model.json", states=[[0]*6])
@@ -241,7 +241,7 @@ class LatticeProgramTest(unittest.TestCase):
 
     def test_frozen_research_policy_blocks_retrieval_without_blocking_proposals(self):
         task = self.root / "closed-task"
-        with patch.object(lattice_task, "export_category_input", return_value={"fixture": "transport only"}):
+        with patch.object(lattice_task, "read_category_input", return_value=({"fixture": "transport only"}, {})):
             lattice_task.prepare_lattice_task(task, category_root=self.category_root,
                 brief=self.root / "brief.md", literature_access="disabled")
         worker = Worker(self.root / "closed-run", "lattice-proposal", task)
@@ -478,7 +478,7 @@ class LatticeProgramTest(unittest.TestCase):
         advertised = self.worker.hello({})["programs"]
         self.assertEqual([(p["name"], p["coordinate"]) for p in advertised], [("lattice-proposal", "lattice")])
         self.assertEqual([p["name"] for p in self.worker.list_programs({})["programs"]], ["lattice-proposal"])
-        for method in ("finite-symmetry.describe", "finite-symmetry.validate", "free-exploration.propose_program", "numerical.solve"):
+        for method in ("finite-symmetry.describe", "finite-symmetry.validate", "method-development.propose_method", "numerical.solve"):
             with self.subTest(method=method), self.assertRaises(WorkerRefused):
                 self.worker.dispatch(method, {})
         for name in ("../brief.md", "/tmp/other.json", "inputs/category.json", "a.py", "a..json"):

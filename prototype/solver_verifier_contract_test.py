@@ -12,7 +12,6 @@ from autotqft.verification.receipt import ReceiptEvidence
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import closed_object as CLOSED
-from autotqft.verification import local_batch as CHILD
 
 
 def rejects(action, label):
@@ -512,10 +511,10 @@ def main():
     original_store["binary"] = b"changed"
     assert closed.artifact_bytes("binary") == b"original"
     child_store = {"binary": b"child"}
-    dependent = CHILD.BraidedChildExecution(CI.canonical_bytes(child), child_store)
+    dependent = CLOSED.BraidedChildExecution(CI.canonical_bytes(child), child_store)
     child_store["binary"] = b"changed"
     assert dependent.artifact_bytes("binary") == b"child"
-    rejects(lambda: CHILD.BraidedChildExecution(primary_raw, {}),
+    rejects(lambda: CLOSED.BraidedChildExecution(primary_raw, {}),
             "dependent container accepted a primary receipt")
     rejects(lambda: CLOSED.ClosedObjectExecution(CI.canonical_bytes(child), {}),
             "primary container accepted a dependent receipt")

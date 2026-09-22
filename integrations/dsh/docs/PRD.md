@@ -109,7 +109,8 @@ tmux session (compute + progress windows)
 
 python -B -m autotqft.dshworker  (Python, one per dsh process)
    methods: hello, list_programs, ledger, validate_run_manifest, <program>.<verb>
-   verbs:   describe, stratum, parameter_orbits, propose, validate, list_retained, propose_program
+   verbs:   describe, stratum, parameter_orbits, propose, validate, list_retained;
+            generated methods use propose_method, run_method, feedback and revision
    calls only: autotqft.search.programs.<name>, autotqft.search.candidate,
                autotqft.evidence.finite_symmetry.run_real (completion → verification → identity → evidence)
 ```
@@ -186,9 +187,10 @@ constructor have no validation tool; their proposal-only verb, when exposed,
 returns `unsupported`, not a category. The redundant unverified `materialize`
 verb is retired. Retained roots
 are source-blind-safe knowledge: `list_retained` exposes ids, family, rank,
-and identity class only. `propose_program` writes `program.json`, `SKILL.md`,
-and Python source under `program-proposals/` in the run root; dsh loads
-nothing from there and the dynamic Cordis toolset is not mounted.
+and identity class only. Free exploration adds no separate program-draft
+store or dynamic tool installation. Its former nonexecuting manifest/skill/
+source quarantine is retired; historical experiments use their producing
+revision without rewriting their retained data.
 The `method-development` program (ADR 0057, decisions 88 to 94) is the one
 lane in which model-written code runs: `propose_method` freezes a statement
 and Python source as a version, `run_method` executes it inside the
@@ -295,7 +297,7 @@ authority flags.
 | FR-7 | Preserve the actual task and method label for each run. Any new matched comparison declares its allowed information and deterministic floor; the fixed S1 byte-equality experiment and its runtime gate are retired. Tool-free and tools-on observations remain distinct. | M |
 | FR-8 | `autotqft-web` profile for exploration; cannot write a manifest | S |
 | FR-9 | Program 6 stacking; programs 1, 2, 4, 5, 7 as `unsupported`-returning verbs | S |
-| FR-10 | Free-exploration manifest and `propose_program` quarantine | S |
+| FR-10 | Free-exploration union of supported constructors and the executable method-development loop; no separate inert program quarantine | S |
 | FR-11 | Yield report over manifests by `(program, method label)`, a Python script under `scripts/` | S |
 | FR-12 | Allocation controller per ADR 0051 D3 | C |
 | FR-13 | Method-development loop: confined experimental execution of a model-proposed method, typed feedback, bounded revision, worker-evaluated qualification for a declared experimental domain, scoped reuse from an authorized method root (ADR 0057) | S |
@@ -314,10 +316,10 @@ authority flags.
 | 1 | workspace, bundle, worker, tools, policy, accounting, run surface, program 3, pin test, inventory `.ts` support | scripted mock-model tests with the real registry pass; one real four-slot relay run yields a conforming manifest; canary denial visible; S1 byte-equality control; gate passes |
 | 2 | `autotqft-web`; program 6 stacking; programs 1, 2, 4, 5, 7 as `unsupported` | one stacked scalar candidate through the full chain; yield report |
 | 3 | pointed-in, pointed-out constructors for gauging (boson-subgroup condensation) and extension (abelian group extension); 7 as composition returning `unsupported` | one gauged or extended pointed candidate with a terminal verifier outcome |
-| 4 | free exploration and `propose_program` (pulled into the MVP) | one free-exploration run manifest; one quarantined program proposal written |
+| 4 | free exploration through the supported program union | one free-exploration run manifest; generated-method execution, complete verification and feedback use the FR-13 loop |
 | 5 | allocation controller | first allocation change justified by terminal data |
 
-Phases 1 through 3 plus the two Phase 4 items are scheduled toward the MVP,
+Phases 1 through 4 are scheduled toward the MVP,
 as a secondary lane behind P1-A and P1-R. The MVP acceptance demo is one
 accounted real relay run of program 3, one stacked candidate through the
 full chain to a retained root, and a yield report over both manifests, with

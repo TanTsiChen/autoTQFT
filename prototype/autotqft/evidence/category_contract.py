@@ -238,6 +238,73 @@ def validate_spec_v3(doc):
     return _multiplicity_index_bounds(doc, SPEC_V3)
 
 
+def validate_complete_spec_v3(doc, *, braided):
+    """Check complete strict-unit scalar or matrix N/F(/R) accounting.
+
+    Each supplied key must be a distinct admissible coordinate. Equality of
+    the nonunit table size with the sum of the full block dimensions proves
+    completeness, without constructing another set of every expected entry.
+    Unit coordinates may be implicit or explicitly recorded. Their values,
+    like associativity, coherence and rigidity, belong to exact verification;
+    this structural reader neither verifies nor removes them.
+    No associativity or commutativity of the untrusted N is assumed.
+    """
+    if type(braided) is not bool:
+        raise ValueError("complete presentation needs an explicit braided boolean")
+    validate_spec_v3(doc)
+    if doc["unrecognised"]:
+        raise jsonschema.ValidationError("complete presentation has unresolved coordinates")
+    products = {}
+    for a, b, c, n in doc["N"]:
+        if n:
+            products.setdefault((a, b), {})[c] = n
+    unit = doc["unit"]
+    scalar = doc["indexing"] == "scalar@v1"
+    if not braided and doc["R"]:
+        raise jsonschema.ValidationError("complete N/F presentation must not supply R entries")
+    nonunit_counts = {"F": 0, "R": 0}
+    # Matrix indices were bounded by validate_spec_v3. Scalar coordinates
+    # need the same four nonzero fusion supports, with all indices equal to 1.
+    for name, arity in (("F", 3), ("R", 2)):
+        for key in doc[name]:
+            labels = key.split("|")
+            nonunit_counts[name] += unit not in labels[:arity]
+            if scalar:
+                a, b, c = labels[:3]
+                supports = ((a, b, c),) if name == "R" else (
+                    (a, b, labels[4]), (labels[4], c, labels[3]),
+                    (b, c, labels[5]), (a, labels[5], labels[3]))
+                if any(not products.get((x, y), {}).get(z, 0) for x, y, z in supports):
+                    raise jsonschema.ValidationError("complete presentation has an out-of-universe " + name + " entry")
+    nonunit = [label for label in doc["labels"] if label != unit]
+    successors = {}
+    for a, b in products:
+        if a != unit and b != unit:
+            successors.setdefault(a, []).append(b)
+    expected_f = 0
+    for a in nonunit:
+        # An empty a*b or b*c has no F coordinate. Join nonzero supports
+        # even for invalid, nonassociative N; do not scan labels^3 blindly.
+        for b in successors.get(a, ()):
+            for c in successors.get(b, ()):
+                rows, columns = {}, {}
+                for e, nab in products.get((a, b), {}).items():
+                    for d, nec in products.get((e, c), {}).items():
+                        rows[d] = rows.get(d, 0) + nab * nec
+                for f, nbc in products.get((b, c), {}).items():
+                    for d, naf in products.get((a, f), {}).items():
+                        columns[d] = columns.get(d, 0) + nbc * naf
+                expected_f += sum(size * columns.get(d, 0) for d, size in rows.items())
+    expected_r = (sum(nab * (1 if scalar else products.get((b, a), {}).get(c, 0))
+                      for (a, b), outputs in products.items() if unit not in (a, b)
+                      for c, nab in outputs.items()) if braided else 0)
+    if nonunit_counts["F"] != expected_f or nonunit_counts["R"] != expected_r:
+        raise jsonschema.ValidationError(
+            "presentation does not materialize its complete %s universe (F %d/%d, R %d/%d)"
+            % ("N/F/R" if braided else "N/F", nonunit_counts["F"], expected_f, nonunit_counts["R"], expected_r))
+    return doc
+
+
 def validate_spec_document(doc):
     """Validate any supported specification without changing its semantics."""
     version = doc.get("schema") if isinstance(doc, dict) else None

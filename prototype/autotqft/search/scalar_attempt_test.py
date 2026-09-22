@@ -16,6 +16,7 @@ from autotqft.search import scalar_attempt as ATTEMPT
 from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import local_batch as LOCAL
+from autotqft.verification import closed_object as OBJECT
 from autotqft.completion import scalar as ADAPTER
 from solver_verifier_contract_test import mint_document_body
 
@@ -112,7 +113,7 @@ def scientific_receipt_signature(verification):
 
 
 def exact_kernel_bytes(execution):
-    schemas = {LOCAL.OBJECT.KERNEL_SCHEMA, LOCAL.CHILD_KERNEL_SCHEMA}
+    schemas = {OBJECT.KERNEL_SCHEMA, OBJECT.CHILD_KERNEL_SCHEMA}
     return frozenset(execution.artifact_bytes(reference["artifact_id"])
         for row in execution.receipt["body"]["execution_trace"]
         for reference in row["evidence_artifacts"]

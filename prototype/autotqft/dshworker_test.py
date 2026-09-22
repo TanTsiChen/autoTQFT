@@ -5,6 +5,7 @@ from __future__ import annotations
 from autotqft.identity import spine as FUSION
 
 import io
+import copy
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,20 @@ import unittest
 from unittest.mock import patch
 
 from autotqft import dshworker as WORKER
+
+
+def _z5():
+    """Complete pointed fifth-root control, shared by backend and reader tests."""
+    return {"schema": "spec@v3", "indexing": "scalar@v1",
+            "labels": [str(a) for a in range(5)], "unit": "0", "ring": "Z5", "cat": "Z5-control",
+            "multiplicity_free": True, "unrecognised": [],
+            "N": [[str(a), str(b), str((a+b) % 5), 1] for a in range(5) for b in range(5)],
+            "F": {"|".join(map(str, (a, b, c, (a+b+c) % 5, (a+b) % 5, (b+c) % 5))):
+                  {"rat": [1, 1]} for a in range(1, 5) for b in range(1, 5) for c in range(1, 5)},
+            "R": {"|".join(map(str, (a, b, (a+b) % 5))):
+                  {"coeffs": [1, 1, 1, 1, 1], "root_order": "real_imag_lex_exact@v1",
+                   "root_index": {1: 4, 2: 2, 3: 1, 4: 3}[(a*b) % 5]}
+                  for a in range(1, 5) for b in range(1, 5)}}
 
 
 def _serve(run_root, program, frames):
@@ -454,42 +469,43 @@ class DshWorkerTest(unittest.TestCase):
             self.assertTrue(all(r["producer_kind"] == "deterministic_enumerator" for r in records))
             self.assertEqual(worker.ledger["validations"], [])
 
-    def test_s3_double_is_fixed_and_proposal_does_not_construct(self):
-        from autotqft.search.representation import S3_DOUBLE
+    def test_graded_doubles_are_fixed_and_proposal_does_not_construct(self):
+        from autotqft.search.representation import S3_DOUBLE, A4_DOUBLE
         from autotqft.completion import representations as REP
         worker = WORKER.Worker(None, "free-exploration")
-        described = worker.dispatch("finite-symmetry.describe", {"family": "s3-drinfeld-double"})
-        self.assertEqual(described["denominator"], {"kind": "finite", "count": 1})
-        self.assertEqual(described["output_scope"], S3_DOUBLE.stratum_document()["body"]["output_scope"])
-        # The actual proposer context must expose this live domain too.
         program = next(p for p in worker.dispatch("list_programs", {})["programs"]
                        if p["name"] == "finite-symmetry")
-        self.assertIn("s3-drinfeld-double", program["description"])
         skill = (Path(WORKER.__file__).resolve().parents[2] /
                  worker.registry["finite-symmetry"].manifest["skill"])
-        self.assertIn("`s3-drinfeld-double`", skill.read_text())
-        for argument in (None, True, 3, "S3", {}, []):
-            with self.assertRaises(ValueError):
-                S3_DOUBLE.build_parameter(argument)
-        parameter = S3_DOUBLE.build_parameter()
-        self.assertEqual(S3_DOUBLE.validate_parameter(parameter), parameter)
-        with self.assertRaises(ValueError):
-            S3_DOUBLE.validate_parameter({**parameter, "unexpected": False})
-        with tempfile.TemporaryDirectory() as root:
-            worker = WORKER.Worker(root, "free-exploration")
-            with patch.object(REP, "double_s3", side_effect=AssertionError("construction during proposal")):
-                for selection in ({}, {"point_ordinals": [1]}, {"parameters": [{}]}):
-                    record = worker.dispatch("finite-symmetry.propose", {
-                        "family": "s3-drinfeld-double", "slots": 1, **selection})["candidates"][0]
-                    self.assertEqual(record["outcome"], "proposed")
-                    self.assertEqual(record["point_ordinal"], 1)
-                for selection in ({"point_ordinals": [2]}, {"parameters": [{"group": "S4"}]},
-                                  {"parameters": [{"rotation_order": None}]}):
-                    record = worker.dispatch("finite-symmetry.propose", {
-                        "family": "s3-drinfeld-double", "slots": 1, **selection})["candidates"][0]
-                    self.assertEqual(record["outcome"], "malformed_or_off_stratum")
-                    self.assertNotIn("artifact", record)
-            self.assertEqual(worker.ledger["validations"], [])
+        for constructor in (S3_DOUBLE, A4_DOUBLE):
+            with self.subTest(family=constructor.key), tempfile.TemporaryDirectory() as root:
+                worker = WORKER.Worker(root, "free-exploration")
+                described = worker.dispatch("finite-symmetry.describe", {"family": constructor.key})
+                self.assertEqual(described["denominator"], {"kind": "finite", "count": 1})
+                self.assertEqual(described["output_scope"], constructor.stratum_document()["body"]["output_scope"])
+                # Both domains must reach the actual proposer context.
+                self.assertIn(constructor.key, program["description"])
+                self.assertIn("`" + constructor.key + "`", skill.read_text())
+                for argument in (None, True, 3, "S3", {}, []):
+                    with self.assertRaises(ValueError):
+                        constructor.build_parameter(argument)
+                parameter = constructor.build_parameter()
+                self.assertEqual(constructor.validate_parameter(parameter), parameter)
+                with self.assertRaises(ValueError):
+                    constructor.validate_parameter({**parameter, "unexpected": False})
+                with patch.object(REP, "quantum_double", side_effect=AssertionError("construction during proposal")):
+                    for selection in ({}, {"point_ordinals": [1]}, {"parameters": [{}]}):
+                        record = worker.dispatch("finite-symmetry.propose", {
+                            "family": constructor.key, "slots": 1, **selection})["candidates"][0]
+                        self.assertEqual(record["outcome"], "proposed")
+                        self.assertEqual(record["point_ordinal"], 1)
+                    for selection in ({"point_ordinals": [2]}, {"parameters": [{"group": "S4"}]},
+                                      {"parameters": [{"rotation_order": None}]}):
+                        record = worker.dispatch("finite-symmetry.propose", {
+                            "family": constructor.key, "slots": 1, **selection})["candidates"][0]
+                        self.assertEqual(record["outcome"], "malformed_or_off_stratum")
+                        self.assertNotIn("artifact", record)
+                self.assertEqual(worker.ledger["validations"], [])
 
     def test_s4_tensor_constructions_use_existing_candidate_boundary(self):
         from autotqft.search.representation import S4
@@ -601,7 +617,7 @@ class DshWorkerTest(unittest.TestCase):
 
     def test_stacking_full_subcategory_structure_selection_and_refusal(self):
         from autotqft.evidence import exact_json as CI
-        from autotqft.search import scalar_subcategory as SUBCATEGORY
+        from autotqft.search import subcategory as SUBCATEGORY
         from autotqft.search.pointed_quadratic import V4
         from autotqft.search.programs import retained as RETAINED
         spec = V4.construct(V4.build_parameter([1, 0], 0))["body"]["spec"]
@@ -622,7 +638,7 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(view["fusion_grading"], FUSION.fusion_grading(spec))
             self.assertEqual(view["fusion_grading"]["adjoint_simple_labels"], [spec["unit"]])
             self.assertEqual(len(view["fusion_grading"]["universal_grading"]["components"]), 4)
-            self.assertEqual(view["braiding_transparency"], SUBCATEGORY.braiding_transparency(spec))
+            self.assertEqual(view["braiding_transparency"], FUSION.braiding_transparency(spec))
             self.assertIn("conditional", view["braiding_transparency"]["scope"])
             all_rows = []
             start = 1
@@ -656,7 +672,7 @@ class DshWorkerTest(unittest.TestCase):
             retained.assert_called_with(worker, result_ids={row["result_id"]}, unavailable=[], include_representation=True)
             self.assertEqual(answer["candidates"][0]["outcome"], "proposed")
             parameter = CI.loads_exact_json((Path(root) / "candidates/0001-parameter.json").read_text())
-            self.assertEqual(parameter, SUBCATEGORY.build_parameter(row["result_id"], spec, chosen))
+            self.assertEqual(parameter, SUBCATEGORY.SCALAR.build_parameter(row["result_id"], spec, chosen))
             for parent_id, selected in ((row["result_id"], spec["labels"][:3]), ("unknown", chosen)):
                 result = worker.dispatch("stacking.propose", {"slots": 1, "subcategories": [
                     {"parent_id": parent_id, "simple_labels": selected}]})
@@ -671,8 +687,8 @@ class DshWorkerTest(unittest.TestCase):
 
     def test_stacking_direct_product_subcategory_keeps_each_selection_and_failure(self):
         from autotqft.evidence import exact_json as CI
-        from autotqft.search import stacked_scalar as STACKED
-        from autotqft.search.stacked_scalar_test import _z2
+        from autotqft.search import deligne as STACKED
+        from autotqft.search.deligne_test import _z2
         from autotqft.search.programs import retained as RETAINED
         from autotqft.backends import algebraic_products as PRODUCTS
         rows = [{"result_id": "left", "spec": _z2()},
@@ -713,16 +729,7 @@ class DshWorkerTest(unittest.TestCase):
         # A complete pointed Z5 presentation needs fifth roots, outside the
         # selected order-dividing-48 phase arithmetic. Its native failures
         # remain unresolved construction, never a mathematical refutation.
-        spec = {"schema": "spec@v3", "indexing": "scalar@v1",
-                "labels": [str(a) for a in range(5)], "unit": "0", "ring": "Z5", "cat": "Z5-control",
-                "multiplicity_free": True, "unrecognised": [],
-                "N": [[str(a), str(b), str((a+b) % 5), 1] for a in range(5) for b in range(5)],
-                "F": {"|".join(map(str, (a, b, c, (a+b+c) % 5, (a+b) % 5, (b+c) % 5))):
-                      {"rat": [1, 1]} for a in range(1, 5) for b in range(1, 5) for c in range(1, 5)},
-                "R": {"|".join(map(str, (a, b, (a+b) % 5))):
-                      {"coeffs": [1, 1, 1, 1, 1], "root_order": "real_imag_lex_exact@v1",
-                       "root_index": {1: 4, 2: 2, 3: 1, 4: 3}[(a*b) % 5]}
-                      for a in range(1, 5) for b in range(1, 5)}}
+        spec = _z5()
         row = {"result_id": "stacking-failure-control", "rational_only": False, "spec": spec}
         failures = (ValueError("exact coefficient multiplication did not complete"),
                     PRODUCTS.JULIA.ExactBackendProcessConfigurationError("runtime unavailable"),
@@ -754,6 +761,7 @@ class DshWorkerTest(unittest.TestCase):
         from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
         spec = POINTED.construct(POINTED.all_parameters()[0])["body"]["spec"]
         inspected = {"result": {"result_id": "wanted", "body": {}},
+                     "complete_presentation_reference": {"artifact_schema": "complete-exact-nfr-presentation@v1"},
                      "complete_spec_raw": CI.canonical_bytes(spec)}
         with tempfile.TemporaryDirectory() as root, \
                 patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}):
@@ -784,6 +792,7 @@ class DshWorkerTest(unittest.TestCase):
                 "constructor_route": "inspected-route", "parameter_schema": "inspected-schema",
                 "braided_category_identity": {"id": "inspected-identity", "domain": "test"}}},
             "complete_spec_raw": CI.canonical_bytes(spec),
+            "complete_presentation_reference": {"artifact_schema": "complete-exact-nfr-presentation@v1"},
         }
         # These are reader-routing controls, not actual verified category roots.
         for initially_valid in (True, False):
@@ -808,6 +817,273 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(good[0]["result_id"], "inspected-result")
                 self.assertEqual(good[0]["rank"], 4)
                 self.assertEqual(good[0]["spec"], spec)
+
+    def test_retained_matrix_roots_survive_unavailable_braiding_diagnostics(self):
+        from autotqft.completion import contract as CONTRACT
+        from autotqft.evidence import exact_json as CI
+        from autotqft.verification import closed_object as CLOSED
+        from autotqft.realization.tqft_interpretation_test import fibonacci_presentation
+        fifth_roots = _z5()
+        supported = dict(fifth_roots, R={key: {"rat": [1, 1]} for key in fifth_roots["R"]})
+        with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}):
+            worker = WORKER.Worker(root, "stacking")
+            proofs = Path(root) / "verification"
+            proofs.mkdir()
+            parents, original = {}, {}
+            for ordinal, scalar in enumerate((fifth_roots, fibonacci_presentation(), supported)):
+                # Only the coordinate indexing changes; each Hom dimension is one.
+                spec = dict(scalar, indexing="multiplicity@v2",
+                            F={key + "|1|1|1|1": value for key, value in scalar["F"].items()},
+                            R={key + "|1|1": value for key, value in scalar["R"].items()})
+                raw = CI.canonical_bytes(spec)
+                subject = CONTRACT.presentation_reference(raw, "complete-exact-nfr-presentation@v1")
+                execution = CLOSED.execute_closed_presentation(subject, raw, "braided_fusion_category")
+                self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
+                parent_root = proofs / str(ordinal)
+                CLOSED.persist_closed_execution(execution, parent_root)
+                original.update({path: path.read_bytes() for path in parent_root.iterdir()})
+                parents[execution.receipt["receipt_id"]] = (spec, ordinal == 2)
+            with patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("reader recomputed proof")), \
+                    patch("subprocess.Popen", side_effect=AssertionError("reader launched native process")):
+                listed = worker.dispatch("stacking.list_retained", {"include_structure": True})
+                self.assertEqual(listed["unavailable_inputs"], [])
+                self.assertEqual({row["result_id"] for row in listed["retained"]}, set(parents))
+                for row in listed["retained"]:
+                    spec, available = parents[row["result_id"]]
+                    self.assertTrue(row["complete_proof_only"])
+                    self.assertIsNone(row["identity_id"])
+                    view = row["structure"]
+                    self.assertEqual(view["N"], spec["N"])
+                    self.assertEqual(view["invertible_fusion_group"], FUSION.invertible_fusion_group(spec))
+                    self.assertEqual(view["fusion_grading"], FUSION.fusion_grading(spec))
+                    self.assertEqual(view["stored_self_braiding"], {
+                        key: value for key, value in spec["R"].items() if key.split("|")[0] == key.split("|")[1]})
+                    self.assertTrue(view["unit_braiding_implicit_identity"])
+                    if available:
+                        self.assertEqual(view["braiding_transparency"], FUSION.braiding_transparency(spec))
+                    else:
+                        self.assertEqual(view["braiding_transparency"]["status"], "not_computed")
+                        self.assertNotIn("transparent_simple_objects", view["braiding_transparency"])
+                    pages = [worker.dispatch("stacking.list_subcategories", {
+                        "parent_id": row["result_id"], "start_ordinal": start, "limit": 1}) for start in (1, 2)]
+                    self.assertEqual([page["next_ordinal"] for page in pages], [2, None])
+                    self.assertTrue(all(page["total_subcategory_count"] == 2 for page in pages))
+                    self.assertTrue(all(page["returned_count"] == 1 and not page["complete_list"] for page in pages))
+                    self.assertEqual([page["subcategories"][0]["simple_labels"] for page in pages],
+                                     [[spec["unit"]], spec["labels"]])
+                    for page in pages:
+                        child = page["subcategories"][0]
+                        for field in ("centralizer_simple_labels", "transparent_simple_labels", "nondegenerate"):
+                            self.assertEqual(field in child, available)
+                        self.assertEqual("ambient_transparent_simple_labels" in page, available)
+                        if not available:
+                            self.assertEqual(page["braiding_transparency"], view["braiding_transparency"])
+                            self.assertNotIn("evaluated_nonunit_channel_products", page)
+                    proposed = worker.dispatch("stacking.propose", {"slots": 1, "subcategories": [{
+                        "parent_id": row["result_id"], "simple_labels": [spec["unit"]]}]})
+                    self.assertEqual(proposed["candidates"][0]["outcome"], "proposed")
+            self.assertEqual({path: path.read_bytes() for path in original}, original)
+            self.assertEqual(worker.ledger["validations"], [])
+
+    def test_complete_matrix_proofs_drive_subcategory_proposal_and_verification(self):
+        from autotqft.completion import representations as REP, contract as CONTRACT
+        from autotqft.evidence import exact_json as CI
+        from autotqft.verification import closed_object as CLOSED
+        from autotqft.search.programs import retained as RETAINED
+        from autotqft.realization.category_input import export_category_input
+        from autotqft.realization import category_handoff as HANDOFF
+        from autotqft.search.programs import validate as VALIDATE
+        from autotqft.identity import spine as SPINE
+        from autotqft.search import subcategory as SUBCATEGORY
+        spec = REP.alternating_four()
+        with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}):
+            worker = WORKER.Worker(root, "stacking")
+            proofs = Path(root) / "verification"
+            proofs.mkdir()
+            original = {}
+            parents = []
+            for braided in (False, True):
+                source = spec if braided else dict(spec, R={})
+                profile = "complete-exact-nfr-presentation@v1" if braided else "complete-exact-nf-presentation@v1"
+                raw = CI.canonical_bytes(source)
+                subject = CONTRACT.presentation_reference(raw, profile)
+                execution = CLOSED.execute_closed_presentation(subject, raw,
+                    "braided_fusion_category" if braided else "fusion_category")
+                self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
+                parent_root = proofs / ("parent-nfr" if braided else "parent-nf")
+                CLOSED.persist_closed_execution(execution, parent_root)
+                original.update({path: path.read_bytes() for path in parent_root.iterdir()})
+                parents.append((source, execution.receipt["receipt_id"], braided))
+            with patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("reader recomputed proof")), \
+                    patch.object(REP, "alternating_four", side_effect=AssertionError("reader reconstructed parent")), \
+                    patch("subprocess.Popen", side_effect=AssertionError("reader launched native process")):
+                listed = worker.dispatch("stacking.list_retained", {"include_structure": True})
+                self.assertEqual(len(listed["retained"]), 2)
+                self.assertEqual(listed["unavailable_inputs"], [])
+                for row in listed["retained"]:
+                    self.assertTrue(row["complete_proof_only"])
+                    self.assertIsNone(row["identity_id"])
+                    self.assertEqual(row["indexing"], "multiplicity@v2")
+                    self.assertEqual("braiding_transparency" in row["structure"],
+                                     row["categorical_profile"] == "braided-fusion-category-validity@v1")
+                for source, parent_id, braided in parents:
+                    page = worker.dispatch("stacking.list_subcategories", {"parent_id": parent_id})
+                    self.assertEqual([row["simple_labels"] for row in page["subcategories"]],
+                                     SPINE.full_fusion_subcategories(source))
+                    if not braided:
+                        self.assertTrue(all("nondegenerate" not in row for row in page["subcategories"]))
+                    # Whole and proper children, duplicate selection, and a nonclosed failure.
+                    selections = [source["labels"], ["1", "1p", "1pp"], source["labels"], ["1", "3"]]
+                    rows = worker.dispatch("stacking.propose", {"slots": 4, "subcategories": [
+                        {"parent_id": parent_id, "simple_labels": labels} for labels in selections]})["candidates"]
+                    self.assertEqual([row["outcome"] for row in rows], ["proposed"] * 3 + ["malformed_or_off_stratum"])
+            # Matrix categories are not silently sent to scalar-only product construction.
+            with self.assertRaises(WORKER.WorkerRefused) as refusal:
+                worker.dispatch("stacking.propose", {"slots": 1})
+            self.assertEqual(refusal.exception.cls, "unsupported")
+            proposed = [row for row in worker.ledger["candidates"] if row["outcome"] == "proposed"]
+            with patch.object(WORKER, "Worker", return_value=worker):
+                replies = _serve(root, "stacking", [{"id": i, "method": "stacking.validate", "params": {
+                    "candidate_record_id": row["candidate_record_id"]}} for i, row in enumerate(proposed, 1)] +
+                    [{"id": 100, "method": "shutdown", "params": {}}])
+            for i, row in enumerate(proposed, 1):
+                self.assertNotIn("error", replies[i], replies[i])
+                result = replies[i]["result"]
+                self.assertTrue(result["verification_proved"], result)
+                self.assertEqual(result["verification_outcome"], "PROVED")
+                self.assertEqual(result["identity"]["status"], "not_computed")
+                self.assertIsNotNone(result["complete_verification_root"])
+                exported = export_category_input(Path(root) / result["complete_verification_root"])
+                source, _, braided = next(p for p in parents if p[1] == row["subcategory"]["parent_id"])
+                expected = SUBCATEGORY.restrict_spec(source, row["subcategory"]["simple_labels"], braided=braided)
+                self.assertEqual(exported["complete_presentation"], expected)
+                self.assertEqual(exported["presentation_summary"]["completeness"], "complete_N_F_R" if braided else "complete_N_F")
+            self.assertEqual({path: path.read_bytes() for path in original}, original)
+            with patch("subprocess.Popen", side_effect=AssertionError("consumer reverified a recorded proof")), \
+                    patch.object(SUBCATEGORY.BRAIDED, "construct", side_effect=AssertionError("reader reconstructed child")), \
+                    patch.object(SUBCATEGORY.FUSION, "construct", side_effect=AssertionError("reader reconstructed child")):
+                receiving = HANDOFF.inspect_category_run(root)
+                self.assertEqual(len(receiving["complete_category_input_ordinals"]), 6)
+                self.assertEqual(receiving["positive_validation_ordinals"], [])
+                for source, parent_id, braided in parents:
+                    ids = [row["candidate_record_id"] for row in worker.ledger["candidates"]
+                           if row["subcategory"] == {"parent_id": parent_id, "simple_labels": source["labels"]}]
+                    partition = VALIDATE.read_matrix_partition(root, ids,
+                        "braided_fusion_category" if braided else "fusion_category")
+                    self.assertEqual(partition["status"], "COMPLETE")
+                    self.assertEqual(len(partition["classes"]), 1)
+                    with patch.object(WORKER, "Worker", return_value=worker):
+                        reply = _serve(root, "stacking", [{"id": 1, "method": "stacking.compare_matrix", "params": {
+                            "candidate_record_ids": ids, "categorical_profile": partition["categorical_profile"],
+                            "seconds": 5}}, {"id": 2, "method": "shutdown", "params": {}}])[1]
+                    self.assertNotIn("error", reply, reply)
+                    same = reply["result"]
+                    self.assertEqual(same["outcome"], "EQUIVALENT")
+                    self.assertEqual(VALIDATE.read_matrix_comparison(root, same)["proof_kind"],
+                                     "IDENTICAL_COMPLETE_PRESENTATION")
+                self.assertEqual(len(worker.ledger["candidates"]), 8)
+                self.assertEqual(sum("candidate_record_id" not in row for row in worker.ledger["candidates"]), 2)
+            # Damaged selected proof is unavailable, not an absent or disproved category.
+            path = next(p for p in original if p.name.endswith(".bin"))
+            path.write_bytes(b"damaged test-only evidence")
+            failures = []
+            self.assertEqual(RETAINED.retained_roots(worker, result_ids={parents[0][1]}, unavailable=failures), [])
+            self.assertEqual(len(failures), 1)
+            path.write_bytes(original[path])
+            self.assertEqual(len(RETAINED.retained_roots(worker, result_ids={parents[0][1]})), 1)
+
+
+    def test_complete_matrix_products_use_the_existing_presented_proof_consumer(self):
+        from autotqft.completion import representations as REP, contract as CONTRACT
+        from autotqft.evidence import exact_json as CI
+        from autotqft.verification import closed_object as CLOSED
+        from autotqft.search import deligne as DELIGNE, presented as PRESENTED
+        from autotqft.search.deligne_test import _z2
+        from autotqft.realization.category_input import export_category_input
+        from autotqft.realization import category_handoff as HANDOFF
+        from autotqft.search.programs import validate as VALIDATE
+        source = REP.alternating_four()
+        with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}):
+            worker = WORKER.Worker(root, "stacking")
+            proofs = Path(root) / "verification"
+            proofs.mkdir()
+            identifiers, original = {}, {}
+            for name, spec, braided in (("nf", dict(source, R={}), False),
+                                        ("nfr", source, True), ("z2", _z2(), True)):
+                raw = CI.canonical_bytes(spec)
+                subject = CONTRACT.presentation_reference(raw,
+                    "complete-exact-nfr-presentation@v1" if braided else "complete-exact-nf-presentation@v1")
+                execution = CLOSED.execute_closed_presentation(subject, raw,
+                    "braided_fusion_category" if braided else "fusion_category")
+                self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
+                parent = proofs / ("parent-" + name)
+                CLOSED.persist_closed_execution(execution, parent)
+                original.update({path: path.read_bytes() for path in parent.iterdir()})
+                identifiers[name] = execution.receipt["receipt_id"]
+            pairs = [[identifiers[name], identifiers["z2"]] for name in ("nf", "nfr", "nfr")]
+            candidates = worker.dispatch("stacking.propose", {"slots": 3, "pairs": pairs})["candidates"]
+            self.assertEqual([row["outcome"] for row in candidates], ["proposed"] * 3)
+            candidates += worker.dispatch("stacking.propose", {"slots": 1, "product_subcategories": [{
+                "left_id": identifiers["nf"], "right_id": identifiers["z2"],
+                "simple_pairs": [[a, _z2()["unit"]] for a in source["labels"]]}]})["candidates"]
+            self.assertEqual(candidates[-1]["outcome"], "proposed")
+            self.assertTrue(all(row["proposal_cost"]["wall_seconds"] > 0 for row in candidates))
+            parameters = [CI.loads_canonical_document((Path(root) / "candidates" /
+                (f"{row['ordinal']:04d}-parameter.json")).read_bytes()) for row in candidates]
+            for parameter, braided, rank in zip(parameters, (False, True, True, False), (8, 8, 8, 4)):
+                constructor = PRESENTED.BRAIDED if braided else PRESENTED.FUSION
+                self.assertEqual(parameter["schema"], constructor.PARAMETER_SCHEMA)
+                self.assertEqual(parameter["body"]["method"]["origin"], "deterministic-construction")
+                self.assertEqual(parameter["body"]["spec"]["indexing"], "multiplicity@v2")
+                self.assertEqual(len(parameter["body"]["spec"]["labels"]), rank)
+                self.assertEqual(max(row[3] for row in parameter["body"]["spec"]["N"]), 2)
+                self.assertEqual(bool(parameter["body"]["spec"]["R"]), braided)
+            with patch.object(WORKER, "Worker", return_value=worker), \
+                    patch.object(DELIGNE, "product_spec", side_effect=AssertionError("validation reconstructed proposal")):
+                replies = _serve(root, "stacking", [{"id": i, "method": "stacking.validate", "params": {
+                    "candidate_record_id": row["candidate_record_id"]}} for i, row in enumerate(candidates, 1)] +
+                    [{"id": 100, "method": "shutdown", "params": {}}])
+            for i, parameter in enumerate(parameters, 1):
+                self.assertNotIn("error", replies[i], replies[i])
+                result = replies[i]["result"]
+                self.assertTrue(result["verification_proved"], result)
+                self.assertEqual(result["identity"]["status"], "not_computed")
+                exported = export_category_input(Path(root) / result["complete_verification_root"])
+                self.assertEqual(exported["complete_presentation"], parameter["body"]["spec"])
+            with patch("subprocess.Popen", side_effect=AssertionError("read started a process")), \
+                    patch.object(DELIGNE, "product_spec", side_effect=AssertionError("read constructed product")), \
+                    patch.object(PRESENTED.BRAIDED, "construct", side_effect=AssertionError("read constructed proposal")), \
+                    patch.object(PRESENTED.FUSION, "construct", side_effect=AssertionError("read constructed proposal")):
+                receiving = HANDOFF.inspect_category_run(root)
+                self.assertEqual(receiving["complete_category_input_ordinals"], [1, 2, 3, 4])
+                ids = [row["candidate_record_id"] for row in candidates[1:3]]
+                partition = VALIDATE.read_matrix_partition(root, ids, "braided_fusion_category")
+                self.assertEqual(partition["status"], "COMPLETE")
+                self.assertEqual(len(partition["classes"]), 1)
+            self.assertEqual({path: path.read_bytes() for path in original}, original)
+
+    def test_matrix_product_proposal_preserves_incomplete_and_operational_slots(self):
+        from autotqft.search.deligne_test import MatrixDeligneTest, _z2
+        from autotqft.search.programs import retained as RETAINED
+        from autotqft.backends import algebraic_products as PRODUCTS
+        matrix = MatrixDeligneTest._rational_control()
+        rows = [{"result_id": "matrix", "spec": matrix}, {"result_id": "scalar", "spec": _z2()}]
+        with tempfile.TemporaryDirectory() as root, patch.object(RETAINED, "retained_roots", return_value=rows):
+            worker = WORKER.Worker(root, "stacking")
+            for failure in (ValueError("coefficient calculation failed"), MemoryError("allocation failed"),
+                            OSError("runtime unavailable")):
+                with patch.object(PRODUCTS, "multiply", side_effect=failure):
+                    result = worker.dispatch("stacking.propose", {"slots": 1, "pairs": [["matrix", "scalar"]]})
+                self.assertEqual(result["candidates"][0]["outcome"], "unresolved")
+                self.assertNotIn("candidate_record_id", result["candidates"][0])
+            broken = copy.deepcopy(matrix)
+            broken["F"].pop(next(iter(broken["F"])))
+            rows[0]["spec"] = broken
+            result = worker.dispatch("stacking.propose", {"slots": 1, "pairs": [["matrix", "scalar"]]})
+            self.assertEqual(result["candidates"][0]["outcome"], "malformed_or_off_stratum")
+            self.assertEqual(len(worker.ledger["candidates"]), 4)
+            self.assertFalse(list((Path(root) / "candidates").iterdir()))
+            self.assertEqual(worker.ledger["validations"], [])
 
     def test_unreadable_retained_inputs_remain_operational(self):
         from autotqft.search.programs import retained as RETAINED
@@ -857,38 +1133,31 @@ class DshWorkerTest(unittest.TestCase):
             ])
             self.assertEqual(replies[1]["error"]["data"]["class"], "invalid_request")
 
-    def test_free_exploration_serves_constructor_backed_programs_and_quarantine(self):
+    def test_free_exploration_uses_the_executable_method_loop(self):
         with tempfile.TemporaryDirectory() as root:
-            manifest = json.loads((Path(WORKER.__file__).parent / "search" / "programs" / "rings" / "program.json").read_text())
             replies = _serve(root, "free-exploration", [
                 {"jsonrpc": "2.0", "id": 1, "method": "hello", "params": {}},
                 {"jsonrpc": "2.0", "id": 2, "method": "free-exploration.describe", "params": {}},
                 {"jsonrpc": "2.0", "id": 3, "method": "finite-symmetry.propose", "params": {"slots": 1}},
-                {"jsonrpc": "2.0", "id": 4, "method": "free-exploration.propose_program",
-                 "params": {"name": "near-group-z3", "manifest": manifest, "skill_markdown": "# skill\n", "python_source": "def propose(): pass\n", "rationale": "why"}},
-                {"jsonrpc": "2.0", "id": 5, "method": "free-exploration.propose_program",
-                 "params": {"name": "rings", "manifest": manifest, "skill_markdown": "# skill\n", "python_source": "x"}},
-                {"jsonrpc": "2.0", "id": 6, "method": "free-exploration.propose_program",
-                 "params": {"name": "Bad Name", "manifest": manifest, "skill_markdown": "# skill\n", "python_source": "x"}},
+                {"jsonrpc": "2.0", "id": 4, "method": "method-development.describe", "params": {}},
+                {"jsonrpc": "2.0", "id": 5, "method": "free-exploration.propose_program", "params": {}},
                 {"jsonrpc": "2.0", "id": 7, "method": "rings.propose", "params": {"slots": 1}},
                 {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
             ])
             programs = {p["name"]: p for p in replies[1]["result"]["programs"]}
             self.assertEqual(set(programs), {"finite-symmetry", "symmetry", "stacking", "extension", "method-development", "free-exploration"})
             self.assertTrue(all(p["constructor_state"] == "exists" for n, p in programs.items() if n != "free-exploration"))
-            self.assertEqual(replies[2]["result"]["constructor_backed_programs_in_this_session"], ["extension", "finite-symmetry", "method-development", "stacking", "symmetry"])
+            self.assertEqual([v["name"] for v in programs["free-exploration"]["verbs"]], ["describe"])
+            method_verbs = {v["name"] for v in programs["method-development"]["verbs"]}
+            self.assertTrue({"propose_method", "run_method", "validate", "feedback", "revise_method",
+                             "qualify_method", "apply_method", "compare_matrix"} <= method_verbs)
+            self.assertEqual(replies[2]["result"]["constructor_backed_programs_in_this_session"],
+                             ["extension", "finite-symmetry", "method-development", "stacking", "symmetry"])
             self.assertEqual(replies[3]["result"]["candidates"][0]["outcome"], "proposed")
-            quarantine = replies[4]["result"]
-            self.assertEqual(quarantine["path"], "program-proposals/near-group-z3")
-            self.assertTrue(quarantine["quarantined"] and not quarantine["loaded"])
-            written = json.loads((Path(root) / "program-proposals" / "near-group-z3" / "program.json").read_text())
-            self.assertEqual(written["constructor_state"], "proposal_only")
-            self.assertEqual(written["lifecycle"], "claim-scoped")
-            self.assertEqual(written["name"], "near-group-z3")
-            self.assertTrue((Path(root) / "program-proposals" / "near-group-z3" / "verbs.py.txt").is_file())
+            self.assertIn("result", replies[4])
             self.assertEqual(replies[5]["error"]["data"]["class"], "invalid_request")
-            self.assertEqual(replies[6]["error"]["data"]["class"], "invalid_request")
             self.assertEqual(replies[7]["error"]["data"]["class"], "invalid_request")
+            self.assertFalse((Path(root) / "program-proposals").exists())
 
     def test_no_unverified_preview_is_advertised_or_executed(self):
         with tempfile.TemporaryDirectory() as root:

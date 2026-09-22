@@ -53,48 +53,6 @@ end
 include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
 using .MatrixPresentationFixtures
 
-function json_text(value)
-    sprint(handle -> JSON.print(handle, value))
-end
-
-"""Serialize one document with a deliberate duplicate at an object path.
-
-The shadow member is emitted before the original member.  A conventional
-last-wins parser would therefore retain the original valid value and could
-continue into semantic replay; the persisted-replay parser must reject while
-materializing the JSON tree instead.
-"""
-function duplicate_member_json(document, object_path, key, shadow_value)
-    function emit(value, remaining_path)
-        value isa AbstractDict ||
-            error("duplicate-member path does not name a JSON object")
-        parts = String[]
-        if isempty(remaining_path)
-            haskey(value, key) ||
-                error("duplicate-member target key is absent")
-            push!(parts, json_text(key) * ":" * json_text(shadow_value))
-        end
-        for (member, item) in value
-            encoded = if !isempty(remaining_path) &&
-                         String(member) == first(remaining_path)
-                emit(item, remaining_path[2:end])
-            else
-                json_text(item)
-            end
-            push!(parts, json_text(String(member)) * ":" * encoded)
-        end
-        "{" * join(parts, ",") * "}"
-    end
-    emit(document, String.(object_path))
-end
-
-function write_raw_json(path, bytes)
-    open(path, "w") do handle
-        write(handle, bytes)
-    end
-    path
-end
-
 function rational(value)
     Dict{String,Any}("rat" => Any[value, 1])
 end
@@ -165,27 +123,9 @@ end
 function replay_cli(candidate, reference, profile, result, receipt)
     command = `$(Base.julia_cmd()) --startup-file=no --history-file=no --project=$PROJECT $DRIVER $candidate $reference $profile $result $receipt`
     run(pipeline(command; stdout = devnull, stderr = stderr))
-    ME.Verify.load_spec_document(receipt)
-end
-
-function assert_no_authority(receipt)
-    @test receipt["claim_scope"] ==
-          MatrixEquivalencePersistedReplay.REPLAY_CLAIM_SCOPE
-    @test all(value === false
-              for value in values(receipt["authority"]))
-end
-
-function file_sha256(path)
-    open(path, "r") do handle
-        SHA.bytes2hex(SHA.sha256(handle))
-    end
-end
-
-function replay_document(work, name, document,
-                         candidate, reference, profile)
-    path = write_document(joinpath(work, name * ".json"), document)
-    replay_persisted_pair_result(
-        candidate, reference, profile, path)
+    kernel = ME.Verify.load_spec_document(receipt)
+    @test Set(keys(kernel)) == Set(["replay_state", "detail", "proof_replay"])
+    kernel
 end
 
 @testset "persisted replay does not relabel operational failures" begin
@@ -203,7 +143,7 @@ end
     end
 end
 
-@testset "persisted matrix-pair replay is fresh, exact, and proposal-only" begin
+@testset "matrix certificate replay preserves every native proof obligation" begin
     work = mktempdir()
     z2_labels = ["1", "s"]
     z2_product(a, b) =
@@ -226,39 +166,6 @@ end
     positive = ME.decide_pair(
         candidate_path, renamed_path, "fusion_category")
 
-    # Duplicate members are rejected by the byte parser before envelope,
-    # subject-binding, witness, or certificate semantics.  Each shadow appears
-    # before the valid original, so JSON.jl's ordinary last-wins materializer
-    # would erase the adversarial value and allow semantic processing.
-    duplicate_controls = [
-        (
-            "duplicate-top-level-outcome",
-            String[], "outcome", "MUST_NOT_REACH_SEMANTICS"),
-        (
-            "duplicate-nested-subject-sha256",
-            ["subjects", "candidate"], "sha256", repeat("0", 64)),
-        (
-            "duplicate-nested-label-map",
-            ["evidence", "target_to_source_labels"],
-            first(sort!(collect(keys(
-                positive["evidence"]["target_to_source_labels"])))),
-            "MUST_NOT_REACH_SEMANTICS")]
-    for (name, object_path, key, shadow_value) in duplicate_controls
-        duplicate_path = write_raw_json(
-            joinpath(work, name * ".json"),
-            duplicate_member_json(
-                positive, object_path, key, shadow_value))
-        receipt = replay_persisted_pair_result(
-            candidate_path, renamed_path, "fusion_category",
-            duplicate_path)
-        @test receipt["replay_state"] == "REPLAY_REJECTED"
-        @test receipt["detail"] ==
-              "serialized pair result failed the duplicate-key-rejecting exact JSON input contract"
-        @test receipt["proposal_terminal_replay_valid"] === false
-        @test receipt["replayed_pair_outcome"] === nothing
-        @test isempty(receipt["proof_replay"])
-        assert_no_authority(receipt)
-    end
     @test positive["outcome"] == "EQUIVALENT"
     @test positive["proof_kind"] ==
           "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH"
@@ -271,17 +178,8 @@ end
         positive_path, positive_receipt_path)
     @test positive_receipt["replay_state"] ==
           "EXACT_TERMINAL_REPLAY_VALID"
-    @test positive_receipt["replayed_pair_outcome"] == "EQUIVALENT"
     @test positive_receipt["proof_replay"]["proof_replay_kind"] ==
           "DUAL_LABEL_BASIS_EXACT_MATRIX_GAUGE_WITNESS"
-    @test positive_receipt["bindings"]["candidate"]["sha256"] ==
-          file_sha256(candidate_path)
-    @test positive_receipt["bindings"]["reference"]["sha256"] ==
-          file_sha256(renamed_path)
-    @test positive_receipt["bindings"]["serialized_result"]["sha256"] ==
-          file_sha256(positive_path)
-    assert_no_authority(positive_receipt)
-
     positive_progress = Any[]
     positive_callback = (
             phase, unit_kind, unit_id, ordinal, count, state;
@@ -289,14 +187,14 @@ end
                 phase = String(phase), unit_kind = String(unit_kind),
                 unit_id = String(unit_id), ordinal = ordinal,
                 count = count, state = String(state), message = message))
-    positive_observed = replay_persisted_pair_result(
-        candidate_path, renamed_path, "fusion_category", positive_path;
+    positive_observed = replay_pair_result(
+        candidate_path, renamed_path, "fusion_category", positive;
         progress = positive_callback)
     @test positive_observed == positive_receipt
     @test count(
         event -> event.phase == "MATRIX_PENTAGON" &&
             event.state == "STARTED",
-        positive_progress) == 2
+        positive_progress) == 0
     @test any(
         event ->
             event.phase == "PERSISTED_BASED_RING_ISOMORPHISM_SEARCH" &&
@@ -308,11 +206,9 @@ end
 
     extra_positive = deepcopy(positive)
     extra_positive["evidence"]["unreplayed_provenance"] = "forbidden"
-    extra_positive_receipt = replay_document(
-        work, "extra-positive-evidence", extra_positive,
-        candidate_path, renamed_path, "fusion_category")
+    extra_positive_receipt = replay_pair_result(
+        candidate_path, renamed_path, "fusion_category", extra_positive)
     @test extra_positive_receipt["replay_state"] == "REPLAY_REJECTED"
-    assert_no_authority(extra_positive_receipt)
 
     # Changing both fields to another superficially valid pair is still
     # rejected: the replayer recomputes whether this exact map is a direct
@@ -329,7 +225,6 @@ end
         route_tampered_path,
         joinpath(work, "route-tampered-receipt.json"))
     @test route_tampered_receipt["replay_state"] == "REPLAY_REJECTED"
-    assert_no_authority(route_tampered_receipt)
 
     # Exercise the same persisted path with a genuine multiplicity-two block,
     # complete braided data, and independently renamed source labels.
@@ -356,7 +251,6 @@ end
           "EXACT_TERMINAL_REPLAY_VALID"
     @test matrix_receipt["proof_replay"]["proof_replay_kind"] ==
           "DUAL_LABEL_BASIS_EXACT_MATRIX_GAUGE_WITNESS"
-    assert_no_authority(matrix_receipt)
 
     labels_a4, unit_a4, fusion_a4, source_F_a4, source_R_a4 =
         ME.Verify.load_spec_v2(MATRIX_FIXTURE)
@@ -412,7 +306,6 @@ end
           "EXACT_TERMINAL_REPLAY_VALID"
     @test permutation_receipt["proof_replay"]["proof_replay_kind"] ==
           "DUAL_LABEL_BASIS_EXACT_MATRIX_GAUGE_WITNESS"
-    assert_no_authority(permutation_receipt)
 
     permutation_as_direct = deepcopy(permutation_envelope)
     permutation_as_direct["evidence"]["witness_search_route"] =
@@ -426,7 +319,6 @@ end
         joinpath(work, "permutation-as-direct-receipt.json"))
     @test permutation_as_direct_receipt["replay_state"] ==
           "REPLAY_REJECTED"
-    assert_no_authority(permutation_as_direct_receipt)
 
     # Qualify the other positive producer branch with the existing exact A4
     # control: a non-diagonal GL(2) gauge, a based-ring automorphism, and an
@@ -477,7 +369,6 @@ end
           "EXACT_TERMINAL_REPLAY_VALID"
     @test groebner_receipt["proof_replay"]["proof_replay_kind"] ==
           "DUAL_LABEL_BASIS_EXACT_MATRIX_GAUGE_WITNESS"
-    assert_no_authority(groebner_receipt)
 
     inverse_route_tamper = deepcopy(groebner_positive)
     inverse_route_tamper["evidence"]["witness_search_route"] =
@@ -491,8 +382,6 @@ end
         "braided_fusion_category", inverse_route_tamper_path,
         joinpath(work, "groebner-as-direct-receipt.json"))
     @test inverse_route_receipt["replay_state"] == "REPLAY_REJECTED"
-    @test inverse_route_receipt["proposal_terminal_replay_valid"] === false
-    assert_no_authority(inverse_route_receipt)
 
     negative = ME.decide_pair(
         candidate_path, twisted_path, "fusion_category")
@@ -506,14 +395,12 @@ end
         negative_path, joinpath(work, "negative-receipt.json"))
     @test negative_receipt["replay_state"] ==
           "EXACT_TERMINAL_REPLAY_VALID"
-    @test negative_receipt["replayed_pair_outcome"] == "DISTINCT"
     @test negative_receipt["proof_replay"][
               "unit_ideal_certificates_replayed"] == 1
     @test negative_receipt["proof_replay"][
               "groebner_engine_independent"] === true
     @test negative_receipt["proof_replay"][
               "categorical_proposition_compiler_independent"] === false
-    assert_no_authority(negative_receipt)
 
     negative_progress = Any[]
     negative_callback = (
@@ -522,17 +409,16 @@ end
                 phase = String(phase), unit_kind = String(unit_kind),
                 unit_id = String(unit_id), ordinal = ordinal,
                 count = count, state = String(state), message = message))
-    negative_observed = replay_persisted_pair_result(
-        candidate_path, twisted_path, "fusion_category", negative_path;
+    negative_observed = replay_pair_result(
+        candidate_path, twisted_path, "fusion_category", negative;
         progress = negative_callback)
     @test negative_observed == negative_receipt
-    # The two proved endpoints are each loaded once for the whole replay.
-    # Certificate replay consumes those loaded exact sides instead of
-    # repeating both complete parent predicates for every label map.
+    # Both exact endpoints are reconstructed once under the checked-parent
+    # premise. C7 replay must not repeat their already proved C1--C5 equations.
     @test count(
         event -> event.phase == "MATRIX_PENTAGON" &&
             event.state == "STARTED",
-        negative_progress) == 2
+        negative_progress) == 0
     negative_certificate_events = [
         event for event in negative_progress
         if event.phase == "PERSISTED_UNIT_IDEAL_CERTIFICATE_REPLAY"]
@@ -543,20 +429,16 @@ end
 
     extra_negative = deepcopy(negative)
     extra_negative["evidence"]["unreplayed_provenance"] = "forbidden"
-    extra_negative_receipt = replay_document(
-        work, "extra-negative-evidence", extra_negative,
-        candidate_path, twisted_path, "fusion_category")
+    extra_negative_receipt = replay_pair_result(
+        candidate_path, twisted_path, "fusion_category", extra_negative)
     @test extra_negative_receipt["replay_state"] == "REPLAY_REJECTED"
-    assert_no_authority(extra_negative_receipt)
 
     extra_certificate = deepcopy(negative)
     extra_certificate["evidence"]["unit_ideal_certificates"][1][
         "unreplayed_provenance"] = "forbidden"
-    extra_certificate_receipt = replay_document(
-        work, "extra-unit-ideal-certificate", extra_certificate,
-        candidate_path, twisted_path, "fusion_category")
+    extra_certificate_receipt = replay_pair_result(
+        candidate_path, twisted_path, "fusion_category", extra_certificate)
     @test extra_certificate_receipt["replay_state"] == "REPLAY_REJECTED"
-    assert_no_authority(extra_certificate_receipt)
 
     # Semion and anti-semion have the same exact fusion parent but inequivalent
     # braidings.  A braided unit-ideal certificate therefore cannot be
@@ -593,7 +475,6 @@ end
         joinpath(work, "braided-distinct-receipt.json"))
     @test braided_receipt["replay_state"] ==
           "EXACT_TERMINAL_REPLAY_VALID"
-    assert_no_authority(braided_receipt)
 
     cross_profile = deepcopy(braided_pair)
     cross_profile["categorical_profile"] = "fusion_category"
@@ -605,8 +486,6 @@ end
         cross_profile_path,
         joinpath(work, "cross-profile-receipt.json"))
     @test cross_profile_receipt["replay_state"] == "REPLAY_REJECTED"
-    @test cross_profile_receipt["proposal_terminal_replay_valid"] === false
-    assert_no_authority(cross_profile_receipt)
 
     # A second, separately implemented exhaustive ring-map search replays the
     # rank-mismatch negative without trusting the serialized count.
@@ -633,15 +512,12 @@ end
           "EXACT_TERMINAL_REPLAY_VALID"
     @test ring_receipt["proof_replay"]["proof_replay_kind"] ==
           "FRESH_EXHAUSTIVE_UNIT_FIXING_BASED_RING_EXCLUSION"
-    assert_no_authority(ring_receipt)
 
     extra_ring = deepcopy(ring_distinct)
     extra_ring["evidence"]["unreplayed_provenance"] = "forbidden"
-    extra_ring_receipt = replay_document(
-        work, "extra-ring-evidence", extra_ring,
-        candidate_path, z3_path, "fusion_category")
+    extra_ring_receipt = replay_pair_result(
+        candidate_path, z3_path, "fusion_category", extra_ring)
     @test extra_ring_receipt["replay_state"] == "REPLAY_REJECTED"
-    assert_no_authority(extra_ring_receipt)
 
     # Same-ring DISTINCT with two automorphisms must carry and replay exactly
     # one certificate for each map.  Z3 has identity and inversion maps, while
@@ -674,7 +550,6 @@ end
           "EXACT_TERMINAL_REPLAY_VALID"
     @test multi_map_receipt["proof_replay"][
               "unit_ideal_certificates_replayed"] == 2
-    assert_no_authority(multi_map_receipt)
 
     missing_map = deepcopy(multi_map_negative)
     pop!(missing_map["evidence"]["unit_ideal_certificates"])
@@ -685,7 +560,6 @@ end
         missing_map_path,
         joinpath(work, "multi-map-missing-receipt.json"))
     @test missing_map_receipt["replay_state"] == "REPLAY_REJECTED"
-    assert_no_authority(missing_map_receipt)
 
     duplicate_map = deepcopy(multi_map_negative)
     duplicate_map["evidence"]["unit_ideal_certificates"][2] =
@@ -698,7 +572,6 @@ end
         duplicate_map_path,
         joinpath(work, "multi-map-duplicate-receipt.json"))
     @test duplicate_map_receipt["replay_state"] == "REPLAY_REJECTED"
-    assert_no_authority(duplicate_map_receipt)
 
     # Z4 and V4 have equal rank and identical per-object multiset signatures,
     # but no unit-fixing group/ring isomorphism.  This forces the independent
@@ -752,7 +625,6 @@ end
           "EXACT_TERMINAL_REPLAY_VALID"
     @test equal_rank_receipt["proof_replay"][
               "unit_fixing_based_ring_isomorphism_count_recomputed"] == 0
-    assert_no_authority(equal_rank_receipt)
 
     # Cofactor tampering must fail in a fresh replay process.
     tampered_negative = deepcopy(negative)
@@ -768,56 +640,20 @@ end
         tampered_negative_path,
         joinpath(work, "tampered-negative-receipt.json"))
     @test tampered_receipt["replay_state"] == "REPLAY_REJECTED"
-    @test tampered_receipt["proposal_terminal_replay_valid"] === false
-    assert_no_authority(tampered_receipt)
 
     # Every declared nonterminal/invalid outcome is rejected before any proof
-    # kind can be promoted.  These calls still parse persisted result bytes.
+    # kind can be promoted. Envelope and byte-binding tests belong to Python.
     for outcome in ("INDETERMINATE", "UNSUPPORTED", "INPUT_INVALID")
         nonterminal = deepcopy(positive)
         nonterminal["outcome"] = outcome
         nonterminal["proof_kind"] = "MUST_NOT_BE_REPLAYED"
-        nonterminal_path = write_document(
-            joinpath(work, lowercase(outcome) * "-result.json"),
-            nonterminal)
-        receipt = replay_persisted_pair_result(
-            candidate_path, renamed_path, "fusion_category",
-            nonterminal_path)
+        receipt = replay_pair_result(
+            candidate_path, renamed_path, "fusion_category", nonterminal)
         @test receipt["replay_state"] ==
-              "NONTERMINAL_RESULT_REJECTED"
-        @test receipt["proposal_terminal_replay_valid"] === false
-        @test receipt["replayed_pair_outcome"] === nothing
-        assert_no_authority(receipt)
+              "REPLAY_REJECTED"
     end
 
-    # Schema, ruleset, and explicit caller-selected profile are immutable
-    # proposition bindings, not advisory metadata.
-    for (field, replacement) in (
-            ("schema", "matrix-equivalence-pair@other"),
-            ("ruleset", "equivalence@other"),
-            ("categorical_profile", "braided_fusion_category"))
-        rebound = deepcopy(positive)
-        rebound[field] = replacement
-        rebound_path = write_document(
-            joinpath(work, "rebound-" * field * ".json"), rebound)
-        receipt = replay_persisted_pair_result(
-            candidate_path, renamed_path, "fusion_category",
-            rebound_path)
-        @test receipt["replay_state"] == "REPLAY_REJECTED"
-        @test receipt["proposal_terminal_replay_valid"] === false
-        assert_no_authority(receipt)
-    end
-
-    # Replacing a bound input after decision serialization is not a new pair:
-    # it is rejected on exact byte/hash mismatch in another fresh process.
-    write_document(renamed_path, relabel_document(twisted, rename))
-    replacement_receipt = replay_cli(
-        candidate_path, renamed_path, "fusion_category",
-        positive_path, joinpath(work, "replacement-receipt.json"))
-    @test replacement_receipt["replay_state"] == "REPLAY_REJECTED"
-    @test replacement_receipt["proposal_terminal_replay_valid"] === false
-    assert_no_authority(replacement_receipt)
 end
 
 println(
-    "matrix_equivalence_persisted_replay_test: fresh-process proposal replay PASS")
+    "matrix_equivalence_persisted_replay_test: complete native certificate replay PASS")

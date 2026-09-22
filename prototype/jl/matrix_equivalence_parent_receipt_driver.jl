@@ -40,17 +40,24 @@ function validate_runtime_request(path)
 end
 
 function main()
-    length(ARGS) in (5, 6, 7) || error(
+    args = copy(ARGS)
+    witness_path = nothing
+    if length(args) >= 2 && args[end-1] == "--witness"
+        witness_path = pop!(args)
+        pop!(args)
+    end
+    supplied_witness = witness_path === nothing ? nothing : JSON.parsefile(witness_path)
+    length(args) in (5, 6, 7) || error(
         "usage: matrix_equivalence_parent_receipt_driver.jl " *
         "CANDIDATE REFERENCE PROFILE PROVED_PARENT_PAIR OUTPUT; or " *
         "CANDIDATE REFERENCE PROFILE RUNTIME OUTPUT PROVED_PARENT_PAIR; or " *
         "CANDIDATE REFERENCE PROFILE RUNTIME OUTPUT PROVED_PARENT_PAIR " *
-        "embedded_relative_candidate@v1")
-    candidate_path, reference_path, profile = ARGS[1:3]
-    runtime_path = length(ARGS) in (6, 7) ? ARGS[4] : nothing
-    output_path = ARGS[5]
-    parent_pair_path = length(ARGS) in (6, 7) ? ARGS[6] : ARGS[4]
-    coefficient_home_request = length(ARGS) == 7 ? ARGS[7] : nothing
+        "embedded_relative_candidate@v1; each form optionally accepts --witness WITNESS_JSON")
+    candidate_path, reference_path, profile = args[1:3]
+    runtime_path = length(args) in (6, 7) ? args[4] : nothing
+    output_path = args[5]
+    parent_pair_path = length(args) in (6, 7) ? args[6] : args[4]
+    coefficient_home_request = length(args) == 7 ? args[7] : nothing
     coefficient_home_request === nothing ||
         coefficient_home_request ==
             MatrixEquivalence.CoefficientFields.COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE ||
@@ -59,6 +66,7 @@ function main()
     exact_inputs = runtime_path === nothing ?
         [candidate_path, reference_path, parent_pair_path] :
         [candidate_path, reference_path, runtime_path, parent_pair_path]
+    witness_path === nothing || push!(exact_inputs, witness_path)
     output_absolute in Set(abspath.(exact_inputs)) &&
         error("output must not overwrite an exact pair input")
     MatrixEquivalence.Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
@@ -70,7 +78,7 @@ function main()
         if coefficient_home_request === nothing
             MatrixEquivalence.decide_proved_pair(
                 candidate_path, reference_path, profile, parent_pair_path;
-                progress = progress)
+                progress = progress, supplied_witness = supplied_witness)
         else
             constructor = (values; progress = nothing) -> begin
                 home = MatrixEquivalence.CoefficientFields.relative_coefficient_home(
@@ -81,7 +89,8 @@ function main()
             MatrixEquivalence._decide_proved_pair(
                 candidate_path, reference_path, profile, parent_pair_path;
                 progress = progress,
-                coefficient_home_constructor = constructor)
+                coefficient_home_constructor = constructor,
+                supplied_witness = supplied_witness)
         end
     catch error
         (error isa InterruptException || error isa OutOfMemoryError) &&

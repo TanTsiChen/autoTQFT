@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
+from autotqft.backends import confined
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.realization import lattice_research as research
 from autotqft.realization.lattice_task import binding, freeze_task, prepare_lattice_task
@@ -39,7 +40,7 @@ def diagram_pdf():
 class PdfRequestTest(unittest.TestCase):
     def test_missing_renderer_and_invalid_navigation_never_execute(self):
         raw = b"%PDF-1.7\n unparsed control"
-        with patch.object(research, "isolated_python", side_effect=AssertionError("No parsing permitted")):
+        with patch.object(confined, "isolated_python", side_effect=AssertionError("No parsing permitted")):
             with patch.object(research.importlib.util, "find_spec", return_value=None):
                 result = research.pdf_page(raw, {"pdf_page": 0})
                 self.assertEqual(result["status"], "unavailable")
@@ -176,8 +177,8 @@ class RetrievalTest(unittest.TestCase):
             research.fetch_arxiv("../../user")
 
     def test_unavailable_sandbox_never_launches_plain_python(self):
-        with patch.object(research.sys, "platform", "unsupported"), patch.object(research.subprocess, "Popen") as launch:
-            result, _ = research.isolated_python(b'print("must not execute")', {}, [])
+        with patch.object(confined.sys, "platform", "unsupported"), patch.object(confined.subprocess, "Popen") as launch:
+            result, _ = confined.isolated_python(b'print("must not execute")', {}, [])
         self.assertEqual(result["status"], "unavailable")
         launch.assert_not_called()
 
@@ -186,11 +187,11 @@ class RetrievalTest(unittest.TestCase):
             root = Path(root)
             (root / "brief.md").write_text("Research retention control.")
             (root / "category").mkdir()
-            with patch("autotqft.realization.lattice_task.export_category_input", return_value={"fixture": True}):
+            with patch("autotqft.realization.lattice_task.read_category_input", return_value=({"fixture": True}, {})):
                 prepare_lattice_task(root / "task", category_root=root / "category", brief=root / "brief.md")
             worker = Worker(root / "run", "lattice-proposal", root / "task")
             call = lambda method, **params: worker.dispatch("lattice-proposal." + method, params)
-            with patch.object(research, "isolated_python", side_effect=AssertionError("Must not execute to retain a note")):
+            with patch.object(confined, "isolated_python", side_effect=AssertionError("Must not execute to retain a note")):
                 response = call("write", name="outcome.md", text="Stop this ansatz; phase remains unassessed.", freeze=True)
                 reference = response["retained"]["files"][0]
                 call("write", name="outcome.md", text="A later draft.")
@@ -206,6 +207,31 @@ class RetrievalTest(unittest.TestCase):
 
 @unittest.skipUnless(sys.platform == "darwin", "This backend is qualified on macOS only.")
 class ConfinedCalculationTest(unittest.TestCase):
+    def test_explicit_grants_preserve_defaults_and_inert_internal_progress(self):
+        original = confined.execution_capability()
+        code = b'''import json, os
+from pathlib import Path
+print('['*2000+'0'+']'*2000,file=__import__('sys').stderr,flush=True)
+print(json.dumps({"phase":"exact-block", "completed":1,"total":1}),file=__import__('sys').stderr,flush=True)
+Path(os.environ['RESEARCH_OUTPUT'],'result.json').write_bytes(b' '*(5*1024*1024)+b'{}')
+'''
+        observed = []
+        def observer(event):
+            observed.append(event)
+            raise RuntimeError("Observer failure must not change science")
+        result, files = confined.isolated_python(code, {}, ['result.json'], seconds=61,
+            max_seconds=90, memory_bytes=3*1024**3, output_bytes=6*1024**2, observer=observer)
+        self.assertEqual(result['status'], 'completed', files.get('stderr.txt'))
+        self.assertEqual(files['output-result.json'], b' '*(5*1024*1024)+b'{}')
+        self.assertTrue(any(e.get('event', {}).get('phase') == 'exact-block' for e in observed))
+        self.assertEqual(confined.execution_capability(), original)
+        self.assertEqual(result['execution']['polled_resident_bytes'], 3*1024**3)
+        with self.assertRaises(ValueError):
+            confined.isolated_python(b'', {}, [], seconds=61)
+        for grant in ({'memory_bytes': True}, {'output_bytes': 0}, {'max_seconds': -1}):
+            with self.subTest(grant=grant), self.assertRaises(ValueError):
+                confined.isolated_python(b'', {}, [], **grant)
+
     def test_explicit_parallel_allocation_survives_confinement_and_cpu_limit(self):
         code = b'''import json, os, resource
 from pathlib import Path
@@ -219,15 +245,15 @@ assert (a @ a).dtype == np.float64
 Path(os.environ['RESEARCH_OUTPUT'], 'allocation.json').write_text(json.dumps({'threads': 4}))
 '''
         with patch.dict(os.environ, {'AUTOTQFT_EXECUTION_THREADS': '4', 'OMP_NUM_THREADS': '1'}):
-            result, files = research.isolated_python(code, {}, ['allocation.json'], seconds=10)
+            result, files = confined.isolated_python(code, {}, ['allocation.json'], seconds=10)
         self.assertEqual(result['status'], 'completed', files.get('stderr.txt'))
         self.assertEqual(result['execution']['thread_allocation_source'], 'execution_grant')
         self.assertEqual(json.loads(files['output-allocation.json']), {'threads': 4})
 
     def test_resource_observer_failure_preserves_code_and_nonresult(self):
         code = b'import time; time.sleep(5)'
-        with patch.object(research.subprocess, "run", side_effect=OSError("Synthetic observer failure")):
-            result, files = research.isolated_python(code, {}, [], seconds=10)
+        with patch.object(confined.subprocess, "run", side_effect=OSError("Synthetic observer failure")):
+            result, files = confined.isolated_python(code, {}, [], seconds=10)
         self.assertEqual(result["status"], "implementation_failure")
         self.assertEqual(files["code.txt"], code)
         self.assertIn("stderr.txt", files)
@@ -237,10 +263,10 @@ Path(os.environ['RESEARCH_OUTPUT'], 'allocation.json').write_text(json.dumps({'t
         polls = iter([None])
         child.poll.side_effect = lambda: next(polls, 0)
         child.wait.return_value = 0
-        sample = Mock(returncode=0, stdout=str(research.execution_capability()["polled_resident_bytes"] // 1024 + 1))
-        with patch.object(research.subprocess, "Popen", return_value=child), \
-                patch.object(research.subprocess, "run", return_value=sample):
-            result, _ = research.isolated_python(b'print("simulated exit race")', {}, [])
+        sample = Mock(returncode=0, stdout=str(confined.execution_capability()["polled_resident_bytes"] // 1024 + 1))
+        with patch.object(confined.subprocess, "Popen", return_value=child), \
+                patch.object(confined.subprocess, "run", return_value=sample):
+            result, _ = confined.isolated_python(b'print("simulated exit race")', {}, [])
         self.assertEqual(result["status"], "resource_limit")
         self.assertEqual(result["exit_code"], 0)
 
@@ -259,7 +285,7 @@ assert np.allclose(np.linalg.eigvalsh(A),[-np.sqrt(29),np.sqrt(29)])
 Path(os.environ['RESEARCH_OUTPUT'],'result.json').write_text(json.dumps({'identity':'H^2=(x^2+y^2+z^2)I','diagnostic_only':True}))
 print('symbolic and concrete matrix controls agree')
 '''
-        result, files = research.isolated_python(code, {}, ["result.json"], seconds=10)
+        result, files = confined.isolated_python(code, {}, ["result.json"], seconds=10)
         self.assertEqual(result["status"], "completed", files.get("stderr.txt"))
         self.assertTrue(json.loads(files["output-result.json"])["diagnostic_only"])
         self.assertEqual(files["code.txt"], code)
@@ -284,7 +310,7 @@ def forbidden(name,fn):
                 f"forbidden('network',lambda:socket.create_connection(('127.0.0.1',{listener.getsockname()[1]})))\n" +
                 "forbidden('fork',os.fork)\nforbidden('signal-parent',lambda:os.kill(os.getppid(),0))\nprint(json.dumps(denied))\n").encode()
             with patch.dict(os.environ, {"AUTOTQFT_FAKE_CREDENTIAL": "synthetic-secret-never-inherited"}):
-                result, files = research.isolated_python(code, {}, [], seconds=10)
+                result, files = confined.isolated_python(code, {}, [], seconds=10)
             self.assertEqual(result["status"], "completed", files.get("stderr.txt"))
             self.assertEqual(json.loads(files["stdout.txt"]), ["read", "write", "network", "fork", "signal-parent"])
             self.assertEqual(canary.read_text(), "synthetic-private-canary")
@@ -297,16 +323,16 @@ def forbidden(name,fn):
             (b'import time; time.sleep(5)', [], 1, "resource_limit"),
             (b'import os; os.write(1,b"x"*(5*1024*1024))', [], 5, "resource_limit")]:
             with self.subTest(expected=expected):
-                result, files = research.isolated_python(code, {}, outputs, seconds=seconds)
+                result, files = confined.isolated_python(code, {}, outputs, seconds=seconds)
                 self.assertEqual(result["status"], expected, files.get("stderr.txt"))
-                self.assertLessEqual(len(files["stdout.txt"]), research.MAX_OUTPUT_BYTES)
+                self.assertLessEqual(len(files["stdout.txt"]), confined.MAX_OUTPUT_BYTES)
 
     def test_worker_records_research_and_does_not_make_it_independent_feedback(self):
         with tempfile.TemporaryDirectory() as root:
             root = Path(root)
             (root / "brief.md").write_text("Research transport fixture only.")
             (root / "category").mkdir()
-            with patch("autotqft.realization.lattice_task.export_category_input", return_value={"fixture": True}):
+            with patch("autotqft.realization.lattice_task.read_category_input", return_value=({"fixture": True}, {})):
                 prepare_lattice_task(root / "task", category_root=root / "category", brief=root / "brief.md")
             worker = Worker(root / "run", "lattice-proposal", root / "task")
             call = lambda method, **params: worker.dispatch("lattice-proposal." + method, params)

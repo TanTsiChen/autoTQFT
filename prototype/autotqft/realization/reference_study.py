@@ -7,8 +7,10 @@ proposer, a production ED worker, or a thermodynamic TQFT identification.
 from __future__ import annotations
 
 import argparse
+from collections import defaultdict
 from copy import deepcopy
 import hashlib
+from itertools import product
 import json
 import os
 from pathlib import Path
@@ -20,15 +22,21 @@ import sympy as sp
 from autotqft.evidence import exact_json, finite_symmetry
 from autotqft.lattice.expressions import constant, load
 from autotqft.lattice.model import interpret
-from autotqft.lattice.target_handoff_example import bit_action, derive_pointed_data, LITERATURE
 from autotqft.realization.category_input import export_category_input
 from autotqft.realization.dense_reference import solve, local_projection
 from autotqft.realization.proposal import file_binding, prepare_proposal
 from autotqft.search import candidate
 from autotqft.search.pointed_quadratic import BICHARACTER as pointed_bicharacter
+from autotqft.verification.scalar_spec import validate_complete
 
 
 ROOT = Path(__file__).resolve().parents[3]
+LITERATURE = {
+    "pointed_trace": "https://arxiv.org/abs/2005.05243v1",
+    "ribbon_and_gauss_sum": "https://math.mit.edu/~etingof/egnobookfinal.pdf",
+    "quantum_double_and_edge_qubits": "https://arxiv.org/abs/quant-ph/9707021v1",
+    "topological_entanglement_entropy": "https://arxiv.org/abs/hep-th/0510092v2",
+}
 HU_COMMIT = "7c6329ed45817c318da4cd6b2d04760374198028"
 HU_PATH = "lattice_numerics/harness/src/campaign/SpectrumMetrics.jl"
 HU_SHA256 = "406cbb854eb91bce98529637b97792e922377614ae364da848e39de8e2019ce6"
@@ -77,6 +85,106 @@ for (name, data) in pairs(input)
 end
 write(ARGS[3], JSON.json((julia_version=string(VERSION), spectra=output)))
 """
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def exact(value):
+    value = sp.Rational(value)
+    return int(value) if value.q == 1 else {"rational": [int(value.p), int(value.q)]}
+
+
+def derive_pointed_data(spec, parameter):
+    """A checked positive ribbon interpretation of this strict pointed profile.
+
+    The retained receipt establishes complete braided N/F/R. Positivity,
+    rigidity and the selected pivotal/ribbon convention here use orthonormal
+    one-dimensional fusion spaces, F=1, evaluation/coevaluation=1, d=1 and
+    theta_a=R(a,a). These are explicit additional structure, not receipt fields.
+    """
+    validate_complete(spec)
+    labels = spec["labels"]
+    require(len(labels) == 4 and labels[0] == spec["unit"], "Unsupported pointed interpretation profile.")
+    require(all(value == {"rat": [1, 1]} for value in spec["F"].values()), "This example requires F=1.")
+    expected_n = {(labels[a], labels[b], labels[a ^ b], 1) for a, b in product(range(4), repeat=2)}
+    require(set(map(tuple, spec["N"])) == expected_n, "Fusion does not match the declared V4 coordinates.")
+    matrix = parameter["body"]["matrix"]
+    require(len(matrix) == 2 and all(len(row) == 2 and all(type(x) is int and x in (0, 1) for x in row)
+                                   for row in matrix), "Invalid sign-bicharacter matrix.")
+    r = []
+    for a in range(4):
+        row = []
+        for b in range(4):
+            key = f"{labels[a]}|{labels[b]}|{labels[a ^ b]}"
+            value = sp.Integer(1) if a == 0 or b == 0 else sp.Rational(*spec["R"][key]["rat"])
+            exponent = sum(((a >> i) & 1)*matrix[i][j]*((b >> j) & 1) for i, j in product(range(2), repeat=2))
+            require(value == (-1)**exponent, "Stored R disagrees with the archived construction coordinates.")
+            row.append(value)
+        r.append(row)
+    dimensions = [sp.Integer(1)]*4
+    total_dimension = sp.sqrt(sum(d*d for d in dimensions))
+    twists = [r[a][a] for a in range(4)]
+    s = sp.Matrix(4, 4, lambda a, b: r[a][b]*r[b][a]/total_dimension)
+    require(s*s.H == sp.eye(4), "The selected braided category is not nondegenerate in this convention.")
+    for a, b in product(range(4), repeat=2):
+        require(twists[a ^ b] == r[a][b]*r[b][a]*twists[a]*twists[b], "Ribbon balancing failed.")
+    xi = sum(d*d*theta for d, theta in zip(dimensions, twists))/total_dimension
+    require(xi in (1, -1), "Unsupported central-charge phase.")
+    require((s*sp.diag(*twists))**3 == xi*s**2, "Projective modular relation failed.")
+    lagrangians = [[labels[0], labels[a]] for a in range(1, 4) if twists[a] == 1]
+    double_r = [[(-1)**(((a >> 1) & 1)*(b & 1)) for b in range(4)] for a in range(4)]
+    return {
+        "labels": labels,
+        "group_coordinates": [[a & 1, (a >> 1) & 1] for a in range(4)],
+        "fusion_table": [[labels[a ^ b] for b in range(4)] for a in range(4)],
+        "duals": labels,
+        "quantum_dimensions": list(map(exact, dimensions)),
+        "total_quantum_dimension": exact(total_dimension),
+        "topological_entanglement_entropy": {
+            "status": "theory_prediction_not_a_lattice_measurement",
+            "gamma_nats": {"log_base": "e", "argument": exact(total_dimension)},
+            "definition": "gamma = ln(D), D = sqrt(sum_a d_a^2), using the anyons of the interpreted output TQFT",
+            "entropy_convention": "von Neumann; S(A) = alpha*boundary_length - gamma + corrections",
+            "applicability": ["2+1D unitary modular gapped phase", "ground state, contractible disk in the vacuum sector",
+                              "region and complement scales large compared with the correlation length; controlled boundary and finite-size corrections"],
+            "inference_scope": "Total quantum dimension only; equal gamma does not identify equal categories.",
+            "source": LITERATURE["topological_entanglement_entropy"],
+        },
+        "R_table": [[exact(x) for x in row] for row in r],
+        "normalized_S": [[exact(s[a, b]) for b in range(4)] for a in range(4)],
+        "twists": list(map(exact, twists)),
+        "multiplicative_central_charge": exact(xi),
+        "chiral_central_charge_mod_8": 0 if xi == 1 else 4,
+        "transparent_simple_objects": [labels[a] for a in range(4) if all(2*s[a, b] == 1 for b in range(4))],
+        "lagrangian_subgroups_in_this_pointed_profile": lagrangians,
+        "z_vec_z2_matches_complete_nfr_in_declared_gauge": r == double_r,
+        "checks": {"fusion_products": 16, "stored_nonunit_F_coordinates": len(spec["F"]),
+                   "stored_nonunit_R_coordinates": len(spec["R"]), "full_R_entries": 16,
+                   "balancing_equations": 16, "normalized_S_unitarity": True, "projective_modular_relation": True},
+    }
+
+
+def bit_action(state, shape, parameters, factors):
+    """Independent coordinate/Pauli formula; no resolved terms or local matrices."""
+    index = {factor: i for i, factor in enumerate(factors)}
+    result = defaultdict(lambda: sp.Integer(0))
+    def edge(x, y, direction):
+        return index[((x % shape[0], y % shape[1]), direction)]
+    for x, y in product(range(shape[0]), range(shape[1])):
+        flipped = list(state)
+        for i in (edge(x, y, "h"), edge(x-1, y, "h"), edge(x, y, "v"), edge(x, y-1, "v")):
+            flipped[i] ^= 1
+        result[tuple(flipped)] -= parameters["Jv"]
+        result[state] -= parameters["Jp"]*(-1)**sum(state[i] for i in (
+            edge(x, y, "h"), edge(x+1, y, "v"), edge(x, y+1, "h"), edge(x, y, "v")))
+    for i in range(len(state)):
+        flipped = state[:i]+(1-state[i],)+state[i+1:]
+        result[flipped] -= parameters["hx"]
+        result[state] -= parameters["hz"]*(-1)**state[i]
+    return {state: sp.expand(value) for state, value in result.items() if value != 0}
 
 
 def write_json(path, value):
@@ -295,7 +403,6 @@ def run(root, *, hu_repository, julia, project, max_dimension, retained_controls
             "prototype/autotqft/realization/dense_reference.py",
             "prototype/autotqft/realization/proposal.py",
             "prototype/autotqft/realization/category_input.py",
-            "prototype/autotqft/lattice/target_handoff_example.py",
             "prototype/autotqft/lattice/model.py",
             "prototype/autotqft/lattice/operators.py",
             "prototype/autotqft/lattice/couplings.py",

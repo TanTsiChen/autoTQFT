@@ -6,6 +6,11 @@ The fusion path binds one N-only domain and complete F proposals; the braiding
 path binds one fixed N/F parent and complete R proposals. Their mathematical
 coverage tests remain separate. Python consumes the positive object receipts;
 this driver neither rechecks object validity nor computes identity or quotient.
+
+This is the private native consumer of scalar_coverage.py's checked, isolated
+staging directory, not another portable candidate-admission API. Python owns
+the candidate protocol, authority, exact manifest, safe paths and byte binding.
+The native side owns exact coordinate interpretation and mathematical replay.
 """
 
 const KIND = length(ARGS) == 7 && ARGS[1] in ("fusion", "braiding") ?
@@ -19,18 +24,11 @@ include(joinpath(@__DIR__, "exact_runtime_probe.jl"))
 using .Solve
 using .ExactRuntimeProbe
 import JSON
-import SHA
 
 const SCHEMA = "scientific-scalar-$(KIND)-coverage-kernel@v1-candidate"
 const SCOPE = IS_FUSION ?
     "declared_scalar_fusion_solution_family_coverage_only_no_quotient_no_writer" :
     "declared_scalar_r_solution_domain_over_one_f_parent_only_no_joint_quotient"
-const CANDIDATE_SCHEMA = "scientific-scalar-$(KIND)-coverage-candidate@v1-candidate"
-const CANDIDATE_AUTHORITY =
-    "untrusted_scalar_$(KIND)_coverage_candidate_no_verdict_no_quotient_no_writer"
-const COVERAGE_DOMAIN = IS_FUSION ?
-    "all-nondegenerate-scalar-pentagon-solutions-mod-gauge@v1" :
-    "all-nondegenerate-scalar-hexagon-solutions-over-one-exact-f-parent@v1"
 const REPLAY_PROGRESS = (event, details) -> begin
     println(stderr, "coverage_", KIND, ": ", event, " ", details)
     flush(stderr)
@@ -96,54 +94,10 @@ function _validate_runtime_request(path)
     runtime
 end
 
-function _safe_artifact_path(root, logical_name)
-    logical_name isa AbstractString ||
-        error("coverage artifact logical name is not a string")
-    isabspath(logical_name) &&
-        error("coverage artifact logical name is absolute")
-    parts = split(String(logical_name), '/')
-    (isempty(parts) || any(part -> part in ("", ".", ".."), parts)) &&
-        error("coverage artifact logical name is not canonical")
-    path = abspath(joinpath(root, parts...))
-    root_path = abspath(root)
-    prefix = root_path * string(Base.Filesystem.path_separator)
-    startswith(path, prefix) ||
-        error("coverage artifact escaped its materialization root")
-    isfile(path) || error("coverage artifact is absent")
-    path
-end
-
-_sha256(path) = bytes2hex(SHA.sha256(read(path)))
-
 _plain(value::AbstractDict) = Dict{String,Any}(
     String(key) => _plain(item) for (key, item) in value)
 _plain(value::AbstractVector) = Any[_plain(item) for item in value]
 _plain(value) = value
-
-function _strict_candidate(path)
-    candidate = JSON.parsefile(path)
-    Set(keys(candidate)) == Set([
-        "schema", "canonicalizer", "digest_algorithm", "candidate_id",
-        "body"]) || error("coverage candidate fields changed")
-    candidate["schema"] == CANDIDATE_SCHEMA ||
-        error("coverage candidate schema changed")
-    body = candidate["body"]
-    get(body, "authority", "") == CANDIDATE_AUTHORITY ||
-        error("coverage candidate authority changed")
-    get(body, "coverage_domain_profile", "") == COVERAGE_DOMAIN ||
-        error("coverage domain profile changed")
-    get(body, "scientific_verdict", nothing) == "NONE" ||
-        error("untrusted coverage candidate carries a verdict")
-    for field in (
-            "solution_family_exhaustion_authority",
-            "exact_equivalence_authority", "global_quotient_authority",
-            "category_identity_authority", "admission_authority",
-            "writer_authority", "product_authority")
-        get(body, field, nothing) === false ||
-            error("coverage candidate crossed authority at $field")
-    end
-    candidate
-end
 
 function _load_domain(path)
     document = Solve.Verify.load_spec_document(path)
@@ -262,33 +216,6 @@ function _load_r_proposals(candidate, proposal_root, parent)
     tables, expected_rkeys
 end
 
-function _witness_index(candidate)
-    rows = candidate["body"]["witness_artifacts"]
-    index = Dict{String,Any}()
-    for row in rows
-        logical = String(row["logical_name"])
-        haskey(index, logical) &&
-            error("coverage candidate repeats a witness logical name")
-        index[logical] = row
-    end
-    index
-end
-
-function _bound_witness(ref, witness_root, witness_index)
-    logical = String(ref["file"])
-    row = get(witness_index, logical, nothing)
-    row isa AbstractDict || error("coverage witness is outside the candidate")
-    get(row, "witness_kind", nothing) == get(ref, "kind", nothing) ||
-        error("coverage witness kind changed")
-    artifact = row["artifact"]
-    get(artifact, "sha256", nothing) == get(ref, "sha256", nothing) ||
-        error("coverage witness digest binding changed")
-    path = _safe_artifact_path(witness_root, logical)
-    _sha256(path) == String(ref["sha256"]) ||
-        error("coverage witness bytes changed")
-    path
-end
-
 function _count_from_replay(replay, declared)
     get(replay, "replayed", false) || return false
     checks = get(replay, "checks", Dict{String,Any}())
@@ -347,11 +274,10 @@ function _exact_strata_manifest(
 end
 
 function _main_slice_cover(
-        coverage, tables, labels, unit, Nc, witness_root, witness_index,
+        coverage, tables, labels, unit, Nc, witness_root,
         checks)
     slice = coverage["slice"]
-    slice_path = _bound_witness(
-        slice["witness"], witness_root, witness_index)
+    slice_path = joinpath(witness_root, slice["witness"]["file"])
     replay = Solve.Witness.replay_pentagon(
         slice_path, labels, unit, Nc; progress = REPLAY_PROGRESS)
     declared = Int(slice["extracted"])
@@ -377,7 +303,7 @@ function _main_slice_cover(
     strata = coverage["strata"]
     rows = get(strata, "strata", Any[])
     paths = [
-        _bound_witness(row["witness"], witness_root, witness_index)
+        joinpath(witness_root, row["witness"]["file"])
         for row in rows]
     expected_complement = [
         index for index in fixed
@@ -421,12 +347,9 @@ function _matching_atlas_leaf(table, keys, leaves)
 end
 
 function _atlas_cover(
-        coverage, tables, labels, unit, Nc, witness_root, witness_index,
+        coverage, tables, labels, unit, Nc, witness_root,
         checks)
     atlas = _plain(coverage["atlas"])
-    for row in atlas["leaves"]
-        _bound_witness(row["witness"], witness_root, witness_index)
-    end
     replay = Solve.replay_full_ideal_child_atlas(
         atlas, labels, unit, Nc,
         joinpath(witness_root, "f_completeness"); progress = REPLAY_PROGRESS)
@@ -467,7 +390,7 @@ function _atlas_cover(
 end
 
 function replay_fusion_coverage(domain_path, candidate_path, proposal_root, witness_root)
-    candidate = _strict_candidate(candidate_path)
+    candidate = JSON.parsefile(candidate_path)
     body = candidate["body"]
     route = String(body["coverage_route"])
     coverage = body["coverage"]
@@ -494,34 +417,24 @@ function replay_fusion_coverage(domain_path, candidate_path, proposal_root, witn
             "INPUT_INVALID", route,
             "the materialized proposal set differs from the candidate",
             checks)
-    witness_index = _witness_index(candidate)
-
     proved = if route == "trivial"
         fkeys = Solve.pentagon_keys(labels, unit, Nc)
         checks["rank_one_trivial_theorem_hypotheses"] =
             isempty(fkeys) && length(labels) == 1 && unit == only(labels) &&
             length(tables) == 1 && isempty(only(tables)) &&
-            isempty(witness_index)
+            isempty(body["witness_artifacts"])
         checks["rank_one_trivial_theorem_hypotheses"]
     elseif route == "main_slice_plus_empty_pivot_strata"
         _main_slice_cover(
             coverage, tables, labels, unit, Nc,
-            witness_root, witness_index, checks)
+            witness_root, checks)
     elseif route == "full_ideal_child_chart_atlas"
         _atlas_cover(
             coverage, tables, labels, unit, Nc,
-            witness_root, witness_index, checks)
+            witness_root, checks)
     else
         false
     end
-    checks["all_candidate_witnesses_consumed"] = all(
-        logical -> begin
-            path = _safe_artifact_path(witness_root, logical)
-            row = witness_index[logical]
-            _sha256(path) == String(row["artifact"]["sha256"])
-        end,
-        keys(witness_index))
-    proved &= checks["all_candidate_witnesses_consumed"]
     _result(
         proved ? "PROVED" : "UNRESOLVED", route,
         proved ?
@@ -542,7 +455,7 @@ end
 
 function replay_braiding_coverage(
         parent_path, candidate_path, proposal_root, witness_root)
-    candidate = _strict_candidate(candidate_path)
+    candidate = JSON.parsefile(candidate_path)
     body = candidate["body"]
     coverage = body["coverage"]
     route = String(body["coverage_route"])
@@ -576,21 +489,11 @@ function replay_braiding_coverage(
             "INPUT_INVALID", route,
             "the materialized R points differ from the coverage candidate",
             checks)
-    checks["all_r_points_exactly_distinct"] = all(
-        tables[i] != tables[j]
-        for i in eachindex(tables) for j in 1:(i - 1))
-    checks["all_r_points_exactly_distinct"] ||
-        return _result(
-            "INPUT_INVALID", route,
-            "the materialized R family repeats an exact point",
-            checks)
-    witness_index = _witness_index(candidate)
-
     proved = if route == "trivial"
         checks["trivial_hexagon_theorem_hypotheses"] =
             isempty(expected_rkeys) && length(labels) == 1 &&
             unit == only(labels) && length(tables) == 1 &&
-            isempty(only(tables)) && isempty(witness_index) &&
+            isempty(only(tables)) && isempty(body["witness_artifacts"]) &&
             Int(get(coverage, "vdim", -1)) == 1 &&
             get(coverage, "trust", "") == "theorem"
         checks["trivial_hexagon_theorem_hypotheses"]
@@ -598,7 +501,7 @@ function replay_braiding_coverage(
             "replayed_hexagon_witness",
             "replayed_hexagon_empty_witness")
         witness = coverage["witness"]
-        path = _bound_witness(witness, witness_root, witness_index)
+        path = joinpath(witness_root, witness["file"])
         # scientific-ref:
         # EGNO_braiding_hexagons@tensor_categories_2015_def_8_1_1
         # The witness replay rebuilds the complete pair of repository-convention
@@ -630,14 +533,6 @@ function replay_braiding_coverage(
     else
         false
     end
-    checks["all_candidate_witnesses_consumed"] = all(
-        logical -> begin
-            path = _safe_artifact_path(witness_root, logical)
-            row = witness_index[logical]
-            _sha256(path) == String(row["artifact"]["sha256"])
-        end,
-        keys(witness_index))
-    proved &= checks["all_candidate_witnesses_consumed"]
     _result(
         proved ? "PROVED" : "UNRESOLVED", route,
         proved ?

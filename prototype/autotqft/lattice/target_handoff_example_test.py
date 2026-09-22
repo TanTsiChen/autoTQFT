@@ -2,13 +2,89 @@
 
 from copy import deepcopy
 import json
+from pathlib import Path
 import unittest
 
 import sympy as sp
 
 from .expressions import load
 from .model import interpret
-from .target_handoff_example import EXAMPLES, check_model_and_request, derive_pointed_data, region_binding
+from autotqft.realization.reference_study import bit_action, derive_pointed_data, require
+from .expressions import constant
+
+
+EXAMPLES = Path(__file__).resolve().parents[3] / "docs/design/examples"
+
+
+def region_binding(model, region):
+    """Resolve one finite-factor region for the study request; no state extraction."""
+    require(isinstance(region, list), "Region factors must be an explicit list.")
+    members = []
+    for item in region:
+        require(isinstance(item, list) and len(item) == 2 and isinstance(item[0], list)
+                and len(item[0]) == model.geometry.dimension
+                and all(type(x) is int for x in item[0]) and isinstance(item[1], str),
+                "Malformed region factor key.")
+        factor = (tuple(item[0]), item[1])
+        require(factor in model.geometry.index, "Unknown region factor; use representative keys.")
+        members.append(model.geometry.index[factor])
+    require(len(members) == len(set(members)), "Duplicate region factor.")
+    region_indices = sorted(members)
+    complement_indices = [i for i in range(len(model.assignment)) if i not in members]
+    dimensions = [model.spaces[name].dimension for name in model.assignment]
+    require(all(d is not None for d in dimensions), "This state-output example requires finite local dimensions.")
+    return {"reference_factor_order": model.geometry.factors, "local_dimensions": dimensions,
+            "region_reference_indices": region_indices, "complement_reference_indices": complement_indices,
+            "coefficient_matrix_shape": [int(sp.prod(dimensions[i] for i in indices))
+                                         for indices in (region_indices, complement_indices)],
+            "product_dimension": model.dimension}
+
+
+def check_model_and_request(model_document, request):
+    require(request["numerical_input_policy"]["target_data_available_to_solver"] == [], "Target predictions entered numerical input.")
+    require(request["numerical_input_policy"]["implementation"] is None, "This design example must not claim a selected solver.")
+    output = request["numerical_input_policy"]["state_output"]
+    require(output["kind"] == "pure_state_columns" and output["basis"] == "model_reference_product_basis"
+            and output["axes"] == ["basis_row", "state"], "Wrong state-output convention for this example.")
+    counts = []
+    for point, parameters in request["parameter_points"].items():
+        document = deepcopy(model_document)
+        document["instance"]["parameters"] = parameters
+        model = interpret(document)
+        for ket in model.full_basis():
+            expected = bit_action(ket, model.geometry.shape, {k: constant(v) for k, v in parameters.items()}, model.geometry.factors)
+            require(model.column(ket) == expected, f"Source action mismatch at {point}.")
+        counts.append({"point": point, "complete_columns_checked": model.dimension, "shape": model.geometry.shape})
+    stages = set()
+    stage_specs = {}
+    instances = []
+    regions = []
+    for stage in request["stages"]:
+        require(set(stage["depends_on"]) <= stages and stage["id"] not in stages, "Invalid stage dependency.")
+        stages.add(stage["id"])
+        for instance in stage.get("instances", []):
+            document = deepcopy(model_document)
+            document["instance"]["shape"] = instance["shape"]
+            document["instance"]["parameters"] = request["parameter_points"][instance["point"]]
+            model = interpret(document)  # Count only; no larger basis/matrix construction.
+            instances.append({"stage": stage["id"], **instance, "dimension": model.dimension})
+        if stage["kind"] == "ordinary_region_entropy_conformance":
+            require(stage["source_stage"] in stage["depends_on"] and stage["source_stage"] in stage_specs,
+                    "Region request lacks its source-stage dependency.")
+            require(stage["states"] == "all_returned_individually" and stage["complement"] == "all_other_model_factors",
+                    "Wrong state or complement convention for this example.")
+            require(stage["entropy_definition"] == {"type": "von_Neumann", "log_base": "e", "unit": "nat",
+                                                    "normalization": "total_subsystem_entropy"},
+                    "Wrong ordinary entropy definition for this example.")
+            for instance in stage_specs[stage["source_stage"]]["instances"]:
+                document = deepcopy(model_document)
+                document["instance"]["shape"] = instance["shape"]
+                document["instance"]["parameters"] = request["parameter_points"][instance["point"]]
+                binding = region_binding(interpret(document), stage["region_factors"])
+                regions.append({"stage": stage["id"], "source_stage": stage["source_stage"], **instance, **binding})
+        stage_specs[stage["id"]] = stage
+    return {"action_comparisons": counts, "planned_instances": instances, "region_bindings": regions,
+            "eigensolves": 0, "entropies_measured": 0}
 
 
 class TargetHandoff(unittest.TestCase):

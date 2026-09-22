@@ -15,6 +15,7 @@ from pathlib import Path
 
 import jsonschema
 
+from autotqft.backends.algebraic_products import ExactProductRequiresNative
 from autotqft.evidence import exact_json as CI, reference as REFERENCE
 from autotqft.evidence import category_contract as CONTRACT
 from autotqft.verification import scalar_spec as SPEC
@@ -26,6 +27,8 @@ def subcategory_structure(parent, *, braided=True):
     The existing closure algorithm accounts for every unit/dual/tensor-closed
     simple set. One ambient monodromy computation supplies all centralizers;
     the center of D is D intersect D', not necessarily the ambient center.
+    Unsupported optional arithmetic leaves the full fusion list available,
+    with braiding_transparency explicitly not_computed and no center claims.
     EGNO Corollary 8.20.10 identifies trivial center with non-degeneracy.
     No child is constructed, verified, identified or assigned ribbon data here.
     """
@@ -33,21 +36,25 @@ def subcategory_structure(parent, *, braided=True):
     if type(braided) is not bool:
         raise ValueError("subcategory structure needs an explicit braided boolean")
     subsets = SPINE.full_fusion_subcategories(parent)
+    result = {"subcategories": [{"simple_labels": labels, "rank": len(labels)} for labels in subsets],
+              "total_subcategory_count": len(subsets),
+              "scope": "all embedded full fusion subcategories of this separately verified N/F parent; conditional N structure, not child verification, identity, braiding, physical symmetry or ambient category coverage"}
     if not braided:
-        return {"subcategories": [{"simple_labels": labels, "rank": len(labels)} for labels in subsets],
-                "total_subcategory_count": len(subsets),
-                "scope": "all embedded full fusion subcategories of this separately verified N/F parent; conditional N structure, not child verification, identity, braiding, physical symmetry or ambient category coverage"}
-    view = SPINE.braiding_transparency(parent)
+        return result
+    try:
+        view = SPINE.braiding_transparency(parent)
+    except ExactProductRequiresNative as exc:
+        result["braiding_transparency"] = {"status": "not_computed", "reason": str(exc)}
+        result["scope"] += "; transparency, centralizers and nondegeneracy are uncomputed, not negative"
+        return result
     relation = {a: set(row) for a, row in view["centralizing_simple_objects"].items()}
-    rows = []
-    for labels in subsets:
+    for row in result["subcategories"]:
+        labels = row["simple_labels"]
         centralizer = set.intersection(*(relation[a] for a in labels))
         center = [a for a in labels if a in centralizer]
-        rows.append({"simple_labels": labels, "rank": len(labels),
-                     "centralizer_simple_labels": [a for a in parent["labels"] if a in centralizer],
-                     "transparent_simple_labels": center,
-                     "nondegenerate": center == [parent["unit"]]})
-    return {"subcategories": rows, "total_subcategory_count": len(rows),
+        row.update(centralizer_simple_labels=[a for a in parent["labels"] if a in centralizer],
+                   transparent_simple_labels=center, nondegenerate=center == [parent["unit"]])
+    return {**result,
             "ambient_transparent_simple_labels": view["transparent_simple_objects"],
             "evaluated_nonunit_channel_products": view["evaluated_nonunit_channel_products"],
             "scope": "all embedded full fusion subcategories of this separately verified braided parent; conditional exact N/R structure, not child verification, identity quotient, ribbon/modular TQFT, physical symmetry or ambient category coverage"}

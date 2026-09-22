@@ -938,6 +938,35 @@ class MatrixBraidingStructureTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             SUBCATEGORY.BRAIDED.build_parameter("parent", dict(parent, R={}), parent["labels"])
 
+    def test_unavailable_transparency_preserves_fusion_subcategories(self):
+        from autotqft.realization.tqft_interpretation_test import fibonacci_presentation
+        scalar = fibonacci_presentation()
+        spec = dict(scalar, indexing="multiplicity@v2",
+                    F={key + "|1|1|1|1": value for key, value in scalar["F"].items()},
+                    R={key + "|1|1": value for key, value in scalar["R"].items()})
+        original = CI.canonical_bytes(spec)
+        with patch("subprocess.Popen", side_effect=AssertionError("optional query launched a process")):
+            with self.assertRaises(PRODUCTS.ExactProductRequiresNative):
+                FUSION.braiding_transparency(spec)
+            view = SUBCATEGORY.subcategory_structure(spec)
+        self.assertEqual(view["subcategories"], [
+            {"simple_labels": ["1"], "rank": 1}, {"simple_labels": ["1", "tau"], "rank": 2}])
+        self.assertEqual(view["total_subcategory_count"], 2)
+        self.assertEqual(view["braiding_transparency"]["status"], "not_computed")
+        self.assertIn("exact fields", view["braiding_transparency"]["reason"])
+        self.assertNotIn("ambient_transparent_simple_labels", view)
+        self.assertNotIn("evaluated_nonunit_channel_products", view)
+        self.assertEqual(CI.canonical_bytes(spec), original)
+        # Only unsupported arithmetic is optional; malformed input and bugs stay visible.
+        for failure in (ValueError("bad coordinates"), RuntimeError("internal error")):
+            with patch.object(FUSION, "braiding_transparency", side_effect=failure), \
+                    self.assertRaises(type(failure)):
+                SUBCATEGORY.subcategory_structure(spec)
+        broken = copy.deepcopy(spec)
+        broken["R"].pop(next(iter(broken["R"])))
+        with self.assertRaisesRegex(ValueError, "complete strict-unit N/R accounting"):
+            SUBCATEGORY.subcategory_structure(broken)
+
     def test_unsupported_field_and_incomplete_data_do_not_claim_a_relation(self):
         import sympy
         import jsonschema

@@ -343,6 +343,15 @@ does not infer ribbon/physical data or broader model usefulness. The
 [complete comparison](../reports/bounded-structural-selection-2026-09-13.md#complete-subcategory-and-centralizer-selection-floor)
 also measures the real cost of selected versus full-catalogue proof reads.
 
+These selection tools keep optional braiding arithmetic separate from fusion
+structure. If the exact diagnostic is unsupported, `stacking.list_retained`
+preserves each proved root, its N-derived structure and stored self-braiding;
+`list_subcategories` still pages the entire fusion-subcategory list. Both mark
+`braiding_transparency.status` as `not_computed`. Omitted centralizers,
+transparent centers and nondegeneracy are unknown, not empty or false. This
+does not downgrade the retained proof or block a complete child proposal;
+malformed inputs and implementation errors remain errors.
+
 A new question may concern useful constrained selection or composition even
 when its underlying family is finite. Declare the strong deterministic floor,
 allowed information and complete output profile first; neither novelty nor

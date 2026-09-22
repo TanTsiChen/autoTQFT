@@ -154,3 +154,17 @@ the timeout case; those checks now use the actual returned record identifiers.
 Publication validation and the fixing commit are recorded on
 [PR #60](https://github.com/TanTsiChen/autoTQFT/pull/60). No completed DB,
 other-owner source, local configuration or credential is part of this change.
+
+Two subsequent independent reviews identified the same optional-diagnostic
+availability defect at the retained-inventory and subcategory-selection
+callers. Fifth-root matrix braiding is outside the selected local arithmetic;
+that nonresult aborted the available fusion structure. The correction keeps
+the complete fusion list and stored braiding, marks only the optional
+transparency diagnostic `not_computed`, and omits uncomputed center and
+nondegeneracy claims. It adds no native fallback or verification authority.
+Regression coverage uses complete proved matrix-indexed Z5 and Fibonacci
+presentations alongside a supported rational-braiding root, checking public
+mixed-root reads, full pagination, subsequent child proposals and unchanged
+retained bytes. Malformed coordinates and implementation failures stay visible.
+The published fixing head, validation and post-publication review are recorded
+on the same PR; this is not a new category, identity or release claim.

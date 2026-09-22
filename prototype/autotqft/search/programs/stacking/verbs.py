@@ -9,6 +9,7 @@ import resource
 import time
 from itertools import combinations_with_replacement, islice
 
+from autotqft.backends.algebraic_products import ExactProductRequiresNative
 from autotqft.evidence import exact_json as CI
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import deligne as CONSTRUCTOR
@@ -70,12 +71,12 @@ def describe(params, worker, program):
             "operations": ["whole_deligne_product", "full_fusion_subcategory", "tensor_closed_product_subcategory"],
             "profiles": "Products and full subcategories accept complete scalar or matrix N/F and N/F/R parents. An explicit pair containing an NF factor produces NF, forgetting any other factor's braiding; two braided factors produce NFR. Matrix Hom indices use the lexicographic tensor-product basis. Default pairs remain scalar braided, so no larger matrix product is silently launched. A proof-only parent is named by its receipt_id in result_id; it has no asserted category identity.",
             "product_subcategory_selection": "Use product_subcategories with left_id, right_id and explicit simple_pairs. Unit, dual and every positive tensor summand must stay inside the selection. Construct and verify the child's complete N/F or N/F/R directly; do not first validate a larger ambient product or infer its validity from the child. General products materialize during propose and use the existing complete-data proposal/proof boundary; proposal_cost records local construction and artifact cost, separate from validation and model cost.",
-            "subcategory_selection": "list_subcategories(parent_id) pages every embedded full fusion subcategory, its ambient centralizer and its internal transparent center. Use the full count and next_ordinal; no identity quotient or child validity follows from this conditional exact selection floor.",
+            "subcategory_selection": "list_subcategories(parent_id) pages every embedded full fusion subcategory, with its ambient centralizer and internal transparent center when computable. Unsupported optional arithmetic keeps the full fusion list and marks braiding_transparency.status=not_computed; omitted centralizers, centers and nondegeneracy are unknown, not negative. Use the full count and next_ordinal; no identity quotient or child validity follows from this conditional exact selection floor.",
             "how": "Call list_retained (include_structure=true for exact N, invertible fusion group, adjoint/universal grading, self-braiding and transparency/centralizers), then propose with slots and one of pairs, subcategories or product_subcategories. invertible_fusion_group.simple_labels selects the maximal pointed full subcategory. fusion_grading.adjoint_simple_labels selects the adjoint full subcategory; the neutral grading degree is 1, and nonneutral components need not be fusion subcategories. Grading and invertible groups are distinct and neither supplies a physical symmetry action or identifies the constructor group. Intersect centralizing_simple_objects rows to select a full subcategory's centralizer, not necessarily the ambient transparent center. Omit all selection options for deterministic pairs. Validation owns complete child construction, exact checking, identity and retention; no ambient coverage follows."}
 
 
 @parameters({"type": "object", "properties": {
-    "include_structure": {"type": "boolean", "description": "Include labels, unit, full N, invertible group, adjoint/universal grading, stored self-braiding, transparency and centralizers; not full F/R or a physical symmetry certificate. Algebraic products may use the configured exact backend."}}})
+    "include_structure": {"type": "boolean", "description": "Include labels, unit, full N, invertible group, adjoint/universal grading, stored self-braiding, transparency and centralizers; not full F/R or a physical symmetry certificate. Scalar products may use the configured exact backend. Matrix diagnostics outside the selected local exact fields have braiding_transparency.status=not_computed; the retained category and other structure remain available."}}})
 def list_retained(params, worker, program):
     """List own retained roots, optionally exact fusion and braiding diagnostics for selection."""
     del program
@@ -98,10 +99,13 @@ def list_retained(params, worker, program):
                 "scope": "exact fusion structure in the retained basis; no inferred braiding or physical symmetry action",
             }
             if braided:
-                view["structure"].update(
-                    stored_self_braiding={key: value for key, value in spec["R"].items()
-                                         if key.split("|")[0] == key.split("|")[1]},
-                    braiding_transparency=FUSION.braiding_transparency(spec))
+                view["structure"]["stored_self_braiding"] = {
+                    key: value for key, value in spec["R"].items()
+                    if key.split("|")[0] == key.split("|")[1]}
+                try:
+                    view["structure"]["braiding_transparency"] = FUSION.braiding_transparency(spec)
+                except ExactProductRequiresNative as exc:
+                    view["structure"]["braiding_transparency"] = {"status": "not_computed", "reason": str(exc)}
                 view["structure"]["unit_braiding_implicit_one" if spec["indexing"] == "scalar@v1"
                                   else "unit_braiding_implicit_identity"] = True
         output.append(view)
@@ -114,7 +118,7 @@ def list_retained(params, worker, program):
     "start_ordinal": {"type": "integer", "minimum": 1},
     "limit": {"type": "integer", "minimum": 1, "maximum": 32}}, "required": ["parent_id"]})
 def list_subcategories(params, worker, program):
-    """Page the complete embedded-subcategory lattice with exact centralizers, not category verdicts."""
+    """Page every embedded subcategory, with centralizers only when computable."""
     del program
     parent_id = params.get("parent_id")
     start, limit = params.get("start_ordinal", 1), params.get("limit", 16)

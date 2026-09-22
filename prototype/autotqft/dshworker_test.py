@@ -18,6 +18,20 @@ from unittest.mock import patch
 from autotqft import dshworker as WORKER
 
 
+def _z5():
+    """Complete pointed fifth-root control, shared by backend and reader tests."""
+    return {"schema": "spec@v3", "indexing": "scalar@v1",
+            "labels": [str(a) for a in range(5)], "unit": "0", "ring": "Z5", "cat": "Z5-control",
+            "multiplicity_free": True, "unrecognised": [],
+            "N": [[str(a), str(b), str((a+b) % 5), 1] for a in range(5) for b in range(5)],
+            "F": {"|".join(map(str, (a, b, c, (a+b+c) % 5, (a+b) % 5, (b+c) % 5))):
+                  {"rat": [1, 1]} for a in range(1, 5) for b in range(1, 5) for c in range(1, 5)},
+            "R": {"|".join(map(str, (a, b, (a+b) % 5))):
+                  {"coeffs": [1, 1, 1, 1, 1], "root_order": "real_imag_lex_exact@v1",
+                   "root_index": {1: 4, 2: 2, 3: 1, 4: 3}[(a*b) % 5]}
+                  for a in range(1, 5) for b in range(1, 5)}}
+
+
 def _serve(run_root, program, frames):
     stdin = io.StringIO("".join(json.dumps(f) + "\n" for f in frames))
     stdout = io.StringIO()
@@ -715,16 +729,7 @@ class DshWorkerTest(unittest.TestCase):
         # A complete pointed Z5 presentation needs fifth roots, outside the
         # selected order-dividing-48 phase arithmetic. Its native failures
         # remain unresolved construction, never a mathematical refutation.
-        spec = {"schema": "spec@v3", "indexing": "scalar@v1",
-                "labels": [str(a) for a in range(5)], "unit": "0", "ring": "Z5", "cat": "Z5-control",
-                "multiplicity_free": True, "unrecognised": [],
-                "N": [[str(a), str(b), str((a+b) % 5), 1] for a in range(5) for b in range(5)],
-                "F": {"|".join(map(str, (a, b, c, (a+b+c) % 5, (a+b) % 5, (b+c) % 5))):
-                      {"rat": [1, 1]} for a in range(1, 5) for b in range(1, 5) for c in range(1, 5)},
-                "R": {"|".join(map(str, (a, b, (a+b) % 5))):
-                      {"coeffs": [1, 1, 1, 1, 1], "root_order": "real_imag_lex_exact@v1",
-                       "root_index": {1: 4, 2: 2, 3: 1, 4: 3}[(a*b) % 5]}
-                      for a in range(1, 5) for b in range(1, 5)}}
+        spec = _z5()
         row = {"result_id": "stacking-failure-control", "rational_only": False, "spec": spec}
         failures = (ValueError("exact coefficient multiplication did not complete"),
                     PRODUCTS.JULIA.ExactBackendProcessConfigurationError("runtime unavailable"),
@@ -812,6 +817,73 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(good[0]["result_id"], "inspected-result")
                 self.assertEqual(good[0]["rank"], 4)
                 self.assertEqual(good[0]["spec"], spec)
+
+    def test_retained_matrix_roots_survive_unavailable_braiding_diagnostics(self):
+        from autotqft.completion import contract as CONTRACT
+        from autotqft.evidence import exact_json as CI
+        from autotqft.verification import closed_object as CLOSED
+        from autotqft.realization.tqft_interpretation_test import fibonacci_presentation
+        fifth_roots = _z5()
+        supported = dict(fifth_roots, R={key: {"rat": [1, 1]} for key in fifth_roots["R"]})
+        with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}):
+            worker = WORKER.Worker(root, "stacking")
+            proofs = Path(root) / "verification"
+            proofs.mkdir()
+            parents, original = {}, {}
+            for ordinal, scalar in enumerate((fifth_roots, fibonacci_presentation(), supported)):
+                # Only the coordinate indexing changes; each Hom dimension is one.
+                spec = dict(scalar, indexing="multiplicity@v2",
+                            F={key + "|1|1|1|1": value for key, value in scalar["F"].items()},
+                            R={key + "|1|1": value for key, value in scalar["R"].items()})
+                raw = CI.canonical_bytes(spec)
+                subject = CONTRACT.presentation_reference(raw, "complete-exact-nfr-presentation@v1")
+                execution = CLOSED.execute_closed_presentation(subject, raw, "braided_fusion_category")
+                self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
+                parent_root = proofs / str(ordinal)
+                CLOSED.persist_closed_execution(execution, parent_root)
+                original.update({path: path.read_bytes() for path in parent_root.iterdir()})
+                parents[execution.receipt["receipt_id"]] = (spec, ordinal == 2)
+            with patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("reader recomputed proof")), \
+                    patch("subprocess.Popen", side_effect=AssertionError("reader launched native process")):
+                listed = worker.dispatch("stacking.list_retained", {"include_structure": True})
+                self.assertEqual(listed["unavailable_inputs"], [])
+                self.assertEqual({row["result_id"] for row in listed["retained"]}, set(parents))
+                for row in listed["retained"]:
+                    spec, available = parents[row["result_id"]]
+                    self.assertTrue(row["complete_proof_only"])
+                    self.assertIsNone(row["identity_id"])
+                    view = row["structure"]
+                    self.assertEqual(view["N"], spec["N"])
+                    self.assertEqual(view["invertible_fusion_group"], FUSION.invertible_fusion_group(spec))
+                    self.assertEqual(view["fusion_grading"], FUSION.fusion_grading(spec))
+                    self.assertEqual(view["stored_self_braiding"], {
+                        key: value for key, value in spec["R"].items() if key.split("|")[0] == key.split("|")[1]})
+                    self.assertTrue(view["unit_braiding_implicit_identity"])
+                    if available:
+                        self.assertEqual(view["braiding_transparency"], FUSION.braiding_transparency(spec))
+                    else:
+                        self.assertEqual(view["braiding_transparency"]["status"], "not_computed")
+                        self.assertNotIn("transparent_simple_objects", view["braiding_transparency"])
+                    pages = [worker.dispatch("stacking.list_subcategories", {
+                        "parent_id": row["result_id"], "start_ordinal": start, "limit": 1}) for start in (1, 2)]
+                    self.assertEqual([page["next_ordinal"] for page in pages], [2, None])
+                    self.assertTrue(all(page["total_subcategory_count"] == 2 for page in pages))
+                    self.assertTrue(all(page["returned_count"] == 1 and not page["complete_list"] for page in pages))
+                    self.assertEqual([page["subcategories"][0]["simple_labels"] for page in pages],
+                                     [[spec["unit"]], spec["labels"]])
+                    for page in pages:
+                        child = page["subcategories"][0]
+                        for field in ("centralizer_simple_labels", "transparent_simple_labels", "nondegenerate"):
+                            self.assertEqual(field in child, available)
+                        self.assertEqual("ambient_transparent_simple_labels" in page, available)
+                        if not available:
+                            self.assertEqual(page["braiding_transparency"], view["braiding_transparency"])
+                            self.assertNotIn("evaluated_nonunit_channel_products", page)
+                    proposed = worker.dispatch("stacking.propose", {"slots": 1, "subcategories": [{
+                        "parent_id": row["result_id"], "simple_labels": [spec["unit"]]}]})
+                    self.assertEqual(proposed["candidates"][0]["outcome"], "proposed")
+            self.assertEqual({path: path.read_bytes() for path in original}, original)
+            self.assertEqual(worker.ledger["validations"], [])
 
     def test_complete_matrix_proofs_drive_subcategory_proposal_and_verification(self):
         from autotqft.completion import representations as REP, contract as CONTRACT

@@ -955,7 +955,7 @@ Counts from separate scopes cannot be added into a deduplicated internal DB.
 
 ## Full-chain and numerical connection
 
-PRs #41 and #42 are merged; the shared published baseline is `cc8cf0a6`.
+The earlier PR #41/#42 published baseline is `cc8cf0a6`.
 The [publication and E2E review](docs/reports/fullchain-publication-baseline-2026-09-16.md)
 distinguishes actual open construction research from the separate known-model
 numerical calibration. The latter completes checking, three ED runs, six
@@ -968,7 +968,7 @@ The agreement now makes producer/direct-consumer delivery, independent receiving
 and review-head identity explicit. Full-chain's main development objective
 remains lattice proposer research and method evolution. Numerical methods owns
 numerical semantics and their direct consumers; C remains a small durable
-job/budget tool. Runtime scientific roles retain their separate inputs and
+job/resource-estimation tool. Runtime scientific roles retain their separate inputs and
 authority. The two PR #53 follow-ups below have numerical implementation and
 full-chain receiving owners; unrelated theory and lattice research can continue.
 
@@ -984,8 +984,11 @@ convention remains required by the current physical profiles. The same receiving
 complete verification/identity and no new mathematical domain. The
 pointed and selected self-dual positive-cup or optional positive-ribbon profiles
 yield conditional modular, genus, TEE and central-charge-modulo-eight predictions; unsupported profiles
-remain unavailable. Complete matrix/NF and other physical profiles still need
-an applicable consumer, not coercion into a scalar braided input.
+remain unavailable. Complete qualified matrix N/F and N/F/R already reach the
+lattice proposer through the public retained reader, independently of optional
+physical interpretations. Further physical profiles require their own qualified
+interpretation; an unavailable diagnostic does not reject the complete category
+or prevent construction research.
 
 The automated loop connects lattice research, authoring, independent scoped
 checks, revision, numerical research, frozen comparison and feedback. It can

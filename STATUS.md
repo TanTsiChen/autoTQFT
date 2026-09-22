@@ -68,15 +68,33 @@ the [lifecycle review](docs/reports/numerical-lifecycle-audit-2026-09-21.md)
 records corrected transport/retry boundaries. These are not new category,
 solver, physical-phase or theory-receiving claims.
 
-The test-inclusive source census is **471 executable files /220,808 lines**:
-177 live-core /75,186, 293 claim-scoped /145,505 and one historical /117.
+The test-inclusive source census is **471 executable files /220,819 lines**:
+177 live-core /75,169, 293 claim-scoped /145,533 and one historical /117.
 The approved P1-R ceilings remain **300 files /120,000 lines**; the gap is
-**171 files /100,808 lines**. Integration adds 1,483 lines without adding a
-file. Current mathematics and independent controls are not dead code merely
+**171 files /100,819 lines**. The first core-read simplification removes 17
+production lines and adds 28 control-test lines; it is not large-scale physical
+contraction. Current mathematics and independent controls are not dead code merely
 because their lifecycle is claim-scoped. The
 [whole-region breakdown](docs/reports/theory-pr40-receiving-2026-09-15.md#scientific-focus-and-whole-repository-review)
-does not yet supply a justified 100,808-line replacement/removal plan.
-The requested ceiling review is pending; it has not changed either target.
+does not yet supply a justified approximately 100,000-line replacement/removal plan.
+The user has clarified that the running core must be substantially smaller;
+whole-repository growth does not justify relaxing its design. The
+[target review](docs/reports/p1r-release-target-review-2026-09-21.md#the-running-core-is-not-the-whole-repository-census)
+withdraws the proposed gate relaxation and separates actual Python startup,
+selected native dependencies and the full census. Finite-symmetry startup
+loads 48 Python files /17,855 lines, not the whole live-core class; this is not
+the completed-path footprint. Existing ceilings remain unchanged while a
+stricter core target needs complete-path responsibility review.
+
+The [first complete-path repair](docs/reports/p1r-release-target-review-2026-09-21.md#first-complete-path-repair)
+removes completion-batch getter revalidation and the second construction-data
+read path. Scalar N/F/R and multiplicity-bearing N/F controls preserve entire
+batch bytes, retained results and downstream exports against the preceding
+implementation. All focused suites pass, including native scalar completion,
+one-shot/persistent batch verification and 50 presented/consumer tests.
+Each export reads every retained file once. Warm matrix export improves from
+17.7 to 11.5 ms; complete pipeline acceleration is not established. This is
+local consumer qualification, not full-chain acceptance or whole P1-R closure.
 
 Qualified local matrix capabilities include complete supplied/generated N/F
 and N/F/R, selected exact pair/partition decisions, full subcategory and Deligne

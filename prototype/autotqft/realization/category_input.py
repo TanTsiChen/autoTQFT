@@ -64,9 +64,7 @@ def export_category_input(retained_root):
     if construction["availability"] == "retained_v3":
         stratum = construction["references"]["stratum"]
         construction_reference = construction["references"]["construction"]
-        stratum_raw, construction_raw = read_retained_artifacts(
-            retained_root, [stratum, construction_reference])
-        body = loads_exact_json(stratum_raw.decode("utf-8"))["body"]
+        body = inspected["construction_data"]["stratum"]["body"]
         # Recorded coordinates are a proposed group map, not proof or a
         # family-name dispatch. The complete N predicate below must pass.
         try:
@@ -81,7 +79,7 @@ def export_category_input(retained_root):
                     sources.append(stratum)
         except (KeyError, TypeError, ValueError):
             pass  # No supported source coordinates; not a category verdict.
-        recorded_body = loads_exact_json(construction_raw.decode("utf-8"))["body"]
+        recorded_body = inspected["construction_data"]["construction"]["body"]
         representation_data = recorded_body.get("representation_data")
         if representation_data is not None:
             if (type(representation_data) is not dict or

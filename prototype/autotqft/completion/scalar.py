@@ -31,7 +31,7 @@ from autotqft.evidence import category_contract as db_schema
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.backends import julia_process as BACKEND
 from autotqft.backends import singular_progress as SINGULAR_TELEMETRY
-from autotqft.verification import local_batch as CHILD
+from autotqft.verification import closed_object as OBJECT
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
 
@@ -290,7 +290,7 @@ def prepare_scalar_braiding(
             "full_domain must declare one exact Boolean quantifier choice")
     try:
         (_parent_receipt, parent_receipt_reference, parent_receipt_raw,
-         parent_reference, parent_raw) = CHILD.validate_fusion_parent(parent_execution)
+         parent_reference, parent_raw) = OBJECT.validate_fusion_parent(parent_execution)
     except (TypeError, ValueError, KeyError) as exc:
         raise ProposalAdapterRejected("R proposal requires a positive exact F parent") from exc
     input_document = exact_scalar_input(parent_raw, "category F parent")

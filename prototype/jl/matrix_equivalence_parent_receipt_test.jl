@@ -9,6 +9,8 @@ include(joinpath(@__DIR__, "src", "MatrixEquivalence.jl"))
 using .MatrixEquivalence
 include(joinpath(@__DIR__, "exact_runtime_probe.jl"))
 using .ExactRuntimeProbe
+include(joinpath(@__DIR__, "src", "MatrixEquivalencePersistedReplay.jl"))
+include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
 
 const FIXTURE = joinpath(
     @__DIR__, "..", "fixtures", "mult_control_a4.spec.json")
@@ -89,12 +91,12 @@ function artifact_reference(identity, schema, raw)
         "sha256" => bytes2hex(SHA.sha256(raw)))
 end
 
-function parent_pair(candidate_path, reference_path)
+function parent_pair(candidate_path, reference_path; profile = "fusion_category")
     subjects = [
         artifact_reference(
-            "matrix-parent-a", "spec@v2", read(candidate_path)),
+            "matrix-parent-a", JSON.parsefile(candidate_path)["schema"], read(candidate_path)),
         artifact_reference(
-            "matrix-parent-b", "spec@v2", read(reference_path)),
+            "matrix-parent-b", JSON.parsefile(reference_path)["schema"], read(reference_path)),
     ]
     receipts = [
         artifact_reference(
@@ -119,9 +121,9 @@ function parent_pair(candidate_path, reference_path)
     body = Dict{String,Any}(
         "authority" =>
             "frozen_proved_parent_pair_no_equivalence_verdict_no_quotient_no_writer",
-        "categorical_profile" => "fusion_category",
+        "categorical_profile" => profile,
         "member_proposition_profile" =>
-            "fusion-category-validity@v1",
+            profile == "fusion_category" ? "fusion-category-validity@v1" : "braided-fusion-category-validity@v1",
         "members" => members,
         "pair_semantics" =>
             "one_unordered_pair_of_proved_presentations",
@@ -147,6 +149,108 @@ end
 function write_json(path, document)
     open(path, "w") do handle
         JSON.print(handle, document)
+    end
+end
+
+@testset "supplied full matrix witnesses bypass search, not F/R or invertibility" begin
+    ME = MatrixEquivalencePersistedReplay.MatrixEquivalence
+    Q = Nemo.QQBarField()
+    labels, unit, fusion, fblocks, rblocks = ME.Verify.load_spec_v2(FIXTURE)
+    gauge = Dict(space => Nemo.identity_matrix(Q, n) for (space, n) in fusion if n > 0)
+    gauge[("3", "3", "3")] = Nemo.matrix(Q, [2 1; 0 1])
+    gauged_f, gauged_r = MatrixPresentationFixtures.gauge_tables(labels, unit, fusion, fblocks, rblocks, gauge)
+    target = MatrixPresentationFixtures.exact_matrix_document(JSON.parsefile(FIXTURE), gauged_f, gauged_r)
+    # Neither this label permutation nor the non-diagonal basis is its inverse.
+    sigma = Dict("1"=>"1", "1p"=>"3", "3"=>"1pp", "1pp"=>"1p")
+    source = MatrixPresentationFixtures.relabel_document(JSON.parsefile(FIXTURE), sigma)
+    encoded(blocks) = Dict(join(space, "|") => [[MatrixPresentationFixtures.serialize_qqbar(block[i,j])
+        for j in 1:size(block,2)] for i in 1:size(block,1)] for (space,block) in blocks)
+    witnesses = [Dict("target_side"=>"candidate", "target_to_source_labels"=>sigma,
+                     "target_basis_gauge"=>encoded(gauge)),
+                 Dict("target_side"=>"reference", "target_to_source_labels"=>Dict(v=>k for (k,v) in sigma),
+                     "target_basis_gauge"=>encoded(Dict(Tuple(sigma[x] for x in space)=>inv(block)
+                                                       for (space,block) in gauge)))]
+    # This separate module instance leaves the other exhaustive controls intact.
+    @eval MatrixEquivalencePersistedReplay.MatrixEquivalence begin
+        function based_ring_isomorphisms(A::PairSide, B::PairSide)
+            error("supplied witness enumerated all label maps")
+        end
+    end
+    @eval MatrixEquivalencePersistedReplay begin
+        function _unit_fixing_based_ring_isomorphisms(candidate, reference)
+            error("supplied witness replay enumerated all label maps")
+        end
+    end
+    mktempdir() do directory
+        a, b, p, r = (joinpath(directory, name * ".json") for name in ("a", "b", "pair", "result"))
+        for profile in ("fusion_category", "braided_fusion_category")
+            ta, sb = deepcopy(target), deepcopy(source)
+            if profile == "fusion_category"
+                ta["R"], sb["R"] = Dict(), Dict()
+            end
+            write_json(a, ta); write_json(b, sb)
+            for path in (a,b)
+                verdict = profile == "fusion_category" ? ME.Verify.verify_fusion_category_v2(path) : ME.Verify.verify_braided_v2(path)
+                @test verdict[1] == :PROVED
+            end
+            write_json(p, parent_pair(a,b;profile=profile))
+            for witness in witnesses
+                result = ME._decide_proved_pair(a,b,profile,p; supplied_witness=witness,
+                    coefficient_home_constructor=(_values;progress=nothing)->error("supplied witness built a coefficient home"))
+                @test result["outcome"] == "EQUIVALENT"
+                @test result["evidence"]["based_ring_isomorphism_count"] === nothing
+                @test result["evidence"]["witness_search_route"] == "SUPPLIED_EXACT_WITNESS_REPLAY"
+                # The Python pair owner retains operational parent evidence in
+                # the kernel and passes only mathematical evidence to replay.
+                for key in ("proved_parent_receipt_mode", "frozen_pair_id", "frozen_pair_sha256",
+                            "parent_receipt_ids", "closed_object_proposition_consumed_from_parent_receipts",
+                            "repeated_object_verification_skipped", "global_quotient_claimed")
+                    delete!(result["evidence"], key)
+                end
+                write_json(r,result)
+                replay = MatrixEquivalencePersistedReplay.replay_pair_result(a,b,profile,result)
+                @test replay["replay_state"] == "EXACT_TERMINAL_REPLAY_VALID"
+                replay["replay_state"] == "EXACT_TERMINAL_REPLAY_VALID" || error(replay["detail"])
+                @test replay["proof_replay"]["supplied_witness_only"] === true
+                @test replay["proof_replay"]["unit_fixing_based_ring_isomorphism_count_recomputed"] === nothing
+                changed = deepcopy(result)
+                changed["evidence"]["based_ring_isomorphism_count"] = 1
+                write_json(r,changed)
+                @test MatrixEquivalencePersistedReplay.replay_pair_result(a,b,profile,changed)["replay_state"] == "REPLAY_REJECTED"
+            end
+            for defect in (:oversized, :missing, :singular, :unit, :wrong_map, :wrong_gauge)
+                wrong = deepcopy(witnesses[1])
+                blocks = wrong["target_basis_gauge"]
+                if defect == :oversized
+                    push!(blocks["3|3|3"], deepcopy(blocks["3|3|3"][1]))
+                elseif defect == :missing
+                    delete!(blocks,"3|3|3")
+                elseif defect == :singular
+                    blocks["3|3|3"][2] = deepcopy(blocks["3|3|3"][1])
+                elseif defect == :unit
+                    blocks["1|1|1"][1][1] = Dict("rat"=>[2,1])
+                elseif defect == :wrong_map
+                    wrong["target_to_source_labels"]["1p"] = "1"
+                else
+                    blocks["3|3|3"] = [[Dict("rat"=>[i==j ? 1 : 0,1]) for j in 1:2] for i in 1:2]
+                end
+                phases = String[]
+                result = ME.decide_proved_pair(a,b,profile,p; supplied_witness=wrong,
+                    progress=(phase,args...;kwargs...)->push!(phases,phase))
+                @test result["outcome"] ∉ ("EQUIVALENT", "DISTINCT")
+                @test all(phase->!occursin("ISOMORPHISM",phase), phases)
+            end
+            if profile == "braided_fusion_category"
+                # Deliberately inconsistent parent premise tests pair-equation
+                # coverage only: unchanged F cannot hide one incorrect R entry.
+                ta["R"][first(sort!(collect(keys(ta["R"]))))] = Dict("rat"=>[7,1])
+                write_json(a,ta)
+                write_json(p,parent_pair(a,b;profile=profile))
+                result = ME.decide_proved_pair(a,b,profile,p;supplied_witness=witnesses[1])
+                @test result["outcome"] == "INDETERMINATE"
+                @test result["proof_kind"] == "WITNESS_REPLAY_FAILED"
+            end
+        end
     end
 end
 

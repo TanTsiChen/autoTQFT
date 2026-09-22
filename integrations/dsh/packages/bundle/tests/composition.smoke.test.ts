@@ -62,6 +62,21 @@ function cleanup(runRoot: string): void {
 }
 
 describe('autotqft-run composition smoke (real dsh, real bundle, real worker, scripted model)', () => {
+  it('carries a launch-owned execution grant into the category method worker', () => {
+    const grant = { backends: ['python', 'julia'], seconds: 120, memory_bytes: 4 * 1024 ** 3, output_bytes: 8 * 1024 ** 2 }
+    const run = launch('method-grant', 'mock-llm.patch.yml', [], undefined, false, {
+      AUTOTQFT_PROGRAM: 'method-development', AUTOTQFT_METHOD_EXECUTION: JSON.stringify(grant),
+    })
+    try {
+      expect(run.status, run.stderr).toBe(0)
+      expect(run.workerAlive).toBe('')
+      const worker = JSON.parse(readFileSync(join(run.runRoot, 'worker/ledger.json'), 'utf8'))
+      expect(worker.method_development.execution_grant).toEqual(grant)
+      expect(worker.candidates).toEqual([])
+      expect(worker.validations).toEqual([])
+    } finally { cleanup(run.runRoot) }
+  }, SMOKE_TIMEOUT_MS)
+
   it.each(['inline', 'job'])('measures frozen historical states in a fresh blind role with no new ED allocation (%s)', (mode) => {
     const root = mkdtempSync(join(tmpdir(), 'autotqft-historical-frames-'))
     const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],
@@ -617,7 +632,7 @@ from autotqft.realization.study_handoff_test import CATEGORY
 from autotqft.realization.study_handoff import prepare_followup_task
 from autotqft.realization.lattice_task import json_text
 r=Path(sys.argv[1])
-category={'validations':[{'outcome':'verifier_positive_identity_terminal','retained_root':'validations/0001'}]}
+category={'validations':[{'outcome':'verifier_positive_identity_terminal','complete_category_input_ready':True,'retained_root':'validations/0001'}]}
 with patch('autotqft.realization.study_handoff.export_category_input', return_value=CATEGORY), patch('autotqft.realization.category_handoff.inspect_category_run', return_value=category):
     route=prepare_followup_task(r/'next-input',category_run=r/'category',validation=1,
         proposal_run=r/'proposal',revision='r0001',numerical_run=r/'numerical',
@@ -666,7 +681,7 @@ def launch(program, task, run):
     if program=='lattice-proposal': command.append('Read and respond to previous.')
     with (run.parent/(program+'.log')).open('wb') as log:
         return subprocess.run(command,stdout=log,stderr=subprocess.STDOUT).returncode
-category={'validations':[{'outcome':'verifier_positive_identity_terminal','retained_root':'validations/0001'}]}
+category={'validations':[{'outcome':'verifier_positive_identity_terminal','complete_category_input_ready':True,'retained_root':'validations/0001'}]}
 with patch('autotqft.realization.study_handoff.export_category_input',return_value=CATEGORY), patch('autotqft.realization.category_handoff.inspect_category_run',return_value=category):
     result=run_loop(r/'loop', sources=dict(category_run=r/'category',validation=1,
         proposal_run=r/'proposal',revision='r0001',numerical_run=r/'numerical',

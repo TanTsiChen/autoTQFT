@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from autotqft.backends import confined
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.realization import lattice_research
 from autotqft.realization.lattice_task import binding, json_text, read_scoped_check, read_task, freeze_task
@@ -135,7 +136,7 @@ class CheckRoleTest(unittest.TestCase):
         self.assertEqual(self.worker.check_session.drafts['batch.json'], raw.encode())
 
     def test_retained_check_program_transfers_with_new_inputs_and_keeps_failed_attempt(self):
-        if not lattice_research.execution_capability()['available']:
+        if not confined.execution_capability()['available']:
             self.skipTest('Qualified confined backend unavailable')
         code = ('import json, os\nfrom pathlib import Path\nfrom sympy import Matrix\n'
                 'case = json.load(open("case.json"))\n'
@@ -252,7 +253,7 @@ class CheckRoleTest(unittest.TestCase):
 
     def test_action_enforces_resources_and_preserves_execution_nonresults(self):
         self.draft('model.json', '{}')
-        with patch.object(lattice_research, 'isolated_python') as execute:
+        with patch.object(confined, 'isolated_python') as execute:
             for key in ('../model.json', '/model.json', 'inputs/category.json', 'inputs/unknown.json'):
                 with self.subTest(resource=key), self.assertRaises(WorkerRefused):
                     self.call('action', model=key, states=[[0]])
@@ -368,7 +369,7 @@ class CheckRoleTest(unittest.TestCase):
 
     def test_unavailable_calculation_is_retained_without_fallback(self):
         self.draft('check.txt', 'print(1)')
-        with patch.object(lattice_research, 'isolated_python', return_value=(
+        with patch.object(confined, 'isolated_python', return_value=(
                 {'status': 'unavailable'}, {'code.txt': b'print(1)'})) as run:
             out = self.call('calculate', code='check.txt')
         self.assertEqual(run.call_count, 1)
@@ -377,7 +378,7 @@ class CheckRoleTest(unittest.TestCase):
         self.assertIn('unqualified', out['scientific_authority'])
 
     def test_actual_confined_execution_retains_success_failure_and_denied_read(self):
-        if not lattice_research.execution_capability()['available']:
+        if not confined.execution_capability()['available']:
             self.skipTest('Qualified confined backend unavailable')
         self.draft('input.json', '{"n":7}')
         code = self.draft('check.txt', 'import json\nprint(json.load(open("case.json"))["n"]**2)')

@@ -1,0 +1,258 @@
+# P1-R first-release target review — 2026-09-21
+
+This is a requested engineering review at `93f09330`, not an accepted change
+to the release gate, a deletion list or P1-R completion evidence. The initial
+recommendation to demote the numeric ceiling is withdrawn: whole-repository
+growth does not justify a large running core. The current
+[roadmap](../ROADMAP.md#p1-r--physical-repository-focus-and-usability) remains
+authoritative until the proposed change is accepted. No scientific scope,
+completed data, other-owner worktree or executable implementation changes here.
+
+## Evidence and the original rationale
+
+Commit `52825ffe9` introduced the 300-file /120,000-line whole-checkout ceiling
+on 2026-09-02. Its explicit rationale was roughly five times the then-current
+58 live-core files and eight times their 14,628 lines, leaving space for tests,
+selected experiments and independent implementations. It was not a
+responsibility-by-responsibility estimate of the expanded matrix research,
+lattice research and numerical execution system.
+
+Reading each revision's lifecycle inventory and source blobs directly from
+Git reproduces the following physical, test-inclusive counts. No checkout,
+source exclusion, lifecycle reclassification or new counting rule is used.
+
+| Source set | Original ceiling baseline `52825ffe9` | Reviewed baseline `93f09330` |
+| --- | ---: | ---: |
+| All executable sources | 1,237 files /555,930 lines | 471 files /220,808 lines |
+| Live-core | 58 files /14,628 lines | 177 files /75,186 lines |
+| Claim-scoped | 1,179 files /541,302 lines | 293 files /145,505 lines |
+| Historical | 0 | 1 file /117 lines |
+
+The net physical reduction is 766 files and 335,122 lines, or 61.9% and 60.3%.
+This is real contraction despite the expanded capabilities. It does not prove
+that every retained line is necessary, that the two revisions implement an
+identical scientific scope, or that P1-R is complete. Conversely, remaining
+above the original ceiling is not itself evidence of scientific regression.
+
+The current source includes 329 Python files /152,073 lines and 109 Julia
+files /63,428 lines, including their tests and drivers. Python/Julia migration
+must address duplicated control or measured mathematical kernels, not treat
+all native source as replaceable overhead.
+
+| Current physical region, including its controls | Files | Lines |
+| --- | ---: | ---: |
+| Theory/lattice package outside realization | 122 | 55,091 |
+| Native mathematical owners | 38 | 39,088 |
+| Native controls and drivers | 72 | 24,360 |
+| Flat scientific/reference sources | 93 | 35,254 |
+| Full-chain/numerical realization | 96 | 54,942 |
+| DSH integration | 21 | 4,363 |
+| Repository operations | 29 | 7,710 |
+
+## What the source review does and does not justify
+
+Scientific roles, not lifecycle labels or language, decide duplication.
+`Witness.jl` supplies algebraic proof emission/replay used by retained bounded
+claims; it is not just an old launcher. Matrix pair replay includes a separately
+implemented exhaustive ring-map check, while explicitly sharing other parent
+reconstruction and polynomial mathematics. Source-native primary/independent
+AnyonWiki adapters retain separate parsing roles. Removing these sources by
+their size or by the word `claim-scoped` would erase responsibilities, not
+merely duplicate orchestration.
+
+There is still reviewable implementation debt. For example,
+`evidence/finite_symmetry.py::_read_regular` and `evidence/files.py::read_regular`
+overlap in filesystem mechanics, but differ in hard-link, modification-time,
+length and exception behavior. They are a candidate for a semantic consolidation,
+not an already interchangeable pair or a justification for a 100,000-line cut.
+Large solver/witness/refinement and external-source consumers require whole
+responsibility review, with a named replacement or obsolete-protocol decision.
+No scientifically qualified plan removing the entire numerical gap has yet
+been established. This review also does not establish irreducibility.
+
+## First complete-path repair
+
+The first implementation follows three paths through existing owners:
+
+| Path | Scientific work retained | Replaced control work |
+| --- | --- | --- |
+| Structured scalar construction | Complete N/F/R, exact validity and scoped SP2 identity | Already frozen completion batches no longer revalidate request/bundle schemas on every property access. |
+| Supplied/generated matrix input | Every supplied N/F coordinate, exact generic verification; identity remains unresolved when not proved | The same batch data path is used; no scalar promotion or separate matrix framework. |
+| Completed result to public category input | Full recorded proposal, proof/identity and parent/child joins; original bytes stay read-only | The separate construction-catalog traversal and exporter reread are removed. The inspector returns metadata from its single checked closure. |
+
+The source envelope still binds the exact original parameter bytes. Rebuilding
+that reference no longer invokes the current constructor's parameter validator.
+Fresh completion still validates family input. Presented-data equality and full
+subcategory selection/coordinate checks remain: constructor provenance is not
+itself a theorem, and neither is a content hash. The existing artifact reader
+remains for separate task assembly; no cross-call cache, new storage schema,
+version lock or completed-DB migration is added.
+
+Five focused selectors pass on one frozen source copy with a reused environment:
+
+- Finite-symmetry closure, read-only/adverse inputs, atomic-publication failures
+  and real scalar production controls: 4.35 s.
+- Presented scalar/matrix and actual downstream category-input consumers:
+  50 tests, 5.429 s; whole process 5.78 s.
+- Generic scalar completion, original native normal-return protocol and
+  interruption/diagnostic controls: 117.42 s.
+- Scalar retained-batch/physical controls: 0.69 s; this selector did not request
+  its separate optional `--native` controls.
+- One-shot and persistent batch verification, complete scalar/matrix N/F/R,
+  dependent Rep(A4) braiding and public task/worker consumption: 123.33 s.
+
+Maximum observed selector RSS is 2,309,357,568 bytes, with zero swaps. The first
+consumer attempt retained five failing adversarial-metadata cases: their old
+mock intercepted the deleted reread, so the new consumer never received the
+bad coordinates. Moving injection to the checked-data handoff preserves all
+five original rejection/omission assertions; the corrected suite passes.
+
+The differential substitutes only the three predecessor Python control modules
+from `93f09330`, sharing unchanged mathematical implementations/environment.
+It is not independent mathematical qualification. For each case, complete batch
+artifacts, every retained-result file and the entire public export agree exactly;
+both versions also read the same predecessor result without modifying it.
+
+| Complete control | Warm export, median of 7 (before → after) | File reads (before → after) |
+| --- | ---: | ---: |
+| Pointed V4 N/F/R | 13.77 → 11.66 ms | 24 → 13 |
+| Rank-8 quadratic N/F/R | 110.76 → 102.66 ms | 24 → 13 |
+| Rank-4, maximum multiplicity 2, supplied N/F | 17.70 → 11.49 ms | 23 → 12 |
+
+The last input is the existing A4 near-group fixture, with N/F/R counts
+19/123/0. Its raw driver's directory label contains `m3`; direct inspection of
+N establishes maximum multiplicity **2**, not 3. No multiplicity-3 claim follows.
+Every after-export reads each original member once. Complete-pipeline request
+schema checks fall 19→16, while bundle checks remain 7; this does **not** mean
+all repeated pipeline checks have been eliminated. Warm completion medians are
+approximately unchanged/slightly higher (7.08→7.28, 43.26→44.01 and 15.95→16.76 ms).
+Instrumented whole-pipeline single observations are 0.209→0.175,
+0.539→0.538 and 9.849→9.809 s. No general end-to-end speedup is established.
+
+Self-review: production code decreases by only **17 lines**, control tests grow
+by 28, and the whole census becomes **471 files /220,819 lines**. This removes
+an unnecessary execution path but does not meet the requested repository/core
+size reduction. Do not turn it into another sequence of tiny optimization
+claims. The next allocation must name and replace a larger complete responsibility
+in generic completion/proof/coverage and retain its mathematical consumers;
+necessary native/independent code is not disposable by label or size.
+The newer theory delivery remains under receiving-owner review. Local exporter
+tests and this repair do not supply its missing accepting commit.
+
+Local bounded-run evidence is under `WORK/theory-core-read.TJyUGT`: the passing
+and first failing qualification logs, differential log/driver, and source
+recoverable from the implementation commit. A driver-only initial text/bytes
+fixture-read error is retained separately; it produced no comparison result.
+After all consumers exited and the five changed qualified source/test files
+matched committed bytes, the owned 109-MiB source snapshot and 3.7-MiB disposable
+comparison outputs were removed. The sole passive observer was closed. The
+remaining logs and drivers occupy approximately 512 KiB; the original DBs,
+shared environments and other sessions are untouched. Source is Git-recoverable,
+and the fixed control inputs are reproduced by the retained comparison driver.
+
+## The running core is not the whole-repository census
+
+The user clarifies that even the old ceiling is too permissive for the actual
+core functions/pipeline. That concern is not answered by the global count or
+by growth in other sessions. The 177 live-core files are a lifecycle-class
+union, not the dependency closure of one category request. The earlier
+recommendation to replace the numeric gate was premature.
+
+Fresh isolated Python processes perform only import, worker initialization,
+`hello` and, for finite symmetry, `describe`; there is no run root, constructor,
+verifier, native child, model call or saved result. Reading repository modules
+from `sys.modules` gives this first-party source footprint, including package
+initializers and excluding dependencies, tests and other language processes:
+
+| Actual read-only probe | Loaded Python files | Physical source lines |
+| --- | ---: | ---: |
+| Import category worker only | 4 | 434 |
+| Finite-symmetry initialization/advertisement/description | 48 | 17,855 |
+| Method-development initialization/advertisement | 47 | 19,231 |
+| Free-exploration initialization/advertisement | 52 | 19,857 |
+
+These are loaded modules, not executed-line counts, runtime costs or complete
+end-to-end closures. A native call and further Python paths can add source.
+Static transitive `include` review, deduplicating paths within each root, gives
+the following separate native dependency surfaces. The current include scanner
+leaves no unresolved include text for these roots; this remains static evidence.
+
+| Native entrypoint | Included Julia files | Source lines |
+| --- | ---: | ---: |
+| Primary/dependent exact verification driver | 9 | 8,755 |
+| Scalar identity driver | 6 | 3,338 |
+| Matrix equivalence driver | 15 | 25,553 |
+| Generic scalar category proposal driver | 12 | 21,508 |
+
+These roots overlap. Do not add the rows as if every request executed every
+backend; the generic solver and exhaustive pair decision are not prerequisites
+for validity of already complete supplied data.
+
+Two concrete dependencies warrant core review:
+
+- `Program.advertise` binds every served verb. Importing `programs/validate`
+  reaches `evidence/finite_symmetry`, the full completion-family table,
+  multiple constructors and identity machinery before a candidate is supplied.
+  No numerical/lattice execution role is loaded in these category probes.
+  Selected roles are separated, but description and scientific execution have
+  a wider dependency boundary than their immediate work requires.
+- Matrix equivalence imports the scalar `Solve` closure. Actual uses include
+  canonical serialization, native-progress configuration, cofactor extraction
+  and exact root recovery. Some are genuine shared algebra, not dead code.
+  Review shared algebra and control ownership instead of deleting all solver
+  mathematics or duplicating its formulas in a new matrix-only framework.
+
+Lazy imports alone would reduce a startup count but not physically contract the
+repository or simplify a scientific pipeline. Likewise, functions not executed
+by a small example are not automatically dead. Complete representative paths,
+failure paths and supported optional operations still need consumer review.
+
+## Revised recommendation and execution focus
+
+Keep the existing whole-repository ceiling while reviewing a **separate,
+stricter core target**. Neither remove quantitative discipline nor invent a new
+number from today's checkout. Distinguish:
+
+1. **The core control chain:** the actual proposal/input, selected construction
+   or supplied-data intake, exact verification, scoped identity and evidence
+   path. Trace its functions, data transitions and repeated validation or
+   serialization, not just filenames. Retention/read interfaces should not
+   require unrelated construction/execution machinery without a real need.
+2. **Selected mathematical kernels:** account for Python and native mathematics
+   actually required by that route, with other constructors, generic solving,
+   full pair searches and independent qualification scoped separately. Preserve
+   mathematical independence and full predicates; a library boundary is not
+   permission for duplicate algebra or hidden source exclusions.
+3. **The whole repository:** continue the unchanged test-inclusive census and
+   seven-region review. Tests, external validation and necessary independent
+   mathematics remain accounted for. Remove obsolete experiments and replaced
+   responsibilities rather than only moving them outside the measured core.
+
+The next core review follows one complete scalar constructor path, one genuine
+matrix supplied/generated path, and the retained-result/public-read path; then
+reviews their shared control and selected native dependencies. Reuse retained
+qualified inputs and results. Name the unnecessary responsibilities and their
+replacements before assigning tighter quantitative targets. The finite repair
+list belongs in the existing plan, not a new audit framework or perpetual
+per-file approval process.
+
+Implementation removes replaced control/protocols and exclusive obsolete tests
+in the same qualified unit. Python owns control; retained native roles need
+exact-mathematical, independent-assurance or measured-cost justification.
+Before/after complete outputs, failure semantics, affected original reads and
+full costs must agree at the claimed scope. Metadata-only import changes,
+documentation shortening and cosmetic file merging are not that delivery.
+Whole-repository P1-R still requires other owners' affected responsibilities
+and actual receiving; a smaller theory startup is not whole closeout.
+
+## Coordination and implementation boundary
+
+The user confirms that the newer theory output is being reviewed by full-chain.
+This resolves the status question, not the acceptance requirement: retain the
+accepting source and consumer evidence when that review completes. The user
+also authorizes reconsidering the numeric target and clarifies that a compact
+running core is the priority, not relaxation based on the expanded repository.
+The proposed gate relaxation is withdrawn, not accepted. Existing ceilings,
+P1-A scientific scope and retained pre-release obligations remain effective;
+no tighter core number has been justified or adopted yet. Do not restart closed
+model, enumeration or integration studies merely to reconsider this policy.

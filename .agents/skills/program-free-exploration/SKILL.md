@@ -1,6 +1,6 @@
 ---
 name: program-free-exploration
-description: How to work in a free-exploration session, where every constructor-backed autoTQFT program's tools are available under one validation budget, and how to propose a new program into quarantine with autotqft_free_exploration_propose_program. Load when the session's program is free-exploration.
+description: Use the supported category constructors and generated-method research loop under one validation budget. Load when the session's program is free-exploration.
 ---
 
 # Program free-exploration
@@ -16,11 +16,10 @@ using its tools. The validation budget is shared across all of them.
 confined worker backend and sends every emitted presentation through the same
 exact owners.
 
-`autotqft_free_exploration_propose_program` writes a proposed program
-(`program.json` manifest satisfying `autotqft-program@v1`, a `SKILL.md`, and
-Python source) into `program-proposals/<name>/` in the run root. It is
-quarantine: nothing is loaded, no tool appears, and the proposal has no
-authority. Give a rationale that names the theorem the constructor would rely
-on and why it could yield distinct complete verified identities.
+For a construction beyond a fixed menu, use `program-method-development`:
+declare the exact N/F or N/F/R profile and domain, propose a method, execute
+selected inputs, validate every candidate, and use the feedback to revise or
+conclude. Complete validity, scoped identity and novelty remain separate.
+Generated code cannot install tools or change trusted repository source.
 
 Never claim validity, existence, equivalence, novelty, or release.

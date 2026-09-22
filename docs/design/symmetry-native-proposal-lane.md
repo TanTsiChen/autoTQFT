@@ -1,8 +1,10 @@
 # Symmetry-coordinate proposal and construction
 
-The symmetry coordinate searches structured families directly. It complements
-finite category-coordinate enumeration and reaches complete presentations
-through exact constructors rather than by treating a family name as evidence.
+The symmetry coordinate searches structured constructions directly. It
+complements bounded enumeration and reaches complete presentations through
+mathematics, not by treating a family name as evidence. Symmetry plus LLM
+category proposal and method research is the primary development route for
+high-rank/multiplicity discovery; this does not claim exhaustive coverage.
 
 This document defines the stable scientific contract. Current families and
 execution order are in [status](../../STATUS.md) and the
@@ -13,7 +15,7 @@ execution order are in [status](../../STATUS.md) and the
 | Coordinate | Coverage claim | Main advantage | Main limitation |
 |---|---|---|---|
 | bounded enumeration (`category_coordinate`) | finite rank/multiplicity manifest | complete enumeration within a declared window | generic algebra becomes expensive |
-| symmetry | finite family-parameter manifest | reaches structured/high-rank examples directly | cannot cover categories outside the family |
+| symmetry | declared construction/assumptions and selected inputs; finite manifest only for coverage | reaches structured/high-rank examples directly | no coverage outside the proved construction scope |
 
 Both coordinates emit complete exact category presentations and meet at the
 same verifier and identity boundary. Neither inherits the other's completeness
@@ -32,9 +34,13 @@ A root datum, group, level, cocycle, or construction lineage may define a
 proposal coordinate. It does not automatically become an intrinsic property
 of the resulting category or a realized physical symmetry.
 
-## Frozen family manifest
+## Construction scope and family manifests
 
-A symmetry search freezes:
+A submitted construction records its mathematical assumptions, exact inputs,
+output profile and actual program. An exploratory method may change between
+attempts, never silently during an existing run. A new construction need not
+come from the current fixed menu, but its output still needs complete checking.
+For family selection or a coverage claim, freeze:
 
 - family and constructor version;
 - root datum/group and level or analogous parameters;
@@ -50,14 +56,17 @@ global forms remain unsearched.
 
 ## Proposal methods
 
-Deterministic enumeration, an LLM, GAP, literature, and a human may propose a
-manifest point. The method label is retained for evaluation but cannot change
-the constructor, verifier, or identity semantics.
+Deterministic construction/search, an LLM, GAP, literature and a human may
+propose a manifest point, complete data, an exact generator, a structured
+ansatz or a mathematical method. The useful role is measured, not restricted
+to parameters in advance. Complete generators need expansion, while unknown
+coefficients require separately costed local completion. A witness search
+need not exhaust the ansatz or the original solution space.
 
-The most useful model output is a compact parameter or ansatz. For the current
-braided search terminal, deterministic code must still materialize complete
-exact `N/F/R`. A separately declared complete `N/F` result proves no braiding.
-A model response is not a family theorem or category.
+For a braided terminal, complete exact `N/F/R` remains required. Complete `N/F`
+proves no braiding; a model response proves neither. Experimental program
+updates follow the [case-study policy](agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research),
+not automatic adoption of a constructor or verifier into trusted source.
 
 ## Exact constructor contract
 
@@ -70,9 +79,10 @@ For each selected point, the constructor must:
 5. prove complete coordinate accounting; and
 6. emit a canonical presentation independent of proposal-origin authority.
 
-The exact verifier then recomputes all declared coherence predicates. A
-constructor theorem may justify why the construction should work, but it does
-not eliminate complete verification in the search path.
+The qualified exact verifier discharges all declared coherence predicates.
+A constructor theorem alone does not remove that obligation. A sufficient
+certificate or reduction can discharge predicates only after its premises,
+complete coverage and checker are qualified; sampling is not a replacement.
 
 ## Maintained finite-symmetry reference path
 
@@ -144,6 +154,77 @@ The resulting category presentation still crosses the common exact verifier
 and identity path. GAP is a proposal/materialization backend, not the validity
 authority.
 
+For the maintained monomial representation generators, complete Hom solving
+has an exact orbit reduction. If generator actions are
+`A e_i = a_i e_(P i)` and `C e_j = c_j e_(Q j)`, the intertwiner equation
+`A T = T C` is equivalent to
+`T_(P i,Q j) = (a_i/c_j) T_(i,j)` for every coordinate. A connected coordinate
+component has one free value when all cycle phases agree, and is zero
+otherwise. A relation to an excluded charge coordinate forces its entire
+component to zero. Monomial invertibility and all generator equations remain
+checked. Normalizing the last coordinate in each component preserves the
+previous ordered RREF free-column basis; a full independent linear-system
+oracle qualifies this replacement without using supplied multiplicities.
+
+For `Aff1(Fp)` with odd prime p, the normal additive subgroup splits rho into
+the nonzero charges. Multiplication permutes those charges transitively; the
+other simples are the p-1 quotient characters. Translation intertwining is
+therefore exact charge equality, while multiplier intertwining is the monomial
+relation above. Tensor splitting and F/R coefficients need only Q(zeta_(p-1)),
+not an enlarged field containing zeta_p. An explicit Fourier transport to the
+old module basis may use the larger field for its witness without imposing
+that field on output data. All tensor summands, coherence predicates and
+gauge-transport equations remain complete. This supplies known representation
+categories, not new-category discovery or arbitrary near-group classification.
+
+The generator-derived projection route also checks a cyclic-covector premise
+before reducing tree evaluation. Starting with the first coordinate row, exact
+generator actions are closed until their span is the entire dual module; a
+deficient span is refused. The local proof is direct: if `A T = T B` and
+`l T = 0`, then `l word(A) T = l T word(B) = 0`. A spanning covector orbit
+therefore forces `T = 0`. Row evaluation is injective on this Hom space, even
+without an irreducibility or algebraically closed field assumption.
+
+The complete intertwining equations and tensor decompositions justify applying
+that argument to the two tree bases and the ordinary tensor-factor flip.
+Every F/R coefficient is still determined and checked, including zeroes and
+all multiplicity indices. Generic injection/Reynolds/twisted constructions do
+not acquire this tree-evaluation restriction. Exact sparse rank checks decide
+the required nonsingularity without computing unused determinant values. This changes
+construction cost, not the complete independent category-verifier predicates.
+
+The separate finite-group Reynolds basis owner uses a checked row/column
+reduction only while selecting elementary seeds. Write an intertwiner as
+`A(g) T = T B(g)`. If selected rows `l A(g_i)` form an invertible matrix W,
+then `T = W^-1 stack(l T B(g_i))`. Dually, when selected columns `B(g_i) v`
+form an invertible matrix H, `T = hstack(A(g_i) T v) H^-1`. These are local
+identities: exact RREF checks the spanning premise, so evaluation is injective
+on the entire Hom space and preserves the first independent seed order.
+Failure of that premise uses full Reynolds images, not refusal or sampling.
+
+Ordinary/coherent group projections and graded-double injections share this
+owner. Their character denominators, grading restrictions and normalization
+gauges remain distinct. The inverse group reindexing and division by group
+order do not change the double's first-pivot gauge. Every selected full matrix
+is reconstructed, all group intertwining equations and grade supports remain
+checked, and the whole tensor splitting must be nonsingular. Normalized
+projection bases retain their exact Frobenius Gram--Schmidt convention.
+This reduces seed construction, not the independent verifier's equations, and
+does not by itself widen the fixed S3-double family or prove a speedup.
+
+The selected untwisted-double consumer now applies those same owners to S3
+and A4. Conjugacy-class/centralizer data constructs full graded modules;
+all fusion multiplicities select that many independent injections, and the
+complete tensor splitting determines every matrix F/R coordinate. The public
+A4 point has rank fourteen and maximum multiplicity two. It is a fixed known
+construction, not an arbitrary-group center algorithm or a novelty result.
+Complete module/injection metrics are exported in the original F/R gauge;
+their inverse-transpose convention is specified in the
+[category input](category-proposal-input.md). The ordinary exact verifier
+still checks the entire category. Its separate coefficient-field cost
+selection reduces arithmetic cost without pruning equations or accepting
+construction provenance as proof.
+
 ## Closure operations
 
 Extensions, equivariantization, de-equivariantization, condensation, centers,
@@ -159,6 +240,29 @@ versioned construction contract that states:
 
 Do not implement a generic closure framework before one selected operation has
 a complete executable proposition.
+
+In particular, ordinary finite-symmetry gauging requires an appropriate
+G-crossed braided extension and then equivariantization; a braided parent and
+a group name alone do not specify these data or remove the obstruction.
+See [Cui--Galindo--Plavnik--Wang, arXiv:1510.03475v3, Sections 3.3--3.4](https://arxiv.org/html/1510.03475v3#S3.SS3).
+Pointed isotropic-subgroup condensation is a different operation and cannot
+stand in for that two-stage construction. The current `gauging` and `orbifold`
+programs are unsupported entrypoints, while `extension` selects the declared
+Z2 x Z4 pointed constructor rather than a general crossed extension. Their
+names, existing double-category outputs and generated-method availability do
+not establish a missing construction/composition or its lineage.
+
+The shared Deligne product constructs complete scalar/matrix N/F or N/F/R in
+the lexicographic tensor-product Hom basis. Multiplicities multiply; F/R entries
+are products of the corresponding factor entries, with strict-unit identity
+blocks. An explicit tensor-closed simple-pair selection constructs only that
+complete full subcategory. These are the standard product-category operations
+of [EGNO, Section 4.6](https://math.mit.edu/~etingof/egnobookfinal.pdf), not a
+novelty argument or an exemption from the ordinary exact verifier.
+The proposal's deterministic-construction origin is distinct from its selector
+and from experimental generated code. Factor IDs retain input provenance;
+neither a product formula nor a complete proof alone asserts global identity,
+prime decomposition or physical symmetry.
 
 ## Realization seed
 
@@ -191,6 +295,16 @@ Instrument constructor, exact verification, and identity phases separately.
 Finite coordinate loops expose exact denominators; expensive native algebra
 exposes meaningful subphase or protocol movement. Use this evidence to choose
 families and optimize kernels without weakening the exact terminal contract.
+
+Research difficult candidates through independent-parameter reduction,
+symmetry/representation decomposition, gauge and coefficient-field choice,
+and justified proof certificates. Measure complete construction and verification
+cost, including transformations and reconstruction. Follow the approximately
+32-GB time-first policy, not naive recomputation to minimize memory. Reuse a
+working structural method across cases; a case study is triggered by a real
+scientific or cost obstacle, not imposed on every proposal. Qualified generated
+matrix examples do not imply arbitrary-rank construction, model superiority or
+new-category discovery.
 
 Long members run in frozen safe copies and visible `tmux` sessions. Only an
 explicitly implemented, qualified local resume boundary may skip a whole

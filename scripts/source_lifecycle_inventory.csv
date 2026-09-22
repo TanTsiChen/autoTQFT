@@ -34,6 +34,7 @@ prototype/anyonwiki_sl2_source_semantics_test.py,claim-scoped
 prototype/autotqft/__init__.py,live-core
 prototype/autotqft/backends/__init__.py,live-core
 prototype/autotqft/backends/algebraic_products.py,live-core
+prototype/autotqft/backends/confined.py,live-core
 prototype/autotqft/backends/exact_algebraic.py,live-core
 prototype/autotqft/backends/exact_runtime.py,live-core
 prototype/autotqft/backends/julia_process.py,live-core
@@ -94,7 +95,6 @@ prototype/autotqft/lattice/model.py,live-core
 prototype/autotqft/lattice/operators.py,live-core
 prototype/autotqft/lattice/release_test.py,claim-scoped
 prototype/autotqft/lattice/render.py,live-core
-prototype/autotqft/lattice/target_handoff_example.py,claim-scoped
 prototype/autotqft/lattice/target_handoff_example_test.py,claim-scoped
 prototype/autotqft/realization/__init__.py,live-core
 prototype/autotqft/realization/adaptive_low_energy_test.py,claim-scoped
@@ -199,16 +199,16 @@ prototype/autotqft/search/braided_ty.py,live-core
 prototype/autotqft/search/braided_ty_e3_test.py,claim-scoped
 prototype/autotqft/search/braided_ty_v4_test.py,claim-scoped
 prototype/autotqft/search/candidate.py,live-core
+prototype/autotqft/search/deligne.py,live-core
+prototype/autotqft/search/deligne_test.py,claim-scoped
 prototype/autotqft/search/pointed_quadratic.py,live-core
 prototype/autotqft/search/pointed_quadratic_test.py,claim-scoped
-prototype/autotqft/search/presented_scalar.py,live-core
-prototype/autotqft/search/presented_scalar_test.py,claim-scoped
+prototype/autotqft/search/presented.py,live-core
+prototype/autotqft/search/presented_test.py,claim-scoped
 prototype/autotqft/search/programs/__init__.py,live-core
 prototype/autotqft/search/programs/extension/__init__.py,live-core
 prototype/autotqft/search/programs/finite_symmetry/__init__.py,live-core
 prototype/autotqft/search/programs/finite_symmetry/verbs.py,live-core
-prototype/autotqft/search/programs/free_exploration/__init__.py,live-core
-prototype/autotqft/search/programs/free_exploration/verbs.py,live-core
 prototype/autotqft/search/programs/gauging/__init__.py,live-core
 prototype/autotqft/search/programs/method_development/__init__.py,live-core
 prototype/autotqft/search/programs/method_development/kit.py,live-core
@@ -230,9 +230,7 @@ prototype/autotqft/search/rings_test.py,claim-scoped
 prototype/autotqft/search/scalar_attempt.py,claim-scoped
 prototype/autotqft/search/scalar_attempt_persistent_test.py,claim-scoped
 prototype/autotqft/search/scalar_attempt_test.py,claim-scoped
-prototype/autotqft/search/scalar_subcategory.py,live-core
-prototype/autotqft/search/stacked_scalar.py,live-core
-prototype/autotqft/search/stacked_scalar_test.py,claim-scoped
+prototype/autotqft/search/subcategory.py,live-core
 prototype/autotqft/verification/__init__.py,live-core
 prototype/autotqft/verification/based_ring.py,live-core
 prototype/autotqft/verification/closed_object.py,live-core
@@ -242,8 +240,10 @@ prototype/autotqft/verification/cyclic_near_group.py,live-core
 prototype/autotqft/verification/environment.py,live-core
 prototype/autotqft/verification/independent_based_ring.py,live-core
 prototype/autotqft/verification/independent_scalar_c6.py,live-core
-prototype/autotqft/verification/local_batch.py,claim-scoped
+prototype/autotqft/verification/local_batch.py,live-core
 prototype/autotqft/verification/local_batch_test.py,claim-scoped
+prototype/autotqft/verification/matrix_polynomials.py,claim-scoped
+prototype/autotqft/verification/matrix_polynomials_test.py,claim-scoped
 prototype/autotqft/verification/receipt.py,live-core
 prototype/autotqft/verification/scalar.py,live-core
 prototype/autotqft/verification/scalar_coverage.py,claim-scoped
@@ -262,8 +262,6 @@ prototype/causal_discovery_positive_test.py,claim-scoped
 prototype/characterize.py,claim-scoped
 prototype/completeness_semantics_test.py,claim-scoped
 prototype/db_anyonwiki.py,claim-scoped
-prototype/db_crosscheck.py,claim-scoped
-prototype/db_gannonhoehn.py,claim-scoped
 prototype/db_numeric_categories.py,claim-scoped
 prototype/db_schema_test.py,claim-scoped
 prototype/enum_reconcile.py,claim-scoped
@@ -281,8 +279,6 @@ prototype/fusion_rings_test.py,claim-scoped
 prototype/gen_kac_reference.py,claim-scoped
 prototype/gen_lean_cert.py,claim-scoped
 prototype/gen_lean_cert_test.py,claim-scoped
-prototype/ghy_current_semantic_support_capture.py,claim-scoped
-prototype/ghy_current_semantic_support_capture_test.py,claim-scoped
 prototype/ghy_online_capture.py,claim-scoped
 prototype/ghy_online_capture_test.py,claim-scoped
 prototype/identity.py,claim-scoped
@@ -301,7 +297,6 @@ prototype/jl/atlas_r_primary_artifact_driver.jl,live-core
 prototype/jl/based_ring_canonical_integration_test.jl,claim-scoped
 prototype/jl/based_ring_canonical_lrat_replay.jl,claim-scoped
 prototype/jl/based_ring_canonical_lrat_test.jl,claim-scoped
-prototype/jl/based_ring_canonical_sat_replay.jl,claim-scoped
 prototype/jl/based_ring_canonical_sat_test.jl,claim-scoped
 prototype/jl/build_sysimage.jl,claim-scoped
 prototype/jl/c4_test.jl,claim-scoped
@@ -319,7 +314,6 @@ prototype/jl/development_push_scientific_kernel.jl,claim-scoped
 prototype/jl/exact_runtime_probe.jl,live-core
 prototype/jl/finite_group_matrix_rep_category_test.jl,claim-scoped
 prototype/jl/gate_test.jl,claim-scoped
-prototype/jl/l0_incremental_associativity_candidate_test.jl,claim-scoped
 prototype/jl/latest_sysimage.sh,claim-scoped
 prototype/jl/matrix_equivalence_driver.jl,claim-scoped
 prototype/jl/matrix_equivalence_parent_receipt_driver.jl,claim-scoped
@@ -332,6 +326,7 @@ prototype/jl/matrix_hexagon_test.jl,claim-scoped
 prototype/jl/obstructions.jl,claim-scoped
 prototype/jl/pauli_reference_driver.jl,live-core
 prototype/jl/positive_completeness_test.jl,claim-scoped
+prototype/jl/pruned_ring_search_test.jl,claim-scoped
 prototype/jl/quantum_group_generate.jl,live-core
 prototype/jl/refinement_artifact_replay.jl,claim-scoped
 prototype/jl/refinement_artifact_test.jl,claim-scoped
@@ -373,8 +368,6 @@ prototype/jl/src/CyclicNearGroupSeedExactification.jl,claim-scoped
 prototype/jl/src/Enumerate.jl,claim-scoped
 prototype/jl/src/Exact.jl,live-core
 prototype/jl/src/GaugeClasses.jl,claim-scoped
-prototype/jl/src/L0IncrementalAssociativityCandidate.jl,claim-scoped
-prototype/jl/src/L0PartialCanonicalPruningCandidate.jl,claim-scoped
 prototype/jl/src/MatrixEquivalence.jl,claim-scoped
 prototype/jl/src/MatrixEquivalencePersistedReplay.jl,claim-scoped
 prototype/jl/src/MatrixFusionScheme.jl,claim-scoped
@@ -383,6 +376,7 @@ prototype/jl/src/Obstructions.jl,claim-scoped
 prototype/jl/src/OddMetaplecticSO5.jl,live-core
 prototype/jl/src/PauliAlgebra.jl,live-core
 prototype/jl/src/Presolve.jl,claim-scoped
+prototype/jl/src/PrunedRingSearch.jl,claim-scoped
 prototype/jl/src/RefinementArtifacts.jl,claim-scoped
 prototype/jl/src/RingSearch.jl,claim-scoped
 prototype/jl/src/ScalarIdentity.jl,live-core
@@ -408,8 +402,6 @@ prototype/lean/BasedRing.lean,claim-scoped
 prototype/lean/IncrementalAssociativity.lean,claim-scoped
 prototype/lean/PartialCanonical.lean,claim-scoped
 prototype/lean/check_certs.sh,claim-scoped
-prototype/matrix_fusion_scheme_artifact.py,claim-scoped
-prototype/matrix_fusion_scheme_artifact_test.py,claim-scoped
 prototype/metamorphic_test.py,claim-scoped
 prototype/mult_control_test.py,claim-scoped
 prototype/negative_test.py,claim-scoped
@@ -419,7 +411,6 @@ prototype/obstructions.py,claim-scoped
 prototype/obstructions_independent_test.py,claim-scoped
 prototype/recognition_semantics_test.py,claim-scoped
 prototype/rung0_differential.py,claim-scoped
-prototype/solver_verifier_braided_child_executor_test.py,claim-scoped
 prototype/solver_verifier_causal_product_modular_projection_independent.py,claim-scoped
 prototype/solver_verifier_complete_based_ring_isomorphism.py,claim-scoped
 prototype/solver_verifier_complete_based_ring_isomorphism_independent.py,claim-scoped
@@ -446,18 +437,13 @@ prototype/source_universe_kac_independent.py,claim-scoped
 prototype/source_universe_kac_test.py,claim-scoped
 prototype/source_universe_test.py,claim-scoped
 prototype/spec_v3_e2e_test.py,claim-scoped
-prototype/st_intake.py,claim-scoped
 prototype/theory_boundary_registry_test.py,claim-scoped
 prototype/three_database_category_reference_policy.py,claim-scoped
 prototype/three_database_category_reference_policy_test.py,claim-scoped
 prototype/trace_form_independent_test.py,claim-scoped
 prototype/verify_modular.py,claim-scoped
-scripts/analyze_singular_progress.py,live-core
-scripts/analyze_singular_progress_test.py,claim-scoped
 scripts/check_environment.py,live-core
 scripts/check_environment_test.py,claim-scoped
-scripts/development_gate_entry_inventory.py,live-core
-scripts/development_gate_entry_inventory_test.py,claim-scoped
 scripts/dsh_allocation_controller.py,live-core
 scripts/dsh_allocation_controller_test.py,claim-scoped
 scripts/dsh_bundle_vitest.sh,claim-scoped
@@ -482,7 +468,5 @@ scripts/source_lifecycle_inventory.py,live-core
 scripts/source_lifecycle_inventory_test.py,claim-scoped
 scripts/task_ledger.py,live-core
 scripts/test_privacy_scan.sh,claim-scoped
-scripts/validation_gate_policy.py,live-core
-scripts/validation_gate_policy_test.py,claim-scoped
 scripts/watch_operational_progress.py,live-core
 scripts/watch_operational_progress_test.py,claim-scoped

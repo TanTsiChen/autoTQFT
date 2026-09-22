@@ -1,50 +1,33 @@
-"""kac_peterson: exact-margin WZW modular data from the Kac-Peterson formula.
+"""Kac--Peterson Weyl sums and numerical Verlinde recognition controls.
 
-A DETERMINATION STATION, not a certificate lane: it settles window-attribution questions
-(does this affine object's fusion ring carry multiplicity?) with an independent recompute --
-S from the Kac-Peterson Weyl sum, N from Verlinde, at 60-digit precision with a 1e-30
-integer-rounding margin (30 orders below tolerance; unitarity checked to the same margin).
-The emitted fixture is consumed by union_ledger's wall attribution; the ledger never
-re-litigates a determination this station made.
+These independent mathematical proposals compute S at 60-digit precision and
+check unitarity and integer-rounding residuals against 1e-30. They are not
+exact certificates, complete F/R categories, source identifications or a
+capability ceiling for multiplicity-bearing categories.
 
 Conventions (G2): alpha1 LONG (d1=1), alpha2 SHORT (d2=1/3); Cartan [[2,-1],[-3,2]];
 Gram [[2,-1],[-1,2/3]] on the root basis; theta = 2a1+3a2 = Lambda1; h_dual = 4;
 level-k integrable weights (m1,m2): 2*m1+m2 <= k; kappa = k + 4.
-Identity cross-check against the GH record (twist multiset mod 1, qdims) runs when
-GANNONHOEHN_DIR is set; the fixture records both sides.
+The second control is the neutral rank-five factor of A2 at level four.
 
 Scientific dependencies:
   scientific-ref: Kac_Peterson_affine_modular_S@doi_10.1016_0001-8708_84_90032-X
   scientific-ref: Verlinde_fusion_from_modular_S@doi_10.1016_0550-3213_88_90603-7
 The Kac--Peterson source fixes the affine modular transformation and the
-Verlinde source gives equations (3.11)--(3.13).  The latter paper states the
-general RCFT identification conjecturally; this numerical determination
-station therefore has no standalone certificate authority.  A future
-theorem-level consumer must additionally bind an applicable proof and check
-its hypotheses.
+Verlinde source gives equations (3.11)--(3.13). The latter paper states the
+general RCFT identification conjecturally; a theorem-level consumer must
+additionally bind an applicable proof and check its hypotheses.
 
-Implemented determinations:
-  - G2 level 3;
-  - the neutral rank-5 factor of A2 level 4 (`GH:5fieldsx`).
-
-Usage: GANNONHOEHN_DIR=/pinned/corpus python3 kac_peterson.py
-       emit fixtures/kac_peterson_mult.json and a2_level4_factor_mult.json.
-       The writer refuses to stamp source identities without the pinned corpus;
-       the pure modular-data functions remain usable without it.
-       python3 kac_peterson.py --a2-candidate-only
-       writes only the exact A2 factor determination, with its GH id explicitly
-       marked candidate until the pinned source cross-check is available.
+The old GHY fingerprint matcher and fixture-writing campaign are retired.
+Original fixtures remain historical observations, not reminted source claims.
+Current source-native comparison has its own exact, independently checked
+consumer. This module performs no source lookup or persistent write.
 """
-import argparse
-import json
-import os
-import tempfile
 from fractions import Fraction as F
 
 import mpmath as mp
 
 mp.mp.dps = 60
-_HERE = os.path.dirname(os.path.abspath(__file__))
 TOL = mp.mpf("1e-30")
 
 GRAM = [[F(2), F(-1)], [F(-1), F(2, 3)]]
@@ -249,212 +232,3 @@ def verlinde(S):
                 if kk:
                     N[(a, b, c)] = kk
     return N, maxdev
-
-
-def _gh_crosscheck(twists, S):
-    """Identity check vs GH kmG2_3 when the corpus is available; None when it is not."""
-    if not os.environ.get("GANNONHOEHN_DIR"):
-        return None
-    import db_gannonhoehn as GH
-    recs, skipped = GH.load_all(GH.corpus_dir())
-    if skipped:
-        return {
-            "status": "GH source projection incomplete",
-            "n_skipped_source_files": len(skipped),
-        }
-    r = recs.get("kmG2_3")
-    if not r:
-        return {"status": "GH record kmG2_3 absent"}
-    ours_h = sorted(str(t % 1) for t in twists)
-    theirs_h = sorted(str(F(w) % 1) for w in r["weights"])
-    n = len(S)
-    ours_qd = sorted(float(mp.re(S[0][j] / S[0][0])) for j in range(n))
-    theirs_qd = sorted(r["qdims"]) if r["qdims"] else None
-    qd_ok = (
-        theirs_qd is not None and len(theirs_qd) == len(ours_qd) and
-        max(abs(a - b) for a, b in zip(ours_qd, theirs_qd)) < 1e-9)
-    return {"gh_id": "kmG2_3", "twists_mod1_ours": ours_h, "twists_mod1_gh": theirs_h,
-            "twists_match": ours_h == theirs_h, "qdims_match": bool(qd_ok)}
-
-
-def _gh_a2_factor_crosscheck(twists, S):
-    if not os.environ.get("GANNONHOEHN_DIR"):
-        return None
-    import db_gannonhoehn as GH
-    recs, skipped = GH.load_all(GH.corpus_dir())
-    if skipped:
-        return {
-            "status": "GH source projection incomplete",
-            "n_skipped_source_files": len(skipped),
-        }
-    record = recs.get("5fieldsx")
-    if not record:
-        return {"status": "GH record 5fieldsx absent"}
-    ours_h = sorted(str(t % 1) for t in twists)
-    theirs_h = sorted(str(F(weight) % 1) for weight in record["weights"])
-    n = len(S)
-    ours_qd = sorted(
-        float(mp.re(S[0][j] / S[0][0])) for j in range(n))
-    theirs_qd = sorted(record["qdims"]) if record["qdims"] else None
-    qd_ok = (
-        theirs_qd is not None and len(theirs_qd) == len(ours_qd) and
-        max(abs(a - b) for a, b in zip(ours_qd, theirs_qd)) < 1e-9)
-    return {
-        "gh_id": "5fieldsx",
-        "twists_mod1_ours": ours_h,
-        "twists_mod1_gh": theirs_h,
-        "twists_match": ours_h == theirs_h,
-        "qdims_match": bool(qd_ok),
-    }
-
-
-def _source_identity_status(crosscheck):
-    if crosscheck is None:
-        return "CANDIDATE_PENDING_PINNED_SOURCE_CROSSCHECK"
-    if (crosscheck.get("twists_match") is True and
-            crosscheck.get("qdims_match") is True):
-        return "MATCHED_PINNED_SOURCE"
-    return "UNRESOLVED_SOURCE_MISMATCH_OR_INCOMPLETE"
-
-
-def a2_level4_factor_document():
-    weights, twists, S, uerr = a2_level4_factor_modular_data()
-    N, maxdev = verlinde(S)
-    gh_identity = _gh_a2_factor_crosscheck(twists, S)
-    max_fusion_multiplicity = max(N.values())
-    multiplicity = sorted(
-        [list(wa), list(wb), list(wc), n]
-        for (a, b, c), n in N.items() if n > 1
-        for wa, wb, wc in [
-            (weights[a], weights[b], weights[c])])
-    return {
-        "schema": "kac-peterson-mult@v1",
-        "object": {
-            "family": "A2-neutral-factor",
-            "level": 4,
-            "rank": len(weights),
-            "ids": ["GH:5fieldsx"],
-            "id_status": _source_identity_status(gh_identity),
-        },
-        "determination": {
-            "max_multiplicity": max_fusion_multiplicity,
-            "multiplicity_triples": multiplicity,
-            "nonzero_N": len(N),
-            "window_attribution": (
-                "out-of-window:multiplicity "
-                "(D3 release, milestone B)"),
-        },
-        "checks": {
-            "unitarity_maxerr": mp.nstr(uerr, 3),
-            "verlinde_int_maxdev": mp.nstr(maxdev, 3),
-            "precision_dps": mp.mp.dps,
-            "tolerance": "1e-30",
-            "gh_identity": gh_identity,
-        },
-        "twists": [str(t) for t in twists],
-        "weights": [list(weight) for weight in weights],
-    }
-
-
-def _write_json_atomic(path, payload):
-    fd, tmp = tempfile.mkstemp(
-        dir=os.path.dirname(path),
-        prefix=".%s." % os.path.basename(path),
-        suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w") as fh:
-            json.dump(payload, fh, indent=1, sort_keys=True)
-            fh.write("\n")
-            fh.flush()
-            os.fsync(fh.fileno())
-        os.replace(tmp, path)
-    except BaseException:
-        try:
-            os.unlink(tmp)
-        except FileNotFoundError:
-            pass
-        raise
-
-
-def main(argv=None):
-    parser = argparse.ArgumentParser(
-        description="recompute exact-margin WZW multiplicity determinations")
-    parser.add_argument(
-        "--a2-candidate-only",
-        action="store_true",
-        help=("write only the A2 level-4 neutral-factor determination; "
-              "source identity remains candidate unless GH is mounted"))
-    args = parser.parse_args(argv)
-
-    if args.a2_candidate_only:
-        a2_doc = a2_level4_factor_document()
-        status = a2_doc["object"]["id_status"]
-        if status == "UNRESOLVED_SOURCE_MISMATCH_OR_INCOMPLETE":
-            raise RuntimeError(
-                "(A2)_4 factor source identity is %s; refusing fixture write" %
-                status)
-        a2_out = os.path.join(
-            _HERE, "fixtures", "a2_level4_factor_mult.json")
-        _write_json_atomic(a2_out, a2_doc)
-        print("A2_4 factor candidate: max multiplicity %d "
-              "(%d nonzero N; source=%s)"
-              % (a2_doc["determination"]["max_multiplicity"],
-                 a2_doc["determination"]["nonzero_N"], status))
-        print("wrote", a2_out)
-        return
-
-    weights, twists, S, uerr = g2_modular_data(3)
-    N, maxdev = verlinde(S)
-    max_multiplicity = max(N.values())
-    mult = sorted([list(a) for a in (wa, wb, wc)] + [n]
-                  for (a, b, c), n in N.items() if n > 1
-                  for wa, wb, wc in [(weights[a], weights[b], weights[c])])
-    gh_identity = _gh_crosscheck(twists, S)
-    doc = {
-        "schema": "kac-peterson-mult@v1",
-        "object": {"family": "G2", "level": 3, "rank": len(weights),
-                   "ids": ["GH:kmG2_3", "KAC:(G2)_3"],
-                   "id_status": _source_identity_status(gh_identity)},
-        "determination": {
-            "max_multiplicity": max_multiplicity,
-            "multiplicity_triples": mult,
-            "nonzero_N": len(N),
-            "window_attribution": "out-of-window:multiplicity (D3 release, milestone B)"
-                                  if max_multiplicity > 1
-                                  else "in-window:multiplicity-free",
-        },
-        "checks": {"unitarity_maxerr": mp.nstr(uerr, 3),
-                   "verlinde_int_maxdev": mp.nstr(maxdev, 3),
-                   "precision_dps": mp.mp.dps, "tolerance": "1e-30",
-                   "gh_identity": gh_identity},
-        "twists": [str(t) for t in twists],
-        "weights": [list(w) for w in weights],
-    }
-    a2_doc = a2_level4_factor_document()
-    for name, candidate in (("(G2)_3", doc), ("(A2)_4 factor", a2_doc)):
-        status = candidate["object"]["id_status"]
-        if status != "MATCHED_PINNED_SOURCE":
-            raise RuntimeError(
-                "%s source identity is %s; refusing fixture write" %
-                (name, status))
-
-    out = os.path.join(_HERE, "fixtures", "kac_peterson_mult.json")
-    a2_out = os.path.join(
-        _HERE, "fixtures", "a2_level4_factor_mult.json")
-    _write_json_atomic(out, doc)
-    _write_json_atomic(a2_out, a2_doc)
-    print("(G2)_3: max multiplicity %d  (%d nonzero N; unitarity %s; int dev %s)"
-          % (max_multiplicity, len(N), doc["checks"]["unitarity_maxerr"],
-             doc["checks"]["verlinde_int_maxdev"]))
-    print("wrote", out)
-    print("A2_4 factor: max multiplicity %d  "
-          "(%d nonzero N; unitarity %s; int dev %s)"
-          % (a2_doc["determination"]["max_multiplicity"],
-             a2_doc["determination"]["nonzero_N"],
-             a2_doc["checks"]["unitarity_maxerr"],
-             a2_doc["checks"]["verlinde_int_maxdev"]))
-    print("wrote", a2_out)
-
-
-if __name__ == "__main__":
-    main()

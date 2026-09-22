@@ -21,7 +21,8 @@ from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
-from autotqft.search import stacked_scalar as STACKED
+from autotqft.search import deligne as STACKED
+from autotqft.search import subcategory as SUBCATEGORY
 from autotqft.search.representation import DIHEDRAL, S3_DOUBLE
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC_MODULE
 from autotqft.search.programs import retained as RETAINED
@@ -217,7 +218,9 @@ def _reopen(output, operations):
 def main():
     _exercise_receipt_kernel_join()
     result_schema = CI.loads_exact_json(
-        RESULT._LEGACY_SCHEMA_PATH.read_text(encoding="utf-8"))
+        RESULT._SCHEMA_PATH.read_text(encoding="utf-8"))
+    # One result boundary now retains either full profile. Null identity is
+    # not scalar SP2; the recorded request/proof determines NF versus NFR.
     assert set(result_schema["properties"]["body"]["properties"]
                ["parameter_schema"]["enum"]) == set(COMPLETION.FAMILIES)
     stream = io.StringIO()
@@ -286,6 +289,21 @@ def main():
         original_candidate_loader = COMPLETION.CANDIDATE.load_parameter_candidate
         original_completion = COMPLETION.complete_candidate(
             (source / control_file).read_bytes(), root=os.fspath(source))
+        # Already frozen batch access is data access, not another schema/hash
+        # boundary. Returned dictionaries remain detached from later reads.
+        expected_request, expected_bundle = original_completion.request, original_completion.bundle
+        with patch.object(COMPLETION.CONTRACT, "loads_exact_document",
+                          side_effect=AssertionError("checked batch was revalidated")):
+            for _ in range(3):
+                request, bundle = original_completion.request, original_completion.bundle
+                assert request == expected_request and bundle == expected_bundle
+                request["body"].clear()
+                bundle["body"].clear()
+                for proposal_id in original_completion.proposal_ids:
+                    reference, raw = original_completion.proposal(proposal_id)
+                    assert raw == original_completion.artifact_bytes(proposal_id)
+                    reference.clear()
+                    assert original_completion.artifact_reference(proposal_id)["artifact_id"] == proposal_id
 
         def swap_parameter_after_load(document, **input_source):
             frozen = original_candidate_loader(document, **input_source)
@@ -348,9 +366,13 @@ def main():
         _rejects(lambda: RESULT.read_retained_artifacts(control_output,
                  [references[0], dict(references[-1], byte_count=0)]),
                  "a bad final member after valid members")
-        with patch.object(CI, "canonical_bytes", wraps=CI.canonical_bytes) as encoded:
-            RESULT._construction_artifacts(control_output, retained["result"])
-        assert not any(call.args[0] is retained["result"] for call in encoded.call_args_list)
+        for role, document in retained["construction_data"].items():
+            assert CI.canonical_bytes(document) == RESULT.read_retained_artifact(
+                control_output, construction["references"][role])
+        retained["construction_data"]["stratum"]["body"].clear()
+        with _patched_operations(operations):
+            retained = RESULT.inspect_retained_result(control_output)
+        assert retained["construction_data"]["stratum"]["body"]
         for reference in references:
             raw = RESULT.read_retained_artifact(control_output, reference)
             assert len(raw) == reference["byte_count"]
@@ -371,6 +393,7 @@ def main():
 
         with patch.object(RESULT, "_resolve", no_work), \
                 patch.object(POINTED, "construct", no_work), \
+                patch.object(POINTED, "parameter_reference", no_work), \
                 patch.object(POINTED, "_component_reference", no_work), \
                 patch("subprocess.Popen", no_work):
             parameter_path.unlink()
@@ -390,8 +413,7 @@ def main():
                      "a missing v3 artifact")
             sidecar.write_bytes(saved)
 
-        for name in sorted(RESULT._FILES | {
-                path.name for path in control_output.glob("*.bin")}):
+        for name in sorted(path.name for path in control_output.iterdir()):
             leaf = control_output / name
             raw = leaf.read_bytes()
             leaf.write_bytes(raw + b"\n")
@@ -519,6 +541,9 @@ def main():
                  POINTED_QUADRATIC_Z3_Z3.build_parameter([1, 1], 0),
                  POINTED_QUADRATIC_Z3_Z3, (81, 512, 64)),
                 ("stacked", stacked, STACKED, (16, 27, 9)),
+                ("braided-subcategory", SUBCATEGORY.BRAIDED.build_parameter(
+                    control["result_id"], pointed_spec, pointed_spec["labels"]),
+                 SUBCATEGORY.BRAIDED, (16, 27, 9)),
                 ("dihedral", DIHEDRAL.build_parameter(3), DIHEDRAL, (11, 24, 6)),
                 ("s3-double", S3_DOUBLE.build_parameter(), S3_DOUBLE, (116, 2623, 101))):
             candidate_file, _candidate = _write_source(
@@ -531,7 +556,8 @@ def main():
                 (output / RESULT._SPEC_FILE).read_text(encoding="utf-8"))
             assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (
                 expected_counts)
-            with _patched_operations(operations):
+            with _patched_operations(operations), patch.object(
+                    constructor, "parameter_reference", no_work):
                 inspected = RESULT.inspect_retained_result(output, summary)
             for reference in inspected["construction_artifacts"]["references"].values():
                 assert RESULT.read_retained_artifact(output, reference)
@@ -554,8 +580,10 @@ def main():
                     raise AssertionError("failed owning stage became a positive result")
             assert not output.exists()
 
-        for stem, candidate_file in (
-                ("pointed", control_file), ("stacked", "stacked-candidate.json")):
+        production_cases = (
+                ("pointed", control_file), ("stacked", "stacked-candidate.json"),
+                ("braided-subcategory", "braided-subcategory-candidate.json"))
+        for stem, candidate_file in production_cases:
             real_output = parent / (stem + "-production-output")
             with patch.object(RESULT, "_resolve", wraps=RESULT._resolve) as completed:
                 real = RESULT.run_real(
@@ -571,8 +599,9 @@ def main():
                         patch.object(RESULT, "_proved_proof", wraps=RESULT._proved_proof) as proof_check:
                     inspected = RESULT.inspect_retained_result(real_output)
                 assert proof_check.call_count == 1
-                assert sum(Path(call.args[0]).name == RESULT._SPEC_FILE
-                           for call in reads.call_args_list) == 1
+                paths = [Path(call.args[0]) for call in reads.call_args_list]
+                assert len(paths) == len(set(paths))
+                assert set(paths) == set(real_output.iterdir())
                 assert RESULT.inspect_retained_result(real_output, real) == inspected
                 for prior in ({}, dict(real, result_id="different-result")):
                     _rejects(lambda: RESULT.inspect_retained_result(real_output, prior),
@@ -628,7 +657,7 @@ def main():
     print(
         "autotqft.evidence.finite_symmetry_test: PASS "
         "finite_and_composition_controls=true complete=true qualified_verifier=true identity=true "
-        "production_vertical=2 completion_calls=1 reopen_completion_calls=0 "
+        f"production_vertical={len(production_cases)} completion_calls=1 reopen_completion_calls=0 "
         "closed_artifacts=true atomic=true resume=false authority=false")
 
 

@@ -138,6 +138,8 @@
     "scalar-N/F/R",
     "matrix-N/F",
     "matrix-N/F/R",
+    "complete-N/F/R",
+    "complete-N/F-or-N/F/R",
     "lattice-model@v2",
     "finite-numerical-study",
     "target-comparison",
@@ -259,6 +261,11 @@
         "check",
         "operator"
        ]
+      }
+     },
+     "name": {
+      "not": {
+       "const": "free-exploration"
       }
      }
     }

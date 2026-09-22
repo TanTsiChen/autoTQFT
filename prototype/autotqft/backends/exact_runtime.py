@@ -6,8 +6,8 @@ import hashlib
 import math
 from pathlib import Path
 import platform as python_platform
-import subprocess
 import sys
+import time
 import tomllib
 from decimal import Decimal, InvalidOperation
 
@@ -33,6 +33,7 @@ _SCHEMA_PATH = (
     _PROTOTYPE / "schemas" / "exact_runtime_attestation_v1.schema.json")
 _PROBE = _PROTOTYPE / "jl" / "exact_runtime_probe.jl"
 _PROJECT_IDENTITY = "prototype/jl/Project.toml+Manifest.toml"
+_UNOBSERVED = object()
 
 
 def _sha256(raw):
@@ -201,20 +202,28 @@ def _validate(document, repo, expected_context, required_keys, require_live_runt
 
 
 def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
-            operational_timeout_seconds=None, python_exact=False):
+            operational_timeout_seconds=None, python_exact=False, native_observation=_UNOBSERVED):
     """Observe the selected verifier's runtime, not unused installed backends.
 
     ``python_exact`` is selected only after the complete scalar input fits the
     qualified Python arithmetic domain. It is not a missing-Julia fallback.
     Native fields are null when unused; completed native observations retain
     their original meaning and never require today's installed environment.
+    A native worker may supply its own observation; the same complete checks
+    then bind the actual executing process without a separate probe process.
+    A requested wall budget includes command resolution and the probe itself;
+    exhaustion raises an operational nonresult, never an attestation.
     """
+    started = time.monotonic()
     schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
     if (observation_context != INDEPENDENT_C7_CONTEXT and
             observation_context not in schema["properties"]["observation_context"]["enum"]):
         raise ValueError("unsupported exact-runtime observation context")
     controls = _resource_controls(operational_timeout_seconds)
+    deadline = None if operational_timeout_seconds is None else started + operational_timeout_seconds
     if python_exact:
+        if native_observation is not _UNOBSERVED:
+            raise ValueError("Python exact observation cannot carry a native body")
         if observation_context not in PYTHON_CONTEXTS or operational_timeout_seconds is not None:
             raise ValueError("Python exact observation requires a qualified unbounded local context")
         thread_names = schema["properties"]["body"]["properties"][
@@ -237,21 +246,18 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
         raise ValueError(
             "JULIA_BIN and JULIA_VERIFY_PROJECT are required for attestation")
     _same_environment(project, repo)
-    completed = subprocess.run(
-        PROCESS.configured_julia_command(environment, _PROBE, repo=repo),
-        cwd=repo,
-        env=environment,
-        check=False,
-        capture_output=True,
-        text=True)
-    if completed.returncode != 0:
-        raise ValueError("exact Julia runtime probe failed")
-    try:
-        observation = CI.loads_exact_json(completed.stdout)
-    except (TypeError, ValueError) as exc:
-        raise ValueError("exact Julia runtime probe did not emit exact JSON") \
-            from exc
-    if set(observation) != REQUIRED_KEYS - {
+    observation = native_observation
+    if observation is _UNOBSERVED:
+        command = PROCESS.configured_julia_command(environment, _PROBE, repo=repo, deadline=deadline)
+        completed = PROCESS.capture_process(command, repo=repo, environment=environment,
+                                            deadline=deadline, text=True)
+        if completed.returncode != 0:
+            raise ValueError("exact Julia runtime probe failed")
+        try:
+            observation = CI.loads_exact_json(completed.stdout)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("exact Julia runtime probe did not emit exact JSON") from exc
+    if not isinstance(observation, dict) or set(observation) != REQUIRED_KEYS - {
             "python_runtime", "resource_controls"}:
         raise ValueError("exact Julia runtime probe fields changed")
     body = {
@@ -259,8 +265,11 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
         **observation,
         "resource_controls": controls,
     }
-    return validate_live(bind_observation(body, observation_context),
-                         repo=repo, expected_context=observation_context)
+    try:
+        return validate_live(bind_observation(body, observation_context),
+                             repo=repo, expected_context=observation_context)
+    except jsonschema.ValidationError as exc:
+        raise ValueError("executing native runtime observation is invalid") from exc
 
 
 def validate_recorded(document, *, repo=REPO, expected_context=None, required_keys=REQUIRED_KEYS):

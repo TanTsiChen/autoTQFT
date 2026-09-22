@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import json
 import math
 from pathlib import Path
+from types import MappingProxyType
 
 import jsonschema
 
@@ -518,7 +520,7 @@ def project_materializations(request, rows, *, lane, producer_artifacts):
 
 
 class MaterializedProposalBatch:
-    """Process-local exact completion request, proposals, and origins."""
+    """Frozen completion bytes; accessors return detached, already checked data."""
 
     __slots__ = (
         "_request_raw", "_bundle_raw", "_artifact_bytes", "_detail",
@@ -526,16 +528,17 @@ class MaterializedProposalBatch:
 
     def __init__(self, request_raw, bundle_raw, artifact_bytes, detail,
                  artifact_references):
+        request = loads_exact_document(request_raw)
+        bundle = loads_exact_document(bundle_raw, request=request)
         self._request_raw = request_raw
         self._bundle_raw = bundle_raw
-        self._artifact_bytes = artifact_bytes
+        self._artifact_bytes = MappingProxyType(dict(artifact_bytes))
         self._detail = detail
         self._artifact_references = {
             key: CI.canonical_bytes(ref) for key, ref in artifact_references.items()}
-        bundle = CI.loads_exact_json(bundle_raw.decode("utf-8"))
         self._proposal_rows = {
             row["proposal_artifact"]["artifact_id"]:
-                CI.canonical_bytes(row)
+                self._artifact_references[row["proposal_artifact"]["artifact_id"]]
             for row in bundle["body"]["proposals"]
         }
 
@@ -553,11 +556,11 @@ class MaterializedProposalBatch:
 
     @property
     def request(self):
-        return loads_exact_document(self._request_raw)
+        return json.loads(self._request_raw)
 
     @property
     def bundle(self):
-        return loads_exact_document(self._bundle_raw, request=self.request)
+        return json.loads(self._bundle_raw)
 
     @property
     def detail(self):
@@ -581,18 +584,16 @@ class MaterializedProposalBatch:
 
     def artifact_reference(self, artifact_id):
         """Return the original typed reference, not a guessed JSON schema."""
-        return CI.loads_exact_json(self._artifact_references[artifact_id].decode("utf-8"))
+        return json.loads(self._artifact_references[artifact_id])
 
     def proposal(self, proposal_id):
         """Resolve one exact proposal without changing its archive state."""
         try:
-            row = CI.loads_exact_json(
-                self._proposal_rows[proposal_id].decode("utf-8"))
+            reference = json.loads(self._proposal_rows[proposal_id])
         except (KeyError, TypeError, UnicodeDecodeError, ValueError) as exc:
             raise CompletionContractRejected(
                 "proposal is outside this materialized proposal batch") \
                 from exc
-        reference = row["proposal_artifact"]
         return reference, self.artifact_bytes(reference["artifact_id"])
 
 

@@ -30,18 +30,21 @@ The reference kernel `prototype/jl/src/Enumerate.jl` works as follows:
    stabilizer and compute its automorphism order. Every accepted table crosses
    the ordinary native based-ring checker.
 
-The maintained partial-canonical and incremental-associativity kernels add
-their separately qualified pruning and equation scheduling. They are distinct
-mathematical routes, not obsolete control wrappers. Their candidate profiles
-and counters remain distinct from the reference release profile. Neither a
-source move nor equal small-window outputs activates a broader release claim.
+`PrunedRingSearch.jl` adds the separately qualified partial-canonical pruning
+and selects either full partial-associativity checks or orbit-affected equation
+scheduling. These mathematical strategies share one recursion, leaf check,
+prefix validation and progress owner; the independent reference recursion is
+retained. Their candidate profiles and counters remain distinct from the
+reference release profile. Neither a source move nor equal small-window outputs
+activates a broader release claim.
 
 ## Ownership and execution
 
 `autotqft.search.rings` owns complete plans, filesystem behavior, whole-subtree
 recovery, replay assembly, finite-release construction and completed canon
 reading. `RingSearch.jl` exposes only native partition/subtree operations over
-the three kernels. It owns no persisted files, release state or admission.
+the reference kernel and the two pruned strategies. It owns no persisted files,
+release state or admission.
 The old `L0Exhaustion` control owner, Julia campaign CLI and fixture CLI are
 retired; historical attempts use their producing Git revision.
 
@@ -56,7 +59,7 @@ The Python owner independently verifies each complete accepted ring and its
 canonical identity. This independent check establishes validity/identity, not
 independent search completeness. See the
 [operating commands](../INSTALL_AND_OPERATE.md) for `run`, candidate-profile
-actions, `replay`, `status`, `build`, `validate` and `canon-*`.
+actions, `replay`, `compare-replay`, `status`, `build`, `validate` and `canon-*`.
 
 Progress is verdict-inert. Partial/incremental kernels expose their existing
 inner counters; reference enumeration currently reports subtree start/return,
@@ -77,6 +80,24 @@ can skip those whole units under the same attempt conditions. No partial
 search stack, verifier state or algebraic computation is saved. A crash can
 leave an immutable complete artifact ahead of its derived index; the index
 can be reconstructed without replacing the artifact.
+
+`plan_id`/`plan_sha256` identify the whole execution-bound document, not a
+runtime-independent mathematical campaign. Stable subtree IDs already bind
+rules, rank, duality and prefix. To compare a completed recorded campaign with
+another runtime or source revision, `compare-replay` reconstructs its full
+partition, checks every non-execution field, and freshly executes every
+subtree. Only source revision/components, runtime and their enclosing plan
+identity may differ. The report distinguishes complete accepted-leaf equality
+from counter equality and includes the new attempt's actual plan. No new
+mathematical-ID service or schema is needed. A different denominator or
+ruleset is refused rather than silently compared as the same workload.
+
+The comparison reads the original attempt without changing any of its files;
+it cannot resume it or replace its proof with the new runtime. Partial input
+or interrupted execution yields no successful comparison. Its diagnostic
+report grants no exhaustion, release, writer or resume authority, even on
+agreement. Ordinary `replay`, conservative recovery and completed-canon reads
+retain their distinct existing contracts.
 
 An operational limit on new subtrees leaves every unvisited unit pending.
 A partial or merely complete index is not exhaustion evidence. A reference

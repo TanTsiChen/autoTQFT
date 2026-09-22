@@ -391,6 +391,30 @@ class StudyHandoffTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             handoff.reopen_comparison(self.root / "comparison")
 
+    def test_primary_proof_subject_binding_is_distinct_from_identity_and_predictions(self):
+        # Transport-only fixtures, not fabricated category/physical evidence.
+        self.quantity_worker()
+        manifest, inputs, _ = read_task(self.root / "quantity-input", role="target_comparison")
+        expected = json.loads(inputs["interpretation.json"])["complete_presentation_reference"]
+        for matches in (True, False):
+            category = json.loads(inputs["category.json"])
+            category["retained_result"] = {"body": {"subject": expected}}
+            category["identity_status"] = "not_computed"
+            category["construction_context"] = {"subject": expected if matches else {**expected, "sha256": "9"*64}}
+            files = {entry["name"]: (entry["kind"], inputs[entry["name"]]) for entry in manifest["files"]}
+            files["category.json"] = ("category", json_text(category).encode())
+            index = json.loads(inputs["handoff.json"])
+            index["category_binding"] = binding(files["category.json"][1])
+            files["handoff.json"] = ("reference", json_text(index).encode())
+            task, run = self.root / ("proof-task-" + str(matches)), self.root / ("proof-run-" + str(matches))
+            freeze_task(task, role="target_comparison", files=files)
+            worker = Worker(run, "target-comparison", comparison_task=task)
+            session = worker.comparison_session
+            key = "inputs/" + session.index["numerical_resources"]["runs/p0001/prefixes.json"]["name"]
+            result = worker.dispatch("target-comparison.compare_quantity", {
+                "quantity": "closed_surface_dimension", "observation": key, "prediction": "inputs/interpretation.json"})
+            self.assertEqual(json.loads(session.resources[result["resource"]])["targets_selected_category"], matches)
+
     def test_equal_coarse_predictions_do_not_distinguish_categories(self):
         worker = self.quantity_worker()
         session = worker.comparison_session
@@ -1179,6 +1203,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         for target, value in (("autotqft.realization.study_handoff.export_category_input", CATEGORY),
                               ("autotqft.realization.category_handoff.inspect_category_run", {
                                   "validations": [{"outcome": "verifier_positive_identity_terminal",
+                                                   "complete_category_input_ready": True,
                                                    "retained_root": "validations/0001"}],
                                   "fixture": "Transport-only category join, not fabricated category evidence."})):
             mocked = patch(target, return_value=deepcopy(value))
@@ -1981,7 +2006,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         with patch("autotqft.realization.research_loop.subprocess.run", return_value=SimpleNamespace(returncode=0)) as executed, \
              patch.object(Path, "is_file", return_value=True), \
              patch("autotqft.realization.research_loop.shutil.which", return_value="available"), \
-             patch("autotqft.realization.lattice_research.execution_capability", return_value={"available": False}):
+             patch("autotqft.backends.confined.execution_capability", return_value={"available": False}):
             ready = research_loop.preflight()
             self.assertEqual(ready["status"], "ready")
             self.assertTrue(ready['checks']['dsh_cli_load'])

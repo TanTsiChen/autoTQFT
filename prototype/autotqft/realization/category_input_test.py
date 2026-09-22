@@ -6,6 +6,7 @@ from autotqft.identity import spine as FUSION
 
 import contextlib
 import copy
+import hashlib
 import io
 from itertools import permutations, product
 import json
@@ -161,6 +162,35 @@ class FusionGroupMapTest(unittest.TestCase):
             empty = category_input.presentation_slice(category, 'R', [data['unit'], data['unit'], label])
             self.assertFalse(empty['admissible'])
             self.assertIsNone(empty['value'])
+
+    def test_complete_matrix_navigation_preserves_indices_zeros_and_unit_blocks(self):
+        # Navigation only: the actual-worker test qualifies the complete proof.
+        path = Path(__file__).resolve().parents[2] / "fixtures/a4_neargroup_classification_certificate.json"
+        spec = json.loads(path.read_text())["classes"][0]["representative_spec"]
+        category = {"complete_presentation": spec, "presentation_summary": {"completeness": "complete_N_F"}}
+        original = exact_json.canonical_bytes(spec)
+        n = {(a, b, c): m for a, b, c, m in spec["N"]}
+        seen = {}
+        for a, b, c, d in product(spec["labels"], repeat=4):
+            view = category_input.presentation_slice(category, "F", [a, b, c, d])
+            left = [[e, i, j] for e in spec["labels"] for i in range(1, n.get((a, b, e), 0)+1)
+                    for j in range(1, n.get((e, c, d), 0)+1)]
+            right = [[f, k, l] for f in spec["labels"] for k in range(1, n.get((b, c, f), 0)+1)
+                     for l in range(1, n.get((a, f, d), 0)+1)]
+            self.assertEqual((view["left_basis"], view["right_basis"]), (left, right))
+            if spec["unit"] in (a, b, c):
+                self.assertEqual(view["matrix"], [[{"rat": [int(i == j), 1]}
+                    for j in range(len(right))] for i in range(len(left))])
+            else:
+                for i, (e, alpha, beta) in enumerate(left):
+                    for j, (f, gamma, delta) in enumerate(right):
+                        key = "|".join((a, b, c, d, e, f, *map(str, (alpha, beta, gamma, delta))))
+                        seen[key] = view["matrix"][i][j]
+        self.assertEqual(seen, spec["F"])
+        self.assertIn({"rat": [0, 1]}, seen.values())
+        for a, b, c, _ in spec["N"]:
+            self.assertIsNone(category_input.presentation_slice(category, "R", [a, b, c])["value"])
+        self.assertEqual(exact_json.canonical_bytes(spec), original)
 
 
 class RepresentationInputTest(unittest.TestCase):
@@ -351,8 +381,14 @@ class CategoryInputTest(unittest.TestCase):
     def test_complete_data_across_constructor_routes(self):
         routes = set()
         for case in self.cases.values():
-            with self.subTest(root=case["root"].name):
+            with self.subTest(root=case["root"].name), patch.object(
+                    finite_symmetry, "_read_regular", wraps=finite_symmetry._read_regular) as reads, patch.object(
+                    category_input, "read_retained_artifacts",
+                    side_effect=AssertionError("export reread its checked construction closure")):
                 exported = category_input.export_category_input(case["root"])
+                paths = [Path(call.args[0]) for call in reads.call_args_list]
+                self.assertEqual(len(paths), len(set(paths)))
+                self.assertEqual(set(paths), set(case["root"].iterdir()))
                 self.assertEqual(exported["complete_presentation"], case["spec"])
                 self.assertEqual(exported["source_parameter"], case["parameter"])
                 self.assertEqual(exported["source_candidate"], case["candidate"])
@@ -379,8 +415,8 @@ class CategoryInputTest(unittest.TestCase):
         session = Session(self.parent / "operator-read", [self.parent])
         for case in self.cases.values():
             with self.subTest(root=case["root"].name), patch.object(
-                    finite_symmetry, "_read_retained_result",
-                    wraps=finite_symmetry._read_retained_result) as read:
+                    finite_symmetry, "_proved_proof",
+                    wraps=finite_symmetry._proved_proof) as read:
                 row = session.row(os.fspath(case["root"]))
                 self.assertEqual(row["kind"], "retained_category")
                 self.assertEqual(row["result_id"], case["result_id"])
@@ -607,9 +643,10 @@ class CategoryInputTest(unittest.TestCase):
         self.assertEqual(structure["data"]["cyclic_orders"], [2, 4])
         self.assertEqual(structure["checks"][0]["checked_products"], 64)
         self.assertTrue(any(x != {"rat": [1, 1]} for x in exported["complete_presentation"]["F"].values()))
-        raw = finite_symmetry.read_retained_artifact(case["root"], stratum)
+        inspected = finite_symmetry.inspect_retained_result(case["root"])
         for mutation in ("wrong-coordinate", "duplicate-label", "wrong-order", "missing", "bool"):
-            body = json.loads(raw)["body"]
+            supplied = copy.deepcopy(inspected)
+            body = supplied["construction_data"]["stratum"]["body"]
             if mutation == "wrong-coordinate":
                 body["label_coordinates"][0]["coordinate"] = [1, 0]
             elif mutation == "duplicate-label":
@@ -623,8 +660,7 @@ class CategoryInputTest(unittest.TestCase):
             # Only the optional group hint is adversarial here. The unchanged
             # category still has its actual complete positive retained proof.
             with self.subTest(mutation=mutation), patch.object(
-                    category_input, "read_retained_artifacts",
-                    return_value=[exact_json.canonical_bytes({"body": body})] * 2):
+                    category_input, "inspect_retained_result", return_value=supplied):
                 changed = category_input.export_category_input(case["root"])
                 self.assertEqual(changed["construction_context"]["structures"], context["structures"][1:])
                 self.assertEqual(changed["complete_presentation"], exported["complete_presentation"])
@@ -706,12 +742,18 @@ class CategoryInputTest(unittest.TestCase):
                 if fail_identity:
                     self.assertEqual((result["outcome"], result["stage_reached"]), ("unresolved", "identity"))
                     self.assertEqual(result["identity"], {"status": "not_computed"})
-                    self.assertIsNone(result["retained_root"])
-                    self.assertFalse((root / "validations" / "0001").exists())
+                    self.assertEqual(result["retained_root"], "validations/0001")
+                    self.assertIn("CompleteScalarIdentityUnavailable", worker.ledger["validations"][0]["reason"])
                 else:
                     self.assertEqual(result["outcome"], "verifier_positive_identity_terminal")
+                worker.checkpoint()  # the actual dispatch loop persists before receiving
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("receiving repeated computation")):
                     exported = category_input.export_category_input(root / result["retained_root"])
-                    self.assertEqual(exported["complete_presentation"], self.cases["strict"]["spec"])
+                    from autotqft.realization.category_handoff import inspect_category_run
+                    received = inspect_category_run(root)
+                self.assertEqual(exported["complete_presentation"], self.cases["strict"]["spec"])
+                self.assertEqual(received["complete_category_input_ordinals"], [1])
+                self.assertEqual(received["positive_validation_ordinals"], [] if fail_identity else [1])
 
     def test_worker_never_adopts_or_overwrites_a_preexisting_whole_proof(self):
         from autotqft.dshworker import Worker
@@ -730,28 +772,31 @@ class CategoryInputTest(unittest.TestCase):
         self.assertIsNone(result["complete_verification_root"])
         self.assertEqual(closed_object.reopen_closed_execution(proof).receipt, original)
 
-    def test_v2_storage_control_discloses_replay_without_fabricating_artifacts(self):
+    def test_retired_v2_storage_never_reconstructs_or_migrates_on_read(self):
         # Same real positive evidence in the historical storage layout. This
         # is a format control, not a newly claimed historical computation.
         root = self.parent / "legacy-layout"
         shutil.copytree(self.cases["strict"]["root"], root)
         result_path = root / finite_symmetry.RESULT_FILE
         result = json.loads(result_path.read_bytes())
-        result["schema"] = finite_symmetry.LEGACY_SCHEMA
-        result["result_id"] = finite_symmetry._content_id(result["body"], result["schema"])
+        result["schema"] = "finite-symmetry-verified-category@v2-candidate"
+        result["result_id"] = finite_symmetry.ID_PREFIX + hashlib.sha256(
+            b"autoTQFT\0finite-symmetry-verified-category@v2\0" +
+            exact_json.canonical_bytes(result["body"])).hexdigest()
         result_path.write_bytes(exact_json.canonical_bytes(result))
         for path in root.glob("*.bin"):
             path.unlink()
         original = {path.name: path.read_bytes() for path in root.iterdir()}
-        with patch.object(finite_symmetry, "_source_replay", wraps=finite_symmetry._source_replay) as replay:
-            exported = category_input.export_category_input(root)
-        self.assertEqual(replay.call_count, 1)
-        self.assertEqual(exported["read_boundary"]["construction"], "historical_constructor_replay")
-        self.assertEqual(exported["construction_context"]["recorded_construction"], {
-            "availability": "not_retained_in_v2", "references": {}, "provenance_only": []})
-        with patch.object(finite_symmetry, "_source_replay", side_effect=AssertionError("legacy replay")):
-            with self.assertRaises(finite_symmetry.FiniteSymmetryVerifiedCategoryRejected):
-                finite_symmetry.read_retained_artifact(root, result["body"]["artifacts"]["complete_presentation"])
+        with patch.object(finite_symmetry, "_resolve", side_effect=AssertionError("constructor replay")), \
+                patch.object(subprocess, "Popen", side_effect=AssertionError("native process")):
+            for read in (finite_symmetry.reopen, finite_symmetry.inspect_retained_result,
+                         category_input.export_category_input,
+                         lambda root: finite_symmetry.read_retained_artifact(
+                             root, result["body"]["artifacts"]["complete_presentation"])):
+                with self.subTest(reader=read), self.assertRaisesRegex(
+                        finite_symmetry.FiniteSymmetryVerifiedCategoryRejected,
+                        "producing Git revision"):
+                    read(root)
         self.assertEqual({path.name: path.read_bytes() for path in root.iterdir()}, original)
 
     def test_explicit_resource_handoff_preserves_original_bytes_and_role_boundary(self):
@@ -769,8 +814,8 @@ class CategoryInputTest(unittest.TestCase):
         brief.write_text("Inspect the supplied mathematical construction; no physical claim is assumed.\n")
         task = self.parent / "construction-task"
         with patch.object(subprocess, "Popen", side_effect=AssertionError("native handoff")), \
-                patch.object(lattice_task, "read_retained_artifacts",
-                             wraps=finite_symmetry.read_retained_artifacts) as read:
+                patch.object(lattice_task, "read_category_artifacts",
+                             wraps=category_input.read_category_artifacts) as read:
             lattice_task.prepare_lattice_task(task, category_root=case["root"], brief=brief)
             self.assertEqual(read.call_count, 1)
             index = json.loads((task / "construction-context.json").read_bytes())
@@ -800,7 +845,7 @@ class CategoryInputTest(unittest.TestCase):
                                 ("collision-task", (("construction-context.json", "reference", b"{}"),))):
             output = self.parent / name
             if name.startswith("missing"):
-                with patch.object(lattice_task, "read_retained_artifacts", side_effect=ValueError("missing bytes")), \
+                with patch.object(lattice_task, "read_category_artifacts", side_effect=ValueError("missing bytes")), \
                         self.assertRaisesRegex(ValueError, "missing bytes"):
                     lattice_task.prepare_lattice_task(output, category_root=case["root"], brief=brief)
             else:

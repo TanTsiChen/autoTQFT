@@ -800,3 +800,58 @@ owned implementation returns to whole-responsibility P1-R contraction and
 outstanding actual receiving, not a new toy family or another small metadata
 repair. The approximately 32-GB time-first mathematical/performance review
 continues on complete paths; these small inputs establish no general cost bound.
+
+## Bounded research results without a category carrier — 2026-09-21
+
+Over `1b5b756d`, the existing method-development statement can declare
+`untrusted-research-report` and omit the category-only `max_rank`. Its same
+confined `construct(parameters)` entrypoint returns one bounded JSON object.
+The existing collector validates finite JSON and privacy, retains only
+`report.json`, and records its size as `research_report`. No candidate, proof,
+identity, category-method qualification or qualified cross-session reuse is
+created. Revision and repeated in-run research use the existing verbs.
+Feedback loads a single explicitly selected report; default feedback exposes
+metadata rather than every body. Unavailable/corrupt data remain diagnostic
+nonresults, and even a report's `claimed_verdict` stays inside an explicitly
+untrusted payload. No new runner, evidence schema, current-code lock, extra
+source checkout or output collector is introduced.
+
+The selected Python calculation counts the full nonunit associator-coordinate
+workload of the rank-11/multiplicity-9 affine fusion tensor. Its result agrees
+with the existing complete matrix-coordinate owner; it is a workload study,
+not category construction or a verifier replacement. Exact data, timings,
+malformed/null/private/non-finite/oversized output, bounded original reads,
+qualification refusal and absence of candidates are exercised. A native
+Nemo polynomial-GCD calculation uses the same report consumer under the
+existing Julia grant. Neither study calls a model or claims new mathematics.
+The yield consumer counts returned analyses separately: no category yield and
+no false failed-execution count. All 24 yield/allocation controls pass. Their
+first invocation as package tests lacked the standalone scripts' import path;
+rerunning their actual entrypoints passes without a source workaround.
+
+The runtime skill is updated in place with both certificate and report
+choices. Its supplied quick validator cannot import PyYAML in the selected
+environments; the existing Ruby YAML parser validates the frontmatter, and
+manual semantic review checks the actual advertised verbs, limits and
+non-authority boundaries. No dependency is installed for this document check.
+All **19 method/confinement/native tests pass in 582.85 s**, peak RSS
+**1,915,043,840 B**, zero swaps, including existing complete matrix proofs,
+selected equivalence, qualification/revocation and fresh-session reuse. The
+source/environment in `WORK/theory-primary-owner.4lMDO0` were reused;
+`research-output-qualification.log` retains the result. The ended compute and
+observer are closed, and temporary method roots self-clean. Final manifest
+description changes do not alter the protocol and receive focused advertisement
+checks: all five pass. The first expanded description exceeded the existing
+manifest length limit; shortening it fixes the refusal without widening that
+limit. The selected remote main remains `909131bb`, already contained.
+No remote publication, formal receiving or model advantage is claimed.
+
+Self-review: this is the planned research-result consumer, not a new research
+framework or physical contraction. It adds 144 executable lines, no files:
+**471 /219,503**. A location-based census counts about **138,700 implementation
+lines before tests**; tests alone cannot explain or solve the P1-R gap.
+This is not a proof that all current source must remain. No long identical
+Python implementation functions were found by a bounded structural scan;
+semantic duplication and obsolete responsibilities still require whole-owner
+review. Keep the approved ceilings and actual downstream receiving open;
+do not delete unique mathematics or independence merely to meet the census.

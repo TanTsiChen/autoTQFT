@@ -2,7 +2,8 @@
 
 The view is provisional consumer input, not a registered TQFT presentation,
 an admission record or a standalone replacement for the retained evidence.
-Only the finite-symmetry reader's complete scalar braided domain is supported.
+Finite-symmetry terminals retain their scoped identity; complete primary
+verification roots supply N/F or N/F/R without inventing identity or provenance.
 """
 
 from __future__ import annotations
@@ -16,29 +17,44 @@ import re
 from autotqft.backends.algebraic_products import ExactProductRequiresNative
 from autotqft.evidence.exact_json import canonical_bytes, loads_exact_json
 from autotqft.evidence.finite_symmetry import (
-    FiniteSymmetryVerifiedCategoryRejected,
     inspect_retained_result,
     read_retained_artifacts,
 )
-from autotqft.identity.spine import fusion_grading, invertible_fusion_group
-from autotqft.search.scalar_subcategory import braiding_transparency
+from autotqft.identity.spine import braiding_transparency, fusion_grading, invertible_fusion_group
 from autotqft.verification.scalar_spec import (
     CompleteScalarSpecRejected,
     check_finite_abelian_fusion_labels,
 )
+from autotqft.verification import closed_object as CLOSED, receipt as RECEIPT
 
 
 def export_category_input(retained_root):
     """Reopen one immutable result and preserve its data, origin and claim scope.
 
     Reopening validates recorded proof and identity joins; this function does
-    not rerun the category verifier or infer physical structures. Historical
-    v2 still performs its original constructor replay. The optional group
+    not rerun the category verifier or infer physical structures. The optional group
     enrichment checks only N against explicitly supplied group coordinates. The
     original retained root remains necessary to reopen the complete evidence.
     No method, family name or selected target determines acceptance here.
     """
-    inspected = inspect_retained_result(retained_root)
+    proof_only = (Path(retained_root) / "RECEIPT.json").exists()
+    if proof_only:
+        execution = CLOSED.reopen_closed_execution(retained_root)
+        receipt = execution.receipt
+        body = receipt["body"]
+        if body["outcome"] != "PROVED":
+            raise ValueError("A category input requires a complete positive proof, not a failed or unresolved execution.")
+        inspected = {
+            "result": receipt, "result_reference": RECEIPT.document_reference(receipt),
+            "complete_presentation_reference": body["subject"],
+            "complete_spec_raw": execution.artifact_bytes(body["subject"]["artifact_id"]),
+            "construction_artifacts": {"availability": "not_recorded_by_complete_verification", "references": {}},
+            "source_candidate_raw": None, "source_parameter_raw": None,
+        }
+        braided = body["proposition_profile"] == "braided-fusion-category-validity@v1"
+    else:
+        inspected = inspect_retained_result(retained_root)
+        braided = inspected["complete_presentation_reference"]["artifact_schema"] == "complete-exact-nfr-presentation@v1"
     spec = loads_exact_json(inspected["complete_spec_raw"].decode("utf-8"))
     subject = inspected["complete_presentation_reference"]
     structures = []
@@ -48,9 +64,7 @@ def export_category_input(retained_root):
     if construction["availability"] == "retained_v3":
         stratum = construction["references"]["stratum"]
         construction_reference = construction["references"]["construction"]
-        stratum_raw, construction_raw = read_retained_artifacts(
-            retained_root, [stratum, construction_reference])
-        body = loads_exact_json(stratum_raw.decode("utf-8"))["body"]
+        body = inspected["construction_data"]["stratum"]["body"]
         # Recorded coordinates are a proposed group map, not proof or a
         # family-name dispatch. The complete N predicate below must pass.
         try:
@@ -65,7 +79,7 @@ def export_category_input(retained_root):
                     sources.append(stratum)
         except (KeyError, TypeError, ValueError):
             pass  # No supported source coordinates; not a category verdict.
-        recorded_body = loads_exact_json(construction_raw.decode("utf-8"))["body"]
+        recorded_body = inspected["construction_data"]["construction"]["body"]
         representation_data = recorded_body.get("representation_data")
         if representation_data is not None:
             if (type(representation_data) is not dict or
@@ -104,38 +118,38 @@ def export_category_input(retained_root):
             "checks": [{"predicate": "complete_N_derived_" + role,
                         "status": "passed", "subject": subject, "scope": data["scope"]}],
         })
-    try:
-        braiding = braiding_transparency(spec, allow_native=False)
-    except ExactProductRequiresNative:
-        pass  # Optional diagnostic uncomputed, not absent braiding or invalid data.
-    else:
-        structures.append({
-            "kind": "scalar_braiding", "role": "double_braiding",
-            "data": braiding, "sources": [subject],
-            "checks": [{"predicate": "complete_N_R_scalar_double_braiding",
-                        "status": "passed", "subject": subject, "scope": braiding["scope"]}],
-        })
-    return {
+    if braided:
+        try:
+            braiding = braiding_transparency(spec, allow_native=False)
+        except ExactProductRequiresNative:
+            pass  # Optional diagnostic uncomputed, not absent braiding or invalid data.
+        else:
+            indexing = "scalar" if spec["indexing"] == "scalar@v1" else "matrix"
+            structures.append({
+                "kind": indexing + "_braiding", "role": "double_braiding",
+                "data": braiding, "sources": [subject],
+                "checks": [{"predicate": "complete_N_R_" + indexing + "_double_braiding",
+                            "status": "passed", "subject": subject, "scope": braiding["scope"]}],
+            })
+    document = {
         "status": "development_category_input_not_a_tqft_target",
         "read_boundary": {
             "reopen": "autotqft.evidence.finite_symmetry.reopen",
             "inspect": "autotqft.evidence.finite_symmetry.inspect_retained_result",
             "scope": "Validated retained proof/identity joins; no new category verification or physical interpretation.",
-            "construction": ("historical_constructor_replay" if
-                             inspected["construction_artifacts"]["availability"] == "not_retained_in_v2"
-                             else "recorded_bytes_only"),
+            "construction": "recorded_bytes_only",
         },
         "retained_result_reference": inspected["result_reference"],
         "retained_result": inspected["result"],
-        "source_candidate": loads_exact_json(
-            inspected["source_candidate_raw"].decode("utf-8")),
-        "source_parameter": loads_exact_json(
-            inspected["source_parameter_raw"].decode("utf-8")),
+        "source_candidate": (None if proof_only else loads_exact_json(
+            inspected["source_candidate_raw"].decode("utf-8"))),
+        "source_parameter": (None if proof_only else loads_exact_json(
+            inspected["source_parameter_raw"].decode("utf-8"))),
         "complete_presentation": spec,
         "construction_context": {
             "subject": subject, "structures": structures, "relations": [],
             "recorded_construction": construction,
-            "scope": "Complete N-derived invertible group, adjoint subcategory and universal grading, conditional on the retained category proof; all-label abelian coordinates where checked. Exact scalar double-braiding diagnostics are included only when all products stay in the qualified rational/48th-root domain without native execution; omission means uncomputed, not trivial or absent braiding. These groups are distinct, not construction-group identifications or physical symmetry actions. No new F/R coherence, ribbon or physical qualification. Recorded references resolve in the retained root, not automatically in a prepared task." + (
+            "scope": "Complete N-derived invertible group, adjoint subcategory and universal grading, conditional on the retained category proof; all-label abelian coordinates where checked. Exact double-braiding diagnostics use scalar rational/48th-root products or complete matrix contractions in the selected rational/small-field domain without native execution; omission means uncomputed, not trivial or absent braiding. These groups are distinct, not construction-group identifications or physical symmetry actions. No new F/R coherence, ribbon or physical qualification. Recorded references resolve in the retained root, not automatically in a prepared task." + (
                 " Separately supplied construction-group/module data carries its original recorded-byte binding, "
                 "not an additional mathematical or physical verification. Underlying module bases are not fusion-space metrics."
                 if representation_data is not None else ""),
@@ -143,7 +157,7 @@ def export_category_input(retained_root):
         "presentation_summary": {
             "schema": spec["schema"],
             "indexing": spec["indexing"],
-            "completeness": "complete_N_F_R",
+            "completeness": "complete_N_F_R" if braided else "complete_N_F",
             "rank": len(spec["labels"]),
             "labels": spec["labels"],
             "unit": spec["unit"],
@@ -171,6 +185,47 @@ def export_category_input(retained_root):
             "predictions": "Physical predictions for quantum dimensions, entropy constants, ground-space counts and modular/response data require the corresponding qualified interpretation.",
         },
     }
+    if proof_only:
+        document["read_boundary"] = {
+            "reopen": "autotqft.verification.closed_object.reopen_closed_execution",
+            "scope": "Complete positive original primary proof, without fresh algebra, identity or physical interpretation.",
+            "construction": "not_recorded_by_complete_verification",
+        }
+        document["identity_status"] = "not_computed"
+        document["construction_context"]["scope"] = (
+            "Complete N-derived groups and grading, conditional on the original full proof. "
+            "Optional complete double-braiding diagnostics use the selected local exact arithmetic; "
+            "omission means uncomputed, not trivial or absent braiding. "
+            "No construction provenance, metric, categorical action, identity or physical symmetry is inferred.")
+    elif inspected["result"]["body"]["braided_category_identity"] is None:
+        document["identity_status"] = "not_computed"
+    if spec["indexing"] == "multiplicity@v2":
+        document["presentation_conventions"].update(
+            F="Keys a|b|c|d|e|f|alpha|beta|gamma|delta; source-row (e,alpha,beta), target-column (f,gamma,delta), with bounds N_ab^e,N_ec^d,N_bc^f,N_af^d. All entries including zeros preserve the recorded gauge.",
+            R="Keys a|b|c|alpha|beta; source-row alpha<=N_ab^c and target-column beta<=N_ba^c, in the same gauge.",
+            unit_normalization="Missing unit coordinates are Kronecker identity blocks, not all-ones matrices; recorded coordinates are unchanged.")
+    if not braided:
+        document["presentation_conventions"]["R"] = "No braiding is supplied or proved; absence is not nonexistence."
+        document["physical_interpretation"]["scope"] = (
+            "Complete fusion N/F is a construction input, not a braided target or an identification of its center. "
+            "Unitary/pivotal structure and a relation to any physical target require separate qualification.")
+    return document
+
+
+def read_category_artifacts(retained_root, references):
+    """Read advertised members of either existing archive, without new algebra."""
+    if not (Path(retained_root) / "RECEIPT.json").exists():
+        return read_retained_artifacts(retained_root, references)
+    execution = CLOSED.reopen_closed_execution(retained_root)
+    known = RECEIPT.artifact_references(execution.receipt)
+    root = RECEIPT.document_reference(execution.receipt)
+    known[root["artifact_id"]] = root
+    rows = []
+    for reference in references:
+        if known.get(reference["artifact_id"]) != reference:
+            raise ValueError("Requested category member differs from the original proof closure.")
+        rows.append(execution.artifact_bytes(reference["artifact_id"]))
+    return rows
 
 
 def check_category_input(original, current):
@@ -220,16 +275,16 @@ def check_category_input(original, current):
 
 
 def presentation_slice(category, kind, labels):
-    """Navigate the public complete scalar presentation without decoding roots.
+    """Navigate complete scalar/matrix data without decoding roots or regauging.
 
     Multiplicity-one vertices may have several intermediate channels. Preserve
     those ordered bases and every matrix entry. This view does not reverify
     coherence, choose a gauge, identify categories or derive physical data.
     """
     spec = category["complete_presentation"]
-    if (spec.get("schema") != "spec@v3" or spec.get("indexing") != "scalar@v1"
-            or spec.get("multiplicity_free") is not True):
-        raise ValueError("This view requires the public complete multiplicity-free scalar presentation.")
+    if (spec.get("schema") != "spec@v3" or
+            spec.get("indexing") not in {"scalar@v1", "multiplicity@v2"}):
+        raise ValueError("This view requires a public complete exact spec@v3 presentation.")
     lengths = {"fusion": 2, "F": 4, "R": 3}
     if kind not in lengths or len(labels) != lengths[kind] or any(a not in spec["labels"] for a in labels):
         raise ValueError("Select existing labels: fusion(a,b), F(a,b,c,d) or R(a,b,c).")
@@ -243,16 +298,54 @@ def presentation_slice(category, kind, labels):
     if kind == "R":
         a, b, c = labels
         allowed = bool(multiplicities.get((a, b, c), 0))
+        if category.get("presentation_summary", {}).get("completeness") == "complete_N_F":
+            return {**result, "availability": "not_supplied_in_fusion_profile",
+                    "admissible": allowed, "value": None}
+        if spec["indexing"] == "multiplicity@v2":
+            source = list(range(1, multiplicities.get((a, b, c), 0) + 1))
+            target = list(range(1, multiplicities.get((b, a, c), 0) + 1))
+            return {**result, "admissible": bool(source and target),
+                    "source_basis": source, "target_basis": target,
+                    "axes": "Rows alpha in Hom(a*b,c); columns beta in Hom(b*a,c), in the recorded basis-expansion convention.",
+                    "matrix": [[deepcopy(spec["R"].get("|".join((*labels, str(i), str(j))),
+                        {"rat": [int(i == j), 1]})) if spec["unit"] in (a, b) else
+                        deepcopy(spec["R"]["|".join((*labels, str(i), str(j)))])
+                        for j in target] for i in source]}
         return {**result, "admissible": allowed,
                 "value": (deepcopy({"rat": [1, 1]} if spec["unit"] in (a, b) else spec["R"]["|".join(labels)])
                           if allowed else None)}
     a, b, c, d = labels
-    left = [e for e in spec["labels"] if multiplicities.get((a, b, e), 0) and multiplicities.get((e, c, d), 0)]
-    right = [f for f in spec["labels"] if multiplicities.get((b, c, f), 0) and multiplicities.get((a, f, d), 0)]
-    return {**result, "left_channels": left, "right_channels": right,
+    scalar = spec["indexing"] == "scalar@v1"
+    left = [[e, alpha, beta] for e in spec["labels"]
+            for alpha in range(1, multiplicities.get((a, b, e), 0) + 1)
+            for beta in range(1, multiplicities.get((e, c, d), 0) + 1)]
+    right = [[f, gamma, delta] for f in spec["labels"]
+             for gamma in range(1, multiplicities.get((b, c, f), 0) + 1)
+             for delta in range(1, multiplicities.get((a, f, d), 0) + 1)]
+    matrix = []
+    for e, alpha, beta in left:
+        row = []
+        for f, gamma, delta in right:
+            key = "|".join((a, b, c, d, e, f, *(() if scalar else map(str, (alpha, beta, gamma, delta)))))
+            if key in spec["F"]:
+                value = spec["F"][key]
+            elif spec["unit"] in (a, b, c):
+                # Identity of the surviving fusion basis, not of object
+                # labels and not an all-ones multiplicity block.
+                i, j = ((beta, gamma) if a == spec["unit"] else
+                        (beta, delta) if b == spec["unit"] else (alpha, delta))
+                value = {"rat": [int(i == j), 1]}
+            else:
+                raise ValueError("Missing nonunit coordinate in complete input.")
+            row.append(deepcopy(value))
+        matrix.append(row)
+    if not scalar:
+        return {**result, "left_basis": left, "right_basis": right,
+                "axes": "Rows (e,alpha,beta) in (a*b->e,e*c->d); columns (f,gamma,delta) in (b*c->f,a*f->d), one-based multiplicity indices.",
+                "matrix": matrix}
+    return {**result, "left_channels": [e for e, _, _ in left], "right_channels": [f for f, _, _ in right],
             "axes": "Rows e label (a*b->e,e*c->d); columns f label (b*c->f,a*f->d). Entries are the stored F[a|b|c|d|e|f].",
-            "matrix": [[deepcopy({"rat": [1, 1]} if spec["unit"] in (a, b, c) else
-                                   spec["F"]["|".join((a, b, c, d, e, f))]) for f in right] for e in left]}
+            "matrix": matrix}
 
 
 def render_category_input(document):
@@ -275,17 +368,19 @@ def render_category_input(document):
                 "Check scope: " + quote(structure["checks"][0]["scope"]) + ".",
             ])
         context_lines.extend(["Scope: " + quote(context["scope"]), ""])
+    identity = result["body"].get("braided_category_identity")
+    source = document.get("source_candidate")
     return "\n".join([
         "# Category input for realization proposals", "",
         "Status: development input; physical TQFT interpretation is not assessed.", "",
-        f"Result: {quote(result['result_id'])}",
+        f"Result: {quote(document['retained_result_reference']['artifact_id'])}",
         f"Retained format: {quote(result['schema'])}",
-        f"Category identity: {quote(result['body']['braided_category_identity']['id'])}",
+        f"Category identity: {quote(identity['id'] if identity else 'not_computed')}",
         f"Rank: {summary['rank']}; unit: {quote(summary['unit'])}.",
         f"Labels in presentation order: {quote(summary['labels'])}.",
         f"Stored coordinates: N={counts['N']}, F={counts['F']}, R={counts['R']}.",
-        f"Constructor route: {quote(result['body']['constructor_route'])}.",
-        f"Proposal origin: {quote(document['source_candidate']['body']['origin'])}.", "",
+        f"Constructor route: {quote(result['body'].get('constructor_route'))}.",
+        f"Proposal origin: {quote(source['body']['origin'] if source else None)}.", "",
         "The complete input below preserves all exact coefficients, parameters,",
         "origin and recorded evidence references. Keep the original retained root",
         "for proof reopening; this view is not a portable evidence archive.", "",
@@ -313,7 +408,7 @@ def main(argv=None):
         else:
             with args.output.open("x", encoding="utf-8") as stream:
                 stream.write(text)
-    except (FiniteSymmetryVerifiedCategoryRejected, OSError) as exc:
+    except (ValueError, OSError) as exc:
         parser.exit(2, f"Category input export failed: {exc}\n")
 
 

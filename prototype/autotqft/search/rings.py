@@ -1133,7 +1133,7 @@ def _implementation_sources():
              "prototype/autotqft/identity/spine.py", "prototype/autotqft/verification/based_ring.py",
              *("prototype/jl/src/" + name + ".jl" for name in (
                  "CanonicalIdentity", "Enumerate", "Verify", "RingSearch",
-                 "L0PartialCanonicalPruningCandidate", "L0IncrementalAssociativityCandidate")),
+                 "PrunedRingSearch")),
              "prototype/jl/Project.toml", "prototype/jl/Manifest.toml"]
     return [{"path": name, "sha256": _sha256(Path(_ROOT, name).read_bytes())} for name in names]
 
@@ -1366,18 +1366,60 @@ def _run_campaign(native, plan, root, maximum=0):
     return index
 
 
-def _replay_campaign(native, plan, root):
-    root = _prepare_plan(native, plan, root)
+def _replay_campaign(native, plan, root, *, comparison_snapshot=None):
+    """Strict attempt replay, or a fresh read-only cross-attempt comparison.
+
+    Comparison reconstructs the complete mathematical partition in the new
+    runtime and visits every subtree. It cannot resume the prior attempt,
+    replace its receipt or grant a release/exhaustion claim for the new one.
+    """
+    comparison = None
+    if comparison_snapshot is None:
+        root = _prepare_plan(native, plan, root)
+    else:
+        comparison, shape = _plan(native, plan["rank"], plan["requested_prefix_depth"],
+                                  comparison_snapshot, _profile(plan))
+        # Validate the original envelope against its own bytes, not today's
+        # code/runtime. Only these execution fields may differ; every other
+        # field, including the complete layout/prefix cover, must reconstruct.
+        body = {key: value for key, value in plan.items() if key not in {"plan_id", "plan_sha256"}}
+        digest = _sha256(CI.canonical_bytes(body))
+        if (set(plan) != set(comparison) or plan["plan_sha256"] != digest or
+                plan["plan_id"] != _PROFILES[_profile(plan)][5] + "P-sha256-" + digest):
+            raise ValueError("recorded L0 attempt identity is inconsistent")
+        execution_fields = {"code_snapshot", "implementation_sources", "runtime_profile", "plan_id", "plan_sha256"}
+        if CI.canonical_bytes({k: v for k, v in plan.items() if k not in execution_fields}) != CI.canonical_bytes(
+                {k: v for k, v in comparison.items() if k not in execution_fields}):
+            raise ValueError("fresh L0 attempt has a different mathematical workload")
+        root = _external(root, shape["depots"])
     current, artifacts = _status(plan, root)
     if current["pending_subtrees"]:
         raise ValueError("L0 subtree cover is incomplete")
     rows = _rows(plan)
+    differences, fresh_leaves = [], []
     for ordinal, result in native.subtrees(rows, len(rows), "REPLAY"):
-        if CI.canonical_bytes(_artifact(plan, rows[ordinal - 1], result)) != CI.canonical_bytes(artifacts[ordinal]):
+        row = rows[ordinal - 1]
+        if comparison is not None:
+            fresh = _check_artifact(comparison, row, _artifact(comparison, row, result))
+            fresh_leaves.extend(fresh["accepted_leaves"])
+            equal = {key: CI.canonical_bytes(fresh[key]) == CI.canonical_bytes(artifacts[ordinal][key])
+                     for key in ("counters", "accepted_leaves")}
+            if not all(equal.values()):
+                differences.append({"subtree_id": row["subtree_id"], **equal})
+        elif CI.canonical_bytes(_artifact(plan, row, result)) != CI.canonical_bytes(artifacts[ordinal]):
             raise ValueError("fresh L0 subtree replay differs from persisted evidence")
     leaves = sorted([leaf for artifact in artifacts.values() for leaf in artifact["accepted_leaves"]], key=_leaf_sort_key)
     if len({_leaf_sort_key(leaf) for leaf in leaves}) != len(leaves):
         raise ValueError("L0 accepted ring appears in multiple subtrees")
+    if comparison is not None:
+        if len({_leaf_sort_key(leaf) for leaf in fresh_leaves}) != len(fresh_leaves):
+            raise ValueError("fresh L0 accepted ring appears in multiple subtrees")
+        return {"scope": "fresh-complete-L0-cross-attempt-comparison",
+                "prior_plan_id": plan["plan_id"], "current_attempt": comparison,
+                "subtrees_compared": len(rows), "accepted_ring_count": len(fresh_leaves),
+                "accepted_leaves_equal": all(row["accepted_leaves"] for row in differences),
+                "counters_equal": all(row["counters"] for row in differences),
+                "differing_subtrees": differences, "authorities": copy.deepcopy(_AUTHORITIES)}
     profile = _profile(plan)
     checks = {name: True for name in (
         "deterministic_plan_rebuilt", "prefix_cover_exact", "all_subtrees_completed",
@@ -1427,6 +1469,10 @@ def main(arguments=None):
     replay = commands.add_parser("replay")
     replay.add_argument("root")
     replay.add_argument("output", nargs="?")
+    comparison = commands.add_parser("compare-replay",
+        help="freshly compare a complete recorded workload under the current attempt; read-only, no resume or release")
+    comparison.add_argument("root")
+    comparison.add_argument("--code-snapshot", required=True)
     status = commands.add_parser("status")
     status.add_argument("root")
     build = commands.add_parser("build")
@@ -1443,7 +1489,7 @@ def main(arguments=None):
     promote_parser.add_argument("evidence_root")
     commands.add_parser("canon-validate")
     args = parser.parse_args(arguments)
-    if args.action in ("run", "run-partial-v2", "run-incremental-v3", "replay", "status"):
+    if args.action in ("run", "run-partial-v2", "run-incremental-v3", "replay", "status", "compare-replay"):
         _require_source_blind_environment()
         if args.action.startswith("run"):
             _clean_snapshot(args.code_snapshot)
@@ -1453,11 +1499,14 @@ def main(arguments=None):
                 summary = _run_campaign(native, plan, args.root, args.operational_max_new_subtrees)
         else:
             plan = _document(Path(args.root) / "plan.json")
-            _clean_snapshot(plan["code_snapshot"])
+            _clean_snapshot(args.code_snapshot if args.action == "compare-replay" else plan["code_snapshot"])
             with _NativeSearch() as native:
                 if args.action == "status":
                     root = _prepare_plan(native, plan, args.root)
                     summary, _artifacts = _status(plan, root)
+                elif args.action == "compare-replay":
+                    summary = _replay_campaign(native, plan, args.root,
+                                               comparison_snapshot=args.code_snapshot)
                 else:
                     result = _replay_campaign(native, plan, args.root)
                     # The root was already checked against all actual native depots.

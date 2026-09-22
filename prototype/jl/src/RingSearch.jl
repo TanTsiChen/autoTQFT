@@ -1,7 +1,8 @@
 """Exact based-ring partition/subtree worker; Python owns campaigns and files.
 
-All three existing enumeration algorithms remain unmodified. One process reuses
-its prepared layout mathematics across the selected complete subtrees. The
+Reference enumeration and both pruned associativity strategies remain distinct.
+The pruned strategies share one recursion, leaf and progress owner. One process
+reuses its prepared layout mathematics across selected complete subtrees. The
 line protocol is private transport, not a completeness certificate or resume
 format. Every proposed leaf also passes the ordinary native based-ring check;
 the Python consumer independently checks its full ring and canonical identity.
@@ -11,8 +12,7 @@ module RingSearch
 include(joinpath(@__DIR__, "CanonicalIdentity.jl"))
 include(joinpath(@__DIR__, "Enumerate.jl"))
 include(joinpath(@__DIR__, "Verify.jl"))
-include(joinpath(@__DIR__, "L0PartialCanonicalPruningCandidate.jl"))
-include(joinpath(@__DIR__, "L0IncrementalAssociativityCandidate.jl"))
+include(joinpath(@__DIR__, "PrunedRingSearch.jl"))
 using .CanonicalIdentity: canonical_json, loads_exact_json
 import JSON, SHA
 
@@ -54,8 +54,8 @@ function partition(rank, depth, profile)
     layouts, prepared = Any[], Any[]
     for dual in Enumerate.duality_layouts(rank)
         reference = Enumerate.layout_partition(rank, dual; prefix_depth=depth)
-        layout = profile == last(PROFILES) ?
-            L0IncrementalAssociativityCandidate.build_incremental_layout_plan(
+        layout = profile != first(PROFILES) ?
+            PrunedRingSearch.prepare_layout(
                 rank, dual; prefix_depth=depth) : nothing
         if layout !== nothing
             layout.prefixes == reference.prefixes &&
@@ -93,12 +93,9 @@ function subtree(rank, layout, prefix, profile, prepared, progress)
                   associativity_prunes=result.prunes, canonical_prunes=0,
                   leaves=result.leaves, accepts=result.accepts))
         result
-    elseif profile == last(PROFILES)
-        L0IncrementalAssociativityCandidate.enumerate_incremental_subtree(
-            prepared, prefix; progress_callback=progress)
     else
-        L0PartialCanonicalPruningCandidate.enumerate_candidate_subtree(
-            rank, dual, prefix; prefix_depth=depth, progress_callback=progress)
+        PrunedRingSearch.enumerate_subtree(prepared, prefix;
+            incremental=profile == last(PROFILES), progress_callback=progress)
     end
     state = profile == first(PROFILES) ? observed : observed.state
     leaves = [leaf(rank,d,n,a) for (d,n,a) in state.rings]

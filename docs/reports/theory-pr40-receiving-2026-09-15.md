@@ -412,3 +412,102 @@ responsibility review, preserving full predicates, independent assurance and
 typed failures; do not open a microbenchmark campaign. The receiving proves
 combined-source compatibility, not a new category, fresh scientific E2E or
 full-chain-owner acceptance of the five pending theory interface scopes.
+
+## PR #58 shared-baseline receiving — 2026-09-21
+
+This unit receives published main `84d22b4a` over theory `ca27d9eb`.
+The incoming numerical measurement, job lifecycle and experiment-interface
+changes retain their original owners. Both the category method execution-grant
+control and the new inline/job historical-state controls survive the DSH merge.
+No theory completion, verifier, identity, evidence or native mathematical source
+changes in this receiving unit. Full-chain's `ec24a464` records its own PR #58
+acceptance, expressly not acceptance of the newer theory matrix/method delivery.
+
+An initial reconciliation used the published ledger as its prefix. The commit
+hook correctly rejected that approach because it reordered this branch's
+committed records; no commit or hook bypass occurred. The corrected receiving
+preserves all 3,014 local events byte-for-byte and uses the existing writer to
+append 29 new published events plus 56 historical creation-metadata notes.
+Those notes preserve the complete original metadata for tasks whose earlier
+merge-created receipts already have the same titles and dependencies; they do
+not create duplicate tasks or new work orders. Both parent histories remain
+reachable. The combined 3,099 events, followed by this unit's receiving note,
+describe 264 tasks, 32 open. Every prior local task state survives, ten published
+tasks are received, and the only difference from published task states is the
+already qualified local AUD-2 completion.
+
+Qualification reuses existing Python/Julia/Node environments and one frozen
+combined source under `WORK/theory-pr58-receiving.leiVEl`, with independent
+outputs, one tmux computation and one filtered passive observer. No model,
+category census or external database recovery is launched.
+
+| Combined-source check | Result |
+| --- | --- |
+| Numerical jobs/program, study/partial-study and real category-handoff consumers | 258 tests pass in 118.769 s; complete command 119.31 s, peak RSS 385,925,120 bytes, zero swaps. |
+| TypeScript and actual DSH selector | Build passes; 73 tests pass and one optional PDF control skips across seven files. Complete selector 68.46 s, peak RSS 1,184,907,264 bytes, zero swaps. |
+| Ordinary G0/G1 | Passes in 1,136.84 s, peak RSS 2,747,514,880 bytes, zero swaps. The full 19-test method group passes in 594.082 s, followed by the complete native scientific kernel. |
+
+The initial 243-test selection fails with 20 failures and 22 errors, all from
+an obsolete mocked category inspection. The consumer now uses a checked
+complete-category readiness field rather than assuming an identity outcome is
+proof of readiness. The fixture omitted that field. Correcting the fixture
+restores the full Python suite without weakening production acceptance; real
+positive, unsupported/unresolved, changed-evidence and immutable-read controls
+are included. The first DSH selector then exposes two copies of the same stale
+fixture in its continuation script; both are corrected. Its failed run records
+72 passes, one failure and one skip, 60.62 s, RSS 1,183,072,256 bytes, zero swaps.
+Only the affected DSH stage and the not-yet-run ordinary gate are restarted.
+The passed Python stage is reused because its source is unchanged.
+
+All 853 tracked code, test, contract and runtime-skill files equal the frozen
+qualified source. Current documentation is reviewed separately: 270 local file
+links and scoped privacy checks pass. The compute process and its sole passive
+observer are terminal and closed. Local merge `4448e337` preserves both source
+parents. All 853 qualified tracked files match the committed main bytes; no
+process has the frozen checkout as its working directory and no worker still
+consumes it. Its 109 MiB expanded source and generated build files are removed.
+The necessary failed/passing logs and small drivers remain in the 4.9 MiB work
+directory. Shared environments, dependency-link targets and original scientific
+data are unchanged.
+
+### Scientific-focus and whole-repository review
+
+The combined census is **471 executable files /220,808 lines**: 177 live-core
+/75,186, 293 claim-scoped /145,505 and one historical /117. This integration
+adds 1,483 lines at the same file count; it is not P1-R contraction. The gap to
+the approved physical target remains **171 files /100,808 lines**.
+
+| Physical region, including its controls | Files | Lines |
+| --- | ---: | ---: |
+| Theory stage package outside realization | 122 | 55,091 |
+| Native mathematical owners | 38 | 39,088 |
+| Native controls and drivers | 72 | 24,360 |
+| Flat scientific/reference controls and owners | 93 | 35,254 |
+| Full-chain/numerical realization consumers | 96 | 54,942 |
+| DSH integration | 21 | 4,363 |
+| Repository operations | 29 | 7,710 |
+
+This is the existing lifecycle census, not a new counting rule or deletion
+list. Filename-classified tests account for 175 files /81,944 lines; the
+remaining source alone is 138,864 lines. Deleting those tests would still miss
+the target and remove scientific evidence. Nor can the whole flat corpus
+be presumed dead: it contains source-native interpretation and independent
+mathematics. These counts do not prove irreducibility or justify relaxing the
+target. They require a credible cross-owner responsibility-replacement plan;
+the pending explicit target-review question is not approval to change it.
+
+Review of the retained task scopes also finds that `T-DSH-P3` is not closed:
+gauging/orbifold still return `unsupported`, and extension implements only its
+declared pointed stratum. Complete generated-method intake and existing double
+outputs do not prove these missing operation-specific constructions or their
+lineage. The roadmap now names this residual explicitly. Current science and
+physical contraction remain joint requirements; another exposed model study,
+small wrapper cut or idle census would not resolve these gaps.
+
+The current status page had also accumulated a second experiment chronology
+and still called selected native execution and substantive matrix method
+research unimplemented. Its theory code-state section is contracted from
+365 to 67 lines, keeping current facts and links to the original reports;
+the stale capability statements and constructor menu are corrected in place.
+This is documentation maintenance, not an executable reduction. Full-chain's
+separate research and numerical status sections remain untouched.

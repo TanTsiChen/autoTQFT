@@ -175,6 +175,15 @@ source-level proposition, convention/entity review, independent exact
 evidence and human review where selected. Record-level disposition is a
 separate claim; a complete proof about one field cannot decide a whole record.
 
+The fixed seven-page GHY support-capture protocol and legacy WZW fixture
+writer are retired. Their original query, semantic declarations, source
+observations and numerical fixtures are not rewritten. Historical operation
+uses producing revision `22dac31a`; current listing/universe and exact
+comparison consumers do not depend on those producers. In particular, the
+old twist/quantum-dimension fingerprint match is not exact category identity
+or admission evidence. A new source-level question must select its actual
+input and comparison, not silently enrich an older observation.
+
 ## Platform limits
 
 Hermetic source tests and blind production can run without external data.

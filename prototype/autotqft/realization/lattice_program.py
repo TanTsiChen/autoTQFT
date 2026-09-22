@@ -16,6 +16,7 @@ import time
 
 import jsonschema
 
+from autotqft.backends import confined
 from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
 from autotqft.lattice.render import render
@@ -185,7 +186,7 @@ def describe(params, session):
                          "run confined Python proposal diagnostics"] +
                         (["search and fetch public arXiv sources"]
                          if session.research_policy["literature_access"] == "enabled" else []),
-        "diagnostic_execution": lattice_research.execution_capability(),
+        "diagnostic_execution": confined.execution_capability(),
         "limits": ["No arbitrary filesystem or network access; retrieval is arXiv-only",
                    "Research policy controls new retrieval, not supplied sources or pretrained knowledge",
                    "No numerical planning, solver or phase/admission verdict",
@@ -442,7 +443,7 @@ def calculate(params, session):
     outputs = params.get("outputs", [])
     for name in outputs:
         artifact_name(name)
-    result, files = lattice_research.isolated_python(code, supplied, outputs, seconds=params.get("seconds", 30))
+    result, files = confined.isolated_python(code, supplied, outputs, seconds=params.get("seconds", 30))
     result.update(code_binding=binding(code), input_bindings=refs)
     return session.record_research("proposal_calculation", result, files)
 
@@ -464,7 +465,7 @@ def algebra_request(params, session, operation):
             "    result = {'status':'unsupported_or_invalid','reason':str(exc)}\n"
             "result['phase_assessment'] = 'not_assessed'\n"
             "Path(os.environ['RESEARCH_OUTPUT'], 'result.json').write_text(json.dumps(result, sort_keys=True, indent=1)+'\\n')\n").encode()
-    result, files = lattice_research.isolated_python(code, {
+    result, files = confined.isolated_python(code, {
         "problem.json": raw, "algebra.py": package_files("autotqft.backends").joinpath("operator_algebra.py").read_bytes(),
         "scalars.py": package_files("autotqft.lattice").joinpath("expressions.py").read_bytes()}, ["result.json"],
         seconds=params.get("seconds", 30))

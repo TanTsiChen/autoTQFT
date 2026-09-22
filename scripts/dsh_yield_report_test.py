@@ -100,6 +100,13 @@ class DshYieldReportTest(unittest.TestCase):
                 (run / "worker").mkdir(parents=True)
                 (run / module.MANIFEST).write_text(json.dumps(_manifest(program, model, effort, validations, candidates, cpu)), encoding="utf-8")
                 ledger = {"validations": [{"outcome": positive, "identity": {"id": i}} for i in ids]}
+                if name == "a":
+                    ledger["fusion_comparisons"] = [
+                        {"outcome":"EQUIVALENT", "cpu_seconds":1.0, "native_cpu_seconds":4.0},
+                        {"outcome":"DISTINCT", "cpu_seconds":2.0, "native_cpu_seconds":8.0},
+                        {"outcome":"unresolved", "cpu_seconds":3.0, "native_cpu_seconds":12.0}]
+                if name == "b":
+                    ledger["matrix_comparisons"] = []
                 (run / "worker" / "ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
             (runs / "not-a-run").mkdir()
             (runs / "not-a-run" / module.MANIFEST).write_text("{not json", encoding="utf-8")
@@ -119,6 +126,9 @@ class DshYieldReportTest(unittest.TestCase):
         self.assertEqual(fs["verifier_cpu_per_terminal_positive"], 31.5)
         self.assertEqual(fs["validation_cpu_seconds"], 66.0)
         self.assertEqual(fs["validation_cpu_per_terminal_positive"], 33.0)
+        self.assertEqual(fs["matrix_comparisons"], 3)
+        self.assertEqual(fs["matrix_comparison_cpu_seconds"], 30.0)
+        self.assertEqual(fs["matrix_comparison_outcomes"], {"EQUIVALENT":1,"DISTINCT":1,"unresolved":1})
         self.assertEqual(fs["reasoning_effort"], "high")
         other = by_key[("finite-symmetry", "other")]
         self.assertEqual(other["terminal_positive"], 0)
@@ -196,6 +206,17 @@ class DshYieldReportTest(unittest.TestCase):
                     self.assertEqual((row["experiments"], row["candidates"], row["failed_executions"]), (3, 2, 1))
                     self.assertEqual((row["validation_cpu_seconds"], row["verifier_cpu_seconds"]), (2.5, 0.5))
                     self.assertEqual((run / "worker" / "ledger.json").read_bytes(), raw)
+            for status in ("unsupported", "unresolved"):
+                ledger["validations"][0] = dict(original, outcome=status, stage="identity",
+                                                verification_proved=True, verification_outcome="PROVED")
+                raw = json.dumps(ledger).encode()
+                (run / "worker" / "ledger.json").write_bytes(raw)
+                checked = module.method_report([run / module.MANIFEST])
+                row = next(r for r in checked if r["ruleset"] == "dsh-generated-method@v1:m@v1")
+                self.assertEqual((row["complete_verified_identity_unresolved"], row["terminal_positive"],
+                                  row["distinct_identities"], row["counterexamples"]), (1, 0, 0, 0))
+                self.assertEqual(sum(row[c] for c in module.OUTCOME_COLUMNS), row["candidates"])
+                self.assertEqual((run / "worker" / "ledger.json").read_bytes(), raw)
             ledger["validations"][0] = original
             # A missing or invalid parent/child/diagnostic measurement must
             # not give a method an apparently free validation or diagnosis.
@@ -215,6 +236,15 @@ class DshYieldReportTest(unittest.TestCase):
                         self.assertIsNone(row["diagnostic_cpu_seconds" if field == "diagnostic_cpu_seconds" else "validation_cpu_seconds"])
                         if field == "verifier_cpu_seconds":
                             self.assertIsNone(row["verifier_cpu_seconds"])
+            ledger["method_development"]["experiments"].append({"name":"m", "version":2,
+                "classification":"research_report", "reuse_of":None, "candidate_record_id":None})
+            raw = json.dumps(ledger).encode()
+            (run / "worker" / "ledger.json").write_bytes(raw)
+            analysed = next(r for r in module.method_report([run / module.MANIFEST])
+                            if r["ruleset"] == "dsh-generated-method@v1:m@v2")
+            self.assertEqual((analysed["experiments"], analysed["research_reports"],
+                              analysed["failed_executions"], analysed["candidates"]), (3,1,1,1))
+            self.assertEqual((run / "worker" / "ledger.json").read_bytes(), raw)
         by_ruleset = {(r["ruleset"], r["version_id"][-8:]): r for r in rows}
         self.assertEqual(set(by_ruleset), {("dsh-generated-method@v1:m@v1", "a" * 8), ("dsh-generated-method@v1:m@v2", "b" * 8),
                                            ("dsh-reused-generated-method@v1:m@v2", "b" * 8), ("dsh-reused-generated-method@v1:m@v2", "e" * 8)})
@@ -242,7 +272,7 @@ class DshYieldReportTest(unittest.TestCase):
         self.assertEqual((reused["terminal_positive"], reused["distinct_identities"], reused["runs"]), (1, 1, 1))
         self.assertEqual(reused["version_id"], v2["version_id"])
         table = module.render_methods(rows)
-        self.assertIn("| dsh-generated-method@v1:m@v1 | aaaaaaaa | 1 | 3 | 1 | 2 | 0 | 1 | 1 |", table)
+        self.assertIn("| dsh-generated-method@v1:m@v1 | aaaaaaaa | 1 | 3 | 1 | 0 | 2 | 0 | 0 | 1 | 1 |", table)
         # A second run with a different implementation under the same name and number stays a separate row.
         with tempfile.TemporaryDirectory() as root:
             for run_name, version_id in (("one", "c" * 64), ("two", "d" * 64)):

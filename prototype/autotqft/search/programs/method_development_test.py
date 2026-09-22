@@ -24,6 +24,7 @@ themselves run only on the real backend.
 from __future__ import annotations
 
 import io
+import copy
 import json
 import os
 from pathlib import Path
@@ -35,9 +36,17 @@ import unittest
 from unittest.mock import patch
 
 from autotqft import dshworker as WORKER
+from autotqft.completion import representations as REPRESENTATIONS
+from autotqft.evidence import exact_json as CI
 from autotqft.evidence import finite_symmetry as BRIDGE
-from autotqft.realization import lattice_research as CONFINED
+from autotqft.identity import presentation_pair as PAIR
+from autotqft.backends import confined as CONFINED
+from autotqft.realization import category_input, category_handoff, lattice_task, operator_program
+from autotqft.search import candidate as CANDIDATE
+from autotqft.search.programs import validate as VALIDATE
 from autotqft.search.programs.method_development import verbs as VERBS
+from autotqft.verification import closed_object as CLOSED
+from autotqft.verification import receipt as RECEIPT
 
 PROGRAM = "method-development"
 CONFINED_AVAILABLE = CONFINED.execution_capability()["available"]
@@ -162,7 +171,7 @@ def construct(parameters):
 '''
 
 
-def _unconfined_python_for_tests(code, inputs, outputs, *, seconds=30):
+def _unconfined_python_for_tests(code, inputs, outputs, *, seconds=30, **_grants):
     """Test double of the confined backend: the same driver contract, no confinement.
 
     Used only where macOS Seatbelt is unavailable so the loop logic is covered;
@@ -248,6 +257,38 @@ def _statement_with_schema(schema):
 
 
 class MethodDevelopmentAdvertisementTest(unittest.TestCase):
+    def test_execution_grant_is_launch_owned_frozen_and_not_shared_default(self):
+        grant = {'backends': ['python', 'julia'], 'seconds': 90,
+                 'memory_bytes': 3*1024**3, 'output_bytes': 6*1024**2}
+        with tempfile.TemporaryDirectory() as root:
+            with patch.dict(os.environ, {'AUTOTQFT_METHOD_EXECUTION': json.dumps(grant)}):
+                worker = WORKER.Worker(root, PROGRAM)
+                response = _call(worker, 'describe', {})
+                self.assertEqual(response['execution_grant'], grant)
+                self.assertEqual(response['limits']['max_seconds_per_execution'], 90)
+            # Later environment edits are not a tool-level grant increase.
+            with patch.dict(os.environ, {'AUTOTQFT_METHOD_EXECUTION': 'invalid later edit'}):
+                self.assertEqual(_call(worker, 'describe', {})['execution_grant'], grant)
+            self.assertEqual(CONFINED.execution_capability()['max_seconds'], 60)
+            self.assertEqual(CONFINED.execution_capability()['polled_resident_bytes'], 2*1024**3)
+            _propose(worker, SOURCE_OK)
+            _refused(self, worker, 'run_method', {'name':'cyclic-pointed', 'slots':1,
+                'parameters':[{'n':2}], 'seconds':91}, 'invalid_request')
+            _refused(self, worker, 'run_method', {'name':'cyclic-pointed', 'slots':1,
+                'parameters':[{'n':2}], 'memory_bytes': 16*1024**3}, 'invalid_request')
+            raw = b' '*(2*1024**2) + b'{}'
+            self.assertIsNotNone(VERBS._decode_output(raw)[1])
+            self.assertEqual(VERBS._decode_output(raw, grant['output_bytes']), ({}, None))
+        for grant in ({}, {'backends':['julia'], 'seconds':True, 'memory_bytes':1, 'output_bytes':1},
+                      {'backends':['shell'], 'seconds':1, 'memory_bytes':1, 'output_bytes':1}):
+            with patch.dict(os.environ, {'AUTOTQFT_METHOD_EXECUTION': json.dumps(grant)}):
+                _refused(self, WORKER.Worker('', PROGRAM), 'describe', {}, 'invalid_request')
+        with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, {}, clear=True):
+            worker = WORKER.Worker(root, PROGRAM)
+            _refused(self, worker, 'propose_method', {'name':'native', 'statement':STATEMENT,
+                'julia_source':'construct(p) = p', 'rationale':'Not granted.'}, 'invalid_request')
+            self.assertEqual(worker.ledger['method_development']['methods'], [])
+
     def test_program_is_advertised_served_in_free_exploration_and_refuses_without_run_root(self):
         with tempfile.TemporaryDirectory() as root:
             replies = _serve(root, PROGRAM, [
@@ -260,15 +301,17 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             program = replies[1]["result"]["programs"][0]
             self.assertEqual(program["name"], PROGRAM)
             self.assertEqual([v["name"] for v in program["verbs"]],
-                             ["describe", "propose_method", "revise_method", "run_method", "validate", "feedback",
+                             ["describe", "propose_method", "revise_method", "run_method", "validate", "compare_matrix", "feedback",
                               "qualify_method", "conclude_method", "list_methods", "apply_method"])
             roles = {v["name"]: v["role"] for v in program["verbs"]}
             self.assertEqual(roles["run_method"], "propose")
             self.assertEqual(roles["apply_method"], "propose")
             self.assertEqual(roles["validate"], "validate")
+            self.assertEqual(roles["compare_matrix"], "validate")
             described = replies[2]["result"]
             self.assertIn("pentagon", described["conventions"])
             self.assertIn("hexagons", described["conventions"])
+            self.assertIn("splitting_basis", described["conventions"])
             self.assertIn("presentation(labels, unit, fusion, F, R", described["conventions"]["source_contract"])
             self.assertEqual(described["limits"]["max_versions_per_method"], VERBS.MAX_VERSIONS_DEFAULT)
             self.assertEqual(described["limits"]["max_experiments_per_version"], VERBS.MAX_EXPERIMENTS_PER_VERSION)
@@ -287,6 +330,10 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             _refused(self, worker, "propose_method", {"name": "finite-symmetry", "statement": STATEMENT, "python_source": SOURCE_OK, "rationale": "r"}, "invalid_request")
             bad_statement = dict(STATEMENT, output_profile="matrix-N/F")
             _refused(self, worker, "propose_method", {"name": "m", "statement": bad_statement, "python_source": SOURCE_OK, "rationale": "r"}, "invalid_request")
+            for bad in ({k: v for k, v in STATEMENT.items() if k != "max_rank"},
+                        dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)):
+                self.assertIn("max_rank", _refused(self, worker, "propose_method", {
+                    "name": "report", "statement": bad, "python_source": SOURCE_OK, "rationale": "r"}, "invalid_request"))
             # The input schema is a bounded subset: no references, no regular
             # expressions, no composition, an object root, bounded depth.
             for schema, fragment in (
@@ -335,6 +382,9 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
                    "verification_outcome": "INPUT_INVALID",
                    "reason": "FiniteSymmetryVerificationRejected: (receipt outcome INPUT_INVALID)"}
         terminal = {"outcome": "verifier_positive_identity_terminal", "stage": "retention"}
+        complete = {"outcome": "unsupported", "stage": "identity", "verification_proved": True,
+                    "verification_outcome": "PROVED", "verification_receipt_id": "original-receipt",
+                    "complete_verification_root": "verification/0001"}
         self.assertEqual(VERBS.candidate_outcome([])[0], "not_validated")
         self.assertEqual(VERBS.candidate_outcome([disproved])[0], "mathematical_counterexample")
         for field in ("verification_outcome", "verification_receipt_id", "complete_verification_root"):
@@ -349,16 +399,35 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
         self.assertEqual(VERBS.candidate_outcome([{"outcome": "unresolved"}, terminal])[0], "terminal_complete_verified_identity")
         self.assertEqual(VERBS.candidate_outcome([terminal, integrity])[0], "contract_rejection")
         self.assertEqual(VERBS.candidate_outcome([integrity, terminal])[0], "contract_rejection")
+        self.assertEqual(VERBS.candidate_outcome([complete])[0], "complete_verified_identity_unresolved")
+        self.assertEqual(VERBS.candidate_outcome([complete, terminal])[0], "terminal_complete_verified_identity")
+        self.assertEqual(VERBS.candidate_outcome([complete, disproved])[0], "mathematical_counterexample")
+        self.assertEqual(VERBS.candidate_outcome([integrity, complete])[0], "contract_rejection")
+        for field in ("verification_proved", "verification_outcome", "verification_receipt_id", "complete_verification_root"):
+            incomplete = dict(complete)
+            incomplete.pop(field)
+            self.assertEqual(VERBS.candidate_outcome([incomplete])[0], "unsupported")
         nested = b"[" * 100000 + b"]" * 100000
         self.assertEqual(VERBS._decode_output(nested)[1][0], "invalid_output")
         self.assertIn("deeply", VERBS._decode_output(nested)[1][1])
         self.assertEqual(VERBS._decode_output(b"null")[1][1][:24], "the method returned null")
         self.assertEqual(VERBS._decode_output(b'{"a": 1, "a": 2}')[1][0], "invalid_output")
+        bounded = {"labels": ["1"], "F": {}, "R": {}}
+        self.assertIn("polynomial literal", VERBS._literal_bounds(bounded,
+            {"fusion_basis": {"injections": [{"coeffs": [1] * (VERBS.MAX_LITERAL_DEGREE + 2)}]}}))
+        self.assertIn("rational literal", VERBS._literal_bounds(bounded,
+            {"fusion_basis": {"injections": [{"rat": [1 << (VERBS.MAX_LITERAL_BITS + 1), 1]}]}}))
         self.assertEqual(VERBS.candidate_outcome([{"outcome": "unsupported"}])[0], "unsupported")
         self.assertEqual(VERBS.candidate_outcome([{"outcome": "unresolved"}])[0], "unresolved")
         rule = VERBS._rule([{"reference": "v0001/0001", "classification": "candidate_written", "candidate_record_id": "c", "input": {}}],
-                           {"c": [integrity]}, {}, lambda *a: None)
+                           {"c": [integrity]}, lambda *a: None)
         self.assertTrue(any("contract rejection" in b for b in rule[2]))
+        with patch.object(BRIDGE, "inspect_retained_result", side_effect=ValueError("missing original proof")) as reopen:
+            qualified, _, blockers = VERBS._rule(
+                [{"reference": "v0001/0001", "classification": "candidate_written", "candidate_record_id": "c", "input": {}}],
+                {"c": [complete]}, reopen)
+        self.assertEqual(qualified, [])
+        self.assertTrue(blockers)
 
 
     def test_backend_failure_reason_reaches_feedback_without_a_candidate(self):
@@ -373,7 +442,8 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             ({"status": "execution_failed", "exit_code": 1},
              b"KeyError: test failure", "implementation_failure", "KeyError"),
             ({"status": "unavailable", "reason": "no backend at " +
-              os.path.expanduser("~") + "/test-backend"},
+              os.path.expanduser("~") + "/test-backend", "diagnostics": [
+                  {"detail": os.path.expanduser("~") + "/test-project", "count": 2}, None]},
              b"", "execution_unavailable", "no backend at ~/test-backend"),
         )
         with tempfile.TemporaryDirectory() as root:
@@ -381,6 +451,7 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             _propose(worker, SOURCE_OK)
             for result, stderr, classification, diagnostic in cases:
                 with self.subTest(status=result["status"], diagnostic=diagnostic):
+                    original = copy.deepcopy(result)
                     # Even an output file cannot turn a failed execution into a candidate.
                     files = {"stderr.txt": stderr, "output-spec.json": b"{}"}
                     with patch.object(CONFINED, "isolated_python", return_value=(result, files)) as execute:
@@ -397,11 +468,40 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
                     self.assertEqual(retained["reason"], row["reason"])
                     feedback = _call(worker, "feedback", {"name": "cyclic-pointed"})
                     self.assertEqual(feedback["experiments"][-1]["reason"], row["reason"])
+                    self.assertEqual(result, original)  # no mutation of the backend's result
+                    for view in (run, retained, feedback, worker.ledger):
+                        self.assertNotIn(os.path.expanduser("~"), json.dumps(view))
+                    self.assertNotIn(os.path.expanduser("~"),
+                                     (Path(root)/"worker"/"ledger.json").read_text())
+                    self.assertEqual(retained["execution"], row["execution"])
+                    self.assertEqual(feedback["experiments"][-1]["execution"], row["execution"])
                     self.assertEqual(run["slots_charged"], 1)
                     self.assertEqual(run["candidates"], [])
             self.assertEqual(worker.ledger["candidates"], [])
             self.assertEqual(worker.ledger["validations"], [])
             _refused(self, worker, "qualify_method", {"name": "cyclic-pointed"}, "invalid_request")
+
+    @unittest.skipUnless(sys.platform == "darwin" and Path("/usr/bin/sandbox-exec").is_file(),
+                         "Real confined Julia startup control requires macOS Seatbelt.")
+    def test_missing_julia_diagnostic_is_scrubbed_before_retention(self):
+        grant = {"backends":["julia"], "seconds":2, "memory_bytes":2*1024**3, "output_bytes":1024**2}
+        with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, {
+                "AUTOTQFT_METHOD_EXECUTION": json.dumps(grant),
+                "JULIA_BIN": os.path.expanduser("~") + "/autotqft-test-missing-julia",
+                "JULIA_VERIFY_PROJECT": str(Path(root)/"unused-project")}):
+            worker = WORKER.Worker(root, PROGRAM)
+            _call(worker, "propose_method", {"name":"probe", "statement":STATEMENT,
+                "julia_source":"construct(p) = Dict()", "rationale":"Unavailable runtime diagnostic control."})
+            run = _call(worker, "run_method", {"name":"probe", "slots":1, "parameters":[{"n":2}]})
+            row = run["experiments"][0]
+            self.assertEqual(row["classification"], "execution_unavailable")
+            self.assertIn("~/autotqft-test-missing-julia", row["execution"]["reason"])
+            for view in (run, _call(worker, "feedback", {"name":"probe"}), worker.ledger):
+                self.assertNotIn(os.path.expanduser("~"), json.dumps(view))
+            for path in (Path(root)/row["path"]/"result.json", Path(root)/"worker"/"ledger.json"):
+                self.assertNotIn(os.path.expanduser("~"), path.read_text())
+            self.assertEqual(run["candidates"], [])
+            self.assertEqual(worker.ledger["validations"], [])
 
 
 class MethodDevelopmentLoopTest(unittest.TestCase):
@@ -418,6 +518,541 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
     def tearDownClass(cls):
         if cls._double is not None:
             cls._double.stop()
+
+    def test_bounded_research_report_without_category_carrier(self):
+        """A real high-multiplicity cost calculation returns analysis, not a proof."""
+        from autotqft.verification.coordinates import F
+        n = 10  # Rep(Aff1(F11)): ten invertibles and one dimension-ten object.
+        labels = [str(a) for a in range(n)] + ["X"]
+        fusion = [[str(a), str(b), str((a+b) % n), 1] for a in range(n) for b in range(n)]
+        fusion += [[str(a), "X", "X", 1] for a in range(n)] + [["X", str(a), "X", 1] for a in range(n)]
+        fusion += [["X", "X", str(a), 1] for a in range(n)] + [["X", "X", "X", n-1]]
+        inputs = {"labels": labels, "N": fusion, "unit": "0"}
+        statement = dict(STATEMENT, subject="Count the full associator workload of one supplied fusion tensor",
+                         assumptions=["The supplied fusion tensor is the selected input, not a proved category."],
+                         theorem_dependencies=[], output_profile=VERBS.REPORT_PROFILE,
+                         input_domain={"description": "one fusion tensor", "parameter_schema": {"type": "object"}},
+                         intended_benefit="Inspect multiplicity costs before choosing a completion or proof method.")
+        statement.pop("max_rank")
+        source = '''from itertools import product
+import time
+def construct(p):
+    started = time.perf_counter()
+    labels, unit = p['labels'], p['unit']
+    N = {(a,b,c): m for a,b,c,m in p['N']}
+    entries, mismatches = 0, 0
+    for a,b,c,d in product(labels, repeat=4):
+        left = sum(N.get((a,b,e),0)*N.get((e,c,d),0) for e in labels)
+        right = sum(N.get((b,c,f),0)*N.get((a,f,d),0) for f in labels)
+        mismatches += (left != right)
+        if unit not in (a,b,c): entries += left*right
+    return {'rank':len(labels), 'multiplicity':max(N.values()), 'F_coordinates':entries,
+            'dimension_mismatches':mismatches, 'seconds':time.perf_counter()-started,
+            'claimed_verdict':'PROVED'}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = WORKER.Worker(tmp, PROGRAM)
+            _propose(worker, source, name="workload", statement=statement)
+            with patch.object(BRIDGE, "run_real", side_effect=AssertionError("a report must not enter category validation")):
+                run = _call(worker, "run_method", {"name": "workload", "slots": 1, "parameters": [inputs]})
+                row, = run["experiments"]
+                self.assertEqual((row["classification"], run["candidates"], run["slots_charged"]), ("research_report", [], 1))
+                self.assertNotIn("report", row)
+                self.assertFalse((Path(tmp) / row["path"] / "spec.json").exists())
+                feedback = _call(worker, "feedback", {"name": "workload"})
+                self.assertEqual(feedback["counts"], {"research_report": 1})
+                self.assertNotIn("report", feedback["experiments"][0])
+                request = {"name": "workload", "report_reference": row["reference"]}
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("a report read must not run a process")):
+                    report = _call(worker, "feedback", request)["experiments"][0]["report"]
+                self.assertEqual((report["status"], report["untrusted"]), ("available", True))
+                data = report["data"]
+                self.assertEqual((data["rank"], data["multiplicity"], data["dimension_mismatches"]), (11, 9, 0))
+                coordinates = F._coordinate_universe(({"basis_labels": labels}, {(a,b,c):m for a,b,c,m in fusion}))
+                self.assertEqual(data["F_coordinates"], sum("0" not in key[:3] for key in coordinates))
+                self.assertGreater(data["seconds"], 0)
+                self.assertEqual(data["claimed_verdict"], "PROVED")  # Still untrusted; no promoted field.
+                self.assertEqual(worker.ledger["validations"], [])
+                self.assertIn("no candidate", _refused(self, worker, "qualify_method", {"name": "workload"}, "invalid_request"))
+                _refused(self, worker, "feedback", dict(request, report_reference="v0001/0099"), "invalid_request")
+                path = Path(tmp) / row["path"] / "report.json"
+                original = path.read_bytes()
+                for bad in (b'{"number": NaN}', b'{"same":1,"same":2}', b'x'*(len(original)+1),
+                            json.dumps({"path": os.path.expanduser("~")}).encode()):
+                    path.write_bytes(bad)
+                    self.assertEqual(_call(worker, "feedback", request)["experiments"][0]["report"]["status"], "unavailable")
+                path.write_bytes(original)
+                # Failed/oversized analysis is an execution or intake nonresult,
+                # never a mathematical counterexample or a hidden candidate.
+                for name, result in (("null-report", "None"), ("nan-report", "{'x': float('nan')}"),
+                                     ("private-report", "{'x': p['path']}")):
+                    _propose(worker, "def construct(p):\n    return " + result, name=name, statement=statement)
+                    attempt = _call(worker, "run_method", {"name": name, "slots": 1,
+                        "parameters": [{"path": os.path.expanduser("~")} ]})
+                    self.assertEqual(attempt["experiments"][0]["classification"], "invalid_output")
+                    self.assertEqual(attempt["candidates"], [])
+                _propose(worker, "def construct(p):\n    return {'padding':'x'*2000}", name="oversized-report", statement=statement)
+                grant = dict(VERBS._grant(worker), output_bytes=128)
+                with patch.object(VERBS, "_grant", return_value=grant):
+                    attempt = _call(worker, "run_method", {"name": "oversized-report", "slots": 1, "parameters": [{}]})
+                self.assertIn(attempt["experiments"][0]["classification"], ("resource_stop", "unsupported_output"))
+                self.assertEqual(attempt["candidates"], [])
+                self.assertEqual(worker.ledger["candidates"], [])
+
+    @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
+                         "exact native verifier is required; no scientific verdict")
+    def test_complete_matrix_worker_proofs_and_negative_feedback(self):
+        """Known full m=2 controls exercise execution, intake, proof and feedback.
+
+        A scripted method returns fixed known data, not a model discovery.
+        This replaces the lower-level duplicate matrix bridge vertical.
+        """
+        fixture = Path(__file__).resolve().parents[3] / "fixtures" / "a4_neargroup_classification_certificate.json"
+        nf = CI.loads_exact_json(fixture.read_text())["classes"][0]["representative_spec"]
+        nfr = REPRESENTATIONS.alternating_four()
+        split_spec, construction = REPRESENTATIONS.quantum_double(
+            ["0:1", "0:1p", "0:1pp", "0:3"], group="A4", with_construction_data=True)
+        splitting_basis = {"simple_modules": [{"label":r["label"], "vector_space_dimension":r["vector_space_dimension"]}
+                                               for r in construction["simple_modules"]],
+                           "fusion_basis": construction["fusion_basis"]}
+        broken_nf, broken_nfr = CI.copy_exact(nf), CI.copy_exact(nfr)
+        broken_nf["F"] = {key: {"rat": [0, 1]} for key in nf["F"]}
+        broken_nfr["R"] = {key: {"rat": [0, 1]} for key in nfr["R"]}
+        for name, constructor, spec, verdict in (
+                ("fusion", VERBS.FUSION, nf, "PROVED"),
+                ("braided", VERBS.BRAIDED, nfr, "PROVED"),
+                ("zero-associator", VERBS.FUSION, broken_nf, "DISPROVED"),
+                ("zero-braiding", VERBS.BRAIDED, broken_nfr, "DISPROVED"),
+                ("splitting", VERBS.BRAIDED, split_spec, "PROVED"),
+                ("false-splitting", VERBS.BRAIDED, split_spec, "PROVED")):
+            with self.subTest(profile=name), tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as consumer:
+                self.assertGreater(max(row[3] for row in spec["N"]), 1)
+                worker = WORKER.Worker(tmp, PROGRAM)
+                statement = dict(STATEMENT, output_profile=constructor.PRESENTATION_PROFILE,
+                                 subject="Known complete matrix data with a controlled zero-coordinate fault",
+                                 assumptions=["Use the complete stored exact presentation and its gauge."],
+                                 theorem_dependencies=[], intended_benefit="Qualify the complete matrix method consumer.")
+                field = "R" if constructor.braided else "F"
+                source = ("def construct(parameters):\n    spec = " + repr(spec) +
+                          "\n    if parameters.get('k') == -1:\n        spec['%s'] = {key: {'rat': [0, 1]} for key in spec['%s']}"
+                          "\n    return spec" % (field, field))
+                if "splitting" in name:
+                    proposed_basis = splitting_basis if name == "splitting" else {}
+                    source = source.replace("    return spec", "    return {'spec': spec, 'splitting_basis': " + repr(proposed_basis) + "}")
+                _propose(worker, source,
+                         name=name, statement=statement)
+                run, validations = _run_and_validate(worker, name, [{"n": 2}])
+                self.assertEqual(run["experiments"][0]["classification"], "candidate_written")
+                validation, = validations
+                self.assertEqual(validation["verification_outcome"], verdict)
+                self.assertEqual(validation["verification_proved"], verdict == "PROVED")
+                self.assertEqual(validation["outcome"],
+                                 "unresolved" if verdict == "PROVED" else "verifier_rejection")
+                self.assertEqual(validation["stage_reached"], "identity" if verdict == "PROVED" else "verification")
+                self.assertEqual(validation["retained_root"], "validations/0001" if verdict == "PROVED" else None)
+                self.assertEqual(validation["identity"]["status"], "not_computed")
+                self.assertEqual((Path(tmp) / "validations" / "0001").exists(), verdict == "PROVED")
+                proof_root = Path(tmp) / validation["complete_verification_root"]
+                with patch("subprocess.Popen", side_effect=AssertionError("reopening must not recompute")):
+                    execution = CLOSED.reopen_closed_execution(proof_root)
+                    feedback = _call(worker, "feedback", {"name": name})
+                body = execution.receipt["body"]
+                self.assertEqual(body["outcome"], verdict)
+                self.assertEqual(body["proposition_profile"],
+                                 "braided-fusion-category-validity@v1" if constructor.braided else "fusion-category-validity@v1")
+                self.assertEqual(execution.artifact_bytes(body["subject"]["artifact_id"]), CI.canonical_bytes(spec))
+                if "splitting" in name:
+                    kernel = RECEIPT.recorded_kernel(execution.receipt, execution.artifact_bytes, schema=CLOSED.KERNEL_SCHEMA)
+                    self.assertEqual("complete splitting basis" in kernel["fusion"]["detail"], name == "splitting")
+                    basis_ref, = [ref for ref in RECEIPT.artifact_references(execution.receipt).values()
+                                  if ref["artifact_schema"] == CLOSED.SPLITTING_BASIS_SCHEMA]
+                    self.assertEqual(execution.artifact_bytes(basis_ref["artifact_id"]), CI.canonical_bytes(proposed_basis))
+                    for other_basis in (None, {"changed": True}):
+                        with self.assertRaisesRegex(ValueError, "different splitting-basis"):
+                            BRIDGE._proved_proof(body["subject"], CI.canonical_bytes(execution.receipt),
+                                CI.canonical_bytes(kernel), categorical_profile="braided_fusion_category",
+                                scalar_only=False, splitting_basis=other_basis)
+                row, = feedback["experiments"]
+                self.assertEqual(row["validation"]["verification_outcome"], verdict)
+                if verdict == "DISPROVED":
+                    self.assertEqual(row["outcome_class"], "mathematical_counterexample")
+                    self.assertEqual(row["diagnosis"]["status"], "diagnosed")
+                    with self.assertRaisesRegex(ValueError, "positive proof"):
+                        category_input.export_category_input(proof_root)
+                    self.assertEqual(category_handoff.inspect_category_run(tmp)["complete_category_input_ordinals"], [])
+                    _refused(self, worker, "qualify_method", {"name": name}, "invalid_request")
+                else:
+                    self.assertEqual(row["outcome_class"], "complete_verified_identity_unresolved")
+                    if constructor.braided:
+                        with patch.object(PAIR, "execute_exact_matrix_presentation_pair", side_effect=AssertionError("braided input reached fusion comparison")):
+                            pair = _call(worker, "compare_matrix", {
+                                "candidate_record_ids": [run["candidates"][0]["candidate_record_id"]]*2,
+                                "categorical_profile":"fusion_category", "seconds":10})
+                        self.assertEqual((pair["outcome"], pair["stage"]), ("unresolved", "parents"))
+                    # One actual proof serves execution, public receiving and
+                    # lattice navigation; no second matrix verification fixture.
+                    original = {p.name: p.read_bytes() for p in proof_root.iterdir() if p.is_file()}
+                    brief, task = Path(consumer) / "brief.md", Path(consumer) / "task"
+                    brief.write_text("Inspect this complete fusion input; no physical target is assumed.")
+                    with patch.object(subprocess, "Popen", side_effect=AssertionError("receiving must not reconstruct or verify")):
+                        bare_proof = category_input.export_category_input(proof_root)
+                        self.assertIsNone(bare_proof["source_candidate"])
+                        category_root = Path(tmp) / validation["retained_root"]
+                        exported = category_input.export_category_input(category_root)
+                        self.assertEqual(exported["complete_presentation"], spec)
+                        self.assertEqual(exported["source_candidate"]["candidate_record_id"], validation["candidate_record_id"])
+                        self.assertEqual(exported["identity_status"], "not_computed")
+                        from autotqft.search.programs import retained as RETAINED
+                        pooled, = RETAINED.retained_roots(worker, result_ids={validation["retained_root_reference"]})
+                        self.assertEqual(pooled["categorical_profile"], body["proposition_profile"])
+                        self.assertFalse(pooled["complete_proof_only"])
+                        self.assertIsNone(pooled["identity_id"])
+                        self.assertIn('"not_computed"', category_input.render_category_input(exported))
+                        selected, root = category_handoff.select_category(category_run=tmp, validation=1)
+                        self.assertEqual(root, category_root)
+                        self.assertEqual(selected["positive_validation_ordinals"], [])
+                        self.assertEqual(selected["complete_category_input_ordinals"], [1])
+                        self.assertEqual(category_handoff.select_category(category_root=proof_root)[0]["identity"], None)
+                        inventory, = operator_program.scan([proof_root.parent])
+                        self.assertTrue(inventory["readable"])
+                        self.assertEqual(inventory["disposition"], "COMPLETE_VERIFIED_IDENTITY_UNRESOLVED")
+                        self.assertIsNone(inventory["identity"])
+                        self.assertEqual(operator_program.transitions_for(inventory)[1]["transition"], "lattice_task")
+                        unavailable = category_handoff.prepare_category_run_task(task, run_root=tmp, validation=1, brief=brief)
+                        self.assertEqual(unavailable["status"], "interpretation_unavailable")
+                        ready = category_handoff.prepare_category_run_task(
+                            task, run_root=tmp, validation=1, brief=brief, allow_uninterpreted=True)
+                        self.assertTrue(ready["task_created"])
+                        _, files, _ = lattice_task.read_task(task)
+                        self.assertEqual(json.loads(files["category.json"]), exported)
+                        self.assertEqual(json.loads(files["interpretation.json"])["status"], "unsupported")
+                        self.assertEqual(json.loads(files["retained-verification_receipt.json"]), execution.receipt)
+                        subject = exported["construction_context"]["subject"]
+                        self.assertEqual(category_input.read_category_artifacts(proof_root, [subject, subject]),
+                                         [CI.canonical_bytes(spec)] * 2)
+                        with self.assertRaises(ValueError):
+                            category_input.read_category_artifacts(proof_root, [dict(subject, byte_count=1)])
+                        receiver = WORKER.Worker(Path(consumer) / "receiver", "lattice-proposal", task)
+                        a, b, c, multiplicity = next(row for row in spec["N"] if row[3] > 1)
+                        query = {"kind": "F", "labels": [spec["unit"], a, b, c]}
+                        block = receiver.dispatch("lattice-proposal.category_data", query)
+                        self.assertEqual(block["matrix"], [[{"rat": [int(i == j), 1]}
+                            for j in range(multiplicity)] for i in range(multiplicity)])
+                        braid = receiver.dispatch("lattice-proposal.category_data", {"kind": "R", "labels": [a, b, c]})
+                        if constructor.braided:
+                            self.assertEqual(braid["matrix"], [[spec["R"]["|".join((a, b, c, str(i), str(j))) ]
+                                for j in braid["target_basis"]] for i in braid["source_basis"]])
+                        else:
+                            self.assertEqual(braid["availability"], "not_supplied_in_fusion_profile")
+                            self.assertIsNone(braid["value"])
+                    self.assertEqual({p.name: p.read_bytes() for p in proof_root.iterdir() if p.is_file()}, original)
+                    # Operational status and a different proved subject cannot
+                    # replace the exact candidate-to-proof join.
+                    ledger = worker.ledger["validations"][0]
+                    receipt_id = ledger["verification_receipt_id"]
+                    ledger["verification_receipt_id"] = "different-proof"
+                    worker.checkpoint()
+                    with self.assertRaisesRegex(ValueError, "receipt"):
+                        category_handoff.inspect_category_run(tmp)
+                    _refused(self, worker, "qualify_method", {"name": name}, "invalid_request")
+                    ledger["verification_receipt_id"] = receipt_id
+                    worker.checkpoint()
+                    proposed = worker.ledger["candidates"][0]
+                    candidate_path = Path(tmp) / proposed["artifact"]
+                    candidate_raw = candidate_path.read_bytes()
+                    candidate = json.loads(candidate_raw)
+                    payload = candidate["body"]["payload"]
+                    parameter_path = Path(tmp) / "candidates" / payload["file"]
+                    parameter_raw, record_id = parameter_path.read_bytes(), proposed["candidate_record_id"]
+                    for change in ("spec", "profile"):
+                        altered = json.loads(parameter_raw)
+                        if change == "spec":
+                            altered["body"]["spec"]["cat"] += "-other-presentation"
+                        else:
+                            altered["body"]["requested_output"] = "wrong-profile"
+                        parameter_path.write_bytes(CI.canonical_bytes(altered))
+                        origin = candidate["body"]["origin"]
+                        changed = CANDIDATE.build_parameter_candidate(
+                            parameter_path.parent, parameter_path.name, payload["payload_schema"],
+                            origin["coordinate_lane"], origin["producer_kind"], origin["producer_ruleset"])
+                        candidate_path.write_bytes(CI.canonical_bytes(changed))
+                        ledger["candidate_record_id"] = proposed["candidate_record_id"] = changed["candidate_record_id"]
+                        worker.checkpoint()
+                        with self.assertRaisesRegex(ValueError, "do not match"):
+                            category_handoff.inspect_category_run(tmp)
+                    parameter_path.write_bytes(parameter_raw)
+                    candidate_path.write_bytes(candidate_raw)
+                    ledger["candidate_record_id"] = proposed["candidate_record_id"] = record_id
+                    worker.checkpoint()
+                    experiment = worker.ledger["method_development"]["experiments"][0]
+                    method = json.loads(parameter_raw)["body"]["method"]
+                    for changed_record, changed_method, profile in (
+                            (experiment, method, VERBS.FUSION if constructor.braided else VERBS.BRAIDED),
+                            (dict(experiment, input={"n": 3}), method, constructor),
+                            (experiment, dict(method, version_id="another-version"), constructor)):
+                        with self.assertRaisesRegex(ValueError, "version, input or output profile"):
+                            VERBS._reopen_bound(Path(tmp), changed_record, ledger, changed_method, profile)
+                    with patch.object(subprocess, "Popen", side_effect=AssertionError("qualification must only read evidence")), \
+                            patch.object(BRIDGE, "inspect_retained_result", wraps=BRIDGE.inspect_retained_result) as reopen:
+                        qualified = _call(worker, "qualify_method", {"name": name})
+                    self.assertEqual(reopen.call_count, 1)
+                    self.assertEqual(qualified["scope"], "experimental")
+                    self.assertEqual(qualified["qualified_inputs"][0]["result_id"], validation["retained_root_reference"])
+                    self.assertIsNone(qualified["qualified_inputs"][0]["identity_id"])
+                    self.assertEqual(qualified["limitations"][0]["class"], "complete_verified_identity_unresolved")
+                    # A later, explicitly authorized session reuses the frozen
+                    # method, not the old verdict; this fixed output is no new
+                    # category claim even though its method input is fresh.
+                    reuser = WORKER.Worker(Path(consumer) / "matrix-reuse", PROGRAM)
+                    self.assertEqual(_call(reuser, "list_methods", {})["qualified_methods"], [])
+                    with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": tmp}), \
+                            patch.object(VERBS, "_program_text", side_effect=AssertionError("reuse consulted the current driver")):
+                        listed, = _call(reuser, "list_methods", {})["qualified_methods"]
+                        self.assertTrue(listed["available"])
+                        request = {"method_root": Path(tmp).name, "name": name, "version": 1, "slots": 1}
+                        _refused(self, reuser, "apply_method", dict(request, parameters=[{"n": 2}]), "invalid_request")
+                        applied = _call(reuser, "apply_method", dict(request, parameters=[{"n": 3}]))
+                        self.assertEqual(applied["fresh_inputs"], 1)
+                        reused = _call(reuser, "validate", {"candidate_record_id": applied["candidates"][0]["candidate_record_id"]})
+                        self.assertEqual(reused["verification_outcome"], "PROVED")
+                        self.assertEqual(reused["outcome"], "unresolved")
+                        self.assertEqual(reused["retained_root"], "validations/0001")
+                        self.assertEqual(_call(reuser, "feedback", {
+                            "name": name, "version": 1, "method_root": Path(tmp).name})["counts"],
+                            {"complete_verified_identity_unresolved": 1})
+                        self.assertEqual(category_handoff.inspect_category_run(reuser.run_root)["complete_category_input_ordinals"], [1])
+                        # The same exact version later produces a genuine
+                        # counterexample. Availability is withdrawn; the prior
+                        # complete proof remains immutable and readable.
+                        _, rejected = _run_and_validate(worker, name, [{"n": 3, "k": -1}])
+                        self.assertEqual(rejected[0]["verification_outcome"], "DISPROVED")
+                        self.assertEqual(len(rejected[0]["revoked_qualifications"]), 1)
+                        self.assertFalse(_call(reuser, "list_methods", {})["qualified_methods"][0]["available"])
+                        _refused(self, reuser, "apply_method", dict(request, parameters=[{"n": 2, "k": 1}]), "invalid_request")
+                    self.assertEqual({p.name: p.read_bytes() for p in proof_root.iterdir() if p.is_file()}, original)
+
+    @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
+                         "exact native C7 and verifier are required; no scientific verdict")
+    def test_selected_matrix_comparison(self):
+        for braided in (False, True):
+            with self.subTest(braided=braided):
+                self._selected_matrix_comparison(braided)
+
+    def _selected_matrix_comparison(self, braided):
+        """Actual method outputs -> full proofs -> scoped C7/replay -> feedback.
+
+        The second A4 presentation changes its two-dimensional fusion basis,
+        not just a label. The rank-two control is genuinely fusion-distinct.
+        These known data test the consumer, not a model discovery or census.
+        """
+        base = REPRESENTATIONS.alternating_four()
+        if not braided:
+            base["R"] = {}
+        profile = "braided_fusion_category" if braided else "fusion_category"
+        permuted = CI.copy_exact(base)
+        permuted["cat"] += "-permuted-fusion-basis"
+        permuted["F"] = {}
+        for key, value in base["F"].items():
+            a, b, c, d, e, f, *indices = key.split("|")
+            spaces = ((a,b,e), (e,c,d), (b,c,f), (a,f,d))
+            indices = [str(3-int(i)) if space == ("3","3","3") else i for i, space in zip(indices, spaces)]
+            permuted["F"]["|".join((a,b,c,d,e,f,*indices))] = value
+        self.assertNotEqual(permuted["F"], base["F"])
+        permuted["R"] = {}
+        for key, value in base["R"].items():
+            a,b,c,i,j = key.split("|")
+            if (a,b,c) == ("3","3","3"):
+                i,j = str(3-int(i)), str(3-int(j))
+            permuted["R"]["|".join((a,b,c,i,j))] = value
+        third = dict(schema="spec@v3", indexing="multiplicity@v2", ring="Z2", cat="rank-distinct",
+            labels=["1","s"], unit="1", N=[["1","1","1",1],["1","s","s",1],["s","1","s",1],["s","s","1",1]],
+            F={"s|s|s|s|1|1|1|1|1|1":{"rat":[1,1]}},
+            R={"s|s|1|1|1":{"rat":[1,1]}} if braided else {}, unrecognised=[], multiplicity_free=True)
+        statement = dict(STATEMENT, output_profile=(VERBS.BRAIDED if braided else VERBS.FUSION).PRESENTATION_PROFILE,
+            subject="Selected complete matrix comparison controls",
+            assumptions=["Known complete A4 and Z2 data in their stated bases"], theorem_dependencies=[])
+        source = ("def construct(parameters):\n    k = parameters.get('k', 0)\n"
+                  "    return None if k < 0 else " + repr([base, permuted, third]) + "[k % 3]")
+        with tempfile.TemporaryDirectory(prefix="method-matrix-comparison-") as tmp:
+            worker = WORKER.Worker(tmp, PROGRAM)
+            _propose(worker, source, name="matrix-pair", statement=statement)
+            run, validations = _run_and_validate(worker, "matrix-pair", [{"n": 2, "k": k} for k in (0,1,2,3,-1)])
+            self.assertEqual([v["verification_outcome"] for v in validations], ["PROVED"]*4)
+            keys = [c["candidate_record_id"] for c in run["candidates"]]
+            originals = {p.relative_to(tmp):p.read_bytes() for p in (Path(tmp)/"verification").rglob("*") if p.is_file()}
+            prior_validations = copy.deepcopy(worker.ledger["validations"])
+            selection = {"candidate_record_ids": keys, "categorical_profile": profile}
+            feedback_request = {"name": "matrix-pair", "selected_partition": selection}
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("partition ran algebra")):
+                incomplete = _call(worker, "feedback", feedback_request)["selected_partition"]
+                self.assertEqual(incomplete["status"], "PAIR_REQUIRED")
+                self.assertIsNotNone(incomplete["next_pair"])
+                self.assertEqual(incomplete["identical_presentation_groups"], [sorted((keys[0],keys[3]))])
+                self.assertEqual(incomplete["terminal_comparison_ordinals"], [])
+                for selected in ({}, dict(selection, candidate_record_ids=[]),
+                                 dict(selection, candidate_record_ids=keys[:1]*2),
+                                 dict(selection, candidate_record_ids=["not-this-version"]),
+                                 dict(selection, categorical_profile="ribbon_category"),
+                                 dict(selection, categorical_profile=("fusion_category" if braided else "braided_fusion_category"))):
+                    _refused(self, worker, "feedback", dict(feedback_request, selected_partition=selected), "invalid_request")
+            request = {"candidate_record_ids":keys[:2], "categorical_profile":profile, "seconds":240}
+            for params in ({}, {"candidate_record_ids":keys[:1], "seconds":10},
+                           {"candidate_record_ids":[keys[0],"unknown"], "seconds":10},
+                           *({"candidate_record_ids":keys[:2], "seconds":s} for s in (True, 0, -1, float("nan"), float("inf")))):
+                _refused(self, worker, "compare_matrix", {"categorical_profile":profile, **params}, "invalid_request")
+            _refused(self, worker, "compare_matrix", {k:v for k,v in request.items() if k != "categorical_profile"}, "invalid_request")
+            _refused(self, worker, "compare_matrix", dict(request, categorical_profile="ribbon_category"), "invalid_request")
+            with patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("comparison repeated C4")), \
+                    patch.object(PAIR, "execute_exact_matrix_presentation_pair", wraps=PAIR.execute_exact_matrix_presentation_pair) as decide:
+                equivalent = _call(worker, "compare_matrix", request)
+                distinct = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[0],keys[2]]))
+            self.assertEqual(decide.call_count, 2)
+            for row, expected in ((equivalent,"EQUIVALENT"),(distinct,"DISTINCT")):
+                self.assertEqual(row["outcome"], expected, row)
+                self.assertFalse(row["global_identity_computed"])
+                self.assertFalse(row["novelty_assessed"])
+                self.assertEqual(row["stage"], "complete")
+                self.assertLessEqual(len(row["artifacts"]), 5)  # never duplicate the complete parent closure
+                for field in ("seconds", "cpu_seconds", "native_cpu_seconds"):
+                    self.assertGreaterEqual(row[field], 0)
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("original read or reflexivity ran algebra")), \
+                    patch.object(CLOSED, "_implementation_snapshot", side_effect=AssertionError("current-code lock")):
+                opened = VALIDATE.read_matrix_comparison(tmp, equivalent)
+                self.assertIn(opened["evidence"]["witness_search_route"],
+                              {"DIRECT_EXACT_WITNESS_REPLAY", "STRUCTURED_PERMUTATION_THEN_EXACT_WITNESS_REPLAY"})
+                self.assertEqual(VALIDATE.read_matrix_comparison(tmp, distinct)["proof_kind"],
+                                 "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION")
+                same = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[0]]*2))
+                self.assertEqual(VALIDATE.read_matrix_comparison(tmp, same)["proof_kind"], "IDENTICAL_COMPLETE_PRESENTATION")
+                self.assertEqual(same["artifacts"], {})
+                self.assertFalse((Path(tmp)/"matrix-comparisons"/"0003").exists())
+                for change in ("endpoint", "verdict", "proof", "profile"):
+                    altered = copy.deepcopy(equivalent)
+                    if change == "endpoint":
+                        altered["endpoints"][1] = {"candidate_record_id":keys[2], "validation_ordinal":3}
+                    elif change == "verdict":
+                        altered["outcome"] = "DISTINCT"
+                    elif change == "proof":
+                        altered["record"]["replay"]["sha256"] = "0"*64
+                    else:
+                        altered["categorical_profile"] = "fusion_category" if braided else "braided_fusion_category"
+                    with self.assertRaises(ValueError, msg=change):
+                        VALIDATE.read_matrix_comparison(tmp, altered)
+                exhausted = _call(worker, "compare_matrix", dict(request, seconds=1e-9))
+                self.assertEqual(exhausted["outcome"], "unresolved")
+                self.assertEqual(exhausted["reason"], "TimeoutError")
+            # A real stalled attestation must stop before the algebra kernel;
+            # the worker retains an operational nonresult, not a pair verdict.
+            with patch.object(PAIR.RUNTIME.PROCESS, "configured_julia_command", return_value=[
+                    sys.executable, "-c", "import time; time.sleep(10)"]) as probe, \
+                    patch.object(PAIR, "_matrix_run_kernel", side_effect=AssertionError("kernel after expired probe")) as kernel:
+                began = time.monotonic()
+                stopped = _call(worker, "compare_matrix", dict(request, seconds=1))
+            probe.assert_called_once()
+            kernel.assert_not_called()
+            self.assertLess(time.monotonic()-began, 3)
+            self.assertEqual((stopped["outcome"], stopped["reason"], stopped["stage"]),
+                             ("unresolved", "TimeoutExpired", "C7"))
+            self.assertIsNone(stopped["record"])
+            self.assertEqual(stopped["artifacts"], {})
+            self.assertNotIn("kernel_outcome", stopped)
+            # A proved C7 result whose certificate stage fails is still not an
+            # accepted pair. Retain that exact attempt for a later scoped review.
+            with patch.object(PAIR, "replay_matrix_pair_execution", side_effect=TimeoutError("controlled replay timeout")):
+                failed = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[0],keys[2]]))
+            self.assertEqual((failed["outcome"], failed["kernel_outcome"], failed["stage"]),
+                             ("unresolved", "DISTINCT", "certificate_replay"))
+            self.assertIsNone(failed["record"])
+            self.assertEqual(len(failed["artifacts"]), 3)
+            witness = {"target_candidate_record_id": keys[1],
+                "target_to_source_labels": {label:label for label in base["labels"]},
+                "target_basis_gauge": {"|".join((a,b,c)):
+                    [[{"rat":[int(i+j == n-1 if (a,b,c)==("3","3","3") else i==j),1]}
+                      for j in range(n)] for i in range(n)] for a,b,c,n in base["N"] if n}}
+            supplied = _call(worker, "compare_matrix", dict(request, supplied_witness=witness))
+            self.assertEqual(supplied["outcome"], "EQUIVALENT", supplied)
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("supplied original read ran algebra")):
+                result = VALIDATE.read_matrix_comparison(tmp, supplied)
+            self.assertEqual(result["evidence"]["witness_search_route"], "SUPPLIED_EXACT_WITNESS_REPLAY")
+            self.assertIsNone(result["evidence"]["based_ring_isomorphism_count"])
+            # Reuse the pair owner's semantic forgery controls over these real
+            # worker proofs; do not construct another set of complete parents.
+            from autotqft.identity.presentation_pair_test import recorded_matrix_controls
+            parent_artifacts = {}
+            for ordinal in (1,2):
+                parent = CLOSED.reopen_closed_execution(Path(tmp)/"verification"/("%04d" % ordinal))
+                parent_artifacts.update({key:parent.artifact_bytes(key) for key in parent.artifact_ids})
+            parent_artifacts.update({key:(Path(tmp)/path).read_bytes() for key,path in supplied["artifacts"].items()})
+            self.assertEqual(recorded_matrix_controls(supplied["record"], parent_artifacts), 19)
+            wrong = CI.copy_exact(witness)
+            wrong["target_basis_gauge"]["3|3|3"][0] = wrong["target_basis_gauge"]["3|3|3"][1]
+            rejected = _call(worker, "compare_matrix", dict(request, supplied_witness=wrong))
+            self.assertEqual(rejected["outcome"], "unresolved", rejected)
+            self.assertEqual(rejected["kernel_outcome"], "INDETERMINATE")
+            self.assertEqual(rejected["supplied_witness"], wrong)
+            identical = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[1]]*2, supplied_witness=witness))
+            self.assertEqual((identical["outcome"], identical["stage"]), ("unresolved", "parents"))
+            feedback = _call(worker, "feedback", {"name":"matrix-pair"})
+            self.assertEqual(len(feedback["matrix_comparisons"]), 9)
+            self.assertIsNone(feedback["selected_partition"])
+            self.assertEqual(feedback["counts"], {"complete_verified_identity_unresolved":4, "invalid_output":1})
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("partition ran algebra")), \
+                    patch.object(CLOSED, "_implementation_snapshot", side_effect=AssertionError("current-code lock")), \
+                    patch.object(BRIDGE, "inspect_retained_result", wraps=BRIDGE.inspect_retained_result) as parent_read:
+                complete = _call(worker, "feedback", feedback_request)
+            self.assertEqual(parent_read.call_count, 4)  # each candidate/proof join once, not once per edge
+            view = complete["selected_partition"]
+            self.assertEqual((view["status"], view["selected_member_count"], view["processed_member_count"]),
+                             ("COMPLETE", 4, 4))
+            self.assertEqual({frozenset(c) for c in view["classes"]},
+                             {frozenset((keys[0], keys[1], keys[3])), frozenset((keys[2],))})
+            self.assertEqual(len(view["required_pairs"]), 3)  # two C7 edges and one exact-subject equality
+            self.assertIsNone(view["next_pair"])
+            self.assertEqual(view["terminal_comparison_ordinals"],
+                             [r["ordinal"] for r in (equivalent, distinct, same, supplied)])
+            self.assertEqual(view["nonterminal_comparison_ordinals"],
+                             [r["ordinal"] for r in (exhausted, stopped, failed, rejected, identical)])
+            self.assertTrue(view["selected_scope_only"])
+            self.assertFalse(view["global_identity_computed"])
+            self.assertFalse(view["novelty_assessed"])
+            self.assertEqual(complete["counts"], feedback["counts"])
+            self.assertEqual(complete["matrix_comparisons"], feedback["matrix_comparisons"])
+            self.assertEqual(len(complete["experiments"]), 5)  # duplicates and the failed proposal remain
+            permuted_request = dict(feedback_request, selected_partition=dict(selection, candidate_record_ids=keys[::-1]))
+            self.assertEqual(_call(worker, "feedback", permuted_request)["selected_partition"], view)
+            # A forged redundant pair cannot hide behind the already complete spanning proof.
+            bad = copy.deepcopy(worker.ledger["matrix_comparisons"][supplied["ordinal"] - 1])
+            bad["ordinal"] = len(worker.ledger["matrix_comparisons"]) + 1
+            bad["record"]["replay"]["sha256"] = "0"*64
+            worker.ledger["matrix_comparisons"].append(bad)
+            try:
+                _refused(self, worker, "feedback", feedback_request, "invalid_request")
+            finally:
+                worker.ledger["matrix_comparisons"].pop()
+                worker.checkpoint()
+            # Even a singleton with no pair needs its complete original proof.
+            worker.ledger["validations"][3]["verification_receipt_id"] = "changed"
+            try:
+                _refused(self, worker, "feedback", dict(feedback_request, selected_partition=dict(
+                    selection, candidate_record_ids=[keys[3]])), "invalid_request")
+            finally:
+                worker.ledger["validations"] = copy.deepcopy(prior_validations)
+                worker.checkpoint()
+            self.assertEqual(worker.ledger["validations"], prior_validations)
+            self.assertEqual({p.relative_to(tmp):p.read_bytes() for p in (Path(tmp)/"verification").rglob("*") if p.is_file()}, originals)
+
+    def test_general_scalar_profile_uses_existing_terminal_and_qualification(self):
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, PROGRAM)
+            statement = dict(STATEMENT, output_profile=VERBS.BRAIDED.PRESENTATION_PROFILE, max_rank=24)
+            _propose(worker, SOURCE_OK, statement=statement)
+            # No second expected-coordinate universe is built on successful intake.
+            with patch.object(VERBS.SPEC, "coordinate_universe", side_effect=AssertionError("duplicate preflight")):
+                run, validations = _run_and_validate(worker, "cyclic-pointed", [{"n": 2}])
+            self.assertEqual(len(run["candidates"]), 1)
+            self.assertEqual(validations[0]["outcome"], "verifier_positive_identity_terminal")
+            qualified = _call(worker, "qualify_method", {"name": "cyclic-pointed"})
+            self.assertEqual(qualified["domain"]["output_profile"], VERBS.BRAIDED.PRESENTATION_PROFILE)
 
     def test_natural_loop_qualification_and_scoped_reuse_on_a_fresh_input(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -471,7 +1106,8 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
 
             with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": os.fspath(first)}):
                 reuser = WORKER.Worker(second, PROGRAM)
-                listed = _call(reuser, "list_methods", {})["qualified_methods"]
+                with patch.object(VERBS, "_program_text", side_effect=AssertionError("listing consulted the current driver")):
+                    listed = _call(reuser, "list_methods", {})["qualified_methods"]
                 self.assertEqual([(m["name"], m["version"], m["available"]) for m in listed],
                                  [("cyclic-pointed", 1, True), ("other-cyclic", 1, True)])
                 self.assertTrue(listed[0]["evidence_reopened_by_evidence_owner"])
@@ -482,6 +1118,7 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 self.assertIn("not fresh", reason)
                 self.assertEqual(reuser.ledger["candidates"], [])
                 with patch.object(VERBS, "_check_root_version", wraps=VERBS._check_root_version) as checks, \
+                        patch.object(VERBS, "_program_text", side_effect=AssertionError("reuse consulted the current driver")), \
                         patch.object(BRIDGE, "reopen", side_effect=AssertionError("duplicate complete evidence read")):
                     applied = _call(reuser, "apply_method", {"method_root": "develop", "name": "cyclic-pointed", "version": 1,
                                                               "slots": 1, "parameters": [{"n": 3, "k": 2}]})
@@ -531,32 +1168,22 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 # is still unavailable: the retained evidence binds the original version.
                 kept = {name: (version_dir / name).read_bytes() for name in ("method.py.txt", "program.py.txt", "VERSION.json", "QUALIFICATION.json")}
                 kept_ledger = (first / "worker" / "ledger.json").read_bytes()
-                try:
-                    self._replace_source_consistently(first, "cyclic-pointed", 1, SOURCE_MIXED.encode("utf-8"))
-                    swapped = _call(reuser, "list_methods", {})["qualified_methods"][0]
-                    self.assertFalse(swapped["available"])
-                    self.assertIn("bound", swapped["reason"])
-                finally:
-                    for name, raw in kept.items():
-                        (version_dir / name).write_bytes(raw)
-                    (first / "worker" / "ledger.json").write_bytes(kept_ledger)
-                # Replacing only the frozen program (with its recorded digest) is
-                # unavailable too: the program must be the composition of the frozen
-                # source and kit, whose digests the retained evidence binds.
-                kept = {name: (version_dir / name).read_bytes() for name in ("program.py.txt", "VERSION.json", "QUALIFICATION.json")}
-                try:
-                    swapped_program = VERBS._program_text(SOURCE_MIXED.encode("utf-8"))
-                    (version_dir / "program.py.txt").write_bytes(swapped_program)
-                    for name in ("VERSION.json", "QUALIFICATION.json"):
-                        document = json.loads(kept[name])
-                        document["program_sha256"] = VERBS._sha256(swapped_program)
-                        (version_dir / name).write_text(json.dumps(document, sort_keys=True, indent=1))
-                    swapped = _call(reuser, "list_methods", {})["qualified_methods"][0]
-                    self.assertFalse(swapped["available"])
-                    self.assertIn("composition", swapped["reason"])
-                finally:
-                    for name, raw in kept.items():
-                        (version_dir / name).write_bytes(raw)
+                # Also replace only the full program while keeping the source
+                # unchanged. Rebind its version ID and every outer ledger too:
+                # the original complete candidate proof must defeat both swaps.
+                for source_replacement, program_replacement in (
+                        (SOURCE_MIXED.encode("utf-8"), None),
+                        (kept["method.py.txt"], VERBS._program_text(SOURCE_MIXED.encode("utf-8")))):
+                    try:
+                        self._replace_source_consistently(first, "cyclic-pointed", 1,
+                            source_replacement, program=program_replacement)
+                        swapped = _call(reuser, "list_methods", {})["qualified_methods"][0]
+                        self.assertFalse(swapped["available"])
+                        self.assertIn("bound", swapped["reason"])
+                    finally:
+                        for name, raw in kept.items():
+                            (version_dir / name).write_bytes(raw)
+                        (first / "worker" / "ledger.json").write_bytes(kept_ledger)
                 # Damaged retained evidence likewise withdraws availability.
                 leaf = first / validations[0]["retained_root"] / BRIDGE._SPEC_FILE
                 original = leaf.read_bytes()
@@ -568,14 +1195,16 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 self.assertTrue(_call(reuser, "list_methods", {})["qualified_methods"][0]["available"])
 
     @staticmethod
-    def _replace_source_consistently(root, name, version, new_source):
+    def _replace_source_consistently(root, name, version, new_source, *, program=None):
         """Rewrite one version's source, program, records and ledger digests as a tamperer with root access could."""
         version_dir = root / "method-experiments" / name / ("v%04d" % version)
         record = json.loads((version_dir / "VERSION.json").read_text())
         statement = json.loads((version_dir / "STATEMENT.json").read_text())
-        program = VERBS._program_text(new_source)
+        if program is None:
+            program = VERBS._program_text(new_source)
         digests = {"source_sha256": VERBS._sha256(new_source), "program_sha256": VERBS._sha256(program),
-                   "version_id": VERBS._version_id(name, version, statement, new_source, record["kit_sha256"])}
+                   "version_id": VERBS._version_id(name, version, statement, new_source, record["kit_sha256"],
+                                                    VERBS._sha256(program))}
         (version_dir / "method.py.txt").write_bytes(new_source)
         (version_dir / "program.py.txt").write_bytes(program)
         for file in ("VERSION.json", "QUALIFICATION.json"):
@@ -797,6 +1426,18 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
             self.assertIn("local filesystem path", row["reason"])
             self.assertFalse((Path(tmp) / "controls" / row["path"] / "spec.json").exists())
             self.assertNotIn(os.path.expanduser("~"), json.dumps(worker.ledger["method_development"]["experiments"][-1]["reason"]))
+            # Both fields share intake privacy, byte and exact-literal bounds;
+            # malformed auxiliary data cannot bypass these via a valid spec.
+            aux_worker = WORKER.Worker(Path(tmp) / "auxiliary", PROGRAM)
+            _propose(aux_worker, "def construct(p):\n    return {'spec': {}, 'splitting_basis': p['basis']}",
+                     name="auxiliary", statement=wide)
+            for basis, reason in (([], "objects"), ({"path": os.path.expanduser("~") + "/x"}, "local filesystem path")):
+                result = _call(aux_worker, "run_method", {"name": "auxiliary", "slots": 1, "parameters": [{"basis": basis}]})
+                row, = result["experiments"]
+                self.assertEqual(row["classification"], "invalid_output")
+                self.assertIn(reason, row["reason"])
+                self.assertEqual(result["candidates"], [])
+                self.assertFalse((aux_worker.run_root / row["path"] / "spec.json").exists())
             # Ordinary source with a dataclass and future annotations executes.
             _propose(worker, SOURCE_DATACLASS, name="dataclass")
             row = _call(worker, "run_method", {"name": "dataclass", "slots": 1, "parameters": [{"n": 2}]})["experiments"][0]
@@ -860,6 +1501,135 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
 @unittest.skipUnless(CONFINED_AVAILABLE, "the confined execution backend is unavailable on this platform")
 class MethodDevelopmentConfinementTest(unittest.TestCase):
     """The confinement itself: only the real backend can show these."""
+
+    @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_DEPOT_PATH'),
+                         'Selected native runtime is required.')
+    def test_native_source_has_no_host_write_read_network_or_child_authority(self):
+        source = '''using Sockets
+function construct(p)
+    @assert !haskey(ENV,"AUTOTQFT_FAKE_CREDENTIAL")
+    @assert !haskey(ENV,"AUTOTQFT_METHOD_EXECUTION")
+    @assert !haskey(ENV,"JULIA_VERIFY_PROJECT")
+    denied = String[]
+    for (name, action) in [("read", ()->read(p["outside"],String)),
+                            ("write", ()->write(p["outside"],"changed")),
+                            ("network", ()->connect(ip"127.0.0.1",1)),
+                            ("process", ()->run(`/usr/bin/true`))]
+        try
+            action()
+        catch
+            push!(denied,name)
+        end
+    end
+    @assert denied == ["read","write","network","process"]
+    @assert ccall(:kill,Cint,(Cint,Cint),ccall(:getppid,Cint,()),0) == -1
+    JSON.print(stdout,denied)
+    return Dict()
+end
+'''
+        grant = {'backends':['julia'],'seconds':30,'memory_bytes':2*1024**3,'output_bytes':1024**2}
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {
+                'AUTOTQFT_METHOD_EXECUTION':json.dumps(grant),
+                'AUTOTQFT_FAKE_CREDENTIAL': 'NOT_A_SECRET',
+        }):
+            private = Path(tmp)/'private.txt'
+            private.write_text('unchanged canary')
+            worker = WORKER.Worker(Path(tmp)/'run', PROGRAM)
+            _call(worker, 'propose_method', {'name':'probe','statement':_statement_with_schema({'type':'object'}),
+                'julia_source':source,'rationale':'Native execution authority control, no science.'})
+            run = _call(worker, 'run_method', {'name':'probe','slots':1,'parameters':[{'outside':str(private)}]})
+            self.assertEqual(run['experiments'][0]['classification'], 'invalid_output', run)
+            self.assertEqual(run['experiments'][0]['execution_status'], 'completed', run)
+            self.assertEqual(json.loads((worker.run_root/run['experiments'][0]['path']/'stdout.txt').read_text()),
+                             ['read','write','network','process'])
+            self.assertEqual(private.read_text(), 'unchanged canary')
+            self.assertEqual(worker.ledger['validations'], [])
+            # Native absence is never a request to launch unrestricted code.
+            with patch.object(VERBS.JULIA.sys, 'platform', 'unsupported'), \
+                    patch.object(VERBS.JULIA.subprocess, 'Popen', side_effect=AssertionError('No fallback')):
+                unavailable = _call(worker, 'run_method', {'name':'probe','slots':1,'parameters':[{}]})
+            self.assertEqual(unavailable['experiments'][0]['classification'], 'execution_unavailable')
+            _call(worker, 'revise_method', {'name':'probe','julia_source':'while true; end',
+                'rationale':'Explicit resource stop control.'})
+            stopped = _call(worker, 'run_method', {'name':'probe','slots':1,'parameters':[{}],'seconds':1})
+            self.assertEqual(stopped['experiments'][0]['classification'], 'resource_stop', stopped)
+            self.assertEqual(stopped['candidates'], [])
+
+    @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_DEPOT_PATH'),
+                         'Selected native runtime is required; never substitute plain execution.')
+    def test_native_matrix_method_revision_qualification_and_fresh_reuse(self):
+        spec = REPRESENTATIONS.alternating_four()
+        spec['R'] = {}
+        statement = dict(STATEMENT, output_profile=VERBS.FUSION.PRESENTATION_PROFILE,
+                         max_rank=len(spec['labels']), input_domain={
+            'description':'Known multiplicity-two complete NF transport control, not discovery.',
+            'parameter_schema': {'type':'object', 'properties':{'trial':{'type':'integer'}},
+                                 'required':['trial'], 'additionalProperties':False}})
+        # The selected exact package does real polynomial arithmetic. Complete
+        # A4 data is a disclosed qualification input, not an LLM research result.
+        source = ('using Nemo\nfunction construct(parameters)\n'
+            '  P,t = polynomial_ring(QQ,"t")\n'
+            '  @assert gcd(t^3-t,t^2-1) == t^2-1\n'
+            '  JSON.print(stderr, Dict("phase"=>"exact-reduction", "completed"=>1,"total"=>1)); println(stderr)\n'
+            '  return JSON.parse(raw"""' + json.dumps(spec) + '""")\nend\n')
+        grant = {'backends':['python','julia'], 'seconds':180,
+                 'memory_bytes':4*1024**3, 'output_bytes':4*1024**2}
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict(os.environ, {'AUTOTQFT_METHOD_EXECUTION':json.dumps(grant)}):
+            root = Path(tmp)/'native'
+            worker = WORKER.Worker(root, PROGRAM)
+            _call(worker, 'propose_method', {'name':'exact-matrix', 'statement':statement,
+                'julia_source':'construct(p) = error("controlled failed method")',
+                'rationale':'Explicit failed execution control.'})
+            failed = _call(worker, 'run_method', {'name':'exact-matrix','slots':1,'parameters':[{'trial':0}], 'seconds':180})
+            self.assertEqual(failed['experiments'][0]['classification'], 'implementation_failure', failed)
+            self.assertEqual(failed['candidates'], [])
+            _call(worker, 'revise_method', {'name':'exact-matrix', 'julia_source':source,
+                'rationale':'Replace the controlled failure by the disclosed complete matrix input.',
+                'addresses':['v0001/0001']})
+            run = _call(worker, 'run_method', {'name':'exact-matrix', 'slots':1,
+                                              'parameters':[{'trial':1}], 'seconds':180})
+            self.assertEqual(run['experiments'][0]['classification'], 'candidate_written', run)
+            self.assertEqual(run['experiments'][0]['language'], 'julia')
+            self.assertEqual(run['experiments'][0]['execution']['memory_bytes'], grant['memory_bytes'])
+            experiment = root / run['experiments'][0]['path']
+            self.assertTrue((experiment/'Manifest.toml').is_file())
+            self.assertIn('exact-reduction', (experiment/'stderr.txt').read_text())
+            validation = _call(worker, 'validate', {'candidate_record_id':run['candidates'][0]['candidate_record_id']})
+            self.assertTrue(validation['verification_proved'], validation)
+            self.assertEqual(validation['verification_outcome'], 'PROVED')
+            qualification = _call(worker, 'qualify_method', {'name':'exact-matrix'})
+            self.assertEqual(qualification['language'], 'julia')
+            originals = {p.relative_to(root):p.read_bytes() for p in root.rglob('*') if p.is_file()}
+            with patch.dict(os.environ, {'AUTOTQFT_METHOD_ROOTS':str(root)}), \
+                    patch.object(VERBS, '_program_text', side_effect=AssertionError('native reuse consulted the current driver')):
+                consumer = WORKER.Worker(Path(tmp)/'fresh', PROGRAM)
+                with patch.object(VERBS.JULIA, 'isolated_julia', side_effect=AssertionError('Read must not execute')):
+                    available = _call(consumer, 'list_methods', {})
+                self.assertTrue(available['qualified_methods'][0]['available'], available)
+                fresh = _call(consumer, 'apply_method', {'method_root':'native', 'name':'exact-matrix',
+                    'version':2,'slots':1,'parameters':[{'trial':2}],'seconds':180})
+                self.assertEqual(fresh['experiments'][0]['classification'], 'candidate_written', fresh)
+                proof = _call(consumer, 'validate', {'candidate_record_id':fresh['candidates'][0]['candidate_record_id']})
+                self.assertTrue(proof['verification_proved'], proof)
+                with patch.dict(os.environ, {'AUTOTQFT_METHOD_EXECUTION':json.dumps({**grant,'backends':['python']})}):
+                    denied = WORKER.Worker(Path(tmp)/'ungranted', PROGRAM)
+                    with patch.object(VERBS.JULIA, 'isolated_julia', side_effect=AssertionError('No execution grant')):
+                        _refused(self, denied, 'apply_method', {'method_root':'native','name':'exact-matrix',
+                            'version':2,'slots':1,'parameters':[{'trial':3}]}, 'invalid_request')
+            self.assertEqual(originals, {p.relative_to(root):p.read_bytes() for p in root.rglob('*') if p.is_file()})
+            report_worker = WORKER.Worker(Path(tmp)/'native-report', PROGRAM)
+            report_statement = dict(statement, output_profile=VERBS.REPORT_PROFILE)
+            report_statement.pop('max_rank')
+            _call(report_worker, 'propose_method', {'name':'polynomial-study', 'statement':report_statement,
+                'julia_source':'using Nemo\nfunction construct(p)\n P,t=polynomial_ring(QQ,"t")\n return Dict("common_degree"=>degree(gcd(t^3-t,t^2-1)))\nend',
+                'rationale':'Return the actual exact-algebra calculation without a category carrier.'})
+            observed = _call(report_worker, 'run_method', {'name':'polynomial-study','slots':1,'parameters':[{'trial':0}], 'seconds':180})
+            report_row, = observed['experiments']
+            self.assertEqual((report_row['classification'], observed['candidates']), ('research_report', []))
+            read = _call(report_worker, 'feedback', {'name':'polynomial-study','report_reference':report_row['reference']})
+            self.assertEqual(read['experiments'][0]['report'], {'status':'available','untrusted':True,'data':{'common_degree':2}})
+            _refused(self, report_worker, 'qualify_method', {'name':'polynomial-study'}, 'invalid_request')
 
     def test_generated_code_cannot_alter_trusted_validation_or_evidence(self):
         """Writes outside the declared output file are denied; the run root and checkout stay unchanged."""

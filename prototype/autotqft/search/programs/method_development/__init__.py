@@ -23,5 +23,10 @@ def candidate_outcome(validations):
     for row in validations:
         if row.get("outcome") == "verifier_positive_identity_terminal":
             return "terminal_complete_verified_identity", row
+    for row in validations:
+        if (row.get("outcome") in {"unsupported", "unresolved"} and
+                row.get("verification_proved") is True and row.get("verification_outcome") == "PROVED" and
+                row.get("verification_receipt_id") and row.get("complete_verification_root")):
+            return "complete_verified_identity_unresolved", row
     last = validations[-1]
     return ("unsupported" if last.get("outcome") == "unsupported" else "unresolved"), last

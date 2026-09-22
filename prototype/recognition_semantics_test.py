@@ -6,11 +6,9 @@ roundoff imaginary parts must never change the proposed algebraic object.
 """
 import db_numeric_categories as DNC
 import db_anyonwiki as AW
-import db_crosscheck as DX
 import export_spec
 import gen_kac_reference as GKR
 import kac_peterson as KP
-import st_intake as STI
 
 import json
 import contextlib
@@ -179,73 +177,71 @@ def main():
         make_s_ring("FR_1_2_0_1", [])
         os.makedirs(os.path.join(fr_root, "FR_1_3_0_1"))
 
-        validation_out = os.path.join(td, "st_validation.json")
-        st_doc = STI.validate_aw(root=td, out=validation_out)
-        assert st_doc["summary"] == {
-            "source_rings": 3,
-            "rings_without_s": 1,
-            "s_blocks": 2,
-            "exact_N_reproduction": 1,
-            "rejected": 0,
-            "mismatched": 1,
-            "parse_errors": 1,
-        }
-        assert st_doc["source_projection_complete"] is False
-        assert st_doc["scientific_pass"] is False
-        assert st_doc["ok_blocks"] == [{
-            "ring": "FR_1_1_0_1", "smatrix_block": 1}]
-        with open(validation_out) as fh:
-            assert json.load(fh) == st_doc
-
-        crosscheck = DX.run_corpus(td)
+        crosscheck = DNC.run_corpus(td)
         assert crosscheck["source_records"] == 3
         assert len(crosscheck["reports"]) == 2
         assert len(crosscheck["parse_errors"]) == 1
         assert not crosscheck["source_projection_complete"]
         assert not crosscheck["scientific_pass"]
 
+        by_id = {row["id"]: row for row in crosscheck["reports"]}
+        s_checks = [row["ok"] for row in by_id["FR_1_1_0_1"]["checks"]
+                    if row["check"].endswith("Verlinde reproduces N")]
+        assert s_checks == [True, False]
+        assert by_id["FR_1_2_0_1"]["ok"]
+        assert not any(row["check"].startswith("S[")
+                       for row in by_id["FR_1_2_0_1"]["checks"])
+
+        # Execution failures retain the source slot and all other reports.
+        original_check = DNC.selfcheck
+
+        def fail_one(record):
+            if record["id"] == "FR_1_1_0_1":
+                raise ValueError("injected numerical diagnostic failure")
+            return original_check(record)
+
+        with mock.patch.object(DNC, "selfcheck", side_effect=fail_one):
+            failed = DNC.run_corpus(td)
+        assert failed["source_records"] == 3
+        assert [row["id"] for row in failed["reports"]] == ["FR_1_2_0_1"]
+        assert len(failed["parse_errors"]) == len(failed["check_errors"]) == 1
+        assert failed["check_errors"][0]["id"] == "FR_1_1_0_1"
+        assert not failed["source_projection_complete"]
+        assert not failed["scientific_pass"]
+
         empty_root = os.path.join(td, "empty")
         os.makedirs(os.path.join(empty_root, "data", "FusionRings"))
-        empty_st = STI.validate_aw(
-            root=empty_root,
-            out=os.path.join(td, "empty_st_validation.json"))
-        assert not empty_st["source_projection_complete"]
-        assert not empty_st["scientific_pass"]
-        empty_crosscheck = DX.run_corpus(empty_root)
+        empty_crosscheck = DNC.run_corpus(empty_root)
         assert empty_crosscheck["source_records"] == 0
         assert not empty_crosscheck["source_projection_complete"]
         assert not empty_crosscheck["scientific_pass"]
 
     # A nonfinite source or arithmetic overflow must keep its intake slot as a
     # typed nonresult, not crash the entire external-source projection.
-    assert STI.verlinde_N([[1.0]]) == ({(0, 0, 0): 1}, 0)
-    assert STI.verlinde_N([[1.0]], tol=0) == ({(0, 0, 0): 1}, 0)
+    assert DNC.verlinde_N([[1.0]]) == ({(0, 0, 0): 1}, 0)
+    assert DNC.verlinde_N([[1.0]], tol=0) == ({(0, 0, 0): 1}, 0)
     for bad_s in ([[float("nan")]], [[float("inf")]], [[1e308]],
                   [[0.5, 0.5], [0.5, complex(0, float("nan"))]]):
-        result = STI.verlinde_N(bad_s)
+        result = DNC.verlinde_N(bad_s)
         assert result[0] is None and "nonfinite" in result[1], result
     for bad_tol in (True, -1, float("nan"), float("inf"), "1e-6"):
-        assert STI.verlinde_N([[1.0]], bad_tol)[0] is None
-    with tempfile.TemporaryDirectory() as td:
-        out = os.path.join(td, "refused.json")
-        assert STI.emit([[1e308]], out)["status"] == "INTAKE_REJECTED"
-        assert os.listdir(td) == []
+        assert DNC.verlinde_N([[1.0]], bad_tol)[0] is None
 
     # Declared numerical tolerances are absolute; NumPy's default relative
     # tolerance must not admit a residual thousands of times larger. Undefined
     # Verlinde division is a failed numerical check, never a NaN comparison pass.
     trivial = {"id": "trivial", "rank": 1, "dims": [1], "fpdim": 1,
         "dual": [0], "N": {(0, 0, 0): 1}, "twist_blocks": []}
-    good = DX.selfcheck(dict(trivial, smatrices=[[[1.0]]]))
+    good = DNC.selfcheck(dict(trivial, smatrices=[[[1.0]]]))
     assert good["ok"]
-    perturbed = DX.selfcheck(dict(trivial, smatrices=[[[1.000002]]]))
+    perturbed = DNC.selfcheck(dict(trivial, smatrices=[[[1.000002]]]))
     checks = {row["check"]: row["ok"] for row in perturbed["checks"]}
     assert not checks["S[0] unitary"] and not checks["S[0] S^2=C"]
     assert not checks["S[0] S_1i=d_i/D"]
-    assert not DX.selfcheck(dict(trivial, smatrices=[[[1.0000002]]]))["ok"]
+    assert not DNC.selfcheck(dict(trivial, smatrices=[[[1.0000002]]]))["ok"]
     for bad in (0.0, float("nan"), float("inf"), 1e308):
-        with DX.np.errstate(over="ignore", invalid="ignore", divide="ignore"):
-            rejected = DX.selfcheck(dict(trivial, smatrices=[[[bad]]]))
+        with DNC.np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+            rejected = DNC.selfcheck(dict(trivial, smatrices=[[[bad]]]))
         assert not rejected["ok"]
         assert not next(row["ok"] for row in rejected["checks"]
             if row["check"] == "S[0] Verlinde reproduces N")
@@ -263,7 +259,7 @@ def main():
     for twist, valid in ((AW.sympy.Rational(1, 2), False),
                          (AW.sympy.Rational(1, 4), True),
                          (AW.sympy.Rational(3, 4), True)):
-        checked = DX.selfcheck(dict(modular, twist_blocks=[[[0, twist]]]))
+        checked = DNC.selfcheck(dict(modular, twist_blocks=[[[0, twist]]]))
         relation = next(row for row in checked["checks"]
                         if row["check"] == "S[0] (ST)^3 scalar*S^2")
         assert relation["ok"] is valid
@@ -428,33 +424,33 @@ def main():
             assert exc.code == 0
         else:
             raise AssertionError("Kac writer --help did not terminate")
-    # The second currently known external multiplicity row, GH:5fieldsx, is
-    # independently reconstructed as the neutral rank-5 factor of A2 level 4.
-    # Together with (G2)_3 it supplies provisional evidence for max N=2 in the
-    # accepted rank<=6 external-reproduction policy. It neither freezes that cap
-    # before the lossless pinned-source census nor makes it a permanent boundary.
-    old_gh_dir = os.environ.pop("GANNONHOEHN_DIR", None)
-    try:
-        a2_factor = KP.a2_level4_factor_document()
+    # Retain both independent Weyl-sum/Verlinde controls, not the retired
+    # fixture writer's source-identity labels. Numerical recognition supplies
+    # neither exact category data nor a universal multiplicity ceiling.
+    for fixture, calculate in (
+            ("kac_peterson_mult.json", lambda: KP.g2_modular_data(3)),
+            ("a2_level4_factor_mult.json", KP.a2_level4_factor_modular_data)):
+        with open(os.path.join(os.path.dirname(__file__), "fixtures", fixture)) as fh:
+            recorded = json.load(fh)
+        weights, twists, matrix, unitarity_error = calculate()
+        tensor, integer_error = KP.verlinde(matrix)
+        assert [list(w) for w in weights] == recorded["weights"]
+        assert [str(t) for t in twists] == recorded["twists"]
+        assert len(tensor) == recorded["determination"]["nonzero_N"]
+        assert max(tensor.values()) == recorded["determination"]["max_multiplicity"] == 2
+        assert sorted(
+            [list(weights[a]), list(weights[b]), list(weights[c]), n]
+            for (a, b, c), n in tensor.items() if n > 1
+        ) == recorded["determination"]["multiplicity_triples"]
+        assert unitarity_error < KP.TOL and integer_error < KP.TOL
+        corrupted = [list(row) for row in matrix]
+        corrupted[0][0] += KP.mp.mpf("0.1")
         try:
-            KP.main([])
-        except RuntimeError as exc:
-            assert "refusing fixture write" in str(exc)
+            KP.verlinde(corrupted)
+        except AssertionError:
+            pass
         else:
-            raise AssertionError(
-                "Kac-Peterson fixture writer admitted unpinned source ids")
-    finally:
-        if old_gh_dir is not None:
-            os.environ["GANNONHOEHN_DIR"] = old_gh_dir
-    with open(os.path.join(
-            os.path.dirname(__file__), "fixtures",
-            "a2_level4_factor_mult.json")) as fh:
-        assert a2_factor == json.load(fh)
-    assert a2_factor["determination"]["max_multiplicity"] == 2
-    assert a2_factor["object"]["id_status"] == (
-        "CANDIDATE_PENDING_PINNED_SOURCE_CROSSCHECK")
-    assert a2_factor["determination"]["multiplicity_triples"] == [
-        [[1, 1], [1, 1], [1, 1], 2]]
+            raise AssertionError("nonintegral Verlinde proposal was admitted")
 
     print("recognition_semantics_test: all exact-candidate proposal assertions pass")
 

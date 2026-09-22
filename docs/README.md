@@ -9,6 +9,7 @@ It is not a second status page.
 |---|---|
 | What is true now? | [Project status](../STATUS.md) |
 | What happens next, and in what order? | [Roadmap](ROADMAP.md) |
+| What must the first theory research release actually deliver? | [Matrix research scope and acceptance](ROADMAP.md#first-matrix-research-release) |
 | Which modules own the live scientific path? | [Architecture](ARCHITECTURE.md) |
 | What scientific problem is the project solving? | [Science overview](SCIENCE_OVERVIEW.md) |
 | How is the repository installed and operated? | [Install and operate](INSTALL_AND_OPERATE.md) |
@@ -214,6 +215,9 @@ a substitute for the roadmap or status page.
 - [Category target and lattice handoff](reports/category-target-lattice-handoff-2026-09-07.md):
   actual complete category inputs, checked pointed interpretation, the quantum-double
   input/output relation, a physical candidate and an unrun staged numerical request.
+- [Complete matrix and method receiving](reports/theory-matrix-fullchain-receiving-2026-09-21.md):
+  independently checked public category/task/worker inputs, original group and
+  fusion bases, optional proofs/reports and unchanged historical research.
 - [Target, model and observable boundaries](reports/lattice-target-observable-boundaries-2026-09-07.md):
   target-derived TEE, a separate conditional entropy request, and the next-stage
   ED/DMRG/dynamics method review; the physical model contract remains unchanged.

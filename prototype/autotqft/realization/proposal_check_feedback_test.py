@@ -13,6 +13,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from autotqft.backends import confined
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
@@ -190,7 +191,7 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
                 self.assertTrue((self.root / name / "result.json").is_file())
 
     def test_complete_model_action_sources_survive_candidate_feedback_as_original_text(self):
-        if not lattice_research.execution_capability()['available']:
+        if not confined.execution_capability()['available']:
             self.skipTest('Qualified confined backend unavailable')
         result, calls = self.route('action-feedback', action=True)
         self.assertEqual(result['status'], 'candidate_ready', result)

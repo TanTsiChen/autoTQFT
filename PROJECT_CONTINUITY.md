@@ -48,6 +48,15 @@ fixed target while theory development continues independently. Keep exact
 category validity, numerical support, and product/database authority distinct;
 progress in one does not establish the others.
 
+The theory goal is whole-repository P1-A/P1-R implementation, qualification,
+integration and closeout. Symmetry plus LLM category proposal should advance
+the construction and proof of scientifically useful high-rank/multiplicity
+categories; low-rank demonstrations are controls, not the final objective.
+Do not replace that focus with a higher-rank census, repeated small model
+calibrations or endless local wrapper cuts. A finished case study or a scoped
+developer release is not whole-repository closeout. Other-owner acceptance
+remains an obligation, not permission to edit another session's worktree.
+
 Optional research tools must preserve existing scientific paths. Review actual
 tool and skill exposure, defaults and callers: a module's representation limits,
 experimental qualification and execution budget apply to that module, not to
@@ -90,6 +99,17 @@ event only for a changed decision or material result, not an unchanged clock
 tick. Preserve the full remaining backlog. An inconclusive or unfavorable
 matched model result can complete an experiment; advance knowledge without
 requiring an LLM advantage, novelty, unrestricted enumeration or a new framework.
+Changing priority does not move an agreed TODO past release. Retained
+pre-release obligations need completion evidence or an explicit user-approved
+scope change; a closed method comparison does not close unfinished capability,
+refactoring, finite coverage, external-validation or receiving obligations.
+
+Check whether each scientific unit advances the matrix proposal/research path
+or an actual hard candidate, and whether a whole-repository responsibility was
+retired or an owner acceptance progressed. Keep code-research permission,
+candidate validity and trusted implementation adoption separate under the
+[case-study policy](docs/design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research).
+Existing useful methods do not need a fresh case study for every candidate.
 
 The review must affect execution allocation. Repeatedly qualifying small
 receipt, hash or read helpers while whole responsibilities remain duplicated
@@ -191,8 +211,9 @@ algorithm research should address the actual candidate's completion and
 verification costs. R4 motivates a computational research capability but has
 different solving, coverage and classification obligations. Keep these task
 types distinct while sharing qualified mathematical modules.
-The current full-chain design does not include designing the complete rank/ring
-enumeration system. Its theoretical or computational difficulty is not a
+High-rank enumeration is not the primary theory development route. The current
+full-chain design does not include designing the complete rank/ring enumeration
+system. Its theoretical or computational difficulty is not a
 project-wide blocker. Require complete validation of each accepted candidate,
 without requiring exhaustive search before category-to-lattice development.
 
@@ -453,6 +474,19 @@ through its completed-run reader, without rebuilding a second inventory framewor
 or binding completed results to today's source tree.
 
 ### Prefer minimal scientific machinery
+
+Review a release expansion against the final scientific objective, exact
+acceptance requirements, executable workloads and maintainable ownership.
+Earlier scalar or narrower-profile qualification remains evidence only for
+that scope; it does not automatically qualify high-rank/multiplicity research.
+Keep the capability, present evidence and remaining acceptance gap together
+in the existing roadmap/status owners, not a new release framework.
+
+An open issue is a problem report, not an accepted design or automatic gate.
+Separate its reproduced defect or scientific need from its proposed mechanism
+and priority. Reuse existing owners, preserve prior bounded obligations and
+reject unnecessary compatibility/hash machinery. A real correctness defect
+can change the work order; a new issue cannot silently expand the release.
 
 Confirmed scientific objectives and evidence boundaries guide development.
 Concrete interfaces, algorithms, and numerical protocols are proposals until

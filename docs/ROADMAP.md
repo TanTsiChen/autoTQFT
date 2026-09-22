@@ -1012,18 +1012,26 @@ no material benefit, and the last candidate refresh has little marginal span
 benefit. Neither becomes a mandatory solver policy. Complete S/T or a phase is
 not established by these finite controls.
 
-The demonstrated cost and diagnostic fixes are independently received;
-publication follows the full-chain stage review. The next useful agent consumer
-is a complete phase/label-aware comparison of the retained ED/MPS MES action
-matrices: independent receiving has checked this, but the actual role stops at
-entry magnitudes and explicitly leaves full complex alignment unresolved.
-First establish whether existing public operations suffice for that small
-comparison; any necessary extension belongs in the existing measurement owner.
-No new ED/DMRG solve, full benchmark replay or larger lattice is needed for
-that question. Progress consumption has been observed in this useful run,
-without a causal speedup claim. Extend tools only for a demonstrated unsupported
-physical operation or correctness/cost defect; keep candidate, geometry and
-precision research distinct from release engineering.
+The demonstrated cost and diagnostic fixes through `f7ed4dfa` are independently
+received; publication follows the full-chain stage review.
+
+The next contributed [honeycomb MPS twist consumer](reports/numerical-honeycomb-mps-t-2026-09-22.md)
+is now complete using Hu's reviewed Q and Xiao's executed partial-T experience.
+The saved-MES handoff needs no new tool. This qualifies a finite inverse-twist
+route on unchanged 4x4, N=8 states; precision-qualified universal T and a wholly
+unassisted episode remain unestablished. See current status and the report for
+the independently checked observations and retained operational failure.
+
+The requested [binding-scope audit](reports/numerical-binding-scope-2026-09-22.md)
+separates immutable scientific inputs from mutable pool capacity and removes
+repeated archive reads within the same boundary. Developer work next concerns
+receiving/publication of the qualified increment when requested, not forcing
+this model to a target answer. Further bond, geometry, coverage and precision
+questions belong to the numerical agent's research decisions. Complete complex
+checkerboard alignment remains an optional retained-data consumer; it needs no
+new solve. Extend tools only for a demonstrated unsupported physical operation
+or correctness/cost defect. Reviewed contributor recipes remain scoped physical
+inputs, not model-specific production defaults.
 
 The earlier delivery's original
 [capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and

@@ -189,6 +189,26 @@ coordinate/complex-phase probes pass. This closes shared-consumer integration
 of the declared numerical increment; publication and further scientific
 research remain separate.
 
+The [contributed honeycomb MPS twist qualification](docs/reports/numerical-honeycomb-mps-t-2026-09-22.md)
+now completes on Hu's unchanged 4x4, N=8 model, using the reviewed physical Q
+and Xiao's executed raw-Q/MES-handoff experience. Existing generic tools retain
+MES coefficients and both finite inverse-twist branches. Independent occupation-
+coordinate checks agree with native measurements at double-precision rounding;
+the final wavefunction-aligned Q difference from retained ED is 0.00098684.
+State/subspace precision remains insufficient: Q leakage is 0.04697, strict
+checks fail and top-level S/T remain null. The role preserves these limits,
+selects a translation control and stops; no accurate universal T claim follows.
+An operator-induced pool-capacity change caused one completed solve to be
+marked failed, so this is not a wholly unassisted episode. Its original failure
+and usable native output are retained. The subsequent
+[binding audit](docs/reports/numerical-binding-scope-2026-09-22.md) removes
+whole-pool binding and redundant reads from the existing execution owner,
+records each job's interpreter and keeps temporary capacity shortages pending.
+Scientific state/MES/source checks remain. Affected controls and completed
+evidence reads are recorded in that report. Staging, derived coordinate caches
+and the unused source checkout are retired; original science and recoverable
+producing source remain. Publication and receiving are separate.
+
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their
 complete public checks; 109 shared controls, 36 DSH controls and original

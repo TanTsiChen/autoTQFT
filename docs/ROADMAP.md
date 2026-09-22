@@ -1042,14 +1042,19 @@ completion prerequisite. Extend tools only for a demonstrated unsupported physic
 operation or correctness/cost defect. Reviewed contributor recipes remain
 scoped physical inputs, not model-specific production defaults.
 
-The next contributor-experience work follows review, actual reproduction,
-transfer tests and only then generalization. The supported developer version
-above remains closed; this extension is not already qualified by that closure.
+The [contributor-experience unit](reports/numerical-contributor-action-comparison-2026-09-22.md)
+is locally complete on executable source `fb4ca55e`: complete complex-action
+comparison, positive/adverse transfer, existing-owner generalization, two actual
+role judgments and cumulative/lifecycle closeout all pass at their finite scope.
+Checkerboard meets the selected 1e-4 comparison and honeycomb does not; neither
+result upgrades original spectral or modular interpretation. The supported
+developer version above remains closed. Later extensions follow this same order
+when there is a demonstrated missing consumer:
 
 1. Use the retained Hu/Xiao method review and original results to select a
-   concrete missing operation or agent decision. Start with the unresolved
-   candidate/MES/action interpretation handoff, including complex phase/label
-   comparison. Separate correct same-state contraction from state precision,
+   concrete missing operation or agent decision. This unit resolves the retained
+   candidate/MES/action comparison, including complex phase/label alignment.
+   Separate correct same-state contraction from state precision,
    spectral coverage and physical applicability before proposing a change.
 2. Reuse complete small ED, original Hu states and already qualified controls
    for matched positive and adverse transfer tests. Vary the assumptions of the

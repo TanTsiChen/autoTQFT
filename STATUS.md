@@ -35,11 +35,14 @@ diagnostic and state identity are unchanged. Centering and second-moment
 timings are separately visible, without a new algorithm or resource limit.
 Numerical completion does not wait for full-chain receiving or publication.
 The subsequent [contributor-experience transfer](docs/reports/numerical-contributor-action-comparison-2026-09-22.md)
-is in progress. The existing comparison tool now compares complete complex
-actions using retained physical overlaps and original MES coordinates. Six
-focused controls and original checkerboard/honeycomb public comparisons pass;
-the latter retain different empirical precision outcomes. Cumulative receiving
-and actual-role judgment qualification remain pending for this increment.
+is locally qualified on executable source `fb4ca55e`. The existing comparison
+tool compares complete complex actions using physical overlaps and original
+MES coordinates. All 366 affected tests, G0/G1 and five original-study readers
+pass. Actual checkerboard and honeycomb roles respectively accept and reject
+the selected 1e-4 finite comparison, preserving original leakage, state and
+coverage limitations; each stops with no new solve or physical measurement.
+Their 393 files and six report links reopen, including after lifecycle cleanup.
+This closes the scoped contributor-experience unit independently of full-chain receiving.
 Applicable finite TEE/MES/action evidence is supported; accurate universal T,
 global spectral coverage and arbitrary-model phase identification are not
 established by this qualification. The latest published main observed at this

@@ -360,6 +360,9 @@ def energy_variance(result, *, memory_bytes, observer=None):
     Return raw signed variance and an explicitly heuristic roundoff scale;
     never convert a small negative result into zero or a convergence claim.
     """
+    from tenpy.networks.mpo import MPOGraph
+    from tenpy.networks.terms import OnsiteTerms
+
     started = time.monotonic()
     state = result.state
     _check_state(state, result.model)
@@ -378,11 +381,23 @@ def energy_variance(result, *, memory_bytes, observer=None):
         if not math.isfinite(norm) or norm <= 0:
             raise FloatingPointError('Invalid MPS variance normalization.')
         mean = complex(mpo.expectation_value(state))/norm
-        centered = mpo.plus_identity(-mean.real, 1.)
+        _emit(observer, 'mps_variance_center_start', elapsed_seconds=time.monotonic()-start)
+        center_start = time.monotonic()
+        # Native plus_identity rebuilds every virtual-grid entry, including
+        # zeros. Native MPO addition preserves sparse blocks for the same shift.
+        shift = OnsiteTerms(state.L)
+        shift.add_onsite_term(-mean.real, 0, 'Id')
+        identity = MPOGraph.from_terms((shift,), mpo.sites, 'finite',
+            unit_cell_width=mpo.unit_cell_width).build_MPO()
+        centered = mpo + identity
+        center_seconds = time.monotonic()-center_start
+        _emit(observer, 'mps_variance_center_return', elapsed_seconds=time.monotonic()-start)
         require_double_dtype(centered.dtype, 'Centered variance MPO', real=products.dtype.kind == 'f')
         first = complex(centered.expectation_value(state))/norm
         _emit(observer, 'mps_variance_second_moment_start', elapsed_seconds=time.monotonic()-start)
+        second_start = time.monotonic()
         second = complex(centered.variance(state, exp_val=0.))/norm
+        second_seconds = time.monotonic()-second_start
         _emit(observer, 'mps_variance_second_moment_return', elapsed_seconds=time.monotonic()-start)
         variance = second-first*first
         reduced_bound = _product_norm_bound([(coefficient-np.real(coefficient) if not factors else coefficient,
@@ -414,6 +429,7 @@ def energy_variance(result, *, memory_bytes, observer=None):
             'roundoff_scope': 'Heuristic contraction roundoff scale, not a certified bound or an observable accuracy tolerance; unresolved signed values are retained.',
             'residual_norm_estimate': math.sqrt(variance.real) if status == 'resolved_above_roundoff_indicator' else None,
             'internal_norm_squared': norm, 'resource_estimate': estimate,
+            'centering_elapsed_seconds': center_seconds, 'second_moment_elapsed_seconds': second_seconds,
             'scope': 'Normalized energy variance of this finite variational state. Exact excited states also have zero variance; small variance neither certifies a ground state nor bounds a target observable without additional spectral information.'}
     except Exception:
         _emit(observer, 'mps_variance_failure', elapsed_seconds=time.monotonic()-start)

@@ -35,8 +35,9 @@ exact scalar-offset removal, signed diagnostic, original-state attribution,
 progress, reconnection and retained-history behavior. The same standard native
 contraction computes the measurement. The
 [original variance handoff](numerical-energy-variance-execution-handoff-2026-09-22.md)
-retains the observed 3,178.955-second contraction and its scientific use; that
-long calculation is not repeated for receiving.
+retains the observed 3,178.955-second measurement after MPO compilation,
+including centering, and its scientific use; that long calculation is not
+repeated for this receiving unit.
 
 ## Supported capability and evidence
 
@@ -86,11 +87,11 @@ numerical closeout. Full-chain receiving and any requested publication are
 separate integration/publication work. Their scheduling does not leave the
 numerical developer version waiting for completion.
 
-The observed native double-MPO variance cost is a concrete future performance
-question. Review the same retained state and Hamiltonian before considering an
-optimization; preserve the signed result and qualify any measured benefit.
-This does not justify a timeout, lower memory quota, compulsory variance
-measurement, model-specific solver or repeat of the large scientific run.
+The subsequently completed [variance preparation correction](numerical-mps-variance-centering-2026-09-22.md)
+addresses the observed cost through native sparse MPO addition, preserving the
+same original state, Hamiltonian and signed diagnostic. Its producing source
+and qualification remain separate from this initial closeout. No timeout,
+lower memory quota, compulsory measurement or model-specific solver follows.
 
 Further agent capability experiments need a selected unanswered question.
 Additional bond/geometry research belongs to the numerical agent; developer

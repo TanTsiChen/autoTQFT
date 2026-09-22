@@ -106,8 +106,12 @@ class MPSControls(unittest.TestCase):
         sites = native.lat.mps_sites()
         tensor = npc.Array.from_ndarray(vector.reshape(products.dimensions),
             [s.leg for s in sites], labels=[f'p{i}' for i in range(len(sites))])
-        state = MPS.from_full(sites, tensor, bc='finite', cutoff=0., normalize=True,
-                              unit_cell_width=len(sites))
+        if len(sites) == 1:
+            state = MPS.from_product_state(sites, [vector], bc='finite', dtype=vector.dtype,
+                                           unit_cell_width=1)
+        else:
+            state = MPS.from_full(sites, tensor, bc='finite', cutoff=0., normalize=True,
+                                  unit_cell_width=len(sites))
         return mps.MPSResult(products.model, state, 0., {'sector': None})
 
     def test_trial_expectations_prepare_each_ordered_word_once(self):
@@ -137,9 +141,9 @@ class MPSControls(unittest.TestCase):
             if n > 2:
                 raise AssertionError('Variance must not expand a physical ket.')
             return original_theta(state, i, n=n, **kwargs)
-        for family, complex_action in itertools.product(FAMILIES, (False, True)):
-            with self.subTest(family=family, complex=complex_action):
-                doc = document(family, n=3, complex_action=complex_action)
+        for family, complex_action, n in itertools.product(FAMILIES, (False, True), (1, 3)):
+            with self.subTest(family=family, complex=complex_action, sites=n):
+                doc = document(family, n=n, complex_action=complex_action)
                 H = dense(doc)
                 _, vectors = eigh(H)
                 vector = vectors[:, 0]+.37*vectors[:, -1]
@@ -177,8 +181,28 @@ class MPSControls(unittest.TestCase):
                 self.assertEqual(planned, measured['resource_estimate'])
                 self.assertGreater(measured['variance'], 0.)
                 self.assertEqual([event['phase'] for event in events if event['phase'].startswith('mps_variance')],
-                    ['mps_variance_start', 'mps_variance_second_moment_start',
+                    ['mps_variance_start', 'mps_variance_center_start', 'mps_variance_center_return',
+                     'mps_variance_second_moment_start',
                      'mps_variance_second_moment_return', 'mps_variance_return'])
+                self.assertGreaterEqual(measured['centering_elapsed_seconds'], 0.)
+                self.assertGreaterEqual(measured['second_moment_elapsed_seconds'], 0.)
+                self.assertLessEqual(measured['centering_elapsed_seconds']+measured['second_moment_elapsed_seconds'],
+                                     measured['contraction_elapsed_seconds'])
+
+    def test_variance_centering_failure_preserves_state_and_reports_progress(self):
+        from tenpy.networks.mpo import MPO
+        from tenpy.linalg import np_conserved as npc
+        doc = document('spin_half', n=3, complex_action=True)
+        _, vectors = eigh(dense(doc))
+        result = self.variance_state(doc, vectors[:, 0]+.37*vectors[:, -1])
+        before = [b.copy() for b in result.state._B]
+        events = []
+        with patch.object(MPO, '__add__', side_effect=RuntimeError('Native centering failed')):
+            with self.assertRaisesRegex(RuntimeError, 'Native centering failed'):
+                mps.energy_variance(result, memory_bytes=MEMORY, observer=events.append)
+        self.assertEqual([event['phase'] for event in events if event['phase'].startswith('mps_variance')],
+                         ['mps_variance_start', 'mps_variance_center_start', 'mps_variance_failure'])
+        self.assertTrue(all(npc.norm(a-b) == 0 for a, b in zip(before, result.state._B)))
 
     def test_variance_energy_origins_scales_excited_states_and_signed_roundoff(self):
         from tenpy.networks.mpo import MPO

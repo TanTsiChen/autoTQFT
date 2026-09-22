@@ -1039,12 +1039,15 @@ including the reviewed native variance route through existing C jobs.
 Numerical completion, full-chain receiving and publication retain their own
 scopes. Further bond, geometry, coverage and precision questions belong to the
 numerical agent's research decisions. Complete complex checkerboard alignment
-remains an optional retained-data consumer; it needs no new solve. A concrete
-future performance question is the observed native double-MPO variance cost;
-investigate the same retained state and Hamiltonian before changing methods.
-Extend tools only for a demonstrated unsupported physical operation or
-correctness/cost defect. Reviewed contributor recipes remain scoped physical
-inputs, not model-specific production defaults.
+remains an optional retained-data consumer; it needs no new solve.
+The observed variance preparation cost is now
+[corrected and qualified](reports/numerical-mps-variance-centering-2026-09-22.md):
+native sparse MPO addition preserves the same signed measurement and removes
+dense-grid centering. Combined full-chain qualification follows receiving of
+`28fe9913`. No new model study or further variance optimization is a completion
+prerequisite. Extend tools only for a demonstrated unsupported physical
+operation or correctness/cost defect. Reviewed contributor recipes remain
+scoped physical inputs, not model-specific production defaults.
 
 The earlier delivery's original
 [capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and

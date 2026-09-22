@@ -2,8 +2,8 @@
 
 PR #62 was independently reviewed at `27617f26`. Three findings are real
 execution defects; the fourth is a test-only path comparison defect. The
-initial implementation repair is `ec00a578`; a subsequent consumer audit also
-repairs the same optional-counting path in compressed ED measurements. This work does not change the Hamiltonian,
+initial implementation repair is `ec00a578`; joined implementation `ad9f7c27`
+also repairs the same optional-counting path in compressed ED measurements. This work does not change the Hamiltonian,
 state solver, selected observable, physical comparison or scientific verdict.
 
 ## Reproductions and ownership
@@ -60,7 +60,7 @@ wait/reconnect/submit/collect/reopen, a native bond-one MPS measurement, the
 explicit-ceiling negative control, ordinary fixed-charge estimate tightening,
 and an independent finite enumeration of the cheap charge-domain bound.
 
-On clean `ec00a578`, all 395 affected tests pass in 191.618 seconds. The entire
+On clean joined `ad9f7c27`, all 396 affected tests pass in 179.953 seconds. The entire
 suite is invoked with an interpreter spelling containing `..`, so the path
 regression is exercised alongside native/public MPS, observables, numerical
 jobs, execution, conserved sectors and handoff consumers.
@@ -71,8 +71,8 @@ unchanged files / 2,230,963,847 bytes with its final lattice pause and all four
 assessment axes unchanged: insufficient data, no directional evidence, no valid
 comparison and analysis-sensitive robustness. These receiving stages prohibit
 new processes, solves, state-array loading and runtime queries as appropriate
-to each reader. The complete qualification driver takes 243.479 seconds and
-peaks at 2,398,699,520 bytes of child RSS.
+to each reader. The complete qualification driver takes 227.701 seconds and
+peaks at 2,509,291,520 bytes of child RSS.
 
 The execution controls are targeted public-interface end-to-end tests. Reading
 the completed seven-role research episode tests current consumers of original
@@ -88,8 +88,8 @@ The consumer audit reproduces the same unbounded optional count in the old ED
 `storage_estimate` using one retained coordinate in a 32-site ambient product
 space. The shared fallback now covers entropy, TEE and MES estimates; ordinary
 entropy of that retained pure state computes as zero. Four focused ED/MPS
-fallback and existing tight-estimate controls pass in 0.857 seconds. The joined
-qualification of this additional consumer repair remains to be recorded below.
+fallback and existing tight-estimate controls pass in 0.857 seconds. The 396-test joined
+qualification above includes this additional consumer repair.
 
 ## Receiving and publication boundary
 

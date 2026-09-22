@@ -99,9 +99,9 @@ The received sparse-centering correction also passes 340 combined tests and
 reproduces the original state's variance in 55.931 seconds rather than the
 original 3,212.448 seconds, with unchanged scientific status.
 [PR #62 review repairs](docs/reports/pr62-numerical-review-repair-2026-09-22.md)
-on `ec00a578` keep optional charge estimation cheap, separate explicit execution
+on joined `ad9f7c27` keep optional ED/MPS charge estimation cheap, separate explicit execution
 ceilings from temporary capacity, and check ED coordinate scope before state
-loading. All 395 affected tests pass, including the nonnormalized interpreter
+loading. All 396 affected tests pass, including the nonnormalized interpreter
 path; the original studies and complete scientific episode reopen unchanged.
 PR #62 remains open for independent review through the ordinary publication gate.
 

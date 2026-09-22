@@ -75,6 +75,19 @@ E2E receiving remain part of the joint publication work.
 
 Review the shared variance estimate and original-state/collection behavior,
 and retain any further measured cost or native-progress limitations separately.
+The actual S3 variance has also exposed a method-cost issue: its double-MPO
+contraction remains CPU-active after more than fifty minutes, whereas the
+three preceding native solves completed in about 58, 99 and 103 seconds.
+This is a lower bound on the unfinished contraction time, not a completed
+benchmark or a hang diagnosis. The compiled native helpers are available;
+the retained progress places the long call after MPO compilation. Its
+observed worker RSS is about 3.6 GB, distinct from the roughly 17.1 GB
+conservative forecast. Thus this observation motivates review of contraction
+work, not a lower memory quota, a deadline or another state solve.
+Any numerical-method improvement belongs to the numerical owner and must
+preserve the same original state, physical Hamiltonian and signed diagnostic.
+The present repair changes execution lifetime only.
+
 The complete scientific E2E should assess how the returned numerical evidence
 changes the lattice proposer's next decision. A native stable flag, a small
 variance or this execution repair alone establishes no ground-state accuracy,

@@ -103,7 +103,11 @@ on joined `ad9f7c27` keep optional ED/MPS charge estimation cheap, separate expl
 ceilings from temporary capacity, and check ED coordinate scope before state
 loading. All 396 affected tests pass, including the nonnormalized interpreter
 path; the original studies and complete scientific episode reopen unchanged.
-PR #62 remains open for independent review through the ordinary publication gate.
+Follow-up `8347d084` updates obsolete partial-study assertions to verify deferred
+connections and unchanged scientific inputs; all 31 partial-study tests and
+three existing execution controls pass. The proposed single-site helper issue
+was withdrawn after supported-scope review; production code is unchanged.
+PR #62 remains open for independent review of the published correction.
 
 Local merge `4448e337` receives published main `84d22b4a` (PR #58) over theory
 `ca27d9eb`, preserving both histories. Combined qualification passes

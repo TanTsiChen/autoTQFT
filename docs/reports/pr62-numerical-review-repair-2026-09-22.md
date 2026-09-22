@@ -102,3 +102,39 @@ Publication and subsequent remote checks are recorded on
 [PR #62](https://github.com/TanTsiChen/autoTQFT/pull/62) against the actual outgoing
 head. This report records the qualified implementation rather than claiming a
 new scientific run on a later documentation commit.
+
+## Follow-up review of supported consumers
+
+The independent follow-up at published `c8c65ba5` withdrew the proposed
+single-site MPS overlap finding after checking the supported scientific route.
+The native two-site DMRG producer uses at least three physical factors and
+directs smaller inputs to ED. A manually constructed one-site helper input
+demonstrated changed behavior, but no affected supported workflow or scientific
+claim was identified. No special-case contraction or new support obligation is
+added. Issue triage first establishes the affected scientific proposition,
+evidence or meaningful research path before deciding that a behavior difference
+needs implementation work.
+
+The real follow-up defect is an obsolete assertion in the partial-study tests:
+both above-pool memory and thread requests still expected connection preparation
+to fail. Both subcases fail on `c8c65ba5`. Test correction `8347d084` instead
+checks the existing connection, preview and submission chain: explicit values
+survive preparation, a valid experiment remains available, admission leaves its
+job prepared without a reservation, and no numerical result is manufactured.
+The original physical task and solver policy remain unchanged. Only the test
+changes; production code and scientific contracts are identical to `c8c65ba5`.
+
+All 31 partial-study tests and three existing execution controls pass on clean
+`8347d084`: 34 tests in 14.479 seconds, 14.903 seconds for the full driver, with
+161,447,936-byte maximum child RSS. This includes tiny native partial solves,
+collection and blind history, plus actual ED resubmission after pool growth and
+the explicit-ceiling negative control. The previous 396-test qualification
+retains its original scope; this new run covers the previously omitted consumer
+suite. There is no new LLM scientific campaign or physical phase conclusion.
+
+Local evidence is under the existing repair root in `followup-capacity-tests`
+and `qualification-03`. The original failing test output and the withdrawn
+finding remain available. The [independent follow-up](https://github.com/TanTsiChen/autoTQFT/pull/62#issuecomment-5785447889)
+and subsequent publication comments distinguish the withdrawn helper claim from
+the repaired test mismatch. Later numerical capabilities and theory/Jiaqi work
+remain outside this correction.

@@ -592,8 +592,10 @@ variance-centering cost is corrected, and all 340 combined numerical consumers
 plus the original same-state measurement pass. Independent PR #62 review
 then exposed optional-planning and capacity/scope-ordering defects. The
 [joined repair on ad9f7c27](reports/pr62-numerical-review-repair-2026-09-22.md) passes
-396 affected controls and unchanged original-evidence receiving. Publish and
-review this correction before selecting another substantive inquiry from both
+396 affected controls and unchanged original-evidence receiving. Follow-up
+`8347d084` corrects the omitted partial-study test expectations, with all 34
+selected controls passing and no production-code change. Complete independent
+review of the published correction before selecting another substantive inquiry from both
 retained research archives. Broader microscopic correspondence, mathematical method
 qualification and useful two-dimensional evidence remain open. Repeating the
 answered finite fixtures or polishing constants does not close the capability

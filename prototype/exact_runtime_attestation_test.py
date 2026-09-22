@@ -6,7 +6,10 @@ import json
 import math
 import os
 import shutil
+import subprocess
+import sys
 import tempfile
+import time
 from unittest.mock import patch
 
 import jsonschema
@@ -78,7 +81,44 @@ def independent_c7_controls(environment, replay, python_exact):
         assert physical_path not in encoded
 
 
+def probe_deadline_controls():
+    environment = dict(os.environ, JULIA_BIN="probe-control", JULIA_VERIFY_PROJECT=HERE + "/jl")
+    command = [sys.executable, "-c", "import time; time.sleep(5)"]
+    began = time.monotonic()
+    with patch.object(RUNTIME.PROCESS, "configured_julia_command", return_value=command):
+        try:
+            RUNTIME.observe(environment, operational_timeout_seconds=0.15)
+        except subprocess.TimeoutExpired:
+            pass
+        else:
+            raise AssertionError("stalled attestation exceeded its budget")
+    assert time.monotonic() - began < 2
+    for elapsed in (0.4, 1.1):
+        clock = [100.0]
+        def resolve(_environment, *_arguments, deadline, **_keywords):
+            assert deadline == 101.0
+            clock[0] += elapsed
+            return command
+        with patch.object(RUNTIME.time, "monotonic", side_effect=lambda: clock[0]), \
+                patch.object(RUNTIME.PROCESS, "configured_julia_command", side_effect=resolve), \
+                patch.object(RUNTIME.PROCESS.subprocess, "Popen") as launch:
+            child = launch.return_value.__enter__.return_value
+            child.communicate.return_value = ("", "")
+            child.returncode = 1
+            try:
+                RUNTIME.observe(environment, operational_timeout_seconds=1)
+            except TimeoutError:
+                assert elapsed > 1
+                launch.assert_not_called()
+            except ValueError:
+                assert elapsed < 1
+                assert abs(child.communicate.call_args.kwargs["timeout"] - (1-elapsed)) < 1e-12
+            else:
+                raise AssertionError("failed probe produced an attestation")
+
+
 def main():
+    probe_deadline_controls()
     environment = dict(os.environ)
     plain_environment = dict(environment)
     plain_environment.pop("JULIA_SYSIMAGE", None)
@@ -140,7 +180,7 @@ def main():
     assert set(solver["body"]) == set(RUNTIME.REQUIRED_KEYS)
     native = {key: value for key, value in closed_object["body"].items()
               if key not in {"python_runtime", "resource_controls"}}
-    with patch.object(RUNTIME.subprocess, "run", side_effect=AssertionError("worker observation launched a probe")):
+    with patch.object(RUNTIME.PROCESS.subprocess, "Popen", side_effect=AssertionError("worker observation launched a probe")):
         assert RUNTIME.observe(environment, native_observation=native, repo=REPO) == closed_object
         for malformed in (None, [], "invalid"):
             _must_fail(lambda: RUNTIME.observe(environment, native_observation=malformed, repo=REPO))
@@ -167,7 +207,7 @@ def main():
     assert solver["attestation_id"] != parent_pair["attestation_id"]
     assert solver["attestation_id"] != closed_object["attestation_id"]
     # The selected primary uses Python arithmetic without an installed Julia.
-    with patch.object(RUNTIME.subprocess, "run", side_effect=AssertionError("unused Julia probe")), \
+    with patch.object(RUNTIME.PROCESS.subprocess, "Popen", side_effect=AssertionError("unused Julia probe")), \
          patch.object(RUNTIME, "_pinned_files", side_effect=AssertionError("unused Julia pin")):
         python_exact = RUNTIME.observe({}, repo=object(), python_exact=True)
         RUNTIME.validate_live(python_exact, repo=object())

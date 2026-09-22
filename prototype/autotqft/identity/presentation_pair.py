@@ -465,6 +465,7 @@ def _matrix_run_kernel(
         pair_raw, *, environment,
         coefficient_home_experiment=None, operational_timeout_seconds=None,
         supplied_witness=None):
+    remaining = _remaining_time(operational_timeout_seconds)
     _coefficient_home_evidence(coefficient_home_experiment)
     julia = environment.get("JULIA_BIN", "").strip()
     project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
@@ -501,7 +502,7 @@ def _matrix_run_kernel(
             # stdout isolated, but let verdict-inert structured progress and
             # libSingular's native protocol reach the caller's transcript.
             stderr=None,
-            timeout=operational_timeout_seconds,
+            timeout=remaining(),
         )
         if completed.returncode != 0:
             return _matrix_nonterminal_kernel(
@@ -569,6 +570,8 @@ def execute_exact_matrix_presentation_pair(
                 "candidate_equivalence_parent_receipt_process"),
             operational_timeout_seconds=remaining(),
             repo=_REPO)
+    except TimeoutError:
+        raise
     except (OSError, ValueError) as exc:
         raise MatrixPairEquivalenceUnavailable(
             "the pinned exact matrix runtime could not be attested") from exc

@@ -357,7 +357,7 @@ def _exercise_progress_transport():
     assert observed["kwargs"]["stdout"] is EXECUTOR.subprocess.DEVNULL
     assert observed["kwargs"]["stderr"] is None
     assert observed["kwargs"]["check"] is False
-    assert observed["kwargs"]["timeout"] == 17
+    assert 0 < observed["kwargs"]["timeout"] <= 17
     assert observed["argv"][-1].endswith("proved-parent-pair.json")
     assert observed["staged"] == ["candidate.spec.json", "proved-parent-pair.json", "reference.spec.json", "runtime.json"]
     assert os.path.join(EXECUTOR._REPO, EXECUTOR._MATRIX_DRIVER) in observed["argv"]

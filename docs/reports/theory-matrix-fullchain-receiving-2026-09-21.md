@@ -7,7 +7,8 @@ theory `93f09330` on combined source `aa874b4d`. That source joins published
 main `36026ddf` (PR #59) and the original theory history. All executable code,
 tests, contracts, scripts and runtime skills equal the theory cutoff; the
 receiving changes reconcile shared documentation and coordination records.
-No implementation repair was needed in the reviewed consumer scope. Current
+No implementation repair was needed in that original receiving scope; the
+subsequent PR review corrections are recorded below. Current
 DSH documentation incorrectly described matrix method consumers as unfinished
 and stacking as scalar-only; receiving corrects those descriptions against the
 implemented public operations, preserving the scalar-braided default selection.
@@ -135,3 +136,21 @@ research select applicable studies for chosen candidates. Physical-profile
 extension, broader autonomous capability, theory's retained release obligations
 and whole-repository maintainability remain open. A separate theory PR records
 publication; it does not imply those broader objectives have been achieved.
+
+## PR review corrections
+
+Review of PR #60 found two operational defects outside the original receiving
+checks: runtime attestation did not enforce the comparison wall budget, and
+raw execution diagnostics could retain a local home path despite the outer
+reason being scrubbed. The correction shares the remaining deadline through
+sysimage resolution and runtime probing, cleans up timed-out process groups,
+and scrubs structured execution diagnostics once at the worker boundary before
+retention or feedback. Matrix input staging also consumes its remaining budget.
+Timeouts remain unresolved; no category proof or mathematical predicate changes.
+Focused regressions cover real stalled probes, resolver-child cleanup, complete
+N/F and N/F/R comparisons, and real unavailable-Julia diagnostics. The first
+matrix regression exposed stale hard-coded test record ordinals after adding
+the timeout case; those checks now use the actual returned record identifiers.
+Publication validation and the fixing commit are recorded on
+[PR #60](https://github.com/TanTsiChen/autoTQFT/pull/60). No completed DB,
+other-owner source, local configuration or credential is part of this change.

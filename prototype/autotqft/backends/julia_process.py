@@ -13,6 +13,7 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path, PurePosixPath
+import signal
 import subprocess
 import sys
 import tempfile
@@ -128,9 +129,42 @@ class ResolvedJuliaProcess:
         return self.runtime.command(*arguments, sysimage=self.sysimage)
 
 
+def remaining_seconds(deadline: float | None) -> float | None:
+    """Consume an absolute monotonic deadline without restarting its budget."""
+    if deadline is None:
+        return None
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("exact process wall budget exhausted; no scientific verdict")
+    return remaining
+
+
+def capture_process(command, *, repo, environment, deadline=None, text=False):
+    """Capture a runtime probe/resolver, stopping its process group on timeout."""
+    remaining_seconds(deadline)
+    with subprocess.Popen(command, cwd=repo, env=environment, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=text,
+                          start_new_session=(os.name == "posix")) as child:
+        try:
+            stdout, stderr = child.communicate(timeout=remaining_seconds(deadline))
+        except BaseException:
+            # The sysimage resolver can itself start Julia. Killing only its
+            # shell would leave that probe running after the caller's deadline.
+            try:
+                if os.name == "posix":
+                    os.killpg(child.pid, signal.SIGKILL)
+                else:
+                    child.kill()
+            except ProcessLookupError:
+                pass
+            child.wait()
+            raise
+        return subprocess.CompletedProcess(command, child.returncode, stdout, stderr)
+
+
 def resolve_package_sysimage(
         environment: Mapping[str, str], runtime: JuliaProcessRuntime, *,
-        repo: os.PathLike[str] | str) -> str | None:
+        repo: os.PathLike[str] | str, deadline: float | None = None) -> str | None:
     """Return the configured package image only when its resolver agrees.
 
     Missing, stale, malformed, or unavailable images fall back to plain Julia.
@@ -147,20 +181,17 @@ def resolve_package_sysimage(
     if not os.path.isfile(resolver):
         return None
     try:
-        completed = subprocess.run(
+        completed = capture_process(
             [
                 "sh",
                 resolver,
                 runtime.project,
                 os.path.dirname(configured),
             ],
-            cwd=os.fspath(repo),
-            env=environment,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            check=False,
+            repo=repo, environment=environment, deadline=deadline,
         )
+    except TimeoutError:
+        raise  # an exhausted budget is not permission to start plain Julia
     except OSError:
         return None
     if completed.returncode != 0 or not isinstance(completed.stdout, bytes):
@@ -179,22 +210,22 @@ def resolve_package_sysimage(
 def configured_julia_command(
         environment: Mapping[str, str],
         *arguments: os.PathLike[str] | str,
-        repo: os.PathLike[str] | str) -> list[str]:
+        repo: os.PathLike[str] | str, deadline: float | None = None) -> list[str]:
     """Build the one configured Julia command used at process boundaries."""
 
-    resolved = resolve_configured_julia_process(environment, repo=repo)
+    resolved = resolve_configured_julia_process(environment, repo=repo, deadline=deadline)
     return resolved.command(*arguments)
 
 
 def resolve_configured_julia_process(
         environment: Mapping[str, str], *,
-        repo: os.PathLike[str] | str) -> ResolvedJuliaProcess:
+        repo: os.PathLike[str] | str, deadline: float | None = None) -> ResolvedJuliaProcess:
     """Resolve exactly one configured command prefix before a backend call."""
 
     runtime = JuliaProcessRuntime.from_environment(environment)
     return ResolvedJuliaProcess(
         runtime=runtime,
-        sysimage=resolve_package_sysimage(environment, runtime, repo=repo))
+        sysimage=resolve_package_sysimage(environment, runtime, repo=repo, deadline=deadline))
 
 
 def stream_resolved_julia_process(

@@ -2,7 +2,12 @@
 """Focused command-shape controls for the Julia exact-process boundary."""
 
 from pathlib import Path
+import os
+import subprocess
+import sys
 import tempfile
+import time
+from unittest.mock import patch
 
 from . import julia_process as BACKEND
 
@@ -45,6 +50,34 @@ class _Process:
 
 
 def main():
+    # A resolver may launch Julia itself. The shared capture boundary owns the
+    # whole process group, and a timeout must never select an unbounded fallback.
+    with patch.object(BACKEND.subprocess, "Popen", wraps=subprocess.Popen) as launch:
+        try:
+            BACKEND.capture_process([sys.executable, "-c", "import time; time.sleep(5)"],
+                repo=Path.cwd(), environment=os.environ, deadline=time.monotonic() - 1)
+        except TimeoutError:
+            pass
+        else:
+            raise AssertionError("expired deadline launched a process")
+        launch.assert_not_called()
+    children = []
+    original_popen = subprocess.Popen
+    def launch_child(*args, **kwargs):
+        child = original_popen(*args, **kwargs)
+        children.append(child)
+        return child
+    began = time.monotonic()
+    with patch.object(BACKEND.subprocess, "Popen", side_effect=launch_child):
+        try:
+            BACKEND.capture_process([sys.executable, "-c", "import time; time.sleep(5)"],
+                repo=Path.cwd(), environment=os.environ, deadline=began + 0.15)
+        except subprocess.TimeoutExpired:
+            pass
+        else:
+            raise AssertionError("stalled process escaped its deadline")
+    assert time.monotonic() - began < 2
+    assert len(children) == 1 and children[0].poll() is not None
     files = {"input.json": b"{}", "jl/src/kernel.jl": b"\x00\xffexact\n"}
     try:
         with BACKEND.staged_julia_inputs(files, prefix="autotqft-input-test-") as root:
@@ -84,7 +117,7 @@ def main():
         "-J", "/runtime/packages.so", "--project=/runtime/project",
         "driver.jl",
     ]
-    original_run = BACKEND.subprocess.run
+    original_run = BACKEND.capture_process
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)
         project = root / "project"
@@ -104,12 +137,12 @@ def main():
             calls.append((command, keywords))
             return _Completed(stdout=(str(image) + "\n").encode("utf-8"))
 
-        BACKEND.subprocess.run = agreeing_run
+        BACKEND.capture_process = agreeing_run
         try:
             command = BACKEND.configured_julia_command(
                 environment, "driver.jl", "arg", repo=root)
         finally:
-            BACKEND.subprocess.run = original_run
+            BACKEND.capture_process = original_run
         assert command == [
             "julia", "--startup-file=no", "--history-file=no",
             "-J", str(image), "--project=" + str(project),
@@ -117,31 +150,64 @@ def main():
         ]
         assert calls[0][0] == [
             "sh", str(resolver), str(project), str(root)]
-        assert calls[0][1]["check"] is False
+        assert calls[0][1]["deadline"] is None
+        with patch.object(BACKEND, "capture_process", side_effect=agreeing_run):
+            BACKEND.configured_julia_command(environment, "driver.jl", repo=root, deadline=123)
+        assert calls[-1][1]["deadline"] == 123
+        for failure in (TimeoutError("exhausted"), subprocess.TimeoutExpired("resolver", 0.1)):
+            with patch.object(BACKEND, "capture_process", side_effect=failure):
+                try:
+                    BACKEND.configured_julia_command(environment, "driver.jl", repo=root, deadline=123)
+                except type(failure):
+                    pass
+                else:
+                    raise AssertionError("exhausted resolver fell back to plain Julia")
 
         def disagreeing_run(_command, **_keywords):
             return _Completed(stdout=b"/different/image\n")
 
-        BACKEND.subprocess.run = disagreeing_run
+        BACKEND.capture_process = disagreeing_run
         try:
             fallback = BACKEND.configured_julia_command(
                 environment, "driver.jl", "arg", repo=root)
         finally:
-            BACKEND.subprocess.run = original_run
+            BACKEND.capture_process = original_run
         assert fallback == [
             "julia", "--startup-file=no", "--history-file=no",
             "--project=" + str(project), "driver.jl", "arg",
         ]
 
-        BACKEND.subprocess.run = agreeing_run
+        BACKEND.capture_process = agreeing_run
         try:
             resolved = BACKEND.resolve_configured_julia_process(
                 environment, repo=root)
         finally:
-            BACKEND.subprocess.run = original_run
+            BACKEND.capture_process = original_run
         assert resolved.runtime == BACKEND.JuliaProcessRuntime(
             executable="julia", project=str(project))
         assert resolved.sysimage == str(image)
+
+        if os.name == "posix":
+            resolver.write_text('"$JULIA_BIN" -c "import time; time.sleep(5)" &\necho $!\nwait\n')
+            began = time.monotonic()
+            try:
+                BACKEND.configured_julia_command(dict(environment, JULIA_BIN=sys.executable),
+                    "driver.jl", repo=root, deadline=began + 0.15)
+            except subprocess.TimeoutExpired as exc:
+                descendant = int(exc.output.strip())
+            else:
+                raise AssertionError("stalled resolver escaped its deadline")
+            assert time.monotonic() - began < 2
+            # A terminated child may briefly be a zombie awaiting OS reaping,
+            # but it must not keep running after its resolver has timed out.
+            for _ in range(50):
+                status = subprocess.run(["ps", "-p", str(descendant), "-o", "stat="],
+                    capture_output=True, text=True, check=False).stdout.strip()
+                if not status or status.startswith("Z"):
+                    break
+                time.sleep(0.01)
+            else:
+                raise AssertionError("resolver left its Julia child running")
 
         original_popen = BACKEND.subprocess.Popen
         process_calls = []

@@ -442,7 +442,8 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             ({"status": "execution_failed", "exit_code": 1},
              b"KeyError: test failure", "implementation_failure", "KeyError"),
             ({"status": "unavailable", "reason": "no backend at " +
-              os.path.expanduser("~") + "/test-backend"},
+              os.path.expanduser("~") + "/test-backend", "diagnostics": [
+                  {"detail": os.path.expanduser("~") + "/test-project", "count": 2}, None]},
              b"", "execution_unavailable", "no backend at ~/test-backend"),
         )
         with tempfile.TemporaryDirectory() as root:
@@ -450,6 +451,7 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             _propose(worker, SOURCE_OK)
             for result, stderr, classification, diagnostic in cases:
                 with self.subTest(status=result["status"], diagnostic=diagnostic):
+                    original = copy.deepcopy(result)
                     # Even an output file cannot turn a failed execution into a candidate.
                     files = {"stderr.txt": stderr, "output-spec.json": b"{}"}
                     with patch.object(CONFINED, "isolated_python", return_value=(result, files)) as execute:
@@ -466,11 +468,40 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
                     self.assertEqual(retained["reason"], row["reason"])
                     feedback = _call(worker, "feedback", {"name": "cyclic-pointed"})
                     self.assertEqual(feedback["experiments"][-1]["reason"], row["reason"])
+                    self.assertEqual(result, original)  # no mutation of the backend's result
+                    for view in (run, retained, feedback, worker.ledger):
+                        self.assertNotIn(os.path.expanduser("~"), json.dumps(view))
+                    self.assertNotIn(os.path.expanduser("~"),
+                                     (Path(root)/"worker"/"ledger.json").read_text())
+                    self.assertEqual(retained["execution"], row["execution"])
+                    self.assertEqual(feedback["experiments"][-1]["execution"], row["execution"])
                     self.assertEqual(run["slots_charged"], 1)
                     self.assertEqual(run["candidates"], [])
             self.assertEqual(worker.ledger["candidates"], [])
             self.assertEqual(worker.ledger["validations"], [])
             _refused(self, worker, "qualify_method", {"name": "cyclic-pointed"}, "invalid_request")
+
+    @unittest.skipUnless(sys.platform == "darwin" and Path("/usr/bin/sandbox-exec").is_file(),
+                         "Real confined Julia startup control requires macOS Seatbelt.")
+    def test_missing_julia_diagnostic_is_scrubbed_before_retention(self):
+        grant = {"backends":["julia"], "seconds":2, "memory_bytes":2*1024**3, "output_bytes":1024**2}
+        with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, {
+                "AUTOTQFT_METHOD_EXECUTION": json.dumps(grant),
+                "JULIA_BIN": os.path.expanduser("~") + "/autotqft-test-missing-julia",
+                "JULIA_VERIFY_PROJECT": str(Path(root)/"unused-project")}):
+            worker = WORKER.Worker(root, PROGRAM)
+            _call(worker, "propose_method", {"name":"probe", "statement":STATEMENT,
+                "julia_source":"construct(p) = Dict()", "rationale":"Unavailable runtime diagnostic control."})
+            run = _call(worker, "run_method", {"name":"probe", "slots":1, "parameters":[{"n":2}]})
+            row = run["experiments"][0]
+            self.assertEqual(row["classification"], "execution_unavailable")
+            self.assertIn("~/autotqft-test-missing-julia", row["execution"]["reason"])
+            for view in (run, _call(worker, "feedback", {"name":"probe"}), worker.ledger):
+                self.assertNotIn(os.path.expanduser("~"), json.dumps(view))
+            for path in (Path(root)/row["path"]/"result.json", Path(root)/"worker"/"ledger.json"):
+                self.assertNotIn(os.path.expanduser("~"), path.read_text())
+            self.assertEqual(run["candidates"], [])
+            self.assertEqual(worker.ledger["validations"], [])
 
 
 class MethodDevelopmentLoopTest(unittest.TestCase):
@@ -910,6 +941,21 @@ def construct(p):
                 exhausted = _call(worker, "compare_matrix", dict(request, seconds=1e-9))
                 self.assertEqual(exhausted["outcome"], "unresolved")
                 self.assertEqual(exhausted["reason"], "TimeoutError")
+            # A real stalled attestation must stop before the algebra kernel;
+            # the worker retains an operational nonresult, not a pair verdict.
+            with patch.object(PAIR.RUNTIME.PROCESS, "configured_julia_command", return_value=[
+                    sys.executable, "-c", "import time; time.sleep(10)"]) as probe, \
+                    patch.object(PAIR, "_matrix_run_kernel", side_effect=AssertionError("kernel after expired probe")) as kernel:
+                began = time.monotonic()
+                stopped = _call(worker, "compare_matrix", dict(request, seconds=1))
+            probe.assert_called_once()
+            kernel.assert_not_called()
+            self.assertLess(time.monotonic()-began, 3)
+            self.assertEqual((stopped["outcome"], stopped["reason"], stopped["stage"]),
+                             ("unresolved", "TimeoutExpired", "C7"))
+            self.assertIsNone(stopped["record"])
+            self.assertEqual(stopped["artifacts"], {})
+            self.assertNotIn("kernel_outcome", stopped)
             # A proved C7 result whose certificate stage fails is still not an
             # accepted pair. Retain that exact attempt for a later scoped review.
             with patch.object(PAIR, "replay_matrix_pair_execution", side_effect=TimeoutError("controlled replay timeout")):
@@ -947,7 +993,7 @@ def construct(p):
             identical = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[1]]*2, supplied_witness=witness))
             self.assertEqual((identical["outcome"], identical["stage"]), ("unresolved", "parents"))
             feedback = _call(worker, "feedback", {"name":"matrix-pair"})
-            self.assertEqual(len(feedback["matrix_comparisons"]), 8)
+            self.assertEqual(len(feedback["matrix_comparisons"]), 9)
             self.assertIsNone(feedback["selected_partition"])
             self.assertEqual(feedback["counts"], {"complete_verified_identity_unresolved":4, "invalid_output":1})
             with patch.object(subprocess, "Popen", side_effect=AssertionError("partition ran algebra")), \
@@ -962,8 +1008,10 @@ def construct(p):
                              {frozenset((keys[0], keys[1], keys[3])), frozenset((keys[2],))})
             self.assertEqual(len(view["required_pairs"]), 3)  # two C7 edges and one exact-subject equality
             self.assertIsNone(view["next_pair"])
-            self.assertEqual(view["terminal_comparison_ordinals"], [1,2,3,6])
-            self.assertEqual(view["nonterminal_comparison_ordinals"], [4,5,7,8])
+            self.assertEqual(view["terminal_comparison_ordinals"],
+                             [r["ordinal"] for r in (equivalent, distinct, same, supplied)])
+            self.assertEqual(view["nonterminal_comparison_ordinals"],
+                             [r["ordinal"] for r in (exhausted, stopped, failed, rejected, identical)])
             self.assertTrue(view["selected_scope_only"])
             self.assertFalse(view["global_identity_computed"])
             self.assertFalse(view["novelty_assessed"])
@@ -973,8 +1021,8 @@ def construct(p):
             permuted_request = dict(feedback_request, selected_partition=dict(selection, candidate_record_ids=keys[::-1]))
             self.assertEqual(_call(worker, "feedback", permuted_request)["selected_partition"], view)
             # A forged redundant pair cannot hide behind the already complete spanning proof.
-            bad = copy.deepcopy(worker.ledger["matrix_comparisons"][5])
-            bad["ordinal"] = 9
+            bad = copy.deepcopy(worker.ledger["matrix_comparisons"][supplied["ordinal"] - 1])
+            bad["ordinal"] = len(worker.ledger["matrix_comparisons"]) + 1
             bad["record"]["replay"]["sha256"] = "0"*64
             worker.ledger["matrix_comparisons"].append(bad)
             try:

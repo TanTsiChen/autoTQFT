@@ -164,12 +164,18 @@ def _read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _scrub(text):
-    """Replace the home directory in retained diagnostic text; nothing else is personal here."""
+def _scrub(value):
+    """Remove home paths from operational diagnostics, not scientific inputs."""
+    if isinstance(value, dict):
+        return {_scrub(key): _scrub(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_scrub(item) for item in value]
+    if not isinstance(value, str):
+        return value
     for home in {os.path.expanduser("~"), os.path.realpath(os.path.expanduser("~"))}:
         if home and home != "~":
-            text = text.replace(home, "~")
-    return text
+            value = value.replace(home, "~")
+    return value
 
 
 def _state(worker):
@@ -902,7 +908,7 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
                 # Progress is visible during the call; it neither updates a
                 # mathematical verdict nor grants access to a parent's state.
                 def observe(event):
-                    print(_scrub(json.dumps({"method": name, "version": version,
+                    print(json.dumps(_scrub({"method": name, "version": version,
                         "experiment": reference, **event})), file=sys.stderr, flush=True)
                 options = dict(seconds=seconds, memory_bytes=grant["memory_bytes"],
                                output_bytes=grant["output_bytes"], observer=observe)
@@ -912,6 +918,9 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
                 result, files = executor(program_raw,
                     {"parameters.json": CI.canonical_bytes(record["input"])}, ["spec.json"], **options)
                 record["seconds"] = round(time.monotonic() - started, 3)
+                # One diagnostic boundary feeds persistence and every public
+                # view. Keep the backend's original result and science bytes intact.
+                result = _scrub(result)
                 record["execution"] = result
                 if language == "julia":
                     # Retain the actual selected dependency description, not a
@@ -929,7 +938,7 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
                 status = result["status"]
                 if status == "unavailable":
                     record.update(classification="execution_unavailable",
-                                  reason=_scrub(result.get("reason") or "no confined execution backend")[:STDERR_TAIL])
+                                  reason=(result.get("reason") or "no confined execution backend")[:STDERR_TAIL])
                 elif status == "resource_limit":
                     record.update(classification="resource_stop",
                                   reason="the execution exceeded its limits (%d s wall, sampled memory ceiling or output size)" % seconds)
@@ -937,7 +946,7 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
                     record.update(classification="implementation_failure",
                                   reason="execution %s (exit %s); backend: %s; stderr tail: %s" % (
                                       status, result.get("exit_code"),
-                                      _scrub(result.get("reason") or "no diagnostic")[:STDERR_TAIL],
+                                      (result.get("reason") or "no diagnostic")[:STDERR_TAIL],
                                       _tail(files.get("stderr.txt", b""))))
                 else:
                     _ingest(worker, record, files, statement, provenance, ruleset, candidates_root, experiment_dir, written)

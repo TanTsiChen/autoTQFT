@@ -390,6 +390,25 @@ failure or backpressure must not block the computation. Keep logs, supported
 checkpoints and results on compute-side storage for later collection. Export
 only the required execution environment, not the agent's ambient credentials.
 
+Freeze the selected calculation, not the shared pool configuration. Each job
+records its own interpreter, numerical inputs, source and thread allocation.
+Pool thread/memory capacity is current scheduling information: changing it
+must not invalidate an already prepared or running calculation or its completed
+output. Read current capacity at admission; an outstanding request that cannot
+fit the current thread capacity stays prepared for review and later submission.
+A reduced pool capacity does not change the environment or reservation of an
+already dispatched job. There is no automatic queue or live thread mutation.
+Original jobs keep their recorded interpreter even if a pool is reconfigured.
+
+Scientific bindings identify the physical model, selected states, MES/sector
+dependencies, requested operation and retained result. Check them at the
+owning execution, collection or evidence-read boundary, without repeating the
+same full read inside that operation. A long execution's start/end checks and
+checks before later stages protect its interval of use. Runtime reproducibility
+checks apply to executing a prepared attempt; completed-result reads check the
+original evidence without requiring equality with today's runtime or pool.
+These checks establish provenance and identity, not numerical correctness.
+
 Within the accepted experiment, deterministic pilot analysis, eigenpair/size growth,
 later DMRG sweep schedules and eligible dependent work run on the compute side.
 Their choices remain within granted resources and declared stopping rules.

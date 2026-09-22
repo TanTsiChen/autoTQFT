@@ -713,7 +713,10 @@ The assessment binds the original analysis, every numerical attempt and all
 derived comparisons. Strong labels need actual analysis and tested-hypothesis
 references; these presence checks do not establish scientific sufficiency.
 Equal measured coarse predictions cannot alone distinguish categories. The
-agent cannot change upstream data, schedule a numerical run or admit a phase.
+same comparison row may support both the supplied category/physical
+interpretation and an explicitly cited alternative; alternative selection must
+not remove that row from the original target's evidence. The agent cannot change
+upstream data, schedule a numerical run or admit a phase.
 An alternative's `supplied_before_study` origin refers to the current numerical
 study. Both its prepared research packet and its bound history can contain
 hypotheses derived from older data; preserve that dependence in scope and retain

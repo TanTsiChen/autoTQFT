@@ -557,7 +557,9 @@ def assessment_facts(params, session):
             'registered_analyses': registered_alternative,
             "hypothesis_resource": {"resource": key, **binding(session.resources[key])}})
     alternative_indices = {i for item in tested for i in item['comparison_indices']}
-    target_indices = [i for i in range(len(rows)) if i not in alternative_indices]
+    target_indices = [i for i, row in enumerate(rows) if i not in alternative_indices or
+                      any(session.kinds.get(key) in {'category', 'physical_interpretation'}
+                          for key in row['target_resources'])]
     if not target_indices:
         raise ValueError('The original target requires its own comparison rows.')
     check_summary(params['summary'], [rows[i] for i in target_indices], selected)

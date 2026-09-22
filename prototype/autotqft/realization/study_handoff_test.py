@@ -449,6 +449,25 @@ class StudyHandoffTest(unittest.TestCase):
         self.assertEqual(json.loads(inputs['comparison.json'])['tested_alternatives'][0], alternative)
         self.assertEqual(before, self.snapshot())
 
+    def test_shared_comparison_preserves_original_and_alternative_hypotheses(self):
+        worker = self.quantity_worker()
+        args = comparison_args(worker)
+        args['summary']['assessment']['direction'] = 'SUPPORTS_TARGET'
+        args['comparisons'][0].update(relation='compatible',
+            target_resources=['inputs/interpretation.json', 'inputs/alternative.json'])
+        alternative = deepcopy(args['summary'])
+        alternative.update(hypothesis='A distinct hypothesis with the same finite prediction.')
+        args['tested_alternatives'] = [{'hypothesis_resource': 'inputs/alternative.json',
+            'comparison_indices': [0], 'result': 'not_distinguished', 'origin': 'unknown',
+            'summary': alternative}]
+        worker.dispatch('target-comparison.assess', args); worker.checkpoint()
+        assessment = handoff.reopen_comparison(worker.run_root)['assessment']
+        self.assertEqual(assessment['target_comparison_indices'], [0])
+        self.assertEqual(assessment['tested_alternatives'][0]['comparison_indices'], [0])
+        handoff.prepare_feedback_task(self.root/'shared-feedback', comparison_run=worker.run_root)
+        _, inputs, _ = read_task(self.root/'shared-feedback')
+        self.assertEqual(json.loads(inputs['comparison.json']), assessment)
+
     def test_numerical_suggestion_remains_a_post_hoc_hypothesis(self):
         worker = self.quantity_worker()
         args = comparison_args(worker)

@@ -584,12 +584,17 @@ optional-diagnostic boundaries are received through PR #60. Subsequent theory
 research remains on its own publication head and does not block construction
 research. The [post-PR #60 work unit](reports/lattice-construction-and-numerical-continuation-2026-09-22.md)
 completes conditional S3 method transfer and the initial same-model numerical,
-comparison and lattice feedback episode. The lattice proposer selects new
-source-algebra research from the unresolved numerical-sector question; receive
-its ongoing independent check and consequential response before another
-allocation. Broader microscopic correspondence and useful two-dimensional
-evidence remain open. Repeated known-model calibration or constant polishing
-does not close the capability objective.
+comparison and lattice feedback episode. Two further independent checks and
+lattice proposer responses develop source-level common-kernel population and
+non-overcounted energy bounds, then close with an operational pause. The
+completed episode reopens on `3227378c` with 7,503 unchanged files. The observed
+variance-centering cost is corrected, and all 340 combined numerical consumers
+plus the original same-state measurement pass. Update PR #62 at this reviewed
+boundary before selecting another substantive inquiry from both retained
+research archives. Broader microscopic correspondence, mathematical method
+qualification and useful two-dimensional evidence remain open. Repeating the
+answered finite fixtures or polishing constants does not close the capability
+objective; tools follow a demonstrated consumer need.
 
 The representative scientific E2E remains part of P1-3 and its P1-4 review.
 Use a scientific question about the candidate's low-energy order, rather than
@@ -1043,8 +1048,9 @@ remains an optional retained-data consumer; it needs no new solve.
 The observed variance preparation cost is now
 [corrected and qualified](reports/numerical-mps-variance-centering-2026-09-22.md):
 native sparse MPO addition preserves the same signed measurement and removes
-dense-grid centering. Combined full-chain qualification follows receiving of
-`28fe9913`. No new model study or further variance optimization is a completion
+dense-grid centering. Full-chain receives `28fe9913` on `3227378c` with 340
+passing combined tests, original-study reads and an identical-state variance
+comparison. No new model study or further variance optimization is a completion
 prerequisite. Extend tools only for a demonstrated unsupported physical
 operation or correctness/cost defect. Reviewed contributor recipes remain
 scoped physical inputs, not model-specific production defaults.

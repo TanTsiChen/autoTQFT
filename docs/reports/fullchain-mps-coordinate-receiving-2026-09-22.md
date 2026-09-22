@@ -107,5 +107,47 @@ aligned Q differs from the retained ED reference by 0.00098684, Q leakage is
 The original operator-induced execution failure is not retroactively erased.
 The separate S3 study has insufficient ground-state precision and no valid
 directional numerical comparison with its target. Reader compatibility and
-job collection establish neither physical conclusion. Final publication checks
-and the running S3 lattice feedback remain separate from this receiving.
+job collection establish neither physical conclusion. The later completed
+lattice feedback and publication retain their own receiving boundaries.
+
+## Native variance centering and completed research receiving
+
+Full-chain receives numerical `28fe9913` at `3227378c`, preserving the original
+implementation `c288091c`, author history and producer qualification. The
+first-parent 3,209-event ledger prefix remains exact; the committed writer
+replays both incoming task events. The code uses native sparse MPO addition
+for centering without changing the Hamiltonian, variance formula, precision,
+solver, scientific decision policy or public measurement parameters.
+
+All 340 affected MPS/observable/public/job/execution/handoff tests pass in
+190.204 seconds. Five original studies reopen 781 files and 35 jobs in 15.083
+seconds without solves, state loading or current-runtime queries. They retain
+the original successful jobs and one failed execution.
+
+An additional receiving calculation resolves the source from the original S3
+variance measurement's recorded state reference. It uses that identical state
+and Hamiltonian, without a solve or a new state archive. The measured variance
+is 1.6262524123049413 versus the original 1.6262524123049416; energy and diagnostic
+status agree. Measurement time is 55.931 seconds, including 0.202-second
+centering and a 25.441-second second moment. The original 3,212.448-second
+measurement includes costly centering; the older post-compilation timing does
+not isolate the second moment. The complete three-stage receiving driver takes
+265.547 seconds, with peak child RSS 11,273,388,032 bytes. Original measurement
+and state bytes remain unchanged. This is implementation receiving, not a
+new physical state or stronger phase evidence.
+
+The completed full scientific episode also reopens through public consumers on
+`3227378c`: 7,503 files / 2,230,963,847 bytes unchanged in 35.675 seconds, with
+process launches, solves, state loads and current-runtime queries prohibited.
+The lattice proposer's final operational pause preserves insufficient data,
+no directional evidence, no valid comparison and analysis sensitivity. Its
+two independent source-research rounds and mathematical limitations remain
+separate from the numerical results and original finite transcription checks.
+See the [full episode report](lattice-construction-and-numerical-continuation-2026-09-22.md).
+
+Evidence is under `WORK/lattice-post60-research-rk4fnv9y/variance-centering-receiving`,
+`centered-variance-receiving.json` and `final-numerical-research-receiving.json`.
+The first developer launch command resolved the checkout parent incorrectly;
+it failed before creating a declaration or launching a task. The corrected
+launch uses the actual checkout. No scientific attempt, input or result was
+overwritten. Theory development remains separately owned and published.

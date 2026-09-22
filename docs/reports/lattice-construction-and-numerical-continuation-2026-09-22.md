@@ -1,7 +1,7 @@
 # Lattice construction and retained numerical continuation
 
 This work unit continues lattice proposer research after theory PR #60 and
-independently receives numerical `f7ed4dfa` and `f3c2a600`. The complete category and optional
+independently receives numerical `f7ed4dfa`, `f3c2a600` and `28fe9913`. The complete category and optional
 interpretation boundaries remain unchanged. Ongoing Jiaqi/theory work is not
 part of this full-chain publication.
 
@@ -220,13 +220,47 @@ ground-state or gap qualification. It proposes a general group-size/valence
 version of the local population inequality and executes two confined author
 calculations. These remain unqualified proposal diagnostics.
 
-The driver follows that decision into a fresh independent check of the selected
-source claims; no developer-selected numerical solve or new Hamiltonian is
-inserted. The initial numerical/comparison/feedback episode is complete. The
-subsequent allocated construction research is in progress and retains its own
-completion boundary. In particular, a proof about a fixed computational-product
-environment cannot be applied to the actual entangled MPS without the missing
-premises.
+The driver follows that decision through two independent checks and two further
+lattice proposer responses. The first check completes in 1,235.656 seconds:
+twelve supported subject claims, one unchecked subject, eighteen positive or
+expected-negative controls, and two unresolved/unchecked diagnostics. It
+distinguishes the full diagonal gauge-orbit commutant from incomplete sign
+labels and derives local population/energy inequalities. A superposed product
+environment already defeats the stronger diagonal-compression inference;
+environment entanglement is not needed for that counterexample. The source
+lemma therefore does not explain actual MPS optimization without further
+evidence.
+
+The next lattice proposer response, 802.816 seconds, retains these limits and
+develops two new claims. G1 bounds local populations inside the common electric
+kernel using a stabilizer-weighted conditional-neighbor argument on finite
+connected simple graphs. W1 combines local energy witnesses with incidence
+weights that do not count a star penalty more than once. The source's local
+and global constraints remain distinct. The independent successor check
+completes in 1,044.414 seconds with eight supported subject claims, twelve
+positive or expected-negative controls, one unresolved subject, three unchecked
+subjects and two unsupported/unchecked diagnostics. It supports the stated
+derivations, not a trusted general verifier, a spectral gap or a TQFT conclusion.
+
+The final lattice proposer response completes in 559.906 seconds, addresses all
+26 report rows and selects `stop` with `stop_kind=pause`. It keeps the candidate,
+numerical observations, target comparison and failed controls unchanged. Both
+allocated research rounds are complete with no pending request. It requests
+neither another numerical study nor a model revision. The reason names the
+remaining mathematical qualification, retained-state and physical-correspondence
+questions and the exhausted operational research allocation; none is a phase
+refutation. The whole numerical/comparison/research invocation completes in
+10,326.335 seconds. No developer interruption, replacement solve or automatic
+scientific verdict ends the loop.
+
+The later source-only checks do not reopen or erase the original candidate's
+transcription evidence. The original selected check exhaustively compares all
+1,296 local star/face columns and compares five complete 3x3 interpreter actions
+with an independently derived source action, retaining all 230 nonzero entries.
+That has finite conformance scope; a new source-only report's `not_checked`
+field is not evidence that this earlier work is missing. General interpreter
+qualification, application to actual retained states and phase identification
+remain different propositions.
 
 ## Consumer changes and independent receiving
 
@@ -243,7 +277,7 @@ All 292 affected tests pass, including actual detached measurement, fresh-worker
 collection and zero-solve-slot history use. The original S3 preflight completes
 without loading or contracting a state. Numerical adoption is joined at
 `a16f04b2`, with the same tree as independently tested `d3f4842b`. This later
-code is not the producing source of the running `40ce4951` scientific E2E.
+code is not the producing source of the completed `40ce4951` scientific E2E.
 
 The separate numerical delivery also removes whole-pool binding and keeps each
 job's interpreter/allocation independent of mutable capacity. All 181 joined
@@ -259,6 +293,27 @@ queries occur during that receiving. Collection permits seven read-only
 backend-status queries. The first external receiving driver incorrectly
 prohibited even those queries; its failure log is retained separately.
 
+On `dedcaa8a`, the complete initial category/proposal/check/numerical/comparison/
+feedback episode reopens with 3,574 files / 1,249,925,629 bytes unchanged. On
+combined `3227378c`, the completed episode including both later research checks
+and the final pause reopens in 35.675 seconds, preserving 7,503 files /
+2,230,963,847 bytes. No process, solve, native state load or current-runtime
+query occurs. These are actual public receiving checks, not new scientific
+role runs on the receiving sources.
+
+The subsequently received [native centering correction](numerical-mps-variance-centering-2026-09-22.md)
+uses existing sparse MPO addition for the same scalar shift and variance
+formula. Combined `3227378c` passes all 340 affected consumers in 190.204 seconds
+and reopens the five original numerical studies / 781 files / 35 jobs unchanged.
+A measurement bound to the original S3 state completes in 55.931 seconds,
+including 0.202-second centering and a 25.441-second second moment; the signed
+variance differs from the original by 2.22e-16 and energy/status are unchanged.
+No state is solved or replaced. The complete receiving driver takes 265.547
+seconds, with peak child RSS 11,273,388,032 bytes. The older 3,178.955-second
+post-compilation duration includes centering; it is not a measured duration
+of the second moment alone. This representation improvement does not improve
+the scientific accuracy of the original state.
+
 ## Scientific-focus decision and next boundary
 
 Keep the existing open research, independent-check, numerical and comparison
@@ -270,23 +325,26 @@ Generated research programs and derivations are untrusted until qualified for
 their asserted domain. No new symbolic package or scripted scientific recipe
 is justified by this work unit.
 
-Numerical state precision and the cost of the selected native variance are
-actual remaining obstacles. Numerical-method changes belong to the numerical
-owner; source/check/correspondence reasoning belongs to lattice proposer
-research. A useful future inquiry may reuse both completed research archives
-and the original numerical feedback through existing explicit inputs. Developer
+Numerical state precision, low-spectrum coverage, mathematical qualification
+and complete physical correspondence remain open. The demonstrated native
+variance preparation cost is corrected and received; it is no longer a pending
+performance task. Numerical-method changes belong to the numerical owner;
+source/check/correspondence reasoning belongs to lattice proposer research. A
+future inquiry may reuse both completed research archives and the original
+numerical feedback through existing explicit inputs. No new tool or another
+round of the answered finite fixtures is justified by this boundary. Developer
 hypotheses are not added to the blind role's context.
 
-At this boundary, the ordinary run-accounting tool selects fourteen launched
-roles: thirteen have terminal records (including three failed transport
-attempts), and the next independent check is still running. Recorded terminal
-role wall times sum to 14,578.1 seconds; concurrent wall times are not the
-elapsed duration of the combined work. This includes the 5,071.4-second recorded
-numerical-role duration, so its native variance cost must not be added a
-second time. The tool's generated-category-method table does not count lattice
-construction principles; an empty table is not absence of lattice method
-research. Provider-wide token and compute costs are unavailable, not zero.
-This is an intermediate accounting snapshot, not a completed-study cost.
+The ordinary run-accounting tool now selects seventeen actual role launches,
+all with terminal records: fourteen complete and three fail at transport. The
+ten lattice-proposal contexts include those three failures; five check roles,
+one numerical role and one comparison role complete. Recorded role wall times
+sum to 18,209.4 seconds; concurrent wall times are not the elapsed duration of
+the combined work. This already includes the numerical role and its original
+variance measurement. Qualification costs are recorded separately. The tool's
+generated-category-method table does not count lattice construction principles;
+an empty table is not absence of lattice method research. Provider-wide token
+and compute costs are unavailable, not zero.
 
 Completed construction preparation is closed: six duplicate input directories,
 9,434 files / 2,205,418,680 bytes, are removed after exact comparison with the
@@ -301,8 +359,17 @@ original science. Later readers use retained role inputs after verifying the
 saved preparation-manifest correspondence, rather than requiring deleted
 preparation copies.
 
-Finish the currently selected independent research, receive its consequential
-response, update whole-cost accounting and test the publication head. These
-remaining checks do not leave the numerical owner's supported developer version
-unfinished. Published claims must preserve each producing source and the
-difference between actual research and consumer requalification.
+After the numerical-feedback research ends, the same procedure removes its six
+completed construction preparation copies: 7,479 files / 1,867,612,448 bytes.
+All six original manifests remain, 3,824 retained input files are unchanged,
+and public check/lattice readers pass before and after removal. The numerical
+measurement and state used for variance receiving are separate and untouched.
+Across both cleanups, twelve duplicate preparations totaling 4,073,031,128 bytes
+are removed. Original scientific role archives and failures remain.
+
+PR #62 packages this implementation and receiving milestone, with original
+author history retained and independent review still required. The first clean
+outbound head `dedcaa8a` passes native G0/G1 and push in 1,588.207 seconds; both
+remote privacy checks pass. The later centering and final research closeout
+retain their `3227378c` qualification scope and require the ordinary gate on the
+updated publication head. No automatic merge or new phase claim follows.

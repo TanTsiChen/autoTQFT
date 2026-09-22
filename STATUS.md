@@ -88,11 +88,17 @@ A separate ordinary scientific continuation uses the original checked S3
 Hamiltonian and retained pilot. The numerical role chooses seven MPS solves,
 eight measurements and one correlation analysis; its best energy is 3.59307,
 with insufficient ground-state precision. Separate target comparison preserves
-that limitation. Lattice proposer feedback requests new source-algebra research
-from the numerical trapping hypothesis, and the driver starts its independent
-check. This is consequential feedback, not a new model or established TQFT.
-The initial same-model history entry and durable native variance route are
-qualified; subsequent research and final publication checks remain in progress.
+that limitation. Lattice proposer feedback follows the numerical trapping
+hypothesis through two independent source-algebra checks, develops distinct
+common-kernel population and arbitrary-state energy bounds, then chooses an
+operational pause with no pending request. This is consequential feedback,
+not a new model or established TQFT. The complete episode reopens on `3227378c`
+with 7,503 unchanged files and no solve, process launch or native state load.
+The initial same-model history entry and durable variance route are qualified.
+The received sparse-centering correction also passes 340 combined tests and
+reproduces the original state's variance in 55.931 seconds rather than the
+original 3,212.448 seconds, with unchanged scientific status. PR #62 is open
+for independent review; its final update retains the ordinary publication gate.
 
 Local merge `4448e337` receives published main `84d22b4a` (PR #58) over theory
 `ca27d9eb`, preserving both histories. Combined qualification passes

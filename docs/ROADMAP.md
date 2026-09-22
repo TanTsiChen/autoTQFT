@@ -1033,7 +1033,8 @@ including the reviewed native variance route through existing C jobs. Later
 full-chain receiving and publication are separate work, not prerequisites for
 numerical completion. Further bond, geometry, coverage and precision questions
 belong to the numerical agent's research decisions. Complete complex checkerboard
-alignment remains an optional retained-data consumer; it needs no new solve.
+alignment is now qualified by the contributor-experience unit below, without
+a new solve.
 The observed variance preparation cost is now
 [corrected and qualified](reports/numerical-mps-variance-centering-2026-09-22.md):
 native sparse MPO addition preserves the same signed measurement and removes
@@ -1048,8 +1049,26 @@ comparison, positive/adverse transfer, existing-owner generalization, two actual
 role judgments and cumulative/lifecycle closeout all pass at their finite scope.
 Checkerboard meets the selected 1e-4 comparison and honeycomb does not; neither
 result upgrades original spectral or modular interpretation. The supported
-developer version above remains closed. Later extensions follow this same order
-when there is a demonstrated missing consumer:
+developer version above remains closed.
+
+The next [reliability unit](reports/numerical-reliability-transfer-2026-09-22.md)
+is also locally complete: joined optional-estimate receiving, matched native
+DMRG diagnosis, one fresh physical-input decision episode and evidence/lifecycle
+closeout. All 422 affected tests and G0/G1 pass on executable `d497d1a2`.
+The installed native default avoids the reproduced tiny forced-Lanczos failure;
+only public option wording is clarified afterward. The fresh role selects
+boundary/width comparisons and local physical discrimination without a supplied
+target count, retaining unresolved lowest-index coverage and the absence of a
+two-direction scaling limit. This qualifies that decision episode, not a
+mandatory experiment sequence or general autonomous improvement.
+
+Next developer work follows an observed unsupported operation or correctness/
+cost defect. The shared non-self-dual physical-interpretation extension remains
+open under its existing handoff and requires theory co-review; numerical tools
+already preserve the conditional finite action and ambiguity. Further selected
+model coverage, bond or geometry studies belong to the numerical agent, not a
+new release checklist. Publication/receiving is separate from local completion.
+Later extensions follow this order when there is a demonstrated missing consumer:
 
 1. Use the retained Hu/Xiao method review and original results to select a
    concrete missing operation or agent decision. This unit resolves the retained

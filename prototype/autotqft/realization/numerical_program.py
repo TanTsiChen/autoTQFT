@@ -79,7 +79,11 @@ MPS_OPTIONS_SCHEMA = {'type': 'object', 'additionalProperties': False,
     'required': ['max_sweeps', 'trunc_params'], 'properties': {
         'max_sweeps': POSITIVE_INT, 'min_sweeps': {'type': 'integer', 'minimum': 0},
         'N_sweeps_check': POSITIVE_INT, 'mixer': {'type': 'boolean'}, 'combine': {'type': 'boolean'},
-        'diag_method': {'type': 'string', 'enum': ['default', 'lanczos', 'ED_block']},
+        'diag_method': {'type': 'string', 'enum': ['default', 'lanczos', 'ED_block'],
+            'description': 'Native default uses Hermitian dense ED in the current charge block '
+                'when the effective dimension is below max_N_for_ED, and Lanczos otherwise. '
+                'lanczos forces iteration even for tiny local problems; ED_block forces '
+                'dense diagonalization in the current charge block.'},
         'max_N_for_ED': {'type': 'integer', 'minimum': 0},
         'max_E_err': {'type': 'number', 'exclusiveMinimum': 0},
         'max_S_err': {'type': 'number', 'exclusiveMinimum': 0},

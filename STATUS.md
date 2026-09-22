@@ -49,6 +49,25 @@ established by this qualification. The latest published main observed at this
 checkpoint is `38cc20a6`; its separate category/theory delivery is not included
 in this numerical source or its qualification.
 
+The subsequent [reliability receiving and native-state diagnosis](docs/reports/numerical-reliability-transfer-2026-09-22.md)
+closes locally on executable `d497d1a2`: optional charge-count tightening has a
+conservative fallback, and connections preserve explicit ceilings without
+freezing temporary pool capacity. All 422 affected tests and G0/G1 pass; the
+same five original studies reopen unchanged. Matched original-state DMRG
+controls isolate one incorrect forced-Lanczos local eigenpair on a tiny
+effective problem. The existing native default selects Hermitian dense ED
+there and removes the warning; no solver or parameter default changes.
+A fresh Hu changed-boundary role chooses three complete selected-sector ED
+pilots and one adaptive 4x4 solve, then five measurements and four analyses.
+Independent returned-state, local-witness and density/Fourier receiving passes.
+The role retains unresolved 4x4 lowest-index coverage, separates geometry
+effects from bulk scaling and stops without claiming GSD, TEE or S/T. One
+earlier operational log misreading is explicitly corrected in its retained
+transcript. All four C jobs are collected; 46 public files and 13 report links
+reopen after cleanup, with 384 scientific/job files unchanged. The shared
+non-self-dual physical-interpretation extension still needs theory co-review;
+this numerical completion does not imply universal autonomy or phase discovery.
+
 The [post-PR #58 lattice research continuation](docs/reports/lattice-method-evolution-2026-09-21.md)
 completes on clean source `ec24a464`: two independent check roles and two
 lattice feedback roles retain a consequential normalized-block improvement to
@@ -168,8 +187,8 @@ the independently aligned complex-matrix error to 2.679e-5, MES entropy error
 to 3.229e-6 nats and rotation leakage to about 6.39e-5. The agent preserves
 native warnings, the stricter failed subspace check and original ED coverage
 limits. It finds no benefit from an E_tol-only control and stops after useful
-refinement. Complete complex phase alignment is independently received, not
-yet demonstrated as an autonomous role result. Complete S/T and a phase remain
+refinement. The subsequent contributor-experience unit above qualifies complete
+complex phase alignment through an actual role. Complete S/T and a phase remain
 unestablished.
 A reproduced native Krylov-warning visibility defect is fixed; 286 affected
 tests, actual C diagnostic controls and G0/G1 pass. The subsequent refinement

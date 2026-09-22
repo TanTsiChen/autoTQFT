@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-21. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-22. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -18,13 +18,21 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The numerical publication base is main `36026ddf`, including PR #54, PR #57,
-PR #58 and PR #59. PR #57 receives
-the numerical partial-study test migration; PR #58 publishes retained ED/MPS
-measurement execution and the reviewed reuse, collection and recovery fixes.
-Full-chain development continues from this shared baseline. The newer theory
-matrix/method delivery is tracked through clean cutoff `93f09330`; it remains
-separately owned and awaits scoped receiving.
+The numerical published baseline includes PR #61 at `abef1744`, following the
+PR #57 test migration and PR #58 retained-measurement lifecycle corrections.
+The subsequent supported ED/MPS developer increment is
+[independently closed](docs/reports/numerical-ed-mps-developer-closeout-2026-09-22.md)
+on qualified source `7fa6917d`: all 335 affected tests and G0/G1 pass; five
+original studies reopen 781 files and 35 C jobs without a solve, state loading,
+evidence changes or a current-runtime equality requirement. The increment
+includes the native measurement/diagnostic and binding corrections below, plus
+the reviewed native variance route through existing C measurement jobs.
+Numerical completion does not wait for full-chain receiving or publication.
+Applicable finite TEE/MES/action evidence is supported; accurate universal T,
+global spectral coverage and arbitrary-model phase identification are not
+established by this qualification. The latest published main observed at this
+checkpoint is `38cc20a6`; its separate category/theory delivery is not included
+in this numerical source or its qualification.
 
 The [post-PR #58 lattice research continuation](docs/reports/lattice-method-evolution-2026-09-21.md)
 completes on clean source `ec24a464`: two independent check roles and two

@@ -1027,14 +1027,18 @@ the independently checked observations and retained operational failure.
 
 The requested [binding-scope audit](reports/numerical-binding-scope-2026-09-22.md)
 separates immutable scientific inputs from mutable pool capacity and removes
-repeated archive reads within the same boundary. Developer work next concerns
-receiving/publication of the qualified increment when requested, not forcing
-this model to a target answer. Further bond, geometry, coverage and precision
-questions belong to the numerical agent's research decisions. Complete complex
-checkerboard alignment remains an optional retained-data consumer; it needs no
-new solve. Extend tools only for a demonstrated unsupported physical operation
-or correctness/cost defect. Reviewed contributor recipes remain scoped physical
-inputs, not model-specific production defaults.
+repeated archive reads within the same boundary. The supported numerical
+developer version is now [independently closed](reports/numerical-ed-mps-developer-closeout-2026-09-22.md),
+including the reviewed native variance route through existing C jobs. Later
+full-chain receiving and publication are separate work, not prerequisites for
+numerical completion. Further bond, geometry, coverage and precision questions
+belong to the numerical agent's research decisions. Complete complex checkerboard
+alignment remains an optional retained-data consumer; it needs no new solve.
+A concrete future performance question is the observed native double-MPO
+variance cost; investigate the same retained state and Hamiltonian before
+changing methods. Extend tools only for a demonstrated unsupported physical
+operation or correctness/cost defect. Reviewed contributor recipes remain
+scoped physical inputs, not model-specific production defaults.
 
 The earlier delivery's original
 [capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and

@@ -108,6 +108,9 @@ or execution history.
 - [Numerical research and evidence](design/first-round-numerical-protocol.md):
   independent experiments, spectral/local/entanglement observations, explicit
   size analysis and the frozen evidence boundary.
+- [Independent numerical ED/MPS closeout](reports/numerical-ed-mps-developer-closeout-2026-09-22.md):
+  supported capabilities, unified consumer qualification, original research
+  evidence and the boundary between numerical completion and later integration.
 - [Finite modular evidence and feedback](reports/numerical-finite-modular-consumer-2026-09-21.md):
   retained checkerboard/honeycomb ED signatures, actual numerical/comparison/
   proposer roles, and corrections to evidence direction and hypothesis bindings.

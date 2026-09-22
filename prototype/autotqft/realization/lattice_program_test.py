@@ -36,7 +36,7 @@ class LatticeProgramTest(unittest.TestCase):
         # The task-boundary unit tests substitute a public reader value, never
         # a synthetic positive verifier receipt. The real-reader composition
         # control separately uses an actually retained category.
-        with patch.object(lattice_task, "export_category_input", return_value={"fixture": "transport only"}) as reader:
+        with patch.object(lattice_task, "read_category_input", return_value=({"fixture": "transport only"}, {})) as reader:
             lattice_task.prepare_lattice_task(
                 self.task, category_root=self.category_root, brief=self.root / "brief.md",
                 resources=[("blind.json", "blind_feedback", self.root / "blind.json"),
@@ -241,7 +241,7 @@ class LatticeProgramTest(unittest.TestCase):
 
     def test_frozen_research_policy_blocks_retrieval_without_blocking_proposals(self):
         task = self.root / "closed-task"
-        with patch.object(lattice_task, "export_category_input", return_value={"fixture": "transport only"}):
+        with patch.object(lattice_task, "read_category_input", return_value=({"fixture": "transport only"}, {})):
             lattice_task.prepare_lattice_task(task, category_root=self.category_root,
                 brief=self.root / "brief.md", literature_access="disabled")
         worker = Worker(self.root / "closed-run", "lattice-proposal", task)

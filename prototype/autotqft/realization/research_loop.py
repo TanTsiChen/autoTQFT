@@ -630,9 +630,12 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                 if category_root is None:
                     return finish("category_not_ready")
                 manifest, inputs, raw_manifest = read_task(proposal_task)
-                check_category_input(json.loads(inputs["category.json"]), export_category_input(category_root))
-                prepared = freeze_task(destination, role="lattice_proposer", files={
-                    e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]})
+                uncomputed = check_category_input(json.loads(inputs["category.json"]), export_category_input(category_root))
+                files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+                if uncomputed or "category-reopen.json" in files:
+                    files["category-reopen.json"] = ("reference", json_text({
+                        "uncomputed_category_diagnostics": uncomputed}).encode())
+                prepared = freeze_task(destination, role="lattice_proposer", files=files)
                 route = {"task_created": True, "status": "proposal_input_ready", "category": category,
                          "source_task_binding": binding(raw_manifest), "input_manifest": prepared}
             else:

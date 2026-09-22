@@ -242,9 +242,11 @@ def validate_complete_spec_v3(doc, *, braided):
     """Check complete strict-unit scalar or matrix N/F(/R) accounting.
 
     Each supplied key must be a distinct admissible coordinate. Equality of
-    its table size with the sum of the full block dimensions then proves
+    the nonunit table size with the sum of the full block dimensions proves
     completeness, without constructing another set of every expected entry.
-    This is a structural check, not associativity, coherence or rigidity.
+    Unit coordinates may be implicit or explicitly recorded. Their values,
+    like associativity, coherence and rigidity, belong to exact verification;
+    this structural reader neither verifies nor removes them.
     No associativity or commutativity of the untrusted N is assumed.
     """
     if type(braided) is not bool:
@@ -258,13 +260,15 @@ def validate_complete_spec_v3(doc, *, braided):
             products.setdefault((a, b), {})[c] = n
     unit = doc["unit"]
     scalar = doc["indexing"] == "scalar@v1"
+    if not braided and doc["R"]:
+        raise jsonschema.ValidationError("complete N/F presentation must not supply R entries")
+    nonunit_counts = {"F": 0, "R": 0}
     # Matrix indices were bounded by validate_spec_v3. Scalar coordinates
     # need the same four nonzero fusion supports, with all indices equal to 1.
     for name, arity in (("F", 3), ("R", 2)):
         for key in doc[name]:
             labels = key.split("|")
-            if unit in labels[:arity]:
-                raise jsonschema.ValidationError("complete presentation must omit strict-unit " + name + " entries")
+            nonunit_counts[name] += unit not in labels[:arity]
             if scalar:
                 a, b, c = labels[:3]
                 supports = ((a, b, c),) if name == "R" else (
@@ -294,10 +298,10 @@ def validate_complete_spec_v3(doc, *, braided):
     expected_r = (sum(nab * (1 if scalar else products.get((b, a), {}).get(c, 0))
                       for (a, b), outputs in products.items() if unit not in (a, b)
                       for c, nab in outputs.items()) if braided else 0)
-    if len(doc["F"]) != expected_f or len(doc["R"]) != expected_r:
+    if nonunit_counts["F"] != expected_f or nonunit_counts["R"] != expected_r:
         raise jsonschema.ValidationError(
             "presentation does not materialize its complete %s universe (F %d/%d, R %d/%d)"
-            % ("N/F/R" if braided else "N/F", len(doc["F"]), expected_f, len(doc["R"]), expected_r))
+            % ("N/F/R" if braided else "N/F", nonunit_counts["F"], expected_f, nonunit_counts["R"], expected_r))
     return doc
 
 

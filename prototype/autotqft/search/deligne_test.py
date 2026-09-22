@@ -39,6 +39,36 @@ def _z2(*, semion=False, label="x", unit="1"):
 
 
 class StackedScalarTest(unittest.TestCase):
+    def test_explicit_units_do_not_narrow_complete_consumers(self):
+        import jsonschema
+        from autotqft.evidence import category_contract as CONTRACT
+
+        for indexing in ("scalar@v1", "multiplicity@v2"):
+            implicit = _z2(semion=True)
+            implicit["indexing"] = indexing
+            suffix = {"F": "|1|1|1|1", "R": "|1|1"} if indexing == "multiplicity@v2" else {"F": "", "R": ""}
+            for table in suffix:
+                implicit[table] = {key + suffix[table]: value for key, value in implicit[table].items()}
+            explicit = copy.deepcopy(implicit)
+            explicit["F"]["1|x|x|1|x|1" + suffix["F"]] = {"rat": [1, 1]}
+            explicit["R"]["1|x|x" + suffix["R"]] = {"rat": [1, 1]}
+            original = copy.deepcopy(explicit)
+            with self.subTest(indexing=indexing):
+                CONTRACT.validate_complete_spec_v3(explicit, braided=True)
+                self.assertEqual(FUSION.braiding_transparency(explicit), FUSION.braiding_transparency(implicit))
+                self.assertEqual(STACKED.product_spec(explicit, explicit), STACKED.product_spec(implicit, implicit))
+                child = SUBCATEGORY.restrict_spec(explicit, ["1", "x"])
+                self.assertEqual(child["F"], explicit["F"])
+                self.assertEqual(child["R"], explicit["R"])
+                for table in ("F", "R"):
+                    incomplete = copy.deepcopy(explicit)
+                    incomplete[table].pop(next(iter(implicit[table])))
+                    with self.assertRaises(jsonschema.ValidationError):
+                        CONTRACT.validate_complete_spec_v3(incomplete, braided=True)
+                with self.assertRaises(jsonschema.ValidationError):
+                    CONTRACT.validate_complete_spec_v3(dict(explicit, R={"1|x|x" + suffix["R"]: {"rat": [1, 1]}}), braided=False)
+                self.assertEqual(explicit, original)
+
     def test_grading_matches_complete_independent_low_rank_profiles(self):
         import based_ring_exact_structure_independent as INDEPENDENT
         cases = []
@@ -978,7 +1008,7 @@ class MatrixBraidingStructureTest(unittest.TestCase):
                     self.assertRaises(PRODUCTS.ExactProductRequiresNative):
                 FUSION.braiding_transparency(unselected, allow_native=False)
         original = self._algebra_control([[1, 0], [0, 1]], [[1, 0], [0, 1]])
-        for change in ("missing-zero", "out-of-range", "boolean", "asymmetric-N", "unit-entry"):
+        for change in ("missing-zero", "out-of-range", "boolean", "asymmetric-N", "inadmissible-unit-entry"):
             spec = copy.deepcopy(original)
             if change == "missing-zero":
                 del spec["R"]["a|b|c|1|2"]
@@ -989,7 +1019,7 @@ class MatrixBraidingStructureTest(unittest.TestCase):
             elif change == "asymmetric-N":
                 spec["N"][-1][3] = 3
             else:
-                spec["R"]["1|a|a|1|1"] = {"rat": [1, 1]}
+                spec["R"]["1|a|b|1|1"] = {"rat": [1, 1]}
             with self.subTest(change=change), self.assertRaises((ValueError, jsonschema.ValidationError)):
                 FUSION.braiding_transparency(spec, allow_native=False)
 

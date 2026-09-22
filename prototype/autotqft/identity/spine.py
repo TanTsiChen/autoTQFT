@@ -892,7 +892,8 @@ def braiding_transparency(parent, *, allow_native=True):
     Compare the entire matrix with the identity, not its trace/eigenvalues.
     Scalar products commute and share the two orientations. Matrix witnesses
     use each ordered channel's own basis; the reverse product is not copied.
-    Strict-unit identities are implicit in the complete presentation contract.
+    Strict-unit identities may be implicit or explicitly recorded. Their
+    validity is part of the separate category proof, not this diagnostic.
     No F/R coherence, ribbon, modular or physical symmetry verdict is produced.
     """
     from autotqft.backends import algebraic_products as PRODUCTS
@@ -916,8 +917,8 @@ def braiding_transparency(parent, *, allow_native=True):
                 if a != unit and b != unit and (not scalar or positions[a] <= positions[b])]
     # Canonical bounded keys establish inclusion in the R universe; equality
     # with its full block-size sum proves completeness without a second key set.
-    if not scalar and (len(parent["R"]) != sum(channels[key]**2 for key in selected) or
-                       any(unit in key.split("|")[:2] for key in parent["R"])):
+    if not scalar and (sum(unit not in key.split("|")[:2] for key in parent["R"])
+                       != sum(channels[key]**2 for key in selected)):
         raise ValueError("matrix double braiding requires complete strict-unit N/R accounting")
     witnesses = {}
     noncentralizing = {a: set() for a in labels}

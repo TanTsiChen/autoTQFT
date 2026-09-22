@@ -468,6 +468,7 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
                 "provenance_only": provenance,
             },
             "construction_data": {"stratum": stratum, "construction": construction},
+            "artifact_bytes": artifacts,
             "artifact_inventory": [{
                 "artifact_id": artifact_id, "byte_count": len(raw),
                 "sha256": _sha256(raw),
@@ -702,6 +703,12 @@ def inspect_retained_result(output_directory, reopened=None):
         "result_reference": _reference(result["result_id"], result["schema"], result_raw),
         "construction_artifacts": resolved["construction_artifacts"],
         "construction_data": resolved["construction_data"],
+        "artifact_bytes": {
+            **resolved["artifact_bytes"], **core, result["result_id"]: result_raw,
+            references["verification_receipt"]["artifact_id"]: receipt_raw,
+            references["verification_kernel"]["artifact_id"]: verifier_kernel_raw,
+            **({references["identity_kernel"]["artifact_id"]: identity_raw} if identified else {}),
+        },
     }
 
 

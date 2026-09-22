@@ -273,12 +273,16 @@ class RepresentationInputTest(unittest.TestCase):
             with patch.object(representations, "dihedral",
                               side_effect=AssertionError("source replay")):
                 self.assertEqual(finite_symmetry.reopen(root)["disposition"], "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
-                if mode == "absent":
-                    context = category_input.export_category_input(root)["construction_context"]
-                    self.assertNotIn("construction_group_and_modules", {row["role"] for row in context["structures"]})
-                else:
-                    with self.assertRaisesRegex(ValueError, "category validity is unchanged"):
-                        category_input.export_category_input(root)
+                context = category_input.export_category_input(root)["construction_context"]
+                self.assertNotIn("construction_group_and_modules", {row["role"] for row in context["structures"]})
+                self.assertIn("original construction bytes remain readable", context["scope"])
+                brief = self.parent / (mode + "-brief.md")
+                brief.write_text("Inspect retained category and original construction bytes.\n")
+                task = self.parent / (mode + "-task")
+                lattice_task.prepare_lattice_task(task, category_root=root, brief=brief)
+                _, inputs, _ = lattice_task.read_task(task)
+                recorded = json.loads(inputs["retained-construction.json"])["body"]
+                self.assertEqual(recorded.get("representation_data"), [] if mode == "malformed" else None)
             self.assertEqual({p.name: p.read_bytes() for p in root.iterdir()}, original)
 
     def test_changed_view_is_rejected_without_reminting_original_data(self):
@@ -430,6 +434,30 @@ class CategoryInputTest(unittest.TestCase):
         self.assertEqual(row["kind"], "unreadable")
         self.assertFalse(row["readable"])
         self.assertNotIn("result_id", row)
+
+    def test_task_and_interpretation_share_one_checked_evidence_read(self):
+        brief = self.parent / "one-read-brief.md"
+        brief.write_text("Inspect complete data and conditional interpretation.\n")
+        for name, root, owner, reader in (
+                ("terminal", self.cases["quadratic_modular"]["root"], finite_symmetry, "_proved_proof"),
+                ("primary", self.cases["z2_z4"]["proof_root"], closed_object, "reopen_closed_execution")):
+            with self.subTest(kind=name), patch.object(owner, reader, wraps=getattr(owner, reader)) as checked, \
+                    patch.object(category_input, "braiding_transparency", wraps=category_input.braiding_transparency) as diagnostic, \
+                    patch.object(subprocess, "Popen", side_effect=AssertionError("read started native work")):
+                task = self.parent / ("one-read-" + name)
+                lattice_task.prepare_lattice_task(task, category_root=root, brief=brief,
+                    interpretation_profile=tqft_interpretation.PROFILE, allow_uninterpreted=True)
+                self.assertEqual(checked.call_count, 1)
+                self.assertEqual(diagnostic.call_count, 1)
+            _, inputs, _ = lattice_task.read_task(task)
+            category = json.loads(inputs["category.json"])
+            interpretation = json.loads(inputs["interpretation.json"])
+            self.assertEqual(interpretation["retained_result_reference"], category["retained_result_reference"])
+            resources = json.loads(inputs["construction-context.json"])["resources"]
+            # The prepared bytes must match independent fresh reads of the
+            # originals; this does not authorize reuse across later calls.
+            expected = category_input.read_category_artifacts(root, [row["reference"] for row in resources])
+            self.assertEqual([inputs[row["resource"]] for row in resources], expected)
 
     def test_source_and_identity_scope_are_preserved_without_physical_promotion(self):
         for case in self.cases.values():
@@ -629,6 +657,19 @@ class CategoryInputTest(unittest.TestCase):
                          exported["construction_context"]["structures"]])
         self.assertIn("uncomputed", exported["construction_context"]["scope"])
         category_input.check_category_input(exported, category_input.export_category_input(case["root"]))
+        current = category_input.export_category_input(case["root"])
+        unavailable = category_input.check_category_input(current, exported)
+        self.assertEqual([(row["role"], row["status"]) for row in unavailable], [("double_braiding", "uncomputed")])
+        for change in ("data", "checks"):
+            annotated = copy.deepcopy(current)
+            row = annotated["construction_context"]["structures"][-1]
+            record = row["data"] if change == "data" else row["checks"][0]
+            record["scope"] += " Explanatory wording only."
+            self.assertEqual(category_input.check_category_input(current, annotated), [])
+        forged = copy.deepcopy(current)
+        forged["construction_context"]["structures"][-1]["checks"][0]["status"] = "unchecked"
+        with self.assertRaisesRegex(ValueError, "bindings or checks"):
+            category_input.check_category_input(forged, exported)
         with patch.object(category_input, "braiding_transparency", side_effect=ValueError("bad data")):
             with self.assertRaisesRegex(ValueError, "bad data"):
                 category_input.export_category_input(case["root"])
@@ -814,8 +855,8 @@ class CategoryInputTest(unittest.TestCase):
         brief.write_text("Inspect the supplied mathematical construction; no physical claim is assumed.\n")
         task = self.parent / "construction-task"
         with patch.object(subprocess, "Popen", side_effect=AssertionError("native handoff")), \
-                patch.object(lattice_task, "read_category_artifacts",
-                             wraps=category_input.read_category_artifacts) as read:
+                patch.object(lattice_task, "read_category_input",
+                             wraps=category_input.read_category_input) as read:
             lattice_task.prepare_lattice_task(task, category_root=case["root"], brief=brief)
             self.assertEqual(read.call_count, 1)
             index = json.loads((task / "construction-context.json").read_bytes())
@@ -845,7 +886,7 @@ class CategoryInputTest(unittest.TestCase):
                                 ("collision-task", (("construction-context.json", "reference", b"{}"),))):
             output = self.parent / name
             if name.startswith("missing"):
-                with patch.object(lattice_task, "read_category_artifacts", side_effect=ValueError("missing bytes")), \
+                with patch.object(lattice_task, "read_category_input", side_effect=ValueError("missing bytes")), \
                         self.assertRaisesRegex(ValueError, "missing bytes"):
                     lattice_task.prepare_lattice_task(output, category_root=case["root"], brief=brief)
             else:
@@ -891,6 +932,13 @@ class CategoryInputTest(unittest.TestCase):
                 with patch.object(study_handoff, "export_category_input", return_value=enriched):
                     compatible = study_handoff.reopen_proposal(run, "r0001", case["root"])
                 self.assertEqual(compatible, reopened)
+                with patch.object(category_input, "braiding_transparency",
+                                  side_effect=category_input.ExactProductRequiresNative("local arithmetic unavailable")):
+                    unavailable = study_handoff.reopen_proposal(run, "r0001", case["root"])
+                self.assertEqual(unavailable["inputs"], reopened["inputs"])
+                self.assertEqual(unavailable["origin"], reopened["origin"])
+                if "construction_context" in data:
+                    self.assertEqual(unavailable["uncomputed_category_diagnostics"][0]["status"], "uncomputed")
             self.assertEqual(json.loads(reopened["inputs"]["category.json"]), data)
             self.assertEqual({str(p.relative_to(run)): p.read_bytes() for p in run.rglob("*") if p.is_file()}, before)
             wrong = copy.deepcopy(current)
@@ -1021,6 +1069,53 @@ class CategoryInputTest(unittest.TestCase):
                     category_input.main([str(root), "--output", str(destination / "view.json")])
                 self.assertEqual(rejected.exception.code, 2)
         self.assertEqual({p.name: p.read_bytes() for p in root.iterdir()}, case["files"])
+
+
+class ExplicitUnitProofTest(unittest.TestCase):
+    def test_original_primary_proofs_reach_inventory_and_lattice_task(self):
+        from autotqft.dshworker import Worker
+        from autotqft.search import deligne, subcategory
+
+        with tempfile.TemporaryDirectory(prefix="autotqft-unit-proof-test-") as directory:
+            root = Path(directory)
+            proofs = root / "proofs"
+            proofs.mkdir()
+            brief = root / "brief.md"
+            brief.write_text("Complete-category boundary control; no realization claim.\n")
+            for name, coefficient in (("implicit", None), ("explicit", 1), ("contradictory", 2)):
+                spec = dict(schema="spec@v3", indexing="multiplicity@v2", ring="unit-control",
+                    cat="unit-control", labels=["1"], unit="1", N=[["1", "1", "1", 1]],
+                    F={}, R={}, unrecognised=[], multiplicity_free=True)
+                if coefficient is not None:
+                    spec["F"]["1|1|1|1|1|1|1|1|1|1"] = {"rat": [coefficient, 1]}
+                    spec["R"]["1|1|1|1|1"] = {"rat": [1, 1]}
+                raw = exact_json.canonical_bytes(spec)
+                subject = reference.build("unit-" + name, "complete-exact-nfr-presentation@v1", raw)
+                execution = closed_object.execute_closed_presentation(subject, raw, "braided_fusion_category")
+                archive = proofs / name
+                closed_object.persist_closed_execution(execution, archive)
+                original = {p.name: p.read_bytes() for p in archive.iterdir()}
+                with self.subTest(name=name), patch.object(subprocess, "Popen", side_effect=AssertionError("native read")):
+                    if coefficient == 2:
+                        self.assertEqual(execution.receipt["body"]["outcome"], "INPUT_INVALID")
+                        with self.assertRaisesRegex(ValueError, "positive proof"):
+                            category_input.export_category_input(archive)
+                        continue
+                    self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
+                    exported = category_input.export_category_input(archive)
+                    self.assertEqual(exported["complete_presentation"], spec)
+                    lattice_task.prepare_lattice_task(root / (name + "-task"), category_root=archive,
+                        brief=brief, interpretation_profile=tqft_interpretation.PROFILE, allow_uninterpreted=True)
+                    self.assertEqual(FUSION.braiding_transparency(spec)["transparent_simple_objects"], ["1"])
+                    self.assertEqual(subcategory.subcategory_structure(spec)["total_subcategory_count"], 1)
+                    subcategory.restrict_spec(spec, ["1"])
+                    deligne.product_spec(spec, spec)
+                    self.assertEqual({p.name: p.read_bytes() for p in archive.iterdir()}, original)
+            with patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": str(proofs)}):
+                worker = Worker(root / "inventory", "stacking")
+                result = worker.dispatch("stacking.list_retained", {"include_structure": True})
+                self.assertEqual(len(result["retained"]), 2)
+                self.assertEqual(len(result["unavailable_inputs"]), 1)
 
 
 if __name__ == "__main__":

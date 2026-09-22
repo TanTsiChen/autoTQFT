@@ -474,7 +474,15 @@ def _derive_self_dual(spec, progress, profile):
 
 def interpret_retained_category(retained_root, *, profile=PROFILE, progress=None):
     """Derive a separately bound target through the public retained-data reader."""
-    category = export_category_input(retained_root)
+    return interpret_category_input(export_category_input(retained_root), profile=profile, progress=progress)
+
+
+def interpret_category_input(category, *, profile=PROFILE, progress=None):
+    """Derive conditional predictions from one publicly checked category view.
+
+    The caller owns its evidence read. This pure consumer does not reopen files
+    or grant verification authority to an independently supplied dictionary.
+    """
     if profile not in PROFILES:
         result = {"profile": profile, "status": "unsupported",
                   "reason": "No implemented interpreter for the requested profile.",

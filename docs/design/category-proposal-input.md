@@ -192,7 +192,11 @@ tensor-auto-equivalence or microscopic action follows.
 
 `prepare_lattice_task` automatically stages the original v3 terminal, its
 named artifacts and the four recorded construction members through that public
-reader. Each is an ordinary bound reference resource. A small optional
+reader. `read_category_input` returns the checked view and original artifact
+bytes from one evidence-owner read. Task assembly stages those bytes and calls
+the pure `interpret_category_input` on that same view. Independent later reads
+recheck the original archive; there is no cross-call cache or reconstruction.
+Each staged member is an ordinary bound reference resource. A small optional
 `construction-context.json` maps their roles and original references to actual
 flat task resource names. It points to `category.json` for the typed structures
 and mathematical checks; it does not duplicate those data or create another
@@ -212,10 +216,16 @@ choice do not rewrite the original task or invalidate its unchanged category.
 Present construction subjects and recorded source catalogues must still match.
 Historical all-label group maps absent from the current export are rechecked
 against complete N through the existing public predicate, with their original
-sources and check result. Other structures/relations require an exact current
-qualified counterpart. This supplies neither a construction equivalence nor
-a physical symmetry claim. Original category/model/source bytes and task
-bindings remain unchanged.
+sources and check result. Available structures require matching scientific
+fields and bindings, independently of generated `scope` prose. Relations remain
+exact. If a historical double-braiding diagnostic cannot be recomputed in the
+current local arithmetic, the complete category can still reopen: the checker
+returns that bound diagnostic as `uncomputed`, without requalifying its recorded
+value. Proposal reopening and comparison handoffs expose
+`uncomputed_category_diagnostics`; a fresh loop task also makes this information
+readable in `category-reopen.json`. This is neither a negative result nor a
+construction equivalence or physical symmetry claim. Original
+category/model/source bytes and task bindings remain unchanged.
 
 No construction information belongs in the physical-only or blind numerical
 input, including through indirect references. Matrix N/F, metric recipes,
@@ -329,8 +339,11 @@ those projections. Complete category verification and scoped identity remain
 unchanged, and this optional S4 delivery has its own receiving obligation.
 
 Reading never regenerates these records with today's constructor. Historical
-absence stays absence; a malformed optional record prevents that enriched
-export, not the original category's validity or its completed-DB reader.
+absence stays absence. An optional record outside the supported group/module
+shape does not create a typed structure, but the complete category still
+exports and the original construction bytes remain readable in the task.
+This is distinct from missing or corrupted advertised evidence, which is an
+integrity failure and still prevents the handoff.
 The existing lattice task and resource reader transport the exact records;
 the [full-chain receiving](../reports/representation-construction-input-receiving-2026-09-15.md)
 records group/module acceptance at `78dc9353` and original public results
@@ -551,6 +564,13 @@ and strict-unit Kronecker blocks; asking for R of N/F reports that no braiding
 was supplied. Operator inventory and target comparisons preserve this same
 validity/identity/interpretation separation. Sender tests do not substitute for
 the full-chain owner's accepting commit.
+
+Complete scalar/matrix accounting accepts implicit unit identities and explicit
+admissible unit coordinates. Only nonunit coordinates count toward the required
+full F/R universe; supplied unit entries cannot compensate for missing nonunit
+entries. Their exact values remain the category verifier's responsibility.
+Consumers preserve recorded coordinates and proof bindings instead of
+normalizing or deleting them on read. N/F-only input still cannot supply R.
 
 ## Proposal and assembly consumer
 

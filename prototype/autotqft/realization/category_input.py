@@ -29,12 +29,19 @@ from autotqft.verification import closed_object as CLOSED, receipt as RECEIPT
 
 
 def export_category_input(retained_root):
+    """Export the checked category view; see :func:`read_category_input`."""
+    return read_category_input(retained_root)[0]
+
+
+def read_category_input(retained_root):
     """Reopen one immutable result and preserve its data, origin and claim scope.
 
     Reopening validates recorded proof and identity joins; this function does
     not rerun the category verifier or infer physical structures. The optional group
-    enrichment checks only N against explicitly supplied group coordinates. The
-    original retained root remains necessary to reopen the complete evidence.
+    enrichment checks only N against explicitly supplied group coordinates.
+    Return the view and the exact artifact bytes from this same checked read.
+    The original retained root remains necessary for each later evidence read;
+    this call-local snapshot is not a cache or independent proof authority.
     No method, family name or selected target determines acceptance here.
     """
     proof_only = (Path(retained_root) / "RECEIPT.json").exists()
@@ -50,7 +57,10 @@ def export_category_input(retained_root):
             "complete_spec_raw": execution.artifact_bytes(body["subject"]["artifact_id"]),
             "construction_artifacts": {"availability": "not_recorded_by_complete_verification", "references": {}},
             "source_candidate_raw": None, "source_parameter_raw": None,
+            "artifact_bytes": {ref["artifact_id"]: execution.artifact_bytes(ref["artifact_id"])
+                               for ref in RECEIPT.artifact_references(receipt).values()},
         }
+        inspected["artifact_bytes"][receipt["receipt_id"]] = execution.artifact_bytes(receipt["receipt_id"])
         braided = body["proposition_profile"] == "braided-fusion-category-validity@v1"
     else:
         inspected = inspect_retained_result(retained_root)
@@ -81,11 +91,14 @@ def export_category_input(retained_root):
             pass  # No supported source coordinates; not a category verdict.
         recorded_body = inspected["construction_data"]["construction"]["body"]
         representation_data = recorded_body.get("representation_data")
-        if representation_data is not None:
-            if (type(representation_data) is not dict or
-                    type(representation_data.get("group")) is not dict or
-                    type(representation_data.get("simple_modules")) is not list):
-                raise ValueError("Recorded representation metadata is malformed; category validity is unchanged.")
+        if (type(representation_data) is not dict or
+                type(representation_data.get("group")) is not dict or
+                type(representation_data.get("simple_modules")) is not list):
+            # This optional view has a narrower shape than recorded construction
+            # bytes. Keep those bytes readable without promoting malformed data
+            # to typed group/module information or rejecting the complete proof.
+            representation_data = None
+        else:
             structures.append({
                 "kind": "representation_construction", "role": "construction_group_and_modules",
                 "data": representation_data, "sources": [subject, construction_reference],
@@ -209,7 +222,15 @@ def export_category_input(retained_root):
         document["physical_interpretation"]["scope"] = (
             "Complete fusion N/F is a construction input, not a braided target or an identification of its center. "
             "Unitary/pivotal structure and a relation to any physical target require separate qualification.")
-    return document
+    if construction["availability"] == "retained_v3" and representation_data is None:
+        document["construction_context"]["scope"] += (
+            " No supported group/module metadata view is supplied; original construction bytes remain readable.")
+    if spec["indexing"] == "scalar@v1" and any(
+            spec["unit"] in key.split("|")[:arity]
+            for table, arity in (("F", 3), ("R", 2)) for key in spec[table]):
+        document["presentation_conventions"]["unit_normalization"] = (
+            "Missing unit F/R coordinates are 1; explicit recorded coordinates are preserved. All nonunit admissible coordinates are stored.")
+    return document, inspected["artifact_bytes"]
 
 
 def read_category_artifacts(retained_root, references):
@@ -234,11 +255,14 @@ def check_category_input(original, current):
     Complete data, origins, conventions and retained evidence stay exact.
     Construction context may gain entries or a different valid coordinate
     choice. Recheck historical group claims against N instead of requiring the
-    current export to choose them again. No task bytes or evidence are updated.
-    The caller must obtain current through export_category_input.
+    current export to choose them again. Optional diagnostic availability and
+    explanatory scope text are not evidence identity. Return historical
+    diagnostics that could not be rechecked; they remain recorded inputs, not
+    newly qualified results. No task bytes or evidence are updated. The caller
+    must obtain current through export_category_input.
     """
     if canonical_bytes(original) == canonical_bytes(current):
-        return
+        return []
     previous, exported = deepcopy(original), deepcopy(current)
     context = previous.pop("construction_context", None)
     present = exported.pop("construction_context", None)
@@ -249,7 +273,7 @@ def check_category_input(original, current):
     if canonical_bytes(previous) != canonical_bytes(exported):
         raise ValueError("Proposal target differs from its publicly reopened category.")
     if context is None:
-        return
+        return []
     if (not isinstance(context, dict) or not isinstance(present, dict) or
             set(context) != {"subject", "structures", "relations", "recorded_construction", "scope"} or
             any(canonical_bytes(context[k]) != canonical_bytes(present[k]) for k in ("subject", "recorded_construction")) or
@@ -259,19 +283,52 @@ def check_category_input(original, current):
         raise ValueError("Proposal target construction evidence differs or is unsupported.")
     subject = context["subject"]
     available = [subject, *context["recorded_construction"]["references"].values()]
+    uncomputed = []
+
+    def meaning(structure):
+        """Compare scientific fields and bindings, not generated prose."""
+        item = deepcopy(structure)
+        if (not isinstance(item, dict) or
+                set(item) != {"kind", "role", "data", "sources", "checks"} or
+                not isinstance(item["data"], dict) or not isinstance(item["checks"], list) or
+                any(not isinstance(check, dict) for check in item["checks"])):
+            raise ValueError("Proposal target construction structure is malformed.")
+        for record in [item["data"], *item.get("checks", [])]:
+            if "scope" in record:
+                if not isinstance(record["scope"], str) or not record["scope"].strip():
+                    raise ValueError("Proposal target construction scope is malformed.")
+                del record["scope"]
+        return canonical_bytes(item)
+
     for structure in context["structures"]:
-        if any(canonical_bytes(structure) == canonical_bytes(item) for item in present["structures"]):
+        if any(meaning(structure) == meaning(item) for item in present["structures"]):
             continue  # Already qualified by the current public exporter.
         if (not isinstance(structure, dict) or
                 set(structure) != {"kind", "role", "data", "sources", "checks"} or
-                structure["kind"] != "finite_abelian_group" or structure["role"] != "fusion_labels" or
                 not isinstance(structure["sources"], list) or subject not in structure["sources"] or
                 any(source not in available for source in structure["sources"])):
             raise ValueError("Proposal target construction structure is unsupported or has changed sources.")
-        checked = check_finite_abelian_fusion_labels(
-            canonical_bytes(original["complete_presentation"]), subject, structure["data"])
-        if structure["checks"] != [checked]:
-            raise ValueError("Proposal target group claim differs from its complete-N check.")
+        if structure["kind"] == "finite_abelian_group" and structure["role"] == "fusion_labels":
+            checked = check_finite_abelian_fusion_labels(
+                canonical_bytes(original["complete_presentation"]), subject, structure["data"])
+            if meaning(structure) != meaning(dict(structure, checks=[checked])):
+                raise ValueError("Proposal target group claim differs from its complete-N check.")
+            continue
+        indexing = "scalar" if original["complete_presentation"]["indexing"] == "scalar@v1" else "matrix"
+        if (structure["kind"] == indexing + "_braiding" and structure["role"] == "double_braiding" and
+                original["presentation_summary"]["completeness"] == "complete_N_F_R" and
+                not any(item["role"] == "double_braiding" for item in present["structures"])):
+            expected = dict(structure, sources=[subject], checks=[{
+                "predicate": "complete_N_R_" + indexing + "_double_braiding",
+                "status": "passed", "subject": subject}])
+            if meaning(structure) != meaning(expected):
+                raise ValueError("Proposal target historical diagnostic has changed bindings or checks.")
+            uncomputed.append({"kind": structure["kind"], "role": structure["role"],
+                "subject": subject, "status": "uncomputed",
+                "scope": "Historical diagnostic retained without current requalification; original complete category evidence was reopened. Not a negative category or physical result."})
+            continue
+        raise ValueError("Proposal target construction structure is unsupported or has changed scientific data.")
+    return uncomputed
 
 
 def presentation_slice(category, kind, labels):

@@ -60,7 +60,7 @@ def reopen_proposal(run, revision, category_root):
             raise ValueError("Proposal source/model binding differs.")
     category = json.loads(inputs["category.json"])
     current_category = export_category_input(category_root)
-    check_category_input(category, current_category)
+    uncomputed = check_category_input(category, current_category)
     if (json_text(proposal["category_input"]) != json_text(category) or
             proposal["research_input_binding"] != binding(raw_manifest)):
         raise ValueError("Proposal target does not match the reopened category and task.")
@@ -75,7 +75,8 @@ def reopen_proposal(run, revision, category_root):
     origin = {"revision": revision, "record_binding": binding(files["record.json"]),
               "input_manifest_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}
     return {"manifest": manifest, "inputs": inputs, "files": files, "physical": physical,
-            "record": record, "origin": origin, "research": research}
+            "record": record, "origin": origin, "research": research,
+            **({"uncomputed_category_diagnostics": uncomputed} if uncomputed else {})}
 
 
 def reopen_experiment_jobs(root, ledger, experiments, physical, files):
@@ -481,6 +482,8 @@ def prepare_comparison_task(output, *, proposal_run, revision, category_root, nu
              "numerical_resources": mapping, "research_context": context,
              "physical_correspondence": "checked_original_model_and_each_plan",
              "scope": "Artifact/model joins only; upstream numerical quality and access isolation require their own qualification."}
+    if proposal.get("uncomputed_category_diagnostics"):
+        index["uncomputed_category_diagnostics"] = proposal["uncomputed_category_diagnostics"]
     files["handoff.json"] = ("reference", json_text(index).encode())
     for i, path in enumerate(reviews):
         files["review-%04d.json" % (i + 1)] = ("reference", Path(path).read_bytes())

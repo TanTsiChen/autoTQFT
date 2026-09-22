@@ -187,7 +187,7 @@ class RetrievalTest(unittest.TestCase):
             root = Path(root)
             (root / "brief.md").write_text("Research retention control.")
             (root / "category").mkdir()
-            with patch("autotqft.realization.lattice_task.export_category_input", return_value={"fixture": True}):
+            with patch("autotqft.realization.lattice_task.read_category_input", return_value=({"fixture": True}, {})):
                 prepare_lattice_task(root / "task", category_root=root / "category", brief=root / "brief.md")
             worker = Worker(root / "run", "lattice-proposal", root / "task")
             call = lambda method, **params: worker.dispatch("lattice-proposal." + method, params)
@@ -332,7 +332,7 @@ def forbidden(name,fn):
             root = Path(root)
             (root / "brief.md").write_text("Research transport fixture only.")
             (root / "category").mkdir()
-            with patch("autotqft.realization.lattice_task.export_category_input", return_value={"fixture": True}):
+            with patch("autotqft.realization.lattice_task.read_category_input", return_value=({"fixture": True}, {})):
                 prepare_lattice_task(root / "task", category_root=root / "category", brief=root / "brief.md")
             worker = Worker(root / "run", "lattice-proposal", root / "task")
             call = lambda method, **params: worker.dispatch("lattice-proposal." + method, params)

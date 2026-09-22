@@ -14,7 +14,7 @@ import json
 from pathlib import Path
 import re
 
-from autotqft.realization.category_input import export_category_input, read_category_artifacts
+from autotqft.realization.category_input import read_category_input
 from autotqft.lattice.expressions import load
 from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, text_page
 
@@ -261,7 +261,7 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     """
     if interpretation is not None and interpretation_profile is not None:
         raise ValueError("Select a supplied interpretation or an implemented profile, not both.")
-    category = export_category_input(category_root)
+    category, retained_bytes = read_category_input(category_root)
     files = {"category.json": ("category", json_text(category).encode("utf-8")),
              "brief.md": ("brief", Path(brief).read_bytes())}
     if not files["brief.md"][1].decode("utf-8").strip():
@@ -280,8 +280,8 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
                       "verification_receipt": category["retained_result_reference"]}
     if references:
         readable = []
-        recorded = read_category_artifacts(category_root, references.values())
-        for (role, ref), raw in zip(references.items(), recorded, strict=True):
+        for role, ref in references.items():
+            raw = retained_bytes[ref["artifact_id"]]
             name = "retained-" + role + ".json"
             selected.append((name, "reference", raw))
             readable.append({"role": role, "reference": ref, "resource": name})
@@ -295,10 +295,8 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
                          json_text({"literature_access": literature_access}).encode()))
     if interpretation_profile is not None:
         from autotqft.realization.tqft_interpretation import (
-            InterpretationUnavailable, interpret_retained_category)
-        interpreted = interpret_retained_category(category_root, profile=interpretation_profile)
-        if interpreted["retained_result_reference"] != category["retained_result_reference"]:
-            raise ValueError("The interpretation and category input must bind the same retained result.")
+            InterpretationUnavailable, interpret_category_input)
+        interpreted = interpret_category_input(category, profile=interpretation_profile)
         if interpreted["status"] != "interpreted" and not allow_uninterpreted:
             raise InterpretationUnavailable(interpreted)
         selected.append(("interpretation.json", "physical_interpretation",

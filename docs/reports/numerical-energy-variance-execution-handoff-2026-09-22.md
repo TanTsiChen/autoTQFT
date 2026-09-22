@@ -1,0 +1,81 @@
+# Retained MPS energy variance: execution handoff
+
+Full-chain scientific research on `40ce4951` exposed an execution gap:
+`energy_variance` was supported only as a synchronous measurement. Its native
+double-MPO contraction on the retained 3x3 S3 candidate had already spent
+more than twenty minutes inside the research worker when this repair was
+qualified. This is an execution-lifetime problem, not evidence that the
+Hamiltonian, returned state or variance formula is wrong.
+
+Implementation `5bb170ce` makes the existing measurement available through
+`estimate_measurement` and `submit(measurement=...)`. It is ready for numerical
+owner review. Integration into the running full-chain source and publication
+remain separate steps. The original scientific computation is left unchanged;
+its completed outcome and final whole-chain assessment are still pending.
+
+## Minimal change and ownership
+
+The numerical agent chose the variance diagnostic after a warm chi8 continuation
+and two chi16 trials of the unchanged Hamiltonian. Both chi16 trials were
+natively sweep-stable, but their energies differed. That observation motivates
+further precision research; it does not identify a ground manifold or a gap.
+Neither the developer nor the lattice proposer prescribed the diagnostic.
+
+The previous preflight had an explicit native measurement allowlist that
+excluded variance and instructed callers to measure it directly. The same
+public request against the original saved state reproduces that refusal on
+`40ce4951`. A first external control driver expected `ValueError`, while the
+public worker correctly wraps it as `WorkerRefused`; the uncaught control log
+is retained. It is the expected capability refusal, not a passing driver or a
+scientific computation failure.
+
+The repair reuses the existing retained-source inventory, C measurement job,
+collection, history, original-byte checks and numerical result writer. No
+solver, formula, contraction algorithm, physical contract, scheduler or new
+state namespace is introduced. The original native variance still preserves
+signed roundoff, normalization, explicit scalar-energy origins, double
+precision and its limited diagnostic interpretation.
+
+The former in-function workspace calculation now has one shared owner for
+planning and execution. Planning compiles the same physical MPO with its exact
+scalar offset removed and combines it with retained bond/dtype metadata. It
+does not deserialize a state or calculate a moment. Compilation retains its
+existing progress and cost; there is no new persisted MPO or compiler cache.
+Execution additionally exposes entry and return around the expensive centered
+second-moment call. Inner native contraction progress remains unavailable.
+
+The numerical agent can submit a potentially long variance contraction,
+inspect its existing C job, and reconnect without keeping the inference
+connection alive. Small synchronous controls remain supported. Lightweight
+correlation analysis and saved-matrix postprocessing acquire no new admission
+step or resource quota. Estimates remain planning information, not scientific
+decisions or automatic termination thresholds.
+
+## Qualification
+
+Evidence is retained in
+`WORK/lattice-post60-research-rk4fnv9y/variance-repair`.
+
+| Check | Result and scope |
+| --- | --- |
+| Three focused controls | Pass in 6.863 s. Includes all seven local-space families with real/complex actions for the original variance calculation, planning without state contractions, and actual persistent execution. |
+| Complete affected native/job/shared-consumer suites | All 292 tests pass on `5bb170ce` in 169.945 s; driver elapsed 170.804 s, peak child RSS 425,361,408 bytes. |
+| Durable numerical measurement | A non-eigenstate finite MPS gives the same nonzero variance through synchronous and detached execution. Collection in a fresh worker preserves original state/source attribution and second-moment progress. |
+| Retained-history measurement | The same saved state remains measurable in a fresh zero-solve-slot study; no new solve or alteration of its original bytes. |
+| Original S3 public preflight | Passes on `5bb170ce` in 34.868 s, peak RSS 409,059,328 bytes. State loading, expectation and variance contractions are prohibited in the receiving process. |
+| Original input preservation | All five selected task files, 37,832,291 bytes, remain unchanged. The preflight estimates 17,093,760,591 bytes; this is not an observed contraction peak. |
+
+The actual S3 preflight is a consumer check, not a second variance computation.
+It does not justify rerunning the existing long contraction to qualify a new
+transport route. The small persistent tests exercise that route using the same
+production numerical implementation. Final-head ordinary G0/G1 and scientific
+E2E receiving remain part of the joint publication work.
+
+## Numerical owner review
+
+Review the shared variance estimate and original-state/collection behavior,
+and retain any further measured cost or native-progress limitations separately.
+The complete scientific E2E should assess how the returned numerical evidence
+changes the lattice proposer's next decision. A native stable flag, a small
+variance or this execution repair alone establishes no ground-state accuracy,
+spectral coverage, thermodynamic gap or TQFT.

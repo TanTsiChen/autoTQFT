@@ -115,6 +115,9 @@ or execution history.
 - [Selected-coordinate MPS receiving](reports/fullchain-mps-coordinate-receiving-2026-09-22.md):
   conserved finite-measurement costs, original ED/MPS coordinate and phase
   comparisons, and independent reopening of the completed numerical studies.
+- [MPS variance execution handoff](reports/numerical-energy-variance-execution-handoff-2026-09-22.md):
+  reuse of persistent measurement execution after a real research contraction
+  exposed the synchronous-only boundary.
 - [Lattice contract consumer requirements](design/lattice-contract-consumer-requirements.md):
   physical and observation inputs, consumer checks, contract gaps, and a worked
   handoff that prepares physical-profile and structured-field decisions.

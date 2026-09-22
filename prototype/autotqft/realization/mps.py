@@ -344,9 +344,9 @@ def energy_variance_estimate(document, *, bonds, resident, dtype, sector=None,
                              memory_bytes=None, observer=None):
     """Plan the existing variance contraction without loading a retained state.
 
-    Compile the same centered physical MPO as execution. This bounded planning
-    step exposes normal compiler progress; it does not contract a state or
-    create a second persisted MPO representation.
+    Compile the physical MPO with its exact scalar offset removed, as in
+    execution. This planning step exposes normal compiler progress; it does
+    not contract a state or create a second persisted MPO representation.
     """
     products, native = compile_mpo(document, memory_bytes=memory_bytes,
         charges=sector['charges'] if sector else None, remove_scalar_offset=True, observer=observer)

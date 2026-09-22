@@ -972,10 +972,18 @@ retryable preparation/collection and the actual agent reminder consumer are
 covered. The stale estimate-refusal test is replaced by a real native solve
 against full diagonalization. These repair obligations are complete.
 
-The remaining order is publication of the corrected PR head, independent
-full-chain receiving on that head, then demand-driven numerical P2 work below.
-Do not reopen a mandatory all-size or all-model campaign, add an orchestration
-framework, or turn memory estimates into scientific limits for publication.
+PR #58 publication and full-chain receiving are complete. The subsequent
+[finite modular consumer qualification](reports/numerical-finite-modular-consumer-2026-09-21.md)
+closes the retained checkerboard/honeycomb interpretation and feedback unit,
+including observed direction, historical-origin and shared-evidence defects.
+Next, publish and independently receive that coherent increment. The observed
+non-self-dual category-to-physical interpretation gap needs theory co-review if
+selected; it is not an ED precision failure. Numerical agents own further
+coverage, local-indistinguishability, geometry and method choices. Developers
+extend a tool for a demonstrated missing capability, without turning completion
+of either model's research into a release condition. Do not reopen a mandatory
+all-size campaign, add an orchestration framework or use estimates as scientific
+limits. Demand-driven numerical P2 work follows below.
 
 The earlier delivery's original
 [capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and

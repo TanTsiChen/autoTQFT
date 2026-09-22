@@ -108,6 +108,9 @@ or execution history.
 - [Numerical research and evidence](design/first-round-numerical-protocol.md):
   independent experiments, spectral/local/entanglement observations, explicit
   size analysis and the frozen evidence boundary.
+- [Finite modular evidence and feedback](reports/numerical-finite-modular-consumer-2026-09-21.md):
+  retained checkerboard/honeycomb ED signatures, actual numerical/comparison/
+  proposer roles, and corrections to evidence direction and hypothesis bindings.
 - [Lattice contract consumer requirements](design/lattice-contract-consumer-requirements.md):
   physical and observation inputs, consumer checks, contract gaps, and a worked
   handoff that prepares physical-profile and structured-field decisions.

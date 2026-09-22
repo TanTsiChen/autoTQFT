@@ -1009,21 +1009,27 @@ charge-sector measurements. A real numerical role then qualifies warm
 refinement, three finite-region entropies and an evidence-based stop. Its
 positive entropy agreement does not close MPS MES/S/T qualification. The matched
 [native candidate/MES/action consumer](reports/numerical-mps-candidate-modular-2026-09-22.md)
-now completes with independently checked rank, same-state measurements, original
-ED comparisons and evidence-preserving closure. Entropy agreement meets the
-selected 1e-4 goal; the complex action comparison and strict subspace leakage do
-not. The agent retains these limits and proposes controlled precision work on
-the two slower directions, with unchanged model, observable and target. This is
-a research choice using existing tools, not a reason to add a solver or a larger
-paper lattice. Complete S/T or a phase is not established by this finite control.
+and [controlled refinement](reports/numerical-mps-controlled-refinement-2026-09-22.md)
+complete with independently checked rank, same-state measurements, original ED
+comparisons and evidence-preserving closure. Refinement meets the selected
+1e-4 finite MES/action comparison goal; the unchanged stricter subspace check
+and original spectral coverage remain unresolved. The E_tol-only control finds
+no material benefit, and the last candidate refresh has little marginal span
+benefit. Neither becomes a mandatory solver policy. Complete S/T or a phase is
+not established by these finite controls.
 
 Developer work remains scoped receiving/publication of the demonstrated cost
-and diagnostic fixes when requested, and observing whether the clarified
-progress-reading procedure avoids the measured completed-log overhead in the
-next useful agent qualification. Do not rerun this full campaign merely to
-exercise a documentation change. Extend tools only for a demonstrated unsupported
-physical operation or correctness/cost defect; keep future candidate, geometry
-and precision studies distinct from release engineering.
+and diagnostic fixes when requested. The next useful agent consumer is a
+complete phase/label-aware comparison of the retained ED/MPS MES action
+matrices: independent receiving has checked this, but the actual role stops at
+entry magnitudes and explicitly leaves full complex alignment unresolved.
+First establish whether existing public operations suffice for that small
+comparison; any necessary extension belongs in the existing measurement owner.
+No new ED/DMRG solve, full benchmark replay or larger lattice is needed for
+that question. Progress consumption has been observed in this useful run,
+without a causal speedup claim. Extend tools only for a demonstrated unsupported
+physical operation or correctness/cost defect; keep candidate, geometry and
+precision research distinct from release engineering.
 
 The earlier delivery's original
 [capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and

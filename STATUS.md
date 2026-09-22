@@ -138,19 +138,22 @@ measurement path, not interacting-model MPS S/T extraction. Its matched
 multi-candidate follow-up is now completed below; publication/receiving remain separate.
 
 The [native candidate/MES/action qualification](docs/reports/numerical-mps-candidate-modular-2026-09-22.md)
-uses five actual solves for four independent Hu 4x4, N=4 candidates. Independent
-same-state entropy and rotation checks agree within 4.7e-15; matched ED MES
-entropies agree within 2.2e-5 nats. The aligned complex action differs by
-1.42e-4 and retains leakage around 3.94e-4, so the initial uniform 1e-4 goal is
-not met. The agent preserves that limitation and stops with three unused solve
-slots. This qualifies finite measurement and judgment, not complete S/T or a phase.
+and [controlled refinement](docs/reports/numerical-mps-controlled-refinement-2026-09-22.md)
+qualify actual Hu 4x4, N=4 candidate optimization and finite measurement judgment.
+The first study misses its 1e-4 action goal; four subsequent warm solves reduce
+the independently aligned complex-matrix error to 2.679e-5, MES entropy error
+to 3.229e-6 nats and rotation leakage to about 6.39e-5. The agent preserves
+native warnings, the stricter failed subspace check and original ED coverage
+limits. It finds no benefit from an E_tol-only control and stops after useful
+refinement. Complete complex phase alignment is independently received, not
+yet demonstrated as an autonomous role result. Complete S/T and a phase remain
+unestablished.
 A reproduced native Krylov-warning visibility defect is fixed; 286 affected
-tests, actual C diagnostic controls and G0/G1 pass. Excessive completed-log
-paging is identified and the existing review instructions are clarified, without
-a new monitoring module or a demonstrated speedup claim. Final receiving reopens
-the current and two original studies, with 552 scientific files unchanged;
-duplicate staging and unused source are retired. Further candidate precision
-work uses existing tools and remains a selected numerical-agent research task.
+tests, actual C diagnostic controls and G0/G1 pass. The subsequent refinement
+changes no production code. Its ten measurements pass independent receiving;
+four studies reopen with 820 scientific files unchanged, including all 552
+pre-existing files. Duplicate staging and unused source are retired. Completed
+result consumption is observed without claiming a causal instruction speedup.
 
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their

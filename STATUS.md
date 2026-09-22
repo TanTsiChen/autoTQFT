@@ -97,9 +97,19 @@ Both corrected feedback paths retain useful finite modular signatures and
 unresolved coverage, geometry and labeling. They choose further discriminating
 research without a phase verdict or new ED solve. All 74 affected handoff
 controls, 24 topological-observable controls, actual-call replays and G0/G1 pass.
-All nine completed role outputs reopen after staging cleanup. The non-self-dual
-cyclic-four physical-interpretation gap remains separate from ED. This increment
-is locally qualified; its publication and independent receiving remain pending.
+All nine completed role outputs reopen after staging cleanup. This increment is
+published as PR #61 at `7e6c032a`; independent full-chain receiving remains pending.
+The [autonomous follow-up](docs/reports/numerical-finite-followup-2026-09-21.md)
+then qualifies actual measurement choice on that source: the numerical role
+reuses the original checkerboard 4x4 span for MES refinement, a physically
+derived rotation and local-transition controls, without a new solve. Five
+measurements, including the unresolved first search, pass independent original-
+coordinate receiving and public reopening. Positive finite evidence and its
+coverage/geometry limitations survive; no phase or general-learning claim follows.
+The [non-self-dual interpretation handoff](docs/reports/numerical-non-self-dual-interpretation-handoff-2026-09-21.md)
+reproduces the shared category-to-prediction gap and its S/T convention issue;
+production profile extension awaits theory co-review. Existing numerical
+measurement kernels require no correction from these controls.
 
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their

@@ -976,14 +976,20 @@ PR #58 publication and full-chain receiving are complete. The subsequent
 [finite modular consumer qualification](reports/numerical-finite-modular-consumer-2026-09-21.md)
 closes the retained checkerboard/honeycomb interpretation and feedback unit,
 including observed direction, historical-origin and shared-evidence defects.
-Next, publish and independently receive that coherent increment. The observed
-non-self-dual category-to-physical interpretation gap needs theory co-review if
-selected; it is not an ED precision failure. Numerical agents own further
-coverage, local-indistinguishability, geometry and method choices. Developers
-extend a tool for a demonstrated missing capability, without turning completion
-of either model's research into a release condition. Do not reopen a mandatory
-all-size campaign, add an orchestration framework or use estimates as scientific
-limits. Demand-driven numerical P2 work follows below.
+Publication is complete as PR #61; independent full-chain receiving remains.
+The subsequent [autonomous measurement follow-up](reports/numerical-finite-followup-2026-09-21.md)
+qualifies one real MES/physical-action/local-transition decision sequence on
+retained checkerboard states, including refinement and a justified stop.
+The [non-self-dual interpretation handoff](reports/numerical-non-self-dual-interpretation-handoff-2026-09-21.md)
+now gives the exact original consumer and convention controls for theory
+co-review. Receive a qualified general pointed physical profile before exposing
+its predictions; do not remove the self-duality check in isolation. Numerical
+agents own further coverage, local-indistinguishability, geometry and method
+choices. Developers extend a tool for a demonstrated missing capability, without
+turning completion of either model's research into a release condition. A new
+experience-effect experiment needs a distinct matched question. Do not reopen
+a mandatory all-size campaign, add an orchestration framework or use estimates
+as scientific limits. Demand-driven numerical P2 work follows below.
 
 The earlier delivery's original
 [capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and

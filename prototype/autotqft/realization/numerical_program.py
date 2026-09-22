@@ -1190,8 +1190,6 @@ def _create_experiment(params, session):
               "availability": availability, "reason": params.get("reason", "Evaluate the declared physical instance."),
               "policy_binding": session.ledger["input_bindings"]["policy.json"]}
     effective = deepcopy(session.policy)
-    if session.executor is not None:
-        effective.setdefault("memory_bytes", session.executor["config"]["allocation"]["memory_bytes"])
     if "low_energy" in params:
         effective["low_energy"] = params["low_energy"]
     if 'quality_tolerance' in params:
@@ -2114,12 +2112,14 @@ def _mps_ed_overlap(params, session):
               'input_bindings': deepcopy(session.ledger['input_bindings']), 'resource_estimate': estimate,
               'scope': 'Selected ED-span overlaps of one variational MPS; original ED spectral coverage and sector scope remain separate.'}
     try:
-        state = retained_mps(session, params['plan'], memory_hint)
-        frame = retained_frame(session, params['other_plan'], memory_hint)
-        if frame.states.shape[0] > session.policy['max_dimension']:
+        sector = ed_summary.get('basis', {}).get('sector') or {}
+        coordinate_count = sector.get('physical_coordinate_count', ed_summary['dimension'])
+        if coordinate_count > session.policy['max_dimension']:
             raise dense_reference.ReferenceUnavailable(
                 'ED/MPS overlap exceeds the declared max_dimension in retained ED coordinates; '
                 'select a larger explicit comparison scope.')
+        state = retained_mps(session, params['plan'], memory_hint)
+        frame = retained_frame(session, params['other_plan'], memory_hint)
         contraction = mps.ed_overlap_estimate(state, frame, params['qs'])
         estimate['contraction'] = contraction
         estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'], contraction['estimated_peak_bytes']+overhead)

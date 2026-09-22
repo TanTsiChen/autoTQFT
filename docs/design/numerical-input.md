@@ -400,6 +400,15 @@ A reduced pool capacity does not change the environment or reservation of an
 already dispatched job. There is no automatic queue or live thread mutation.
 Original jobs keep their recorded interpreter even if a pool is reconfigured.
 
+Connection and job preparation retain only explicitly supplied memory ceilings;
+an omitted ceiling remains absent (`null`), rather than freezing today's pool
+capacity. Preview can report that resources are currently unavailable while
+still returning the requested policy. The same prepared job can be submitted
+after capacity grows; explicit caller ceilings still apply. Establishing the
+connection requires no live host observation. Execution ceilings do not seed a
+numerical method's memory-requirement prior. Existing archived requests keep
+their recorded restrictions and bytes.
+
 Scientific bindings identify the physical model, selected states, MES/sector
 dependencies, requested operation and retained result. Check them at the
 owning execution, collection or evidence-read boundary, without repeating the

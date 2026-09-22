@@ -49,6 +49,31 @@ def values(record):
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSObservableControls(unittest.TestCase):
+    def test_sparse_charge_labels_do_not_make_a_product_measurement_enumerate(self):
+        from tenpy.linalg import np_conserved as npc
+        from tenpy.networks.mps import MPS
+        from tenpy.networks.site import Site
+
+        doc = document('spin_half', n=32)
+        doc['terms'], doc['domains'] = [], {}
+        model = interpret(doc)
+        local = [[0, 2**i] for i in range(32)]
+        sector = {'charges': [{'kind': 'sum', 'local_values': local}], 'label': [0]}
+        info = npc.ChargeInfo([1])
+        sites = [Site(npc.LegCharge.from_qflat(info, [[a], [b]]), sort_charge=False) for a, b in local]
+        state = MPS.from_product_state(sites, [0]*32, bc='finite', dtype=np.complex128)
+        result = mps.MPSResult(model, state, 0., {'sector': sector})
+        order = [1, 0]+list(range(2, 32))
+        # Guard the exact counter instead of attempting an exponential failure.
+        with patch.object(measured.conserved_sectors, 'schmidt_dimensions',
+                          side_effect=AssertionError('Optional estimates must not enumerate this charge domain.')):
+            estimate = measured.estimate([result], orders=[order])
+            actual = measured.entanglement(result, regions=[[1]], memory_bytes=1)
+        self.assertLess(estimate['estimated_peak_bytes'], 2**30)
+        self.assertEqual(actual['regions'][0]['status'], 'computed')
+        self.assertAlmostEqual(actual['regions'][0]['entropy_nats'], 0., places=13)
+        self.assertEqual(list(state.chi), [1]*31)
+
     def test_sector_rearrangement_bounds_cover_native_tensors_and_preserve_the_state(self):
         from tenpy.linalg import np_conserved as npc
         from tenpy.networks.mps import MPS

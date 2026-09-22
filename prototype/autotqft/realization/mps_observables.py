@@ -50,13 +50,17 @@ def _swap_plan(state, order):
 
 
 def _sector_cuts(dimensions, sector):
-    """Reuse exact sector counts for physical cuts within one estimate.
+    """Optionally tighten rank estimates when charge counting is cheap.
 
     Native tensors have exact charge labels. Roundoff can populate every
     allowed Schmidt direction, but cannot create forbidden charge blocks.
-    These bounds therefore require no amplitude threshold or compression.
+    A cheap domain bound chooses whether to try the exact counts. The fixed
+    counter threshold is an optimization crossover, never a measurement or
+    accuracy limit: expensive domains retain the unrestricted rank bound.
+    Neither route uses amplitude thresholds or changes the native tensors.
     """
-    if sector is None:
+    if (sector is None or
+            conserved_sectors.charge_table_size_bound(dimensions, sector['charges']) > 65536):
         return None
 
     @lru_cache(None)
@@ -144,7 +148,7 @@ def estimate_layouts(dimensions, bonds, resident, *, orders, superpositions=Fals
     return {'estimated_peak_bytes': (5*base+3)//4, 'retained_state_bytes': resident,
             'prepared_state_bytes_upper': prepared, 'workspace_bytes_upper': workspace,
             'scalar_dtype_bound': 'complex128',
-            'scope': 'Native exact finite MPS rearrangement, overlap environments and optional uncompressed sums; selected-sector Schmidt rank bounds where present, dense workspace and allocator margin, not an RSS guarantee.'}
+            'scope': 'Native exact finite MPS rearrangement, overlap environments and optional uncompressed sums; selected-sector Schmidt rank bounds when cheap, unrestricted bounds otherwise, dense workspace and allocator margin, not an RSS guarantee.'}
 
 
 def _allocation(results, orders, memory_bytes, *, superpositions=False):

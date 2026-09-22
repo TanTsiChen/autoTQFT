@@ -220,10 +220,20 @@ on prefixes of the original ED physical coordinates. Omitted branches contribute
 their norms directly to the span distance; they are not discarded or obtained
 by subtracting nearly equal probabilities. Thus a small ED charge sector does
 not require a complete physical ket. The declared `max_dimension` applies to
-the number of retained ED coordinates used by the comparison. Estimates include
+the number of retained ED coordinates used by the comparison. Check this count
+from the bound summary before loading either state archive, including the
+physical-coordinate count of a reconstructed symmetry block. Estimates include
 native canonicalization, prefix batches and the original ED/SVD workspaces;
 they arrange execution and do not refuse a scientific request. The comparison
 remains optional and does not establish the ground-space meaning of a span.
+
+MPS rearrangement estimates may tighten unrestricted rank bounds using exact
+charge counts when a cheap charge-domain bound shows that counting is small.
+Large or sparse charge domains retain the conservative unrestricted bound;
+optional precision in an estimate must not enumerate an exponential domain
+before a cheap measurement. This changes neither the selected sector nor the
+native contraction, truncation settings, observable or scientific accounting.
+Exact sector enumeration remains a separate explicitly selected operation.
 
 ## Mandatory numerical arithmetic
 

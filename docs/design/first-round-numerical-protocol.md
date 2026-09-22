@@ -171,7 +171,10 @@ implementations; they do not impose a fixed observable bundle on every study.
 For repeated starts or refinements, `mps.compare_results` reports all pairwise
 energy, normalized overlap and explicitly selected observable differences.
 The declared tolerances are scientific comparison choices, not float formats.
-A lower trial energy challenges the higher-energy result; agreement among
+A lower trial energy challenges a higher estimate only for the same variational
+target. Candidates with different orthogonality constraints can legitimately
+have different energies; the comparison reports those differences without
+judging either candidate's eigenvalue index or precision. Agreement among
 trials supplies empirical evidence only. Native sweep stability remains a
 separate diagnostic. Equal energies with distinct states or measurements may
 reflect degeneracy; no blanket convergence, complete GSD or gap is inferred.

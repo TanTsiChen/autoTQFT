@@ -920,7 +920,7 @@ def compare_results(results, *, observables, energy_tolerance, observable_tolera
                                      for name, values in measured.items()},
             'pairs': pairs, 'energy_tolerance': float(energy_tolerance),
             'observable_tolerance': float(observable_tolerance),
-            'scope': 'Agreement of selected finite trials is empirical. A lower trial energy challenges a higher-energy result; agreement does not certify the global ground space, its multiplicity or a gap. Different states in a degenerate space can have different observables.'}
+            'scope': 'Agreement of selected finite trials is empirical. A lower trial energy challenges a higher estimate only for the same variational target; differently constrained candidates can legitimately have different energies. Agreement does not certify the global ground space, its multiplicity or a gap. Different states in a degenerate space can have different observables.'}
 
 
 def ed_overlap_estimate(result, reference, qs):

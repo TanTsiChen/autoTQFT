@@ -4,6 +4,7 @@ from copy import deepcopy
 import importlib.util
 import itertools
 import json
+import logging
 import math
 from pathlib import Path
 import shutil
@@ -369,6 +370,51 @@ class MPSControls(unittest.TestCase):
                 mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, orthogonal_to=[first], observer=events.append)
         self.assertIn('dmrg_orthogonality_start', [e['phase'] for e in events])
         self.assertEqual(events[-1]['phase'], 'dmrg_failure')
+
+    def test_native_krylov_warnings_survive_observation_and_retention(self):
+        from tenpy.algorithms.dmrg import TwoSiteDMRGEngine
+        from autotqft.realization.numerical_program import progress_event
+        doc = document('spin_half', n=3)
+        baseline = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY)
+        native_run = TwoSiteDMRGEngine.run
+        logger = logging.getLogger('tenpy.linalg.krylov_based')
+        message = 'poorly conditioned H matrix in KrylovBased! |psi_0| = %f'
+        def warning_then_run(engine):
+            logger.warning(message, .875676)
+            logger.warning('PRIVATE_NATIVE_LOG_CANARY')
+            foreign = logger.makeRecord(logger.name, logging.WARNING, '', 0, message, (.5,), None)
+            foreign.thread = -1
+            logger.handle(foreign)
+            return native_run(engine)
+        events = []
+        with self.assertLogs(logger, logging.WARNING):
+            handlers = list(logger.handlers)
+            with patch.object(TwoSiteDMRGEngine, 'run', warning_then_run):
+                result = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, observer=events.append)
+                def broken(event):
+                    raise RuntimeError('observer unavailable')
+                other = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, observer=broken)
+            self.assertEqual(logger.handlers, handlers)
+            def warning_then_fail(engine):
+                logger.warning(message, 1.1)
+                raise RuntimeError('native failure')
+            with patch.object(TwoSiteDMRGEngine, 'run', warning_then_fail):
+                with self.assertRaisesRegex(RuntimeError, 'native failure'):
+                    mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY)
+            self.assertEqual(logger.handlers, handlers)
+        warnings = [e for e in events if e['phase'] == 'dmrg_krylov_warning']
+        self.assertEqual(warnings, [{'phase': 'dmrg_krylov_warning', 'warning_count': 1,
+                                    'krylov_vector_norm': .875676}])
+        self.assertEqual(progress_event({**warnings[0], 'detail': 'PRIVATE_NATIVE_LOG_CANARY'}), warnings[0])
+        self.assertNotIn('PRIVATE_NATIVE_LOG_CANARY', json.dumps(events))
+        for current in (result, other):
+            self.assertEqual(current.diagnostics['krylov_reconstruction_norms'], [.875676])
+            self.assertEqual(current.energy, baseline.energy)
+            np.testing.assert_array_equal(ket(current.state), ket(baseline.state))
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root)/'state.h5'
+            result.save(path)
+            self.assertEqual(mps.load_result(path).diagnostics['krylov_reconstruction_norms'], [.875676])
 
     def test_cost_plans_native_cache_and_optional_dense_workspaces(self):
         doc = document('spin_half', n=12)

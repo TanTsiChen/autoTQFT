@@ -302,7 +302,7 @@ def progress_event(event):
               'mpo_terms_start', 'mpo_terms_return', 'mpo_graph_start', 'mpo_graph_return',
               'mpo_build_start', 'mpo_build_return',
               'dmrg_resource_estimate', 'dmrg_initialize_start', 'dmrg_initialize_return',
-              'dmrg_solve_start', 'dmrg_sweep', 'dmrg_return', 'dmrg_failure',
+              'dmrg_solve_start', 'dmrg_sweep', 'dmrg_krylov_warning', 'dmrg_return', 'dmrg_failure',
               'dmrg_orthogonality_start', 'dmrg_orthogonality_progress', 'dmrg_orthogonality_return',
               'mps_persist_start', 'mps_persist_return', 'mps_persist_failure',
               'mps_measurement_start', 'mps_measurement_return', 'mps_measurement_failure',
@@ -324,7 +324,7 @@ def progress_event(event):
                  "native_converged", "block_actions", "residual_prefix_count", "transition_entries",
                  'sweep', 'N_updates', 'max_chi', 'time', 'native_ram_estimate_MB', 'estimated_peak_bytes',
                  'byte_count', 'maximum_bond', 'tensor_terms', 'local_operators', 'grid_entries',
-                 'occupied_grid_entries', 'allocation_bytes')
+                 'occupied_grid_entries', 'allocation_bytes', 'warning_count')
     for name in counters:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
@@ -333,7 +333,7 @@ def progress_event(event):
             invalid.append(name)
     diagnostics = ("candidate_residual_norm", "absolute_residual_target", "maximum_relative_residual",
                    "orthonormality_frobenius_error", "gradient_norm", 'max_trunc_err', 'norm_err',
-                   'canonical_norm_defect', 'discarded_weight_sum')
+                   'canonical_norm_defect', 'discarded_weight_sum', 'krylov_vector_norm')
     for name in diagnostics:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:

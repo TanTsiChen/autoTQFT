@@ -118,6 +118,20 @@ DMRG returns one variational MPS, its energy, native sweep/truncation/canonical
 diagnostics and chain-prefix entropies. Native stability is distinct from state
 or observable accuracy. First-sweep energy change is undefined. The binary HDF5
 state remains bound in the original run and history, outside the text catalogue.
+`dmrg_krylov_warning` exposes a native warning about the reconstructed local
+solver vector's norm before renormalization. Its values remain in
+`diagnostics.krylov_reconstruction_norms`; they are distinct from final MPS
+canonical precision and zero discarded weight.
+In the qualified TeNPy Lanczos backend, `lanczos_params.E_tol` compares the
+previous minus current lowest Ritz energy with a threshold in energy units;
+`P_tol` bounds the squared Ritz-residual/gap estimate. Neither is a requested
+number of accurate digits. A scalar MPO shift can affect floating-point
+resolution but does not turn `E_tol` into a relative tolerance. Distinguish
+these local criteria from sweep convergence and measured state/observable
+accuracy; simultaneous changes of local tolerances and sweep effort do not
+isolate the cause of an improvement.
+`N_cache` defaults to `N_max`. Reducing it can require replay of evicted
+Krylov vectors and also limits local reorthogonalization to retained vectors.
 For refinement, `create_experiment.initial_experiment_id` selects a current or supplied historical
 MPS of the identical physical Hamiltonian, geometry and sector; choose explicit
 new native settings. It copies the completed state and preserves the original.

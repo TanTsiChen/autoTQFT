@@ -11,8 +11,10 @@ from dataclasses import dataclass
 import importlib.metadata
 import itertools
 import json
+import logging
 import math
 from pathlib import Path
+import threading
 import time
 
 import numpy as np
@@ -53,6 +55,26 @@ def _emit(observer, phase, **values):
             observer({'phase': phase, **_plain(values)})
         except Exception:
             pass
+
+
+class _KrylovWarnings(logging.Handler):
+    """Retain one qualified native diagnostic without exposing arbitrary logs."""
+
+    def __init__(self, observer):
+        super().__init__(logging.WARNING)
+        self.observer, self.thread = observer, threading.get_ident()
+        self.norms = []
+
+    def emit(self, record):
+        if (record.name != 'tenpy.linalg.krylov_based' or record.thread != self.thread or
+                record.msg != 'poorly conditioned H matrix in KrylovBased! |psi_0| = %f' or
+                not isinstance(record.args, tuple) or len(record.args) != 1 or
+                not isinstance(record.args[0], (int, float, np.floating))):
+            return
+        norm = float(record.args[0])
+        self.norms.append(norm)
+        _emit(self.observer, 'dmrg_krylov_warning', warning_count=len(self.norms),
+              krylov_vector_norm=norm)
 
 
 def _sites(products, charges):
@@ -1092,6 +1114,9 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
     options['max_N_sites_per_ring'] = len(products.dimensions)
     start = time.monotonic()
     _emit(observer, 'dmrg_initialize_start', dimension=products.model.dimension, options=deepcopy(options))
+    warnings = _KrylovWarnings(observer)
+    native_logger = logging.getLogger('tenpy.linalg.krylov_based')
+    native_logger.addHandler(warnings)
     try:
         constraints = [r.state.copy() for r in orthogonal_to]
         engine = TwoSiteDMRGEngine(state, native, options, orthogonal_to=constraints)
@@ -1134,6 +1159,7 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
             'projection_norm_upper_estimate': products.projection_norm_upper_estimate,
             'sweep_energy_convention': 'native shifted MPO' if constraints else 'physical Hamiltonian',
             'canonical_norm_defect': float(np.linalg.norm(state.norm_test())),
+            'krylov_reconstruction_norms': list(warnings.norms),
             'elapsed_seconds': time.monotonic()-start,
             'scope': 'One variational MPS. Sweep stability does not certify its ground-state or observable accuracy.'}
         if constraints:
@@ -1154,6 +1180,8 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
     except Exception as exc:
         _emit(observer, 'dmrg_failure', reason=str(exc), elapsed_seconds=time.monotonic()-start)
         raise
+    finally:
+        native_logger.removeHandler(warnings)
     _emit(observer, 'dmrg_return', energy=float(np.real(energy)),
           native_sweep_stable=diagnostics['native_sweep_stable'],
           elapsed_seconds=diagnostics['elapsed_seconds'])

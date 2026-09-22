@@ -218,6 +218,9 @@ a substitute for the roadmap or status page.
 - [Complete matrix and method receiving](reports/theory-matrix-fullchain-receiving-2026-09-21.md):
   independently checked public category/task/worker inputs, original group and
   fusion bases, optional proofs/reports and unchanged historical research.
+- [Complete category consumer boundary](reports/theory-category-consumer-boundary-2026-09-22.md):
+  explicit unit coordinates, optional diagnostics/metadata, historical proposal
+  integrity and one-read task assembly, with public-path counterexamples and controls.
 - [Target, model and observable boundaries](reports/lattice-target-observable-boundaries-2026-09-07.md):
   target-derived TEE, a separate conditional entropy request, and the next-stage
   ED/DMRG/dynamics method review; the physical model contract remains unchanged.

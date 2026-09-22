@@ -33,6 +33,17 @@ a guaranteed new discovery are not prerequisites for this research release.
 
 ## Current code state
 
+PR #60's [category-consumer boundary repair](docs/reports/theory-category-consumer-boundary-2026-09-22.md)
+receives the theory owner's `ccecd3b0` checked-data work and separates complete
+evidence from optional diagnostics and representation metadata. Explicit unit
+coordinates, unavailable historical diagnostics and incomplete optional module
+witnesses no longer suppress an independently valid category path. Task assembly
+uses one evidence read. Frozen consumer qualification ran 274 tests: 272 passed and two optional
+PDF controls were skipped; four original matrix inputs remained unchanged. Six additional
+controls qualify the subcategory/feedback follow-through in `45e249f7`. The
+publication record on PR #60 owns the final gate and remote-head checks. Merge
+awaits the user's independent review; no automatic merge is authorized.
+
 Published main `abef1744` includes PR #61, PR #59 and the independently reviewed PR #58 baseline. PR #59 records the lattice model inventory and completed method-revision allocation. Combined `aa874b4d` independently receives theory cutoff `93f09330`: 264 Python consumer tests, five generated-method/report controls, six matrix double-braiding controls and 73 DSH tests pass. Original scalar/matrix inputs reach actual lattice workers, and the previous research episode reopens unchanged. The initial external test selector's nonexistent-module error is retained separately. [Receiving scope and evidence](docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md). Uncommitted theory work is excluded; theory publication stays separate.
 
 The [post-PR #58 lattice research continuation](docs/reports/lattice-method-evolution-2026-09-21.md)

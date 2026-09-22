@@ -98,7 +98,7 @@ unresolved coverage, geometry and labeling. They choose further discriminating
 research without a phase verdict or new ED solve. All 74 affected handoff
 controls, 24 topological-observable controls, actual-call replays and G0/G1 pass.
 All nine completed role outputs reopen after staging cleanup. This increment is
-published as PR #61 at `7e6c032a`; independent full-chain receiving remains pending.
+merged as PR #61 in main `abef1744`, after independent full-chain receiving.
 The [autonomous follow-up](docs/reports/numerical-finite-followup-2026-09-21.md)
 then qualifies actual measurement choice on that source: the numerical role
 reuses the original checkerboard 4x4 span for MES refinement, a physically
@@ -110,6 +110,15 @@ The [non-self-dual interpretation handoff](docs/reports/numerical-non-self-dual-
 reproduces the shared category-to-prediction gap and its S/T convention issue;
 production profile extension awaits theory co-review. Existing numerical
 measurement kernels require no correction from these controls.
+
+Current numerical development removes a reproduced representation cost in
+ED/MPS comparison: the original Hu checkerboard 4x4, N=4 ED frame has 35,960
+coordinates, but the previous full-ket path estimates 1.031 TB. The existing
+overlap owner now contracts selected coordinates and omitted branch norms.
+Small complete-vector and actual public ED/DMRG/history controls pass;
+representative Hu MPS cost and complete affected-consumer qualification remain
+in progress. This changes neither the eigensolvers nor scientific evidence
+requirements; PR #60 remains theory-owned.
 
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their

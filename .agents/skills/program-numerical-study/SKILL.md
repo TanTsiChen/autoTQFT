@@ -164,9 +164,10 @@ normalized overlaps, distance to each selected span, projected weight and
 reference rank/Gram diagnostics. Both states use the identical physical
 Hamiltonian and geometry; original ED sector/coverage evidence remains bound.
 Membership in a selected span does not identify that span as the physical
-ground manifold. This comparison expands the full physical MPS ket under its
-own memory estimate, including when ED used a small sector. An unavailable
-full-ket comparison does not make the underlying DMRG calculation unavailable.
+ground manifold. The comparison contracts the original ED physical coordinates
+and retains the weight outside them without expanding the full physical ket.
+Its estimate includes native tensors, coordinate-prefix batches and ED/SVD
+workspace; a small ED sector therefore remains useful for an MPS benchmark.
 
 `compare_sizes` and `compare_sectors` retain
 their ED spectral meaning. Begin method choices
@@ -250,8 +251,8 @@ later stage's resident baseline; released prior solve estimates are not added.
 limits. Measurement and correlation estimates may be omitted. Small priors do
 not refuse contractions, shorten an adaptive spectral window or change the
 model. Explicit method, state-count, dimension and solve-count scopes still
-apply. ED/MPS overlap expands a full ket and uses the declared `max_dimension`;
-ordinary MPS contractions do not. Keep a failed/unsupported representation
+apply. ED/MPS overlap uses the declared `max_dimension` for its retained ED
+coordinate count; ordinary MPS contractions do not. Keep a failed/unsupported representation
 separate from a scientific conclusion or a lightweight correlation calculation.
 
 For a convergence study, `create_experiment.quality_tolerance` can request a stricter

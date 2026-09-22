@@ -976,7 +976,7 @@ PR #58 publication and full-chain receiving are complete. The subsequent
 [finite modular consumer qualification](reports/numerical-finite-modular-consumer-2026-09-21.md)
 closes the retained checkerboard/honeycomb interpretation and feedback unit,
 including observed direction, historical-origin and shared-evidence defects.
-Publication is complete as PR #61; independent full-chain receiving remains.
+PR #61 is received and merged into main `abef1744`.
 The subsequent [autonomous measurement follow-up](reports/numerical-finite-followup-2026-09-21.md)
 qualifies one real MES/physical-action/local-transition decision sequence on
 retained checkerboard states, including refinement and a justified stop.
@@ -990,6 +990,13 @@ turning completion of either model's research into a release condition. A new
 experience-effect experiment needs a distinct matched question. Do not reopen
 a mandatory all-size campaign, add an orchestration framework or use estimates
 as scientific limits. Demand-driven numerical P2 work follows below.
+
+The next demonstrated tool gap is ED/MPS reference cost. Retained small charge
+sectors currently encounter a complete-Hilbert-ket expansion. Replace that
+representation in the existing overlap owner, qualify original-coordinate and
+omitted-weight correctness against complete small systems, then compare one
+actual Hu MPS with retained ED evidence and measure total cost. Do not repeat
+the ED solve or turn this control into a new model/size research campaign.
 
 The earlier delivery's original
 [capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and

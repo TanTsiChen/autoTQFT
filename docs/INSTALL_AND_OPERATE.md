@@ -1627,9 +1627,12 @@ For a retained small-system benchmark, the existing `measure` tool accepts
 `qs`. It checks matching physical models/geometries and keeps both original
 state bindings and the ED spectral evidence. The result reports normalized
 overlaps and distances to the selected ED spans. This optional comparison
-expands the full physical MPS ket; its separate memory estimate may refuse it
-even when sector ED and tensor-network calculations themselves fit. It does
-not turn an MPS into an ED spectrum or certify the selected manifold.
+contracts only the original ED physical coordinates, while retaining omitted
+weight in the distance. Its estimate includes native tensors, intermediate
+prefix batches and ED/SVD storage. `max_dimension` scopes the retained ED
+coordinate count, rather than the full Hilbert dimension; memory estimates are
+not admission limits. It does not turn an MPS into an ED spectrum or certify
+the selected manifold.
 
 For an optional MPS quality diagnostic, `measure(kind="energy_variance")`
 uses TeNPy's uncompressed double-MPO contraction without expanding a full

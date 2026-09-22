@@ -2074,7 +2074,7 @@ def _mps_topology(params, results, memory_hint, *, mes=None):
 
 
 def _mps_ed_overlap(params, session):
-    """Compare retained MPS/ED states within the declared full-vector scope."""
+    """Compare retained MPS/ED states on the original physical ED coordinates."""
     from autotqft.realization import mps
     from autotqft.realization.resource_read import read_file
     memory_hint = params.get('memory_bytes')
@@ -2105,12 +2105,12 @@ def _mps_ed_overlap(params, session):
               'input_bindings': deepcopy(session.ledger['input_bindings']), 'resource_estimate': estimate,
               'scope': 'Selected ED-span overlaps of one variational MPS; original ED spectral coverage and sector scope remain separate.'}
     try:
-        if interpret(selected.document).dimension > session.policy['max_dimension']:
-            raise dense_reference.ReferenceUnavailable(
-                'ED/MPS overlap expands a full vector beyond the declared max_dimension; '
-                'select a larger explicit scope or a tensor contraction method.')
         state = retained_mps(session, params['plan'], memory_hint)
         frame = retained_frame(session, params['other_plan'], memory_hint)
+        if frame.states.shape[0] > session.policy['max_dimension']:
+            raise dense_reference.ReferenceUnavailable(
+                'ED/MPS overlap exceeds the declared max_dimension in retained ED coordinates; '
+                'select a larger explicit comparison scope.')
         contraction = mps.ed_overlap_estimate(state, frame, params['qs'])
         estimate['contraction'] = contraction
         estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'], contraction['estimated_peak_bytes']+overhead)

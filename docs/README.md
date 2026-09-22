@@ -60,6 +60,9 @@ or execution history.
 - [Consequential lattice method revision](reports/lattice-method-evolution-2026-09-21.md):
   actual independent checks, normalized-block research improvement, preserved
   numerical uncertainty and explicit operational pause after PR #58.
+- [Construction and numerical continuation](reports/lattice-construction-and-numerical-continuation-2026-09-22.md):
+  conditional method transfer, original-state numerical research, separate
+  comparison and consequential lattice proposer feedback after PR #60.
 - [Mathematical construction research](design/symbolic-study.md): optional general
   calculations, finite algebra, independent checks and retained-program reuse
   within the existing lattice research loop. The

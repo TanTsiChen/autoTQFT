@@ -582,7 +582,13 @@ Let the lattice proposer select the research step from original evidence;
 retain other mechanisms and failed controls. The complete theory input and
 optional-diagnostic boundaries are received through PR #60. Subsequent theory
 research remains on its own publication head and does not block construction
-research. Repeated known-model calibration or constant polishing
+research. The [post-PR #60 work unit](reports/lattice-construction-and-numerical-continuation-2026-09-22.md)
+completes conditional S3 method transfer and the initial same-model numerical,
+comparison and lattice feedback episode. The lattice proposer selects new
+source-algebra research from the unresolved numerical-sector question; receive
+its ongoing independent check and consequential response before another
+allocation. Broader microscopic correspondence and useful two-dimensional
+evidence remain open. Repeated known-model calibration or constant polishing
 does not close the capability objective.
 
 The representative scientific E2E remains part of P1-3 and its P1-4 review.

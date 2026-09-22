@@ -71,8 +71,22 @@ verdict is claimed. All 49 focused controls pass, and public receiving reopens
 6,142 unchanged role files and the original episode. The candidate remains
 insufficiently characterized and compatible with multiple hypotheses. The
 observed method revision does not establish a new model, a general learning
-advantage or a qualified verifier. Broader construction transfer and a fresh
-scientific numerical E2E remain open.
+advantage or a qualified verifier.
+
+The [post-PR #60 construction and numerical continuation](docs/reports/lattice-construction-and-numerical-continuation-2026-09-22.md)
+then transfers the qubit local-algebra argument to the supplied S3 source and
+develops a conditional boundary-state channel bound. Its two independent-check
+and feedback rounds complete as research-only; mathematical qualification,
+local-kernel control, stability and phase correspondence remain unresolved.
+A separate ordinary scientific continuation uses the original checked S3
+Hamiltonian and retained pilot. The numerical role chooses seven MPS solves,
+eight measurements and one correlation analysis; its best energy is 3.59307,
+with insufficient ground-state precision. Separate target comparison preserves
+that limitation. Lattice proposer feedback requests new source-algebra research
+from the numerical trapping hypothesis, and the driver starts its independent
+check. This is consequential feedback, not a new model or established TQFT.
+The initial same-model history entry and durable native variance route are
+qualified; subsequent research and final publication checks remain in progress.
 
 Local merge `4448e337` receives published main `84d22b4a` (PR #58) over theory
 `ca27d9eb`, preserving both histories. Combined qualification passes

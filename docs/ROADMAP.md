@@ -1001,6 +1001,20 @@ and independent receiving remain; further model/bond/geometry choices belong to
 the numerical agent. Do not repeat the ED solve or turn this control into a new
 model/size research campaign.
 
+The next Hu comparison work follows demonstrated gaps rather than repeating
+completed ED S/twist tests. The
+[conserved native MPS measurement correction](reports/numerical-mps-finite-topology-2026-09-21.md)
+at `4ec668d9` removes a reproduced unrestricted-rank forecast from declared
+charge-sector measurements. A real numerical role then qualifies warm
+refinement, three finite-region entropies and an evidence-based stop. Its
+positive entropy agreement does not close MPS MES/S/T qualification. The next
+specific consumer is a matched interacting-model native candidate-span,
+MES and justified physical-action benchmark against retained ED evidence;
+reuse the new states, check missing directions and finite basis conventions,
+and keep this developer qualification distinct from the agent's phase research.
+Extend tools only if that consumer reveals a real unsupported operation or
+correctness/cost defect. No larger paper lattice or new eigensolver is required.
+
 The earlier delivery's original
 [capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and
 [current-main receiving](reports/numerical-p1-main-receiving-2026-09-20.md)

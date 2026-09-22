@@ -122,6 +122,21 @@ distance. Original science remains unchanged after 89.38 MB staging cleanup.
 No solver, scientific evidence requirement or resource gate changes; PR #60
 remains theory-owned. Publication and independent receiving are separate.
 
+The subsequent [conserved MPS measurement qualification](docs/reports/numerical-mps-finite-topology-2026-09-21.md)
+closes a second concrete obstacle at `4ec668d9`: a charge-preserving Hu 4x4
+rotation was forecast at 3.436 TB despite taking 0.426 s and less than 500 MB
+in its actual native control. Existing complete sector counts now bound every
+intermediate Schmidt rank; the matched estimate is 528 MB. Native operations
+and precision are unchanged. All 230 affected tests and actual C receiving pass.
+One ordinary agent then chooses two warm DMRG refinements and reproduces three
+finite ED entropies within 3.92e-6 nats. It retains strict sweep nonconvergence,
+state distance and original coverage, and stops with six unused solve slots.
+Independent Hamiltonian/entropy/overlap checks pass; 336 public files reopen
+and 416 on-disk scientific files stay unchanged after 193.80 MB duplicate
+cleanup. This qualifies finite state/observable judgment and the corrected
+measurement path, not interacting-model MPS S/T extraction. The latter still
+needs a matched multi-candidate benchmark; publication/receiving remain separate.
+
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their
 complete public checks; 109 shared controls, 36 DSH controls and original

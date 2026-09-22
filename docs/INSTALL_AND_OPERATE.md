@@ -1638,7 +1638,8 @@ For an optional MPS quality diagnostic, `measure(kind="energy_variance")`
 uses TeNPy's uncompressed double-MPO contraction without expanding a full
 physical ket. The estimate includes its larger contraction workspace. An
 explicit scalar energy origin is removed before MPO assembly, then the
-native operator is centered at its measured mean. The output retains signed
+native operator is centered at its measured mean using native sparse MPO
+addition. The output retains signed
 variance, a heuristic roundoff indicator and numerical consistency status;
 unresolved or negative roundoff is never clipped to zero. This indicator is
 not a rigorous error bound. Exact excited states also have zero variance.
@@ -1647,8 +1648,10 @@ separate questions. Valid coarse MPS results remain usable as warm starts.
 For substantial variance contractions, pass the same request to
 `estimate_measurement` and `submit(measurement=...)`. Planning compiles the
 physical MPO without loading or contracting the saved state. The existing C
-measurement job owns execution and exposes second-moment progress independently
-of the research connection. Collection retains the original state and signed
+measurement job owns execution and exposes centering and second-moment progress
+independently of the research connection. Their individual timings are retained;
+`contraction_elapsed_seconds` continues to cover the complete measurement after
+MPO compilation, including centering. Collection retains the original state and signed
 diagnostic; it requires no new solve.
 
 ```python

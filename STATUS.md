@@ -123,9 +123,63 @@ Both corrected feedback paths retain useful finite modular signatures and
 unresolved coverage, geometry and labeling. They choose further discriminating
 research without a phase verdict or new ED solve. All 74 affected handoff
 controls, 24 topological-observable controls, actual-call replays and G0/G1 pass.
-All nine completed role outputs reopen after staging cleanup. The non-self-dual
-cyclic-four physical-interpretation gap remains separate from ED. This increment
-is independently received and published through PR #61 at `abef1744`.
+All nine completed role outputs reopen after staging cleanup. This increment is
+merged as PR #61 in main `abef1744`, after independent full-chain receiving.
+The [autonomous follow-up](docs/reports/numerical-finite-followup-2026-09-21.md)
+then qualifies actual measurement choice on that source: the numerical role
+reuses the original checkerboard 4x4 span for MES refinement, a physically
+derived rotation and local-transition controls, without a new solve. Five
+measurements, including the unresolved first search, pass independent original-
+coordinate receiving and public reopening. Positive finite evidence and its
+coverage/geometry limitations survive; no phase or general-learning claim follows.
+The [non-self-dual interpretation handoff](docs/reports/numerical-non-self-dual-interpretation-handoff-2026-09-21.md)
+reproduces the shared category-to-prediction gap and its S/T convention issue;
+production profile extension awaits theory co-review. Existing numerical
+measurement kernels require no correction from these controls.
+
+The [selected-coordinate ED/MPS comparison](docs/reports/numerical-ed-mps-coordinate-overlap-2026-09-21.md)
+is locally qualified at `85a90e2b`: original Hu checkerboard 4x4, N=4 needs
+35,960 ED coordinates, and the comparison now avoids a complete 2^32 ket.
+All 228 affected controls pass. One actual finite-bond MPS comparison takes
+0.405 seconds with 476 MB driver peak RSS; matched contraction estimates fall
+from 1.031 TB to 627 MB. Independent native amplitude/projection checks and
+100-file public reopening pass, retaining the unconverged state's large span
+distance. Original science remains unchanged after 89.38 MB staging cleanup.
+No solver, scientific evidence requirement or resource gate changes; PR #60
+remains theory-owned. Publication and independent receiving are separate.
+
+The subsequent [conserved MPS measurement qualification](docs/reports/numerical-mps-finite-topology-2026-09-21.md)
+closes a second concrete obstacle at `4ec668d9`: a charge-preserving Hu 4x4
+rotation was forecast at 3.436 TB despite taking 0.426 s and less than 500 MB
+in its actual native control. Existing complete sector counts now bound every
+intermediate Schmidt rank; the matched estimate is 528 MB. Native operations
+and precision are unchanged. All 230 affected tests and actual C receiving pass.
+One ordinary agent then chooses two warm DMRG refinements and reproduces three
+finite ED entropies within 3.92e-6 nats. It retains strict sweep nonconvergence,
+state distance and original coverage, and stops with six unused solve slots.
+Independent Hamiltonian/entropy/overlap checks pass; 336 public files reopen
+and 416 on-disk scientific files stay unchanged after 193.80 MB duplicate
+cleanup. This qualifies finite state/observable judgment and the corrected
+measurement path, not interacting-model MPS S/T extraction. Its matched
+multi-candidate follow-up is now completed below; publication/receiving remain separate.
+
+The [native candidate/MES/action qualification](docs/reports/numerical-mps-candidate-modular-2026-09-22.md)
+and [controlled refinement](docs/reports/numerical-mps-controlled-refinement-2026-09-22.md)
+qualify actual Hu 4x4, N=4 candidate optimization and finite measurement judgment.
+The first study misses its 1e-4 action goal; four subsequent warm solves reduce
+the independently aligned complex-matrix error to 2.679e-5, MES entropy error
+to 3.229e-6 nats and rotation leakage to about 6.39e-5. The agent preserves
+native warnings, the stricter failed subspace check and original ED coverage
+limits. It finds no benefit from an E_tol-only control and stops after useful
+refinement. Complete complex phase alignment is independently received, not
+yet demonstrated as an autonomous role result. Complete S/T and a phase remain
+unestablished.
+A reproduced native Krylov-warning visibility defect is fixed; 286 affected
+tests, actual C diagnostic controls and G0/G1 pass. The subsequent refinement
+changes no production code. Its ten measurements pass independent receiving;
+four studies reopen with 820 scientific files unchanged, including all 552
+pre-existing files. Duplicate staging and unused source are retired. Completed
+result consumption is observed without claiming a causal instruction speedup.
 
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their

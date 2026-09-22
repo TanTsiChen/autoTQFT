@@ -302,7 +302,7 @@ def progress_event(event):
               'mpo_terms_start', 'mpo_terms_return', 'mpo_graph_start', 'mpo_graph_return',
               'mpo_build_start', 'mpo_build_return',
               'dmrg_resource_estimate', 'dmrg_initialize_start', 'dmrg_initialize_return',
-              'dmrg_solve_start', 'dmrg_sweep', 'dmrg_return', 'dmrg_failure',
+              'dmrg_solve_start', 'dmrg_sweep', 'dmrg_krylov_warning', 'dmrg_return', 'dmrg_failure',
               'dmrg_orthogonality_start', 'dmrg_orthogonality_progress', 'dmrg_orthogonality_return',
               'mps_persist_start', 'mps_persist_return', 'mps_persist_failure',
               'mps_measurement_start', 'mps_measurement_return', 'mps_measurement_failure',
@@ -324,7 +324,7 @@ def progress_event(event):
                  "native_converged", "block_actions", "residual_prefix_count", "transition_entries",
                  'sweep', 'N_updates', 'max_chi', 'time', 'native_ram_estimate_MB', 'estimated_peak_bytes',
                  'byte_count', 'maximum_bond', 'tensor_terms', 'local_operators', 'grid_entries',
-                 'occupied_grid_entries', 'allocation_bytes')
+                 'occupied_grid_entries', 'allocation_bytes', 'warning_count')
     for name in counters:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
@@ -333,7 +333,7 @@ def progress_event(event):
             invalid.append(name)
     diagnostics = ("candidate_residual_norm", "absolute_residual_target", "maximum_relative_residual",
                    "orthonormality_frobenius_error", "gradient_norm", 'max_trunc_err', 'norm_err',
-                   'canonical_norm_defect', 'discarded_weight_sum')
+                   'canonical_norm_defect', 'discarded_weight_sum', 'krylov_vector_norm')
     for name in diagnostics:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
@@ -1910,7 +1910,8 @@ def _mps_measurement_estimate(params, session, request):
             regions = [region for region, sign in topo.subtraction_regions(model, regions, params['construction'])]
         obs.selected_regions(model, regions)
         orders = [list(region)+[i for i in range(len(dimensions)) if i not in region] for region in regions]
-        cost = native.estimate_layouts(dimensions, bonds, retained, orders=orders, superpositions=kind == 'mes')
+        cost = native.estimate_layouts(dimensions, bonds, retained, orders=orders, superpositions=kind == 'mes',
+            sector=selected.request.get('sector'))
     # A new C process does not inherit the research worker's allocator/cache
     # history. Its serialized context expansion is counted by execution_estimate.
     overhead = resident_overhead(session, mps.RUNTIME_ALLOWANCE_BYTES, observe_process=False)['resident_overhead_bytes']
@@ -2074,7 +2075,7 @@ def _mps_topology(params, results, memory_hint, *, mes=None):
 
 
 def _mps_ed_overlap(params, session):
-    """Compare retained MPS/ED states within the declared full-vector scope."""
+    """Compare retained MPS/ED states on the original physical ED coordinates."""
     from autotqft.realization import mps
     from autotqft.realization.resource_read import read_file
     memory_hint = params.get('memory_bytes')
@@ -2105,12 +2106,12 @@ def _mps_ed_overlap(params, session):
               'input_bindings': deepcopy(session.ledger['input_bindings']), 'resource_estimate': estimate,
               'scope': 'Selected ED-span overlaps of one variational MPS; original ED spectral coverage and sector scope remain separate.'}
     try:
-        if interpret(selected.document).dimension > session.policy['max_dimension']:
-            raise dense_reference.ReferenceUnavailable(
-                'ED/MPS overlap expands a full vector beyond the declared max_dimension; '
-                'select a larger explicit scope or a tensor contraction method.')
         state = retained_mps(session, params['plan'], memory_hint)
         frame = retained_frame(session, params['other_plan'], memory_hint)
+        if frame.states.shape[0] > session.policy['max_dimension']:
+            raise dense_reference.ReferenceUnavailable(
+                'ED/MPS overlap exceeds the declared max_dimension in retained ED coordinates; '
+                'select a larger explicit comparison scope.')
         contraction = mps.ed_overlap_estimate(state, frame, params['qs'])
         estimate['contraction'] = contraction
         estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'], contraction['estimated_peak_bytes']+overhead)

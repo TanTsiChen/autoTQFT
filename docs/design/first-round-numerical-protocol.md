@@ -171,7 +171,10 @@ implementations; they do not impose a fixed observable bundle on every study.
 For repeated starts or refinements, `mps.compare_results` reports all pairwise
 energy, normalized overlap and explicitly selected observable differences.
 The declared tolerances are scientific comparison choices, not float formats.
-A lower trial energy challenges the higher-energy result; agreement among
+A lower trial energy challenges a higher estimate only for the same variational
+target. Candidates with different orthogonality constraints can legitimately
+have different energies; the comparison reports those differences without
+judging either candidate's eigenvalue index or precision. Agreement among
 trials supplies empirical evidence only. Native sweep stability remains a
 separate diagnostic. Equal energies with distinct states or measurements may
 reflect degeneracy; no blanket convergence, complete GSD or gap is inferred.
@@ -212,10 +215,15 @@ geometry. Explicit prefix counts select mathematical spans, not prescribed GSD.
 The comparison reports normalized overlaps, span distances and reference
 rank/Gram diagnostics while preserving the ED source's quality, sector and
 coverage evidence. Standard SVD determines the projector without replacing the
-original eigenvectors. The current route expands the full physical MPS ket,
-with load and contraction memory checks; a small ED charge sector does not
-remove that cost. It is an optional affordable reference comparison, not a
-required full-ket operation on every larger DMRG result.
+original eigenvectors. Native right-canonical MPS tensors are contracted only
+on prefixes of the original ED physical coordinates. Omitted branches contribute
+their norms directly to the span distance; they are not discarded or obtained
+by subtracting nearly equal probabilities. Thus a small ED charge sector does
+not require a complete physical ket. The declared `max_dimension` applies to
+the number of retained ED coordinates used by the comparison. Estimates include
+native canonicalization, prefix batches and the original ED/SVD workspaces;
+they arrange execution and do not refuse a scientific request. The comparison
+remains optional and does not establish the ground-space meaning of a span.
 
 ## Mandatory numerical arithmetic
 

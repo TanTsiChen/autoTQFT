@@ -15,7 +15,7 @@ from types import SimpleNamespace
 import numpy as np
 from scipy import linalg
 
-from autotqft.realization import mps, observables as obs, topological_observables as topo
+from autotqft.realization import conserved_sectors, mps, observables as obs, topological_observables as topo
 from autotqft.realization.matrix_free import ReferenceUnavailable
 from autotqft.realization.numerical_precision import double_array, require_double_dtype
 
@@ -49,7 +49,23 @@ def _swap_plan(state, order):
     return _swap_layout([int(s.dim) for s in state.sites], list(map(int, state.chi)), order)
 
 
-def _swap_layout(dimensions, chi, order):
+def _sector_cuts(dimensions, sector):
+    """Reuse exact sector counts for physical cuts within one estimate.
+
+    Native tensors have exact charge labels. Roundoff can populate every
+    allowed Schmidt direction, but cannot create forbidden charge blocks.
+    These bounds therefore require no amplitude threshold or compression.
+    """
+    if sector is None:
+        return None
+
+    @lru_cache(None)
+    def counts(region):
+        return conserved_sectors.schmidt_dimensions(dimensions, sector, list(region), memory_bytes=None)
+    return counts
+
+
+def _swap_layout(dimensions, chi, order, sector_cuts=None):
     """Bound every intermediate rank of the explicit adjacent-swap sequence."""
     n = len(dimensions)
     if any(type(i) is not int for i in order) or sorted(order) != list(range(n)):
@@ -57,7 +73,7 @@ def _swap_layout(dimensions, chi, order):
     current, dimensions = list(range(n)), list(dimensions)
     bonds = [1]+list(chi)+[1]
     tensor = lambda: sum(a*d*b for a, d, b in zip(bonds, dimensions, bonds[1:]))
-    largest_tensor, largest_svd, swaps = tensor(), 0, []
+    largest_tensor, largest_svd, counter_peak, swaps = tensor(), 0, 0, []
     for destination, source in enumerate(order):
         position = current.index(source)
         while position > destination:
@@ -70,6 +86,10 @@ def _swap_layout(dimensions, chi, order):
             # native storage, not a smaller exact-arithmetic Kronecker rank.
             rank = min(rows, columns, math.prod(dimensions[:i])*dimensions[i+1],
                        dimensions[i]*math.prod(dimensions[i+2:]))
+            if sector_cuts is not None:
+                cut = sector_cuts(tuple(sorted(current[:i]+[current[i+1]])))
+                rank = min(rank, cut['schmidt_rank_upper_bound'])
+                counter_peak = max(counter_peak, cut['estimated_counter_peak_bytes'])
             # Native SVD workspace depends on matrix shape even at low rank.
             largest_svd = max(largest_svd, 16*(12*rows*columns+8*min(rows, columns)**2))
             bonds[i+1] = rank
@@ -79,7 +99,8 @@ def _swap_layout(dimensions, chi, order):
             swaps.append(i)
             position -= 1
     return {'swaps': swaps, 'bond_bounds': bonds, 'dimensions': dimensions,
-            'tensor_bytes': 16*largest_tensor, 'svd_workspace_bytes': largest_svd}
+            'tensor_bytes': 16*largest_tensor, 'svd_workspace_bytes': largest_svd,
+            'counter_workspace_bytes': counter_peak}
 
 
 def estimate(results, *, orders, superpositions=False):
@@ -92,22 +113,23 @@ def estimate(results, *, orders, superpositions=False):
     model = _validate(results, 1e-8)
     return estimate_layouts([model.spaces[s].dimension for s in model.assignment],
         [list(map(int, r.state.chi)) for r in results], sum(mps.state_bytes(r.state) for r in results),
-        orders=orders, superpositions=superpositions)
+        orders=orders, superpositions=superpositions, sector=results[0].diagnostics.get('sector'))
 
 
-def estimate_layouts(dimensions, bonds, resident, *, orders, superpositions=False):
+def estimate_layouts(dimensions, bonds, resident, *, orders, superpositions=False, sector=None):
     """The same native contraction estimate, from retained metadata before loading."""
     if not bonds or any(len(row) != len(dimensions)-1 for row in bonds):
         raise ValueError('Finite MPS layouts require one bond between adjacent sites.')
     if not orders:
         orders = [list(range(len(dimensions)))]
-    plans = [[_swap_layout(dimensions, row, order) for row in bonds] for order in orders]
+    cuts = _sector_cuts(dimensions, sector)
+    plans = [[_swap_layout(dimensions, row, order, cuts) for row in bonds] for order in orders]
     workspace, prepared = 0, 0
     q = len(bonds)
     for rows in plans:
         saved = sum(p['tensor_bytes'] for p in rows)
         prepared = max(prepared, saved)
-        workspace = max(workspace, max(p['svd_workspace_bytes'] for p in rows))
+        workspace = max(workspace, max(max(p['svd_workspace_bytes'], p['counter_workspace_bytes']) for p in rows))
         # Canonicalization and native environments. Bound dense charge blocks.
         workspace = max(workspace, 8*saved)
         if superpositions:
@@ -122,7 +144,7 @@ def estimate_layouts(dimensions, bonds, resident, *, orders, superpositions=Fals
     return {'estimated_peak_bytes': (5*base+3)//4, 'retained_state_bytes': resident,
             'prepared_state_bytes_upper': prepared, 'workspace_bytes_upper': workspace,
             'scalar_dtype_bound': 'complex128',
-            'scope': 'Native exact finite MPS rearrangement, overlap environments and optional uncompressed sums; dense charge-block rank bounds and allocator margin, not an RSS guarantee.'}
+            'scope': 'Native exact finite MPS rearrangement, overlap environments and optional uncompressed sums; selected-sector Schmidt rank bounds where present, dense workspace and allocator margin, not an RSS guarantee.'}
 
 
 def _allocation(results, orders, memory_bytes, *, superpositions=False):
@@ -523,6 +545,7 @@ def action_estimate_layouts(model, bonds, resident, operations, *, sector=None):
     if not operations:
         raise ValueError('Supply a nonempty physical circuit.')
     dimensions = [model.spaces[s].dimension for s in model.assignment]
+    cuts = _sector_cuts(dimensions, sector)
     bounds = [[1]+list(row)+[1] for row in bonds]
     tensor_peak = resident
     workspace = gate_storage = 0
@@ -536,9 +559,9 @@ def action_estimate_layouts(model, bonds, resident, operations, *, sector=None):
                               for c in sector['charges'] for i, j in enumerate(order)):
                 raise ReferenceUnavailable('This native MPS action requires invariant charge tables; cross-sector transport is not implemented.')
             for j, row in enumerate(bounds):
-                planned = _swap_layout(dimensions, row[1:-1], order)
+                planned = _swap_layout(dimensions, row[1:-1], order, cuts)
                 bounds[j] = planned['bond_bounds']
-                workspace = max(workspace, planned['svd_workspace_bytes'])
+                workspace = max(workspace, planned['svd_workspace_bytes'], planned['counter_workspace_bytes'])
                 tensor_peak = max(tensor_peak, len(bonds)*planned['tensor_bytes'])
         elif set(step) == {'factor_indices', 'matrix'}:
             support = step['factor_indices']
@@ -558,6 +581,10 @@ def action_estimate_layouts(model, bonds, resident, operations, *, sector=None):
                 workspace = max(workspace, 16*24*left*d*right)
                 for i in range(a+1, b):
                     row[i] = min(left*math.prod(dimensions[a:i]), right*math.prod(dimensions[i:b]))
+                    if cuts is not None:
+                        cut = cuts(tuple(range(i)))
+                        row[i] = min(row[i], cut['schmidt_rank_upper_bound'])
+                        workspace = max(workspace, cut['estimated_counter_peak_bytes'])
         else:
             raise ValueError('Use a physical permutation or one explicit local unitary gate.')
         tensors = 16*sum(sum(x*d*y for x, d, y in zip(row, dimensions, row[1:])) for row in bounds)

@@ -1101,6 +1101,8 @@ class JobsTest(unittest.TestCase):
         events = [{'experiment_id': 'p0001', 'phase': 'native_solver_progress', 'kernel': 'primme',
                    'matvecs': i, 'candidate_energy': -2., 'candidate_residual_norm': 1./(i+1),
                    'absolute_residual_target': 1e-9} for i in range(1000)]
+        events.append({'experiment_id': 'p0001', 'phase': 'dmrg_krylov_warning',
+                       'warning_count': 1, 'krylov_vector_norm': .875676})
         raw = b''.join(('numerical-progress '+json.dumps(event)+'\n').encode() for event in events)
         raw += b'numerical p0001: implementation_failure\nRESTRICTED_NATIVE_PATH_CANARY\n'
         partial = b'numerical-progress {"experiment_id":"p0001","phase":"eigensolve_return","returned_count":8,"status":"passed_returned_pair_checks"}'

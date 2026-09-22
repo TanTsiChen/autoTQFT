@@ -966,14 +966,60 @@ PR #58 publication and full-chain receiving are complete. The subsequent
 [finite modular consumer qualification](reports/numerical-finite-modular-consumer-2026-09-21.md)
 closes the retained checkerboard/honeycomb interpretation and feedback unit,
 including observed direction, historical-origin and shared-evidence defects.
-That increment is published and independently received through PR #61 at `abef1744`. The observed
-non-self-dual category-to-physical interpretation gap needs theory co-review if
-selected; it is not an ED precision failure. Numerical agents own further
-coverage, local-indistinguishability, geometry and method choices. Developers
-extend a tool for a demonstrated missing capability, without turning completion
-of either model's research into a release condition. Do not reopen a mandatory
-all-size campaign, add an orchestration framework or use estimates as scientific
-limits. Demand-driven numerical P2 work follows below.
+PR #61 is received and merged into main `abef1744`.
+The subsequent [autonomous measurement follow-up](reports/numerical-finite-followup-2026-09-21.md)
+qualifies one real MES/physical-action/local-transition decision sequence on
+retained checkerboard states, including refinement and a justified stop.
+The [non-self-dual interpretation handoff](reports/numerical-non-self-dual-interpretation-handoff-2026-09-21.md)
+now gives the exact original consumer and convention controls for theory
+co-review. Receive a qualified general pointed physical profile before exposing
+its predictions; do not remove the self-duality check in isolation. Numerical
+agents own further coverage, local-indistinguishability, geometry and method
+choices. Developers extend a tool for a demonstrated missing capability, without
+turning completion of either model's research into a release condition. A new
+experience-effect experiment needs a distinct matched question. Do not reopen
+a mandatory all-size campaign, add an orchestration framework or use estimates
+as scientific limits. Demand-driven numerical P2 work follows below.
+
+The demonstrated ED/MPS reference-cost gap is
+[locally qualified](reports/numerical-ed-mps-coordinate-overlap-2026-09-21.md)
+at `85a90e2b`. Selected coordinates and direct omitted-branch norms replace the
+complete-ket expansion in the existing overlap owner. All 228 affected controls,
+one actual Hu MPS/original ED comparison and unchanged-evidence reopening pass.
+The comparison reports the coarse state's large distance honestly. Publication
+and independent receiving remain; further model/bond/geometry choices belong to
+the numerical agent. Do not repeat the ED solve or turn this control into a new
+model/size research campaign.
+
+The next Hu comparison work follows demonstrated gaps rather than repeating
+completed ED S/twist tests. The
+[conserved native MPS measurement correction](reports/numerical-mps-finite-topology-2026-09-21.md)
+at `4ec668d9` removes a reproduced unrestricted-rank forecast from declared
+charge-sector measurements. A real numerical role then qualifies warm
+refinement, three finite-region entropies and an evidence-based stop. Its
+positive entropy agreement does not close MPS MES/S/T qualification. The matched
+[native candidate/MES/action consumer](reports/numerical-mps-candidate-modular-2026-09-22.md)
+and [controlled refinement](reports/numerical-mps-controlled-refinement-2026-09-22.md)
+complete with independently checked rank, same-state measurements, original ED
+comparisons and evidence-preserving closure. Refinement meets the selected
+1e-4 finite MES/action comparison goal; the unchanged stricter subspace check
+and original spectral coverage remain unresolved. The E_tol-only control finds
+no material benefit, and the last candidate refresh has little marginal span
+benefit. Neither becomes a mandatory solver policy. Complete S/T or a phase is
+not established by these finite controls.
+
+Developer work remains scoped receiving/publication of the demonstrated cost
+and diagnostic fixes when requested. The next useful agent consumer is a
+complete phase/label-aware comparison of the retained ED/MPS MES action
+matrices: independent receiving has checked this, but the actual role stops at
+entry magnitudes and explicitly leaves full complex alignment unresolved.
+First establish whether existing public operations suffice for that small
+comparison; any necessary extension belongs in the existing measurement owner.
+No new ED/DMRG solve, full benchmark replay or larger lattice is needed for
+that question. Progress consumption has been observed in this useful run,
+without a causal speedup claim. Extend tools only for a demonstrated unsupported
+physical operation or correctness/cost defect; keep candidate, geometry and
+precision research distinct from release engineering.
 
 The earlier delivery's original
 [capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and

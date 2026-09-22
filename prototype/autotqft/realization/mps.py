@@ -11,8 +11,10 @@ from dataclasses import dataclass
 import importlib.metadata
 import itertools
 import json
+import logging
 import math
 from pathlib import Path
+import threading
 import time
 
 import numpy as np
@@ -53,6 +55,26 @@ def _emit(observer, phase, **values):
             observer({'phase': phase, **_plain(values)})
         except Exception:
             pass
+
+
+class _KrylovWarnings(logging.Handler):
+    """Retain one qualified native diagnostic without exposing arbitrary logs."""
+
+    def __init__(self, observer):
+        super().__init__(logging.WARNING)
+        self.observer, self.thread = observer, threading.get_ident()
+        self.norms = []
+
+    def emit(self, record):
+        if (record.name != 'tenpy.linalg.krylov_based' or record.thread != self.thread or
+                record.msg != 'poorly conditioned H matrix in KrylovBased! |psi_0| = %f' or
+                not isinstance(record.args, tuple) or len(record.args) != 1 or
+                not isinstance(record.args[0], (int, float, np.floating))):
+            return
+        norm = float(record.args[0])
+        self.norms.append(norm)
+        _emit(self.observer, 'dmrg_krylov_warning', warning_count=len(self.norms),
+              krylov_vector_norm=norm)
 
 
 def _sites(products, charges):
@@ -898,15 +920,11 @@ def compare_results(results, *, observables, energy_tolerance, observable_tolera
                                      for name, values in measured.items()},
             'pairs': pairs, 'energy_tolerance': float(energy_tolerance),
             'observable_tolerance': float(observable_tolerance),
-            'scope': 'Agreement of selected finite trials is empirical. A lower trial energy challenges a higher-energy result; agreement does not certify the global ground space, its multiplicity or a gap. Different states in a degenerate space can have different observables.'}
+            'scope': 'Agreement of selected finite trials is empirical. A lower trial energy challenges a higher estimate only for the same variational target; differently constrained candidates can legitimately have different energies. Agreement does not certify the global ground space, its multiplicity or a gap. Different states in a degenerate space can have different observables.'}
 
 
 def ed_overlap_estimate(result, reference, qs):
-    """Bound a small-system comparison, including a full physical MPS ket.
-
-    A small charge sector does not make this full-ket route inexpensive.
-    Ordinary MPS contractions and DMRG do not use this representation.
-    """
+    """Bound selected-coordinate MPS contractions and original ED projections."""
     if result.model.document != reference.model.document:
         raise ValueError('ED overlap requires the identical physical Hamiltonian and geometry.')
     require_double_dtype(result.state.dtype, 'MPS overlap input')
@@ -923,26 +941,77 @@ def ed_overlap_estimate(result, reference, qs):
     if indices is not None and (indices.ndim != 1 or indices.dtype.kind not in 'iu' or
             len(np.unique(indices)) != len(indices) or np.any(indices < 0) or np.any(indices >= full)):
         raise ValueError('Invalid ED physical coordinates.')
-    # Native sequential contraction retains an intermediate prefix and its
-    # right bond. Use actual bond dimensions, including redundant native legs.
-    prefix, largest = 1, full
+    # Retain only prefixes present in the original ED coordinate set. Native
+    # canonicalization does not increase the source bonds; dense local arrays
+    # and overlap/SVD work still need space even for charge-sparse MPS tensors.
+    prefix, largest = 1, 1
     for dimension, bond in zip(dimensions, list(result.state.chi)+[1]):
         prefix *= dimension
-        largest = max(largest, prefix*int(bond))
+        largest = max(largest, min(rows, prefix)*int(bond))
     item = np.dtype(np.result_type(result.state.dtype, reference.states.dtype)).itemsize
     retained = state_bytes(result.state) + reference.states.nbytes + reference.energies.nbytes
     if indices is not None:
         retained += indices.nbytes
     q = max(qs)
-    ket_bytes = item*(8*largest+4*full)
+    bonds = [1]+list(map(int, result.state.chi))+[1]
+    native_workspace = item*24*max(a*d*b for a, d, b in zip(bonds, dimensions, bonds[1:]))
+    coordinate_bytes = 8*rows*(len(dimensions)+12)+item*(8*largest+4*rows)+native_workspace
     svd_bytes = item*(12*rows*q+8*q*q+8*rows)
-    peak = RUNTIME_ALLOWANCE_BYTES + 3*retained + ket_bytes + svd_bytes
+    peak = RUNTIME_ALLOWANCE_BYTES + 3*retained + coordinate_bytes + svd_bytes
     headroom = (peak+3)//4
     return {'estimated_peak_bytes': int(peak+headroom), 'runtime_allowance_bytes': RUNTIME_ALLOWANCE_BYTES,
-        'retained_state_bytes': int(retained), 'full_ket_workspace_bytes': int(ket_bytes),
+        'retained_state_bytes': int(retained), 'coordinate_workspace_bytes': int(coordinate_bytes),
         'svd_workspace_bytes': int(svd_bytes), 'allocator_headroom_bytes': int(headroom),
         'full_dimension': full, 'reference_coordinate_count': rows,
-        'scope': 'Full physical MPS ket, original ED frame and sequential standard SVD prefix projections. Not a scalable large-MPS overlap route.'}
+        'scope': 'Selected ED coordinate prefixes, native finite-MPS canonicalization and sequential standard SVD projections; no complete physical ket. Includes dense native workspace and allocator margin.'}
+
+
+def _ed_coordinate_amplitudes(source, indices, rows):
+    """Contract requested amplitudes and disjoint omitted branches directly.
+
+    In right-canonical form the uncontracted suffix is an isometry. Thus the
+    squared norm of a prefix vector is the norm of its whole remaining branch.
+    Sorted coordinate groups let us add omitted branch norms without forming
+    their kets or subtracting nearly equal probabilities. Selected amplitudes
+    keep the original ED row order and the MPS phase.
+    """
+    state = source.copy()
+    state.canonical_form_finite(renormalize=False, cutoff=0.)
+    dimensions = [int(site.dim) for site in state.sites]
+    order = np.arange(rows) if indices is None else np.argsort(indices)
+    values = order.astype(np.uint64) if indices is None else indices[order].astype(np.uint64)
+    digits = np.empty((rows, state.L), dtype=np.int64)
+    for site in range(state.L-1, -1, -1):
+        digits[:, site] = values % dimensions[site]
+        values //= dimensions[site]
+    starts = np.array([0], dtype=np.int64)
+    prefixes = np.ones((1, 1), dtype=state.dtype)
+    outside = 0.
+    for site, dimension in enumerate(dimensions):
+        labels = digits[:, site]
+        boundaries = np.r_[True, labels[1:] != labels[:-1]]
+        boundaries[starts] = True
+        children = np.flatnonzero(boundaries)
+        parents = np.searchsorted(starts, children, side='right')-1
+        child_labels = labels[children]
+        tensor = state.get_B(site, form='B').transpose(['vL', 'p', 'vR']).to_ndarray()
+        require_double_dtype(tensor.dtype, 'MPS overlap tensor')
+        following = np.empty((len(children), tensor.shape[2]), dtype=tensor.dtype)
+        for physical in range(dimension):
+            evolved = prefixes @ tensor[:, physical, :]
+            selected = child_labels == physical
+            kept = parents[selected]
+            following[selected] = evolved[kept]
+            omitted = np.ones(len(starts), dtype=bool)
+            omitted[kept] = False
+            outside = math.hypot(outside, float(np.linalg.norm(evolved[omitted])))
+        starts, prefixes = children, following
+    selected = np.empty(rows, dtype=state.dtype)
+    selected[order] = prefixes[:, 0]
+    norm = math.hypot(float(np.linalg.norm(selected)), outside)
+    if not math.isfinite(norm) or norm <= 0:
+        raise FloatingPointError('Invalid contracted MPS state.')
+    return selected/norm, outside/norm
 
 
 def ed_overlap(result, reference, *, qs, memory_bytes):
@@ -951,18 +1020,8 @@ def ed_overlap(result, reference, *, qs, memory_bytes):
     from autotqft.realization.observables import matrix_record
 
     estimate = ed_overlap_estimate(result, reference, qs)
-    if estimate['full_dimension'] > np.iinfo(np.intp).max // np.dtype(np.complex128).itemsize:
-        raise ReferenceUnavailable('The full physical MPS ket is not addressable; use a tensor contraction route.')
-    tensor = result.state.get_theta(0, result.state.L)
-    labels = ['vL']+[f'p{i}' for i in range(result.state.L)]+['vR']
-    vector = tensor.transpose(labels).to_ndarray().reshape(-1)
-    require_double_dtype(vector.dtype, 'Expanded MPS state')
-    norm = float(np.linalg.norm(vector))
-    if vector.size != result.model.dimension or not math.isfinite(norm) or norm <= 0:
-        raise FloatingPointError('Invalid full MPS state.')
-    vector = vector/norm
     indices = getattr(reference, 'physical_indices', None)
-    selected = vector if indices is None else vector[indices]
+    selected, outside = _ed_coordinate_amplitudes(result.state, indices, estimate['reference_coordinate_count'])
     prefixes = []
     for q in sorted(set(qs)):
         states = reference.states[:, :q]
@@ -972,16 +1031,12 @@ def ed_overlap(result, reference, *, qs, memory_bytes):
         basis = u[:, :rank]
         coordinates = basis.conj().T @ selected
         projection = basis @ coordinates
-        residual = np.array(vector, dtype=np.result_type(vector.dtype, states.dtype), copy=True)
-        if indices is None:
-            residual -= projection
-        else:
-            residual[indices] -= projection
+        residual = selected-projection
         prefixes.append({'q': q, 'rank': rank, 'energies': reference.energies[:q].tolist(),
             'reference_gram_defect': float(np.linalg.norm(states.conj().T @ states-np.eye(q))),
             'overlaps': matrix_record((states.conj().T @ selected)[:, None]),
             'projected_weight': float(np.linalg.norm(coordinates)**2),
-            'distance_to_span': float(np.linalg.norm(residual))})
+            'distance_to_span': math.hypot(float(np.linalg.norm(residual)), outside)})
     return {'mps_energy': result.energy, 'normalized_state': True,
         'reference_coordinate_weight': float(np.linalg.norm(selected)**2), 'prefixes': prefixes,
         'scope': 'Normalized MPS overlap with original selected ED spans. SVD determines span rank and projector without replacing the original ED columns. ED convergence, lowest-index coverage, sector completeness and physical manifold selection remain separate; no GSD or gap certificate.'}
@@ -1059,6 +1114,9 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
     options['max_N_sites_per_ring'] = len(products.dimensions)
     start = time.monotonic()
     _emit(observer, 'dmrg_initialize_start', dimension=products.model.dimension, options=deepcopy(options))
+    warnings = _KrylovWarnings(observer)
+    native_logger = logging.getLogger('tenpy.linalg.krylov_based')
+    native_logger.addHandler(warnings)
     try:
         constraints = [r.state.copy() for r in orthogonal_to]
         engine = TwoSiteDMRGEngine(state, native, options, orthogonal_to=constraints)
@@ -1101,6 +1159,7 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
             'projection_norm_upper_estimate': products.projection_norm_upper_estimate,
             'sweep_energy_convention': 'native shifted MPO' if constraints else 'physical Hamiltonian',
             'canonical_norm_defect': float(np.linalg.norm(state.norm_test())),
+            'krylov_reconstruction_norms': list(warnings.norms),
             'elapsed_seconds': time.monotonic()-start,
             'scope': 'One variational MPS. Sweep stability does not certify its ground-state or observable accuracy.'}
         if constraints:
@@ -1121,6 +1180,8 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
     except Exception as exc:
         _emit(observer, 'dmrg_failure', reason=str(exc), elapsed_seconds=time.monotonic()-start)
         raise
+    finally:
+        native_logger.removeHandler(warnings)
     _emit(observer, 'dmrg_return', energy=float(np.real(energy)),
           native_sweep_stable=diagnostics['native_sweep_stable'],
           elapsed_seconds=diagnostics['elapsed_seconds'])

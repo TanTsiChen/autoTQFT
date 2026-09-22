@@ -336,7 +336,12 @@ class LocalExecution:
         if self.root.is_symlink():
             raise ValueError("The execution pool must not be linked.")
         self.root = self.root.resolve()
-        self.config = _read(self.root / "pool.json")
+        _read(self.root / "pool.json")
+
+    @property
+    def config(self):
+        """Current pool settings; job execution settings belong to its request."""
+        return _read(self.root / "pool.json")
 
     @classmethod
     def create(cls, root, *, threads, memory_bytes):
@@ -348,8 +353,7 @@ class LocalExecution:
         root = Path(root).absolute()
         root.mkdir(parents=True, exist_ok=False)
         (root / "jobs").mkdir()
-        _write(root / "pool.json", {"threads": threads, "memory_bytes": memory_bytes,
-                                   "tmux": tmux, "python": os.path.abspath(sys.executable)})
+        _write(root / "pool.json", {"threads": threads, "memory_bytes": memory_bytes, "tmux": tmux})
         return cls(root)
 
     def _job(self, job_id):
@@ -428,6 +432,8 @@ class LocalExecution:
         The frozen allocation supplies each compute process's environment.
         Memory is an estimated peak reservation; wall time is an optional cost
         estimate. Neither is a deadline, process limit or convergence criterion.
+        A supplied memory_capacity_bytes is the caller's ceiling. Omission
+        leaves only the pool's current capacity to be checked at admission.
         """
         thread_selection = {'policy': 'explicit_request'}
         if threads is None:
@@ -440,10 +446,8 @@ class LocalExecution:
                     not math.isfinite(value) or value <= 0)
                     for value in (wall_seconds, review_after_seconds))):
             raise ValueError("Positive thread/memory allocations and optional positive time estimates/review intervals are required.")
-        if memory_capacity_bytes is None:
-            memory_capacity_bytes = self.config['memory_bytes']
-        if type(memory_capacity_bytes) is not int or memory_capacity_bytes <= 0:
-            raise ValueError('Execution capacity must be a positive integer.')
+        if memory_capacity_bytes is not None and (type(memory_capacity_bytes) is not int or memory_capacity_bytes <= 0):
+            raise ValueError('An explicit execution ceiling must be a positive integer.')
         if review_after_seconds is None:
             review_after_seconds = DEFAULT_REVIEW_SECONDS
         if not isinstance(stages, list) or not stages:
@@ -506,11 +510,11 @@ class LocalExecution:
             request = {"job": job_id, "created_at": time.time(), "stages": stages,
                        "threads": threads, "thread_selection": thread_selection,
                        "memory_bytes": memory_bytes, "wall_seconds": wall_seconds,
-                       "memory_capacity_bytes": min(memory_capacity_bytes, self.config['memory_bytes']),
+                       "memory_capacity_bytes": memory_capacity_bytes,
                        "estimate_policy": "requirements_only",
                        "review_after_seconds": review_after_seconds,
                        "files": {name: _binding(job / name) for name in sorted(files)},
-                       "pool": _binding(self.root / "pool.json"), "runtime": _runtime()}
+                       "python": os.path.abspath(sys.executable), "runtime": _runtime()}
             _write(job / "request.json", request)
             (job / "request.json").chmod(0o444)
             _write(job / "state.json", {"state": "PREPARED", "observed_at": time.time(),
@@ -523,7 +527,10 @@ class LocalExecution:
 
     def _frozen(self, job, *, environment=True):
         request = _read(job / "request.json")
-        if environment and (request["pool"] != _binding(self.root / "pool.json") or request["runtime"] != _runtime()):
+        # Old prepared attempts retain their original driver's pool contract.
+        # New jobs pin their interpreter and allocation, not mutable pool capacity.
+        if environment and (request["runtime"] != _runtime() or
+                            ("pool" in request and request["pool"] != _binding(self.root / "pool.json"))):
             raise ValueError("The execution environment changed after preparation.")
         actual = {prefix + "/" + name: ref for prefix in ("input", "source")
                   for name, ref in _inventory(job / prefix).items()}
@@ -541,8 +548,8 @@ class LocalExecution:
         specification = self._frozen(job, environment=False)
         return {"job": job_id, "request": _binding(job / "request.json"),
                 "specification": specification,
-                "inputs": {name: ((job / "input" / name).read_bytes() if load_inputs else job / "input" / name)
-                           for name in _inventory(job / "input")}}
+                "inputs": {name.removeprefix("input/"): ((job / name).read_bytes() if load_inputs else job / name)
+                           for name in specification["files"] if name.startswith("input/")}}
 
     def _release_finished(self):
         """Under the pool lock: release only durable terminals with stopped owned processes."""
@@ -608,8 +615,9 @@ class LocalExecution:
                 self._release_finished()
                 reserved, charged_memory = self._reserved()
                 if request['threads'] > self.config['threads']:
-                    self._not_started(job, "RESOURCE_REFUSED", "request_exceeds_configured_pool")
-                elif estimate > min(self.config['memory_bytes'], request.get('memory_capacity_bytes', self.config['memory_bytes'])):
+                    _write(job / 'state.json', {**state, 'state': 'PREPARED', 'observed_at': time.time(),
+                        'reason': 'thread_requirements_need_review'}, replace=True)
+                elif estimate > min(self.config['memory_bytes'], request.get('memory_capacity_bytes') or self.config['memory_bytes']):
                     _write(job / 'state.json', {**state, 'state': 'PREPARED', 'observed_at': time.time(),
                         'reason': 'memory_requirements_need_review'}, replace=True)
                 else:
@@ -636,7 +644,7 @@ class LocalExecution:
                         env = _environment(job, request["threads"], request["memory_bytes"])
                         argv = [self.config["tmux"], "new-session", "-d", "-s", job_id, "-n", "compute",
                                 "-c", str(job), "/usr/bin/env", "-i", *[k + "=" + v for k, v in env.items()],
-                                self.config["python"], "-B", str(job / "source" / "driver.py"),
+                                request.get("python") or self.config["python"], "-B", str(job / "source" / "driver.py"),
                                 "_drive", str(self.root), job_id]
                         try:
                             dispatched = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
@@ -901,14 +909,15 @@ def _drive(root, job_id):
                     state = "CANCELLED" if any(r["action"] == "cancel" for _, r in pending) else "STOPPED"
                     reason = "explicit_control_at_stage_boundary"
                     break
-                executor._frozen(job)
+                if ordinal:
+                    executor._frozen(job)
                 begun = time.monotonic()
                 cpu_samples, cpu_total, cpu_peak, sampled_at = {}, 0., 0., begun
                 cpu_incomplete_samples, cpu_last_complete = 0, 0.
                 memory_incomplete_samples = 0
                 log = job / "logs" / (f"{ordinal:04d}.log")
                 with log.open("xb") as stream:
-                    process = subprocess.Popen([executor.config["python"], *stage["argv"][1:]],
+                    process = subprocess.Popen([request.get("python") or executor.config["python"], *stage["argv"][1:]],
                                                cwd=job / "work", env=_environment(job, request["threads"], request["memory_bytes"]),
                                                stdin=subprocess.DEVNULL, stdout=stream, stderr=stream,
                                                start_new_session=True)

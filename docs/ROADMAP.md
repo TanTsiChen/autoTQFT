@@ -568,7 +568,7 @@ and a favorable candidate remain optional outcomes.
 | P2-1: measured maintenance | [Parent-CPU accounting is corrected](reports/fullchain-cost-accounting-2026-09-16.md). Fix further observed input/navigation costs when they matter to a scientific consumer. | Original request totals and method costs agree without double counting; historical child-only fields remain readable. No additional profiler or scheduler. |
 | P2-2: broader scientific outputs | Exercise existing research/evidence indexes and add justified dynamics or platform-specific observables through their owners. Preserve coupled-wire, continuum/FQHE and effective-action routes. | Explicit physical mapping, applicability and provenance. Materials, analog and digital simulators remain distinct; material DFT and production DB activation stay later scope. |
 
-On the published PR #58 baseline, full-chain continues independent
+On published main `38cc20a6`, including PR #60 and PR #61, full-chain continues
 **P1-1 -> P1-2 -> P1-3**, with P1-4 at complete boundaries and a bounded
 receiving step for a coherent useful delivery. The
 [post-PR #58 continuation](reports/lattice-method-evolution-2026-09-21.md)
@@ -579,10 +579,27 @@ stability or phase proof. The next inquiry should test consequential method
 transfer or address a materially different microscopic/correspondence obstacle,
 including the S3 representation question or physical protection when justified.
 Let the lattice proposer select the research step from original evidence;
-retain other mechanisms and failed controls. Theory cutoff `93f09330` is now
-received on tested combined `aa874b4d`; subsequent receiving does not block
-construction research. Repeated known-model calibration or constant polishing
-does not close the capability objective.
+retain other mechanisms and failed controls. The complete theory input and
+optional-diagnostic boundaries are received through PR #60. Subsequent theory
+research remains on its own publication head and does not block construction
+research. The [post-PR #60 work unit](reports/lattice-construction-and-numerical-continuation-2026-09-22.md)
+completes conditional S3 method transfer and the initial same-model numerical,
+comparison and lattice feedback episode. Two further independent checks and
+lattice proposer responses develop source-level common-kernel population and
+non-overcounted energy bounds, then close with an operational pause. The
+completed episode reopens on `3227378c` with 7,503 unchanged files. The observed
+variance-centering cost is corrected, and all 340 combined numerical consumers
+plus the original same-state measurement pass. Independent PR #62 review
+then exposed optional-planning and capacity/scope-ordering defects. The
+[joined repair on ad9f7c27](reports/pr62-numerical-review-repair-2026-09-22.md) passes
+396 affected controls and unchanged original-evidence receiving. Follow-up
+`8347d084` corrects the omitted partial-study test expectations, with all 34
+selected controls passing and no production-code change. Complete independent
+review of the published correction before selecting another substantive inquiry from both
+retained research archives. Broader microscopic correspondence, mathematical method
+qualification and useful two-dimensional evidence remain open. Repeating the
+answered finite fixtures or polishing constants does not close the capability
+objective; tools follow a demonstrated consumer need.
 
 The representative scientific E2E remains part of P1-3 and its P1-4 review.
 Use a scientific question about the candidate's low-energy order, rather than
@@ -966,14 +983,82 @@ PR #58 publication and full-chain receiving are complete. The subsequent
 [finite modular consumer qualification](reports/numerical-finite-modular-consumer-2026-09-21.md)
 closes the retained checkerboard/honeycomb interpretation and feedback unit,
 including observed direction, historical-origin and shared-evidence defects.
-That increment is published and independently received through PR #61 at `abef1744`. The observed
-non-self-dual category-to-physical interpretation gap needs theory co-review if
-selected; it is not an ED precision failure. Numerical agents own further
-coverage, local-indistinguishability, geometry and method choices. Developers
-extend a tool for a demonstrated missing capability, without turning completion
-of either model's research into a release condition. Do not reopen a mandatory
-all-size campaign, add an orchestration framework or use estimates as scientific
-limits. Demand-driven numerical P2 work follows below.
+PR #61 is received and merged into main `abef1744`.
+The subsequent [autonomous measurement follow-up](reports/numerical-finite-followup-2026-09-21.md)
+qualifies one real MES/physical-action/local-transition decision sequence on
+retained checkerboard states, including refinement and a justified stop.
+The [non-self-dual interpretation handoff](reports/numerical-non-self-dual-interpretation-handoff-2026-09-21.md)
+now gives the exact original consumer and convention controls for theory
+co-review. Receive a qualified general pointed physical profile before exposing
+its predictions; do not remove the self-duality check in isolation. Numerical
+agents own further coverage, local-indistinguishability, geometry and method
+choices. Developers extend a tool for a demonstrated missing capability, without
+turning completion of either model's research into a release condition. A new
+experience-effect experiment needs a distinct matched question. Do not reopen
+a mandatory all-size campaign, add an orchestration framework or use estimates
+as scientific limits. Demand-driven numerical P2 work follows below.
+
+The demonstrated ED/MPS reference-cost gap is
+[locally qualified](reports/numerical-ed-mps-coordinate-overlap-2026-09-21.md)
+at `85a90e2b`. Selected coordinates and direct omitted-branch norms replace the
+complete-ket expansion in the existing overlap owner. All 228 affected controls,
+one actual Hu MPS/original ED comparison and unchanged-evidence reopening pass.
+The comparison reports the coarse state's large distance honestly. Full-chain
+[independent receiving](reports/fullchain-mps-coordinate-receiving-2026-09-22.md)
+accepts the numerical delivery through `f7ed4dfa` on combined `3646a7c4`, with
+287 affected controls and original-state, coordinate and phase checks. Remote
+publication remains separate; further model/bond/geometry choices belong to
+the numerical agent. Do not repeat the ED solve or turn this control into a new
+model/size research campaign.
+
+The next Hu comparison work follows demonstrated gaps rather than repeating
+completed ED S/twist tests. The
+[conserved native MPS measurement correction](reports/numerical-mps-finite-topology-2026-09-21.md)
+at `4ec668d9` removes a reproduced unrestricted-rank forecast from declared
+charge-sector measurements. A real numerical role then qualifies warm
+refinement, three finite-region entropies and an evidence-based stop. Its
+positive entropy agreement does not close MPS MES/S/T qualification. The matched
+[native candidate/MES/action consumer](reports/numerical-mps-candidate-modular-2026-09-22.md)
+and [controlled refinement](reports/numerical-mps-controlled-refinement-2026-09-22.md)
+complete with independently checked rank, same-state measurements, original ED
+comparisons and evidence-preserving closure. Refinement meets the selected
+1e-4 finite MES/action comparison goal; the unchanged stricter subspace check
+and original spectral coverage remain unresolved. The E_tol-only control finds
+no material benefit, and the last candidate refresh has little marginal span
+benefit. Neither becomes a mandatory solver policy. Complete S/T or a phase is
+not established by these finite controls.
+
+The demonstrated cost and diagnostic fixes through `f7ed4dfa` are independently
+received; publication follows the full-chain stage review.
+
+The next contributed [honeycomb MPS twist consumer](reports/numerical-honeycomb-mps-t-2026-09-22.md)
+is now complete using Hu's reviewed Q and Xiao's executed partial-T experience.
+The saved-MES handoff needs no new tool. This qualifies a finite inverse-twist
+route on unchanged 4x4, N=8 states; precision-qualified universal T and a wholly
+unassisted episode remain unestablished. See current status and the report for
+the independently checked observations and retained operational failure.
+
+The requested [binding-scope audit](reports/numerical-binding-scope-2026-09-22.md)
+separates immutable scientific inputs from mutable pool capacity and removes
+repeated archive reads within the same boundary. Full-chain independently
+[receives the increment](reports/fullchain-mps-coordinate-receiving-2026-09-22.md#pool-binding-and-contributed-twist-follow-through)
+on `d3f4842b`, with 181 passing tests and unchanged original study/job reads.
+The supported numerical developer version is
+[independently closed](reports/numerical-ed-mps-developer-closeout-2026-09-22.md),
+including the reviewed native variance route through existing C jobs.
+Numerical completion, full-chain receiving and publication retain their own
+scopes. Further bond, geometry, coverage and precision questions belong to the
+numerical agent's research decisions. Complete complex checkerboard alignment
+remains an optional retained-data consumer; it needs no new solve.
+The observed variance preparation cost is now
+[corrected and qualified](reports/numerical-mps-variance-centering-2026-09-22.md):
+native sparse MPO addition preserves the same signed measurement and removes
+dense-grid centering. Full-chain receives `28fe9913` on `3227378c` with 340
+passing combined tests, original-study reads and an identical-state variance
+comparison. No new model study or further variance optimization is a completion
+prerequisite. Extend tools only for a demonstrated unsupported physical
+operation or correctness/cost defect. Reviewed contributor recipes remain
+scoped physical inputs, not model-specific production defaults.
 
 The earlier delivery's original
 [capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and

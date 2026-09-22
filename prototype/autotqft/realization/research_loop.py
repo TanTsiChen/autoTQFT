@@ -491,7 +491,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
              proposal_brief=None, proposal_task=None, research_run=None, max_check_rounds=None,
              max_research_rounds=None, interpretation=None, interpretation_profile=None,
              proposal_resources=(), research_runs=(), completed_candidate_check_run=None, target_blind=True,
-             numerical_research=None):
+             numerical_research=None, previous_numerical_run=None):
     """Execute at most max_rounds *additional* study/comparison/feedback rounds.
 
     With initial=True, first execute the selected candidate's initial study.
@@ -516,12 +516,18 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
     Supplied or unknown target context needs target_blind=False. Numerical policy
     is supplied independently by its owner. Every launch uses a fresh
     directory; an incomplete stage is retained and never automatically retried.
+    With initial=True, previous_numerical_run supplies a completed study as
+    history for the selected identical physical model. The existing handoff
+    checks its evidence and target exposure; a changed model starts fresh.
+    This does not skip the new numerical research or select its next experiment.
     An explicitly supplied completed next study may be reopened against the
     freshly prepared input, then consumed without repeating its computation.
     """
     numerical_research = study_handoff.numerical_research(numerical_research, target_blind=target_blind)
     if type(max_rounds) is not int or max_rounds < 0:
         raise ValueError("Select a nonnegative additional-round allocation.")
+    if previous_numerical_run is not None and not initial:
+        raise ValueError("Initial numerical history requires initial=True; a continuing episode already supplies its latest study.")
     if max_check_rounds is not None and (type(max_check_rounds) is not int or max_check_rounds < 1):
         raise ValueError("Select a positive check/feedback round allocation.")
     generation = proposal_brief is not None or proposal_task is not None
@@ -572,6 +578,10 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
         completed_numerical_run = Path(completed_numerical_run).resolve()
         if root.is_relative_to(completed_numerical_run):
             raise ValueError("Place the loop outside the completed numerical input.")
+    if previous_numerical_run is not None:
+        previous_numerical_run = Path(previous_numerical_run).resolve()
+        if root.is_relative_to(previous_numerical_run):
+            raise ValueError("Place the loop outside the previous numerical input.")
     episode = None if initial else study_handoff.inspect_episode(**current)
     root.mkdir(parents=True, exist_ok=False)
 
@@ -590,6 +600,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
             "proposal_task": str(proposal_task) if proposal_task is not None else None,
             "research_runs": [str(Path(run).resolve()) for run in selected_research],
             "completed_numerical_run": str(completed_numerical_run) if completed_numerical_run else None,
+            "previous_numerical_run": str(previous_numerical_run) if previous_numerical_run else None,
             "completed_candidate_check_run": str(completed_candidate_check_run) if completed_candidate_check_run else None,
             "scope": "Requested inputs only; no completed study or scientific qualification."})
 
@@ -771,7 +782,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                     research_origin = selected["proposal_run"]
             if episode is None or automatic:
                 route = study_handoff.prepare_initial_task(directory / "numerical-input", policy=policy,
-                    previous_numerical_run=current["numerical_run"] if episode else None,
+                    previous_numerical_run=current["numerical_run"] if episode else previous_numerical_run,
                     target_blind=target_blind, research=numerical_research,
                     **category_sources, **{k: selected[k] for k in ("proposal_run", "revision", "checks")})
             else:
@@ -858,7 +869,8 @@ def run_cohort(output, *, requests, launch):
         owners = [value for key, value in sources.items()
                   if key.endswith('_run') or key == 'category_root']
         owners += [request[key] for key in ('proposal_task', 'research_run',
-                   'completed_numerical_run', 'completed_candidate_check_run') if request.get(key)]
+                   'completed_numerical_run', 'completed_candidate_check_run',
+                   'previous_numerical_run') if request.get(key)]
         owners += list(request.get('research_runs', ()))
         owners += list(sources.get('checks', ()))
         owners += list(request.get('successor_checks', ()))
@@ -978,6 +990,7 @@ def main():
     parser.add_argument("--successor-revision")
     parser.add_argument("--successor-check", action="append", default=[])
     parser.add_argument("--completed-numerical-run", help="Explicit whole completed next study; reopen exact prepared inputs and continue at comparison without a new solve.")
+    parser.add_argument("--previous-numerical-run", help="With --initial, supply original numerical history for the identical selected physical model; the new numerical role still chooses and executes its research.")
     parser.add_argument("--completed-candidate-check-run", help="Explicit whole first check of the initial candidate; require identical prepared inputs and continue at feedback without repeating that check.")
     args = parser.parse_args()
     if (args.category_run is not None) != (args.validation is not None):
@@ -986,6 +999,8 @@ def main():
     if (args.initial and (any(prior) or args.successor_revision or args.successor_check) or
             not args.initial and not all(prior)):
         parser.error("Use --initial with the checked candidate, or supply all three completed-episode runs.")
+    if args.previous_numerical_run and not args.initial:
+        parser.error("Use --previous-numerical-run only with --initial.")
     if args.proposal_brief or args.proposal_task:
         if not args.initial or args.proposal_run or args.revision or args.check or not args.max_check_rounds:
             parser.error("A proposal input uses --initial, --max-check-rounds and category selectors only.")
@@ -1011,6 +1026,7 @@ def main():
                       max_rounds=args.max_rounds, launch=launch, successor_revision=args.successor_revision,
                       successor_checks=args.successor_check, completed_numerical_run=args.completed_numerical_run,
                       completed_candidate_check_run=args.completed_candidate_check_run,
+                      previous_numerical_run=args.previous_numerical_run,
                       initial=args.initial, max_check_rounds=args.max_check_rounds,
                       target_blind=args.target_blind,
                       numerical_research=json.loads(Path(args.numerical_research).read_bytes()) if args.numerical_research else None,

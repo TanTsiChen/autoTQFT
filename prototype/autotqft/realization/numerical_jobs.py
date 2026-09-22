@@ -66,8 +66,6 @@ def preview(task, pool, *, threads=None, memory_bytes, wall_seconds=None, review
     inputs = task_inputs(task)
     report = _allocation(inputs, pool, threads=threads, memory_bytes=memory_bytes,
                          wall_seconds=wall_seconds, review_after_seconds=review_after_seconds)
-    if report['policy'] is None:
-        return report
     preflight = method_request(json.loads(inputs['model.json']), report['policy'])
     estimate = execution_estimate(preflight, inputs)
     if estimate is not None:
@@ -75,17 +73,22 @@ def preview(task, pool, *, threads=None, memory_bytes, wall_seconds=None, review
     return {**report, 'supplied_instance_preflight': preflight}
 
 
-def _allocation(inputs, pool, *, threads, memory_bytes, wall_seconds, review_after_seconds):
-    """Validate task resources without choosing a method or compiling a model."""
-    from autotqft.realization.numerical_program import binding, validate_policy
+def _validate_allocation(*, threads, memory_bytes, wall_seconds, review_after_seconds):
     if ((threads is not None and (type(threads) is not int or threads <= 0)) or
-            type(memory_bytes) is not int or memory_bytes <= 0 or
+            (memory_bytes is not None and (type(memory_bytes) is not int or memory_bytes <= 0)) or
             any(value is not None and (type(value) not in (int, float) or
                 not math.isfinite(value) or value <= 0) for value in (wall_seconds, review_after_seconds))):
         raise ValueError("Positive local allocations and optional positive time estimates/review intervals are required.")
+
+
+def _allocation(inputs, pool, *, threads, memory_bytes, wall_seconds, review_after_seconds):
+    """Preview current capacity; temporary shortages do not invalidate a policy."""
+    from autotqft.realization.numerical_program import binding, validate_policy
+    _validate_allocation(threads=threads, memory_bytes=memory_bytes, wall_seconds=wall_seconds,
+                         review_after_seconds=review_after_seconds)
     policy = json.loads(inputs["policy.json"])
     resources = LocalExecution(pool).resources()
-    memory = memory_bytes
+    memory = resources['pool_capacity']['memory_bytes'] if memory_bytes is None else memory_bytes
     allocation = {"threads": default_threads(resources) if threads is None else threads,
                   "memory_bytes": memory, "wall_seconds": wall_seconds}
     if review_after_seconds is not None:
@@ -94,11 +97,6 @@ def _allocation(inputs, pool, *, threads, memory_bytes, wall_seconds, review_aft
               "requested_limits": {"threads": threads, "memory_bytes": memory_bytes, "wall_seconds": wall_seconds},
               "resources": resources, "allocation": allocation,
               "scope": "resource validation only; no experiment selection, reservation or runtime forecast"}
-    host = resources["host_observation"]
-    capacity = min(resources["pool_capacity"]["threads"], host.get("usable_logical_threads", host["threads"]))
-    if (not allocation["threads"] or allocation["threads"] > capacity or
-            memory > resources["pool_capacity"]["memory_bytes"]):
-        return {**report, "status": "resources_unavailable", "policy": None}
     admission = ("ready" if allocation["threads"] <= resources["available"]["threads"] and
                  memory <= resources["available"]["memory_bytes"] else "waiting_for_resources")
     policy.setdefault("memory_bytes", memory)
@@ -107,10 +105,11 @@ def _allocation(inputs, pool, *, threads, memory_bytes, wall_seconds, review_aft
 
 
 def prepare(task, pool, output, *, threads=None, memory_bytes=None, wall_seconds=None, review_after_seconds=None):
-    """Connect to C using explicit capacity or the pool's configured capacity.
+    """Connect to C with optional explicit ceilings, independently of capacity.
 
     This trusted connection value is independent of numerical memory priors.
     It neither selects a scientific experiment nor reserves a job's memory.
+    Current pool/host capacity is observed when previewing or admitting work.
     """
     from autotqft.realization.numerical_program import task_inputs, encoded, binding
     inputs = task_inputs(task)
@@ -118,12 +117,8 @@ def prepare(task, pool, output, *, threads=None, memory_bytes=None, wall_seconds
     if output.exists() or output.resolve().is_relative_to(Path(task).resolve()):
         raise ValueError("Use a fresh local execution receipt outside the physical task.")
     executor = LocalExecution(pool)
-    if memory_bytes is None:
-        memory_bytes = executor.config['memory_bytes']
-    report = _allocation(inputs, pool, threads=threads, memory_bytes=memory_bytes, wall_seconds=wall_seconds,
+    _validate_allocation(threads=threads, memory_bytes=memory_bytes, wall_seconds=wall_seconds,
                          review_after_seconds=review_after_seconds)
-    if report['policy'] is None:
-        raise ValueError('The requested numerical allocation exceeds the pool capacity.')
     receipt = {"pool": str(executor.root), "session_id": uuid.uuid4().hex,
                "input_bindings": {name: binding(raw) for name, raw in inputs.items()},
                "allocation": {"threads": threads, "memory_bytes": memory_bytes,
@@ -246,12 +241,13 @@ def _submit(session, key, inputs, stages, estimate, allocation):
             if not same:
                 raise ValueError('Another session bound this identifier to a different calculation.')
         else:
-            grant = {**config['allocation'], 'memory_bytes': estimate.get('estimated_peak_bytes', config['allocation']['memory_bytes']),
+            pool = LocalExecution(config['pool'])
+            grant = {**config['allocation'], 'memory_bytes': estimate.get('estimated_peak_bytes',
+                         config['allocation']['memory_bytes'] or pool.config['memory_bytes']),
                      **allocation}
             if (grant['threads'] is not None and config['allocation']['threads'] is not None
                     and grant['threads'] > config['allocation']['threads']):
                 raise ValueError('The job thread allocation exceeds the explicit study ceiling.')
-            pool = LocalExecution(config['pool'])
             job_id = key if stages == MEASUREMENT_STAGES else 'nexec-' + hashlib.sha256(
                 config['session_id'].encode()+inputs['experiment.json']).hexdigest()[:32]
             checkout = Path(__file__).resolve().parents[3]

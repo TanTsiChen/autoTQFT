@@ -307,6 +307,32 @@ def model_for(family, *, twice_spin=None, complex_hopping=False):
 
 
 class ConservedSectorsTest(unittest.TestCase):
+    def test_cheap_charge_domain_bound_covers_every_subsystem_and_charge_units(self):
+        import itertools
+        dimensions = [2, 3, 2, 2]
+        charges = [{'kind': 'sum', 'local_values': [[-2, 1], [4, 0, -3], [1, 8], [5, 2]]},
+                   {'kind': 'product', 'local_values': [[1, -1], [-1, 1, 1], [1, -1], [-1, 1]]}]
+        bound = sectors.charge_table_size_bound(dimensions, charges)
+        for size in range(1, 5):
+            for order in itertools.permutations(range(4), size):
+                entries = 1
+                for begin in range(size):
+                    axes = order[begin:]
+                    labels = set()
+                    for digits in itertools.product(*(range(dimensions[i]) for i in axes)):
+                        labels.add((sum(charges[0]['local_values'][i][v] for i, v in zip(axes, digits)),
+                                    math.prod(charges[1]['local_values'][i][v] for i, v in zip(axes, digits))))
+                    entries += len(labels)
+                self.assertLessEqual(entries, bound)
+        scaled = deepcopy(charges)
+        scaled[0]['local_values'] = [[-10**16*v+37*i for v in row]
+                                     for i, row in enumerate(charges[0]['local_values'])]
+        self.assertEqual(sectors.charge_table_size_bound(dimensions, scaled), bound)
+        uniform = [{'kind': 'sum', 'local_values': [[0, 1]]*32}]
+        wide = [{'kind': 'sum', 'local_values': [[0, 2**i] for i in range(32)]}]
+        self.assertLess(sectors.charge_table_size_bound([2]*32, uniform), 2000)
+        self.assertGreater(sectors.charge_table_size_bound([2]*32, wide), 2**32)
+
     def test_sector_product_initialization_uses_exact_counts_without_ed_indices(self):
         selection = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*80}], 'label': [40]}
         first = sectors.product_state([2]*80, selection, memory_bytes=2**29, seed=19)

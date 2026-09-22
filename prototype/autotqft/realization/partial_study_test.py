@@ -725,14 +725,35 @@ class PartialExecutionTest(unittest.TestCase):
         self.assertEqual(numerical.task_inputs(task), original)
         self.assertEqual(json.loads(receipt.read_bytes())["allocation"]["memory_bytes"], 256 * 2**20)
         self.assertEqual(json.loads(receipt.read_bytes())["jobs"], {})
+        self.assertEqual(list((self.pool.root / "jobs").iterdir()), [])
         for name, threads, memory in (("memory", 1, 512 * 2**20 + 1), ("threads", 3, 256 * 2**20)):
             with self.subTest(capacity=name):
-                refused = self.root / (name + "-receipt.json")
-                with self.assertRaisesRegex(ValueError, "exceeds the pool capacity"):
-                    jobs.prepare(task, self.pool.root, refused, threads=threads,
-                                 memory_bytes=memory, wall_seconds=20)
-                self.assertFalse(refused.exists())
-        self.assertEqual(list((self.pool.root / "jobs").iterdir()), [])
+                pending = self.root / (name + "-receipt.json")
+                connected = jobs.prepare(task, self.pool.root, pending, threads=threads,
+                                         memory_bytes=memory, wall_seconds=20)
+                self.assertEqual(connected["status"], "research_execution_connected")
+                allocation = json.loads(pending.read_bytes())["allocation"]
+                self.assertEqual((allocation["threads"], allocation["memory_bytes"]), (threads, memory))
+                self.assertEqual(json.loads(pending.read_bytes())["jobs"], {})
+                preview = jobs.preview(task, self.pool.root, threads=threads, memory_bytes=memory)
+                self.assertEqual(preview["admission"], "waiting_for_resources")
+                self.assertEqual(preview["policy"]["low_energy"], POLICY["low_energy"])
+
+                worker = self.worker(name + "-waiting", task, pending)
+                selected = worker.dispatch("numerical-study.create_experiment", {
+                    "reason": "Retain a valid experiment while its requested allocation is unavailable."})
+                self.assertEqual(selected["availability"], "ready")
+                submitted = worker.dispatch("numerical-study.submit", {
+                    "experiment_id": selected["experiment_id"], "memory_bytes": memory})
+                self.job_ids.append(submitted["job"])
+                self.assertEqual(submitted["last_observation"]["state"], "PREPARED")
+                request = self.pool.prepared(submitted["job"])["specification"]
+                self.assertEqual(request["memory_capacity_bytes"], memory)
+                self.assertEqual((request["threads"], request["memory_bytes"]), (threads, memory))
+                self.assertFalse(self.pool.inspect(submitted["job"])["reservation_held"])
+                self.assertEqual(worker.numerical_session.runs, {})
+                self.assertEqual(worker.numerical_session.policy, POLICY)
+                self.assertEqual(numerical.task_inputs(task), original)
 
     def test_preview_reports_native_requirements_without_memory_hint_refusal(self):
         from autotqft.realization import matrix_free

@@ -60,6 +60,9 @@ or execution history.
 - [Consequential lattice method revision](reports/lattice-method-evolution-2026-09-21.md):
   actual independent checks, normalized-block research improvement, preserved
   numerical uncertainty and explicit operational pause after PR #58.
+- [Construction and numerical continuation](reports/lattice-construction-and-numerical-continuation-2026-09-22.md):
+  conditional method transfer, original-state numerical research, separate
+  comparison and consequential lattice proposer feedback after PR #60.
 - [Mathematical construction research](design/symbolic-study.md): optional general
   calculations, finite algebra, independent checks and retained-program reuse
   within the existing lattice research loop. The
@@ -109,9 +112,18 @@ or execution history.
 - [Numerical research and evidence](design/first-round-numerical-protocol.md):
   independent experiments, spectral/local/entanglement observations, explicit
   size analysis and the frozen evidence boundary.
+- [Independent numerical ED/MPS closeout](reports/numerical-ed-mps-developer-closeout-2026-09-22.md):
+  supported capabilities, unified consumer qualification, original research
+  evidence and the boundary between numerical completion and later integration.
 - [Finite modular evidence and feedback](reports/numerical-finite-modular-consumer-2026-09-21.md):
   retained checkerboard/honeycomb ED signatures, actual numerical/comparison/
   proposer roles, and corrections to evidence direction and hypothesis bindings.
+- [Selected-coordinate MPS receiving](reports/fullchain-mps-coordinate-receiving-2026-09-22.md):
+  conserved finite-measurement costs, original ED/MPS coordinate and phase
+  comparisons, and independent reopening of the completed numerical studies.
+- [MPS variance execution handoff](reports/numerical-energy-variance-execution-handoff-2026-09-22.md):
+  reuse of persistent measurement execution after a real research contraction
+  exposed the synchronous-only boundary.
 - [Lattice contract consumer requirements](design/lattice-contract-consumer-requirements.md):
   physical and observation inputs, consumer checks, contract gaps, and a worked
   handoff that prepares physical-profile and structured-field decisions.

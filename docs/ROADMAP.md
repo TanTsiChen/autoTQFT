@@ -991,12 +991,15 @@ experience-effect experiment needs a distinct matched question. Do not reopen
 a mandatory all-size campaign, add an orchestration framework or use estimates
 as scientific limits. Demand-driven numerical P2 work follows below.
 
-The next demonstrated tool gap is ED/MPS reference cost. Retained small charge
-sectors currently encounter a complete-Hilbert-ket expansion. Replace that
-representation in the existing overlap owner, qualify original-coordinate and
-omitted-weight correctness against complete small systems, then compare one
-actual Hu MPS with retained ED evidence and measure total cost. Do not repeat
-the ED solve or turn this control into a new model/size research campaign.
+The demonstrated ED/MPS reference-cost gap is
+[locally qualified](reports/numerical-ed-mps-coordinate-overlap-2026-09-21.md)
+at `85a90e2b`. Selected coordinates and direct omitted-branch norms replace the
+complete-ket expansion in the existing overlap owner. All 228 affected controls,
+one actual Hu MPS/original ED comparison and unchanged-evidence reopening pass.
+The comparison reports the coarse state's large distance honestly. Publication
+and independent receiving remain; further model/bond/geometry choices belong to
+the numerical agent. Do not repeat the ED solve or turn this control into a new
+model/size research campaign.
 
 The earlier delivery's original
 [capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and

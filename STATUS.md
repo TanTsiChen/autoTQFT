@@ -111,14 +111,16 @@ reproduces the shared category-to-prediction gap and its S/T convention issue;
 production profile extension awaits theory co-review. Existing numerical
 measurement kernels require no correction from these controls.
 
-Current numerical development removes a reproduced representation cost in
-ED/MPS comparison: the original Hu checkerboard 4x4, N=4 ED frame has 35,960
-coordinates, but the previous full-ket path estimates 1.031 TB. The existing
-overlap owner now contracts selected coordinates and omitted branch norms.
-Small complete-vector and actual public ED/DMRG/history controls pass;
-representative Hu MPS cost and complete affected-consumer qualification remain
-in progress. This changes neither the eigensolvers nor scientific evidence
-requirements; PR #60 remains theory-owned.
+The [selected-coordinate ED/MPS comparison](docs/reports/numerical-ed-mps-coordinate-overlap-2026-09-21.md)
+is locally qualified at `85a90e2b`: original Hu checkerboard 4x4, N=4 needs
+35,960 ED coordinates, and the comparison now avoids a complete 2^32 ket.
+All 228 affected controls pass. One actual finite-bond MPS comparison takes
+0.405 seconds with 476 MB driver peak RSS; matched contraction estimates fall
+from 1.031 TB to 627 MB. Independent native amplitude/projection checks and
+100-file public reopening pass, retaining the unconverged state's large span
+distance. Original science remains unchanged after 89.38 MB staging cleanup.
+No solver, scientific evidence requirement or resource gate changes; PR #60
+remains theory-owned. Publication and independent receiving are separate.
 
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their

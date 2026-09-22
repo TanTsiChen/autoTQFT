@@ -840,6 +840,61 @@ class JobsTest(unittest.TestCase):
         self.assertEqual(numerical.file_binding(worker.numerical_session.root/solved['arrays']['resource']), before)
         self.assertEqual(len(self.finish(worker)['runs']), 1)
 
+    def test_native_variance_job_reconnects_and_uses_original_history(self):
+        from autotqft.realization import mps
+        from autotqft.realization.mps_test import document, OPTIONS
+        self.source.write_bytes(numerical.encoded(document('spin_half', complex_action=True)))
+        task, receipt = self.root/'variance-task', self.root/'variance-execution.json'
+        numerical.prepare_task(self.source, task, {**POLICY, 'max_cells': 4, 'max_runs': 1})
+        jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
+        worker = self.worker('variance-source', task, receipt)
+        options = {**OPTIONS, 'trunc_params': {'chi_max': 1, 'svd_min': 1e-14}}
+        key = worker.dispatch('numerical-study.create_experiment', {'method': 'dmrg', 'mps_options': options})['experiment_id']
+        solved = self.checkpoint_call(worker, 'run', experiment_id=key)
+        self.assertEqual(solved['status'], 'computed')
+        state_path = worker.numerical_session.root/solved['arrays']['resource']
+        before = numerical.file_binding(state_path)
+        request = {'experiment_id': key, 'kind': 'energy_variance',
+                   'reason': 'Measure the original finite variational state in a detached job.'}
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No planning state load')), \
+             patch.object(mps, 'energy_variance', side_effect=AssertionError('No planning contraction')):
+            estimate = worker.dispatch('numerical-study.estimate_measurement', request)
+            launched = self.checkpoint_call(worker, 'submit', measurement=request)
+        self.job_ids.append(launched['job'])
+        source_root = worker.run_root
+        del worker
+        terminal = self.done(launched['job'])
+        self.assertEqual(terminal['last_observation']['state'], 'SUCCEEDED', terminal['log_tail'])
+        continued = Worker(self.root/'variance-reader', 'numerical-study', numerical_task=task,
+                           numerical_execution=receipt, numerical_context=source_root)
+        imported = self.checkpoint_call(continued, 'collect', job=launched['job'])
+        measured = self.measured(continued, imported['measurement'])
+        direct = self.measured(continued, self.checkpoint_call(continued, 'measure', **request))
+        self.assertEqual(measured['source_trials'], direct['source_trials'])
+        self.assertEqual(measured['result']['status'], direct['result']['status'])
+        self.assertAlmostEqual(measured['result']['variance'], direct['result']['variance'], places=12)
+        self.assertGreater(measured['result']['variance'], 1e-8)
+        self.assertGreaterEqual(estimate['resource_estimate']['estimated_peak_bytes'],
+                                measured['result']['resource_estimate']['estimated_peak_bytes'])
+        events = continued.dispatch('numerical-study.progress', {'job': launched['job']})['events']
+        self.assertIn('mps_variance_second_moment_return', [event['phase'] for event in events])
+        self.finish(continued)
+        history_task, history_receipt = self.root/'variance-history-task', self.root/'variance-history-execution.json'
+        from autotqft.realization.study_handoff import study_history
+        old = reopen_numerical(continued.run_root, continued.numerical_session.document)
+        numerical.prepare_task(self.source, history_task, {**POLICY, 'max_cells': 4, 'max_runs': 0},
+            history=study_history(old, continued.numerical_session.document), history_run=continued.run_root)
+        jobs.prepare(history_task, self.pool.root, history_receipt, threads=2, memory_bytes=512*MIB)
+        historical = self.worker('variance-history-reader', history_task, history_receipt)
+        with patch.object(mps, 'solve', side_effect=AssertionError('No solve for retained measurement')):
+            launched = self.launch_measurement(historical, {**request, 'experiment_id': 'history/s0001/'+key})
+            imported = self.checkpoint_call(historical, 'collect', job=launched['job'])
+        value = self.measured(historical, imported['measurement'])
+        self.assertAlmostEqual(value['result']['variance'], measured['result']['variance'], places=12)
+        self.assertEqual(value['source_trials'][0]['plan'], 'history/s0001/'+key)
+        self.assertEqual(len(self.finish(historical)['runs']), 0)
+        self.assertEqual(numerical.file_binding(state_path), before)
+
     def test_native_candidate_mes_and_saved_basis_action_jobs(self):
         from autotqft.realization.mps_test import document, OPTIONS, add
         doc = document('spin_half', shape=[2, 2])

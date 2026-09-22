@@ -1644,6 +1644,12 @@ unresolved or negative roundoff is never clipped to zero. This indicator is
 not a rigorous error bound. Exact excited states also have zero variance.
 Energy agreement and refinement of the actual target observables remain
 separate questions. Valid coarse MPS results remain usable as warm starts.
+For substantial variance contractions, pass the same request to
+`estimate_measurement` and `submit(measurement=...)`. Planning compiles the
+physical MPO without loading or contracting the saved state. The existing C
+measurement job owns execution and exposes second-moment progress independently
+of the research connection. Collection retains the original state and signed
+diagnostic; it requires no new solve.
 
 ```python
 from autotqft.realization import mps

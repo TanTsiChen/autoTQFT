@@ -358,9 +358,11 @@ does not resize a prepared job. See the
 For a retained-state measurement with substantial workspace, use
 `estimate_measurement` with the ordinary `measure` parameters, then pass that
 same request as `submit.measurement`. ED measurements and native MPS
-entanglement, TEE, MES and mapping actions use their existing implementations.
+entanglement, TEE, MES, mapping actions and energy variance use their existing implementations.
 Preflight reads saved dimensions/bonds and archive metadata without loading
-the states. Collection adds the producer's unchanged measurement; it does not
+the states. Variance planning also compiles the physical MPO, with compiler
+progress; the potentially long double-MPO contraction runs in the detached job.
+Collection adds the producer's unchanged measurement; it does not
 solve again or consume a solve slot. Small postprocessing, including overlaps
 of saved MES matrices and correlation analysis, stays direct.
 

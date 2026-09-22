@@ -307,7 +307,8 @@ def progress_event(event):
               'mps_persist_start', 'mps_persist_return', 'mps_persist_failure',
               'mps_measurement_start', 'mps_measurement_return', 'mps_measurement_failure',
               'measurement_start', 'measurement_return', 'measurement_failure',
-              'mps_variance_start', 'mps_variance_return', 'mps_variance_failure',
+              'mps_variance_start', 'mps_variance_second_moment_start', 'mps_variance_second_moment_return',
+              'mps_variance_return', 'mps_variance_failure',
               'mps_region_start', 'mps_region_progress', 'mps_region_return', 'mps_region_failure',
               'mps_operator_start', 'mps_operator_progress', 'mps_operator_return', 'mps_operator_failure',
               'mps_gram_start', 'mps_gram_progress', 'mps_gram_return', 'mps_gram_failure',
@@ -1617,13 +1618,14 @@ def measure(params, session):
 
 @verb(MEASUREMENT_PROPERTIES, ("kind", "reason"))
 def estimate_measurement(params, session):
-    """Estimate ED frames or MPS entanglement/TEE/MES/actions before loading states.
+    """Estimate ED frames or native MPS measurements before loading states.
 
     Requirements arrange concurrent work; they neither change the requested
     science nor impose an admission/termination limit. The original measure
     parameters can be passed unchanged to submit(measurement=...). For native
-    MPS, only entanglement, tee, mes and mapping_class use this route. Use
-    measure directly for MPS products, energy_variance, mps_comparison,
+    MPS, entanglement, tee, mes, mapping_class and energy_variance use this route.
+    Variance planning compiles the physical MPO without contracting a state.
+    Use measure directly for MPS products, mps_comparison,
     ed_overlap and saved-MES matrix postprocessing.
     """
     return _measure(params, session, estimate_only=True)
@@ -1885,12 +1887,12 @@ def _mps_measurement_request(params):
 
 
 def _mps_measurement_estimate(params, session, request):
-    """Pre-load requirements for the selected exact region/span/action route."""
+    """Pre-load requirements for an existing native measurement."""
     from autotqft.realization import mps, mps_observables as native, observables as obs, topological_observables as topo
     _mps_measurement_request(params)
     kind = params['kind']
-    if kind not in {'entanglement', 'tee', 'mes', 'mapping_class'}:
-        raise ValueError('Persistent native measurement currently supports entanglement, TEE, MES and physical mapping actions. Use measure directly for products, energy_variance, mps_comparison and ed_overlap.')
+    if kind not in {'entanglement', 'tee', 'mes', 'mapping_class', 'energy_variance'}:
+        raise ValueError('Persistent native measurement supports entanglement, TEE, MES, physical mapping actions and energy variance. Use measure directly for products, mps_comparison and ed_overlap.')
     keys = params.get('candidate_plans', [params['plan']])
     metadata = [mps_source(session, key) for key in keys]
     selected = metadata[0][0]
@@ -1900,7 +1902,12 @@ def _mps_measurement_estimate(params, session, request):
     dimensions = [model.spaces[s].dimension for s in model.assignment]
     bonds = [row[1]['diagnostics']['mps_bonds'] for row in metadata]
     retained = sum(row[2]//3 for row in metadata)
-    if kind == 'mapping_class':
+    if kind == 'energy_variance':
+        cost = mps.energy_variance_estimate(selected.document, bonds=bonds[0], resident=retained,
+            dtype=metadata[0][1]['diagnostics']['scalar_dtype'], sector=selected.request.get('sector'),
+            memory_bytes=params.get('memory_bytes'),
+            observer=lambda event: numerical_progress(params['plan'], event))
+    elif kind == 'mapping_class':
         operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])} if 'matrix' in step else step
                       for step in params['action']]
         cost = native.action_estimate_layouts(model, bonds, retained, operations, sector=selected.request.get('sector'))

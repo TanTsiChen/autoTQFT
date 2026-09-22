@@ -311,6 +311,48 @@ def state_bytes(state):
     return tensors+operators
 
 
+def _variance_estimate(products, mpo, bonds, resident, dtype):
+    require_double_dtype(np.dtype(dtype), 'MPS variance estimate')
+    if len(bonds) != len(products.dimensions)-1 or any(type(b) is not int or b < 1 for b in bonds):
+        raise ValueError('MPS variance requires the retained bond dimensions.')
+    item = np.dtype(np.result_type(dtype, mpo.dtype)).itemsize
+    # Follow MPO.variance's actual double-MPO environment and each sequential
+    # tensordot intermediate. Use dense leg sizes even for conserved arrays;
+    # reserve old/new tensors and native packing workspaces, never a full ket.
+    bonds, largest, entries, grids = [1]+bonds+[1], 1, 0, 0
+    for i, d in enumerate(products.dimensions):
+        a, b = bonds[i:i+2]
+        u, v = map(int, mpo.chi[i:i+2])
+        largest = max(largest, a*a*u*u, b*b*v*v,
+                      a*b*d*u*u, a*b*d*u*v, a*b*d*v*v)
+        entries += u*v*d*d
+        grids += u*v
+    workspace = 5*item*largest
+    mpo_bytes = sum(_tensor_bytes(mpo.get_W(i)) for i in range(len(products.dimensions)))
+    base = RUNTIME_ALLOWANCE_BYTES+resident+products.compiler_storage_bytes+2*mpo_bytes
+    peak = max(products.mpo_compile_peak_bytes+resident,
+               base+max(workspace, 64*grids+3*item*entries))
+    return {'estimated_peak_bytes': int((5*peak+3)//4),
+        'runtime_allowance_bytes': RUNTIME_ALLOWANCE_BYTES, 'retained_state_bytes': resident,
+        'compiler_workspace_bytes': products.compiler_storage_bytes,
+        'double_mpo_workspace_bytes': workspace, 'mpo_bytes': mpo_bytes,
+        'scalar_dtype': np.dtype(np.result_type(dtype, mpo.dtype)).name,
+        'scope': 'Uncompressed native centered double-MPO contraction, with dense leg-size and packing allowances; no full physical ket.'}
+
+
+def energy_variance_estimate(document, *, bonds, resident, dtype, sector=None,
+                             memory_bytes=None, observer=None):
+    """Plan the existing variance contraction without loading a retained state.
+
+    Compile the same centered physical MPO as execution. This bounded planning
+    step exposes normal compiler progress; it does not contract a state or
+    create a second persisted MPO representation.
+    """
+    products, native = compile_mpo(document, memory_bytes=memory_bytes,
+        charges=sector['charges'] if sector else None, remove_scalar_offset=True, observer=observer)
+    return _variance_estimate(products, native.H_MPO, bonds, resident, dtype)
+
+
 def energy_variance(result, *, memory_bytes, observer=None):
     """Optional finite-MPS diagnostic using native centered MPO contractions.
 
@@ -321,34 +363,12 @@ def energy_variance(result, *, memory_bytes, observer=None):
     started = time.monotonic()
     state = result.state
     _check_state(state, result.model)
-    resident = state_bytes(state)
     sector = result.diagnostics.get('sector')
     products, native = compile_mpo(result.model.document, memory_bytes=memory_bytes,
         charges=sector['charges'] if sector else None, remove_scalar_offset=True, observer=observer)
     mpo = native.H_MPO
-    item = np.dtype(np.result_type(state.dtype, mpo.dtype)).itemsize
-    # Follow MPO.variance's actual double-MPO environment and each sequential
-    # tensordot intermediate. Use dense leg sizes even for conserved arrays;
-    # reserve old/new tensors and native packing workspaces, never a full ket.
-    bonds, largest, entries, grids = [1]+list(map(int, state.chi))+[1], 1, 0, 0
-    for i, d in enumerate(products.dimensions):
-        a, b = bonds[i:i+2]
-        u, v = map(int, mpo.chi[i:i+2])
-        largest = max(largest, a*a*u*u, b*b*v*v,
-                      a*b*d*u*u, a*b*d*u*v, a*b*d*v*v)
-        entries += u*v*d*d
-        grids += u*v
-    workspace = 5*item*largest
-    mpo_bytes = sum(_tensor_bytes(mpo.get_W(i)) for i in range(state.L))
-    base = RUNTIME_ALLOWANCE_BYTES+resident+products.compiler_storage_bytes+2*mpo_bytes
-    peak = max(products.mpo_compile_peak_bytes+resident,
-               base+max(workspace, 64*grids+3*item*entries))
-    estimate = {'estimated_peak_bytes': int((5*peak+3)//4),
-        'runtime_allowance_bytes': RUNTIME_ALLOWANCE_BYTES, 'retained_state_bytes': resident,
-        'compiler_workspace_bytes': products.compiler_storage_bytes,
-        'double_mpo_workspace_bytes': workspace, 'mpo_bytes': mpo_bytes,
-        'scalar_dtype': np.dtype(np.result_type(state.dtype, mpo.dtype)).name,
-        'scope': 'Uncompressed native centered double-MPO contraction, with dense leg-size and packing allowances; no full physical ket.'}
+    bonds = [1]+list(map(int, state.chi))+[1]
+    estimate = _variance_estimate(products, mpo, bonds[1:-1], state_bytes(state), state.dtype)
     start = time.monotonic()
     _emit(observer, 'mps_variance_start', estimated_peak_bytes=estimate['estimated_peak_bytes'])
     try:
@@ -361,7 +381,9 @@ def energy_variance(result, *, memory_bytes, observer=None):
         centered = mpo.plus_identity(-mean.real, 1.)
         require_double_dtype(centered.dtype, 'Centered variance MPO', real=products.dtype.kind == 'f')
         first = complex(centered.expectation_value(state))/norm
+        _emit(observer, 'mps_variance_second_moment_start', elapsed_seconds=time.monotonic()-start)
         second = complex(centered.variance(state, exp_val=0.))/norm
+        _emit(observer, 'mps_variance_second_moment_return', elapsed_seconds=time.monotonic()-start)
         variance = second-first*first
         reduced_bound = _product_norm_bound([(coefficient-np.real(coefficient) if not factors else coefficient,
             factors) for coefficient, factors in products.terms])

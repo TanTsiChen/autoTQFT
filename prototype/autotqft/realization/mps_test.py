@@ -159,6 +159,27 @@ class MPSControls(unittest.TestCase):
                 self.assertTrue(all(npc.norm(a-b) == 0 for a, b in zip(before, result.state._B)))
                 self.assertEqual(result.state.norm, 2.5)
 
+    def test_variance_planning_needs_no_state_contraction(self):
+        from tenpy.networks.mpo import MPO
+        from tenpy.networks.mps import MPS
+        for family, complex_action in [('spin_half', False), ('spinful_fermion', True)]:
+            with self.subTest(family=family):
+                doc = document(family, n=3, complex_action=complex_action)
+                _, vectors = eigh(dense(doc))
+                result = self.variance_state(doc, vectors[:, 0]+.37*vectors[:, -1])
+                with patch.object(MPO, 'variance', side_effect=AssertionError('No planning contraction')), \
+                     patch.object(MPO, 'expectation_value', side_effect=AssertionError('No planning contraction')), \
+                     patch.object(MPS, 'overlap', side_effect=AssertionError('No planning contraction')):
+                    planned = mps.energy_variance_estimate(doc, bonds=list(map(int, result.state.chi)),
+                        resident=mps.state_bytes(result.state), dtype=result.state.dtype, memory_bytes=MEMORY)
+                events = []
+                measured = mps.energy_variance(result, memory_bytes=MEMORY, observer=events.append)
+                self.assertEqual(planned, measured['resource_estimate'])
+                self.assertGreater(measured['variance'], 0.)
+                self.assertEqual([event['phase'] for event in events if event['phase'].startswith('mps_variance')],
+                    ['mps_variance_start', 'mps_variance_second_moment_start',
+                     'mps_variance_second_moment_return', 'mps_variance_return'])
+
     def test_variance_energy_origins_scales_excited_states_and_signed_roundoff(self):
         from tenpy.networks.mpo import MPO
         base = document('spin_half', complex_action=True)

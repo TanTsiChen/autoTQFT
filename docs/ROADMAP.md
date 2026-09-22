@@ -1027,11 +1027,17 @@ separates immutable scientific inputs from mutable pool capacity and removes
 repeated archive reads within the same boundary. Full-chain independently
 [receives the increment](reports/fullchain-mps-coordinate-receiving-2026-09-22.md#pool-binding-and-contributed-twist-follow-through)
 on `d3f4842b`, with 181 passing tests and unchanged original study/job reads.
-Developer work next concerns joint review and publication. Further bond, geometry, coverage and precision
-questions belong to the numerical agent's research decisions. Complete complex
-checkerboard alignment remains an optional retained-data consumer; it needs no
-new solve. Extend tools only for a demonstrated unsupported physical operation
-or correctness/cost defect. Reviewed contributor recipes remain scoped physical
+The supported numerical developer version is
+[independently closed](reports/numerical-ed-mps-developer-closeout-2026-09-22.md),
+including the reviewed native variance route through existing C jobs.
+Numerical completion, full-chain receiving and publication retain their own
+scopes. Further bond, geometry, coverage and precision questions belong to the
+numerical agent's research decisions. Complete complex checkerboard alignment
+remains an optional retained-data consumer; it needs no new solve. A concrete
+future performance question is the observed native double-MPO variance cost;
+investigate the same retained state and Hamiltonian before changing methods.
+Extend tools only for a demonstrated unsupported physical operation or
+correctness/cost defect. Reviewed contributor recipes remain scoped physical
 inputs, not model-specific production defaults.
 
 The earlier delivery's original

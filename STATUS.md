@@ -47,6 +47,20 @@ equals qualified `29d910d2`. Subsequent theory work remains separately owned.
 
 Published main `38cc20a6` also includes PR #61, PR #59 and the independently reviewed PR #58 baseline. PR #59 records the lattice model inventory and completed method-revision allocation. Combined `aa874b4d` independently receives theory cutoff `93f09330`: 264 Python consumer tests, five generated-method/report controls, six matrix double-braiding controls and 73 DSH tests pass. Original scalar/matrix inputs reach actual lattice workers, and the previous research episode reopens unchanged. The initial external test selector's nonexistent-module error is retained separately. [Receiving scope and evidence](docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md). Uncommitted theory work is excluded; theory publication stays separate.
 
+The subsequent supported ED/MPS developer increment is
+[independently closed](docs/reports/numerical-ed-mps-developer-closeout-2026-09-22.md)
+on qualified source `7fa6917d`: all 335 affected tests and G0/G1 pass; five
+original studies reopen 781 files and 35 C jobs without a solve, state loading,
+evidence changes or a current-runtime equality requirement. The increment
+includes the native measurement/diagnostic and binding corrections below, plus
+the reviewed native variance route through existing C measurement jobs.
+Numerical completion does not wait for full-chain receiving or publication.
+Applicable finite TEE/MES/action evidence is supported; accurate universal T,
+global spectral coverage and arbitrary-model phase identification are not
+established by this qualification. The latest published main observed at this
+checkpoint is `38cc20a6`; its separate category/theory delivery is not included
+in this numerical source or its qualification.
+
 The [post-PR #58 lattice research continuation](docs/reports/lattice-method-evolution-2026-09-21.md)
 completes on clean source `ec24a464`: two independent check roles and two
 lattice feedback roles retain a consequential normalized-block improvement to

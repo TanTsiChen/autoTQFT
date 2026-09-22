@@ -632,12 +632,17 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                 manifest, inputs, raw_manifest = read_task(proposal_task)
                 uncomputed = check_category_input(json.loads(inputs["category.json"]), export_category_input(category_root))
                 files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
-                if uncomputed or "category-reopen.json" in files:
-                    files["category-reopen.json"] = ("reference", json_text({
-                        "uncomputed_category_diagnostics": uncomputed}).encode())
+                diagnostic_resource = None
+                if uncomputed:
+                    raw = json_text({"source_task_binding": binding(raw_manifest),
+                        "uncomputed_category_diagnostics": uncomputed}).encode()
+                    diagnostic_resource = reference_name("category-reopen.json", raw, prefix="category-reopen")
+                    files.setdefault(diagnostic_resource, ("reference", raw))
                 prepared = freeze_task(destination, role="lattice_proposer", files=files)
                 route = {"task_created": True, "status": "proposal_input_ready", "category": category,
                          "source_task_binding": binding(raw_manifest), "input_manifest": prepared}
+                if diagnostic_resource:
+                    route["category_diagnostic_resource"] = diagnostic_resource
             else:
                 brief = root / "proposal-brief.md"
                 with brief.open("x", encoding="utf-8") as stream:

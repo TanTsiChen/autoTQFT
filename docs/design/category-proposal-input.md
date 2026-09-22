@@ -223,7 +223,8 @@ current local arithmetic, the complete category can still reopen: the checker
 returns that bound diagnostic as `uncomputed`, without requalifying its recorded
 value. Proposal reopening and comparison handoffs expose
 `uncomputed_category_diagnostics`; a fresh loop task also makes this information
-readable in `category-reopen.json`. This is neither a negative result nor a
+readable as the bound reference named by its route's
+`category_diagnostic_resource`. This is neither a negative result nor a
 construction equivalence or physical symmetry claim. Original
 category/model/source bytes and task bindings remain unchanged.
 

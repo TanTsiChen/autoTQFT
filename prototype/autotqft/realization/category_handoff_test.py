@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.evidence import finite_symmetry
-from autotqft.realization import category_handoff, lattice_task, tqft_interpretation, research_loop
+from autotqft.realization import category_handoff, category_input, lattice_task, tqft_interpretation, research_loop
 
 
 class LedgerShapeTest(unittest.TestCase):
@@ -175,6 +175,37 @@ class CategoryHandoffTest(unittest.TestCase):
             launch=lambda *a: self.fail("A changed target reached a role launch."))
         self.assertEqual((result["status"], result["stage"], result["error_type"]),
                          ("stage_incomplete", "prepare_proposal", "ValueError"))
+
+    def test_prepared_task_reaches_lattice_worker_when_optional_diagnostic_is_unavailable(self):
+        root = self.category_run / "validations/0001"
+        task = self.output("diagnostic-task")
+        lattice_task.prepare_lattice_task(task, category_root=root, brief=self.brief,
+            resources=[("category-reopen.json", "reference", b"Original research resource; preserve it.")])
+        expected = lattice_task.read_task(task)
+        output = self.output("diagnostic-loop")
+
+        def launch(program, prepared, run):
+            _, inputs, _ = lattice_task.read_task(prepared)
+            self.assertTrue(all(inputs[name] == raw for name, raw in expected[1].items()))
+            additions = set(inputs) - set(expected[1])
+            self.assertEqual(len(additions), 1)
+            name, = additions
+            record = json.loads(inputs[name])
+            self.assertEqual(record["source_task_binding"], lattice_task.binding(expected[2]))
+            self.assertEqual(record["uncomputed_category_diagnostics"][0]["status"], "uncomputed")
+            worker = Worker(run, program, lattice_task=prepared)
+            self.assertEqual(json.loads(worker.dispatch("lattice-proposal.read", {
+                "resource": "inputs/" + name})["text"]), record)
+            worker.checkpoint()
+            return 0
+
+        with patch.object(category_input, "braiding_transparency",
+                          side_effect=category_input.ExactProductRequiresNative("local arithmetic unavailable")), \
+                patch.object(subprocess, "Popen", side_effect=AssertionError("native read")):
+            result = research_loop.run_loop(output, sources={"category_root": root}, policy={},
+                max_rounds=0, max_check_rounds=1, initial=True, proposal_task=task, launch=launch)
+        self.assertEqual(result["status"], "candidate_not_submitted", result)
+        self.assertEqual(lattice_task.read_task(task), expected)
 
     def test_category_source_selection_is_explicit_and_preserves_nonresults(self):
         root = self.category_run / "validations/0001"

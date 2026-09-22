@@ -309,6 +309,23 @@ class RepresentationInputTest(unittest.TestCase):
         category_input.check_category_input(historical_view, exported)
         self.assertEqual({p.name: p.read_bytes() for p in root.iterdir()}, original)
 
+    def test_subcategory_proposal_keeps_category_when_optional_metadata_is_invalid(self):
+        from autotqft.dshworker import Worker
+        root, original = self.cases["malformed"]
+        spec = json.loads(original["SPEC.json"])
+        with patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": str(root.parent)}):
+            worker = Worker(self.parent / "subcategory-reader", "stacking")
+            parent, = worker.dispatch("stacking.list_retained", {})["retained"]
+            row, = worker.dispatch("stacking.propose", {"slots": 1, "subcategories": [
+                {"parent_id": parent["result_id"], "simple_labels": [spec["unit"]]}]})["candidates"]
+            self.assertEqual(row["outcome"], "proposed", row)
+            result = worker.dispatch("stacking.validate", {"candidate_record_id": row["candidate_record_id"]})
+            self.assertEqual(result["outcome"], "verifier_positive_identity_terminal", result)
+            child = category_input.export_category_input(worker.run_root / result["retained_root"])
+            self.assertEqual(child["complete_presentation"]["labels"], [spec["unit"]])
+            self.assertNotIn("construction_group_and_modules", [r["role"] for r in child["construction_context"]["structures"]])
+        self.assertEqual({p.name: p.read_bytes() for p in root.iterdir()}, original)
+
 
 class PhysicalCoherenceBoundaryTest(unittest.TestCase):
     def test_unitary_modular_checks_do_not_replace_complete_coherence(self):

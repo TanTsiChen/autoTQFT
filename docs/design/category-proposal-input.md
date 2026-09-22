@@ -345,6 +345,12 @@ shape does not create a typed structure, but the complete category still
 exports and the original construction bytes remain readable in the task.
 This is distinct from missing or corrupted advertised evidence, which is an
 integrity failure and still prevents the handoff.
+Subcategory proposals preserve supplied parent metadata in the parameter and
+construct complete child N/F(/R) independently. A module/basis restriction that
+fails its input checks yields `representation_data_unavailable` in the
+construction record, without a typed child witness. Missing unselected channels
+are still detected; they are never silently promoted to a valid child basis.
+The child category requires ordinary complete verification in either case.
 The existing lattice task and resource reader transport the exact records;
 the [full-chain receiving](../reports/representation-construction-input-receiving-2026-09-15.md)
 records group/module acceptance at `78dc9353` and original public results

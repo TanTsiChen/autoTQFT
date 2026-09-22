@@ -257,6 +257,16 @@ def _statement_with_schema(schema):
 
 
 class MethodDevelopmentAdvertisementTest(unittest.TestCase):
+    def test_incomplete_feedback_does_not_call_explicit_units_unexpected(self):
+        from autotqft.search.programs.method_development import verbs
+        from autotqft.search.deligne_test import _z2
+        spec = _z2()
+        spec["F"] = {"1|x|x|1|x|1": {"rat": [1, 1]}}
+        spec["R"]["1|x|x"] = {"rat": [1, 1]}
+        self.assertEqual(verbs._scalar_diagnostics(spec), {"F": {
+            "missing_count": 1, "missing_examples": ["x|x|x|x|1|1"],
+            "unexpected_count": 0, "unexpected_examples": []}})
+
     def test_execution_grant_is_launch_owned_frozen_and_not_shared_default(self):
         grant = {'backends': ['python', 'julia'], 'seconds': 90,
                  'memory_bytes': 3*1024**3, 'output_bytes': 6*1024**2}

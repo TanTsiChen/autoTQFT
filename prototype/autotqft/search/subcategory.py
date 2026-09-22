@@ -236,9 +236,9 @@ class _Subcategory:
             "scientific_verdict": "NONE",
         }
         if representation_data is not None:
-            # Keep the full input witness; missing unselected channels must fail.
-            # The supplied splitting metadata still has its scalar-only contract.
-            _representation_subset(parent, labels, representation_data)
+            # Retain the whole optional witness as proposal data. Its narrower
+            # restriction checks belong to construction enrichment, not the
+            # independent complete N/F(/R) parameter's admissibility.
             body["parent"]["representation_data"] = CI.copy_exact(representation_data)
         return self._document("parameter", body)
 
@@ -314,7 +314,12 @@ class _Subcategory:
         }
         data = parameter["body"]["parent"].get("representation_data")
         if data is not None:
-            body["representation_data"] = _representation_subset(parent, selected, data)
+            try:
+                body["representation_data"] = _representation_subset(parent, selected, data)
+            except ValueError as exc:
+                body["representation_data_unavailable"] = {
+                    "reason": str(exc),
+                    "scope": "Supplied parent metadata cannot support a restricted module/basis view. Original data remains in the parameter; complete child N/F(/R) still requires its own verification."}
         return self._document("construction", body)
 
 

@@ -457,7 +457,8 @@ class StackedScalarTest(unittest.TestCase):
             self.assertEqual(len(expected["channels"]), len(body["spec"]["N"]))
             self.assertIn("not identified", child["scope"])
         selected = ["A", "B", "C"]
-        # An omitted unselected channel cannot be hidden by child selection.
+        # An omitted unselected channel cannot become a valid child witness.
+        # It must not prevent the independent complete category construction.
         for mutation in ("missing_channel", "duplicate_channel", "missing_module", "wrong_gram", "wrong_injection"):
             broken = copy.deepcopy(data)
             if mutation == "missing_channel":
@@ -470,8 +471,13 @@ class StackedScalarTest(unittest.TestCase):
                 broken["fusion_basis"]["object_gram_matrices"]["H"] = []
             else:
                 broken["fusion_basis"]["channels"][-1]["injection"] = []
-            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
-                SUBCATEGORY.SCALAR.build_parameter("parent", parent, selected, representation_data=broken)
+            with self.subTest(mutation=mutation):
+                parameter = SUBCATEGORY.SCALAR.build_parameter("parent", parent, selected, representation_data=broken)
+                self.assertEqual(parameter["body"]["parent"]["representation_data"], broken)
+                body = SUBCATEGORY.SCALAR.construct(parameter)["body"]
+                self.assertEqual(body["spec"], SUBCATEGORY.restrict_spec(parent, selected))
+                self.assertNotIn("representation_data", body)
+                self.assertIn("representation_data_unavailable", body)
         old = SUBCATEGORY.SCALAR.build_parameter("parent", parent, selected)
         self.assertNotIn("representation_data", SUBCATEGORY.SCALAR.construct(old)["body"])
         module_only = copy.deepcopy(data)

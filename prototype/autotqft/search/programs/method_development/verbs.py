@@ -751,14 +751,14 @@ def _output_bounds(spec, statement, splitting_basis=None):
 
 
 def _scalar_diagnostics(spec):
-    """Missing/extra examples on a rejected bounded scalar output only."""
+    """Missing/extra nonunit examples on a rejected bounded scalar output only."""
     try:
         universe = SPEC.coordinate_universe(spec)
     except SPEC.CompleteScalarSpecRejected:
         return None
     diagnostics = {}
-    for name in ("F", "R"):
-        given = set(spec[name]) if isinstance(spec.get(name), dict) else set()
+    for name, arity in (("F", 3), ("R", 2)):
+        given = {key for key in spec[name] if spec["unit"] not in key.split("|")[:arity]}
         missing = sorted(set(universe[name]) - given)
         extra = sorted(given - set(universe[name]))
         if missing or extra:

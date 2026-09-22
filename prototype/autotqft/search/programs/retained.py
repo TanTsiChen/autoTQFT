@@ -74,9 +74,7 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
                 if include_representation:
                     construction = inspected["construction_artifacts"]
                     if construction["availability"] == "retained_v3":
-                        raw = BRIDGE.read_retained_artifact(
-                            directory, construction["references"]["construction"])
-                        representation = json.loads(raw)["body"].get("representation_data")
+                        representation = inspected["construction_data"]["construction"]["body"].get("representation_data")
             if result_ids is not None and result.get(identifier_key) not in result_ids:
                 continue
         except (OSError, ValueError) as exc:

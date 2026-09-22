@@ -464,14 +464,24 @@ SUMMARY = {"type": "object", "additionalProperties": False,
                               "required": list(ASSESSMENT_AXES),
                               "properties": {key: {"type": "string", "enum": values}
                                              for key, values in ASSESSMENT_AXES.items()}}},
-           "description": "Candidate-level interpretation of all scoped comparisons, including missing evidence. "
+           "description": "Candidate-level interpretation of the stated physical hypothesis at its declared scope. "
+                          "Direction is not a vote over comparison rows: numerical quality or applicability failures "
+                          "can weaken or remove support without supplying contrary physical evidence. "
+                          "A physical tension needs an applicable prediction and discrepancy accounting for "
+                          "numerical uncertainty and finite-size limitations. "
                           "Describe evidence strength with its basis; no acceptance score or calibrated probability is implied."}
+
+CITATION_KINDS = {
+    "target_resources": ("category", "physical_interpretation", "reference", "numerical_evidence", "blind_feedback"),
+    "evidence_resources": ("blind_feedback", "numerical_evidence", "reference", "quantity_comparison"),
+}
 
 CLAIM = {"type": "object", "additionalProperties": False,
          "required": ["claim", "assumptions", "relation", "reasoning", "limitations", "target_resources", "evidence_resources"],
          "properties": {"claim": TEXT, "assumptions": TEXT, "reasoning": TEXT, "limitations": TEXT,
                         "relation": {"type": "string", "enum": RELATIONS},
-                        "target_resources": REFS, "evidence_resources": REFS}}
+                        **{field: {**REFS, "description": "Available resource IDs with kinds: " + ", ".join(kinds) + "."}
+                           for field, kinds in CITATION_KINDS.items()}}}
 
 
 ALTERNATIVE = {"type": "object", "additionalProperties": False,
@@ -506,8 +516,8 @@ def assessment_facts(params, session):
     """Require recorded objects behind strong labels, without grading physics."""
     axes, rows = params["summary"]["assessment"], params["comparisons"]
     actual = {ref['resource'] for ref in analysis_resources(session)}
-    prepared = session.index['numerical_resources'].get('inputs/research.json')
-    current_research = 'inputs/'+prepared['name'] if prepared else None
+    supplied = {'inputs/'+ref['name'] for original, ref in session.index['numerical_resources'].items()
+                if original.startswith(('inputs/', 'history/'))}
 
     def registered(keys):
         if len(set(keys)) != len(keys) or not set(keys) <= actual:
@@ -526,10 +536,10 @@ def assessment_facts(params, session):
             raise ValueError('A new or compatible alternative needs its own scoped assessment.')
         if 'summary' in alternative and 'origin' not in alternative:
             raise ValueError('An alternative assessment must state its declared origin.')
-        # The current research packet is an input, even though the closed
-        # catalogue transports it with the other numerical resources.
-        if kind != 'reference' and key != current_research and alternative.get('origin') == 'supplied_before_study':
-            raise ValueError('A numerical analysis is not a hypothesis supplied before the study.')
+        # Current inputs include retained history. Their earlier data dependence
+        # does not make them outputs of this study or establish independence.
+        if kind != 'reference' and key not in supplied and alternative.get('origin') == 'supplied_before_study':
+            raise ValueError('A current numerical output is not a hypothesis supplied before the study.')
         seen.add(identity)
         indices = alternative["comparison_indices"]
         if any(i >= len(rows) or key not in rows[i]["target_resources"] for i in indices):
@@ -547,7 +557,9 @@ def assessment_facts(params, session):
             'registered_analyses': registered_alternative,
             "hypothesis_resource": {"resource": key, **binding(session.resources[key])}})
     alternative_indices = {i for item in tested for i in item['comparison_indices']}
-    target_indices = [i for i in range(len(rows)) if i not in alternative_indices]
+    target_indices = [i for i, row in enumerate(rows) if i not in alternative_indices or
+                      any(session.kinds.get(key) in {'category', 'physical_interpretation'}
+                          for key in row['target_resources'])]
     if not target_indices:
         raise ValueError('The original target requires its own comparison rows.')
     check_summary(params['summary'], [rows[i] for i in target_indices], selected)
@@ -599,8 +611,7 @@ def assess(params, session):
     facts = assessment_facts(params, session)
     comparisons = deepcopy(params["comparisons"])
     for ordinal, row in enumerate(comparisons):
-        for field, kinds in (("target_resources", {"category", "physical_interpretation", "reference", "numerical_evidence", "blind_feedback"}),
-                             ("evidence_resources", {"blind_feedback", "numerical_evidence", "reference", "quantity_comparison"})):
+        for field, kinds in CITATION_KINDS.items():
             refs = []
             for key in row[field]:
                 if key not in session.resources or session.kinds.get(key) not in kinds:

@@ -108,6 +108,12 @@ direction/discrimination/robustness/data-adequacy axes, evidence strength with
 its basis, reasoning and limitations. These are the
 [existing numerical assessment axes](../CORE_MODEL.md#22-outcome-schemes), not
 a new acceptance grade. Alternatives and missing evidence remain explicit.
+Direction concerns the stated physical hypothesis at its declared scope.
+Measurement quality or applicability failures can weaken or remove support;
+they do not alone supply contrary physical evidence. Keep those limitations in
+evidence strength, robustness and data adequacy. A directional tension needs an
+applicable physical prediction and a discrepancy assessed with numerical and
+finite-size uncertainties; it is not a vote over diagnostic comparison rows.
 The writer validates structure and citations; scientific adequacy still needs
 claim-specific review. No pass count, agreement vote or model confidence is
 converted into a phase verdict or DB admission. Older frozen assessments lacking
@@ -707,10 +713,14 @@ The assessment binds the original analysis, every numerical attempt and all
 derived comparisons. Strong labels need actual analysis and tested-hypothesis
 references; these presence checks do not establish scientific sufficiency.
 Equal measured coarse predictions cannot alone distinguish categories. The
-agent cannot change upstream data, schedule a numerical run or admit a phase.
+same comparison row may support both the supplied category/physical
+interpretation and an explicitly cited alternative; alternative selection must
+not remove that row from the original target's evidence. The agent cannot change
+upstream data, schedule a numerical run or admit a phase.
 An alternative's `supplied_before_study` origin refers to the current numerical
-study. Its prepared research packet can contain a hypothesis derived from older
-data; preserve that dependence in scope and retain the older analysis. Input
+study. Both its prepared research packet and its bound history can contain
+hypotheses derived from older data; preserve that dependence in scope and retain
+the older analysis. Current-study outputs cannot precede that same study. Input
 timing does not make reused evidence independent or prospectively registered.
 
 The feedback preparer copies the same observations unchanged, adds the separate

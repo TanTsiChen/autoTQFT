@@ -18,7 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-Published main `84d22b4a` includes PR #54, PR #57 and PR #58. PR #57 receives
+The numerical publication base is main `36026ddf`, including PR #54, PR #57,
+PR #58 and PR #59. PR #57 receives
 the numerical partial-study test migration; PR #58 publishes retained ED/MPS
 measurement execution and the reviewed reuse, collection and recovery fixes.
 Full-chain development continues from this shared baseline. The newer theory
@@ -38,8 +39,8 @@ observed method revision does not establish a new model, a general learning
 advantage or a qualified verifier. Broader construction transfer and a fresh
 scientific numerical E2E remain open.
 
-The numerical retained-measurement P1 delivery is received at `ab5478de` on
-that published baseline; `cbb8d088` clarifies its public request/read interface.
+The numerical retained-measurement P1 delivery was received at `ab5478de` on
+main `909131bb`; `cbb8d088` clarifies its public request/read interface.
 Selected expensive ED/MPS measurements use existing C jobs while preserving
 original state identity. All 382 integration controls and 20 DSH composition
 controls pass. Two actual Hu fermion roles correctly separate state precision,
@@ -85,6 +86,20 @@ review of the final head `1b646f3e` reports 307 focused tests passing. Full-chai
 also reruns nine affected fault/recovery controls before merging; all pass.
 The merge tree equals that reviewed head, and the three review findings are
 closed. Subsequent work follows the continuing lattice construction allocation.
+
+The [finite modular consumer qualification](docs/reports/numerical-finite-modular-consumer-2026-09-21.md)
+reuses original checkerboard 4x5 and honeycomb boson 4x4 ED evidence through
+actual numerical analysis, target comparison and proposer feedback. The final
+implementation `13df976d` separates quality limitations from contrary physical
+evidence, correctly accepts historical hypotheses supplied before the current
+study, and retains observations shared by the original target and alternatives.
+Both corrected feedback paths retain useful finite modular signatures and
+unresolved coverage, geometry and labeling. They choose further discriminating
+research without a phase verdict or new ED solve. All 74 affected handoff
+controls, 24 topological-observable controls, actual-call replays and G0/G1 pass.
+All nine completed role outputs reopen after staging cleanup. The non-self-dual
+cyclic-four physical-interpretation gap remains separate from ED. This increment
+is locally qualified; its publication and independent receiving remain pending.
 
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their

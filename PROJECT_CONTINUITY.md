@@ -144,6 +144,27 @@ replayable states can still inform a question but does not establish a newly
 verified computation. Benchmark expectations remain evaluator-side for blind
 research roles and do not prescribe constructions to the lattice proposer.
 
+Promote contributed experience to a general capability only after qualification.
+First reproduce the selected physical operation with its actual assumptions
+and conventions, using retained evidence where suitable. Compare with an
+independent reference, such as complete small ED or a previously qualified
+composition. Then vary the assumptions relevant to the proposed scope: local
+space, charge/parity, geometry, candidate count, phases, or state precision.
+Include cases where the method should fail or leave the interpretation
+unresolved. Static checks alone do not qualify a numerical method. Select
+representative tests for those claims; no all-model/all-size Cartesian campaign
+or repeated external-package benchmark is required.
+
+Generalize the supported operation through the existing owner after these
+experiments. Keep model-specific physical actions, target values, state counts
+and parameter schedules outside shared defaults. Approximation requires its
+own observable-error and complete-operation cost evidence. A reviewed idea,
+one reproduced model and a qualified general capability are different stages.
+The numerical agent should use tested experience conditionally and recognize
+when its assumptions fail; more prompt instructions do not demonstrate that
+ability. Record transfer and judgment results in the existing experiment
+reports rather than adding an adoption framework.
+
 Selecting a benchmark model does not make every published lattice size a
 release requirement. Choose affordable representative instances for the
 implementation, physical-observable and interpretation claims being qualified;

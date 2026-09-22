@@ -34,6 +34,12 @@ in 59.138 s, compared with its original 3,212.448 s measurement; the signed
 diagnostic and state identity are unchanged. Centering and second-moment
 timings are separately visible, without a new algorithm or resource limit.
 Numerical completion does not wait for full-chain receiving or publication.
+The subsequent [contributor-experience transfer](docs/reports/numerical-contributor-action-comparison-2026-09-22.md)
+is in progress. The existing comparison tool now compares complete complex
+actions using retained physical overlaps and original MES coordinates. Six
+focused controls and original checkerboard/honeycomb public comparisons pass;
+the latter retain different empirical precision outcomes. Cumulative receiving
+and actual-role judgment qualification remain pending for this increment.
 Applicable finite TEE/MES/action evidence is supported; accurate universal T,
 global spectral coverage and arbitrary-model phase identification are not
 established by this qualification. The latest published main observed at this

@@ -1042,6 +1042,32 @@ completion prerequisite. Extend tools only for a demonstrated unsupported physic
 operation or correctness/cost defect. Reviewed contributor recipes remain
 scoped physical inputs, not model-specific production defaults.
 
+The next contributor-experience work follows review, actual reproduction,
+transfer tests and only then generalization. The supported developer version
+above remains closed; this extension is not already qualified by that closure.
+
+1. Use the retained Hu/Xiao method review and original results to select a
+   concrete missing operation or agent decision. Start with the unresolved
+   candidate/MES/action interpretation handoff, including complex phase/label
+   comparison. Separate correct same-state contraction from state precision,
+   spectral coverage and physical applicability before proposing a change.
+2. Reuse complete small ED, original Hu states and already qualified controls
+   for matched positive and adverse transfer tests. Vary the assumptions of the
+   proposed capability, rather than merely increasing size. Exercise actual
+   measurements and, for a claimed agent capability, consequential choices on
+   changed inputs without a supplied expected answer. Existing seven-space,
+   graded-permutation and q=2,3,4 algebra controls retain their scopes; they do
+   not establish a microscopic modular operation for another model.
+3. Promote only the tested invariant operation into the existing tools and
+   make the scoped experience usable by the numerical agent. A production
+   change needs demonstrated scientific, correctness, generality or cost value.
+   Xiao's replica-SWAP contraction and controlled analysis compression remain
+   reviewed candidates, not adopted or qualified capabilities. Assess them
+   against the existing native measurement on the same states when there is
+   a concrete benefit to test, including observable error and whole-operation
+   time/memory. No model-specific default, mandatory new solver or retrieval
+   framework follows from contributor reuse.
+
 The earlier delivery's original
 [capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and
 [current-main receiving](reports/numerical-p1-main-receiving-2026-09-20.md)

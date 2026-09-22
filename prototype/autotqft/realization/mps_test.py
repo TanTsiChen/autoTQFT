@@ -1118,6 +1118,74 @@ class MPSPublicControls(unittest.TestCase):
     def call(self, verb, **params):
         return self.worker.dispatch('numerical-study.'+verb, params)
 
+    def test_saved_mes_action_comparison_uses_physical_overlap_and_reopens_text_history(self):
+        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.realization import numerical_program as numerical, topological_observables as topo
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        self.source.write_bytes(numerical.encoded(document('spin_half', shape=[2, 2], complex_action=True)))
+        numerical.prepare_task(self.source, self.root/'action-input', self.policy)
+        self.worker = Worker(self.root/'action-run', 'numerical-study', numerical_task=self.root/'action-input')
+        session = self.worker.numerical_session
+        exact = self.call('create_experiment', method='dense')['experiment_id']
+        self.assertEqual(self.call('run', experiment_id=exact)['status'], 'computed')
+        candidates = []
+        for seed in (7, 11):
+            p = self.call('create_experiment', method='dmrg', mps_options=OPTIONS, seed=seed)['experiment_id']
+            self.assertEqual(self.call('run', experiment_id=p)['status'], 'computed')
+            candidates.append(p)
+        action = [{'factor_indices': [0], 'matrix': observables.matrix_record(np.diag([1., -1.]))}]
+        actions = []
+        for p in [exact]+candidates:
+            selection = {'experiment_id': p, 'qs': [1]} if p == exact else {'candidate_experiment_ids': [p]}
+            mes = self.call('measure', kind='mes', **selection, regions=[[0, 1]], boundary_cycle=[1, 0],
+                mes_options={'starts': 2, 'seed': 12}, reason='A finite one-ray representation control.')
+            measured = self.call('measure', kind='mapping_class',
+                mes_bases=[{'measurement': mes['resource'], 'basis_index': 0, 'column_order': [0]}],
+                **({'generator_product': 'U*S^-1'} if p != exact else {}),
+                action=action, mapping_class='Local unitary control', cycle_action=[[1, 0], [0, 1]],
+                framing='Literal ket action; no modular interpretation.', reason='Retain the finite projection and its leakage.')
+            self.assertEqual(measured['status'], 'computed')
+            actions.append(measured['resource'])
+        overlaps = [self.call('measure', kind='ed_overlap', experiment_id=p, other_experiment_id=exact,
+            qs=[1, 4], reason='Independent retained physical-state correspondence.')['resource'] for p in candidates]
+        native_overlap = self.call('measure', kind='mps_comparison', experiment_id=candidates[0],
+            other_experiment_id=candidates[1], energy_tolerance=1e-9, observable_tolerance=1e-8,
+            reason='Physical overlap of independently started MPS.')['resource']
+        options = dict(quantity='action_matrix', comparison='refinement', tolerance=1e-8,
+            correspondence='Same physical action and cut in independently computed finite states.',
+            reason='Compare full complex values without assigning a topological label.')
+        samples = [{'measurement': a} for a in actions[:2]]
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No MPS load')), \
+             patch.object(mps, 'solve', side_effect=AssertionError('No solve')):
+            with self.assertRaisesRegex(WorkerRefused, 'every pair'):
+                self.call('compare_measurements', samples=samples, **options)
+            with self.assertRaisesRegex(WorkerRefused, 'every pair'):
+                self.call('compare_measurements', samples=samples, overlaps=overlaps[1:], **options)
+            compared = self.call('compare_measurements', samples=samples, overlaps=overlaps[:1], **options)
+            result = json.loads(session.resources[compared['resource']])['result']
+            self.assertTrue(result['within_tolerance'])
+            self.assertGreater(result['source_diagnostics'][0]['leakage_frobenius'], 0.1)
+            self.call('compare_measurements', samples=[{'measurement': a} for a in actions[1:]],
+                overlaps=[native_overlap], **options)
+            self.call('analyze', observations='Finite same-action comparison agrees while source leakage remains.',
+                limitations='No modular or ground-manifold inference.', next_questions='Retain physical applicability.')
+            self.worker.checkpoint()
+            with patch.object(topo, 'compare_action_frames', side_effect=AssertionError('No repeated comparison')):
+                completed = reopen_numerical(self.worker.run_root, session.document)
+        numerical.prepare_task(self.source, self.root/'action-history-input', self.policy,
+            history=blind_history(completed, session.document))
+        self.worker = Worker(self.root/'action-history-run', 'numerical-study', numerical_task=self.root/'action-history-input')
+        later = self.worker.numerical_session
+        with patch.object(mps, 'load_result', side_effect=AssertionError('Text-only history needs no states')):
+            again = self.call('compare_measurements', samples=[{'measurement': 'history/s0001/'+a} for a in actions[:2]],
+                overlaps=['history/s0001/'+overlaps[0]], **options)
+            repeated = json.loads(later.resources[again['resource']])['result']
+            self.assertEqual(repeated, result)
+            self.call('analyze', observations='Original saved action comparison remains readable.',
+                limitations='Historical precision unchanged.', next_questions='No repeated numerical solve.')
+            self.worker.checkpoint()
+            reopen_numerical(self.worker.run_root, later.document)
+
     def test_ed_overlap_uses_retained_sector_coordinates_and_preserves_history(self):
         from tenpy.networks.mps import MPS
         from autotqft.dshworker import Worker

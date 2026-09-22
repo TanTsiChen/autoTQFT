@@ -545,6 +545,72 @@ def mapping_class_overlaps(source_gram, changed_gram, value, *, tolerance=1e-6):
         'scope': 'finite physical overlap and floating leakage upper estimate; ground-space coverage, cycle/framing interpretation and physical state precision remain separate obligations'}
 
 
+def compare_action_frames(reference, candidate, reference_gram, candidate_gram, overlap, *, tolerance=None):
+    """Compare one physical action using measured ray overlaps for alignment.
+
+    Only a column permutation and individual phases are allowed. The action
+    matrices never determine the correspondence; nonorthogonal rays are not
+    whitened, mixed, normalized or fitted to an expected modular matrix.
+    """
+    a, b, ga, gb, cross = [double_array(v, 'Retained frame matrix')
+                          for v in (reference, candidate, reference_gram, candidate_gram, overlap)]
+    if (a.ndim != 2 or not len(a) or a.shape[0] != a.shape[1] or
+            any(v.shape != a.shape or not np.all(np.isfinite(v)) for v in (a, b, ga, gb, cross)) or
+            tolerance is not None and (not math.isfinite(tolerance) or tolerance <= 0)):
+        raise ValueError('Compare finite equal-size action, Gram and physical-overlap matrices.')
+    q = len(a)
+    scale = max(1., float(linalg.norm(ga, 2)), float(linalg.norm(gb, 2)))
+    floor = 256*np.finfo(np.float64).eps*q*scale
+    if max(linalg.norm(g-g.conj().T, 'fro') for g in (ga, gb)) > floor:
+        raise ValueError('Retained frame Gram matrices must be Hermitian.')
+    norms_a, norms_b = np.diag(ga).real, np.diag(gb).real
+    if min(np.min(norms_a), np.min(norms_b)) <= 0:
+        raise ValueError('Frame comparison requires nonzero physical rays.')
+    joint = np.block([[ga, cross], [cross.conj().T, gb]])
+    if linalg.eigvalsh(joint)[0] < -floor:
+        raise ValueError('The supplied cross overlaps are inconsistent with the physical Gram matrices.')
+    scores = np.abs(cross)/np.sqrt(norms_a[:, None]*norms_b[None, :])
+    rows, order = optimize.linear_sum_assignment(-scores)
+    best = float(scores[rows, order].sum())
+    alternatives = []
+    if q > 1:
+        for i, j in zip(rows, order):
+            cost = -scores.copy()
+            cost[i, j] = np.inf
+            ri, ci = optimize.linear_sum_assignment(cost)
+            alternatives.append(float(scores[ri, ci].sum()))
+    margin = best-max(alternatives) if alternatives else None
+    selected = cross[rows, order]
+    phase_resolved = bool(np.all(np.abs(selected) > floor))
+    tied = bool(margin is not None and margin <= 256*np.finfo(np.float64).eps*q)
+    answer = {'status': ('ambiguous_ray_matching' if tied else 'aligned') if phase_resolved else 'unresolved_ray_phases',
+        'candidate_column_order': order.tolist(), 'overlap_matrix': obs.matrix_record(cross),
+        'matched_overlap_magnitudes': scores[rows, order].tolist(),
+        'assignment_score': best, 'alternative_assignment_margin': margin,
+        'assignment_tied_at_roundoff': tied,
+        'reference_gram_matrix': obs.matrix_record(ga), 'candidate_gram_matrix': obs.matrix_record(gb),
+        'reference_matrix': obs.matrix_record(a), 'candidate_matrix': obs.matrix_record(b),
+        'tolerance': tolerance, 'within_tolerance': None,
+        'scope': 'Finite same-operation comparison in rays matched by physical overlaps. Permutation and ray phases only; no anyon identification, ground-space coverage, state-accuracy certificate or modular-matrix fitting. A separated assignment score is not a physical ambiguity bound.'}
+    if not phase_resolved:
+        return answer
+    phases = selected.conj()/np.abs(selected)
+    aligned = phases.conj()[:, None]*b[np.ix_(order, order)]*phases[None, :]
+    aligned_gram = phases.conj()[:, None]*gb[np.ix_(order, order)]*phases[None, :]
+    difference = aligned-a
+    squared = norms_a+norms_b[order]-2*np.abs(selected)
+    maximum = float(np.max(np.abs(difference)))
+    answer.update(candidate_ray_phases=obs.matrix_record(phases[:, None]),
+        aligned_matrix=obs.matrix_record(aligned), aligned_gram_matrix=obs.matrix_record(aligned_gram),
+        difference=obs.matrix_record(difference), max_entry_error=maximum,
+        frobenius_error=float(linalg.norm(difference, 'fro')),
+        gram_difference_frobenius=float(linalg.norm(aligned_gram-ga, 'fro')),
+        ray_distance_squared=squared.tolist(), ray_distance_squared_roundoff_allowance=floor,
+        ray_distance_estimates=np.sqrt(np.maximum(0., squared)).tolist(),
+        within_tolerance=maximum <= tolerance if tolerance is not None else None)
+    return answer
+
+
 def modular_generator_candidates(projection, *, word, tolerance=1e-7):
     """Decompose a declared U S^-1 action in one physical MES basis.
 

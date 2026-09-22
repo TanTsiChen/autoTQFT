@@ -2745,6 +2745,8 @@ def _measurement_columns(measured, sources, *, resource=''):
 
 def _entropy_sample(sample, quantity, known, read, *, recorded=None):
     """Select an original scalar and its physical context without loading a state."""
+    if 'state_index' not in sample:
+        raise ValueError('Select the original state index for an entropy comparison.')
     historical_view = recorded is not None and 'state_sources' not in recorded
     ref = known.get(sample['measurement'])
     if ref is None or not re.fullmatch(r'(history/s[0-9]{4}/)?measurements/m[0-9]+\.json', ref['resource']):
@@ -2908,17 +2910,135 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
     return point, document, refs, identity
 
 
+def _action_comparison_evidence(params, known, read):
+    """Resolve saved MES actions and actual cross-frame overlap measurements."""
+    from autotqft.realization import observables as obs
+    if (params['comparison'] != 'refinement' or len(params['samples']) != 2 or
+            any(set(s) != {'measurement'} for s in params['samples']) or 'sector_sequence' in params):
+        raise ValueError('Compare two saved MES actions at the same physical instance.')
+    frames, sources, documents = [], [], []
+    def selected(resource):
+        ref = known.get(resource)
+        if ref is None or not re.fullmatch(r'(history/s[0-9]{4}/)?measurements/m[0-9]+\.json', resource):
+            raise ValueError('Select an original retained measurement.')
+        value = read(ref)
+        if value['status'] != 'computed':
+            raise ValueError('An action comparison requires computed measurements.')
+        if ref not in sources:
+            sources.append(ref)
+        return ref, value
+    def column_key(run, column):
+        return run['resource'], run['sha256'], run['byte_count'], column
+    for sample in params['samples']:
+        ref, value = selected(sample['measurement'])
+        request = value['request']
+        if request['kind'] != 'mapping_class' or len(request.get('mes_bases', [])) != 1:
+            raise ValueError('Select physical-action measurements in one retained MES basis each.')
+        selection = deepcopy(request['mes_bases'][0])
+        selection['measurement'] = experiment_reference(ref['resource'], {'resource': selection['measurement']})['resource']
+        coefficients, cycles, mes_refs, _, metrics = _retained_mes_bases([selection], known, read)
+        if [experiment_reference(ref['resource'], v) for v in value.get('source_measurements', [])] != mes_refs:
+            raise ValueError('The action lost its original MES measurement binding.')
+        mes = read(mes_refs[0])
+        bound = measurement_sources(mes, known, read, resource=mes_refs[0]['resource'])
+        columns = _measurement_columns(mes, bound, resource=mes_refs[0]['resource'])
+        action_sources = measurement_sources(value, known, read, resource=ref['resource'])
+        if [b['source_run'] for b in action_sources] != [b['source_run'] for b in bound]:
+            raise ValueError('The action and MES lost their common original state coordinates.')
+        documents.append(bound[0]['document'])
+        frames.append({'measurement': ref, 'value': value,
+            'projection': value['result'].get('projection', value['result']), 'coefficients': coefficients[0],
+            'columns': columns, 'keys': [column_key(*v) for v in columns],
+            'metric': metrics[0], 'cycle': cycles[0], 'region': mes['result']['factor_indices'],
+            'mes_basis': {**selection, 'measurement': mes_refs[0]}})
+    if (documents[0] != documents[1] or frames[0]['cycle'] != frames[1]['cycle'] or
+            frames[0]['region'] != frames[1]['region'] or any(
+            frames[0]['value']['request'].get(k) != frames[1]['value']['request'].get(k)
+            for k in ('action', 'cycle_action')) or
+            frames[0]['projection'].get('action_convention') != frames[1]['projection'].get('action_convention')):
+        raise ValueError('Hold the physical Hamiltonian, geometry, MES cut and ket action fixed.')
+    entries = {}
+    def insert(a, b, z):
+        if (a, b) in entries and abs(entries[a, b]-z) > 1e-10*max(1., abs(z)):
+            raise ValueError('Retained physical overlap measurements disagree.')
+        entries[a, b], entries[b, a] = z, np.conjugate(z)
+    for frame in frames:
+        if frame['metric'] is not None:
+            gram = obs.matrix_from_record(frame['metric'])
+            if gram.shape != (len(frame['keys']),)*2:
+                raise ValueError('The candidate Gram matrix changed its original coordinates.')
+            for i, a in enumerate(frame['keys']):
+                for j, b in enumerate(frame['keys']):
+                    insert(a, b, gram[i, j])
+    for resource in params.get('overlaps', []):
+        ref, measured = selected(resource)
+        bound = measurement_sources(measured, known, read, resource=ref['resource'])
+        if bound[0]['document'] != documents[0]:
+            raise ValueError('Overlap measurements must use the same physical Hamiltonian.')
+        kind = measured['request']['kind']
+        if kind == 'ed_overlap':
+            original = experiment_reference(ref['resource'], measured['reference_ed']['source_run'])
+            reference = measurement_sources({'source_run': original}, known, read)
+            if reference[0]['document'] != documents[0] or len(bound) != 1:
+                raise ValueError('ED/MPS overlaps changed their original physical sources.')
+            row = max(measured['result']['prefixes'], key=lambda p: p['q'])
+            cross = obs.matrix_from_record(row['overlaps'])
+            if cross.shape != (row['q'], 1):
+                raise ValueError('ED/MPS overlaps changed their recorded prefix.')
+            for i, z in enumerate(cross[:, 0], 1):
+                insert(column_key(original, i), column_key(bound[0]['source_run'], 1), z)
+        elif kind == 'mps_comparison':
+            for pair in measured['result']['pairs']:
+                i, j = pair['indices']
+                z = pair['normalized_overlap']
+                insert(column_key(bound[i]['source_run'], 1), column_key(bound[j]['source_run'], 1),
+                       complex(z['real'], z['imaginary']))
+        else:
+            raise ValueError('Use retained ED/MPS or MPS/MPS physical overlap measurements.')
+    context = {'frames': [{'measurement': f['measurement'], 'mes_basis': f['mes_basis'],
+        'columns': [{'source_run': run, 'column': column} for run, column in f['columns']]}
+        for f in frames], 'overlaps': [known[r] for r in params.get('overlaps', [])],
+        'scope': 'Original physical-state coordinates and MES selections; no inferred anyon labels.'}
+    return frames, entries, context, sources
+
+
+def _compare_actions(params, session, known, read):
+    from autotqft.realization import observables as obs, topological_observables as topo
+    frames, entries, context, sources = _action_comparison_evidence(params, known, read)
+    left, right = frames
+    if any((a, b) not in entries for a in left['keys'] for b in right['keys']):
+        raise ValueError('Supply measured overlaps for every pair of original frame columns; missing overlaps are not zero.')
+    cross = np.asarray([[entries[a, b] for b in right['keys']] for a in left['keys']], dtype=np.complex128)
+    overlap = left['coefficients'].conj().T @ cross @ right['coefficients']
+    values = [f['projection'] for f in frames]
+    if any(not {'matrix', 'source_gram_matrix'} <= set(v) for v in values):
+        raise ValueError('The original actions must retain their complex matrices and physical Gram metrics.')
+    result = topo.compare_action_frames(*(obs.matrix_from_record(v[k]) for k in ('matrix', 'source_gram_matrix')
+        for v in values), overlap, tolerance=params.get('tolerance'))
+    result.update(quantity='action_matrix', source_diagnostics=[{k: v[k] for k in (
+        'status', 'leakage_frobenius', 'leakage_central_estimate', 'leakage_squared_roundoff_allowance',
+        'unitarity_error', 'normalization_error', 'gram_condition_number', 'tolerance', 'scope') if k in v}
+        for v in values], source_interpretation_statuses=[f['value']['result']['status'] for f in frames],
+        correspondence=params['correspondence'])
+    output = {'request': deepcopy(params), 'sources': sources, 'source_context': context,
+              'result': result, 'input_bindings': deepcopy(session.ledger['input_bindings'])}
+    ref = session.store('size-analyses/f%04d.json' % (len(session.ledger.get('size_analyses', []))+1), encoded(output))
+    session.ledger.setdefault('size_analyses', []).append(ref)
+    return {**ref, 'status': result['status'], 'within_tolerance': result['within_tolerance']}
+
+
 @verb({'samples': {'type': 'array', 'minItems': 2, 'uniqueItems': True, 'items': {
-           'type': 'object', 'additionalProperties': False, 'required': ['measurement', 'state_index'],
+           'type': 'object', 'additionalProperties': False, 'required': ['measurement'],
            'properties': {'measurement': TEXT, 'state_index': POSITIVE_INT,
                           'region_index': {'type': 'integer', 'minimum': 0}}}},
-       'quantity': {'type': 'string', 'enum': ['entropy_nats', 'gamma_estimate_nats']},
+       'quantity': {'type': 'string', 'enum': ['entropy_nats', 'gamma_estimate_nats', 'action_matrix']},
+       'overlaps': {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
        'comparison': {'type': 'string', 'enum': ['refinement', 'region', 'size']},
        'correspondence': TEXT, 'sector_sequence': TEXT,
        'tolerance': {'type': 'number', 'exclusiveMinimum': 0}, 'reason': TEXT},
       ('samples', 'quantity', 'comparison', 'correspondence', 'reason'))
 def compare_measurements(params, session):
-    """Compare retained EE/TEE values, not spectra or thermodynamic invariants.
+    """Compare retained EE/TEE or physical-action measurements.
 
     Refinement holds model, sector and regions fixed. A region contrast holds
     the actual source state fixed. A size contrast preserves geometry families
@@ -2929,6 +3049,10 @@ def compare_measurements(params, session):
     known.update({r['resource']: r for r in session.ledger.get('measurements', [])})
     points, documents, sources, identities = [], [], [], []
     read = evidence_reader(session)
+    if params['quantity'] == 'action_matrix':
+        return _compare_actions(params, session, known, read)
+    if 'overlaps' in params or any('state_index' not in sample for sample in params['samples']):
+        raise ValueError('Entropy comparisons need selected state indices and no action-overlap inputs.')
     for sample in params['samples']:
         point, document, refs, identity = _entropy_sample(sample, params['quantity'], known, read)
         points.append(point)
@@ -3366,15 +3490,20 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
             if field == 'size_analyses' and 'samples' in result['request']:
                 if not jsonschema.Draft202012Validator(compare_measurements.retained_parameters).is_valid(result['request']):
                     raise ValueError('Retained measurement comparison changed its declared selection.')
-                expected, points = [], []
-                retained = [p for family in result['result']['families'] for p in family['points']]
-                for sample in result['request']['samples']:
-                    point, _, refs, _ = _entropy_sample(sample, result['request']['quantity'], known, read,
-                        recorded=next((p for p in retained if p['selection'] == sample), None))
-                    points.append(point)
-                    expected.extend(r for r in refs if r not in expected)
-                if sources != expected or sorted(retained, key=lambda p: encoded(p['selection'])) != sorted(points, key=lambda p: encoded(p['selection'])):
-                    raise ValueError('Retained measurement comparison changed its original values or physical context.')
+                if result['request']['quantity'] == 'action_matrix':
+                    _, _, context, expected = _action_comparison_evidence(result['request'], known, read)
+                    if sources != expected or result.get('source_context') != context:
+                        raise ValueError('Action comparison changed its original physical frames or overlap sources.')
+                else:
+                    expected, points = [], []
+                    retained = [p for family in result['result']['families'] for p in family['points']]
+                    for sample in result['request']['samples']:
+                        point, _, refs, _ = _entropy_sample(sample, result['request']['quantity'], known, read,
+                            recorded=next((p for p in retained if p['selection'] == sample), None))
+                        points.append(point)
+                        expected.extend(r for r in refs if r not in expected)
+                    if sources != expected or sorted(retained, key=lambda p: encoded(p['selection'])) != sorted(points, key=lambda p: encoded(p['selection'])):
+                        raise ValueError('Retained measurement comparison changed its original values or physical context.')
             if field == 'size_analyses' and 'measurement' in result['request']:
                 if not jsonschema.Draft202012Validator(analyze_correlations.retained_parameters).is_valid(result['request']):
                     raise ValueError('Correlation analysis changed its declared source or selection.')

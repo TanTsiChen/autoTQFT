@@ -60,7 +60,8 @@ def _sector_cuts(dimensions, sector):
     Neither route uses amplitude thresholds or changes the native tensors.
     """
     if (sector is None or
-            conserved_sectors.charge_table_size_bound(dimensions, sector['charges']) > 65536):
+            conserved_sectors.charge_table_size_bound(dimensions, sector['charges']) >
+            conserved_sectors.SCHMIDT_COUNT_CROSSOVER):
         return None
 
     @lru_cache(None)

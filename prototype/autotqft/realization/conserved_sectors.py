@@ -19,6 +19,10 @@ from autotqft.realization.dense_reference import ReferenceUnavailable
 from autotqft.realization.numerical_precision import double_array
 
 
+# Optional estimate tightening only; exact scientific counting has no cutoff.
+SCHMIDT_COUNT_CROSSOVER = 65536
+
+
 def _validate_charges(dimensions, charges):
     if (not dimensions or any(type(d) is not int or d < 1 for d in dimensions) or
             not isinstance(charges, list) or not charges):

@@ -589,9 +589,12 @@ lattice proposer responses develop source-level common-kernel population and
 non-overcounted energy bounds, then close with an operational pause. The
 completed episode reopens on `3227378c` with 7,503 unchanged files. The observed
 variance-centering cost is corrected, and all 340 combined numerical consumers
-plus the original same-state measurement pass. Update PR #62 at this reviewed
-boundary before selecting another substantive inquiry from both retained
-research archives. Broader microscopic correspondence, mathematical method
+plus the original same-state measurement pass. Independent PR #62 review
+then exposed optional-planning and capacity/scope-ordering defects. The
+[repair on ec00a578](reports/pr62-numerical-review-repair-2026-09-22.md) passes
+395 affected controls and unchanged original-evidence receiving. Publish and
+review this correction before selecting another substantive inquiry from both
+retained research archives. Broader microscopic correspondence, mathematical method
 qualification and useful two-dimensional evidence remain open. Repeating the
 answered finite fixtures or polishing constants does not close the capability
 objective; tools follow a demonstrated consumer need.

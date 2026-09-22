@@ -227,8 +227,9 @@ native canonicalization, prefix batches and the original ED/SVD workspaces;
 they arrange execution and do not refuse a scientific request. The comparison
 remains optional and does not establish the ground-space meaning of a span.
 
-MPS rearrangement estimates may tighten unrestricted rank bounds using exact
-charge counts when a cheap charge-domain bound shows that counting is small.
+MPS rearrangement and compressed ED measurement estimates may tighten
+conservative rank bounds using exact charge counts when the same cheap
+charge-domain bound shows that counting is small.
 Large or sparse charge domains retain the conservative unrestricted bound;
 optional precision in an estimate must not enumerate an exponential domain
 before a cheap measurement. This changes neither the selected sector nor the

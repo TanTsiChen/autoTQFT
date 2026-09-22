@@ -329,6 +329,30 @@ class ObservablesTest(unittest.TestCase):
         np.testing.assert_array_equal(changed, np.diag([-1., 1.]))
         self.assertEqual(changed.dtype, np.dtype('float64'))
 
+    def test_sparse_charge_measurement_estimates_use_the_retained_coordinates(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from autotqft.realization import conserved_sectors as cs
+        from autotqft.realization.ed_size_controls import translated_chain
+
+        document = translated_chain('fermion_massive', 4)
+        document['instance']['shape'] = [32]
+        document['terms'], document['domains'] = [], {}
+        model = interpret(document)
+        sector = {'charges': [{'kind': 'sum', 'local_values': [[0, 2**i] for i in range(32)]}], 'label': [0]}
+        frame = SimpleNamespace(model=model, states=np.ones((1, 1), np.float64),
+            physical_indices=np.array([0], np.int64), energies=np.zeros(1), quality={'tolerance': 1e-12})
+        with patch.object(cs, 'schmidt_dimensions',
+                          side_effect=AssertionError('A one-coordinate measurement must not enumerate unselected sectors.')):
+            for kind in ('entanglement', 'tee', 'mes'):
+                cuts = [[0], [1], [2]] if kind == 'tee' else [[1]]
+                estimate = obs.storage_estimate(model, [1], kind, frame_bytes=16,
+                    coordinate_count=1, sector=sector, regions=cuts, memory_bytes=1)
+                self.assertLess(estimate['estimated_peak_bytes'], 256*2**20)
+            measured = obs.ordinary_entanglement(frame, [1], regions=[[1]], memory_bytes=1)
+        self.assertEqual(measured['regions'][0]['states'][0]['status'], 'computed')
+        self.assertAlmostEqual(measured['regions'][0]['states'][0]['entropy_nats'], 0., places=13)
+
     def test_schmidt_charge_cost_matches_actual_blocks_and_admits_sparse_mes(self):
         from autotqft.realization import conserved_sectors as cs, matrix_free
         from autotqft.realization.conserved_sectors_test import model_for

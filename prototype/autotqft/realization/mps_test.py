@@ -1225,10 +1225,12 @@ class MPSPublicControls(unittest.TestCase):
         numerical.prepare_task(self.source, self.root/'restricted-history', {**self.policy, 'max_dimension': 3},
             history=blind_history(reopened, session.document), history_run=self.worker.run_root)
         continued = Worker(self.root/'restricted-run', 'numerical-study', numerical_task=self.root/'restricted-history')
-        limited = continued.dispatch('numerical-study.measure', {'kind': 'ed_overlap',
-            'experiment_id': 'history/s0001/'+candidate['experiment_id'],
-            'other_experiment_id': 'history/s0001/'+exact['experiment_id'], 'qs': [1],
-            'reason': 'An explicit ED coordinate-count restriction still applies to the comparison.'})
+        with patch.object(numerical, 'retained_mps', side_effect=AssertionError('Reject before loading MPS states.')), \
+                patch.object(numerical, 'retained_frame', side_effect=AssertionError('Reject before loading ED states.')):
+            limited = continued.dispatch('numerical-study.measure', {'kind': 'ed_overlap',
+                'experiment_id': 'history/s0001/'+candidate['experiment_id'],
+                'other_experiment_id': 'history/s0001/'+exact['experiment_id'], 'qs': [1],
+                'reason': 'An explicit ED coordinate-count restriction still applies to the comparison.'})
         self.assertEqual(limited['status'], 'unavailable')
         self.assertIn('retained ED coordinates', json.loads(continued.numerical_session.resources[limited['resource']])['reason'])
 

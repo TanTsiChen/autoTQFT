@@ -1121,14 +1121,10 @@ class JobsTest(unittest.TestCase):
             with self.subTest(host=host), patch.object(execution, 'host_headroom', return_value=host):
                 report = jobs.preview(task, self.pool.root, threads=2, memory_bytes=512*MIB)
                 self.assertEqual(report['allocation'], {'threads': 2, 'memory_bytes': 512*MIB, 'wall_seconds': None})
-                if host['threads'] < 2:
-                    self.assertEqual(report['status'], 'resources_unavailable')
-                    self.assertIsNone(report['policy'])
-                    self.assertNotIn("policy", report["requested_limits"])
-                else:
-                    self.assertEqual(report['status'], 'planned')
-                    self.assertEqual(report['admission'], 'waiting_for_resources')
-                    self.assertIsNotNone(report['policy'])
+                self.assertEqual(report['status'], 'planned')
+                self.assertEqual(report['admission'], 'waiting_for_resources')
+                self.assertIsNotNone(report['policy'])
+                self.assertNotIn("policy", report["requested_limits"])
         self.assertEqual(numerical.task_inputs(task), original)
 
     def test_blind_role_can_record_a_review_without_changing_the_numerical_task(self):
@@ -1301,7 +1297,7 @@ class JobsTest(unittest.TestCase):
         task, receipt = self.root/'default-task', self.root/'default-connection.json'
         numerical.prepare_task(self.source, task, {**POLICY, 'memory_bytes': 1})
         jobs.prepare(task, self.pool.root, receipt)
-        self.assertEqual(json.loads(receipt.read_bytes())['allocation']['memory_bytes'], 512*MIB)
+        self.assertIsNone(json.loads(receipt.read_bytes())['allocation']['memory_bytes'])
         worker = self.worker('default-run', task, receipt)
         experiment_id = worker.dispatch('numerical-study.create_experiment', {'reason': 'Execute the fixed small model with default resource selection.'})
         self.assertEqual(experiment_id['availability'], 'ready')
@@ -1314,6 +1310,32 @@ class JobsTest(unittest.TestCase):
         self.done(submitted['job'])
         self.assertEqual(worker.dispatch('numerical-study.collect', {'experiment_id': experiment_id['experiment_id']})['status'], 'computed')
         self.assertEqual(self.finish(worker)['attempts'], [{'plan': experiment_id['experiment_id'], 'status': 'computed'}])
+
+    def test_connection_and_waiting_job_follow_pool_growth_with_an_optional_ceiling(self):
+        for name, ceiling in (('default', None), ('explicit', 512*MIB)):
+            with self.subTest(ceiling=ceiling):
+                settings = self.pool.config
+                settings['memory_bytes'] = 128*MIB
+                execution._write(self.pool.root/'pool.json', settings, replace=True)
+                task, receipt = self.root/(name+'-task'), self.root/(name+'-connection.json')
+                numerical.prepare_task(self.source, task, POLICY)
+                jobs.prepare(task, self.pool.root, receipt, threads=1, memory_bytes=ceiling)
+                worker = self.worker(name+'-run', task, receipt)
+                selected = self.checkpoint_call(worker, 'create_experiment', reason='Keep a finite calculation across temporary pool pressure.')
+                first = self.checkpoint_call(worker, 'submit', experiment_id=selected['experiment_id'], memory_bytes=256*MIB)
+                self.job_ids.append(first['job'])
+                self.assertEqual(first['last_observation']['state'], 'PREPARED')
+                original = self.pool.prepared(first['job'])['request']
+                settings['memory_bytes'] = 512*MIB
+                execution._write(self.pool.root/'pool.json', settings, replace=True)
+                continued = self.branch(name+'-continued', task, receipt, worker)
+                resumed = self.checkpoint_call(continued, 'submit', experiment_id=selected['experiment_id'])
+                self.assertEqual(resumed['job'], first['job'])
+                self.assertNotEqual(resumed['last_observation']['state'], 'PREPARED')
+                self.assertEqual(self.done(first['job'])['last_observation']['state'], 'SUCCEEDED')
+                self.assertEqual(self.checkpoint_call(continued, 'collect', experiment_id=selected['experiment_id'])['status'], 'computed')
+                self.assertEqual(self.pool.prepared(first['job'])['request'], original)
+                self.assertEqual(self.finish(continued)['attempts'], [{'plan': selected['experiment_id'], 'status': 'computed'}])
 
     def test_research_cli_does_not_turn_a_memory_prior_into_execution_capacity(self):
         from contextlib import redirect_stdout

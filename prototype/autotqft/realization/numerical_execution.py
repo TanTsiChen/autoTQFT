@@ -432,6 +432,8 @@ class LocalExecution:
         The frozen allocation supplies each compute process's environment.
         Memory is an estimated peak reservation; wall time is an optional cost
         estimate. Neither is a deadline, process limit or convergence criterion.
+        A supplied memory_capacity_bytes is the caller's ceiling. Omission
+        leaves only the pool's current capacity to be checked at admission.
         """
         thread_selection = {'policy': 'explicit_request'}
         if threads is None:
@@ -444,10 +446,8 @@ class LocalExecution:
                     not math.isfinite(value) or value <= 0)
                     for value in (wall_seconds, review_after_seconds))):
             raise ValueError("Positive thread/memory allocations and optional positive time estimates/review intervals are required.")
-        if memory_capacity_bytes is None:
-            memory_capacity_bytes = self.config['memory_bytes']
-        if type(memory_capacity_bytes) is not int or memory_capacity_bytes <= 0:
-            raise ValueError('Execution capacity must be a positive integer.')
+        if memory_capacity_bytes is not None and (type(memory_capacity_bytes) is not int or memory_capacity_bytes <= 0):
+            raise ValueError('An explicit execution ceiling must be a positive integer.')
         if review_after_seconds is None:
             review_after_seconds = DEFAULT_REVIEW_SECONDS
         if not isinstance(stages, list) or not stages:
@@ -510,7 +510,7 @@ class LocalExecution:
             request = {"job": job_id, "created_at": time.time(), "stages": stages,
                        "threads": threads, "thread_selection": thread_selection,
                        "memory_bytes": memory_bytes, "wall_seconds": wall_seconds,
-                       "memory_capacity_bytes": min(memory_capacity_bytes, self.config['memory_bytes']),
+                       "memory_capacity_bytes": memory_capacity_bytes,
                        "estimate_policy": "requirements_only",
                        "review_after_seconds": review_after_seconds,
                        "files": {name: _binding(job / name) for name in sorted(files)},
@@ -617,7 +617,7 @@ class LocalExecution:
                 if request['threads'] > self.config['threads']:
                     _write(job / 'state.json', {**state, 'state': 'PREPARED', 'observed_at': time.time(),
                         'reason': 'thread_requirements_need_review'}, replace=True)
-                elif estimate > min(self.config['memory_bytes'], request.get('memory_capacity_bytes', self.config['memory_bytes'])):
+                elif estimate > min(self.config['memory_bytes'], request.get('memory_capacity_bytes') or self.config['memory_bytes']):
                     _write(job / 'state.json', {**state, 'state': 'PREPARED', 'observed_at': time.time(),
                         'reason': 'memory_requirements_need_review'}, replace=True)
                 else:

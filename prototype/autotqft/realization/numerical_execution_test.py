@@ -156,8 +156,33 @@ while not Path('continue').exists(): time.sleep(.05)
             observed = json.loads((self.work(job)/(name+'.json')).read_text())
             np.testing.assert_allclose(observed['energies'], [-np.sqrt(2.), np.sqrt(2.)], atol=1e-14, rtol=0.)
             self.assertEqual(observed['threads'], '2')
-            self.assertEqual(Path(observed['python']), Path(sys.executable))
+            self.assertEqual(Path(observed['python']), Path(os.path.abspath(sys.executable)))
         self.assertEqual(self.pool.prepared(job)['request'], identity['request'])
+
+    def test_memory_ceiling_survives_pool_growth_without_changing_the_request(self):
+        (self.source/'small.py').write_text("from pathlib import Path\nPath('answer').write_text('ok')\n")
+        for ceiling in (None, 512*MIB, 128*MIB):
+            with self.subTest(ceiling=ceiling):
+                settings = self.pool.config
+                settings['memory_bytes'] = 128*MIB
+                execution._write(self.pool.root/'pool.json', settings, replace=True)
+                identity = self.pool.prepare(source_root=self.source, source_paths=['small.py'], inputs={},
+                    stages=[{'id': 'small', 'argv': ['python', '../source/small.py'], 'required_outputs': ['answer']}],
+                    threads=1, memory_bytes=256*MIB, memory_capacity_bytes=ceiling)
+                job = identity['job']
+                self.jobs.append(job)
+                self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'PREPARED')
+                settings['memory_bytes'] = 512*MIB
+                execution._write(self.pool.root/'pool.json', settings, replace=True)
+                view = self.pool.submit(job)
+                if ceiling == 128*MIB:
+                    self.assertEqual(view['last_observation']['state'], 'PREPARED')
+                    self.assertFalse((self.pool._job(job)/'dispatch.json').exists())
+                else:
+                    self.assertNotEqual(view['last_observation']['state'], 'PREPARED')
+                    self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+                    self.assertEqual(self.work(job).joinpath('answer').read_text(), 'ok')
+                self.assertEqual(self.pool.prepared(job)['request'], identity['request'])
 
     def test_runtime_guard_applies_to_execution_but_not_completed_reads(self):
         job = self.prepare()

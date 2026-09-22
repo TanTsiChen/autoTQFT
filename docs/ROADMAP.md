@@ -568,7 +568,7 @@ and a favorable candidate remain optional outcomes.
 | P2-1: measured maintenance | [Parent-CPU accounting is corrected](reports/fullchain-cost-accounting-2026-09-16.md). Fix further observed input/navigation costs when they matter to a scientific consumer. | Original request totals and method costs agree without double counting; historical child-only fields remain readable. No additional profiler or scheduler. |
 | P2-2: broader scientific outputs | Exercise existing research/evidence indexes and add justified dynamics or platform-specific observables through their owners. Preserve coupled-wire, continuum/FQHE and effective-action routes. | Explicit physical mapping, applicability and provenance. Materials, analog and digital simulators remain distinct; material DFT and production DB activation stay later scope. |
 
-On the published PR #58 baseline, full-chain continues independent
+On published main `38cc20a6`, including PR #60 and PR #61, full-chain continues
 **P1-1 -> P1-2 -> P1-3**, with P1-4 at complete boundaries and a bounded
 receiving step for a coherent useful delivery. The
 [post-PR #58 continuation](reports/lattice-method-evolution-2026-09-21.md)
@@ -579,9 +579,10 @@ stability or phase proof. The next inquiry should test consequential method
 transfer or address a materially different microscopic/correspondence obstacle,
 including the S3 representation question or physical protection when justified.
 Let the lattice proposer select the research step from original evidence;
-retain other mechanisms and failed controls. Theory cutoff `93f09330` is now
-received on tested combined `aa874b4d`; subsequent receiving does not block
-construction research. Repeated known-model calibration or constant polishing
+retain other mechanisms and failed controls. The complete theory input and
+optional-diagnostic boundaries are received through PR #60. Subsequent theory
+research remains on its own publication head and does not block construction
+research. Repeated known-model calibration or constant polishing
 does not close the capability objective.
 
 The representative scientific E2E remains part of P1-3 and its P1-4 review.
@@ -986,8 +987,11 @@ The demonstrated ED/MPS reference-cost gap is
 at `85a90e2b`. Selected coordinates and direct omitted-branch norms replace the
 complete-ket expansion in the existing overlap owner. All 228 affected controls,
 one actual Hu MPS/original ED comparison and unchanged-evidence reopening pass.
-The comparison reports the coarse state's large distance honestly. Publication
-and independent receiving remain; further model/bond/geometry choices belong to
+The comparison reports the coarse state's large distance honestly. Full-chain
+[independent receiving](reports/fullchain-mps-coordinate-receiving-2026-09-22.md)
+accepts the numerical delivery through `f7ed4dfa` on combined `3646a7c4`, with
+287 affected controls and original-state, coordinate and phase checks. Remote
+publication remains separate; further model/bond/geometry choices belong to
 the numerical agent. Do not repeat the ED solve or turn this control into a new
 model/size research campaign.
 
@@ -1008,9 +1012,9 @@ no material benefit, and the last candidate refresh has little marginal span
 benefit. Neither becomes a mandatory solver policy. Complete S/T or a phase is
 not established by these finite controls.
 
-Developer work remains scoped receiving/publication of the demonstrated cost
-and diagnostic fixes when requested. The next useful agent consumer is a
-complete phase/label-aware comparison of the retained ED/MPS MES action
+The demonstrated cost and diagnostic fixes are independently received;
+publication follows the full-chain stage review. The next useful agent consumer
+is a complete phase/label-aware comparison of the retained ED/MPS MES action
 matrices: independent receiving has checked this, but the actual role stops at
 entry magnitudes and explicitly leaves full complex alignment unresolved.
 First establish whether existing public operations suffice for that small

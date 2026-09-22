@@ -181,6 +181,14 @@ four studies reopen with 820 scientific files unchanged, including all 552
 pre-existing files. Duplicate staging and unused source are retired. Completed
 result consumption is observed without claiming a causal instruction speedup.
 
+Full-chain independently
+[receives the numerical delivery through `f7ed4dfa`](docs/reports/fullchain-mps-coordinate-receiving-2026-09-22.md)
+on `3646a7c4`: all 287 affected tests pass, four original studies reopen with
+820 scientific files unchanged, and the actual Hu overlap plus independent
+coordinate/complex-phase probes pass. This closes shared-consumer integration
+of the declared numerical increment; publication and further scientific
+research remain separate.
+
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their
 complete public checks; 109 shared controls, 36 DSH controls and original

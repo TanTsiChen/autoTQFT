@@ -112,6 +112,9 @@ or execution history.
 - [Finite modular evidence and feedback](reports/numerical-finite-modular-consumer-2026-09-21.md):
   retained checkerboard/honeycomb ED signatures, actual numerical/comparison/
   proposer roles, and corrections to evidence direction and hypothesis bindings.
+- [Selected-coordinate MPS receiving](reports/fullchain-mps-coordinate-receiving-2026-09-22.md):
+  conserved finite-measurement costs, original ED/MPS coordinate and phase
+  comparisons, and independent reopening of the completed numerical studies.
 - [Lattice contract consumer requirements](design/lattice-contract-consumer-requirements.md):
   physical and observation inputs, consumer checks, contract gaps, and a worked
   handoff that prepares physical-profile and structured-field decisions.

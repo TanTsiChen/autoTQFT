@@ -10,8 +10,11 @@ Hamiltonian, returned state or variance formula is wrong.
 Implementation `5bb170ce` makes the existing measurement available through
 `estimate_measurement` and `submit(measurement=...)`. It is ready for numerical
 owner review. Integration into the running full-chain source and publication
-remain separate steps. The original scientific computation is left unchanged;
-its completed outcome and final whole-chain assessment are still pending.
+remain separate steps. The original variance computation is left unchanged
+and subsequently returns 1.6262524123049416 in 3,212.448 s, with residual-norm
+estimate 1.275246020305471. The numerical role subsequently freezes its
+seven-solve/eight-measurement initial analysis; separate target comparison and
+lattice feedback are still in progress.
 
 ## Minimal change and ownership
 
@@ -64,7 +67,7 @@ Evidence is retained in
 | Retained-history measurement | The same saved state remains measurable in a fresh zero-solve-slot study; no new solve or alteration of its original bytes. |
 | Original S3 public preflight | Passes on `5bb170ce` in 34.868 s, peak RSS 409,059,328 bytes. State loading, expectation and variance contractions are prohibited in the receiving process. |
 | Original input preservation | All five selected task files, 37,832,291 bytes, remain unchanged. The preflight estimates 17,093,760,591 bytes; this is not an observed contraction peak. |
-| Current-episode receiving on `2f9d4f53` | Three completed inner MPS computations and the completed lattice feedback reopen in 2.612 s with launches and state loading prohibited. All 2,390 selected files, 676,633,847 bytes, remain unchanged. Original pilot history and current spectra retain separate resource names. The outer numerical study and next independent construction check are still running. |
+| Current-episode receiving on `2f9d4f53` | Three completed inner MPS computations and the completed lattice feedback reopen in 2.612 s with launches and state loading prohibited. All 2,390 selected files, 676,633,847 bytes, remain unchanged. Original pilot history and current spectra retain separate resource names. This check preceded completion of the outer numerical study and next independent construction check. |
 
 The actual S3 preflight is a consumer check, not a second variance computation.
 It does not justify rerunning the existing long contraction to qualify a new
@@ -76,18 +79,29 @@ E2E receiving remain part of the joint publication work.
 
 Review the shared variance estimate and original-state/collection behavior,
 and retain any further measured cost or native-progress limitations separately.
-The actual S3 variance has also exposed a method-cost issue: its double-MPO
-contraction remains CPU-active after more than fifty minutes, whereas the
-three preceding native solves completed in about 58, 99 and 103 seconds.
-This is a lower bound on the unfinished contraction time, not a completed
-benchmark or a hang diagnosis. The compiled native helpers are available;
-the retained progress places the long call after MPO compilation. Its
-observed worker RSS is about 3.6 GB, distinct from the roughly 17.1 GB
-conservative forecast. Thus this observation motivates review of contraction
-work, not a lower memory quota, a deadline or another state solve.
+The actual S3 variance also exposes a method-cost issue: its native contraction
+takes 3,178.955 s, after about 33.5 s of MPO compilation, whereas the three
+preceding native solves completed in about 58, 99 and 103 seconds. The compiled
+native helpers are available. A contemporaneous worker RSS sample was about
+3.6 GB; that sample is not a measured contraction peak and is distinct from
+the roughly 17.1 GB conservative forecast. Thus this observation motivates
+review of contraction work, not a lower memory quota, a deadline or another
+state solve.
 Any numerical-method improvement belongs to the numerical owner and must
 preserve the same original state, physical Hamiltonian and signed diagnostic.
 The present repair changes execution lifetime only.
+
+The returned variance is above its reported heuristic roundoff indicator
+0.009977991497834737. The numerical role explicitly uses that result to reject
+the inference that the chi8 plateau establishes eigenstate accuracy, then
+continues with chi32 refinements, a separate initialization and tighter native
+effort/precision settings. It does not repeat the costly variance solely to
+exercise this new execution route. Its best retained energy is
+3.5930726046355446 at chi32; branch, truncation and ground-space uncertainties
+remain explicit. Its own next questions include testing a possible conserved
+plaquette-operator trapping mechanism. That is a proposed hypothesis, not an
+established conservation law or an instruction to add a model-specific solver.
+These recorded decisions show actual tool use, not a completed phase assessment.
 
 The complete scientific E2E should assess how the returned numerical evidence
 changes the lattice proposer's next decision. A native stable flag, a small

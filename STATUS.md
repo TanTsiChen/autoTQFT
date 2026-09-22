@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-21. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-22. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -41,10 +41,11 @@ witnesses no longer suppress an independently valid category path. Task assembly
 uses one evidence read. Frozen consumer qualification ran 274 tests: 272 passed and two optional
 PDF controls were skipped; four original matrix inputs remained unchanged. Six additional
 controls qualify the subcategory/feedback follow-through in `45e249f7`. The
-publication record on PR #60 owns the final gate and remote-head checks. Merge
-awaits the user's independent review; no automatic merge is authorized.
+publication record on PR #60 owns the final gate and remote-head checks.
+PR #60 is merged at `38cc20a6` after the user's independent review; its tree
+equals qualified `29d910d2`. Subsequent theory work remains separately owned.
 
-Published main `abef1744` includes PR #61, PR #59 and the independently reviewed PR #58 baseline. PR #59 records the lattice model inventory and completed method-revision allocation. Combined `aa874b4d` independently receives theory cutoff `93f09330`: 264 Python consumer tests, five generated-method/report controls, six matrix double-braiding controls and 73 DSH tests pass. Original scalar/matrix inputs reach actual lattice workers, and the previous research episode reopens unchanged. The initial external test selector's nonexistent-module error is retained separately. [Receiving scope and evidence](docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md). Uncommitted theory work is excluded; theory publication stays separate.
+Published main `38cc20a6` also includes PR #61, PR #59 and the independently reviewed PR #58 baseline. PR #59 records the lattice model inventory and completed method-revision allocation. Combined `aa874b4d` independently receives theory cutoff `93f09330`: 264 Python consumer tests, five generated-method/report controls, six matrix double-braiding controls and 73 DSH tests pass. Original scalar/matrix inputs reach actual lattice workers, and the previous research episode reopens unchanged. The initial external test selector's nonexistent-module error is retained separately. [Receiving scope and evidence](docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md). Uncommitted theory work is excluded; theory publication stays separate.
 
 The [post-PR #58 lattice research continuation](docs/reports/lattice-method-evolution-2026-09-21.md)
 completes on clean source `ec24a464`: two independent check roles and two
@@ -207,7 +208,13 @@ records each job's interpreter and keeps temporary capacity shortages pending.
 Scientific state/MES/source checks remain. Affected controls and completed
 evidence reads are recorded in that report. Staging, derived coordinate caches
 and the unused source checkout are retired; original science and recoverable
-producing source remain. Publication and receiving are separate.
+producing source remain. Full-chain independently receives this delivery
+`f3c2a600` on `d3f4842b`: all 181 affected tests pass, and the original 175-file
+study, 16 C jobs and nine ED references reopen unchanged. The completed initial
+S3 study and its separate comparison also reopen with 1,780 original files
+unchanged. Numerical adoption of the variance route is joined at `a16f04b2`
+with the same tree. [Receiving scope](docs/reports/fullchain-mps-coordinate-receiving-2026-09-22.md#pool-binding-and-contributed-twist-follow-through).
+Publication and further scientific conclusions remain separate.
 
 PR #54 review fixes at `65f0455f` are independently received. Main-slice
 single-proposal verification and the migrated braided-child suite pass their

@@ -68,3 +68,44 @@ work storage. Original numerical states and their histories remain at their
 original locations. No completed source, interpreter or shared dependency owned
 by another session is removed. Publication is a later boundary, following the
 full-chain research review and applicable final-head checks.
+
+## Pool-binding and contributed twist follow-through
+
+The subsequent numerical delivery `f3c2a600` is independently received on
+`d3f4842b`. Its original history is retained. The complete 3,198-event
+full-chain ledger prefix remains unchanged; the official writer replays all
+six incoming coordination events. Numerical adoption of the already qualified
+variance route (`31ea2474`, `7fa6917d`) is then joined at `a16f04b2`, whose tree
+is identical to `d3f4842b`.
+
+Review covers the [binding audit](numerical-binding-scope-2026-09-22.md) and
+[contributed finite twist study](numerical-honeycomb-mps-t-2026-09-22.md).
+New jobs bind their interpreter and thread allocation in their own request.
+Mutable pool capacity no longer invalidates a running job. An unsatisfied
+thread requirement remains prepared for review and later submission. Original
+scientific inputs, retained states and measurement dependencies keep their
+existing checks. Old prepared attempts retain their original contract;
+completed reads do not require today's runtime. This changes the existing C
+owner, with no new scheduling layer or numerical algorithm.
+
+| Independent check on `d3f4842b` | Result |
+| --- | --- |
+| Joined execution, numerical-job and study-handoff suites | All 181 tests pass in 123.728 s, including the new capacity/interpreter controls and the persistent variance/history consumer. |
+| Original contributed twist study | All 175 public files and 16 C jobs reopen in 4.681 s. Original analysis, ledger, job results and nine ED reference files remain unchanged. No solves, state loading or current-runtime queries. The separately retained failed execution remains failed. |
+| Current S3 initial numerical study and comparison | Seven solves, eight measurements, one correlation analysis and all seven C collections reopen in 8.284 s. All 1,780 files / 770,053,239 bytes remain unchanged; no solves, state loading or runtime queries. Seven read-only backend-status queries are permitted. |
+
+The initial external current-study driver also prohibited the collector's
+read-only `tmux list-panes` query. It failed at that harness restriction after
+the scientific readers returned. The corrected driver permits only that
+status query and preserves the first log. It is not a numerical regression
+or a passing first attempt. Evidence is under
+`WORK/lattice-post60-research-rk4fnv9y/pool-binding-receiving`.
+
+The Hu/Xiao-based twist evidence keeps its original finite-precision scope:
+aligned Q differs from the retained ED reference by 0.00098684, Q leakage is
+0.04697, strict precision checks fail and top-level S/T remain unavailable.
+The original operator-induced execution failure is not retroactively erased.
+The separate S3 study has insufficient ground-state precision and no valid
+directional numerical comparison with its target. Reader compatibility and
+job collection establish neither physical conclusion. Final publication checks
+and the running S3 lattice feedback remain separate from this receiving.

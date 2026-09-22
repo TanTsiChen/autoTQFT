@@ -1024,9 +1024,10 @@ the independently checked observations and retained operational failure.
 
 The requested [binding-scope audit](reports/numerical-binding-scope-2026-09-22.md)
 separates immutable scientific inputs from mutable pool capacity and removes
-repeated archive reads within the same boundary. Developer work next concerns
-receiving/publication of the qualified increment when requested, not forcing
-this model to a target answer. Further bond, geometry, coverage and precision
+repeated archive reads within the same boundary. Full-chain independently
+[receives the increment](reports/fullchain-mps-coordinate-receiving-2026-09-22.md#pool-binding-and-contributed-twist-follow-through)
+on `d3f4842b`, with 181 passing tests and unchanged original study/job reads.
+Developer work next concerns joint review and publication. Further bond, geometry, coverage and precision
 questions belong to the numerical agent's research decisions. Complete complex
 checkerboard alignment remains an optional retained-data consumer; it needs no
 new solve. Extend tools only for a demonstrated unsupported physical operation

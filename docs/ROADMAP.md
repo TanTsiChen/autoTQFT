@@ -1082,6 +1082,16 @@ finite MES data, with a 6.54-fold complete-driver speedup. All 67 affected
 controls, G0/G1 and original-study receiving pass. This closes the observed
 cost issue without a new solver or an additional model/size research requirement.
 
+The [native physical-permutation compression](reports/numerical-mps-compression-2026-09-22.md)
+unit subsequently qualifies an explicit standard SVD bond cap through the
+existing measurement, planning, C and comparison owners. Same-state Hu tests
+show a useful cost/observable tradeoff while also exposing changes in leakage;
+compressed images therefore retain their approximation scope. Seven-space
+full-vector controls, all 326 affected tests, G0/G1 and original-study receiving
+pass. The untruncated default and source-state scientific limitations remain.
+This closes the selected developer method question; it does not establish
+autonomous parameter choice or require another model campaign.
+
 Next developer work follows an observed unsupported operation or correctness/
 cost defect. The shared non-self-dual physical interpretation has completed
 theory delivery and independent numerical convention checks; full-chain source
@@ -1106,8 +1116,9 @@ Later extensions follow this order when there is a demonstrated missing consumer
 3. Promote only the tested invariant operation into the existing tools and
    make the scoped experience usable by the numerical agent. A production
    change needs demonstrated scientific, correctness, generality or cost value.
-   Xiao's replica-SWAP contraction and controlled analysis compression remain
-   reviewed candidates, not adopted or qualified capabilities. Assess them
+   Native physical-permutation compression is qualified within the scope above.
+   Xiao's replica-SWAP contraction and compression of other measurements remain
+   reviewed candidates. Assess them
    against the existing native measurement on the same states when there is
    a concrete benefit to test, including observable error and whole-operation
    time/memory. No model-specific default, mandatory new solver or retrieval
@@ -1151,7 +1162,7 @@ separate from the lifecycle qualification:
    and remote publication are complete through PR #58; the original producing
    experiments retain their separate scopes.
 5. **P2: extend methods or experience use only for a demonstrated missing
-   consumer.** Candidates include controlled MPS measurement compression,
+   consumer.** Candidates include compression of additional MPS measurements,
    justified physical/adiabatic transport, compressed-frame gate/sector joins,
    a necessary scaling law, or disk-assisted sweeps. A further experience
    experiment needs a new matched question about the accuracy/usefulness of
@@ -1201,7 +1212,7 @@ and independent receiving evidence in its report. No unchanged model cohort,
 native dependency build or larger lattice is required merely to accompany
 the receiving commit.
 
-P2 extensions remain demand-driven: controlled measurement compression,
+P2 extensions remain demand-driven: compression of additional measurements,
 broader gate/sector and adiabatic transport, justified additional scaling laws,
 and native disk/cache support. Current HDF5 persistence is not disk-backed
 sweeping. Such work moves forward when an evaluated capability is actually

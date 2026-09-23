@@ -94,6 +94,17 @@ from 146.571 to 22.409 seconds. All 67 affected controls and G0/G1 pass, and the
 original 206-file study reopens without recomputation. This improves the finite
 tool's cost, not its ground-space, optimization-completeness or phase claims.
 
+The [native physical-permutation compression](docs/reports/numerical-mps-compression-2026-09-22.md)
+increment closes locally on `93164986`. The existing MPS measurement accepts
+an explicit native SVD bond cap, preserves approximation diagnostics through
+C and complex-action comparison, and keeps the untruncated default. On the
+same Hu honeycomb states, cap 1,024 lowers native time from 122.768 to 29.374 s
+and peak RSS from 3.018 to 0.954 GB, with maximum complex-entry error 3.8004e-5.
+Leakage also changes, so this does not qualify the requested physical unitary
+or resolve S/T. All 326 affected tests and G0/G1 pass; 381 original public
+files reopen without state loading or changes. No new scientific role or
+general autonomous use of this option is claimed; receiving/publication are separate.
+
 The [post-PR #58 lattice research continuation](docs/reports/lattice-method-evolution-2026-09-21.md)
 completes on clean source `ec24a464`: two independent check roles and two
 lattice feedback roles retain a consequential normalized-block improvement to

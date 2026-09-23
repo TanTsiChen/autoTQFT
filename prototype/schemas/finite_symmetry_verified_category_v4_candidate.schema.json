@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/finite_symmetry_verified_category_v3_candidate.schema.json",
+  "$id": "https://example.invalid/finite_symmetry_verified_category_v4_candidate.schema.json",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,7 +10,7 @@
   ],
   "properties": {
     "schema": {
-      "enum": ["finite-symmetry-verified-category@v3-candidate", "finite-symmetry-verified-category@v4-candidate"]
+      "const": "finite-symmetry-verified-category@v4-candidate"
     },
     "result_id": {
       "type": "string",
@@ -24,6 +24,7 @@
         "parameter_schema",
         "constructor_route",
         "proposal_method_origin",
+        "source_mode",
         "artifacts",
         "proposal_artifact_inventory",
         "braided_category_identity",
@@ -113,6 +114,7 @@
           "required": [
             "source_candidate",
             "source_parameter",
+            "construction",
             "complete_presentation",
             "verification_receipt",
             "verification_kernel"
@@ -125,12 +127,6 @@
               "$ref": "#/$defs/reference"
             },
             "construction": {
-              "$ref": "#/$defs/reference"
-            },
-            "solver_request": {
-              "$ref": "#/$defs/reference"
-            },
-            "proposal_bundle": {
               "$ref": "#/$defs/reference"
             },
             "complete_presentation": {
@@ -212,23 +208,6 @@
       }
     }
   },
-  "allOf": [{
-    "if": {"properties": {"schema": {"const": "finite-symmetry-verified-category@v3-candidate"}}},
-    "then": {"properties": {"body": {
-      "not": {"required": ["source_mode"]},
-      "properties": {"artifacts": {
-        "required": ["solver_request", "proposal_bundle"],
-        "not": {"required": ["construction"]}
-      }}
-    }}},
-    "else": {"properties": {"body": {
-      "required": ["source_mode"],
-      "properties": {"artifacts": {
-        "required": ["construction"],
-        "not": {"anyOf": [{"required": ["solver_request"]}, {"required": ["proposal_bundle"]}]}
-      }}
-    }}}
-  }],
   "$defs": {
     "digest": {
       "type": "string",

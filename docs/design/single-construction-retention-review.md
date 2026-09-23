@@ -51,7 +51,7 @@ Relevant implementation:
 - [completion owner](../../prototype/autotqft/completion/finite_symmetry.py)
   and [generic batch owner](../../prototype/autotqft/completion/contract.py);
 - [retention/read owner](../../prototype/autotqft/evidence/finite_symmetry.py)
-  and [current v3 schema](../../prototype/schemas/finite_symmetry_verified_category_v3_candidate.schema.json);
+  and [then-current v3 schema](https://github.com/TanTsiChen/autoTQFT/blob/a635a89b/prototype/schemas/finite_symmetry_verified_category_v3_candidate.schema.json);
 - [category export](../../prototype/autotqft/realization/category_input.py),
   [task assembly](../../prototype/autotqft/realization/lattice_task.py),
   [run handoff](../../prototype/autotqft/realization/category_handoff.py), and

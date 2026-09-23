@@ -74,15 +74,10 @@ def read_category_input(retained_root):
     if "construction_data" in inspected:
         construction_reference = construction["references"]["construction"]
         recorded_body = inspected["construction_data"]["construction"]["body"]
-        # New results retain group coordinates with the construction, not a
-        # second copy of the entire parameter catalogue. Existing DBs keep
-        # their original stratum source and are never rematerialized.
-        group_source = construction["references"].get("stratum", construction_reference)
-        body = inspected["construction_data"].get("stratum", {"body": recorded_body})["body"]
         # Recorded coordinates are a proposed group map, not proof or a
         # family-name dispatch. The complete N predicate below must pass.
         try:
-            factors, coordinates = body["group_decomposition"], body["label_coordinates"]
+            factors, coordinates = recorded_body["group_decomposition"], recorded_body["label_coordinates"]
             if (type(factors) is list and factors and
                     all(type(x) is str and re.fullmatch(r"Z/[1-9][0-9]*", x) for x in factors) and
                     type(coordinates) is list):
@@ -90,7 +85,7 @@ def read_category_input(retained_root):
                 if len(mapping) == len(coordinates):
                     data = {"cyclic_orders": [int(x[2:]) for x in factors],
                             "label_coordinates": mapping}
-                    sources.append(group_source)
+                    sources.append(construction_reference)
         except (KeyError, TypeError, ValueError):
             pass  # No supported source coordinates; not a category verdict.
         representation_data = recorded_body.get("representation_data")
@@ -215,9 +210,7 @@ def read_category_input(retained_root):
             "No construction provenance, metric, categorical action, identity or physical symmetry is inferred.")
     elif inspected["result"]["body"]["braided_category_identity"] is None:
         document["identity_status"] = "not_computed"
-    # New single-construction records expose mode directly. Keep the old v3
-    # export byte semantics for already prepared tasks; its request stays readable.
-    if "source_mode" in inspected["result"]["body"]:
+    if not proof_only:
         document["source_mode"] = inspected["source_mode"]
     if spec["indexing"] == "multiplicity@v2":
         document["presentation_conventions"].update(

@@ -215,59 +215,6 @@ def _reopen(output, operations):
         return RESULT.reopen(output)
 
 
-def _v3_archive(source_file, source_root, current_root, output):
-    """Test-only original generic serialization, using its still-owned writer.
-
-    Reuse the actual proof/identity; production never dual-writes this shape.
-    """
-    source = RESULT._load_source(source_file, source_root)
-    # Exercise recorded historical accounting, without resurrecting its writer
-    # in the live constructor interface.
-    c = source["family"]["constructor"]
-    construction = COMPLETION.complete_parameter(source["parameter"])
-    spec_raw = CI.canonical_bytes(construction["body"]["spec"])
-    members = {
-        "source_candidate": (RESULT._reference(source["candidate"]["candidate_record_id"], CANDIDATE.SCHEMA,
-                                               source["candidate_raw"]), source["candidate_raw"]),
-        "source_parameter": (source["parameter_reference"], source["parameter_raw"]),
-        "complete_presentation": (CONTRACT.presentation_reference(spec_raw, COMPLETION.BRAIDED_PRESENTATION_PROFILE), spec_raw),
-    }
-    for role, doc in (
-            ("stratum", c.stratum_document()),
-            ("ruleset", {"schema": c.PARAMETER_SCHEMA.replace("parameter@", "ruleset@"),
-                         "body": {"scope": "recorded historical rule"}})):
-        raw = CI.canonical_bytes(doc)
-        members[role] = (RESULT._reference("historical-" + role, doc["schema"], raw), raw)
-        construction["body"][role] = members[role][0]
-    construction["body"]["parameter"] = source["parameter_reference"]
-    raw = CI.canonical_bytes(construction)
-    members["construction"] = (RESULT._reference("historical-construction", c.CONSTRUCTION_SCHEMA, raw), raw)
-    subject, spec_raw = members["complete_presentation"]
-    inputs = [members[key] for key in ("source_candidate", "source_parameter", "stratum", "ruleset")]
-    request = CONTRACT.build_request(
-        "braided-fusion-category-validity@v1", subject["artifact_schema"], [r for r, _ in inputs],
-        members["source_parameter"][0], source["family"]["route"], "no-equivalence-claim@v1", "synthetic_regression")
-    batch = CONTRACT.materialize_batch(request,
-        [{"origin_id": source["candidate"]["candidate_record_id"] + "/original", "spec": CI.loads_canonical_document(spec_raw)}],
-        "COMPLETED", 1, "original single construction", lane="symmetry_coordinates", route=source["family"]["route"],
-        source_mode="synthetic_regression", presentation_profile=subject["artifact_schema"],
-        input_artifacts=[r for r, _ in inputs], retained_input_bytes=inputs,
-        producer_artifacts=[members["construction"][0]], retained_producer_bytes=[members["construction"]])
-    resolved = RESULT._closed_proposal(source, request, batch.bundle, spec_raw, batch.artifact_bytes)
-    proof = RESULT._proved_proof(subject, (current_root / RESULT._RECEIPT_FILE).read_bytes(),
-                                (current_root / RESULT._VERIFIER_KERNEL_FILE).read_bytes())
-    identity_raw = (current_root / RESULT._IDENTITY_KERNEL_FILE).read_bytes()
-    identity = CI.loads_canonical_document(identity_raw)
-    document = RESULT._document(source, resolved, proof, identity, identity_raw, schema=RESULT._V3_SCHEMA)
-    output.mkdir()
-    for role, ref in document["body"]["artifacts"].items():
-        raw = batch.artifact_bytes(ref["artifact_id"]) if ref["artifact_id"] in batch.artifact_ids else (current_root / RESULT._ARTIFACT_FILES[role]).read_bytes()
-        RESULT._write(output / RESULT._ARTIFACT_FILES[role], raw, role)
-    for artifact_id, filename in RESULT._sidecars(document).items():
-        RESULT._write(output / filename, batch.artifact_bytes(artifact_id), "original v3 sidecar")
-    RESULT._write_document(output / RESULT.RESULT_FILE, document, "original v3 result")
-
-
 def main():
     _exercise_receipt_kernel_join()
     result_schema = CI.loads_exact_json(
@@ -337,20 +284,6 @@ def main():
             guided_output / RESULT._SPEC_FILE).read_bytes()
         assert all(control[field] is False for field in RESULT._FALSE_AUTHORITIES)
 
-        original_root = parent / "original-v3"
-        _v3_archive(control_file, source, control_output, original_root)
-        original_files = {p.name: p.read_bytes() for p in original_root.iterdir()}
-        with _patched_operations(operations), patch.object(RESULT, "_resolve", side_effect=AssertionError("old result reconstructed")), \
-                patch.object(RESULT, "_read_regular", wraps=RESULT._read_regular) as reads:
-            original = RESULT.inspect_retained_result(original_root)
-            assert original["result"]["schema"] == RESULT._V3_SCHEMA
-            assert original["construction_artifacts"]["availability"] == "retained_v3"
-            assert original["source_mode"] == "synthetic_regression"
-            assert original["complete_spec_raw"] == (control_output / RESULT._SPEC_FILE).read_bytes()
-        paths = [Path(call.args[0]) for call in reads.call_args_list]
-        assert len(paths) == len(set(paths)) == len(original_files)
-        assert original_files == {p.name: p.read_bytes() for p in original_root.iterdir()}
-
         # A known construction or external check is not source-blind discovery.
         # All modes share exact verification, retention and original-result reads.
         for mode in sorted(CONTRACT.SOURCE_MODES):
@@ -361,8 +294,8 @@ def main():
                 inspected = RESULT.inspect_retained_result(mode_output)
                 assert inspected["source_mode"] == inspected["result"]["body"]["source_mode"] == mode
                 assert set(inspected["construction_artifacts"]["references"]) == {"construction"}
-                assert not (mode_output / RESULT._REQUEST_FILE).exists()
-                assert not (mode_output / RESULT._BUNDLE_FILE).exists()
+                assert not (mode_output / "SOLVER_REQUEST.json").exists()
+                assert not (mode_output / "PROPOSAL_BUNDLE.json").exists()
                 assert RESULT.reopen(mode_output) == summary
         with patch.object(POINTED, "construct", side_effect=AssertionError("invalid mode entered algebra")):
             _rejects(lambda: RESULT.run_real(control_file, source_root=source,

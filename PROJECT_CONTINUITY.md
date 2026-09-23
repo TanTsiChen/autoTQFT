@@ -477,12 +477,18 @@ protocol. Historical replay can use the producing revision. Git preserves code,
 not missing data or runtimes, so do not claim an untested replay succeeded.
 
 Completed databases and retained scientific evidence are not rewritten or deleted
-by protocol retirement. A needed original-result reader may remain small and
-read-only at the current scientific owner without retaining its producer. The
-cyclic compiler retirement preserves all ten actual source/F byte joins, complete
-verification and adverse controls this way. Routine qualified retirements within
-this boundary do not need repeated approval; a concrete unresolved consumer or
-scientific compatibility loss needs a scoped decision, not a blanket blocker.
+by protocol retirement. Maintain one current format. For needed old scientific
+data, prefer a one-time mechanical conversion over another live compatibility
+reader. Compare the complete mathematical values, source mode, proof subject,
+identity scope and affected consumers; retain unchanged original scientific
+bytes wherever packaging alone changes. A conversion may change storage IDs,
+but cannot fabricate missing evidence, reinterpret a gauge or promote a claim.
+The producing revision can perform the conversion; no generic migration service,
+version matrix or permanent old-format test suite is required. Keep the originals
+and a concise mapping until receiving dependencies close. Routine qualified
+retirements within this boundary do not need repeated approval; a concrete
+unresolved consumer or scientific loss needs a scoped decision, not a blanket
+blocker.
 
 An aggregate positive inventory is not the complete trial history: retain
 failed slots, repeated exact sources and their original denominator when

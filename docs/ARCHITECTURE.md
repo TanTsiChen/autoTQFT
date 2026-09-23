@@ -813,18 +813,18 @@ and preserves a separately requested original proof. Missing or corrupt retained
 that no category exists. Unexpected programming/resource failures propagate.
 
 `evidence.finite_symmetry.run_real` and `reopen` call their stage owners directly.
-New single-construction results use the local v4 candidate: original
-candidate/parameter, stratum/ruleset, construction, complete spec/proof and
-optional identity, with source mode recorded directly. Completion passes six
-original reference/byte pairs, not a generic single-member batch. The
+Single-construction results use the current v4 candidate: original
+candidate/parameter, construction, complete spec/proof and optional identity,
+with source mode recorded directly. Useful group coordinates and representation
+data stay with the construction, not a second stratum/ruleset archive. The
 [receiving decision](design/single-construction-retention-review.md) separates
 direction approval from implementation acceptance. Generic multi-output and
-finite-coverage accounting keep their existing owner. Original v3 reads retain
-the saved request/bundle/origin joins through one read-only branch sharing the
-construction/proof checks. Neither format reruns a constructor or locks a result
-to today's source. Historical v2 construction replay is retired from current
-main and remains recoverable from its producing Git revision; its completed
-bytes are not migrated, reminted or deleted.
+finite-coverage accounting keep their existing owner. The old v3
+request/bundle/origin reader and its exclusive controls are retired. Needed
+older records are converted once with their producing source, preserving
+complete mathematical data, proof bytes and identity scope. The current reader
+neither reruns a constructor nor locks a result to today's source. Original
+DBs are not rewritten; old storage alone does not require a permanent reader.
 The unused pointed/TY/stacked construction-reference and current-source replay
 facades are retired. Parameter validation and exact construction stay with
 their existing owners; completion consumes fresh output without reconstructing

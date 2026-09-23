@@ -995,10 +995,12 @@ wrong/duplicate/missing coordinates, explicit rejection of retired v2 storage, o
 construction reads and explicit task-resource transport. Optional complete
 proof retention is checked against the same single real verification call,
 invalid destinations and a later identity failure. Exporting an already
-retained v3 or v4 result starts no native process or constructor. Historical v2
-storage requires its producing Git revision; current main rejects it without
-reconstruction or migration. Preserve those original files, and do not treat
-unsupported storage as a negative category verdict.
+retained current-format v4 result starts no native process or constructor.
+For needed older data, perform a one-time conversion using its producing Git
+revision and compare complete scientific data and the actual consumer. Current
+main has no v2/v3 reader and never migrates implicitly on read. Preserve original
+files; unsupported storage is not a negative category verdict. See the
+[conversion qualification](reports/theory-contract-redundancy-audit-2026-09-23.md#one-current-storage-format).
 Complete primary-proof reads also start no native process or constructor.
 Matrix navigation exposes the full ordered multiplicity bases and exact blocks;
 missing unit coordinates are Kronecker identities. Fusion-only input carries no R.

@@ -231,7 +231,7 @@ contraction or general matrix physical interpretation.
 | Order | Concrete work and existing owners | Exit evidence and dependency |
 | --- | --- | --- |
 | 1. P1-A scientific assimilation and reusable matrix research | Follow the [whole-campaign disposition](reports/theory-search-campaign-review-2026-09-22.md#disposition-and-next-research) and broader contribution study, not a rank-22-only agenda. Read recoupling/zesting and restricted-chart/full-coordinate elimination sources, including failed cases, against current owners before deciding adoption. In the same development cycle, finish explicit read-only parent/algebra inputs for the existing complete local-module method; retain split fixed points and extra inverse-construction inputs. Reuse qualified character-first N and matrix/report interfaces; do not repeat completed controls. | An inventory is not understanding: record the actual method, premises, useful result or failure lesson before judging each substantive contribution. Selected adopted mathematics reaches a complete positive path, appropriate negatives, full-cost measurement and actual receiving. No all-69-version replay gate, archive-framework import or novelty from invariant agreement. Preserve all other pre-release obligations. |
-| 2. Whole-repository P1-R responsibility replacements, alternating with 1 | Hand off the qualified [end-to-end contract reduction](reports/theory-contract-redundancy-audit-2026-09-23.md#end-to-end-reduction-follow-through): direct mathematical inputs/construction, one source record, original proof reads, untrusted method execution/reuse without certification and narrow whole-ring resume. These reductions are implemented, not another planned hash sweep. Continue whole owner replacements; retain real multi-output/coverage accounting and measure selected native startup/assembly overhead before changing it. | Complete mathematical output, adverse controls and original task reads agree; useful group/representation data and full NF/NFR remain. Independent receiving is separate. Current executable totals and the remaining whole-repository gap are in STATUS. Keep 300 files /120,000 lines without deleting mathematics, cosmetic merging or another archive/compatibility framework. |
+| 2. Whole-repository P1-R responsibility replacements, alternating with 1 | Hand off the qualified [end-to-end contract reduction](reports/theory-contract-redundancy-audit-2026-09-23.md#end-to-end-reduction-follow-through) and [current-format retirement](reports/theory-contract-redundancy-audit-2026-09-23.md#one-current-storage-format). These are implemented, not another planned hash/compatibility sweep. Continue whole owner replacements; retain real multi-output/coverage accounting and measure selected native startup/assembly overhead before changing it. | Complete mathematical output, adverse controls and current consumers agree. Needed older data may be converted once, preserving complete NF/NFR, proof subjects/bytes, identity scope and useful group/representation data; obsolete runtime readers/tests need not remain. Independent receiving is separate. Keep the 300-file /120,000-line ceilings without deleting mathematics, cosmetic merging or another archive/compatibility framework. |
 | 3. Retained scoped obligations and demonstrated gaps | Finish the retained construction/program, finite-enumeration, source-native comparison, reference/GAP, refinement and real-issue obligations at their existing scopes. Preserve the closed original R4 join and R3_002 public quotient. Reconcile implemented #29/#56 boundaries and actual #55 matrix consumers; only demonstrated residuals call for new implementation or a named method study. | Each retained pre-release obligation has completion evidence or an explicit approved scope change. Lower priority closes nothing. Gauging/orbifold need their selected mathematical inputs and complete operation, not menu aliases or unrelated generated-method success. Keep global/product obligations separate. |
 | 4. Joint first-release closeout | Reconcile the release capabilities below against actual scientific evidence, public entrypoints, receiving, physical/architectural P1-R and remaining task scopes. Update current documentation in place and review it again. | Every advertised profile and affected original read is qualified; no scalar report, isolated test or merge promotes its scope. Necessary evidence/source/environment remain recoverable and temporary dependencies close. Publication, product/API activation and DB release still need separate authority. |
 
@@ -281,8 +281,9 @@ for actual consumer acceptance without new source/data copies. The
 single-construction successor is implemented and sender-qualified at
 `80fb52ff`, following receiving-owner direction `7e504d1c`; independent
 implementation acceptance remains separate. It reuses complete construction
-records and the closed-object proof owner, preserving source mode, lineage
-and original v3 task reads. The
+records and the closed-object proof owner, preserving source mode and lineage.
+Its old v3 reader is now retired after a nine-record one-time conversion and
+actual current-consumer checks; original scientific evidence is unchanged. The
 [receiver decision](design/single-construction-retention-review.md)
 states the information mapping and consumer tests; the
 [implementation report](reports/theory-search-campaign-review-2026-09-22.md#single-construction-replacement-and-formula-qualification)
@@ -329,8 +330,9 @@ review regions, not presumed dead code.
 Required Cuntz/source exactification, independent C6/C7, scalar-versus-matrix
 specializations and reference enumeration have distinct mathematical roles.
 Keep those roles or qualify an actual replacement. Historical protocols may
-use their producing Git revision; completed DBs and necessary evidence stay
-readable without current-code locks. No new compatibility layer, generic
+use their producing Git revision; needed old data may be converted once for
+current consumers, with original scientific evidence preserved. No new
+compatibility layer, generic
 runner, receipt registry or mandatory hash/version matrix is introduced.
 
 Perform the [scientific-focus check](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)

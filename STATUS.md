@@ -94,13 +94,22 @@ retained. No remote publication or whole P1-A/P1-R closure is claimed.
 The subsequent [single-construction replacement](docs/reports/theory-search-campaign-review-2026-09-22.md#single-construction-replacement-and-formula-qualification)
 at `80fb52ff` implements the direction approved at `7e504d1c`: new results directly retain
 construction/source mode and full proof, without a generic single-output
-request/bundle/origin chain. Original v3 reads and actual multi-output accounting
-remain. Eight-stage frozen qualification passes in 401.87 s, including matrix
+request/bundle/origin chain. Actual multi-output accounting remains. Eight-stage
+qualification of that increment passed in 401.87 s, including matrix
 method/feedback/reuse, 70 public controls and eight unchanged original reads.
 Pointed formula qualification covers all 131 finite inputs; every ordinary
 candidate still requires full exact verification. This local implementation
 still needs independent receiving, not another direction decision. It neither
 adds general gauging/orbifold nor establishes a new category or model advantage.
+
+The [current-format follow-through](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#one-current-storage-format)
+also removes the old v3 reader, its schema branch and exclusive compatibility
+tests. Nine selected actual results convert once with all mathematical/proof
+bytes and identity scope preserved; all nine reach current lattice tasks and
+workers without native work. All 47 category-input controls pass. Original
+DBs remain unchanged, and this is not an all-DB migration or independent
+full-chain acceptance. Preserve science through scoped conversion, not
+perpetual runtime compatibility.
 
 The preceding main `abef1744` includes PR #61, PR #59 and the independently reviewed PR #58 baseline. PR #59 records the lattice model inventory and completed method-revision allocation. Combined `aa874b4d` independently receives theory cutoff `93f09330`: 264 Python consumer tests, five generated-method/report controls, six matrix double-braiding controls and 73 DSH tests pass. Original scalar/matrix inputs reach actual lattice workers, and the previous research episode reopens unchanged. The initial external test selector's nonexistent-module error is retained separately. [Receiving scope and evidence](docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md). Uncommitted theory work is excluded; theory publication stays separate.
 
@@ -361,11 +370,12 @@ the [lifecycle review](docs/reports/numerical-lifecycle-audit-2026-09-21.md)
 records corrected transport/retry boundaries. These are not new category,
 solver, physical-phase or theory-receiving claims.
 
-The combined source census is **460 executable files /215,674 lines**:
-174 live-core /72,883, 285 claim-scoped /142,674 and one historical /117.
+The combined source census is **460 executable files /215,493 lines**:
+174 live-core /72,796, 285 claim-scoped /142,580 and one historical /117.
 The approved P1-R ceilings remain **300 files /120,000 lines**; the gap is
-**160 files /95,674 lines**. The current research-template correction and
-existing advertisement controls add ten lines; this is not contraction.
+**160 files /95,493 lines**. The current-format reader retirement removes
+181 executable lines net; it does not close the whole-repository gap. The
+preceding research-template correction and controls added ten lines.
 The two contract-reduction units remove two
 executable files and 2,538 executable lines net, including the regressions;
 the second unit removes 916 lines without adding files. Eight exclusive

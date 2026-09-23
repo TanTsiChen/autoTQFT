@@ -517,3 +517,48 @@ are unchanged. Removing protocol machinery does not claim an improvement in
 Singular's algebraic complexity or close P1-A/P1-R. Broader native-observation
 startup costs, matrix physical interpretation and independent receiving remain
 separate work; sender tests are not the receiving session's acceptance.
+
+## One current storage format
+
+The next complete P1-R unit retires the old finite-symmetry v3
+request/bundle/origin reader, embedded-spec/stratum/ruleset compatibility,
+dual-format schema dispatch and their exclusive tests. One current v4
+construction/proof reader remains. Real multi-output solver/coverage accounting
+and mathematical verifiers are unchanged. The existing v4 schema file is
+renamed accordingly; no new protocol version or runtime converter is added.
+
+Before the cut, the `a635a89b` reader/writer converts nine selected actual
+records once in `WORK/theory-current-storage.osMhZNP0`: pointed Z2 x Z4,
+A2 level 4, S3 cyclic 1, A4 cyclic 1/2, matrix rank-32 N/F/R, rank-16 N/F,
+D(A4), and the constructed local-module category. Eight use old v3 storage;
+the ninth is already v4. Original complete spec, candidate, parameter,
+verification receipt/kernel and optional identity bytes remain exactly equal.
+Useful group coordinates move from the old stratum into the construction;
+representation/basis data, scientific view and recorded source mode are
+preserved. Result IDs change with packaging, not with mathematical identity.
+The selected records shrink from 107 to 65 files. Original DBs stay untouched.
+
+After the cut, all nine converted records pass actual lattice-task preparation
+and worker resource reading. Constructors and subprocesses are forbidden in
+this read test; both original and converted files stay unchanged. Temporary
+task/worker copies are removed on exit. The producing migration takes 63.68 s;
+the subsequent current-consumer check takes 17.59 s. These are different
+workloads, not a speedup comparison. Evidence is `migration.json`,
+`receiving.json` and the two bounded drivers in the same work root.
+
+The finite-symmetry completion/proof/identity/atomicity controls pass, as do
+all 47 category-input tests (61.12 s), including complete scalar/matrix input,
+N/F versus N/F/R, wrong proof/data rejection and actual task/worker reads.
+This removes 181 executable lines net, with no new executable file in the
+repository: 460 files /215,493 lines. It is a whole obsolete storage
+responsibility removed, not whole P1-R completion or an algebraic speedup.
+
+Receiving must use current-format results or perform an explicit one-time
+conversion for the particular old data still needed. The migration here is
+not an all-DB conversion or the full-chain owner's independent acceptance.
+The original files and producing Git revision remain available; historical
+replay is separate from maintaining old protocols on main. Changes to a gauge,
+coefficient embedding or proof scope require scientific validation, not a
+mechanical field mapping. The next allocation returns to large parent/algebra
+inputs and the complete local-module research path, not another compatibility
+or hash framework.

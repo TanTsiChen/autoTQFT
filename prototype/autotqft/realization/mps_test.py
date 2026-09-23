@@ -1181,6 +1181,31 @@ class MPSPublicControls(unittest.TestCase):
         result = json.loads(session.resources[compared['resource']])['result']
         self.assertTrue(result['within_tolerance'])
         self.assertGreater(result['overlap_roundoff_frobenius'][0], 1e-12)
+        # Exercise the joined coordinate-error and compressed-twist consumers:
+        # a known full-vector unitary mixes the original two product rays,
+        # then a real swap compresses its images. Stable phases do not erase
+        # the approximation or the poorly conditioned source coordinates.
+        gate = np.eye(16, dtype=np.complex128)
+        gate[np.ix_([0, 15], [0, 15])] = np.array([[1., 1.], [1j, -1j]])/np.sqrt(2.)
+        gate = rotation @ gate @ rotation.conj().T
+        twist_args = {**action_args, 'generator_product': 'U*S^-1', 'permutation_max_bond': 1,
+            'action': [{'factor_indices': list(range(4)), 'matrix': observables.matrix_record(gate)},
+                       {'factor_permutation': [1, 0, 2, 3]}]}
+        twist_actions = [self.call('measure', **twist_args)['resource'] for _ in range(2)]
+        twist_options = {**options, 'quantity': 'relative_twists',
+            'correspondence': 'Same saved physical rays and compressed unitary images.'}
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No state reload for comparison')):
+            ref = self.call('compare_measurements',
+                samples=[{'measurement': a} for a in twist_actions], **twist_options)
+        twists = json.loads(session.resources[ref['resource']])['result']
+        self.assertTrue(twists['within_tolerance'])
+        self.assertEqual(len(twists['vacuum_comparisons']), 2)
+        self.assertGreater(twists['frame_comparison']['overlap_roundoff_frobenius'][0], 1e-12)
+        for diagnostic in twists['source_diagnostics']:
+            self.assertEqual(diagnostic['status'], 'approximate_physical_projection')
+            self.assertEqual(diagnostic['action_approximation']['permutation_max_bond'], 1)
+            self.assertGreater(max(diagnostic['action_approximation']['discarded_weight_sums']), .1)
+            self.assertGreater(diagnostic['coordinate_overlap_roundoff_frobenius'], 1e-12)
         self.call('analyze', observations='Identity projections agree at the recorded finite precision.',
             limitations='No topological or ground-manifold inference.', next_questions='None for this control.')
         self.worker.checkpoint()
@@ -1192,6 +1217,10 @@ class MPSPublicControls(unittest.TestCase):
         with patch.object(mps, 'load_result', side_effect=AssertionError('Text history has no tensors')):
             ref = self.call('compare_measurements', samples=[{'measurement': 'history/s0001/'+a} for a in actions], **options)
         self.assertEqual(json.loads(self.worker.numerical_session.resources[ref['resource']])['result'], result)
+        with patch.object(mps, 'load_result', side_effect=AssertionError('Text history has no tensors')):
+            ref = self.call('compare_measurements',
+                samples=[{'measurement': 'history/s0001/'+a} for a in twist_actions], **twist_options)
+        self.assertEqual(json.loads(self.worker.numerical_session.resources[ref['resource']])['result'], twists)
 
     def test_saved_mes_action_comparison_uses_physical_overlap_and_reopens_text_history(self):
         from autotqft.dshworker import Worker, WorkerRefused
@@ -1208,8 +1237,9 @@ class MPSPublicControls(unittest.TestCase):
             p = self.call('create_experiment', method='dmrg', mps_options=OPTIONS, seed=seed)['experiment_id']
             self.assertEqual(self.call('run', experiment_id=p)['status'], 'computed')
             candidates.append(p)
-        action = [{'factor_indices': [0], 'matrix': observables.matrix_record(np.diag([1., -1.]))}]
-        actions = []
+        action = [{'factor_indices': [0], 'matrix': observables.matrix_record(np.diag([1., -1.]))},
+                  {'factor_permutation': [2, 0, 3, 1]}]
+        actions, native_mes = [], []
         for p in [exact]+candidates:
             selection = {'experiment_id': p, 'qs': [1]} if p == exact else {'candidate_experiment_ids': [p]}
             mes = self.call('measure', kind='mes', **selection, regions=[[0, 1]], boundary_cycle=[1, 0],
@@ -1221,6 +1251,8 @@ class MPSPublicControls(unittest.TestCase):
                 framing='Literal ket action; no modular interpretation.', reason='Retain the finite projection and its leakage.')
             self.assertEqual(measured['status'], 'computed')
             actions.append(measured['resource'])
+            if p != exact:
+                native_mes.append(mes['resource'])
         overlaps = [self.call('measure', kind='ed_overlap', experiment_id=p, other_experiment_id=exact,
             qs=[1, 4], reason='Independent retained physical-state correspondence.')['resource'] for p in candidates]
         native_overlap = self.call('measure', kind='mps_comparison', experiment_id=candidates[0],
@@ -1229,6 +1261,22 @@ class MPSPublicControls(unittest.TestCase):
         options = dict(quantity='action_matrix', comparison='refinement', tolerance=1e-8,
             correspondence='Same physical action and cut in independently computed finite states.',
             reason='Compare full complex values without assigning a topological label.')
+        compressed = []
+        for cap in (1, 4):
+            ref = self.call('measure', kind='mapping_class', permutation_max_bond=cap,
+                mes_bases=[{'measurement': native_mes[0], 'basis_index': 0, 'column_order': [0]}],
+                generator_product='U*S^-1', action=action, mapping_class='Local unitary control',
+                cycle_action=[[1, 0], [0, 1]], framing='Literal ket action; no modular interpretation.',
+                reason='Compare the complete observable under explicit native bond refinement.')
+            compressed.append(ref['resource'])
+            comparison = self.call('compare_measurements',
+                samples=[{'measurement': a} for a in [actions[1], ref['resource']]], **options)
+            data = json.loads(session.resources[comparison['resource']])['result']
+            self.assertEqual(data['within_tolerance'], cap == 4)
+            self.assertEqual(data['source_diagnostics'][1]['action_approximation']['permutation_max_bond'], cap)
+            if cap == 1:
+                self.assertEqual(data['source_diagnostics'][1]['status'], 'approximate_physical_projection')
+                compressed_comparison = data
         samples = [{'measurement': a} for a in actions[:2]]
         with patch.object(mps, 'load_result', side_effect=AssertionError('No MPS load')), \
              patch.object(mps, 'solve', side_effect=AssertionError('No solve')):
@@ -1242,6 +1290,16 @@ class MPSPublicControls(unittest.TestCase):
             self.assertGreater(result['source_diagnostics'][0]['leakage_frobenius'], 0.1)
             self.call('compare_measurements', samples=[{'measurement': a} for a in actions[1:]],
                 overlaps=[native_overlap], **options)
+            twist_options = {**options, 'quantity': 'relative_twists'}
+            with self.assertRaisesRegex(WorkerRefused, 'same retained generator'):
+                self.call('compare_measurements', samples=samples, overlaps=overlaps[:1], **twist_options)
+            twist_samples = [{'measurement': a} for a in actions[1:]]
+            twist_ref = self.call('compare_measurements', samples=twist_samples,
+                overlaps=[native_overlap], **twist_options)
+            twists = json.loads(session.resources[twist_ref['resource']])['result']
+            self.assertTrue(twists['within_tolerance'])
+            self.assertGreater(twists['source_diagnostics'][0]['leakage_frobenius'], 0.1)
+            self.assertIsNone(twists['frame_comparison']['tolerance'])
             self.call('analyze', observations='Finite same-action comparison agrees while source leakage remains.',
                 limitations='No modular or ground-manifold inference.', next_questions='Retain physical applicability.')
             self.worker.checkpoint()
@@ -1256,10 +1314,19 @@ class MPSPublicControls(unittest.TestCase):
                 overlaps=['history/s0001/'+overlaps[0]], **options)
             repeated = json.loads(later.resources[again['resource']])['result']
             self.assertEqual(repeated, result)
+            again = self.call('compare_measurements',
+                samples=[{'measurement': 'history/s0001/'+a} for a in [actions[1], compressed[0]]], **options)
+            self.assertEqual(json.loads(later.resources[again['resource']])['result'], compressed_comparison)
+            again = self.call('compare_measurements',
+                samples=[{'measurement': 'history/s0001/'+a} for a in actions[1:]],
+                overlaps=['history/s0001/'+native_overlap], **twist_options)
+            self.assertEqual(json.loads(later.resources[again['resource']])['result'], twists)
             self.call('analyze', observations='Original saved action comparison remains readable.',
                 limitations='Historical precision unchanged.', next_questions='No repeated numerical solve.')
             self.worker.checkpoint()
             reopen_numerical(self.worker.run_root, later.document)
+            from autotqft.realization.research_report import numerical_report
+            self.assertIn('relative twist', numerical_report(self.worker.run_root, base=self.root))
 
     def test_ed_overlap_uses_retained_sector_coordinates_and_preserves_history(self):
         from tenpy.networks.mps import MPS

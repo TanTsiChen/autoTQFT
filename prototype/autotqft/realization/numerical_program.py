@@ -1593,6 +1593,10 @@ MEASUREMENT_PROPERTIES = {"plan": TEXT, "kind": {"type": "string", "enum": ["loc
            'properties': {'factor_permutation': FACTORS, 'factor_indices': {**FACTORS, 'minItems': 1},
                           'matrix': STATE_COEFFICIENTS}}},
        "mapping_class": TEXT,
+       "permutation_max_bond": {**POSITIVE_INT,
+           'description': 'Optional native MPS SVD bond cap for physical-action permutations only. '
+               'Omit for untruncated measurements. This changes measurement accuracy, not solver precision or resource admission. '
+               'Refine the measured complex action and leakage; normalized images and discarded weights do not certify error.'},
        "generator_product": {'type': 'string', 'enum': ['U*S^-1']},
        "cycle_action": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {
            'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'type': 'integer'}}},
@@ -1860,7 +1864,7 @@ def _mps_measurement_request(params):
                   'mes': {'candidate_plans', 'regions', 'mes_options', 'boundary_cycle'},
                   'modular_s': {'candidate_plans', 'mes_bases', 'tolerance'},
                   'mapping_class': {'candidate_plans', 'action', 'mapping_class', 'cycle_action', 'framing',
-                                    'state_coefficients', 'mes_bases', 'generator_product', 'tolerance'},
+                                    'state_coefficients', 'mes_bases', 'generator_product', 'tolerance', 'permutation_max_bond'},
                   'mps_comparison': {'other_plan', 'products', 'energy_tolerance', 'observable_tolerance'}}
     kind = params['kind']
     if kind not in selections or set(params) - common - selections[kind]:
@@ -1913,7 +1917,8 @@ def _mps_measurement_estimate(params, session, request):
     elif kind == 'mapping_class':
         operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])} if 'matrix' in step else step
                       for step in params['action']]
-        cost = native.action_estimate_layouts(model, bonds, retained, operations, sector=selected.request.get('sector'))
+        cost = native.action_estimate_layouts(model, bonds, retained, operations, sector=selected.request.get('sector'),
+                                             permutation_max_bond=params.get('permutation_max_bond'))
     else:
         regions = params.get('regions', [list(range(i)) for i in range(1, len(dimensions))])
         if kind == 'tee':
@@ -2069,7 +2074,8 @@ def _mps_topology(params, results, memory_hint, *, mes=None):
                   for step in params['action']]
     coefficients = bases[0] if bases else obs.matrix_from_record(params['state_coefficients']) if 'state_coefficients' in params else None
     measured = native.mapping_class(results, operations=operations, coefficients=coefficients,
-                                    tolerance=params.get('tolerance', 1e-6), **common)
+                                    tolerance=params.get('tolerance', 1e-6),
+                                    permutation_max_bond=params.get('permutation_max_bond'), **common)
     measured.update(action_convention=ACTION_CONVENTION, declared_mapping_class=params['mapping_class'],
                     cycle_action=cycle, framing=params['framing'],
                     interpretation='supplied physical operation and cycle/framing hypothesis; not inferred from overlap or model name')
@@ -3018,14 +3024,19 @@ def _compare_actions(params, session, known, read):
     values = [f['projection'] for f in frames]
     if any(not {'matrix', 'source_gram_matrix'} <= set(v) for v in values):
         raise ValueError('The original actions must retain their complex matrices and physical Gram metrics.')
+    twists = params['quantity'] == 'relative_twists'
     result = topo.compare_action_frames(*(obs.matrix_from_record(v[k]) for k in ('matrix', 'source_gram_matrix')
-        for v in values), overlap, tolerance=params.get('tolerance'),
+        for v in values), overlap, tolerance=None if twists else params.get('tolerance'),
         overlap_errors=[float(np.linalg.norm(coordinate_overlap_roundoff(a['coefficients'], b['coefficients']), 'fro'))
                         for a, b in ((left, left), (right, right), (left, right))])
-    result.update(quantity='action_matrix', source_diagnostics=[{k: v[k] for k in (
+    if twists:
+        result = topo.compare_relative_twists(*(f['value']['result'] for f in frames), result,
+                                             tolerance=params.get('tolerance'))
+    result.update(quantity=params['quantity'], source_diagnostics=[{k: v[k] for k in (
         'status', 'leakage_frobenius', 'leakage_central_estimate', 'leakage_squared_roundoff_allowance',
         'coordinate_overlap_roundoff_frobenius', 'unitarity_error', 'normalization_error',
-        'gram_condition_number', 'tolerance', 'scope') if k in v}
+        'gram_condition_number', 'tolerance', 'scope',
+        'action_approximation', 'compressed_image_checks_status') if k in v}
         for v in values], source_interpretation_statuses=[f['value']['result']['status'] for f in frames],
         correspondence=params['correspondence'])
     output = {'request': deepcopy(params), 'sources': sources, 'source_context': context,
@@ -3039,14 +3050,14 @@ def _compare_actions(params, session, known, read):
            'type': 'object', 'additionalProperties': False, 'required': ['measurement'],
            'properties': {'measurement': TEXT, 'state_index': POSITIVE_INT,
                           'region_index': {'type': 'integer', 'minimum': 0}}}},
-       'quantity': {'type': 'string', 'enum': ['entropy_nats', 'gamma_estimate_nats', 'action_matrix']},
+       'quantity': {'type': 'string', 'enum': ['entropy_nats', 'gamma_estimate_nats', 'action_matrix', 'relative_twists']},
        'overlaps': {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
        'comparison': {'type': 'string', 'enum': ['refinement', 'region', 'size']},
        'correspondence': TEXT, 'sector_sequence': TEXT,
        'tolerance': {'type': 'number', 'exclusiveMinimum': 0}, 'reason': TEXT},
       ('samples', 'quantity', 'comparison', 'correspondence', 'reason'))
 def compare_measurements(params, session):
-    """Compare retained EE/TEE or physical-action measurements.
+    """Compare retained EE/TEE, physical actions or their relative twists.
 
     Refinement holds model, sector and regions fixed. A region contrast holds
     the actual source state fixed. A size contrast preserves geometry families
@@ -3057,7 +3068,7 @@ def compare_measurements(params, session):
     known.update({r['resource']: r for r in session.ledger.get('measurements', [])})
     points, documents, sources, identities = [], [], [], []
     read = evidence_reader(session)
-    if params['quantity'] == 'action_matrix':
+    if params['quantity'] in {'action_matrix', 'relative_twists'}:
         return _compare_actions(params, session, known, read)
     if 'overlaps' in params or any('state_index' not in sample for sample in params['samples']):
         raise ValueError('Entropy comparisons need selected state indices and no action-overlap inputs.')
@@ -3498,7 +3509,7 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
             if field == 'size_analyses' and 'samples' in result['request']:
                 if not jsonschema.Draft202012Validator(compare_measurements.retained_parameters).is_valid(result['request']):
                     raise ValueError('Retained measurement comparison changed its declared selection.')
-                if result['request']['quantity'] == 'action_matrix':
+                if result['request']['quantity'] in {'action_matrix', 'relative_twists'}:
                     _, _, context, expected = _action_comparison_evidence(result['request'], known, read)
                     if sources != expected or result.get('source_context') != context:
                         raise ValueError('Action comparison changed its original physical frames or overlap sources.')

@@ -46,6 +46,12 @@ precision goal, preserving every vacuum branch and source limitation. The role
 correctly rejects the unchanged Hu refinement at 1e-4; this qualifies the
 comparison and judgment, not accurate Hu T or the complete numerical release.
 Scientific correctness and accuracy precede effort optimization.
+The [combined delivery](docs/reports/numerical-permutation-twist-delivery-2026-09-23.md)
+joins these increments with merged PR #64 at `c5d035ba`: all 343 affected tests,
+40 independent coordinate controls and original Hu/agent consumers pass. Both
+compression and relative-twist comparison preserve coordinate uncertainty and
+unchanged precision requirements. Publication and independent receiving remain
+separate from this local qualification.
 
 PR #60's [category-consumer boundary repair](docs/reports/theory-category-consumer-boundary-2026-09-22.md)
 receives the theory owner's `ccecd3b0` checked-data work and separates complete
@@ -71,7 +77,7 @@ published the separately reviewed pointed interpretation. The
 repairs confirmed action-comparison, native leakage and span-correlation
 roundoff propagation on `d019244f`. All 524 affected tests and original public
 consumers pass; historical E2E evidence remains unchanged. PR #64 passed independent review and is merged at `28413240`. Numerical
-`8f3d98fd` is being joined with that published repair for a separate delivery;
+`8f3d98fd` is joined with that published repair in the scoped delivery above;
 theory search/refactoring remains outside this numerical increment.
 [Acceptance and source boundaries](docs/reports/fullchain-pointed-numerical-receiving-2026-09-22.md).
 

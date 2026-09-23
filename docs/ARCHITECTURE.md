@@ -191,7 +191,7 @@ backends suffice for admitted local arithmetic; unsupported optional arithmetic
 leaves this diagnostic uncomputed. Public export starts no native process.
 Other errors propagate. Receiving duplicates no algorithm, and complete data,
 original proofs and physical interpretation retain their separate meanings.
-For fresh public dihedral/selected S3/A4-double sources, `completion.representations`
+For fresh public dihedral/selected untwisted S3/A4-double sources, `completion.representations`
 returns optional module coordinates and complete scalar or matrix splitting bases from
 the same construction. The separate module-reconstruction helper is retired.
 `search.representation` records them with the complete construction; the same
@@ -211,6 +211,12 @@ check their own complete propositions. Python owns the bounded quadratic-input
 normalization; independent QQBar/C6 qualifies its full output. No new physical
 profile or generic basis-change framework is introduced. Old records are not
 enriched or regauged by current-constructor replay.
+Selected cyclic-inflation S3/A4 doubles use the same representation constructor
+and public proposal/completion/verification chain. Their explicit cocycle power
+changes projective actions and the ambient associator, not just R. The recorded
+group, quotient character, cocycle formula and convention stay readable as
+construction inputs. They do not enter the ordinary representation/metric
+certificate view; no physical action, general gauging or identity is inferred.
 Exact recoupling uses a diagonal subsystem when singleton rows cover all
 channels; otherwise it keeps general exact row reduction. Both routes verify
 the full original change-of-basis equation, including nonpivot rows. The old
@@ -928,6 +934,14 @@ spec field. Native `Verify` owns the sufficient basis proof and unchanged
 generic fallback: full input/C1/rigidity precede it, while F invertibility and
 both requested hexagons remain mandatory. A rejected optional basis is not a
 category refutation; an unexpected backend failure is not a safe fallback.
+Without auxiliary data, the same native owner can prove fusion coherence by
+complete tensor factorization. Object labels nominate a decomposition only;
+the original full input/C1/rigidity checks, exact Cartesian N/F factorization
+and complete factor verification supply the proof. This also proves F
+invertibility; all requested R/hexagon checks remain unchanged. Explicit
+coefficient/basis inputs keep their existing route. There is no new public
+contract, certificate store, constructor replay or orchestration owner; see
+the [mathematical boundary](design/multiplicity.md#complete-tensor-product-fusion-proof).
 All native execution uses `backends.julia_process`;
 persistent reuse is not algorithmic independence.
 Independent C6/C7 remain separate. This retirement changes neither attempt
@@ -1550,6 +1564,14 @@ Source revisions are experimental versions, not trusted installation. The
 and its method/input provenance without proving it. The generated-method worker
 selects the statement's explicit complete N/F or N/F/R profile; the existing
 scalar contract and parameter bytes remain supported without a duplicate owner.
+Generated-method and explicitly profiled supplied candidates carry their actual
+scalar/matrix indexing and fusion/braided requested profile. These untrusted requests do not replace the
+complete spec and proof as validity authority. The existing result writer
+propagates the selected source mode through completion, origin and retention;
+original-result reads use the recorded mode, not a source-blind constant.
+Known external construction qualification therefore uses the same chain without
+being labelled discovery. No new source-mode schema or completed-DB rewrite is
+introduced.
 The shared completion and
 closed-object path retains a full matrix validity proof; absent qualified
 identity it returns an identity-stage nonresult, never
@@ -1649,6 +1671,16 @@ The public A4 entry is fixed rank fourteen/multiplicity two, not arbitrary-group
 classification. Independent full Hom and F/R reconstruction, ordinary exact
 verification and actual local receiving qualify its own scope. No native
 verifier shortcut or current-source DB lock is introduced.
+
+Its optional `cyclic_cocycle` parameter inflates the stated cyclic cocycle along
+S3 -> C2 or A4 -> C3; C2/C3 are small convention controls. One shared path checks
+the quotient, cocycle and projective actions, uses weighted inverse actions in
+the Reynolds projector, and includes both tensor-action and ambient-associator
+changes before materializing every F/R coordinate. Zero retains the original
+output. Nonzero projective modules are not exported as ordinary representation
+or splitting-certificate data. The existing presented-data verifier and actual
+lattice reader consume complete output without a new schema or family menu;
+this does not implement general gauging or arbitrary group cohomology.
 
 Parameter orbits use the full declared group, not a sample. They reduce
 construction/search redundancy but are not verified category identity;

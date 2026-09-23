@@ -888,13 +888,18 @@ close the first demonstrated final-observable comparison gap. The
 now also closes locally, including complex/non-Abelian/adverse controls, original
 Hu evidence and actual comparison/proposer decisions. Its explicit joint labels,
 generator directions and all vacuum hypotheses preserve source uncertainty.
-Next identify the remaining state/observable-accuracy or physical-applicability
-gap from the existing positive and adverse evidence, then qualify the numerical
-agent's consequential refinement or justified stop on that question. The current
-proposer's continuation is a recorded inquiry, not an executed study or a demand
-for a target-fitting result. Close the supported version only after those actual
-capabilities and its consumers are qualified. Reuse completed evidence; do not
-require every model, size or production job to repeat a benchmark.
+The [consequential refinement control](reports/numerical-twist-refinement-2026-09-23.md)
+now also closes: the numerical role executes matched warm branches and detects
+a fixed-bond phase plateau that fails bond refinement. It preserves unresolved
+accuracy and physical applicability, with independent receiving and reviewed
+stopping. Further companion/state refinement is a numerical research question,
+not an automatic developer benchmark or a demand for a target-fitting result.
+Next review the combined positive and adverse evidence against the three
+release requirements above, receive the coherent measured-data/judgment
+increment through its consumers, and select any remaining concrete capability
+gap before another experiment. Close the supported version only after those
+actual capabilities are qualified. Reuse completed evidence; do not require
+every model, size or production job to repeat a benchmark.
 An individual model can remain unresolved without invalidating a qualified
 method, but an unqualified core extraction capability remains open. These
 criteria add no controller, schema or new release framework.

@@ -62,9 +62,18 @@ consume original Hu evidence and preserve insufficient accuracy/coverage; the
 proposer requests prerequisite-focused evaluation of the unchanged Hamiltonian.
 Independent raw-entry arithmetic agrees, and 175 numerical resources, eight
 quantities and 21 report links reopen after cleanup. No new state or solve is
-needed. This qualifies comparison and feedback, not accurate Hu T, the unexecuted
-next study or the complete autonomous extraction release. Publication and
-independent receiving of this increment remain separate.
+needed. This qualifies comparison and feedback, not accurate Hu T or the
+complete autonomous extraction release. A separate
+[consequential refinement control](docs/reports/numerical-twist-refinement-2026-09-23.md)
+now closes on source `6f373a2e`: an actual role executes two matched warm solves,
+nine measurements and three comparisons. Fixed-bond relative twists pass the
+unchanged 1e-4 comparison, but increasing bond from 512 to 768 changes both
+branches by about 0.005 and fails it. The role preserves state, leakage and
+interpretation limits and stops with a useful adverse result. Independent
+phase arithmetic, original-history receiving and all six C jobs pass; current
+206-resource and original 175-resource studies reopen after cleanup. No new
+production mechanism is added. Accurate sample T remains unresolved, and
+publication and independent receiving of these increments remain separate.
 
 PR #60's [category-consumer boundary repair](docs/reports/theory-category-consumer-boundary-2026-09-22.md)
 receives the theory owner's `ccecd3b0` checked-data work and separates complete

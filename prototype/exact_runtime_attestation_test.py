@@ -65,7 +65,7 @@ def independent_c7_controls(environment, replay, python_exact):
     assert RUNTIME.validate_live(changed, expected_context=context, repo=object()) is changed
     # The original complete v1 body checks still apply inside the C7 envelope.
     for location, replacement in (
-            (("julia_runtime", "version"), "9.9.9"),
+            (("julia_runtime", "version"), "not-a-version"),
             (("thread_environment", "julia_threads"), None),
             (("resource_controls", "wall_time_seconds"), "0"),
             (("platform", "word_size_bits"), "64")):
@@ -189,6 +189,9 @@ def main():
             _must_fail(lambda: RUNTIME.observe(environment, native_observation=incomplete, repo=REPO))
         changed = copy.deepcopy(native)
         changed["julia_runtime"]["version"] = "9.9.9"
+        observed = RUNTIME.observe(environment, native_observation=changed, repo=REPO)
+        assert observed["body"]["julia_runtime"] == changed["julia_runtime"]
+        changed["julia_runtime"]["version"] = "not-a-version"
         _must_fail(lambda: RUNTIME.observe(environment, native_observation=changed, repo=REPO))
         changed["julia_runtime"] = "malformed"
         _must_fail(lambda: RUNTIME.observe(environment, native_observation=changed, repo=REPO))
@@ -296,7 +299,14 @@ def main():
             row = row[key]
         row[location[-1]] = "9.9.9"
         _rehash(inconsistent)
-        _must_fail(lambda: RUNTIME.validate_recorded(inconsistent))
+        if location[0] == "singular_runtime":
+            _must_fail(lambda: RUNTIME.validate_recorded(inconsistent))
+        else:
+            assert RUNTIME.validate_recorded(inconsistent) is inconsistent
+    unused_package = copy.deepcopy(solver)
+    unused_package["body"]["oscar_environment"]["package_versions"]["Oscar"] = {
+        "manifest": "1.0.0", "runtime": "NOT_LOADED"}
+    assert RUNTIME.validate_recorded(_rehash(unused_package)) is unused_package
     changed_bytes = copy.deepcopy(solver)
     changed_bytes["body"]["oscar_environment"]["manifest_toml_sha256"] = "0" * 64
     _must_fail(lambda: RUNTIME.validate_recorded(changed_bytes))
@@ -334,8 +344,8 @@ def main():
         _must_fail(lambda invalid_timeout=invalid_timeout:
                    RUNTIME._resource_controls(invalid_timeout))
 
-    # A machine-local path may point to an identical copy of the pins, but a
-    # byte-different Project or Manifest must fail before Julia starts.
+    # Configured runtime versions matter; harmless environment-file edits do
+    # not create source identities or prevent an otherwise identical run.
     with tempfile.TemporaryDirectory(
             prefix="autotqft-runtime-pin-test-") as temporary:
         source_project = os.path.join(REPO, "prototype", "jl")
@@ -358,7 +368,8 @@ def main():
             observation_context="first_positive_solver_process", repo=REPO)
         before, after = copied["body"]["oscar_environment"], edited["body"]["oscar_environment"]
         assert before["package_versions"] == after["package_versions"]
-        assert before["project_toml_sha256"] != after["project_toml_sha256"]
+        assert before == after
+        assert "project_toml_sha256" not in after and "manifest_toml_sha256" not in after
 
     print(
         "exact_runtime_attestation_test: live/recorded split, recorded-kernel "

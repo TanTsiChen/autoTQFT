@@ -20,7 +20,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import os
@@ -162,15 +161,11 @@ def identity_ids(run_dir, body, ledger):
     return ids
 
 
-def tools_digest(label):
-    return hashlib.sha256(json.dumps(sorted(label.get("configured_tools") or [])).encode("utf-8")).hexdigest()[:8]
-
-
 def group_key(body):
     """One row per method label: program, route, model, ruleset, effort, feedback-round count, and configured tools (ADR 0054 D7; decisions 9 and 28)."""
     label = body["program"]["method_label"]
     return (body["program"]["name"], label.get("route") or "-", label.get("model") or "-", label["ruleset"], body["dsh"].get("reasoning_effort") or "-",
-            int(label.get("feedback_round_count", 0)), tools_digest(label))
+            int(label.get("feedback_round_count", 0)), tuple(sorted(label.get("configured_tools") or [])))
 
 
 def report(paths):
@@ -189,7 +184,7 @@ def report(paths):
         key = group_key(body)
         group = groups.setdefault(key, {
             "program": key[0], "route": key[1], "model": key[2], "ruleset": key[3], "reasoning_effort": key[4],
-            "feedback_round_count": key[5], "configured_tools_sha8": key[6],
+            "feedback_round_count": key[5], "configured_tools": list(key[6]),
             "runs": 0, "completed_runs": 0, "candidates": 0, "deterministic_candidates": 0, "model_candidates": 0,
             "proposal_accounting_complete": True, "proposal_occurrences": 0, "proposal_failures": 0,
             "deterministic_occurrences": 0, "model_occurrences": 0, "unattributed_occurrences": 0,
@@ -273,7 +268,7 @@ def report(paths):
 
 
 def method_report(paths):
-    """One row per generated-method version label across the scanned runs, joined from each run's worker ledger."""
+    """Group by run, generated-method version and reuse source from worker ledgers."""
     groups = {}
     for path in paths:
         document = load(path)
@@ -289,24 +284,20 @@ def method_report(paths):
         validations = {}
         for row in ledger.get("validations", []):
             validations.setdefault(row.get("candidate_record_id"), []).append(row)
-        # Rows are keyed by the exact version identity (statement, source and
-        # kit digests), never by name and number alone: two runs proposing
-        # different implementations under one name stay apart.
-        identities = {(v.get("name"), v.get("version")): v.get("version_id") for v in state.get("versions", [])}
-        # A reused experiment names its reuse record (`<root>:<name>@v<k>`), so two
-        # roots holding different implementations of one name stay apart.
-        reuse_identities = {r.get("reuse_of"): r.get("version_id") for r in state.get("reuses", [])}
+        # A method version is local to its producing run. Do not infer
+        # cross-run identity from a name, digest or historical qualification.
+        run = Path(path).parent.resolve()
 
         def group_of(name, version, reused):
             ruleset = "%s:%s@v%s" % (METHOD_RULESETS[1] if reused else METHOD_RULESETS[0], name, version)
-            version_id = (reuse_identities.get(reused) if reused else identities.get((name, version))) or "-"
-            return groups.setdefault(base + (ruleset, version_id), {
+            source = reused or "own"
+            return groups.setdefault(base + (ruleset, os.fspath(run), source), {
                 "program": base[0], "route": base[1], "model": base[2], "reasoning_effort": base[3], "ruleset": ruleset,
-                "version_id": version_id,
+                "run": run.name, "source": source,
                 "run_records": set(), "experiments": 0, "experiment_classes": {}, "failed_executions": 0, "research_reports": 0, "candidates": 0,
                 **{column: 0 for column in OUTCOME_COLUMNS}, "identity_ids": set(),
                 "verifier_cpu_seconds": 0.0, "validation_cpu_seconds": 0.0,
-                "diagnostic_cpu_seconds": 0.0, "qualified_runs": 0, "revoked_runs": 0})
+                "diagnostic_cpu_seconds": 0.0})
 
         for experiment in state.get("experiments", []):
             group = group_of(experiment.get("name"), experiment.get("version"), experiment.get("reuse_of") or None)
@@ -338,14 +329,6 @@ def method_report(paths):
             group = group_of(diagnosis.get("name"), int(version), diagnosis.get("reuse_of") or None)
             group["diagnostic_cpu_seconds"] = sum_cpu_seconds((
                 group["diagnostic_cpu_seconds"], diagnosis.get("cpu_seconds")))
-        revoked = {(r.get("name"), r.get("version")) for r in state.get("revocations", [])}
-        for qualification in state.get("qualifications", []):
-            key = (qualification.get("name"), qualification.get("version"))
-            group = group_of(*key, None)
-            if key in revoked:
-                group["revoked_runs"] += 1
-            else:
-                group["qualified_runs"] += 1
     rows = []
     for key in sorted(groups, key=lambda k: tuple(str(part) for part in k)):
         group = groups[key]
@@ -360,14 +343,13 @@ def method_report(paths):
 
 
 def render_methods(rows):
-    columns = ["program", "route", "model", "reasoning_effort", "ruleset", "version_sha8", "runs", "experiments", "failed_executions", "research_reports", "candidates",
-               *OUTCOME_COLUMNS, "distinct_identities", "validation_cpu_seconds", "verifier_cpu_seconds", "diagnostic_cpu_seconds", "qualified_runs", "revoked_runs"]
+    columns = ["program", "route", "model", "reasoning_effort", "ruleset", "run", "source", "runs", "experiments", "failed_executions", "research_reports", "candidates",
+               *OUTCOME_COLUMNS, "distinct_identities", "validation_cpu_seconds", "verifier_cpu_seconds", "diagnostic_cpu_seconds"]
     lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
     for row in rows:
-        row = {**row, "version_sha8": row["version_id"][-64:][:8] if row.get("version_id") not in (None, "-") else "-"}
         lines.append("| " + " | ".join("-" if row.get(c) is None else str(row[c]) for c in columns) + " |")
     lines.append("")
-    lines.append("authority: none. One row per exact generated-method version (label plus version identity) joined from the worker ledgers; research_reports are returned untrusted analyses, neither category yield nor failed execution. Other non-candidate experiment classes count as failed_executions. Counterexamples are recorded bound DISPROVED outcomes classified by the worker's shared rule, never rejection prose. This report does not replay or grant a verdict. Validation CPU includes the Python parent and children, while verifier CPU retains its child-only meaning; diagnostic CPU measures recorded feedback work (current feedback reads original evidence; historical measurements may include re-verification). Qualified and revoked runs count the worker's operational availability records per run, not validity.")
+    lines.append("authority: none. One row per run, method version and selected reuse source, joined from worker ledgers; no cross-run method identity is inferred; research_reports are returned untrusted analyses, neither category yield nor failed execution. Other non-candidate experiment classes count as failed_executions. Counterexamples are recorded bound DISPROVED outcomes classified by the worker's shared rule, never rejection prose. This report does not replay or grant a verdict. Validation CPU includes the Python parent and children, while verifier CPU retains its child-only meaning; diagnostic CPU measures recorded feedback work (current feedback reads original evidence; historical measurements may include re-verification).")
     return "\n".join(lines)
 
 
@@ -376,7 +358,7 @@ def render(summary):
                "deterministic_candidates", "model_candidates", "proposal_occurrences", "proposal_failures",
                "deterministic_occurrences", "model_occurrences", "unattributed_occurrences", "validation_requests",
                "validation_denials", "terminal_positive", "verifier_rejections", "unresolved", "distinct_identities",
-               "validation_cpu_seconds", "validation_cpu_per_terminal_positive", "matrix_comparisons", "matrix_comparison_cpu_seconds"]
+               "validation_cpu_seconds", "validation_cpu_per_terminal_positive", "matrix_comparisons", "matrix_comparison_cpu_seconds", "configured_tools"]
     lines = ["| " + " | ".join(columns) + " |", "|" + "---|" * len(columns)]
     for row in summary["groups"]:
         lines.append("| " + " | ".join("-" if row.get(c) is None else str(row[c]) for c in columns) + " |")

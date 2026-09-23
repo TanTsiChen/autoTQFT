@@ -31,7 +31,6 @@ REPO = _PROTOTYPE.parent
 _SCHEMA_PATH = (
     _PROTOTYPE / "schemas" / "exact_runtime_attestation_v1.schema.json")
 _PROBE = _PROTOTYPE / "jl" / "exact_runtime_probe.jl"
-_PROJECT_IDENTITY = "prototype/jl/Project.toml+Manifest.toml"
 _UNOBSERVED = object()
 
 
@@ -124,16 +123,9 @@ def _validate(document, repo, expected_context, required_keys, require_live_runt
     else:
         if environment is None or singular is None or body["thread_environment"]["julia_threads"] is None:
             raise ValueError("native runtime observation is incomplete")
-        if (environment["project_identity"] != _PROJECT_IDENTITY or
-                body["julia_runtime"]["version"] != environment["manifest_julia_version"]):
-            raise ValueError("recorded Julia runtime differs from its declared environment")
-        for name in ("Hecke", "Nemo", "Singular"):
-            row = environment["package_versions"][name]
-            if row["manifest"] != row["runtime"]:
-                raise ValueError("%s runtime differs from its recorded manifest version" % name)
-        oscar = environment["package_versions"]["Oscar"]
-        if oscar["manifest"] != "NOT_IN_PINNED_MANIFEST" and oscar["manifest"] != oscar["runtime"]:
-            raise ValueError("Oscar runtime differs from its recorded manifest version")
+        # A manifest's resolver versions and the actual loaded versions are
+        # observations, not a second package-qualification gate. A Julia patch
+        # update or an unused installed package does not change a proof subject.
         if singular["julia_package_version"] != environment["package_versions"]["Singular"]["runtime"]:
             raise ValueError("Singular runtime disagrees with its recorded package version")
     if wall_time != "DISABLED":

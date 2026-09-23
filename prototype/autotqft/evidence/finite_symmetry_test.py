@@ -224,7 +224,7 @@ def _v3_archive(source_file, source_root, current_root, output):
     # Exercise recorded historical accounting, without resurrecting its writer
     # in the live constructor interface.
     c = source["family"]["constructor"]
-    construction = COMPLETION.complete_candidate(source["candidate_raw"], parameter_raw=source["parameter_raw"])
+    construction = COMPLETION.complete_parameter(source["parameter"])
     spec_raw = CI.canonical_bytes(construction["body"]["spec"])
     members = {
         "source_candidate": (RESULT._reference(source["candidate"]["candidate_record_id"], CANDIDATE.SCHEMA,
@@ -371,40 +371,29 @@ def main():
 
         parameter_path = source / "control-parameter.json"
         parameter_raw = parameter_path.read_bytes()
-        original_candidate_loader = COMPLETION.CANDIDATE.load_parameter_candidate
-        original_completion = COMPLETION.complete_candidate(
-            (source / control_file).read_bytes(), root=os.fspath(source))
+        original_candidate_loader = CANDIDATE.load_parameter_candidate
+        original_source = RESULT._load_source(control_file, source)
+        original_completion = COMPLETION.complete_parameter(original_source["parameter"])
         assert set(original_completion) == {"schema", "body"}
 
         def swap_parameter_after_load(document, **input_source):
             frozen = original_candidate_loader(document, **input_source)
-            parameter_path.write_bytes(CI.canonical_bytes(
-                POINTED.all_parameters()[1]))
+            parameter_path.write_bytes(CI.canonical_bytes(POINTED.all_parameters()[1]))
             return frozen
 
-        COMPLETION.CANDIDATE.load_parameter_candidate = swap_parameter_after_load
-        try:
-            frozen_completion = COMPLETION.complete_candidate(
-                (source / control_file).read_bytes(), root=os.fspath(source))
-            # A post-freeze file replacement must not change the exact input
-            # or full output. It need not invalidate the already frozen bytes.
-            assert frozen_completion == original_completion
-        finally:
-            COMPLETION.CANDIDATE.load_parameter_candidate = original_candidate_loader
-            parameter_path.write_bytes(parameter_raw)
-
-        with patch.object(CANDIDATE, "resolve_file", side_effect=AssertionError("frozen completion reread input")):
-            from_bytes = COMPLETION.complete_candidate(
-                (source / control_file).read_bytes(), parameter_raw=parameter_raw)
-        assert from_bytes == original_completion
+        with patch.object(CANDIDATE, "load_parameter_candidate", side_effect=swap_parameter_after_load) as intake:
+            frozen_source = RESULT._load_source(control_file, source)
+            assert COMPLETION.complete_parameter(frozen_source["parameter"]) == original_completion
+        assert intake.call_count == 1
+        parameter_path.write_bytes(parameter_raw)
+        with patch.object(CANDIDATE, "load_parameter_candidate", side_effect=AssertionError("completion repeats intake")), \
+                patch.object(RESULT, "_closed_construction", side_effect=AssertionError("fresh construction reopens itself")):
+            resolved = RESULT._resolve(original_source, "synthetic_regression")
+        assert resolved["spec"] == original_completion["body"]["spec"]
         for arguments in ({}, {"root": source, "parameter_raw": parameter_raw},
                           {"parameter_raw": parameter_raw + b"\n"}):
-            try:
-                COMPLETION.complete_candidate((source / control_file).read_bytes(), **arguments)
-            except COMPLETION.FiniteSymmetryCompletionRejected:
-                pass
-            else:
-                raise AssertionError("completion accepted missing, ambiguous or changed exact input")
+            _rejects(lambda: RESULT._parse_source((source / control_file).read_bytes(), **arguments),
+                     "missing, ambiguous or changed exact input")
 
         reopened = _reopen(control_output, operations)
         assert reopened == control

@@ -53,10 +53,6 @@ IMPLEMENTATION_SCHEMAS = {
     "fusion": "scientific-scalar-fusion-global-quotient-implementation@v1-candidate",
     "braiding": "scientific-scalar-braiding-global-quotient-implementation@v1-candidate",
 }
-IMPLEMENTATION_AUTHORITIES = {
-    "fusion": "candidate_exact_scalar_fusion_global_quotient_no_identity_no_writer",
-    "braiding": "candidate_exact_scalar_braiding_global_joint_quotient_no_identity_no_writer",
-}
 PROPOSITION_PROFILES = {
     "fusion": "exact-scalar-fusion-global-presentation-quotient@v1",
     "braiding": "exact-scalar-braiding-global-joint-presentation-quotient@v1",
@@ -409,35 +405,20 @@ def _quotient_record(kind, premises, claim):
 
 def snapshot_implementation(kind):
     sources = {path: (Path(_REPO) / path).read_bytes() for path in component_files(kind)}
-    component_profile = ("scalar-fusion-global-quotient" if kind == "fusion" else "scalar-braiding-quotient")
-    rows = [dict(logical_name=path, artifact=REFERENCE.source_component_reference(
-        path, raw, profile=component_profile)) for path, raw in sorted(sources.items())]
     body = {
-        "authority": IMPLEMENTATION_AUTHORITIES[kind],
         "implementation_profile": (
             "covered-parent-scalar-character-lattice-global-quotient@v1" if kind == "fusion" else
             "fresh-exact-scalar-joint-fr-global-quotient@v1"),
-        "components": rows,
-        "unknown_coordinates_selected": False, "solver_invoked": False,
-        "exact_global_quotient_authority": True, "object_validity_recomputed": False,
-        "category_identity_authority": False, "admission_authority": False,
-        "writer_authority": False, "product_authority": False,
+        "components": [],
+        "sources": {name: raw.decode("utf-8") for name, raw in sources.items()},
     }
-    if kind == "fusion":
-        body.update(parent_object_receipts_consumed=True, parent_c8_coverage_receipt_consumed=True,
-                    solution_family_coverage_recomputed=False)
-    else:
-        body.update(fusion_parent_receipts_consumed=True, braided_child_receipts_consumed=True,
-                    per_parent_coverage_receipts_consumed=True, per_parent_coverage_recomputed=False,
-                    pairwise_object_verification_invoked=False)
     identifier = "scalar-" + kind + "-global-quotient-implementation-sha256-" + _sha256(
         CI.canonical_bytes(["autotqft-scalar-" + kind + "-global-quotient-implementation@v1", body]))
     document = dict(schema=IMPLEMENTATION_SCHEMAS[kind], canonicalizer=CANDIDATE_CANONICALIZER,
                     digest_algorithm=CANDIDATE_DIGEST_ALGORITHM, implementation_id=identifier, body=body)
     raw = CI.canonical_bytes(document)
     reference = REFERENCE.build(identifier, document["schema"], raw)
-    closure = sorted((row["artifact"] for row in rows), key=lambda ref: ref["artifact_id"])
-    return document, raw, reference, closure, sources
+    return document, raw, reference, [], sources
 
 
 _NOT_RECOMPUTED = {
@@ -627,9 +608,7 @@ def _execute_quotient(kind, presentation_raws, *, premises, subject, bindings,
         [(candidate_ref["artifact_id"], candidate_raw),
          (runtime_reference["artifact_id"], runtime_raw),
          (implementation_reference["artifact_id"], implementation_raw),
-         (kernel_reference["artifact_id"], kernel_raw)],
-        ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
-         for row in implementation["body"]["components"]))
+         (kernel_reference["artifact_id"], kernel_raw)])
 
 
 def execute_scalar_fusion_global_quotient(coverage_execution, *, environment=None):

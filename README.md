@@ -90,9 +90,10 @@ are described in [architecture](docs/ARCHITECTURE.md#3-repository-lifecycle);
 classification is not retention or refactor-completion evidence. Scalar and
 matrix verification now share execution and receipt reopening. The public
 construction-input reader also accepts complete primary scalar/matrix N/F and
-N/F/R proofs without inventing identity or physical predictions. A bound complete
-proof can qualify experimental method reuse even with unresolved identity;
-every fresh output still requires full verification. Formal downstream
+N/F/R proofs without inventing identity or physical predictions. Authorized
+experimental methods remain untrusted source, without a separate qualification
+or hash-lock lifecycle; every generated category requires full verification.
+Historical successes and counterexamples are feedback, not method authority. Formal downstream
 acceptance remains a separate task. The public
 cyclic matrix consumer additionally joins complete supplied sources, N/F and
 scoped source identity; this does not provide unrestricted matrix GL identity

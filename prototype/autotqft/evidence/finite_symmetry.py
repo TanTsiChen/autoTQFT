@@ -254,15 +254,13 @@ def _family(payload_schema):
             "finite-symmetry parameter family is unsupported") from exc
 
 
-def _parse_source(candidate_raw, parameter_raw):
+def _parse_source(candidate_raw, parameter_raw=None, *, root=None):
     try:
-        candidate = CI.loads_exact_json(candidate_raw.decode("utf-8"))
-        if CI.canonical_bytes(candidate) != candidate_raw:
-            _reject("finite-symmetry source bytes are not canonical")
+        candidate = CI.loads_canonical_document(candidate_raw, "source candidate")
         # The source reader or retained evidence boundary already froze these
         # bytes. Validate this exact input, not a second filesystem reading.
         candidate, parameter, parameter_raw = CANDIDATE.load_parameter_candidate(
-            candidate, parameter_raw=parameter_raw)
+            candidate, root=root, parameter_raw=parameter_raw)
         body = candidate["body"]
         payload = body["payload"]
         family = _family(payload["payload_schema"])
@@ -270,9 +268,12 @@ def _parse_source(candidate_raw, parameter_raw):
         # to rerun today's parameter validator on a completed database.
         # Fresh completion owns family-input validation; the closure below
         # binds these original bytes to the complete, separately proved spec.
-        parameter_reference = _reference(
-            parameter.get("parameter_id", "source-parameter-sha256-" + _sha256(parameter_raw)),
-            payload["payload_schema"], parameter_raw)
+        parameter_reference = {
+            "schema": REFERENCE.SCHEMA,
+            "artifact_id": parameter.get("parameter_id", "source-parameter-sha256-" + payload["sha256"]),
+            "artifact_schema": payload["payload_schema"], "media_type": payload["media_type"],
+            "byte_count": payload["byte_length"], "sha256": payload["sha256"],
+        }
         if body["origin"]["coordinate_lane"] != "symmetry_coordinate":
             _reject("finite-symmetry source changed its proposal boundary")
         return {
@@ -297,12 +298,7 @@ def _load_source(source_candidate_file, source_root):
             source_root, source_candidate_file))
         candidate_raw = _read_regular(
             candidate_path, "finite-symmetry source candidate")
-        candidate = CI.loads_exact_json(candidate_raw.decode("utf-8"))
-        parameter_path = Path(CANDIDATE.resolve_file(
-            source_root, candidate["body"]["payload"]["file"]))
-        parameter_raw = _read_regular(
-            parameter_path, "finite-symmetry source parameter")
-        return _parse_source(candidate_raw, parameter_raw)
+        return _parse_source(candidate_raw, root=source_root)
     except FiniteSymmetryVerifiedCategoryRejected:
         raise
     except (KeyError, OSError, TypeError, UnicodeError, ValueError) as exc:
@@ -314,8 +310,7 @@ def _resolve(source, source_mode):
     try:
         if source_mode not in COMPLETION_CONTRACT.SOURCE_MODES:
             _reject("unsupported finite-symmetry source mode")
-        construction = COMPLETION.complete_candidate(
-            source["candidate_raw"], parameter_raw=source["parameter_raw"])
+        construction = COMPLETION.complete_parameter(source["parameter"])
         spec_raw = CI.canonical_bytes(construction["body"]["spec"])
         profile = getattr(source["family"]["constructor"], "PRESENTATION_PROFILE",
                           COMPLETION.BRAIDED_PRESENTATION_PROFILE)
@@ -326,14 +321,30 @@ def _resolve(source, source_mode):
             "parameter": source["parameter_reference"], "complete_presentation": presentation,
         }}
         construction_raw = CI.canonical_bytes(recorded)
-        producer = _reference("construction-sha256-" + _sha256(construction_raw),
-                              recorded["schema"], construction_raw)
+        producer = _reference("construction", recorded["schema"], construction_raw)
+        candidate_reference = _reference(source["candidate"]["candidate_record_id"],
+                                          CANDIDATE.SCHEMA, source["candidate_raw"])
         raw_by_id = {
             source["candidate"]["candidate_record_id"]: source["candidate_raw"],
             source["parameter_reference"]["artifact_id"]: source["parameter_raw"],
             presentation["artifact_id"]: spec_raw, producer["artifact_id"]: construction_raw,
         }
-        return _closed_construction(source, producer, spec_raw, raw_by_id.__getitem__, source_mode)
+        # Pass the construction onward. Reading and validating our own freshly
+        # assembled archive here repeats intake, serialization and schema work;
+        # the retained-result boundary checks the published proof and joins.
+        return {
+            "source_mode": source_mode, "presentation_profile": profile,
+            "proposal_reference": presentation, "spec": construction["body"]["spec"],
+            "spec_raw": spec_raw,
+            "construction_artifacts": {"availability": "retained",
+                "references": {"construction": producer}, "provenance_only": []},
+            "construction_data": {"construction": recorded},
+            "artifact_bytes": raw_by_id,
+            "artifact_inventory": sorted(
+                ({"artifact_id": ref["artifact_id"], "byte_count": ref["byte_count"], "sha256": ref["sha256"]}
+                 for ref in (candidate_reference, source["parameter_reference"], presentation, producer)),
+                key=lambda row: row["artifact_id"]),
+        }
     except FiniteSymmetryVerifiedCategoryRejected:
         raise
     except (KeyError, OSError, TypeError, UnicodeError, ValueError,

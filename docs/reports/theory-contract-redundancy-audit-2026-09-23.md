@@ -2,7 +2,7 @@
 
 ## Conclusion and scope
 
-The theory implementation has a systemic boundary-design problem, not just
+At the audited baseline, the theory implementation had a systemic boundary-design problem, not just
 the wording regression reported on PR #66. Ordinary scientific values have
 accumulated document identities, source inventories, authority declarations
 and checks of those declarations. Some prevent mathematically unchanged work
@@ -29,7 +29,7 @@ test files. This is a scoped census, not the whole repository or an estimate
 of removable lines. Mathematics, interfaces and scaffolding coexist in these
 files; their size alone does not justify deletion.
 
-Dynamic coverage was deliberately small: all 21 registered structured-input
+The initial diagnostic coverage was deliberately small: all 21 registered structured-input
 routes, one real retained scalar-subcategory vertical, and two isolated
 boundary checks. It does not establish that every legacy protocol or
 scientific algorithm has been exhaustively audited.
@@ -382,16 +382,138 @@ match an implementation fingerprint. Independent downstream acceptance and
 remote publication remain separate. No new heavy campaign, model invocation
 or subagent is part of this unit. All test sessions are terminal.
 
-Current executable census: 460 files /216,580 lines, versus 462 /218,202 at
+Executable census after the first cut: 460 files /216,580 lines, versus 462 /218,202 at
 the audited baseline: **two executable files and 1,622 executable lines net
 removed**, including controls. Eight removed JSON schemas are additional
 non-executable material. Retired source remains recoverable in Git. No
 scientific DB, original proof or external capture was removed.
 
-Remaining work is not hidden by this result. Findings 4 and 7 still require
-reducing repeated proof/source assembly and declaration fields through the execution owners; native
-observation still imports unused packages on some paths. Finding 10's generated
-method qualification/reuse lifecycle has not been cut over, and finding 12's
-resume source bindings still need their narrow execution-owner reduction.
-These are whole next units, with real public consumers and negative controls,
-not reasons to add compatibility layers or declare whole P1-R complete.
+## End-to-end reduction follow-through
+
+The second unit follows the actual consumers, not just the producer functions.
+It retires the method-certification workflow, per-file verifier source graphs
+and duplicate construction/admission passes without introducing replacements
+for those frameworks.
+
+| Boundary | Current responsibility |
+| --- | --- |
+| Proposal intake | Read candidate and parameter once. The parameter carries mathematical inputs and explicit NF/NFR scope, not a current-code or prose-derived identity. |
+| Completion | `complete_parameter(parameter)` returns the construction directly. No candidate-file wrapper or fresh-output archive-reader round trip. |
+| Verification | Check the complete selected mathematical predicates and parent/subject associations. Stage outcomes determine the result; diagnostic text, process counters and repeated false-authority flags do not. |
+| Evidence | Keep the complete output once and associate its proof with those exact data. One source record replaces per-file identities, component references and duplicate inventories in primary/dependent C4/C5, independent C6, C8 and scalar quotients. Original component-based records remain readable. |
+| Method research | Propose source and assumptions, execute in confinement, verify each category, read feedback, revise or conclude. Authorized reuse copies source/kit/statement once per receiving run. No qualification, revocation, source hash or historical-proof reopening gate. |
+| Public consumers | Worker verbs, model skill, host protocol, manifest schema, E2E and yield reporting follow the same contract. Distinguish complete NF, complete NFR, unresolved identity and physical interpretation. |
+
+The method source and Python helper kit are retained separately; the redundant
+assembled program, `QUALIFICATION.json`, `REUSE.json`, version fingerprints
+and qualification/revocation reconciliation are no longer produced. Reports
+use the same authorized reuse mechanism without manufacturing a category.
+Repeated inputs are valid experiments. Historical negatives stay visible,
+each category output is independently checked, and explicit withdrawal remains
+an operational stop. A copied method does not reread or revalidate its origin
+source on each application.
+
+Yield reporting groups by actual run, method version and selected reuse source.
+It neither merges different runs' same-named methods nor invents a global
+method identity. Tool-roster groups use the actual sorted names, not a truncated
+digest. Qualified/revoked counters are gone. E2E uses the shared typed-outcome
+classifier, so a malformed proposal is not counted as a mathematical refutation.
+Reuse preparation stops its writer, saves history and moves temporary method
+records instead of copying complete proof directories.
+The host no longer emits program-manifest, worker-module or schema digests.
+Unavailable Git metadata is reported as null rather than preventing execution
+from an ordinary source archive.
+
+Runtime observations retain actual interpreter/package facts, not
+Project/Manifest checksums. Resolver metadata is not another version-approval
+gate; an unused installed Oscar does not disable other exact backends.
+Native executable-cache compatibility remains with its existing cache owner.
+Bounded enumeration no longer requires the configured environment to live
+inside its checkout. Its existing runtime observation occurs before output
+creation and supplies the same narrow resume comparison.
+
+Whole-ring resume retains one comparison of producing source, selected
+dependencies and mathematical input. It does not duplicate source-component
+graphs or remint the same runtime under three contexts. Import checks the source
+bytes, writes them into a fresh directory and uses the ordinary recorded-result
+boundary; no second destination-tree hash pass is added. It never resumes a
+partially returned algebra computation or governs completed DB reads.
+
+### Remaining hashes: purpose, not a blanket protection policy
+
+- Mathematical BR/SP2 identities retain their established canonical meanings.
+- Persisted/transported data and proofs retain the association to the exact
+  subject, parent and certificate actually checked. Raw external captures and
+  negative evidence keep the same association; a self-consistent hash is not a
+  scientific proof.
+- Selected compiled-runtime caches and interrupted whole-ring reuse keep
+  their local compatibility checks. These do not apply to completed-result reads.
+
+No new hash allowlist, approval registry, cross-version compatibility framework
+or persistent verification cache is introduced. Ordinary method source,
+descriptive text, tool discovery and in-memory construction do not need their
+own fingerprint lifecycle. The remaining archived multi-output solver
+accounting and coverage certificates express real scientific scopes; they
+are not replaced by single-category success.
+
+### Qualification and limits
+
+The first fixed-source method run completed 22 tests in 795.892 seconds:
+21 passed, and the advertisement control exposed the Git-metadata admission
+gate on an archive checkout. That gate was removed, with all seven advertisement
+controls and the real host/worker method smoke passing. The first batch rerun
+also found obsolete metadata-only assertions; these now test the actual stage
+trace and reject corrupted evidence at its persisted boundary.
+
+Final results:
+
+- Fixed-source complete-object, scalar/matrix parent-dependent batch, finite
+  construction, pointed and TY controls pass. The kernel trace covers all
+  43,008 selected outcome/index/route combinations; 96 presentation, worker and
+  actual category-input tests pass in 376.752 seconds.
+- C8 F/R coverage and separate quotients pass, including full atlas, main-slice
+  plus empty pivot strata and the causal empty-R chain. The retained R4_005
+  A1 level-seven even control passes ordinary verification, independent C6,
+  exact SP2 and no-Julia completed subcategory reads. This is not a new generic
+  R4 enumeration or timing campaign.
+- All six bounded-resume tests pass in 28.090 seconds. Final runtime controls
+  pass, including the probe deadline, old records, package observations,
+  harmless environment-file edits and rejection of malformed observations.
+  A stale test requiring resolver/runtime version equality was corrected;
+  mathematical verification was not weakened to obtain this result.
+- Eight final method advertisement/reuse tests and seven yield-report tests
+  pass. Repeated untrusted reuse does not reread origin source or reopen proofs;
+  each new candidate is checked, counterexamples survive, and explicit
+  withdrawal is honored. The other 21 tests of the first complete method run
+  passed, including native confinement and matrix proofs; the entire 22-test
+  suite was not restarted solely for the repaired advertisement expectation.
+- TypeScript builds; 50 keyless policy/boundary tests pass. Two real DSH/worker
+  scripted-model archive smokes pass in 2.40 seconds without Git metadata.
+  Direct E2E-summary and stop-before-transfer controls pass without a model,
+  browser or external write. These are not a real-LLM E2E study.
+- The original nine-file local-module category reopens with process launches
+  forbidden and all original bytes unchanged. Lifecycle, boundary-registry
+  (69 entries), scientific-reference (70 dependencies), privacy self-test
+  (20 cases), worktree privacy scan (7,447 items) and diff checks pass.
+
+This unit removes **916 executable lines net**, including controls, with no
+new executable file: **460 files /215,664 lines**. Relative to the initial
+audit, the two units remove two files /2,538 lines. Original scientific data,
+canonical identities and mathematical kernels are not removed to meet a count.
+
+The receiving delta is the worker method verbs/summary, host run schema, source
+record shape and runtime metadata. Receive the matched implementation and
+actual consumers together, not a source fingerprint. Public complete NF/NFR
+semantics and original-result reading remain unchanged. The report and compact
+test logs retain the changed scope and failures. The single expanded test
+checkout has no remaining consumer; its recovery is checked against baseline
+`3a5a5a56` and the retained tested-source patches. It is removed at work-unit
+closure rather than kept as another frozen checkout. No remote push or
+receiving acceptance is implied.
+
+The mathematical kernels, public NF/NFR completeness requirements, unresolved
+identity meaning, generated-code confinement and original scientific datasets
+are unchanged. Removing protocol machinery does not claim an improvement in
+Singular's algebraic complexity or close P1-A/P1-R. Broader native-observation
+startup costs, matrix physical interpretation and independent receiving remain
+separate work; sender tests are not the receiving session's acceptance.

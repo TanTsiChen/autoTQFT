@@ -1,15 +1,14 @@
 #!/usr/bin/env julia
 # Path-free observation of the configured exact-algebra runtime. Physical project,
 # depot, executable, host, and user paths are deliberately excluded from the
-# persistent artifact. Project/Manifest fingerprints record what ran; they do
-# not require equality with the repository environment.
+# persistent artifact. Record interpreter and package versions, not checksums
+# of environment files or equality with the repository checkout.
 
 module ExactRuntimeProbe
 
 import Hecke
 import JSON
 import Nemo
-import SHA
 import Singular
 import TOML
 
@@ -24,8 +23,6 @@ const THREAD_VARIABLES = (
     "BLIS_NUM_THREADS",
     "NUMEXPR_NUM_THREADS",
 )
-
-sha256hex(path) = bytes2hex(open(io -> SHA.sha256(io), path))
 
 function manifest_version(manifest, name)
     deps = get(manifest, "deps", Dict{String,Any}())
@@ -62,9 +59,7 @@ function observe_julia_runtime()
             Dict{String,Any}(
                 "manifest" => "NOT_IN_PINNED_MANIFEST",
                 "runtime" => "NOT_IN_PINNED_PROJECT") :
-            error(
-                "Oscar unexpectedly entered the package-minimal exact " *
-                "environment; update the runtime contract explicitly"))
+            Dict{String,Any}("manifest" => oscar_version, "runtime" => "NOT_LOADED"))
     Dict{String,Any}(
         "julia_runtime" => Dict{String,Any}(
             "implementation" => "Julia",
@@ -72,8 +67,6 @@ function observe_julia_runtime()
         "oscar_environment" => Dict{String,Any}(
             "project_identity" =>
                 "prototype/jl/Project.toml+Manifest.toml",
-            "project_toml_sha256" => sha256hex(project),
-            "manifest_toml_sha256" => sha256hex(manifest_path),
             "manifest_julia_version" =>
                 String(manifest["julia_version"]),
             "package_versions" => packages),

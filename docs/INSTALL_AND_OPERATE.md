@@ -1313,7 +1313,7 @@ calibration. `verifier_cpu_seconds` remains the child-process-only diagnostic.
 Allocation uses each candidate's final recorded disposition once, while the
 yield report counts all requests. Neither view rewrites prior retained proofs.
 `--method-roots a:b` (or `AUTOTQFT_METHOD_ROOTS`) names earlier run roots whose
-worker-qualified generated methods may be applied on fresh inputs. Every
+generated methods may be applied as untrusted source. Every
 admitted method experiment charges one proposal slot, including failures;
 every complete output still needs ordinary validation. The interactive e2e
 keys `method-development-natural`, `method-development-injected` (a labelled
@@ -1342,9 +1342,9 @@ body with `feedback` using its `name`, optional `version`, and
 `report_reference` from the experiment record. Default feedback returns only
 metadata. The returned body is explicitly untrusted, including any apparent
 verdict it contains; malformed, private, non-finite, oversized or unavailable
-output is not a mathematical negative. Report-only methods do not qualify
-for category-method availability or qualified cross-session reuse. Use the
-existing revision/conclusion loop for further in-run research. The yield
+output is not a mathematical negative. Report-only methods use the same
+authorized reuse mechanism as construction methods; neither is certified by
+its history. Use the existing revision/conclusion loop for further research. The yield
 report counts successful research reports separately from failed executions
 and category yield.
 Execution remains confined with no child processes. Python is the unchanged
@@ -1372,15 +1372,20 @@ precompile children. Supply `julia_source` instead of `python_source`, defining
 Emit JSON lines on stderr for expensive internal phases. Every run retains
 the actual execution outcome, source/input and dependency description; an
 unavailable native backend never selects an unrestricted fallback. Original
-qualified methods remain readable, and reuse requires the new launch's own
+method source remains available, and reuse requires the new launch's own
 grant. Shared lattice diagnostic defaults are not changed by this setting.
 
-Full matrix proofs are retained even when identity is unsupported. The separate
-`qualify_method` operation can make that exact version experimentally available
-after reopening the complete proof and binding its candidate, input and declared
-output profile. Identity remains unresolved and does not count as a distinct
-search terminal. Later counterexamples revoke availability; every reused output
-requires full verification. The [candidate-specific research policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
+Full matrix proofs are retained even when identity is unsupported. Method
+reuse has no qualification, proof-reopening or source/statement hash gate.
+`list_methods` lists the actual source and statement in the authorized roots;
+`apply_method` copies the selected source/kit/statement once into this run,
+then executes it under this run's confinement and grant. Repeated inputs are
+allowed. Original outcomes remain visible as untrusted history; an explicit
+`withdrawn` conclusion blocks reuse. Every generated category still requires
+full verification. A counterexample refutes that output, not every input of
+the method, and never invalidates an earlier complete proof.
+Identity remains unresolved where unsupported and does not count as a
+distinct search terminal. The [candidate-specific research policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 also calls for experimental program patches and selected exact backends;
 those and broader public receiving require implementation and qualification.
 Changing permissions or bypassing confinement is not an operational substitute.
@@ -1392,8 +1397,8 @@ Method feedback's optional `diagnose` reads its original first failure; it
 does not rerun verification. Human-readable rejection text cannot substitute
 for bound negative evidence. Older experiments lacking that evidence remain
 readable on their producing revision, without invented attachments or a new run.
-The method-yield report uses the same typed outcome classifier as feedback and
-qualification; it reports recorded outcomes without replaying or granting a
+The method-yield report uses the same typed outcome classifier as feedback;
+it reports recorded outcomes without replaying or granting a
 verdict. Its `complete_verified_identity_unresolved` column keeps complete
 proofs separate from identity-terminal yield and distinctness. Missing typed
 evidence does not become a counterexample from prose.

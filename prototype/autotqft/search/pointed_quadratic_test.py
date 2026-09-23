@@ -338,8 +338,8 @@ def _local_controls():
         root = Path(temporary)
         parameter = V4.build_parameter([1, 3], 1)
         candidate_raw = _write_source(root, parameter, V4)
-        batch = COMPLETION.complete_candidate(
-            candidate_raw, root=os.fspath(root))
+        batch = COMPLETION.complete_parameter(
+            EVIDENCE._parse_source(candidate_raw, root=root)["parameter"])
         proposal_spec = batch["body"]["spec"]
         assert (len(proposal_spec["N"]), len(proposal_spec["F"]),
                 len(proposal_spec["R"])) == (16, 27, 9)
@@ -424,8 +424,8 @@ def _local_controls():
         candidate_raw = _write_source(
             root, Z2_Z4.build_parameter([1, 1], 1), Z2_Z4,
             producer_kind="deterministic_constructor")
-        batch = COMPLETION.complete_candidate(
-            candidate_raw, root=os.fspath(root))
+        batch = COMPLETION.complete_parameter(
+            EVIDENCE._parse_source(candidate_raw, root=root)["parameter"])
         raw = CI.canonical_bytes(batch["body"]["spec"])
         completed = CI.loads_exact_json(raw.decode("utf-8"))
         assert (len(completed["N"]), len(completed["F"]),
@@ -477,8 +477,8 @@ def _local_controls():
         candidate_raw = _write_source(
             root, Z3_Z3.build_parameter([1, 1], 0), Z3_Z3,
             producer_kind="deterministic_constructor")
-        batch = COMPLETION.complete_candidate(
-            candidate_raw, root=os.fspath(root))
+        batch = COMPLETION.complete_parameter(
+            EVIDENCE._parse_source(candidate_raw, root=root)["parameter"])
         raw = CI.canonical_bytes(batch["body"]["spec"])
         completed = CI.loads_exact_json(raw.decode("utf-8"))
         assert (len(completed["N"]), len(completed["F"]),

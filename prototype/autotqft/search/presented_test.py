@@ -146,7 +146,7 @@ class PresentedMatrixTest(unittest.TestCase):
                 self.assertEqual(envelope["body"]["requested_claim"]["presentation_profile"], spec["indexing"])
                 self.assertEqual(envelope["body"]["requested_claim"]["blocking_profile"],
                                  "braided_fusion_category" if constructor.braided else "fusion_category")
-                construction = COMPLETION.complete_candidate(CI.canonical_bytes(envelope), root=tmp)
+                construction = COMPLETION.complete_parameter(parameter)
                 self.assertEqual(construction["body"]["spec"], spec)
                 self.assertEqual(set(construction), {"schema", "body"})
                 # Caller mutation cannot change a later candidate's claim scope.

@@ -195,16 +195,16 @@ The `method-development` program (ADR 0057, decisions 88 to 94) is the one
 lane in which model-written code runs: `propose_method` freezes a statement
 and Python source as a version, `run_method` executes it inside the
 confined worker backend and writes a candidate for each complete emitted
-presentation through the presented-scalar passthrough family, the shared
+scalar or matrix N/F or N/F/R presentation through its typed input family; the shared
 `validate` decides it, `feedback` returns typed diagnostics with the first
-failing equation, `revise_method`/`conclude_method` bound the loop,
-`qualify_method` is evaluated by the worker from reopened terminal evidence
-bound to the exact version and input (and revoked by a later blocking
-experiment of that version), every admitted experiment is one proposal slot,
-and `list_methods`/`apply_method` reuse a qualified version only from a run
-root named by `--method-roots` (never the run's own) on fresh inputs, after
-the worker re-checks the digests, recomputes the rule from that root's
-ledger and reopens the evidence. Generated code never becomes a tool,
+failing equation, and `revise_method`/`conclude_method` bound the loop.
+Every admitted experiment is one proposal slot. `list_methods`/`apply_method`
+select source and assumptions only from a run root named by `--method-roots`
+(never the run's own). Copy the selected source once per receiving run;
+execute under its current grant and independently validate every category
+output. There is no qualification certificate, source digest comparison or
+historical-proof reopening prerequisite. Prior outcomes remain feedback;
+explicit withdrawal blocks reuse. Generated code never becomes a tool,
 program or constructor.
 
 ## 9. Firewall and budgets (native)
@@ -300,7 +300,7 @@ authority flags.
 | FR-10 | Free-exploration union of supported constructors and the executable method-development loop; no separate inert program quarantine | S |
 | FR-11 | Yield report over manifests by `(program, method label)`, a Python script under `scripts/` | S |
 | FR-12 | Allocation controller per ADR 0051 D3 | C |
-| FR-13 | Method-development loop: confined experimental execution of a model-proposed method, typed feedback, bounded revision, worker-evaluated qualification for a declared experimental domain, scoped reuse from an authorized method root (ADR 0057) | S |
+| FR-13 | Method-development loop: confined experimental execution, typed feedback, bounded revision and authorized untrusted-source reuse; every category independently validated | S |
 | NFR-1 | Phase 1 TypeScript under roughly 1,500 lines in one package of subpath modules; Python worker under 400 lines; two contracts | M |
 | NFR-2 | Heavy programs refuse to start outside a frozen snapshot and a named `tmux` session | M |
 | NFR-3 | No credentials, endpoints, or personal paths in tracked files; telemetry hard-disabled | M |

@@ -10,6 +10,7 @@ import tempfile
 import sympy
 
 from autotqft.evidence import exact_json as CI
+from autotqft.evidence import finite_symmetry as EVIDENCE
 from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.completion import tambara_yamagami as TY_FUSION
 from autotqft.search import candidate as CANDIDATE
@@ -325,10 +326,10 @@ def _exercise_adapter_contract():
         guided_envelope, guided_raw = _write_candidate(
             temporary, "guided", parameter, "main_agent",
             "braided-ty-v4-structural-selection@v1")
-        control_batch = COMPLETION.complete_candidate(
-            control_raw, root=temporary)
-        guided_batch = COMPLETION.complete_candidate(
-            guided_raw, root=temporary)
+        control_batch = COMPLETION.complete_parameter(
+            EVIDENCE._parse_source(control_raw, root=temporary)["parameter"])
+        guided_batch = COMPLETION.complete_parameter(
+            EVIDENCE._parse_source(guided_raw, root=temporary)["parameter"])
 
         assert control_batch == guided_batch
         assert control_envelope["body"]["origin"] != guided_envelope["body"]["origin"]
@@ -338,7 +339,7 @@ def _exercise_adapter_contract():
         DBS.validate_spec_v3(construction["spec"])
 
         rejects(
-            lambda: COMPLETION.complete_candidate(
+            lambda: EVIDENCE._parse_source(
                 control_raw + b"\n", root=temporary),
             "a noncanonical proposal envelope")
         wrong_lane = CANDIDATE.build_parameter_candidate(
@@ -346,7 +347,7 @@ def _exercise_adapter_contract():
             "category_coordinate", "deterministic_enumerator",
             "braided-ty-v4-wrong-lane@v1")
         rejects(
-            lambda: COMPLETION.complete_candidate(
+            lambda: EVIDENCE._parse_source(
                 CI.canonical_bytes(wrong_lane), root=temporary),
             "a category-coordinate TY parameter")
 
@@ -372,8 +373,8 @@ def _exercise_real_verifier_gate():
         _envelope, candidate_raw = _write_candidate(
             temporary, "positive", parameter, "deterministic_enumerator",
             "braided-ty-v4-focused-real-gate@v1")
-        batch = COMPLETION.complete_candidate(
-            candidate_raw, root=temporary)
+        batch = COMPLETION.complete_parameter(
+            EVIDENCE._parse_source(candidate_raw, root=temporary)["parameter"])
     spec = batch["body"]["spec"]
     reference, raw = _subject(spec, "braided-ty-v4-positive")
     execution = CLOSED.execute_closed_presentation(

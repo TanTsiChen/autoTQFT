@@ -33,7 +33,6 @@ from autotqft.verification.closed_object import (
     CAMPAIGN_COMMAND_SCHEMA, CAMPAIGN_IMPLEMENTATION_SCHEMA,
     BATCH_PRIMARY_ROUTES as PRIMARY_ROUTE,
     SCIENTIFIC_COUNTER_FIELDS,
-    BATCH_FALSE_FIELDS as _FALSE_BATCH_FIELDS,
     CAMPAIGN_BOOLEAN_DIAGNOSTICS as _CAMPAIGN_BOOLEAN_DIAGNOSTICS,
 )
 
@@ -153,7 +152,7 @@ def _python_child_kernel(parent_raw, child_raw, python_inputs):
             and parent["unit_label"] == child["unit_label"]
             and parent_n == child_n and parent["f_symbols"] == child["f_symbols"])
     result = OBJECT.child_implementation_failure("parent binding not evaluated")
-    result.update(indexing="scalar@v1", parent_fusion_receipt_consumed=True,
+    result.update(indexing="scalar@v1",
         contract={"outcome": "PROVED", "detail":
             "exact parent receipt and complete parent/child spec@v3 bytes loaded"})
     if not same:
@@ -172,8 +171,7 @@ def _python_child_kernel(parent_raw, child_raw, python_inputs):
     result.update(outcome=verdict["outcome"], detail=detail,
         parent_binding={"outcome": "PROVED", "detail":
             "child labels, unit, N, indexing, and complete F data exactly match the proved parent"},
-        braided={"outcome": verdict["outcome"], "detail": detail},
-        braided_child_predicate_evaluated=True)
+        braided={"outcome": verdict["outcome"], "detail": detail})
     return result
 
 
@@ -242,7 +240,7 @@ def execute_braided_child_presentation(
 def snapshot_implementation(mode=None, *, python_exact=False):
     if mode not in {None, "standalone_child"}:
         raise LocalVerificationBatchRejected("local-verification implementation mode is invalid")
-    sources, rows = {}, []
+    sources = {}
     for relative in (*_COMPONENT_FILES, *(OBJECT.SCALAR_PYTHON_FILES if python_exact else ())):
         try:
             with open(os.path.join(_REPO, relative), "rb") as handle:
@@ -253,13 +251,9 @@ def snapshot_implementation(mode=None, *, python_exact=False):
             raise LocalVerificationCampaignUnavailable(
                 "persistent local-verification component is unavailable") from exc
         sources[relative] = raw
-        reference = REFERENCE.source_component_reference(
-            relative, raw, profile=("braided-child" if mode == "standalone_child"
-                                    else "local-verification-campaign"))
-        rows.append({"logical_name": relative, "artifact": reference})
     profile = ("exact-parent-bound-scalar-or-matrix-braided-child@v1" if mode == "standalone_child"
                else "exact-local-c1-c4-c5-persistent-worker@v1")
-    return (*OBJECT.implementation_document(rows, profile), sources)
+    return (*OBJECT.implementation_document(sources, profile), sources)
 
 
 def _validate_subject(reference, raw, label, *, error_type=LocalVerificationBatchRejected):
@@ -511,9 +505,7 @@ def execute_native_presentation(reference, raw, categorical_profile, *, environm
         except LocalVerificationCampaignUnavailable:
             kernel = OBJECT.implementation_failure(categorical_profile, "the exact closed-object process did not close")
         sources = session._sources
-        rows = [{"logical_name": name, "artifact": OBJECT.component_reference(name, data)}
-                for name, data in sources.items()]
-        implementation = (*OBJECT.implementation_document(rows, OBJECT._IMPLEMENTATION_PROFILES[scalar_only]), sources)
+        implementation = (*OBJECT.implementation_document(sources, OBJECT._IMPLEMENTATION_PROFILES[scalar_only]), sources)
         return OBJECT.ClosedObjectExecution.from_validated_kernel(items[0], kernel,
             runtime=(session._runtime_references["primary"], session._runtime_raws["primary"]),
             implementation=implementation, scalar_only=scalar_only,

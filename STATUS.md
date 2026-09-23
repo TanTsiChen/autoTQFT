@@ -46,9 +46,21 @@ read and 48 actual category-consumer tests pass. After correcting the duplicate
 matrix-envelope gate and obsolete protocol assertions, all 48 worker/presentation
 and 22 generated-method tests pass, as does the native development kernel.
 The remaining earlier development groups passed before that repair; the whole
-gate was not restarted. This is a first responsibility cut, not closure of the
-whole audit or P1-A/P1-R. Per-run source/evidence assembly, generated-method
-qualification and bounded-resume simplification remain explicit next work.
+gate was not restarted. The [end-to-end follow-through](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#end-to-end-reduction-follow-through)
+also removes the generated-method qualification/revocation lifecycle,
+per-file verifier source identities, redundant construction/archive round trips,
+worker/program/schema digests and runtime Project/Manifest fingerprints.
+Reuse copies untrusted source once; every generated category still needs exact
+verification. Source records and whole-ring resume now have one owning boundary.
+Worker, skill, host schema, E2E and yield reporting follow the same contract.
+The fixed-source chain passes 96 worker/presentation/category-input tests,
+complete scalar/matrix parent-dependent controls and 43,008 kernel-trace cases.
+C8 full/empty coverage and quotients, independent C6 R4, runtime, six resume,
+eight final method and seven report controls pass; the two real host/worker
+archive smokes pass without Git metadata. The initial 22-method run had one
+archive-metadata failure, repaired and retested; its other 21 tests passed.
+No full gate or real-model/browser campaign was rerun. Original DBs remain
+unchanged; independent receiving and whole P1-A/P1-R are not closed.
 
 PR #60's [category-consumer boundary repair](docs/reports/theory-category-consumer-boundary-2026-09-22.md)
 receives the theory owner's `ccecd3b0` checked-data work and separates complete
@@ -328,12 +340,13 @@ the [lifecycle review](docs/reports/numerical-lifecycle-audit-2026-09-21.md)
 records corrected transport/retry boundaries. These are not new category,
 solver, physical-phase or theory-receiving claims.
 
-The combined source census is **460 executable files /216,580 lines**:
-174 live-core /73,505, 285 claim-scoped /142,958 and one historical /117.
+The combined source census is **460 executable files /215,664 lines**:
+174 live-core /72,882, 285 claim-scoped /142,665 and one historical /117.
 The approved P1-R ceilings remain **300 files /120,000 lines**; the gap is
-**160 files /96,580 lines**. The current contract cut removes two executable
-files and 1,622 executable lines net, including the new regressions; eight
-exclusive parameter schemas are also retired, outside this executable census.
+**160 files /95,664 lines**. The two contract-reduction units remove two
+executable files and 2,538 executable lines net, including the regressions;
+the second unit removes 916 lines without adding files. Eight exclusive
+parameter schemas are also retired, outside this executable census.
 The preceding confined-codec regression added 46 control lines; removing its
 unused import alone was not whole-responsibility contraction.
 Formula-check ownership and single-construction
@@ -856,8 +869,9 @@ The generated-method entry accepts explicit complete scalar/matrix N/F and
 N/F/R profiles. Only the retained `scalar-N/F/R` profile requires
 `multiplicity_free: true` and rank at most 16. The general profiles use the
 method's declared rank and existing execution/output limits. Complete validity
-can support experimental method availability with unresolved identity, not a
-distinct category count. Every reused output is fully verified again. The
+does not depend on a method certificate or resolved identity, and unresolved
+identity is not a distinct category count. Authorized source can be reused
+without historical proof reopening; every new output is fully verified. The
 [case-study policy](docs/design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 defines the required research boundary; selected native execution, broader
 identity and actual receiving are separate qualifications. Confined native
@@ -869,8 +883,8 @@ interpretation retain their separate receiving obligations.
 The [method-development loop](docs/reports/method-development-receiving-2026-09-17.md)
 also accepts untrusted generated Python constructions in confined execution.
 Every complete output still crosses ordinary verification, identity and
-retention. Operational qualification and authorized fresh-input reuse do not
-prove the method on its domain. The incoming known-family six-input episode
+retention. Authorized untrusted-source reuse does not prove the method on its
+domain. The incoming known-family six-input episode
 and one fresh-input reuse are received: all seven roots and actual lattice
 inputs pass with 393 original files unchanged. No new model run or general
 discovery/usefulness claim is made by this receiving. Method cost reports
@@ -878,8 +892,8 @@ include parent and child CPU; absent or invalid measurements remain unknown.
 Backend failure reasons now reach retained experiment records and public
 feedback alongside stderr, with bounded/redacted diagnostics. Typed nonresults
 still produce no candidates. Current confined-execution controls pass after
-the process-observation permission issue cleared. Operational qualification
-and improved failure diagnosis do not establish a new mathematical capability.
+the process-observation permission issue cleared. Interface tests and improved
+failure diagnosis do not establish a new mathematical capability.
 
 A separate [nonpointed method-synthesis episode](docs/reports/bounded-structural-selection-2026-09-13.md#nonpointed-method-synthesis--2026-09-17)
 now closes all eight specified Ising-ring unit-channel braiding phases. The

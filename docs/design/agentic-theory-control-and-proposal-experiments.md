@@ -197,7 +197,7 @@ the explicit `untrusted-research-report` output profile: one bounded JSON
 object, no category carrier, candidate or qualification. Feedback reads one
 selected report on request; failures remain typed nonresults. This is a
 diagnostic data channel, not a modular/Witt/condensation classifier or a
-general report-based method theorem. Current qualification is recorded in
+general report-based method theorem. Current validation evidence is recorded in
 status and the method-loop report.
 
 The ADR 0057 path now accepts generated complete scalar/matrix N/F or N/F/R
@@ -208,17 +208,15 @@ descriptions stay within the existing method record; no child process, host
 checkout, DB or network access is added. The launch fixes backend/time/memory/
 output bounds; tools cannot increase them, and a later method-reuse session
 needs its own grant. The shared process owner preserves ordinary lattice
-diagnostic defaults. Complete matrix proofs survive
-unresolved identity and can support experimental method availability when the
-worker binds the exact candidate, version, input and declared output profile.
-They do not count as distinct categories or prove the method's domain. Authorized
-later sessions verify every new output completely; later counterexamples or
-contract failures revoke availability while prior valid proofs remain intact.
-The version/proof join binds the full frozen executable, not today's driver.
-Ordinary refactoring does not invalidate a bound program. Older experimental
-availability lacking this binding is not silently upgraded: a new reuse needs
-ordinary current qualification, while its original complete category evidence
-remains readable without recomputation or rewritten provenance.
+diagnostic defaults. Complete matrix proofs survive unresolved identity;
+they do not count as distinct categories or prove the method's domain.
+Reuse selects untrusted source, kit and assumptions from an authorized root,
+copies them once per receiving run and uses the current small execution driver.
+History is feedback, not qualification: no version/proof/hash certificate or
+automatic revocation workflow is maintained. Every generated category is
+verified independently; explicit withdrawal blocks reuse. Old experimental
+workflow versions remain recoverable in Git, while original complete category
+evidence stays readable without recomputation or rewritten provenance.
 Actual scalar/matrix public/task/worker receiving is recorded in
 [status](../../STATUS.md#category-to-lattice-delivery); it does not supply
 additional physical interpretation or unrestricted equivalence.

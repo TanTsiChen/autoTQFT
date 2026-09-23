@@ -15,8 +15,7 @@ correctness of your method, or release.
 
 1. `autotqft_method_development_describe`: the presentation format, the
    exact pentagon and hexagon conventions the verifier recomputes, the exact
-   literal grammar, the confined-execution limits, the statement template and
-   the qualification rule. Read it before writing code.
+   literal grammar, the confined-execution limits, the statement template. Read it before writing code.
 2. `autotqft_method_development_propose_method` with `name`, `statement`,
    exactly one of `python_source` or the explicitly granted `julia_source`, and
    `rationale`. The statement declares the subject, every
@@ -43,7 +42,7 @@ correctness of your method, or release.
    For an independent analysis, choose `untrusted-research-report`, omit
    `max_rank` and return a bounded JSON object (finite numbers allowed).
    Do not manufacture a category to carry a report. Report claims remain
-   untrusted; they cannot grant category validity or method qualification.
+   untrusted; they cannot grant category validity or certify a method.
    `describe.execution_grant` is fixed by the launch, not by your method.
    Julia uses the same declared JSON output; `JSON` and the selected installed
    exact packages are readable.
@@ -78,8 +77,7 @@ correctness of your method, or release.
    `complete_verification_root` separately: a full matrix N/F or N/F/R proof
    can be retained while identity remains unsupported. That is verified
    presentation evidence, not a distinct category or novelty. Feedback uses
-   `complete_verified_identity_unresolved`; the worker must still separately
-   check the experimental qualification rule.
+   `complete_verified_identity_unresolved`; no method-qualification step is needed.
    When the question needs a comparison, `autotqft_method_development_compare_matrix`
    accepts exactly two `candidate_record_ids` from this run/program and an
    explicit `categorical_profile` (`fusion_category` for N/F or
@@ -108,8 +106,8 @@ correctness of your method, or release.
    to read that one report. Default feedback does not load all report bodies.
    `report.untrusted` stays true even if its data claim a proof; unreadable
    reports are unavailable, never mathematical counterexamples. Revision and
-   further in-run calculations use the same loop. Category qualification and
-   qualified cross-session reuse below do not apply to report-only methods.
+   further in-run calculations use the same loop. Reports and category methods use the same authorized reuse mechanism;
+   report assertions never become proofs.
    For a finite matrix comparison question, optionally include
    `selected_partition: {candidate_record_ids: [...], categorical_profile: ...}`.
    Select distinct candidate IDs from this method/version, each with its original
@@ -128,34 +126,20 @@ correctness of your method, or release.
    addresses. The version budget is bounded; when it is exhausted, or when
    the approach is abandoned, call `autotqft_method_development_conclude_method`
    with `withdrawn` or `unresolved` and a reasoned rationale.
-7. `autotqft_method_development_qualify_method` asks the worker to evaluate
-   the rule for one exact version: at least one candidate has a complete
-   positive N/F or N/F/R proof in this run, reopened and bound to this exact
-   version, input and declared output profile. Identity may remain unresolved;
-   that limitation stays explicit and does not count as a distinct category.
-   No in-domain experiment of
-   that version ended as a counterexample, contract rejection, invalid
-   output, unsupported output, ingestion failure or implementation failure. Your own assessment
-   never qualifies a method. A qualified version may keep experimenting; a
-   later blocking experiment or validation revokes the qualification
-   (`feedback` reports `revoked`), and only a new version can qualify again.
-
 ## Reuse in a later session
 
-When the session was launched with an authorized method root (never this
-run's own root), `autotqft_method_development_list_methods` lists the
-qualified versions whose records, ledger and retained evidence still check
-and reopen, with their qualified inputs. `autotqft_method_development_apply_method`
-runs the unchanged frozen bytes of one qualified version on fresh inputs
-inside its qualified domain: an input equal to a qualified input, or one
-already applied in this session, is refused before execution. Every emitted
-presentation is validated again with `autotqft_method_development_validate`;
-`autotqft_method_development_feedback` with `method_root` and `version`
-returns the diagnostics of the reused experiments. A version that produced a
-counterexample under reuse is not applied again in the session. Availability
-is an operational scope, never a validity claim.
-The destination launch must independently grant the required backend and
-resources; the earlier session's grant is never inherited by reuse.
+With a launch-authorized method root, `autotqft_method_development_list_methods`
+lists untrusted source versions, their assumptions and reported historical
+outcomes. It does not reopen previous proofs or certify a method. Failed
+experiments remain visible; deliberate repetitions are allowed.
+
+`autotqft_method_development_apply_method` copies the selected source, helper
+inputs and statement once into this run, then executes it under the current
+launch's backend and resource grant. Every emitted category still needs
+`autotqft_method_development_validate`. Read this run's outcomes through
+`feedback` with `method_root` and `version`. Reports remain untrusted.
+Explicitly withdrawn methods are unavailable. Within the original run use
+`run_method`; a later run does not inherit the earlier execution grant.
 
 ## Rules
 

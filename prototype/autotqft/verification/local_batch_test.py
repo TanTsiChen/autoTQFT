@@ -83,10 +83,9 @@ def kernel_trace_cases():
         valid.update(("PROVED", outcome, None, outcome) for outcome in outcomes[1:])
         valid.update([("PROVED", "PROVED", None, "PROVED")] if profile == "fusion_category" else
                      [("PROVED", "PROVED", outcome, outcome) for outcome in outcomes])
-        flags = tuple(product((False, True), repeat=2)) if dependent else ((None, None),)
-        for contract, second, braided, outcome, indexing, (consumed, evaluated) in product(
+        for contract, second, braided, outcome, indexing in product(
                 (None, *outcomes), (None, *outcomes), (None, *outcomes), outcomes,
-                ("UNKNOWN", "scalar@v1", "multiplicity@v2"), flags):
+                ("UNKNOWN", "scalar@v1", "multiplicity@v2")):
             kernel = dict(seed, indexing=indexing, outcome=outcome)
             for name, stage in zip(("contract", middle, "braided"), (contract, second, braided)):
                 kernel[name] = None if stage is None else {"outcome": stage, "detail": "control"}
@@ -94,11 +93,6 @@ def kernel_trace_cases():
             expected &= contract != "PROVED" or (dependent and second != "PROVED") or indexing != "UNKNOWN"
             if scalar_only:
                 expected &= indexing == ("scalar@v1" if contract == "PROVED" else "UNKNOWN")
-            if dependent:
-                kernel.update(parent_fusion_receipt_consumed=consumed,
-                              braided_child_predicate_evaluated=evaluated)
-                expected &= consumed == (contract == "PROVED")
-                expected &= evaluated == (contract == second == "PROVED")
             yield kernel, profile, scalar_only, expected
 
 
@@ -120,19 +114,19 @@ def check_kernel_traces():
         for field, value in kernel.items():
             missing = dict(kernel)
             del missing[field]
-            rejects(lambda: check(missing), "missing " + field)
-            if type(value) is bool:
-                for bad in (not value, int(value), None, "false"):
-                    rejects(lambda: check(dict(kernel, **{field: bad})), "non-exact flag " + field)
-            elif isinstance(value, dict):
-                for bad in ({}, {"outcome": "PROVED", "detail": ""},
-                            {"outcome": "RESOURCE_STOPPED", "detail": "control"},
-                            dict(value, extra=True)):
+            if field in ("scope", "detail"):
+                assert check(missing) is missing
+            else:
+                rejects(lambda: check(missing), "missing " + field)
+            if isinstance(value, dict):
+                for bad in ({}, {"outcome": "RESOURCE_STOPPED", "detail": "control"}):
                     rejects(lambda: check(dict(kernel, **{field: bad})), "malformed stage " + field)
-        rejects(lambda: check(dict(kernel, extra=True)), "extra kernel authority")
+                changed = dict(kernel, **{field: dict(value, detail="", observation="changed")})
+                assert check(changed) is changed
+        observed = dict(kernel, solver_invoked=True, scope="changed diagnostic")
+        assert check(observed) is observed
         rejects(lambda: check(dict(kernel, schema="other")), "changed kernel schema")
-        rejects(lambda: check(dict(kernel, scope="other")), "changed kernel scope")
-    print("KERNEL_TRACE_PASS %d complete outcome/index/route/flag combinations" % count, flush=True)
+    print("KERNEL_TRACE_PASS %d complete outcome/index/route combinations" % count, flush=True)
 
 
 def _assert_dependent_evidence(parent, execution):
@@ -151,7 +145,7 @@ def _assert_dependent_evidence(parent, execution):
     if kernel["parent_binding"] is not None and kernel["parent_binding"]["outcome"] == "PROVED":
         stages.append("braided_coherence")
     assert [row["predicate_id"] for row in body["execution_trace"]] == stages
-    assert kernel["fusion_validity_recomputed"] is False
+    assert "fusion" not in kernel  # The dependent result contains no repeated C4 stage.
     raw = lambda ref: execution.artifact_bytes(ref["artifact_id"])
     implementation_raw = raw(body["implementation"])
     implementation = CI.loads_exact_json(implementation_raw.decode())
@@ -159,7 +153,7 @@ def _assert_dependent_evidence(parent, execution):
     kernel_ref, = [ref for ref in references.values() if ref["artifact_schema"] == OBJECT.CHILD_KERNEL_SCHEMA]
     arguments = dict(runtime=(body["runtime_contract"], raw(body["runtime_contract"])),
         implementation=(implementation, implementation_raw, body["implementation"], body["component_closure"],
-                        {row["logical_name"]: raw(row["artifact"]) for row in implementation["body"]["components"]}),
+                        {name: text.encode() for name, text in implementation["body"]["sources"].items()}),
         verification_route_profile=body["verification_route_profile"], fresh_process=body["fresh_process"])
     batches = [ref for ref in references.values() if ref["artifact_schema"] == BATCH.CAMPAIGN_BATCH_SCHEMA]
     if batches:
@@ -173,10 +167,16 @@ def _assert_dependent_evidence(parent, execution):
     assert rebuilt.artifact_ids == execution.artifact_ids
     assert all(rebuilt.artifact_bytes(key) == execution.artifact_bytes(key) for key in execution.artifact_ids)
     _recorded_dependent_controls(parent, execution)
-    rejects(lambda: rebuild(runtime=(body["runtime_contract"], b"{}")), "changed dependent runtime evidence")
+    # Assembly uses already-bound in-memory inputs. The actual persisted read
+    # boundary checks bytes, rather than hashing the whole closure again here.
+    def reopen(changed):
+        return OBJECT.resolve_recorded_braided_child(CI.canonical_bytes(changed.receipt),
+            lambda ref: changed.artifact_bytes(ref["artifact_id"]))
+    rejects(lambda: reopen(rebuild(runtime=(body["runtime_contract"], b"{}"))),
+            "changed dependent runtime evidence at the persisted boundary")
     rejects(lambda: rebuild(batch_evidence=(kernel_ref, raw(kernel_ref))), "repeated dependent batch identity")
-    rejects(lambda: rebuild(batch_evidence=(REFERENCE.build("assembly-batch", "test-batch@v1", b"{}"),
-                                          b"changed")), "dependent batch bytes outside their reference")
+    rejects(lambda: reopen(rebuild(batch_evidence=(REFERENCE.build("assembly-batch", "test-batch@v1", b"{}"),
+                                          b"changed"))), "dependent batch bytes outside their reference")
     rejects(lambda: pickle.dumps(execution), "serializable dependent execution")
     if body["outcome"] == "PROVED":
         spec = CI.loads_exact_json(subject[1].decode())
@@ -195,11 +195,6 @@ def _assert_dependent_evidence(parent, execution):
             "parent_binding": {"outcome": "PROVED", "detail":
                 "child labels, unit, N, indexing, and complete F data exactly match the proved parent"},
             "braided": {"outcome": "PROVED", "detail": detail},
-            "parent_fusion_receipt_consumed": True, "braided_child_predicate_evaluated": True,
-            **{field: False for field in (
-                "fusion_validity_recomputed", "unknown_coordinates_selected", "solver_invoked",
-                "heuristic_pruning_used", "solution_family_exhaustion_computed", "equivalence_computed",
-                "global_quotient_computed", "category_identity_computed", "writer_invoked")},
         }, kernel
         family = RECEIPT.SuppliedParents(body["proposition_profile"], [{
             "subject_reference": subject[0], "subject_bytes": subject[1], "receipt": execution.receipt}])
@@ -617,7 +612,7 @@ def check_python():
             body = row.receipt["body"]
             assert body["parent_receipt_ids"] == [executions[0].receipt["receipt_id"]]
             assert body["fresh_process"] is False
-            assert _kernel(row, OBJECT.CHILD_KERNEL_SCHEMA)["fusion_validity_recomputed"] is False
+            assert "fusion" not in _kernel(row, OBJECT.CHILD_KERNEL_SCHEMA)
             _assert_dependent_evidence(executions[0], row)
         rejects(lambda: BATCH.execute_braided_child_presentation(object(), *positive), "non-capability F parent")
         rejects(lambda: BATCH.execute_braided_child_presentation(executions[0], positive[0], positive[1] + b"\n"),
@@ -1070,7 +1065,6 @@ def _assert_campaign_receipt(execution, expected_subject, expected_mode):
     assert batch["item_count"] == 1
     assert batch["result_count"] == 1
     assert batch["item_ids"] == [expected_subject["artifact_id"]]
-    assert all(batch[field] is False for field in BATCH._FALSE_BATCH_FIELDS)
     diagnostics = batch["diagnostics"]
     assert diagnostics["worker_runtime_binding_consumed"] is True
     assert diagnostics["shared_process_campaign_worker"] is True
@@ -1082,16 +1076,9 @@ def _assert_campaign_receipt(execution, expected_subject, expected_mode):
         execution.artifact_bytes(
             implementation_reference["artifact_id"]).decode("utf-8"))
     implementation_body = implementation["body"]
-    assert implementation_body["one_julia_process_per_worker"] is True
-    assert implementation_body["runtime_observations_per_worker"] == 1
-    assert implementation_body[
-        "one_runtime_observation_per_verifier_context"] is False
-    assert implementation_body["multiple_separately_bound_immutable_batches"] is True
-    assert implementation_body["fresh_process_per_batch"] is False
-    assert implementation_body["exact_n_domain_reuse_across_batches"] is False
-    assert implementation_body["unexpected_backend_failure_poisons_worker"] is True
-    assert implementation_body["untrusted_proposer_process_shared"] is False
-    assert implementation_body["independent_replay_shared"] is False
+    assert implementation_body["sources"]
+    assert implementation_body["components"] == body["component_closure"] == []
+    assert implementation_body["implementation_profile"] == "exact-local-c1-c4-c5-persistent-worker@v1"
     return batch
 
 

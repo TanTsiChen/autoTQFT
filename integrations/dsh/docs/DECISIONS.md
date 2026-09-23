@@ -141,6 +141,12 @@ edited. The repository-level acceptance is
 | 100 | The inventory reads only current formats (`launch.json`, `autotqft-dsh-run@v1`, worker ledgers, `inputs.json` prepared tasks, numerical tasks, execution receipts, `RESULT.json`+`SPEC.json` retained roots) and lists anything else as `unreadable` with a reason; rows are grouped by the sha256 of their bound `category.json`, never by inference | human | compatibility parsing of the 2026-09-06/07 run roots; guessed stages |
 | 101 | The program contract gains coordinate `operator`, verb role `dispatch`, output profile `operator-dispatch` and an operator rule (class `literature_informed`, roles describe/knowledge/author/dispatch, dispatch nowhere else); the `author` role exception now includes the operator; the dsh pin stays at `dsh-v0.1.2-rc.1` | drafter | reusing `target_aware` (contract-bound to comparison); a pin bump inside this unit |
 
+## 2026-09-23
+
+| # | Decision | By | Closes |
+|---|---|---|---|
+| 102 | Under the user's minimal-design mandate, retire the generated-method qualification/revocation workflow and its source/statement/kit/program fingerprints. Authorized reuse copies source, kit and assumptions once per receiving run; the current confined driver executes them and each category receives independent verification. Historical outcomes are feedback, explicit withdrawal is honored, repeated inputs and report-only research are allowed. This supersedes only the certification/digest-gate portions of 88–96; confinement, scope, negative evidence and output verification remain. Program/worker metadata no longer carry redundant source hashes; unavailable Git observations are null, not an execution failure. See the current program skill and contract-reduction report. | theory implementation of the current user directive | a second method-certification framework; ordinary source/description edits invalidating experiments; source metadata as execution authority |
+
 ## Open
 
 None.

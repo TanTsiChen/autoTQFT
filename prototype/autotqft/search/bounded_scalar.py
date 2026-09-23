@@ -15,7 +15,6 @@ import argparse
 import hashlib
 import os
 from pathlib import Path
-import shutil
 import stat
 import sys
 import tempfile
@@ -169,28 +168,6 @@ class BoundedCohort:
         if os.path.realpath(os.fspath(repo)) != REPO:
             raise BoundedCohortRejected("bounded inputs and imported source must share a repository")
         return REPO
-
-    def _require_julia_project(self, environment, repo: str) -> str:
-        """Bind the Julia executable/project before creating an output root."""
-        root = self._require_repository(repo)
-        expected = os.path.realpath(os.path.join(root, "prototype", "jl"))
-        try:
-            configured_julia = environment["JULIA_BIN"].strip()
-            configured = environment["JULIA_VERIFY_PROJECT"]
-            actual = os.path.realpath(os.fspath(configured))
-            resolved_julia = shutil.which(
-                configured_julia, path=environment.get("PATH"))
-        except (AttributeError, KeyError, TypeError, ValueError) as exc:
-            raise BoundedCohortRejected(
-                f"bounded rank-{self.rank} Julia runtime is absent or malformed") from exc
-        if (
-                not configured_julia or resolved_julia is None or
-                not os.access(resolved_julia, os.X_OK) or
-                actual != expected or not os.path.isdir(expected)):
-            raise BoundedCohortRejected(
-                f"bounded rank-{self.rank} Julia runtime is not executable or does not use "
-                "the repository project")
-        return expected
 
     def _artifact_file_reference(self, repo: str, relative: str, schema: str):
         root = self._require_repository(repo)
@@ -897,7 +874,6 @@ class BoundedCohort:
         if vars(self) != vars(BoundedCohort(self.rank)):
             raise BoundedCohortRejected("bounded cohort configuration changed")
         clean = self._source_blind_environment(environment)
-        self._require_julia_project(clean, root)
         output, prior = Path(output_dir).absolute(), None if prior_dir is None else Path(prior_dir).absolute()
         _guard_paths(output, prior, root, clean)
         plan = {"schema": PLAN_SCHEMA, "cohort": self.load_cohort(root),
@@ -1117,7 +1093,7 @@ def _read_bound_file(path: Path, expected: dict[str, Any]) -> bytes:
 
 def _copy_inventory(source: Path, destination: Path, inventory) -> None:
     try:
-        destination.mkdir(parents=True, exist_ok=True)
+        destination.mkdir(parents=True)  # Import into a new directory only.
         for row in inventory:
             relative = row["relative_path"]
             if (not isinstance(relative, str) or not relative or
@@ -1134,20 +1110,15 @@ def _copy_inventory(source: Path, destination: Path, inventory) -> None:
     except (OSError, KeyError, TypeError, ValueError) as exc:
         raise BoundedCohortUnavailable(
             "complete bounded ring could not be imported content-bound") from exc
-    if _inventory_tree(destination) != list(inventory):
-        raise BoundedCohortRejected(
-            "imported bounded ring attempt inventory changed")
 
 
 def _resume_bindings(repo, environment):
     """Conservative producer-reuse boundary, never a completed-result read gate."""
-    _sources, proposer_rows, proposer_digest = PROPOSAL_ADAPTER.snapshot_proposer_sources()
-    (_implementation, _raw, implementation, components,
+    _sources, _rows, proposer_digest = PROPOSAL_ADAPTER.snapshot_proposer_sources()
+    (_implementation, _raw, implementation, _components,
      _verifier_sources) = LOCAL_CAMPAIGN.snapshot_implementation()
     observed = RUNTIME.observe(environment, observation_context="first_positive_solver_process",
                                operational_timeout_seconds=None, repo=repo)
-    runtimes = [RUNTIME.bind_observation(observed["body"], context) for context in (
-        "first_positive_solver_process", LOCAL_CAMPAIGN.PRIMARY_CONTEXT, LOCAL_CAMPAIGN.CHILD_CONTEXT)]
     # These are the current control/archive owners in addition to the native
     # proposer and verifier component closures. No repository commit or tests,
     # unrelated documentation, branch name or clean-tree condition is involved.
@@ -1160,10 +1131,10 @@ def _resume_bindings(repo, environment):
     for relative in relatives:
         raw = Path(repo, relative).read_bytes()
         controls.append([relative, len(raw), _sha256(raw)])
-    return {"proposer_snapshot": proposer_digest, "proposer_components": proposer_rows,
-            "verifier_implementation": implementation, "verifier_components": list(components),
-            "runtime_contracts": [REFERENCE.build(row["attestation_id"], RUNTIME.SCHEMA,
-                _canonical_bytes(row)) for row in runtimes], "control_sources": controls}
+    # This one attempt-local comparison needs actual sources and dependencies,
+    # not component graphs or three hashes of the same runtime observation.
+    return {"proposer_snapshot": proposer_digest, "verifier_snapshot": implementation["sha256"],
+            "runtime": observed["body"], "control_sources": controls}
 
 
 

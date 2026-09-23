@@ -1,6 +1,6 @@
 """Deterministically complete structured parameters to exact N/F or N/F/R.
 
-Inputs remain untrusted, method-labelled theory-candidate envelopes.  This
+Inputs are untrusted mathematical parameter values. This
 module materializes complete exact presentations but grants no verifier, identity, coverage, admission, or writer
 authority.
 """
@@ -11,9 +11,7 @@ from types import MappingProxyType
 
 import jsonschema
 
-from autotqft.evidence import exact_json as CI
 from autotqft.search import braided_ty as BRAIDED_TY
-from autotqft.search import candidate as CANDIDATE
 from autotqft.search import quantum_group as QUANTUM_GROUP
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
@@ -65,29 +63,22 @@ FAMILIES = MappingProxyType({
     )
 })
 
-def complete_candidate(candidate_raw, *, root=None, parameter_raw=None):
-    """Load one untrusted proposal and return its complete construction.
+def complete_parameter(parameter):
+    """Construct complete data from one mathematical parameter.
 
-    Files are loaded once at the candidate boundary. Constructors check their
+    File intake belongs to the candidate/evidence boundary. Constructors check
     mathematical inputs; verification owns coherence. No stratum, ruleset,
     source inventory or intermediate content-addressed documents are produced.
     Retained evidence is assembled by the evidence writer, not by completion.
     """
-    if not isinstance(candidate_raw, bytes):
-        raise FiniteSymmetryCompletionRejected("proposal input must be bytes")
     try:
-        candidate = CI.loads_canonical_document(candidate_raw, "proposal envelope")
-        candidate, parameter, _ = CANDIDATE.load_parameter_candidate(
-            candidate, root=root, parameter_raw=parameter_raw)
         family = FAMILIES[parameter["schema"]]
         constructor = family["constructor"]
-        if candidate["body"]["origin"]["coordinate_lane"] != "symmetry_coordinate":
-            raise ValueError("proposal changed its coordinate lane")
         # The typed mathematical parameter owns NF/NFR scope. Legacy generic
         # envelopes use scalar/braided defaults even for complete matrix NF;
         # those duplicate hints do not override the parameter or exact proof.
         return constructor.construct(parameter)
-    except (KeyError, OSError, TypeError, UnicodeError, ValueError,
+    except (KeyError, TypeError, ValueError,
             jsonschema.ValidationError) as exc:
         raise FiniteSymmetryCompletionRejected("invalid structured category proposal") from exc
     except (RuntimeError, MemoryError) as exc:

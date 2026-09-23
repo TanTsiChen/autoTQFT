@@ -61,9 +61,14 @@ class DshWorkerTest(unittest.TestCase):
                     self.assertEqual(hello["checkout_kind"], kind)
                     self.assertEqual(hello["dirty_tree"], bool(status))
         with patch.object(WORKER.subprocess, "run", side_effect=OSError("git unavailable")):
-            with self.assertRaises(WORKER.WorkerRefused) as failure:
-                WORKER.Worker(None, "finite-symmetry").hello({})
-            self.assertEqual(failure.exception.cls, "implementation_failure")
+            worker = WORKER.Worker(None, "finite-symmetry")
+            hello = worker.hello({})
+            self.assertIsNone(hello["checkout_commit"])
+            self.assertIsNone(hello["checkout_kind"])
+            self.assertIsNone(hello["dirty_tree"])
+            self.assertTrue(hello["programs"])
+            self.assertNotIn("module_sha256", hello)
+            self.assertNotIn("manifest_sha256", hello["programs"][0])
 
     def test_operator_is_served_alone_and_confines_paths(self):
         with tempfile.TemporaryDirectory() as root:
@@ -1175,7 +1180,7 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual([v["name"] for v in programs["free-exploration"]["verbs"]], ["describe"])
             method_verbs = {v["name"] for v in programs["method-development"]["verbs"]}
             self.assertTrue({"propose_method", "run_method", "validate", "feedback", "revise_method",
-                             "qualify_method", "apply_method", "compare_matrix"} <= method_verbs)
+                             "list_methods", "apply_method", "compare_matrix"} <= method_verbs)
             self.assertEqual(replies[2]["result"]["constructor_backed_programs_in_this_session"],
                              ["extension", "finite-symmetry", "method-development", "stacking", "symmetry"])
             self.assertEqual(replies[3]["result"]["candidates"][0]["outcome"], "proposed")

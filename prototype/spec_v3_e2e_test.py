@@ -174,7 +174,9 @@ def main():
                 "ising-four-f-tables", fusion + aliases, [])
             implementation, _raw, _reference, _closure, _sources = (
                 C6.implementation_snapshot())
-            assert implementation["body"]["primary_verify_jl_imported"] is False
+            assert implementation["body"]["sources"] == {name: data.decode("utf-8") for name, data in _sources.items()}
+            assert not any(name.endswith("/Verify.jl") for name in _sources)
+            assert not _closure
             clean = C6.scrubbed_environment()
             runtime = C6.observe_runtime(clean)
             kernel, raw = C6.run_kernel(independent_input, runtime, clean)

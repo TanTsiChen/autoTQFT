@@ -1566,20 +1566,22 @@ an independent proof. Wrong bindings and failed evidence retention remain
 nonresults, and a supplied presentation's rejection never proves family
 nonexistence. Positive complete-category and identity boundaries are unchanged.
 The method program's public `candidate_outcome` function supplies one rule to
-feedback, qualification/reuse and the yield report. Reporting maps its typed
+feedback and the yield report. Reporting maps its typed
 classes to columns without parsing prose, re-verifying or granting a verdict.
 Complete positive matrix proofs with unresolved identity have their own outcome
 class and report column; they never increase identity-terminal yield. Handoff
-and method qualification share `evidence.finite_symmetry.inspect_retained_result`
+uses `evidence.finite_symmetry.inspect_retained_result`
 for the exact candidate/profile/proof join, without constructor replay or public
 N-derived enrichment. Presented inputs bind their exact supplied spec; full
 subcategories check every recorded child coordinate against the selected parent
 coordinates, without materializing a replacement category. This establishes
 provenance, not parent validity. The same original complete child proof reaches
-selected matrix comparisons and downstream handoff. Method qualification additionally binds the frozen
-version, input, candidate and receipt; it controls experimental availability,
-not validity beyond the verified output. Every reused output is fully verified,
-and later blocking evidence revokes availability without rewriting prior proofs.
+selected matrix comparisons and downstream handoff. Method reuse is a separate
+untrusted-source operation: select authorized source and assumptions, copy
+once per receiving run, execute in confinement, verify each output. There is
+no method qualification/revocation certificate or source/statement hash graph.
+Keep counterexamples in the research history and honor explicit withdrawal.
+Report-only methods use the same path without creating categories or verdicts.
 
 The public program bindings share mathematical owners:
 
@@ -1645,31 +1647,23 @@ category-contract owner: admissible unique keys plus exact block-dimension
 counts avoid a second full expected-coordinate set. Only rejected bounded scalar
 outputs build missing/extra examples; successful worker intake validates once
 at parameter construction. This is not a coherence proof.
-Typed feedback, revision and worker-evaluated operational qualification never
-install generated code in trusted source or change the tool roster. Later
-reuse requires an explicitly allowed earlier method root and fresh input;
-each new output crosses the complete verifier and identity owners again.
-The existing method version binds its actual frozen program, including its
-driver and helper kit. Reading does not reconstruct it with today's driver.
-Program replacement cannot inherit the earlier candidate's qualification,
-even when outer records are rebound. Older experimental availability without
-that program binding needs ordinary current qualification for new reuse;
-its complete category proofs remain independently readable and are not rewritten.
-Qualification is experimental availability, not a theorem about the method.
-A complete bound positive N/F or N/F/R proof suffices without resolved identity;
-the worker additionally checks the exact version, input and declared profile.
+Typed feedback and revision never install generated code in trusted source or
+change the tool roster. Authorized reuse copies source, helper kit and statement
+once and uses the current confined driver. It accepts deliberate repeated inputs
+and verifies every new category; neither old success nor a source fingerprint
+admits an output. Original complete category proofs remain independently readable
+without rerunning the method. Unresolved identity does not erase complete validity.
 Matrix public reads/local lattice consumers work. Selected complete NF/NFR C7
 pairs retain complete parent and certificate evidence separately from category
 terminals, global identity and novelty. Native generated-method execution
 has passed focused complete-proof/reuse controls; formal downstream acceptance
 and substantive mathematical case-study usefulness remain separate obligations.
-The worker ledger alone owns mutable method status and conclusions. Frozen
-versions, rationales, experiments and qualification evidence remain distinct;
-the unused mutable method/index/conclusion mirrors are retired. Applying a
-named version selects it before reading proofs and uses one complete public
-inspection per retained root. Listing checks every version, and every new
-request freshly checks its selected evidence without a persistent cache.
-See [ADR 0057](decisions/0057-experimental-execution-and-scoped-reuse-of-generated-methods.md).
+The worker ledger alone owns method history and conclusions. Source versions,
+rationales and experiments remain; qualification/revocation certificates,
+assembled-program duplicates and mutable method/index mirrors are retired.
+Listing reports historical outcomes without reopening proofs; explicit withdrawal
+blocks reuse. The [contract audit](reports/theory-contract-redundancy-audit-2026-09-23.md#end-to-end-reduction-follow-through)
+records this reduction of the historical ADR 0057 mechanism.
 
 The [case-study policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 governs isolated experimental revisions and selected exact-backend execution

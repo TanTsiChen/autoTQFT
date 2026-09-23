@@ -436,6 +436,15 @@ def check(kind):
 
 
 def main():
+    # All active C8/quotient producers keep one actual source record, not a
+    # separately hashed component graph. Scientific checks are unchanged.
+    for snapshot in (COVERAGE.FUSION._implementation_snapshot, COVERAGE.BRAIDING._implementation_snapshot,
+                     lambda: QUOTIENT.snapshot_implementation("fusion"),
+                     lambda: QUOTIENT.snapshot_implementation("braiding")):
+        document, raw, reference, closure, sources = snapshot()
+        assert document["body"]["components"] == closure == []
+        assert document["body"]["sources"] == {name: data.decode("utf-8") for name, data in sources.items()}
+        assert reference == REFERENCE.build(document["implementation_id"], document["schema"], raw)
     if not (os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT")):
         print("scalar_coverage_test: runtime unavailable; no scientific verdict")
         return

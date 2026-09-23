@@ -4,6 +4,7 @@ from copy import deepcopy
 import importlib.util
 import itertools
 import json
+import logging
 import math
 from pathlib import Path
 import shutil
@@ -105,8 +106,12 @@ class MPSControls(unittest.TestCase):
         sites = native.lat.mps_sites()
         tensor = npc.Array.from_ndarray(vector.reshape(products.dimensions),
             [s.leg for s in sites], labels=[f'p{i}' for i in range(len(sites))])
-        state = MPS.from_full(sites, tensor, bc='finite', cutoff=0., normalize=True,
-                              unit_cell_width=len(sites))
+        if len(sites) == 1:
+            state = MPS.from_product_state(sites, [vector], bc='finite', dtype=vector.dtype,
+                                           unit_cell_width=1)
+        else:
+            state = MPS.from_full(sites, tensor, bc='finite', cutoff=0., normalize=True,
+                                  unit_cell_width=len(sites))
         return mps.MPSResult(products.model, state, 0., {'sector': None})
 
     def test_trial_expectations_prepare_each_ordered_word_once(self):
@@ -136,9 +141,9 @@ class MPSControls(unittest.TestCase):
             if n > 2:
                 raise AssertionError('Variance must not expand a physical ket.')
             return original_theta(state, i, n=n, **kwargs)
-        for family, complex_action in itertools.product(FAMILIES, (False, True)):
-            with self.subTest(family=family, complex=complex_action):
-                doc = document(family, n=3, complex_action=complex_action)
+        for family, complex_action, n in itertools.product(FAMILIES, (False, True), (1, 3)):
+            with self.subTest(family=family, complex=complex_action, sites=n):
+                doc = document(family, n=n, complex_action=complex_action)
                 H = dense(doc)
                 _, vectors = eigh(H)
                 vector = vectors[:, 0]+.37*vectors[:, -1]
@@ -157,6 +162,47 @@ class MPSControls(unittest.TestCase):
                 from tenpy.linalg import np_conserved as npc
                 self.assertTrue(all(npc.norm(a-b) == 0 for a, b in zip(before, result.state._B)))
                 self.assertEqual(result.state.norm, 2.5)
+
+    def test_variance_planning_needs_no_state_contraction(self):
+        from tenpy.networks.mpo import MPO
+        from tenpy.networks.mps import MPS
+        for family, complex_action in [('spin_half', False), ('spinful_fermion', True)]:
+            with self.subTest(family=family):
+                doc = document(family, n=3, complex_action=complex_action)
+                _, vectors = eigh(dense(doc))
+                result = self.variance_state(doc, vectors[:, 0]+.37*vectors[:, -1])
+                with patch.object(MPO, 'variance', side_effect=AssertionError('No planning contraction')), \
+                     patch.object(MPO, 'expectation_value', side_effect=AssertionError('No planning contraction')), \
+                     patch.object(MPS, 'overlap', side_effect=AssertionError('No planning contraction')):
+                    planned = mps.energy_variance_estimate(doc, bonds=list(map(int, result.state.chi)),
+                        resident=mps.state_bytes(result.state), dtype=result.state.dtype, memory_bytes=MEMORY)
+                events = []
+                measured = mps.energy_variance(result, memory_bytes=MEMORY, observer=events.append)
+                self.assertEqual(planned, measured['resource_estimate'])
+                self.assertGreater(measured['variance'], 0.)
+                self.assertEqual([event['phase'] for event in events if event['phase'].startswith('mps_variance')],
+                    ['mps_variance_start', 'mps_variance_center_start', 'mps_variance_center_return',
+                     'mps_variance_second_moment_start',
+                     'mps_variance_second_moment_return', 'mps_variance_return'])
+                self.assertGreaterEqual(measured['centering_elapsed_seconds'], 0.)
+                self.assertGreaterEqual(measured['second_moment_elapsed_seconds'], 0.)
+                self.assertLessEqual(measured['centering_elapsed_seconds']+measured['second_moment_elapsed_seconds'],
+                                     measured['contraction_elapsed_seconds'])
+
+    def test_variance_centering_failure_preserves_state_and_reports_progress(self):
+        from tenpy.networks.mpo import MPO
+        from tenpy.linalg import np_conserved as npc
+        doc = document('spin_half', n=3, complex_action=True)
+        _, vectors = eigh(dense(doc))
+        result = self.variance_state(doc, vectors[:, 0]+.37*vectors[:, -1])
+        before = [b.copy() for b in result.state._B]
+        events = []
+        with patch.object(MPO, '__add__', side_effect=RuntimeError('Native centering failed')):
+            with self.assertRaisesRegex(RuntimeError, 'Native centering failed'):
+                mps.energy_variance(result, memory_bytes=MEMORY, observer=events.append)
+        self.assertEqual([event['phase'] for event in events if event['phase'].startswith('mps_variance')],
+                         ['mps_variance_start', 'mps_variance_center_start', 'mps_variance_failure'])
+        self.assertTrue(all(npc.norm(a-b) == 0 for a, b in zip(before, result.state._B)))
 
     def test_variance_energy_origins_scales_excited_states_and_signed_roundoff(self):
         from tenpy.networks.mpo import MPO
@@ -369,6 +415,51 @@ class MPSControls(unittest.TestCase):
                 mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, orthogonal_to=[first], observer=events.append)
         self.assertIn('dmrg_orthogonality_start', [e['phase'] for e in events])
         self.assertEqual(events[-1]['phase'], 'dmrg_failure')
+
+    def test_native_krylov_warnings_survive_observation_and_retention(self):
+        from tenpy.algorithms.dmrg import TwoSiteDMRGEngine
+        from autotqft.realization.numerical_program import progress_event
+        doc = document('spin_half', n=3)
+        baseline = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY)
+        native_run = TwoSiteDMRGEngine.run
+        logger = logging.getLogger('tenpy.linalg.krylov_based')
+        message = 'poorly conditioned H matrix in KrylovBased! |psi_0| = %f'
+        def warning_then_run(engine):
+            logger.warning(message, .875676)
+            logger.warning('PRIVATE_NATIVE_LOG_CANARY')
+            foreign = logger.makeRecord(logger.name, logging.WARNING, '', 0, message, (.5,), None)
+            foreign.thread = -1
+            logger.handle(foreign)
+            return native_run(engine)
+        events = []
+        with self.assertLogs(logger, logging.WARNING):
+            handlers = list(logger.handlers)
+            with patch.object(TwoSiteDMRGEngine, 'run', warning_then_run):
+                result = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, observer=events.append)
+                def broken(event):
+                    raise RuntimeError('observer unavailable')
+                other = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, observer=broken)
+            self.assertEqual(logger.handlers, handlers)
+            def warning_then_fail(engine):
+                logger.warning(message, 1.1)
+                raise RuntimeError('native failure')
+            with patch.object(TwoSiteDMRGEngine, 'run', warning_then_fail):
+                with self.assertRaisesRegex(RuntimeError, 'native failure'):
+                    mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY)
+            self.assertEqual(logger.handlers, handlers)
+        warnings = [e for e in events if e['phase'] == 'dmrg_krylov_warning']
+        self.assertEqual(warnings, [{'phase': 'dmrg_krylov_warning', 'warning_count': 1,
+                                    'krylov_vector_norm': .875676}])
+        self.assertEqual(progress_event({**warnings[0], 'detail': 'PRIVATE_NATIVE_LOG_CANARY'}), warnings[0])
+        self.assertNotIn('PRIVATE_NATIVE_LOG_CANARY', json.dumps(events))
+        for current in (result, other):
+            self.assertEqual(current.diagnostics['krylov_reconstruction_norms'], [.875676])
+            self.assertEqual(current.energy, baseline.energy)
+            np.testing.assert_array_equal(ket(current.state), ket(baseline.state))
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root)/'state.h5'
+            result.save(path)
+            self.assertEqual(mps.load_result(path).diagnostics['krylov_reconstruction_norms'], [.875676])
 
     def test_cost_plans_native_cache_and_optional_dense_workspaces(self):
         doc = document('spin_half', n=12)
@@ -908,7 +999,7 @@ class MPSControls(unittest.TestCase):
                           observer=messages.append)
         self.assertEqual(messages[-1]['phase'], 'dmrg_failure')
 
-    def test_ed_overlap_keeps_rank_coordinates_and_full_ket_cost_explicit(self):
+    def test_ed_overlap_keeps_rank_coordinates_and_omitted_weight_explicit(self):
         result = mps.solve(document('spin_half', n=3, complex_action=True), options=OPTIONS, memory_bytes=MEMORY)
         vector = ket(result.state); vector /= np.linalg.norm(vector)
         # Coordinate-space projectors isolate comparison mathematics from
@@ -941,6 +1032,39 @@ class MPSControls(unittest.TestCase):
         with self.assertRaises(PrecisionError):
             mps.ed_overlap_estimate(result, frame, [1])
 
+    def test_ed_overlap_contracts_original_coordinate_order_and_small_omitted_amplitudes(self):
+        for family in FAMILIES:
+            with self.subTest(family=family):
+                doc = document(family, n=3)
+                d = interpret(doc).dimension
+                rng = np.random.default_rng(493)
+                vector = rng.normal(size=d)+1j*rng.normal(size=d)
+                vector /= np.linalg.norm(vector)
+                result = self.variance_state(doc, vector)
+                original = ket(result.state).copy()
+                indices = rng.permutation(d)[::2]
+                frame = SimpleNamespace(model=result.model, energies=np.zeros(2),
+                    states=np.eye(len(indices), 2, dtype=np.complex128), physical_indices=indices)
+                measured = mps.ed_overlap(result, frame, qs=[1, 2], memory_bytes=1)
+                np.testing.assert_array_equal(ket(result.state), original)
+                actual = original/np.linalg.norm(original)
+                for row in measured['prefixes']:
+                    q = row['q']; residual = actual.copy(); residual[indices[:q]] = 0
+                    overlap = observables.matrix_from_record(row['overlaps'])[:, 0]
+                    np.testing.assert_allclose(overlap, actual[indices[:q]], rtol=1e-12, atol=1e-14)
+                    self.assertAlmostEqual(row['distance_to_span'], np.linalg.norm(residual), places=12)
+                self.assertAlmostEqual(measured['reference_coordinate_weight'], np.linalg.norm(actual[indices])**2, places=12)
+        # A probability subtraction rounds to zero here. Keep the small
+        # *amplitude* outside the selected coordinates in the residual distance.
+        vector = np.zeros(8, dtype=np.complex128)
+        vector[0], vector[7] = 1j, 1e-12
+        result = self.variance_state(document('spin_half', n=3), vector)
+        frame = SimpleNamespace(model=result.model, energies=np.zeros(1),
+            states=np.ones((1, 1)), physical_indices=np.array([0], dtype=np.int64))
+        measured = mps.ed_overlap(result, frame, qs=[1], memory_bytes=1)
+        self.assertAlmostEqual(measured['prefixes'][0]['distance_to_span']/1e-12, 1., places=3)
+        self.assertEqual(measured['reference_coordinate_weight'], 1.)
+
     def test_mpo_does_not_require_an_addressable_full_ket(self):
         doc = document('spin_half', n=64)
         # Local fields alone suffice to test the representation boundary.
@@ -961,11 +1085,19 @@ class MPSControls(unittest.TestCase):
         trial = mps.MPSResult(products.model, state, 0., {})
         reference = SimpleNamespace(model=products.model, energies=np.zeros(1),
             states=np.ones((1, 1)), physical_indices=np.array([0], dtype=np.int64))
-        # One ED coordinate is cheap, while a full physical ket is not.
-        self.assertGreater(mps.ed_overlap_estimate(trial, reference, [1])['estimated_peak_bytes'], MEMORY)
-        with patch.object(type(state), 'get_theta', side_effect=AssertionError('No inaccessible full ket')):
-            with self.assertRaises(matrix_free.ReferenceUnavailable):
-                mps.ed_overlap(trial, reference, qs=[1], memory_bytes=MEMORY)
+        # One ED coordinate stays cheap even with an unaddressable full ket.
+        self.assertLess(mps.ed_overlap_estimate(trial, reference, [1])['estimated_peak_bytes'], MEMORY)
+        original = type(state).get_theta
+        def no_full_ket(current, i, n=2, *args, **kwargs):
+            self.assertLess(n, 64)
+            return original(current, i, n, *args, **kwargs)
+        with patch.object(type(state), 'get_theta', no_full_ket):
+            measured = mps.ed_overlap(trial, reference, qs=[1], memory_bytes=1)
+            self.assertEqual(measured['prefixes'][0]['distance_to_span'], 0.)
+            reference.physical_indices = np.array([2**64-1, 0], dtype=np.uint64)
+            reference.states = np.array([[0.], [1.]])
+            measured = mps.ed_overlap(trial, reference, qs=[1], memory_bytes=1)
+            self.assertEqual(measured['prefixes'][0]['projected_weight'], 1.)
 
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
@@ -985,6 +1117,54 @@ class MPSPublicControls(unittest.TestCase):
 
     def call(self, verb, **params):
         return self.worker.dispatch('numerical-study.'+verb, params)
+
+    def test_ed_overlap_uses_retained_sector_coordinates_and_preserves_history(self):
+        from tenpy.networks.mps import MPS
+        from autotqft.dshworker import Worker
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        self.source.write_bytes(numerical.encoded(document('spinless_fermion', n=4, complex_action=True)))
+        numerical.prepare_task(self.source, self.root/'sector-input', {**self.policy, 'max_dimension': 4})
+        self.worker = Worker(self.root/'sector-run', 'numerical-study', numerical_task=self.root/'sector-input')
+        sector = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*4}], 'label': [1]}
+        exact = self.call('create_experiment', method='dense', sector=sector)
+        ed = self.call('run', experiment_id=exact['experiment_id'])
+        candidate = self.call('create_experiment', method='dmrg', sector=sector, mps_options=OPTIONS, seed=83)
+        trial = self.call('run', experiment_id=candidate['experiment_id'])
+        session = self.worker.numerical_session
+        original = {session.root/r['arrays']['resource']: (session.root/r['arrays']['resource']).read_bytes()
+                    for r in (ed, trial)}
+        native_theta = MPS.get_theta
+        def no_full_ket(state, i, n=2, *args, **kwargs):
+            self.assertLess(n, state.L)
+            return native_theta(state, i, n, *args, **kwargs)
+        with patch.object(MPS, 'get_theta', no_full_ket):
+            measured = self.call('measure', kind='ed_overlap', experiment_id=candidate['experiment_id'],
+                other_experiment_id=exact['experiment_id'], qs=[1, 4], memory_bytes=1,
+                reason='Compare within retained ED coordinates without constructing a complete physical ket.')
+        self.assertEqual(measured['status'], 'computed')
+        result = json.loads(session.resources[measured['resource']])
+        self.assertEqual(result['resource_estimate']['contraction']['reference_coordinate_count'], 4)
+        self.assertEqual(result['resource_estimate']['contraction']['full_dimension'], 16)
+        self.assertLess(result['result']['prefixes'][0]['distance_to_span'], 1e-9)
+        self.assertLess(result['result']['prefixes'][1]['distance_to_span'], 1e-13)
+        for path, raw in original.items():
+            self.assertEqual(path.read_bytes(), raw)
+        self.call('analyze', observations='Actual native MPS compared with complete same-sector ED.',
+            limitations='Selected finite span, not a physical ground-space certificate.', next_questions='Retain source precision and coverage.')
+        self.worker.checkpoint()
+        reopened = reopen_numerical(self.worker.run_root, session.document)
+        numerical.prepare_task(self.source, self.root/'restricted-history', {**self.policy, 'max_dimension': 3},
+            history=blind_history(reopened, session.document), history_run=self.worker.run_root)
+        continued = Worker(self.root/'restricted-run', 'numerical-study', numerical_task=self.root/'restricted-history')
+        with patch.object(numerical, 'retained_mps', side_effect=AssertionError('Reject before loading MPS states.')), \
+                patch.object(numerical, 'retained_frame', side_effect=AssertionError('Reject before loading ED states.')):
+            limited = continued.dispatch('numerical-study.measure', {'kind': 'ed_overlap',
+                'experiment_id': 'history/s0001/'+candidate['experiment_id'],
+                'other_experiment_id': 'history/s0001/'+exact['experiment_id'], 'qs': [1],
+                'reason': 'An explicit ED coordinate-count restriction still applies to the comparison.'})
+        self.assertEqual(limited['status'], 'unavailable')
+        self.assertIn('retained ED coordinates', json.loads(continued.numerical_session.resources[limited['resource']])['reason'])
 
     def test_small_prior_estimates_preserve_native_mps_and_measurements(self):
         from autotqft.realization import numerical_program as numerical

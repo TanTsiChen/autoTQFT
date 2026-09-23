@@ -118,6 +118,20 @@ DMRG returns one variational MPS, its energy, native sweep/truncation/canonical
 diagnostics and chain-prefix entropies. Native stability is distinct from state
 or observable accuracy. First-sweep energy change is undefined. The binary HDF5
 state remains bound in the original run and history, outside the text catalogue.
+`dmrg_krylov_warning` exposes a native warning about the reconstructed local
+solver vector's norm before renormalization. Its values remain in
+`diagnostics.krylov_reconstruction_norms`; they are distinct from final MPS
+canonical precision and zero discarded weight.
+In the qualified TeNPy Lanczos backend, `lanczos_params.E_tol` compares the
+previous minus current lowest Ritz energy with a threshold in energy units;
+`P_tol` bounds the squared Ritz-residual/local-gap estimate. Neither is a requested
+number of accurate digits. A scalar MPO shift can affect floating-point
+resolution but does not turn `E_tol` into a relative tolerance. Distinguish
+these local criteria from sweep convergence and measured state/observable
+accuracy; simultaneous changes of local tolerances and sweep effort do not
+isolate the cause of an improvement.
+`N_cache` defaults to `N_max`. Reducing it can require replay of evicted
+Krylov vectors and also limits local reorthogonalization to retained vectors.
 For refinement, `create_experiment.initial_experiment_id` selects a current or supplied historical
 MPS of the identical physical Hamiltonian, geometry and sector; choose explicit
 new native settings. It copies the completed state and preserves the original.
@@ -154,6 +168,9 @@ retained MES bases or an explicitly justified physical circuit. A torus-cut
 route requires contiguous, parity-even, native-charge-preserving unitaries;
 general adiabatic MPS transport is unavailable. Region rearrangement and
 candidate sums can increase bonds; memory estimates include this added work.
+For a declared native charge sector, estimates use its complete physical
+Schmidt dimensions through each rearrangement; a full-space rank forecast is
+unnecessarily pessimistic for, for example, a low fixed particle number.
 These tools retain finite-state, candidate-span, geometry and operation
 limitations. Their availability does not establish complete ground-space
 coverage, observable convergence or a physical modular interpretation.
@@ -164,9 +181,10 @@ normalized overlaps, distance to each selected span, projected weight and
 reference rank/Gram diagnostics. Both states use the identical physical
 Hamiltonian and geometry; original ED sector/coverage evidence remains bound.
 Membership in a selected span does not identify that span as the physical
-ground manifold. This comparison expands the full physical MPS ket under its
-own memory estimate, including when ED used a small sector. An unavailable
-full-ket comparison does not make the underlying DMRG calculation unavailable.
+ground manifold. The comparison contracts the original ED physical coordinates
+and retains the weight outside them without expanding the full physical ket.
+Its estimate includes native tensors, coordinate-prefix batches and ED/SVD
+workspace; a small ED sector therefore remains useful for an MPS benchmark.
 
 `compare_sizes` and `compare_sectors` retain
 their ED spectral meaning. Begin method choices
@@ -250,8 +268,8 @@ later stage's resident baseline; released prior solve estimates are not added.
 limits. Measurement and correlation estimates may be omitted. Small priors do
 not refuse contractions, shorten an adaptive spectral window or change the
 model. Explicit method, state-count, dimension and solve-count scopes still
-apply. ED/MPS overlap expands a full ket and uses the declared `max_dimension`;
-ordinary MPS contractions do not. Keep a failed/unsupported representation
+apply. ED/MPS overlap uses the declared `max_dimension` for its retained ED
+coordinate count; ordinary MPS contractions do not. Keep a failed/unsupported representation
 separate from a scientific conclusion or a lightweight correlation calculation.
 
 For a convergence study, `create_experiment.quality_tolerance` can request a stricter
@@ -340,9 +358,11 @@ does not resize a prepared job. See the
 For a retained-state measurement with substantial workspace, use
 `estimate_measurement` with the ordinary `measure` parameters, then pass that
 same request as `submit.measurement`. ED measurements and native MPS
-entanglement, TEE, MES and mapping actions use their existing implementations.
+entanglement, TEE, MES, mapping actions and energy variance use their existing implementations.
 Preflight reads saved dimensions/bonds and archive metadata without loading
-the states. Collection adds the producer's unchanged measurement; it does not
+the states. Variance planning also compiles the physical MPO, with compiler
+progress; the potentially long double-MPO contraction runs in the detached job.
+Collection adds the producer's unchanged measurement; it does not
 solve again or consume a solve slot. Small postprocessing, including overlaps
 of saved MES matrices and correlation analysis, stays direct.
 
@@ -382,8 +402,13 @@ Collect every submitted job before freezing the research analysis.
 
 Review initialization promptly after submission: read allocation, driver/stage
 movement and numerical output, not just process liveness. `progress` paginates
-numerical events; follow `next_offset`, including earlier stages when needed.
-The bounded `inspect` tail is a preview. Inspect residuals, expansions, counts,
+numerical events; use `next_offset` to investigate the relevant intervals,
+including earlier stages when needed. The bounded `inspect` tail is a preview.
+For a completed job, start with its retained quality, diagnostics and measurement
+results; investigate iteration logs for a specific question or anomaly. Complete
+log retention does not require reading every page into the agent context, and
+draining logs is not a prerequisite for collection or scientific assessment.
+Inspect residuals, expansions, counts,
 method movement and resource use. Native candidate residual samples are not
 full-frame convergence or coverage checks. Unparsed lines stay in operator
 logs; missing diagnostics cannot imply successful initialization or convergence.

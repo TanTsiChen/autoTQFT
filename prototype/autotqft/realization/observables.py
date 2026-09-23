@@ -495,7 +495,8 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
                      model.dimension // math.prod(dimensions[i] for i in cut["factor_indices"]), n) for cut in cuts]
         shapes = None
         if coordinate_count is not None and sector is not None:
-            from autotqft.realization.conserved_sectors import schmidt_dimensions
+            from autotqft.realization.conserved_sectors import (
+                schmidt_dimensions, charge_table_size_bound, SCHMIDT_COUNT_CROSSOVER)
             if 'translation' in sector:
                 from autotqft.realization.translation_sectors import diagonal_selection
                 sector = diagonal_selection(sector, dimensions)
@@ -503,11 +504,12 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
                 raise ValueError('A supplied memory estimate must be a positive integer.')
             from autotqft.realization.dense_reference import ReferenceUnavailable
             try:
-                shapes = [schmidt_dimensions(dimensions, sector, cut['factor_indices'], memory_bytes=memory_bytes)
-                          for cut in cuts]
+                if charge_table_size_bound(dimensions, sector['charges']) <= SCHMIDT_COUNT_CROSSOVER:
+                    shapes = [schmidt_dimensions(dimensions, sector, cut['factor_indices'], memory_bytes=memory_bytes)
+                              for cut in cuts]
             except ReferenceUnavailable:
-                # Optional exact tightening must retain a valid conservative
-                # fallback when even the count tables do not fit this request.
+                # Unsupported optional tightening preserves the conservative
+                # coordinate/rank bounds; it cannot veto the measurement.
                 shapes = None
             if shapes:
                 if any(s['coefficient_elements'] != coordinate_count for s in shapes):

@@ -302,12 +302,14 @@ def progress_event(event):
               'mpo_terms_start', 'mpo_terms_return', 'mpo_graph_start', 'mpo_graph_return',
               'mpo_build_start', 'mpo_build_return',
               'dmrg_resource_estimate', 'dmrg_initialize_start', 'dmrg_initialize_return',
-              'dmrg_solve_start', 'dmrg_sweep', 'dmrg_return', 'dmrg_failure',
+              'dmrg_solve_start', 'dmrg_sweep', 'dmrg_krylov_warning', 'dmrg_return', 'dmrg_failure',
               'dmrg_orthogonality_start', 'dmrg_orthogonality_progress', 'dmrg_orthogonality_return',
               'mps_persist_start', 'mps_persist_return', 'mps_persist_failure',
               'mps_measurement_start', 'mps_measurement_return', 'mps_measurement_failure',
               'measurement_start', 'measurement_return', 'measurement_failure',
-              'mps_variance_start', 'mps_variance_return', 'mps_variance_failure',
+              'mps_variance_start', 'mps_variance_center_start', 'mps_variance_center_return',
+              'mps_variance_second_moment_start', 'mps_variance_second_moment_return',
+              'mps_variance_return', 'mps_variance_failure',
               'mps_region_start', 'mps_region_progress', 'mps_region_return', 'mps_region_failure',
               'mps_operator_start', 'mps_operator_progress', 'mps_operator_return', 'mps_operator_failure',
               'mps_gram_start', 'mps_gram_progress', 'mps_gram_return', 'mps_gram_failure',
@@ -324,7 +326,7 @@ def progress_event(event):
                  "native_converged", "block_actions", "residual_prefix_count", "transition_entries",
                  'sweep', 'N_updates', 'max_chi', 'time', 'native_ram_estimate_MB', 'estimated_peak_bytes',
                  'byte_count', 'maximum_bond', 'tensor_terms', 'local_operators', 'grid_entries',
-                 'occupied_grid_entries', 'allocation_bytes')
+                 'occupied_grid_entries', 'allocation_bytes', 'warning_count')
     for name in counters:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
@@ -333,7 +335,7 @@ def progress_event(event):
             invalid.append(name)
     diagnostics = ("candidate_residual_norm", "absolute_residual_target", "maximum_relative_residual",
                    "orthonormality_frobenius_error", "gradient_norm", 'max_trunc_err', 'norm_err',
-                   'canonical_norm_defect', 'discarded_weight_sum')
+                   'canonical_norm_defect', 'discarded_weight_sum', 'krylov_vector_norm')
     for name in diagnostics:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
@@ -1188,8 +1190,6 @@ def _create_experiment(params, session):
               "availability": availability, "reason": params.get("reason", "Evaluate the declared physical instance."),
               "policy_binding": session.ledger["input_bindings"]["policy.json"]}
     effective = deepcopy(session.policy)
-    if session.executor is not None:
-        effective.setdefault("memory_bytes", session.executor["config"]["allocation"]["memory_bytes"])
     if "low_energy" in params:
         effective["low_energy"] = params["low_energy"]
     if 'quality_tolerance' in params:
@@ -1617,13 +1617,14 @@ def measure(params, session):
 
 @verb(MEASUREMENT_PROPERTIES, ("kind", "reason"))
 def estimate_measurement(params, session):
-    """Estimate ED frames or MPS entanglement/TEE/MES/actions before loading states.
+    """Estimate ED frames or native MPS measurements before loading states.
 
     Requirements arrange concurrent work; they neither change the requested
     science nor impose an admission/termination limit. The original measure
     parameters can be passed unchanged to submit(measurement=...). For native
-    MPS, only entanglement, tee, mes and mapping_class use this route. Use
-    measure directly for MPS products, energy_variance, mps_comparison,
+    MPS, entanglement, tee, mes, mapping_class and energy_variance use this route.
+    Variance planning compiles the physical MPO without contracting a state.
+    Use measure directly for MPS products, mps_comparison,
     ed_overlap and saved-MES matrix postprocessing.
     """
     return _measure(params, session, estimate_only=True)
@@ -1885,12 +1886,12 @@ def _mps_measurement_request(params):
 
 
 def _mps_measurement_estimate(params, session, request):
-    """Pre-load requirements for the selected exact region/span/action route."""
+    """Pre-load requirements for an existing native measurement."""
     from autotqft.realization import mps, mps_observables as native, observables as obs, topological_observables as topo
     _mps_measurement_request(params)
     kind = params['kind']
-    if kind not in {'entanglement', 'tee', 'mes', 'mapping_class'}:
-        raise ValueError('Persistent native measurement currently supports entanglement, TEE, MES and physical mapping actions. Use measure directly for products, energy_variance, mps_comparison and ed_overlap.')
+    if kind not in {'entanglement', 'tee', 'mes', 'mapping_class', 'energy_variance'}:
+        raise ValueError('Persistent native measurement supports entanglement, TEE, MES, physical mapping actions and energy variance. Use measure directly for products, mps_comparison and ed_overlap.')
     keys = params.get('candidate_plans', [params['plan']])
     metadata = [mps_source(session, key) for key in keys]
     selected = metadata[0][0]
@@ -1900,7 +1901,12 @@ def _mps_measurement_estimate(params, session, request):
     dimensions = [model.spaces[s].dimension for s in model.assignment]
     bonds = [row[1]['diagnostics']['mps_bonds'] for row in metadata]
     retained = sum(row[2]//3 for row in metadata)
-    if kind == 'mapping_class':
+    if kind == 'energy_variance':
+        cost = mps.energy_variance_estimate(selected.document, bonds=bonds[0], resident=retained,
+            dtype=metadata[0][1]['diagnostics']['scalar_dtype'], sector=selected.request.get('sector'),
+            memory_bytes=params.get('memory_bytes'),
+            observer=lambda event: numerical_progress(params['plan'], event))
+    elif kind == 'mapping_class':
         operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])} if 'matrix' in step else step
                       for step in params['action']]
         cost = native.action_estimate_layouts(model, bonds, retained, operations, sector=selected.request.get('sector'))
@@ -1910,7 +1916,8 @@ def _mps_measurement_estimate(params, session, request):
             regions = [region for region, sign in topo.subtraction_regions(model, regions, params['construction'])]
         obs.selected_regions(model, regions)
         orders = [list(region)+[i for i in range(len(dimensions)) if i not in region] for region in regions]
-        cost = native.estimate_layouts(dimensions, bonds, retained, orders=orders, superpositions=kind == 'mes')
+        cost = native.estimate_layouts(dimensions, bonds, retained, orders=orders, superpositions=kind == 'mes',
+            sector=selected.request.get('sector'))
     # A new C process does not inherit the research worker's allocator/cache
     # history. Its serialized context expansion is counted by execution_estimate.
     overhead = resident_overhead(session, mps.RUNTIME_ALLOWANCE_BYTES, observe_process=False)['resident_overhead_bytes']
@@ -2074,7 +2081,7 @@ def _mps_topology(params, results, memory_hint, *, mes=None):
 
 
 def _mps_ed_overlap(params, session):
-    """Compare retained MPS/ED states within the declared full-vector scope."""
+    """Compare retained MPS/ED states on the original physical ED coordinates."""
     from autotqft.realization import mps
     from autotqft.realization.resource_read import read_file
     memory_hint = params.get('memory_bytes')
@@ -2105,10 +2112,12 @@ def _mps_ed_overlap(params, session):
               'input_bindings': deepcopy(session.ledger['input_bindings']), 'resource_estimate': estimate,
               'scope': 'Selected ED-span overlaps of one variational MPS; original ED spectral coverage and sector scope remain separate.'}
     try:
-        if interpret(selected.document).dimension > session.policy['max_dimension']:
+        sector = ed_summary.get('basis', {}).get('sector') or {}
+        coordinate_count = sector.get('physical_coordinate_count', ed_summary['dimension'])
+        if coordinate_count > session.policy['max_dimension']:
             raise dense_reference.ReferenceUnavailable(
-                'ED/MPS overlap expands a full vector beyond the declared max_dimension; '
-                'select a larger explicit scope or a tensor contraction method.')
+                'ED/MPS overlap exceeds the declared max_dimension in retained ED coordinates; '
+                'select a larger explicit comparison scope.')
         state = retained_mps(session, params['plan'], memory_hint)
         frame = retained_frame(session, params['other_plan'], memory_hint)
         contraction = mps.ed_overlap_estimate(state, frame, params['qs'])

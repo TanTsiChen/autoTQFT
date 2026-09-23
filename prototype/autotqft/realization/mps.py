@@ -11,8 +11,10 @@ from dataclasses import dataclass
 import importlib.metadata
 import itertools
 import json
+import logging
 import math
 from pathlib import Path
+import threading
 import time
 
 import numpy as np
@@ -53,6 +55,26 @@ def _emit(observer, phase, **values):
             observer({'phase': phase, **_plain(values)})
         except Exception:
             pass
+
+
+class _KrylovWarnings(logging.Handler):
+    """Retain one qualified native diagnostic without exposing arbitrary logs."""
+
+    def __init__(self, observer):
+        super().__init__(logging.WARNING)
+        self.observer, self.thread = observer, threading.get_ident()
+        self.norms = []
+
+    def emit(self, record):
+        if (record.name != 'tenpy.linalg.krylov_based' or record.thread != self.thread or
+                record.msg != 'poorly conditioned H matrix in KrylovBased! |psi_0| = %f' or
+                not isinstance(record.args, tuple) or len(record.args) != 1 or
+                not isinstance(record.args[0], (int, float, np.floating))):
+            return
+        norm = float(record.args[0])
+        self.norms.append(norm)
+        _emit(self.observer, 'dmrg_krylov_warning', warning_count=len(self.norms),
+              krylov_vector_norm=norm)
 
 
 def _sites(products, charges):
@@ -289,26 +311,15 @@ def state_bytes(state):
     return tensors+operators
 
 
-def energy_variance(result, *, memory_bytes, observer=None):
-    """Optional finite-MPS diagnostic using native centered MPO contractions.
-
-    No full ket, compression, new solver or claim of ground-state accuracy.
-    Return raw signed variance and an explicitly heuristic roundoff scale;
-    never convert a small negative result into zero or a convergence claim.
-    """
-    started = time.monotonic()
-    state = result.state
-    _check_state(state, result.model)
-    resident = state_bytes(state)
-    sector = result.diagnostics.get('sector')
-    products, native = compile_mpo(result.model.document, memory_bytes=memory_bytes,
-        charges=sector['charges'] if sector else None, remove_scalar_offset=True, observer=observer)
-    mpo = native.H_MPO
-    item = np.dtype(np.result_type(state.dtype, mpo.dtype)).itemsize
+def _variance_estimate(products, mpo, bonds, resident, dtype):
+    require_double_dtype(np.dtype(dtype), 'MPS variance estimate')
+    if len(bonds) != len(products.dimensions)-1 or any(type(b) is not int or b < 1 for b in bonds):
+        raise ValueError('MPS variance requires the retained bond dimensions.')
+    item = np.dtype(np.result_type(dtype, mpo.dtype)).itemsize
     # Follow MPO.variance's actual double-MPO environment and each sequential
     # tensordot intermediate. Use dense leg sizes even for conserved arrays;
     # reserve old/new tensors and native packing workspaces, never a full ket.
-    bonds, largest, entries, grids = [1]+list(map(int, state.chi))+[1], 1, 0, 0
+    bonds, largest, entries, grids = [1]+bonds+[1], 1, 0, 0
     for i, d in enumerate(products.dimensions):
         a, b = bonds[i:i+2]
         u, v = map(int, mpo.chi[i:i+2])
@@ -317,16 +328,50 @@ def energy_variance(result, *, memory_bytes, observer=None):
         entries += u*v*d*d
         grids += u*v
     workspace = 5*item*largest
-    mpo_bytes = sum(_tensor_bytes(mpo.get_W(i)) for i in range(state.L))
+    mpo_bytes = sum(_tensor_bytes(mpo.get_W(i)) for i in range(len(products.dimensions)))
     base = RUNTIME_ALLOWANCE_BYTES+resident+products.compiler_storage_bytes+2*mpo_bytes
     peak = max(products.mpo_compile_peak_bytes+resident,
                base+max(workspace, 64*grids+3*item*entries))
-    estimate = {'estimated_peak_bytes': int((5*peak+3)//4),
+    return {'estimated_peak_bytes': int((5*peak+3)//4),
         'runtime_allowance_bytes': RUNTIME_ALLOWANCE_BYTES, 'retained_state_bytes': resident,
         'compiler_workspace_bytes': products.compiler_storage_bytes,
         'double_mpo_workspace_bytes': workspace, 'mpo_bytes': mpo_bytes,
-        'scalar_dtype': np.dtype(np.result_type(state.dtype, mpo.dtype)).name,
+        'scalar_dtype': np.dtype(np.result_type(dtype, mpo.dtype)).name,
         'scope': 'Uncompressed native centered double-MPO contraction, with dense leg-size and packing allowances; no full physical ket.'}
+
+
+def energy_variance_estimate(document, *, bonds, resident, dtype, sector=None,
+                             memory_bytes=None, observer=None):
+    """Plan the existing variance contraction without loading a retained state.
+
+    Compile the physical MPO with its exact scalar offset removed, as in
+    execution. This planning step exposes normal compiler progress; it does
+    not contract a state or create a second persisted MPO representation.
+    """
+    products, native = compile_mpo(document, memory_bytes=memory_bytes,
+        charges=sector['charges'] if sector else None, remove_scalar_offset=True, observer=observer)
+    return _variance_estimate(products, native.H_MPO, bonds, resident, dtype)
+
+
+def energy_variance(result, *, memory_bytes, observer=None):
+    """Optional finite-MPS diagnostic using native centered MPO contractions.
+
+    No full ket, compression, new solver or claim of ground-state accuracy.
+    Return raw signed variance and an explicitly heuristic roundoff scale;
+    never convert a small negative result into zero or a convergence claim.
+    """
+    from tenpy.networks.mpo import MPOGraph
+    from tenpy.networks.terms import OnsiteTerms
+
+    started = time.monotonic()
+    state = result.state
+    _check_state(state, result.model)
+    sector = result.diagnostics.get('sector')
+    products, native = compile_mpo(result.model.document, memory_bytes=memory_bytes,
+        charges=sector['charges'] if sector else None, remove_scalar_offset=True, observer=observer)
+    mpo = native.H_MPO
+    bonds = [1]+list(map(int, state.chi))+[1]
+    estimate = _variance_estimate(products, mpo, bonds[1:-1], state_bytes(state), state.dtype)
     start = time.monotonic()
     _emit(observer, 'mps_variance_start', estimated_peak_bytes=estimate['estimated_peak_bytes'])
     try:
@@ -336,10 +381,24 @@ def energy_variance(result, *, memory_bytes, observer=None):
         if not math.isfinite(norm) or norm <= 0:
             raise FloatingPointError('Invalid MPS variance normalization.')
         mean = complex(mpo.expectation_value(state))/norm
-        centered = mpo.plus_identity(-mean.real, 1.)
+        _emit(observer, 'mps_variance_center_start', elapsed_seconds=time.monotonic()-start)
+        center_start = time.monotonic()
+        # Native plus_identity rebuilds every virtual-grid entry, including
+        # zeros. Native MPO addition preserves sparse blocks for the same shift.
+        shift = OnsiteTerms(state.L)
+        shift.add_onsite_term(-mean.real, 0, 'Id')
+        identity = MPOGraph.from_terms((shift,), mpo.sites, 'finite',
+            unit_cell_width=mpo.unit_cell_width).build_MPO()
+        centered = mpo + identity
+        center_seconds = time.monotonic()-center_start
+        _emit(observer, 'mps_variance_center_return', elapsed_seconds=time.monotonic()-start)
         require_double_dtype(centered.dtype, 'Centered variance MPO', real=products.dtype.kind == 'f')
         first = complex(centered.expectation_value(state))/norm
+        _emit(observer, 'mps_variance_second_moment_start', elapsed_seconds=time.monotonic()-start)
+        second_start = time.monotonic()
         second = complex(centered.variance(state, exp_val=0.))/norm
+        second_seconds = time.monotonic()-second_start
+        _emit(observer, 'mps_variance_second_moment_return', elapsed_seconds=time.monotonic()-start)
         variance = second-first*first
         reduced_bound = _product_norm_bound([(coefficient-np.real(coefficient) if not factors else coefficient,
             factors) for coefficient, factors in products.terms])
@@ -370,6 +429,7 @@ def energy_variance(result, *, memory_bytes, observer=None):
             'roundoff_scope': 'Heuristic contraction roundoff scale, not a certified bound or an observable accuracy tolerance; unresolved signed values are retained.',
             'residual_norm_estimate': math.sqrt(variance.real) if status == 'resolved_above_roundoff_indicator' else None,
             'internal_norm_squared': norm, 'resource_estimate': estimate,
+            'centering_elapsed_seconds': center_seconds, 'second_moment_elapsed_seconds': second_seconds,
             'scope': 'Normalized energy variance of this finite variational state. Exact excited states also have zero variance; small variance neither certifies a ground state nor bounds a target observable without additional spectral information.'}
     except Exception:
         _emit(observer, 'mps_variance_failure', elapsed_seconds=time.monotonic()-start)
@@ -898,15 +958,11 @@ def compare_results(results, *, observables, energy_tolerance, observable_tolera
                                      for name, values in measured.items()},
             'pairs': pairs, 'energy_tolerance': float(energy_tolerance),
             'observable_tolerance': float(observable_tolerance),
-            'scope': 'Agreement of selected finite trials is empirical. A lower trial energy challenges a higher-energy result; agreement does not certify the global ground space, its multiplicity or a gap. Different states in a degenerate space can have different observables.'}
+            'scope': 'Agreement of selected finite trials is empirical. A lower trial energy challenges a higher estimate only for the same variational target; differently constrained candidates can legitimately have different energies. Agreement does not certify the global ground space, its multiplicity or a gap. Different states in a degenerate space can have different observables.'}
 
 
 def ed_overlap_estimate(result, reference, qs):
-    """Bound a small-system comparison, including a full physical MPS ket.
-
-    A small charge sector does not make this full-ket route inexpensive.
-    Ordinary MPS contractions and DMRG do not use this representation.
-    """
+    """Bound selected-coordinate MPS contractions and original ED projections."""
     if result.model.document != reference.model.document:
         raise ValueError('ED overlap requires the identical physical Hamiltonian and geometry.')
     require_double_dtype(result.state.dtype, 'MPS overlap input')
@@ -923,26 +979,77 @@ def ed_overlap_estimate(result, reference, qs):
     if indices is not None and (indices.ndim != 1 or indices.dtype.kind not in 'iu' or
             len(np.unique(indices)) != len(indices) or np.any(indices < 0) or np.any(indices >= full)):
         raise ValueError('Invalid ED physical coordinates.')
-    # Native sequential contraction retains an intermediate prefix and its
-    # right bond. Use actual bond dimensions, including redundant native legs.
-    prefix, largest = 1, full
+    # Retain only prefixes present in the original ED coordinate set. Native
+    # canonicalization does not increase the source bonds; dense local arrays
+    # and overlap/SVD work still need space even for charge-sparse MPS tensors.
+    prefix, largest = 1, 1
     for dimension, bond in zip(dimensions, list(result.state.chi)+[1]):
         prefix *= dimension
-        largest = max(largest, prefix*int(bond))
+        largest = max(largest, min(rows, prefix)*int(bond))
     item = np.dtype(np.result_type(result.state.dtype, reference.states.dtype)).itemsize
     retained = state_bytes(result.state) + reference.states.nbytes + reference.energies.nbytes
     if indices is not None:
         retained += indices.nbytes
     q = max(qs)
-    ket_bytes = item*(8*largest+4*full)
+    bonds = [1]+list(map(int, result.state.chi))+[1]
+    native_workspace = item*24*max(a*d*b for a, d, b in zip(bonds, dimensions, bonds[1:]))
+    coordinate_bytes = 8*rows*(len(dimensions)+12)+item*(8*largest+4*rows)+native_workspace
     svd_bytes = item*(12*rows*q+8*q*q+8*rows)
-    peak = RUNTIME_ALLOWANCE_BYTES + 3*retained + ket_bytes + svd_bytes
+    peak = RUNTIME_ALLOWANCE_BYTES + 3*retained + coordinate_bytes + svd_bytes
     headroom = (peak+3)//4
     return {'estimated_peak_bytes': int(peak+headroom), 'runtime_allowance_bytes': RUNTIME_ALLOWANCE_BYTES,
-        'retained_state_bytes': int(retained), 'full_ket_workspace_bytes': int(ket_bytes),
+        'retained_state_bytes': int(retained), 'coordinate_workspace_bytes': int(coordinate_bytes),
         'svd_workspace_bytes': int(svd_bytes), 'allocator_headroom_bytes': int(headroom),
         'full_dimension': full, 'reference_coordinate_count': rows,
-        'scope': 'Full physical MPS ket, original ED frame and sequential standard SVD prefix projections. Not a scalable large-MPS overlap route.'}
+        'scope': 'Selected ED coordinate prefixes, native finite-MPS canonicalization and sequential standard SVD projections; no complete physical ket. Includes dense native workspace and allocator margin.'}
+
+
+def _ed_coordinate_amplitudes(source, indices, rows):
+    """Contract requested amplitudes and disjoint omitted branches directly.
+
+    In right-canonical form the uncontracted suffix is an isometry. Thus the
+    squared norm of a prefix vector is the norm of its whole remaining branch.
+    Sorted coordinate groups let us add omitted branch norms without forming
+    their kets or subtracting nearly equal probabilities. Selected amplitudes
+    keep the original ED row order and the MPS phase.
+    """
+    state = source.copy()
+    state.canonical_form_finite(renormalize=False, cutoff=0.)
+    dimensions = [int(site.dim) for site in state.sites]
+    order = np.arange(rows) if indices is None else np.argsort(indices)
+    values = order.astype(np.uint64) if indices is None else indices[order].astype(np.uint64)
+    digits = np.empty((rows, state.L), dtype=np.int64)
+    for site in range(state.L-1, -1, -1):
+        digits[:, site] = values % dimensions[site]
+        values //= dimensions[site]
+    starts = np.array([0], dtype=np.int64)
+    prefixes = np.ones((1, 1), dtype=state.dtype)
+    outside = 0.
+    for site, dimension in enumerate(dimensions):
+        labels = digits[:, site]
+        boundaries = np.r_[True, labels[1:] != labels[:-1]]
+        boundaries[starts] = True
+        children = np.flatnonzero(boundaries)
+        parents = np.searchsorted(starts, children, side='right')-1
+        child_labels = labels[children]
+        tensor = state.get_B(site, form='B').transpose(['vL', 'p', 'vR']).to_ndarray()
+        require_double_dtype(tensor.dtype, 'MPS overlap tensor')
+        following = np.empty((len(children), tensor.shape[2]), dtype=tensor.dtype)
+        for physical in range(dimension):
+            evolved = prefixes @ tensor[:, physical, :]
+            selected = child_labels == physical
+            kept = parents[selected]
+            following[selected] = evolved[kept]
+            omitted = np.ones(len(starts), dtype=bool)
+            omitted[kept] = False
+            outside = math.hypot(outside, float(np.linalg.norm(evolved[omitted])))
+        starts, prefixes = children, following
+    selected = np.empty(rows, dtype=state.dtype)
+    selected[order] = prefixes[:, 0]
+    norm = math.hypot(float(np.linalg.norm(selected)), outside)
+    if not math.isfinite(norm) or norm <= 0:
+        raise FloatingPointError('Invalid contracted MPS state.')
+    return selected/norm, outside/norm
 
 
 def ed_overlap(result, reference, *, qs, memory_bytes):
@@ -951,18 +1058,8 @@ def ed_overlap(result, reference, *, qs, memory_bytes):
     from autotqft.realization.observables import matrix_record
 
     estimate = ed_overlap_estimate(result, reference, qs)
-    if estimate['full_dimension'] > np.iinfo(np.intp).max // np.dtype(np.complex128).itemsize:
-        raise ReferenceUnavailable('The full physical MPS ket is not addressable; use a tensor contraction route.')
-    tensor = result.state.get_theta(0, result.state.L)
-    labels = ['vL']+[f'p{i}' for i in range(result.state.L)]+['vR']
-    vector = tensor.transpose(labels).to_ndarray().reshape(-1)
-    require_double_dtype(vector.dtype, 'Expanded MPS state')
-    norm = float(np.linalg.norm(vector))
-    if vector.size != result.model.dimension or not math.isfinite(norm) or norm <= 0:
-        raise FloatingPointError('Invalid full MPS state.')
-    vector = vector/norm
     indices = getattr(reference, 'physical_indices', None)
-    selected = vector if indices is None else vector[indices]
+    selected, outside = _ed_coordinate_amplitudes(result.state, indices, estimate['reference_coordinate_count'])
     prefixes = []
     for q in sorted(set(qs)):
         states = reference.states[:, :q]
@@ -972,16 +1069,12 @@ def ed_overlap(result, reference, *, qs, memory_bytes):
         basis = u[:, :rank]
         coordinates = basis.conj().T @ selected
         projection = basis @ coordinates
-        residual = np.array(vector, dtype=np.result_type(vector.dtype, states.dtype), copy=True)
-        if indices is None:
-            residual -= projection
-        else:
-            residual[indices] -= projection
+        residual = selected-projection
         prefixes.append({'q': q, 'rank': rank, 'energies': reference.energies[:q].tolist(),
             'reference_gram_defect': float(np.linalg.norm(states.conj().T @ states-np.eye(q))),
             'overlaps': matrix_record((states.conj().T @ selected)[:, None]),
             'projected_weight': float(np.linalg.norm(coordinates)**2),
-            'distance_to_span': float(np.linalg.norm(residual))})
+            'distance_to_span': math.hypot(float(np.linalg.norm(residual)), outside)})
     return {'mps_energy': result.energy, 'normalized_state': True,
         'reference_coordinate_weight': float(np.linalg.norm(selected)**2), 'prefixes': prefixes,
         'scope': 'Normalized MPS overlap with original selected ED spans. SVD determines span rank and projector without replacing the original ED columns. ED convergence, lowest-index coverage, sector completeness and physical manifold selection remain separate; no GSD or gap certificate.'}
@@ -1059,6 +1152,9 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
     options['max_N_sites_per_ring'] = len(products.dimensions)
     start = time.monotonic()
     _emit(observer, 'dmrg_initialize_start', dimension=products.model.dimension, options=deepcopy(options))
+    warnings = _KrylovWarnings(observer)
+    native_logger = logging.getLogger('tenpy.linalg.krylov_based')
+    native_logger.addHandler(warnings)
     try:
         constraints = [r.state.copy() for r in orthogonal_to]
         engine = TwoSiteDMRGEngine(state, native, options, orthogonal_to=constraints)
@@ -1101,6 +1197,7 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
             'projection_norm_upper_estimate': products.projection_norm_upper_estimate,
             'sweep_energy_convention': 'native shifted MPO' if constraints else 'physical Hamiltonian',
             'canonical_norm_defect': float(np.linalg.norm(state.norm_test())),
+            'krylov_reconstruction_norms': list(warnings.norms),
             'elapsed_seconds': time.monotonic()-start,
             'scope': 'One variational MPS. Sweep stability does not certify its ground-state or observable accuracy.'}
         if constraints:
@@ -1121,6 +1218,8 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
     except Exception as exc:
         _emit(observer, 'dmrg_failure', reason=str(exc), elapsed_seconds=time.monotonic()-start)
         raise
+    finally:
+        native_logger.removeHandler(warnings)
     _emit(observer, 'dmrg_return', energy=float(np.real(energy)),
           native_sweep_stable=diagnostics['native_sweep_stable'],
           elapsed_seconds=diagnostics['elapsed_seconds'])

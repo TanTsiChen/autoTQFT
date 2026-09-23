@@ -19,8 +19,11 @@ from autotqft.realization.dense_reference import ReferenceUnavailable
 from autotqft.realization.numerical_precision import double_array
 
 
-def _charge_tables(dimensions, charges, memory_bytes):
-    """Exact suffix cardinalities; no Hamiltonian or physical-index allocation."""
+# Optional estimate tightening only; exact scientific counting has no cutoff.
+SCHMIDT_COUNT_CROSSOVER = 65536
+
+
+def _validate_charges(dimensions, charges):
     if (not dimensions or any(type(d) is not int or d < 1 for d in dimensions) or
             not isinstance(charges, list) or not charges):
         raise ValueError('Declare finite local dimensions and diagonal charges.')
@@ -33,6 +36,33 @@ def _charge_tables(dimensions, charges, memory_bytes):
             raise ValueError('Supply one exact integer charge per local basis state.')
         if charge['kind'] == 'product' and any(v not in (-1, 1) for local in charge['local_values'] for v in local):
             raise ReferenceUnavailable('Direct sector generation supports additive integer charges and product parity gradings.')
+
+
+def charge_table_size_bound(dimensions, charges):
+    """Cheap upper bound on counter entries for any subset and factor order.
+
+    Each additive charge lies in an integer interval on its common charge
+    spacing; parity has at most two values. Their Cartesian product bounds
+    joint labels, even for sparse or dependent charges. This enumerates no
+    charge labels or physical states and is invariant under additive offsets
+    and nonzero integer rescaling of an additive charge.
+    """
+    _validate_charges(dimensions, charges)
+    counts = []
+    for charge in charges:
+        if charge['kind'] == 'product':
+            counts.append(2)
+        else:
+            local = charge['local_values']
+            spacing = math.gcd(*(v-row[0] for row in local for v in row))
+            counts.append(1+sum(max(row)-min(row) for row in local)//spacing if spacing else 1)
+    labels = math.prod(counts)
+    return (len(dimensions)+1)*min(math.prod(dimensions), labels)
+
+
+def _charge_tables(dimensions, charges, memory_bytes):
+    """Exact suffix cardinalities; no Hamiltonian or physical-index allocation."""
+    _validate_charges(dimensions, charges)
     neutral = tuple(0 if c['kind'] == 'sum' else 1 for c in charges)
     tables = [None]*len(dimensions)+[{neutral: 1}]
     entries, estimate = 1, 128*2**20

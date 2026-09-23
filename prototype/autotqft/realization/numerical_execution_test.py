@@ -97,6 +97,104 @@ class ExecutionTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'before dispatch'):
             self.pool.submit(job, memory_bytes=512*MIB)
 
+    def test_changed_pool_capacity_preserves_and_later_admits_prepared_science(self):
+        job = self.prepare(threads=2)
+        before = self.pool.prepared(job)['request']
+        settings = self.pool.config
+        settings['threads'] = 1
+        execution._write(self.pool.root/'pool.json', settings, replace=True)
+        self.assertEqual(self.pool.resources()['pool_capacity']['threads'], 1)
+        view = self.pool.submit(job)
+        self.assertEqual(view['last_observation']['state'], 'PREPARED')
+        self.assertEqual(view['last_observation']['reason'], 'thread_requirements_need_review')
+        self.assertFalse((self.pool._job(job)/'result.json').exists())
+        settings['threads'] = 4
+        execution._write(self.pool.root/'pool.json', settings, replace=True)
+        self.assertEqual(self.pool.resources()['pool_capacity']['threads'], 4)
+        self.pool.submit(job)
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual(self.pool.prepared(job)['request'], before)
+        self.assertEqual(self.pool.collect(job)['result']['state'], 'SUCCEEDED')
+
+    def test_running_numerical_stages_keep_their_runtime_when_pool_capacity_changes(self):
+        import numpy as np
+        calculation = """import json,os,sys,time
+from pathlib import Path
+import numpy as np
+h = np.array([[1.,1j],[-1j,-1.]], dtype=np.complex128)
+energies, states = np.linalg.eigh(h)
+assert energies.dtype == np.float64 and states.dtype == np.complex128
+assert np.linalg.norm(h@states-states*energies) < 1e-12
+record = {'energies':energies.tolist(), 'python':sys.executable,
+          'threads':os.environ['OPENBLAS_NUM_THREADS']}
+"""
+        (self.source/'first.py').write_text(calculation + """
+Path('first.json').write_text(json.dumps(record))
+while not Path('continue').exists(): time.sleep(.05)
+""")
+        (self.source/'second.py').write_text(calculation + "Path('second.json').write_text(json.dumps(record))\n")
+        identity = self.pool.prepare(source_root=self.source, source_paths=['first.py', 'second.py'], inputs={},
+            stages=[{'id': name, 'argv': ['python', '../source/'+name+'.py'],
+                     'required_outputs': [name+'.json']} for name in ('first', 'second')],
+            threads=2, memory_bytes=256*MIB)
+        job = identity['job']
+        self.jobs.append(job)
+        self.pool.submit(job)
+        wait_for(lambda: (self.work(job)/'first.json').exists())
+        settings = self.pool.config
+        settings.update(threads=1, memory_bytes=128*MIB, python='/unused-pool-interpreter')
+        with execution._lock(self.pool.root/'admission.lock'):
+            execution._write(self.pool.root/'pool.json', settings, replace=True)
+        resources = self.pool.resources()
+        self.assertEqual(resources['reserved'], {'threads': 2, 'memory_bytes': 256*MIB})
+        self.assertEqual(resources['available']['threads'], 0)
+        (self.work(job)/'continue').touch()
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        result = execution.LocalExecution(self.pool.root).collect(job)['result']
+        self.assertEqual([row['returncode'] for row in result['stages']], [0, 0])
+        for name in ('first', 'second'):
+            observed = json.loads((self.work(job)/(name+'.json')).read_text())
+            np.testing.assert_allclose(observed['energies'], [-np.sqrt(2.), np.sqrt(2.)], atol=1e-14, rtol=0.)
+            self.assertEqual(observed['threads'], '2')
+            self.assertEqual(Path(observed['python']), Path(os.path.abspath(sys.executable)))
+        self.assertEqual(self.pool.prepared(job)['request'], identity['request'])
+
+    def test_memory_ceiling_survives_pool_growth_without_changing_the_request(self):
+        (self.source/'small.py').write_text("from pathlib import Path\nPath('answer').write_text('ok')\n")
+        for ceiling in (None, 512*MIB, 128*MIB):
+            with self.subTest(ceiling=ceiling):
+                settings = self.pool.config
+                settings['memory_bytes'] = 128*MIB
+                execution._write(self.pool.root/'pool.json', settings, replace=True)
+                identity = self.pool.prepare(source_root=self.source, source_paths=['small.py'], inputs={},
+                    stages=[{'id': 'small', 'argv': ['python', '../source/small.py'], 'required_outputs': ['answer']}],
+                    threads=1, memory_bytes=256*MIB, memory_capacity_bytes=ceiling)
+                job = identity['job']
+                self.jobs.append(job)
+                self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'PREPARED')
+                settings['memory_bytes'] = 512*MIB
+                execution._write(self.pool.root/'pool.json', settings, replace=True)
+                view = self.pool.submit(job)
+                if ceiling == 128*MIB:
+                    self.assertEqual(view['last_observation']['state'], 'PREPARED')
+                    self.assertFalse((self.pool._job(job)/'dispatch.json').exists())
+                else:
+                    self.assertNotEqual(view['last_observation']['state'], 'PREPARED')
+                    self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+                    self.assertEqual(self.work(job).joinpath('answer').read_text(), 'ok')
+                self.assertEqual(self.pool.prepared(job)['request'], identity['request'])
+
+    def test_runtime_guard_applies_to_execution_but_not_completed_reads(self):
+        job = self.prepare()
+        with patch.object(execution, '_runtime', return_value={'different': 'runtime'}):
+            with self.assertRaisesRegex(ValueError, 'environment changed'):
+                self.pool.submit(job)
+        self.assertFalse((self.pool._job(job)/'reservation.json').exists())
+        self.pool.submit(job)
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        with patch.object(execution, '_runtime', side_effect=AssertionError('Completed reads do not inspect the current runtime.')):
+            self.assertEqual(self.pool.collect(job)['result']['state'], 'SUCCEEDED')
+
     def test_retained_file_input_is_streamed_and_frozen(self):
         archive = self.root/'state.bin'
         archive.write_bytes(b'original retained state')
@@ -113,7 +211,14 @@ class ExecutionTest(unittest.TestCase):
                 stages=[{'id': 'read', 'argv': ['python', '../source/read.py'], 'required_outputs': ['answer']}],
                 threads=2, memory_bytes=128*MIB)
         self.jobs.append(identity['job'])
-        frozen = self.pool.prepared(identity['job'], load_inputs=False)['inputs']['state.bin']
+        original_open, archive_reads = Path.open, []
+        def count_archive_reads(path, *args, **kwargs):
+            if path.name == 'state.bin':
+                archive_reads.append(path)
+            return original_open(path, *args, **kwargs)
+        with patch.object(Path, 'open', count_archive_reads):
+            frozen = self.pool.prepared(identity['job'], load_inputs=False)['inputs']['state.bin']
+        self.assertEqual(archive_reads, [frozen])
         self.assertIsInstance(frozen, Path)
         archive.write_bytes(b'changed original source')
         self.pool.submit(identity['job'])

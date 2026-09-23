@@ -34,11 +34,11 @@ ladders are not reinstated.
 
 | Existing component | What can be reused | What remains open |
 | --- | --- | --- |
-| [Category input](category-proposal-input.md) | Public retained reader, complete scalar N/F/R, source parameters, conventions and provenance | Richer target interpretations and compatible external/matrix input consumers; indexed retrieval for a real research task |
+| [Category input](category-proposal-input.md) | Public retained reader, complete qualified scalar/matrix N/F or N/F/R, source parameters, bases, conventions and provenance | Further physical interpretations and useful construction context at their separately qualified scopes; missing optional diagnostics do not prevent proposal research |
 | [`prepare_proposal`](../../prototype/autotqft/realization/proposal.py) | Bind supplied source, model, assembly notes and optional category/construction declarations | Generate a candidate, normalize it and independently check source fidelity |
 | [Lattice v2](lattice-model-v2-release.md) | Mechanical model definition, interpretation, local action and readable view | Proposal-side physical checks and the selected numerical adapter |
-| [Physical numerical input](numerical-input.md) | Transport v2 definitions; separate numerical tools, plans, finite reference execution and frozen analysis | Broader numerical consumers and qualified persistent execution |
-| [Finite reference study](../reports/full-chain-reference-study-2026-09-08.md) | One bounded category-to-spectrum/state/feedback consumer and controls | General proposal, broader targets and model-dependent evidence |
+| [Physical numerical input](numerical-input.md) | Transport v2 definitions; separate ED/native MPS tools, persistent execution, retained states and frozen analysis | Additional methods and physical domains justified by actual research needs |
+| [Numerical studies and feedback](first-round-numerical-protocol.md) | Qualified finite spectral and retained-state measurements, same-model history, separate comparison and lattice feedback | Broader autonomous research reliability, useful size scaling and applicable topological evidence beyond the qualified controls |
 | [DSH integration](../../integrations/dsh/README.md) | Actual LLM authoring, arXiv retrieval, confined proposal diagnostics, distinct numerical/comparison roles and recorded feedback | Additional sources and scientific tools selected from actual research gaps; OS/CPU portability is outside current scope |
 
 ## Research input

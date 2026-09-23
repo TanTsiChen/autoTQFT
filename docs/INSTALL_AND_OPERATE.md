@@ -1885,20 +1885,32 @@ For a retained small-system benchmark, the existing `measure` tool accepts
 `qs`. It checks matching physical models/geometries and keeps both original
 state bindings and the ED spectral evidence. The result reports normalized
 overlaps and distances to the selected ED spans. This optional comparison
-expands the full physical MPS ket; its separate memory estimate may refuse it
-even when sector ED and tensor-network calculations themselves fit. It does
-not turn an MPS into an ED spectrum or certify the selected manifold.
+contracts only the original ED physical coordinates, while retaining omitted
+weight in the distance. Its estimate includes native tensors, intermediate
+prefix batches and ED/SVD storage. `max_dimension` scopes the retained ED
+coordinate count, rather than the full Hilbert dimension; memory estimates are
+not admission limits. It does not turn an MPS into an ED spectrum or certify
+the selected manifold.
 
 For an optional MPS quality diagnostic, `measure(kind="energy_variance")`
 uses TeNPy's uncompressed double-MPO contraction without expanding a full
 physical ket. The estimate includes its larger contraction workspace. An
 explicit scalar energy origin is removed before MPO assembly, then the
-native operator is centered at its measured mean. The output retains signed
+native operator is centered at its measured mean using native sparse MPO
+addition. The output retains signed
 variance, a heuristic roundoff indicator and numerical consistency status;
 unresolved or negative roundoff is never clipped to zero. This indicator is
 not a rigorous error bound. Exact excited states also have zero variance.
 Energy agreement and refinement of the actual target observables remain
 separate questions. Valid coarse MPS results remain usable as warm starts.
+For substantial variance contractions, pass the same request to
+`estimate_measurement` and `submit(measurement=...)`. Planning compiles the
+physical MPO without loading or contracting the saved state. The existing C
+measurement job owns execution and exposes centering and second-moment progress
+independently of the research connection. Their individual timings are retained;
+`contraction_elapsed_seconds` continues to cover the complete measurement after
+MPO compilation, including centering. Collection retains the original state and signed
+diagnostic; it requires no new solve.
 
 ```python
 from autotqft.realization import mps
@@ -2615,6 +2627,14 @@ or qualify their scientific implementation. Original failed/unavailable
 checks retain their meaning and reported definition/source defects require
 repair before numerical work. Do not combine initial mode with successor or
 completed-episode selectors.
+
+For a fresh study with retained numerical evidence, add
+`--previous-numerical-run PATH` (Python: `previous_numerical_run=...`). The existing
+handoff reopens that original study, preserves its successes and nonresults,
+and supplies its history only when the selected physical model is identical.
+Changed models start without that history. Target-exposure rules still apply.
+The new numerical role chooses its work from the retained evidence; this input
+does not mark the new study complete or require another solve.
 
 To include initial candidate generation, replace the proposal/revision/check
 selectors with a brief and enable check routing:

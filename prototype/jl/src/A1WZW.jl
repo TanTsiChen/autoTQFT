@@ -87,18 +87,17 @@ function construct_values(level::Integer)
     # 2k+1 and can contain the exact zero [h]; retaining those zeros is part of
     # the root-of-unity truncation, not a numerical special case.
     qfactorial_max = 2 * k + 1
-    qintegers = QQBarFieldElem[QQBAR(1)]
+    qintegers = QQBarFieldElem[QQBAR(0), QQBAR(1)]
+    qtwo = q + inv(q)
     for n in 1:qfactorial_max
-        value = sum(
-            q^(n - 1 - 2 * index)
-            for index in 0:(n - 1);
-            init = QQBAR(0))
+        # [n+1] = (q+q^-1)[n] - [n-1], including the exact [h]=0.
+        n > 1 && push!(qintegers, qtwo * qintegers[end] - qintegers[end - 1])
+        value = qintegers[n + 1]
         if n <= k + 1
             _require(
                 isreal(value) && value > 0,
                 "A1 q-integer is not positive in the standard embedding")
         end
-        push!(qintegers, value)
     end
     qinteger(n::Int) = begin
         _require(1 <= n <= qfactorial_max, "q-integer index is outside the exact table")
@@ -118,41 +117,28 @@ function construct_values(level::Integer)
         for a in 0:k for b in 0:k)
     admissible(a, b, c) = c in outputs[(a, b)]
 
-    delta_cache = Dict{NTuple{3,Int},QQBarFieldElem}()
-    function delta(a::Int, b::Int, c::Int)
-        get!(delta_cache, (a, b, c)) do
-            _require(admissible(a, b, c), "inadmissible A1 triangle")
-            x = (a + b - c) ÷ 2
-            y = (a - b + c) ÷ 2
-            z = (-a + b + c) ÷ 2
-            t = (a + b + c) ÷ 2 + 1
-            radicand = qfactorial(x) * qfactorial(y) *
-                qfactorial(z) / qfactorial(t)
-            _require(
-                isreal(radicand) && radicand > 0,
-                "A1 triangle radicand is not positive")
-            sqrt(radicand)
-        end
-    end
-
-    q6j_cache = Dict{NTuple{6,Int},QQBarFieldElem}()
+    q6j_cache = Dict{Tuple{NTuple{4,Int},NTuple{3,Int}},QQBarFieldElem}()
     function q6j(a::Int, b::Int, e::Int, c::Int, d::Int, f::Int)
-        get!(q6j_cache, (a, b, e, c, d, f)) do
-            _require(
-                admissible(a, b, e) && admissible(a, f, d) &&
-                admissible(b, c, f) && admissible(e, c, d),
-                "inadmissible A1 q-6j tetrahedron")
-            alpha = (
-                (a + b + e) ÷ 2,
-                (a + d + f) ÷ 2,
-                (b + c + f) ÷ 2,
-                (e + c + d) ÷ 2,
-            )
-            beta = (
-                (a + b + c + d) ÷ 2,
-                (a + e + c + f) ÷ 2,
-                (b + e + d + f) ÷ 2,
-            )
+        _require(
+            admissible(a, b, e) && admissible(a, f, d) &&
+            admissible(b, c, f) && admissible(e, c, d),
+            "inadmissible A1 q-6j tetrahedron")
+        alpha = Tuple(sort!([(a + b + e) ÷ 2, (a + d + f) ÷ 2,
+                             (b + c + f) ÷ 2, (e + c + d) ÷ 2]))
+        beta = Tuple(sort!([(a + b + c + d) ÷ 2, (a + e + c + f) ÷ 2,
+                            (b + e + d + f) ÷ 2]))
+        get!(q6j_cache, (alpha, beta)) do
+            # The twelve beta_j-alpha_i are precisely the numerator indices
+            # of the four squared triangle factors; alpha_i+1 are their four
+            # denominators. Thus the entire q-6j depends only on these sorted
+            # multisets, not on the six ordered labels. Every triangle factor
+            # is positive in our embedding, so one positive square root of
+            # their product preserves the original gauge. No F entry is omitted.
+            radicand = prod(qfactorial(b - a) for a in alpha for b in beta;
+                            init = QQBAR(1)) /
+                        prod(qfactorial(a + 1) for a in alpha; init = QQBAR(1))
+            _require(isreal(radicand) && radicand > 0,
+                     "A1 q-6j radicand is not positive")
             racah_sum = QQBAR(0)
             for summation_index in maximum(alpha):minimum(beta)
                 denominator = prod(
@@ -168,8 +154,7 @@ function construct_values(level::Integer)
                 term = qfactorial(summation_index + 1) / denominator
                 racah_sum += isodd(summation_index) ? -term : term
             end
-            delta(a, b, e) * delta(a, d, f) *
-                delta(b, c, f) * delta(e, c, d) * racah_sum
+            sqrt(radicand) * racah_sum
         end
     end
 

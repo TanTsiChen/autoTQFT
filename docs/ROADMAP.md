@@ -254,13 +254,16 @@ The subsequent exact local-module program constructs complete N/F/R and
 passes ordinary verification, independent small controls and confined reuse;
 see the [qualified study](reports/theory-search-campaign-review-2026-09-22.md#constructed-local-modules-and-confined-exact-reuse).
 It is not an installed general condensation operation. Alternate scientific
-assimilation with material P1-R responsibility replacement and receiving. The next P1-A
-integration question is explicit read-only parent/algebra inputs for reusable
-method research: the current 4-KiB parameter contract cannot carry this
-974,668-byte parent. Use a bounded existing evidence-read boundary, preserve
-input-exposure rules, and obtain receiving of any shared contract change;
-do not embed the parent in generated source, grant arbitrary host reads or
-silently raise every limit. Do not rerun the completed local-module example
+assimilation with material P1-R responsibility replacement and receiving.
+Explicit read-only parent/algebra method inputs are now implemented and locally
+qualified; receive their shared consumer change without repeating the study.
+The [recoupling/zesting follow-through](reports/theory-search-campaign-review-2026-09-22.md#recoupling-zesting-and-formula-adoption)
+also supplies complete gauge comparison, a real hexagon negative and an
+equal-output q-6j reduction. Next complete the external-reference ownership
+retirement and actual receiving, then select the unmet operation or method
+claim from the remaining campaign contributions. The unproved large zesting
+tables remain proposals, not a reason for a blind broad verification campaign.
+Do not rerun the completed local-module example
 without a changed mathematical or consumer claim. Do not
 repeat closed checks, import hundreds
 of historical files as live code, or require a full campaign replay before

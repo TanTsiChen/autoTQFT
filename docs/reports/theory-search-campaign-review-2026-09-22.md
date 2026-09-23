@@ -475,7 +475,7 @@ exit conditions. Correct that allocation; do not repeat completed audits.
 
 | Sessions / method versions | Scientific assimilation and remaining obligation |
 | --- | --- |
-| 1--4 / 10 | TL recoupling, double and zesting sources are retained, not automatically installed. Compare useful generalization with current recoupling/double owners; preserve the failed sign-zesting cases when adopting a method. Known outputs do not remove the need to review the construction argument. |
+| 1--4 / 10 | The [recoupling/zesting study](#recoupling-zesting-and-formula-adoption) reads S01 TL, S02 cyclic-lift and S03 diagonal-fermion sources and replays their seven original calls. Complete gauge comparison and formula adoption are qualified; the unproved large outputs remain proposals. Other double/sign-zesting methods still need selective study, not a blanket rerun. |
 | 5--7 / 16 | The S05 reflection ansatz has an exact local-invertibility versus pentagon-failure study below. The later source comparison distinguishes S05's transport ansatz/finite backtracking from S07's full-coordinate rank-three control and postfiltered Gröbner solve. Current Presolve/Toric/Solve already own reversible reduction and nonzero/zero-stratum handling. This source review is not a fresh replay or qualification of every elimination/obstruction claim. No broad rerun is scheduled. |
 | 8 / 2 | The rank-ten complete category, added Tannakian argument and symmetric non-Tannakian control are checked. Keep the corrected premise in research guidance; group identification is not supplied. |
 | 9--15 / 14 | Recoupling, twisted-centralizer and orbit-lift programs remain research sources. The branching-generator exclusion is already refuted. Session 15 supplies no new method version; missing terminal evidence is not success. Review useful source-level reductions before live adoption. |
@@ -546,8 +546,8 @@ The subsequent paired source review reads S05
 
 This is source-level assimilation, not additional executable qualification or
 a measured superiority claim; the 46 original-replay count is unchanged.
-The next source comparisons are recoupling/zesting and remaining substantive
-case-specific claims. Fold useful lessons into the existing
+The subsequent recoupling/zesting study below advances that source comparison;
+remaining substantive case-specific claims still need selected study. Fold useful lessons into the existing
 high-multiplicity public-input and P1-R units; do not start a second framework,
 make all-session replay a prerequisite, or declare the whole campaign
 assimilated. Understanding, implementation adoption and receiving are three
@@ -2169,3 +2169,88 @@ locally closed; independent receiving and substantive new method studies remain
 open. Receive the new input field, original-proof reads and complete result
 consumer together; no global requalification or version compatibility matrix
 is needed.
+
+## Recoupling, zesting and formula adoption
+
+The next study reads the full S01 `tl-rational-recoupling`, S02
+`cyclic-lift-braided-zesting`, S03 `diagonal-fermion-zesting` and S06
+`recoupling-return-phase-lock` source/statement pairs. Eight unchanged confined
+program calls complete: seven outputs equal their archived JSON values; the
+S02 call previously exceeded its 1-MiB collector limit. An explicitly granted
+16-MiB output allowance now captures its complete 1,396,170-byte rank-16 table
+in 0.40 s, without changing source or mathematics. This allowance is local to
+the study; the public method worker already supports an explicit output grant.
+No default limit, permission or mathematical scope is silently expanded.
+
+All eight emitted tables have the entire required F/R coordinate universe.
+For the three TL cases (levels 2/6/8), exact native arithmetic checks all
+7,098 F and 224 R entries against the existing positive quantum-Racah gauge:
+the channel change is `u_ab^c = sqrt([c+1]) Delta(a,b,c)`, with the full
+four-factor F transformation and unchanged R. This is a full-table
+gauge comparison, not matching dimensions or a constructor label. It takes
+3.99 s including native startup, with peak RSS 515,538,944 bytes. The original
+complete positive receipts also reopen for all three TL outputs and the
+level-6/10 diagonal-fermion outputs, with subprocess creation forbidden.
+They remain recorded proofs, not independent reverification.
+
+The S03 construction changes fusion itself: odd/odd products replace each
+ordinary A1 output `c` by `k-c`. Complete coefficient checks cover 343/1,331/
+3,375 entries at levels 6/10/14; 16/64/160 differ from ordinary A1. There are
+2/4/6 non-self-dual labels. The argument uses a specified boson, half-braiding,
+free action and transported channel bases; a generic scalar cocycle twist is
+not a replacement. The rank-15 output and the S02 rank-16 output have no
+matching complete proof among the supplied receipts and remain unverified
+proposals. No new category, general condensation operation, novelty or UMTC
+claim is admitted from their generation, shape or monodromy diagnostic.
+
+The phase-lock attempt is informative negative evidence. Fresh ordinary exact
+verification passes all 89 pentagons, then disproves `hexR(x,x,x,x,1,1)`.
+Solving F, choosing `R_xx^x=i`, and finding an invertible monodromy-derived S
+matrix did not establish braiding coherence. The initial local study tried the
+Python arithmetic selector on this mixed field; it returned unsupported. The
+corrected driver uses the ordinary native fallback, not a changed verifier.
+Existing full wrong-R controls remain; no campaign-specific acceptance rule is
+added. Study/proof joining takes 24.80 s; the later read-only repeat takes
+9.57 s and does not rerun the verifier.
+
+### Adopted mathematical reduction
+
+`A1WZW.jl` now evaluates q-integers by their exact three-term recurrence and
+shares each q-6j by the sorted four triangle semisums `alpha` and three
+quadrilateral semisums `beta`. The twelve `beta_j-alpha_i` factorial indices
+are exactly those in the four squared triangle numerators. Their denominators
+are `alpha_i+1`. Since every triangle is positive in the selected embedding,
+one positive square root of the product preserves the original gauge. This
+retires the separate triangle cache and ordered-label q-6j cache, without a
+new math owner, field implementation, gauge option or verifier shortcut.
+All zero coordinates, the complete Racah range and R values remain.
+
+The new independent integer control checks this factor rearrangement at every
+107,900 allowed nonunit coordinate through level 12 (4,146 distinct keys).
+Complete primary output is unchanged at levels 2/4/6/8. All four original
+level-1--4 controls pass full formula, N/F/R, twist, identity, L0 and crosspath
+checks, five defects are refused, and all 33 original files stay unchanged.
+Three alternating warmed complete-construction/serialization repetitions give:
+
+| Level | Before median | After median |
+| --- | ---: | ---: |
+| 4 | 0.0687 s | 0.0620 s |
+| 6 | 2.7449 s | 2.2985 s |
+| 8 | 5.2559 s | 3.0118 s |
+
+The initial four-level public-primary sequence, including process startup,
+falls from 10.92 to 7.59 s; peak RSS is 580,861,952 versus 575,389,696 bytes.
+These are complete **construction/output-stage** costs, not whole search or
+verification throughput. No high-multiplicity acceleration or Python/Julia
+language superiority follows. The canonical output gauge is unchanged;
+Jiaqi's real-field rational gauge is useful research evidence, not a second
+installed production constructor.
+
+`WORK/theory-recoupling.oZyJWpze` retains the bounded drivers, complete-value
+comparisons, timing summaries and fresh negative proof; unchanged original
+methods and compared positive data remain recoverable from the supplied ZIP.
+No model call, full gate, large coherence rerun or source checkout is created.
+This unit removes 15 implementation lines and adds 34 control lines; its net
+19-line increase is not material P1-R contraction. The next unit is the
+external-reference responsibility retirement, with complete original-source
+comparison; do not turn these controls into another fixed-example campaign.

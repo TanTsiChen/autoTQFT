@@ -140,9 +140,16 @@ adds 12 matching original replays and exact checks of a failed but locally
 invertible F ansatz, the reciprocity-premise correction, all 2,744 A4-double
 fusion coefficients, a pointed quotient and split fixed-point branching.
 Known outputs and failed attempts retain methodological value; rank-22 is
-not the sole research target. Recoupling/zesting and elimination still need
-paired source study and selective adoption, alongside the existing public
-matrix-input and contraction tasks. All five actual campaign bases already
+not the sole research target. The subsequent
+[recoupling/zesting study](docs/reports/theory-search-campaign-review-2026-09-22.md#recoupling-zesting-and-formula-adoption)
+adds eight original calls, exact complete TL gauge comparisons and fresh
+phase-lock hexagon rejection. Five matching original positive proofs reopen;
+two large zesting outputs remain unverified. The existing A1 constructor now
+shares mathematically identical q-6j evaluations without changing complete
+output. Level-eight construction/serialization median falls from 5.26 to
+3.01 s; all four public A1 formula/verification/identity controls pass.
+Other method assimilation, general operation and contraction obligations
+remain. All five actual campaign bases already
 had a matrix kernel but exposed only scalar braided method input; fusion-only and report
 paths were also disconnected. Later matrix/report integration fixes those
 specific gaps. The current public template now selects general complete N/F/R
@@ -376,10 +383,12 @@ the [lifecycle review](docs/reports/numerical-lifecycle-audit-2026-09-21.md)
 records corrected transport/retry boundaries. These are not new category,
 solver, physical-phase or theory-receiving claims.
 
-The combined source census is **460 executable files /215,619 lines**:
-174 live-core /72,853, 285 claim-scoped /142,649 and one historical /117.
+The combined source census is **460 executable files /215,638 lines**:
+174 live-core /72,838, 285 claim-scoped /142,683 and one historical /117.
 The approved P1-R ceilings remain **300 files /120,000 lines**; the gap is
-**160 files /95,619 lines**. Current-format reader retirement removes 181
+**160 files /95,638 lines**. The recoupling reduction removes 15 implementation
+lines and adds 34 control lines; it is scientific/performance progress, not
+material P1-R contraction. Current-format reader retirement removes 181
 executable lines; the public method-input capability adds 126 including its
 controls, a net 55-line reduction for this cycle. It does not close the gap. The
 preceding research-template correction and controls added ten lines.

@@ -102,6 +102,12 @@ Exact coefficient extraction and the complete polynomial identity remain at
 emission, followed by the independent sparse replayer. General bounded and
 unbounded algebra, complete strata and full positive coverage remain distinct.
 
+The existing native A1 constructor shares exact q-6j evaluations by sorted
+triangle/quadrilateral semisums. The single positive radical of their factorial
+ratio replaces four separately computed triangle radicals, preserving the
+original positive gauge and every F/R coordinate. Independent formula replay
+is unchanged; this mathematical reuse is not a second constructor or verifier.
+
 ## 2. Live owners
 
 The live Python code is under `prototype/autotqft/`:

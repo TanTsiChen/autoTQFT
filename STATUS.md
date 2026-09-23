@@ -18,8 +18,9 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The numerical published baseline includes PR #61 at `abef1744`, following the
-PR #57 test migration and PR #58 retained-measurement lifecycle corrections.
+The numerical published baseline includes PR #62 at `03681352`, following PR #61
+at `abef1744`, the PR #57 test migration and PR #58 retained-measurement
+lifecycle corrections.
 The subsequent supported ED/MPS developer increment is
 [independently closed](docs/reports/numerical-ed-mps-developer-closeout-2026-09-22.md)
 with the subsequent [native variance correction](docs/reports/numerical-mps-variance-centering-2026-09-22.md)
@@ -45,9 +46,9 @@ Their 393 files and six report links reopen, including after lifecycle cleanup.
 This closes the scoped contributor-experience unit independently of full-chain receiving.
 Applicable finite TEE/MES/action evidence is supported; accurate universal T,
 global spectral coverage and arbitrary-model phase identification are not
-established by this qualification. The latest published main observed at this
-checkpoint is `38cc20a6`; its separate category/theory delivery is not included
-in this numerical source or its qualification.
+established by this qualification. The later complete-complex-action comparison
+is explicitly outside PR #62; publication of the earlier delivery does not
+silently include that separately qualified increment.
 
 The subsequent [reliability receiving and native-state diagnosis](docs/reports/numerical-reliability-transfer-2026-09-22.md)
 closes locally on executable `d497d1a2`: optional charge-count tightening has a
@@ -67,6 +68,20 @@ transcript. All four C jobs are collected; 46 public files and 13 report links
 reopen after cleanup, with 384 scientific/job files unchanged. The shared
 non-self-dual physical-interpretation extension still needs theory co-review;
 this numerical completion does not imply universal autonomy or phase discovery.
+
+The [finite-MPS entropy judgment and PR #62 review](docs/reports/numerical-entropy-judgment-2026-09-22.md)
+also close locally. On numerical source `81bfdbf8`, a fresh Hu role chooses a
+complete selected-sector ED reference and three MPS calculations with
+retained-state refinement.
+It detects entropy-error cancellation, refines the actual observable to an
+8.39e-10 nats ED discrepancy, and distinguishes microscopic region dependence
+from thermodynamic TEE. Independent original-H, Schmidt, overlap and local-witness
+receiving checks every selected measurement. G0/G1 passes; all seven C jobs are
+collected, and 42 public files/13 report links reopen after cleanup with 556
+retained files unchanged. This is one method-directed finite capability episode,
+not general phase identification. Separately, the exact PR #62 merge tree passes
+19 actual selected controls with no actionable numerical design conflict found;
+the role is not represented as an E2E on that merge.
 
 The [post-PR #58 lattice research continuation](docs/reports/lattice-method-evolution-2026-09-21.md)
 completes on clean source `ec24a464`: two independent check roles and two

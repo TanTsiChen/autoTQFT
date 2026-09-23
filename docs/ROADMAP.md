@@ -1062,6 +1062,16 @@ target count, retaining unresolved lowest-index coverage and the absence of a
 two-direction scaling limit. This qualifies that decision episode, not a
 mandatory experiment sequence or general autonomous improvement.
 
+The subsequent [finite-MPS entropy judgment](reports/numerical-entropy-judgment-2026-09-22.md)
+closes on executable `81bfdbf8`: the role chooses its own ED reference and
+physical regions, detects cancellation in a seemingly accurate subtraction,
+and refines actual component and combined entropies. Independent receiving
+confirms every selected measurement and the supported finite accuracy; the
+role retains the absence of thermodynamic TEE evidence. G0/G1 and post-cleanup
+receiving pass. Separately, merged PR #62 passes 19 selected actual consumers
+with no numerical design conflict found. Complete complex-action comparison
+remains a later separately qualified increment, outside that PR.
+
 Next developer work follows an observed unsupported operation or correctness/
 cost defect. The shared non-self-dual physical-interpretation extension remains
 open under its existing handoff and requires theory co-review; numerical tools

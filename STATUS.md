@@ -18,6 +18,14 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
+The numerical release target is
+[accurate topological extraction and autonomous judgment](docs/ROADMAP.md#numerical-topological-extraction-release)
+through ED/DMRG, with necessary spectral and local diagnostics. The scoped
+developer qualifications below remain valid evidence; they do not by themselves
+close every required extraction and agent capability. In particular, the recent
+finite-action controls retain unresolved precision and physical-interpretation
+limits. Defining this target adds no measured capability or phase result.
+
 The numerical published baseline includes PR #62 at `03681352`, following PR #61
 at `abef1744`, the PR #57 test migration and PR #58 retained-measurement
 lifecycle corrections.

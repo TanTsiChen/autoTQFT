@@ -614,6 +614,63 @@ def compare_action_frames(reference, candidate, reference_gram, candidate_gram, 
     return answer
 
 
+def compare_relative_twists(reference, candidate, frame_comparison, *, tolerance=None):
+    """Compare every saved generator branch in physically matched MES rays.
+
+    Tolerance is a complex-plane chord distance between relative phases, not
+    the error in the action matrix. No vacuum, chirality or common phase is
+    fitted; agreement leaves each source's physical interpretation unchanged.
+    """
+    if (reference.get('word') != 'U*S^-1' or candidate.get('word') != reference['word'] or
+            tolerance is not None and (not math.isfinite(tolerance) or tolerance <= 0)):
+        raise ValueError('Compare the same retained generator word with a positive tolerance.')
+    order = frame_comparison['candidate_column_order']
+    q = len(order)
+    if not q or sorted(order) != list(range(q)):
+        raise ValueError('Twist correspondence must be a complete physical column permutation.')
+    branches = []
+    for value in (reference, candidate):
+        rows = value['candidates']
+        if len(rows) != q or sorted(row['vacuum_column'] for row in rows) != list(range(q)):
+            raise ValueError('Retain every original vacuum branch exactly once.')
+        branches.append({row['vacuum_column']: row for row in rows})
+    result = {'status': 'retained_relative_twists_compared', 'word': reference['word'],
+        'frame_comparison': frame_comparison, 'vacuum_comparisons': [],
+        'tolerance': tolerance, 'max_phase_chord_error': None, 'within_tolerance': None,
+        'scope': 'Empirical relative-phase differences in physically matched rays; all vacuum branches retained. Chord tolerance is dimensionless. No anyon/vacuum identification, physical modular interpretation, state-accuracy bound, bulk limit or forward/inverse twist reassignment.'}
+    if frame_comparison['status'] != 'aligned':
+        result['status'] = 'unresolved_ray_correspondence'
+        return result
+    for vacuum in range(q):
+        left, right = branches[0][vacuum], branches[1][order[vacuum]]
+        row = {'reference_vacuum_column': vacuum, 'candidate_vacuum_column': order[vacuum],
+            'source_statuses': [left['status'], right['status']],
+            'status': 'relative_twist_unavailable', 'within_tolerance': None}
+        if all('relative_twist' in v for v in (left, right)):
+            matrices = [obs.matrix_from_record(v['relative_twist']) for v in (left, right)]
+            if any(m.shape != (q, q) or not np.all(np.isfinite(m)) or
+                   np.max(np.abs(m-np.diag(np.diag(m)))) > 1e-12 or
+                   np.max(np.abs(np.abs(np.diag(m))-1.)) > 1e-12 for m in matrices):
+                raise ValueError('Saved relative twists must be finite diagonal phase matrices.')
+            a, b = np.diag(matrices[0]), np.diag(matrices[1])[order]
+            difference = b-a
+            error = float(np.max(np.abs(difference)))
+            row.update(status='compared', reference_relative_twists=obs.matrix_record(a[:, None]),
+                candidate_relative_twists=obs.matrix_record(b[:, None]),
+                difference=obs.matrix_record(difference[:, None]),
+                phase_difference_radians=np.angle(b*a.conj()).tolist(),
+                max_phase_chord_error=error,
+                within_tolerance=error <= tolerance if tolerance is not None else None)
+        result['vacuum_comparisons'].append(row)
+    if all(row['status'] == 'compared' for row in result['vacuum_comparisons']):
+        error = max(row['max_phase_chord_error'] for row in result['vacuum_comparisons'])
+        result.update(max_phase_chord_error=error,
+                      within_tolerance=error <= tolerance if tolerance is not None else None)
+    else:
+        result['status'] = 'incomplete_relative_twist_comparison'
+    return result
+
+
 def modular_generator_candidates(projection, *, word, tolerance=1e-7):
     """Decompose a declared U S^-1 action in one physical MES basis.
 

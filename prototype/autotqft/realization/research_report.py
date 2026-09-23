@@ -82,7 +82,7 @@ def numerical_report(run, *, base):
             value = json.loads(files[ref['resource']])
             request = value['request']
             if field == 'size_analyses' and 'samples' in request:
-                kind = 'action' if request['quantity'] == 'action_matrix' else 'entropy'
+                kind = {'action_matrix': 'action', 'relative_twists': 'relative twist'}.get(request['quantity'], 'entropy')
                 result.append('- '+link(run/'numerical'/ref['resource'], ref['resource'], base)+
                     ': retained '+kind+' comparison, '+text(request['comparison'])+', quantity '+
                     text(request['quantity'])+', selected samples '+text(request['samples'])+

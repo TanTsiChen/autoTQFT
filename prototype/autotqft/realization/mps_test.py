@@ -1186,6 +1186,16 @@ class MPSPublicControls(unittest.TestCase):
             self.assertGreater(result['source_diagnostics'][0]['leakage_frobenius'], 0.1)
             self.call('compare_measurements', samples=[{'measurement': a} for a in actions[1:]],
                 overlaps=[native_overlap], **options)
+            twist_options = {**options, 'quantity': 'relative_twists'}
+            with self.assertRaisesRegex(WorkerRefused, 'same retained generator'):
+                self.call('compare_measurements', samples=samples, overlaps=overlaps[:1], **twist_options)
+            twist_samples = [{'measurement': a} for a in actions[1:]]
+            twist_ref = self.call('compare_measurements', samples=twist_samples,
+                overlaps=[native_overlap], **twist_options)
+            twists = json.loads(session.resources[twist_ref['resource']])['result']
+            self.assertTrue(twists['within_tolerance'])
+            self.assertGreater(twists['source_diagnostics'][0]['leakage_frobenius'], 0.1)
+            self.assertIsNone(twists['frame_comparison']['tolerance'])
             self.call('analyze', observations='Finite same-action comparison agrees while source leakage remains.',
                 limitations='No modular or ground-manifold inference.', next_questions='Retain physical applicability.')
             self.worker.checkpoint()
@@ -1203,10 +1213,16 @@ class MPSPublicControls(unittest.TestCase):
             again = self.call('compare_measurements',
                 samples=[{'measurement': 'history/s0001/'+a} for a in [actions[1], compressed[0]]], **options)
             self.assertEqual(json.loads(later.resources[again['resource']])['result'], compressed_comparison)
+            again = self.call('compare_measurements',
+                samples=[{'measurement': 'history/s0001/'+a} for a in actions[1:]],
+                overlaps=['history/s0001/'+native_overlap], **twist_options)
+            self.assertEqual(json.loads(later.resources[again['resource']])['result'], twists)
             self.call('analyze', observations='Original saved action comparison remains readable.',
                 limitations='Historical precision unchanged.', next_questions='No repeated numerical solve.')
             self.worker.checkpoint()
             reopen_numerical(self.worker.run_root, later.document)
+            from autotqft.realization.research_report import numerical_report
+            self.assertIn('relative twist', numerical_report(self.worker.run_root, base=self.root))
 
     def test_ed_overlap_uses_retained_sector_coordinates_and_preserves_history(self):
         from tenpy.networks.mps import MPS

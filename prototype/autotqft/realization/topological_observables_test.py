@@ -91,6 +91,70 @@ class ActionFrameComparisonTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'inconsistent'):
             topo.compare_action_frames(np.eye(2), np.eye(2), np.eye(2), np.eye(2), 1.01*np.eye(2))
 
+    def test_twist_precision_is_not_action_entry_precision(self):
+        s = np.array([[1., 1.], [1., -1.]])/np.sqrt(2.)
+        a = np.diag([1., 1j])@s
+        b = np.diag([1., 1j*np.exp(1.2e-4j)])@s
+        records = [topo.modular_generator_candidates(topo.mapping_class_matrix(np.eye(2), m),
+                    word='U*S^-1') for m in (a, b)]
+        alignment = topo.compare_action_frames(a, b, np.eye(2), np.eye(2), np.eye(2), tolerance=1e-4)
+        self.assertTrue(alignment['within_tolerance'])
+        result = topo.compare_relative_twists(*records, alignment, tolerance=1e-4)
+        self.assertFalse(result['within_tolerance'])
+        self.assertAlmostEqual(result['max_phase_chord_error'], abs(np.exp(1.2e-4j)-1), places=14)
+        self.assertEqual(len(result['vacuum_comparisons']), 2)
+        # Finite amplitude error can conversely leave relative phases unchanged.
+        c = a.copy(); c[0, 1] *= 1.01
+        changed = topo.modular_generator_candidates(topo.mapping_class_matrix(np.eye(2), c), word='U*S^-1')
+        alignment = topo.compare_action_frames(a, c, np.eye(2), np.eye(2), np.eye(2), tolerance=1e-4)
+        self.assertFalse(alignment['within_tolerance'])
+        result = topo.compare_relative_twists(records[0], changed, alignment, tolerance=1e-12)
+        self.assertTrue(result['within_tolerance'])
+        self.assertTrue(all(row['source_statuses'][1] == 'finite_decomposition_only'
+                            for row in result['vacuum_comparisons']))
+
+    def test_twist_comparison_preserves_labels_branches_and_phase_wrapping(self):
+        q = 3
+        s = np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)
+        twists = np.exp(1j*np.array([0., np.pi-1e-6, -.8]))
+        a = np.diag(twists)@s.conj().T
+        order = np.array([2, 0, 1]); phases = np.exp(1j*np.array([.3, -1.1, 2.]))
+        v = np.eye(q, dtype=np.complex128); other = v[:, order]*phases
+        b = other.conj().T@a@other
+        records = [topo.modular_generator_candidates(topo.mapping_class_matrix(v, m), word='U*S^-1')
+                   for m in (a, b)]
+        alignment = topo.compare_action_frames(a, b, v, v, other)
+        result = topo.compare_relative_twists(*records, alignment, tolerance=1e-12)
+        self.assertTrue(result['within_tolerance'])
+        self.assertEqual([r['candidate_vacuum_column'] for r in result['vacuum_comparisons']],
+                         np.argsort(order).tolist())
+        changed = np.diag(np.exp(1j*np.array([0., np.pi+1e-6, -.8])))@s.conj().T
+        record = topo.modular_generator_candidates(topo.mapping_class_matrix(v, changed), word='U*S^-1')
+        result = topo.compare_relative_twists(records[0], record,
+            topo.compare_action_frames(a, changed, v, v, v), tolerance=3e-6)
+        self.assertTrue(result['within_tolerance'])
+        self.assertAlmostEqual(result['max_phase_chord_error'], 2e-6, places=12)
+        self.assertEqual(len(result['vacuum_comparisons']), q)
+        json.dumps(result, allow_nan=False)
+
+    def test_twist_comparison_does_not_choose_an_anchor_or_resolve_tied_rays(self):
+        a = np.eye(2)
+        unavailable = topo.modular_generator_candidates(topo.mapping_class_matrix(a, a), word='U*S^-1')
+        alignment = topo.compare_action_frames(a, a, a, a, a)
+        result = topo.compare_relative_twists(unavailable, unavailable, alignment, tolerance=1e-6)
+        self.assertEqual(result['status'], 'incomplete_relative_twist_comparison')
+        self.assertIsNone(result['within_tolerance'])
+        self.assertEqual(len(result['vacuum_comparisons']), 2)
+        cross = np.array([[1., 1.], [1., -1.]])/np.sqrt(2)
+        result = topo.compare_relative_twists(unavailable, unavailable,
+            topo.compare_action_frames(a, a, a, a, cross), tolerance=1e-6)
+        self.assertEqual(result['status'], 'unresolved_ray_correspondence')
+        self.assertIsNone(result['within_tolerance'])
+        with self.assertRaisesRegex(ValueError, 'same retained generator'):
+            topo.compare_relative_twists(unavailable, {'word': 'T*S'}, alignment)
+        with self.assertRaisesRegex(ValueError, 'every original vacuum'):
+            topo.compare_relative_twists(unavailable, {**unavailable, 'candidates': []}, alignment)
+
 
 class ChernGridTest(unittest.TestCase):
     @staticmethod

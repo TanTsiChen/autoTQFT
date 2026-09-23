@@ -3023,9 +3023,13 @@ def _compare_actions(params, session, known, read):
     values = [f['projection'] for f in frames]
     if any(not {'matrix', 'source_gram_matrix'} <= set(v) for v in values):
         raise ValueError('The original actions must retain their complex matrices and physical Gram metrics.')
+    twists = params['quantity'] == 'relative_twists'
     result = topo.compare_action_frames(*(obs.matrix_from_record(v[k]) for k in ('matrix', 'source_gram_matrix')
-        for v in values), overlap, tolerance=params.get('tolerance'))
-    result.update(quantity='action_matrix', source_diagnostics=[{k: v[k] for k in (
+        for v in values), overlap, tolerance=None if twists else params.get('tolerance'))
+    if twists:
+        result = topo.compare_relative_twists(*(f['value']['result'] for f in frames), result,
+                                             tolerance=params.get('tolerance'))
+    result.update(quantity=params['quantity'], source_diagnostics=[{k: v[k] for k in (
         'status', 'leakage_frobenius', 'leakage_central_estimate', 'leakage_squared_roundoff_allowance',
         'unitarity_error', 'normalization_error', 'gram_condition_number', 'tolerance', 'scope',
         'action_approximation', 'compressed_image_checks_status') if k in v}
@@ -3042,14 +3046,14 @@ def _compare_actions(params, session, known, read):
            'type': 'object', 'additionalProperties': False, 'required': ['measurement'],
            'properties': {'measurement': TEXT, 'state_index': POSITIVE_INT,
                           'region_index': {'type': 'integer', 'minimum': 0}}}},
-       'quantity': {'type': 'string', 'enum': ['entropy_nats', 'gamma_estimate_nats', 'action_matrix']},
+       'quantity': {'type': 'string', 'enum': ['entropy_nats', 'gamma_estimate_nats', 'action_matrix', 'relative_twists']},
        'overlaps': {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
        'comparison': {'type': 'string', 'enum': ['refinement', 'region', 'size']},
        'correspondence': TEXT, 'sector_sequence': TEXT,
        'tolerance': {'type': 'number', 'exclusiveMinimum': 0}, 'reason': TEXT},
       ('samples', 'quantity', 'comparison', 'correspondence', 'reason'))
 def compare_measurements(params, session):
-    """Compare retained EE/TEE or physical-action measurements.
+    """Compare retained EE/TEE, physical actions or their relative twists.
 
     Refinement holds model, sector and regions fixed. A region contrast holds
     the actual source state fixed. A size contrast preserves geometry families
@@ -3060,7 +3064,7 @@ def compare_measurements(params, session):
     known.update({r['resource']: r for r in session.ledger.get('measurements', [])})
     points, documents, sources, identities = [], [], [], []
     read = evidence_reader(session)
-    if params['quantity'] == 'action_matrix':
+    if params['quantity'] in {'action_matrix', 'relative_twists'}:
         return _compare_actions(params, session, known, read)
     if 'overlaps' in params or any('state_index' not in sample for sample in params['samples']):
         raise ValueError('Entropy comparisons need selected state indices and no action-overlap inputs.')
@@ -3501,7 +3505,7 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
             if field == 'size_analyses' and 'samples' in result['request']:
                 if not jsonschema.Draft202012Validator(compare_measurements.retained_parameters).is_valid(result['request']):
                     raise ValueError('Retained measurement comparison changed its declared selection.')
-                if result['request']['quantity'] == 'action_matrix':
+                if result['request']['quantity'] in {'action_matrix', 'relative_twists'}:
                     _, _, context, expected = _action_comparison_evidence(result['request'], known, read)
                     if sources != expected or result.get('source_context') != context:
                         raise ValueError('Action comparison changed its original physical frames or overlap sources.')

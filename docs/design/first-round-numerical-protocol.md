@@ -373,8 +373,54 @@ The complete-spectrum requirement of the currently registered dense consumer
 is an implementation/qualification boundary, not an observable requirement.
 
 ED and DMRG share physical definitions and evidence requirements. Their
-estimators and numerical convergence diagnostics differ. For the project's
-gapped 2+1D intrinsic-topological-order studies, prioritize evidence in this order:
+estimators and numerical convergence diagnostics differ. The current numerical
+scope is accurate extraction of the following data for gapped 2+1D intrinsic
+topological order, together with the diagnostics needed to interpret them.
+The [numerical release criteria](../ROADMAP.md#numerical-topological-extraction-release)
+qualify these capabilities; availability of additional tools does not enlarge
+the scope.
+
+### Topological comparison boundary
+
+| Data compared with category/TQFT | Numerical meaning and required conventions |
+| --- | --- |
+| Topological GSD / state-space dimension | A qualified ground manifold on a specified spatial topology with declared boundary, sector and, where relevant, spin-structure conditions. For a bosonic UMTC on an unpunctured torus, compare with the number of anyon types. A finite near-degenerate prefix is initially a spectral observation, not established topological GSD. |
+| TEE gamma / total quantum dimension D | A justified region or width estimator with state, sector, boundary and finite-size corrections assessed. The vacuum disk convention predicts gamma=log(D), D^2=sum_a d_a^2. An ordinary entropy or one microscopic subtraction is insufficient. |
+| Individual quantum dimensions d_a | Qualified sector-dependent entanglement information or d_a=S_0a/S_00 from a measured S with identified vacuum and conventions. The latter is derived evidence, not another independent measurement. |
+| Modular S | The complete complex matrix from qualified MES cuts or an identified physical modular action, retaining basis, vacuum, label and oriented-cycle conventions. Matrix magnitudes alone are insufficient. |
+| Topological spins theta_a / relative T | A qualified twist or modular-action extraction. Compare topological T=diag(theta_a); distinguish any unresolved overall framing phase or modular-word ambiguity from measured spins. |
+
+These formulas require the declared physical interpretation; they do not
+automatically extend a bosonic UMTC prediction to a fermionic/spin TQFT,
+boundary or defect problem. Fusion coefficients derived by Verlinde and
+bosonic c_minus modulo 8 derived from dimensions and twists are consistency
+checks on those measured inputs, not independent extraction successes or an
+absolute-central-charge measurement. S/T agreement alone need not identify a
+category uniquely.
+
+Keep physical qualification distinct from this comparison data. Low energies,
+candidate counts, internal splitting, exterior separation and their size,
+geometry and sector dependence assess the candidate ground manifold and bulk
+gap. Category data do not predict their nonuniversal energy values. Projected
+local operators and, when needed, order parameters, correlations, structure
+factors and correlation lengths test competing interpretations or estimator
+length scales. Residuals, orthogonality, coverage, variance, bond/sweep
+convergence and action leakage assess numerical or operation quality.
+None of these diagnostics substitutes for an unmeasured topological quantity.
+
+MES is a basis-construction/extraction method, not an additional topological
+invariant. Ordinary EE/ES and generic string/loop expectations likewise do not
+become category comparison data without a justified extraction relation.
+Generic microscopic F/R extraction, new general response/Berry/Chern studies,
+loop discovery and a general physical/adiabatic-transport capability are outside
+this release scope. A path or contraction improvement is justified here only
+as a means to accurate extraction of a listed quantity, with a concrete
+missing consumer. Existing optional tools and historical evidence retain their
+declared domains; they create no additional measurement obligation.
+
+### Scientific screening order
+
+For these studies, prioritize evidence in this order:
 
 1. **Qualify the numerical evidence.** Check convergence, ordered spectral
    coverage, relevant conserved sectors and the precision needed by each state
@@ -2232,6 +2278,40 @@ remain missing. An empirical matrix tolerance does not establish state
 accuracy, spectral coverage or an anyon identification. This small-matrix
 postprocessing reuses text evidence without loading physical states or
 repeating the numerical experiment.
+
+The same entry accepts `quantity="relative_twists"` for two saved
+`U*S^-1` decompositions of that operation. Physical ray matching determines
+the common column order; every vacuum branch is compared with its matched
+branch. The tolerance is the dimensionless complex-plane chord distance
+between relative phases. Wrapped phase differences in radians are also
+reported. Matrix-entry agreement and relative-phase agreement are distinct
+tests; neither supplies the other's tolerance. Missing anchors or ambiguous
+ray correspondence stay unresolved, and no vacuum or chirality is chosen to
+improve agreement. Original state, leakage, approximation and interpretation
+diagnostics remain attached. Stable ratios can coexist with inaccurate states
+or an inapplicable modular operation, so this comparison alone never qualifies
+T or changes an inverse-twist convention into a forward twist.
+
+Native MPS `mapping_class` measurements may explicitly set
+`permutation_max_bond` to limit TeNPy's SVD rank during adjacent physical
+swaps. Omission retains every nonzero singular value. This option applies
+only to permutation measurements, not the DMRG solve, local gates, TEE or MES
+search. All arithmetic stays double precision. Original tensors are unchanged;
+planning includes their storage and the full SVD workspace before truncation.
+There is no automatic cap derived from a memory estimate.
+
+When a swap discards weight, `approximate_physical_projection` retains the
+complex matrix, source/image Grams, leakage and per-candidate discarded-weight
+sums. `compressed_image_checks_status` describes the compressed images;
+it does not qualify the requested physical unitary. Native normalization,
+small discarded weights and a small matrix-element change alone do not
+certify leakage accuracy. Check both the selected complex observable and its
+physical diagnostics under refinement or against an untruncated reference.
+The existing action comparison preserves these approximation diagnostics and
+does not upgrade generator decompositions or select S/T. This accuracy choice
+is independent of source-state convergence, spectral coverage and the
+physical validity of the supplied operation.
+
 Candidate-coordinate contractions carry their binary64 roundoff scale through
 `C_left† G_cross C_right`. A nearly unit final Gram matrix does not erase the
 cancellation from large coefficients on nonorthogonal original candidates.

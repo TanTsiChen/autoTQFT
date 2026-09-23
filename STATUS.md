@@ -33,6 +33,20 @@ a guaranteed new discovery are not prerequisites for this research release.
 
 ## Current code state
 
+The numerical release target is
+[accurate topological extraction and autonomous judgment](docs/ROADMAP.md#numerical-topological-extraction-release)
+through ED/DMRG, with necessary spectral and local diagnostics. The scoped
+developer qualifications below remain valid evidence; they do not by themselves
+close every required extraction and agent capability. The subsequent
+[observable-precision increment](docs/reports/numerical-topological-extraction-precision-2026-09-22.md)
+closes locally on executable `27c24604`: all 329 affected tests, G0/G1,
+independent original-Hu receiving and an actual retained-evidence role pass.
+The existing comparison tool now evaluates relative twists at their own
+precision goal, preserving every vacuum branch and source limitation. The role
+correctly rejects the unchanged Hu refinement at 1e-4; this qualifies the
+comparison and judgment, not accurate Hu T or the complete numerical release.
+Scientific correctness and accuracy precede effort optimization.
+
 PR #60's [category-consumer boundary repair](docs/reports/theory-category-consumer-boundary-2026-09-22.md)
 receives the theory owner's `ccecd3b0` checked-data work and separates complete
 evidence from optional diagnostics and representation metadata. Explicit unit
@@ -56,9 +70,9 @@ published the separately reviewed pointed interpretation. The
 [coordinate-precision receiving](docs/reports/numerical-coordinate-roundoff-receiving-2026-09-23.md)
 repairs confirmed action-comparison, native leakage and span-correlation
 roundoff propagation on `d019244f`. All 524 affected tests and original public
-consumers pass; historical E2E evidence remains unchanged. PR #64 still requires
-independent review and a separate merge decision. Newer numerical `8f3d98fd`
-and theory search/refactoring are outside this publication.
+consumers pass; historical E2E evidence remains unchanged. PR #64 passed independent review and is merged at `28413240`. Numerical
+`8f3d98fd` is being joined with that published repair for a separate delivery;
+theory search/refactoring remains outside this numerical increment.
 [Acceptance and source boundaries](docs/reports/fullchain-pointed-numerical-receiving-2026-09-22.md).
 
 The numerical published baseline includes PR #62 at `03681352`, following PR #61
@@ -137,6 +151,17 @@ measurement falls from 144.967 to 20.808 seconds; the complete driver falls
 from 146.571 to 22.409 seconds. All 67 affected controls and G0/G1 pass, and the
 original 206-file study reopens without recomputation. This improves the finite
 tool's cost, not its ground-space, optimization-completeness or phase claims.
+
+The [native physical-permutation compression](docs/reports/numerical-mps-compression-2026-09-22.md)
+increment closes locally on `93164986`. The existing MPS measurement accepts
+an explicit native SVD bond cap, preserves approximation diagnostics through
+C and complex-action comparison, and keeps the untruncated default. On the
+same Hu honeycomb states, cap 1,024 lowers native time from 122.768 to 29.374 s
+and peak RSS from 3.018 to 0.954 GB, with maximum complex-entry error 3.8004e-5.
+Leakage also changes, so this does not qualify the requested physical unitary
+or resolve S/T. All 326 affected tests and G0/G1 pass; 381 original public
+files reopen without state loading or changes. No new scientific role or
+general autonomous use of this option is claimed; receiving/publication are separate.
 
 The [post-PR #58 lattice research continuation](docs/reports/lattice-method-evolution-2026-09-21.md)
 completes on clean source `ec24a464`: two independent check roles and two

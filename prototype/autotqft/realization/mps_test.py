@@ -1118,6 +1118,149 @@ class MPSPublicControls(unittest.TestCase):
     def call(self, verb, **params):
         return self.worker.dispatch('numerical-study.'+verb, params)
 
+    def test_nonorthogonal_candidate_action_comparison_retains_coordinate_precision(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization import numerical_program as numerical, topological_observables as topo
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        doc = document('spin_half', shape=[2, 2])
+        doc['terms'], doc['domains'] = [], {}
+        self.source.write_bytes(numerical.encoded(doc))
+        numerical.prepare_task(self.source, self.root/'condition-input', self.policy)
+        self.worker = Worker(self.root/'condition-run', 'numerical-study', numerical_task=self.root/'condition-input')
+        doc = self.worker.numerical_session.document
+        rng = np.random.default_rng(0)
+        rotation = np.ones((1, 1), np.complex128)
+        for _ in range(4):
+            rotation = np.kron(rotation, np.linalg.qr(rng.normal(size=(2, 2))+1j*rng.normal(size=(2, 2)))[0])
+        columns = rotation[:, [0, 15]] @ np.array([[1., 1.], [0., .03]])
+        columns /= np.linalg.norm(columns, axis=0)
+        # Supply explicit exact candidates for H=0, without claiming DMRG
+        # discovered them. Serialization, native measurements and readers run.
+        trials = [MPSControls().variance_state(doc, column) for column in columns.T]
+        candidates = []
+        for i, trial in enumerate(trials):
+            trial.diagnostics.update(native_sweep_stable=False, elapsed_seconds=0.,
+                canonical_norm_defect=float(np.linalg.norm(trial.state.norm_test())),
+                resource_estimate=mps.storage_estimate(doc, options=OPTIONS, memory_bytes=MEMORY))
+            key = self.call('create_experiment', method='dmrg', mps_options=OPTIONS, seed=i)['experiment_id']
+            with patch.object(mps, 'solve', return_value=trial):
+                self.assertEqual(self.call('run', experiment_id=key)['status'], 'computed')
+            candidates.append(key)
+        session = self.worker.numerical_session
+        space = next(iter(interpret(doc).spaces.values()))
+        z = next(name for name in space.definitions if np.array_equal(
+            np.asarray(space.matrix(name), np.float64), np.diag([.5, -.5])))
+        operators = [{'factor_index': i, 'operator': z} for i in range(4)]
+        moments = self.call('measure', kind='products', candidate_experiment_ids=candidates,
+            correlation_operators=operators, reason='Retain moments of the same nonorthogonal span.')
+        self.assertEqual(self.call('analyze_correlations', measurement=moments['resource'], operators=operators,
+            state={'q': 2}, momenta=[[0., 0.]], reason='Check inherited coordinate precision.')['status'], 'computed')
+        mes = self.call('measure', kind='mes', candidate_experiment_ids=candidates,
+            regions=[[0, 1]], boundary_cycle=[1, 0], mes_options={'starts': 10, 'seed': 0, 'tolerance': 1e-6},
+            reason='Check native cancellation in a nonorthogonal finite candidate span.')
+        retained = json.loads(session.resources[mes['resource']])['result']
+        gram = observables.matrix_from_record(retained['candidate_gram_matrix'])
+        self.assertGreater(np.linalg.cond(gram), 4400)
+        coefficients = observables.matrix_from_record(retained['bases'][0]['coefficients'])
+        action_args = dict(kind='mapping_class',
+            mes_bases=[{'measurement': mes['resource'], 'basis_index': 0, 'column_order': [0, 1]}],
+            action=[{'factor_permutation': list(range(4))}], mapping_class='Identity control',
+            cycle_action=[[1, 0], [0, 1]], framing='Literal identity; no modular interpretation.',
+            tolerance=1e-4, reason='Retain the physical projection with coordinate roundoff.')
+        actions = [self.call('measure', **action_args)['resource'] for _ in range(2)]
+        projection = json.loads(session.resources[actions[0]])['result']
+        self.assertEqual(projection['status'], 'computed_conditional')
+        physical = np.column_stack([ket(r.state) for r in trials]) @ coefficients
+        direct = topo.mapping_class_matrix(physical, physical)
+        np.testing.assert_allclose(observables.matrix_from_record(projection['matrix']),
+            observables.matrix_from_record(direct['matrix']), atol=2e-11, rtol=0.)
+        options = dict(quantity='action_matrix', comparison='refinement', tolerance=1e-7,
+            correspondence='Same saved physical rays and identity action.', reason='Check coordinate-independent comparison.')
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No state reload for comparison')):
+            compared = self.call('compare_measurements', samples=[{'measurement': a} for a in actions], **options)
+        result = json.loads(session.resources[compared['resource']])['result']
+        self.assertTrue(result['within_tolerance'])
+        self.assertGreater(result['overlap_roundoff_frobenius'][0], 1e-12)
+        self.call('analyze', observations='Identity projections agree at the recorded finite precision.',
+            limitations='No topological or ground-manifold inference.', next_questions='None for this control.')
+        self.worker.checkpoint()
+        with patch.object(topo, 'compare_action_frames', side_effect=AssertionError('Do not recompute retained analysis')):
+            complete = reopen_numerical(self.worker.run_root, session.document)
+        numerical.prepare_task(self.source, self.root/'condition-history', self.policy,
+            history=blind_history(complete, session.document))
+        self.worker = Worker(self.root/'condition-history-run', 'numerical-study', numerical_task=self.root/'condition-history')
+        with patch.object(mps, 'load_result', side_effect=AssertionError('Text history has no tensors')):
+            ref = self.call('compare_measurements', samples=[{'measurement': 'history/s0001/'+a} for a in actions], **options)
+        self.assertEqual(json.loads(self.worker.numerical_session.resources[ref['resource']])['result'], result)
+
+    def test_saved_mes_action_comparison_uses_physical_overlap_and_reopens_text_history(self):
+        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.realization import numerical_program as numerical, topological_observables as topo
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        self.source.write_bytes(numerical.encoded(document('spin_half', shape=[2, 2], complex_action=True)))
+        numerical.prepare_task(self.source, self.root/'action-input', self.policy)
+        self.worker = Worker(self.root/'action-run', 'numerical-study', numerical_task=self.root/'action-input')
+        session = self.worker.numerical_session
+        exact = self.call('create_experiment', method='dense')['experiment_id']
+        self.assertEqual(self.call('run', experiment_id=exact)['status'], 'computed')
+        candidates = []
+        for seed in (7, 11):
+            p = self.call('create_experiment', method='dmrg', mps_options=OPTIONS, seed=seed)['experiment_id']
+            self.assertEqual(self.call('run', experiment_id=p)['status'], 'computed')
+            candidates.append(p)
+        action = [{'factor_indices': [0], 'matrix': observables.matrix_record(np.diag([1., -1.]))}]
+        actions = []
+        for p in [exact]+candidates:
+            selection = {'experiment_id': p, 'qs': [1]} if p == exact else {'candidate_experiment_ids': [p]}
+            mes = self.call('measure', kind='mes', **selection, regions=[[0, 1]], boundary_cycle=[1, 0],
+                mes_options={'starts': 2, 'seed': 12}, reason='A finite one-ray representation control.')
+            measured = self.call('measure', kind='mapping_class',
+                mes_bases=[{'measurement': mes['resource'], 'basis_index': 0, 'column_order': [0]}],
+                **({'generator_product': 'U*S^-1'} if p != exact else {}),
+                action=action, mapping_class='Local unitary control', cycle_action=[[1, 0], [0, 1]],
+                framing='Literal ket action; no modular interpretation.', reason='Retain the finite projection and its leakage.')
+            self.assertEqual(measured['status'], 'computed')
+            actions.append(measured['resource'])
+        overlaps = [self.call('measure', kind='ed_overlap', experiment_id=p, other_experiment_id=exact,
+            qs=[1, 4], reason='Independent retained physical-state correspondence.')['resource'] for p in candidates]
+        native_overlap = self.call('measure', kind='mps_comparison', experiment_id=candidates[0],
+            other_experiment_id=candidates[1], energy_tolerance=1e-9, observable_tolerance=1e-8,
+            reason='Physical overlap of independently started MPS.')['resource']
+        options = dict(quantity='action_matrix', comparison='refinement', tolerance=1e-8,
+            correspondence='Same physical action and cut in independently computed finite states.',
+            reason='Compare full complex values without assigning a topological label.')
+        samples = [{'measurement': a} for a in actions[:2]]
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No MPS load')), \
+             patch.object(mps, 'solve', side_effect=AssertionError('No solve')):
+            with self.assertRaisesRegex(WorkerRefused, 'every pair'):
+                self.call('compare_measurements', samples=samples, **options)
+            with self.assertRaisesRegex(WorkerRefused, 'every pair'):
+                self.call('compare_measurements', samples=samples, overlaps=overlaps[1:], **options)
+            compared = self.call('compare_measurements', samples=samples, overlaps=overlaps[:1], **options)
+            result = json.loads(session.resources[compared['resource']])['result']
+            self.assertTrue(result['within_tolerance'])
+            self.assertGreater(result['source_diagnostics'][0]['leakage_frobenius'], 0.1)
+            self.call('compare_measurements', samples=[{'measurement': a} for a in actions[1:]],
+                overlaps=[native_overlap], **options)
+            self.call('analyze', observations='Finite same-action comparison agrees while source leakage remains.',
+                limitations='No modular or ground-manifold inference.', next_questions='Retain physical applicability.')
+            self.worker.checkpoint()
+            with patch.object(topo, 'compare_action_frames', side_effect=AssertionError('No repeated comparison')):
+                completed = reopen_numerical(self.worker.run_root, session.document)
+        numerical.prepare_task(self.source, self.root/'action-history-input', self.policy,
+            history=blind_history(completed, session.document))
+        self.worker = Worker(self.root/'action-history-run', 'numerical-study', numerical_task=self.root/'action-history-input')
+        later = self.worker.numerical_session
+        with patch.object(mps, 'load_result', side_effect=AssertionError('Text-only history needs no states')):
+            again = self.call('compare_measurements', samples=[{'measurement': 'history/s0001/'+a} for a in actions[:2]],
+                overlaps=['history/s0001/'+overlaps[0]], **options)
+            repeated = json.loads(later.resources[again['resource']])['result']
+            self.assertEqual(repeated, result)
+            self.call('analyze', observations='Original saved action comparison remains readable.',
+                limitations='Historical precision unchanged.', next_questions='No repeated numerical solve.')
+            self.worker.checkpoint()
+            reopen_numerical(self.worker.run_root, later.document)
+
     def test_ed_overlap_uses_retained_sector_coordinates_and_preserves_history(self):
         from tenpy.networks.mps import MPS
         from autotqft.dshworker import Worker

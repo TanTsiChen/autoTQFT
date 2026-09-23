@@ -119,7 +119,7 @@ class PurityFunctional:
     The replica-SWAP tensor is evaluated from physical Schmidt matrices. Work
     during optimization depends on q rather than repeating full-state SVDs.
     The original full matrices remain available for an independent direct
-    contraction check of every retained stationary point.
+    contraction check of each candidate minimum before acceptance.
     """
 
     def __init__(self, result, count, region, *, memory_bytes, observer=None):

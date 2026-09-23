@@ -1072,6 +1072,14 @@ receiving pass. Separately, merged PR #62 passes 19 selected actual consumers
 with no numerical design conflict found. Complete complex-action comparison
 remains a later separately qualified increment, outside that PR.
 
+The measured [MES direct-check cost](reports/numerical-mes-direct-checks-2026-09-22.md)
+is corrected on executable `c8b9a613`. Already unqualified optimization attempts
+no longer reconstruct a full MPS; all eligible minima retain direct verification.
+The actual Hu workload preserves all 512 optimizer returns and its original
+finite MES data, with a 6.54-fold complete-driver speedup. All 67 affected
+controls, G0/G1 and original-study receiving pass. This closes the observed
+cost issue without a new solver or an additional model/size research requirement.
+
 Next developer work follows an observed unsupported operation or correctness/
 cost defect. The shared non-self-dual physical-interpretation extension remains
 open under its existing handoff and requires theory co-review; numerical tools

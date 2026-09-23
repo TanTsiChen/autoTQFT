@@ -83,6 +83,16 @@ not general phase identification. Separately, the exact PR #62 merge tree passes
 19 actual selected controls with no actionable numerical design conflict found;
 the role is not represented as an E2E on that merge.
 
+The subsequent [MES cost correction](docs/reports/numerical-mes-direct-checks-2026-09-22.md)
+closes on executable `c8b9a613`. The shared search checks gradient and isolation
+before reconstructing a full native MPS. Every eligible minimum still requires
+the original direct-purity check. On the retained Hu checkerboard workload,
+all 512 optimizer returns and four minima remain identical while the native
+measurement falls from 144.967 to 20.808 seconds; the complete driver falls
+from 146.571 to 22.409 seconds. All 67 affected controls and G0/G1 pass, and the
+original 206-file study reopens without recomputation. This improves the finite
+tool's cost, not its ground-space, optimization-completeness or phase claims.
+
 The [post-PR #58 lattice research continuation](docs/reports/lattice-method-evolution-2026-09-21.md)
 completes on clean source `ec24a464`: two independent check roles and two
 lattice feedback roles retain a consequential normalized-block improvement to

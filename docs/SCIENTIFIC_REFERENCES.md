@@ -553,8 +553,8 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** César Galindo, [*On braided and ribbon unitary fusion categories*](https://arxiv.org/abs/1209.2022) (2012; revised 2024).
 - **Pin:** arXiv:1209.2022v3.
 - **Locator:** Remark 2.2(ii), Theorem 3.2, Proposition 3.4, and Theorem 3.5.
-- **Repository role:** records the unitary-`F` basis criterion, automatic unitarity of a braiding on a unitary fusion category, the ribbon torsor, and uniqueness of the unitary ribbon structure.
-- **Applicability:** these are theorem applications only after the exact parent metric, braiding, ribbon child, and positivity hypotheses are checked; they do not prove that an arbitrary supplied metric exists or is complete.
+- **Repository role:** records the unitary-`F` basis criterion, automatic unitarity of a braiding on a unitary fusion category, the ribbon torsor, and uniqueness of the unitary ribbon structure. The pointed physical consumer uses its identity-metric F/R checks and the canonical positive ribbon structure.
+- **Applicability:** these are theorem applications only after the exact parent metric, braiding, ribbon child, and positivity hypotheses are checked; they do not prove that an arbitrary supplied metric exists or is complete. In the coherent pointed domain, dimensions one and the positive trace twist `R(a,a)` use associator-compatible rigidity; they do not assert that all cups/caps equal one. Category coherence remains an upstream verified premise.
 
 ### `CruzFilipe_Heule_Hunt_Kaufmann_SchneiderKamp_LRAT@arxiv_1612_02353v1`
 

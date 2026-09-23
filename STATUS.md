@@ -212,10 +212,10 @@ the [lifecycle review](docs/reports/numerical-lifecycle-audit-2026-09-21.md)
 records corrected transport/retry boundaries. These are not new category,
 solver, physical-phase or theory-receiving claims.
 
-The test-inclusive source census is **471 executable files /220,819 lines**:
-177 live-core /75,169, 293 claim-scoped /145,533 and one historical /117.
+The test-inclusive source census is **471 executable files /222,555 lines**:
+177 live-core /75,613, 293 claim-scoped /146,825 and one historical /117.
 The approved P1-R ceilings remain **300 files /120,000 lines**; the gap is
-**171 files /100,819 lines**. The first core-read simplification removes 17
+**171 files /102,555 lines**. The first core-read simplification removes 17
 production lines and adds 28 control-test lines; it is not large-scale physical
 contraction. Current mathematics and independent controls are not dead code merely
 because their lifecycle is claim-scoped. The
@@ -251,15 +251,14 @@ coordinate receiving and public reopening. Positive finite evidence and its
 coverage/geometry limitations survive; no phase or general-learning claim follows.
 The [non-self-dual interpretation handoff](docs/reports/numerical-non-self-dual-interpretation-handoff-2026-09-21.md)
 reproduces the shared category-to-prediction gap and its S/T convention issue;
-the isolated theory delivery `c563bf30` now passes
-[independent numerical receiving](docs/reports/numerical-pointed-receiving-2026-09-22.md).
-All 56 selected tests pass; the original C4 and Hu ED/MPS evidence reopen
-unchanged. Public predictions preserve complex S, categorical duals and declared
-action directions without upgrading finite measurements. Existing numerical
-kernels need no correction. Full-chain receiving is complete on local
-`5b719ff1`; the opt-in profile remains on its separate theory publication
-head. This numerical PR includes the published public category reader
-but no new physical interpreter.
+the separately qualified [pointed profile](docs/reports/pointed-interpretation-handoff-2026-09-22.md)
+is published through PR #63 at `21eef64c`, preserving reviewed `c563bf30`.
+[Independent numerical receiving](docs/reports/numerical-pointed-receiving-2026-09-22.md)
+passes all 56 selected tests; original C4 and Hu ED/MPS evidence reopen
+unchanged. Full-chain receiving is complete on local combined `5b719ff1`.
+Public predictions preserve complex S, categorical duals and declared action
+directions without upgrading finite measurements. This numerical PR receives
+the published interpreter through main; it adds no private interpreter.
 
 The [selected-coordinate ED/MPS comparison](docs/reports/numerical-ed-mps-coordinate-overlap-2026-09-21.md)
 is locally qualified at `85a90e2b`: original Hu checkerboard 4x4, N=4 needs
@@ -1139,6 +1138,16 @@ lattice proposer through the public retained reader, independently of optional
 physical interpretations. Further physical profiles require their own qualified
 interpretation; an unavailable diagnostic does not reject the complete category
 or prevent construction research.
+
+The [general pointed physical profile](docs/reports/pointed-interpretation-handoff-2026-09-22.md)
+has a separate local method delivery `d164e522` on published `03681352`.
+It interprets non-self-dual finite abelian scalar N/F/R with an explicitly paired complex
+S/T convention; the old profile defaults and V4 outputs are unchanged.
+All 176 selected affected tests and fixed-source G0/G1 pass. The original C4
+input reaches actual task/worker reads without new backend work or changes to
+its 13 original files.
+Independent numerical/full-chain receiving and publication remain open. This
+bounded consumer capability does not close the wider P1-A/P1-R goals.
 
 The automated loop connects lattice research, authoring, independent scoped
 checks, revision, numerical research, frozen comparison and feedback. It can

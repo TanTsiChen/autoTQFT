@@ -528,10 +528,13 @@ qualified study representations, sizes and measurements. The theory-co-reviewed
 now supplies conditional predictions for the unchanged negative-indicator
 presentation through existing consumers. Select it explicitly for fresh
 research inputs; preserve the positive-cup default and historical comparisons.
-Weighted metrics, non-self-duals and broader physical profiles remain separate
-needs when an actual input requires them. Their absence neither invalidates
-the category nor blocks construction research. Reuse the existing
-interpretation and research-input boundaries.
+The [general pointed profile](reports/pointed-interpretation-handoff-2026-09-22.md)
+now handles non-self-dual pointed inputs in a separate locally qualified delivery;
+independent receiving remains open. Weighted metrics, nonpointed non-self-duals
+and broader physical profiles remain separate needs when an actual input
+requires them. Their absence neither invalidates the category nor blocks
+construction research. Reuse the existing interpretation and research-input
+boundaries.
 The separately received [fixed S3 fusion-basis normalization](reports/s3-normalized-fusion-receiving-2026-09-16.md)
 makes fresh public output usable by the existing positive-cup interpretation.
 Its receiving is closed; historical S3 research retains its original inputs.
@@ -1003,11 +1006,12 @@ The subsequent [autonomous measurement follow-up](reports/numerical-finite-follo
 qualifies one real MES/physical-action/local-transition decision sequence on
 retained checkerboard states, including refinement and a justified stop.
 The [non-self-dual interpretation handoff](reports/numerical-non-self-dual-interpretation-handoff-2026-09-21.md)
-is now qualified through isolated theory delivery `c563bf30` and
+is qualified through the [pointed profile](reports/pointed-interpretation-handoff-2026-09-22.md),
+published by PR #63 at `21eef64c`, and
 [numerical direction receiving](reports/numerical-pointed-receiving-2026-09-22.md).
-Full-chain receiving is complete on local combined `5b719ff1`; publish the
-theory profile separately before exposing it from main. This numerical PR
-adds no private interpreter. Numerical
+Full-chain receiving is complete on local combined `5b719ff1`; the numerical
+publication now receives the published theory baseline. Keep nonpointed and
+matrix interpretation outside this profile's declared scope. Numerical
 agents own further coverage, local-indistinguishability, geometry and method
 choices. Developers extend a tool for a demonstrated missing capability, without
 turning completion of either model's research into a release condition. A new

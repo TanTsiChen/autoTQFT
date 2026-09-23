@@ -326,7 +326,11 @@ old aggregate or fill in missing historical attachments.
 An original aggregate is complete only with root-level `OBSERVATION.json` and
 all of its publicly checked members. A partial root from a failed attempt is
 diagnostic output, not resume input.
-New member results use `finite-symmetry-verified-category@v3-candidate`.
+New single-construction results in the local candidate use
+`finite-symmetry-verified-category@v4-candidate`; original v3 remains readable.
+See the [receiving boundary](design/single-construction-retention-review.md)
+before shared cutover. v4 records source mode and construction directly; it
+does not write generic request/bundle/origin files.
 Keep their entire directory, including the content-addressed `.bin` files:
 reopen validates the saved proposal bytes, complete spec, receipt and identity
 without calling the constructor or native algebra. Removing a `.bin` file is
@@ -991,7 +995,7 @@ wrong/duplicate/missing coordinates, explicit rejection of retired v2 storage, o
 construction reads and explicit task-resource transport. Optional complete
 proof retention is checked against the same single real verification call,
 invalid destinations and a later identity failure. Exporting an already
-retained v3 result starts no native process or constructor. Historical v2
+retained v3 or v4 result starts no native process or constructor. Historical v2
 storage requires its producing Git revision; current main rejects it without
 reconstruction or migration. Preserve those original files, and do not treat
 unsupported storage as a negative category verdict.
@@ -999,7 +1003,7 @@ Complete primary-proof reads also start no native process or constructor.
 Matrix navigation exposes the full ordered multiplicity bases and exact blocks;
 missing unit coordinates are Kronecker identities. Fusion-only input carries no R.
 
-For v3, `export_category_input(root)["construction_context"]` supplies the small
+For retained constructions, `export_category_input(root)["construction_context"]` supplies the small
 index. Pass a reference from its `recorded_construction.references` to
 `autotqft.evidence.finite_symmetry.read_retained_artifact(root, reference)` to
 obtain the original bytes. The existing lattice-task `resources` argument
@@ -1548,7 +1552,7 @@ must be reviewed before use with real credentials.
 Use an existing supported retained category to prepare a fresh research input
 directory. This calls the public category exporter and snapshots the full data,
 brief, optional interpretation, and the existing lattice specification/schema
-and authoring worksheet. For retained v3 input it also stages original category
+and authoring worksheet. For retained construction input it also stages original category
 and construction artifacts. `construction-context.json` lists their actual task
 resource names and points to the typed group data/checks in `category.json`.
 Implementation provenance remains a reference, not accessible source code.

@@ -344,44 +344,27 @@ def _exercise_adapter_contract():
             temporary, "guided", parameter, "main_agent",
             "braided-ty-v4-structural-selection@v1")
         control_batch = COMPLETION.complete_candidate(
-            control_raw, root=temporary, source_mode="synthetic_regression")
+            control_raw, root=temporary)
         guided_batch = COMPLETION.complete_candidate(
-            guided_raw, root=temporary, source_mode="synthetic_regression")
+            guided_raw, root=temporary)
 
-        control_reference, control_spec_raw = control_batch.proposal(
-            control_batch.proposal_ids[0])
-        guided_reference, guided_spec_raw = guided_batch.proposal(
-            guided_batch.proposal_ids[0])
+        control_reference, control_spec_raw = control_batch["complete_presentation"]
+        guided_reference, guided_spec_raw = guided_batch["complete_presentation"]
         assert control_spec_raw == guided_spec_raw
         assert control_reference == guided_reference
-        assert control_batch.request["body"]["solver_route_profile"] == (
-            TY.CONSTRUCTOR_ROUTE)
-        assert guided_batch.request["body"]["solver_route_profile"] == (
-            TY.CONSTRUCTOR_ROUTE)
-        assert control_batch.request["body"]["input_artifacts"][0] != (
-            guided_batch.request["body"]["input_artifacts"][0])
+        assert control_batch["source_candidate"] != guided_batch["source_candidate"]
         assert control_envelope["body"]["origin"]["producer_kind"] != (
             guided_envelope["body"]["origin"]["producer_kind"])
-        assert control_batch.bundle["body"]["materialization_accounting"] == {
-            "raw_engine_candidates_seen": 1,
-            "complete_presentations_materialized": 1,
-            "distinct_complete_presentations": 1,
-            "byte_duplicate_materializations": 0,
-            "emitted_distinct_proposals": 1,
-            "all_materialized_complete_presentations_accounted": True,
-            "all_raw_candidate_dispositions_accounted": True,
-        }
-        assert len(control_batch.request["body"]["input_artifacts"]) == 4
-        assert len(control_batch.bundle["body"]["proposals"]) == 1
-        assert control_batch.bundle["body"]["scientific_verdict"] == "NONE"
-        assert all(
-            row["verification_state"] == "NOT_YET_VERIFIED"
-            for row in control_batch.bundle["body"]["proposals"])
+        for members in (control_batch, guided_batch):
+            assert set(members) == {"source_candidate", "source_parameter", "stratum", "ruleset", "construction", "complete_presentation"}
+            construction = CI.loads_canonical_document(members["construction"][1])["body"]
+            assert construction["constructor_route"] == TY.CONSTRUCTOR_ROUTE
+            assert construction["scientific_verdict"] == "NONE"
+            assert CI.canonical_bytes(construction["spec"]) == control_spec_raw
 
         rejects(
             lambda: COMPLETION.complete_candidate(
-                control_raw + b"\n", root=temporary,
-                source_mode="synthetic_regression"),
+                control_raw + b"\n", root=temporary),
             "a noncanonical proposal envelope")
         wrong_lane = CANDIDATE.build_parameter_candidate(
             temporary, "control-parameter.json", TY.PARAMETER_SCHEMA,
@@ -389,8 +372,7 @@ def _exercise_adapter_contract():
             "braided-ty-v4-wrong-lane@v1")
         rejects(
             lambda: COMPLETION.complete_candidate(
-                CI.canonical_bytes(wrong_lane), root=temporary,
-                source_mode="synthetic_regression"),
+                CI.canonical_bytes(wrong_lane), root=temporary),
             "a category-coordinate TY parameter")
 
 
@@ -416,10 +398,8 @@ def _exercise_real_verifier_gate():
             temporary, "positive", parameter, "deterministic_enumerator",
             "braided-ty-v4-focused-real-gate@v1")
         batch = COMPLETION.complete_candidate(
-            candidate_raw, root=temporary,
-            source_mode="synthetic_regression")
-    proposal_id = batch.proposal_ids[0]
-    reference, raw = batch.proposal(proposal_id)
+            candidate_raw, root=temporary)
+    reference, raw = batch["complete_presentation"]
     spec = CI.loads_exact_json(raw.decode("utf-8"))
     execution = CLOSED.execute_closed_presentation(
         reference, raw, "braided_fusion_category", scalar_only=True)

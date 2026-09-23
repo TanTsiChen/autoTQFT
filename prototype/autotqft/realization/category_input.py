@@ -71,7 +71,7 @@ def read_category_input(retained_root):
     data, sources = None, [subject]
     construction = inspected["construction_artifacts"]
     representation_data = None
-    if construction["availability"] == "retained_v3":
+    if "construction_data" in inspected:
         stratum = construction["references"]["stratum"]
         construction_reference = construction["references"]["construction"]
         body = inspected["construction_data"]["stratum"]["body"]
@@ -212,6 +212,10 @@ def read_category_input(retained_root):
             "No construction provenance, metric, categorical action, identity or physical symmetry is inferred.")
     elif inspected["result"]["body"]["braided_category_identity"] is None:
         document["identity_status"] = "not_computed"
+    # New single-construction records expose mode directly. Keep the old v3
+    # export byte semantics for already prepared tasks; its request stays readable.
+    if "source_mode" in inspected["result"]["body"]:
+        document["source_mode"] = inspected["source_mode"]
     if spec["indexing"] == "multiplicity@v2":
         document["presentation_conventions"].update(
             F="Keys a|b|c|d|e|f|alpha|beta|gamma|delta; source-row (e,alpha,beta), target-column (f,gamma,delta), with bounds N_ab^e,N_ec^d,N_bc^f,N_af^d. All entries including zeros preserve the recorded gauge.",
@@ -222,7 +226,7 @@ def read_category_input(retained_root):
         document["physical_interpretation"]["scope"] = (
             "Complete fusion N/F is a construction input, not a braided target or an identification of its center. "
             "Unitary/pivotal structure and a relation to any physical target require separate qualification.")
-    if construction["availability"] == "retained_v3" and representation_data is None:
+    if "construction_data" in inspected and representation_data is None:
         document["construction_context"]["scope"] += (
             " No supported group/module metadata view is supplied; original construction bytes remain readable.")
     if spec["indexing"] == "scalar@v1" and any(

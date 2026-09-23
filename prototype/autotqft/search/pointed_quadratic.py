@@ -634,103 +634,13 @@ class PointedQuadraticConstructor(_PointedConstructor):
     def _structural_checks(
             self, parameter: dict[str, Any],
             spec: dict[str, Any]) -> dict[str, Any]:
+        # Construction reports coordinates, not a second category verdict.
+        # The finite formulas are qualified in pointed_quadratic_test; every
+        # accepted presentation still passes the ordinary complete verifier.
         body = parameter["body"]
         p_parameters = body["p_parameters"]
         q01_parameter = body["q01_parameter"]
         group = self._profile.labels
-        nonunit = group[1:]
-        counts = {
-            "group_product_checks": 0,
-            "associativity_checks": 0,
-            "normalized_cocycle_checks": 0,
-            "normalized_braiding_checks": 0,
-            "pentagon_cocycle_checks": 0,
-            "left_hexagon_checks": 0,
-            "right_hexagon_checks": 0,
-        }
-        unit = group[0]
-        for a in group:
-            for b in group:
-                product_label = self._add(a, b)
-                if [a, b, product_label, 1] not in spec["N"]:
-                    self._reject("fusion table changed")
-                counts["group_product_checks"] += 1
-                if (
-                        self._r_exponent(
-                            p_parameters, q01_parameter, unit, a) or
-                        self._r_exponent(
-                            p_parameters, q01_parameter, a, unit)):
-                    self._reject("braiding lost normalization")
-                counts["normalized_braiding_checks"] += 2
-                for c in group:
-                    if self._add(product_label, c) != self._add(
-                            a, self._add(b, c)):
-                        self._reject("group law lost associativity")
-                    counts["associativity_checks"] += 1
-                    if any((
-                            self._f_exponent(p_parameters, unit, b, c),
-                            self._f_exponent(p_parameters, a, unit, c),
-                            self._f_exponent(p_parameters, a, b, unit))):
-                        self._reject("cocycle lost normalization")
-                    counts["normalized_cocycle_checks"] += 3
-                    left = (
-                        self._r_exponent(
-                            p_parameters, q01_parameter,
-                            self._add(a, b), c) -
-                        self._r_exponent(
-                            p_parameters, q01_parameter, a, c) -
-                        self._r_exponent(
-                            p_parameters, q01_parameter, b, c) +
-                        self._f_exponent(p_parameters, a, c, b) -
-                        self._f_exponent(p_parameters, a, b, c) -
-                        self._f_exponent(p_parameters, c, a, b)
-                    ) % self._root_order
-                    if left:
-                        self._reject("left hexagon formula changed")
-                    counts["left_hexagon_checks"] += 1
-                    right = (
-                        self._r_exponent(
-                            p_parameters, q01_parameter,
-                            a, self._add(b, c)) -
-                        self._r_exponent(
-                            p_parameters, q01_parameter, a, b) -
-                        self._r_exponent(
-                            p_parameters, q01_parameter, a, c) +
-                        self._f_exponent(p_parameters, a, b, c) +
-                        self._f_exponent(p_parameters, b, c, a) -
-                        self._f_exponent(p_parameters, b, a, c)
-                    ) % self._root_order
-                    if right:
-                        self._reject("right hexagon formula changed")
-                    counts["right_hexagon_checks"] += 1
-                    for d in group:
-                        cocycle = (
-                            self._f_exponent(p_parameters, b, c, d) +
-                            self._f_exponent(
-                                p_parameters, a, self._add(b, c), d) +
-                            self._f_exponent(p_parameters, a, b, c) -
-                            self._f_exponent(
-                                p_parameters, self._add(a, b), c, d) -
-                            self._f_exponent(
-                                p_parameters, a, b, self._add(c, d))
-                        ) % self._root_order
-                        if cocycle:
-                            self._reject("cocycle pentagon changed")
-                        counts["pentagon_cocycle_checks"] += 1
-        for a in nonunit:
-            for b in nonunit:
-                for c in nonunit:
-                    key = "|".join((
-                        a, b, c, self._add(self._add(a, b), c),
-                        self._add(a, b), self._add(b, c)))
-                    if spec["F"][key] != self._root(
-                            self._f_exponent(p_parameters, a, b, c)):
-                        self._reject("F materialization changed")
-                r_key = "|".join((a, b, self._add(a, b)))
-                if spec["R"][r_key] != self._root(
-                        self._r_exponent(
-                            p_parameters, q01_parameter, a, b)):
-                    self._reject("R materialization changed")
         nontrivial_f = sum(value != _ONE for value in spec["F"].values())
         expected_nontrivial = self._has_nontrivial_associator(p_parameters)
         if (nontrivial_f > 0) != expected_nontrivial:
@@ -738,7 +648,6 @@ class PointedQuadraticConstructor(_PointedConstructor):
         trace_key = "quadratic_trace_zeta%d_exponents" % self._root_order
         return {
             "group_order": len(group),
-            **counts,
             trace_key: [
                 self._r_exponent(
                     p_parameters, q01_parameter, label, label)
@@ -854,23 +763,6 @@ class _BicharacterConstructor(_PointedConstructor):
 
     def _structural_checks(self, parameter, spec):
         matrix = parameter["body"]["matrix"]
-        group_product_checks = associativity_checks = left_checks = right_checks = 0
-        for a in self._profile.labels:
-            for b in self._profile.labels:
-                ab = self._add(a, b)
-                if [a, b, ab, 1] not in spec["N"]:
-                    self._reject("fusion table changed its V4 group law")
-                group_product_checks += 1
-                for c in self._profile.labels:
-                    if self._add(ab, c) != self._add(a, self._add(b, c)):
-                        self._reject("V4 group law lost associativity")
-                    associativity_checks += 1
-                    if self._sign(matrix, ab, c) != self._sign(matrix, a, c) * self._sign(matrix, b, c):
-                        self._reject("sign table is not multiplicative in its first input")
-                    left_checks += 1
-                    if self._sign(matrix, a, self._add(b, c)) != self._sign(matrix, a, b) * self._sign(matrix, a, c):
-                        self._reject("sign table is not multiplicative in its second input")
-                    right_checks += 1
         symmetrized = [[matrix[i][j] ^ matrix[j][i] for j in range(2)] for i in range(2)]
         # For this 2x2 alternating matrix, no general row reduction is needed.
         rank = 2 if symmetrized[0][1] else 0
@@ -878,10 +770,6 @@ class _BicharacterConstructor(_PointedConstructor):
             self._reject("nonsingular stratum acquired a singular monodromy form")
         return {
             "group_order": 4,
-            "group_product_checks": group_product_checks,
-            "associativity_checks": associativity_checks,
-            "left_bicharacter_checks": left_checks,
-            "right_bicharacter_checks": right_checks,
             "symmetrized_matrix": symmetrized,
             "symmetrized_rank_over_f2": rank,
             "n_coordinate_count": len(spec["N"]),

@@ -623,7 +623,7 @@ class CategoryInputTest(unittest.TestCase):
                 self.assertEqual(structure["checks"], [scalar_spec.check_finite_abelian_fusion_labels(
                     case["files"]["SPEC.json"], context["subject"], structure["data"])])
             construction = context["recorded_construction"]
-            self.assertEqual(construction["availability"], "retained_v3")
+            self.assertEqual(construction["availability"], "retained")
             self.assertEqual(finite_symmetry.read_retained_artifact(
                 case["root"], exported["retained_result_reference"]),
                 case["files"][finite_symmetry.RESULT_FILE])
@@ -882,6 +882,9 @@ class CategoryInputTest(unittest.TestCase):
             self.assertEqual({row["role"]: row["reference"] for row in index["resources"]}, refs)
             self.assertEqual({row["resource"] for row in index["resources"]},
                              {name for name, _kind, _raw in resources})
+            self.assertTrue({"retained-solver_request.json", "retained-proposal_bundle.json", "retained-origin.json"}.isdisjoint(
+                row["resource"] for row in index["resources"]))
+            self.assertEqual(exported["source_mode"], "source_blind_discovery")
             worker = Worker(self.parent / "construction-reader", "lattice-proposal", task)
             for name, _kind, expected in resources:
                 chunks, offset = [], 0
@@ -894,6 +897,33 @@ class CategoryInputTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             Worker(self.parent / "denied-numerical-reader", "numerical-study", numerical_task=task)
         self.assertEqual({path.name: path.read_bytes() for path in case["root"].iterdir()}, case["files"])
+
+    def test_original_v3_task_keeps_its_view_and_resources(self):
+        from autotqft.dshworker import Worker
+        from autotqft.evidence.finite_symmetry_test import _v3_archive
+        from autotqft.realization import lattice_task
+        old = self.parent / "v3-category"
+        _v3_archive("z2_z4-candidate.json", self.parent / "source", self.cases["z2_z4"]["root"], old)
+        view = category_input.export_category_input(old)
+        self.assertNotIn("source_mode", view)
+        self.assertEqual(view["construction_context"]["recorded_construction"]["availability"], "retained_v3")
+        brief = self.parent / "v3-brief.md"
+        brief.write_text("Read the original complete category and original construction resources.\n")
+        task = self.parent / "v3-task"
+        lattice_task.prepare_lattice_task(task, category_root=old, brief=brief)
+        original = {p.relative_to(self.parent): p.read_bytes() for root in (old, task) for p in root.iterdir()}
+        with patch("subprocess.Popen", side_effect=AssertionError("historical read spawned")), \
+                patch.object(finite_symmetry, "_resolve", side_effect=AssertionError("historical read reconstructed")):
+            current = category_input.export_category_input(old)
+            _, files, _ = lattice_task.read_task(task)
+            self.assertEqual(category_input.check_category_input(json.loads(files["category.json"]), current), [])
+            worker = Worker(self.parent / "v3-worker", "lattice-proposal", task)
+            for role in ("solver_request", "proposal_bundle", "origin"):
+                name = "retained-" + role + ".json"
+                page = worker.dispatch("lattice-proposal.read", {"resource": "inputs/" + name, "characters": 200000})
+                self.assertIsNone(page["next_offset"])
+                self.assertEqual(page["text"].encode(), files[name])
+        self.assertEqual(original, {p.relative_to(self.parent): p.read_bytes() for root in (old, task) for p in root.iterdir()})
 
     def test_automatic_resources_fail_before_freezing_on_missing_bytes_or_collision(self):
         brief = self.parent / "missing-resource-brief.md"

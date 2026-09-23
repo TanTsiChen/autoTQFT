@@ -164,11 +164,11 @@ def _identity(spec_raw):
 
 
 def _operations(events, *, interrupt=False):
-    def verify(_batch, _proposal_id, reference, _environment):
+    def verify(_source, resolved, _environment):
         events.append("verify")
         if interrupt:
             raise RuntimeError("synthetic verifier interruption")
-        return _proof(reference)
+        return _proof(resolved["proposal_reference"])
 
     def identity_compute(spec_raw, _environment):
         events.append("identity-compute")
@@ -213,6 +213,39 @@ def _run(candidate_file, source, output, operations):
 def _reopen(output, operations):
     with _patched_operations(operations):
         return RESULT.reopen(output)
+
+
+def _v3_archive(source_file, source_root, current_root, output):
+    """Test-only original generic serialization, using its still-owned writer.
+
+    Reuse the actual proof/identity; production never dual-writes this shape.
+    """
+    source = RESULT._load_source(source_file, source_root)
+    members = COMPLETION.complete_candidate(source["candidate_raw"], parameter_raw=source["parameter_raw"])
+    subject, spec_raw = members["complete_presentation"]
+    inputs = [members[key] for key in ("source_candidate", "source_parameter", "stratum", "ruleset")]
+    request = COMPLETION.CONTRACT.build_request(
+        "braided-fusion-category-validity@v1", subject["artifact_schema"], [r for r, _ in inputs],
+        members["source_parameter"][0], source["family"]["route"], "no-equivalence-claim@v1", "synthetic_regression")
+    batch = COMPLETION.CONTRACT.materialize_batch(request,
+        [{"origin_id": source["candidate"]["candidate_record_id"] + "/original", "spec": CI.loads_canonical_document(spec_raw)}],
+        "COMPLETED", 1, "original single construction", lane="symmetry_coordinates", route=source["family"]["route"],
+        source_mode="synthetic_regression", presentation_profile=subject["artifact_schema"],
+        input_artifacts=[r for r, _ in inputs], retained_input_bytes=inputs,
+        producer_artifacts=[members["construction"][0]], retained_producer_bytes=[members["construction"]])
+    resolved = RESULT._closed_proposal(source, request, batch.bundle, spec_raw, batch.artifact_bytes)
+    proof = RESULT._proved_proof(subject, (current_root / RESULT._RECEIPT_FILE).read_bytes(),
+                                (current_root / RESULT._VERIFIER_KERNEL_FILE).read_bytes())
+    identity_raw = (current_root / RESULT._IDENTITY_KERNEL_FILE).read_bytes()
+    identity = CI.loads_canonical_document(identity_raw)
+    document = RESULT._document(source, resolved, proof, identity, identity_raw, schema=RESULT._V3_SCHEMA)
+    output.mkdir()
+    for role, ref in document["body"]["artifacts"].items():
+        raw = batch.artifact_bytes(ref["artifact_id"]) if ref["artifact_id"] in batch.artifact_ids else (current_root / RESULT._ARTIFACT_FILES[role]).read_bytes()
+        RESULT._write(output / RESULT._ARTIFACT_FILES[role], raw, role)
+    for artifact_id, filename in RESULT._sidecars(document).items():
+        RESULT._write(output / filename, batch.artifact_bytes(artifact_id), "original v3 sidecar")
+    RESULT._write_document(output / RESULT.RESULT_FILE, document, "original v3 result")
 
 
 def main():
@@ -284,6 +317,20 @@ def main():
             guided_output / RESULT._SPEC_FILE).read_bytes()
         assert all(control[field] is False for field in RESULT._FALSE_AUTHORITIES)
 
+        original_root = parent / "original-v3"
+        _v3_archive(control_file, source, control_output, original_root)
+        original_files = {p.name: p.read_bytes() for p in original_root.iterdir()}
+        with _patched_operations(operations), patch.object(RESULT, "_resolve", side_effect=AssertionError("old result reconstructed")), \
+                patch.object(RESULT, "_read_regular", wraps=RESULT._read_regular) as reads:
+            original = RESULT.inspect_retained_result(original_root)
+            assert original["result"]["schema"] == RESULT._V3_SCHEMA
+            assert original["construction_artifacts"]["availability"] == "retained_v3"
+            assert original["source_mode"] == "synthetic_regression"
+            assert original["complete_spec_raw"] == (control_output / RESULT._SPEC_FILE).read_bytes()
+        paths = [Path(call.args[0]) for call in reads.call_args_list]
+        assert len(paths) == len(set(paths)) == len(original_files)
+        assert original_files == {p.name: p.read_bytes() for p in original_root.iterdir()}
+
         # A known construction or external check is not source-blind discovery.
         # All modes share exact verification, retention and original-result reads.
         for mode in sorted(COMPLETION.CONTRACT.SOURCE_MODES):
@@ -292,22 +339,11 @@ def main():
                 summary = RESULT.run_real(control_file, source_root=source,
                                           output_directory=mode_output, source_mode=mode)
                 inspected = RESULT.inspect_retained_result(mode_output)
-                origin = CI.loads_canonical_document(RESULT.read_retained_artifact(
-                    mode_output, inspected["construction_artifacts"]["references"]["origin"]))
-                assert origin["body"]["source_mode"] == mode
+                assert inspected["source_mode"] == inspected["result"]["body"]["source_mode"] == mode
+                assert set(inspected["construction_artifacts"]["references"]) == {"stratum", "ruleset", "construction"}
+                assert not (mode_output / RESULT._REQUEST_FILE).exists()
+                assert not (mode_output / RESULT._BUNDLE_FILE).exists()
                 assert RESULT.reopen(mode_output) == summary
-            batch = COMPLETION.complete_candidate(
-                (source / control_file).read_bytes(), root=source, source_mode=mode)
-            assert batch.request["body"]["source_mode"] == mode
-            assert batch.bundle["body"]["source_mode"] == mode
-            assert batch.bundle["body"]["proposals"][0]["source_mode"] == mode
-            source_value = RESULT._load_source(control_file, source)
-            raw = batch.proposal(batch.proposal_ids[0])[1]
-            wrong_bundle = batch.bundle
-            wrong_bundle["body"]["source_mode"] = "unknown"
-            _rejects(lambda: RESULT._closed_proposal(
-                source_value, batch.request, wrong_bundle, raw, batch.artifact_bytes),
-                "a changed source-mode join")
         with patch.object(POINTED, "construct", side_effect=AssertionError("invalid mode entered algebra")):
             _rejects(lambda: RESULT.run_real(control_file, source_root=source,
                      output_directory=parent / "wrong-mode", source_mode="unknown"),
@@ -318,21 +354,7 @@ def main():
         original_candidate_loader = COMPLETION.CANDIDATE.load_parameter_candidate
         original_completion = COMPLETION.complete_candidate(
             (source / control_file).read_bytes(), root=os.fspath(source))
-        # Already frozen batch access is data access, not another schema/hash
-        # boundary. Returned dictionaries remain detached from later reads.
-        expected_request, expected_bundle = original_completion.request, original_completion.bundle
-        with patch.object(COMPLETION.CONTRACT, "loads_exact_document",
-                          side_effect=AssertionError("checked batch was revalidated")):
-            for _ in range(3):
-                request, bundle = original_completion.request, original_completion.bundle
-                assert request == expected_request and bundle == expected_bundle
-                request["body"].clear()
-                bundle["body"].clear()
-                for proposal_id in original_completion.proposal_ids:
-                    reference, raw = original_completion.proposal(proposal_id)
-                    assert raw == original_completion.artifact_bytes(proposal_id)
-                    reference.clear()
-                    assert original_completion.artifact_reference(proposal_id)["artifact_id"] == proposal_id
+        assert set(original_completion) == {"source_candidate", "source_parameter", "stratum", "ruleset", "construction", "complete_presentation"}
 
         def swap_parameter_after_load(document, **input_source):
             frozen = original_candidate_loader(document, **input_source)
@@ -346,10 +368,7 @@ def main():
                 (source / control_file).read_bytes(), root=os.fspath(source))
             # A post-freeze file replacement must not change the exact input
             # or full output. It need not invalidate the already frozen bytes.
-            assert frozen_completion.bundle == original_completion.bundle
-            assert frozen_completion.artifact_ids == original_completion.artifact_ids
-            assert all(frozen_completion.artifact_bytes(key) == original_completion.artifact_bytes(key)
-                       for key in original_completion.artifact_ids)
+            assert frozen_completion == original_completion
         finally:
             COMPLETION.CANDIDATE.load_parameter_candidate = original_candidate_loader
             parameter_path.write_bytes(parameter_raw)
@@ -357,7 +376,7 @@ def main():
         with patch.object(CANDIDATE, "resolve_file", side_effect=AssertionError("frozen completion reread input")):
             from_bytes = COMPLETION.complete_candidate(
                 (source / control_file).read_bytes(), parameter_raw=parameter_raw)
-        assert from_bytes.bundle == original_completion.bundle
+        assert from_bytes == original_completion
         for arguments in ({}, {"root": source, "parameter_raw": parameter_raw},
                           {"parameter_raw": parameter_raw + b"\n"}):
             try:
@@ -378,8 +397,8 @@ def main():
         assert retained["result"]["schema"] == RESULT.SCHEMA
         assert retained["result_reference"]["artifact_schema"] == RESULT.SCHEMA
         construction = retained["construction_artifacts"]
-        assert construction["availability"] == "retained_v3"
-        assert set(construction["references"]) == {"stratum", "ruleset", "origin", "construction"}
+        assert construction["availability"] == "retained"
+        assert set(construction["references"]) == {"stratum", "ruleset", "construction"}
         references = list(retained["result"]["body"]["artifacts"].values()) + list(
             construction["references"].values()) + [retained["result_reference"]]
         ordered = references[::-1] + references[:1]
@@ -434,12 +453,12 @@ def main():
                     RESULT.read_retained_artifact(control_output, reference)
             finally:
                 parameter_path.write_bytes(parameter_raw)
-            # v3 never falls back to historical reconstruction on damaged storage.
+            # Damaged storage never falls back to historical reconstruction.
             sidecar = next(control_output.glob("*.bin"))
             saved = sidecar.read_bytes()
             sidecar.unlink()
             _rejects(lambda: _reopen(control_output, operations),
-                     "a missing v3 artifact")
+                     "a missing recorded artifact")
             sidecar.write_bytes(saved)
 
         for name in sorted(path.name for path in control_output.iterdir()):
@@ -523,7 +542,7 @@ def main():
                 _operations([], interrupt=True)),
             "an interrupted verifier")
         assert not interrupted_output.exists()
-        assert not tuple(parent.glob(".autotqft-finite-symmetry-v3-*"))
+        assert not tuple(parent.glob(".autotqft-finite-symmetry-*"))
 
         def reject_identity(*_args):
             raise ValueError("synthetic invalid identity kernel")
@@ -534,7 +553,7 @@ def main():
                 "replace": published}), "invalid identity before publication")
             assert published.call_count == 0
         assert not interrupted_output.exists()
-        assert not tuple(parent.glob(".autotqft-finite-symmetry-v3-*"))
+        assert not tuple(parent.glob(".autotqft-finite-symmetry-*"))
 
         def interrupted_publish(*_args):
             raise OSError("synthetic publication interruption")
@@ -543,7 +562,7 @@ def main():
                             {**operations, "replace": interrupted_publish}),
                  "interruption after complete staging")
         assert not interrupted_output.exists()
-        assert not tuple(parent.glob(".autotqft-finite-symmetry-v3-*"))
+        assert not tuple(parent.glob(".autotqft-finite-symmetry-*"))
 
         wrong_file, _wrong_candidate = _write_source(
             source, "wrong-lane", pointed, POINTED,

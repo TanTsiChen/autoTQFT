@@ -10,13 +10,20 @@ not a newly registered scientific contract or an admission record.
 ## Supported input and public boundary
 
 `autotqft.realization.category_input.export_category_input(retained_root)` uses
-the existing reader for the selected archive: finite-symmetry v3 results use
+the existing reader for the selected archive: finite-symmetry results use
 `autotqft.evidence.finite_symmetry.inspect_retained_result`; complete primary
 verification roots containing `RECEIPT.json` use
 `autotqft.verification.closed_object.reopen_closed_execution`. The latter must
 prove the whole exact scalar/matrix N/F or N/F/R presentation. A negative,
 partial or unresolved verification cannot supply a category input. No category
 name, proposal method or selected-record allowlist determines acceptance.
+
+The local single-construction candidate writes v4 and reads original v3 in the
+same evidence owner. The [retention decision](single-construction-retention-review.md)
+approves its direction; implementation acceptance by full-chain is still
+separate. New v4 results bind construction directly and record `source_mode`,
+without a generic solver request, proposal bundle or materialization origin.
+Old v3 results and prepared tasks keep their original bytes and view shape.
 
 The call checks recorded complete-presentation and proof joins, and the scoped
 identity where the original archive contains one. It
@@ -59,6 +66,7 @@ The exported JSON contains:
 | `retained_result` | The original result document or primary receipt, not a newly fabricated terminal. Identity and construction data remain present only where originally recorded. |
 | `source_candidate` | Full original candidate, preserving method labels and origin; `null` for a bare primary proof that does not retain this provenance. |
 | `source_parameter` | Full exact construction parameter; `null` when not recorded, never an inferred family name. |
+| `source_mode` | Present for v4: the recorded provenance mode, not an independent source-blindness proof. It is not inserted into old v3 views; their original request remains readable. |
 | `complete_presentation` | All original N/F or N/F/R data and presentation metadata, including every multiplicity index and exact algebraic-root choice. |
 | `presentation_summary` | Complete N/F versus N/F/R type, rank, ordered labels, unit and stored coordinate counts. Counts include stored coordinates, not omitted strict-unit entries. |
 | `presentation_conventions` | Meanings of the stored coordinates and their normalization; construction coordinates do not impose microscopic symmetry. |
@@ -75,8 +83,9 @@ indexed, reference-based view when an actual consumer demonstrates that need.
 
 ## Construction information through existing owners
 
-`finite_symmetry.inspect_retained_result` now includes `construction_artifacts`:
-v3 references to the recorded stratum, ruleset, proposal origin and construction,
+`finite_symmetry.inspect_retained_result` includes `construction_artifacts`:
+references to the recorded stratum, ruleset and construction, plus the proposal
+origin for original v3,
 plus the ruleset's implementation-component references as `provenance_only`.
 The latter are not advertised as archived executable files. Unsupported
 historical storage fails explicitly without reconstruction or migration.
@@ -88,7 +97,7 @@ references do not rerun today's family parameter validator; complete proof,
 profile, presented-data and selected-subcategory joins remain required.
 
 `finite_symmetry.read_retained_artifact(retained_root, reference)` reads an
-original v3 member by its existing scientific-artifact reference. It supports
+original recorded member by its existing scientific-artifact reference. It supports
 the terminal record, its named artifacts and recorded proposal sidecars; caller
 references never supply filesystem paths. Membership, exact bytes and schema
 are checked without a constructor or native process. Reopen/inspect still owns
@@ -165,7 +174,7 @@ bosonic/spin, action or microscopic-realization qualification.
 Another optional structure has kind `finite_abelian_group`, role
 `fusion_labels`, and data `cyclic_orders` plus `label_coordinates`.
 
-For v3, recorded `group_decomposition` factors of the form `Z/n` and
+For a retained construction, recorded `group_decomposition` factors of the form `Z/n` and
 `label_coordinates` propose an all-label group map. The exporter does not trust
 the stratum or dispatch on a family name: it calls
 `verification.scalar_spec.check_finite_abelian_fusion_labels` on the complete
@@ -190,8 +199,8 @@ have no structures without asserting that their category has none. TY's
 noninvertible object is not forced into an all-label group, and no
 tensor-auto-equivalence or microscopic action follows.
 
-`prepare_lattice_task` automatically stages the original v3 terminal, its
-named artifacts and the four recorded construction members through that public
+`prepare_lattice_task` automatically stages the original terminal, its
+named artifacts and the recorded construction members through that public
 reader. `read_category_input` returns the checked view and original artifact
 bytes from one evidence-owner read. Task assembly stages those bytes and calls
 the pure `interpret_category_input` on that same view. Independent later reads
@@ -205,6 +214,12 @@ nested references, including implementation provenance, remain explicitly
 outside this readable-resource index. There is no recursive filesystem or
 current-source fallback. Missing advertised bytes or resource-name collisions
 fail before the task is written.
+
+New v4 tasks have no `retained-solver_request.json`,
+`retained-proposal_bundle.json` or `retained-origin.json`. The retained
+construction, complete proof and optional identity remain available, including
+for matrix data with unknown identity. Original v3 tasks keep those resources;
+the reader does not regenerate or migrate them.
 
 Historical v2 does not receive a fabricated construction-resource index.
 Older prepared tasks still reopen through `check_category_input`: complete

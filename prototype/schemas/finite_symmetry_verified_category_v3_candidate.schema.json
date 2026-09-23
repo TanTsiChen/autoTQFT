@@ -10,7 +10,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "finite-symmetry-verified-category@v3-candidate"
+      "enum": ["finite-symmetry-verified-category@v3-candidate", "finite-symmetry-verified-category@v4-candidate"]
     },
     "result_id": {
       "type": "string",
@@ -46,6 +46,9 @@
         "authorities"
       ],
       "properties": {
+        "source_mode": {
+          "enum": ["source_blind_discovery", "source_blind_production", "external_validation_no_ingest", "synthetic_regression"]
+        },
         "authority": {
           "enum": ["one_finite_symmetry_parameter_completed_verified_and_identified_no_method_or_lifecycle_authority",
                    "one_finite_symmetry_parameter_completed_verified_no_identity_or_method_or_lifecycle_authority"]
@@ -110,8 +113,6 @@
           "required": [
             "source_candidate",
             "source_parameter",
-            "solver_request",
-            "proposal_bundle",
             "complete_presentation",
             "verification_receipt",
             "verification_kernel"
@@ -121,6 +122,9 @@
               "$ref": "#/$defs/reference"
             },
             "source_parameter": {
+              "$ref": "#/$defs/reference"
+            },
+            "construction": {
               "$ref": "#/$defs/reference"
             },
             "solver_request": {
@@ -208,6 +212,23 @@
       }
     }
   },
+  "allOf": [{
+    "if": {"properties": {"schema": {"const": "finite-symmetry-verified-category@v3-candidate"}}},
+    "then": {"properties": {"body": {
+      "not": {"required": ["source_mode"]},
+      "properties": {"artifacts": {
+        "required": ["solver_request", "proposal_bundle"],
+        "not": {"required": ["construction"]}
+      }}
+    }}},
+    "else": {"properties": {"body": {
+      "required": ["source_mode"],
+      "properties": {"artifacts": {
+        "required": ["construction"],
+        "not": {"anyOf": [{"required": ["solver_request"]}, {"required": ["proposal_bundle"]}]}
+      }}
+    }}}
+  }],
   "$defs": {
     "digest": {
       "type": "string",

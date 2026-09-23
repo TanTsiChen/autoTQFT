@@ -176,7 +176,7 @@ implementations directly on complete data, including genuine multiplicity.
 The small `realization.category_input` consumer calls the public evidence
 reader and inspector. It preserves complete data, construction parameters,
 origin and claim scope without changing the theory owners or the physical
-model language. `evidence.finite_symmetry` also owns the bounded v3 construction
+model language. `evidence.finite_symmetry` also owns the bounded construction
 catalogue and original-byte member reader. Ordered attachment batches share
 one fresh terminal/directory check; each member retains its exact byte/schema
 check, without a cache or repeated terminal encoding for unrelated members.
@@ -295,7 +295,7 @@ N/F/R remain distinct; the original receipt is not converted to a scalar
 identity terminal. A bare proof carries no invented construction provenance.
 `category_handoff` connects actual category-program validations to a prepared
 lattice task through public readers and existing writers, preserving all
-recorded outcomes. The existing v3 finite-symmetry result now retains complete
+recorded outcomes. The finite-symmetry result retains complete
 NF/NFR construction and full proof even without an identity. The special
 presented-data proof-only handoff is retired; actual worker, method feedback
 and lattice input use the same complete result join. A standalone primary
@@ -796,8 +796,15 @@ and preserves a separately requested original proof. Missing or corrupt retained
 that no category exists. Unexpected programming/resource failures propagate.
 
 `evidence.finite_symmetry.run_real` and `reopen` call their stage owners directly.
-Current v3 reads use the saved proposal, request/bundle, spec, stratum/ruleset,
-construction and origin bytes; they do not rerun a constructor or lock a result
+New single-construction results use the local v4 candidate: original
+candidate/parameter, stratum/ruleset, construction, complete spec/proof and
+optional identity, with source mode recorded directly. Completion passes six
+original reference/byte pairs, not a generic single-member batch. The
+[receiving decision](design/single-construction-retention-review.md) separates
+direction approval from implementation acceptance. Generic multi-output and
+finite-coverage accounting keep their existing owner. Original v3 reads retain
+the saved request/bundle/origin joins through one read-only branch sharing the
+construction/proof checks. Neither format reruns a constructor or locks a result
 to today's source. Historical v2 construction replay is retired from current
 main and remains recoverable from its producing Git revision; its completed
 bytes are not migrated, reminted or deleted.

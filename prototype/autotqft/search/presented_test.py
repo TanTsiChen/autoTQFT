@@ -82,7 +82,6 @@ class PresentedScalarTest(unittest.TestCase):
         family = COMPLETION.FAMILIES[PRESENTED.PARAMETER_SCHEMA]
         self.assertIs(family["constructor"], PRESENTED)
         self.assertEqual(family["route"], PRESENTED.CONSTRUCTOR_ROUTE)
-        self.assertTrue(family["origin_suffix"](parameter).startswith("method-"))
         # A changed byte inside a bound parameter is refused, not silently reread.
         altered = CI.loads_canonical_document(CI.canonical_bytes(parameter))
         altered["body"]["input_parameters"]["n"] = 3
@@ -152,13 +151,13 @@ class PresentedMatrixTest(unittest.TestCase):
                 self.assertEqual(envelope["body"]["requested_claim"]["presentation_profile"], spec["indexing"])
                 self.assertEqual(envelope["body"]["requested_claim"]["blocking_profile"],
                                  "braided_fusion_category" if constructor.braided else "fusion_category")
-                batch = COMPLETION.complete_candidate(CI.canonical_bytes(envelope), root=tmp)
-                subject, raw = batch.proposal(batch.proposal_ids[0])
+                members = COMPLETION.complete_candidate(CI.canonical_bytes(envelope), root=tmp)
+                subject, raw = members["complete_presentation"]
                 self.assertEqual(raw, CI.canonical_bytes(spec))
                 self.assertEqual(subject["artifact_schema"], constructor.PRESENTATION_PROFILE)
-                self.assertEqual(batch.request["body"]["target_profile"],
-                                 "braided-fusion-category-validity@v1" if constructor.braided else "fusion-category-validity@v1")
-                self.assertEqual(batch.bundle["body"]["proposals"][0]["verification_state"], "NOT_YET_VERIFIED")
+                construction = CI.loads_canonical_document(members["construction"][1])["body"]
+                self.assertEqual(construction["spec"], spec)
+                self.assertEqual(construction["scientific_verdict"], "NONE")
                 # Caller mutation cannot change a later candidate's claim scope.
                 envelope["body"]["requested_claim"]["blocking_claims"].append("family_coverage")
                 envelope["candidate_record_id"] = CANDIDATE._candidate_id(envelope["body"])

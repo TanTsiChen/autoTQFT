@@ -9,8 +9,8 @@ import unittest
 from unittest.mock import patch
 
 from autotqft.realization.tqft_interpretation import (
-    FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE,
-    derive_pointed_v4, derive_self_dual,
+    FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE, POINTED_PROFILE,
+    derive_pointed, derive_self_dual,
     pointed_v4_genus_dimension)
 from autotqft.search import pointed_quadratic
 from autotqft.search.pointed_quadratic import BICHARACTER as pointed_bicharacter
@@ -31,6 +31,174 @@ def phase(exponent):
 
 def interpreted_phase(exponent):
     return (1 if exponent % 4 == 0 else -1) if exponent % 2 == 0 else phase(exponent)
+
+
+def cyclic_four_presentation():
+    """Pointed C4 with q(a)=exp(pi*i*a*a/4), not a production constructor."""
+    def eighth(k):
+        return (phase(k//2) if k % 2 == 0 else
+                {'coeffs': [1, 0, 0, 0, 1], 'root_order': 'real_imag_lex_exact@v1',
+                 'root_index': {5: 1, 3: 2, 7: 3, 1: 4}[k % 8]})
+    return {'schema': 'spec@v3', 'indexing': 'scalar@v1', 'ring': 'test', 'cat': 'not_dispatch',
+            'labels': list(map(str, range(4))), 'unit': '0', 'multiplicity_free': True,
+            'unrecognised': [],
+            'N': [[str(a), str(b), str((a+b) % 4), 1] for a in range(4) for b in range(4)],
+            'F': {'|'.join(map(str, (a, b, c, (a+b+c) % 4, (a+b) % 4, (b+c) % 4))):
+                  phase(2*a*((b+c)//4)) for a in range(1, 4) for b in range(1, 4) for c in range(1, 4)},
+            'R': {'|'.join(map(str, (a, b, (a+b) % 4))): eighth(a*b)
+                  for a in range(1, 4) for b in range(1, 4)}}
+
+
+class PointedInterpretationTest(unittest.TestCase):
+    def interpret(self, spec, **kwargs):
+        return derive_pointed(spec, profile=POINTED_PROFILE, **kwargs)
+
+    def test_nonselfdual_complex_relations_and_direct_verlinde(self):
+        from itertools import product
+        import sympy as sp
+        from autotqft.backends import exact_algebraic as exact
+        cases = (cyclic_four_presentation(), pointed_quadratic.Z3_Z3.construct(
+            pointed_quadratic.Z3_Z3.build_parameter([0, 0], 1))['body']['spec'])
+        for spec in cases:
+            before = deepcopy(spec)
+            result = self.interpret(spec)
+            self.assertEqual(result['status'], 'interpreted', result)
+            data = result['derived_data']
+            labels, unit = spec['labels'], spec['unit']
+            n = len(labels)
+            field = sp.QQ.algebraic_field(sp.exp(2*sp.pi*sp.I/24))
+            decode = lambda v: field.from_sympy(exact.decode(v))
+            s = [[decode(v) for v in row] for row in data['normalized_S']]
+            theta = list(map(decode, data['twists']))
+            fusion = {(a, b): c for a, b, c, _ in spec['N']}
+            # Literal quartic Verlinde contraction independently qualifies the
+            # production character/orthogonality reduction; scalar decoding is shared.
+            for i, j, k in product(range(n), repeat=3):
+                conjugate_row = s[labels.index(data['duals'][k])]
+                recovered = sum((s[i][l]*s[j][l]*conjugate_row[l]/s[labels.index(unit)][l]
+                                 for l in range(n)), field.zero)
+                self.assertEqual(recovered, field.one*int(fusion[labels[i], labels[j]] == labels[k]))
+            for i, dual in enumerate(data['duals']):
+                self.assertEqual(theta[labels.index(dual)], theta[i])
+            self.assertNotEqual(data['duals'], labels)
+            self.assertTrue(result['checks']['S_squared_is_charge_conjugation'])
+            self.assertEqual(result['checks']['Verlinde_coefficients'], n**3)
+            self.assertFalse(result['checks']['coherence_reverified'])
+            self.assertEqual(data['chiral_central_charge_mod_8'], 1 if n == 4 else 0)
+            self.assertEqual([r['dimension'] for r in data['closed_surface_ground_space']['examples']], [1, n, n*n])
+            self.assertIsNone(data['absolute_chiral_central_charge'])
+            self.assertEqual(before, spec)
+
+    def test_c4_exact_values_distinguish_duality_from_conjugation(self):
+        import sympy as sp
+        from autotqft.backends import exact_algebraic as exact
+        result = self.interpret(cyclic_four_presentation())
+        data = result['derived_data']
+        root = {'coeffs': [1, 0, 0, 0, 1], 'root_order': 'real_imag_lex_exact@v1', 'root_index': 4}
+        self.assertEqual(data['duals'], ['0', '3', '2', '1'])
+        self.assertEqual(data['twists'], [{'rat': [1, 1]}, root, {'rat': [-1, 1]}, root])
+        self.assertEqual(data['multiplicative_central_charge'], root)
+        self.assertEqual(data['normalized_S'], [[exact.serialize((-sp.I)**(a*b)/2)
+                                                for b in range(4)] for a in range(4)])
+        self.assertIn('conjugate(R(a,b)R(b,a))', result['physical_scope']['framing_convention'])
+        self.assertEqual(derive_pointed(cyclic_four_presentation())['status'], 'unsupported')
+        self.assertEqual(derive_self_dual(cyclic_four_presentation())['status'], 'inapplicable')
+
+    def test_numerical_convention_preserves_all_vacuum_candidates(self):
+        import numpy as np
+        from autotqft.realization import observables as obs, topological_observables as topo
+        from autotqft.realization.comparison_program import finite_quantity_comparison
+        prediction = self.interpret(cyclic_four_presentation())
+        # Explicit geometric convention control, not a physical realization.
+        s = np.array([[(-1j)**(a*b)/2 for b in range(4)] for a in range(4)], dtype=np.complex128)
+        t = np.diag(np.exp(1j*np.pi*np.array([0, 1, 4, 1])/4)).astype(np.complex128)
+        frame = np.eye(4, dtype=np.complex128)
+        action = t @ s.conj().T
+        for projection in (topo.mapping_class_matrix(frame, action),
+                           topo.mapping_class_overlaps(frame, action.conj().T @ action, action)):
+            result = topo.modular_generator_candidates(projection, word='U*S^-1', tolerance=1e-6)
+            self.assertEqual(len(result['candidates']), 4)
+            self.assertIsNone(result['S'])
+            self.assertIsNone(result['T'])
+            vacuum = result['candidates'][0]
+            np.testing.assert_allclose(obs.matrix_from_record(vacuum['S']), s, atol=1e-14)
+            np.testing.assert_allclose(obs.matrix_from_record(vacuum['relative_twist']), t, atol=1e-14)
+        measured = {'status': 'computed', 'request': {'kind': 'tee'}, 'result': {
+            'status': 'computed', 'states': [{'state_index': 1, 'gamma_estimate_nats': math.log(2)+1e-8,
+                                             'state_error_allowance_nats': None}]}}
+        before = deepcopy(measured)
+        compared = finite_quantity_comparison('tee_gamma', prediction, measured, {})
+        self.assertEqual(compared['status'], 'compared')
+        self.assertIsNone(compared['states'][0]['within_stated_numerical_allowance'])
+        self.assertEqual(measured, before)
+
+    def test_gauge_relabel_and_chiral_conjugation(self):
+        import sympy as sp
+        from autotqft.backends import exact_algebraic as exact
+        original = cyclic_four_presentation()
+        expected = self.interpret(original)['derived_data']
+        transformed = deepcopy(original)
+        def u(a, b):
+            return sp.I if (a, b) == ('1', '2') else sp.Integer(1)
+        for key, raw in original['F'].items():
+            a, b, c, d, ab, bc = key.split('|')
+            transformed['F'][key] = exact.serialize(exact.decode(raw)*u(b, c)*u(a, bc)/(u(a, b)*u(ab, c)))
+        for key, raw in original['R'].items():
+            a, b, ab = key.split('|')
+            transformed['R'][key] = exact.serialize(exact.decode(raw)*u(b, a)/u(a, b))
+        actual = self.interpret(transformed)['derived_data']
+        self.assertNotEqual(expected.pop('R_table'), actual.pop('R_table'))
+        self.assertEqual(expected, actual)
+        names = dict(zip(original['labels'], ['vacuum', 'beta', 'gamma', 'alpha']))
+        transformed['labels'] = [names[a] for a in reversed(original['labels'])]
+        transformed['unit'] = names[original['unit']]
+        transformed['N'] = [[names[a], names[b], names[c], m] for a, b, c, m in original['N']]
+        for kind in ('F', 'R'):
+            transformed[kind] = {'|'.join(names[a] for a in key.split('|')):
+                                 exact.serialize(sp.conjugate(exact.decode(raw)))
+                                 for key, raw in transformed[kind].items()}
+        actual = self.interpret(transformed)['derived_data']
+        self.assertEqual(actual['vacuum_index'], 3)
+        self.assertEqual(actual['duals'], ['beta', 'gamma', 'alpha', 'vacuum'])
+        self.assertEqual(actual['chiral_central_charge_mod_8'], 7)
+        self.assertEqual(actual['twists'][0]['root_index'], 3)
+
+    def test_scoped_nonresults_and_exact_failure(self):
+        from autotqft.backends import exact_algebraic as exact
+        original = cyclic_four_presentation()
+        for kind in ('F', 'R'):
+            changed = deepcopy(original)
+            changed[kind][next(iter(changed[kind]))] = {'rat': [2**50+1, 2**50]}
+            result = self.interpret(changed)
+            self.assertEqual(result['status'], 'inapplicable', result)
+            self.assertIsNone(result['derived_data'])
+        changed = deepcopy(original)
+        for kind in ('F', 'R'):
+            changed[kind] = dict.fromkeys(changed[kind], {'rat': [1, 1]})
+        result = self.interpret(changed)
+        self.assertEqual(result['diagnostics']['transparent_simple_objects'], original['labels'])
+        self.assertIsNone(result['derived_data'])
+        self.assertEqual(self.interpret(ising_presentation())['status'], 'unsupported')
+        with patch.object(exact, 'serialize', side_effect=exact.ProductExactAlgebraicOperationalUnavailable('injected')):
+            result = self.interpret(original)
+        self.assertEqual(result['status'], 'unresolved')
+        self.assertIsNone(result['derived_data'])
+        original['R'].pop(next(iter(original['R'])))
+        with self.assertRaises(ValueError):
+            self.interpret(original)
+
+    def test_observation_failure_and_rank_one(self):
+        events = []
+        spec = cyclic_four_presentation()
+        expected = self.interpret(spec, progress=events.append)
+        self.assertIn('ribbon_and_modular_data', [e['stage'] for e in events])
+        def broken(event):
+            raise OSError('diagnostic unavailable')
+        self.assertEqual(self.interpret(spec, progress=broken), expected)
+        spec.update(labels=['0'], N=[['0', '0', '0', 1]], F={}, R={})
+        trivial = self.interpret(spec)
+        self.assertEqual(trivial['status'], 'interpreted')
+        self.assertEqual(trivial['derived_data']['normalized_S'], [[{'rat': [1, 1]}]])
 
 
 def ising_presentation():
@@ -304,7 +472,7 @@ class SelfDualInterpretationTest(unittest.TestCase):
         events=[]
         result=derive_self_dual(spec,progress=events.append)
         self.assertEqual(result['status'],'interpreted',result)
-        old=derive_pointed_v4(spec)['derived_data']
+        old=derive_pointed(spec)['derived_data']
         data=result['derived_data']
         self.assertEqual(data['twists'],[{'rat':[x,1]} for x in old['twists']])
         self.assertEqual(data['normalized_S'],[[{'rat':x['rational']} for x in row] for row in old['normalized_S']])
@@ -335,7 +503,7 @@ class SelfDualInterpretationTest(unittest.TestCase):
 
     def test_other_valid_cup_conventions_and_degenerate_braiding_keep_nonpredictions(self):
         spec=pointed_quadratic.V4.construct(pointed_quadratic.V4.build_parameter([1,3],0))['body']['spec']
-        self.assertEqual(derive_pointed_v4(spec,profile=FOURTH_ROOT_PROFILE)['status'],'interpreted')
+        self.assertEqual(derive_pointed(spec,profile=FOURTH_ROOT_PROFILE)['status'],'interpreted')
         result=derive_self_dual(spec)
         self.assertEqual(result['status'],'inapplicable')
         self.assertIn('positive-cup',result['reason'])
@@ -364,7 +532,7 @@ class TQFTInterpretationTest(unittest.TestCase):
     def test_all_eight_supported_points_keep_distinct_twist_information(self):
         counts = {0: 0, 4: 0}
         for parameter in pointed_bicharacter.all_parameters():
-            result = derive_pointed_v4(pointed_bicharacter.construct(parameter)["body"]["spec"])
+            result = derive_pointed(pointed_bicharacter.construct(parameter)["body"]["spec"])
             self.assertEqual(result["status"], "interpreted")
             data = result["derived_data"]
             matrix = parameter["body"]["matrix"]
@@ -382,8 +550,8 @@ class TQFTInterpretationTest(unittest.TestCase):
         self.assertEqual(counts, {0: 6, 4: 2})
 
     def test_toric_and_three_fermion_data_are_not_interchangeable(self):
-        toric = derive_pointed_v4(presentation("0010"))["derived_data"]
-        chiral = derive_pointed_v4(presentation("1011"))["derived_data"]
+        toric = derive_pointed(presentation("0010"))["derived_data"]
+        chiral = derive_pointed(presentation("1011"))["derived_data"]
         self.assertEqual(toric["twists"], [1, 1, 1, -1])
         self.assertEqual(chiral["twists"], [1, -1, -1, -1])
         self.assertEqual(len(toric["lagrangian_subgroups_in_this_profile"]), 2)
@@ -406,7 +574,7 @@ class TQFTInterpretationTest(unittest.TestCase):
         for kind in ("F", "R"):
             changed[kind] = {"|".join(names[x] for x in key.split("|")): value
                              for key, value in original[kind].items()}
-        data = derive_pointed_v4(changed)["derived_data"]
+        data = derive_pointed(changed)["derived_data"]
         self.assertEqual(data["vacuum_index"], 1)
         self.assertEqual(data["twists"], [-1, 1, 1, 1])
         self.assertEqual(data["labels"], changed["labels"])
@@ -414,21 +582,21 @@ class TQFTInterpretationTest(unittest.TestCase):
     def test_transparent_and_non_bicharacter_inputs_do_not_get_modular_predictions(self):
         trivial = presentation("0010")
         trivial["R"] = {k: {"rat": [1, 1]} for k in trivial["R"]}
-        result = derive_pointed_v4(trivial)
+        result = derive_pointed(trivial)
         self.assertEqual(result["status"], "inapplicable")
         self.assertEqual(result["diagnostics"]["transparent_simple_objects"], trivial["labels"])
         self.assertIsNone(result["derived_data"])
         broken = presentation("0010")
         key = next(iter(broken["R"]))
         broken["R"][key] = {"rat": [-broken["R"][key]["rat"][0], 1]}
-        result = derive_pointed_v4(broken)
+        result = derive_pointed(broken)
         self.assertEqual(result["status"], "inapplicable")
         self.assertIn("bicharacter", result["reason"])
 
     def test_nontrivial_associator_remains_outside_the_selected_profile(self):
         parameter = pointed_quadratic.V4.build_parameter([1, 3], 1)
         spec = pointed_quadratic.V4.construct(parameter)["body"]["spec"]
-        result = derive_pointed_v4(spec)
+        result = derive_pointed(spec)
         self.assertEqual(result["status"], "unsupported")
         self.assertIsNone(result["derived_data"])
         self.assertIn("F=1", result["reason"])
@@ -438,7 +606,7 @@ class TQFTInterpretationTest(unittest.TestCase):
         coordinates = ((0, 0), (1, 0), (0, 1), (1, 1))
         for parameter in pointed_quadratic.V4.all_parameters():
             spec = pointed_quadratic.V4.construct(parameter)["body"]["spec"]
-            result = derive_pointed_v4(spec, profile=FOURTH_ROOT_PROFILE)
+            result = derive_pointed(spec, profile=FOURTH_ROOT_PROFILE)
             counts[result["status"]] += 1
             p, q = parameter["body"]["p_parameters"], parameter["body"]["q01_parameter"]
             # Evaluate the quadratic form and its polar pairing in the public
@@ -466,7 +634,7 @@ class TQFTInterpretationTest(unittest.TestCase):
     def test_semion_products_and_conjugation_keep_chiral_information(self):
         for p, expected in (([1, 3], 0), ([1, 1], 2), ([3, 3], 6)):
             spec = pointed_quadratic.V4.construct(pointed_quadratic.V4.build_parameter(p, 0))["body"]["spec"]
-            data = derive_pointed_v4(spec, profile=FOURTH_ROOT_PROFILE)["derived_data"]
+            data = derive_pointed(spec, profile=FOURTH_ROOT_PROFILE)["derived_data"]
             self.assertEqual(data["chiral_central_charge_mod_8"], expected)
             self.assertEqual(data["multiplicative_central_charge"], interpreted_phase(expected//2))
             self.assertEqual(data["topological_entanglement_entropy"]["gamma_nats"],
@@ -491,8 +659,8 @@ class TQFTInterpretationTest(unittest.TestCase):
         for key, value in spec["R"].items():
             a, b, _ = key.split("|")
             changed["R"][key] = phase(exponent(value) + cochain[b, a] - cochain[a, b])
-        before = derive_pointed_v4(spec, profile=FOURTH_ROOT_PROFILE)["derived_data"]
-        after = derive_pointed_v4(changed, profile=FOURTH_ROOT_PROFILE)["derived_data"]
+        before = derive_pointed(spec, profile=FOURTH_ROOT_PROFILE)["derived_data"]
+        after = derive_pointed(changed, profile=FOURTH_ROOT_PROFILE)["derived_data"]
         self.assertNotEqual(before.pop("R_table"), after.pop("R_table"))
         self.assertEqual(before, after)
         self.assertTrue(any(v in (phase(1), phase(3)) for v in changed["F"].values()))
@@ -505,7 +673,7 @@ class TQFTInterpretationTest(unittest.TestCase):
                                    "root_order": "real_imag_lex_exact@v1", "root_index": 4})):
             spec = deepcopy(original)
             spec[kind][next(iter(spec[kind]))] = value
-            result = derive_pointed_v4(spec, profile=FOURTH_ROOT_PROFILE)
+            result = derive_pointed(spec, profile=FOURTH_ROOT_PROFILE)
             self.assertEqual(result["status"], "unsupported")
             self.assertIsNone(result["derived_data"])
 
@@ -515,7 +683,7 @@ class TQFTInterpretationTest(unittest.TestCase):
         for invalid in (-1, True, 1.0, "1"):
             with self.assertRaises(ValueError):
                 pointed_v4_genus_dimension(invalid)
-        data = derive_pointed_v4(presentation("0010"))["derived_data"]
+        data = derive_pointed(presentation("0010"))["derived_data"]
         self.assertEqual(data["closed_surface_ground_space"]["finite_lattice_exact_degeneracy"], "not_implied")
 
 

@@ -528,10 +528,13 @@ qualified study representations, sizes and measurements. The theory-co-reviewed
 now supplies conditional predictions for the unchanged negative-indicator
 presentation through existing consumers. Select it explicitly for fresh
 research inputs; preserve the positive-cup default and historical comparisons.
-Weighted metrics, non-self-duals and broader physical profiles remain separate
-needs when an actual input requires them. Their absence neither invalidates
-the category nor blocks construction research. Reuse the existing
-interpretation and research-input boundaries.
+The [general pointed profile](reports/pointed-interpretation-handoff-2026-09-22.md)
+now handles non-self-dual pointed inputs in a separate locally qualified delivery;
+independent receiving remains open. Weighted metrics, nonpointed non-self-duals
+and broader physical profiles remain separate needs when an actual input
+requires them. Their absence neither invalidates the category nor blocks
+construction research. Reuse the existing interpretation and research-input
+boundaries.
 The separately received [fixed S3 fusion-basis normalization](reports/s3-normalized-fusion-receiving-2026-09-16.md)
 makes fresh public output usable by the existing positive-cup interpretation.
 Its receiving is closed; historical S3 research retains its original inputs.
@@ -988,9 +991,10 @@ The subsequent [autonomous measurement follow-up](reports/numerical-finite-follo
 qualifies one real MES/physical-action/local-transition decision sequence on
 retained checkerboard states, including refinement and a justified stop.
 The [non-self-dual interpretation handoff](reports/numerical-non-self-dual-interpretation-handoff-2026-09-21.md)
-now gives the exact original consumer and convention controls for theory
-co-review. Receive a qualified general pointed physical profile before exposing
-its predictions; do not remove the self-duality check in isolation. Numerical
+now has a [separate locally qualified pointed-profile implementation](reports/pointed-interpretation-handoff-2026-09-22.md).
+Numerical/full-chain owners must receive its declared cycle/action convention
+and actual consumers before claiming integration. Do not widen the profile to
+nonpointed or matrix inputs, or replace independent receiving with sender tests. Numerical
 agents own further coverage, local-indistinguishability, geometry and method
 choices. Developers extend a tool for a demonstrated missing capability, without
 turning completion of either model's research into a release condition. A new

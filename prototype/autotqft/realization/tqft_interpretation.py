@@ -14,7 +14,7 @@ from itertools import product
 import math
 
 import sympy as sp
-from sympy import I, expand
+from sympy import I
 from sympy.polys.polyerrors import CoercionFailed
 
 from autotqft.backends import exact_algebraic
@@ -26,7 +26,8 @@ PROFILE = "strict-pointed-v4-positive-ribbon@v1"
 FOURTH_ROOT_PROFILE = "pointed-v4-fourth-root-positive-ribbon@v1"
 SELF_DUAL_PROFILE = "self-dual-scalar-positive-cups@v1"
 UNITARY_SELF_DUAL_PROFILE = "self-dual-scalar-positive-ribbon@v1"
-PROFILES = (PROFILE, FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE)
+POINTED_PROFILE = "pointed-unitary-positive-ribbon@v1"
+PROFILES = (PROFILE, FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE, POINTED_PROFILE)
 SOURCES = {
     "pointed_structure": "https://arxiv.org/abs/2005.05243v1",
     "ribbon_and_modular_data": "https://math.mit.edu/~etingof/egnobookfinal.pdf",
@@ -51,8 +52,8 @@ def _number(value):
         "rational": [value.numerator, value.denominator]}
 
 
-def _multiply(left, right):
-    return [[expand(sum(a*b for a, b in zip(row, column)))
+def _multiply(left, right, zero):
+    return [[sum((a*b for a, b in zip(row, column)), zero)
              for column in zip(*right)] for row in left]
 
 
@@ -76,7 +77,7 @@ def pointed_v4_genus_dimension(genus):
     return 4**genus
 
 
-def derive_pointed_v4(spec, *, profile=PROFILE):
+def derive_pointed(spec, *, profile=PROFILE, progress=None):
     """Check the selected extra structure and derive data in the supplied order.
 
     This mathematical consumer requires coherent complete N/F/R from category
@@ -84,126 +85,193 @@ def derive_pointed_v4(spec, *, profile=PROFILE):
     or hexagons. Unit-modulus F/R provide the orthonormal pointed unitary
     structure. The canonical positive spherical structure has d(a)=1 and
     theta(a)=R(a,a), including nontrivial associators (EGNO 8.4, 8.15, 9.5).
+    The default retains the strict V4 domain and original output encoding;
+    POINTED_PROFILE permits general finite abelian groups and exact phases.
     This consumer does not establish retained category validity.
     Use interpret_retained_category for evidence-bound proposal inputs. Labels
     and source names have no semantics; fusion determines the group operation.
     """
     validate_complete(spec)
+    try:
+        return _derive_pointed(spec, profile, progress)
+    except _UnsupportedScalar as exc:
+        return {'profile': profile, 'status': 'unsupported', 'reason': str(exc), 'derived_data': None}
+    except exact_algebraic.ProductExactAlgebraicOperationalUnavailable as exc:
+        return {'profile': profile, 'status': 'unresolved',
+                'reason': 'Exact scalar conversion did not complete: ' + str(exc), 'derived_data': None}
+
+
+def _derive_pointed(spec, profile, progress):
     labels = spec["labels"]
+    rank = len(labels)
+    general = profile == POINTED_PROFILE
+
+    def observe(stage, **counts):
+        if progress is not None:
+            try:
+                progress({'stage': stage, **counts})
+            except Exception:
+                pass
 
     def unavailable(reason, *, status="unsupported", **diagnostics):
         return {"profile": profile, "status": status, "reason": reason,
                 "diagnostics": diagnostics, "derived_data": None}
 
-    if profile not in (PROFILE, FOURTH_ROOT_PROFILE):
+    if profile not in (PROFILE, FOURTH_ROOT_PROFILE, POINTED_PROFILE):
         return unavailable("No implemented interpreter for the requested profile.")
-    if len(labels) != 4:
+    if not general and rank != 4:
         return unavailable("This interpretation requires four invertible simple objects.")
     unit = spec["unit"]
     fusion = {}
     for a, b, c, multiplicity in spec["N"]:
+        if multiplicity == 0:
+            continue
         if multiplicity != 1 or (a, b) in fusion:
             return unavailable("Fusion is outside the multiplicity-free pointed profile.")
         fusion[a, b] = c
-    if len(fusion) != 16 or any(
+    if len(fusion) != rank**2 or any(
             fusion.get((a, unit)) != a or fusion.get((unit, a)) != a or
-            fusion.get((a, a)) != unit for a in labels):
-        return unavailable("Fusion is not the elementary abelian group of order four.")
+            (not general and fusion.get((a, a)) != unit) for a in labels):
+        return unavailable("Fusion is outside the requested pointed group profile.")
     if any(fusion[fusion[a, b], c] != fusion[a, fusion[b, c]] or
            fusion[a, b] != fusion[b, a] for a, b, c in product(labels, repeat=3)):
         return unavailable("The supplied fusion operation is not the required group.")
+    duals = {}
+    for a in labels:
+        inverses = [b for b in labels if fusion[a, b] == unit]
+        if len(inverses) != 1:
+            return unavailable("Every simple must have a unique fusion inverse.")
+        duals[a] = inverses[0]
     strict = profile == PROFILE
     if strict and any(value != {"rat": [1, 1]} for value in spec["F"].values()):
         return unavailable("The current interpretation requires the supplied strict F=1 gauge.")
-    if not strict and any(_fourth_root(value) is None for value in spec["F"].values()):
+    if not general and not strict and any(_fourth_root(value) is None for value in spec["F"].values()):
         return unavailable("This profile requires exact fourth-root F phases in the supplied gauge.")
-    r = {}
     for a, b in product(labels, repeat=2):
         raw = {"rat": [1, 1]} if unit in (a, b) else spec["R"][f"{a}|{b}|{fusion[a, b]}"]
         if strict and raw not in ({"rat": [1, 1]}, {"rat": [-1, 1]}):
             return unavailable("The current interpretation requires real sign braiding.")
-        r[a, b] = _fourth_root(raw)
-        if r[a, b] is None:
+        if not general and _fourth_root(raw) is None:
             return unavailable("This profile requires exact fourth-root R phases in the supplied gauge.")
+    f_expr, r_expr, phase_orders = _decode_coordinates(spec, observe)
+    total_expr = sp.sqrt(rank)
+    field = _number_field(list(f_expr.values())+list(r_expr.values())+[total_expr], phase_orders, observe)
+    zero, one = field.zero, field.one
+    total = field.from_sympy(total_expr)
+    literals = set(f_expr.values()) | set(r_expr.values()) | {sp.Integer(1)}
+    converted = {v: field.from_sympy(v) for v in literals}
+    conjugates = {converted[v]: field.from_sympy(sp.conjugate(v)) for v in literals}
+    # scientific-ref: Galindo_unitary_braiding_and_ribbon@arxiv_1209_2022v3
+    if any(v*conjugate != one for v, conjugate in conjugates.items()):
+        return unavailable("The supplied F/R coordinates are not unitary in the identity vertex metric.",
+                           status="inapplicable")
+    r = {(a, b): one if unit in (a, b) else converted[r_expr[a, b, fusion[a, b]]]
+         for a, b in product(labels, repeat=2)}
     if strict and any(r[fusion[a, b], c] != r[a, c]*r[b, c] or
            r[a, fusion[b, c]] != r[a, b]*r[a, c]
            for a, b, c in product(labels, repeat=3)):
         return unavailable("Braiding is not a bicharacter in the supplied strict gauge.",
                            status="inapplicable")
 
+    observe('ribbon_and_modular_data', state='started', rank=rank)
     monodromy = {(a, b): r[a, b]*r[b, a] for a, b in product(labels, repeat=2)}
-    if (any(value not in (1, -1) for value in monodromy.values()) or
+    if ((not general and any(value not in (one, -one) for value in monodromy.values())) or
             any(monodromy[fusion[a, b], c] != monodromy[a, c]*monodromy[b, c] or
                 monodromy[a, fusion[b, c]] != monodromy[a, b]*monodromy[a, c]
                 for a, b, c in product(labels, repeat=3))):
-        return unavailable("Monodromy is not the required V4 sign bicharacter.", status="inapplicable")
+        return unavailable("Monodromy is not the required group bicharacter.", status="inapplicable")
     twists = {a: r[a, a] for a in labels}
+    # Linear categorical duality is not the Hilbert-space adjoint.
+    if any(twists[duals[a]] != twists[a] for a in labels):
+        return unavailable("The positive twist is not invariant under categorical duality.", status="inapplicable")
     if any(twists[fusion[a, b]] != r[a, b]*r[b, a]*twists[a]*twists[b]
            for a, b in product(labels, repeat=2)):
         return unavailable("The chosen twist does not satisfy ribbon balancing.",
                            status="inapplicable")
-    transparent = [a for a in labels if all(r[a, b]*r[b, a] == 1 for b in labels)]
+    transparent = [a for a in labels if all(monodromy[a, b] == one for b in labels)]
     if transparent != [unit]:
         return unavailable("Nontrivial transparent objects prevent this modular interpretation.",
                            status="inapplicable", transparent_simple_objects=transparent)
-    s = [[Fraction(int(monodromy[a, b]), 2) for b in labels] for a in labels]
-    identity = [[int(i == j) for j in range(4)] for i in range(4)]
-    s_squared = _multiply(s, s)
-    xi = expand(Fraction(1, 2)*sum(twists.values()))
-    st = [[s[i][j]*twists[b] for j, b in enumerate(labels)] for i in range(4)]
-    if (s_squared != identity or xi not in (1, I, -1, -I) or
-            _multiply(_multiply(st, st), st) != [[xi*x for x in row] for row in s_squared]):
+    # EGNO's positive-monodromy S pairs with inverse twists. With T=theta,
+    # choose its conjugate, explicitly; self-dual V4 S is real and unchanged.
+    # scientific-ref: EGNO_modular_S_twist_projective_data@tensor_categories_2015_sections_8_13_8_17
+    s = [[conjugates[r[a, b]]*conjugates[r[b, a]]/total for b in labels] for a in labels]
+    adjoint_s = [[monodromy[b, a]/total for b in labels] for a in labels]
+    identity = [[one if a == b else zero for b in labels] for a in labels]
+    charge_conjugation = [[one if a == duals[b] else zero for b in labels] for a in labels]
+    xi = sum(twists.values(), zero)/total
+    st = [[s[i][j]*twists[b] for j, b in enumerate(labels)] for i in range(rank)]
+    if (_multiply(s, s, zero) != charge_conjugation or
+            _multiply(s, adjoint_s, zero) != identity or
+            _multiply(_multiply(st, st, zero), st, zero) != [[xi*x for x in row] for row in charge_conjugation]):
         return unavailable("Exact modular consistency checks failed.", status="inapplicable")
+    # B(ab,x)=B(a,x)B(b,x) above plus S unitarity proves every complex
+    # Verlinde coefficient: <S_ab,S_c> = delta(ab,c). This is cubic, not a
+    # separate quartic summation, and omits no coefficient of the fusion tensor.
+    observe('ribbon_and_modular_data', state='returned', Verlinde_coefficients=rank**3)
+    encode = _field_encoder(field, observe, legacy=not general)
+    xi_encoded = encode(xi)
+    charge = (_central_charge(xi_encoded) if general else
+              (1, I, -1, -I).index(field.to_sympy(xi))*2)
 
     return {
         "profile": profile, "status": "interpreted", "reason": None,
         "physical_scope": {
             "spacetime_dimension": "2+1", "type": "bosonic_unitary_modular",
-            "unitary_structure": ("Orthonormal one-dimensional fusion spaces; F=1 and unit-modulus R." if strict else
+            "unitary_structure": ("Identity metric on every one-dimensional fusion space; every supplied F/R coordinate has exact unit modulus." if general else
+                                  "Orthonormal one-dimensional fusion spaces; F=1 and unit-modulus R." if strict else
                                   "Orthonormal one-dimensional fusion spaces; every supplied F/R coefficient is an exact unit-modulus fourth root."),
-            "rigidity_and_ribbon": ("Self-duals; evaluation/coevaluation and positive pivotal dimensions equal one; theta(a)=R(a,a)." if strict else
+            "rigidity_and_ribbon": ("Fusion inverses give duals with associator-compatible rigidity. The canonical positive spherical structure has d(a)=1 and theta(a)=R(a,a); theta(dual(a))=theta(a), not its conjugate. Nontrivial F does not permit setting all duality maps to one." if general else
+                                    "Self-duals; evaluation/coevaluation and positive pivotal dimensions equal one; theta(a)=R(a,a)." if strict else
                                     "Self-duals with associator-compatible rigidity; the canonical positive spherical structure has d(a)=1 and theta(a)=R(a,a). Nontrivial F does not permit setting all duality maps to one."),
-            "framing_convention": "S normalized by D; topological T is diag(theta), without an absolute framing phase.",
+            "framing_convention": ("S(a,b)=conjugate(R(a,b)R(b,a))/D; topological T=diag(theta), without an absolute framing phase. S^2=C and (ST)^3=xi*C; numerical cycle/action orientation must be declared independently of this target." if general else
+                                   "S normalized by D; topological T is diag(theta), without an absolute framing phase."),
         },
         "derived_data": {
             "labels": list(labels), "unit": unit, "vacuum_index": labels.index(unit),
             "fusion_table": [[fusion[a, b] for b in labels] for a in labels],
-            "duals": list(labels), "quantum_dimensions": [1]*4,
-            "total_quantum_dimension": 2,
-            "R_table": [[_number(r[a, b]) for b in labels] for a in labels],
-            "normalized_S": [[_number(x) for x in row] for row in s],
-            "twists": [_number(twists[a]) for a in labels],
-            "topological_T": [[_number(twists[a]) if i == j else 0 for j in range(4)]
+            "duals": [duals[a] for a in labels], "quantum_dimensions": [encode(one)]*rank,
+            "total_quantum_dimension": encode(total),
+            **({"exact_encoding": "spec@v3 rationals and canonically ordered algebraic roots",
+                "charge_conjugation": [[encode(v) for v in row] for row in charge_conjugation]} if general else {}),
+            "R_table": [[encode(r[a, b]) for b in labels] for a in labels],
+            "normalized_S": [[encode(x) for x in row] for row in s],
+            "twists": [encode(twists[a]) for a in labels],
+            "topological_T": [[encode(twists[a] if i == j else zero) for j in range(rank)]
                               for i, a in enumerate(labels)],
-            "multiplicative_central_charge": _number(xi),
-            "chiral_central_charge_mod_8": (1, I, -1, -I).index(xi)*2,
+            "multiplicative_central_charge": xi_encoded,
+            "chiral_central_charge_mod_8": charge,
             "absolute_chiral_central_charge": None,
             "transparent_simple_objects": transparent,
-            "lagrangian_subgroups_in_this_profile": [[unit, a] for a in labels
-                                                       if a != unit and twists[a] == 1],
+            **({"lagrangian_subgroups_in_this_profile": [[unit, a] for a in labels
+                                                        if a != unit and twists[a] == one]} if not general else {}),
             "closed_surface_ground_space": {
-                "genus_formula": "4**g for a nonnegative integer genus g",
-                "examples": [{"genus": g, "dimension": pointed_v4_genus_dimension(g)}
+                "genus_formula": f"{rank}**g for a nonnegative integer genus g",
+                "examples": [{"genus": g, "dimension": rank**g}
                              for g in (0, 1, 2)],
                 "assumptions": "Closed connected oriented vacuum surface, no punctures, boundaries or defects; a realization in the gapped topological regime.",
                 "finite_lattice_exact_degeneracy": "not_implied",
             },
             "topological_entanglement_entropy": {
-                "gamma_nats": {"log_base": "e", "argument": 2},
+                "gamma_nats": {"log_base": "e", "argument": encode(total)},
                 "entropy_convention": "von Neumann; S(A)=alpha*boundary_length-gamma+corrections",
                 "assumptions": "Vacuum-sector ground state and contractible disk; region/complement scales large compared with the correlation length; controlled boundary corrections.",
                 "discrimination": "Total quantum dimension only; equal gamma does not identify equal TQFTs.",
             },
         },
-        "checks": {"fusion_products": 16,
+        "checks": {"fusion_products": rank**2,
                    **({"bicharacter_equations": 128} if strict else {
-                       "monodromy_bicharacter_equations": 128,
+                       "monodromy_bicharacter_equations": 2*rank**3,
                        "unit_modulus_F_coordinates": len(spec["F"]),
                        "unit_modulus_R_coordinates": len(spec["R"]),
                        "nontrivial_associator_in_supplied_gauge": any(
                            value != {"rat": [1, 1]} for value in spec["F"].values()),
                        "coherence": "Required from category verification; not reverified by this consumer."}),
-                   "balancing_equations": 16, "S_unitarity": True,
+                   **({"ribbon_dual_equations": rank, "S_squared_is_charge_conjugation": True,
+                       "Verlinde_coefficients": rank**3,
+                       "Verlinde_method": "group_character_products_and_S_unitarity",
+                       "coherence_reverified": False} if general else {}),
+                   "balancing_equations": rank**2, "S_unitarity": True,
                    "projective_modular_relation": True, "positive_dimensions": True},
         "limitations": [
             "These are conditional theory predictions, not lattice measurements or a realization certificate.",
@@ -211,7 +279,7 @@ def derive_pointed_v4(spec, *, profile=PROFILE):
             "No lattice family, Hamiltonian, numerical geometry or expected state count is prescribed.",
             "Unavailable profile interpretation does not invalidate a verified category or rule out realization.",
         ],
-        "sources": dict(SOURCES),
+        "sources": {**SOURCES, **({"unitary_ribbon": "https://arxiv.org/abs/1209.2022v3"} if general else {})},
     }
 
 
@@ -233,6 +301,85 @@ def _interpretation_roots(coefficients):
                            key=lambda k: (-min(k, order-k), 2*k < order))
         return tuple(sp.exp(2*sp.pi*I*sp.Rational(k, order)) for k in exponents), order, tuple(exponents)
     return tuple(exact_algebraic.canonical_exact_roots(polynomial)), None, None
+
+
+def _decode_coordinates(spec, observe):
+    """Decode each distinct scalar once, retaining its selected embedding."""
+    observe('decode_scalars', state='started', coordinates=len(spec['F'])+len(spec['R']))
+    phase_orders, literals = set(), {}
+
+    def value(raw):
+        token = tuple(raw['rat']) if 'rat' in raw else (tuple(raw['coeffs']), raw['root_index'])
+        if token not in literals:
+            if 'rat' in raw:
+                literals[token] = sp.Rational(*raw['rat'])
+            else:
+                roots, order, _ = _interpretation_roots(tuple(raw['coeffs']))
+                if order is not None:
+                    phase_orders.add(order)
+                literals[token] = roots[raw['root_index']-1]
+        return literals[token]
+
+    return ({tuple(key.split('|')): value(raw) for key, raw in spec['F'].items()},
+            {tuple(key.split('|')): value(raw) for key, raw in spec['R'].items()}, phase_orders)
+
+
+def _number_field(expressions, phase_orders, observe):
+    """One exact field for coordinates, dimensions and conjugates."""
+    expressions = list(dict.fromkeys(expressions))
+    generators = list(dict.fromkeys(v for v in expressions + [sp.conjugate(v) for v in expressions]
+                                    if v.is_Rational is not True))
+    observe('exact_field', state='started', generators=len(generators))
+    # Avoid a primitive-element search over every phase of one cyclotomic field.
+    order = math.lcm(*phase_orders) if phase_orders else 1
+    if order == 4 and all(v in (I, -I) for v in generators):
+        # SymPy's rational Gaussian domain performs the same exact operations
+        # without generic algebraic-number reductions for the old V4 profiles.
+        observe('exact_field', state='returned', degree=2)
+        return sp.QQ_I
+    field = sp.QQ.algebraic_field(sp.exp(2*sp.pi*I/order)) if order > 2 else sp.QQ
+    for completed, generator in enumerate(generators, 1):
+        try:
+            field.from_sympy(generator)
+        except CoercionFailed:
+            field = field.algebraic_field(generator)
+        observe('exact_field', state='progress', completed=completed, total=len(generators))
+    observe('exact_field', state='returned', degree=field.mod.degree() if field.is_AlgebraicField else 1)
+    return field
+
+
+def _field_encoder(field, observe, *, legacy=False):
+    encoded = {}
+
+    def encode(v):
+        if v not in encoded:
+            if legacy:
+                encoded[v] = _number(field.to_sympy(v))
+                return encoded[v]
+            # Preserve reduced field coordinates instead of expanding a large
+            # primitive element into an expensive expression-level minpoly.
+            value = field.to_alg_num(v) if field.is_AlgebraicField else field.to_sympy(v)
+            ordinal = len(encoded) + 1
+            observe('encode_scalar', state='started', scalar=ordinal)
+            try:
+                encoded[v] = exact_algebraic.serialize(value)
+            except Exception:
+                observe('encode_scalar', state='failed', scalar=ordinal)
+                raise
+            observe('encode_scalar', state='returned', scalar=ordinal)
+        return encoded[v]
+
+    return encode
+
+
+def _central_charge(xi_encoded):
+    if xi_encoded in ({'rat': [1, 1]}, {'rat': [-1, 1]}):
+        return 0 if xi_encoded['rat'][0] == 1 else 4
+    _, order, exponents = _interpretation_roots(tuple(xi_encoded['coeffs']))
+    if order is None:
+        raise _UnsupportedScalar('No exact root-of-unity central-charge angle was established.')
+    angle = Fraction(8*exponents[xi_encoded['root_index']-1], order)
+    return angle.numerator if angle.denominator == 1 else {'rat': [angle.numerator, angle.denominator]}
 
 
 def derive_self_dual(spec, *, profile=SELF_DUAL_PROFILE, progress=None):
@@ -281,25 +428,7 @@ def _derive_self_dual(spec, progress, profile):
     if any(n.get((a,unit,b), 0) != int(a == b) or n.get((unit,a,b), 0) != int(a == b)
            for a,b in product(labels, repeat=2)):
         return unavailable('The supplied fusion unit does not have the required action.')
-    observe('decode_scalars', state='started', coordinates=len(spec['F'])+len(spec['R']))
-    phase_orders = set()
-
-    def decode(raw):
-        if 'rat' in raw:
-            return sp.Rational(*raw['rat'])
-        roots, order, _ = _interpretation_roots(tuple(raw['coeffs']))
-        if order is not None:
-            phase_orders.add(order)
-        return roots[raw['root_index']-1]
-
-    literals = {}
-    for raw in list(spec['F'].values())+list(spec['R'].values()):
-        token = tuple(raw['rat']) if 'rat' in raw else (tuple(raw['coeffs']), raw['root_index'])
-        if token not in literals:
-            literals[token] = decode(raw)
-    def value(raw):
-        return literals[tuple(raw['rat']) if 'rat' in raw else (tuple(raw['coeffs']), raw['root_index'])]
-    f_expr = {tuple(key.split('|')): value(raw) for key,raw in spec['F'].items()}
+    f_expr, r_expr, phase_orders = _decode_coordinates(spec, observe)
     d_expr = {unit: sp.Integer(1)}
     indicators = {unit: 1}
     signed = profile == UNITARY_SELF_DUAL_PROFILE
@@ -322,35 +451,19 @@ def _derive_self_dual(spec, progress, profile):
             indicators[a] = 1
         d_expr[a] = indicators[a]/cup
     total_expr = sp.sqrt(sum(v*v for v in d_expr.values()))
-    generators = list(literals.values())+list(d_expr.values())+[total_expr]
-    generators += [sp.conjugate(v) for v in literals.values()]
-    generators = list(dict.fromkeys(v for v in generators if v.is_Rational is not True))
-    observe('exact_field', state='started', generators=len(generators))
-    # All supplied cyclotomic phases lie in this one ordinary number field.
-    # Extend it only when an actual scalar needs an additional real generator;
-    # do not construct a large primitive-element expression from every phase.
-    order = math.lcm(*phase_orders) if phase_orders else 1
-    field = sp.QQ.algebraic_field(sp.exp(2*sp.pi*I/order)) if order > 2 else sp.QQ
-    for completed, generator in enumerate(generators, 1):
-        try:
-            field.from_sympy(generator)
-        except CoercionFailed:
-            field = field.algebraic_field(generator)
-        observe('exact_field', state='progress', completed=completed, total=len(generators))
+    literals = list(f_expr.values())+list(r_expr.values())
+    field = _number_field(literals+list(d_expr.values())+[total_expr], phase_orders, observe)
     zero, one = field.zero, field.one
-    observe('exact_field', state='returned', degree=field.mod.degree() if field.is_AlgebraicField else 1)
     F = {key:field.from_sympy(v) for key,v in f_expr.items()}
-    R = {tuple(key.split('|')):field.from_sympy(value(raw)) for key,raw in spec['R'].items()}
+    R = {key:field.from_sympy(v) for key,v in r_expr.items()}
     d = {a:field.from_sympy(v) for a,v in d_expr.items()}
     total = field.from_sympy(total_expr)
-    conjugates = {field.from_sympy(v):field.from_sympy(sp.conjugate(v)) for v in literals.values()}
+    conjugates = {field.from_sympy(v):field.from_sympy(sp.conjugate(v)) for v in set(literals)}
     conjugates[one] = one
     def f(a,b,c,target,e,g):
         return one if unit in (a,b,c) else F[a,b,c,target,e,g]
     def r(a,b,c):
         return one if unit in (a,b) else R[a,b,c]
-    def multiply(left, right):
-        return [[sum((a*b for a,b in zip(row,col)),zero) for col in zip(*right)] for row in left]
     blocks = nonunit = 0
     observe('unitary_F_blocks', state='started', total=rank**4)
     for completed,(a,b,c,target) in enumerate(product(labels, repeat=4),1):
@@ -362,7 +475,7 @@ def _derive_self_dual(spec, progress, profile):
             matrix = [[f(a,b,c,target,e,g) for g in right] for e in left]
             adjoint = [[conjugates[v] for v in column] for column in zip(*matrix)]
             identity = [[one if i==j else zero for j in range(len(left))] for i in range(len(left))]
-            if multiply(matrix,adjoint) != identity:
+            if _multiply(matrix,adjoint,zero) != identity:
                 return unavailable('The supplied ordered F block is not unitary in the identity vertex metric.', labels=[a,b,c,target])
             blocks += 1
             nonunit += int(unit not in (a,b,c))
@@ -393,9 +506,9 @@ def _derive_self_dual(spec, progress, profile):
     identity = [[one if i==j else zero for j in range(rank)] for i in range(rank)]
     xi = sum((d[a]*d[a]*theta[a] for a in labels),zero)/total
     st = [[s[i][j]*theta[b] for j,b in enumerate(labels)] for i in range(rank)]
-    if (s != list(map(list,zip(*s))) or multiply(s,s) != identity or
+    if (s != list(map(list,zip(*s))) or _multiply(s,s,zero) != identity or
             conjugate_s != s or
-            multiply(multiply(st,st),st) != [[xi*v for v in row] for row in identity]):
+            _multiply(_multiply(st,st,zero),st,zero) != [[xi*v for v in row] for row in identity]):
         return unavailable('Exact self-dual modular consistency checks failed.')
     vacuum = labels.index(unit)
     for i,j,k in product(range(rank),repeat=3):
@@ -403,33 +516,9 @@ def _derive_self_dual(spec, progress, profile):
         if recovered != n.get((labels[i],labels[j],labels[k]),0)*one:
             return unavailable('Verlinde reconstruction differs from the complete fusion tensor.')
     observe('ribbon_and_modular_data', state='returned', Verlinde_coefficients=rank**3)
-    encoded = {}
-    def encode(v):
-        if v in encoded:
-            return encoded[v]
-        # Preserve reduced field coordinates for the shared exact encoder.
-        # Expanding a primitive element can turn a small scalar into an
-        # expensive expression-level Groebner minimal-polynomial computation.
-        value = field.to_alg_num(v) if field.is_AlgebraicField else field.to_sympy(v)
-        ordinal = len(encoded) + 1
-        observe('encode_scalar', state='started', scalar=ordinal)
-        try:
-            result = exact_algebraic.serialize(value)
-        except Exception:
-            observe('encode_scalar', state='failed', scalar=ordinal)
-            raise
-        observe('encode_scalar', state='returned', scalar=ordinal)
-        encoded[v] = result
-        return result
+    encode = _field_encoder(field, observe)
     xi_encoded = encode(xi)
-    if xi in (one,-one):
-        charge = 0 if xi==one else 4
-    else:
-        _, order, exponents = _interpretation_roots(tuple(xi_encoded['coeffs']))
-        if order is None:
-            raise _UnsupportedScalar('No exact root-of-unity central-charge angle was established.')
-        angle = Fraction(8*exponents[xi_encoded['root_index']-1],order)
-        charge = angle.numerator if angle.denominator==1 else {'rat':[angle.numerator,angle.denominator]}
+    charge = _central_charge(xi_encoded)
     genus = []
     for g in range(4):
         count = field.to_sympy(sum(((d[a]/total)**(2-2*g) for a in labels),zero))
@@ -495,7 +584,7 @@ def interpret_category_input(category, *, profile=PROFILE, progress=None):
     elif profile in (SELF_DUAL_PROFILE, UNITARY_SELF_DUAL_PROFILE):
         result = derive_self_dual(category['complete_presentation'], profile=profile, progress=progress)
     else:
-        result = derive_pointed_v4(category["complete_presentation"], profile=profile)
+        result = derive_pointed(category["complete_presentation"], profile=profile, progress=progress)
     return {
         **result,
         "retained_result_reference": category["retained_result_reference"],

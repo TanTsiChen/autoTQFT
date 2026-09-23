@@ -1407,6 +1407,12 @@ a separately checked interpretation and the original category-run feedback.
 For a compatible complete V4 input with nontrivial associator or imaginary
 braiding phases, select `--profile pointed-v4-fourth-root-positive-ribbon@v1`.
 The strict profile and its historical interpretation remain available.
+For general finite abelian pointed input, including non-self-dual objects, use
+`--profile pointed-unitary-positive-ribbon@v1`. This requires complete scalar
+N/F/R and checks unit-modulus coordinates in the supplied identity metric.
+The [profile contract](design/category-proposal-input.md#category-evidence-is-not-yet-a-physical-target)
+declares its paired S/T convention and nonclaims; it does not search for a new
+gauge, select a numerical plan or disclose a target to blind analysis.
 The developmental `--profile self-dual-scalar-positive-cups@v1` selects the
 bounded self-dual scalar interpretation. It requires the supplied positive-cup
 gauge and checked unitary vertex metrics; review its

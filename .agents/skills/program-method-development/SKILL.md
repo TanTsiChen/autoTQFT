@@ -45,8 +45,9 @@ correctness of your method, or release.
    untrusted; they cannot grant category validity or certify a method.
    `describe.execution_grant` is fixed by the launch, not by your method.
    Julia uses the same declared JSON output; `JSON` and the selected installed
-   exact packages are readable.
-   There is no Julia helper kit. This is a native execution choice, not
+   exact packages are readable. `include("SpecIO.jl")` uses the existing exact
+   codec and `Exact.jl` dependency copied with this method version; these supply
+   arithmetic/IO, not a verifier or category authority. This does not grant
    permission for a Python program to spawn a child or access the host checkout.
    Source replacement in `revise_method` can change language only when both
    languages are granted. No program becomes trusted repository source.
@@ -66,6 +67,13 @@ correctness of your method, or release.
    None is a statement about a category. Every admitted input is one
    proposal slot whatever its class, and each version has a bounded number
    of experiments: choose inputs deliberately.
+   For large mathematical inputs, use `input_files` instead of embedding data in
+   source or parameters: map a flat JSON name to an authorized retained
+   result/receipt ID, or the `path` returned for a research-report experiment in
+   this run. The same selected files reach each slot read-only. Read the JSON
+   inside `construct`; a report/algebra input remains untrusted and its premises
+   need checking. Arbitrary host paths are not accepted. `apply_method` supports
+   the same input selection; a report from another run is not thereby authorized.
 4. `autotqft_method_development_validate` with each `candidate_record_id`:
    completion, the qualified exact verifier, identity and retention. It is
    budgeted per run. `verifier_positive_identity_terminal` is retained

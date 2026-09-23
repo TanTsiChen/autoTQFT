@@ -195,7 +195,13 @@ or bypass confinement to write an undeclared file. Mathematical assertions
 in the report need their own evidence. The existing method loop now supports
 the explicit `untrusted-research-report` output profile: one bounded JSON
 object, no category carrier, candidate or qualification. Feedback reads one
-selected report on request; failures remain typed nonresults. This is a
+selected report on request; the same run may explicitly select that report as
+a read-only file for a later method. Complete parent inputs are selected by
+ID through the existing authorized retained-root reader. Algebra coefficients
+and reports remain untrusted even when the parent's full N/F/R is proved;
+the method must check their compatibility with that exact parent and gauge.
+Files are not arbitrary host paths, and new output still crosses ordinary
+verification. Failures remain typed nonresults. This is a
 diagnostic data channel, not a modular/Witt/condensation classifier or a
 general report-based method theorem. Current validation evidence is recorded in
 status and the method-loop report.

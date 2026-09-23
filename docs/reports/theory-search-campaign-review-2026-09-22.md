@@ -476,7 +476,7 @@ exit conditions. Correct that allocation; do not repeat completed audits.
 | Sessions / method versions | Scientific assimilation and remaining obligation |
 | --- | --- |
 | 1--4 / 10 | TL recoupling, double and zesting sources are retained, not automatically installed. Compare useful generalization with current recoupling/double owners; preserve the failed sign-zesting cases when adopting a method. Known outputs do not remove the need to review the construction argument. |
-| 5--7 / 16 | The S05 reflection ansatz now has an exact local-invertibility versus pentagon-failure study below. Restricted-chart and full-coordinate elimination still need paired source review against current completion; do not turn chart inconsistency or resource stops into nonexistence. No broad rerun is scheduled. |
+| 5--7 / 16 | The S05 reflection ansatz has an exact local-invertibility versus pentagon-failure study below. The later source comparison distinguishes S05's transport ansatz/finite backtracking from S07's full-coordinate rank-three control and postfiltered Gröbner solve. Current Presolve/Toric/Solve already own reversible reduction and nonzero/zero-stratum handling. This source review is not a fresh replay or qualification of every elimination/obstruction claim. No broad rerun is scheduled. |
 | 8 / 2 | The rank-ten complete category, added Tannakian argument and symmetric non-Tannakian control are checked. Keep the corrected premise in research guidance; group identification is not supplied. |
 | 9--15 / 14 | Recoupling, twisted-centralizer and orbit-lift programs remain research sources. The branching-generator exclusion is already refuted. Session 15 supplies no new method version; missing terminal evidence is not success. Review useful source-level reductions before live adoption. |
 | 16 / 2 | The selected original rank-22 complete proof is received. The full ring/monodromy check below closes known-family membership using stated theorems, not the identity of all fifteen proposals. Constructor reuse and class-specific identity require their own scope. |
@@ -518,9 +518,36 @@ portable ETA, and a transparent subcategory need not be invalid as a fusion
 category. The original programs are replayed here; their entire theorem and
 physical interpretations are not independently qualified by those replays.
 
-The next source comparisons remain recoupling/zesting and restricted-chart
-versus full-coordinate elimination, with their actual assumptions and failed
-cases, alongside current owners. Fold useful lessons into the existing
+The subsequent paired source review reads S05
+`stabilizer-polynomial-elimination/v0002` and S07
+`intrinsic-laurent-completion/v0004`, with their statements, against
+`Presolve`, `Toric` and `Solve`:
+
+- S05 solves a declared transport-normalized rank-three ansatz by sparse
+  solitary-linear substitution and finite field-root backtracking. It checks
+  reconstructed equations, whole F-block determinants and inverse R relations.
+  The 256-node cap and unsupported reductions return unresolved; the statement
+  explicitly withdraws the earlier larger-ring obstruction from its domain.
+  These are candidate-producing methods, not a complete gauge atlas.
+- S07's v4 source is also a rank-three control, now starting with all admissible
+  F/R coordinates, selected one-dimensional gauge fixes and one braiding-root
+  branch. It uses grevlex elimination, zero-dimensional FGLM/solving and exact
+  postfilters for F-block determinants, nonzero R and original equations.
+  Clearing denominators is not itself saturation: singular components can
+  obstruct the zero-dimensional route, and failure cannot refute a ring.
+  It returns one positive solution, not a census of all categories.
+- Current completion already has exact sparse substitutions and reverse
+  reconstruction, transported nonzero conditions and quotient-unit inference
+  after complete inverse equations. Do not import another solver framework
+  or assume every F entry is nonzero merely because a block is invertible.
+  Retain the method-selection lesson: choose reductions and coefficient fields
+  for the particular problem, and keep witness production separate from
+  exhaustive classification.
+
+This is source-level assimilation, not additional executable qualification or
+a measured superiority claim; the 46 original-replay count is unchanged.
+The next source comparisons are recoupling/zesting and remaining substantive
+case-specific claims. Fold useful lessons into the existing
 high-multiplicity public-input and P1-R units; do not start a second framework,
 make all-session replay a prerequisite, or declare the whole campaign
 assimilated. Understanding, implementation adoption and receiving are three
@@ -2074,3 +2101,71 @@ completed example. Original inputs/results stay readable; the local study
 retains its program, controls, proofs, failure evidence and environment/source
 recovery instructions, not a duplicated whole checkout. All owned compute
 and observers are terminal.
+
+## Public parent and algebra inputs for method research
+
+The former 4-KiB parameter bottleneck is removed without enlarging the
+parameter limit or embedding complete parents in source. `run_method` and
+`apply_method` now select named JSON inputs by existing retained result/receipt
+IDs or current-run report selections. The existing retained-root owner checks
+the complete parent proof once per call. A report stays untrusted and cannot
+grant validity, method certification or access to arbitrary host files.
+Selected references are retained with experiments and candidate provenance.
+
+The existing native `SpecIO.jl` / `Exact.jl` codecs accompany each Julia method
+version and authorized reuse, like the existing Python arithmetic kit. There
+is no new exact codec, mathematical verifier, helper framework, runtime hash
+lock or host-checkout grant. Reports and input consumption share one report
+reader. Each category output still crosses ordinary complete verification.
+
+The scripted public-worker study in `WORK/theory-method-inputs.gwtio9KT`
+consumes the **rank-seven, multiplicity-bearing A2 level-five** parent's
+original positive receipt and 974,668-byte complete presentation. Its proposed
+algebra needs only 955 parameter bytes; those coefficients enter an untrusted
+report. The existing local-module program consumes both named files and
+returns its complete N/F/R plus module/decomposition evidence in one report.
+The existing presented-candidate path then submits its complete category to
+the ordinary verifier. No LLM call or new mathematical program is substituted.
+
+Results:
+
+- Complete output agrees with the previous study: two simples, eight stored F
+  and four R entries including unit coordinates. Construction takes 32.89 s,
+  sampled peak RSS 826,540,032 bytes. Ordinary verification/retention takes
+  17.81 s and proves complete braided validity; identity remains unresolved.
+- A deliberately incorrect algebra fails the separability check and produces
+  no candidate or mathematical nonexistence verdict. The complete positive
+  and adverse public sequence takes 88.28 s, with the existing parent proof
+  reused rather than regenerated. This is not a comparison with a generic
+  nonlinear solve or evidence of an LLM advantage.
+- Actual lattice-task preparation and worker reads preserve all seven result
+  files and the complete presentation. The module report is supplied as an
+  explicitly untrusted reference; category validity does not certify its
+  module functor, physical meaning or novelty. Temporary task copies are cleaned.
+- Thirteen selected method tests pass: nine input/report/advertisement controls
+  in 2.03 s, the native matrix revision/reuse control in 111.69 s, and three
+  reuse/nonresult/confinement controls in 3.27 s. These cover a wrong emitted F,
+  invalid/ungranted input selection, report corruption, unchanged parent data,
+  native codec reuse and ordinary verification after reuse. The full suite and
+  an actual model-driven trial are not rerun.
+
+Two initial integration errors remain in the study record. The first driver
+selected the unrelated level-four parent; algebra separability rejected it.
+The corrected-parent driver then attempted an undeclared extra output file;
+confinement rejected that write after the calculation. The final adaptation
+returns the construction witness within the one declared report, changing
+only IO/progress bindings, not mathematics or permissions. Neither failure is
+hidden or counted as a negative category. The skill's unchanged frontmatter
+was checked directly; its generic validator was unavailable because PyYAML is
+not installed in the selected environment. Runtime behavior was tested above.
+
+The current unit adds 126 executable lines, including 69 control lines, and
+no executable file: 460 files /215,619 lines. Together with the preceding
+181-line storage retirement, the development cycle is a net 55-line reduction,
+not whole P1-R completion. General condensation, repeated-simple algebra
+support, unresolved larger spectral splitting, finite-symmetry gauging and
+orbifold remain separate scoped obligations. The public selected-input gap is
+locally closed; independent receiving and substantive new method studies remain
+open. Receive the new input field, original-proof reads and complete result
+consumer together; no global requalification or version compatibility matrix
+is needed.

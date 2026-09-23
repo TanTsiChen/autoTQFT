@@ -1627,6 +1627,15 @@ remain. Other research consumers keep their separate diagnostic defaults.
 Generated code has copied inputs, installed mathematical libraries and a named
 output, not shared-source, DB, credential, network or child-process authority.
 Source revisions are experimental versions, not trusted installation. The
+`run_method` / `apply_method` input-file map selects complete presentations by
+ID through the existing retained-root reader, or a research report produced in
+the current run. One checked read supplies the selected bytes to all slots of
+that call. Files are read-only inside confinement; reports remain untrusted,
+and no arbitrary host path or larger parameter limit is introduced. Julia
+versions carry the existing `SpecIO.jl` / `Exact.jl` codec sources, reused with
+the method rather than read through a host-checkout permission. These supply
+arithmetic/IO only. Input selections stay in experiment/candidate provenance;
+the complete output still requires ordinary verification. The
 `search.presented` owner binds complete supplied scalar/matrix N/F or N/F/R
 and its method/input provenance without proving it. The generated-method worker
 selects the statement's explicit complete N/F or N/F/R profile; the existing

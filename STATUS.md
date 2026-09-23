@@ -180,8 +180,14 @@ confined backend with byte-identical output in 32.15 s. Complete data and
 parent/algebra provenance pass the retained-result and actual task readers;
 identity remains uncomputed. This is a bounded reusable research program,
 not an installed general condensation operation, an LLM comparison,
-unitarity or novelty evidence. Its public method-input integration and
-independent receiving remain open. Codec commit `a4468afc` removes an unused
+unitarity or novelty evidence. Its [public method-input integration](docs/reports/theory-search-campaign-review-2026-09-22.md#public-parent-and-algebra-inputs-for-method-research)
+is now locally qualified: named read-only parent/report inputs and the existing
+native codec carry the original 974,668-byte parent through the actual method
+loop. Complete output agrees, ordinary verification proves validity, and a
+wrong algebra produces no candidate. Construction takes 32.89 s and verification
+17.81 s; actual lattice task/worker reads pass with the module report explicitly
+untrusted. Thirteen selected method controls pass. Independent receiving remains
+open; this is scripted qualification, not a model discovery trial. Codec commit `a4468afc` removes an unused
 Hecke import that blocked confined reuse; permissions and exact predicates
 are unchanged. These studies do not close whole P1-A/P1-R or the campaign.
 The current matrix/report interfaces need no duplicate implementation. Two
@@ -370,11 +376,12 @@ the [lifecycle review](docs/reports/numerical-lifecycle-audit-2026-09-21.md)
 records corrected transport/retry boundaries. These are not new category,
 solver, physical-phase or theory-receiving claims.
 
-The combined source census is **460 executable files /215,493 lines**:
-174 live-core /72,796, 285 claim-scoped /142,580 and one historical /117.
+The combined source census is **460 executable files /215,619 lines**:
+174 live-core /72,853, 285 claim-scoped /142,649 and one historical /117.
 The approved P1-R ceilings remain **300 files /120,000 lines**; the gap is
-**160 files /95,493 lines**. The current-format reader retirement removes
-181 executable lines net; it does not close the whole-repository gap. The
+**160 files /95,619 lines**. Current-format reader retirement removes 181
+executable lines; the public method-input capability adds 126 including its
+controls, a net 55-line reduction for this cycle. It does not close the gap. The
 preceding research-template correction and controls added ten lines.
 The two contract-reduction units remove two
 executable files and 2,538 executable lines net, including the regressions;

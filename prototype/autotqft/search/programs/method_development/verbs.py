@@ -25,6 +25,7 @@ from autotqft.backends import julia_process as JULIA
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.presented import SCALAR as PRESENTED, FUSION, BRAIDED
 from autotqft.search.programs import AUTHORITY, parameters
+from autotqft.search.programs.retained import retained_roots
 from autotqft.search.programs import validate as VALIDATE
 from autotqft.search.programs.method_development import candidate_outcome
 from autotqft.verification import closed_object as CLOSED
@@ -52,11 +53,17 @@ STDERR_TAIL = 2000
 STREAM_TAIL = 65536
 _NAME = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 _KIT_SOURCE = (Path(__file__).with_name("kit.py")).read_text(encoding="utf-8")
+_JULIA_CODECS = ("SpecIO.jl", "Exact.jl")
+_JULIA_SOURCE = Path(__file__).resolve().parents[4] / "jl" / "src"
 _TEXT_LIMIT = "AUTOTQFT_METHOD_MAX_VERSIONS"
 _PRESENTATIONS = {"scalar-N/F/R": PRESENTED,
                   FUSION.PRESENTATION_PROFILE: FUSION,
                   BRAIDED.PRESENTATION_PROFILE: BRAIDED}
 REPORT_PROFILE = "untrusted-research-report"
+_INPUT_FILES_SCHEMA = {
+    "type": "object", "additionalProperties": {"type": "string"},
+    "description": "Optional flat JSON filename -> retained result/receipt ID or the path returned for a research-report experiment of this run. Selected complete presentations and untrusted reports are copied read-only into confinement; no arbitrary host path is accepted. Shared by every slot of this call.",
+}
 
 # Experiment classifications written by run_method / apply_method. Only
 # `candidate_written` produces a candidate; the others are typed nonresults of
@@ -106,6 +113,7 @@ STATEMENT_SCHEMA = {
 }
 
 CONVENTIONS = {
+    "input_files": "Keep parameters small. run_method/apply_method input_files maps names such as parent.json and algebra.json to a retained result/receipt ID from the authorized canon, or the path returned for this run's research-report experiment. Read those JSON files inside construct(parameters). The worker reopens a selected parent's complete proof, but an algebra/report remains untrusted and its mathematical premises must be checked by the method. IDs and report selections are recorded with each experiment and candidate; they are not source fingerprints or method certification. Files are scoped copies, not host filesystem permission. No source-blind run may be supplied externally informed research through this interface.",
     "research_scope": (
         "Separate a search restriction from a theorem excluding categories. "
         "Solvable or weakly group-theoretical does not itself mean completely classified or previously identified. "
@@ -208,7 +216,8 @@ def _origin():
         "proposer_kind": "untrusted_worker", "proposal_method": "model", "firewall_class": "source_blind",
         "allowed_information": [
             "the program-method-development skill", "this program's describe output",
-            "worker tool results returned in this session", "the proposer's own prior knowledge"],
+            "worker tool results returned in this session", "the proposer's own prior knowledge",
+            "explicitly selected allowed retained presentations and this run's untrusted research reports"],
         "external_records_supplied": False,
         "route": os.environ.get("AUTOTQFT_DSH_ROUTE"), "model": os.environ.get("AUTOTQFT_DSH_MODEL"),
         "reasoning_effort": os.environ.get("AUTOTQFT_DSH_EFFORT"),
@@ -420,6 +429,9 @@ def _write_version(worker, method, version, statement, source_raw, rationale, pr
     (directory / ("method." + extension + ".txt")).write_bytes(source_raw)
     if language == "python":
         (directory / "kit.py.txt").write_bytes(kit_raw)
+    else:
+        for filename in _JULIA_CODECS:
+            (directory / filename).write_bytes((_JULIA_SOURCE / filename).read_bytes())
     (directory / "RATIONALE.md").write_text(rationale, encoding="utf-8")
     _write_json(directory / "STATEMENT.json", statement)
     _write_json(directory / "VERSION.json", {"authority": AUTHORITY, **record})
@@ -464,7 +476,7 @@ def describe(params, worker, program):
                    "max_literal_degree": MAX_LITERAL_DEGREE, "max_literal_bits": MAX_LITERAL_BITS,
                    "charging": "every admitted experiment (each parameters object of run_method or apply_method, whatever its class) is one proposal slot of this run"},
         "conventions": CONVENTIONS,
-        "native_source_contract": "When the launch explicitly grants julia, supply julia_source instead of python_source. Define construct(parameters) returning the declared JSON output: complete category data or an untrusted research report. JSON and installed packages in the selected exact environment are readable, with no host checkout, credentials, package installation, child process or network access. There is no Julia helper kit. Generated parsing and top-level code run only in confinement. Backend absence is not permission to execute elsewhere. Emit JSON lines on stderr for meaningful internal phases; observations have no scientific authority.",
+        "native_source_contract": "When the launch explicitly grants julia, supply julia_source instead of python_source. Define construct(parameters) returning the declared JSON output: complete category data or an untrusted research report. JSON and installed packages in the selected exact environment are readable, with no host checkout, credentials, package installation, child process or network access. include(\"SpecIO.jl\") loads the existing exact JSON codec and its Exact.jl dependency, copied with the method version; it provides arithmetic/IO, not a verifier or validity authority. Generated parsing and top-level code run only in confinement. Backend absence is not permission to execute elsewhere. Emit JSON lines on stderr for meaningful internal phases; observations have no scientific authority.",
         "statement_template": {
             "subject": "the mathematical object the method constructs",
             "assumptions": ["each mathematical assumption the implementation relies on"],
@@ -721,7 +733,7 @@ def _scalar_diagnostics(spec):
 
 
 def _seconds(params, worker):
-    if set(params) - {"name", "version", "slots", "parameters", "seconds", "method_root"}:
+    if set(params) - {"name", "version", "slots", "parameters", "seconds", "method_root", "input_files"}:
         _refuse("invalid_request", "Execution takes declared inputs and seconds only; resource/backend grants are launch-owned.")
     maximum = _grant(worker)["seconds"]
     seconds = params.get("seconds", min(DEFAULT_SECONDS, maximum))
@@ -745,6 +757,43 @@ def _inputs(params):
         if len(raw) > MAX_INPUT_BYTES:
             _refuse("invalid_request", "each parameters object must be at most %d canonical bytes" % MAX_INPUT_BYTES)
     return slots, inputs
+
+
+def _read_report(worker, record):
+    path = worker.run_root / record["path"] / "report.json"
+    if not path.resolve().is_relative_to(worker.run_root.resolve()) or path.stat().st_size > record["report_bytes"]:
+        raise ValueError("report exceeds its recorded size or is outside this run")
+    raw = EVIDENCE_FILES.read_regular(path)
+    payload, problem = _decode_output(raw, record["report_bytes"])
+    if problem is not None or _mentions_home(payload):
+        raise ValueError("report is unreadable or carries private data")
+    json.dumps(payload, allow_nan=False)
+    return raw, payload
+
+
+def _input_files(worker, selection):
+    """Resolve explicit data selections through existing owners, never host paths."""
+    if (type(selection) is not dict or any(
+            type(name) is not str or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*\.json", name) or
+            name.casefold() == "parameters.json" or type(key) is not str or not key
+            for name, key in selection.items())):
+        _refuse("invalid_request", "input_files must map nonreserved flat JSON names to retained IDs or this run's report selections")
+    if len({name.casefold() for name in selection}) != len(selection):
+        _refuse("invalid_request", "input_files names must be distinct on case-insensitive filesystems")
+    reports = {row["path"]: row for row in _state(worker)["experiments"]
+               if row["classification"] == "research_report"}
+    result_ids = set(selection.values()) - reports.keys()
+    parents = {row["result_id"]: row for row in retained_roots(worker, result_ids=result_ids)} if result_ids else {}
+    if result_ids - parents.keys():
+        _refuse("invalid_request", "input_files selects unavailable complete evidence or a report not produced in this run")
+    files = {}
+    try:
+        for name, key in selection.items():
+            files[name] = (CI.canonical_bytes(parents[key]["spec"]) if key in parents
+                           else _read_report(worker, reports[key])[0])
+    except (OSError, TypeError, ValueError, RecursionError) as exc:
+        _refuse("invalid_request", "selected report is unavailable: " + type(exc).__name__)
+    return files
 
 
 def _next_ordinal(experiments_dir):
@@ -843,12 +892,17 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
 
 
 def _execute(worker, *, name, version, provenance, statement, program_raw, directory, inputs, seconds,
-             ruleset, reuse_of, language):
+             ruleset, reuse_of, language, input_files):
     """Run one frozen version's exact program bytes on each input; retain every attempt with one class."""
     state = _state(worker)
     grant = _grant(worker)
     if language not in grant["backends"]:
         _refuse("invalid_request", "The launch grants no " + language + " method execution.")
+    copied_inputs = _input_files(worker, input_files)
+    if language == "julia":
+        copied_inputs.update({filename: (directory / filename).read_bytes() for filename in _JULIA_CODECS})
+    if input_files:
+        provenance = {**provenance, "input_files": CI.copy_exact(input_files)}
     candidates_root = worker.run_root / "candidates"
     candidates_root.mkdir(parents=True, exist_ok=True)
     experiments, written = [], []
@@ -862,6 +916,8 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
                   "classification": None, "reason": None, "seconds": 0.0, "exit_code": None,
                   "peak_sampled_rss": None, "candidate_record_id": None, "artifact": None,
                   "path": os.fspath(experiment_dir.relative_to(worker.run_root)), "reuse_of": reuse_of}
+        if input_files:
+            record["input_files"] = CI.copy_exact(input_files)
         _write_json(experiment_dir / "input.json", record["input"])
         try:
             problem = _in_domain(statement, parameters_)
@@ -880,7 +936,7 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
                 if language == "python":
                     options["max_seconds"] = grant["seconds"]
                 result, files = executor(program_raw,
-                    {"parameters.json": CI.canonical_bytes(record["input"])}, ["spec.json"], **options)
+                    {**copied_inputs, "parameters.json": CI.canonical_bytes(record["input"])}, ["spec.json"], **options)
                 record["seconds"] = round(time.monotonic() - started, 3)
                 # One diagnostic boundary feeds persistence and every public
                 # view. Keep the backend's original result and science bytes intact.
@@ -928,7 +984,7 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
 
 def _public_experiment(record):
     keys = ("reference", "input", "classification", "reason", "seconds", "exit_code", "peak_sampled_rss",
-            "execution_status", "execution", "language", "candidate_record_id", "artifact", "rank", "coordinate_diagnostics", "reuse_of", "path", "report_bytes")
+            "execution_status", "execution", "language", "candidate_record_id", "artifact", "rank", "coordinate_diagnostics", "reuse_of", "path", "report_bytes", "input_files")
     return {key: record[key] for key in keys if key in record}
 
 
@@ -939,6 +995,7 @@ def _public_experiment(record):
         "version": {"type": "integer", "minimum": 1, "description": "Version to execute; default the latest."},
         "slots": {"type": "integer", "minimum": 1, "maximum": MAX_SLOTS, "description": "How many inputs to run; every admitted input is one proposal slot whatever its outcome."},
         "parameters": {"type": "array", "items": {"type": "object"}, "description": "One input object per slot, inside the method's declared input domain."},
+        "input_files": _INPUT_FILES_SCHEMA,
         "seconds": {"type": "integer", "minimum": 1, "description": "Wall-clock limit per execution within describe.execution_grant (default min(30, grant))."},
     },
     "required": ["name", "slots", "parameters"],
@@ -961,7 +1018,8 @@ def run_method(params, worker, program):
         worker, name=method["name"], version=version["version"],
         provenance=_method_provenance(method["name"], version["version"], "generated-method"),
         statement=_read_json(directory / "STATEMENT.json"), program_raw=_version_program(directory, language),
-        directory=directory, inputs=inputs, seconds=seconds, ruleset=ruleset, reuse_of=None, language=language)
+        directory=directory, inputs=inputs, seconds=seconds, ruleset=ruleset, reuse_of=None, language=language,
+        input_files=params.get("input_files", {}))
     version["experiment_count"] += len(experiments)
     return {"authority": AUTHORITY, "name": method["name"], "version": version["version"],
             "ruleset": ruleset, "slots_charged": len(experiments),
@@ -1084,13 +1142,7 @@ def feedback(params, worker, program):
         row = _public_experiment(record)
         if record["classification"] == "research_report" and record["reference"] == report_reference:
             try:
-                path = worker.run_root / record["path"] / "report.json"
-                if not path.resolve().is_relative_to(worker.run_root.resolve()) or path.stat().st_size > record["report_bytes"]:
-                    raise ValueError("report exceeds its recorded size or is not a regular retained file")
-                payload, problem = _decode_output(EVIDENCE_FILES.read_regular(path), record["report_bytes"])
-                if problem is not None or _mentions_home(payload):
-                    raise ValueError("report is unreadable or carries private data")
-                json.dumps(payload, allow_nan=False)
+                _raw, payload = _read_report(worker, record)
                 row["report"] = {"status": "available", "untrusted": True, "data": payload}
             except (OSError, TypeError, ValueError, RecursionError) as exc:
                 row["report"] = {"status": "unavailable", "untrusted": True, "reason": type(exc).__name__}
@@ -1202,6 +1254,7 @@ def _read_method(root, name, version):
     statement = _statement(json.loads(read("STATEMENT.json")))
     source = _source(read("method." + extension + ".txt").decode("utf-8"), language)
     kit = read("kit.py.txt") if language == "python" else b""
+    codecs = {filename: read(filename) for filename in _JULIA_CODECS} if language == "julia" else {}
     ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
     state = ledger.get("method_development") or {}
     method = next((m for m in state.get("methods", []) if m.get("name") == name), {})
@@ -1217,7 +1270,7 @@ def _read_method(root, name, version):
             outcome, _ = candidate_outcome(validations.get(experiment.get("candidate_record_id"), []))
         counts[outcome] = counts.get(outcome, 0) + 1
     return {"language": language, "statement": statement, "source_raw": source,
-            "kit_raw": kit, "concluded": conclusion, "historical_outcomes": counts}
+            "kit_raw": kit, "codecs": codecs, "concluded": conclusion, "historical_outcomes": counts}
 
 
 @parameters({"type": "object", "properties": {}})
@@ -1265,6 +1318,7 @@ def list_methods(params, worker, program):
         "version": {"type": "integer", "minimum": 1, "description": "The recorded version."},
         "slots": {"type": "integer", "minimum": 1, "maximum": MAX_SLOTS, "description": "How many inputs to run, including deliberate repetitions; every input uses one proposal slot."},
         "parameters": {"type": "array", "items": {"type": "object"}, "description": "One input object per slot, inside the declared domain."},
+        "input_files": _INPUT_FILES_SCHEMA,
         "seconds": {"type": "integer", "minimum": 1, "description": "Wall-clock limit per execution within this launch's grant, not inherited from the earlier method root."},
     },
     "required": ["method_root", "name", "version", "slots", "parameters"],
@@ -1309,6 +1363,8 @@ def apply_method(params, worker, program):
         (directory / ("method." + extension + ".txt")).write_bytes(method["source_raw"])
         if language == "python":
             (directory / "kit.py.txt").write_bytes(method["kit_raw"])
+        for filename, raw in method["codecs"].items():
+            (directory / filename).write_bytes(raw)
         _write_json(directory / "STATEMENT.json", method["statement"])
         reuse = {"reuse_of": reuse_of, "method_root": root_name, "name": name,
                  "version": version, "language": language, "inputs": 0}
@@ -1319,7 +1375,8 @@ def apply_method(params, worker, program):
         provenance=_method_provenance(name, version, "reused-generated-method", root_name),
         statement=_read_json(directory / "STATEMENT.json"),
         program_raw=_version_program(directory, language), directory=directory, inputs=inputs,
-        seconds=seconds, ruleset=ruleset, reuse_of=reuse_of, language=language)
+        seconds=seconds, ruleset=ruleset, reuse_of=reuse_of, language=language,
+        input_files=params.get("input_files", {}))
     reuse["inputs"] += len(experiments)
     worker.checkpoint()
     return {"authority": AUTHORITY, **reuse, "ruleset": ruleset,

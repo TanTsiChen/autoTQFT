@@ -528,6 +528,71 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
         if cls._double is not None:
             cls._double.stop()
 
+    def test_selected_large_parent_and_report_inputs_reach_confined_methods(self):
+        statement = dict(STATEMENT, max_rank=8, input_domain={
+            'description':'Complete retained input transport control.',
+            'parameter_schema':{'type':'object'}})
+        report_statement = dict(statement, output_profile=VERBS.REPORT_PROFILE)
+        report_statement.pop('max_rank')
+        source = '''import json
+def construct(p):
+    with open('parent.json') as f: spec = json.load(f)
+    if p.get('report'):
+        with open('algebra.json') as f: data = json.load(f)
+        assert data['unit'] == spec['unit']
+    if p.get('corrupt'): spec['F'][next(iter(spec['F']))] = {'rat':[2,1]}
+    return spec
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)/'producer'
+            worker = WORKER.Worker(root, PROGRAM)
+            _propose(worker, SOURCE_OK, name='parent', statement=statement)
+            _, proofs = _run_and_validate(worker, 'parent', [{'n':8,'k':0}])
+            parent_id = proofs[0]['retained_root_reference']
+            self.assertTrue(proofs[0]['verification_proved'], proofs)
+            parent_root = root/proofs[0]['retained_root']
+            originals = {p.name:p.read_bytes() for p in parent_root.iterdir()}
+            self.assertGreater(len(originals['SPEC.json']), VERBS.MAX_INPUT_BYTES)
+            _propose(worker, "def construct(p): return {'unit':'0','claimed_verdict':'PROVED'}",
+                     name='algebra', statement=report_statement)
+            report = _call(worker, 'run_method', {'name':'algebra','slots':1,'parameters':[{}]})['experiments'][0]
+            _propose(worker, source, name='consume-parent', statement=statement)
+            selected = {'parent.json':parent_id, 'algebra.json':report['path']}
+            request = {'name':'consume-parent','slots':2,'parameters':[{'report':True},{'corrupt':True}],
+                       'input_files':selected}
+            with patch.object(VERBS, 'retained_roots', wraps=VERBS.retained_roots) as reads:
+                run = _call(worker, 'run_method', request)
+            self.assertEqual(reads.call_count, 1)  # one proof read for this two-slot operation
+            self.assertEqual(len(run['candidates']), 2, run)
+            for row in run['experiments']:
+                self.assertEqual(row['input_files'], selected)
+            for ordinal, candidate in enumerate(run['candidates']):
+                validation = _call(worker, 'validate', {'candidate_record_id':candidate['candidate_record_id']})
+                self.assertEqual(validation['verification_outcome'], 'PROVED' if ordinal == 0 else 'DISPROVED')
+            parameter = json.loads((root/'candidates/0002-parameter.json').read_bytes())
+            self.assertEqual(parameter['body']['method']['input_files'], selected)
+            self.assertEqual(CI.canonical_bytes(parameter['body']['spec']), originals['SPEC.json'])
+            for bad in ({'../parent.json':parent_id}, {'parameters.json':parent_id},
+                        {'PARAMETERS.json':parent_id}, {'parent.json':parent_id,'Parent.json':parent_id},
+                        {'parent.json':'ungranted-result'}, {'algebra.json':'/ungranted/report.json'}):
+                with patch.object(CONFINED, 'isolated_python', side_effect=AssertionError('invalid input executed')):
+                    _refused(self, worker, 'run_method', dict(request, input_files=bad), 'invalid_request')
+            report_path = root/report['path']/'report.json'
+            original_report = report_path.read_bytes()
+            report_path.write_bytes(b'{"value":NaN}')
+            _refused(self, worker, 'run_method', request, 'invalid_request')
+            report_path.write_bytes(original_report)
+            with patch.dict(os.environ, {'AUTOTQFT_METHOD_ROOTS':str(root),
+                                        'AUTOTQFT_RETAINED_ROOTS':str(root/'validations')}):
+                consumer = WORKER.Worker(Path(tmp)/'consumer', PROGRAM)
+                reuse = {'method_root':'producer','name':'consume-parent','version':1,
+                         'slots':1,'parameters':[{}], 'input_files':{'parent.json':parent_id}}
+                copied = _call(consumer, 'apply_method', reuse)
+                self.assertEqual(len(copied['candidates']), 1, copied)
+                self.assertEqual(copied['experiments'][0]['input_files'], {'parent.json':parent_id})
+                _refused(self, consumer, 'apply_method', dict(reuse, input_files=selected), 'invalid_request')
+            self.assertEqual(originals, {p.name:p.read_bytes() for p in parent_root.iterdir()})
+
     def test_bounded_research_report_without_category_carrier(self):
         """A real high-multiplicity cost calculation returns analysis, not a proof."""
         n = 10  # Rep(Aff1(F11)): ten invertibles and one dimension-ten object.
@@ -1449,7 +1514,8 @@ end
                                  'required':['trial'], 'additionalProperties':False}})
         # The selected exact package does real polynomial arithmetic. Complete
         # A4 data is a disclosed test input, not an LLM research result.
-        source = ('using Nemo\nfunction construct(parameters)\n'
+        source = ('include("SpecIO.jl")\nusing .SpecIO, Nemo\nfunction construct(parameters)\n'
+            '  @assert SpecIO.rebuild_exact(Dict("rat"=>[2,3])) == QQBarField()(2)/3\n'
             '  P,t = polynomial_ring(QQ,"t")\n'
             '  @assert gcd(t^3-t,t^2-1) == t^2-1\n'
             '  JSON.print(stderr, Dict("phase"=>"exact-reduction", "completed"=>1,"total"=>1)); println(stderr)\n'
@@ -1488,6 +1554,9 @@ end
                 self.assertTrue(available['methods'][0]['available'], available)
                 fresh = _call(consumer, 'apply_method', {'method_root':'native', 'name':'exact-matrix',
                     'version':2,'slots':1,'parameters':[{'trial':2}],'seconds':180})
+                for filename in VERBS._JULIA_CODECS:
+                    self.assertEqual((root/'method-experiments/exact-matrix/v0002'/filename).read_bytes(),
+                        (Path(tmp)/'fresh/method-experiments/reused/native/exact-matrix/v0002'/filename).read_bytes())
                 self.assertEqual(fresh['experiments'][0]['classification'], 'candidate_written', fresh)
                 proof = _call(consumer, 'validate', {'candidate_record_id':fresh['candidates'][0]['candidate_record_id']})
                 self.assertTrue(proof['verification_proved'], proof)

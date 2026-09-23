@@ -1349,6 +1349,19 @@ authorized reuse mechanism as construction methods; neither is certified by
 its history. Use the existing revision/conclusion loop for further research. The yield
 report counts successful research reports separately from failed executions
 and category yield.
+
+For a large parent or prior calculation, `run_method` and `apply_method` accept
+`input_files`, for example `{"parent.json":"<retained-result-or-receipt-id>",
+"algebra.json":"<path-returned-for-this-run-report>"}`. The existing
+`AUTOTQFT_RETAINED_ROOTS` and current run's complete validations/proofs supply
+authorized category inputs; a report selection must match this run's ledger.
+Names are flat JSON filenames other than `parameters.json`. The method reads
+them from its working directory, and the selection is shared by every slot
+of the call. Small per-slot parameters retain their 4,096-byte bound. A
+report/algebra is untrusted: check the exact parent, basis and mathematical
+premises before using it. Invalid/missing inputs are not category negatives.
+No arbitrary host path, extra write permission or input hash graph is added.
+
 Execution remains confined with no child processes. Python is the unchanged
 default. For an explicitly scoped method study, the launch owner may set
 `AUTOTQFT_METHOD_EXECUTION` to JSON with exactly `backends` (a nonempty subset
@@ -1371,6 +1384,11 @@ forwarded to generated code. The backend copies only the project/manifest,
 reads installed package/artifact trees, and disables package cache writes and
 precompile children. Supply `julia_source` instead of `python_source`, defining
 `construct(parameters)` and returning the complete JSON-compatible spec.
+`include("SpecIO.jl")` loads the existing exact JSON codec and `Exact.jl`
+dependency copied with the selected method version. Authorized reuse copies
+those same helper bytes; they are not verifier authority or access to the
+host checkout. Return one declared output. Put auxiliary construction evidence
+inside an untrusted research-report object rather than writing extra sidecars.
 Emit JSON lines on stderr for expensive internal phases. Every run retains
 the actual execution outcome, source/input and dependency description; an
 unavailable native backend never selects an unrestricted fallback. Original

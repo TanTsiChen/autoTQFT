@@ -398,6 +398,28 @@ checks on those measured inputs, not independent extraction successes or an
 absolute-central-charge measurement. S/T agreement alone need not identify a
 category uniquely.
 
+The existing target-aware `compare_quantity(quantity="modular_data")` consumes
+an already extracted `modular_s.S` or the branches of a retained `U*S^-1`
+decomposition. It compares complete complex S and relative-twist matrices and
+derives conditional `d_a=S_va/S_vv`, `D=1/S_vv` from that same S. One explicit
+`correspondence.target_indices` permutation applies jointly to all quantities;
+`s_direction` and `twist_direction` relate the measured generators to the
+prediction as `forward` or `inverse`, with a supplied reason. These are
+interpretation hypotheses, not automatic anyon identifications. Omitted
+correspondences/directions stay unresolved. Every original vacuum branch remains,
+including branches inconsistent with that particular label hypothesis.
+
+This consumer does not search permutations, conjugate a measured result to
+improve its agreement, rescale or orthogonalize S, infer an operation from an
+arbitrary projection, or replace unresolved two-cut overlaps with S. Inverse
+conventions act on the conditional theory prediction; measured finite matrices
+and their defects remain unchanged. Optional comparison tolerance measures
+absolute complex discrepancies (chord distance for normalized twists), not
+absolute numerical uncertainty or a phase-acceptance criterion. Original
+state/observable precision, coverage, leakage, nonorthogonality and finite-size
+limitations retain their own evidence. Missing numerical error estimates remain
+missing even when a finite comparison is close.
+
 Keep physical qualification distinct from this comparison data. Low energies,
 candidate counts, internal splitting, exterior separation and their size,
 geometry and sector dependence assess the candidate ground manifold and bulk

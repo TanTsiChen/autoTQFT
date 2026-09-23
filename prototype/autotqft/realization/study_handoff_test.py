@@ -15,6 +15,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import numpy as np
+
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.realization import study_handoff as handoff
 from autotqft.realization.lattice_task import binding, freeze_task, json_text, read_task
@@ -80,6 +82,194 @@ def comparison_args(worker=None):
             "feedback": "Review the candidate without rewriting the original study."}
 
 
+class ModularQuantityTest(unittest.TestCase):
+    """Finite algebra/interpretation controls; physical applicability is separate."""
+
+    @classmethod
+    def setUpClass(cls):
+        from autotqft.realization.tqft_interpretation import derive_pointed, derive_self_dual, POINTED_PROFILE
+        from autotqft.realization.tqft_interpretation_test import (
+            presentation, fibonacci_presentation, ising_presentation, cyclic_four_presentation)
+        cls.targets = [derive_pointed(presentation('0010')), derive_self_dual(fibonacci_presentation()),
+                       derive_self_dual(ising_presentation()),
+                       derive_pointed(cyclic_four_presentation(), profile=POINTED_PROFILE)]
+
+    def compare(self, target, record, **kwargs):
+        from autotqft.realization.comparison_program import finite_quantity_comparison
+        return finite_quantity_comparison('modular_data', target, record, {}, **kwargs)
+
+    def arrays(self, target):
+        from autotqft.backends import exact_algebraic
+        d = target['derived_data']
+        def scalar(value):
+            if isinstance(value, dict) and set(value) == {'rational'}:
+                return value['rational'][0]/value['rational'][1]
+            return complex(value) if type(value) is int else complex(exact_algebraic.decode(value))
+        return (np.array([[scalar(v) for v in row] for row in d['normalized_S']]),
+                np.array([scalar(v) for v in d['twists']]))
+
+    def measurement(self, target, order=None, *, inverse_s=False, inverse_t=False, phases=None):
+        from autotqft.realization import topological_observables as topo
+        s, t = self.arrays(target)
+        q = len(t)
+        order = list(range(q)) if order is None else order
+        basis = np.eye(q, dtype=np.complex128)[:, order]
+        if phases is not None:
+            basis *= phases
+        s = s.conj().T if inverse_s else s
+        t = t.conj() if inverse_t else t
+        physical = np.exp(.37j)*np.diag(t)@s.conj().T
+        result = topo.modular_generator_candidates(topo.mapping_class_matrix(basis, physical@basis), word='U*S^-1')
+        return {'status': 'computed', 'request': {'kind': 'mapping_class', 'generator_product': 'U*S^-1',
+            'cycle_action': [[1, 1], [-1, 0]], 'framing': 'Algebra control; no microscopic mapping-class claim.'},
+            'result': result}
+
+    def correspondence(self, order, **kwargs):
+        return {'target_indices': order, 's_direction': 'forward', 'twist_direction': 'forward',
+                'reason': 'Explicit test construction; no target-search alignment.', **kwargs}
+
+    def test_joint_complex_data_nonabelian_dimensions_and_all_vacua(self):
+        from autotqft.realization.observables import matrix_from_record
+        rng = np.random.default_rng(295031)
+        for target in self.targets:
+            q = len(target['derived_data']['labels'])
+            for inverse_s, inverse_t in ((False, False), (True, False), (False, True), (True, True)):
+                order = rng.permutation(q).tolist()
+                record = self.measurement(target, order, inverse_s=inverse_s, inverse_t=inverse_t,
+                    phases=np.exp(1j*rng.normal(size=q)))
+                original = deepcopy(record)
+                answer = self.compare(target, record, tolerance=1e-12,
+                    correspondence=self.correspondence(order,
+                        s_direction='inverse' if inverse_s else 'forward', twist_direction='inverse' if inverse_t else 'forward'))
+                self.assertEqual(answer['status'], 'compared')
+                self.assertEqual(len(answer['branches']), q)
+                v = order.index(target['derived_data']['vacuum_index'])
+                row = answer['branches'][v]
+                self.assertEqual(row['status'], 'compared_conditionally')
+                for name in ('S', 'relative_twist', 'quantum_dimensions', 'total_quantum_dimension'):
+                    self.assertTrue(row[name]['within_comparison_tolerance'], (name, row))
+                for i, other in enumerate(answer['branches']):
+                    if i != v and other['source_status'] != 'unresolved_vacuum_anchor':
+                        self.assertEqual(other['status'], 'vacuum_correspondence_conflict')
+                self.assertEqual(record, original)
+                json.dumps(answer, allow_nan=False)
+        fibonacci = self.targets[1]
+        answer = self.compare(fibonacci, self.measurement(fibonacci), correspondence=self.correspondence([0, 1]))
+        row = answer['branches'][0]
+        phi = (1+math.sqrt(5))/2
+        np.testing.assert_allclose(matrix_from_record(row['quantum_dimensions']['observed'])[:, 0], [1, phi], atol=2e-14)
+        self.assertAlmostEqual(matrix_from_record(row['total_quantum_dimension']['observed'])[0, 0].real, math.sqrt(1+phi*phi))
+        self.assertIsNone(row['S']['within_comparison_tolerance'])
+
+    def test_unknown_correspondence_and_directions_do_not_fit_target(self):
+        target = self.targets[-1]
+        record = self.measurement(target)
+        answer = self.compare(target, record, tolerance=1e-10)
+        self.assertEqual(answer['status'], 'unresolved')
+        self.assertEqual(len(answer['branches']), 4)
+        for row in answer['branches']:
+            self.assertIsNone(row['S']['predicted'])
+            self.assertIsNone(row['relative_twist']['within_comparison_tolerance'])
+        missing = self.compare(target, record, correspondence={'target_indices': [0, 1, 2, 3], 'reason': 'Labels only.'})
+        self.assertIsNone(missing['branches'][0]['S']['predicted'])
+        self.assertIsNone(missing['branches'][0]['relative_twist']['predicted'])
+        self.assertIsNotNone(missing['branches'][0]['quantum_dimensions']['predicted'])
+
+    def test_wrong_chirality_and_labels_remain_complex_discrepancies(self):
+        target = self.targets[-1]
+        record = self.measurement(target, inverse_s=True, inverse_t=True)
+        answer = self.compare(target, record, tolerance=1e-6, correspondence=self.correspondence([0, 1, 2, 3]))
+        row = answer['branches'][0]
+        self.assertFalse(row['S']['within_comparison_tolerance'])
+        self.assertGreater(row['S']['max_entry_discrepancy'], .9)
+        self.assertFalse(row['relative_twist']['within_comparison_tolerance'])
+        wrong_labels = self.compare(target, self.measurement(target), tolerance=1e-6,
+            correspondence=self.correspondence([0, 2, 1, 3]))
+        self.assertFalse(wrong_labels['branches'][0]['S']['within_comparison_tolerance'])
+        self.assertFalse(wrong_labels['branches'][0]['relative_twist']['within_comparison_tolerance'])
+
+    def test_target_vacuum_need_not_be_first_and_target_order_is_not_measured_order(self):
+        target = deepcopy(self.targets[-1])
+        original = target['derived_data']
+        order = [2, 3, 0, 1]
+        target['derived_data'] = {**original, 'vacuum_index': 2,
+            **{key: [original[key][i] for i in order] for key in ('labels', 'twists', 'quantum_dimensions')},
+            'normalized_S': [[original['normalized_S'][i][j] for j in order] for i in order]}
+        measured_order = [3, 1, 0, 2]
+        answer = self.compare(target, self.measurement(target, measured_order), tolerance=1e-12,
+                              correspondence=self.correspondence(measured_order))
+        row = answer['branches'][3]
+        self.assertEqual(row['vacuum_column'], 3)
+        self.assertTrue(row['S']['within_comparison_tolerance'])
+        self.assertTrue(row['relative_twist']['within_comparison_tolerance'])
+
+    def test_finite_overlap_and_leakage_cannot_be_repaired_by_comparison(self):
+        from autotqft.realization import topological_observables as topo, observables as obs
+        target = self.targets[1]
+        s, t = self.arrays(target)
+        v = np.array([[1., .025], [0., math.sqrt(1-.025**2)], [0., 0.]])
+        u = np.eye(3, dtype=np.complex128); u[:2, :2] = np.diag(t)@s.conj().T
+        changed = u@v; changed[2, 0] = .04
+        record = self.measurement(target)
+        record['result'] = topo.modular_generator_candidates(topo.mapping_class_matrix(v, changed), word='U*S^-1')
+        original = deepcopy(record)
+        answer = self.compare(target, record, tolerance=.1, correspondence=self.correspondence([0, 1]))
+        self.assertEqual(answer['source_status'], 'unresolved_modular_interpretation')
+        self.assertGreater(answer['source_diagnostics']['projection']['leakage_frobenius'], .03)
+        self.assertGreater(answer['source_diagnostics']['projection']['source_orthogonality_error'], .03)
+        self.assertEqual(answer['physical_regime'], 'not_established_by_this_comparison')
+        self.assertTrue(answer['branches'][0]['S']['within_comparison_tolerance'])
+        self.assertEqual(answer['branches'][0]['source_status'], 'finite_decomposition_only')
+        np.testing.assert_array_equal(obs.matrix_from_record(answer['branches'][0]['S']['observed']),
+                                      obs.matrix_from_record(record['result']['candidates'][0]['S']))
+        self.assertEqual(record, original)
+
+    def test_three_cut_dimensions_keep_complex_finite_errors_and_zero_anchor(self):
+        from autotqft.realization import observables as obs
+        target = self.targets[1]
+        s, _ = self.arrays(target)
+        s[0, 1] += .02j
+        record = {'status': 'computed', 'request': {'kind': 'modular_s'},
+                  'result': {'status': 'finite_overlap_estimate', 'S': obs.matrix_record(s), 'cycles': [[1, 0], [0, 1], [1, 1]]}}
+        answer = self.compare(target, record, tolerance=1e-4, correspondence=self.correspondence([0, 1]))
+        row = answer['branches'][0]
+        self.assertFalse(row['quantum_dimensions']['within_comparison_tolerance'])
+        self.assertGreater(obs.matrix_from_record(row['quantum_dimensions']['observed'])[1, 0].imag, .03)
+        for value in (0., np.nextafter(0., 1.)):
+            s[0, 0] = value
+            record['result']['S'] = obs.matrix_record(s)
+            answer = self.compare(target, record, correspondence=self.correspondence([0, 1]))
+            self.assertNotIn('quantum_dimensions', answer['branches'][0])
+            json.dumps(answer, allow_nan=False)
+
+    def test_uninterpreted_actions_two_cut_overlaps_and_wrong_rank_stay_unavailable(self):
+        target = self.targets[0]
+        record = self.measurement(self.targets[1])
+        answer = self.compare(target, record, correspondence=self.correspondence([0, 1, 2, 3]))
+        self.assertEqual(answer['status'], 'unresolved')
+        self.assertTrue(all(row['status'] == 'dimension_mismatch' for row in answer['branches']))
+        record['request'].pop('generator_product')
+        with self.assertRaisesRegex(ValueError, 'uninterpreted'):
+            self.compare(target, record)
+        record['request'] = {'kind': 'modular_s'}
+        record['result'] = {'S': None, 'status': 'computed_overlap_with_label_ambiguity', 'raw_overlap': [[1.]]}
+        answer = self.compare(target, record)
+        self.assertEqual(answer['status'], 'observation_unavailable')
+        self.assertEqual(answer['source_diagnostics']['raw_overlap'], [[1.]])
+        unsupported = deepcopy(target); unsupported['physical_scope']['type'] = 'fermionic_spin_TQFT'
+        self.assertEqual(self.compare(unsupported, record)['status'], 'prediction_unavailable')
+
+    def test_invalid_correspondences_and_precision_are_not_silently_ignored(self):
+        target = self.targets[1]
+        record = self.measurement(target)
+        for order in ([0, 0], [0], [0, 2], [False, 1]):
+            with self.assertRaises(ValueError):
+                self.compare(target, record, correspondence=self.correspondence(order))
+        for tolerance in (0., -1., float('inf'), float('nan'), True):
+            with self.assertRaises(ValueError):
+                self.compare(target, record, tolerance=tolerance)
+
+
 class StudyHandoffTest(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
@@ -98,7 +288,7 @@ class StudyHandoffTest(unittest.TestCase):
         return {str(p.relative_to(self.root)): p.read_bytes() for name in ("proposal", "numerical")
                 for p in (self.root / name).rglob('*') if p.is_file()}
 
-    def quantity_worker(self, numerical_run=None):
+    def quantity_worker(self, numerical_run=None, prediction=None):
         from autotqft.realization.tqft_interpretation import derive_pointed
         from autotqft.realization.tqft_interpretation_test import presentation
         if numerical_run is None:
@@ -108,7 +298,7 @@ class StudyHandoffTest(unittest.TestCase):
                 revision="r0001", category_root=self.root / "category", numerical_run=numerical_run)
         manifest, inputs, _ = read_task(self.root / "comparison-input", role="target_comparison")
         files = {entry["name"]: (entry["kind"], inputs[entry["name"]]) for entry in manifest["files"]}
-        prediction = {**derive_pointed(presentation("0010")), **CATEGORY}
+        prediction = {**(prediction if prediction is not None else derive_pointed(presentation("0010"))), **CATEGORY}
         prediction["complete_presentation_reference"] = CATEGORY["retained_result"]["body"]["artifacts"]["complete_presentation"]
         files["interpretation.json"] = ("physical_interpretation", json_text(prediction).encode())
         other = deepcopy(prediction)
@@ -117,6 +307,82 @@ class StudyHandoffTest(unittest.TestCase):
         files["alternative.json"] = ("reference", json_text(other).encode())
         freeze_task(self.root / "quantity-input", role="target_comparison", files=files)
         return Worker(self.root / "comparison", "target-comparison", comparison_task=self.root / "quantity-input")
+
+    def modular_handoff(self, method):
+        from autotqft.realization import dense_reference, low_energy, mps, observables as obs
+        from autotqft.realization.tqft_interpretation import derive_pointed, POINTED_PROFILE
+        from autotqft.realization.mps_test import OPTIONS
+        policy = {'max_dimension': 32, 'max_cells': 8, 'max_runs': 1,
+                  'memory_bytes': 512*2**20, 'quality_tolerance': 1e-9}
+        model = self.root/'proposal/lattice/revisions/r0001/model.json'
+        prepare_task(model, self.root/'modular-input', policy)
+        numerical = Worker(self.root/'modular-run', 'numerical-study', numerical_task=self.root/'modular-input')
+        call = lambda verb, **params: numerical.dispatch('numerical-study.'+verb, params)
+        plan = call('create_experiment', shape=[2, 1], **({'method': method, 'mps_options': OPTIONS} if method == 'dmrg' else {}))
+        self.assertEqual(call('run', experiment_id=plan['experiment_id'])['status'], 'computed')
+        refs = []
+        for region, cycle in zip([[0], [1], [0]], [[1, 0], [0, 1], [1, 1]]):
+            selection = ({'candidate_experiment_ids': [plan['experiment_id']]} if method == 'dmrg' else
+                         {'experiment_id': plan['experiment_id'], 'qs': [1]})
+            ref = call('measure', kind='mes', **selection, regions=[region], boundary_cycle=cycle,
+                mes_options={'starts': 4, 'seed': 81}, memory_bytes=policy['memory_bytes'], reason='One-column finite consumer control.')
+            self.assertEqual(ref['status'], 'computed')
+            refs.append({'measurement': ref['resource'], 'basis_index': 0, 'column_order': [0]})
+        measurements = [call('measure', kind='modular_s', mes_bases=refs, memory_bytes=policy['memory_bytes'],
+                             reason='Three-cut retained overlap consumer.')]
+        measurements.append(call('measure', kind='mapping_class', mes_bases=refs[:1], generator_product='U*S^-1',
+            action=[{'factor_indices': [0], 'matrix': obs.matrix_record(-np.eye(2))}], mapping_class='U*S^-1',
+            cycle_action=[[1, -1], [1, 0]], framing='Only a finite scalar action control; no topological qualification.',
+            memory_bytes=policy['memory_bytes'], reason='Check common-phase removal and the complete consumer.'))
+        analysis = {'observations': 'Finite one-column overlaps and action.', 'limitations': 'No bulk or topological claim.',
+                    'next_questions': 'Test retained-data comparison and feedback.'}
+        call('analyze', **analysis); numerical.checkpoint()
+        physical = numerical.numerical_session.document
+        before = {p: p.read_bytes() for p in numerical.run_root.rglob('*') if p.is_file()}
+        trivial = {'schema': 'spec@v3', 'indexing': 'scalar@v1', 'ring': 'trivial', 'cat': 'test',
+            'labels': ['1'], 'unit': '1', 'multiplicity_free': True, 'unrecognised': [],
+            'N': [['1', '1', '1', 1]], 'F': {}, 'R': {}}
+        target = derive_pointed(trivial, profile=POINTED_PROFILE)
+        self.assertEqual(target['status'], 'interpreted')
+        with patch.object(dense_reference, 'solve', side_effect=AssertionError('No repeated ED')), \
+             patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No repeated sparse ED')), \
+             patch.object(mps, 'load_result', side_effect=AssertionError('No MPS load for comparison')):
+            retained = handoff.reopen_numerical(numerical.run_root, physical)
+            prepare_task(model, self.root/'text-history-input', {**policy, 'max_runs': 0},
+                         history=handoff.blind_history(retained, physical))
+            later = Worker(self.root/'text-history', 'numerical-study', numerical_task=self.root/'text-history-input')
+            later.dispatch('numerical-study.analyze', analysis); later.checkpoint()
+            worker = self.quantity_worker(numerical_run=later.run_root, prediction=target)
+            session = worker.comparison_session
+            for ref in measurements:
+                self.assertEqual(ref['status'], 'computed')
+                key = 'inputs/'+session.index['numerical_resources']['history/s0001/'+ref['resource']]['name']
+                answer = worker.dispatch('target-comparison.compare_quantity', {'quantity': 'modular_data',
+                    'observation': key, 'prediction': 'inputs/interpretation.json', 'tolerance': 1e-10,
+                    'correspondence': {'target_indices': [0], 's_direction': 'forward', 'twist_direction': 'forward',
+                                       'reason': 'Rank-one conditional comparison; no physical TQFT finding.'}})
+                record = json.loads(session.resources[answer['resource']])
+                self.assertEqual(record['status'], 'compared')
+                self.assertTrue(record['branches'][0]['S']['within_comparison_tolerance'])
+                self.assertEqual(record['physical_regime'], 'not_established_by_this_comparison')
+            args = comparison_args(worker)
+            args['comparisons'][0]['evidence_resources'].append(answer['resource'])
+            worker.dispatch('target-comparison.assess', args); worker.checkpoint()
+            reopened = handoff.reopen_comparison(worker.run_root)
+            self.assertEqual(len(reopened['quantity_files']), 2)
+            handoff.prepare_feedback_task(self.root/'modular-feedback-input', comparison_run=worker.run_root)
+            feedback = Worker(self.root/'modular-feedback', 'lattice-proposal', self.root/'modular-feedback-input')
+            _, files, _ = read_task(self.root/'modular-feedback-input')
+            self.assertTrue(any(raw == session.resources[answer['resource']] for raw in files.values()))
+            feedback.checkpoint()
+        self.assertEqual(before, {p: p.read_bytes() for p in numerical.run_root.rglob('*') if p.is_file()})
+
+    def test_actual_ed_modular_measurements_reach_history_comparison_and_feedback(self):
+        self.modular_handoff('dense')
+
+    @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
+    def test_actual_mps_modular_measurements_reach_history_comparison_and_feedback(self):
+        self.modular_handoff('dmrg')
 
     def test_actual_tee_measurement_reopens_its_source_run_for_comparison(self):
         prepare_task(self.root / "proposal/lattice/revisions/r0001/model.json", self.root / "tee-input",

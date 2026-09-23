@@ -18,6 +18,14 @@ REFS = {"type": "array", "items": TEXT, "minItems": 1, "uniqueItems": True}
 REGISTERED_ANALYSES = {**REFS, "description":
     "Frozen numerical size/sector analysis IDs from describe.registered_analysis_resources, including history. "
     "Omit if unused. Other observations belong in evidence_resources. Selection does not establish prospective registration or independence."}
+MODULAR_CORRESPONDENCE = {"type": "object", "properties": {
+    "target_indices": {"type": "array", "minItems": 1, "uniqueItems": True,
+                       "items": {"type": "integer", "minimum": 0},
+                       "description": "Target label index for each measured column; one joint correspondence for S, twists and dimensions."},
+    "s_direction": {"enum": ["forward", "inverse"]},
+    "twist_direction": {"enum": ["forward", "inverse"]},
+    "reason": TEXT}, "required": ["target_indices", "reason"], "additionalProperties": False,
+    "description": "An explicit interpretation hypothesis, not an inferred anyon identification. Directions relate measured generators to the prediction; omit unresolved directions. No label or chirality fitting is performed."}
 
 
 def _omit_empty(params):
@@ -215,13 +223,148 @@ def spectral_hypothesis(q, observation, *, geometry_supported):
             "scope": "Hypothesis-conditioned finite spectral description. Probe allocation is not a test of this multiplicity; neither a positive finite gap nor the proposed count identifies a physical ground manifold or a phase."}
 
 
-def finite_quantity_comparison(quantity, prediction, observation, model, *, genus=1, numerical_summary=None):
+def modular_quantity_comparison(prediction, observation, *, correspondence=None, tolerance=None):
+    """Compare already extracted modular data under one explicit correspondence.
+
+    Hu's raw/processed distinction and Xiao's inverse-twist branches are
+    retained: compare complete complex arrays, never polar-repair a measured
+    matrix or select its vacuum by closeness to a target. An empirical
+    discrepancy tolerance is not an error estimate or physical qualification.
+    """
+    import numpy as np
+    from autotqft.realization.observables import matrix_from_record, matrix_record
+
+    if correspondence is not None:
+        error = next(jsonschema.Draft202012Validator(MODULAR_CORRESPONDENCE).iter_errors(correspondence), None)
+        if error is not None:
+            raise ValueError("Invalid modular correspondence: " + error.message)
+    if tolerance is not None and (type(tolerance) not in (int, float) or not math.isfinite(tolerance) or tolerance <= 0):
+        raise ValueError("Use a finite positive comparison tolerance, or omit it.")
+    result = {"quantity": "modular_data", "physical_regime": "not_established_by_this_comparison",
+        "correspondence": deepcopy(correspondence), "tolerance": tolerance,
+        "tolerance_scope": "Maximum absolute complex-entry discrepancy; for normalized twists this is chord distance. It is not a state/observable error bound.",
+        "scientific_scope": "Conditional finite S, relative twists and S-derived dimensions versus a bosonic modular prediction. No label search, vacuum selection, phase identification or numerical-accuracy certification."}
+    if prediction.get('status') != 'interpreted' or prediction.get('physical_scope', {}).get('type') != 'bosonic_unitary_modular':
+        return {**result, 'status': 'prediction_unavailable', 'prediction_status': prediction.get('status')}
+    data = prediction['derived_data']
+    labels, vacuum = data['labels'], data['vacuum_index']
+    q = len(labels)
+    if type(vacuum) is not int or not 0 <= vacuum < q:
+        raise ValueError('The prediction must identify its vacuum label.')
+    # Repeated exact entries share a conversion within this operation only.
+    converted = {}
+    def number(value):
+        key = json.dumps(value, sort_keys=True)
+        if key not in converted:
+            if isinstance(value, dict) and set(value) == {'rational'}:
+                value = {'rat': value['rational']}  # Retained strict-V4 public encoding.
+            converted[key] = complex(value) if type(value) is int else complex(exact_algebraic.decode(value))
+        return converted[key]
+    try:
+        expected_s = np.asarray([[number(v) for v in row] for row in data['normalized_S']], dtype=np.complex128)
+        expected_t = np.asarray([number(v) for v in data['twists']], dtype=np.complex128)
+        expected_d = np.asarray([number(v) for v in data['quantum_dimensions']], dtype=np.complex128)
+        expected_total = number(data['total_quantum_dimension'])
+    except (KeyError, ValueError, TypeError, OverflowError,
+            exact_algebraic.ProductExactAlgebraicOperationalUnavailable):
+        return {**result, 'status': 'prediction_unavailable', 'reason': 'Modular prediction conversion is unavailable.'}
+    if (expected_s.shape != (q, q) or expected_t.shape != (q,) or expected_d.shape != (q,) or
+            not all(np.all(np.isfinite(a)) for a in (expected_s, expected_t, expected_d, expected_total))):
+        return {**result, 'status': 'prediction_unavailable', 'reason': 'Prediction needs finite binary64 modular data.'}
+    result.update(prediction_labels=deepcopy(labels), prediction_vacuum_index=vacuum,
+                  prediction_conventions=deepcopy(prediction['physical_scope']), floating_point_certified=False)
+    kind, measured = observation.get('request', {}).get('kind'), observation.get('result', {})
+    generator = (kind == 'mapping_class' and observation['request'].get('generator_product') == 'U*S^-1'
+                 and measured.get('word') == 'U*S^-1')
+    if kind != 'modular_s' and not generator:
+        raise ValueError('Select an extracted modular S or a retained U*S^-1 decomposition, not an uninterpreted physical action.')
+    result.update(source_status=measured.get('status'),
+        source_diagnostics={k: deepcopy(v) for k, v in measured.items() if k not in {'S', 'T', 'candidates'}},
+        source_request=deepcopy(observation['request']),
+        dimension_origin='Derived from the same measured S: d_a=S_va/S_vv and D=1/S_vv; not an independent measurement.')
+    if observation.get('status') != 'computed':
+        return {**result, 'status': 'observation_unavailable'}
+    if not generator and measured.get('S') is None:
+        return {**result, 'status': 'observation_unavailable',
+                'reason': 'Unresolved two-cut overlaps/conditioning are not an extracted S; original overlaps and ambiguities remain.'}
+    branches = measured.get('candidates', []) if generator else [measured]
+    if not branches:
+        return {**result, 'status': 'observation_unavailable'}
+    order = correspondence['target_indices'] if correspondence else None
+    if order is not None and sorted(order) != list(range(q)):
+        raise ValueError('The joint correspondence must be a permutation of all target label indices.')
+    target_vacuum_column = order.index(vacuum) if order is not None else None
+    rows = []
+    def difference(value, expected):
+        delta = value-expected if expected is not None else None
+        maximum = float(np.max(np.abs(delta))) if delta is not None else None
+        return {'observed': matrix_record(value),
+            'predicted': matrix_record(expected) if expected is not None else None,
+            'difference': matrix_record(delta) if delta is not None else None,
+            'max_entry_discrepancy': maximum,
+            'within_comparison_tolerance': maximum <= tolerance if maximum is not None and tolerance is not None else None}
+    for branch in branches:
+        v = branch.get('vacuum_column') if generator else target_vacuum_column
+        row = {'vacuum_column': v, 'source_status': branch.get('status'),
+               'source_diagnostics': {k: deepcopy(value) for k, value in branch.items()
+                                      if k not in {'S', 'U', 'relative_twist', 'vacuum_column', 'status'}}}
+        rows.append(row)
+        if branch.get('S') is None:
+            row['status'] = 'observation_unavailable'
+            continue
+        s = matrix_from_record(branch['S'])
+        if s.shape != (q, q):
+            row.update(status='dimension_mismatch', observed_dimension=list(s.shape), predicted_dimension=q)
+            continue
+        if v is not None and (type(v) is not int or not 0 <= v < q):
+            raise ValueError('A retained vacuum candidate is outside its measured frame.')
+        matched = order is not None and v == target_vacuum_column
+        row['status'] = ('correspondence_unresolved' if order is None else
+                         'vacuum_correspondence_conflict' if not matched else 'compared_conditionally')
+        oriented_s = None
+        if matched and 's_direction' in correspondence:
+            oriented_s = expected_s if correspondence['s_direction'] == 'forward' else expected_s.conj().T
+            oriented_s = oriented_s[np.ix_(order, order)]
+        row['S'] = difference(s, oriented_s)
+        if branch.get('relative_twist') is not None:
+            t = matrix_from_record(branch['relative_twist'])
+            if t.shape != (q, q):
+                raise ValueError('Relative twists and S must use the same measured columns.')
+            expected = None
+            if matched and 'twist_direction' in correspondence:
+                expected = expected_t if correspondence['twist_direction'] == 'forward' else expected_t.conj()
+                expected = np.diag(expected[order])
+            row['relative_twist'] = difference(t, expected)
+        if v is None or s[v, v] == 0:
+            row['dimension_status'] = 'vacuum_or_nonzero_denominator_unavailable'
+            continue
+        with np.errstate(over='ignore', invalid='ignore', divide='ignore'):
+            dimensions, total = s[v]/s[v, v], np.asarray([[1/s[v, v]]], dtype=np.complex128)
+        if not np.all(np.isfinite(dimensions)) or not np.all(np.isfinite(total)):
+            row['dimension_status'] = 'finite_ratio_unavailable'
+            continue
+        row.update(dimension_status='conditional_S_ratios',
+            vacuum_row_imaginary_max=float(np.max(np.abs(s[v].imag))),
+            vacuum_row_min_real=float(np.min(s[v].real)),
+            quantum_dimensions=difference(dimensions[:, None], expected_d[order, None] if matched else None),
+            total_quantum_dimension=difference(total, np.asarray([[expected_total]], dtype=np.complex128) if matched else None))
+    return {**result, 'status': 'compared' if any(row['status'] == 'compared_conditionally' for row in rows)
+            else 'unresolved', 'branches': rows,
+            'limitation': 'Every retained vacuum branch survives. Correspondence and directions are supplied hypotheses, not physical findings. Original state precision, manifold coverage, leakage, finite overlap and finite-size obligations remain; neither a small discrepancy nor a derived dimension settles them.'}
+
+
+def finite_quantity_comparison(quantity, prediction, observation, model, *, genus=1, numerical_summary=None,
+                               correspondence=None, tolerance=None):
     """Compare retained quantities with conditional predictions, never fit a phase.
 
     Ordered-prefix coverage, state precision and geometry remain separate.
     An equality of finite quantities supplies no TQFT correspondence or bulk
     limit. All numerical candidates/states are retained, without target selection.
     """
+    if quantity == 'modular_data':
+        return modular_quantity_comparison(prediction, observation, correspondence=correspondence, tolerance=tolerance)
+    if correspondence is not None or tolerance is not None:
+        raise ValueError('Correspondence and discrepancy tolerance belong to modular-data comparisons.')
     result = {"quantity": quantity, "physical_regime": "not_established_by_this_comparison",
               "scientific_scope": "Finite quantities versus conditional theory predictions; no bulk extrapolation, complete-category identification or admission."}
     if prediction.get("status") != "interpreted":
@@ -301,13 +444,21 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
             "limitation": "Numerical allowances do not cover shape, boundary or finite-size corrections. Missing state error stays unresolved. Equal gamma distinguishes only total quantum dimension."}
 
 
-@verb({"quantity": {"type": "string", "enum": ["closed_surface_dimension", "tee_gamma"]},
-       "observation": TEXT, "prediction": TEXT, "genus": {"type": "integer", "minimum": 0}},
+@verb({"quantity": {"type": "string", "enum": ["closed_surface_dimension", "tee_gamma", "modular_data"]},
+       "observation": TEXT, "prediction": TEXT, "genus": {"type": "integer", "minimum": 0},
+       "correspondence": MODULAR_CORRESPONDENCE,
+       "tolerance": {"type": "number", "exclusiveMinimum": 0}},
       ("quantity", "observation", "prediction"))
 def compare_quantity(params, session):
-    """Compare a frozen prefix catalogue, size study or TEE measurement with conditional predictions."""
+    """Compare frozen spectra, TEE or extracted modular data with conditional predictions.
+
+    Modular data use one explicit label correspondence and generator directions.
+    All vacuum branches remain; no target-fit alignment or numerical execution.
+    """
     if session.ledger["assessment"] is not None:
         raise ValueError("Comparison is frozen; prepare a new context for another analysis.")
+    if params['quantity'] != 'modular_data' and {'correspondence', 'tolerance'} & params.keys():
+        raise ValueError('Correspondence and discrepancy tolerance belong to modular-data comparisons.')
     observation, prediction = params["observation"], params["prediction"]
     if (session.kinds.get(prediction) not in {"physical_interpretation", "reference"}
             or session.kinds.get(observation) not in {"blind_feedback", "numerical_evidence"}):
@@ -420,12 +571,13 @@ def compare_quantity(params, session):
         source = sources[0]
         result = finite_quantity_comparison(params["quantity"], predicted, json.loads(session.resources[observation]),
             read_numerical(source["model"]), genus=params.get("genus", 1),
+            correspondence=params.get('correspondence'), tolerance=params.get('tolerance'),
             numerical_summary=read_numerical(source["summary"])
                 if params["quantity"] == "closed_surface_dimension" and source.get("summary") else None)
         dependencies = {(str(i)+':'+k if len(sources) > 1 else k): row[k]
                         for i, row in enumerate(sources) for k in ('model', 'arrays', 'summary', 'prefixes') if k in row}
     else:
-        raise ValueError("Select an original prefix catalogue, size analysis or bound TEE measurement from this study.")
+        raise ValueError("Select an original prefix catalogue, size analysis or bound TEE/modular measurement from this study.")
     result.update(request=deepcopy(params),
         observation={"resource": observation, **binding(session.resources[observation])},
         prediction={"resource": prediction, **binding(session.resources[prediction])},

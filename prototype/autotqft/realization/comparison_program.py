@@ -22,8 +22,8 @@ MODULAR_CORRESPONDENCE = {"type": "object", "properties": {
     "target_indices": {"type": "array", "minItems": 1, "uniqueItems": True,
                        "items": {"type": "integer", "minimum": 0},
                        "description": "Target label index for each measured column; one joint correspondence for S, twists and dimensions."},
-    "s_direction": {"enum": ["forward", "inverse"]},
-    "twist_direction": {"enum": ["forward", "inverse"]},
+    "s_direction": {"type": "string", "enum": ["forward", "inverse"]},
+    "twist_direction": {"type": "string", "enum": ["forward", "inverse"]},
     "reason": TEXT}, "required": ["target_indices", "reason"], "additionalProperties": False,
     "description": "An explicit interpretation hypothesis, not an inferred anyon identification. Directions relate measured generators to the prediction; omit unresolved directions. No label or chirality fitting is performed."}
 

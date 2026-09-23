@@ -635,6 +635,12 @@ physical P1-R, broader profiles, actual receiving and release are distinct.
 
 ### Rapid LLM-compatible symmetry lane
 
+The committed Jiaqi campaign review through `da78152b` is locally received as
+[scientific guidance](docs/reports/jiaqi-scientific-guidance-receiving-2026-09-23.md),
+with 14 focused controls passing. It corrects overbroad classification/novelty
+inferences without adding a search filter or acceptance predicate. Later
+supplied-campaign and algebra work remains a separate owner delivery.
+
 The scalar public chain completes exact N/F/R, checks every declared predicate,
 computes SP2 identity, retains the complete evidence and reopens it publicly.
 The matrix supplied-source chain supports cyclic and canonical finite-abelian

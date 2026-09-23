@@ -22,9 +22,15 @@ The numerical release target is
 [accurate topological extraction and autonomous judgment](docs/ROADMAP.md#numerical-topological-extraction-release)
 through ED/DMRG, with necessary spectral and local diagnostics. The scoped
 developer qualifications below remain valid evidence; they do not by themselves
-close every required extraction and agent capability. In particular, the recent
-finite-action controls retain unresolved precision and physical-interpretation
-limits. Defining this target adds no measured capability or phase result.
+close every required extraction and agent capability. The subsequent
+[observable-precision increment](docs/reports/numerical-topological-extraction-precision-2026-09-22.md)
+closes locally on executable `27c24604`: all 329 affected tests, G0/G1,
+independent original-Hu receiving and an actual retained-evidence role pass.
+The existing comparison tool now evaluates relative twists at their own
+precision goal, preserving every vacuum branch and source limitation. The role
+correctly rejects the unchanged Hu refinement at 1e-4; this qualifies the
+comparison and judgment, not accurate Hu T or the complete numerical release.
+Scientific correctness and accuracy precede effort optimization.
 
 The numerical published baseline includes PR #62 at `03681352`, following PR #61
 at `abef1744`, the PR #57 test migration and PR #58 retained-measurement

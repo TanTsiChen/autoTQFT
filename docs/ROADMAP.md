@@ -849,10 +849,13 @@ Release requires three kinds of actual evidence:
    is preferable to relaxing its required precision. Memory estimates remain
    requirements for concurrency planning, not scientific effort limits.
 
-The next sequence is to audit existing evidence against these criteria, repair
-specific extraction/accuracy gaps, qualify missing consequential agent decisions,
-then close the supported version and its consumers. Reuse completed evidence;
-do not require every model, size or production job to repeat a benchmark.
+The [evidence audit and relative-twist precision increment](reports/numerical-topological-extraction-precision-2026-09-22.md)
+close the first demonstrated final-observable comparison gap. Next review the
+measured S/spin/dimension-to-target consumer with explicit conventions and
+unresolved branches, then qualify the remaining consequential accuracy,
+refinement and stopping decisions before closing the supported version and
+its consumers. Reuse completed evidence; do not require every model, size or
+production job to repeat a benchmark.
 An individual model can remain unresolved without invalidating a qualified
 method, but an unqualified core extraction capability remains open. These
 criteria add no controller, schema or new release framework.

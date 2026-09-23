@@ -256,6 +256,14 @@ original leakage/status alongside the optional empirical `tolerance` result.
 Agreement does not resolve ground selection, spectral coverage, physical
 modular applicability, vacuum labels or common framing phases.
 
+For final relative-phase refinement of two saved `U*S^-1` decompositions, the
+same entry accepts `quantity: "relative_twists"`. Its tolerance is complex-plane
+chord distance between unit phases; wrapped angular differences are reported
+separately. Every original vacuum branch is compared using the physical ray
+correspondence. Inspect the full-action and source diagnostics as well: stable
+ratios do not certify accurate states or modular applicability. This test neither
+selects a vacuum nor changes a forward/inverse twist convention.
+
 When count evidence is absent, inspect the effective `count_max_sectors` and
 the retained count attempts before choosing another solve. Zero disables the
 check; an enabled but inapplicable or unresolved check is a different outcome.

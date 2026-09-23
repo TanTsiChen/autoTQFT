@@ -2284,6 +2284,12 @@ global optimization or ground-space completeness. A numerical agent can
 distinguish a need for tighter optimization from a need for more independent
 starts using the retained direction and discovery evidence.
 
+Every prospective isolated stationary minimum still requires agreement with
+direct physical-state purity before acceptance. Attempts already failing the
+gradient or isolation check retain their coefficients and diagnostics, with
+`direct_purity_difference: null`; they do not reconstruct a full MPS for a
+check that cannot qualify them. A skipped check is not agreement or convergence.
+
 `measure(kind="chern")` consumes rectangular `grid_experiment_ids`, two ordered
 `grid_parameters` and their positive exact-expression `periods`. Grid
 coordinates increase within one period; the first grid point is `experiment_id`.

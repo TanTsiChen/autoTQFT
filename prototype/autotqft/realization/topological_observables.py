@@ -257,15 +257,18 @@ def mes_search(objective, *, region, starts, seed, memory_bytes, tolerance=1e-8,
             change = (objective.value_gradient(x+step*direction)[1]-objective.value_gradient(x-step*direction)[1])/(2*step)
             hessian[:, i] = tangent.T @ change
         curvature = float(np.min(linalg.eigvalsh((hessian+hessian.T)/2))) if count > 1 else None
-        direct = objective.direct(c)
-        agreement = abs(direct-math.exp(-entropy))
-        stationary = np.linalg.norm(gradient) <= tolerance and agreement <= 32*tolerance
+        gradient_norm = float(np.linalg.norm(gradient))
+        stationary = gradient_norm <= tolerance
         isolated = count == 1 or curvature > 1e-7
-        accepted = stationary and isolated
+        # Native direct checks can reconstruct and canonicalize a complete MPS.
+        # Only prospective minima need this additional acceptance check; keep
+        # already rejected attempts explicitly unmeasured rather than rebuilding
+        # their states or weakening any condition for an accepted minimum.
+        agreement = abs(objective.direct(c)-math.exp(-entropy)) if stationary and isolated else None
+        accepted = agreement is not None and agreement <= 32*tolerance
         # A small objective gradient alone does not localize a shallow minimum.
         # This local residual/curvature estimate is conditional on the measured
         # Hessian describing the nearby basin; it is not a global error bound.
-        gradient_norm = float(np.linalg.norm(gradient))
         direction_error = (max(gradient_norm, 64*np.finfo(np.float64).eps*(1+abs(entropy)))/curvature
                            if accepted and count > 1 else 0. if accepted else None)
         record = {'start': number, 'iterations': int(solved.nit), 'native_success': bool(solved.success),
@@ -343,7 +346,7 @@ def mes_search(objective, *, region, starts, seed, memory_bytes, tolerance=1e-8,
         'global_independence_check': global_independence,
         'direction_precision_scope': 'local gradient/positive tangent-curvature estimate with a binary64 gradient floor; independence needs a two-estimate margin, not a certified basin or completeness bound',
         'basis_combinations': combinations_count, 'estimated_peak_bytes': assembly_estimate,
-        'scope': 'Renyi-2 minima in the supplied span; finite overlap and repeat discovery retained without basis repair; completeness, ground-space and topology remain separate'}
+        'scope': 'Renyi-2 minima in the supplied span; direct_purity_difference is null when stationarity or isolation already fails; finite overlap and repeat discovery retained without basis repair; completeness, ground-space and topology remain separate'}
 
 
 def _mes_frames(bases, number, tolerance):

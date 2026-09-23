@@ -347,10 +347,44 @@ class TopologicalObservablesTest(unittest.TestCase):
 
     def test_flat_entanglement_manifold_is_not_a_qualified_mes_basis(self):
         result = frame(np.eye(4)[:, :2], 2)
-        output = topo.mes(result, 2, region=[0], starts=8, seed=9313, memory_bytes=2**29)
+        with patch.object(topo.PurityFunctional, 'direct', side_effect=AssertionError('No isolated minimum to reconstruct.')):
+            output = topo.mes(result, 2, region=[0], starts=8, seed=9313, memory_bytes=2**29)
         self.assertEqual(output['status'], 'unresolved')
         self.assertFalse(output['bases'])
         self.assertTrue(all(abs(row['renyi2_nats']) < 1e-10 for row in output['attempts']))
+        self.assertTrue(all(row['direct_purity_difference'] is None for row in output['attempts']))
+
+    def test_unfinished_mes_search_retains_attempts_without_reconstructing_states(self):
+        rng = np.random.default_rng(15937)
+        states = np.linalg.qr(rng.normal(size=(16, 3))+1j*rng.normal(size=(16, 3)))[0]
+        with patch.object(topo.PurityFunctional, 'direct', side_effect=AssertionError('Unfinished optimization.')):
+            output = topo.mes(frame(states, 4), 3, region=[0], starts=4, seed=39117,
+                              max_iterations=1, tolerance=1e-10, memory_bytes=2**29)
+        self.assertFalse(output['bases'])
+        self.assertFalse(output['minima'])
+        self.assertEqual(len(output['attempts']), 4)
+        for row in output['attempts']:
+            self.assertEqual(row['status'], 'unresolved_or_nonisolated')
+            self.assertGreater(row['gradient_norm'], 1e-10)
+            self.assertIsNone(row['direct_purity_difference'])
+            self.assertIn('coefficients', row)
+        json.dumps(output, allow_nan=False)
+
+    def test_mes_minima_still_require_independent_direct_purity_agreement(self):
+        result = frame(np.eye(4)[:, [0, 3]], 2)
+        # Standard BFGS finds the two pure-product minima. A disagreement with
+        # direct state contraction must reject them despite the small gradient.
+        with patch.object(topo.PurityFunctional, 'direct', return_value=.75) as direct:
+            output = topo.mes(result, 2, region=[0], starts=4, seed=39117,
+                              tolerance=1e-10, memory_bytes=2**29)
+        self.assertEqual(direct.call_count, 4)
+        self.assertFalse(output['minima'])
+        self.assertFalse(output['bases'])
+        for row in output['attempts']:
+            self.assertLessEqual(row['gradient_norm'], 1e-10)
+            self.assertGreater(row['minimum_tangent_curvature'], 1e-7)
+            self.assertGreater(row['direct_purity_difference'], .2)
+            self.assertEqual(row['status'], 'unresolved_or_nonisolated')
 
     def test_nonorthogonal_product_minima_are_retained_without_basis_repair(self):
         # This span contains exactly two product rays, |00> and |++>.

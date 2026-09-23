@@ -21,7 +21,7 @@ function main()
         "usage: matrix_equivalence_driver.jl " *
         "CANDIDATE REFERENCE PROFILE OUTPUT")
     candidate_path, reference_path, profile, output_path = ARGS
-    MatrixEquivalence.Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
+    MatrixEquivalence.ExactIdeals.NATIVE_PROTOCOL_ENABLED[] = true
     progress = MatrixEquivalence.stderr_progress_callback(
         "STANDALONE_PAIR")
     result = MatrixEquivalence.decide_pair(

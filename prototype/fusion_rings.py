@@ -20,7 +20,7 @@ Method (exact, complete within the bound):
     partial table that already breaks associativity is pruned immediately;
   - each surviving full table is certified by the exact `verify_based_ring` (the
     backtracking is an untrusted solver; the checker is the trust anchor) and deduped
-    by fusion-ring canonical form (`identity`, R3a).
+    by the current exact based-ring canonical form.
 Bounded => finite => exhaustive => COMPLETE for (rank, m): an R4-style completeness.
 
 Complete regression windows have counts 1/2/4/10/16/39 for ranks 1..6 at
@@ -35,7 +35,8 @@ from math import gcd
 import sys
 
 from autotqft.verification import based_ring as VBR
-import identity as ID
+from autotqft.evidence import exact_json as CI
+from autotqft.identity import spine as SPINE
 
 PROFILE = "FusionRingEnumeration@v0-draft"
 
@@ -205,7 +206,9 @@ def enumerate_fusion_rings(rank, fusion_multiplicity_upper_bound=1):
                 labels, non, dual, fusion_multiplicity_upper_bound) or ():
             if VBR.check(spec)["outcome"] != VBR.PROVED:      # trusted final certification
                 continue
-            key = ID.canonical_form(spec)[1]                  # dedup by fusion-ring canonical form
+            key = CI.canonical_bytes(SPINE.canonical_based_ring(
+                labels, "0", [[row[k] for k in ("a", "b", "c", "n")]
+                              for row in spec["fusion_coefficients"]]))
             if key in keys:
                 continue
             keys.add(key)
@@ -220,7 +223,8 @@ def enumerate_fusion_rings(rank, fusion_multiplicity_upper_bound=1):
                       "isomorphism -- complete for (rank=%d, fusion multiplicity<=%d)"
                       % (fusion_multiplicity_upper_bound, rank,
                          fusion_multiplicity_upper_bound),
-            "trust_basis": "exhaustive integer enumeration + verify_based_ring + R3a canonical form"}
+            "trust_basis": "exhaustive integer enumeration + verify_based_ring + "
+                           "unit-duality-layout-lexmin@v1 canonical form"}
 
 
 if __name__ == "__main__":

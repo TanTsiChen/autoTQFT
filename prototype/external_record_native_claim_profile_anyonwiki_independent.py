@@ -38,8 +38,6 @@ SEMANTIC_SCHEMA = "anyonwiki-native-claim-semantics@v1-candidate"
 SEMANTIC_AUTHORITY = (
     "candidate_source_semantics_only_no_released_authentication_authority_"
     "no_category_reference_no_novelty_no_mapping_no_writer_no_product")
-PARSE_ENVELOPE_SCHEMA = (
-    "anyonwiki-native-claim-parse-envelope@v1-candidate")
 ASSERTION_PAYLOAD_SCHEMA = (
     "anyonwiki-source-assertion-payload@v1-candidate")
 
@@ -401,24 +399,6 @@ def _semantic_profile(root, path):
         raise AnyonWikiNativeClaimIndependentRejected(
             "the category page lacks aggregate numeric-data semantics")
     return document, raw, schema_raw, source_bytes
-
-
-def _profile(profile_or_raw):
-    if isinstance(profile_or_raw, bytes):
-        return NATIVE.loads_exact_profile(profile_or_raw)
-    return profile_or_raw
-
-
-def _artifact_bytes(artifacts, reference, label):
-    try:
-        raw = artifacts[reference["artifact_id"]]
-    except KeyError as exc:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            label + " artifact is absent") from exc
-    if not isinstance(raw, bytes):
-        raise AnyonWikiNativeClaimIndependentRejected(
-            label + " artifact is not bytes")
-    return raw
 
 
 def _one_record(records_by_id, record_id):
@@ -940,28 +920,13 @@ def _projection(
         "record kind is outside the source-native candidate lane")
 
 
-def _reference(artifacts, schema, raw, media_type="application/json"):
-    reference = NATIVE.artifact_reference(
-        schema, raw, media_type=media_type)
-    if artifacts.get(reference["artifact_id"]) != raw:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "expected source-derived artifact is absent")
-    return reference
-
-
-def _raw_field(
-        artifacts, *, field_key, item_id, locator, raw,
-        media_type="text/plain"):
-    reference = _reference(
-        artifacts, "anyonwiki-source-raw-field@v1-candidate", raw,
-        media_type)
+def _raw_field(*, field_key, item_id, locator, raw, media_type="text/plain"):
     return NATIVE.build_raw_field(
-        field_key, item_id, locator, reference)
+        field_key, item_id, locator, raw, media_type=media_type)
 
 
-def _payload(artifacts, body):
-    raw = CI.canonical_bytes({"schema": ASSERTION_PAYLOAD_SCHEMA, **body})
-    return _reference(artifacts, ASSERTION_PAYLOAD_SCHEMA, raw)
+def _payload(body):
+    return {"schema": ASSERTION_PAYLOAD_SCHEMA, **body}
 
 
 def _assertion(
@@ -998,7 +963,7 @@ def _absent_aggregate_r():
 
 
 def _expected_ring(
-        items_by_path, record, root, semantic, projection, artifacts, source_cache):
+        items_by_path, record, root, semantic, projection, source_cache):
     page = _SEMANTIC_PATHS["ring_list"]
     item, _raw = _source_item(
         items_by_path, record, root, page, source_cache)
@@ -1015,13 +980,12 @@ def _expected_ring(
         raise AnyonWikiNativeClaimIndependentRejected(
             "multiplication bytes changed within independent replay")
     fusion_field = _raw_field(
-        artifacts,
         field_key="based-ring/fusion-tensor",
         item_id=multtab_item["item_id"],
         locator="%s#whole-file" % projection["multtab_path"],
         raw=multtab_raw, media_type="text/csv")
     raw_fields.append(fusion_field)
-    fusion_payload = _payload(artifacts, {
+    fusion_payload = _payload({
         "claim_kind": "exact_integer_fusion_tensor",
         "based_ring_source_key": projection["ring"],
         **projection["fusion_tensor"],
@@ -1049,14 +1013,14 @@ def _expected_ring(
             items.append(_blank(key, field_key))
             continue
         field = _raw_field(
-            artifacts, field_key=field_key,
+            field_key=field_key,
             item_id=item["item_id"],
             locator="losmffr/rows/%s/%s" % (
                 projection["ring"], column), raw=token.encode("ascii"))
         raw_fields.append(field)
         rule = rules[column]
         if token == "F":
-            payload = _payload(artifacts, {
+            payload = _payload({
                 "claim_kind": (
                     "independent_structure_source_negative_boolean_"
                     "over_complex"),
@@ -1079,7 +1043,7 @@ def _expected_ring(
                 convention=(
                     "anyonwiki-losmffr-source-boolean-table@v1-candidate")))
             continue
-        payload = _payload(artifacts, {
+        payload = _payload({
             "claim_kind": (
                 "independent_structure_positive_existence_over_complex"),
             "based_ring_source_key": projection["ring"],
@@ -1099,7 +1063,7 @@ def _expected_ring(
 
 
 def _expected_category(
-        items_by_path, record, root, semantic, projection, artifacts, source_cache):
+        items_by_path, record, root, semantic, projection, source_cache):
     page = _SEMANTIC_PATHS["category_list"]
     source_item, _raw = _source_item(
         items_by_path, record, root, page, source_cache)
@@ -1109,14 +1073,13 @@ def _expected_category(
     raw_fields = []
     items = []
     field = _raw_field(
-        artifacts,
         field_key="listed-category/existence",
         item_id=source_item["item_id"],
         locator="losmffc/rows/%s/%s/data-link" % (
             projection["ring"], projection["category"]),
         raw=projection["data_link"].encode("utf-8"))
     raw_fields.append(field)
-    payload = _payload(artifacts, {
+    payload = _payload({
         "claim_kind": "listed_fusion_category_occurrence_exists",
         "ring_source_key": projection["ring"],
         "category_source_key": projection["category"],
@@ -1140,13 +1103,13 @@ def _expected_category(
             items.append(_blank(key, field_key))
             continue
         field = _raw_field(
-            artifacts, field_key=field_key,
+            field_key=field_key,
             item_id=source_item["item_id"],
             locator="losmffc/rows/%s/%s/property/%s" % (
                 projection["ring"], projection["category"], name),
             raw=projected["raw_cell"].encode("utf-8"))
         raw_fields.append(field)
-        payload = _payload(artifacts, {
+        payload = _payload({
             "claim_kind": "property_of_listed_fusion_category_occurrence",
             "ring_source_key": projection["ring"],
             "category_source_key": projection["category"],
@@ -1161,7 +1124,7 @@ def _expected_category(
 
 
 def _expected_aggregate(
-        items_by_path, record, root, semantic, projection, artifacts, source_cache):
+        items_by_path, record, root, semantic, projection, source_cache):
     del items_by_path, root, source_cache
     rules = semantic["aggregate_archive_categories"]
     subject = (rules["subject_level"], record["record_id"])
@@ -1170,12 +1133,11 @@ def _expected_aggregate(
     items = []
 
     existence = _raw_field(
-        artifacts,
         field_key="aggregate-category/existence", item_id=item_id,
         locator=projection["category_path"],
         raw=projection["category_path_raw"])
     raw_fields.append(existence)
-    existence_payload = _payload(artifacts, {
+    existence_payload = _payload({
         "claim_kind": (
             "aggregate_fusion_category_numeric_solution_source_"
             "occurrence_exists"),
@@ -1194,11 +1156,10 @@ def _expected_aggregate(
         convention="anyonwiki-aggregate-category-path@v1-candidate"))
 
     support = _raw_field(
-        artifacts,
         field_key="aggregate-category/fusion-support", item_id=item_id,
         locator=projection["struct_path"], raw=projection["structconst_raw"])
     raw_fields.append(support)
-    support_payload = _payload(artifacts, {
+    support_payload = _payload({
         "claim_kind": "aggregate_category_fusion_support_source_tokens",
         "ring_source_key": projection["ring"],
         "category_source_key": projection["category"],
@@ -1232,11 +1193,10 @@ def _expected_aggregate(
     for kind, path_key, raw_key, summary_key, profile_key, claim, ordering in (
             numeric_rows):
         field = _raw_field(
-            artifacts,
             field_key="aggregate-category/" + kind, item_id=item_id,
             locator=projection[path_key], raw=projection[raw_key])
         raw_fields.append(field)
-        payload = _payload(artifacts, {
+        payload = _payload({
             "claim_kind": claim,
             "ring_source_key": projection["ring"],
             "category_source_key": projection["category"],
@@ -1261,11 +1221,10 @@ def _expected_aggregate(
         items.append(_absent_aggregate_r())
     else:
         r_field = _raw_field(
-            artifacts,
             field_key="aggregate-category/r-symbol", item_id=item_id,
             locator=projection["hexsol_path"], raw=projection["hexsol_raw"])
         raw_fields.append(r_field)
-        r_payload = _payload(artifacts, {
+        r_payload = _payload({
             "claim_kind": (
                 "aggregate_category_r_symbol_finite_decimal_source_tokens"),
             "ring_source_key": projection["ring"],
@@ -1288,7 +1247,6 @@ def _expected_aggregate(
             ordering="anyonwiki-aggregate-r-symbol-row-order@v1-candidate"))
 
     packaged = _raw_field(
-        artifacts,
         field_key="aggregate-category/individual-zip", item_id=item_id,
         locator=projection["individual_zip_path"],
         raw=projection["individual_zip_raw"], media_type="application/zip")
@@ -1305,7 +1263,7 @@ def _expected_aggregate(
 
 
 def _expected_modular(
-        items_by_path, record, root, semantic, projection, artifacts, source_cache):
+        items_by_path, record, root, semantic, projection, source_cache):
     rules = semantic["fusion_ring_s_t_rows"]
     raw_fields = []
     items = []
@@ -1328,14 +1286,13 @@ def _expected_modular(
             raise AnyonWikiNativeClaimIndependentRejected(
                 "independent S-matrix read changed")
         field = _raw_field(
-            artifacts,
             field_key="fusion-ring-s-t/%s" % kind,
             item_id=source_item["item_id"],
             locator="fusion-ring-data/%s/block-%d/row-%d/%s" % (
                 projection["ring"], projection["block"],
                 projection["row"], kind), raw=raw)
         raw_fields.append(field)
-        payload = _payload(artifacts, {
+        payload = _payload({
             "claim_kind": claim_kind,
             "ring_source_key": projection["ring"],
             "block": projection["block"],
@@ -1354,101 +1311,69 @@ def _expected_modular(
     return raw_fields, items
 
 
+def _same_exact(actual, expected):
+    """Compare process-local source values without bool/int coercion."""
+    if type(actual) is not type(expected):
+        return False
+    if type(expected) is dict:
+        return (actual.keys() == expected.keys()
+                and all(type(key) is str for key in actual)
+                and all(_same_exact(actual[key], value)
+                        for key, value in expected.items()))
+    if type(expected) is list:
+        return (len(actual) == len(expected)
+                and all(_same_exact(a, b) for a, b in zip(actual, expected)))
+    return type(expected) in (str, bytes, int, bool, type(None)) and actual == expected
+
+
 def _replay_validated(
-        profile_or_raw, artifacts, *, records_by_id, items_by_path,
-        root, semantic, semantic_raw, schema_raw, source_bytes, source_cache,
-        archive_cache, snapshot_raw):
-    """Replay after exact process-local source/session validation."""
-    profile = _profile(profile_or_raw)
-    NATIVE.validate_artifact_closure(profile, artifacts)
-    body = profile["body"]
-    occurrence = body["source_occurrence"]
-    if occurrence["source_id"] != "anyonwiki":
+        profile, *, records_by_id, items_by_path, root, semantic,
+        source_bytes, source_cache, archive_cache, snapshot):
+    """Reconstruct the complete source meaning independently, then compare."""
+    try:
+        if type(profile) is not dict or type(profile["record"]) is not dict:
+            raise ValueError("source record is not a mapping")
+        record_id = profile["record"]["record_id"]
+        if type(record_id) is not str:
+            raise ValueError("source record ID is not a string")
+    except (KeyError, TypeError, ValueError) as exc:
         raise AnyonWikiNativeClaimIndependentRejected(
-            "native profile names another source")
-    record = _one_record(
-        records_by_id, occurrence["source_local_occurrence_id"])
-    if _artifact_bytes(
-            artifacts, occurrence["source_snapshot"], "source snapshot") != (
-                snapshot_raw):
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "source occurrence snapshot differs from the source universe")
-    if _artifact_bytes(
-            artifacts, occurrence["source_record"], "source record") != (
-                CI.canonical_bytes(record)):
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "source occurrence record differs from the source universe")
-
-    bindings = body["bindings"]
-    if (
-            bindings["parse_envelope"]["artifact_schema"] !=
-                PARSE_ENVELOPE_SCHEMA or
-            bindings["source_schema"]["artifact_schema"] !=
-                SEMANTIC_SCHEMA or
-            bindings["semantic_profile"]["artifact_schema"] !=
-                SEMANTIC_SCHEMA):
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "AnyonWiki interpretation binding roles changed")
-    if _artifact_bytes(
-            artifacts, bindings["source_schema"], "source schema") != schema_raw:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "bound AnyonWiki semantic schema bytes changed")
-    if _artifact_bytes(
-            artifacts, bindings["semantic_profile"],
-            "semantic profile") != semantic_raw:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "bound AnyonWiki semantic-profile bytes changed")
-    # Original semantic/source bytes and an independent source reconstruction
-    # decide the projection. A producer checkout or its hash is not an input.
-
+            "source record cannot be selected") from exc
+    record = _one_record(records_by_id, record_id)
     projection = _projection(
         items_by_path, record, root, semantic, source_bytes, source_cache,
         archive_cache)
-    expected_parse = CI.canonical_bytes({
-        "schema": PARSE_ENVELOPE_SCHEMA,
-        "record_id": record["record_id"],
-        "record_kind": record["record_kind"],
-        "semantic_profile_schema": semantic["schema"],
-        "semantic_scope": projection["semantic_scope"],
-        "projection": {
-            key: value for key, value in projection.items()
-            if key not in _PROJECTION_RAW_KEYS},
-    })
-    if _artifact_bytes(
-            artifacts, bindings["parse_envelope"],
-            "parse envelope") != expected_parse:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "parse envelope differs from independent source projection")
-
     if projection["semantic_scope"] == (
             "ring_status_and_exact_fusion_tensor_detail_science_pending"):
         raw_fields, items = _expected_ring(
-            items_by_path, record, root, semantic, projection, artifacts, source_cache)
+            items_by_path, record, root, semantic, projection, source_cache)
     elif projection["semantic_scope"] == (
             "listed_category_existence_and_positive_properties_only"):
         raw_fields, items = _expected_category(
-            items_by_path, record, root, semantic, projection, artifacts, source_cache)
+            items_by_path, record, root, semantic, projection, source_cache)
     elif projection["semantic_scope"] == (
             "aggregate_category_numeric_solution_occurrence"):
         raw_fields, items = _expected_aggregate(
-            items_by_path, record, root, semantic, projection, artifacts, source_cache)
+            items_by_path, record, root, semantic, projection, source_cache)
     elif projection["semantic_scope"] == (
             "fusion_ring_associated_s_t_row_only"):
         raw_fields, items = _expected_modular(
-            items_by_path, record, root, semantic, projection, artifacts, source_cache)
+            items_by_path, record, root, semantic, projection, source_cache)
     else:
         raise AnyonWikiNativeClaimIndependentRejected(
             "independent projection escaped its finite semantic scope")
 
-    if body["raw_fields"] != sorted(
-            raw_fields, key=lambda value:
-            value["source_field_occurrence_key"]):
+    expected = {
+        "source_id": "anyonwiki", "record": record, "snapshot": snapshot,
+        "authority": NATIVE.AUTHORITY,
+        "projection": {key: value for key, value in projection.items()
+                       if key not in _PROJECTION_RAW_KEYS},
+        "raw_fields": sorted(raw_fields, key=lambda row: row["source_field_occurrence_key"]),
+        "items": sorted(items, key=lambda row: row["native_item_key"]),
+    }
+    if not _same_exact(profile, expected):
         raise AnyonWikiNativeClaimIndependentRejected(
-            "raw-field inventory differs from independent source replay")
-    if body["items"] != sorted(
-            items, key=lambda value: value["native_item_key"]):
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "claim inventory differs from independent source replay")
+            "record fields or meaning differ from independent source reconstruction")
     return {
         "source_id": "anyonwiki",
         "source_local_occurrence_id": record["record_id"],
@@ -1464,21 +1389,19 @@ def _replay_validated(
         "product_authority_granted": False,
     }
 
-
 class AnyonWikiNativeClaimReplaySession:
     """Validate exact source context once, then replay explicit profiles.
 
-    The cache is process-local and non-authoritative.  Each profile retains
-    generic structural/artifact validation and an independent exact source
-    projection; only repeated whole-universe validation and byte hashing are
-    shared.  It grants no scientific authority beyond exact source-local
-    reconstruction for the adapter's four channels.
+    The cache is process-local and non-authoritative. Each record is compared
+    in full with an independent exact source interpretation; no artifact-ID
+    closure or current producer checkout is involved. Repeated whole-universe
+    validation is shared, not the primary parser or scientific interpretation.
     """
 
     __slots__ = (
         "_records_by_id", "_items_by_path", "_root",
-        "_semantic", "_semantic_raw", "_schema_raw", "_source_bytes",
-        "_source_cache", "_archive_cache", "_snapshot_raw")
+        "_semantic", "_source_bytes",
+        "_source_cache", "_archive_cache", "_snapshot")
 
     def __init__(
             self, universe, *, root, artifact_root, source_registry,
@@ -1491,7 +1414,7 @@ class AnyonWikiNativeClaimReplaySession:
         if exact_universe["body"]["source_id"] != "anyonwiki":
             raise AnyonWikiNativeClaimIndependentRejected(
                 "independent replay received another source universe")
-        semantic, semantic_raw, schema_raw, source_bytes = _semantic_profile(
+        semantic, _semantic_raw, _schema_raw, source_bytes = _semantic_profile(
             root, semantic_profile_path)
         records_by_id = {
             row["record_id"]: row
@@ -1510,32 +1433,28 @@ class AnyonWikiNativeClaimReplaySession:
         self._items_by_path = items_by_path
         self._root = root
         self._semantic = semantic
-        self._semantic_raw = semantic_raw
-        self._schema_raw = schema_raw
         self._source_bytes = dict(source_bytes)
         self._source_cache = {
             semantic["source_documents"][role]["path"]: raw
             for role, raw in source_bytes.items()
         }
         self._archive_cache = {}
-        self._snapshot_raw = CI.canonical_bytes(
-            exact_universe["body"]["snapshot"])
+        self._snapshot = exact_universe["body"]["snapshot"]
 
-    def replay(self, profile_or_raw, artifacts):
+    def replay(self, profile):
         """Replay one profile without repeating session-wide validation."""
         return _replay_validated(
-            profile_or_raw, artifacts,
+            profile,
             records_by_id=self._records_by_id,
             items_by_path=self._items_by_path, root=self._root,
-            semantic=self._semantic, semantic_raw=self._semantic_raw,
-            schema_raw=self._schema_raw, source_bytes=self._source_bytes,
+            semantic=self._semantic, source_bytes=self._source_bytes,
             source_cache=self._source_cache,
             archive_cache=self._archive_cache,
-            snapshot_raw=self._snapshot_raw)
+            snapshot=self._snapshot)
 
 
 def replay(
-        profile_or_raw, artifacts, *, universe, root, artifact_root,
+        profile, *, universe, root, artifact_root,
         source_registry,
         semantic_profile_path=DEFAULT_SEMANTIC_PROFILE_PATH):
     """Standalone one-profile oracle; validates the whole input every call."""
@@ -1543,4 +1462,4 @@ def replay(
         universe, root=root, artifact_root=artifact_root,
         source_registry=source_registry,
         semantic_profile_path=semantic_profile_path)
-    return session.replay(profile_or_raw, artifacts)
+    return session.replay(profile)

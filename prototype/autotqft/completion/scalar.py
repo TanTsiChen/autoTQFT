@@ -495,6 +495,7 @@ _SNAPSHOT_FILES = (
     "prototype/jl/src/SpecIO.jl",
     "prototype/jl/src/CoefficientFields.jl",
     "prototype/jl/src/SparsePoly.jl",
+    "prototype/jl/src/ExactIdeals.jl",
     "prototype/jl/src/Presolve.jl",
     "prototype/jl/src/Toric.jl",
     "prototype/jl/src/Witness.jl",
@@ -1090,10 +1091,11 @@ class CausalProposalCampaignSession:
     def _abort(self):
         process = self._process
         self._process = None
-        if process is not None and process.poll() is None:
+        if process is not None:
             try:
-                process.kill()
-                process.wait()
+                with process:
+                    if process.poll() is None:
+                        process.kill()
             except OSError:
                 pass
         handle = getattr(self, "_stderr_reader", None)

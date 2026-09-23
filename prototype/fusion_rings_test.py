@@ -1,7 +1,8 @@
 """Focused scientific-window regressions for the legacy exact L0 enumerator."""
 
 import fusion_rings as FR
-import identity as ID
+from autotqft.evidence import exact_json as CI
+from autotqft.identity import spine as SPINE
 from itertools import permutations, product
 from functools import reduce
 import random
@@ -9,7 +10,10 @@ import random
 
 def _canonical_keys(result):
     return {
-        ID.canonical_form(spec)[1]
+        CI.canonical_bytes(SPINE.canonical_based_ring(
+            spec["basis_labels"], spec["unit_label"],
+            [[row[k] for k in ("a", "b", "c", "n")]
+             for row in spec["fusion_coefficients"]]))
         for spec in result["rings"]
     }
 

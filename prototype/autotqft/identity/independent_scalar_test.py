@@ -6,10 +6,8 @@ import io
 import os
 from unittest.mock import patch
 
-from autotqft.verification.coordinates import F as F_ARTIFACT
-from autotqft.verification import coordinates_test as ARTIFACT_TEST
+from autotqft.identity.complete_scalar_test import pointed_spec, rat
 from autotqft.identity import independent_scalar as INDEPENDENT
-from autotqft.verification.coordinates import R as R_ARTIFACT
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import complete_scalar as LIVE_IDENTITY
 from autotqft.identity import spine as SPINE
@@ -24,101 +22,40 @@ def rejects(action, label):
 
 
 def _rank_one_f():
-    logical, proposition = ARTIFACT_TEST._pointed_f(1, lambda *_args: ARTIFACT_TEST._rat(1))
-    assert proposition["outcome"] == "PROVED"
-    subject = LIVE_IDENTITY.compute_complete_scalar_fusion_identity(
-        CI.canonical_bytes(ARTIFACT_TEST._scalar_spec(logical)))
-    return logical, subject
+    spec = pointed_spec(1, lambda *_: rat(1))
+    return spec, LIVE_IDENTITY.compute_complete_scalar_fusion_identity(CI.canonical_bytes(spec))
 
 
-def _r_logical(f_logical, entries):
-    document = ARTIFACT_TEST._r_compact_blob(f_logical, entries)
-    decoding = R_ARTIFACT.decode(CI.canonical_bytes(document))
-    return decoding
-
-
-def _scalar_spec(logical):
-    """Transport this test's complete logical R fixture to the live owner."""
-    R_ARTIFACT.validate(logical)
-    payload = logical
-    spec = ARTIFACT_TEST._scalar_spec(payload["f_logical_presentation"])
-    tokens = dict(zip(payload["basis_labels"], spec["labels"]))
-    spec["R"] = {
-        "|".join(tokens[row[key]] for key in ("a", "b", "c")): row["value"]
-        for row in payload["coordinates"]
-        if payload["unit_label"] not in (row["a"], row["b"])
-    }
-    assert len(spec["R"]) == payload["independent_nonunit_coordinate_count"]
-    return CI.canonical_bytes(spec)
+def _braided(order, fvalue, rvalue, *, names=None, source_order=None):
+    spec = pointed_spec(order, fvalue, names=names, source_order=source_order)
+    names = {a: "o%d" % a for a in range(order)} if names is None else names
+    spec["R"] = {"|".join((names[a], names[b], names[(a+b) % order])): rvalue(a, b)
+                 for a in range(1, order) for b in range(1, order)}
+    return spec
 
 
 def _semion(root_index=2):
-    f_logical, f_proposition = ARTIFACT_TEST._pointed_f(
-        2, lambda _a, _b, _c: ARTIFACT_TEST._r_rat(-1))
-    positive_i = {
-        "coeffs": [1, 0, 1],
-        "root_order": "real_imag_lex_exact@v1",
-        "root_index": root_index,
-    }
-    logical = _r_logical(
-        f_logical,
-        ARTIFACT_TEST._pointed_r_entries(
-            2, lambda _a, _b: positive_i))
-    proposition = R_ARTIFACT.verify(logical)
-    assert proposition["outcome"] == "PROVED"
-    subject = LIVE_IDENTITY.compute_complete_scalar_braided_identity(
-        _scalar_spec(logical))
-    return logical, subject
+    spec = _braided(2, lambda *_: rat(-1), lambda *_: {
+        "coeffs": [1, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": root_index})
+    return spec, LIVE_IDENTITY.compute_complete_scalar_braided_identity(CI.canonical_bytes(spec))
 
 
 def _z3_source():
-    f_logical, f_proposition = ARTIFACT_TEST._pointed_f(
-        3, lambda _a, _b, _c: ARTIFACT_TEST._r_rat(1))
-    logical = _r_logical(
-        f_logical,
-        ARTIFACT_TEST._pointed_r_entries(
-            3, lambda _a, _b: ARTIFACT_TEST._r_rat(1)))
-    proposition = R_ARTIFACT.verify(logical)
-    assert proposition["outcome"] == "PROVED"
-    subject = LIVE_IDENTITY.compute_complete_scalar_braided_identity(
-        _scalar_spec(logical))
-    return logical, subject
+    spec = _braided(3, lambda *_: rat(1), lambda *_: rat(1))
+    return spec, LIVE_IDENTITY.compute_complete_scalar_braided_identity(CI.canonical_bytes(spec))
 
 
 def _z3_gauged():
     def cochain(a, b):
-        if a == 0 or b == 0:
-            return Fraction(1)
         return Fraction(2) if (a, b) == (1, 2) else Fraction(1)
-
-    def gauged_f(a, b, c):
-        return ARTIFACT_TEST._r_rat(
-            cochain(a, b) * cochain((a + b) % 3, c) /
-            (cochain(b, c) * cochain(a, (b + c) % 3)))
-
-    def gauged_r(a, b):
-        return ARTIFACT_TEST._r_rat(cochain(a, b) / cochain(b, a))
-
-    f_logical, _f_proposition = ARTIFACT_TEST._pointed_f(3, gauged_f)
-    return _r_logical(
-        f_logical, ARTIFACT_TEST._pointed_r_entries(3, gauged_r))
+    return _braided(3, lambda a, b, c: rat(
+        cochain(a, b)*cochain((a+b) % 3, c)/cochain(b, c)/cochain(a, (b+c) % 3)),
+        lambda a, b: rat(cochain(a, b)/cochain(b, a)))
 
 
 def _z3_relabeled():
-    names = {0: "unit", 1: "right", 2: "left"}
-    n_logical, _n_proposition = ARTIFACT_TEST._pointed_n(
-        3, source_order=[2, 0, 1], names=names)
-    f_entries = ARTIFACT_TEST._pointed_entries(
-        3, lambda _a, _b, _c: ARTIFACT_TEST._rat(1), names=names)
-    f_document = ARTIFACT_TEST._compact_blob(n_logical, f_entries)
-    f_logical = F_ARTIFACT.decode(
-        CI.canonical_bytes(f_document))
-    entries = ARTIFACT_TEST._pointed_r_entries(3, lambda _a, _b: ARTIFACT_TEST._r_rat(1))
-    renamed = {"g%d" % index: name for index, name in names.items()}
-    for entry in entries:
-        for key in ("a", "b", "c"):
-            entry[key] = renamed[entry[key]]
-    return _r_logical(f_logical, entries)
+    return _braided(3, lambda *_: rat(1), lambda *_: rat(1),
+        names={0: "unit", 1: "right", 2: "left"}, source_order=[2, 0, 1])
 
 
 def _poison_primary_c7():
@@ -146,8 +83,7 @@ def check_progress():
     main keeps the real evaluator, primary-core poison and exact comparison.
     """
     logical = _z3_relabeled()
-    n_logical = logical["f_logical_presentation"]["n_logical_presentation"]
-    payload, _ = INDEPENDENT._canonical_ring_and_minimizers(*INDEPENDENT._n_data(n_logical))
+    payload, _ = INDEPENDENT._canonical_ring_and_minimizers(*INDEPENDENT._n_data(logical))
     subject = {"payload": {"based_ring_identity": {"payload": payload}}}
     original = CI.canonical_bytes(logical)
 
@@ -157,7 +93,7 @@ def check_progress():
             "input_sha256": INDEPENDENT._sha256(CI.canonical_bytes(document)),
             "candidate_count": len(document["candidates"]),
             "results": [{"candidate_id": row["candidate_id"],
-                "invariant_vector": [ARTIFACT_TEST._r_rat(1) for _ in row["saturated_kernel_basis"]]}
+                "invariant_vector": [rat(1) for _ in row["saturated_kernel_basis"]]}
                 for row in document["candidates"]],
             "exact_algebraic_arithmetic": True, "primary_c7_orbit_implementation_imported": False,
             "category_identity_minted": False, "category_verdict_issued": False,
@@ -232,6 +168,30 @@ def main():
     z3_gauged = _z3_gauged()
     z3_relabeled = _z3_relabeled()
 
+    # Input completeness is not validity. Refuse incomplete, malformed or
+    # contradictory explicit-unit data before running the exact evaluator.
+    bad_inputs = []
+    for table in ("F", "R"):
+        missing = copy.deepcopy(semion_logical)
+        missing[table].pop(next(iter(missing[table])))
+        bad_inputs.append(missing)
+    for table, key in (("F", "o0|o1|o1|o0|o1|o0"), ("R", "o0|o1|o1")):
+        bad = copy.deepcopy(semion_logical)
+        bad[table][key] = rat(0)
+        bad_inputs.append(bad)
+    for value in ({"rat": [True, 1]}, {"rat": [2, 2]},
+                  {"coeffs": [-1, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": 1}):
+        bad = copy.deepcopy(semion_logical)
+        bad["F"][next(iter(bad["F"]))] = value
+        bad_inputs.append(bad)
+    extra = copy.deepcopy(semion_logical)
+    extra["F"]["o1|o1|o1|o0|o0|o0"] = rat(1)
+    bad_inputs.append(extra)
+    with patch.object(INDEPENDENT, "_run_evaluator", side_effect=AssertionError("invalid data reached evaluator")):
+        for bad in bad_inputs:
+            rejects(lambda: INDEPENDENT.replay_category_identity(bad, semion_subject, level="R"),
+                    "incomplete or contradictory complete spec")
+
     driver = open(INDEPENDENT.JULIA_DRIVER, encoding="utf-8").read()
     for prohibited in (
             "Spine.jl", "GaugeClasses.jl", "CanonicalGaugeLattice.jl",
@@ -272,6 +232,17 @@ def main():
     finally:
         _restore(saved)
 
+    explicit = copy.deepcopy(semion_logical)
+    explicit["F"]["o0|o1|o1|o0|o1|o0"] = rat(1)
+    explicit["R"]["o0|o1|o1"] = rat(1)
+    explicit["N"].append(["o1", "o1", "o1", 0])
+    unchanged = CI.canonical_bytes(explicit)
+    redundant = INDEPENDENT.replay_category_identity(explicit, semion_subject, level="R")
+    assert CI.canonical_bytes(explicit) == unchanged
+    assert redundant["body"]["complete_presentation"] == explicit
+    assert redundant["body"]["independent_semantic_subject"] == semion["body"]["independent_semantic_subject"]
+    assert "logical_presentation" not in redundant["body"]
+
     # The current complete-scalar owner must retain the same full SP2
     # envelopes as the independent implementation, not just matching hashes.
     # This differential is qualification only, outside the independent replay
@@ -279,7 +250,7 @@ def main():
     for logical, independent in (
             (semion_logical, semion), (anti_logical, anti), (z3_logical, z3),
             (z3_gauged, gauged), (z3_relabeled, relabeled)):
-        raw = _scalar_spec(logical)
+        raw = CI.canonical_bytes(logical)
         kernel = LIVE_IDENTITY.compute_complete_scalar_braided_identity_kernel(
             raw)
         assert CI.compare_identity_for_write(
@@ -342,7 +313,9 @@ def main():
             original_kernel)
 
     # A complete matrix presentation never enters the scalar theorem lane.
-    matrix_f = ARTIFACT_TEST._matrix_logical_presentation()
+    from autotqft.completion import representations
+    matrix_f = representations.alternating_four()
+    matrix_f["R"] = {}
     rejects(
         lambda: INDEPENDENT.replay_category_identity(
             matrix_f, rank_one_subject, level="F"),

@@ -71,6 +71,7 @@ class _ScalarCoverage:
         'prototype/jl/src/SpecIO.jl',
         'prototype/jl/src/CoefficientFields.jl',
         'prototype/jl/src/SparsePoly.jl',
+        'prototype/jl/src/ExactIdeals.jl',
         'prototype/jl/src/Presolve.jl',
         'prototype/jl/src/Toric.jl',
         'prototype/jl/src/Solve.jl',
@@ -150,6 +151,123 @@ class _ScalarCoverage:
         raw = CI.canonical_bytes(candidate)
         return REFERENCE.build(
             candidate["candidate_id"], self.CANDIDATE_SCHEMA, raw)
+
+    def validate_candidate(self, document):
+        """One byte contract; F coverage and fixed-parent R retain distinct proofs."""
+        try:
+            CI.canonical_bytes(document)
+            self._schema_validator().validate(document)
+        except (TypeError, ValueError, jsonschema.ValidationError,
+                jsonschema.SchemaError) as exc:
+            raise ScalarCoverageRejected("scalar coverage structural contract failed") from exc
+        body = document["body"]
+        if document["candidate_id"] != self._candidate_id(body):
+            raise ScalarCoverageRejected("scalar coverage candidate identity is stale")
+        references = [body["solver_request"], body["exact_coordinate_domain"]]
+        if self._kind == "braiding":
+            references.extend([body["fusion_parent_subject"], body["fusion_parent_receipt"]])
+        proposals, witnesses = body["proposal_bindings"], body["witness_artifacts"]
+        references.extend(row["proposal_artifact"] for row in proposals)
+        references.extend(row["artifact"] for row in witnesses)
+        try:
+            for reference in references:
+                REFERENCE.validate(reference)
+        except (TypeError, ValueError, KeyError) as exc:
+            raise ScalarCoverageRejected("scalar coverage has an invalid artifact reference") from exc
+        if (body["authority"] != self.CANDIDATE_AUTHORITY or
+                body["solver_request"]["artifact_schema"] != COMPLETION.REQUEST_SCHEMA or
+                body["coverage_domain_profile"] != self.COVERAGE_DOMAIN_PROFILE):
+            raise ScalarCoverageRejected("scalar coverage binds another proposition")
+        if [row["solver_index"] for row in proposals] != list(range(1, len(proposals) + 1)):
+            raise ScalarCoverageRejected("coverage proposal indices are not consecutive")
+        ids = [row["proposal_artifact"]["artifact_id"] for row in proposals]
+        if len(ids) != len(set(ids)):
+            raise ScalarCoverageRejected("coverage candidate repeats a proposal")
+        if any(row["proposal_artifact"]["artifact_schema"] != body["presentation_profile"]
+               for row in proposals):
+            raise ScalarCoverageRejected("coverage proposal profile changed")
+
+        coverage = body["coverage"]
+        if self._kind == "fusion":
+            expected = self.witness_reference_rows(coverage)
+        else:
+            if (body["fusion_parent_receipt"]["artifact_schema"] != RECEIPT.SCHEMA or
+                    body["member_proposition_profile"] != self.MEMBER_PROPOSITION_PROFILE):
+                raise ScalarCoverageRejected("braiding coverage binds another parent or member proposition")
+            route, normalized = self._normalized_coverage(coverage, len(proposals))
+            if (normalized != coverage or
+                    (route == "replayed_hexagon_empty_witness") != (not proposals)):
+                raise ScalarCoverageRejected("braiding coverage proof or proposal cardinality changed")
+            proof = coverage.get("witness")
+            expected = [] if proof is None else [(proof["file"], proof["kind"], proof["sha256"])]
+        if body["coverage_route"] != coverage.get("route"):
+            raise ScalarCoverageRejected("coverage route differs from its exact proof")
+        if witnesses != sorted(witnesses, key=lambda row: row["logical_name"]):
+            raise ScalarCoverageRejected("coverage witness artifacts are not in canonical order")
+        if [(row["logical_name"], row["witness_kind"], row["artifact"]["sha256"])
+                for row in witnesses] != sorted(expected):
+            raise ScalarCoverageRejected("coverage witness manifest differs from its proof")
+        ids = []
+        for row in witnesses:
+            ref = row["artifact"]
+            expected_id = self.witness_artifact_id(row["logical_name"], ref["sha256"])
+            if (ref["artifact_id"] != expected_id or
+                    ref["artifact_schema"] != "exact-polynomial-witness@v1" or
+                    ref["media_type"] != "application/json"):
+                raise ScalarCoverageRejected("coverage witness artifact identity changed")
+            ids.append(expected_id)
+        if len(ids) != len(set(ids)):
+            raise ScalarCoverageRejected("coverage witness identities are not role-distinct")
+        return document
+
+    def _build_candidate(self, request, proposals, coverage, expected_witnesses,
+                         witness_bytes, *, parent=None):
+        """Assemble the existing protocol after its route-specific premises."""
+        if not isinstance(witness_bytes, dict) or set(witness_bytes) != {
+                name for name, _, _ in expected_witnesses}:
+            raise ScalarCoverageRejected("coverage witness byte map differs from the exact proof")
+        witnesses = []
+        for name, kind, digest in expected_witnesses:
+            raw = witness_bytes[name]
+            self.validate_exact_json_bytes(raw, "coverage witness")
+            if _sha256(raw) != digest:
+                raise ScalarCoverageRejected("coverage witness bytes differ from their proof reference")
+            witnesses.append(dict(logical_name=name, witness_kind=kind, artifact=REFERENCE.build(
+                self.witness_artifact_id(name, digest), "exact-polynomial-witness@v1", raw)))
+        for reference in proposals:
+            try:
+                REFERENCE.validate(reference)
+            except (TypeError, ValueError, KeyError) as exc:
+                raise ScalarCoverageRejected("coverage proposal reference is invalid") from exc
+        request_body = request["body"]
+        body = {
+            "authority": self.CANDIDATE_AUTHORITY,
+            "solver_request": COMPLETION.document_reference(request),
+            "exact_coordinate_domain": CI.copy_exact(request_body["exact_coordinate_domain"]),
+            "presentation_profile": request_body["presentation_profile"],
+            "member_proposition_profile": request_body["target_profile"],
+            "solver_route_profile": request_body["solver_route_profile"],
+            "coverage_domain_profile": self.COVERAGE_DOMAIN_PROFILE,
+            "coverage_route": coverage["route"],
+            "proposal_bindings": [dict(solver_index=index, proposal_artifact=CI.copy_exact(ref))
+                                  for index, ref in enumerate(proposals, 1)],
+            "coverage": coverage,
+            "witness_artifacts": sorted(witnesses, key=lambda row: row["logical_name"]),
+            "scientific_verdict": "NONE",
+            "solution_family_exhaustion_authority": False,
+            "exact_equivalence_authority": False,
+            "global_quotient_authority": False,
+            "category_identity_authority": False,
+            "admission_authority": False,
+            "writer_authority": False,
+            "product_authority": False,
+        }
+        if parent is not None:
+            body["fusion_parent_subject"], body["fusion_parent_receipt"] = CI.copy_exact(list(parent))
+        return self.validate_candidate(dict(
+            schema=self.CANDIDATE_SCHEMA, canonicalizer=self.CANDIDATE_CANONICALIZER,
+            digest_algorithm=self.CANDIDATE_DIGEST_ALGORITHM,
+            candidate_id=self._candidate_id(body), body=body))
 
     def _implementation_snapshot(self):
         raw_by_file = {}
@@ -715,172 +833,22 @@ class _FusionCoverage(_ScalarCoverage):
             rows.append((logical_name, reference["kind"], digest))
         return rows
 
-    def validate_candidate(self, document):
-        """Validate the portable untrusted coverage candidate."""
-        try:
-            CI.canonical_bytes(document)
-            self._schema_validator().validate(document)
-        except (TypeError, ValueError, jsonschema.ValidationError,
-                jsonschema.SchemaError) as exc:
-            raise ScalarCoverageRejected(
-                "scalar fusion coverage candidate structural contract failed") from exc
-        if document["candidate_id"] != self._candidate_id(document["body"]):
-            raise ScalarCoverageRejected(
-                "scalar fusion coverage candidate identity is stale")
-        body = document["body"]
-        if body["authority"] != self.CANDIDATE_AUTHORITY:
-            raise ScalarCoverageRejected(
-                "scalar fusion coverage candidate authority changed")
-        try:
-            REFERENCE.validate(body["solver_request"])
-            REFERENCE.validate(body["exact_coordinate_domain"])
-            for row in body["proposal_bindings"]:
-                REFERENCE.validate(row["proposal_artifact"])
-            for row in body["witness_artifacts"]:
-                REFERENCE.validate(row["artifact"])
-        except (TypeError, ValueError, KeyError) as exc:
-            raise ScalarCoverageRejected(
-                "scalar fusion coverage candidate has an invalid artifact reference") from exc
-        if body["solver_request"]["artifact_schema"] != COMPLETION.REQUEST_SCHEMA:
-            raise ScalarCoverageRejected(
-                "coverage candidate does not bind a solver request")
-        if body["coverage_domain_profile"] != self.COVERAGE_DOMAIN_PROFILE:
-            raise ScalarCoverageRejected(
-                "scalar fusion coverage domain profile changed")
-        proposal_rows = body["proposal_bindings"]
-        if [row["solver_index"] for row in proposal_rows] != list(
-                range(1, len(proposal_rows) + 1)):
-            raise ScalarCoverageRejected(
-                "coverage proposal indices are not consecutive")
-        proposal_ids = [
-            row["proposal_artifact"]["artifact_id"] for row in proposal_rows]
-        if len(proposal_ids) != len(set(proposal_ids)):
-            raise ScalarCoverageRejected(
-                "coverage candidate repeats a proposal")
-        if any(
-                row["proposal_artifact"]["artifact_schema"] !=
-                body["presentation_profile"]
-                for row in proposal_rows):
-            raise ScalarCoverageRejected(
-                "coverage proposal profile differs from its declared presentation")
-        if body["coverage_route"] != body["coverage"].get("route"):
-            raise ScalarCoverageRejected(
-                "coverage route differs from its exact certificate")
-
-        expected_witnesses = self.witness_reference_rows(body["coverage"])
-        witness_rows = body["witness_artifacts"]
-        if witness_rows != sorted(
-                witness_rows, key=lambda row: row["logical_name"]):
-            raise ScalarCoverageRejected(
-                "coverage witness artifacts are not in canonical order")
-        if [
-                (row["logical_name"], row["witness_kind"],
-                 row["artifact"]["sha256"])
-                for row in witness_rows] != sorted(expected_witnesses):
-            raise ScalarCoverageRejected(
-                "coverage witness artifact manifest differs from its proof")
-        witness_ids = []
-        for row in witness_rows:
-            expected_id = self.witness_artifact_id(
-                row["logical_name"], row["artifact"]["sha256"])
-            if (
-                    row["artifact"]["artifact_id"] != expected_id or
-                    row["artifact"]["artifact_schema"] !=
-                    "exact-polynomial-witness@v1" or
-                    row["artifact"]["media_type"] != "application/json"):
-                raise ScalarCoverageRejected(
-                    "coverage witness artifact identity changed")
-            witness_ids.append(expected_id)
-        if len(witness_ids) != len(set(witness_ids)):
-            raise ScalarCoverageRejected(
-                "coverage witness identities are not role-distinct")
-        return document
-
-    def build_candidate(self,
-            request, proposal_references_in_solver_order, coverage,
-            witness_bytes_by_logical_name):
-        """Freeze one untrusted route-specific coverage candidate."""
+    def build_candidate(self, request, proposal_references_in_solver_order, coverage,
+                        witness_bytes_by_logical_name):
+        """Freeze one untrusted route-specific F coverage candidate."""
         try:
             COMPLETION.validate_request(request)
         except (TypeError, ValueError) as exc:
-            raise ScalarCoverageRejected(
-                "coverage candidate requires a valid solver request") from exc
-        if request["body"]["query_kind"] != (
-                "enumerate_declared_finite_solution_domain"):
-            raise ScalarCoverageRejected(
-                "coverage candidate belongs to a different solver quantifier")
-        if (
-                not isinstance(proposal_references_in_solver_order, (list, tuple)) or
+            raise ScalarCoverageRejected("coverage candidate requires a valid solver request") from exc
+        if request["body"]["query_kind"] != "enumerate_declared_finite_solution_domain":
+            raise ScalarCoverageRejected("coverage candidate belongs to a different solver quantifier")
+        if (not isinstance(proposal_references_in_solver_order, (list, tuple)) or
                 not proposal_references_in_solver_order):
-            raise ScalarCoverageRejected(
-                "coverage candidate requires every materialized proposal")
-        if not isinstance(witness_bytes_by_logical_name, dict):
-            raise ScalarCoverageRejected(
-                "coverage candidate requires an exact witness byte map")
+            raise ScalarCoverageRejected("coverage candidate requires every materialized proposal")
         exact_coverage = CI.copy_exact(coverage)
-        expected_witnesses = self.witness_reference_rows(exact_coverage)
-        expected_names = {row[0] for row in expected_witnesses}
-        if set(witness_bytes_by_logical_name) != expected_names:
-            raise ScalarCoverageRejected(
-                "coverage witness byte map differs from the exact proof")
-        witness_rows = []
-        for logical_name, kind, digest in expected_witnesses:
-            raw = witness_bytes_by_logical_name[logical_name]
-            self.validate_exact_json_bytes(raw, "coverage witness")
-            if _sha256(raw) != digest:
-                raise ScalarCoverageRejected(
-                    "coverage witness bytes differ from their proof reference")
-            artifact_id = self.witness_artifact_id(logical_name, digest)
-            witness_rows.append({
-                "logical_name": logical_name,
-                "witness_kind": kind,
-                "artifact": REFERENCE.build(
-                    artifact_id, "exact-polynomial-witness@v1", raw),
-            })
-        witness_rows.sort(key=lambda row: row["logical_name"])
-        proposals = []
-        for index, reference in enumerate(
-                proposal_references_in_solver_order, 1):
-            try:
-                REFERENCE.validate(reference)
-            except (TypeError, ValueError, KeyError) as exc:
-                raise ScalarCoverageRejected(
-                    "coverage proposal reference is invalid") from exc
-            proposals.append({
-                "solver_index": index,
-                "proposal_artifact": CI.copy_exact(reference),
-            })
-        request_body = request["body"]
-        body = {
-            "authority": self.CANDIDATE_AUTHORITY,
-            "solver_request": COMPLETION.document_reference(request),
-            "exact_coordinate_domain": CI.copy_exact(
-                request_body["exact_coordinate_domain"]),
-            "presentation_profile": request_body["presentation_profile"],
-            "member_proposition_profile": request_body["target_profile"],
-            "solver_route_profile": request_body["solver_route_profile"],
-            "coverage_domain_profile": self.COVERAGE_DOMAIN_PROFILE,
-            "coverage_route": exact_coverage["route"],
-            "proposal_bindings": proposals,
-            "coverage": exact_coverage,
-            "witness_artifacts": witness_rows,
-            "scientific_verdict": "NONE",
-            "solution_family_exhaustion_authority": False,
-            "exact_equivalence_authority": False,
-            "global_quotient_authority": False,
-            "category_identity_authority": False,
-            "admission_authority": False,
-            "writer_authority": False,
-            "product_authority": False,
-        }
-        document = {
-            "schema": self.CANDIDATE_SCHEMA,
-            "canonicalizer": self.CANDIDATE_CANONICALIZER,
-            "digest_algorithm": self.CANDIDATE_DIGEST_ALGORITHM,
-            "candidate_id": self._candidate_id(body),
-            "body": body,
-        }
-        return self.validate_candidate(document)
+        return self._build_candidate(
+            request, proposal_references_in_solver_order, exact_coverage,
+            self.witness_reference_rows(exact_coverage), witness_bytes_by_logical_name)
 
 class _BraidingCoverage(_ScalarCoverage):
     _family_predicates = (
@@ -1025,92 +993,6 @@ class _BraidingCoverage(_ScalarCoverage):
                 "hexagon coverage route changed")
         return route, core
 
-    def validate_candidate(self, document):
-        try:
-            CI.canonical_bytes(document)
-            self._schema_validator().validate(document)
-        except (TypeError, ValueError, jsonschema.ValidationError,
-                jsonschema.SchemaError) as exc:
-            raise ScalarCoverageRejected(
-                "scalar braiding coverage structural contract failed") from exc
-        if document["candidate_id"] != self._candidate_id(document["body"]):
-            raise ScalarCoverageRejected(
-                "scalar braiding coverage candidate identity is stale")
-        body = document["body"]
-        if body["authority"] != self.CANDIDATE_AUTHORITY:
-            raise ScalarCoverageRejected(
-                "scalar braiding coverage authority changed")
-        try:
-            for field in (
-                    "solver_request", "fusion_parent_subject",
-                    "fusion_parent_receipt", "exact_coordinate_domain"):
-                REFERENCE.validate(body[field])
-            for row in body["proposal_bindings"]:
-                REFERENCE.validate(row["proposal_artifact"])
-            for row in body["witness_artifacts"]:
-                REFERENCE.validate(row["artifact"])
-        except (TypeError, ValueError, KeyError) as exc:
-            raise ScalarCoverageRejected(
-                "scalar braiding coverage has an invalid artifact reference") from exc
-        if (
-                body["solver_request"]["artifact_schema"] !=
-                COMPLETION.REQUEST_SCHEMA or
-                body["fusion_parent_receipt"]["artifact_schema"] !=
-                RECEIPT.SCHEMA or
-                body["coverage_domain_profile"] != self.COVERAGE_DOMAIN_PROFILE or
-                body["member_proposition_profile"] !=
-                self.MEMBER_PROPOSITION_PROFILE):
-            raise ScalarCoverageRejected(
-                "scalar braiding coverage binds another proposition")
-        proposals = body["proposal_bindings"]
-        if [row["solver_index"] for row in proposals] != list(
-                range(1, len(proposals) + 1)):
-            raise ScalarCoverageRejected(
-                "braiding proposal indices are not consecutive")
-        proposal_ids = [
-            row["proposal_artifact"]["artifact_id"] for row in proposals]
-        if len(proposal_ids) != len(set(proposal_ids)):
-            raise ScalarCoverageRejected(
-                "braiding coverage candidate repeats a proposal")
-        if any(
-                row["proposal_artifact"]["artifact_schema"] !=
-                body["presentation_profile"] for row in proposals):
-            raise ScalarCoverageRejected(
-                "braiding proposal profile changed")
-
-        route, coverage = self._normalized_coverage(body["coverage"], len(proposals))
-        if (
-                (route == "replayed_hexagon_empty_witness" and proposals) or
-                (route != "replayed_hexagon_empty_witness" and not proposals)):
-            raise ScalarCoverageRejected(
-                "braiding coverage route and proposal cardinality differ")
-        if route != body["coverage_route"] or coverage != body["coverage"]:
-            raise ScalarCoverageRejected(
-                "braiding coverage route or normalized proof changed")
-        witness_rows = body["witness_artifacts"]
-        if route == "trivial":
-            if witness_rows:
-                raise ScalarCoverageRejected(
-                    "trivial braiding coverage carries a witness artifact")
-        else:
-            if len(witness_rows) != 1:
-                raise ScalarCoverageRejected(
-                    "witnessed braiding coverage lacks its one witness")
-            witness = coverage["witness"]
-            row = witness_rows[0]
-            expected_id = self.witness_artifact_id(
-                witness["file"], witness["sha256"])
-            if (
-                    row["logical_name"] != witness["file"] or
-                    row["witness_kind"] != witness["kind"] or
-                    row["artifact"]["artifact_id"] != expected_id or
-                    row["artifact"]["artifact_schema"] !=
-                    "exact-polynomial-witness@v1" or
-                    row["artifact"]["sha256"] != witness["sha256"] or
-                    row["artifact"]["media_type"] != "application/json"):
-                raise ScalarCoverageRejected(
-                    "braiding witness manifest differs from its proof")
-        return document
 
     def _validated_parent_request(self,
             request, fusion_parent_subject, fusion_parent_receipt,
@@ -1178,79 +1060,16 @@ class _BraidingCoverage(_ScalarCoverage):
                     request_body["equivalence_profile"] != "joint-fr-equivalence@v1"):
                 raise ScalarCoverageRejected(
                     "empty R-locus request changed its exact route or equivalence scope")
-        proposals = []
-        for index, reference in enumerate(
-                proposal_references_in_solver_order, 1):
-            try:
-                REFERENCE.validate(reference)
-            except (TypeError, ValueError, KeyError) as exc:
-                raise ScalarCoverageRejected(
-                    "braiding proposal reference is invalid") from exc
-            proposals.append({
-                "solver_index": index,
-                "proposal_artifact": CI.copy_exact(reference),
-            })
         route, coverage = self._normalized_coverage(
-            hexagon_coverage, len(proposals))
+            hexagon_coverage, len(proposal_references_in_solver_order))
         if empty_locus and route != "replayed_hexagon_empty_witness":
             raise ScalarCoverageRejected(
                 "empty R-locus coverage requires a replayed exact emptiness witness")
-        if not isinstance(witness_bytes_by_logical_name, dict):
-            raise ScalarCoverageRejected(
-                "braiding coverage requires an exact witness byte map")
-        expected_names = (
-            set() if route == "trivial" else {coverage["witness"]["file"]})
-        if set(witness_bytes_by_logical_name) != expected_names:
-            raise ScalarCoverageRejected(
-                "braiding witness byte map differs from its exact proof")
-        witness_rows = []
-        if route != "trivial":
-            witness = coverage["witness"]
-            logical_name = witness["file"]
-            raw = witness_bytes_by_logical_name[logical_name]
-            self.validate_exact_json_bytes(raw, "braiding coverage witness")
-            if _sha256(raw) != witness["sha256"]:
-                raise ScalarCoverageRejected(
-                    "braiding witness bytes differ from their proof reference")
-            witness_rows.append({
-                "logical_name": logical_name,
-                "witness_kind": witness["kind"],
-                "artifact": REFERENCE.build(
-                    self.witness_artifact_id(logical_name, witness["sha256"]),
-                    "exact-polynomial-witness@v1", raw),
-            })
-        body = {
-            "authority": self.CANDIDATE_AUTHORITY,
-            "solver_request": COMPLETION.document_reference(request),
-            "fusion_parent_subject": CI.copy_exact(fusion_parent_subject),
-            "fusion_parent_receipt": parent_receipt_reference,
-            "exact_coordinate_domain": CI.copy_exact(
-                request_body["exact_coordinate_domain"]),
-            "presentation_profile": request_body["presentation_profile"],
-            "member_proposition_profile": request_body["target_profile"],
-            "solver_route_profile": request_body["solver_route_profile"],
-            "coverage_domain_profile": self.COVERAGE_DOMAIN_PROFILE,
-            "coverage_route": route,
-            "proposal_bindings": proposals,
-            "coverage": coverage,
-            "witness_artifacts": witness_rows,
-            "scientific_verdict": "NONE",
-            "solution_family_exhaustion_authority": False,
-            "exact_equivalence_authority": False,
-            "global_quotient_authority": False,
-            "category_identity_authority": False,
-            "admission_authority": False,
-            "writer_authority": False,
-            "product_authority": False,
-        }
-        document = {
-            "schema": self.CANDIDATE_SCHEMA,
-            "canonicalizer": self.CANDIDATE_CANONICALIZER,
-            "digest_algorithm": self.CANDIDATE_DIGEST_ALGORITHM,
-            "candidate_id": self._candidate_id(body),
-            "body": body,
-        }
-        return self.validate_candidate(document)
+        witness = coverage.get("witness")
+        expected = [] if witness is None else [(witness["file"], witness["kind"], witness["sha256"])]
+        return self._build_candidate(
+            request, proposal_references_in_solver_order, coverage, expected,
+            witness_bytes_by_logical_name, parent=(fusion_parent_subject, parent_receipt_reference))
 
     def _validate_family_parent(self, read_artifact, candidate_body, dispositions, parent_raw):
         """Every R receipt must name this exact positive F parent."""

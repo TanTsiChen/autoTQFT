@@ -7,7 +7,7 @@ Three tiers, added incrementally:
 
   A invariants  -- rank, FPdim, D, the Gauss phase and central charge mod 8,
                    quantum dims, twists, and the
-                   relabel-invariant fusion fingerprint (R3a canonical form).
+                   relabel-invariant fusion fingerprint (complete canonical N).
   B type flags  -- pointed / abelian / (weakly-)integral / self-dual / has-fermion /
                    has-condensable-boson: exact structural predicates on (N, d, theta).
   C relations   -- the twist-vector cyclotomic Galois signature
@@ -24,7 +24,8 @@ the input carries its own compatible unitary-structure certificate.
 import sympy
 
 import verify_modular as MOD
-import identity as ID
+from autotqft.evidence import exact_json as CI
+from autotqft.identity import spine as SPINE
 from autotqft.backends import exact_algebraic as NF
 from autotqft.identity.spine import fusion_subrings
 
@@ -212,7 +213,8 @@ def characterize(spec):
             if central_charge_mod8 is not None else None),
         "quantum_dimensions": data["quantum_dimensions"],
         "twists": data["twists"],
-        "fusion_fingerprint": ID.canonical_form(spec)[1],
+        "fusion_fingerprint": CI.canonical_json(SPINE.canonical_based_ring(
+            labels, unit, [[a, b, c, n] for (a, b, c), n in N.items()])),
     }
 
     # ---- Tier B: structural type flags (exact predicates on N, d, theta) ----

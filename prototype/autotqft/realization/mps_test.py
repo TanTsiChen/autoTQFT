@@ -1133,8 +1133,9 @@ class MPSPublicControls(unittest.TestCase):
             p = self.call('create_experiment', method='dmrg', mps_options=OPTIONS, seed=seed)['experiment_id']
             self.assertEqual(self.call('run', experiment_id=p)['status'], 'computed')
             candidates.append(p)
-        action = [{'factor_indices': [0], 'matrix': observables.matrix_record(np.diag([1., -1.]))}]
-        actions = []
+        action = [{'factor_indices': [0], 'matrix': observables.matrix_record(np.diag([1., -1.]))},
+                  {'factor_permutation': [2, 0, 3, 1]}]
+        actions, native_mes = [], []
         for p in [exact]+candidates:
             selection = {'experiment_id': p, 'qs': [1]} if p == exact else {'candidate_experiment_ids': [p]}
             mes = self.call('measure', kind='mes', **selection, regions=[[0, 1]], boundary_cycle=[1, 0],
@@ -1146,6 +1147,8 @@ class MPSPublicControls(unittest.TestCase):
                 framing='Literal ket action; no modular interpretation.', reason='Retain the finite projection and its leakage.')
             self.assertEqual(measured['status'], 'computed')
             actions.append(measured['resource'])
+            if p != exact:
+                native_mes.append(mes['resource'])
         overlaps = [self.call('measure', kind='ed_overlap', experiment_id=p, other_experiment_id=exact,
             qs=[1, 4], reason='Independent retained physical-state correspondence.')['resource'] for p in candidates]
         native_overlap = self.call('measure', kind='mps_comparison', experiment_id=candidates[0],
@@ -1154,6 +1157,22 @@ class MPSPublicControls(unittest.TestCase):
         options = dict(quantity='action_matrix', comparison='refinement', tolerance=1e-8,
             correspondence='Same physical action and cut in independently computed finite states.',
             reason='Compare full complex values without assigning a topological label.')
+        compressed = []
+        for cap in (1, 4):
+            ref = self.call('measure', kind='mapping_class', permutation_max_bond=cap,
+                mes_bases=[{'measurement': native_mes[0], 'basis_index': 0, 'column_order': [0]}],
+                generator_product='U*S^-1', action=action, mapping_class='Local unitary control',
+                cycle_action=[[1, 0], [0, 1]], framing='Literal ket action; no modular interpretation.',
+                reason='Compare the complete observable under explicit native bond refinement.')
+            compressed.append(ref['resource'])
+            comparison = self.call('compare_measurements',
+                samples=[{'measurement': a} for a in [actions[1], ref['resource']]], **options)
+            data = json.loads(session.resources[comparison['resource']])['result']
+            self.assertEqual(data['within_tolerance'], cap == 4)
+            self.assertEqual(data['source_diagnostics'][1]['action_approximation']['permutation_max_bond'], cap)
+            if cap == 1:
+                self.assertEqual(data['source_diagnostics'][1]['status'], 'approximate_physical_projection')
+                compressed_comparison = data
         samples = [{'measurement': a} for a in actions[:2]]
         with patch.object(mps, 'load_result', side_effect=AssertionError('No MPS load')), \
              patch.object(mps, 'solve', side_effect=AssertionError('No solve')):
@@ -1181,6 +1200,9 @@ class MPSPublicControls(unittest.TestCase):
                 overlaps=['history/s0001/'+overlaps[0]], **options)
             repeated = json.loads(later.resources[again['resource']])['result']
             self.assertEqual(repeated, result)
+            again = self.call('compare_measurements',
+                samples=[{'measurement': 'history/s0001/'+a} for a in [actions[1], compressed[0]]], **options)
+            self.assertEqual(json.loads(later.resources[again['resource']])['result'], compressed_comparison)
             self.call('analyze', observations='Original saved action comparison remains readable.',
                 limitations='Historical precision unchanged.', next_questions='No repeated numerical solve.')
             self.worker.checkpoint()

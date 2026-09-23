@@ -2232,6 +2232,27 @@ remain missing. An empirical matrix tolerance does not establish state
 accuracy, spectral coverage or an anyon identification. This small-matrix
 postprocessing reuses text evidence without loading physical states or
 repeating the numerical experiment.
+
+Native MPS `mapping_class` measurements may explicitly set
+`permutation_max_bond` to limit TeNPy's SVD rank during adjacent physical
+swaps. Omission retains every nonzero singular value. This option applies
+only to permutation measurements, not the DMRG solve, local gates, TEE or MES
+search. All arithmetic stays double precision. Original tensors are unchanged;
+planning includes their storage and the full SVD workspace before truncation.
+There is no automatic cap derived from a memory estimate.
+
+When a swap discards weight, `approximate_physical_projection` retains the
+complex matrix, source/image Grams, leakage and per-candidate discarded-weight
+sums. `compressed_image_checks_status` describes the compressed images;
+it does not qualify the requested physical unitary. Native normalization,
+small discarded weights and a small matrix-element change alone do not
+certify leakage accuracy. Check both the selected complex observable and its
+physical diagnostics under refinement or against an untruncated reference.
+The existing action comparison preserves these approximation diagnostics and
+does not upgrade generator decompositions or select S/T. This accuracy choice
+is independent of source-state convergence, spectral coverage and the
+physical validity of the supplied operation.
+
 Physical action steps apply to ket columns in listed order. A factor
 permutation is a gather map: destination factor `i` receives source factor
 `order[i]`. A geometric old-to-new site map therefore needs inversion before

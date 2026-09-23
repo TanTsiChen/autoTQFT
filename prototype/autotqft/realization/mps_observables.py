@@ -1,8 +1,9 @@
 """Finite MPS region entropies, candidate-span MES and physical permutations.
 
 TeNPy owns canonicalization, adjacent swaps, overlap environments and sums.
-No full ket is constructed. All swaps and sums retain every nonzero singular
-value; their increased bonds enter planning. Finite measurements do not prove
+No full ket is constructed. Swaps and sums retain every nonzero singular
+value by default; physical-action permutations may explicitly limit the
+native SVD bond with recorded approximation diagnostics. Finite measurements do not prove
 ground-space completeness, a modular interpretation or thermodynamic order.
 """
 
@@ -45,8 +46,8 @@ def _order(model, region):
     return list(region)+[i for i in range(len(model.assignment)) if i not in region]
 
 
-def _swap_plan(state, order):
-    return _swap_layout([int(s.dim) for s in state.sites], list(map(int, state.chi)), order)
+def _swap_plan(state, order, max_bond=None):
+    return _swap_layout([int(s.dim) for s in state.sites], list(map(int, state.chi)), order, max_bond=max_bond)
 
 
 def _sector_cuts(dimensions, sector):
@@ -70,7 +71,7 @@ def _sector_cuts(dimensions, sector):
     return counts
 
 
-def _swap_layout(dimensions, chi, order, sector_cuts=None):
+def _swap_layout(dimensions, chi, order, sector_cuts=None, *, max_bond=None):
     """Bound every intermediate rank of the explicit adjacent-swap sequence."""
     n = len(dimensions)
     if any(type(i) is not int for i in order) or sorted(order) != list(range(n)):
@@ -84,7 +85,7 @@ def _swap_layout(dimensions, chi, order, sector_cuts=None):
         while position > destination:
             i = position-1
             # After swapping, row=(left bond,new left physical), column=(new
-            # right physical,right bond). No guessed chi_max limits this rank.
+            # right physical,right bond). Only an explicit SVD cap limits rank.
             rows, columns = bonds[i]*dimensions[i+1], dimensions[i]*bonds[i+2]
             # With zero truncation a floating SVD can retain roundoff-sized
             # singular values even for a mathematical product state. Forecast
@@ -97,6 +98,8 @@ def _swap_layout(dimensions, chi, order, sector_cuts=None):
                 counter_peak = max(counter_peak, cut['estimated_counter_peak_bytes'])
             # Native SVD workspace depends on matrix shape even at low rank.
             largest_svd = max(largest_svd, 16*(12*rows*columns+8*min(rows, columns)**2))
+            if max_bond is not None:
+                rank = min(rank, max_bond)
             bonds[i+1] = rank
             current[i], current[i+1] = current[i+1], current[i]
             dimensions[i], dimensions[i+1] = dimensions[i+1], dimensions[i]
@@ -157,14 +160,14 @@ def _allocation(results, orders, memory_bytes, *, superpositions=False):
     return cost
 
 
-def _prepare(result, order, *, observer=None, state=None):
+def _prepare(result, order, *, observer=None, state=None, max_bond=None):
     from tenpy.linalg import np_conserved as npc
 
     started = time.monotonic()
     normalize_input = state is None
     source = result.state if state is None else state
     parities = [result.model.spaces[s].parities for s in result.model.assignment]
-    plan = _swap_plan(source, order)
+    plan = _swap_plan(source, order, max_bond)
     _emit(observer, 'mps_region_start', total=len(plan['swaps']))
     discarded = 0.
     try:
@@ -184,7 +187,7 @@ def _prepare(result, order, *, observer=None, state=None):
                     [left.leg, right.leg, left.leg.conj(), right.leg.conj()],
                     labels=['p1', 'p0', 'p0*', 'p1*'], cutoff=0.)
             error = state.swap_sites(i, swap_op=swap,
-                trunc_par={'chi_max': None, 'svd_min': None, 'trunc_cut': None})
+                trunc_par={'chi_max': max_bond, 'svd_min': None, 'trunc_cut': None})
             # Native swap truncation retains exact null legs when disabled;
             # get_B(form='A') would subsequently divide by those zeros. Native
             # canonical SVD with cutoff=0 removes exactly zero singular values.
@@ -194,6 +197,10 @@ def _prepare(result, order, *, observer=None, state=None):
             current[i], current[i+1] = current[i+1], current[i]
             _emit(observer, 'mps_region_progress', completed=completed, total=len(plan['swaps']),
                   maximum_bond=int(max(state.chi)), discarded_weight_sum=discarded)
+        if discarded > 0:
+            # Native truncated swaps can leave gauge errors. Restore the gauge
+            # without further truncation or a repair of the physical norm.
+            state.canonical_form_finite(renormalize=False, cutoff=0.)
     except Exception:
         _emit(observer, 'mps_region_failure', elapsed_seconds=time.monotonic()-started)
         raise
@@ -204,7 +211,9 @@ def _prepare(result, order, *, observer=None, state=None):
           elapsed_seconds=time.monotonic()-started, canonical_norm_defect=defect)
     return state, {'factor_order': list(order), 'adjacent_swaps': len(plan['swaps']),
                    'maximum_bond': int(max(state.chi)), 'discarded_weight_sum': discarded,
-                   'canonical_norm_defect': defect, 'truncation': 'all nonzero singular values retained'}
+                   'canonical_norm_defect': defect,
+                   'truncation': ('all nonzero singular values retained' if max_bond is None else
+                                  {'native_chi_max': max_bond, 'svd_min': None, 'trunc_cut': None})}
 
 
 def parity(result, *, tolerance=1e-8, factor_order=None):
@@ -533,7 +542,7 @@ def modular_s_from_gram(gram, bases, cycles, *, tolerance=1e-7):
     return measured
 
 
-def action_estimate(results, operations):
+def action_estimate(results, operations, *, permutation_max_bond=None):
     """Plan all intermediate native ranks before a physical circuit runs.
 
     The selected gate route uses explicitly supplied contiguous parity-even
@@ -542,13 +551,15 @@ def action_estimate(results, operations):
     model = _validate(results, 1e-8)
     return action_estimate_layouts(model, [list(map(int, r.state.chi)) for r in results],
         sum(mps.state_bytes(r.state) for r in results), operations,
-        sector=results[0].diagnostics.get('sector'))
+        sector=results[0].diagnostics.get('sector'), permutation_max_bond=permutation_max_bond)
 
 
-def action_estimate_layouts(model, bonds, resident, operations, *, sector=None):
+def action_estimate_layouts(model, bonds, resident, operations, *, sector=None, permutation_max_bond=None):
     """Plan the same circuit from physical dimensions and saved native bonds."""
     if not operations:
         raise ValueError('Supply a nonempty physical circuit.')
+    if permutation_max_bond is not None and (type(permutation_max_bond) is not int or permutation_max_bond < 1):
+        raise ValueError('The optional permutation_max_bond is a positive native SVD bond cap.')
     dimensions = [model.spaces[s].dimension for s in model.assignment]
     cuts = _sector_cuts(dimensions, sector)
     bounds = [[1]+list(row)+[1] for row in bonds]
@@ -564,7 +575,7 @@ def action_estimate_layouts(model, bonds, resident, operations, *, sector=None):
                               for c in sector['charges'] for i, j in enumerate(order)):
                 raise ReferenceUnavailable('This native MPS action requires invariant charge tables; cross-sector transport is not implemented.')
             for j, row in enumerate(bounds):
-                planned = _swap_layout(dimensions, row[1:-1], order, cuts)
+                planned = _swap_layout(dimensions, row[1:-1], order, cuts, max_bond=permutation_max_bond)
                 bounds[j] = planned['bond_bounds']
                 workspace = max(workspace, planned['svd_workspace_bytes'], planned['counter_workspace_bytes'])
                 tensor_peak = max(tensor_peak, len(bonds)*planned['tensor_bytes'])
@@ -599,17 +610,19 @@ def action_estimate_layouts(model, bonds, resident, operations, *, sector=None):
     return {'estimated_peak_bytes': (5*base+3)//4, 'retained_state_bytes': resident,
             'prepared_state_bytes_upper': tensor_peak, 'workspace_bytes_upper': workspace,
             'gate_bytes': gate_storage, 'scalar_dtype_bound': 'complex128',
-            'scope': 'Whole native finite MPS circuit with all intermediate rank bounds and no nonzero singular-value truncation; empirical runtime/allocator margin.'}
+            'permutation_max_bond': permutation_max_bond,
+            'scope': 'Whole native finite MPS circuit with intermediate rank bounds, original resident states and full pre-truncation SVD workspace; only an explicitly selected permutation bond cap changes ranks; empirical runtime/allocator margin.'}
 
 
-def _physical_action(result, operations, tolerance, observer):
+def _physical_action(result, operations, tolerance, observer, permutation_max_bond=None):
     from tenpy.linalg import np_conserved as npc
 
     state, initial = _prepare(result, list(range(result.state.L)), observer=observer)
     movements = [initial]
     for ordinal, step in enumerate(operations):
         if 'factor_permutation' in step:
-            state, movement = _prepare(result, step['factor_permutation'], state=state, observer=observer)
+            state, movement = _prepare(result, step['factor_permutation'], state=state, observer=observer,
+                                       max_bond=permutation_max_bond)
             movements.append(movement)
             continue
         support, matrix = step['factor_indices'], double_array(step['matrix'], 'MPS physical gate')
@@ -637,7 +650,8 @@ def _physical_action(result, operations, tolerance, observer):
     return state, {'steps': movements, 'canonical_norm_defect': float(np.linalg.norm(state.norm_test()))}
 
 
-def mapping_class(results, *, memory_bytes, order=None, operations=None, coefficients=None, tolerance=1e-6, observer=None):
+def mapping_class(results, *, memory_bytes, order=None, operations=None, coefficients=None, tolerance=1e-6,
+                  observer=None, permutation_max_bond=None):
     """Project an explicitly justified physical graded circuit.
 
     The physical operation is specified separately from its proposed modular
@@ -648,9 +662,9 @@ def mapping_class(results, *, memory_bytes, order=None, operations=None, coeffic
     if (order is None) == (operations is None):
         raise ValueError('Supply either a physical permutation or an explicit circuit.')
     operations = operations if operations is not None else [{'factor_permutation': order}]
-    cost = action_estimate(results, operations)
+    cost = action_estimate(results, operations, permutation_max_bond=permutation_max_bond)
     sources = [_prepare(r, list(range(r.state.L)), observer=observer)[0] for r in results]
-    prepared = [_physical_action(r, operations, tolerance, observer) for r in results]
+    prepared = [_physical_action(r, operations, tolerance, observer, permutation_max_bond) for r in results]
     if any(not math.isfinite(p[1]['canonical_norm_defect']) or p[1]['canonical_norm_defect'] > tolerance for p in prepared):
         raise ReferenceUnavailable('Physical-action MPS canonical precision is unresolved.')
     changed = [p[0] for p in prepared]
@@ -661,6 +675,20 @@ def mapping_class(results, *, memory_bytes, order=None, operations=None, coeffic
         raise ValueError('Use finite candidate-coordinate columns for the physical action.')
     gram, image_gram, cross = c.conj().T @ gram @ c, c.conj().T @ image_gram @ c, c.conj().T @ cross @ c
     measured = topo.mapping_class_overlaps(gram, image_gram, cross, tolerance=tolerance)
+    if permutation_max_bond is not None:
+        discarded = [sum(s['discarded_weight_sum'] for s in p[1]['steps']) for p in prepared]
+        measured['action_approximation'] = {
+            'permutation_max_bond': permutation_max_bond, 'discarded_weight_sums': discarded,
+            'scope': 'Native SVD truncation of each candidate image before the supplied coefficient combination. '
+                     'Discarded weights and normalized outputs are not observable error bounds. '
+                     'Compare complete complex actions and leakage under bond refinement or against an untruncated reference; '
+                     'source-state precision, spectral coverage and physical interpretation remain separate.'}
+        if any(discarded):
+            measured['compressed_image_checks_status'] = measured['status']
+            measured['status'] = 'approximate_physical_projection'
+            measured['scope'] = ('Finite overlaps of compressed images; leakage and Gram checks describe these images, '
+                                 'not an accuracy-qualified action of the supplied physical unitary. '
+                                 'Observable convergence remains to be assessed.')
     measured.update(resource_estimate=cost, action_rearrangements=[p[1] for p in prepared],
                     action=[{**step, 'matrix': obs.matrix_record(step['matrix'])} if 'matrix' in step else step for step in operations])
     return measured

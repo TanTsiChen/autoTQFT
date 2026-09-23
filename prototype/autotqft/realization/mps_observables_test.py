@@ -696,6 +696,59 @@ class MPSObservableControls(unittest.TestCase):
         self.assertEqual(answer['status'], 'failed_subspace_checks')
         self.assertAlmostEqual(answer['normalization_error'], (1+tolerance/10)**24-1, places=13)
 
+    def test_optional_permutation_compression_keeps_physical_error_explicit(self):
+        rng = np.random.default_rng(925211)
+        order = [4, 2, 0, 5, 3, 1]
+        c = np.array([[1, .2j], [.3, 1]], dtype=np.complex128)
+        for family in FAMILIES:
+            with self.subTest(family=family):
+                doc = document(family, n=6)
+                model = interpret(doc)
+                columns = rng.normal(size=(model.dimension, 2))+1j*rng.normal(size=(model.dimension, 2))
+                columns /= np.linalg.norm(columns, axis=0)
+                results = from_columns(doc, columns)
+                action = [{'factor_permutation': order}]
+                expected = obs.unitary_action(model, columns, action, memory_bytes=None)
+                exact = measured.mapping_class(results, operations=action, coefficients=c, memory_bytes=None,
+                                               permutation_max_bond=model.dimension)
+                np.testing.assert_allclose(obs.matrix_from_record(exact['matrix']),
+                                           c.conj().T @ columns.conj().T @ expected @ c, atol=2e-12)
+                self.assertEqual(exact['action_approximation']['discarded_weight_sums'], [0., 0.])
+                coarse = measured.mapping_class(results, operations=action, coefficients=c, memory_bytes=None,
+                                                permutation_max_bond=2)
+                images = [measured._physical_action(r, action, 1e-6, None, 2)[0] for r in results]
+                # get_theta returns normalized tensors; physical overlap also
+                # includes the norm kept by native canonicalization.
+                changed = np.column_stack([s.norm*ket(s) for s in images])
+                self.assertGreater(np.linalg.norm(changed-expected), .5)
+                np.testing.assert_allclose(obs.matrix_from_record(coarse['matrix']),
+                                           c.conj().T @ columns.conj().T @ changed @ c, atol=2e-12)
+                np.testing.assert_allclose(obs.matrix_from_record(coarse['transformed_gram_matrix']),
+                                           c.conj().T @ changed.conj().T @ changed @ c, atol=2e-12)
+                self.assertEqual(coarse['status'], 'approximate_physical_projection')
+                self.assertTrue(all(x > 0 for x in coarse['action_approximation']['discarded_weight_sums']))
+                generators = topo.modular_generator_candidates(coarse, word='U*S^-1')
+                self.assertEqual(generators['conditional_candidate_count'], 0)
+                self.assertIsNone(generators['S'])
+                self.assertIsNone(generators['T'])
+                np.testing.assert_allclose(np.column_stack([ket(r.state) for r in results]), columns, atol=2e-12)
+                self.assertEqual(changed.dtype, np.complex128)
+
+    def test_permutation_cap_estimate_keeps_original_states_and_full_svd_workspace(self):
+        model = interpret(document('spin_half', n=12))
+        bonds, order, resident = [[2, 4, 8, 8, 8, 8, 8, 8, 8, 4, 2]], [6, 0, 7, 1, 8, 2, 9, 3, 10, 4, 11, 5], 100000
+        action = [{'factor_permutation': order}]
+        exact = measured.action_estimate_layouts(model, bonds, resident, action)
+        capped = measured.action_estimate_layouts(model, bonds, resident, action, permutation_max_bond=2)
+        self.assertLess(capped['estimated_peak_bytes'], exact['estimated_peak_bytes'])
+        self.assertEqual(capped['retained_state_bytes'], resident)
+        # The first native SVD sees the original adjacent tensors, before any cap.
+        rows, cols = 8*2, 2*8
+        self.assertGreaterEqual(capped['workspace_bytes_upper'], 16*(12*rows*cols+8*min(rows, cols)**2))
+        for invalid in (0, -1, True, 2.5):
+            with self.assertRaises(ValueError):
+                measured.action_estimate_layouts(model, bonds, resident, action, permutation_max_bond=invalid)
+
     def test_native_common_charge_regions_and_charge_changing_gate(self):
         from autotqft.realization.mps_test import OPTIONS
         from autotqft.realization.conserved_sectors_test import model_for

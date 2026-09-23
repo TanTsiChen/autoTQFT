@@ -1593,6 +1593,10 @@ MEASUREMENT_PROPERTIES = {"plan": TEXT, "kind": {"type": "string", "enum": ["loc
            'properties': {'factor_permutation': FACTORS, 'factor_indices': {**FACTORS, 'minItems': 1},
                           'matrix': STATE_COEFFICIENTS}}},
        "mapping_class": TEXT,
+       "permutation_max_bond": {**POSITIVE_INT,
+           'description': 'Optional native MPS SVD bond cap for physical-action permutations only. '
+               'Omit for untruncated measurements. This changes measurement accuracy, not solver precision or resource admission. '
+               'Refine the measured complex action and leakage; normalized images and discarded weights do not certify error.'},
        "generator_product": {'type': 'string', 'enum': ['U*S^-1']},
        "cycle_action": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {
            'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'type': 'integer'}}},
@@ -1860,7 +1864,7 @@ def _mps_measurement_request(params):
                   'mes': {'candidate_plans', 'regions', 'mes_options', 'boundary_cycle'},
                   'modular_s': {'candidate_plans', 'mes_bases', 'tolerance'},
                   'mapping_class': {'candidate_plans', 'action', 'mapping_class', 'cycle_action', 'framing',
-                                    'state_coefficients', 'mes_bases', 'generator_product', 'tolerance'},
+                                    'state_coefficients', 'mes_bases', 'generator_product', 'tolerance', 'permutation_max_bond'},
                   'mps_comparison': {'other_plan', 'products', 'energy_tolerance', 'observable_tolerance'}}
     kind = params['kind']
     if kind not in selections or set(params) - common - selections[kind]:
@@ -1913,7 +1917,8 @@ def _mps_measurement_estimate(params, session, request):
     elif kind == 'mapping_class':
         operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])} if 'matrix' in step else step
                       for step in params['action']]
-        cost = native.action_estimate_layouts(model, bonds, retained, operations, sector=selected.request.get('sector'))
+        cost = native.action_estimate_layouts(model, bonds, retained, operations, sector=selected.request.get('sector'),
+                                             permutation_max_bond=params.get('permutation_max_bond'))
     else:
         regions = params.get('regions', [list(range(i)) for i in range(1, len(dimensions))])
         if kind == 'tee':
@@ -2069,7 +2074,8 @@ def _mps_topology(params, results, memory_hint, *, mes=None):
                   for step in params['action']]
     coefficients = bases[0] if bases else obs.matrix_from_record(params['state_coefficients']) if 'state_coefficients' in params else None
     measured = native.mapping_class(results, operations=operations, coefficients=coefficients,
-                                    tolerance=params.get('tolerance', 1e-6), **common)
+                                    tolerance=params.get('tolerance', 1e-6),
+                                    permutation_max_bond=params.get('permutation_max_bond'), **common)
     measured.update(action_convention=ACTION_CONVENTION, declared_mapping_class=params['mapping_class'],
                     cycle_action=cycle, framing=params['framing'],
                     interpretation='supplied physical operation and cycle/framing hypothesis; not inferred from overlap or model name')
@@ -3021,7 +3027,8 @@ def _compare_actions(params, session, known, read):
         for v in values), overlap, tolerance=params.get('tolerance'))
     result.update(quantity='action_matrix', source_diagnostics=[{k: v[k] for k in (
         'status', 'leakage_frobenius', 'leakage_central_estimate', 'leakage_squared_roundoff_allowance',
-        'unitarity_error', 'normalization_error', 'gram_condition_number', 'tolerance', 'scope') if k in v}
+        'unitarity_error', 'normalization_error', 'gram_condition_number', 'tolerance', 'scope',
+        'action_approximation', 'compressed_image_checks_status') if k in v}
         for v in values], source_interpretation_statuses=[f['value']['result']['status'] for f in frames],
         correspondence=params['correspondence'])
     output = {'request': deepcopy(params), 'sources': sources, 'source_context': context,

@@ -19,14 +19,6 @@ from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import local_batch as VERIFIER
 
 
-class _ExitedProcess:
-    def __init__(self, returncode):
-        self.returncode = returncode
-
-    def poll(self):
-        return self.returncode
-
-
 class _ShortProgressWriter(io.BytesIO):
     def write(self, raw):
         return super().write(bytes(raw[:7]))
@@ -266,9 +258,14 @@ def _cheap_progress_controls():
 
 
 def _captured_worker_exit(returncode, stderr_raw, request_ordinal):
-    with tempfile.TemporaryDirectory() as temporary:
+    script = "import os,sys; code=int(sys.argv[1]); " + (
+        "os.kill(os.getpid(), -code) if code < 0 else sys.exit(code)")
+    with tempfile.TemporaryDirectory() as temporary, subprocess.Popen(
+            [sys.executable, "-c", script, str(returncode)],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as process:
+        assert process.wait() == returncode
         session = object.__new__(PROPOSER.CausalProposalCampaignSession)
-        session._process = _ExitedProcess(returncode)
+        session._process = process
         session._temporary = None
         session._closed = False
         session._poisoned = False
@@ -301,9 +298,11 @@ def _cheap_operational_exit_controls():
         assert failure["exit_code"] == (None if code < 0 else code)
         assert failure["signal_number"] == (-code if code < 0 else None)
 
-    with tempfile.TemporaryDirectory() as temporary:
+    with tempfile.TemporaryDirectory() as temporary, subprocess.Popen(
+            [sys.executable, "-c", "raise SystemExit(7)"]) as process:
+        assert process.wait() == 7
         session = object.__new__(PROPOSER.CausalProposalCampaignSession)
-        session._process = _ExitedProcess(7)
+        session._process = process
         session._request_ordinal = 5
         session._session_id = "causal-proposal-campaign-session-sha256-" + "2" * 64
         session._stderr_path = os.path.join(temporary, "missing.stderr.log")

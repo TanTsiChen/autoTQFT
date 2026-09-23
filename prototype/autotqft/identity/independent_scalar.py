@@ -4,7 +4,7 @@ This candidate implementation reconstructs canonical N, the complete
 canonical-label minimizer fibre, scalar F/R character matrices, saturated
 support lattices, every monomial invariant, and the final SP2 envelope without
 calling the primary C7 orbit implementation.  It consumes one already valid
-complete logical presentation and does not rerun category algebra.
+complete spec@v3 presentation and does not rerun category algebra.
 """
 
 from autotqft.identity import spine as SPINE
@@ -16,9 +16,8 @@ import sys
 import tempfile
 from time import perf_counter
 
-from autotqft.verification.coordinates import F as F_ARTIFACT
 from autotqft.backends.exact_algebraic import validate_literal
-from autotqft.verification.coordinates import R as R_ARTIFACT
+from autotqft.verification import scalar_spec as SPEC
 from autotqft.identity import lattice as GAUGE_LATTICE
 from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_runtime as EXECUTION_RUNTIME
@@ -102,26 +101,11 @@ def _same_identity(left, right):
         return False
 
 
-def _n_data(n_coordinates):
-    payload = n_coordinates
-    labels = payload["basis_labels"]
-    unit = payload["unit_label"]
-    rank = len(labels)
-    coefficients = payload["coefficients"]
-    if len(coefficients) != rank ** 3:
-        raise IndependentC7Rejected(
-            "logical N has the wrong complete tensor cardinality")
-    tensor = {
-        (labels[a], labels[b], labels[c]):
-            coefficients[(a * rank + b) * rank + c]
-        for a in range(rank) for b in range(rank) for c in range(rank)
-    }
-    if any(
-            isinstance(value, bool) or not isinstance(value, int) or value < 0
-            for value in tensor.values()):
-        raise IndependentC7Rejected(
-            "logical N contains a nonnegative-integer violation")
-    return labels, unit, tensor
+def _n_data(spec):
+    # The complete-spec boundary has checked labels, distinct triples and
+    # exact nonnegative coefficients. Omitted N triples are zero, not unknown.
+    return spec["labels"], spec["unit"], {
+        (a, b, c): n for a, b, c, n in spec["N"] if n}
 
 
 def _nv(tensor, a, b, c):
@@ -309,22 +293,15 @@ def _is_exact_zero(value):
     return value == {"rat": [0, 1]}
 
 
-def _source_f_table(logical_f, labels, unit, tensor):
-    payload = logical_f
+def _source_f_table(spec, labels, unit, tensor):
     table = {}
-    for entry in payload["coordinates"]:
-        if unit in (entry["a"], entry["b"], entry["c"]):
+    for encoded, value in spec["F"].items():
+        key = tuple(encoded.split("|"))
+        if unit in key[:3]:
+            if value != {"rat": [1, 1]}:
+                raise IndependentC7Rejected("explicit scalar F contradicts the strict unit")
             continue
-        if any(entry[field] != 1 for field in (
-                "alpha", "beta", "gamma", "delta")):
-            raise IndependentC7Rejected(
-                "independent scalar F replay received a matrix coordinate")
-        key = tuple(entry[field] for field in (
-            "a", "b", "c", "d", "e", "f"))
-        if key in table:
-            raise IndependentC7Rejected(
-                "independent scalar F replay received a duplicate coordinate")
-        table[key] = CI.copy_exact(entry["value"])
+        table[key] = CI.copy_exact(value)
     expected, _rkeys, _vertices, _fm, _jm = _coordinate_data(
         labels, unit, tensor)
     if len(table) != len(expected) or set(table) != set(expected):
@@ -333,20 +310,15 @@ def _source_f_table(logical_f, labels, unit, tensor):
     return table
 
 
-def _source_r_table(logical_r, labels, unit, tensor):
-    payload = logical_r
+def _source_r_table(spec, labels, unit, tensor):
     table = {}
-    for entry in payload["coordinates"]:
-        if entry["a"] == unit or entry["b"] == unit:
+    for encoded, value in spec["R"].items():
+        key = tuple(encoded.split("|"))
+        if unit in key[:2]:
+            if value != {"rat": [1, 1]}:
+                raise IndependentC7Rejected("explicit scalar R contradicts the strict unit")
             continue
-        if entry["source_row"] != 1 or entry["target_column"] != 1:
-            raise IndependentC7Rejected(
-                "independent scalar R replay received a matrix coordinate")
-        key = tuple(entry[field] for field in ("a", "b", "c"))
-        if key in table:
-            raise IndependentC7Rejected(
-                "independent scalar R replay received a duplicate coordinate")
-        table[key] = CI.copy_exact(entry["value"])
+        table[key] = CI.copy_exact(value)
     _fkeys, expected, _vertices, _fm, _jm = _coordinate_data(
         labels, unit, tensor)
     if len(table) != len(expected) or set(table) != set(expected):
@@ -534,9 +506,13 @@ def _complete_signatures(metadata, evaluator_output):
 
 
 def replay_category_identity(
-        coordinates, expected_subject, *, level,
+        spec, expected_subject, *, level,
         julia_bin=None, julia_project=None):
-    """Freshly reconstruct and compare the complete scalar F or R SP2."""
+    """Compare full scalar F or R SP2 from an already valid complete spec@v3.
+
+    This checks representation completeness, not category validity. The
+    caller must establish N/F(/R) coherence separately before using C7.
+    """
     def observe(phase, state, *, unit_kind="REPLAY_PHASE", unit_id=None,
                 unit_ordinal=1, unit_count=1, detail=""):
         try:
@@ -551,22 +527,16 @@ def replay_category_identity(
     if level not in {"F", "R"}:
         raise IndependentC7Rejected("independent C7 level must be F or R")
     if level == "F":
-        F_ARTIFACT.validate(coordinates)
-        logical_f = coordinates
-        logical_r = None
-        n_logical = logical_f["n_logical_presentation"]
+        SPEC.validate_complete_fusion(spec)
     else:
-        R_ARTIFACT.validate(coordinates)
-        logical_r = coordinates
-        logical_f = logical_r["f_logical_presentation"]
-        n_logical = logical_f["n_logical_presentation"]
+        SPEC.validate_complete(spec)
     try:
         SPINE.validate_spine_identity(expected_subject, expected_level=level)
     except (KeyError, TypeError, ValueError) as exc:
         raise IndependentC7Rejected(
             "primary C7 subject is not a complete expected SP2") from exc
 
-    labels, unit, tensor = _n_data(n_logical)
+    labels, unit, tensor = _n_data(spec)
     if any(value > 1 for value in tensor.values()):
         raise IndependentC7Rejected(
             "genuine multiplicity requires unresolved equivalence@v2")
@@ -594,10 +564,9 @@ def replay_category_identity(
         canonical_labels, canonical_unit, canonical_tensor)
     observe("COORDINATE_UNIVERSE", "RETURNED")
     observe("SOURCE_PRESENTATION", "STARTED")
-    source_f = _source_f_table(logical_f, labels, unit, tensor)
+    source_f = _source_f_table(spec, labels, unit, tensor)
     source_r = (
-        None if logical_r is None else
-        _source_r_table(logical_r, labels, unit, tensor))
+        None if level == "F" else _source_r_table(spec, labels, unit, tensor))
     observe("SOURCE_PRESENTATION", "RETURNED")
 
     evaluator_candidates = []
@@ -718,7 +687,7 @@ def replay_category_identity(
         "equivalence_ruleset": (
             F_EQUIVALENCE_RULESET if level == "F" else
             R_EQUIVALENCE_RULESET),
-        "logical_presentation": CI.copy_exact(coordinates),
+        "complete_presentation": CI.copy_exact(spec),
         "primary_semantic_subject": CI.copy_exact(expected_subject),
         "independent_semantic_subject": CI.copy_exact(independent_subject),
         "independent_fusion_parent": CI.copy_exact(fusion_subject),
@@ -760,7 +729,7 @@ def replay_category_identity(
 
 
 def validate_replay(
-        document, coordinates, expected_subject, *, level,
+        document, spec, expected_subject, *, level,
         julia_bin=None, julia_project=None):
     try:
         recorded_runtime = document["body"]["exact_runtime_attestation"]
@@ -770,7 +739,7 @@ def validate_replay(
         raise IndependentC7Disagreement(
             "independent C7 replay lacks a valid recorded runtime") from exc
     expected = replay_category_identity(
-        coordinates, expected_subject, level=level,
+        spec, expected_subject, level=level,
         julia_bin=julia_bin, julia_project=julia_project)
     expected["body"]["exact_runtime_attestation"] = CI.copy_exact(
         recorded_runtime)

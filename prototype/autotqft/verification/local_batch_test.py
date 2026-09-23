@@ -4,8 +4,10 @@ import copy
 import os
 import pickle
 import subprocess
+import sys
 import tempfile
 from io import StringIO
+from itertools import product
 from unittest.mock import Mock, patch
 from pathlib import Path
 
@@ -64,6 +66,73 @@ def _kernel(execution, schema):
 
 def _batch_document(execution):
     return _kernel(execution, BATCH.CAMPAIGN_BATCH_SCHEMA)
+
+
+def kernel_trace_cases():
+    """Enumerate the declared traces independently of the production walker."""
+    outcomes = ("PROVED", "DISPROVED", "INPUT_INVALID", "INPUT_INCOMPLETE",
+                "UNRESOLVED", "UNSUPPORTED", "IMPLEMENTATION_FAILURE")
+    for profile, scalar_only in (("fusion_category", False),
+                                 ("braided_fusion_category", False),
+                                 ("braided_fusion_category", True), (None, False)):
+        dependent = profile is None
+        seed = (OBJECT.child_implementation_failure("control") if dependent else
+                OBJECT.implementation_failure(profile, "control"))
+        middle = "parent_binding" if dependent else "fusion"
+        valid = {(outcome, None, None, outcome) for outcome in outcomes[1:]}
+        valid.update(("PROVED", outcome, None, outcome) for outcome in outcomes[1:])
+        valid.update([("PROVED", "PROVED", None, "PROVED")] if profile == "fusion_category" else
+                     [("PROVED", "PROVED", outcome, outcome) for outcome in outcomes])
+        flags = tuple(product((False, True), repeat=2)) if dependent else ((None, None),)
+        for contract, second, braided, outcome, indexing, (consumed, evaluated) in product(
+                (None, *outcomes), (None, *outcomes), (None, *outcomes), outcomes,
+                ("UNKNOWN", "scalar@v1", "multiplicity@v2"), flags):
+            kernel = dict(seed, indexing=indexing, outcome=outcome)
+            for name, stage in zip(("contract", middle, "braided"), (contract, second, braided)):
+                kernel[name] = None if stage is None else {"outcome": stage, "detail": "control"}
+            expected = (contract, second, braided, outcome) in valid
+            expected &= contract != "PROVED" or (dependent and second != "PROVED") or indexing != "UNKNOWN"
+            if scalar_only:
+                expected &= indexing == ("scalar@v1" if contract == "PROVED" else "UNKNOWN")
+            if dependent:
+                kernel.update(parent_fusion_receipt_consumed=consumed,
+                              braided_child_predicate_evaluated=evaluated)
+                expected &= consumed == (contract == "PROVED")
+                expected &= evaluated == (contract == second == "PROVED")
+            yield kernel, profile, scalar_only, expected
+
+
+def check_kernel_traces():
+    count, positive = 0, {}
+    for kernel, profile, scalar_only, expected in kernel_trace_cases():
+        check = (OBJECT.validate_braided_child_kernel if profile is None else
+                 lambda value: OBJECT.validate_closed_object_kernel(value, profile, scalar_only=scalar_only))
+        if expected:
+            assert check(kernel) is kernel
+            if kernel["outcome"] == "PROVED":
+                positive[profile, scalar_only] = kernel
+        else:
+            rejects(lambda: check(kernel), "invalid fixed kernel trace")
+        count += 1
+    for (profile, scalar_only), kernel in positive.items():
+        check = (OBJECT.validate_braided_child_kernel if profile is None else
+                 lambda value: OBJECT.validate_closed_object_kernel(value, profile, scalar_only=scalar_only))
+        for field, value in kernel.items():
+            missing = dict(kernel)
+            del missing[field]
+            rejects(lambda: check(missing), "missing " + field)
+            if type(value) is bool:
+                for bad in (not value, int(value), None, "false"):
+                    rejects(lambda: check(dict(kernel, **{field: bad})), "non-exact flag " + field)
+            elif isinstance(value, dict):
+                for bad in ({}, {"outcome": "PROVED", "detail": ""},
+                            {"outcome": "RESOURCE_STOPPED", "detail": "control"},
+                            dict(value, extra=True)):
+                    rejects(lambda: check(dict(kernel, **{field: bad})), "malformed stage " + field)
+        rejects(lambda: check(dict(kernel, extra=True)), "extra kernel authority")
+        rejects(lambda: check(dict(kernel, schema="other")), "changed kernel schema")
+        rejects(lambda: check(dict(kernel, scope="other")), "changed kernel scope")
+    print("KERNEL_TRACE_PASS %d complete outcome/index/route/flag combinations" % count, flush=True)
 
 
 def _assert_dependent_evidence(parent, execution):
@@ -604,18 +673,45 @@ def check_python():
 
 
 def check_worker_cleanup():
-    for returncode in (None, 0, 1):
-        process = Mock(stdin=StringIO(), stdout=StringIO(), stderr=None)
-        process.poll.return_value = returncode
+    from autotqft.completion import scalar as COMPLETION
+    for cls in (BATCH.LocalVerificationCampaignSession, COMPLETION.CausalProposalCampaignSession):
+        for returncode in (None, 0, 7):
+            code = ("import time; print('ready', flush=True); time.sleep(10)" if returncode is None else
+                    "raise SystemExit(%d)" % returncode)
+            with subprocess.Popen([sys.executable, "-c", code], stdin=subprocess.PIPE,
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as process:
+                if returncode is None:
+                    assert process.stdout.readline() == "ready\n" and process.poll() is None
+                else:
+                    assert process.wait() == returncode
+                session = object.__new__(cls)
+                session._process, session._temporary = process, tempfile.TemporaryDirectory()
+                temporary = session._temporary.name
+                session._stderr_reader = reader = StringIO()
+                session._abort()
+                assert process.poll() is not None
+                assert all(stream.closed for stream in (process.stdin, process.stdout, process.stderr))
+                assert not Path(temporary).exists() and session._process is session._temporary is None
+                if cls is COMPLETION.CausalProposalCampaignSession:
+                    assert reader.closed and session._stderr_reader is None
+                reader.close()
+                session._abort()
+
+
+def check_worker_control():
+    expected = "AUTOTQFT_CAMPAIGN_RESULT request-000001"
+    for invalid in ("", expected, "unexpected\n", "x" * 4096 + "\n",
+                    "AUTOTQFT_CAMPAIGN_RESULT request-000002\n"):
+        stream = StringIO(invalid + ("" if invalid in ("", expected) else expected + "\n"))
         session = object.__new__(BATCH.LocalVerificationCampaignSession)
-        session._process, session._temporary = process, Mock()
-        temporary = session._temporary
-        session._abort()
-        assert process.stdin.closed and process.stdout.closed
-        assert process.kill.call_count == process.wait.call_count == int(returncode is None)
-        temporary.cleanup.assert_called_once()
-        assert session._process is session._temporary is None
-        session._abort()
+        session._process = Mock(stdout=stream)
+        _rejects(lambda: session._read_marker(expected), BATCH.LocalVerificationCampaignUnavailable,
+                 "an invalid control prefix followed by a matching response")
+        assert stream.tell() <= 1024
+    stream = StringIO(expected + "\n" + "next response\n")
+    session._process = Mock(stdout=stream)
+    session._read_marker(expected)
+    assert stream.read() == "next response\n"
 
 
 def check_one_shot():
@@ -906,17 +1002,14 @@ def check_one_shot():
     # Startup failure or premature death returns no partial tuple and creates
     # no manufactured item receipt. The archived producer input remains the
     # retry unit; native worker failures are not category refutations.
-    class Stopped:
-        stdin = StringIO()
-        stdout = StringIO()
-
-        def poll(self):
-            return 137
-
-    with patch.object(BATCH, "_launch_worker", return_value=Stopped()):
-        _rejects(lambda: BATCH.execute_primary_batch(matrix_items),
-                 BATCH.LocalVerificationCampaignUnavailable,
-                 "premature worker death as a mathematical result")
+    with subprocess.Popen(
+            [sys.executable, "-c", "raise SystemExit(137)"],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as stopped:
+        assert stopped.wait() == 137
+        with patch.object(BATCH, "_launch_worker", return_value=stopped):
+            _rejects(lambda: BATCH.execute_primary_batch(matrix_items),
+                     BATCH.LocalVerificationCampaignUnavailable,
+                     "premature worker death as a mathematical result")
     with patch.object(BATCH, "_launch_worker", side_effect=OSError("focused launch failure")):
         _rejects(lambda: BATCH.execute_primary_batch(matrix_items),
                  BATCH.LocalVerificationCampaignUnavailable,
@@ -1078,22 +1171,22 @@ def check_persistent():
     incompatible = copy.deepcopy(native)
     incompatible["julia_runtime"]["version"] = "9.9.9"
     for raw in (None, b"{", b"null", b"[]", CI.canonical_bytes(malformed), CI.canonical_bytes(incompatible)):
-        failed = Mock()
-        failed.stdout = StringIO("AUTOTQFT_CAMPAIGN_READY canonical\n")
-        failed.poll.return_value = None
-        roots = []
-        def unobserved(arguments, *, environment):
-            root = Path(arguments[-1])
-            roots.append(root)
-            if raw is not None:
-                (root / "runtime-observation.json").write_bytes(raw)
-            return failed
-        with patch.object(BATCH, "_launch_worker", side_effect=unobserved):
-            _rejects(BATCH.LocalVerificationCampaignSession,
-                     BATCH.LocalVerificationCampaignUnavailable, "an unobserved worker")
-        failed.kill.assert_called_once()
-        failed.wait.assert_called_once()
-        assert len(roots) == 1 and not roots[0].exists()
+        with subprocess.Popen(
+                [sys.executable, "-c", "import time; print('AUTOTQFT_CAMPAIGN_READY canonical', flush=True); time.sleep(10)"],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as failed:
+            roots = []
+            def unobserved(arguments, *, environment):
+                root = Path(arguments[-1])
+                roots.append(root)
+                if raw is not None:
+                    (root / "runtime-observation.json").write_bytes(raw)
+                return failed
+            with patch.object(BATCH, "_launch_worker", side_effect=unobserved):
+                _rejects(BATCH.LocalVerificationCampaignSession,
+                         BATCH.LocalVerificationCampaignUnavailable, "an unobserved worker")
+            assert failed.returncode is not None
+            assert failed.stdin.closed and failed.stdout.closed
+            assert len(roots) == 1 and not roots[0].exists()
     assert not (
         set(OBJECT.VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) &
         set(session._environment))
@@ -1377,7 +1470,9 @@ def check_matrix_child():
 
 
 if __name__ == "__main__":
+    check_kernel_traces()
     check_worker_cleanup()
+    check_worker_control()
     check_python()
     print("local_batch_test: one-shot complete controls START", flush=True)
     check_one_shot()

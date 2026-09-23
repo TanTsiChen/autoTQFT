@@ -7,7 +7,7 @@ Transforms and their laws (a correct verifier MUST satisfy every one):
   relabel(pi)   permute the object labels consistently (N, dual, F, R): verdict UNCHANGED, and the
                 relabelling-invariant data -- central charge c, the twist multiset, the quantum-dim
                 multiset -- IDENTICAL (they are multiset invariants).
-  gauge(u)      rescale the fusion-vertex basis (identity.apply_gauge): verdict UNCHANGED, c and the
+  gauge(u)      rescale the fusion-vertex basis: verdict UNCHANGED, c and the
                 twist multiset IDENTICAL (gauge-invariant), while the F/R symbols themselves CHANGE
                 (so the transform is real, not a no-op).
   conjugate     complex-conjugate all F/R symbols (the mirror category C-bar): verdict PROVED, and
@@ -25,7 +25,7 @@ import os
 import sympy
 
 import verify_modular as MOD
-import identity as ID
+from autotqft.verification import scalar as FC
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 GOOD = ["semion", "fibonacci", "ising", "toric_code"]
@@ -70,6 +70,29 @@ def conjugate_spec(spec):
     out = dict(spec)
     out["f_symbols"] = {k: cj(v) for k, v in spec["f_symbols"].items()}
     out["r_symbols"] = {k: cj(v) for k, v in spec["r_symbols"].items()}
+    return out
+
+
+def apply_gauge(spec, gauge):
+    """Independent scalar vertex rescaling for valid test presentations only.
+
+    Unit legs stay fixed. This generator is neither an equivalence solver nor
+    a validity checker; the transformed complete data go through both owners.
+    """
+    def u(a, b, c):
+        return sympy.Integer(1) if spec["unit_label"] in (a, b) else sympy.sympify(
+            gauge.get((a, b, c), 1))
+
+    out = dict(spec)
+    out["f_symbols"], out["r_symbols"] = {}, {}
+    for key, value in spec["f_symbols"].items():
+        a, b, c, d, e, f = key.split("|")
+        out["f_symbols"][key] = str(sympy.simplify(
+            u(a, b, e) * u(e, c, d) * FC.exact_value(value) / (u(b, c, f) * u(a, f, d))))
+    for key, value in spec["r_symbols"].items():
+        a, b, c = key.split("|")
+        out["r_symbols"][key] = str(sympy.simplify(
+            u(a, b, c) * FC.exact_value(value) / u(b, a, c)))
     return out
 
 
@@ -120,7 +143,7 @@ def test_object(name):
     # gauge invariance -- verdict + c + twists unchanged (invariance IS the test; a gauge that
     # happens to be trivial for a low-rank object is a vacuous pass, not a failure).
     for i, u in enumerate(_gauges(spec)):
-        gspec = ID.apply_gauge(spec, u)
+        gspec = apply_gauge(spec, u)
         changed = gspec["f_symbols"] != spec["f_symbols"] or gspec["r_symbols"] != spec["r_symbols"]
         s = _summary(gspec)
         ok = (s["verdict"] == "PROVED" and abs(s["c"] - base["c"]) < 1e-3 and _eq(s["twists"], base["twists"]))

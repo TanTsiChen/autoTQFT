@@ -247,6 +247,7 @@ prototype/autotqft/verification/matrix_polynomials_test.py,claim-scoped
 prototype/autotqft/verification/receipt.py,live-core
 prototype/autotqft/verification/scalar.py,live-core
 prototype/autotqft/verification/scalar_coverage.py,claim-scoped
+prototype/autotqft/verification/scalar_coverage_integration_test.py,claim-scoped
 prototype/autotqft/verification/scalar_coverage_test.py,claim-scoped
 prototype/autotqft/verification/scalar_spec.py,live-core
 prototype/based_ring_canonical_lrat.py,claim-scoped
@@ -281,7 +282,6 @@ prototype/gen_lean_cert.py,claim-scoped
 prototype/gen_lean_cert_test.py,claim-scoped
 prototype/ghy_online_capture.py,claim-scoped
 prototype/ghy_online_capture_test.py,claim-scoped
-prototype/identity.py,claim-scoped
 prototype/identity_domain_registry_test.py,claim-scoped
 prototype/jl/a1_formula_check.jl,claim-scoped
 prototype/jl/a4_neargroup_certificate_replay.jl,claim-scoped
@@ -289,11 +289,7 @@ prototype/jl/a4_neargroup_classification_test.jl,claim-scoped
 prototype/jl/algebraic_products.jl,live-core
 prototype/jl/anyonwiki_fp_dimensions_independent.jl,claim-scoped
 prototype/jl/anyonwiki_fp_dimensions_independent_test.jl,claim-scoped
-prototype/jl/atlas_f_fixture_v3_driver.jl,claim-scoped
-prototype/jl/atlas_f_primary_artifact_driver.jl,live-core
 prototype/jl/atlas_independent_progress_test.jl,claim-scoped
-prototype/jl/atlas_r_gauged_fixture_v3_driver.jl,claim-scoped
-prototype/jl/atlas_r_primary_artifact_driver.jl,live-core
 prototype/jl/based_ring_canonical_integration_test.jl,claim-scoped
 prototype/jl/based_ring_canonical_lrat_replay.jl,claim-scoped
 prototype/jl/based_ring_canonical_lrat_test.jl,claim-scoped
@@ -328,9 +324,6 @@ prototype/jl/pauli_reference_driver.jl,live-core
 prototype/jl/positive_completeness_test.jl,claim-scoped
 prototype/jl/pruned_ring_search_test.jl,claim-scoped
 prototype/jl/quantum_group_generate.jl,live-core
-prototype/jl/refinement_artifact_replay.jl,claim-scoped
-prototype/jl/refinement_artifact_test.jl,claim-scoped
-prototype/jl/refinement_artifact_writer.jl,claim-scoped
 prototype/jl/refinement_checker_test.jl,claim-scoped
 prototype/jl/refinement_solver_test.jl,claim-scoped
 prototype/jl/scalar_identity_canonical_layout_test.jl,claim-scoped
@@ -339,11 +332,11 @@ prototype/jl/scalar_identity_signature_test.jl,claim-scoped
 prototype/jl/scalar_identity_test.jl,claim-scoped
 prototype/jl/scalar_independent_c6_driver.jl,live-core
 prototype/jl/scalar_quotient_test.jl,claim-scoped
+prototype/jl/scalar_refinements_test.jl,claim-scoped
 prototype/jl/scientific_cr1_independent_c7_invariant_driver.jl,live-core
 prototype/jl/scientific_exact_verifier_progress.jl,live-core
 prototype/jl/scientific_local_verification_driver.jl,live-core
 prototype/jl/scientific_scalar_braiding_count_candidate_driver.jl,claim-scoped
-prototype/jl/scientific_scalar_braiding_empty_fixture.jl,claim-scoped
 prototype/jl/scientific_scalar_category_proposal_driver.jl,claim-scoped
 prototype/jl/scientific_scalar_coverage_driver.jl,claim-scoped
 prototype/jl/scientific_scalar_quotient_driver.jl,claim-scoped
@@ -367,6 +360,7 @@ prototype/jl/src/CyclicNearGroupInvariantTarget.jl,live-core
 prototype/jl/src/CyclicNearGroupSeedExactification.jl,claim-scoped
 prototype/jl/src/Enumerate.jl,claim-scoped
 prototype/jl/src/Exact.jl,live-core
+prototype/jl/src/ExactIdeals.jl,claim-scoped
 prototype/jl/src/GaugeClasses.jl,claim-scoped
 prototype/jl/src/MatrixEquivalence.jl,claim-scoped
 prototype/jl/src/MatrixEquivalencePersistedReplay.jl,claim-scoped
@@ -377,9 +371,9 @@ prototype/jl/src/OddMetaplecticSO5.jl,live-core
 prototype/jl/src/PauliAlgebra.jl,live-core
 prototype/jl/src/Presolve.jl,claim-scoped
 prototype/jl/src/PrunedRingSearch.jl,claim-scoped
-prototype/jl/src/RefinementArtifacts.jl,claim-scoped
 prototype/jl/src/RingSearch.jl,claim-scoped
 prototype/jl/src/ScalarIdentity.jl,live-core
+prototype/jl/src/ScalarRefinements.jl,claim-scoped
 prototype/jl/src/Solve.jl,claim-scoped
 prototype/jl/src/SparsePoly.jl,live-core
 prototype/jl/src/SpecIO.jl,live-core
@@ -421,9 +415,6 @@ prototype/solver_verifier_exact_modular_datum_comparison_independent.py,claim-sc
 prototype/solver_verifier_exact_modular_datum_comparison_test.py,claim-scoped
 prototype/solver_verifier_object_executor_test.py,claim-scoped
 prototype/solver_verifier_object_matrix_test.py,claim-scoped
-prototype/solver_verifier_scalar_braiding_empty_test.py,claim-scoped
-prototype/solver_verifier_scalar_fusion_coverage_atlas_test.py,claim-scoped
-prototype/solver_verifier_scalar_fusion_coverage_main_slice_test.py,claim-scoped
 prototype/solver_verifier_scalar_quotient_progress_test.py,claim-scoped
 prototype/source_universe.py,claim-scoped
 prototype/source_universe_anyonwiki.py,claim-scoped

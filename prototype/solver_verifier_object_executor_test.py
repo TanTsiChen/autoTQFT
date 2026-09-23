@@ -19,8 +19,6 @@ from autotqft.completion import representations as REPRESENTATIONS
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BASE_CLOSED_OBJECT_KERNEL_SHA256 = (
-    "97d476a55132b020b7690e05922a727ded2b8baed269a33f23f500492764198a")
 
 
 def rejects(action, label):
@@ -426,13 +424,14 @@ def main():
                              if ref["artifact_schema"] == EXECUTOR.KERNEL_SCHEMA]
         kernel_raw = execution.artifact_bytes(
             kernel_reference["artifact_id"])
-        assert hashlib.sha256(kernel_raw).hexdigest() == (
-            BASE_CLOSED_OBJECT_KERNEL_SHA256)
         exact_kernel = CI.loads_exact_json(
             kernel_raw.decode("utf-8"))
-        assert exact_kernel["outcome"] == "PROVED"
-        assert exact_kernel["indexing"] == "scalar@v1"
-        assert exact_kernel["solver_invoked"] is False
+        assert exact_kernel == dict(_positive_kernel(),
+            contract={"outcome": "PROVED", "detail":
+                      "exact spec@v3 bytes, indexing, and coefficient domains loaded"},
+            fusion={"outcome": "PROVED", "detail": "all pentagon equations hold"},
+            braided={"outcome": "PROVED", "detail": "both hexagon equations hold"},
+            detail="both hexagon equations hold")
         _exercise_retention(execution)
 
         resolved = RECEIPT.SuppliedParents(

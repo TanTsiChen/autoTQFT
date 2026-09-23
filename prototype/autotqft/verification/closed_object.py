@@ -87,6 +87,7 @@ BATCH_FALSE_FIELDS = (
     "heuristic_pruning_used", "solution_family_exhaustion_computed",
     "equivalence_computed", "category_identity_computed", "writer_invoked",
 )
+_KERNEL_FALSE_FIELDS = (*BATCH_FALSE_FIELDS, "global_quotient_computed")
 BATCH_DIAGNOSTIC_FIELDS = {
     "kernel_process_launch_attempt_count", "kernel_process_started_count",
     "runtime_attestation_observation_count",
@@ -388,76 +389,69 @@ def _validate_stage(stage, label):
         raise ClosedObjectRejected(label + " kernel detail is absent")
 
 
+def _validate_kernel_trace(kernel, categorical_profile=None, *, scalar_only=False, dependent=False):
+    """Check the two fixed proof routes, not their mathematical predicates."""
+    rejected = BraidedChildRejected if dependent else ClosedObjectRejected
+    label = "braided-child" if dependent else "closed-object"
+    middle = "parent_binding" if dependent else "fusion"
+    false_fields = (*_KERNEL_FALSE_FIELDS, "fusion_validity_recomputed") if dependent else _KERNEL_FALSE_FIELDS
+    required = {
+        "schema", "scope", "indexing", "contract", middle,
+        "braided", "outcome", "detail", *false_fields,
+    }
+    required.update(("parent_fusion_receipt_consumed", "braided_child_predicate_evaluated")
+                    if dependent else ("categorical_profile",))
+    if not isinstance(kernel, dict) or set(kernel) != required:
+        raise rejected(label + " kernel fields changed")
+    schema, scope = (CHILD_KERNEL_SCHEMA, CHILD_KERNEL_SCOPE) if dependent else (KERNEL_SCHEMA, KERNEL_SCOPE)
+    if kernel["schema"] != schema or kernel["scope"] != scope:
+        raise rejected(label + " kernel scope changed")
+    if not dependent and kernel["categorical_profile"] != categorical_profile:
+        raise ClosedObjectRejected("closed-object kernel profile changed")
+    if kernel["indexing"] not in {"scalar@v1", "multiplicity@v2", "UNKNOWN"}:
+        raise rejected(label + " kernel indexing changed")
+    if kernel["outcome"] not in _OUTCOMES:
+        raise rejected(label + " kernel outcome is unknown")
+    if not isinstance(kernel["detail"], str) or not kernel["detail"]:
+        raise rejected(label + " kernel detail is absent")
+    for key in false_fields:
+        if kernel[key] is not False:
+            raise rejected(label + " kernel crossed its authority at " + key)
+
+    # Primary: contract -> F -> optional R. Dependent: contract -> NF binding
+    # -> R, without recomputing F. Every non-proof stops its own route.
+    outcome, evaluated = "PROVED", set()
+    for name in ("contract", middle, "braided"):
+        if outcome != "PROVED" or (name == "braided" and categorical_profile == "fusion_category"):
+            if kernel[name] is not None:
+                raise rejected(label + " kernel evaluated an unlicensed stage: " + name)
+            continue
+        _validate_stage(kernel[name], name)
+        evaluated.add(name)
+        outcome = kernel[name]["outcome"]
+        # Child indexing is established by parent binding, not JSON loading.
+        if (name == (middle if dependent else "contract") and
+                outcome == "PROVED" and kernel["indexing"] == "UNKNOWN"):
+            raise rejected(label + " proved " + name + " omitted its indexing")
+        if name == "contract" and scalar_only and kernel["indexing"] != (
+                "scalar@v1" if outcome == "PROVED" else "UNKNOWN"):
+            raise ClosedObjectRejected("scalar-only kernel changed its indexing")
+    if kernel["outcome"] != outcome:
+        raise rejected(label + " outcome differs from its final predicate")
+    if dependent:
+        if (kernel["parent_fusion_receipt_consumed"] is not ("parent_binding" in evaluated) or
+                kernel["braided_child_predicate_evaluated"] is not ("braided" in evaluated)):
+            raise BraidedChildRejected("braided-child flags differ from its evaluated predicates")
+    return kernel
+
+
 def validate_closed_object_kernel(kernel, categorical_profile, *, scalar_only=False):
     """Check the complete stage trace, profile and absence of extra authority."""
     if categorical_profile not in PROPOSITION_PROFILES:
         raise ClosedObjectRejected("unsupported closed-object profile")
     if scalar_only and categorical_profile != "braided_fusion_category":
         raise ClosedObjectRejected("scalar-only kernel requires the braided profile")
-    required = {
-        "schema", "scope", "categorical_profile", "indexing", "contract",
-        "fusion", "braided", "outcome", "detail",
-        "unknown_coordinates_selected", "solver_invoked",
-        "heuristic_pruning_used", "solution_family_exhaustion_computed",
-        "equivalence_computed", "global_quotient_computed",
-        "category_identity_computed", "writer_invoked",
-    }
-    if not isinstance(kernel, dict) or set(kernel) != required:
-        raise ClosedObjectRejected("closed-object kernel fields changed")
-    if kernel["schema"] != KERNEL_SCHEMA or kernel["scope"] != KERNEL_SCOPE:
-        raise ClosedObjectRejected("closed-object kernel scope changed")
-    if kernel["categorical_profile"] != categorical_profile:
-        raise ClosedObjectRejected("closed-object kernel profile changed")
-    if kernel["indexing"] not in {
-            "scalar@v1", "multiplicity@v2", "UNKNOWN"}:
-        raise ClosedObjectRejected("closed-object kernel indexing changed")
-    if kernel["outcome"] not in _OUTCOMES:
-        raise ClosedObjectRejected("closed-object kernel outcome is unknown")
-    if not isinstance(kernel["detail"], str) or not kernel["detail"]:
-        raise ClosedObjectRejected("closed-object kernel detail is absent")
-    for key in (
-            "unknown_coordinates_selected", "solver_invoked",
-            "heuristic_pruning_used", "solution_family_exhaustion_computed",
-            "equivalence_computed", "global_quotient_computed",
-            "category_identity_computed", "writer_invoked"):
-        if kernel[key] is not False:
-            raise ClosedObjectRejected(
-                "closed-object kernel crossed its authority at " + key)
-    _validate_stage(kernel["contract"], "contract")
-    contract_outcome = kernel["contract"]["outcome"]
-    if contract_outcome != "PROVED":
-        if (kernel["fusion"] is not None or kernel["braided"] is not None or
-                kernel["outcome"] != contract_outcome or
-                (scalar_only and kernel["indexing"] != "UNKNOWN")):
-            raise ClosedObjectRejected(
-                "closed-object kernel continued after contract failure")
-        return kernel
-    if kernel["indexing"] == "UNKNOWN" or kernel["fusion"] is None:
-        raise ClosedObjectRejected(
-            "closed-object kernel omitted its fusion predicate")
-    if scalar_only and kernel["indexing"] != "scalar@v1":
-        raise ClosedObjectRejected("scalar-only kernel changed its indexing")
-    _validate_stage(kernel["fusion"], "fusion")
-    fusion_outcome = kernel["fusion"]["outcome"]
-    if fusion_outcome != "PROVED":
-        if (kernel["braided"] is not None or
-                kernel["outcome"] != fusion_outcome):
-            raise ClosedObjectRejected(
-                "closed-object kernel continued after fusion failure")
-        return kernel
-    if categorical_profile == "fusion_category":
-        if kernel["braided"] is not None or kernel["outcome"] != "PROVED":
-            raise ClosedObjectRejected(
-                "fusion-only object kernel crossed into braiding")
-        return kernel
-    if kernel["braided"] is None:
-        raise ClosedObjectRejected(
-            "braided object kernel omitted its child predicate")
-    _validate_stage(kernel["braided"], "braided")
-    if kernel["outcome"] != kernel["braided"]["outcome"]:
-        raise ClosedObjectRejected(
-            "closed-object outcome differs from its braided predicate")
-    return kernel
+    return _validate_kernel_trace(kernel, categorical_profile, scalar_only=scalar_only)
 
 
 def validate_kernel_batch(
@@ -1065,71 +1059,8 @@ def child_implementation_failure(detail):
 
 
 def validate_braided_child_kernel(kernel):
-    required = {
-        "schema", "scope", "indexing", "contract", "parent_binding",
-        "braided", "outcome", "detail",
-        "parent_fusion_receipt_consumed", "fusion_validity_recomputed",
-        "braided_child_predicate_evaluated", "unknown_coordinates_selected",
-        "solver_invoked", "heuristic_pruning_used",
-        "solution_family_exhaustion_computed", "equivalence_computed",
-        "global_quotient_computed", "category_identity_computed",
-        "writer_invoked",
-    }
-    if not isinstance(kernel, dict) or set(kernel) != required:
-        raise BraidedChildRejected("braided-child kernel fields changed")
-    if kernel["schema"] != CHILD_KERNEL_SCHEMA or kernel["scope"] != CHILD_KERNEL_SCOPE:
-        raise BraidedChildRejected("braided-child kernel scope changed")
-    if kernel["indexing"] not in {
-            "scalar@v1", "multiplicity@v2", "UNKNOWN"}:
-        raise BraidedChildRejected("braided-child kernel indexing changed")
-    if kernel["outcome"] not in _OUTCOMES:
-        raise BraidedChildRejected("braided-child kernel outcome is unknown")
-    if not isinstance(kernel["detail"], str) or not kernel["detail"]:
-        raise BraidedChildRejected("braided-child kernel detail is absent")
-    for field in (
-            "fusion_validity_recomputed", "unknown_coordinates_selected",
-            "solver_invoked", "heuristic_pruning_used",
-            "solution_family_exhaustion_computed", "equivalence_computed",
-            "global_quotient_computed", "category_identity_computed",
-            "writer_invoked"):
-        if kernel[field] is not False:
-            raise BraidedChildRejected(
-                "braided-child kernel crossed authority at " + field)
-    _validate_stage(kernel["contract"], "contract")
-    if kernel["contract"]["outcome"] != "PROVED":
-        if (
-                kernel["parent_binding"] is not None or
-                kernel["braided"] is not None or
-                kernel["outcome"] != kernel["contract"]["outcome"] or
-                kernel["parent_fusion_receipt_consumed"] is not False or
-                kernel["braided_child_predicate_evaluated"] is not False):
-            raise BraidedChildRejected(
-                "braided-child kernel continued after contract failure")
-        return kernel
-    if kernel["parent_binding"] is None:
-        raise BraidedChildRejected(
-            "braided-child kernel omitted parent binding")
-    _validate_stage(kernel["parent_binding"], "parent binding")
-    if kernel["parent_fusion_receipt_consumed"] is not True:
-        raise BraidedChildRejected(
-            "braided-child kernel did not consume its parent receipt")
-    if kernel["parent_binding"]["outcome"] != "PROVED":
-        if (
-                kernel["braided"] is not None or
-                kernel["outcome"] != kernel["parent_binding"]["outcome"] or
-                kernel["braided_child_predicate_evaluated"] is not False):
-            raise BraidedChildRejected(
-                "braided-child kernel continued after parent-binding failure")
-        return kernel
-    if kernel["braided"] is None:
-        raise BraidedChildRejected("braided-child kernel omitted hexagon result")
-    _validate_stage(kernel["braided"], "braided")
-    if (
-            kernel["outcome"] != kernel["braided"]["outcome"] or
-            kernel["braided_child_predicate_evaluated"] is not True):
-        raise BraidedChildRejected(
-            "braided-child outcome differs from its evaluated predicate")
-    return kernel
+    """Check the complete parent-bound R trace without granting F authority."""
+    return _validate_kernel_trace(kernel, dependent=True)
 
 
 def _child_kernel_reference(kernel):

@@ -859,7 +859,7 @@ target_gens = [
     xtarget * (xtarget + ytarget),
     xtarget - ytarget]
 target_basis, target_transform =
-    Solve.Witness._lift_std_sparse_no_copy(
+    Solve.ExactIdeals.lift_std_sparse(
         Singular.Ideal(Rtarget, target_gens))
 @assert all(
     sum((

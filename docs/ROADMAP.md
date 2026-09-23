@@ -563,12 +563,12 @@ and a favorable candidate remain optional outcomes.
 | P1-2: consequential method evolution | Retain, revise, combine or reject methods based on feedback; observe their use or reasoned rejection in a fresh relevant inquiry. | Useful changed construction steps or avoided errors. More notes, retrievals or tool calls alone are not improvement. A maintained tool requires a useful further application and independent qualification of its asserted domain. |
 | P1-3: independent evidence and consequential feedback | Independently check selected construction claims. For a selected candidate, receive the numerical role's original observations before target/alternative comparison and execute the lattice proposer's justified next action. | Traceable effects on the model, physical hypothesis or next experiment; retain target failure, alternative phases, conventional/coexisting order and unresolved outcomes. The runtime numerical role selects sizes, methods and analyses through numerical-owner tools. |
 | P1-4: review at complete boundaries | Assess microscopic progress, declared inputs, method use, failures and whole cost. Use matched controls when making a causal improvement claim. | A scoped keep/change/retire decision; distinguish supplied/recalled constructions, known-model reproduction, generalization and new frameworks. Test affected interfaces and reopen original evidence. |
-| Parallel P1: receive coherent public capabilities | Numerical capabilities through PR #58 are received. Receive subsequent complete useful numerical changes when research requires them, including their direct consumers. Theory's complete matrix/generated-method and basis/proof output through `93f09330` is independently qualified on combined `aa874b4d`; later deltas need their own scoped receiving. | Full-chain owns shared joins and consequential feedback; numerical methods owns numerical semantics, direct consumers, convergence and cost. Theory owns complete-category mathematics and co-reviews interpretation changes. Keep theory and numerical/full-chain publication heads separate. Complete ground-manifold discovery, thermodynamic identification and general causal learning remain open. C stays minimal. |
+| Parallel P1: receive coherent public capabilities | Numerical capabilities through PR #62 and retained-MES delivery `37e1ef56` are received. The latter and isolated theory `c563bf30` pass local [combined receiving](reports/fullchain-pointed-numerical-receiving-2026-09-22.md) on `5b719ff1`; publication heads remain separate. Receive later coherent useful changes at their actual consumers. Theory's complete matrix/generated-method and basis/proof output through `93f09330` is independently qualified on combined `aa874b4d`; later deltas need their own scoped receiving. | Full-chain owns shared joins and consequential feedback; numerical methods owns numerical semantics, direct consumers, convergence and cost. Theory owns complete-category mathematics and co-reviews interpretation changes. Keep theory and numerical/full-chain publication heads separate. Complete ground-manifold discovery, thermodynamic identification and general causal learning remain open. C stays minimal. |
 | Parallel F: useful physical evidence | Let numerical research select justified retained-state or size/geometry studies that discriminate remaining physical explanations. | Useful finite evidence with honest assessment of coverage, geometry, convergence and scaling adequacy. A physical research question is not automatically a numerical release obligation. |
 | P2-1: measured maintenance | [Parent-CPU accounting is corrected](reports/fullchain-cost-accounting-2026-09-16.md). Fix further observed input/navigation costs when they matter to a scientific consumer. | Original request totals and method costs agree without double counting; historical child-only fields remain readable. No additional profiler or scheduler. |
 | P2-2: broader scientific outputs | Exercise existing research/evidence indexes and add justified dynamics or platform-specific observables through their owners. Preserve coupled-wire, continuum/FQHE and effective-action routes. | Explicit physical mapping, applicability and provenance. Materials, analog and digital simulators remain distinct; material DFT and production DB activation stay later scope. |
 
-On published main `38cc20a6`, including PR #60 and PR #61, full-chain continues
+On published main `03681352`, including PR #60, PR #61 and PR #62, full-chain continues
 **P1-1 -> P1-2 -> P1-3**, with P1-4 at complete boundaries and a bounded
 receiving step for a coherent useful delivery. The
 [post-PR #58 continuation](reports/lattice-method-evolution-2026-09-21.md)
@@ -594,14 +594,29 @@ then exposed optional-planning and capacity/scope-ordering defects. The
 [joined repair on ad9f7c27](reports/pr62-numerical-review-repair-2026-09-22.md) passes
 396 affected controls and unchanged original-evidence receiving. Follow-up
 `8347d084` corrects the omitted partial-study test expectations, with all 34
-selected controls passing and no production-code change. Complete independent
-review of the published correction before selecting another substantive inquiry from both
-retained research archives. Broader microscopic correspondence, mathematical method
+selected controls passing and no production-code change. PR #62 is merged
+after independent review. Subsequent numerical MES work and isolated theory
+interpretation are accepted on local combined `5b719ff1` and use separate
+publication heads. Select the next substantive inquiry from both retained
+research archives. Broader microscopic correspondence, mathematical method
 qualification and useful two-dimensional evidence remain open. Repeating the
 answered finite fixtures or polishing constants does not close the capability
 objective; tools follow a demonstrated consumer need.
 
 The representative scientific E2E remains part of P1-3 and its P1-4 review.
+After receiving the current theory/numerical deliveries, test consequential
+parameter-region research within that loop. A Hamiltonian family, an evaluated
+parameter point and a supported phase region are different scientific subjects.
+The lattice proposer may use numerical feedback to change couplings, investigate
+another region or revise the mechanism; the numerical role owns sampling,
+size/method choices and initial analysis within the declared family. Existing
+parameter and revision interfaces permit this, but source-coefficient repairs
+and isolated parameter controls do not establish autonomous phase-region search.
+Do not require a scan, prescribe its route or promise a favorable phase. First
+observe actual research and fix demonstrated capability barriers through existing
+owners. Preserve unsuccessful points and assess promising choices with further
+physical evidence, without changing the interpretation rules to favor the target.
+
 Use a scientific question about the candidate's low-energy order, rather than
 selecting observables to exercise a repaired tool. The numerical role chooses
 applicable topological diagnostics and useful size/method refinement from the
@@ -990,9 +1005,9 @@ retained checkerboard states, including refinement and a justified stop.
 The [non-self-dual interpretation handoff](reports/numerical-non-self-dual-interpretation-handoff-2026-09-21.md)
 is now qualified through isolated theory delivery `c563bf30` and
 [numerical direction receiving](reports/numerical-pointed-receiving-2026-09-22.md).
-Full-chain should receive that opt-in public profile on the published reader
-baseline before exposing its predictions; do not copy a private interpreter
-onto an older baseline. Numerical
+Full-chain receiving is complete on local combined `5b719ff1`; publish the
+theory profile separately before exposing it from main. This numerical PR
+adds no private interpreter. Numerical
 agents own further coverage, local-indistinguishability, geometry and method
 choices. Developers extend a tool for a demonstrated missing capability, without
 turning completion of either model's research into a release condition. A new
@@ -1101,8 +1116,8 @@ cost issue without a new solver or an additional model/size research requirement
 
 Next developer work follows an observed unsupported operation or correctness/
 cost defect. The shared non-self-dual physical interpretation has completed
-theory delivery and independent numerical convention checks; full-chain source
-integration and publication remain open. Numerical tools preserve conditional
+theory delivery, numerical convention checks and local full-chain receiving
+on `5b719ff1`; theory publication remains separate. Numerical tools preserve conditional
 finite actions and ambiguity without a kernel change. Further selected
 model coverage, bond or geometry studies belong to the numerical agent, not a
 new release checklist. Publication/receiving is separate from local completion.

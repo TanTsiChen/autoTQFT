@@ -47,6 +47,15 @@ equals qualified `29d910d2`. Subsequent theory work remains separately owned.
 
 Published main `03681352` also includes PR #61, PR #59 and the independently reviewed PR #58 baseline. PR #59 records the lattice model inventory and completed method-revision allocation. Combined `aa874b4d` independently receives theory cutoff `93f09330`: 264 Python consumer tests, five generated-method/report controls, six matrix double-braiding controls and 73 DSH tests pass. Original scalar/matrix inputs reach actual lattice workers, and the previous research episode reopens unchanged. The initial external test selector's nonexistent-module error is retained separately. [Receiving scope and evidence](docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md). Uncommitted theory work is excluded; theory publication stays separate.
 
+Full-chain independently accepts numerical `37e1ef56` and isolated theory
+`c563bf30` on local combined `5b719ff1`, recorded at `8e536e90`. All 484
+affected tests and G0/G1 pass; original category/worker, numerical evidence
+and complete prior E2E readers preserve their scientific limitations.
+The current publication head carries the numerical delivery and full-chain
+receiving records on main `03681352`. The new pointed interpretation remains
+on its separate theory publication head; it is not installed by this PR.
+[Acceptance and source boundaries](docs/reports/fullchain-pointed-numerical-receiving-2026-09-22.md).
+
 The numerical published baseline includes PR #62 at `03681352`, following PR #61
 at `abef1744`, the PR #57 test migration and PR #58 retained-measurement
 lifecycle corrections.
@@ -95,8 +104,9 @@ effects from bulk scaling and stops without claiming GSD, TEE or S/T. One
 earlier operational log misreading is explicitly corrected in its retained
 transcript. All four C jobs are collected; 46 public files and 13 report links
 reopen after cleanup, with 384 scientific/job files unchanged. The shared
-non-self-dual physical interpretation now has theory delivery and numerical
-convention acceptance; full-chain integration remains separate. This numerical
+non-self-dual physical interpretation has theory delivery, numerical
+convention acceptance and local full-chain receiving on `5b719ff1`;
+theory publication remains separate. This numerical
 completion does not imply universal autonomy or phase discovery.
 
 The [finite-MPS entropy judgment and PR #62 review](docs/reports/numerical-entropy-judgment-2026-09-22.md)
@@ -163,7 +173,8 @@ Follow-up `8347d084` updates obsolete partial-study assertions to verify deferre
 connections and unchanged scientific inputs; all 31 partial-study tests and
 three existing execution controls pass. The proposed single-site helper issue
 was withdrawn after supported-scope review; production code is unchanged.
-PR #62 remains open for independent review of the published correction.
+PR #62 is merged at `03681352`; its tree matches independently reviewed
+`d6acfdee`. This publication/review obligation is closed.
 
 Local merge `4448e337` receives published main `84d22b4a` (PR #58) over theory
 `ca27d9eb`, preserving both histories. Combined qualification passes
@@ -245,9 +256,10 @@ the isolated theory delivery `c563bf30` now passes
 All 56 selected tests pass; the original C4 and Hu ED/MPS evidence reopen
 unchanged. Public predictions preserve complex S, categorical duals and declared
 action directions without upgrading finite measurements. Existing numerical
-kernels need no correction. The opt-in profile remains on the delivered branch,
-pending full-chain integration and publication; this older numerical baseline
-does not silently acquire the newer public category reader.
+kernels need no correction. Full-chain receiving is complete on local
+`5b719ff1`; the opt-in profile remains on its separate theory publication
+head. This numerical PR includes the published public category reader
+but no new physical interpreter.
 
 The [selected-coordinate ED/MPS comparison](docs/reports/numerical-ed-mps-coordinate-overlap-2026-09-21.md)
 is locally qualified at `85a90e2b`: original Hu checkerboard 4x4, N=4 needs

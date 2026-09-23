@@ -1724,6 +1724,14 @@ recovery or cluster adapter.
 
 ## Active-mainline extraction and repository-contraction status
 
+The local P1-R receiving batch is independently qualified on `6204d303`: nine
+fewer executable sources and 4,601 fewer executable lines, with complete
+coverage, independent identity, refinement and original public/task/worker
+controls passing. The [retirement report](docs/reports/theory-retirement-receiving-2026-09-23.md)
+separates this scope from construction capabilities, Jiaqi guidance and the
+unimplemented single-construction retention successor. Publication and whole
+P1-R remain open.
+
 M0 stage extraction and bounded 1B retirement are complete; physical P1-R is not.
 Python owns control/accounting/evidence; native kernels remain where exact
 mathematics, independent assurance or measured cost justify them.

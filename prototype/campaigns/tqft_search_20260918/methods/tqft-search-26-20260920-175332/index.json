@@ -1,0 +1,76 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "methods": [
+  {
+   "concluded": {
+    "at_version": 1,
+    "name": "finite-defect-gauging",
+    "outcome": "withdrawn",
+    "qualified_versions": [],
+    "revoked_versions": []
+   },
+   "latest_version": 1,
+   "name": "finite-defect-gauging",
+   "qualified_versions": [],
+   "revoked_versions": []
+  },
+  {
+   "concluded": null,
+   "latest_version": 1,
+   "name": "topological-slab-transgression",
+   "qualified_versions": [
+    1
+   ],
+   "revoked_versions": []
+  },
+  {
+   "concluded": null,
+   "latest_version": 1,
+   "name": "isotropic-algebra-lattice",
+   "qualified_versions": [
+    1
+   ],
+   "revoked_versions": []
+  },
+  {
+   "concluded": {
+    "at_version": 1,
+    "name": "centralizer-and-center",
+    "outcome": "unresolved",
+    "qualified_versions": [],
+    "revoked_versions": []
+   },
+   "latest_version": 1,
+   "name": "centralizer-and-center",
+   "qualified_versions": [],
+   "revoked_versions": []
+  },
+  {
+   "concluded": {
+    "at_version": 1,
+    "name": "nonabelian-layer-sewing",
+    "outcome": "unresolved",
+    "qualified_versions": [],
+    "revoked_versions": []
+   },
+   "latest_version": 1,
+   "name": "nonabelian-layer-sewing",
+   "qualified_versions": [],
+   "revoked_versions": []
+  },
+  {
+   "concluded": {
+    "at_version": 1,
+    "name": "oriented-junction-exclusion",
+    "outcome": "unresolved",
+    "qualified_versions": [],
+    "revoked_versions": []
+   },
+   "latest_version": 1,
+   "name": "oriented-junction-exclusion",
+   "qualified_versions": [],
+   "revoked_versions": []
+  }
+ ],
+ "schema": "autotqft-method-experiments-index@v1"
+}

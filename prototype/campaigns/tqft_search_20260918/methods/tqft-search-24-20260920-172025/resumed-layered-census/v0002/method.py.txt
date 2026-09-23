@@ -1,0 +1,466 @@
+from fractions import Fraction as Q
+from math import gcd,lcm
+import time,json,zlib,base64
+import numpy as np
+import sympy as s
+T,Y=s.symbols('t y')
+class Budget(Exception): pass
+def touch(d):
+ if time.monotonic()>=d: raise Budget()
+def bits(x):
+ while x:
+  z=x&-x; yield z.bit_length()-1; x-=z
+def matrix(r): return [[(v>>j)&1 for j in range(len(r))] for v in r]
+def mv(r,v): return [sum(v[j] for j in bits(a)) for a in r]
+def coeff(p): return [str(x) for x in reversed(p.all_coeffs())]
+def packets(r,d):
+ n=len(r); v=[1]+[0]*(n-1); basis=[]
+ for j in range(d+1):
+  w=list(map(Q,v)); q=[Q(int(k==j)) for k in range(d+1)]; v=mv(r,v)
+  for p,a,b in basis:
+   c=w[p]; w=[x-c*y for x,y in zip(w,a)]; q=[x-c*y for x,y in zip(q,b)]
+  nz=[k for k,x in enumerate(w) if x]
+  if not nz: continue
+  p=nz[0]; c=w[p]; w=[x/c for x in w]; q=[x/c for x in q]; fresh=[]
+  for pp,a,b in basis:
+   c=a[p]; fresh.append((pp,[x-c*y for x,y in zip(a,w)],[x-c*y for x,y in zip(b,q)]))
+  basis=sorted(fresh+[(p,w,q)])
+ out=[]
+ for _,v,q in basis:
+  while len(q)>1 and q[-1]==0: q.pop()
+  den=1
+  for a in v+q: den=lcm(den,a.denominator)
+  c=[int(a*den) for a in v]; q=[int(a*den) for a in q]; allowed={0}
+  for a in c:
+   allowed|={x+a for x in allowed}
+   if len(allowed)>65536: allowed=None; break
+  out.append((c,q,allowed,sum(min(0,a) for a in c),sum(max(0,a) for a in c),gcd(*c)))
+ return out
+def packet_check(r,p,P,B=6):
+ n=len(r); degree=max(len(z[1])-1 for z in P); bound=max(sum(abs(c)*B**((j+1)//2) for j,c in enumerate(z[1])) for z in P); dt=object if max(bound,B**((degree+1)//2))>=2**60 else np.int64
+ A=np.array(matrix(r),dtype=dt); pw=[np.eye(n,dtype=dt)]
+ for _ in range(degree): pw.append(pw[-1]@A)
+ dist=[n+1]*n; queue=list(range(p,n))
+ for i in queue: dist[i]=0
+ for i in queue:
+  for j in bits(r[i]):
+   if dist[j]>dist[i]+1: dist[j]=dist[i]+1; queue.append(j)
+ Ms=[]
+ for c,q,allowed,lo,hi,g in P:
+  M=sum((a*b for a,b in zip(q,pw)),np.zeros((n,n),dtype=dt)); k=len(q)-1
+  for i in range(n):
+   for j in range(i,n):
+    if k>dist[i]+dist[j]: continue
+    v=int(M[i,j])
+    if (allowed is not None and v not in allowed) or (allowed is None and (v<lo or v>hi or v%g)): return False,[]
+  Ms.append(M)
+ return True,Ms
+def verify(F):
+ n=len(F)
+ if any(F[0][i]!=1<<i for i in range(n)): return False
+ if any(not F[i][j] or F[i][j]!=F[j][i] for i in range(n) for j in range(n)): return False
+ dual=[]
+ for i in range(n):
+  ds=[j for j in range(n) if F[i][j]&1]
+  if len(ds)!=1: return False
+  dual.append(ds[0])
+ for i in range(n):
+  for j in range(n):
+   for k in range(n):
+    if ((F[i][j]>>k)&1)!=((F[dual[i]][k]>>j)&1): return False
+ S=[[list(bits(v)) for v in row] for row in F]
+ for i in range(n):
+  for j in range(n):
+   for k in range(n):
+    a=[0]*n; b=[0]*n
+    for u in S[i][j]:
+     for v in S[u][k]: a[v]+=1
+    for u in S[j][k]:
+     for v in S[i][u]: b[v]+=1
+    if a!=b: return False
+ return True
+def perron(r):
+ f=s.Poly(s.Matrix(matrix(r)).charpoly(T).as_expr(),T); I=list(f.intervals(eps=s.Rational(1,2**36))[-1][0]); a,b=I
+ m=next(g.monic() for g,_ in s.factor_list(f)[1] if (a==b and g.eval(a)==0) or (a<b and g.count_roots(a,b)))
+ return f,m,I
+def sign(g,m,I,d):
+ g=s.rem(s.Poly(g,T,domain=s.QQ),m)
+ if g.is_zero: return 0
+ a,b=I
+ while True:
+  lo=hi=s.Rational(0)
+  for c in g.all_coeffs():
+   v=(lo*a,lo*b,hi*a,hi*b); lo,hi=min(v)+c,max(v)+c
+  if lo>0 or hi<0: I[:]=[a,b]; return 1 if lo>0 else -1
+  if a==b: return int(s.sign(g.eval(a)))
+  touch(d); a,b=m.refine_root(a,b,eps=(b-a)/4)
+def image(g,m):
+ g=s.rem(g,m)
+ if g.degree()<=0:
+  a=g.nth(0); return s.Poly(a.q*Y-a.p,Y)
+ h=s.Poly(s.resultant(m.as_expr(),Y-g.as_expr(),T),Y,domain=s.QQ).sqf_part().clear_denoms()[1].primitive()[1]
+ return h if h.LC()>0 else -h
+def dimensions(r,f,m):
+ n=len(r); v=[1]+[0]*(n-1); H=[v]; fc=f.all_coeffs()
+ for j in range(1,n):
+  v=mv(r,v); v[0]+=int(fc[j]); H.append(v)
+ num=[s.rem(s.Poly.from_list([H[j][i] for j in range(n)],T),m) for i in range(n)]; inv=s.invert(num[0],m)
+ return [s.rem(g*inv,m) for g in num]
+def extensions(r,P,Ms,ds,m,d,stats):
+ n=len(r); pairs=[(i,j) for i in range(n) for j in range(i,n)]; ids={ij:k*n for k,ij in enumerate(pairs)}; size=len(pairs)*n
+ def var(i,j,k): return ids[min(i,j),max(i,j)]+k
+ v=[-1]*size
+ def fix(i,j,k,a):
+  q=var(i,j,k)
+  if v[q] not in (-1,a): return False
+  v[q]=a; return True
+ for i in range(n):
+  for k in range(n):
+   if not fix(0,i,k,int(i==k)) or not fix(1,i,k,(r[k]>>i)&1): return
+ for z,M in zip(P,Ms):
+  support=[i for i,c in enumerate(z[0]) if c]
+  if len(support)==1:
+   i=support[0]; c=z[0][i]
+   for j in range(n):
+    for k in range(n):
+     a=int(M[k,j])
+     if a not in (0,c) or not fix(i,j,k,int(a==c)): return
+ def table(v): return [[sum(v[var(i,j,k)]<<k for k in range(n)) for j in range(n)] for i in range(n)]
+ if all(a>=0 for a in v):
+  F=table(v)
+  if verify(F): yield F
+  return
+ equations=[]
+ def eq(terms,rhs):
+  a={}
+  for q,c in terms: a[q]=a.get(q,0)+int(c)
+  equations.append(([(q,c) for q,c in a.items() if c],int(rhs)))
+ for i in range(n): eq([(var(i,j,0),1) for j in range(n)],1)
+ for i in range(n):
+  touch(d)
+  for j in range(n):
+   for k in range(n): eq([(var(a,j,k),1) for a in bits(r[i])]+[(var(i,j,b),-1) for b in bits(r[k])],0)
+ for z,M in zip(P,Ms):
+  support=[(i,c) for i,c in enumerate(z[0]) if c]
+  if len(support)>1:
+   for j in range(n):
+    for k in range(n): eq([(var(i,j,k),c) for i,c in support],M[k,j])
+ for i,j in pairs:
+  target=s.rem(ds[i]*ds[j],m)
+  for e in range(m.degree()):
+   c=[g.nth(e) for g in ds]; b=target.nth(e); den=1
+   for a in c+[b]: den=lcm(den,int(a.q))
+   eq([(var(i,j,k),int(a*den)) for k,a in enumerate(c) if a],int(b*den))
+  touch(d)
+ def propagate(v):
+  changed=True
+  while changed:
+   changed=False
+   for z,(terms,rhs) in enumerate(equations):
+    if z%256==0: touch(d)
+    fixed=lo=hi=0; unknown=[]
+    for q,c in terms:
+     if v[q]<0: unknown.append((q,c)); lo+=min(0,c); hi+=max(0,c)
+     else: fixed+=c*v[q]
+    rem=rhs-fixed
+    if not lo<=rem<=hi: return False
+    for q,c in unknown:
+     a,b=lo-min(0,c),hi-max(0,c); zero=a<=rem<=b; one=a<=rem-c<=b
+     if not zero and not one: return False
+     if zero!=one:
+      value=int(one)
+      if v[q]>=0 and v[q]!=value: return False
+      if v[q]<0: v[q]=value; changed=True
+   for i in range(n):
+    duals=[j for j in range(n) if v[var(i,j,0)]==1]
+    if len(duals)>1: return False
+    if duals:
+     a=duals[0]
+     for j in range(n):
+      for k in range(n):
+       q,z=var(i,j,k),var(a,k,j)
+       if v[q]>=0 and v[z]>=0 and v[q]!=v[z]: return False
+       if v[q]<0<=v[z]: v[q]=v[z]; changed=True
+       elif v[z]<0<=v[q]: v[z]=v[q]; changed=True
+  return True
+ weights=[0]*size
+ for terms,_ in equations:
+  for q,_ in terms: weights[q]+=1
+ order=sorted(range(size),key=lambda q:(q%n!=0,-weights[q],q)); stack=[v]
+ while stack:
+  touch(d); v=stack.pop(); stats['extension_states']+=1
+  if not propagate(v): continue
+  q=next((q for q in order if v[q]<0),None)
+  if q is None:
+   F=table(v)
+   if verify(F): yield F
+   else: stats['extension_full_rejections']+=1
+   continue
+  one=v.copy(); one[q]=1; v[q]=0; stack.extend((one,v))
+def groups(F):
+ n=len(F); dual=[next(j for j in range(n) if F[i][j]&1) for i in range(n)]; G=[i for i in range(n) if F[i][dual[i]]==1]; parent=list(range(n))
+ def root(i):
+  while parent[i]!=i: parent[i]=parent[parent[i]]; i=parent[i]
+  return i
+ for a in set(k for i in range(n) for k in bits(F[i][dual[i]])):
+  for b in range(n):
+   for c in bits(F[a][b]): parent[root(c)]=root(b)
+ C=[[i for i in range(n) if root(i)==r] for r in sorted(set(root(i) for i in range(n)))]; C.sort(key=lambda c:(0 not in c,c)); pos={x:i for i,c in enumerate(C) for x in c}; U=[]
+ for c in C:
+  row=[]
+  for e in C:
+   v={pos[k] for i in c for j in e for k in bits(F[i][j])}; assert len(v)==1; row.append(v.pop())
+  U.append(row)
+ gp={g:i for i,g in enumerate(G)}; table=[[gp[next(bits(F[a][b]))] for b in G] for a in G]; orders=[]
+ for i in range(len(G)):
+  a=i; k=1
+  while a: a=table[a][i]; k+=1
+  orders.append(k)
+ return dual,{'elements':G,'table':table,'element_orders':orders},{'components':C,'table':U}
+def tensor(F,dual,d):
+ n=len(F); ranks={a for a in range(2,n) if n%a==0}
+ if not ranks: return {'match':False,'reason':'prime rank'}
+ limit=max(ranks)
+ def close(S):
+  S=set(S)
+  while True:
+   R=S|{dual[i] for i in S}|{k for i in S for j in S for k in bits(F[i][j])}
+   if len(R)>limit: return None
+   if R==S: return frozenset(S)
+   S=R
+ queue=[frozenset([0])]; seen=set(queue); factors=[]
+ for S in queue:
+  touch(d)
+  if len(S) in ranks:
+   for R in factors:
+    if len(S)*len(R)==n and S&R=={0}:
+     ps=[F[i][j] for i in sorted(S) for j in sorted(R)]
+     if len(set(ps))==n and all(x.bit_count()==1 for x in ps): return {'match':True,'factors':[sorted(S),sorted(R)],'product_bijection':[next(bits(x)) for x in ps]}
+   factors.append(S)
+  for i in range(n):
+   if i not in S:
+    R=close(S|{i})
+    if R is not None and R not in seen: seen.add(R); queue.append(R)
+ return {'match':False,'proper_divisor_rank_subrings_exhausted':len(seen)}
+def chars(F,dual,d):
+ n=len(F); mats=[s.Matrix(n,n,lambda k,j:(F[i][j]>>k)&1) for i in range(n)]
+ for seed in range(1,200):
+  touch(d); w=[((i+1)**seed)%101 for i in range(n)]; M=sum((a*b for a,b in zip(w,mats)),s.zeros(n)); cp=s.Poly(M.charpoly(T).as_expr(),T)
+  if s.gcd(cp,cp.diff()).degree()==0: break
+ else: return {'pending':'no separating element found'}
+ v=s.eye(n)[:,0]; H=[v]; fc=cp.all_coeffs()
+ for j in range(1,n): v=M*v+fc[j]*s.eye(n)[:,0]; H.append(v)
+ blocks=[]
+ for g,_ in s.factor_list(cp)[1]:
+  touch(d); num=[s.rem(s.Poly.from_list([H[j][i] for j in range(n)],T),g) for i in range(n)]; inv=s.invert(num[0],g); vs=[s.rem(num[dual[i]]*inv,g) for i in range(n)]
+  for i in range(n):
+   for j in range(n): assert s.rem(vs[i]*vs[j]-sum((vs[k] for k in bits(F[i][j])),s.Poly(0,T)),g).is_zero
+  values=[]; by=[]
+  for v in vs:
+   a=coeff(v)
+   if a not in values: values.append(a)
+   by.append(values.index(a))
+  blocks.append({'polynomial':coeff(g),'values':values,'value_by_object':by})
+ return {'separating_coefficients':w,'count':n,'all_products_checked':True,'convention':'each complex root of each block polynomial gives one character; all polynomial coefficients ascending','blocks':blocks}
+def galois(p):
+ if p.degree()<=1: return {'degree':p.degree(),'abelian':True,'order':1}
+ if p.degree()>6: return {'degree':p.degree(),'pending':'degree >6'}
+ try:
+  G,_=s.polys.numberfields.galois_group(p); return {'degree':p.degree(),'order':int(G.order()),'abelian':bool(G.is_abelian),'discriminant':str(s.discriminant(p))}
+ except (ValueError,NotImplementedError): return {'pending':'Galois algorithm'}
+RANKCACHE={}
+def ranktwo(n,d):
+ if n in RANKCACHE: return RANKCACHE[n]
+ out=[]
+ for name,L,h,roots,w,mark in [('A2',1,3,[(1,0),(0,1),(1,1)],[1,1],1),('B2',2,3,[(1,0),(0,1),(1,1),(1,2)],[2,1],1),('G2',3,4,[(1,0),(0,1),(1,1),(1,2),(1,3),(2,3)],[3,1],2)]:
+  candidates=[]
+  for k in range(1,49):
+   labs=[(a,b) for a in range(k+1) for b in range(k+1) if mark*a+b<=k]
+   if len(labs)>24: break
+   if len(labs)!=n: continue
+   touch(d); order=2*L*(k+h); mod=s.Poly(s.cyclotomic_poly(order,T),T)
+   def product(lam):
+    p=s.Poly(1,T)
+    for a,b in roots:
+     e=w[0]*(lam[0]+1)*a+w[1]*(lam[1]+1)*b; p=s.rem(p*s.Poly(T**(e%order)-T**((-e)%order),T),mod)
+    return p
+   inv=s.invert(product((0,0)),mod); ds=[s.rem(product(lam)*inv,mod) for lam in labs]; ones=[list(lam) for lam,z in zip(labs,ds) if (z-1).is_zero]; assert [0,0] in ones
+   candidates.append({'level':k,'invertibles':len(ones),'dimension_one_labels':ones,'cyclotomic_order':order})
+  out.append({'family':name,'same_rank_levels':candidates})
+ RANKCACHE[n]=out; return out
+def subring(F,S):
+ pos={x:i for i,x in enumerate(S)}; H=[[sum(1<<pos[k] for k in bits(F[i][j])) for j in S] for i in S]; assert verify(H); return H
+def classify(F,ds,m,d):
+ n=len(F); dual,G,U=groups(F); D=s.rem(sum((x*x for x in ds),s.Poly(0,T,domain=s.QQ)),m); dg=galois(image(D,m)); nc=dg.get('abelian') is False; ng=len(G['elements']); nt=n-ng
+ C=[{'family':'A1 full/adjoint','match':False if ng>2 or nc else None,'evidence':'at most two invertibles; cyclotomic dimensions'}]
+ for a in ranktwo(n,d): C.append(dict(a,match=False if nc or all(z['invertibles']!=ng for z in a['same_rank_levels']) else None))
+ for name,test,e in [('odd/even metaplectic',D.degree()>0,'integral total dimension'),('pointed',nt>0,'all simples invertible'),('Tambara-Yamagami',nt!=1,'one noninvertible'),('near-group',nt!=1,'one noninvertible'),('Haagerup-Izumi type',nt!=ng,'rank twice invertible-group order')]: C.append({'family':name,'match':False if test or nc else None,'evidence':e})
+ tp=tensor(F,dual,d); C.append(dict(tp,family='Deligne products')); adj=U['components'][0]; AD=s.rem(sum((ds[i]*ds[i] for i in adj),s.Poly(0,T)),m)
+ label='unmatched after full named list and cyclotomic categorical extension/equivariantization tests' if all(c.get('match') is False for c in C) and nc else 'pending'; factors=[]
+ if tp['match']:
+  for S in tp['factors']:
+   H=subring(F,S); factors.append({'objects':S,'table_upper':[H[i][j] for i in range(len(H)) for j in range(i,len(H))],'analysis':classify(H,[ds[i] for i in S],m,d) if len(S)>2 else {'classification':'C2 group ring' if len(S)==2 and H[1][1]==1 else 'rank-two factor'}})
+  label='matched Deligne product of ranks '+str([len(S) for S in tp['factors']])
+ return {'rank':n,'classification':label,'comparisons':C,'factors':factors,'invertibles':G,'universal_grading':U,'D2':coeff(D),'D2_minpoly':coeff(image(D,m)),'D2_galois':dg,'transparent_invertible_forced_in_any_braiding':ng>len(U['table']),'adjoint_rank':len(adj),'adjoint_simple_dimensions':{str(i):coeff(ds[i]) for i in adj},'adjoint_D2':coeff(AD),'adjoint_D2_minpoly':coeff(image(AD,m)),'extension_equivariantization_test':'no cyclotomic categorical base: nonabelian Galois closure of D2; rational group-order scaling preserves its field' if nc else 'pending','categorical_action_not_asserted':True}
+def record(F,r,l,ds,m,I,d):
+ rec=classify(F,ds,m,d); dual=groups(F)[0]; rec.update({'slice':'commutative; multiplicity-free; one self-dual fusion generator; 2+sqrt(5)<=d_X^2<=6','graph_rows':list(r),'layers':list(l),'fusion_upper':[F[i][j] for i in range(len(F)) for j in range(i,len(F))],'dX_minpoly':coeff(m),'dX_galois':galois(m),'perron_interval':list(map(str,I)),'simple_dimensions':[coeff(x) for x in ds],'characters':chars(F,dual,d),'internal_axiom_checks':True}); return rec
+def iso(F,H,d):
+ n=len(F); A=F[1]; B=H[1]; colors=[(int(i==0),int(i==1),A[i].bit_count(),(A[i]>>i)&1) for i in range(n)]; other=[(int(i==0),int(i==1),B[i].bit_count(),(B[i]>>i)&1) for i in range(n)]
+ for _ in range(n):
+  keys={v:i for i,v in enumerate(sorted(set(colors+other)))}; a=[keys[v] for v in colors]; b=[keys[v] for v in other]
+  if sorted(a)!=sorted(b): return None
+  c=[(a[i],tuple(sorted(a[j] for j in bits(A[i])))) for i in range(n)]; e=[(b[i],tuple(sorted(b[j] for j in bits(B[i])))) for i in range(n)]
+  if len(set(c+e))==len(keys): colors,other=c,e; break
+  colors,other=c,e
+ mp={0:0,1:1}; used={0,1}
+ def walk():
+  touch(d)
+  if len(mp)==n:
+   if all(sum(1<<mp[k] for k in bits(F[i][j]))==H[mp[i]][mp[j]] for i in range(n) for j in range(n)): return [mp[i] for i in range(n)]
+   return None
+  cs=[]
+  for i in range(n):
+   if i in mp: continue
+   opts=[j for j in range(n) if j not in used and colors[i]==other[j] and all(((A[i]>>k)&1)==((B[j]>>v)&1) for k,v in mp.items())]
+   if not opts: return None
+   cs.append((len(opts),i,opts))
+  _,i,opts=min(cs)
+  for j in opts:
+   mp[i]=j; used.add(j); ans=walk()
+   if ans is not None: return ans
+   used.remove(j); del mp[i]
+  return None
+ return walk()
+def psd(r,B):
+ n=len(r); C=[[(r[i]&r[j]).bit_count() for j in range(n)] for i in range(n)]
+ if max(map(sum,C),default=0)<=B: return True
+ v=[1]*n
+ for _ in range(6):
+  w=mv(r,v)
+  if sum(a*a for a in w)>B*sum(a*a for a in v): return False
+  v=w
+ M=[[(B if i==j else 0)-C[i][j] for j in range(n)] for i in range(n)]; previous=1
+ for k in range(n):
+  p=M[k][k]
+  if p<0: return False
+  if p==0:
+   if any(M[k][j] for j in range(k+1,n)): return False
+   continue
+  for i in range(k+1,n):
+   for j in range(i,n):
+    a=p*M[i][j]-M[i][k]*M[k][j]; assert a%previous==0; M[i][j]=M[j][i]=a//previous
+  previous=p
+ return True
+def rootwalk(r,n):
+ v=[1]*len(r); upper=1
+ for j in range(1,2*n+3):
+  v=mv(r,v)
+  if j%2==0:
+   upper*=6
+   if v[0]>upper: return False
+ return True
+def options(r,l,p,n):
+ m=len(r); cells={}; history=(1<<p)-1
+ for j in range(p+1,m):
+  if abs(l[j]-l[p])<=1: cells.setdefault((l[j],r[j]&history),[]).append(j)
+ groups=list(cells.values()); free=6-r[p].bit_count()
+ def counts(k,left,acc):
+  if k==len(groups):
+   for new in range(min(left,n-m)+1):
+    if p+1==m+new and m+new<n: continue
+    yield tuple(acc)+(new,)
+   return
+  for c in range(min(len(groups[k]),left)+1): yield from counts(k+1,left-c,acc+[c])
+ for loop in (0,1):
+  if loop<=free:
+   for v in counts(0,free-loop,[]): yield (loop,)+v,groups
+def child(r,l,p,ch,groups):
+ a=list(r)+[0]*ch[-1]; ls=list(l)+[l[p]+1]*ch[-1]
+ if ch[0]: a[p]|=1<<p
+ neighbors=[j for cell,c in zip(groups,ch[1:-1]) for j in cell[:c]]+list(range(len(r),len(a)))
+ for j in neighbors: a[p]|=1<<j; a[j]|=1<<p
+ return tuple(a),tuple(ls),p+1
+def audit():
+ N=5; n=(N+7)//2; F=[[0]*n for _ in range(n)]
+ def put(i,j,S): F[i][j]=F[j][i]=sum(1<<k for k in S)
+ for i in range(n): put(0,i,[i])
+ put(1,1,[0]); put(1,2,[3]); put(1,3,[2])
+ for i in range(4,n):
+  put(1,i,[i]); put(2,i,[2,3]); put(3,i,[2,3])
+ for i in (2,3): put(i,i,[0]+list(range(4,n)))
+ put(2,3,[1]+list(range(4,n)))
+ def C(a):
+  a%=N; a=min(a,N-a); return [0,1] if not a else [a+3]
+ for i in range(1,(N+1)//2):
+  for j in range(i,(N+1)//2): put(i+3,j+3,C(i+j)+C(i-j))
+ assert verify(F); r=tuple(F[2]); P=packets(r,n-1); assert len(P)==5
+ assert s.expand(s.Matrix(matrix(r)).charpoly(T).as_expr()-T**2*(T*T-1)*(T*T-5))==0
+ return {'odd_metaplectic_N':5,'rank':6,'Krylov_rank':5,'axioms_checked':True,'cyclic_unit_not_required':True}
+def document(out):
+ text=json.dumps(out,separators=(',',':'),sort_keys=True); raw=text if len(text)<14000 else 'zlib-base64:'+base64.b64encode(zlib.compress(text.encode(),9)).decode(); chunks=[raw[i:i+265] for i in range(0,len(raw),265)]; assert len(chunks)<=62
+ eq=['SLICE: commutative; multiplicity-free; one self-dual fusion generator; 2+sqrt(5)<=d_X^2<=6.','PREMISE: fusion generation does not imply cyclic unit or simple spectrum; no such prune. DATA pieces concatenate; zlib-base64 prefix means decode and decompress.']+['DATA[%d/%d]:'%(i+1,len(chunks))+a for i,a in enumerate(chunks)]
+ return {'schema':'method-derived-obstruction@v1','statement':'Commutative, multiplicity-free, one self-dual fusion generator; 2+sqrt(5)<=d_X^2<=6. Rank %d part %d: %s; prefix nodes %d; ring tables %d; representatives %d. This is a proposer-derived census diagnostic, not an exact-verifier verdict. Records and exact remaining frontier are in equations.'%(out['rank'],out['part'],out['status'],out['stats']['prefix_nodes'],out['stats']['ring_tables_found'],len(out['rings'])),'equations':eq,'scope':'Commutative, multiplicity-free, one self-dual fusion generator, rank 17-24, 2+sqrt(5)<=d_X^2<=6 only. Assigned-part closure is not rank closure unless both parts close. No F/R, categorification or independently certified completeness. Prior prefixes inherited; leaf replay never credits an unfinished extension.'}
+def construct(inp):
+ start=time.monotonic(); d=start+inp['soft_seconds']; n=inp['rank']; audit_result=audit(); stats={k:0 for k in ['prefix_nodes','spectral_prunes','root_walk_prunes','packet_prunes','complete_generator_matrices','below_slab','dimension_prunes','extension_states','extension_full_rejections','noncyclic_leaves','ring_tables_found']}
+ def frame(r,l,p,P=None,depth=None): return {'r':r,'l':l,'p':p,'next':0,'stage':'check','P':P,'depth':depth}
+ stack=[]; r,l,p=(2,1),(0,1),1; P=None; depth=None
+ for k,idx in enumerate(inp['next']):
+  f=frame(r,l,p,P,depth); f['next']=idx; f['stage']=inp['stage'] if k==len(inp['next'])-1 else 'expand'; stack.append(f)
+  if k<len(inp['next'])-1:
+   ch,g=list(options(r,l,p,n))[idx-1]; r,l,p=child(r,l,p,ch,g)
+ assert list(r)==inp['rows'] and list(l)==inp['layers'] and p==len(inp['next'])
+ split=next(i for i,f in enumerate(stack) if f['p']<len(f['r']) and f['next']<len(list(options(f['r'],f['l'],f['p'],n))))
+ sf=stack[split]; partition={'shallowest_row':sf['p'],'current_child_ordinal':sf['next']-1,'next_sibling_ordinal':sf['next'],'choice_count':len(list(options(sf['r'],sf['l'],sf['p'],n))),'meaning':'part0 current-child remainder; part1 all later siblings at shallowest pending row'}
+ if inp['part']==0: fixed=inp['next'][:split+1]; stack=stack[split+1:]
+ else: fixed=inp['next'][:0]; stack=stack[:split+1]
+ floor=stack[0]['p'] if stack else None; rings=[]; tables=[]; duplicates=[]; phase='prefix_check'; reason='soft_deadline'
+ try:
+  while stack:
+   touch(d); f=stack[-1]; r,l,p=f['r'],f['l'],f['p']
+   if f['stage']=='check':
+    phase='prefix_check'; stats['prefix_nodes']+=1
+    if not psd(r,6): stats['spectral_prunes']+=1; stack.pop(); continue
+    if not rootwalk(r,n): stats['root_walk_prunes']+=1; stack.pop(); continue
+    full=p==len(r); depth=n-1 if full else l[p]
+    P=f['P'] if f['P'] is not None and f['depth']==depth else packets(r,depth)
+    ok,Ms=packet_check(r,p,P)
+    if not ok: stats['packet_prunes']+=1; stack.pop(); continue
+    f['P'],f['depth']=P,depth
+    if full:
+     assert len(r)==n; stats['complete_generator_matrices']+=1; phase='slab_filter'
+     if psd(r,4): stats['below_slab']+=1; stack.pop(); continue
+     cp,m,I=perron(r)
+     if sign(T**4-4*T*T-1,m,I,d)<0: stats['below_slab']+=1; stack.pop(); continue
+     phase='dimensions'; ds=dimensions(r,cp,m); good=True; seen=set()
+     for x in ds:
+      key=tuple(x.all_coeffs())
+      if key not in seen:
+       seen.add(key)
+       if sign(x-1,m,I,d)<0 or image(x,m).LC()!=1: good=False; break
+     if not good or any((x-1).is_zero and r[i].bit_count()!=1 for i,x in enumerate(ds)): stats['dimension_prunes']+=1; stack.pop(); continue
+     if len(P)<n: stats['noncyclic_leaves']+=1
+     phase='fusion_extension'
+     for F in extensions(r,P,Ms,ds,m,d,stats):
+      stats['ring_tables_found']+=1; phase='record_classification'; match=None
+      for j,H in enumerate(tables):
+       perm=iso(F,H,d)
+       if perm is not None: match=(j,perm); break
+      if match is not None: duplicates.append({'representative':match[0],'basis_permutation':match[1],'leaf_next':fixed+[a['next'] for a in stack]})
+      else:
+       tables.append(F); rings.append({'classification':'pending','fusion_upper':[F[i][j] for i in range(n) for j in range(i,n)]}); rings[-1]=record(F,r,l,ds,m,I,d)
+      if len(zlib.compress(json.dumps({'rings':rings,'duplicates':duplicates}).encode(),9))>11000: reason='diagnostic_capacity'; raise Budget()
+      phase='fusion_extension'
+     stack.pop(); continue
+    f['stage']='expand'
+   else:
+    phase='neighborhood_choice'
+    if 'options' not in f: f['options']=list(options(r,l,p,n))
+    if f['next']>=len(f['options']): stack.pop(); continue
+    ch,g=f['options'][f['next']]; f['next']+=1; a,b,c=child(r,l,p,ch,g); stack.append(frame(a,b,c,f['P'],f['depth']))
+  if not stack: reason='DFS_exhausted'
+ except Budget: pass
+ pending=any(a.get('classification')=='pending' or 'pending' in a.get('characters',{}) for a in rings); status='closed' if not stack and not pending else 'hole'; resume=None
+ if stack:
+  f=stack[-1]; resume={'next_by_row':fixed+[a['next'] for a in stack],'next_row':f['p'],'stage':f['stage'],'phase':phase,'active_rows_bitmasks':list(f['r']),'active_layers':list(f['l']),'fence_root_row':floor,'fixed_prefix_next':fixed,'leaf_policy':'whole active leaf replay if interrupted; no partial extension closure credited'}
+ out={'rank':n,'part':inp['part'],'bound_sq':6,'status':status,'reason':reason,'stats':stats,'partition':partition,'resume':resume,'rings':rings,'internally_matched_duplicates':duplicates,'audit':audit_result,'closed_fraction':'1' if status=='closed' else 'no nontrivial descendant-count bound; active prefix and all later assigned siblings unclosed','classification_pending':pending,'elapsed_seconds':round(time.monotonic()-start,3)}
+ return document(out)

@@ -1,0 +1,40 @@
+{
+ "assumptions": [
+  "This is a search over two explicitly specified based-ring ansatzes, not a census of fusion rings or modular categories.",
+  "For odd n, use basis 1,z,y_[a] for nonzero residues modulo sign, and x+,x-. The intrinsic orbit rules are derived from residue addition: y_a*y_b=y_(a+b)+y_(a-b), with y_0=1+z; z interchanges x signs and fixes y; y_a*x_s=x++x-; equal-sign x products are 1+sum(y), opposite-sign products z+sum(y). These are candidate ring rules, not assumed categorifications.",
+  "The fixed-simple ansatz has an abelian group A of invertibles, a single m fixed by A, and m*m=sum(A). Only C9, C3xC3, C10 and C11 are searched.",
+  "The ring equations, positivity of the displayed dimension character, based tensor-factor criterion, graph degrees, and coordinate/equation counts are computed in this execution. Modular completion is not inferred from any of these tests.",
+  "Enumeration-only executions return a scoped proposer obstruction to emission because no F/R coordinates have yet been solved. The exact verifier does not see that document."
+ ],
+ "input_domain": {
+  "description": "An enumeration pass over all candidates, or a single requested rank. No equations are solved and no target nonexistence is asserted.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "rank": {
+     "enum": [
+      0,
+      10,
+      11,
+      12
+     ],
+     "type": "integer"
+    }
+   },
+   "required": [
+    "rank"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Identify branching, tensor-indecomposable candidate rings and their exact costs before solving; distinguish ring-level eligibility from as-yet-unproved modular completion.",
+ "max_rank": 12,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Finite intrinsic search for odd cyclic two-orbit extensions and fixed-simple group rings at ranks 10 through 12, before any associator or braiding solve.",
+ "theorem_dependencies": [
+  "Associativity and rigidity of a based fusion ring; Frobenius-Perron dimension character.",
+  "A based tensor factorization implies two complementary dual-closed based fusion subrings whose singleton pair products biject onto the full basis.",
+  "The number of scalar F coordinates is the sum of squared three-fold fusion multiplicities, omitting unit inputs. The number of pentagon equations is the sum of squared four-fold fusion multiplicities, with full and nonunit counts reported.",
+  "For the fixed-simple ansatz, the Tambara-Yamagami classification and its braided obstruction: a nondegenerate symmetric bicharacter compatible with both hexagons is sign-valued, forcing A to be elementary abelian of exponent two. This theorem is an explicit dependency, not an independently verified obstruction."
+ ]
+}

@@ -1,0 +1,114 @@
+from itertools import product, combinations, permutations
+from collections import Counter
+from fractions import Fraction as Q
+from math import gcd, lcm
+from functools import lru_cache
+from autotqft_method_kit import presentation, rational
+
+# Exact arithmetic a+b*sqrt(2), with no numerical root selection.
+def plus(x,y): return (x[0]+y[0],x[1]+y[1])
+def minus(x,y): return (x[0]-y[0],x[1]-y[1])
+def times(x,y): return (x[0]*y[0]+2*x[1]*y[1],x[0]*y[1]+x[1]*y[0])
+def divide(x,y):
+    norm=y[0]*y[0]-2*y[1]*y[1]
+    return times(x,(y[0]/norm,-y[1]/norm))
+Z=(Q(0),Q(0)); O=(Q(1),Q(0)); D=(Q(1),Q(1))
+
+def associative(T):
+    return all(Counter(z for x in T[a,b] for z in T[x,c])==Counter(z for x in T[b,c] for z in T[a,x]) for a,b,c in product(range(8),repeat=3))
+
+def canon(T):
+    best=None
+    for k in (1,3):
+        for p in permutations(range(4)):
+            mp=tuple((k*g)%4 for g in range(4))+tuple(4+p[i] for i in range(4)); flat=[None]*64
+            for (a,b),cs in T.items(): flat[8*mp[a]+mp[b]]=tuple(sorted(mp[c] for c in cs))
+            key=tuple(flat)
+            if best is None or key<best: best=key
+    return best
+
+def derive():
+    tables={}
+    for alpha in range(4):
+        for beta in combinations(range(4),2):
+            T={}
+            for g,h in product(range(4),repeat=2): T[g,h]=((g+h)%4,)
+            for g,i in product(range(4),repeat=2): T[g,4+i]=T[4+i,g]=(4+(g+i)%4,)
+            for i,j in product(range(4),repeat=2): T[4+i,4+j]=tuple(sorted(((alpha+i+j)%4,)+tuple(4+(b+i+j)%4 for b in beta)))
+            star=tuple((-g)%4 for g in range(4))+tuple(4+(-alpha-i)%4 for i in range(4))
+            if not all((c in T[a,b])==(b in T[star[a],c]) for a,b,c in product(range(8),repeat=3)): continue
+            if associative(T): tables.setdefault(canon(T),(T,star,alpha,beta))
+    return [tables[k] for k in sorted(tables)]
+
+def product_witness(T,star):
+    sub={}
+    for size in (2,4):
+        sub[size]=[]
+        for tail in combinations(range(1,8),size-1):
+            A=(0,)+tail; S=set(A)
+            if all(star[a] in S for a in A) and all(set(T[a,b])<=S for a,b in product(A,repeat=2)): sub[size].append(A)
+    for A,B in product(sub[2],sub[4]):
+        cs=[T[a,b] for a,b in product(A,B)]
+        if all(len(c)==1 for c in cs) and len(set(c[0] for c in cs))==8: return (A,B)
+    return None
+
+@lru_cache(None)
+def literal(x):
+    a,b=x
+    if not b: return rational(a.numerator,a.denominator)
+    cs=[a*a-2*b*b,-2*a,Q(1)]; den=lcm(*(c.denominator for c in cs)); ints=[int(c*den) for c in cs]
+    g=gcd(*ints); ints=[i//abs(g) for i in ints]
+    return {'coeffs':ints,'root_order':'real_imag_lex_exact@v1','root_index':2 if b>0 else 1}
+
+def matrix_rank(M):
+    M=[list(r) for r in M]; row=0
+    for col in range(len(M[0])):
+        p=next((i for i in range(row,len(M)) if M[i][col]!=Z),None)
+        if p is None: continue
+        M[row],M[p]=M[p],M[row]; pivot=M[row][col]; M[row]=[divide(x,pivot) for x in M[row]]
+        for i in range(len(M)):
+            if i!=row:
+                v=M[i][col]; M[i]=[minus(x,times(v,y)) for x,y in zip(M[i],M[row])]
+        row+=1
+    return row
+
+def construct(parameters):
+    tables=derive()
+    if len(tables)!=3: raise RuntimeError('Unexpected based-ring count '+str(len(tables)))
+    T,star,alpha,beta=tables[parameters['ring_index']]
+    witness=product_witness(T,star)
+    if witness is not None: raise RuntimeError('Excluded product ring '+str(witness))
+    dims=[O]*4+[D]*4
+    for a,b in product(range(8),repeat=2):
+        if times(dims[a],dims[b])!=tuple(sum(dims[c][j] for c in T[a,b]) for j in (0,1)): raise RuntimeError('FP dimension mismatch')
+    F={}; R={}; labels=['g'+str(i) for i in range(4)]+['x'+str(i) for i in range(4)]
+    for a,b,c in product(range(1,8),repeat=3):
+        outputs=set(d for e in T[a,b] for d in T[e,c])
+        for d in outputs:
+            left=sorted(e for e in T[a,b] if d in T[e,c]); right=sorted(f for f in T[b,c] if d in T[a,f])
+            if len(left)!=len(right): raise RuntimeError('Non-square associator')
+            v=[plus(dims[e],dims[f]) for e,f in zip(left,right)]; norm=Z
+            for w in v: norm=plus(norm,times(w,w))
+            for i,e in enumerate(left):
+                for j,f in enumerate(right):
+                    value=divide(times((Q(2),Q(0)),times(v[i],v[j])),norm)
+                    if i==j: value=minus(value,O)
+                    F['|'.join(labels[z] for z in (a,b,c,d,e,f))]=literal(value)
+    rv={}
+    for a,b in product(range(8),repeat=2):
+        for c in T[a,b]:
+            rv[a,b,c]=O
+            if a and b: R['|'.join(labels[z] for z in (a,b,c))]=rational(1)
+    transparent=[labels[a] for a in range(8) if all(times(rv[a,b,c],rv[b,a,c])==O for b in range(8) for c in T[a,b])]
+    S=[]
+    for a in range(8):
+        row=[]
+        for b in range(8):
+            value=Z
+            for c in T[a,b]: value=plus(value,times(dims[c],times(rv[a,b,c],rv[b,a,c])))
+            row.append(value)
+        S.append(row)
+    srank=matrix_rank(S); d2=Z
+    for d in dims: d2=plus(d2,times(d,d))
+    cat='centroid-reflection; proposer: dims=1^4,(1+sqrt2)^4; D2='+str(d2[0])+'+'+str(d2[1])+'sqrt2; formal-centre='+','.join(transparent)+'; S-rank='+str(srank)+'; ring-product=no'
+    return presentation(labels,labels[0],[[labels[a],labels[b],labels[c],1] for a,b in product(range(8),repeat=2) for c in T[a,b]],F,R,ring='enumerated D: g^4=1, x^2=g^'+str(alpha)+'+(g^'+str(beta[0])+'+g^'+str(beta[1])+')x',cat=cat)

@@ -1,0 +1,50 @@
+{
+ "assumptions": [
+  "The corpus and positive unitary ribbon structures are exactly those declared by record-modular-atlas; c is recorded modulo 8 and xi=e(c/8).",
+  "Condensation is by connected etale algebras in nondegenerate braided categories. Pointed arrows enumerate every nontrivial isotropic subgroup of the nine pointed controls; nonpointed arrows are explicitly specified, not exhaustive.",
+  "Witt equivalences require algebra/reduction witnesses, never equality of central charge alone. The three nontrivial equal-charge collisions are resolved using completely anisotropic local categories.",
+  "Algebraic dimension d(k) is the exact field element 2(k+2)/(2-z-z^-1), z=e(1/(k+2)); no floating-point calculations or external tables."
+ ],
+ "input_domain": {
+  "description": "Two returned parts for each of Witt, condensation and ENO. All structures are in the returned derived-obstruction record; no file/stdout reporting.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "part": {
+     "maximum": 1,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "program": {
+     "enum": [
+      "witt",
+      "condensation",
+      "eno"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "program",
+    "part"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Organize the verified-family control corpus by genuinely witnessed Witt classes, dimension-monotone arrows and named ENO criteria rather than novelty claims.",
+ "max_rank": 24,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Returned Witt partition with equal-charge collision obstructions, a specified condensation/gauging graph, and the ENO hierarchy of the same 39 generated controls.",
+ "theorem_dependencies": [
+  "For unitary modular categories, xi is invariant under connected-etale local modules and hence Witt equivalence; a Lagrangian algebra is equivalent to Witt triviality. Witt classes have unique completely anisotropic representatives up to braided equivalence.",
+  "An isotropic subgroup H in a metric group has local metric group Hperp/H and FPdim quotient=|A|/|H|^2. For every connected etale algebra A in modular C, FPdim(C_A^0)=FPdim(C)/FPdim(A)^2.",
+  "Standard odd/even metaplectic inversion-gauging theorem: SO(N)_2 is an appropriate Z2 gauging of (Z_N,q(j)=(N-1)j^2/(2N)); condensing its specified boson recovers this pointed category. Here N=5,8 only. The D4 triality automorphisms permute its three nontrivial invertible bosons.",
+  "SU(2)_4 simple-current condensation gives (Z3,q=j^2/3). The SU(2)_10 conformal embedding into Spin(5)_1 has algebra 0+6 of dimension 3+sqrt(3), local Ising category with spin e(5/16) and central charge 5/2.",
+  "In SU(2)_k with k divisible by 4, 0+k is a connected etale algebra; local rank k/4+2 and dimension d(k)/4. In A3*S the boson (3,1) condenses to Fibonacci with twist e(2/5). C*C_rev has canonical diagonal Lagrangian algebra sum_X X*Xdual.",
+  "In a positive unitary modular category every connected etale algebra is twist-free. Absence of nonunit twist-one simples implies complete anisotropy. Distinct ranks of completely anisotropic representatives obstruct Witt equivalence.",
+  "GT implies integral; WGT and solvable imply weakly integral; pointed finite abelian categories are GT and solvable. ENO: FPdim=p^a*q^b implies solvable. These properties are closed under Deligne products.",
+  "For a modular C, a symmetric subcategory D with (D')_ad contained in D implies GT. The generated D4 Verlinde tensor gives bosonic D={0,2,5,10}, D'={0,2,5,6,10}, 6*6=sum D, so M8 meets this criterion.",
+  "Rational cosine at a rational multiple of pi takes values 0,+/-1/2,+/-1. Thus d(k) is rational exactly for k=1,2,4 among k=1..23; nonrational d(k) obstructs WGT. A2,A4,M5 have nonintegral simple dimensions sqrt(2),sqrt(3),sqrt(5).",
+  "Gauging a specified finite G action with its anomaly-free crossed extension multiplies global dimension by |G|^2. Reversing a condensation without that extension data is not a uniquely defined gauging."
+ ]
+}

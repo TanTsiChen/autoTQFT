@@ -1,0 +1,206 @@
+from fractions import Fraction as Q
+from functools import lru_cache
+from math import gcd, lcm
+import sympy as sp
+from autotqft_method_kit import rational, root_of_unity, presentation
+
+class RealField:
+    def __init__(self, h):
+        x = sp.Symbol('x')
+        p = sp.Poly(sp.minimal_polynomial(2*sp.cos(sp.pi/h), x), x)
+        self.poly = p
+        self.d = p.degree()
+        self.mod = tuple(Q(int(c)) for c in reversed(p.all_coeffs()))
+        self.zero = (Q(0),)*self.d
+        self.one = (Q(1),)+(Q(0),)*(self.d-1)
+        self.t = (Q(0),Q(1))+(Q(0),)*(self.d-2)
+        self.precision = 32
+        self.set_intervals()
+        self.literals = {}
+    def set_intervals(self):
+        pairs = self.poly.intervals(eps=sp.Rational(1,10**self.precision))
+        self.intervals = [(Q(int(a.p),int(a.q)),Q(int(b.p),int(b.q))) for ((a,b),m) in pairs]
+        if len(self.intervals) != self.d: raise ValueError('field not totally real')
+    def scale(self, a, b): return tuple(x*b for x in a)
+    def add(self, a, b): return tuple(x+y for x,y in zip(a,b))
+    def sub(self, a, b): return tuple(x-y for x,y in zip(a,b))
+    def mul(self, a, b):
+        d = self.d
+        c = [Q(0)]*(2*d-1)
+        for i,x in enumerate(a):
+            if x:
+                for j,y in enumerate(b):
+                    if y: c[i+j] += x*y
+        for i in range(2*d-2,d-1,-1):
+            v = c[i]
+            if v:
+                for j in range(d): c[i-d+j] -= v*self.mod[j]
+        return tuple(c[:d])
+    @lru_cache(None)
+    def inverse(self, a):
+        if a == self.zero: raise ZeroDivisionError('zero quantum denominator')
+        cols = []
+        for i in range(self.d):
+            e = [Q(0)]*self.d
+            e[i] = Q(1)
+            cols.append(self.mul(a,tuple(e)))
+        mat = [[cols[j][i] for j in range(self.d)]+[self.one[i]] for i in range(self.d)]
+        for i in range(self.d):
+            pivot = next(j for j in range(i,self.d) if mat[j][i])
+            mat[i],mat[pivot] = mat[pivot],mat[i]
+            z = mat[i][i]
+            mat[i] = [v/z for v in mat[i]]
+            for j in range(self.d):
+                if j != i and mat[j][i]:
+                    z = mat[j][i]
+                    mat[j] = [a-z*b for a,b in zip(mat[j],mat[i])]
+        return tuple(row[-1] for row in mat)
+    def div(self, a, b): return self.mul(a,self.inverse(b))
+    def minpoly(self, a):
+        rows = {}
+        power = self.one
+        for n in range(self.d+1):
+            v = list(power)
+            rel = [Q(0)]*(self.d+1)
+            rel[n] = Q(1)
+            for pivot,(basis,comb) in sorted(rows.items()):
+                z = v[pivot]
+                if z:
+                    v = [x-z*y for x,y in zip(v,basis)]
+                    rel = [x-z*y for x,y in zip(rel,comb)]
+            if not any(v):
+                rel = rel[:n+1]
+                den = 1
+                for z in rel: den = lcm(den,z.denominator)
+                coeff = [int(z*den) for z in rel]
+                common = 0
+                for z in coeff: common = gcd(common,abs(z))
+                coeff = [z//common for z in coeff]
+                if coeff[-1] < 0: coeff = [-z for z in coeff]
+                return coeff
+            pivot = next(i for i,z in enumerate(v) if z)
+            z = v[pivot]
+            rows[pivot] = ([x/z for x in v],[x/z for x in rel])
+            power = self.mul(power,a)
+        raise ArithmeticError('dependence missing')
+    def eval_interval(self, a, interval):
+        lo,hi = Q(0),Q(0)
+        u,v = interval
+        for z in reversed(a):
+            products = (lo*u,lo*v,hi*u,hi*v)
+            lo,hi = min(products)+z,max(products)+z
+        return lo,hi
+    def literal(self, a):
+        if a in self.literals: return self.literals[a]
+        if not any(a[1:]): ans = rational(a[0].numerator,a[0].denominator)
+        else:
+            coeff = self.minpoly(a)
+            degree = len(coeff)-1
+            while True:
+                images = sorted((self.eval_interval(a,iv)+(i,)) for i,iv in enumerate(self.intervals))
+                clusters = []
+                for lo,hi,i in images:
+                    if clusters and lo <= clusters[-1][1]:
+                        clusters[-1][1] = max(clusters[-1][1],hi)
+                        clusters[-1][2].append(i)
+                    else: clusters.append([lo,hi,[i]])
+                if len(clusters) == degree:
+                    index = next(j+1 for j,c in enumerate(clusters) if self.d-1 in c[2])
+                    break
+                self.precision *= 2
+                if self.precision > 512: raise ArithmeticError('root separation budget')
+                self.set_intervals()
+            ans = {'coeffs':coeff,'root_order':'real_imag_lex_exact@v1','root_index':index}
+        self.literals[a] = ans
+        return ans
+
+class TL:
+    def __init__(self,k):
+        self.k = k
+        self.h = k+2
+        self.K = K = RealField(self.h)
+        self.qint = [K.zero,K.one]
+        for n in range(2,k+2): self.qint.append(K.sub(K.mul(K.t,self.qint[-1]),self.qint[-2]))
+        self.fact = [K.one]
+        for n in range(1,k+2): self.fact.append(K.mul(self.fact[-1],self.qint[n]))
+        self.fusion = {(a,b):tuple(range(abs(a-b),min(a+b,2*k-a-b)+1,2)) for a in range(k+1) for b in range(k+1)}
+    @lru_cache(None)
+    def delta2(self,a,b,c):
+        K = self.K
+        value = K.one
+        for n in ((a+b-c)//2,(a+c-b)//2,(b+c-a)//2): value = K.mul(value,self.fact[n])
+        return K.div(value,self.fact[(a+b+c)//2+1])
+    @lru_cache(None)
+    def racah_sum(self,xs,ys):
+        K = self.K
+        value = K.zero
+        for z in range(max(xs),min(min(ys),self.k)+1):
+            den = K.one
+            for x in xs: den = K.mul(den,self.fact[z-x])
+            for y in ys: den = K.mul(den,self.fact[y-z])
+            value = K.add(value,K.scale(K.div(self.fact[z+1],den),(-1)**z))
+        return value
+    @lru_cache(None)
+    def F(self,a,b,c,d,e,f):
+        K = self.K
+        if not a or not b or not c: return K.one
+        xs = tuple(sorted(((a+b+e)//2,(e+c+d)//2,(b+c+f)//2,(a+f+d)//2)))
+        ys = tuple(sorted(((a+b+c+d)//2,(a+c+e+f)//2,(b+d+e+f)//2)))
+        value = self.racah_sum(xs,ys)
+        for factor in (self.qint[e+1],self.delta2(a,b,e),self.delta2(e,c,d)): value = K.mul(value,factor)
+        return K.scale(value,(-1)**((a+b+c+d)//2))
+    def R_exponent(self,a,b,c):
+        return ((c*(c+2)-a*(a+2)-b*(b+2))//2+2*self.h*((a+b-c)//2))%(4*self.h)
+
+def construct(parameters):
+    k,s = parameters['level'],parameters['s']
+    if k not in (2,6,10) or s not in (1,3,5,7): raise ValueError('outside declared domain')
+    tl = TL(k)
+    K = tl.K
+    h = tl.h
+    fusion = {}
+    for (a,b),cs in tl.fusion.items():
+        fusion[a,b] = tuple(sorted(k-c for c in cs)) if (a%2 and b%2) else cs
+    @lru_cache(None)
+    def quotient_F(a,b,c,d,e,f):
+        pa,pb,pc = a%2,b%2,c%2
+        u,w = pa*pb,pb*pc
+        carry = (pa+pb+pc)//2
+        ep = k-e if u else e
+        fp = k-f if w else f
+        g = k-d if carry else d
+        value = tl.F(a,b,c,g,ep,fp)
+        if w:
+            value = K.div(value,tl.F(a,f,k,g,d,fp))
+        if u:
+            hc = k-c
+            value = K.mul(value,tl.F(e,c,k,g,d,hc))
+            value = K.div(value,tl.F(e,k,c,g,ep,hc))
+            # The central half-braiding is i^(c+s*(c mod 2)), hence real.
+            value = K.scale(value,(-1)**((c+s*pc)//2))
+        return value
+    F,R = {},{}
+    phases = {}
+    for a in range(1,k+1):
+        for b in range(1,k+1):
+            u = (a%2)*(b%2)
+            for c in fusion[a,b]:
+                cp = k-c if u else c
+                exponent = (tl.R_exponent(a,b,cp)+(h//2)*s*u)%(4*h)
+                if exponent not in phases: phases[exponent] = root_of_unity(4*h,exponent)
+                R['|'.join(map(str,(a,b,c)))] = phases[exponent]
+            for c in range(1,k+1):
+                for e in fusion[a,b]:
+                    for d in fusion[e,c]:
+                        for f in fusion[b,c]:
+                            if d in fusion[a,f]:
+                                F['|'.join(map(str,(a,b,c,d,e,f)))] = K.literal(quotient_F(a,b,c,d,e,f))
+    # A design diagnostic, not independent verification or evidence.
+    transparent = []
+    for a in range(k+1):
+        if all((2*(tl.R_exponent(a,b,k-c if a%2 and b%2 else c)+(h//2)*s*(a%2)*(b%2)))%(4*h)==0 for b in range(k+1) for c in fusion[a,b]):
+            transparent.append(a)
+    if transparent != [0]: raise ArithmeticError('non-degeneracy design diagnostic: '+str(transparent))
+    labels = list(map(str,range(k+1)))
+    N = [[str(a),str(b),str(c),1] for (a,b),cs in fusion.items() for c in cs]
+    return presentation(labels,'0',N,F,R,ring='diagonal-boson quotient level '+str(k),cat='derived local modules level '+str(k)+' cyclic metric s='+str(s))

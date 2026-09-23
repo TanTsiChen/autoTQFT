@@ -1,0 +1,386 @@
+def construct(parameters):
+    import math, sys, json, time
+    from functools import lru_cache
+    from fractions import Fraction
+    import sympy as sp
+    import mpmath as mp
+    from autotqft_method_kit import presentation, rational
+    started=time.monotonic()
+    def log(x):
+        print(json.dumps(x,sort_keys=True),file=sys.stderr,flush=True)
+    def obstruction(statement,equations):
+        return {'schema':'method-derived-obstruction@v1','statement':statement,'equations':[str(x)[:300] for x in equations[:64]],'scope':'Only this path specification, chosen highest-weight gauge, cyclotomic exponent and elimination branch are addressed. No exhaustion of gauges or braidings, no nonexistence claim, and no independent verifier verdict.'}
+    class BranchFailure(Exception): pass
+    s=parameters['specification']; galois=parameters['g']
+    k=int(s.split('-')[1]); even=s.startswith('even'); h=k+2; order=4*h
+    if math.gcd(galois,order)!=1:
+        return obstruction('The selected exponent is outside the primitive-root chart.',[f'gcd({galois},{order})={math.gcd(galois,order)}'])
+    # Derive the entire ring from the path, without a fusion table.
+    size=k+1
+    I=[[int(i==j) for j in range(size)] for i in range(size)]
+    A=[[int(abs(i-j)==1) for j in range(size)] for i in range(size)]
+    mats=[I,A]
+    for a in range(1,k+1):
+        old=mats[a]; prev=mats[a-1]
+        mats.append([[(old[i-1][j] if i else 0)+(old[i+1][j] if i<k else 0)-prev[i][j] for j in range(size)] for i in range(size)])
+    if any(any(row) for row in mats[k+1]):
+        return obstruction('The path boundary recursion did not close.',['N_(k+1) != 0'])
+    N={(a,b):tuple(c for c in range(size) if mats[a][b][c]) for a in range(size) for b in range(size)}
+    assert all(v in (0,1) for M in mats[:size] for row in M for v in row)
+    for a in range(size):
+        for b in range(size):
+            assert N[a,b]==N[b,a]
+            assert (0 in N[a,b])==(a==b)
+    # Matrix-polynomial multiplication tests associativity on every pair.
+    for a in range(size):
+        for b in range(size):
+            for c in range(size):
+                left=[0]*size; right=[0]*size
+                for x in N[a,b]:
+                    for d in N[x,c]: left[d]+=1
+                for x in N[b,c]:
+                    for d in N[a,x]: right[d]+=1
+                assert left==right
+    labels0=list(range(0,size,2)) if even else list(range(size))
+    Sset=set(labels0); rank=len(labels0)
+    assert 10<=rank<=14 and all(set(N[a,b])<=Sset for a in labels0 for b in labels0)
+    invs=[a for a in labels0 if N[a,a]==(0,)]
+    assert len(invs)<rank
+    def closure(initial):
+        C=set(initial)|{0}
+        while True:
+            D=C|{x for a in C for b in C for x in N[a,b]}
+            if D==C: return frozenset(C)
+            C=D
+    subs={frozenset({0})}; frontier=list(subs)
+    while frontier:
+        C=frontier.pop()
+        for x in labels0:
+            if x not in C:
+                D=closure(set(C)|{x})
+                if D not in subs: subs.add(D);frontier.append(D)
+    factors=[]
+    for C in subs:
+        for D in subs:
+            if len(C)>1 and len(D)>1 and len(C)*len(D)==rank and C&D=={0}:
+                products=[N[a,b] for a in C for b in D]
+                if all(len(x)==1 for x in products) and len({x[0] for x in products})==rank:
+                    factors.append([sorted(C),sorted(D)])
+    if factors: return obstruction('The derived ring has a based tensor-product witness.',[str(factors)])
+    fcoords=[(a,b,c,d,e,f) for a in labels0 if a for b in labels0 if b for c in labels0 if c for e in N[a,b] for d in N[e,c] for f in N[b,c] if d in N[a,f]]
+    rcoords=[(a,b,c) for a in labels0 if a for b in labels0 if b for c in N[a,b]]
+    pentagon_count=0; pentagon_count_with_units=0
+    for a in labels0:
+        for b in labels0:
+            for c in labels0:
+                triple=[0]*size
+                for e in N[a,b]:
+                    for f in N[e,c]:triple[f]+=1
+                for d in labels0:
+                    v=[0]*size
+                    for f,n in enumerate(triple):
+                        if n:
+                            for e in N[f,d]:v[e]+=n
+                    count=sum(x*x for x in v)
+                    pentagon_count_with_units+=count
+                    if a and b and c and d:pentagon_count+=count
+    log({'stage':'ring-derived','specification':s,'g':galois,'rank':rank,'F_coordinates':len(fcoords),'R_coordinates':len(rcoords),'pentagons_nonunit':pentagon_count,'pentagons_with_units':pentagon_count_with_units,'fusion_subrings':[sorted(C) for C in subs],'tensor_factors':factors,'invertibles':invs})
+    X=sp.Symbol('X'); cyclo=sp.Poly(sp.cyclotomic_poly(order,X),X); degree=cyclo.degree()
+    mod=list(reversed([int(x) for x in cyclo.all_coeffs()]))[:-1]
+    sparsemod=[(j,c) for j,c in enumerate(mod) if c]
+    class E:
+        __slots__=('n','d','hash')
+        def __init__(self,n,d=1):
+            if isinstance(n,int):n=[n]
+            n=list(n)+[0]*(degree-len(n))
+            if d<0:n=[-x for x in n];d=-d
+            gg=d
+            for v in n:gg=math.gcd(gg,v)
+            if gg!=1:n=[v//gg for v in n];d//=gg
+            self.n=tuple(n);self.d=d;self.hash=hash((self.n,d))
+        def __hash__(self):return self.hash
+        def __bool__(self):return any(self.n)
+        def __eq__(self,b):
+            if isinstance(b,int):return self.d==1 and self.n[0]==b and not any(self.n[1:])
+            return isinstance(b,E) and self.d==b.d and self.n==b.n
+        def __neg__(self):return E([-x for x in self.n],self.d)
+        def __add__(self,b):
+            if isinstance(b,int):b=E(b)
+            if not self:return b
+            if not b:return self
+            gg=math.gcd(self.d,b.d);l=b.d//gg;r=self.d//gg
+            return E([x*l+y*r for x,y in zip(self.n,b.n)],self.d*l)
+        __radd__=__add__
+        def __sub__(self,b):return self+(-b if isinstance(b,E) else -int(b))
+        def __rsub__(self,b):return (-self)+b
+        def __mul__(self,b):
+            if isinstance(b,int):return E([x*b for x in self.n],self.d)
+            if not self or not b:return zero
+            if not any(self.n[1:]):return E([self.n[0]*v for v in b.n],self.d*b.d)
+            if not any(b.n[1:]):return E([b.n[0]*v for v in self.n],self.d*b.d)
+            v=[0]*(2*degree-1)
+            for i,x in enumerate(self.n):
+                if x:
+                    for j,y in enumerate(b.n):
+                        if y:v[i+j]+=x*y
+            for i in range(len(v)-1,degree-1,-1):
+                t=v[i]
+                if t:
+                    for j,c in sparsemod:v[i-degree+j]-=t*c
+            return E(v[:degree],self.d*b.d)
+        __rmul__=__mul__
+        def __truediv__(self,b):
+            if isinstance(b,int):return E(self.n,self.d*b)
+            return self*inverse(b)
+        def __rtruediv__(self,b):return inverse(self)*b
+        def __pow__(self,n):
+            if n<0:return inverse(self)**(-n)
+            v=one;b=self
+            while n:
+                if n&1:v=v*b
+                b=b*b;n//=2
+            return v
+    zero=E(0);one=E(1);z=E([0,1])
+    @lru_cache(None)
+    def inverse(a):
+        if not a:raise BranchFailure('division by zero in the chosen elimination chart')
+        if not any(a.n[1:]):return E(a.d,a.n[0])
+        pol=sp.Poly.from_list(list(reversed(a.n)),X,domain=sp.QQ)
+        ans=sp.invert(pol,cyclo).all_coeffs();den=1
+        for v in ans:den=math.lcm(den,int(sp.denom(v)))
+        vals=[int(v*den)*a.d for v in reversed(ans)]
+        return E(vals,den)
+    zp=[one]
+    for i in range(1,order):zp.append(zp[-1]*z)
+    def Z(n):return zp[n%order]
+    q=Z(2*galois); qinv=Z(-2*galois)
+    qi=[zero]+[(Z(2*galois*i)-Z(-2*galois*i))/(q-qinv) for i in range(1,k+2)]
+    fact=[one]
+    for i in range(1,k+1):fact.append(fact[-1]*qi[i])
+    units=[t for t in range(order) if math.gcd(t,order)==1]
+    maps={t:[[(j,c) for j,c in enumerate(Z(i*t).n) if c] for i in range(degree)] for t in units}
+    @lru_cache(None)
+    def auto(a,t):
+        v=[0]*degree
+        for i,x in enumerate(a.n):
+            if x:
+                for j,c in maps[t%order][i]:v[j]+=x*c
+        return E(v,a.d)
+    def allowed(a,b,c,d,e,f):return e in N[a,b] and d in N[e,c] and f in N[b,c] and d in N[a,f]
+    @lru_cache(None)
+    def highest(a,b,c):
+        m=(a+b-c)//2;t=[one]
+        for i in range(m):t.append(-t[-1]*qi[b-m+i+1]/qi[a-i]*Z(-2*galois*(b-2*m+2*i+2)))
+        return tuple(t)
+    @lru_cache(None)
+    def inj(a,b,c,r):
+        m=(a+b-c)//2
+        if r==0:return {(i,m-i):v for i,v in enumerate(highest(a,b,c))}
+        prev=inj(a,b,c,r-1);out={}
+        for (i,j),v in prev.items():
+            if i<a:out[i+1,j]=out.get((i+1,j),zero)+v*qi[i+1]/qi[r]
+            if j<b:out[i,j+1]=out.get((i,j+1),zero)+v*Z(2*galois*(-a+2*i))*qi[j+1]/qi[r]
+        return out
+    @lru_cache(None)
+    def proj(a,b,c,r):
+        m=(a+b-c)//2
+        if r==0:
+            p=[one]
+            for i in range(m):p.append(-p[-1]*Z(2*galois*(-a+2*i))*qi[m-i]/qi[i+1])
+            norm=sum((x*y for x,y in zip(p,highest(a,b,c))),zero)
+            return {(i,m-i):v/norm for i,v in enumerate(p)}
+        prev=proj(a,b,c,r-1);out={}
+        for i in range(max(0,m+r-b),min(a,m+r)+1):
+            j=m+r-i;v=zero
+            if i:v+=qi[a-i+1]*Z(2*galois*(b-2*j))*prev.get((i-1,j),zero)
+            if j:v+=qi[b-j+1]*prev.get((i,j-1),zero)
+            out[i,j]=v/qi[c-r+1]
+        return out
+    @lru_cache(None)
+    def gauge(a,b,c):
+        m=(a+b-c)//2
+        return Z(2*galois*m*(b-m+1))*fact[a]/(fact[a-m]*fact[m])
+    @lru_cache(None)
+    def seed(a,b,d,e,f):
+        v=zero;mb=(b+1-f)//2;pa=proj(a,f,d,0)
+        for (i,j),v1 in inj(e,1,d,0).items():
+            for (x,y),v2 in inj(a,b,e,i).items():
+                r=y+j-mb
+                if 0<=r<=f:
+                    v+=v1*v2*proj(b,1,f,r).get((y,j),zero)*pa.get((x,r),zero)
+        return v*gauge(a,b,e)*gauge(e,1,d)/(gauge(b,1,f)*gauge(a,f,d))
+    @lru_cache(None)
+    def F(a,b,c,d,e,f):
+        if not allowed(a,b,c,d,e,f):return zero
+        if a==0 or b==0 or c==0:return one
+        if c==1:return seed(a,b,d,e,f)
+        for gg in N[e,c-1]:
+            if d not in N[gg,1]:continue
+            div=F(e,c-1,1,d,gg,c)
+            if not div:continue
+            val=zero
+            for hh in N[b,c-1]:
+                if gg in N[a,hh] and f in N[hh,1]:
+                    val+=F(a,b,c-1,gg,e,hh)*F(a,hh,1,d,gg,f)*F(b,c-1,1,f,hh,c)
+            return val/div
+        raise BranchFailure('No nonzero pivot for pentagon '+str((a,b,c,d,e,f)))
+    try:
+        fvalues={coord:F(*coord) for coord in fcoords}
+        log({'stage':'F-eliminated','cached_F':F.cache_info().currsize,'elapsed':time.monotonic()-started,'output_F_real':all(v==auto(v,-1) for v in set(fvalues.values()))})
+        r2=Z(galois)
+        a00=F(1,1,1,1,0,0);a02=F(1,1,1,1,0,2);a20=F(1,1,1,1,2,0);a22=F(1,1,1,1,2,2)
+        t=(r2*r2*a22-a20*a02)/(a22*a22)
+        r0=(a00+t*a22)/r2
+        if r0*r0*a00!=a00*a00+t*a02*a20:raise BranchFailure('Generator hexagon diagonal residual is nonzero')
+        def build_generator(reverse):
+            B={(0,1):one,(1,0):1/r0 if reverse else r0,(1,2):1/r2 if reverse else r2}
+            for b in range(2,size):
+                for d in N[1,b]:
+                    answer=None
+                    for e in N[1,b-1]:
+                        if d not in N[e,1]:continue
+                        for gg in N[1,1]:
+                            if d not in N[b-1,gg]:continue
+                            pivot=F(1,b-1,1,d,e,b)*F(b-1,1,1,d,b,gg)
+                            if not pivot:continue
+                            val=B[b-1,e]*F(b-1,1,1,d,e,gg)*B[1,gg]
+                            if d in N[1,b-2]:val-=F(1,b-1,1,d,e,b-2)*F(b-1,1,1,d,b-2,gg)*B[b-2,d]
+                            answer=val/pivot;break
+                        if answer is not None:break
+                    if answer is None or not answer:raise BranchFailure('Generator hexagon pivot failure '+str((reverse,b,d)))
+                    B[b,d]=answer
+            return B
+        forward=build_generator(False);backward=build_generator(True)
+        R={}
+        for a in range(size):
+            for d in N[a,0]:R[a,0,d]=one
+            for d in N[0,a]:R[0,a,d]=one
+        for b in range(1,size):
+            for d in N[1,b]:R[1,b,d]=forward[b,d];R[b,1,d]=1/backward[b,d]
+        for a in range(2,size):
+            for b in range(2,size):
+                for d in N[a,b]:
+                    answer=None
+                    for e in N[a,b-1]:
+                        if d not in N[e,1]:continue
+                        for gg in N[a,1]:
+                            if d not in N[b-1,gg]:continue
+                            pivot=F(a,b-1,1,d,e,b)*F(b-1,1,a,d,b,gg)
+                            if not pivot:continue
+                            val=R[a,b-1,e]*F(b-1,a,1,d,e,gg)*R[a,1,gg]
+                            if d in N[a,b-2]:val-=F(a,b-1,1,d,e,b-2)*F(b-1,1,a,d,b-2,gg)*R[a,b-2,d]
+                            answer=val/pivot;break
+                        if answer is not None:break
+                    if answer is None or not answer:raise BranchFailure('General hexagon pivot failure '+str((a,b,d)))
+                    R[a,b,d]=answer
+        log({'stage':'R-eliminated','elapsed':time.monotonic()-started})
+        # Both full output-ring hexagon systems are substituted exactly.
+        hexcount=0
+        Ri={key:1/v for key,v in R.items()}
+        for a in labels0:
+            if not a:continue
+            for b in labels0:
+                if not b:continue
+                for c in labels0:
+                    if not c:continue
+                    for e in N[c,a]:
+                        for d in N[e,b]:
+                            for gg in N[c,b]:
+                                if d not in N[a,gg]:continue
+                                left=R[c,a,e]*F(a,c,b,d,e,gg)*R[c,b,gg]
+                                lefti=Ri[a,c,e]*F(a,c,b,d,e,gg)*Ri[b,c,gg]
+                                right=zero;righti=zero
+                                for ff in N[a,b]:
+                                    if d in N[c,ff]:
+                                        term=F(c,a,b,d,e,ff)*F(a,b,c,d,ff,gg)
+                                        right+=term*R[c,ff,d];righti+=term*Ri[ff,c,d]
+                                if left!=right or lefti!=righti:raise BranchFailure('Full hexagon residual '+str((a,b,c,d,e,gg))+' forward='+str(left==right)+' inverse='+str(lefti==righti))
+                                hexcount+=2
+        fp={a:(Z(2*(a+1))-Z(-2*(a+1)))/(Z(2)-Z(-2)) for a in labels0}
+        for a in labels0:
+            for b in labels0:assert fp[a]*fp[b]==sum((fp[c] for c in N[a,b]),zero)
+        D2=sum((v*v for v in fp.values()),zero)
+        transparent=[a for a in labels0 if all(R[a,b,c]*R[b,a,c]==one for b in labels0 for c in N[a,b])]
+        Smat=[[sum((fp[c]*R[a,b,c]*R[b,a,c] for c in N[a,b]),zero) for b in labels0] for a in labels0]
+        def matrix_rank(M):
+            M=[row[:] for row in M];row=0
+            for col in range(len(M[0])):
+                p=next((j for j in range(row,len(M)) if M[j][col]),None)
+                if p is None:continue
+                M[row],M[p]=M[p],M[row];iv=1/M[row][col]
+                M[row]=[v*iv for v in M[row]]
+                for j in range(row+1,len(M)):
+                    if M[j][col]:
+                        c=M[j][col];M[j]=[x-c*y for x,y in zip(M[j],M[row])]
+                row+=1
+            return row
+        srank=matrix_rank(Smat)
+        # Invertibility of every emitted associator block is a separate check.
+        blocks={}
+        for a,b,c,d,e,f in fcoords:blocks.setdefault((a,b,c,d),set()).add((e,f))
+        for (a,b,c,d),pairs in blocks.items():
+            es=sorted({e for e,f in pairs});fs=sorted({f for e,f in pairs})
+            if len(es)!=len(fs) or matrix_rank([[F(a,b,c,d,e,f) for f in fs] for e in es])!=len(es):raise BranchFailure('Singular F block '+str((a,b,c,d)))
+        mp.mp.dps=180;mp.iv.dps=100
+        zz=[mp.exp(2j*mp.pi*i/order) for i in range(order)]
+        scale=1<<240;rect=[]
+        for i in range(degree):
+            angle=2*mp.iv.pi*i/order;co=mp.iv.cos(angle);si=mp.iv.sin(angle)
+            rect.append((int(mp.floor(mp.mpf(co._mpi_[0])*scale)),int(mp.ceil(mp.mpf(co._mpi_[1])*scale)),int(mp.floor(mp.mpf(si._mpi_[0])*scale)),int(mp.ceil(mp.mpf(si._mpi_[1])*scale))))
+        def approx(v):return sum((n*zz[i] for i,n in enumerate(v.n)),mp.mpc(0))/v.d
+        diag={'stage':'nondegeneracy','specification':s,'g':galois,'rank':rank,'FP_dimensions':[str(mp.re(approx(fp[a]))) for a in labels0],'D_squared':str(mp.re(approx(D2))),'transparent_objects':['x'+str(a) for a in transparent],'S_rank':srank,'S_invertible':srank==rank,'tensor_product_factors':factors,'invertible_group':'trivial' if len(invs)==1 else 'C2','invertible_objects':['x'+str(a) for a in invs],'F_coordinates':len(fcoords),'R_coordinates':len(rcoords),'pentagons_nonunit':pentagon_count,'pentagons_with_units':pentagon_count_with_units,'hexagons_checked':hexcount,'elapsed':time.monotonic()-started}
+        log(diag)
+        if transparent!=[0] or srank!=rank:return obstruction('This solved branch fails the requested non-degeneracy check.',[json.dumps(diag),f'Transparent labels={transparent}; weighted S rank={srank}/{rank}'])
+        def interval(v,imag=False):
+            lo=hi=0;j=2 if imag else 0
+            for n,r in zip(v.n,rect):
+                if n>=0:lo+=n*r[j];hi+=n*r[j+1]
+                else:lo+=n*r[j+1];hi+=n*r[j]
+            return lo,hi,v.d*scale
+        def separated(vs,imag=False):
+            vals=[(interval(v,imag),v) for v in vs]
+            vals.sort(key=lambda p:Fraction(p[0][0]+p[0][1],p[0][2]))
+            for (a,_),(b,_) in zip(vals,vals[1:]):
+                if a[1]*b[2]>=b[0]*a[2]:raise BranchFailure('Root-order intervals did not separate exactly')
+            return [v for box,v in vals]
+        literal_counter=[0]
+        @lru_cache(None)
+        def literal(v):
+            if not any(v.n[1:]):return rational(v.n[0],v.d)
+            orbit=list({auto(v,t) for t in units});dd=len(orbit)
+            # Floating arithmetic proposes coefficients only; exact Horner certifies them.
+            co=[mp.mpc(1)]
+            for root in orbit:
+                r=approx(root)*v.d;nc=[mp.mpc(0)]*(len(co)+1)
+                for i,c in enumerate(co):nc[i]-=r*c;nc[i+1]+=c
+                co=nc
+            ints=[int(mp.nint(mp.re(c))) for c in co]
+            w=E(v.n);res=zero
+            for c in reversed(ints):res=res*w+c
+            if res:raise BranchFailure('Proposed minimal-polynomial coefficients failed exact substitution')
+            coeff=[c*(v.d**i) for i,c in enumerate(ints)];gg=0
+            for c in coeff:gg=math.gcd(gg,c)
+            coeff=[c//gg for c in coeff]
+            if coeff[-1]<0:coeff=[-c for c in coeff]
+            bits=max(abs(c).bit_length() for c in coeff)
+            if dd>64 or bits>256:raise BranchFailure('Exact-literal ceiling: degree='+str(dd)+', coefficient_bits='+str(bits))
+            groups={}
+            for u in orbit:groups.setdefault(u+auto(u,-1),[]).append(u)
+            real_order=separated(list(groups))
+            ordered=[]
+            for re in real_order:ordered.extend(separated(groups[re],True))
+            idx=ordered.index(v)+1
+            literal_counter[0]+=1
+            if literal_counter[0]%1000==0:log({'stage':'literals','distinct_algebraic_literals':literal_counter[0],'elapsed':time.monotonic()-started})
+            return {'coeffs':coeff,'root_order':'real_imag_lex_exact@v1','root_index':idx}
+        FF={'|'.join('x'+str(v) for v in coord):literal(value) for coord,value in fvalues.items()}
+        RR={'|'.join('x'+str(v) for v in coord):literal(R[coord]) for coord in rcoords}
+        fusion=[['x'+str(a),'x'+str(b),'x'+str(c),1] for a in labels0 for b in labels0 for c in N[a,b]]
+        cat=f'path solved {s} g={galois};FPdim=sin((a+1)pi/{h})/sin(pi/{h});transparent=x0;Srank={rank};factor=false;G='+('1' if even else 'C2')
+        ring=f'Path adjacency Chebyshev recursion {s};F={len(fcoords)};R={len(rcoords)};P(nonunit)={pentagon_count};D2='+str(mp.nstr(mp.re(approx(D2)),16))
+        result=presentation(['x'+str(a) for a in labels0],'x0',fusion,FF,RR,ring=ring,cat=cat)
+        log({'stage':'emitting','elapsed':time.monotonic()-started,'distinct_literals':literal.cache_info().currsize,'diagnostics':diag})
+        return result
+    except BranchFailure as exc:
+        log({'stage':'branch-obstruction','equation':str(exc),'elapsed':time.monotonic()-started})
+        return obstruction('The chosen generator-elimination branch did not reach an admissible complete presentation.',[str(exc),f'specification={s};g={galois};F={len(fcoords)};R={len(rcoords)};P={pentagon_count}'])

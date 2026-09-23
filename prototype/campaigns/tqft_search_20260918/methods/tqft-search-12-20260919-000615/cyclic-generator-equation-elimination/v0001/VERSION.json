@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 2,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "cyclic-generator-equation-elimination",
+ "path": "method-experiments/cyclic-generator-equation-elimination/v0001",
+ "predecessor": null,
+ "program_sha256": "c34d3f6ff57baea1b3a83b5ba09ee6a1ca56dd92f1b893e95b15b9cbc59a7e3b",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "3f0fed544efa16e3963a0d27bebf6c02b991760133445eb9f2d29a1084e97bc5",
+ "statement_sha256": "176b6e9706b3162fdc662c48a0072907c081bca12a6f771e53a3364f1b887e58",
+ "version": 1,
+ "version_id": "method-version-sha256-95e3ba3348f3b2579731d318385c99273ab4f9045733d62cbd96782b63e04c2f"
+}

@@ -1,0 +1,203 @@
+from fractions import Fraction
+from math import gcd, lcm
+from functools import cmp_to_key, lru_cache
+from autotqft_method_kit import rational, fkey, rkey, presentation
+
+def construct(parameters):
+    n=parameters['rotation_order']; twist=parameters['parity_twist']; m=n-1
+    Z=(0,)*m+(1,); O=(1,)+(0,)*(m-1)+(1,)
+    def el(v,d=1):
+        if d<0: v=[-a for a in v]; d=-d
+        g=d
+        for a in v: g=gcd(g,abs(a))
+        return tuple(a//g for a in v)+(d//g,)
+    def neg(x): return tuple(-a for a in x[:-1])+(x[-1],)
+    def add(x,y):
+        if x==Z: return y
+        if y==Z: return x
+        return el([x[i]*y[-1]+y[i]*x[-1] for i in range(m)],x[-1]*y[-1])
+    @lru_cache(maxsize=65536)
+    def mul(x,y):
+        if x==Z or y==Z: return Z
+        if x==O: return y
+        if y==O: return x
+        v=[0]*n
+        for i in range(m):
+            if x[i]:
+                for j in range(m):
+                    if y[j]: v[(i+j)%n]+=x[i]*y[j]
+        return el([v[i]-v[m] for i in range(m)],x[-1]*y[-1])
+    roots=[]
+    for k in range(n):
+        v=[0]*n; v[k]=1
+        roots.append(el([v[i]-v[m] for i in range(m)]))
+    def root(k): return roots[k%n]
+    @lru_cache(maxsize=65536)
+    def auto(x,k):
+        v=[0]*n
+        for i in range(m): v[(i*k)%n]+=x[i]
+        return el([v[i]-v[m] for i in range(m)],x[-1])
+    def conj(x): return auto(x,n-1)
+    def divreal(x,y):
+        if any(y[1:-1]) or not y[0]: raise ValueError('nonrational or zero norm')
+        return el([a*y[-1] for a in x[:-1]],x[-1]*y[0])
+    def acc(v,k,x):
+        t=add(v.get(k,Z),x)
+        if t==Z: v.pop(k,None)
+        else: v[k]=t
+    def inner(v,w):
+        s=Z
+        for k,x in v.items():
+            if k in w: s=add(s,mul(conj(x),w[k]))
+        return s
+    def primitive(cs):
+        d=1
+        for c in cs: d=lcm(d,c.denominator)
+        out=[int(c*d) for c in cs]; g=0
+        for c in out: g=gcd(g,abs(c))
+        out=[c//g for c in out]
+        if out[-1]<0: out=[-c for c in out]
+        return out
+    def parts(x):
+        a,b,c,d,den=x
+        real=(Fraction(4*a-b-c-d,4*den),Fraction(b-c-d,4*den))
+        imag=(Fraction(2*b-c+d,2*den),Fraction(c-d,2*den))
+        return real,imag
+    def sgnpair(p):
+        a,b=p
+        if not a: return (b>0)-(b<0)
+        if not b: return (a>0)-(a<0)
+        if (a>0)==(b>0): return (a>0)-(a<0)
+        t=a*a-5*b*b
+        if not t: raise ValueError('unexpected rational sqrt(5) equality')
+        return ((a>0)-(a<0)) if t>0 else ((b>0)-(b<0))
+    def pairdiff(x,y): return (x[0]-y[0],x[1]-y[1])
+    def compare(x,y,ip):
+        rx,ix=parts(x); ry,iy=parts(y)
+        a,b=(ix,iy) if ip else (rx,ry)
+        s=sgnpair(pairdiff(a,b))
+        if ip: s=-s
+        if s: return s
+        a,b=(rx,ry) if ip else (ix,iy)
+        return sgnpair(pairdiff(a,b))
+    @lru_cache(maxsize=4096)
+    def literal(x,ip=0):
+        if x==Z: return rational(0)
+        orbit=set(auto(x,k) for k in range(1,n))
+        if not ip and len(orbit)==1:
+            if any(x[1:-1]): raise ValueError('Galois-fixed nonrational element')
+            return rational(x[0],x[-1])
+        poly=[O]
+        if ip:
+            squares=set(mul(y,y) for y in orbit)
+            for y in sorted(squares):
+                out=[Z]*(len(poly)+2)
+                for j,c in enumerate(poly):
+                    out[j]=add(out[j],mul(c,y)); out[j+2]=add(out[j+2],c)
+                poly=out
+            orbit=orbit | set(neg(y) for y in orbit)
+        else:
+            for y in sorted(orbit):
+                out=[Z]*(len(poly)+1)
+                for j,c in enumerate(poly):
+                    out[j]=add(out[j],neg(mul(c,y))); out[j+1]=add(out[j+1],c)
+                poly=out
+        if any(any(c[1:-1]) for c in poly): raise ValueError('nonrational orbit polynomial')
+        cs=primitive([Fraction(c[0],c[-1]) for c in poly])
+        ordered=sorted(orbit,key=cmp_to_key(lambda a,b:compare(a,b,ip)))
+        index=ordered.index(x)+1
+        return {'coeffs':cs,'root_order':'real_imag_lex_exact@v1','root_index':index}
+    group=[(r,s) for s in range(2) for r in range(n)]
+    generators=[(1,0),(0,1)]
+    def gm(x,y): return ((x[0]+(-1 if x[1] else 1)*y[0])%n,(x[1]+y[1])%2)
+    reps=[]
+    for eps in range(2):
+        reps.append({'grades':[(0,0)],'action':{h:[(0,el([(-1)**(eps*h[1])]+[0]*(m-1)))] for h in group}})
+    specs=[(0,j) for j in range(1,(n+1)//2)]+[(k,j) for k in range(1,(n+1)//2) for j in range(n)]
+    for k,j in specs:
+        action={}
+        for a,b in group: action[a,b]=[((b+i)%2,root(j*((-1)**((b+i)%2))*a)) for i in range(2)]
+        reps.append({'grades':[(k,0),((-k)%n,0)],'action':action})
+    for eps in range(2):
+        action={h:[((h[0]+(-1)**h[1]*i)%n,el([(-1)**(eps*h[1])]+[0]*(m-1))) for i in range(n)] for h in group}
+        reps.append({'grades':[((2*i)%n,1) for i in range(n)],'action':action})
+    rank=len(reps); dims=[len(r['grades']) for r in reps]
+    labels=list('0123456789ABCDEF')[:rank]
+    degree=[r['grades'][0][1] for r in reps]
+    embeddings={}; fusion={}; rows=[]
+    for a in range(rank):
+        for b in range(rank):
+            fusion[a,b]=[]
+            for c in range(rank):
+                available={(i,j,k) for i in range(dims[a]) for j in range(dims[b]) for k in range(dims[c]) if gm(reps[a]['grades'][i],reps[b]['grades'][j])==reps[c]['grades'][k]}
+                solutions=[]
+                while available:
+                    seed=min(available); vals={seed:O}; queue=[seed]; consistent=True
+                    while queue:
+                        i,j,k=queue.pop()
+                        for h in generators:
+                            ii,pa=reps[a]['action'][h][i]; jj,pb=reps[b]['action'][h][j]; kk,pc=reps[c]['action'][h][k]
+                            t=(ii,jj,kk); value=mul(vals[i,j,k],mul(mul(pa,pb),conj(pc)))
+                            if t in vals:
+                                if vals[t]!=value: consistent=False
+                            else:
+                                if t not in available: raise ValueError('orbit escaped grading')
+                                vals[t]=value; queue.append(t)
+                    available.difference_update(vals)
+                    if consistent: solutions.append(vals)
+                if len(solutions)>1: raise ValueError('fusion multiplicity exceeds one')
+                if solutions:
+                    cols=[{} for _ in range(dims[c])]
+                    for (i,j,k),v in solutions[0].items(): cols[k][i,j]=v
+                    embeddings[a,b,c]=cols; fusion[a,b].append(c)
+                    rows.append([labels[a],labels[b],labels[c],1])
+            if sum(dims[c] for c in fusion[a,b])!=dims[a]*dims[b]: raise ValueError('incomplete tensor decomposition')
+    def left(a,b,c,d,e):
+        v={}
+        for (u,k),x in embeddings[e,c,d][0].items():
+            for (i,j),y in embeddings[a,b,e][u].items(): acc(v,(i*dims[b]+j)*dims[c]+k,mul(x,y))
+        return v
+    def right(a,b,c,d,f):
+        v={}
+        for (i,u),x in embeddings[a,f,d][0].items():
+            for (j,k),y in embeddings[b,c,f][u].items(): acc(v,(i*dims[b]+j)*dims[c]+k,mul(x,y))
+        return v
+    F={}; R={}; rawR={}
+    for a in range(1,rank):
+        for b in range(1,rank):
+            for c in range(1,rank):
+                outcomes=sorted({d for e in fusion[a,b] for d in fusion[e,c]})
+                for d in outcomes:
+                    es=[e for e in fusion[a,b] if d in fusion[e,c]]
+                    fs=[f for f in fusion[b,c] if d in fusion[a,f]]
+                    rv={f:right(a,b,c,d,f) for f in fs}; norms={f:inner(rv[f],rv[f]) for f in fs}
+                    for e in es:
+                        lv=left(a,b,c,d,e); reconstructed={}
+                        for f in fs:
+                            value=divreal(inner(rv[f],lv),norms[f])
+                            for k,x in rv[f].items(): acc(reconstructed,k,mul(value,x))
+                            out=neg(value) if twist and degree[a]*degree[b]*degree[c] else value
+                            F[fkey(labels[a],labels[b],labels[c],labels[d],labels[e],labels[f])]=literal(out)
+                        if reconstructed!=lv: raise ValueError('recoupling reconstruction failed')
+    for a in range(rank):
+        for b in range(rank):
+            for c in fusion[a,b]:
+                v={}
+                for (i,j),x in embeddings[a,b,c][0].items():
+                    jj,p=reps[b]['action'][reps[a]['grades'][i]][j]; acc(v,(jj,i),mul(x,p))
+                target=embeddings[b,a,c][0]; value=divreal(inner(target,v),inner(target,target))
+                if {k:mul(value,x) for k,x in target.items()}!=v: raise ValueError('braiding reconstruction failed')
+                rawR[a,b,c]=value
+                if a and b: R[rkey(labels[a],labels[b],labels[c])]=literal(value,twist*degree[a]*degree[b])
+    transparent=[]
+    for a in range(rank):
+        ok=True
+        for b in range(rank):
+            for c in fusion[a,b]:
+                v=mul(rawR[a,b,c],rawR[b,a,c])
+                if twist*degree[a]*degree[b]: v=neg(v)
+                if v!=O: ok=False
+        if ok: transparent.append(a)
+    if transparent!=[0]: raise ValueError('proposer monodromy diagnostic found nontrivial centre')
+    if rank!=16 or max(dims)<=1: raise ValueError('rank or nonpointed design constraint')
+    return presentation(labels,labels[0],rows,F,R,ring='Dihedral order 10 double fusion from equivariant intertwiners',cat='Dihedral order 10 flux-parity cocycle twist')

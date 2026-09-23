@@ -1,0 +1,59 @@
+{
+ "assumptions": [
+  "All A1 seeds use the positive quantum-Weyl FP embedding at the indicated positive integer level; their fusion rules are derived by truncated Clebsch-Gordan arithmetic, not stored tables.",
+  "Cyclic permutation equivariantizations use the ordinary permutation action on tensor powers. Gauging branches are conditional on existence of the corresponding anomaly-free crossed extension; their untwisted equivariantization embeds fully faithfully regardless of the remaining gauging choices.",
+  "Crossed-product branches use the explicit swap action on two factors, including the action of C6 through its quotient C2.",
+  "Condensation branches ask only for the regular algebra of the specified entire cyclic pointed factor with quadratic twist exp(2*pi*i*j*j/m), not all possible algebras.",
+  "For the action-screen branch the required action must move simple-object isomorphism classes. Actions fixing all simples, non-quasi-trivial extensions, and other seeds are outside that obstruction.",
+  "No stored source of an earlier qualified method is accessible: list_methods reports no available version and feedback refuses a non-reused method. This extends the intrinsic enumeration and exact-arithmetic workflow but cannot assert byte-level reuse.",
+  "A returned obstruction is the proposer's scoped calculation, not a verifier verdict. Some branches terminate at dimension or structural data before a complete fusion ring exists; unavailable ring invariants and presentation costs are reported explicitly."
+ ],
+ "input_domain": {
+  "description": "A deliberately finite search: two controls in each of eight structurally distinct branches. The specified inputs are the only supported combinations. All exclusion spectra are generated from root data in the execution, at ranks 17--24: A1 full k16--23, adjoint k32--47, bosonic local quotients k60--88; A2 full/adjoint/bosonic local forms through k18; B2 forms through k10; G2 full through k8. No claim to a category census or to exclusion of all Lie types.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "branch": {
+     "enum": [
+      "lie",
+      "crossed",
+      "product",
+      "equivariant",
+      "gauging",
+      "action",
+      "condensation",
+      "centre"
+     ],
+     "type": "string"
+    },
+    "case": {
+     "enum": [
+      1,
+      2
+     ],
+     "type": "integer"
+    }
+   },
+   "required": [
+    "branch",
+    "case"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Use exact FP-square filters, exact generated Lie-spectrum comparisons, structural obstructions and explicit cost accounting before any elimination. Potential surviving rings would require a subsequent solver version rather than fabricated F/R data. The present finite domain is an obstruction/control search, not a claimed target construction.",
+ "max_rank": 24,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Intrinsic exact dimension and fusion-ring screening for cyclic permutation constructions, crossed extensions, modular centres, condensation attempts and rank-two quantum controls; excluded branches return scoped method-derived-obstruction@v1 records, never a purported completion.",
+ "theorem_dependencies": [
+  "Truncated sl2 Clebsch-Gordan fusion and the positive quantum Weyl dimension formula.",
+  "Kostant's weight multiplicity formula, Weyl reflections and affine Racah-Speiser/Kac-Walton folding for the full A2 and G2 control fusion rings.",
+  "For A2, central grading a+2b modulo 3 and simple-current action (a,b)->(k-a-b,a); for B2, grading b modulo 2 and action (a,b)->(k-a-b,b). Bosonic local-module simple-current orbit resolution splits a fixed simple by the stabilizer order in dimension.",
+  "Fusion-category FP dimensions are preserved by tensor autoequivalences; braiding requires a commutative Grothendieck ring.",
+  "The equivariantization of a braided category by braided autoequivalences has a transparent Rep(G) subcategory; identical unit/character monodromy rows force singular S.",
+  "The untwisted sector of a permutation gauging contains the equivariantization, and the FP dimensions of cyclic prime-order permutation defects are d_a*(Dim(C))^((m-1)/2).",
+  "For a nondegenerate braided fusion category C, Z(C) is braided equivalent to C tensor C^rev.",
+  "For a connected etale algebra in a pseudounitary ribbon category, every summand has trivial twist.",
+  "A tensor-factor witness consists of two commuting fusion subrings whose simple pair-products form a bijection onto all simples. A bounded closure enumeration is explicitly not a census if truncated."
+ ]
+}

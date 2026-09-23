@@ -1,0 +1,38 @@
+{
+ "assumptions": [
+  "A1 level k uses integrable labels 0..k, its positive quantum dimensions, and standard unitary ribbon twists.",
+  "The nontrivial simple current for k>0 is k; its monodromy on j is (-1)^j. Its centralizer is exactly the even-label subring.",
+  "The Drinfeld-center branch handles Vec_Z3 only, with trivial associator; it is not a general center solver.",
+  "A centralizer inside a braided category is not automatically a VOA coset; no equivalence with arbitrary conformal commutants is assumed."
+ ],
+ "input_domain": {
+  "description": "One internally bounded A1 centralizer scan, or one exact pointed-center construction.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "operation": {
+     "enum": [
+      "all-a-one-centralizers",
+      "center-z-three"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "operation"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Derive all rank-admissible A1 centralizer controls and record transparency before spending any F/R budget; construct a separate exact center control.",
+ "max_rank": 24,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Muger centralizers of the invertible subcategory in every A1 level 0 through 23, and the Drinfeld center of the generated pointed Z3 seed.",
+ "theorem_dependencies": [
+  "For modular C and fusion subcategory D, FPdim(D)*FPdim(D')=FPdim(C); D''=D. If D is nondegenerate then C is braided equivalent to D tensor D'.",
+  "For A1_k the alcove Clebsch-Gordan rule and quantum dimensions follow from the semisimplified U_q(sl2) tilting category at q=exp(pi*i/(k+2)).",
+  "The even-label centralizer is modular for odd k; for positive even k its center contains the nontrivial simple current. Its twist is exp(pi*i*k/2).",
+  "For a spherical fusion category A, Z(A) is nondegenerate and has global dimension FPdim(A)^2. A center is a Witt-trivial modular closure, not generally a minimal modular extension of a supplied braiding.",
+  "Witt statements for a centralizer require the stated nondegenerate factorization or an explicit etale-algebra construction; being a subcategory of a product alone is not a sufficient arbitrary coset theorem."
+ ]
+}

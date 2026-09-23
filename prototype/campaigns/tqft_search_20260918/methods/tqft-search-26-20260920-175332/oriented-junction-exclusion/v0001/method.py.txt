@@ -1,0 +1,126 @@
+import itertools,math
+import sympy as s
+import numpy as np
+from autotqft_method_kit import presentation,rational,root_of_unity,fkey,rkey
+
+def ring(k):
+ x,y=s.symbols('x y'); h=[s.Integer(1),x]
+ for m in range(2,k+3): h.append(s.expand(x*h[m-1]-y*h[m-2]+(h[m-3] if m>=3 else 0)))
+ G=s.groebner([h[k+1],h[k+2]],x,y,order='grevlex',domain=s.QQ)
+ full=[(a,b) for a in range(k+1) for b in range(k+1-a)]
+ chars=[]
+ for a,b in full:
+  p=h[a+b]*h[b]-(h[a+b+1]*h[b-1] if b else 0)
+  chars.append(s.Poly(G.reduce(s.expand(p))[1],x,y,domain=s.QQ))
+ mons=sorted(set(m for p in chars for m,c in p.terms())); assert len(mons)==len(full)
+ def vec(p):
+  if not isinstance(p,s.Poly): p=s.Poly(p,x,y,domain=s.QQ)
+  assert set(p.monoms()).issubset(set(mons)) or p.is_zero
+  return s.Matrix([p.coeff_monomial(m) for m in mons])
+ B=s.Matrix.hstack(*[vec(p) for p in chars]); Bi=B.inv()
+ pick=[i for i,(a,b) in enumerate(full) if (a+2*b)%3==0]; labs=[full[i] for i in pick]; r=len(labs); N=np.zeros((r,r,r),dtype=np.int64)
+ for ia,a in enumerate(pick):
+  for ib in range(ia,r):
+   b=pick[ib]; p=G.reduce(s.expand(chars[a].as_expr()*chars[b].as_expr()))[1]; v=Bi*vec(p)
+   assert all(t.q==1 and t>=0 for t in v)
+   assert all(v[t]==0 for t in range(len(full)) if t not in pick)
+   for ic,c in enumerate(pick): N[ia,ib,ic]=N[ib,ia,ic]=int(v[c])
+ assert np.array_equal(N[0],np.eye(r,dtype=np.int64))
+ assert np.array_equal(np.einsum('abe,ecd->abcd',N,N,optimize=True),np.einsum('bce,aed->abcd',N,N,optimize=True))
+ return labs,N
+
+def universal(N,dual):
+ r=len(N); adj={0}
+ for a in range(r): adj.update(map(int,np.flatnonzero(N[a,dual[a]])))
+ parent=list(range(r))
+ def rt(a):
+  while parent[a]!=a: a=parent[a]
+  return a
+ for a in adj:
+  for b in range(r):
+   for c in np.flatnonzero(N[a,b]): parent[rt(int(c))]=rt(b)
+ out={}
+ for a in range(r): out.setdefault(rt(a),[]).append(a)
+ return list(out.values())
+
+def closure_sizes(N,dual):
+ r=len(N); sizes=[]
+ for gen in range(1,r):
+  S={0,gen,dual[gen]}
+  while True:
+   T=set(S)
+   for a,b in itertools.product(S,repeat=2): T.update(map(int,np.flatnonzero(N[a,b])))
+   T.update(dual[a] for a in list(T))
+   if T==S: break
+   S=T
+  sizes.append(len(S))
+ return sizes
+
+def data(k,labs,N):
+ z=s.Symbol('z'); n=k+3; mod=s.Poly(s.cyclotomic_poly(n,z),z,domain=s.QQ)
+ def rem(v): return s.rem(s.Poly(v,z,domain=s.QQ),mod).as_expr()
+ def inv(v): return s.invert(s.Poly(rem(v),z,domain=s.QQ),mod).as_expr()
+ deninv=inv((z-1)**2*(z*z-1)); dims=[]
+ for a,b in labs: dims.append(rem(z**((-a-b)%n)*(z**(a+1)-1)*(z**(b+1)-1)*(z**(a+b+2)-1)*deninv))
+ r=len(labs)
+ for a in range(r):
+  for b in range(a,r): assert rem(sum(int(N[a,b,c])*dims[c] for c in range(r))-dims[a]*dims[b])==0
+ D=rem(sum(d*d for d in dims)); zi=inv(z)
+ assert rem(D-n*n*inv((2-z-zi)**2*(2-z*z-zi*zi)))==0
+ units=[a for a in range(1,n) if math.gcd(a,n)==1]
+ H=[a for a in units if all(rem(d.subs(z,z**a)-d)==0 for d in dims)]
+ reps=[]; remain=set(units)
+ while remain:
+  a=min(remain); reps.append(a); remain-={(a*h)%n for h in H}
+ norm=s.Integer(1)
+ for a in reps: norm=rem(norm*D.subs(z,z**a))
+ assert not norm.has(z) and norm.is_Integer
+ normprimes=sorted(s.factorint(norm))
+ theta=[]
+ for a,b in labs:
+  t=a*a+b*b+a*b+3*a+3*b; assert t%3==0; theta.append(rem(z**((t//3)%n)))
+ trans=[]
+ for a in range(r):
+  if all(rem(sum(int(N[a,b,c])*theta[c]*dims[c] for c in range(r))-theta[a]*theta[b]*dims[a]*dims[b])==0 for b in range(r)): trans.append(a)
+ dual=[labs.index((b,a)) for a,b in labs]
+ for a in range(r): assert list(np.flatnonzero(N[a,:,0]))==[dual[a]]
+ invs=[a for a,d in enumerate(dims) if d==1]; U=universal(N,dual); closures=closure_sizes(N,dual)
+ p3=np.einsum('abe,ecd->abcd',N,N,optimize=True); fc=int(np.sum(p3[1:,1:,1:,:]**2)); hc=2*int(np.sum(p3**2)); p4=np.einsum('abce,edf->abcdf',p3,N,optimize=True); pc=int(np.sum(p4**2))
+ return dict(dims=dims,D=D,n=n,H=H,reps=reps,norm=norm,primes=normprimes,trans=trans,invs=invs,U=U,closures=closures,F=fc,P=pc,Hcost=hc)
+
+def literal(coeffs,index): return {'coeffs':coeffs,'root_order':'real_imag_lex_exact@v1','root_index':index}
+def small(k,labs,N,info):
+ labels=['1'] if len(labs)==1 else ['1','t']; fusion=[[labels[a],labels[b],labels[c],int(N[a,b,c])] for a,b,c in itertools.product(range(len(labs)),repeat=3) if N[a,b,c]]
+ F={}; R={}
+ if k==2:
+  F[fkey('t','t','t','1','t','t')]=rational(1)
+  F[fkey('t','t','t','t','1','1')]=literal([-1,1,1],2)
+  F[fkey('t','t','t','t','1','t')]=literal([-1,0,1,0,1],4)
+  F[fkey('t','t','t','t','t','1')]=literal([-1,0,1,0,1],4)
+  F[fkey('t','t','t','t','t','t')]=literal([-1,-1,1],1)
+  R[rkey('t','t','1')]=root_of_unity(5,2); R[rkey('t','t','t')]=root_of_unity(10,-3)
+ desc='Vec; D=1; Gal=1; primes=[]' if k==1 else 'Fib-rev; dims=[1,(1+sqrt5)/2]; D=(5+sqrt5)/2; Gal=C2; norm-primes=[5]'
+ return presentation(labels,'1',fusion,F,R,ring=desc+'; inv=unit; U=1; transparent=unit',cat='oriented web k='+str(k)+'; neutral sector; classified control; F='+str(info['F'])+' P='+str(info['P'])+' H='+str(info['Hcost']))
+
+def construct(parameters):
+ k=parameters['level']; labs,N=ring(k); info=data(k,labs,N); r=len(labs)
+ assert r<=24
+ if k in [1,2]: return small(k,labs,N,info)
+ z=s.Symbol('z'); m=int(N.max()); integral=all(not d.has(z) and d.is_Integer for d in info['dims']); weakint=not info['D'].has(z)
+ prime=all(t==r for t in info['closures'])
+ exclusions=[]
+ if m>1: exclusions+=['A1 full/adjoint excluded by multiplicity','pointed excluded by multiplicity']
+ if not weakint: exclusions.append('metaplectic excluded by noninteger global dimension')
+ if not integral: exclusions.append('integral two-prime class excluded by noninteger simple dimensions')
+ if prime: exclusions.append('nontrivial Deligne products excluded: every nonunit simple generates the entire ring')
+ lines=['rule=oriented determinant junctions + level exclusion + triality-neutral sector; k='+str(k),'basis labels (a,b), a+b<=k and a+2b=0 mod3; rank='+str(r),'ring quotient: h0=1,h1=x,hm=x*h(m-1)-y*h(m-2)+h(m-3); ideal=(h(k+1),h(k+2)); Schur(a,b)=h(a+b)*h(b)-h(a+b+1)*h(b-1)', 'all products reduced exactly; associativity, integral nonnegative coefficients and dimension homomorphism checked','dimension embedding: z=exp(2*pi*i/'+str(info['n'])+'); expressions below reduced modulo Phi_'+str(info['n']), 'Gal=units('+str(info['n'])+')/'+str(info['H'])+'; quotient representatives='+str(info['reps'])+'; abelian; degree='+str(len(info['reps'])),'global_dimension='+str(info['D'])+'; equivalently n^2/((2-z-z^-1)^2*(2-z^2-z^-2))','norm(global_dimension)='+str(info['norm'])+'; norm-prime support='+str(info['primes']), 'invertibles='+str(info['invs'])+'; universal_grading_components='+str(info['U']), 'transparent='+str(info['trans'])+' (computed from balancing and exact twists)','single-generator fusion-subcategory sizes='+str(info['closures'])]
+ lines+=exclusions
+ lines+=['max_N='+str(m)+'; basis_F_entries='+str(info['F'])+'; pentagon_basis_pairs='+str(info['P'])+'; hexagon_basis_pairs='+str(info['Hcost']),'naive pentagon pair estimate seconds='+str(round(info['P']/69861,3))+'; not a matrix-verifier benchmark; hexagon time not estimated','FAIL scalar multiplicity-free profile' if m>1 else 'scalar multiplicity condition passed','FAIL F-coordinate working ceiling' if info['F']>100000 else 'F-coordinate working ceiling passed','ring encoding A=0,...; AB:2CD means A*B=2*C+D; commutative upper triangle; unit=A; concatenate numbered chunks']
+ def chunks(tag,text):
+  return [tag+'['+str(i//265)+']='+text[i:i+265] for i in range(0,len(text),265)]
+ lines+=chunks('labels',str(list(enumerate(labs))))
+ lines+=chunks('dims',str(list(enumerate(map(str,info['dims'])))))
+ text=';'.join(chr(65+a)+chr(65+b)+':'+''.join((str(int(v)) if v!=1 else '')+chr(65+c) for c,v in enumerate(N[a,b]) if v) for a in range(r) for b in range(a,r))
+ lines+=chunks('ring',text)
+ assert len(lines)<=64 and max(map(len,lines))<=300
+ return {'schema':'method-derived-obstruction@v1','statement':'The generated neutral junction ring fails the scalar presentation profile; the exact invariant comparisons exclude the stated families when the listed tests succeed.','equations':lines,'scope':'A retained proposer ring calculation, not exact-verifier evidence, not a new-category or nonexistence claim. No matrix-valued F/R solver is implemented. No complete scalar presentation is asserted for a multiplicity-bearing ring.'}

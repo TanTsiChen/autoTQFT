@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 3,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "isotropic-algebra-lattice",
+ "path": "method-experiments/isotropic-algebra-lattice/v0001",
+ "predecessor": null,
+ "program_sha256": "9a5d0d5e9708fac652cb7a9a8aef0936aa66cd3c78ee08024912e55baf2b0256",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "84f7cbeb08c9a861b4750d358611cc0193505108f43ec82badfbd6d1069b830c",
+ "statement_sha256": "83a4934d4ce4cae76558dd4e0928911cf932ba9556b887ebe1f61b7850a4030c",
+ "version": 1,
+ "version_id": "method-version-sha256-650338aa226146c7c8c1d72e332dc9c1a2a9fbf1ff9fd40a7ad4e41cb771cdab"
+}

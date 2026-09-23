@@ -1,0 +1,304 @@
+import math,itertools,json
+from functools import lru_cache
+from fractions import Fraction
+import sympy as sp
+from sympy.polys.domains import QQ
+from autotqft_method_kit import presentation,rational
+
+def construct(parameters):
+ n=parameters['n']; k=parameters['k']; sg=parameters['tau_sign']; L=8*n
+ def obs(s,eq):
+  return {'schema':'method-derived-obstruction@v1','statement':s,'equations':[str(x)[:300] for x in eq][:64],'scope':'Only this normalized cyclic TY-centre support chart and input '+str(parameters)+'; not a census, nonexistence proof, verifier verdict or novelty claim. No target condition relaxed.'}
+ if math.gcd(n,k)!=1:return obs('Primitive-character hypothesis fails',['gcd(n,k)='+str(math.gcd(n,k))])
+ x=sp.Symbol('x'); poly=sp.Poly(sp.cyclotomic_poly(L,x),x); K=QQ.algebraic_field((poly,sp.exp(2*sp.pi*sp.I/L)))
+ z=K.unit; O=K.one; Z=K.zero; zp=[O]
+ for a in range(1,L):zp.append(zp[-1]*z)
+ def root(a):return zp[a%L]
+ def chi(a,b):return root(8*k*a*b)
+ M=n; inv2=pow(2,-1,n)
+ gauss0=sum((root(8*a*a) for a in range(n)),Z)
+ sq=gauss0 if n%4==1 else gauss0/root(L//4)
+ assert sq*sq==K.convert(n)
+ tau=K.convert(sg)/sq
+ # Eliminate the normalized character and Fourier equations from a primitive seed.
+ A=[[O for b in range(n)] for a in range(n)]
+ for b in range(1,n):A[1][b]=A[1][b-1]*chi(1,1)
+ for a in range(2,n):
+  for b in range(n):A[a][b]=A[a-1][b]*A[1][b]
+ B=[row[:] for row in A]
+ T=[[Z for f in range(n)] for e in range(n)]
+ for f in range(n):
+  T[0][f]=tau
+  for e in range(1,n):T[e][f]=T[e-1][f]/A[1][f]
+ for e in range(n):
+  for f in range(n):assert sum((T[e][j]*A[j][f]*tau for j in range(n)),Z)==(O if e==f else Z)
+ @lru_cache(None)
+ def bas(a,b):
+  if a==M and b==M:return tuple(range(n))
+  if a==M or b==M:return (M,)
+  return ((a+b)%n,)
+ @lru_cache(None)
+ def bf(a,b,c,d,e,f):
+  if e not in bas(a,b) or d not in bas(e,c) or f not in bas(b,c) or d not in bas(a,f):return Z
+  if a==M and b==M and c==M:return T[e][f]
+  if a==M and c==M and b!=M:return B[b][d]
+  if b==M and a!=M and c!=M:return A[a][c]
+  return O
+ @lru_cache(None)
+ def bi(a,b,c,d,f,e):
+  if a==M and b==M and c==M:return tau*A[e][f]
+  v=bf(a,b,c,d,e,f);return O/v if v else Z
+ r=[O]*n
+ for a in range(1,n):r[a]=r[a-1]*chi(inv2,1)*chi(a-1,1)
+ assert r[-1]*chi(inv2,1)*chi(n-1,1)==O
+ for a in range(n):
+  for b in range(n):assert r[(a+b)%n]==r[a]*r[b]*chi(a,b)
+ G=sum(r,Z);delta=next((v for v in zp if v*v==tau*G),None)
+ if delta is None:return obs('No delta branch in declared field',['delta^2=tau*sum(r_a)','n='+str(n)])
+ h=(n-1)//2; labels=['1','z']+['y'+str(a) for a in range(1,h+1)]+['x+','x-']; R=len(labels); xp=h+2;xm=h+3
+ U=[(0,),(0,)]+[(a,n-a) for a in range(1,h+1)]+[(M,),(M,)]
+ @lru_cache(None)
+ def H(a,t,d,i,j):
+  u=U[a][i];v=U[a][j]
+  if d not in bas(u,t) or d not in bas(t,v):return Z
+  if a in (0,1):return (O if a==0 or t!=M else -O) if i==j else Z
+  if a in (xp,xm):
+   if i!=j:return Z
+   return r[t] if t!=M else (delta if a==xp else -delta)/r[d]
+  if t!=M:return chi(-u,t) if i==j else Z
+  if j!=1-i:return Z
+  return O if i==0 else chi(U[a][0],U[a][0])
+ @lru_cache(None)
+ def pair(a,b):return tuple((i,j,e) for i,u in enumerate(U[a]) for j,v in enumerate(U[b]) for e in bas(u,v))
+ def mm(A,B):
+  if not A:return []
+  C=[[Z for j in range(len(B[0]))] for i in range(len(A))]
+  for i,row in enumerate(A):
+   for t,v in enumerate(row):
+    if v:
+     for j,w in enumerate(B[t]):
+      if w:C[i][j]+=v*w
+  return C
+ @lru_cache(None)
+ def Q(a,b,t,d):
+  P=tuple(p for p in pair(a,b) if d in bas(p[2],t)); m=len(P)
+  if a in (xp,xm) and b in (xp,xm) and t==M:
+   # Matrix composition of the three transported associators, not an R table.
+   F=[[bf(M,M,M,M,e,f) for f in range(n)] for e in range(n)]
+   V=[[F[e][f]*H(b,M,f,0,0) for f in range(n)] for e in range(n)]
+   W=[[bi(M,M,M,M,f,g) for g in range(n)] for f in range(n)]
+   V=mm(V,W)
+   V=[[V[e][g]*H(a,M,g,0,0) for g in range(n)] for e in range(n)]
+   return P,mm(V,F)
+  C=[[Z for j in range(m)] for i in range(m)]
+  for p,(i,j,e) in enumerate(P):
+   u=U[a][i];v=U[b][j]
+   for q,(ii,jj,ee) in enumerate(P):
+    uu=U[a][ii];vv=U[b][jj]
+    for f in bas(v,t):
+     w=bf(u,v,t,d,e,f)*H(b,t,f,j,jj)
+     if not w:continue
+     for g in bas(u,t):
+      y=bi(u,t,vv,d,f,g)*H(a,t,g,i,ii)*bf(t,uu,vv,d,g,ee)
+      if y:C[p][q]+=w*y
+  return P,C
+ def kernel(rows,m):
+  rows=[row[:] for row in rows if any(row)];piv=[];at=0
+  for j in range(m):
+   q=next((i for i in range(at,len(rows)) if rows[i][j]),None)
+   if q is None:continue
+   rows[at],rows[q]=rows[q],rows[at];v=rows[at][j];rows[at]=[w/v for w in rows[at]]
+   for i in range(len(rows)):
+    if i!=at and rows[i][j]:
+     v=rows[i][j];rows[i]=[u-v*w for u,w in zip(rows[i],rows[at])]
+   piv.append(j);at+=1
+   if at==len(rows):break
+  free=[j for j in range(m) if j not in piv];out=[]
+  for j in free:
+   v=[Z]*m;v[j]=O
+   for i,p in enumerate(piv):v[p]=-rows[i][j]
+   q=next(w for w in v if w);out.append([w/q for w in v])
+  return out
+ E={};N={};rowsN=[]
+ for a in range(R):
+  for b in range(R):
+   found=[]
+   for c in range(R):
+    variables=[(ic,p) for ic,w in enumerate(U[c]) for p in pair(a,b) if p[2]==w];nv=len(variables)
+    if not nv:continue
+    vi={v:i for i,v in enumerate(variables)};eq=[]
+    for t in (1,M):
+     for d in range(n+1):
+      PP,C=Q(a,b,t,d);pi={p:i for i,p in enumerate(PP)}
+      for ic,u in enumerate(U[c]):
+       if d not in bas(u,t):continue
+       for qi,q in enumerate(PP):
+        row=[Z]*nv
+        for p in PP:
+         v=vi.get((ic,p))
+         if v is not None:row[v]+=C[pi[p]][qi]
+        for jc in range(len(U[c])):
+         v=vi.get((jc,q))
+         if v is not None:row[v]-=H(c,t,d,ic,jc)
+        if any(row):eq.append(row)
+    sol=kernel(eq,nv)
+    if len(sol)>1:return obs('Multiplicity-free centrality chart fails',[str((a,b,c,len(sol)))])
+    if sol:
+     E[a,b,c]={v:w for v,w in zip(variables,sol[0]) if w};found.append(c);rowsN.append([labels[a],labels[b],labels[c],1])
+   N[a,b]=tuple(found)
+ # Compare to the independently enumerated orbit specification and enforce unit gauges.
+ def yy(t):
+  t=t%n;t=min(t,n-t);return [0,1] if t==0 else [t+1]
+ expected={}
+ for a in range(R):
+  for b in range(R):
+   if a==0:cs=[b]
+   elif b==0:cs=[a]
+   elif a==1:cs=[0] if b==1 else [xm if b==xp else xp] if b in (xp,xm) else [b]
+   elif b==1:cs=[xm if a==xp else xp] if a in (xp,xm) else [a]
+   elif a in (xp,xm) and b in (xp,xm):cs=[0 if a==b else 1]+list(range(2,h+2))
+   elif a in (xp,xm) or b in (xp,xm):cs=[xp,xm]
+   else:cs=yy(a+b-2)+yy(a-b)
+   expected[a,b]=tuple(sorted(cs))
+   if N[a,b]!=expected[a,b]:return obs('Solved fusion differs from enumerated ring',[str((labels[a],labels[b],N[a,b],expected[a,b]))])
+   if a==0 or b==0:assert all(v==O for v in E[a,b,cs[0]].values())
+ def combine(D,key,v):
+  if v:D[key]=D.get(key,Z)+v
+ @lru_cache(None)
+ def left(a,b,c,d,e):
+  out={}
+  for (kd,(ke,kc,dd)),v in E[e,c,d].items():
+   for (ke2,(ka,kb,ee)),w in E[a,b,e].items():
+    if ke2!=ke:continue
+    for ff in bas(U[b][kb],U[c][kc]):
+     q=bf(U[a][ka],U[b][kb],U[c][kc],dd,ee,ff)
+     combine(out,(kd,ka,kb,kc,ff),v*w*q)
+  return {k:v for k,v in out.items() if v}
+ @lru_cache(None)
+ def right(a,b,c,d,f):
+  out={}
+  for (kd,(ka,kf,dd)),v in E[a,f,d].items():
+   for (kf2,(kb,kc,ff)),w in E[b,c,f].items():
+    if kf2==kf:combine(out,(kd,ka,kb,kc,ff),v*w)
+  return {k:v for k,v in out.items() if v}
+ def coordinates(v,columns):
+  m=len(columns);rows=[];rhs=[]
+  keys=set(v)
+  for col in columns:keys.update(col)
+  piv=[]
+  for key in sorted(keys):
+   row=[col.get(key,Z) for col in columns];b=v.get(key,Z)
+   for p,rr,bb in piv:
+    if row[p]:
+     q=row[p];row=[u-q*w for u,w in zip(row,rr)];b-=q*bb
+   p=next((j for j,w in enumerate(row) if w),None)
+   if p is None:
+    if b:raise ValueError('Recoupling vector outside central intertwiner span')
+   else:
+    q=row[p];row=[w/q for w in row];b/=q
+    # Clear the new pivot in previous rows to obtain reduced form.
+    piv=[(pp,[u-rr[p]*w for u,w in zip(rr,row)],bb-rr[p]*b) if rr[p] else (pp,rr,bb) for pp,rr,bb in piv]
+    piv.append((p,row,b));piv.sort(key=lambda t:t[0])
+  if len(piv)!=m:raise ValueError('Dependent fusion embeddings')
+  sol=[Z]*m
+  for p,row,b in piv:sol[p]=b
+  return sol
+ Rtab={}
+ for a in range(1,R):
+  for b in range(1,R):
+   for c in N[a,b]:
+    out={}
+    for (kc,(i,j,d)),v in E[a,b,c].items():
+     for ii in range(len(U[a])):
+      w=H(a,U[b][j],d,i,ii)
+      combine(out,(kc,(j,ii,d)),v*w)
+    target=E[b,a,c];out={q:v for q,v in out.items() if v};p=next(iter(target));v=out.get(p,Z)/target[p]
+    if not v or any(out.get(q,Z)!=v*target.get(q,Z) for q in set(out)|set(target)):return obs('Braiding failed the central intertwiner test',[str((a,b,c))])
+    Rtab[a,b,c]=v
+ def rv(a,b,c):return O if a==0 or b==0 else Rtab[a,b,c]
+ dims=[O,O]+[K.convert(2)]*h+[sq,sq];transparent=[];S=[]
+ for a in range(R):
+  ok=True;row=[]
+  for b in range(R):
+   value=Z
+   for c in N[a,b]:
+    mon=rv(a,b,c)*rv(b,a,c);value+=dims[c]*mon
+    if mon!=O:ok=False
+   row.append(value)
+  S.append(row)
+  if ok:transparent.append(labels[a])
+ srank=R-len(kernel(S,R))
+ if transparent!=['1'] or srank!=R:return obs('Solved braiding is degenerate; emission forbidden',['transparent='+str(transparent),'S_rank='+str(srank),'rank='+str(R)])
+ Ftab={}
+ for a in range(1,R):
+  for b in range(1,R):
+   for c in range(1,R):
+    for d in range(R):
+     es=[e for e in N[a,b] if d in N[e,c]];fs=[f for f in N[b,c] if d in N[a,f]]
+     if not es:continue
+     cols=[right(a,b,c,d,f) for f in fs]
+     for e in es:
+      values=coordinates(left(a,b,c,d,e),cols)
+      for f,v in zip(fs,values):Ftab[a,b,c,d,e,f]=v
+ # Exact orbit arithmetic certifies each canonical literal independently of numerical rounding.
+ import mpmath as mp
+ mp.mp.dps=180;mp.iv.dps=130;degree=poly.degree();units=[g for g in range(L) if math.gcd(g,L)==1]
+ def frac(v):return Fraction(int(v.numerator),int(v.denominator))
+ def vec(v):
+  cs=[frac(c) for c in reversed(v.to_list())];return tuple(cs+[Fraction(0)]*(degree-len(cs)))
+ powvec=[vec(v) for v in zp];auto={g:[powvec[(g*j)%L] for j in range(degree)] for g in units}
+ numeric_powers=[mp.exp(2j*mp.pi*j/L) for j in range(degree)]
+ ivpowers=[mp.iv.mpc(mp.iv.cos(2*mp.iv.pi*j/L),mp.iv.sin(2*mp.iv.pi*j/L)) for j in range(degree)]
+ def value(v):return sum((mp.mpf(c.numerator)/c.denominator*numeric_powers[j] for j,c in enumerate(v) if c),mp.mpc(0))
+ def interval(v):return sum((mp.iv.mpf(c.numerator)/c.denominator*ivpowers[j] for j,c in enumerate(v) if c),mp.iv.mpc(0))
+ def conjugate(v):
+  out=[Fraction(0)]*degree
+  for j,c in enumerate(v):
+   if c:
+    for t,b in enumerate(auto[L-1][j]):
+     if b:out[t]+=c*b
+  return tuple(out)
+ literal_cache={}
+ def literal(v):
+  vv=vec(v)
+  if vv in literal_cache:return literal_cache[vv]
+  if all(c==0 for c in vv[1:]):
+   lit=rational(vv[0].numerator,vv[0].denominator);literal_cache[vv]=lit;return lit
+  orbit=set()
+  for g in units:
+   out=[Fraction(0)]*degree
+   for j,c in enumerate(vv):
+    if c:
+     for t,b in enumerate(auto[g][j]):
+      if b:out[t]+=c*b
+   orbit.add(tuple(out))
+  den=math.lcm(*(c.denominator for w in orbit for c in w));roots=[value(w)*den for w in orbit];co=[mp.mpc(1)]
+  for q in roots:
+   new=[mp.mpc(0)]*(len(co)+1)
+   for j,c in enumerate(co):new[j]-=q*c;new[j+1]+=c
+   co=new
+  ints=[]
+  for j,c in enumerate(co):
+   t=int(mp.nint(c.real));assert abs(c.real-t)<mp.mpf('1e-50') and abs(c.imag)<mp.mpf('1e-50');ints.append(t*den**j)
+  common=math.gcd(*ints);ints=[c//common for c in ints]
+  if ints[-1]<0:ints=[-c for c in ints]
+  assert len(ints)-1==len(orbit)<=64 and max(abs(c).bit_length() for c in ints)<=256
+  check=Z
+  for c in reversed(ints):check=check*v+K.convert(c)
+  assert check==Z
+  groups={}
+  for w in orbit:
+   wc=conjugate(w);real=tuple((a+b)/2 for a,b in zip(w,wc));groups.setdefault(real,[]).append(w)
+  reals=sorted(groups,key=lambda w:value(w).real)
+  for a,b in zip(reals,reals[1:]):assert interval(a).real.b<interval(b).real.a
+  ordered=[]
+  for real in reals:
+   ws=sorted(groups[real],key=lambda w:value(w).imag)
+   for a,b in zip(ws,ws[1:]):assert interval(a).imag.b<interval(b).imag.a
+   ordered+=ws
+  for i,w in enumerate(ordered):literal_cache[w]={'coeffs':ints,'root_order':'real_imag_lex_exact@v1','root_index':i+1}
+  return literal_cache[vv]
+ FF={'|'.join(labels[i] for i in key):literal(v) for key,v in Ftab.items()};RR={'|'.join(labels[i] for i in key):literal(v) for key,v in Rtab.items()}
+ diag={'rank':R,'n':n,'k':k,'tau_sign':sg,'field_order':L,'transparent':transparent,'S_rank':srank,'F_coordinates':len(FF),'R_coordinates':len(RR),'D2':4*n,'dimensions':['1','1']+['2']*h+['sqrt('+str(n)+')']*2,'branching_degrees':[1,1]+[2]*h+[h+1,h+1]}
+ print('PROPOSER_DIAGNOSTICS '+json.dumps(diag,separators=(',',':')),flush=True)
+ return presentation(labels,'1',rowsN,FF,RR,ring='odd-orbit-'+str(n),cat='centralizer-elimination n='+str(n)+' k='+str(k)+' tau='+str(sg)+'; transparent=1; Srank='+str(srank)+'; D2='+str(4*n))

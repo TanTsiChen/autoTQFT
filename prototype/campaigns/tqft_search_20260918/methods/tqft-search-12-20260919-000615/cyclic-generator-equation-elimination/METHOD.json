@@ -1,0 +1,78 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": null,
+ "created_ordinal": 2,
+ "latest_version": 1,
+ "name": "cyclic-generator-equation-elimination",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [
+  1
+ ],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "The input is an intrinsic cyclic group with its unit and ordered generator, not an imported fusion table. Fusion is derived by repeated group addition; all positive dimensions are one.",
+   "The search uses a strict-unit cyclic transport chart: F(a,b,c)=1 when b+c<n, and each wrapping F(a,b,c) initially has an unknown exponent x_a depending only on a. This is a declared chart, not a claimed classification of all gauges or all categories.",
+   "Initially all R exponents are unknown in Z/(2n). The chosen generator phase is the residual unknown R(1,1). The inverse nonwrapping generator hexagons eliminate R(a,1), forward nonwrapping hexagons eliminate R(a,b), and wrapping forward hexagons eliminate x_a. No F or R coordinate table is supplied.",
+   "After generator elimination, every pentagon and both hexagon systems are generated in the conventions from describe. Their remaining linear congruences are intersected exactly to solve the allowed generator phases. Every equation is also substituted on the selected phase before emission.",
+   "The coefficient field is Q(zeta_26) for C13 and Q(zeta_32) for C16, of degrees 12 and 16. The DIMENSION field is Q of degree one, since the positive dimension character is identically one. The two field degrees are not conflated.",
+   "Every branch regenerates and compares the full excluded A1 and family-(b) dimension multisets for all ranks 13--16 using exact squared cyclotomic values. Every branch recomputes based-subring factor tests and conservative F/R/pentagon counts before equations.",
+   "Only the six declared generator branches are attempted. They are not claimed pairwise inequivalent. There are three equation experiments per ring, in addition to its preflight appearance, respecting the four-slot cap.",
+   "Transparent objects are computed channelwise from the solved R coordinates. The dimension-weighted S numerator is explicitly formed and its rank computed by exact Gaussian elimination in the cyclotomic quotient field. Degenerate or singular branches return only a scoped obstruction.",
+   "Complete coordinates use only the canonical exact literals supplied by the method kit. The presentation's ring and cat strings retain compact proposer diagnostics; they are not independent evidence."
+  ],
+  "input_domain": {
+   "description": "Six selected primitive-monodromy branches on the two rings admitted by the preflight. The finite selection is not an equivalence classification and does not claim novelty.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "branch": {
+      "enum": [
+       "c13-q2",
+       "c13-q4",
+       "c13-q6",
+       "c16-q1",
+       "c16-q3",
+       "c16-q5"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "branch"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Obtain complete low-cost, rational-dimension candidates in the literal target without relaxing rank, tensor primeness, nondegeneracy, or the family exclusions, while deriving coordinates by generator elimination instead of pasting a cocycle table.",
+  "max_rank": 16,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Generator-local exact modular elimination of the pentagon and both hexagon systems on the intrinsic cyclic pointed rings C13 and C16 that survived this run's pre-equation enumeration.",
+  "theorem_dependencies": [
+   "The attached path-generator-equation-elimination and graded-stabilizer-equation-elimination statements motivate intrinsic-ring derivation, local generator elimination, complete equation substitution, and pre-emission diagnostics. Their source bytes are unavailable and are not represented as reused.",
+   "Pointed fusion rings are group rings; the positive dimension character of a finite group ring is identically one.",
+   "The pentagon and both hexagon conventions in describe, with unit-leg Kronecker gauge. Because each fusion channel is unique, each scalar equation becomes a linear congruence of root-of-unity exponents.",
+   "Solving linear congruences in Z/(2n), and exact arithmetic in Q[X]/Phi_(2n)(X). This is finite modular elimination within the explicit chart, not unrestricted polynomial elimination on all possible associators.",
+   "Every based subring of a cyclic group ring is a subgroup, and every cyclic subgroup is generated by a divisor step. Complementary subgroup pair-products are enumerated to test based tensor factorization.",
+   "Equality of positive dimension multisets is equivalent to equality of their squared multisets; cyclotomic quotient arithmetic generates the sine-ratio squares exactly.",
+   "Transparency is identity monodromy in every channel. Exact Gaussian elimination computes the rank of the monodromy-weighted S numerator; dimensions here are all one.",
+   "Canonical exact root-of-unity literals and the complete-coordinate accounting performed by autotqft_method_kit.presentation. All emitted presentations must still pass the owner's independent completion, verification, identity, and retention pipeline."
+  ]
+ },
+ "version_count": 1
+}

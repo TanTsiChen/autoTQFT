@@ -1,0 +1,64 @@
+{
+ "assumptions": [
+  "Inputs are the supplied generator graphs, not supplied fusion tables. Multiplication is reconstructed from Boolean coefficients and checked internally.",
+  "Fusion generation means connectedness, not cyclicity or simple spectrum. Rational polynomial packets are necessary constraints; noncyclic cases are retained.",
+  "All output is proposer-derived diagnostic evidence, not a category, verifier verdict or categorifiability claim. A failed or incomplete classification is explicitly pending.",
+  "The classification scope is A1 full/adjoint, integrable A2/B2/G2 of rank <=24, metaplectic, pointed, Tambara-Yamagami, near-group, standard Haagerup-Izumi, all based Deligne factorizations, and group extensions/equivariantizations of cyclotomic small rings. Abstract equivariantization of a based ring without categorical action data is not asserted."
+ ],
+ "input_domain": {
+  "description": "Reconstruct one supplied rank-17 or rank-20 session-22 graph in the fixed slab; at most the first associative completion is classified here. Later revision resumes enumeration.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "layers": {
+     "items": {
+      "type": "integer"
+     },
+     "maxItems": 20,
+     "minItems": 17,
+     "type": "array"
+    },
+    "rank": {
+     "enum": [
+      17,
+      20
+     ],
+     "type": "integer"
+    },
+    "rows": {
+     "items": {
+      "type": "integer"
+     },
+     "maxItems": 20,
+     "minItems": 17,
+     "type": "array"
+    },
+    "soft_seconds": {
+     "maximum": 870,
+     "minimum": 10,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "rank",
+    "rows",
+    "layers",
+    "soft_seconds"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Resolve the two ring-stopped census records with exact algebraic diagnostics; do not mistake noncyclicity, transparency, or a hole for an exclusion.",
+ "max_rank": 24,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Reconstruction and classification for the commutative, multiplicity-free, one self-dual fusion generator census, rank 17-24, 2+sqrt(5)<=d_X^2<=6.",
+ "theorem_dependencies": [
+  "Frobenius reciprocity, associativity, the positive Perron eigenvector and algebraic-integrality of FP dimensions. Commutative based rings are semisimple; a squarefree generic regular multiplication operator parametrizes all complex characters.",
+  "Polynomial relations on the unit Krylov vectors give identical relations on regular multiplication matrices, without cyclicity. Adjugate ratios compute exact character values.",
+  "Universal grading components are adjoint-subring orbits. Faithful gradings are quotients of the universal grading. In a braided categorification |G|>|U| forces a nontrivial transparent invertible.",
+  "Rank-two affine alcoves and the Weyl sine product give dimensions: A2 (a+b<=k,hvee=3), B2 (a+b<=k,hvee=3), G2 (2a+b<=k,hvee=4). Calculations use cyclotomic quotient arithmetic, not a catalogue.",
+  "Metaplectic rings are weakly integral; pointed rings have only invertibles; Tambara-Yamagami and near-group have one noninvertible; standard Haagerup-Izumi has one invertible orbit of noninvertibles and rank 2|G|.",
+  "A tensor factorization yields two dual-closed based subrings and a simple-product bijection; exhaustive subring closure tests this necessity and sufficiency at the based-ring level.",
+  "Characteristic-zero fusion-category FP dimensions are cyclotomic. Subfields of cyclotomic fields are Galois abelian; nonabelian Galois closure of an irreducible dimension polynomial excludes such containment. Finite group extension or equivariantization multiplies total FP dimension by group order, so preserves cyclotomicity."
+ ]
+}

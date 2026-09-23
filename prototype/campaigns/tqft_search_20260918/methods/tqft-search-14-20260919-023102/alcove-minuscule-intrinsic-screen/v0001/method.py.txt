@@ -1,0 +1,199 @@
+import json, itertools, collections, hashlib
+import sympy as s
+import numpy as np
+
+def weights(l):
+    marks=[1]+[2]*(l-3)+[1,1]
+    ans=[]
+    def rec(i,left,v):
+        if i==l:
+            ans.append(tuple(v)); return
+        for a in range(left//marks[i]+1): rec(i+1,left-a*marks[i],v+[a])
+    rec(0,2,[])
+    zero=(0,)*l
+    ans.sort(key=lambda a:(sum(a),a))
+    assert ans[0]==zero and len(ans)==l+7
+    fund=[]
+    for i in range(l-2): fund.append(tuple([2]*(i+1)+[0]*(l-i-1)))
+    fund.extend([tuple([1]*(l-1)+[-1]),tuple([1]*l)])
+    coords=[tuple(sum(a[j]*fund[j][i] for j in range(l)) for i in range(l)) for a in ans]
+    labels=[]
+    for a in ans:
+        labels.append('+'.join(('' if k==1 else str(k))+'w'+str(j+1) for j,k in enumerate(a) if k) or '1')
+    return ans,coords,labels
+
+def generators(l,coords):
+    n=len(coords); out=[]
+    for mode in ('vector','spin-','spin+'):
+        G=s.zeros(n)
+        for b in range(n):
+            for c in range(n):
+                v=[coords[c][j]-coords[b][j] for j in range(l)]
+                if mode=='vector': ok=sum(x!=0 for x in v)==1 and sum(abs(x) for x in v)==2
+                else: ok=all(abs(x)==1 for x in v) and sum(x<0 for x in v)%2==(1 if mode=='spin-' else 0)
+                if ok: G[c,b]=1
+        out.append(G)
+    return out
+
+def recover_ring(gs,n):
+    basis={}; queue=collections.deque([s.eye(n)])
+    while queue and len(basis)<n:
+        M=queue.popleft(); v=M[:,0]
+        for p in sorted(basis):
+            w,B=basis[p]; a=v[p]
+            if a: v=v-a*w; M=M-a*B
+        nz=[i for i in range(n) if v[i]]
+        if not nz: continue
+        p=nz[0]; a=v[p]; v=v/a; M=M/a; basis[p]=(v,M)
+        for G in gs: queue.append(G*M)
+    if len(basis)!=n: raise RuntimeError('generator algebra is not cyclic on unit')
+    mats=[]
+    for i in range(n):
+        v=s.eye(n)[:,i]; M=s.zeros(n)
+        for p in sorted(basis):
+            w,B=basis[p]; a=v[p]
+            if a: v=v-a*w; M=M+a*B
+        assert not any(v)
+        assert all(x.is_Integer and x>=0 for x in M)
+        mats.append(M)
+    N=np.array([[[int(mats[a][c,b]) for c in range(n)] for b in range(n)] for a in range(n)],dtype=np.int64)
+    assert np.array_equal(N,N.transpose(1,0,2))
+    assert np.array_equal(N[0],np.eye(n,dtype=np.int64))
+    for a in range(n):
+        for b in range(n):
+            lhs=mats[a]*mats[b]
+            rhs=s.zeros(n)
+            for c in range(n):
+                if N[a,b,c]: rhs+=int(N[a,b,c])*mats[c]
+            assert lhs==rhs
+    return N,mats
+
+def dimensions(gs,n):
+    G=sum(gs,s.zeros(n)); t=s.Symbol('t')
+    fs=s.factor_list(G.charpoly(t).as_expr())[1]
+    roots=[]
+    for f,m in fs:
+        roots.extend(s.Poly(f,t).all_roots())
+    real=[z for z in roots if z.is_real]
+    rho=max(real,key=lambda z:float(z.evalf(30)))
+    ns=(G-rho*s.eye(n)).nullspace()
+    assert len(ns)==1 and ns[0][0]!=0
+    d=[s.simplify(z/ns[0][0]) for z in ns[0]]
+    assert all(z.is_positive is True for z in d)
+    assert G*s.Matrix(d)==s.simplify(rho*s.Matrix(d))
+    irr=sorted(set(z for z in d if z.is_Rational is not True),key=str)
+    if irr:
+        alpha=s.to_number_field(irr)
+        field={'generator':str(alpha.root),'minimal_polynomial':str(alpha.minpoly.as_expr()),'degree':int(alpha.minpoly.degree())}
+    else: field={'generator':'1','minimal_polynomial':'x - 1','degree':1,'name':'Q'}
+    return d,field
+
+def supports_and_factors(N,labels):
+    n=len(labels); out={(a,b):tuple(int(c) for c in np.flatnonzero(N[a,b])) for a in range(n) for b in range(n)}
+    dual=[]
+    for a in range(n):
+        ds=[b for b in range(n) if N[a,b,0]]
+        assert len(ds)==1; dual.append(ds[0])
+    def closure(seed):
+        S=set(seed)|{0}
+        while True:
+            old=set(S)
+            S.update(dual[a] for a in old)
+            for a in old:
+                for b in old: S.update(out[a,b])
+            if S==old: return frozenset(S)
+    allsub={frozenset([0])}; q=collections.deque(allsub)
+    while q:
+        A=q.popleft()
+        for a in range(n):
+            if a in A: continue
+            B=closure(set(A)|{a})
+            if B not in allsub: allsub.add(B); q.append(B)
+    witness=None
+    for A in sorted(allsub,key=lambda z:(len(z),sorted(z))):
+        if len(A) in (1,n): continue
+        for B in allsub:
+            if len(A)*len(B)!=n or A&B!=frozenset([0]): continue
+            cross=[out[a,b] for a in A for b in B]
+            if all(len(x)==1 for x in cross) and len(set(x[0] for x in cross))==n:
+                witness={'left':[labels[a] for a in sorted(A)],'right':[labels[b] for b in sorted(B)]}; break
+        if witness: break
+    inv=[a for a in range(n) if len(out[a,dual[a]])==1]
+    orders=[]
+    for a in inv:
+        b=0
+        for k in range(1,n+1):
+            assert len(out[a,b])==1; b=out[a,b][0]
+            if b==0: orders.append(k); break
+    return out,{'factors':witness is not None,'witness':witness,'fusion_subring_count':len(allsub)}, {'labels':[labels[a] for a in inv],'orders':sorted(orders),'isomorphism_type':'C4' if 4 in orders else ('C2 x C2' if len(inv)==4 else 'see element orders')}
+
+def costs(N,out):
+    n=N.shape[0]
+    def pairs(ids): return collections.Counter(out[a,b] for a in ids for b in ids)
+    cp=pairs(range(1,n)); ca=pairs(range(n))
+    R=sum(len(out[a,b]) for a in range(1,n) for b in range(1,n))
+    F=0
+    for xs,freq in cp.items():
+        for c in range(1,n):
+            v=sum((N[x,c] for x in xs),np.zeros(n,dtype=np.int64))
+            F+=freq*int(v@v)
+    def pent(counter):
+        P=0
+        for xs,u in counter.items():
+            for ys,v in counter.items():
+                w=np.zeros(n,dtype=np.int64)
+                for x in xs:
+                    for y in ys: w+=N[x,y]
+                P+=u*v*int(w@w)
+        return P
+    return {'F_coordinates':F,'R_coordinates':R,'pentagons_nonunit_inputs':pent(cp),'pentagons_including_unit_inputs':pent(ca),'count_convention':'one equation for each allowed (a,b,c,d,e,f,g,k,l) in describe; primary count has nonunit a,b,c,d','verifier_predicate_warning':'user measured verifier generation at 3 to 5 times the nonunit pentagon count'}
+
+def compare_families(d):
+    x=s.Symbol('x'); generated=[]; matches=[]; ones=sum(z==1 for z in d)
+    for rank in range(17,25):
+        for family,n,ms in [('A1-full',rank+1,range(1,rank+1)),('A1-adjoint-even-level',2*rank,range(1,2*rank,2)),('A1-adjoint-odd-level',2*rank+1,range(1,2*rank,2))]:
+            p=s.Poly(s.minpoly(2*s.cos(s.pi/n),x),x,domain=s.QQ)
+            arr=[s.Poly(1,x,domain=s.QQ),s.Poly(x,x,domain=s.QQ)]
+            for j in range(2,n-1): arr.append((s.Poly(x,x)*arr[-1]-arr[-2]).rem(p))
+            ds=[arr[m-1] for m in ms]
+            n1=sum(z==s.Poly(1,x,domain=s.QQ) for z in ds)
+            assert len(ds)==rank
+            # Equal multisets must have equal rank and multiplicity of the exact number one.
+            eq=(len(d)==rank and ones==n1)
+            if eq: raise RuntimeError('multiset discriminator insufficient for this domain')
+            generated.append({'family':family,'rank':rank,'n':n,'ones':n1,'dimension_polynomials':[str(z.as_expr()) for z in ds]})
+        N=2*rank-7; ds=[s.Integer(1)]*2+[s.Integer(2)]*((N-1)//2)+[s.sqrt(N)]*2
+        assert len(ds)==rank
+        eq=(len(d)==rank and ones==sum(z==1 for z in ds))
+        if eq: raise RuntimeError('multiset discriminator insufficient for this domain')
+        generated.append({'family':'two-invertible-sqrt-N','rank':rank,'N':N,'ones':sum(z==1 for z in ds),'dimensions':[str(z) for z in ds]})
+    return {'generated_rank_interval':[17,24],'generated_multisets':len(generated),'matches':matches,'exact_discriminator':'rank and multiplicity of 1, after generating every dimension polynomial/list','candidate_ones':ones,'comparison_ones':sorted(set(z['ones'] for z in generated)),'generated_lists_sha256':hashlib.sha256(json.dumps(generated,sort_keys=True).encode()).hexdigest()}
+
+def construct(parameters):
+    l=parameters['lie_rank']; a,c,labels=weights(l); n=len(labels)
+    gs=generators(l,c); N,mats=recover_ring(gs,n)
+    d,field=dimensions(gs,n)
+    for i in range(n):
+        for j in range(n):
+            assert s.simplify(d[i]*d[j]-sum(int(N[i,j,k])*d[k] for k in range(n)))==0
+    out,factor,inv=supports_and_factors(N,labels)
+    cost=costs(N,out); comp=compare_families(d)
+    D=s.simplify(sum(z*z for z in d)); integers=all(z.is_Integer is True for z in d)
+    primes={str(p):int(e) for p,e in s.factorint(int(D)).items()} if D.is_Integer else None
+    eno=bool(D.is_Integer and len(primes)<=2)
+    concrete=bool((primes is not None and len(primes)>=3) or any(z.is_Rational is False for z in d))
+    mult=collections.Counter(str(z) for z in d)
+    adj=np.array(sum(gs,s.zeros(n))).astype(np.int64)
+    graph=(adj>0).astype(np.int64)
+    report={'search_not_census':True,'intrinsic_spec':{'root_system':'D','lie_rank':l,'level':2},'rank':n,'multiplicity_free':bool(N.max()<=1),'dimension_multiset':dict(sorted(mult.items())),'D_squared':str(D),'prime_factorization':primes,'all_simple_dimensions_integer':integers,'dimension_field':field,'invertible_group':inv,'generator_graph':{'generators':['vector','spin-','spin+'],'degree_sequence':sorted(int(z) for z in graph.sum(axis=0)),'directed_convention':'union of the three minuscule graphs; both dual half-spin graphs included'},'tensor_factor_test':factor,'excluded_family_comparison':comp,'cost':cost,'user_concrete_escape_disjunction':concrete,'ENO_criterion_forces_solvability':eno,'coherence_solve_started':False,'braiding_status':'not computed; no presentation emitted'}
+    fail=[]
+    if not 17<=n<=24: fail.append('rank')
+    if N.max()>1: fail.append('multiplicity-free')
+    if len(inv['labels'])==n: fail.append('not pointed')
+    if factor['factors']: fail.append('tensor-prime fusion ring')
+    if not concrete: fail.append('concrete escape disjunction')
+    if eno: fail.append('literal not forced solvable by ENO')
+    if comp['matches']: fail.append('excluded dimension multiset')
+    report['target_failures']=fail
+    if not fail: raise RuntimeError('Ring survived this screening domain; no coherence solver has been assumed.')
+    return {'schema':'method-derived-obstruction@v1','statement':json.dumps(report,sort_keys=True,separators=(',',':')),'equations':['D^2=sum_a FPdim(a)^2='+str(D),'FPdim(a)FPdim(b)=sum_c N(a,b,c)FPdim(c), checked for every pair','ENO obstruction is independent of whether individual simple dimensions are integral','F count=sum_(a,b,c != 1; d) multiplicity(a*b*c,d)^2','Pentagon count=sum_(a,b,c,d; e) multiplicity(a*b*c*d,e)^2'],'scope':'Untrusted method-derived target obstruction for this intrinsic ring only. Not a verifier verdict, not a census, not nonexistence of the category. No associator or braiding was solved or emitted. The literal ENO condition is distinguished from the weaker concrete disjunction.'}

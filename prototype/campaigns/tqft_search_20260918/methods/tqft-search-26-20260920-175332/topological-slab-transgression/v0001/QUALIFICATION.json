@@ -1,0 +1,93 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "availability": "automatic only in a later session launched with this run root named in AUTOTQFT_METHOD_ROOTS (--method-roots); the reader recomputes the rule from this root's worker ledger and reopens the bound evidence; every output of a reused method is validated again",
+ "domain": {
+  "description": "Generate a DW Z2 slab with p=0 or 1, or the semion CY slab. The scheduled runs are DW p=0 and CY.",
+  "max_rank": 4,
+  "output_profile": "scalar-N/F/R",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "bulk": {
+     "enum": [
+      "dw-z-two",
+      "cy-semion"
+     ],
+     "type": "string"
+    },
+    "p": {
+     "maximum": 1,
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "bulk",
+    "p"
+   ],
+   "type": "object"
+  }
+ },
+ "experiments_at_qualification": 2,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "limitations": [],
+ "name": "topological-slab-transgression",
+ "not_claimed": [
+  "method correctness beyond the qualified inputs",
+  "family coverage",
+  "novelty",
+  "trusted repository installation",
+  "publication, database release or writer activation"
+ ],
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "program_sha256": "ada55774cc33483c4f57850e6173569de0bde3079378206f37749e7440c0a005",
+ "qualified_inputs": [
+  {
+   "candidate_record_id": "theory-candidate-sha256:e3e5bc90f3e32a93fb999695bcba17a9be040cf0c88057f507c3ef8681351dcd",
+   "experiment": "v0001/0001",
+   "identity_id": "SP2-sha256-5ded8201242ff3bc88f1ad877f00988ebac6418d2de4b47a939b1e3404bd3d67",
+   "input": {
+    "bulk": "dw-z-two",
+    "p": 0
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-371026f733e1ecc6e3e3fc958457d50f7c99963c114cd79d6351b2d82042b287",
+   "retained_root": "validations/0001",
+   "validation_ordinal": 1
+  },
+  {
+   "candidate_record_id": "theory-candidate-sha256:c059b49e297b7184bb97f371423274500dd71d75244e4cdc11497f22e7874d83",
+   "experiment": "v0001/0002",
+   "identity_id": "SP2-sha256-dd971ca9cec0ceacc17daa68508aca85dd7b259cde0e22c9b6d8aa7d09e3b133",
+   "input": {
+    "bulk": "cy-semion",
+    "p": 1
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-323d358f792c3971e3a6098b44fd3fce40f7874bc76e0d7bb840c47947769fb5",
+   "retained_root": "validations/0002",
+   "validation_ordinal": 2
+  }
+ ],
+ "qualified_ordinal": 1,
+ "rule": "The worker qualifies one exact version for its declared domain when at least one candidate of that version reached verifier_positive_identity_terminal in this run, reopened by the evidence owner and bound to this exact version and input, and no in-domain experiment of that version ended as a mathematical counterexample, contract rejection, invalid output, unsupported output, implementation failure or ingestion failure. Resource stops, unavailable execution, unsupported inputs and unresolved validations are recorded as limitations. A later in-domain experiment of the same version that blocks the rule revokes the qualification. A proposer's own claim never qualifies a method.",
+ "schema": "autotqft-method-qualification@v1",
+ "scope": "experimental",
+ "source_sha256": "5d006bb3a0d3f99b74cc85b21301804f306f7a65342f0d2900293da3531ba562",
+ "statement_sha256": "dfc6c5ed9262e6d03a8fb1479a403eeeaff6dcfa4c70e033dd00f3a38cef3dca",
+ "version": 1,
+ "version_id": "method-version-sha256-05ba6d9c31ac9aff1cc27547eb1f4b5ed674495d1f8f9914eaa6ae63c475a3d2"
+}

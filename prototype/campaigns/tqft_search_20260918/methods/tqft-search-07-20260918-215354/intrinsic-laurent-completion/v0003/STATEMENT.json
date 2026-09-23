@@ -1,0 +1,46 @@
+{
+ "assumptions": [
+  "Two invertibles form Z2 and fix the unique dimension-sqrt(2) object; its square is their sum.",
+  "All F and R values are solved from generated pentagons, both hexagons and nonzero relations; only independent fusion-basis gauge weights are normalized.",
+  "Input branch selects a compatible exact root R(m,m,1)=exp(pi*i*(2*branch+1)/8) after polynomial solution, never by a stored table.",
+  "Target branches remain in the unchanged source but are excluded from this version's admitted domain."
+ ],
+ "input_domain": {
+  "description": "Auxiliary rank-three control only, with exact branch selection and complete proposer diagnostics in the returned cat field. Target obstruction probes are outside the qualified candidate-producing domain.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "branch": {
+     "maximum": 7,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "enumerate_associators": {
+     "const": true,
+     "type": "boolean"
+    },
+    "target": {
+     "const": "control",
+     "type": "string"
+    }
+   },
+   "required": [
+    "target",
+    "branch",
+    "enumerate_associators"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Retain a directly solved, independently validated reusable equation-engine calibration without extending experimental availability to obstructed or resource-limited target inputs.",
+ "max_rank": 3,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Candidate-producing auxiliary rank-three specialization of the full-coordinate exact Laurent equation solver; not a target A-D completion.",
+ "theorem_dependencies": [
+  "Based-ring associativity, rigidity and the FP dimension homomorphism.",
+  "The session's scalar pentagon and both scalar hexagons.",
+  "Nonzero fusion-vertex rescaling, integer character lattices and exact polynomial elimination.",
+  "Definitions of monodromy transparency and the monodromy-weighted S matrix.",
+  "Ranks multiply under based tensor product."
+ ]
+}

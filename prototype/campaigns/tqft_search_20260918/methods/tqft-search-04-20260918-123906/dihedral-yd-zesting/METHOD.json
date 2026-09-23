@@ -1,0 +1,103 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": {
+  "at_version": 3,
+  "name": "dihedral-yd-zesting",
+  "outcome": "unresolved",
+  "qualified_versions": [
+   3
+  ],
+  "revoked_versions": []
+ },
+ "created_ordinal": 1,
+ "latest_version": 3,
+ "name": "dihedral-yd-zesting",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [
+  3
+ ],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "D_n is the order-2n group with multiplication (a,b)(c,d)=(a+(-1)^b*c,b+d), n in {3,5}; induced conjugacy-class/centralizer representations are generated in code.",
+   "Tensor products are multiplicity-free. Homogeneity, generator equivariance, column orthogonality, and dimension exhaustion are checked exactly in code.",
+   "The tensor product and vector associator are the ordinary Yetter-Drinfeld ones because this version's declared lambda is 0. B is still the sign representation with identity flux and monodromy (-1)^parity, but it is not used to change the tensor product.",
+   "The only cochains in this version are (omega,t11)=(1,1) and (-1,i). They obey omega^2=1 and t11^2=omega in both scalar zesting hexagons for lambda=0.",
+   "Unnormalized homogeneous equivariant embeddings with identity unit embeddings define the coordinate gauge; associator and braiding overlaps divide by target squared norms.",
+   "Intertwiner and overlap arithmetic is exact in Z[zeta_n], and literals are in Q(zeta_n,i), namely Q(zeta_12) for n=3 and Q(zeta_20) for n=5. Characteristic polynomials and exact interval root ordering are used instead of approximate literal selection.",
+   "No stored F/R tables, previous-session artifacts, network access or external records are used.",
+   "The computed transparent-object list is a proposer diagnostic from R(a,b,c)*R(b,a,c)=1 in every fusion channel. The source asserts the diagnostic list is exactly ['1']; this is not independent verification evidence.",
+   "The broader nontrivial-lambda braided-zesting question is not claimed resolved by this narrowed version."
+  ],
+  "input_domain": {
+   "description": "Only lambda=0, omega=0 and t=0 before the optional parity abelian cocycle; n is 3 or 5, parity_twist is 0 or 1. Thus effective (omega,t11) is (1,1) or (-1,i). Nontrivial lambda is excluded in response to the two counterexamples.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "lambda": {
+      "const": 0,
+      "type": "integer"
+     },
+     "n": {
+      "enum": [
+       3,
+       5
+      ],
+      "type": "integer"
+     },
+     "omega": {
+      "const": 0,
+      "type": "integer"
+     },
+     "parity_twist": {
+      "enum": [
+       0,
+       1
+      ],
+      "type": "integer"
+     },
+     "t": {
+      "const": 0,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "n",
+     "lambda",
+     "omega",
+     "t",
+     "parity_twist"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Retain a narrowly scoped, experimentally testable construction after the nontrivial-lambda counterexamples, seek distinct parity-twisted terminal identities, and calibrate the rank-16 derivation without misrepresenting them as nontrivial associative zestings.",
+  "max_rank": 16,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Exact monomial Yetter-Drinfeld scalar presentations for D(S3) and D(D5), restricted to trivial associative lambda and the compatible Z2 parity abelian cocycle twist after sign-zesting counterexamples.",
+  "theorem_dependencies": [
+   "Yetter-Drinfeld/Drinfeld-double structure: conjugacy-class/centralizer induced simples, tensor flux multiplication and c(v_g tensor w)=g.w tensor v_g.",
+   "Schur orthogonality and semisimplicity: exact overlaps of homogeneous equivariant embeddings recover scalar F and R in the chosen nonorthonormal gauge.",
+   "Associative zesting theorem conditional on its pentagon: normalized lambda(p,q)=B^(lambda*p*q) and scalar omega with omega^2=c(B,B)^lambda=1; this version restricts lambda=0.",
+   "Braided zesting theorem conditional on both hexagons: the declared scalar ansatz requires t11^2=(-1)^lambda*omega and t11^2=omega. This version restricts to simultaneous solutions with lambda=0.",
+   "Abelian 3-cocycle action on a Z2-graded braided category: alpha(p,q,r)=(-1)^(p*q*r), beta(p,q)=i^(p*q).",
+   "Canonical algebraic literal construction from square-free characteristic polynomials of number-field multiplication and exact ordering of embeddings."
+  ]
+ },
+ "version_count": 3
+}

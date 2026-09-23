@@ -1,0 +1,69 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": {
+  "at_version": 1,
+  "name": "graded-stabilizer-nondegeneracy-probe",
+  "outcome": "unresolved",
+  "qualified_versions": [],
+  "revoked_versions": []
+ },
+ "created_ordinal": 2,
+ "latest_version": 1,
+ "name": "graded-stabilizer-nondegeneracy-probe",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "The two structural specifications, real equal-magnitude F chart, sign gauge, zeta_16 R chart, enumeration order and search bounds are the same as graded-stabilizer-equation-elimination v1.",
+   "This probe repeats the deterministic sign and phase elimination rather than reading any retained presentation or importing an external record. The computations are proposer diagnostics, not independent verification.",
+   "The additional hypothesis being tested is that the selected branch has invertible FP-monodromy-weighted S. A singular S or nontrivial transparent centre is reported as a branch-specific obstruction. If S is instead invertible, the opposite hypothesis of singular S is refuted explicitly, without emitting a duplicate category.",
+   "The source retains the same coordinate ordering, gauge pivots, equation order, modular row operations and branch ordering as the candidate-producing solver. Recomputing that branch is solely for reporting otherwise unexposed diagnostics."
+  ],
+  "input_domain": {
+   "description": "Recompute only the q=2 or q=4 deterministic branch and test its S-nondegeneracy. No new F/R candidate is emitted, no relabelling is explored, and no additional category is counted.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "q": {
+      "enum": [
+       2,
+       4
+      ],
+      "type": "integer"
+     }
+    },
+    "required": [
+     "q"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Make branch-specific centre and exact S-rank diagnostics available in a retained derived-obstruction document because ordinary successful-execution feedback does not expose stderr diagnostics.",
+  "max_rank": 12,
+  "output_profile": "scalar-N/F/R",
+  "subject": "A branch-specific exact nondegeneracy probe for the deterministic equation-elimination branches of graded-stabilizer-equation-elimination v1; no duplicate presentation is emitted.",
+  "theorem_dependencies": [
+   "The fusion-ring derivation from group action, cyclic grading, FP dimensions and multiplicity-freeness, as declared for graded-stabilizer-equation-elimination v1.",
+   "The scalar pentagon and both hexagons; sign gauge rescaling; GF(2) and Z/16 elimination; exact cyclotomic substitution in Q[X]/(X^8+1).",
+   "Nonzero determinant as the criterion for invertibility; transparency as channelwise monodromy one; exhaustive complementary fusion-subring exclusion as a necessary tensor-factor criterion.",
+   "The restrictions to real equal-magnitude F and sixteenth-root R are ansatzes, not classification theorems. All obstructions are limited to the tested deterministic branch."
+  ]
+ },
+ "version_count": 1
+}

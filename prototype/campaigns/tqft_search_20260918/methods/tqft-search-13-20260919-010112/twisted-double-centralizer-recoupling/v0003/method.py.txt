@@ -1,0 +1,404 @@
+from __future__ import annotations
+import json, math, itertools, functools, time
+from fractions import Fraction
+import sympy as sp
+from autotqft_method_kit import presentation, rational, root_of_unity
+
+
+def construct(parameters):
+    started=time.monotonic()
+    q,p,j=(parameters[k] for k in ('q','p','j'))
+    def obstruction(message, equations, report=None):
+        eq=[str(x)[:300] for x in equations]
+        if report is not None:
+            for k,v in report.items():
+                text=json.dumps({k:v},sort_keys=True,separators=(',',':'))
+                if len(text)<=300: eq.append(text)
+                else:
+                    for i in range(0,len(text),270): eq.append(k+' part '+str(i//270)+': '+text[i:i+270])
+        return {'schema':'method-derived-obstruction@v1','statement':message,'equations':eq[:64], 'scope':'Proposer-derived diagnostic for this explicit cocycle, centralizer and intertwiner chart only. Not an independent verdict, not a census, and not a nonexistence claim outside this branch.'}
+    if (p-j)%2:
+        return obstruction('The selected central-flux character does not give the declared order-two object.', ['j and p must have the same parity.'])
+    L=144
+    X=sp.Symbol('X')
+    phi=sp.Poly(sp.cyclotomic_poly(L,X),X)
+    degree=phi.degree()
+    pc=[int(phi.nth(i)) for i in range(degree)]
+    def reduce_int(values):
+        a=list(values)+[0]*max(0,degree-len(values))
+        for k in range(len(a)-1,degree-1,-1):
+            v=a[k]
+            if v:
+                for i,c in enumerate(pc):
+                    if c:a[k-degree+i]-=v*c
+        return tuple(a[:degree])
+    roots=[]
+    for k in range(L):
+        a=[0]*(k+1);a[k]=1;roots.append(reduce_int(a))
+    ZERO=(Fraction(0),)*degree
+    ONE=tuple(Fraction(v) for v in roots[0])
+    def add(a,b):return tuple(x+y for x,y in zip(a,b))
+    def neg(a):return tuple(-x for x in a)
+    def sub(a,b):return tuple(x-y for x,y in zip(a,b))
+    @functools.lru_cache(8192)
+    def mul(a,b):
+        if not any(a) or not any(b):return ZERO
+        ia=[(i,v) for i,v in enumerate(a) if v];ib=[(i,v) for i,v in enumerate(b) if v]
+        z=[Fraction(0)]*(2*degree-1)
+        for i,x in ia:
+            for k,y in ib:z[i+k]+=x*y
+        return reduce_int(z)
+    @functools.lru_cache(1024)
+    def inv(a):
+        if not any(a):raise ZeroDivisionError('cyclotomic zero')
+        z=sp.invert(sp.Poly(sum(sp.Rational(v.numerator,v.denominator)*X**i for i,v in enumerate(a) if v),X),phi)
+        return tuple(Fraction(z.nth(i)) for i in range(degree))
+    def root_sum(exponents,denominator=1):
+        z=[0]*degree
+        for e,weight in exponents:
+            for i,v in enumerate(roots[e%L]):
+                if v:z[i]+=weight*v
+        return tuple(Fraction(v,denominator) for v in z)
+    def rank(matrix):
+        a=[list(row) for row in matrix];rr=0
+        for col in range(len(a[0])):
+            pivot=next((k for k in range(rr,len(a)) if any(a[k][col])),None)
+            if pivot is None:continue
+            a[rr],a[pivot]=a[pivot],a[rr]
+            z=inv(a[rr][col]);a[rr]=[mul(v,z) for v in a[rr]]
+            for k in range(rr+1,len(a)):
+                z=a[k][col]
+                if any(z):a[k]=[sub(u,mul(z,v)) for u,v in zip(a[k],a[rr])]
+            rr+=1
+        return rr
+    group=[(a,x) for x in range(4) for a in range(3)];lookup={g:i for i,g in enumerate(group)}
+    G=len(group);e=lookup[(0,0)];aa=lookup[(1,0)];tt=lookup[(0,1)];zz=lookup[(0,2)]
+    prod=[[lookup[((a+(-1 if x%2 else 1)*b)%3,(x+y)%4)] for b,y in group] for a,x in group]
+    gi=[next(h for h in range(G) if prod[g][h]==e and prod[h][g]==e) for g in range(G)]
+    conj=[[prod[prod[h][g]][gi[h]] for g in range(G)] for h in range(G)]
+    def cyclic_invariant(a,b,c):return (2*(a*((b+c)//3)+((-a)%3)*((((-b)%3)+((-c)%3))//3)))%3
+    omega=[[[0]*G for _ in range(G)] for _ in range(G)]
+    for g,(a,x) in enumerate(group):
+        for h,(b,y) in enumerate(group):
+            for k,(c,z) in enumerate(group):
+                f=cyclic_invariant(a,((-1 if x%2 else 1)*b)%3,((-1 if (x+y)%2 else 1)*c)%3)
+                omega[g][h][k]=(48*q*f+36*p*x*((y+z)//4))%L
+    for a,b,c,d in itertools.product(range(G),repeat=4):
+        residue=(omega[b][c][d]-omega[prod[a][b]][c][d]+omega[a][prod[b][c]][d]-omega[a][b][prod[c][d]]+omega[a][b][c])%L
+        if residue:return obstruction('Generated cochain fails the cocycle equation.',[(a,b,c,d,residue)])
+    theta=[[[0]*G for _ in range(G)] for _ in range(G)];gamma=[[[0]*G for _ in range(G)] for _ in range(G)]
+    for g,h,k in itertools.product(range(G),repeat=3):
+        theta[g][h][k]=(omega[g][h][k]+omega[h][k][conj[gi[prod[h][k]]][g]]-omega[h][conj[gi[h]][g]][k])%L
+        gamma[h][g][k]=(omega[g][k][h]+omega[h][conj[gi[h]][g]][conj[gi[h]][k]]-omega[g][h][conj[gi[h]][k]])%L
+    classes=[];remaining=set(range(G))
+    while remaining:
+        g=min(remaining);cls=sorted({conj[h][g] for h in range(G)});remaining.difference_update(cls);classes.append((g,cls))
+    modules=[]
+    for g,cls in classes:
+        centralizer=[h for h in range(G) if conj[h][g]==g];projectives=[];xg=group[g][1]
+        if len(cls)==1:
+            for ell in range(4):
+                acts=[]
+                for h,(a,x) in enumerate(group):acts.append([(0,(9*p*xg*x+36*ell*x)%L)])
+                projectives.append(('c'+str(ell),acts))
+            for parity in range(2):
+                acts=[]
+                for h,(a,x) in enumerate(group):
+                    cols=[]
+                    for w in range(2):
+                        out=w^(x%2);tphase=72*parity*((x+w)//2);aphase=48*a*(1 if out==0 else -1)
+                        cols.append((out,(9*p*xg*x+tphase+aphase)%L))
+                    acts.append(cols)
+                projectives.append(('v'+str(parity),acts))
+        else:
+            m=len(centralizer)
+            generator=next(h for h in centralizer if len({functools.reduce(lambda u,_:prod[u][h],range(k),e) for k in range(m)})==m)
+            powers=[e]
+            for _ in range(1,m):powers.append(prod[powers[-1]][generator])
+            pref=[0]
+            for k in range(m):pref.append(pref[-1]+theta[g][powers[k]][generator])
+            if pref[-1]%m:return obstruction('Chosen common root field does not contain a projective generator.',[g,m,pref[-1]])
+            for ell in range(m):
+                lam=(pref[-1]//m+L//m*ell)%L;acts=[None]*G
+                for k,h in enumerate(powers):acts[h]=[(0,(k*lam-pref[k])%L)]
+                projectives.append(('u'+str(ell),acts))
+        if sum(len(acts[e])**2 for _,acts in projectives)!=len(centralizer):return obstruction('Centralizer dimension accounting failed.',[g])
+        reps=[next(h for h in range(G) if conj[h][g]==d) for d in cls]
+        for tag,pi in projectives:
+            dim0=len(pi[e]);dims=len(cls)*dim0;acts=[];grades=[d for d in cls for _ in range(dim0)]
+            for h in range(G):
+                cols=[]
+                for ci,t in enumerate(reps):
+                    dp=conj[h][cls[ci]];cj=cls.index(dp);tp=reps[cj];u=prod[prod[gi[tp]][h]][t]
+                    phase=(theta[dp][h][t]-theta[dp][tp][u])%L
+                    for v in range(dim0):
+                        w,k=pi[u][v];cols.append((cj*dim0+w,(phase+k)%L))
+                acts.append(cols)
+            modules.append({'label':'g'+str(g)+'-'+tag,'g':g,'tag':tag,'grades':grades,'acts':acts,'dim':dims})
+    for M in modules:
+        for h,k in itertools.product(range(G),repeat=2):
+            for v in range(M['dim']):
+                w,b=M['acts'][k][v];u,a=M['acts'][h][w];u2,c=M['acts'][prod[h][k]][v]
+                if u!=u2 or (a+b-c-theta[M['grades'][u]][h][k])%L:return obstruction('Induced projective action failed its defining equation.',[M['label'],h,k,v])
+    distinguished=next(M for M in modules if M['g']==zz and M['tag']=='c'+str(j));selected=[]
+    for M in modules:
+        phases=[]
+        for v,g in enumerate(M['grades']):
+            w,a=M['acts'][zz][v];_,b=distinguished['acts'][g][0];phases.append((w==v,(a+b)%L))
+        if all(fixed and a==0 for fixed,a in phases):selected.append(M)
+    selected.sort(key=lambda M:(0 if M['g']==e and M['tag']=='c0' else 1,M['label']))
+    modules=selected;r=len(modules);labels=[M['label'] for M in modules];dimensions=[M['dim'] for M in modules]
+    report={'search':'bounded twisted-double centralizer search; not a census','input':parameters,'rank':r,'dimensions':[[d,dimensions.count(d)] for d in sorted(set(dimensions))], 'D2':sum(d*d for d in dimensions),'dimension_field':'Q','dimension_field_degree':1,'coordinate_field':'Q(zeta_144)','coordinate_field_degree':48,'ambient_double_rank':32}
+    if r>16 or r<13:return obstruction('Selected centralizer is outside the target rank interval.',[r],report)
+    fusion=[[[] for _ in range(r)] for _ in range(r)];multiplicity_witness=[]
+    for a,b,c in itertools.product(range(r),repeat=3):
+        A,B,C=(modules[t] for t in (a,b,c));terms=[]
+        for h in range(G):
+            for u,gu in enumerate(A['grades']):
+                uu,au=A['acts'][h][u]
+                if uu!=u:continue
+                for v,gv in enumerate(B['grades']):
+                    vv,bv=B['acts'][h][v]
+                    if vv!=v:continue
+                    gc=prod[gu][gv]
+                    for w,gw in enumerate(C['grades']):
+                        if gc!=gw:continue
+                        ww,cw=C['acts'][h][w]
+                        if ww==w:terms.append(((au+bv-cw+gamma[h][gu][gv])%L,1))
+        value=root_sum(terms,G)
+        if any(value[1:]) or value[0].denominator!=1 or value[0]<0:return obstruction('Fusion projector is not a nonnegative integer.',[(a,b,c,str(value))],report)
+        n=int(value[0])
+        if n>1:multiplicity_witness.append([labels[a],labels[b],labels[c],n])
+        if n:fusion[a][b].extend([c]*n)
+    if multiplicity_witness:
+        report['multiplicity_witnesses']=multiplicity_witness[:4]
+        return obstruction('Derived ring is not multiplicity-free; scalar coordinate counts do not apply.',[],report)
+    dual=[]
+    for a in range(r):
+        ds=[b for b in range(r) if 0 in fusion[a][b]]
+        if len(ds)!=1:return obstruction('Dual accounting failed.',[a,ds],report)
+        dual.append(ds[0])
+    for a,b in itertools.product(range(r),repeat=2):
+        if dimensions[a]*dimensions[b]!=sum(dimensions[c] for c in fusion[a][b]):return obstruction('Positive dimension equation failed.',[a,b],report)
+    for a,b,c in itertools.product(range(r),repeat=3):
+        left=[0]*r;right=[0]*r
+        for d in fusion[a][b]:
+            for z in fusion[d][c]:left[z]+=1
+        for d in fusion[b][c]:
+            for z in fusion[a][d]:right[z]+=1
+        if left!=right:return obstruction('Integer fusion associativity failed.',[a,b,c],report)
+    masks=[[sum(1<<c for c in fusion[a][b]) for b in range(r)] for a in range(r)]
+    @functools.lru_cache(None)
+    def closure(mask):
+        old=-1;mask|=1
+        while old!=mask:
+            old=mask;items=[a for a in range(r) if mask>>a&1]
+            for a in items:
+                mask|=1<<dual[a]
+                for b in items:mask|=masks[a][b]
+        return mask
+    rings={1};queue=[1]
+    for mask in queue:
+        for a in range(1,r):
+            if not(mask>>a&1):
+                nxt=closure(mask|(1<<a))
+                if nxt not in rings:rings.add(nxt);queue.append(nxt)
+    factors=[]
+    for s in sorted(rings):
+        ns=s.bit_count()
+        if ns in (1,r) or r%ns:continue
+        for t in sorted(rings):
+            if t<s or t.bit_count()*ns!=r or s&t!=1:continue
+            outs=[];ok=True
+            for a in range(r):
+                if not(s>>a&1):continue
+                for b in range(r):
+                    if t>>b&1:
+                        if len(fusion[a][b])!=1:ok=False;break
+                        outs+=fusion[a][b]
+                if not ok:break
+            if ok and len(set(outs))==r:factors.append([[labels[a] for a in range(r) if s>>a&1],[labels[a] for a in range(r) if t>>a&1]])
+    report['factors']=bool(factors);report['factor_witness']=factors[:1];report['based_subring_count']=len(rings)
+    invertibles=[a for a,d in enumerate(dimensions) if d==1];orders=[]
+    for a in invertibles:
+        b=a;n=1
+        while b!=0 and n<=r:b=fusion[a][b][0];n+=1
+        orders.append(n)
+    report['invertible_group']={'order':len(invertibles),'element_orders':sorted(orders),'name':'C4' if sorted(orders)==[1,2,4,4] else 'C2xC2' if sorted(orders)==[1,2,2,2] else 'computed-orders-only'}
+    generators=next(([a] for a in range(1,r) if closure(1<<a)==(1<<r)-1),None)
+    if generators is None:generators=next(([a,b] for a in range(1,r) for b in range(a+1,r) if closure((1<<a)|(1<<b))==(1<<r)-1),[])
+    report['generator_graph']={'generators':[labels[a] for a in generators], 'degree_sequence':sorted(sum(len(fusion[a][b]) for a in generators) for b in range(r)), 'convention':'sum of multiplicity-free generator fusion adjacency row degrees'}
+    target=sorted(d*d for d in dimensions);comparisons=[]
+    for rr in range(13,17):
+        for kind,n,ms in [('full',rr+1,range(1,rr+1)),('adjoint-even-level',2*rr,range(1,2*rr,2)),('adjoint-odd-level',2*rr+1,range(1,2*rr,2))]:
+            pol=sp.Poly(sp.cyclotomic_poly(n,X),X);den=sp.Poly(2-X-X**(n-1),X).rem(pol);di=sp.invert(den,pol)
+            squares=[];integer_multiset=True
+            for m in ms:
+                val=(sp.Poly(2-X**(m%n)-X**((-m)%n),X)*di).rem(pol)
+                if val.degree()>0 or not val.nth(0).is_Integer:integer_multiset=False
+                squares.append(str(val.as_expr()))
+            equal=rr==r and integer_multiset and sorted(int(sp.sympify(v)) for v in squares)==target
+            comparisons.append([kind,rr,n,bool(equal)])
+        NN=2*rr-7;bb=sorted([1,1]+[4]*((NN-1)//2)+[NN,NN]);comparisons.append(['family-b',rr,NN,rr==r and bb==target])
+    report['family_comparisons']=comparisons;fcount=0
+    for a,b,c in itertools.product(range(1,r),repeat=3):
+        left=[0]*r;right=[0]*r
+        for f in fusion[a][b]:
+            for d in fusion[f][c]:left[d]+=1
+        for h in fusion[b][c]:
+            for d in fusion[a][h]:right[d]+=1
+        fcount+=sum(x*y for x,y in zip(left,right))
+    rcount=sum(len(fusion[a][b]) for a in range(1,r) for b in range(1,r))
+    def pentagon_count(indices):
+        count=0
+        for a,b,c,d in itertools.product(indices,repeat=4):
+            for f in fusion[a][b]:
+                for g in fusion[f][c]:
+                    egd=masks[g][d]
+                    for ell in fusion[c][d]:
+                        for k in fusion[b][ell]:count+=(egd&masks[a][k]).bit_count()
+        return count
+    report['F_count']=fcount;report['R_count']=rcount;report['pentagon_nonunit_count']=pentagon_count(range(1,r));report['pentagon_all_unit_inclusive_count']=pentagon_count(range(r))
+    report['ring_signature']={'self_channels_by_dimension':sorted([dimensions[a],len(fusion[a][a]),sum(c==a for c in fusion[a][a]),sum(dimensions[c]==1 for c in fusion[a][a])] for a in range(r)), 'subring_rank_histogram':[[k,sum(s.bit_count()==k for s in rings)] for k in sorted({s.bit_count() for s in rings})]}
+    print('ENUMERATION_BEFORE_RECOUPLING '+json.dumps(report,sort_keys=True),flush=True)
+    embeddings={};norms={}
+    for a,b in itertools.product(range(r),repeat=2):
+        A,B=modules[a],modules[b]
+        for c in fusion[a][b]:
+            C=modules[c];allowed={(u,v,w) for u,gu in enumerate(A['grades']) for v,gv in enumerate(B['grades']) for w,gw in enumerate(C['grades']) if prod[gu][gv]==gw}
+            remaining=set(allowed);solutions=[]
+            while remaining:
+                seed=min(remaining);sol={seed:0};todo=[seed];consistent=True
+                for u,v,w in todo:
+                    for h in (aa,tt):
+                        up,eu=A['acts'][h][u];vp,ev=B['acts'][h][v];wp,ew=C['acts'][h][w]
+                        key=(up,vp,wp);value=(sol[(u,v,w)]+eu+ev-ew+gamma[h][A['grades'][up]][B['grades'][vp]])%L
+                        if key in sol:
+                            if sol[key]!=value:consistent=False
+                        else:sol[key]=value;todo.append(key)
+                remaining.difference_update(sol)
+                if consistent:solutions.append(sol)
+            if len(solutions)!=1:return obstruction('Intertwiner orbit dimension disagrees with the character projector.',[a,b,c,len(solutions)],report)
+            sol=solutions[0];cols=[{} for _ in range(C['dim'])]
+            for (u,v,w),value in sol.items():cols[w][(u,v)]=value
+            sizes=[len(v) for v in cols]
+            if not sizes[0] or len(set(sizes))!=1:return obstruction('Schur norm is not the expected scalar.',[a,b,c,sizes],report)
+            embeddings[a,b,c]=cols;norms[a,b,c]=sizes[0]
+    def braided(a,b,c):
+        A,B=modules[a],modules[b];source=embeddings[a,b,c];target_emb=embeddings[b,a,c];terms=[]
+        for (u,v),phase in source[0].items():
+            vv,act=B['acts'][A['grades'][u]][v];other=target_emb[0].get((vv,u))
+            if other is not None:terms.append(((phase+act-other)%L,1))
+        return root_sum(terms,norms[b,a,c])
+    Rvals={(a,b,c):braided(a,b,c) for a in range(r) for b in range(r) for c in fusion[a][b]}
+    transparent=[];S=[]
+    for a in range(r):
+        row=[];trans=True
+        for b in range(r):
+            val=ZERO
+            for c in fusion[a][b]:
+                mon=mul(Rvals[a,b,c],Rvals[b,a,c]);trans=trans and mon==ONE;val=add(val,tuple(dimensions[c]*v for v in mon))
+            row.append(val)
+        S.append(row)
+        if trans:transparent.append(a)
+    report['transparent_objects']=[labels[a] for a in transparent];report['S_rank']=rank(S);report['pre_F_seconds']=round(time.monotonic()-started,3)
+    if transparent!=[0] or report['S_rank']!=r:return obstruction('This centralizer branch has degenerate derived braiding; no presentation is emitted.', ['channelwise transparency='+str(report['transparent_objects']),'exact monodromy-weighted S rank='+str(report['S_rank'])],report)
+    if factors:return obstruction('The derived fusion ring admits a based tensor factorization; no presentation is emitted.',[],report)
+    if max(dimensions)<=1 or any(x[-1] for x in comparisons):return obstruction('The derived dimension multiset violates the nonpointedness or family exclusion filter.',[],report)
+    Fvals={}
+    for a,b,c in itertools.product(range(1,r),repeat=3):
+        A,B,C=(modules[t] for t in (a,b,c));left={};right={}
+        for f in fusion[a][b]:
+            for d in fusion[f][c]:
+                vec={}
+                for (v,w),phase in embeddings[f,c,d][0].items():
+                    for (u,vv),phase2 in embeddings[a,b,f][v].items():
+                        vec.setdefault((u,vv,w),[]).append((phase+phase2-omega[A['grades'][u]][B['grades'][vv]][C['grades'][w]])%L)
+                left[d,f]=vec
+        for h in fusion[b][c]:
+            for d in fusion[a][h]:
+                vec={}
+                for (u,v),phase in embeddings[a,h,d][0].items():
+                    for (vv,w),phase2 in embeddings[b,c,h][v].items():vec.setdefault((u,vv,w),[]).append((phase+phase2)%L)
+                right[d,h]=vec
+        for (d,f),v in left.items():
+            for (dd,h),w in right.items():
+                if d!=dd:continue
+                terms=[((pv-pw)%L,1) for key,phases in v.items() if key in w for pv in phases for pw in w[key]]
+                Fvals[a,b,c,d,f,h]=root_sum(terms,norms[a,h,d]*norms[b,c,h])
+    if len(Fvals)!=fcount:return obstruction('Recoupling coordinate count mismatch.',[len(Fvals),fcount],report)
+    def fv(a,b,c,d,f,h):
+        if not a or not b or not c:return ONE if (not a and f==b and h==d) or (not b and f==a and h==c) or (not c and f==d and h==b) else ZERO
+        return Fvals.get((a,b,c,d,f,h),ZERO)
+    for a in range(1,r):
+        b=a;c=generators[0] if generators else 1
+        for d in range(r):
+            for ee in fusion[c][a]:
+                if d not in fusion[ee][b]:continue
+                for gg in fusion[c][b]:
+                    if d not in fusion[a][gg]:continue
+                    lhs=mul(mul(Rvals[c,a,ee],fv(a,c,b,d,ee,gg)),Rvals[c,b,gg]);rhs=ZERO
+                    for ff in fusion[a][b]:
+                        if d in fusion[c][ff]:rhs=add(rhs,mul(mul(fv(c,a,b,d,ee,ff),fv(a,b,c,d,ff,gg)),Rvals[c,ff,d]))
+                    if lhs!=rhs:return obstruction('Local derived recoupling/braiding convention diagnostic failed.',[a,b,c,d,ee,gg,'residue='+str(sub(lhs,rhs))],report)
+    root_values={tuple(Fraction(v) for v in roots[k]):k for k in range(L)};literals={}
+    automorphisms=[k for k in range(L) if math.gcd(k,L)==1]
+    @functools.lru_cache(8192)
+    def gal(value,k):
+        out=[Fraction(0)]*degree
+        for a,v in enumerate(value):
+            if v:
+                for b,t in enumerate(roots[(a*k)%L]):
+                    if t:out[b]+=v*t
+        return tuple(out)
+    import mpmath as mp
+    @functools.lru_cache(8192)
+    def real_interval(value,precision):
+        mp.iv.dps=precision
+        z=mp.iv.exp(2*mp.iv.pi*mp.iv.j/L);out=mp.iv.mpc(0)
+        for power,v in enumerate(value):
+            if v:out+=(mp.iv.mpf(v.numerator)/v.denominator)*(z**power)
+        def endpoint(t):
+            sign,man,ex,bits=t
+            return Fraction((-1 if sign else 1)*man)*(Fraction(2)**ex)
+        return endpoint(out.real._mpi_[0]),endpoint(out.real._mpi_[1])
+    def real_compare(a,b):
+        if a==b:return 0
+        value=sub(a,b)
+        for precision in (35,70,140,280,560):
+            lo,hi=real_interval(value,precision)
+            if lo>0:return 1
+            if hi<0:return -1
+        raise ValueError('distinct algebraic real parts not separated')
+    def complex_compare(a,b):
+        ac=gal(a,L-1);bc=gal(b,L-1);ar=add(a,ac);br=add(b,bc)
+        result=real_compare(ar,br)
+        if result:return result
+        minus_i=tuple(Fraction(v) for v in roots[108])
+        return real_compare(mul(minus_i,sub(a,ac)),mul(minus_i,sub(b,bc)))
+    def literal(value):
+        if value in literals:return literals[value]
+        if not any(value[1:]):out=rational(value[0].numerator,value[0].denominator)
+        elif value in root_values:out=root_of_unity(L,root_values[value])
+        else:
+            orbit=sorted({gal(value,k) for k in automorphisms},key=functools.cmp_to_key(complex_compare))
+            coeff=[ONE]
+            for v in orbit:
+                nxt=[ZERO]*(len(coeff)+1)
+                for k,c in enumerate(coeff):nxt[k]=sub(nxt[k],mul(c,v));nxt[k+1]=add(nxt[k+1],c)
+                coeff=nxt
+            if any(any(c[1:]) for c in coeff):raise ValueError('Galois minimal polynomial did not descend to Q')
+            den=math.lcm(*(c[0].denominator for c in coeff));integers=[int(c[0]*den) for c in coeff];gg=math.gcd(*integers);integers=[v//gg for v in integers]
+            if integers[-1]<0:integers=[-v for v in integers]
+            if len(integers)-1>64 or any(abs(v).bit_length()>256 for v in integers):raise ValueError('literal bound exceeded')
+            for idx,v in enumerate(orbit):literals[v]={'coeffs':integers,'root_order':'real_imag_lex_exact@v1','root_index':idx+1}
+            return literals[value]
+        literals[value]=out;return out
+    F={'|'.join(labels[x] for x in key):literal(value) for key,value in Fvals.items()}
+    R={'|'.join(labels[x] for x in key):literal(value) for key,value in Rvals.items() if key[0] and key[1]}
+    report['distinct_literals']=len(literals);report['total_seconds']=round(time.monotonic()-started,3)
+    print('EMISSION_DIAGNOSTICS '+json.dumps(report,sort_keys=True),flush=True)
+    rows=[[labels[a],labels[b],labels[c],1] for a in range(r) for b in range(r) for c in fusion[a][b]]
+    ring='C3rtC4-centralizer;q='+str(q)+';p='+str(p)+';j='+str(j)+';r=16;dims=1^4,2^8,3^4;D2=72;inv='+report['invertible_group']['name']+';prime='+str(not bool(factors))+';dimQ=1;A1=false;b=false'
+    cat='derived-DPR;F='+str(fcount)+';R='+str(rcount)+';Pnonunit='+str(report['pentagon_nonunit_count'])+';Pall='+str(report['pentagon_all_unit_inclusive_count'])+';transparent=unit;Srank=16;field=Qz144:48;unverified'
+    return presentation(labels,labels[0],rows,F,R,ring=ring,cat=cat)

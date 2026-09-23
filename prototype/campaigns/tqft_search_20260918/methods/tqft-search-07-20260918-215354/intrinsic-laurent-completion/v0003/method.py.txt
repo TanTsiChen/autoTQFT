@@ -1,0 +1,389 @@
+from __future__ import annotations
+import itertools as it
+import math
+from collections import defaultdict
+from fractions import Fraction
+import sympy as s
+from autotqft_method_kit import presentation,rational,root_of_unity,fkey,rkey
+
+def mul(*ms):
+    if any(m is None for m in ms):return None
+    d=defaultdict(int)
+    for m in ms:
+        for x,p in m:d[x]+=p
+    return tuple(sorted((x,p) for x,p in d.items() if p))
+def poly(terms):
+    d=defaultdict(int)
+    for c,m in terms:
+        if m is not None:d[m]+=c
+    a=sorted((m,c) for m,c in d.items() if c)
+    if not a:return ()
+    g=math.gcd(*(abs(c) for m,c in a))
+    if a[0][1]<0:g=-g
+    return tuple((m,c//g) for m,c in a)
+def check(N,dims):
+    r=len(dims);dual=[]
+    for a in range(r):
+        ds=[b for b in range(r) if 0 in N[a,b]]
+        if len(ds)!=1:return None
+        dual.append(ds[0])
+        for b in range(r):
+            if sorted(N[a,b])!=sorted(N[b,a]):return None
+            if s.expand(sum(dims[c] for c in N[a,b])-dims[a]*dims[b])!=0:return None
+    for a,b,c in it.product(range(r),repeat=3):
+        x=defaultdict(int);y=defaultdict(int)
+        for t in N[a,b]:
+            for u in N[t,c]:x[u]+=1
+        for t in N[b,c]:
+            for u in N[a,t]:y[u]+=1
+        if dict(x)!=dict(y):return None
+        if (c in N[a,b])!=(b in N[dual[a],c]):return None
+    return dual
+def factor_ring(N,dual):
+    r=len(dual);subs=[]
+    for mask in range(1<<(r-1)):
+        A={0}|{i+1 for i in range(r-1) if mask>>i&1}
+        if len(A) in (1,r):continue
+        if all(dual[a] in A for a in A) and all(set(N[a,b])<=A for a in A for b in A):subs.append(A)
+    for A in subs:
+        for B in subs:
+            if len(A)*len(B)!=r:continue
+            prods=[N[a,b] for a in A for b in B]
+            if all(len(z)==1 for z in prods) and len({z[0] for z in prods})==r:return True
+    return False
+def ring(target):
+    deriv=[]
+    if target=='A':
+        n=6;L=['g'+str(i) for i in range(n)]+['X','Y'];N={}
+        for a,b in it.product(range(8),repeat=2):
+            if a<n and b<n:out=[(a+b)%n]
+            elif a<n:out=[n+(b-n+a)%2]
+            elif b<n:out=[n+(a-n+b)%2]
+            else:out=list(range((a+b-2*n+1)%2,n,2))
+            N[a,b]=tuple(out)
+        dims=[s.Integer(1)]*6+[s.sqrt(3)]*2
+        deriv=['A: G=Z6; action on {X,Y} is transitive with H=<g2>; XY=H; XX=YY=g1 H.','A: precisely g0,g3 are self-dual.']
+    elif target.startswith('B'):
+        t=1;u=int(target[-1])-1;L=['1','h','k','hk','x','kx','y','hy','z'];N={}
+        def act(g,a):
+            if a<4:return g^a
+            if a<6:return 4+((a-4)^((g>>1)&1))
+            if a<8:return 6+((a-6)^(g&1))
+            return 8
+        for a,b in it.product(range(9),repeat=2):
+            if a<4:out=[act(a,b)]
+            elif b<4:out=[act(b,a)]
+            elif a==b==8:out=list(range(4))
+            elif a==8 or b==8:
+                v=b if a==8 else a;out=[6,7] if v<6 else [4,5]
+            elif (a<6)==(b<6):
+                if a<6:shift=2*(t^((a-4)^(b-4)));out=[shift,shift^1]
+                else:shift=u^((a-6)^(b-6));out=[shift,shift^2]
+            else:out=[8]
+            N[a,b]=tuple(sorted(out))
+        dims=[s.Integer(1)]*4+[s.sqrt(2)]*4+[s.Integer(2)]
+        deriv=['B: two length-two sqrt(2) orbits; distinct stabilizers H=<h>, K=<k>.','B: x*x=k^t(1+h), y*y=h^u(1+k), x*y=z, z*z=1+h+k+hk; (t,u)='+str((t,u))+'.','B: z*x=y+hy; z*y=x+kx. Equal stabilizers contradict multiplicity-free associativity.','B: (0,0) has complementary rank-three factors; exchanging orbits identifies (1,0) with (0,1).']
+    elif target.startswith('D'):
+        dims=[s.Integer(1)]*4+[1+s.sqrt(2)]*4;reps={};raw=0
+        def make(t,p,q):
+            N={}
+            for a,b in it.product(range(8),repeat=2):
+                if a<4 and b<4:out=[(a+b)%4]
+                elif a<4:out=[4+(a+b-4)%4]
+                elif b<4:out=[4+(a-4+b)%4]
+                else:
+                    j=a+b-8;out=[(j+t)%4,4+(j+p)%4,4+(j+q)%4]
+                N[a,b]=tuple(sorted(out))
+            return N
+        for t in range(4):
+            for p,q in it.combinations(range(4),2):
+                N0=make(t,p,q);dd=check(N0,dims)
+                if dd is None:continue
+                raw+=1;orbit=[]
+                for k in range(4):
+                    for v in [1,3]:
+                        shifted=((v*(t+2*k))%4,tuple(sorted(((v*(p+k))%4,(v*(q+k))%4))))
+                        orbit.append(shifted)
+                key=min(orbit);reps[key]=make(key[0],*key[1])
+        keys=sorted(reps);assert len(keys)==3
+        chosen=keys[int(target[-1])];N=reps[chosen];L=['g'+str(i) for i in range(4)]+['x'+str(i) for i in range(4)]
+        deriv=['D: d*d=1+2*d forces trivial stabilizer and a free transitive G=Z4 orbit.','D: x*x=g^t+g^p*x+g^q*x; checked squares='+str(raw)+'; relabelling orbits='+str(keys)+'.','D: selected square parameters='+str(chosen)+'.']
+    else:
+        n=4 if target=='C' else 2;L=['g'+str(i) for i in range(n)]+['m'];N={}
+        for a,b in it.product(range(n+1),repeat=2):N[a,b]=((a+b)%n,) if a<n and b<n else ((n,) if (a<n or b<n) else tuple(range(n)))
+        dims=[s.Integer(1)]*n+[s.sqrt(n)];deriv=['Derived subsystem: g^n=1, g*m=m, m*m=sum(g^j), n='+str(n)+'.']
+        if target=='C':
+            assert [h for h in [1,2,4] if (4-h)%2==0]==[2,4]
+            assert all(f>=1 for f in range(6) for p in range(3) if f+2*p==5)
+            deriv+=['C: dim(x*x*)=4 forces stabilizer order 2 or 4; five objects therefore force a fixed m.','C: distinct fixed m,n imply coefficient 4 of n in (m*m*)*n but at most 2 in m*(m* * n). Thus m is unique and self-dual.']
+    dual=check(N,dims);assert dual is not None
+    if target=='A':assert sum(a==dual[a] for a in range(len(L)))==2
+    factors=factor_ring(N,dual)
+    if target.startswith(('B','D')):assert not factors
+    deriv+=['FP='+str(dims)+'; D2='+str(s.expand(sum(d*d for d in dims)))+'; tensor_factor='+str(factors)+'.']
+    return L,N,dims,dual,deriv
+class Engine:
+    def __init__(self,L,N):
+        self.L=L;self.N=N;self.r=len(L);self.fc={};self.rc={};self.blocks=defaultdict(dict);self.names=[]
+        for a,b,c in it.product(range(1,self.r),repeat=3):
+            for e in N[a,b]:
+                for d in N[e,c]:
+                    for f in N[b,c]:
+                        if d in N[a,f]:
+                            k=(a,b,c,d,e,f);v=len(self.names);self.fc[k]=v;self.names.append(('F',k));self.blocks[a,b,c,d][e,f]=v
+        self.nf=len(self.names)
+        for a,b in it.product(range(1,self.r),repeat=2):
+            for c in N[a,b]:
+                k=(a,b,c);self.rc[k]=len(self.names);self.names.append(('R',k))
+        self.nv=len(self.names)
+    def F(self,a,b,c,d,e,f):
+        N=self.N
+        if e not in N[a,b] or d not in N[e,c] or f not in N[b,c] or d not in N[a,f]:return None
+        return () if 0 in (a,b,c) else ((self.fc[a,b,c,d,e,f],1),)
+    def R(self,a,b,c,inv=False):
+        if c not in self.N[a,b]:return None
+        return () if 0 in (a,b) else ((self.rc[a,b,c],-1 if inv else 1),)
+    def pentagons(self):
+        eq=set();count=0;N=self.N;F=self.F
+        for a,b,c,d in it.product(range(1,self.r),repeat=4):
+            for f in N[a,b]:
+                for g in N[f,c]:
+                    for e in N[g,d]:
+                        for l in N[c,d]:
+                            for k in N[b,l]:
+                                if e not in N[a,k]:continue
+                                ts=[(1,mul(F(f,c,d,e,g,l),F(a,b,l,e,f,k)))]
+                                for h in N[b,c]:
+                                    if g in N[a,h] and k in N[h,d]:ts.append((-1,mul(F(a,b,c,g,f,h),F(a,h,d,e,g,k),F(b,c,d,k,h,l))))
+                                p=poly(ts);count+=1
+                                if p:eq.add(p)
+        return eq,count
+    def hexagons(self):
+        eq=set();count=0;N=self.N;F=self.F;R=self.R
+        for a,b,c in it.product(range(self.r),repeat=3):
+            for e in N[c,a]:
+                for d in N[e,b]:
+                    for g in N[c,b]:
+                        if d not in N[a,g]:continue
+                        for inv in [False,True]:
+                            r1=R(a,c,e,True) if inv else R(c,a,e);r2=R(b,c,g,True) if inv else R(c,b,g)
+                            ts=[(1,mul(r1,F(a,c,b,d,e,g),r2))]
+                            for f in N[a,b]:ts.append((-1,mul(F(c,a,b,d,e,f),F(a,b,c,d,f,g),R(f,c,d,True) if inv else R(c,f,d))))
+                            p=poly(ts);count+=1
+                            if p:eq.add(p)
+        return eq,count
+    def nonzero(self,eq):
+        known=set()
+        for b in self.blocks.values():
+            if len(b)==1:known.update(b.values())
+        bins=[(set(x for x,p in q[0][0]),set(x for x,p in q[1][0])) for q in eq if len(q)==2];rounds=0
+        while True:
+            old=len(known);parent=list(range(self.nf))
+            def find(x):
+                while parent[x]!=x:parent[x]=parent[parent[x]];x=parent[x]
+                return x
+            def union(x,y):
+                x=find(x);y=find(y)
+                if x!=y:parent[y]=x
+            for u,v in bins:
+                a=u-known;b=v-known
+                if not a:known.update(b)
+                if not b:known.update(a)
+                if len(a)==len(b)==1:union(next(iter(a)),next(iter(b)))
+            comps=defaultdict(set)
+            for x in range(self.nf):comps[find(x)].add(x)
+            roots={find(x) for x in known}
+            for block in self.blocks.values():
+                es=sorted({e for e,f in block});fs=sorted({f for e,f in block});assert len(es)==len(fs);terms=[]
+                for perm in it.permutations(fs):
+                    if all((e,f) in block for e,f in zip(es,perm)):terms.append({find(block[e,f]) for e,f in zip(es,perm)}-roots)
+                assert terms;roots.update(set.intersection(*terms))
+            for k in roots:known.update(comps[k])
+            rounds+=1
+            if len(known)==old:break
+        return known,rounds
+    def weights(self):
+        vertices={k:i for i,k in enumerate(self.rc)};W=[]
+        for k,x in self.fc.items():
+            a,b,c,d,e,f=k;row=defaultdict(int)
+            for u,v,w,sgn in [(a,b,e,1),(e,c,d,1),(b,c,f,-1),(a,f,d,-1)]:
+                if u and v:row[vertices[u,v,w]]+=sgn
+            W.append({i:v for i,v in row.items() if v})
+        return W,len(vertices)
+    def gauge(self,known):
+        W,_=self.weights();basis={};fixed=[]
+        for x in sorted(range(self.nf),key=lambda x:(len(self.blocks[self.names[x][1][:4]])!=1,x)):
+            if x not in known:continue
+            row={i:Fraction(v) for i,v in W[x].items()}
+            for p in sorted(basis):
+                if p in row:
+                    t=row[p]
+                    for j,v in basis[p].items():
+                        row[j]=row.get(j,Fraction(0))-t*v
+                        if not row[j]:row.pop(j,None)
+            if row:
+                p=min(row);t=row[p];basis[p]={j:v/t for j,v in row.items()};fixed.append(x)
+        return [poly([(1,((x,1),)),(-1,())]) for x in fixed],fixed
+class Laurent:
+    def __init__(self,n):self.n=n;self.piv={}
+    def reduce(self,row):
+        row=dict(row)
+        while True:
+            p=next((x for x in row if x in self.piv),None)
+            if p is None:return {x:c for x,c in row.items() if c}
+            c=row.pop(p)
+            for x,v in self.piv[p].items():
+                row[x]=row.get(x,0)+c*v
+                if not row[x]:row.pop(x,None)
+    def add(self,row):
+        row=self.reduce(row);units=[x for x,c in row.items() if abs(c)==1]
+        if not units:return False
+        p=max(units);c=row.pop(p);self.piv[p]={x:-v//c for x,v in row.items()};return True
+    def transform(self,q):
+        z=poly([(c,tuple(sorted(self.reduce(dict(m)).items()))) for m,c in q])
+        if not z:return ()
+        vs=set(x for m,c in z for x,p in m);shift={x:min(dict(m).get(x,0) for m,c in z) for x in vs}
+        return poly([(c,tuple(sorted((x,dict(m).get(x,0)-shift[x]) for x in vs if dict(m).get(x,0)!=shift[x]))) for m,c in z])
+    def eliminate(self,eq):
+        eq=set(eq)
+        while True:
+            start=len(self.piv)
+            for q in sorted(eq,key=lambda q:(len(q),sum(len(m) for m,c in q),q)):
+                z=self.transform(q)
+                if len(z)==2 and z[0][1]==-z[1][1]:
+                    row=dict(z[0][0])
+                    for x,p in z[1][0]:row[x]=row.get(x,0)-p
+                    self.add(row)
+            eq={self.transform(q) for q in eq};eq.discard(())
+            if len(self.piv)==start:break
+        free=[x for x in range(self.n) if x not in self.piv];sy=s.symbols('z0:'+str(len(free)));sm=dict(zip(free,sy))
+        ex=[s.Add(*(c*s.prod(sm[x]**p for x,p in m) for m,c in q)) for q in sorted(eq)]
+        return ex,sy,free
+    def values(self,free,point):
+        d=dict(zip(free,point));return [s.simplify(s.prod(d[t]**p for t,p in self.reduce({x:1}).items())) for x in range(self.n)]
+def groebner_solve(ex,sy,want):
+    if not sy:
+        bad=any(x!=0 for x in ex);return ([s.Integer(1)] if bad else []),([] if bad else [()]),True
+    if not ex:return [],None,False
+    G=s.groebner(ex,*sy,order='grevlex')
+    if list(G)==[1]:return [s.Integer(1)],[],True
+    if not want:return list(G),None,G.is_zero_dimensional
+    if not G.is_zero_dimensional:
+        t=s.Symbol('saturator');H=s.groebner(list(G)+[t*s.prod(sy)-1],t,*sy,order='lex');G=s.groebner([v for v in H if not v.has(t)],*sy,order='grevlex')
+    if list(G)==[1]:return [s.Integer(1)],[],True
+    if not G.is_zero_dimensional:return list(G),None,False
+    lex=G.fglm('lex');points=s.solve_poly_system(list(lex),*sy)
+    if points is None:points=[]
+    return list(lex),[p for p in points if all(s.simplify(x)!=0 for x in p)],True
+
+def subrow(a,b,q):
+    a=dict(a)
+    for j,v in b.items():
+        a[j]=a.get(j,0)-q*v
+        if not a[j]:a.pop(j,None)
+    return a
+def integer_rows(rows,ncols,tracking=False):
+    A=[dict(v) for v in rows];U=[{i:1} for i in range(len(A))] if tracking else None;rank=0
+    for c in range(ncols):
+        while True:
+            inds=[i for i in range(rank,len(A)) if A[i].get(c,0)]
+            if not inds:break
+            p=min(inds,key=lambda i:abs(A[i][c]));A[rank],A[p]=A[p],A[rank]
+            if U is not None:U[rank],U[p]=U[p],U[rank]
+            for i in range(rank+1,len(A)):
+                if A[i].get(c,0):
+                    q=A[i][c]//A[rank][c];A[i]=subrow(A[i],A[rank],q)
+                    if U is not None:U[i]=subrow(U[i],U[rank],q)
+            if all(not A[i].get(c,0) for i in range(rank+1,len(A))):rank+=1;break
+    return A[:rank],([] if U is None else U[rank:])
+def gauge_classes(E,Q,free,points):
+    W,n=E.weights();_,ker=integer_rows(W,n,True);rows=[Q.reduce(k) for k in ker];basis,_=integer_rows(rows,E.nf)
+    expr=[s.prod(s.Symbol('z'+str(free.index(x)))**p for x,p in row.items()) for row in basis];reps=[];invariants=[]
+    for pt in points:
+        d=dict(zip(free,pt));v=tuple(s.simplify(s.prod(d[x]**p for x,p in row.items())) for row in basis);hit=False
+        for old in invariants:
+            if all(abs(complex((a-b).evalf(20)))<1e-9 for a,b in zip(v,old)) and all(s.simplify(a-b)==0 for a,b in zip(v,old)):hit=True;break
+        if not hit:invariants.append(v);reps.append(pt)
+    return reps,expr,invariants
+
+def exact(v):
+    v=s.simplify(s.expand_complex(v))
+    if v.is_Rational:return rational(int(v.p),int(v.q))
+    if s.simplify(v*s.conjugate(v)-1)==0:
+        a=complex(v.evalf(30))
+        for n in range(2,129):
+            k=int(round(math.atan2(a.imag,a.real)*n/(2*math.pi)))%n;w=s.exp(2*s.pi*s.I*s.Rational(k,n)).expand(complex=True)
+            if s.simplify(v-w)==0:return root_of_unity(n,k)
+    x=s.Symbol('literal');P=s.Poly(s.minpoly(v,x),x,domain=s.QQ).clear_denoms()[1].primitive()[1]
+    if P.LC()<0:P=-P
+    roots=s.polys.polytools.all_roots(P,radicals=False)
+    from functools import cmp_to_key
+    def cmp(a,b):
+        for part in [s.re,s.im]:
+            d=s.simplify(part(a)-part(b))
+            if d==0:continue
+            if d.is_positive:return 1
+            if d.is_negative:return -1
+            raise RuntimeError('Exact literal root ordering unresolved')
+        return 0
+    ordered=sorted(roots,key=cmp_to_key(cmp));matches=[i for i,z in enumerate(ordered) if s.simplify(v-z)==0 or (v-z).equals(0)];assert len(matches)==1
+    return {'coeffs':[int(c) for c in reversed(P.all_coeffs())],'root_order':'real_imag_lex_exact@v1','root_index':matches[0]+1}
+def nonsingular(E,vals):
+    for block in E.blocks.values():
+        es=sorted({e for e,f in block});fs=sorted({f for e,f in block});M=s.Matrix([[vals[block[e,f]] for f in fs] for e in es])
+        if s.simplify(M.det())==0:return False
+    return True
+def construct(parameters):
+    target=parameters['target'];L,N,dims,dual,detail=ring(target);E=Engine(L,N);P,np=E.pentagons();known,rounds=E.nonzero(P);gauge,fixed=E.gauge(known);cover=len(known)==E.nf
+    detail+=['F='+str(E.nf)+', R='+str(E.nv-E.nf)+'; pentagons='+str(np)+'; distinct='+str(len(P))+'.','Nonvanishing='+str(len(known))+'/'+str(E.nf)+' in '+str(rounds)+' rounds; independent gauge weights='+str(len(fixed))+'.']
+    if parameters['enumerate_associators']:
+        Q=Laurent(E.nf);ex,sy,free=Q.eliminate(P|set(gauge));G,fp,finite=groebner_solve(ex,sy,True)
+        detail+=['F-only quotient: variables='+str(len(sy))+'; equations='+str(len(ex))+'; finite='+str(finite)+'; nonzero points='+str(None if fp is None else len(fp))+'.']
+        for z in G:
+            if len(str(z))<270:detail.append('F elimination: '+str(z))
+        if fp is not None:
+            fp=[p for p in fp if nonsingular(E,Q.values(free,p))];reps,chars,iv=gauge_classes(E,Q,free,fp)
+            detail+=['Nonsingular F slice points='+str(len(fp))+'; gauge classes with labels fixed='+str(len(reps))+'.','Separating integer-kernel characters='+str(chars)+'.']
+            for i,v in enumerate(iv):
+                if len(str(v))<250:detail.append('F gauge class '+str(i)+': characters='+str(v))
+    H,nh=E.hexagons();Q=Laurent(E.nv);ex,sy,free=Q.eliminate(P|H|set(gauge));detail+=['Both hexagons='+str(nh)+'; distinct='+str(len(H))+'; combined variables='+str(len(sy))+'; polynomials='+str(len(ex))+'.']
+    for z,x in zip(sy,free):detail.append('Combined '+str(z)+' = '+E.names[x][0]+'('+','.join(L[t] for t in E.names[x][1])+').')
+    G,points,finite=groebner_solve(ex,sy,True)
+    if G==[1] or points==[]:
+        detail+=['Combined Groebner basis='+str(G)[:250]+'.'];core=[]
+        if G==[1]:
+            ordered=sorted(ex,key=lambda z:(s.total_degree(z),len(str(z)),str(z)))
+            for p in ordered:
+                core.append(p)
+                if len(core)>=2 and list(s.groebner(core,*sy,order='grevlex'))==[1]:break
+            for p in list(core):
+                test=list(core);test.remove(p)
+                if test and list(s.groebner(test,*sy,order='grevlex'))==[1]:core=test
+        detail+=['Contradictory reduced ideal core ('+str(len(core))+' equations):']+['Core: '+str(x)+' = 0' for x in core if len(str(x))<275]
+        scope=('All nonsingular unit-normalized associators are covered by the generated nonvanishing deductions and independent gauge slice.' if cover else 'ONLY the nonzero-entry chart: nonvanishing propagation is incomplete, and other zero-support strata remain open.')
+        scope+=' Gauge counts fix simple labels; ring automorphisms are not quotiented. Proposer derivation only, not an exact-verifier verdict or a proof that no completion exists.'
+        if target=='C':scope+=' Only the forced rank-five subsystem is solved; full rank-nine associator classes are not enumerated.'
+        return {'schema':'method-derived-obstruction@v1','statement':'The generated pentagon and both hexagon systems on '+target+' have no solution in the stated scope.','equations':[str(x)[:300] for x in detail[:64]],'scope':scope}
+    if points is None:raise RuntimeError('Unresolved positive-dimensional quotient, not an obstruction: '+str(detail))
+    points=sorted(points,key=lambda p:tuple((round(complex(x.evalf(20)).real,10),round(complex(x.evalf(20)).imag,10)) for x in p))
+    if target=='control':
+        desired=s.exp(s.pi*s.I*s.Rational(2*parameters['branch']+1,8)).expand(complex=True)
+        points=[p for p in points if s.simplify(Q.values(free,p)[E.rc[len(L)-1,len(L)-1,0]]-desired)==0]
+    else:points=points[parameters['branch']:]+points[:parameters['branch']]
+    for point in points:
+        vals=Q.values(free,point)
+        if any(s.simplify(v)==0 for v in vals) or not nonsingular(E,vals):continue
+        def value(m):return s.Integer(0) if m is None else s.prod(vals[x]**p for x,p in m)
+        if any(s.simplify(sum(c*value(m) for m,c in eq))!=0 for eq in P|H):continue
+        trans=[];S=s.zeros(len(L));mono={}
+        for a,b in it.product(range(len(L)),repeat=2):
+            for c in N[a,b]:mono[a,b,c]=s.simplify(value(E.R(a,b,c))*value(E.R(b,a,c)))
+            S[a,b]=s.simplify(sum(dims[c]*mono[a,b,c] for c in N[a,b]))
+        for a in range(len(L)):
+            if all(s.simplify(mono[a,b,c]-1)==0 for b in range(len(L)) for c in N[a,b]):trans.append(L[a])
+        det=s.simplify(S.det());factors=factor_ring(N,dual);d2=s.expand(sum(d*d for d in dims))
+        diagnostics='FP='+str(dims)+';D2='+str(d2)+';centre='+str(trans)+';detS='+str(det)+';factor='+str(factors)
+        F={fkey(*(L[t] for t in k)):exact(vals[x]) for k,x in E.fc.items()};R={rkey(*(L[t] for t in k)):exact(vals[x]) for k,x in E.rc.items()}
+        fusion=[[L[a],L[b],L[c],1] for a,b in N for c in N[a,b]]
+        return presentation(L,L[0],fusion,F,R,ring='intrinsically derived '+target,cat=diagnostics[:200])
+    return {'schema':'method-derived-obstruction@v1','statement':'No enumerated root survived the explicitly selected branch and nonsingularity filters.','equations':[str(x)[:300] for x in detail[:64]],'scope':'Only the selected branch and nonzero-entry chart are obstructed; other branches are not excluded. Nonvanishing exhaustive='+str(cover)+'. Proposer derivation only.'}

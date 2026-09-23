@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 5,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "nonabelian-layer-sewing",
+ "path": "method-experiments/nonabelian-layer-sewing/v0001",
+ "predecessor": null,
+ "program_sha256": "4c096037c33f4c48a2245a721e9ca868d06f377b38136c6971f7294c37d7f8c2",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "d13001a83712452f82f6f4fb0b33f75081295fcc4d9642570d8b5ea4bca6e8da",
+ "statement_sha256": "623e0be7b40b20faf07f5395af50d44cf92e52a3e0353161837a4aeb4d4fa49b",
+ "version": 1,
+ "version_id": "method-version-sha256-2a9c66893a80b953cc6b408f20ea89a87db29063cbc11953ec2441e616b90966"
+}

@@ -1,0 +1,69 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": null,
+ "created_ordinal": 1,
+ "latest_version": 1,
+ "name": "tl-rational-recoupling",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [
+  1
+ ],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "Level k is one of 2, 4, 6, 8, with q = exp(pi*i/(k+2)); labels are integers 0 through k and the tensor unit is 0.",
+   "The truncated admissibility conditions give multiplicity-free fusion. Every factorial appearing in a denominator has argument at most k+1, so its quantum value is nonzero.",
+   "The chosen trivalent gauge is obtained from the symmetric quantum 6j gauge by u_ab^c = Delta(a,b,c)*sqrt([c+1]); this has unit-leg value 1 and symmetric a,b dependence.",
+   "Non-degeneracy design: the type A1 sine S-matrix at this primitive root is invertible. Equivalently the simple-current monodromy and sine orthogonality leave only the tensor unit transparent; this argument is separate from the worker's pentagon/hexagon checks."
+  ],
+  "input_domain": {
+   "description": "Small calibration levels 2 and 4, and target levels 6 and 8 (ranks 7 and 9). No Galois or relabelling parameters are offered.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "level": {
+      "enum": [
+       2,
+       4,
+       6,
+       8
+      ],
+      "type": "integer"
+     }
+    },
+    "required": [
+     "level"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Establish a reliable derived base with complete exact N/F/R data, then reuse the derivation inside a separate condensation construction rather than copying tables.",
+  "max_rank": 9,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Semisimplified type A1 quantum-group/Temperley-Lieb braided categories at selected even levels, in a square-root-free Racah gauge.",
+  "theorem_dependencies": [
+   "Semisimplification of tilting U_q(sl2) modules / Temperley-Lieb-Jones at level k gives the truncated type A1 fusion rules.",
+   "The quantum Racah summation formula expresses 6j symbols using quantum factorials, with the pentagon following from recoupling.",
+   "The ribbon quantum-group braiding on channel c is (-1)^((a+b-c)/2)*exp(pi*i*(c(c+2)-a(a+2)-b(b+2))/(4(k+2))).",
+   "A normalized trivalent gauge transformation preserves pentagon and hexagon; the declared symmetric gauge removes all square roots from F and leaves R unchanged.",
+   "Sine-transform orthogonality proves non-degeneracy of the standard primitive-root type A1 braiding.",
+   "Minimal polynomials computed by exact linear dependence in a totally real number field, and rational isolating intervals for its conjugates, give canonical real algebraic literals."
+  ]
+ },
+ "version_count": 1
+}

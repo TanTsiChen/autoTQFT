@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 2,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "next-slab-connected-census",
+ "path": "method-experiments/next-slab-connected-census/v0001",
+ "predecessor": null,
+ "program_sha256": "2194cced88a29061d9e90864d4114e1741ceb8d332a1ca227eb6c077993425c7",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "5dd937c7ca0995cd1ed2addc193fac372289317be175b6bde38d2cc57d7f3cde",
+ "statement_sha256": "fe791fa7f1a790aa60016aa62598ff38653175416dbf20bd1c16b057cc62625a",
+ "version": 1,
+ "version_id": "method-version-sha256-39b955ebbd9870f70fffb7a69007cf4c1c64c6dbe7741b9946dee0b8fe1abbcd"
+}

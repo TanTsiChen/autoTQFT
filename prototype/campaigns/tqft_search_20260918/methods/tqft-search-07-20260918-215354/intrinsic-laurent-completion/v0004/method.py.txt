@@ -1,0 +1,96 @@
+import itertools as it
+from collections import defaultdict
+from fractions import Fraction
+import sympy as s
+from autotqft_method_kit import presentation,rational,root_of_unity,fkey,rkey
+
+def zero(x):
+    x=s.simplify(s.expand_complex(x))
+    if x==0:return True
+    return s.polys.numberfields.to_number_field(x).as_expr()==0
+
+def construct(p):
+    L=['1','g','m'];N={}
+    for a,b in it.product(range(3),repeat=2):N[a,b]=((a+b)%2,) if a<2 and b<2 else ((2,) if a<2 or b<2 else (0,1))
+    fc={};blocks=defaultdict(dict)
+    for a,b,c in it.product(range(1,3),repeat=3):
+        for e in N[a,b]:
+            for d in N[e,c]:
+                for f in N[b,c]:
+                    if d in N[a,f]:
+                        k=(a,b,c,d,e,f);fc[k]=s.Symbol('f'+str(len(fc)));blocks[a,b,c,d][e,f]=fc[k]
+    rc={(a,b,c):s.Symbol('r'+str(i)) for i,(a,b,c) in enumerate((a,b,c) for a,b in it.product(range(1,3),repeat=2) for c in N[a,b])}
+    def F(a,b,c,d,e,f):
+        if e not in N[a,b] or d not in N[e,c] or f not in N[b,c] or d not in N[a,f]:return s.Integer(0)
+        return s.Integer(1) if 0 in (a,b,c) else fc[a,b,c,d,e,f]
+    def R(a,b,c):
+        if c not in N[a,b]:return s.Integer(0)
+        return s.Integer(1) if 0 in (a,b) else rc[a,b,c]
+    eq=set()
+    def add(x):
+        x=s.Poly(s.cancel(x).as_numer_denom()[0],*list(fc.values()),*list(rc.values())).primitive()[1].as_expr()
+        if x!=0:eq.add(x)
+    for a,b,c,d in it.product(range(1,3),repeat=4):
+        for f in N[a,b]:
+            for g in N[f,c]:
+                for e in N[g,d]:
+                    for l in N[c,d]:
+                        for k in N[b,l]:
+                            if e not in N[a,k]:continue
+                            rhs=sum(F(a,b,c,g,f,h)*F(a,h,d,e,g,k)*F(b,c,d,k,h,l) for h in N[b,c] if g in N[a,h] and k in N[h,d])
+                            add(F(f,c,d,e,g,l)*F(a,b,l,e,f,k)-rhs)
+    for a,b,c in it.product(range(3),repeat=3):
+        for e in N[c,a]:
+            for d in N[e,b]:
+                for g in N[c,b]:
+                    if d not in N[a,g]:continue
+                    add(R(c,a,e)*F(a,c,b,d,e,g)*R(c,b,g)-sum(F(c,a,b,d,e,f)*F(a,b,c,d,f,g)*R(c,f,d) for f in N[a,b] if d in N[c,f]))
+                    add(F(a,c,b,d,e,g)/(R(a,c,e)*R(b,c,g))-sum(F(c,a,b,d,e,f)*F(a,b,c,d,f,g)/R(f,c,d) for f in N[a,b] if d in N[f,c]))
+    original=list(eq);vertices={k:i for i,k in enumerate(rc)};basis={}
+    for k,v in fc.items():
+        if len(blocks[k[:4]])!=1:continue
+        a,b,c,d,e,f=k;row=defaultdict(Fraction)
+        for u,w,t,sgn in [(a,b,e,1),(e,c,d,1),(b,c,f,-1),(a,f,d,-1)]:
+            if u and w:row[vertices[u,w,t]]+=sgn
+        row={i:t for i,t in row.items() if t}
+        for z in sorted(basis):
+            if z in row:
+                t=row[z]
+                for j,w in basis[z].items():
+                    row[j]=row.get(j,0)-t*w
+                    if not row[j]:row.pop(j,None)
+        if row:
+            z=min(row);t=row[z];basis[z]={j:w/t for j,w in row.items()};eq.add(v-1)
+    sy=list(fc.values())+list(rc.values());q=s.exp(s.pi*s.I*s.Rational(2*p['branch']+1,8)).expand(complex=True)
+    G=s.groebner(list(eq)+[rc[2,2,0]-q],*sy,order='grevlex',extension=q)
+    if list(G)==[1]:
+        return {'schema':'method-derived-obstruction@v1','statement':'The chosen exact root is inconsistent with the generated rank-three equations and independent gauge slice.','equations':['Full-coordinate Groebner basis [1] with R(m,m,1)='+str(q)],'scope':'Only this exact selected branch; proposer derivation, not a verifier verdict.'}
+    assert G.is_zero_dimensional
+    points=s.solve_poly_system(list(G.fglm('lex')),*sy)
+    for pt in points:
+        v=dict(zip(sy,pt))
+        if any(zero(v[x]) for x in rc.values()):continue
+        if any(zero(s.Matrix([[v[block[e,f]] for f in sorted({f for e,f in block})] for e in sorted({e for e,f in block})]).det()) for block in blocks.values()):continue
+        if not all(zero(x.subs(v,simultaneous=True)) for x in original):continue
+        dims=[s.Integer(1),s.Integer(1),s.sqrt(2)];M={};S=s.zeros(3)
+        for a,b in it.product(range(3),repeat=2):
+            for c in N[a,b]:M[a,b,c]=s.simplify((R(a,b,c)*R(b,a,c)).subs(v))
+            S[a,b]=s.simplify(sum(dims[c]*M[a,b,c] for c in N[a,b]))
+        centre=[L[a] for a in range(3) if all(zero(M[a,b,c]-1) for b in range(3) for c in N[a,b])]
+        det=s.simplify(S.det())
+        def literal(x):
+            x=s.simplify(s.expand_complex(x))
+            if x.is_Rational:return rational(int(x.p),int(x.q))
+            for n in [2,4,8,16]:
+                for j in range(n):
+                    if zero(x-s.exp(2*s.pi*s.I*s.Rational(j,n)).expand(complex=True)):return root_of_unity(n,j)
+            z=s.Symbol('z');P=s.Poly(s.minpoly(x,z),z).primitive()[1]
+            if P.LC()<0:P=-P
+            assert P.degree()==2 and all(t.is_real for t in s.solve(P.as_expr(),z))
+            roots=sorted(s.solve(P.as_expr(),z),key=lambda t:float(t.evalf()))
+            idx=next(i+1 for i,t in enumerate(roots) if zero(t-x))
+            return {'coeffs':[int(t) for t in reversed(P.all_coeffs())],'root_order':'real_imag_lex_exact@v1','root_index':idx}
+        Fout={fkey(*(L[t] for t in k)):literal(v[x]) for k,x in fc.items()};Rout={rkey(*(L[t] for t in k)):literal(v[x]) for k,x in rc.items()}
+        cat='FP=[1,1,sqrt(2)];D2=4;centre='+str(centre)+';detS='+str(det)+';tensor_factor=False;root='+str(2*p['branch']+1)+'/16'
+        return presentation(L,'1',[[L[a],L[b],L[c],1] for a,b in N for c in N[a,b]],Fout,Rout,ring='intrinsically derived rank-three control',cat=cat)
+    raise RuntimeError('Finite algebraic branch extraction failed; no mathematical contradiction is claimed')

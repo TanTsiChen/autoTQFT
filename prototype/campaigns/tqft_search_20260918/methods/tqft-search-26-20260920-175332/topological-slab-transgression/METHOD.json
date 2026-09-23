@@ -1,0 +1,71 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": null,
+ "created_ordinal": 2,
+ "latest_version": 1,
+ "name": "topological-slab-transgression",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [
+  1
+ ],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "DW branch: bulk G=Z2, omega4=1; both boundaries retain the full gauge group, with alpha_left=1 and alpha_right(a,b,c)=(-1)^(p*a*b*c). Thus d alpha=omega4|G.",
+   "CY branch: seed is the rank-two semion metric category. The two oriented boundaries carry Semion and Semion^rev, and no additional inter-surface condensate is imposed.",
+   "This is not an implementation of arbitrary four-cocycles, arbitrary subgroups, or arbitrary premodular Walker-Wang boundaries.",
+   "Exact metric-group formulas are generated, not read from stored category tables."
+  ],
+  "input_domain": {
+   "description": "Generate a DW Z2 slab with p=0 or 1, or the semion CY slab. The scheduled runs are DW p=0 and CY.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "bulk": {
+      "enum": [
+       "dw-z-two",
+       "cy-semion"
+      ],
+      "type": "string"
+     },
+     "p": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "bulk",
+     "p"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Give a concrete exact meaning to both boundaries and demonstrate the difference between a finite-gauge sandwich and a modular-surface sandwich.",
+  "max_rank": 4,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Two fully specified topological slabs: trivial-four-cocycle Z2 Dijkgraaf-Witten with full-group boundaries, and the semion Crane-Yetter/Walker-Wang slab with opposite surface categories.",
+  "theorem_dependencies": [
+   "For an untwisted finite gauge bulk on an interval with full-group boundaries differing by a three-cocycle alpha, the retained three-dimensional gauge action is alpha_right/alpha_left; its anyons are Z(Vec_G^alpha). Boundary cochains must trivialize the restricted bulk four-cocycle.",
+   "For Z2 and alpha(a,b,c)=(-1)^(pabc), the flux slant cocycle is beta_g(x,y)=(-1)^(pgxy). Its projective characters determine toric-code or double-semion quadratic data.",
+   "For modular C the Crane-Yetter/Walker-Wang bulk has no nontrivial deconfined bulk particles. Oppositely oriented C and C^rev surfaces without an extra diagonal condensate give C tensor C^rev as the slab category.",
+   "Finite-group DW slabs of this form are group-theoretical; a non-group-theoretical surface seed in a CY construction is a possible non-group-theoretical source, not guaranteed by the word sandwich."
+  ]
+ },
+ "version_count": 1
+}

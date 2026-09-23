@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 2,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "intrinsic-adjoint-racah-recoupling",
+ "path": "method-experiments/intrinsic-adjoint-racah-recoupling/v0001",
+ "predecessor": null,
+ "program_sha256": "1f482b847a58ef1b068dc5ba86295dcf684a6bee3f7aee9a1c26c47eee2d3871",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "3cd392d79fc847df77fdfd203971e4c6938d88ef4bce5e7a39e562ba46925893",
+ "statement_sha256": "7cf3b1ebe70b39a2191f5a4d609281d904295f3dc4ef87c0c096a4c09710648c",
+ "version": 1,
+ "version_id": "method-version-sha256-756b48fefbf155c2a781030bca7244f33d703621adddeedcd1c683900e614198"
+}

@@ -1,0 +1,83 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "availability": "automatic only in a later session launched with this run root named in AUTOTQFT_METHOD_ROOTS (--method-roots); the reader recomputes the rule from this root's worker ledger and reopens the bound evidence; every output of a reused method is validated again",
+ "domain": {
+  "description": "Four intrinsic structural specifications: full path k=10 (rank 11), full path k=12 (rank 13), even vertices of k=19 (rank 10), and even vertices of k=23 (rank 12). g is a primitive root exponent and is checked against the selected cyclotomic order. Up to four deliberately selected branches per specification; no relabelling parameter.",
+  "max_rank": 13,
+  "output_profile": "scalar-N/F/R",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "g": {
+     "maximum": 11,
+     "minimum": -11,
+     "type": "integer"
+    },
+    "specification": {
+     "enum": [
+      "full-10",
+      "full-12",
+      "even-19",
+      "even-23"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "specification",
+    "g"
+   ],
+   "type": "object"
+  }
+ },
+ "experiments_at_qualification": 1,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "limitations": [],
+ "name": "path-generator-equation-elimination",
+ "not_claimed": [
+  "method correctness beyond the qualified inputs",
+  "family coverage",
+  "novelty",
+  "trusted repository installation",
+  "publication, database release or writer activation"
+ ],
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "program_sha256": "6552865288c02d628220d8457719159163c639a2db48a779625bf0da661780d2",
+ "qualified_inputs": [
+  {
+   "candidate_record_id": "theory-candidate-sha256:fa5923b496d1d0e47f8135abd027847c038997f2a83632679bf6b593a5dbcaae",
+   "experiment": "v0001/0001",
+   "identity_id": "SP2-sha256-d591e049e835117ddea0dd59be1839d86dccb846b1ed121f220b84ef2bdcc40e",
+   "input": {
+    "g": 1,
+    "specification": "full-10"
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-03588c0279131086547c5b645c2e57b8c58f11e6442607887ca3ae6384dd307c",
+   "retained_root": "validations/0001",
+   "validation_ordinal": 1
+  }
+ ],
+ "qualified_ordinal": 1,
+ "rule": "The worker qualifies one exact version for its declared domain when at least one candidate of that version reached verifier_positive_identity_terminal in this run, reopened by the evidence owner and bound to this exact version and input, and no in-domain experiment of that version ended as a mathematical counterexample, contract rejection, invalid output, unsupported output, implementation failure or ingestion failure. Resource stops, unavailable execution, unsupported inputs and unresolved validations are recorded as limitations. A later in-domain experiment of the same version that blocks the rule revokes the qualification. A proposer's own claim never qualifies a method.",
+ "schema": "autotqft-method-qualification@v1",
+ "scope": "experimental",
+ "source_sha256": "8158149ed70dbf8554a349fbb8314695c1f6c46b6260c3d06af2cfe8e1fb8584",
+ "statement_sha256": "4b12d844af87949c008de33471059d53f2bdf5091a9df4c7fa07d577962b40ab",
+ "version": 1,
+ "version_id": "method-version-sha256-699fc0c9d30fef32547d7223e51dd2a2a41d26692084fdb683c79d8a5aff574c"
+}

@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "intrinsic-cyclotomic-extension-screen",
+ "path": "method-experiments/intrinsic-cyclotomic-extension-screen/v0001",
+ "predecessor": null,
+ "program_sha256": "fc54f550d06a7e2dd23f66ee8a8b6ed5b8e5f3f8ac564d7e60ea4a3138a3ea3e",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "229b9b42c6078f2abab1b5528f50a4dff97324be2b4ebb94cc214d7ee4ad2d1b",
+ "statement_sha256": "360b2178c3c3759c709da1fe5675b5c61cf5678ae0525ea7686bab8fc93c9716",
+ "version": 1,
+ "version_id": "method-version-sha256-7bfa02fd9e41e74ebb756d9e9e8d002974cb7621e0d09482362ce8f7b24ad770"
+}

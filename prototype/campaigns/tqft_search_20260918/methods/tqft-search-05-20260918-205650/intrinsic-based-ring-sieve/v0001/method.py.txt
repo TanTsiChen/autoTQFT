@@ -1,0 +1,152 @@
+from itertools import product, permutations, combinations, combinations_with_replacement
+from collections import Counter
+import json, hashlib
+
+def pmul(x,y): return (x[0]*y[0]+2*x[1]*y[1],x[0]*y[1]+x[1]*y[0])
+def assoc(T,n):
+    for a,b,c in product(range(n),repeat=3):
+        if Counter(z for x in T[a,b] for z in T[x,c])!=Counter(z for x in T[b,c] for z in T[a,x]): return False
+    return True
+
+def actions(target):
+    if target=='B':
+        for h,k in product((1,2,3),repeat=2):
+            A=[]
+            for g in range(4): A.append(tuple([int(g not in (0,h)),1-int(g not in (0,h)),2+int(g not in (0,k)),3-int(g not in (0,k)),4]))
+            yield A,[(0,1)]*4+[(2,0)]
+    elif target=='C':
+        for pairs in (0,1,2):
+            gen=list(range(5))
+            for j in range(pairs): gen[2*j],gen[2*j+1]=2*j+1,2*j
+            A=[tuple(range(5))]
+            for g in range(1,4): A.append(tuple(gen[A[-1][i]] for i in range(5)))
+            yield A,[(2,0)]*5
+    else:
+        yield [tuple((g+i)%4 for i in range(4)) for g in range(4)],[(1,1)]*4
+
+def solve_binary(equations,n):
+    def search(values):
+        values=dict(values)
+        while True:
+            forced={}
+            for coeff,rhs in equations:
+                rem=rhs-sum(c*values[v] for v,c in coeff.items() if v in values)
+                free={v:c for v,c in coeff.items() if v not in values}; cap=sum(free.values())
+                if rem<0 or rem>cap: return
+                if rem==0 or rem==cap:
+                    val=int(rem==cap and cap>0)
+                    for v in free:
+                        if v in forced and forced[v]!=val: return
+                        forced[v]=val
+                for v,c in free.items():
+                    if rem<c:
+                        if forced.get(v,0)!=0: return
+                        forced[v]=0
+                    if rem>cap-c:
+                        if forced.get(v,1)!=1: return
+                        forced[v]=1
+            if not forced: break
+            values.update(forced)
+        if len(values)==n:
+            yield values; return
+        candidates=[v for v in range(n) if v not in values]
+        v=max(candidates,key=lambda v:sum(v in c for c,r in equations))
+        for bit in (0,1):
+            nxt=dict(values); nxt[v]=bit; yield from search(nxt)
+    yield from search({})
+
+def group_data(target):
+    op=(lambda a,b:a^b) if target=='B' else (lambda a,b:(a+b)%4)
+    inv=[g if target=='B' else (-g)%4 for g in range(4)]
+    autos=[]
+    for tail in permutations((1,2,3)):
+        p=(0,)+tail
+        if all(p[op(a,b)]==op(p[a],p[b]) for a,b in product(range(4),repeat=2)): autos.append(p)
+    return op,inv,autos
+
+def canonical(T,dims,autos):
+    m=len(dims); n=m+4; best=None
+    for q in permutations(range(m)):
+        if any(dims[q[i]]!=dims[i] for i in range(m)): continue
+        for p in autos:
+            mp=tuple(p)+tuple(4+q[i] for i in range(m)); flat=[None]*(n*n)
+            for (a,b),cs in T.items(): flat[mp[a]*n+mp[b]]=tuple(sorted(mp[c] for c in cs))
+            key=tuple(flat)
+            if best is None or key<best: best=key
+    return best
+
+def product_witness(T,n,star):
+    sizes=(3,3) if n==9 else (2,4)
+    subs={}
+    for r in set(sizes):
+        sets=[]
+        for tail in combinations(range(1,n),r-1):
+            A=(0,)+tail; S=set(A)
+            if any(star[a] not in S for a in A): continue
+            if all(set(T[a,b])<=S for a,b in product(A,repeat=2)): sets.append(A)
+        subs[r]=sets
+    for A in subs[sizes[0]]:
+        for B in subs[sizes[1]]:
+            if set(A)&set(B)!={0}: continue
+            out=[T[a,b] for a,b in product(A,B)]
+            if all(len(c)==1 for c in out) and len(set(c[0] for c in out))==n: return [list(A),list(B)]
+    return None
+
+def enumerate_rings(target):
+    op,inv,autos=group_data(target); counts=Counter(); unique={}
+    for A,dims in actions(target):
+        m=len(dims); n=m+4; counts['actions']+=1
+        for star in permutations(range(m)):
+            if any(star[star[i]]!=i or dims[star[i]]!=dims[i] for i in range(m)): continue
+            if any(star[A[g][i]]!=A[inv[g]][star[i]] for g,i in product(range(4),range(m))): continue
+            counts['duality_choices']+=1
+            triples=list(combinations_with_replacement(range(m),3)); parent={t:t for t in triples}
+            def find(t):
+                while parent[t]!=t: parent[t]=parent[parent[t]]; t=parent[t]
+                return t
+            def union(t,u):
+                t=find(t); u=find(u)
+                if t!=u: parent[max(t,u)]=min(t,u)
+            for t in triples:
+                union(t,tuple(sorted(star[i] for i in t)))
+                for g in range(4):
+                    for i,j in permutations(range(3),2):
+                        u=list(t); u[i]=A[g][u[i]]; u[j]=A[inv[g]][u[j]]; union(t,tuple(sorted(u)))
+            reps=sorted(set(find(t) for t in triples)); idx={t:i for i,t in enumerate(reps)}
+            var={t:idx[find(t)] for t in triples}; equations=[]; ip={}; impossible=False
+            for i,j in combinations_with_replacement(range(m),2):
+                ip[i,j]=ip[j,i]=tuple(g for g in range(4) if i==A[g][star[j]])
+                dimension=pmul(dims[i],dims[j]); rhs=(dimension[0]-len(ip[i,j]),dimension[1])
+                for axis in (0,1):
+                    coeff=Counter()
+                    for k in range(m): coeff[var[tuple(sorted((i,j,k)))]]+=dims[k][axis]
+                    coeff={v:c for v,c in coeff.items() if c}
+                    if rhs[axis]<0: impossible=True; break
+                    equations.append((coeff,rhs[axis]))
+                if impossible: break
+            if impossible: continue
+            for values in solve_binary(equations,len(reps)):
+                counts['dimension_tensors']+=1; T={}
+                for g,h in product(range(4),repeat=2): T[g,h]=(op(g,h),)
+                for g,i in product(range(4),range(m)): T[g,4+i]=T[4+i,g]=(4+A[g][i],)
+                for i,j in product(range(m),repeat=2): T[4+i,4+j]=ip[i,j]+tuple(4+k for k in range(m) if values[var[tuple(sorted((i,j,star[k])))]] )
+                if not assoc(T,n): continue
+                counts['associative_labeled_tables']+=1; key=canonical(T,dims,autos)
+                if key not in unique: unique[key]=(T,tuple(inv)+tuple(4+star[i] for i in range(m)),dims)
+    records=[]
+    for key in sorted(unique):
+        T,star,dims=unique[key]; witness=product_witness(T,len(star),star)
+        records.append({'T':T,'star':star,'dims':dims,'product_witness':witness,'signature':hashlib.sha256(repr(key).encode()).hexdigest()[:16]})
+    return records,dict(counts)
+
+def construct(parameters):
+    target=parameters['target']; records,counts=enumerate_rings(target)
+    diag={'target':target,'enumeration_counts':counts,'based_isomorphism_classes':len(records),'product_classes':sum(r['product_witness'] is not None for r in records),'nonproduct_classes':sum(r['product_witness'] is None for r in records),'ring_records':[],'completion_status':'F/R elimination not yet implemented in this ring-sieve stage; no category obstruction is asserted'}
+    for r in records:
+        T=r['T']; n=len(r['star']); fcount=0
+        for a,b,c in product(range(1,n),repeat=3):
+            fcount+=sum(d in T[a,f] for e in T[a,b] for d in T[e,c] for f in T[b,c])
+        entry={'signature':r['signature'],'star':r['star'],'product_witness':r['product_witness'],'F_unknowns_before_gauge':fcount,'R_unknowns_before_gauge':sum(len(T[a,b]) for a,b in product(range(1,n),repeat=2)),'generator_actions':[T[1,j][0] for j in range(4,n)],'noninvertible_products':[[a,b,list(T[a,b])] for a,b in combinations_with_replacement(range(4,n),2)]}
+        diag['ring_records'].append(entry)
+    # A non-emitting stop is deliberately not mislabeled as a verifier obstruction.
+    raise NotImplementedError('RING_SIEVE_DIAGNOSTICS '+json.dumps(diag,separators=(',',':'),sort_keys=True))

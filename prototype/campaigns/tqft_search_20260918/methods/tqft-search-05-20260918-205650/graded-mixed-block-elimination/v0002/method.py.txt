@@ -1,0 +1,166 @@
+from itertools import product, combinations, permutations
+from collections import Counter
+import json
+import sympy as s
+from autotqft_method_kit import presentation, rational, root_of_unity
+
+def add(p,q):
+    r=dict(p)
+    for m,c in q.items():
+        r[m]=r.get(m,0)+c
+        if not r[m]: del r[m]
+    return r
+
+def mul(p,q):
+    r={}
+    for m,c in p.items():
+        for n,d in q.items():
+            k=tuple(sorted(m+n)); r[k]=r.get(k,0)+c*d
+    return {m:c for m,c in r.items() if c}
+
+def sub(p,q): return add(p,{m:-c for m,c in q.items()})
+def substitute(p,v,q):
+    r={}; powers={0:{():1},1:q}
+    for m,c in p.items():
+        k=m.count(v)
+        for j in range(2,k+1):
+            if j not in powers: powers[j]=mul(powers[j-1],q)
+        r=add(r,mul({tuple(x for x in m if x!=v):c},powers[k]))
+    return r
+
+def evaluate(p,values,K):
+    z=K.zero
+    for m,c in p.items():
+        t=K.convert(c)
+        for v in m: t*=values[v]
+        z+=t
+    return z
+
+def associative(T,n):
+    for a,b,c in product(range(n),repeat=3):
+        if Counter(z for x in T[a,b] for z in T[x,c])!=Counter(z for x in T[b,c] for z in T[a,x]): return False
+    return True
+
+def derive_ring():
+    found=[]; examined=0
+    for swap in (0,1):
+        H=tuple(g for g in range(6) if not (swap and g%2))
+        if len(H)!=3: continue
+        for square in combinations(range(6),3):
+            examined+=1; T={}
+            for g,h in product(range(6),repeat=2): T[g,h]=((g+h)%6,)
+            for g,x in product(range(6),(6,7)): T[g,x]=T[x,g]=(6+((x-6+swap*g)%2),)
+            T[6,7]=T[7,6]=H; T[6,6]=tuple(square); T[7,7]=tuple(sorted((-g)%6 for g in square))
+            if associative(T,8): found.append(T)
+    if len(found)!=1: raise RuntimeError('Ring enumeration did not isolate Target A: '+str(len(found)))
+    T=found[0]
+    return T,{'enumerated_square_supports':examined,'associative_tables':len(found),'invertible_group':'Z6','X_squared':list(T[6,6]),'X_times_Y':list(T[6,7]),'Y_squared':list(T[7,7]),'self_dual_objects':['g0','g3'],'FP_dimensions':['1']*6+['sqrt(3)']*2,'D_squared':'12','tensor_product_check':'No: rank factorization 2x4 would require a pointed Z2 rank-two factor (Fibonacci dimensions are absent). The other factor would have three Z3 invertibles and a unique sqrt(3) simple, so both sqrt(3) simples in the product would be self-dual, unlike this ring.'}
+
+def build_system(T):
+    variables={}; names=[]; cache={}; one={():1}
+    def unknown(key):
+        if key not in variables: variables[key]=len(names); names.append(key)
+        return {(variables[key],):1}
+    def F(a,b,c,d,e,f):
+        key=(a,b,c,d,e,f)
+        if key in cache: return cache[key]
+        if e not in T[a,b] or d not in T[e,c] or f not in T[b,c] or d not in T[a,f]: return {}
+        aa=a%3 if a<6 else 3; bb=b%3 if b<6 else 3; cc=c%3 if c<6 else 3
+        if 0 in (aa,bb,cc): v=one
+        elif aa<3 and bb==3 and cc<3: v=unknown(('interleave',aa,cc))
+        elif aa==3 and bb<3 and cc==3: v=unknown(('middle',bb,d%3))
+        elif aa==bb==cc==3: v=unknown(('matrix',e%3,f%3))
+        else: v=one
+        cache[key]=v; return v
+    coordinates=[]
+    for a,b,c in product(range(1,8),repeat=3):
+        for e in T[a,b]:
+            for d in T[e,c]:
+                for f in T[b,c]:
+                    if d in T[a,f]: coordinates.append((a,b,c,d,e,f)); F(a,b,c,d,e,f)
+    equations={}; total=0
+    for a,b,c,d in product(range(8),repeat=4):
+        for f in T[a,b]:
+            for g in T[f,c]:
+                for e in T[g,d]:
+                    for l in T[c,d]:
+                        for k in T[b,l]:
+                            if e not in T[a,k]: continue
+                            total+=1; eq=mul(F(f,c,d,e,g,l),F(a,b,l,e,f,k))
+                            for h in T[b,c]:
+                                if g in T[a,h] and k in T[h,d]: eq=sub(eq,mul(mul(F(a,b,c,g,f,h),F(a,h,d,e,g,k)),F(b,c,d,k,h,l)))
+                            if eq:
+                                items=tuple(sorted(eq.items()))
+                                if items[0][1]<0: items=tuple((m,-v) for m,v in items)
+                                equations.setdefault(items,(a,b,c,d,e,f,g,k,l))
+    return names,variables,F,coordinates,list(equations),total
+
+def eliminate(raw,anchor,K):
+    equations=[{m:K.convert(c) for m,c in eq} for eq in raw]+[anchor]
+    nodes=[0]
+    def search(equations,trail):
+        nodes[0]+=1
+        if nodes[0]>128: return None,'root-branch budget exhausted'
+        while True:
+            equations=[p for p in equations if p]
+            if any(set(p)=={()} for p in equations): return None,'nonzero constant after exact elimination'
+            choices=[]
+            for i,p in enumerate(equations):
+                for m,c in p.items():
+                    if len(m)==1 and all(m[0] not in n for n in p if n!=m): choices.append((len(p),sum(len(n) for n in p),m[0],i,c))
+            if choices:
+                _,_,v,i,c=min(choices); q={m:-d/c for m,d in equations[i].items() if m!=(v,)}
+                trail=trail+[(v,q)]; equations=[substitute(p,v,q) for j,p in enumerate(equations) if j!=i]; continue
+            live=sorted(set(v for p in equations for m in p for v in m))
+            if not live:
+                values={}
+                for v,q in reversed(trail): values[v]=evaluate(q,values,K)
+                return values,'exact substitutions exhausted all equations'
+            singles=[p for p in equations if len(set(v for m in p for v in m))==1]
+            if not singles: return None,'unresolved multivariable residual with '+str(len(live))+' variables'
+            p=min(singles,key=lambda x:max(map(len,x))); v=next(v for m in p for v in m); z=s.Symbol('z')
+            expr=sum(K.to_sympy(c)*z**len(m) for m,c in p.items())
+            roots=s.Poly(expr,z,extension=[s.sqrt(3),s.I]).ground_roots()
+            for root in sorted(roots,key=str,reverse=True):
+                q={():K.from_sympy(root)}; values,status=search([substitute(p,v,q) for p in equations],trail+[(v,q)])
+                if values is not None: return values,status
+            return None,'all exact roots inconsistent or unresolved: '+str(expr)
+    values,status=search(equations,[])
+    return values,status,nodes[0]
+
+def construct(parameters):
+    T,diag=derive_ring(); names,variables,F,coordinates,raw,total=build_system(T)
+    K=s.QQ.algebraic_field(s.sqrt(3),s.I)
+    diag.update({'F_coordinate_count':len(coordinates),'mixed_unknown_count':len(names),'pentagons_generated':total,'distinct_nonzero_polynomials':len(raw),'cyclotomic_field':'Q(zeta_12)'})
+    omega=(-1+s.I*s.sqrt(3))/2; branches=[]; chosen=None
+    for branch in (0,parameters['character_branch']):
+        seed=K.from_sympy(s.expand(omega**branch)); ix=variables[('interleave',1,1)]
+        values,status,nodes=eliminate(raw,{(ix,):K.one,():-seed},K)
+        if values is None:
+            branches.append({'exponent':branch,'status':status,'branch_nodes':nodes}); continue
+        if len(values)!=len(names):
+            branches.append({'exponent':branch,'status':'unresolved free variables','assigned':len(values)}); continue
+        bad=next((i for i,p in enumerate(raw) if evaluate(dict(p),values,K)),None)
+        if bad is not None: raise RuntimeError('Internal substitution check failed at polynomial '+str(bad))
+        singular=[]
+        for a,b,c in product(range(8),repeat=3):
+            outputs=set(d for e in T[a,b] for d in T[e,c])
+            for d in outputs:
+                left=[e for e in T[a,b] if d in T[e,c]]; right=[f for f in T[b,c] if d in T[a,f]]
+                if len(left)!=len(right): raise RuntimeError('Non-square F block')
+                det=K.zero
+                for perm in permutations(range(len(right))):
+                    inv=sum(perm[i]>perm[j] for i in range(len(perm)) for j in range(i+1,len(perm))); term=K.convert((-1)**inv)
+                    for i,j in enumerate(perm): term*=evaluate(F(a,b,c,d,left[i],right[j]),values,K)
+                    det+=term
+                if not det: singular.append([a,b,c,d])
+        branches.append({'exponent':branch,'status':'solved pentagons in chart' if not singular else 'singular associator','singular_blocks':len(singular),'branch_nodes':nodes})
+        if not singular and branch==parameters['character_branch']: chosen=values
+    diag['branches']=branches
+    if chosen is None: raise RuntimeError('PROPOSER_DIAGNOSTICS '+json.dumps(diag,sort_keys=True))
+    h=4; X=6
+    u=evaluate(F(X,h,h,X,X,(2*h)%6),chosen,K); v=evaluate(F(h,X,h,X,X,X),chosen,K); w=evaluate(F(X,h,h,X,X,(2*h)%6),chosen,K)
+    forced=v*w/u; residual=forced*forced-K.one
+    diag['derived_F']={str(name):str(s.simplify(K.to_sympy(chosen[i]))) for i,name in enumerate(names)}
+    diag['hexagon_obstruction']={'objects':{'a':'X','b':'g4','c':'g4','d':'X','e':'X','g':'g2'},'equation_H_plus':'R(g4,X;X)*R(g4,g4;g2) = chi*R(g4,X;X)','equation_H_minus':'R(X,g4;X)^(-1)*R(g4,g4;g2)^(-1) = chi*R(X,g4;X)^(-1)','forced_R_and_inverse':str(s.simplify(K.to_sympy(forced))),'forced_square_minus_one':str(s.simplify(K.to_sympy(residual))),'nonzero':bool(residual),'scope':'transport-normalized fibre-constant chart only; no exhaustive gauge classification asserted'}
+    raise NotImplementedError('EXACT_CHART_OBSTRUCTION; PROPOSER_DIAGNOSTICS '+json.dumps(diag,sort_keys=True))

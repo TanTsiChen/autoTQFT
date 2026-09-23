@@ -1,0 +1,32 @@
+def construct(parameters):
+    assert parameters == {'audit': 'literal-reciprocity'}
+    eq = []
+    ranks = list(range(17, 25))
+    # With a=unit, the first and third terms use only the unit axiom.
+    for n in ranks:
+        allowed = []
+        for b in range(n):
+            images = [k for k in range(n)
+                      if all(int(b == c) == int(c == k) for c in range(n))]
+            allowed.append(images)
+        assert allowed == [[b] for b in range(n)]
+        eq.append('rank=%d; a=1 gives delta(b,c)=delta(c,b*). Exhaustive unit-row comparison for all b,c and all proposed b* leaves only b*=b for all %d labels. No multiplication table assumed.' % (n, n))
+    # Generate the order-four cyclic law algorithmically, not from a ring table.
+    inverse = [next(h for h in range(4) if (g + h) % 4 == 0)
+               for g in range(4)]
+    nonfixed = [g for g in range(4) if inverse[g] != g]
+    assert inverse == [0, 3, 2, 1] and nonfixed == [1, 3]
+    eq += [
+        'The duality anti-involution gives N_ab^c=N_{b* a*}^{c*}. The unit-row deduction *=identity therefore gives N_ab^c=N_ba^c. Literal constraints allow no noncommutative based ring, at any rank.',
+        'Invertible duality is inversion. Generated C4 arithmetic: inverse='+str(inverse)+'; nonfixed labels='+str(nonfixed)+'. Thus C4 invertibles contradict the forced identity duality.',
+        'Requested odd-rank d_X=2 controls at ranks 17,19,21,23 include C4 invertibles. They cannot be reproduced using the literal reciprocity equality. This is a contract incompatibility, not a categorifiability obstruction.',
+        'Standard cyclic reciprocity, obtained from the coefficient of 1 in (ab)c*, is N_ab^c=N_{b c*}^{a*}=N_{c* a}^{b*}. Replacing the requested last term removes this particular unit-row conflict.',
+        'Coverage: multiplicity-free; one self-dual simple generator; commutativity NOT assumed; ranks 17..24; d_X<=2. No graph counts, root-orbit counts or extension counts have been computed.'
+    ]
+    assert len(eq) <= 64 and max(map(len, eq)) <= 300
+    return {
+        'schema': 'method-derived-obstruction@v1',
+        'statement': 'Pre-census contract incompatibility for multiplicity-free based fusion rings, ranks 17..24, one self-dual simple fusion-summand generator, d_X<=2, commutativity NOT assumed: the literal requested reciprocity forces identity duality and then commutativity, excluding the required odd-rank C4 commutative control. This diagnostic is not a census chunk and obstructs simultaneous satisfaction of the written constraints and control, not the existence of fusion rings under standard reciprocity.',
+        'equations': eq,
+        'scope': 'Untrusted proposer derivation, not an exact-verifier verdict. Multiplicity-free, one self-dual generator, commutativity NOT assumed, d_X<=2. All 16 rank/stratum census chunks remain unexecuted pending clarification of reciprocity. No ring identity, category existence, equivalence, novelty, classification completeness, pentagon solution or upward-slab coverage is asserted.'
+    }

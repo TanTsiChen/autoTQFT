@@ -1,0 +1,30 @@
+Session tqft-search-18: a modular category of rank 17 to 24 that is not weakly integral.
+
+You are the category proposer in the method-development program. Read the program-method-development skill, call autotqft_method_development_describe, then autotqft_method_development_list_methods. Earlier runs are attached with qualified methods that derive a fusion ring from an intrinsic specification and solve the pentagon and both hexagon systems by exact elimination. Read them and extend rather than restart.
+
+This launch declares a per-execution wall clock of 900 seconds, an emitted-presentation ceiling of 16 MiB and a presented-rank ceiling of 24; describe reports all three.
+
+What this project has learned, stated once. Seventeen sessions have produced complete non-degenerate braided categories at ranks 3 to 22 and every one has been WEAKLY INTEGRAL -- every simple object's squared dimension an integer -- and therefore in the world that is conjecturally weakly group-theoretical: pointed categories, integral categories with two-prime global dimension (solvable by Etingof, Nikshych and Ostrik), the odd and even metaplectic families SO(N)_2 (dimensions 1, 2 and sqrt(N) or sqrt(N/2)), and near-group-type rings, which the previous session obstructed sixteen times by one argument: when x occurs in x*x the universal grading is trivial, so every invertible is transparent. The only non-weakly-integral family this project has ever reached is type A1 in full and adjoint form, dimensions sin(m pi/n)/sin(pi/n) with a path-shaped fusion graph. Nothing else has appeared.
+
+Target. A complete multiplicity-free braided N/F/R presentation with ALL of:
+  1. rank between 17 and 24;
+  2. NOT WEAKLY INTEGRAL: at least one simple object whose SQUARED Frobenius-Perron dimension is irrational. Compute d^2 exactly for every simple object and check this before anything else; a ring failing it is not a target, whatever else holds. This single condition excludes pointed, integral, metaplectic and near-group categories together;
+  3. NON-DEGENERATE: only the unit transparent and the monodromy-weighted S-matrix invertible, computed inside the method before emission;
+  4. the fusion ring NOT a tensor product of smaller fusion rings;
+  5. the dimension multiset different from the type-A1 family in full and adjoint form, and from every quantum-group category of another Lie type you can enumerate at this rank: A2 (SU(3)_k, rank (k+1)(k+2)/2), B2, G2, and their adjoint or de-equivariantized subcategories at low level, generated inside your code with their exact dimension multisets and compared in code. Report the list you generated.
+  6. cost: at most 30,000 F coordinates and 8 million pentagon equations. Field degree is NOT the cost driver: a rank-22 presentation over Q(zeta_240) was checked at about 70,000 predicates per second, ten times faster than a degree-8 one. Report F, R, pentagon count and the presentation field for every candidate ring before solving.
+
+Anti-repetition rule, because the previous session spent all sixteen slots on rings sharing one obstruction. If two rings fail for the same mechanism, do not test a third of that kind; report the mechanism as one derived obstruction covering the class, and move to a different construction. Use at least three distinct construction classes in this session, and say which.
+
+Where to look, since weakly integral categories are excluded by condition 2: Drinfeld centres of fusion categories with irrational squared dimensions that are not of Lie type -- centres of near-group or Haagerup-Izumi-type categories whose object count lands in range; zestings or Galois-twisted lifts of a type-A2 or B2 category whose fusion ring differs from the original; Deligne-product-free extensions of a small non-integral category by a group acting nontrivially on its simples; and quantum-group categories of other Lie types at levels where the rank lands in 17 to 24, which count as controls if they verify and must be reported as such.
+
+Propose, do not verify. Writing a candidate costs under a second; a dedicated verification outside any session will be run against what you write. Call validate only under about one million pentagons; otherwise emit and report record id, artifact path and cost figures.
+
+Rules of this session:
+1. Everything is derived inside your method's code in the confined execution: no F- or R-table pasted from memory, no external record, no catalogue, no literature table. Declare every theorem dependency and assumption in the statement.
+2. Multiplicity-free only. Every F and R coordinate a canonical exact literal.
+3. Enumerate first, solve second. Report every candidate ring's rank, dimension multiset with each d^2 and whether it is rational, exact D^2, invertible group, generator graph degree sequence, factorization, Lie-type comparison, and cost, and say whether the enumeration is a census or a search.
+4. A degenerate or excluded branch is a method-derived-obstruction@v1 document with its scope stated, statement under 2000 characters, detail in the equations list.
+5. Budget: 16 proposal slots, validation budget 16, up to 8 methods. Use the whole budget on proposals. At most four slots per ring, at most two per obstruction mechanism.
+6. In every method rationale include a separately labelled paragraph "Construction assessment (belief, not a claim)" covering Deligne product, zesting, Drinfeld centre or double, equivariantization, condensation, adjoint or de-equivariantized subcategory of a quantum-group category of ANY Lie type, Galois conjugate, and quantum group at a root of unity, and say which Lie type and level, if any, your output's dimensions are nearest to. State it as belief; you have no authority over novelty and must not claim any.
+7. Finish with a verbatim report of every typed outcome, the construction classes used, the Lie-type families generated for exclusion, and for every candidate written but not validated its record id, artifact path and cost figures.

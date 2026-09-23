@@ -1,0 +1,59 @@
+import math
+import sympy as sp
+import numpy as np
+
+def construct(parameters):
+    x=sp.Symbol('X')
+    equations=['Inherited q=2 specification: G=C2 x C2 x C2, |G|=8; for every g in G, g*g=1 and FPdim(g)=1.', 'Target requires |Inv|=1; retaining the inherited eight-invertible structural input gives 8=1. This obstructs that transfer only.']
+    for rank in range(10,15):
+        level=2*rank-1
+        m=level+2
+        u=[sp.Poly(1,x),sp.Poly(x,x)]
+        for j in range(1,level+1):
+            u.append(sp.Poly(x,x)*u[-1]-u[-2])
+        n=np.zeros((rank,rank,rank),dtype=np.int64)
+        for a in range(rank):
+            for b in range(rank):
+                rem=(u[2*a]*u[2*b]).rem(u[level+1])
+                for c in range(level,-1,-1):
+                    coeff=int(rem.nth(c))
+                    if coeff:
+                        if c%2 or coeff!=1:
+                            raise ValueError('Quotient did not yield a multiplicity-free even based ring')
+                        n[a,b,c//2]=coeff
+                        rem-=coeff*u[c]
+                assert rem.is_zero
+        assert np.array_equal(n[0],np.eye(rank,dtype=np.int64))
+        for a in range(rank):
+            for b in range(rank):
+                assert np.array_equal(n[a]@n[b],sum((n[a,b,c]*n[c] for c in range(rank)),np.zeros((rank,rank),dtype=np.int64)))
+        duals=[int(np.argmax(n[a,:,0])) for a in range(rank)]
+        inv=[a for a in range(rank) if int(n[a,duals[a]].sum())==1]
+        closure_sizes=[]
+        for seed in range(1,rank):
+            sub={0,seed,duals[seed]}
+            while True:
+                old=set(sub)
+                for a in old:
+                    for b in old:
+                        sub.update(int(c) for c in np.flatnonzero(n[a,b]))
+                sub.update(duals[a] for a in list(sub))
+                if sub==old: break
+            closure_sizes.append(len(sub))
+        assert inv==[0] and closure_sizes==[rank]*(rank-1)
+        paths3=np.einsum('abf,fcd->abcd',n,n,optimize=True)
+        paths4=np.einsum('abcg,gde->abcde',paths3,n,optimize=True)
+        fcount=int(np.square(paths3[1:,1:,1:,:]).sum())
+        rcount=int(n[1:,1:,:].sum())
+        pent=int(np.square(paths4[1:,1:,1:,1:,:]).sum())
+        pent_all=int(np.square(paths4).sum())
+        dims=[math.sin((2*j+1)*math.pi/m)/math.sin(math.pi/m) for j in range(rank)]
+        d2=sum(d*d for d in dims)
+        degree=int(sp.totient(2*m))//2
+        lower=28*fcount+22*rcount
+        equations.append('rank=%d; k=%d; N=%d; F=%d; R=%d; pentagon_nonunit=%d; pentagon_all=%d.'%(rank,level,int(n.sum()),fcount,rcount,pent,pent_all))
+        equations.append('rank=%d; FP dimensions in label order = [%s]; D^2=%.12g.'%(rank,','.join('%.10g'%d for d in dims),d2))
+        equations.append('rank=%d: d_j=sin((2j+1)*pi/%d)/sin(pi/%d); D^2=%d/(4*sin(pi/%d)^2); K=Q(2cos(pi/%d)), degree=%d.'%(rank,m,m,m,m,m,degree))
+        equations.append('rank=%d: Inv={0}; all %d nonunit singleton dual-closed subrings have size %d; factors=false. Conservative coordinate-only JSON lower bound=%d bytes.'%(rank,rank-1,rank,lower))
+    assert all(len(e)<=300 for e in equations)
+    return {'schema':'method-derived-obstruction@v1','statement':'The attached eight-invertible graded-stabilizer structural input cannot be transferred unchanged to the unit-only-invertibles target. Five alternative intrinsic even-quotient rings have been enumerated before solving.','equations':equations,'scope':'Only the inherited eight-invertible structural chart is obstructed. The five enumerated rings are not a census, have not yet been supplied with F/R data here, and are not claimed impossible or independently verified. No target condition is relaxed.'}

@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 3,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "record-isotropic-graded-deck",
+ "path": "method-experiments/record-isotropic-graded-deck/v0001",
+ "predecessor": null,
+ "program_sha256": "23e923620071f56ea7f7a14ace2de96b027585c36100fee504b2a12edcd47031",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "fe78abec6587d931abac3f1536f598f39723d6361f4f836dd681fb490469b869",
+ "statement_sha256": "6d39203fed6deb26c08eab928a48a02be27f38b9d2d0a851d30d7070a7461ad1",
+ "version": 1,
+ "version_id": "method-version-sha256-1fb550bd1bded615546b13d938fefde8e18979db23c1b6f0e73db27498b548dc"
+}

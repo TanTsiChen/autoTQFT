@@ -1,0 +1,118 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": null,
+ "created_ordinal": 1,
+ "latest_version": 2,
+ "name": "resumed-layered-census",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "Session-22 prior closed prefixes are inherited, not independently certified. Replaying each supplied ordinal frontier must reproduce its rows and layers exactly.",
+   "Generation means closure under fusion summands, not cyclic unit or simple spectrum. The generated odd-metaplectic premise audit is retained.",
+   "Only identical unfinished neighborhoods within a layer are permuted away. Prefix packets use only walk entries unchanged by future edges; no noncyclic leaf is excluded.",
+   "The two parts partition the remaining DFS frontier at its shallowest pending sibling: part 0 is the current child remainder, part 1 is all later siblings. A fence prevents overlap.",
+   "All Boolean fusion extensions are enumerated, with full internal axiom checks. Ring records do not stop enumeration. If time expires within a leaf, that whole leaf remains uncredited and replayable.",
+   "Classification compares named categorical families and exact based Deligne factors; categorical extension/equivariantization of cyclotomic small bases is tested by total-dimension fields. Arbitrary noncategorifiable based rings have no presumed categorical actions.",
+   "Only derived-obstruction documents are emitted. Closure requires an empty assigned frontier and no pending records. No F/R solves or categorifiability verdicts."
+  ],
+  "input_domain": {
+   "description": "One of two disjoint continuations of each supplied session-22 frontier. Bound fixed at 6. A soft deadline reserves serialization time.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "layers": {
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 24,
+      "minItems": 17,
+      "type": "array"
+     },
+     "next": {
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 24,
+      "minItems": 1,
+      "type": "array"
+     },
+     "part": {
+      "enum": [
+       0,
+       1
+      ],
+      "type": "integer"
+     },
+     "rank": {
+      "maximum": 24,
+      "minimum": 17,
+      "type": "integer"
+     },
+     "rows": {
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 24,
+      "minItems": 17,
+      "type": "array"
+     },
+     "soft_seconds": {
+      "maximum": 870,
+      "minimum": 10,
+      "type": "integer"
+     },
+     "stage": {
+      "enum": [
+       "check",
+       "expand"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "rank",
+     "rows",
+     "layers",
+     "next",
+     "stage",
+     "part",
+     "soft_seconds"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Continue the exact remaining census rather than stop on a ring, retain exact disjoint holes, and correct incomplete family/product reporting.",
+  "max_rank": 24,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Continued census: commutative, multiplicity-free based rings, one self-dual fusion generator, rank 17-24, 2+sqrt(5)<=d_X^2<=6 only.",
+  "theorem_dependencies": [
+   "Frobenius reciprocity, associativity, Perron-Frobenius monotonicity and algebraic-integral simple dimensions >=1.",
+   "For symmetric nonnegative A, rho(A)^2<=6 iff 6I-A^2 is PSD. Integer Rayleigh and row-sum bounds and fraction-free elimination are exact. (A^(2k)1)_0<=6^k is necessary.",
+   "Unit Krylov polynomial packets imply the same regular-matrix relations. Future-edge walks have length at least dist(i,unfinished)+dist(j,unfinished)+1; only unaffected entries are pruned.",
+   "Commutative based rings are semisimple; a squarefree separating regular operator and adjugate ratios enumerate every complex character. All character products are checked.",
+   "Universal grading is computed from adjoint orbits; faithful gradings are its quotients. In any braided categorification |G|>|U| forces a transparent invertible.",
+   "A2/B2/G2 alcoves and Weyl sine products are evaluated in cyclotomic quotients; the low-level range is all ranks <=24. A1 has at most two invertibles; metaplectic rings are weakly integral; TY/near-group have one noninvertible; standard HI has rank 2|G|.",
+   "Based Deligne products are detected by exhaustive dual-closed divisor-rank subrings and a simple-product bijection. Factors are recursively checked.",
+   "Characteristic-zero fusion-category FP dimensions are cyclotomic. A nonabelian Galois closure excludes cyclotomic containment; group extension/equivariantization multiplies total dimension by the group order.",
+   "The odd-metaplectic modular-index product formulas give internally axiom-checked examples with connected generator graph and Krylov rank 5; these are premise audits, not new census candidates."
+  ]
+ },
+ "version_count": 2
+}

@@ -1,0 +1,245 @@
+import itertools as it
+import math
+from collections import Counter
+import numpy as np
+import sympy as sp
+
+
+def family_data():
+    x=sp.Symbol('x')
+    families=[]
+    def key(p):
+        p=sp.Poly(p,x,domain=sp.QQ)
+        if p.is_zero: return (sp.Rational(0),)
+        return tuple(reversed(p.all_coeffs()))
+    for r in range(13,17):
+        for tag,n,ms in [('full',r+1,range(1,r+1)),('adj-even',2*r,range(1,2*r,2)),('adj-odd',2*r+1,range(1,2*r,2))]:
+            phi=sp.Poly(sp.cyclotomic_poly(n,x),x,domain=sp.QQ)
+            den=sp.Poly(2-x-x**(n-1),x,domain=sp.QQ)
+            inv=sp.invert(den,phi)
+            vals=[]
+            for m in ms:
+                num=sp.Poly(2-x**m-x**(n-m),x,domain=sp.QQ)
+                vals.append(key((num*inv).rem(phi)))
+            families.append(('A:'+tag+':n='+str(n),r,sorted(vals)))
+        n=2*r-7
+        vals=[(sp.Rational(1),)]*2+[(sp.Rational(4),)]*((n-1)//2)+[(sp.Rational(n),)]*2
+        families.append(('B:N='+str(n),r,sorted(vals)))
+    return families
+
+
+def compare(squares,families):
+    vals=sorted((sp.Rational(s),) for s in squares)
+    return [tag for tag,r,v in families if r==len(squares) and v==vals]
+
+
+def abelian_ring(factors):
+    els=list(it.product(*(range(n) for n in factors)))
+    index={g:i for i,g in enumerate(els)}
+    n=len(els); N=np.zeros((n,n,n),dtype=np.int64)
+    for i,a in enumerate(els):
+        for j,b in enumerate(els):
+            c=tuple((u+v)%m for u,v,m in zip(a,b,factors))
+            N[i,j,index[c]]=1
+    return N,[1]*n,['g'+','.join(map(str,g)) for g in els]
+
+
+def stabilizer_ring(q,factors):
+    hs=list(it.product(*(range(n) for n in factors)))
+    h=len(hs); hi={v:i for i,v in enumerate(hs)}
+    g=q*h; r=g+q
+    N=np.zeros((r,r,r),dtype=np.int64)
+    for i in range(q):
+        for a,u in enumerate(hs):
+            for j in range(q):
+                for b,v in enumerate(hs):
+                    w=tuple((x+y)%n for x,y,n in zip(u,v,factors))
+                    N[i*h+a,j*h+b,((i+j)%q)*h+hi[w]]=1
+                N[i*h+a,g+j,g+(i+j)%q]=1
+                N[g+j,i*h+a,g+(i+j)%q]=1
+    for i in range(q):
+        for j in range(q):
+            for a in range(h): N[g+i,g+j,((i+j+1)%q)*h+a]=1
+    labels=['g'+str(i)+','+','.join(map(str,u)) for i in range(q) for u in hs]+['m'+str(i) for i in range(q)]
+    return N,[1]*g+[h]*q,labels
+
+
+def centre_three_ring():
+    k=4; size=k+1
+    A=np.zeros((size,size),dtype=np.int64)
+    for a in range(k): A[a,a+1]=A[a+1,a]=1
+    mats=[np.eye(size,dtype=np.int64),A]
+    for a in range(2,size): mats.append(A@mats[-1]-mats[-2])
+    assert not np.any(A@mats[-1]-mats[-2])
+    N=np.zeros((15,15,15),dtype=np.int64)
+    for i,j in it.product(range(3),repeat=2):
+        for a,b,c in it.product(range(size),repeat=3):
+            N[i*size+a,j*size+b,((i+j)%3)*size+c]=mats[a][b,c]
+    return N,[s for i in range(3) for s in [1,3,4,3,1]],['c'+str(i)+'p'+str(a) for i in range(3) for a in range(size)]
+
+
+def ring_report(name,data,families,inv_name):
+    N,sq,labels=data; r=len(sq)
+    assert N.shape==(r,r,r) and np.min(N)>=0
+    assert np.array_equal(N,N.swapaxes(0,1))
+    assert np.array_equal(N[0],np.eye(r,dtype=np.int64))
+    T=np.einsum('abe,ecd->abcd',N,N,optimize=True)
+    assert np.array_equal(T,np.einsum('bce,aed->abcd',N,N,optimize=True))
+    dual=[]
+    for a in range(r):
+        ds=[b for b in range(r) if N[a,b,0]]
+        assert len(ds)==1 and N[a,ds[0],0]==1
+        dual.append(ds[0])
+    dims=[sp.sqrt(s) for s in sq]
+    for a in range(r):
+        for b in range(r): assert sp.simplify(dims[a]*dims[b]-sum(int(N[a,b,c])*dims[c] for c in range(r)))==0
+    assert int(np.max(N))==1
+    sup=[[sum(1<<c for c in range(r) if N[a,b,c]) for b in range(r)] for a in range(r)]
+    def members(mask): return [a for a in range(r) if (mask>>a)&1]
+    cache={}
+    def close(mask):
+        if mask in cache: return cache[mask]
+        original=mask; mask|=1
+        while True:
+            old=mask; ids=members(mask)
+            for a in ids:
+                mask|=1<<dual[a]
+                for b in ids: mask|=sup[a][b]
+            if mask==old: break
+        cache[original]=mask; return mask
+    allmask=(1<<r)-1
+    closed={1}; queue=[1]
+    for s in queue:
+        for a in range(1,r):
+            t=close(s|(1<<a))
+            if t not in closed: closed.add(t); queue.append(t)
+    factor=None
+    for s in sorted(closed):
+        aa=members(s)
+        if len(aa)<=1: continue
+        for t in sorted(closed):
+            bb=members(t)
+            if len(bb)<=1 or len(aa)*len(bb)!=r: continue
+            products=[sup[a][b] for a in aa for b in bb]
+            if all(p and p&(p-1)==0 for p in products) and len(set(products))==r:
+                factor={'ranks':[len(aa),len(bb)],'bases':[[labels[a] for a in aa],[labels[b] for b in bb]]}; break
+        if factor: break
+    generators=None
+    for size in range(1,r):
+        for gs in it.combinations(range(1,r),size):
+            if close(1+sum(1<<g for g in gs))==allmask: generators=gs; break
+        if generators is not None: break
+    graph=np.zeros((r,r),dtype=bool)
+    for g in generators: graph|=(N[g]>0)
+    graph|=graph.T.copy(); loops=int(np.trace(graph)); np.fill_diagonal(graph,False)
+    degrees=dict(sorted(Counter(int(x) for x in graph.sum(axis=1)).items()))
+    fcount=int(np.sum(T[1:,1:,1:,:]**2)); rcount=int(np.sum(N[1:,1:,:]))
+    U=np.einsum('abce,edf->abcdf',T,N,optimize=True)
+    pcount=int(np.sum(U**2)); pn=int(np.sum(U[1:,1:,1:,1:,:]**2))
+    roots=sorted(set(s for s in sq if math.isqrt(s)**2!=s))
+    # All specifications in this search have at most one quadratic radical.
+    assert len(roots)<=1
+    field='Q' if not roots else 'Q(sqrt('+str(roots[0])+'))'
+    degree=1 if not roots else 2
+    mult=dict(sorted(Counter(str(d) for d in dims).items()))
+    matches=compare(sq,families)
+    result={'name':name,'rank':r,'dimensions':mult,'D2':sum(sq),'field':field,'degree':degree,'invertibles':inv_name,'generator':[labels[g] for g in generators],'graph_degree_multiplicities':degrees,'graph_loops_removed':loops,'factor':factor,'closed_subrings':len(closed),'F':fcount,'R':rcount,'pentagons':pcount,'nonunit_pentagons':pn,'family_matches':matches,'cost_ok':fcount<=25000 and pcount<=6000000 and degree<=4}
+    return result
+
+
+def report_lines(d):
+    factor='none' if d['factor'] is None else str(d['factor']['ranks'])
+    return [d['name']+': rank='+str(d['rank'])+'; dims='+str(d['dimensions'])+'; D2='+str(d['D2'])+'; field='+d['field']+'; degree='+str(d['degree'])+'; Inv='+d['invertibles']+'; factors='+factor,
+            d['name']+': generator='+str(d['generator'])+'; undirected degrees='+str(d['graph_degree_multiplicities'])+'; loops removed='+str(d['graph_loops_removed'])+'; closed subrings='+str(d['closed_subrings']),
+            d['name']+': F='+str(d['F'])+'; R='+str(d['R'])+'; pentagons(all)='+str(d['pentagons'])+'; pentagons(nonunit)='+str(d['nonunit_pentagons'])+'; family matches='+str(d['family_matches'])+'; cost_ok='+str(d['cost_ok'])]
+
+
+def group_diagnostics(kind):
+    if kind=='a4':
+        els=[p for p in it.permutations(range(4)) if sum(p[i]>p[j] for i in range(4) for j in range(i+1,4))%2==0]
+        unit=tuple(range(4))
+        def mul(a,b): return tuple(a[b[i]] for i in range(4))
+        char={p:sum(p[i]==i for i in range(4))-1 for p in els}
+        assert sum(v*v for v in char.values())==len(els)
+        witness=sum(v**3 for v in char.values())//len(els)
+        assert witness==2
+    else:
+        els=list(it.product(range(5),range(2))); unit=(0,0)
+        def mul(a,b): return ((a[0]+(-1)**a[1]*b[0])%5,(a[1]+b[1])%2)
+        witness=None
+    inv={a:next(b for b in els if mul(a,b)==unit and mul(b,a)==unit) for a in els}
+    unseen=set(els); classes=[]; squares=[]; info=[]
+    while unseen:
+        a=min(unseen); cl={mul(mul(g,a),inv[g]) for g in els}; unseen-=cl
+        cen=[g for g in els if mul(g,a)==mul(a,g)]
+        comm=all(mul(g,h)==mul(h,g) for g in cen for h in cen)
+        if comm: ds=[1]*len(cen)
+        elif kind=='a4':
+            commutators={mul(mul(mul(g,h),inv[g]),inv[h]) for g in els for h in els}
+            sub={unit}; changed=True
+            while changed:
+                old=len(sub); sub|={mul(g,h) for g in list(sub) for h in commutators}; changed=len(sub)!=old
+            linear=len(els)//len(sub); ds=[1]*linear+[3]
+            assert sum(d*d for d in ds)==len(els)
+        else:
+            pairs={tuple(sorted((j,(-j)%5))) for j in range(1,5)}
+            ds=[1,1]+[2]*len(pairs)
+        squares += [(len(cl)*d)**2 for d in ds]
+        info.append((len(cl),len(cen),ds))
+    return squares,sorted(info),witness
+
+
+def construct(parameters):
+    probe=parameters['probe']; fam=family_data()
+    lines=['Generated all excluded-family multisets exactly: A full n=14,15,16,17; A adjoint n=26,27,28,29,30,31,32,33; B N=19,21,23,25. Comparison uses every positive squared dimension.']
+    scope='Proposer-derived, theorem-dependent preflight diagnostics, not a verifier verdict. No F/R tables emitted or equation-solving branch executed. Search only, except the finite-abelian pointed-ring part is a census. No relaxation.'
+    if probe=='pointed-census':
+        specs=[(13,),(2,7),(3,5),(16,),(8,2),(4,4),(4,2,2),(2,2,2,2)]
+        survivors=[]
+        for fs in specs:
+            name='x'.join('C'+str(n) for n in fs)
+            d=ring_report(name,abelian_ring(fs),fam,name); lines+=report_lines(d)
+            if d['factor'] is None and not d['family_matches'] and d['cost_ok']:
+                survivors.append(name)
+                n=d['rank']; k=2 if n%2 else 1
+                trans=[a for a in range(n) if all(k*a*b%n==0 for b in range(n))]
+                srank=len({tuple(k*a*b%n for b in range(n)) for a in range(n)})
+                assert trans==[0] and srank==n
+                lines.append(name+': prospective cyclic monodromy exponent k='+str(k)+' has transparent labels='+str(trans)+'; exact character-orthogonality S rank='+str(srank)+'; no associator has yet been solved.')
+        assert survivors==['C13','C16']
+        statement='The six tensor-factorizing pointed rings in the rank-13--16 census are obstructed by the tensor-prime condition. C13 and C16 survive every ring/cost/family filter and have nondegenerate prospective monodromy. The target is NOT obstructed; solve these survivors next.'
+    elif probe.startswith('double-'):
+        kind='a4' if probe=='double-a4' else 'd5'
+        sq,info,w=group_diagnostics(kind); matches=compare(sq,fam)
+        dims=dict(sorted(Counter(str(sp.sqrt(s)) for s in sq).items()))
+        lines.append(probe+': rank='+str(len(sq))+'; dims='+str(dims)+'; D2='+str(sum(sq))+'; field=Q; degree=1; centralizer data='+str(info))
+        lines.append('Family matches='+str(matches)+'; F/R/pentagon counts and generator/factor search not computed: this probe stops at an earlier decisive target exclusion, before forming a scalar coordinate universe.')
+        if kind=='a4':
+            lines.append('Intrinsic even permutations of four letters: chi(g)=fixed_points(g)-1; <chi,chi>=1; <chi^2,chi>=2. The electric-sector coefficient N(chi,chi;chi)=2 violates multiplicity-free. Inv=C3.')
+            statement='The untwisted A4 double source fails multiplicity-freeness already in its intrinsically computed electric sector.'
+        else:
+            assert matches==['B:N=25']
+            lines.append('Intrinsic dihedral order-10 group: two linear charges, two paired rotation charges; centralizer induction gives squares [1^2,4^12,25^2]. Inv=C2. Equality to excluded B:N=25 is exact.')
+            statement='The untwisted order-10 dihedral double source has exactly the excluded family-(b) dimension multiset at rank 16.'
+    else:
+        if probe=='ty-centre-three':
+            name='Z-TY-C3-ring'; data=centre_three_ring(); inv='C3xC2'; h=None
+        elif probe=='graded-three-klein-four':
+            name='graded-q3-H-C2xC2'; data=stabilizer_ring(3,(2,2)); inv='C3xC2xC2'; h=4
+        elif probe=='graded-two-seven':
+            name='graded-q2-H-C7'; data=stabilizer_ring(2,(7,)); inv='C2xC7'; h=7
+        else:
+            h={'ty-cyclic-twelve':12,'ty-cyclic-thirteen':13,'ty-cyclic-fourteen':14,'ty-cyclic-fifteen':15}[probe]
+            name='TY-C'+str(h); data=stabilizer_ring(1,(h,)); inv='C'+str(h)
+        d=ring_report(name,data,fam,inv); lines+=report_lines(d)
+        if d['factor']:
+            for i,base in enumerate(d['factor']['bases']): lines.append('Tensor-factor '+str(i+1)+' basis='+str(base))
+        if h is None:
+            assert d['factor'] is not None
+            statement='The order-three TY-centre fusion-ring probe factors as smaller based rings and fails the tensor-prime condition.'
+        else:
+            g=sum(s==1 for s in data[1]); assert d['D2']==2*g and h>2
+            lines.append('If nondegenerate, FPdim(C_ad)=D2/|Inv|='+str(d['D2'])+'/'+str(g)+'=2. But m*m_dual contains all '+str(h)+' stabilizer invertibles, so FPdim(C_ad)>='+str(h)+'>2: contradiction under the declared centralizer theorem.')
+            statement='The '+name+' ring cannot satisfy the nondegeneracy condition under the declared modular-centralizer theorem; this is not an obstruction to arbitrary degenerate braided completions.'
+    assert len(lines)<=64 and all(len(s)<=300 for s in lines),[(len(s),s) for s in lines if len(s)>300]
+    return {'schema':'method-derived-obstruction@v1','statement':statement,'equations':lines,'scope':scope}

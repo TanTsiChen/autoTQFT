@@ -1,0 +1,178 @@
+import time, json, hashlib, itertools
+import numpy as np
+
+class Checkpoint(Exception):
+    pass
+
+class Enumerator:
+    def __init__(self,n):
+        self.n=n; self.start=time.monotonic(); self.deadline=self.start+850.0
+        self.c={k:0 for k in ['row_prefixes','row_choices','degree_rejects','pf_prefix_rejects','connectivity_rejects','full_bfs_labelings','low_radius_rejects','square_identity_rejects','rooted_graphs','duplicate_labelings','canonical_nodes']}
+        self.A=np.zeros((n,n),dtype=np.int64); self.A[0,1]=self.A[1,0]=1
+        self.seen=set(); self.hist={}; self.digest=hashlib.sha256(); self.stack=[]; self.last_key=None; self.samples=[]; self.stage='graph_enumeration'; self.max_known=2
+    def tick(self):
+        if time.monotonic()>=self.deadline: raise Checkpoint('wall_checkpoint_850_seconds')
+    def psd(self,A,b):
+        self.tick(); size=len(A)
+        M=b*np.eye(size,dtype=np.int64)-A@A
+        if np.any(np.diag(M)<0): return -1
+        B=[[int(x) for x in row] for row in M.tolist()]
+        prev=1; singular=False
+        for k in range(size):
+            p=B[k][k]
+            if p<0: return -1
+            if p==0:
+                if any(B[k][j]!=0 for j in range(k+1,size)): return -1
+                singular=True; continue
+            for i in range(k+1,size):
+                for j in range(i,size):
+                    v=p*B[i][j]-B[i][k]*B[k][j]
+                    assert v%prev==0
+                    v//=prev; B[i][j]=v; B[j][i]=v
+            prev=p
+        return 0 if singular else 1
+    def refine(self,A,colors):
+        n=len(A)
+        while True:
+            sig=[(colors[i],tuple(sorted(colors[j] for j in range(n) if A[i,j]))) for i in range(n)]
+            order={v:k for k,v in enumerate(sorted(set(sig)))}
+            nxt=tuple(order[v] for v in sig)
+            if len(set(nxt))==len(set(colors)): return nxt
+            colors=nxt
+    def canonical(self,A):
+        n=len(A)
+        def visit(colors):
+            self.c['canonical_nodes']+=1; self.tick(); colors=self.refine(A,colors)
+            cells={}
+            for i,col in enumerate(colors): cells.setdefault(col,[]).append(i)
+            nons=[v for v in cells.values() if len(v)>1]
+            if not nons:
+                order=sorted(range(n),key=lambda i:colors[i])
+                assert order[0]==0 and order[1]==1
+                return tuple(sum(int(A[i,j])<<b for b,j in enumerate(order)) for i in order)
+            cell=min(nons,key=lambda v:(len(v),colors[v[0]])); representatives=[]; best=None
+            for v in cell:
+                twin=False
+                for w in representatives:
+                    if A[v,v]==A[w,w] and all(A[v,t]==A[w,t] for t in range(n) if t!=v and t!=w): twin=True; break
+                if twin: continue
+                representatives.append(v)
+                # Split in place so the distinguished unit and generator colors stay first.
+                pairs=[(colors[i],1 if i==v else 0) for i in range(n)]
+                ids={p:j for j,p in enumerate(sorted(set(pairs)))}
+                candidate=visit(tuple(ids[p] for p in pairs))
+                if best is None or candidate<best: best=candidate
+            return best
+        return visit(tuple([0,1]+[2]*(n-2)))
+    def subsets(self,i,m,budget):
+        groups={}
+        for j in range(i+1,m):
+            if int(self.A[j,:m].sum())>=self.root_degree: continue
+            key=tuple(int(self.A[k,j]) for k in range(i))
+            groups.setdefault(key,[]).append(j)
+        cells=[groups[k] for k in sorted(groups)]
+        def rec(g,left,chosen):
+            if g==len(cells):
+                yield tuple(chosen); return
+            vs=cells[g]
+            for t in range(min(left,len(vs))+1):
+                yield from rec(g+1,left-t,chosen+vs[:t])
+        yield from rec(0,budget,[])
+    def finished_graph(self):
+        self.c['full_bfs_labelings']+=1; self.stage='full_graph_spectral_filter'
+        if self.psd(self.A,4)>0:
+            self.c['low_radius_rejects']+=1; return
+        # All these graphs have already passed the upper Perron bound.
+        loop=int(self.A[1,1]); summands=self.root_degree-1-loop
+        B=self.A@self.A-np.eye(self.n,dtype=np.int64)-loop*self.A
+        if np.any(B<0) or np.any(B>summands):
+            self.c['square_identity_rejects']+=1; return
+        self.stage='canonical_rooted_graph'; key=self.canonical(self.A); self.last_key=key
+        if key in self.seen:
+            self.c['duplicate_labelings']+=1; return
+        self.seen.add(key); self.c['rooted_graphs']+=1
+        loops=int(np.trace(self.A)); h=str(self.root_degree)+','+str(loops)
+        self.hist[h]=self.hist.get(h,0)+1
+        self.digest.update(json.dumps(key,separators=(',',':')).encode()+b'\n')
+        if len(self.samples)<2:
+            self.samples.append({'canonical_adjacency_row_bitmasks':list(key),'degree_sequence':sorted(int(x) for x in self.A.sum(axis=1)),'loop_count':loops,'status':'graph only; ring extension not tested'})
+    def rows(self,i,m):
+        self.c['row_prefixes']+=1; self.max_known=max(self.max_known,m); self.tick(); self.stage='graph_enumeration'
+        if i==self.n:
+            assert m==self.n; self.finished_graph(); return
+        if i>=m:
+            self.c['connectivity_rejects']+=1; return
+        prior=int(self.A[i,:i].sum())
+        for loop in (0,1):
+            cap=self.root_degree-prior-loop
+            if cap<0:
+                self.c['degree_rejects']+=1; continue
+            for selected in self.subsets(i,m,cap):
+                for new in range(min(self.n-m,cap-len(selected))+1):
+                    self.c['row_choices']+=1; self.tick()
+                    if i+1==m and new==0 and m<self.n:
+                        self.c['connectivity_rejects']+=1; continue
+                    mm=m+new
+                    self.A[i,i]=loop
+                    for j in selected: self.A[i,j]=self.A[j,i]=1
+                    for j in range(m,mm): self.A[i,j]=self.A[j,i]=1
+                    self.stack.append([i,loop,list(selected),new,m])
+                    good=True
+                    if np.any(self.A[:mm,:mm].sum(axis=1)>self.root_degree):
+                        self.c['degree_rejects']+=1; good=False
+                    elif self.psd(self.A[:mm,:mm],6)<0:
+                        self.c['pf_prefix_rejects']+=1; good=False
+                    if good: self.rows(i+1,mm)
+                    self.stack.pop()
+                    self.A[i,i]=0
+                    for j in selected: self.A[i,j]=self.A[j,i]=0
+                    for j in range(m,mm): self.A[i,j]=self.A[j,i]=0
+    def run(self):
+        reason='graph_phase_finished_ring_extension_not_implemented'; graph_complete=False
+        try:
+            # Unit degree is one. Degrees <=2 and >=6 are disposed of by the declared exact necessary conditions.
+            for loop in (0,1):
+                for new in range(1,5):
+                    degree=1+loop+new
+                    if degree<3 or degree>5: continue
+                    self.root_degree=degree; self.root_choice=[loop,new]
+                    self.A[1,1]=loop
+                    for j in range(2,2+new): self.A[1,j]=self.A[j,1]=1
+                    self.stack=[[1,loop,[],new,2]]
+                    if self.psd(self.A[:2+new,:2+new],6)>=0: self.rows(2,2+new)
+                    else: self.c['pf_prefix_rejects']+=1
+                    self.stack=[]; self.A.fill(0); self.A[0,1]=self.A[1,0]=1
+            graph_complete=True
+        except Checkpoint as ex:
+            reason=str(ex)
+        elapsed=round(time.monotonic()-self.start,3)
+        total=self.c['rooted_graphs']
+        eq=['rank='+str(self.n)+' chunk=2<=d_X<=sqrt(6) graphs_enumerated='+str(total)+' rings_found=unknown classified=unknown rings_unclassified=unknown complete=false',
+            'STOP '+reason+'; graph_phase_complete='+str(graph_complete).lower()+'; ring_phase_complete=false; elapsed_seconds='+str(elapsed),
+            'COUNTS '+json.dumps(self.c,sort_keys=True,separators=(',',':')),
+            'COUNT_CONVENTION graphs_enumerated counts distinct unit-and-generator-rooted graphs passing exact necessary filters, not rings and not every graph before those filters. Pruned prefix counts do not count full graphs.',
+            'ORDER root loop=0,1; new neighbors=1..4 with root degree 3..5; then increasing BFS row, loop=0,1, lex class-neighbor counts, new-vertex count increasing. Unit=0, X=1.',
+            'SYMMETRY identical previous-neighbor frontier classes choose first t vertices; final rooted adjacency canonicalization uses exhaustive individualization/refinement and certified twin swaps.',
+            'PF every retained prefix passes exact PSD(6I-A^2); completed graphs with positive-definite 4I-A^2 belong to the separate d_X<2 chunk and are removed.',
+            'ASSOCIATIVITY_NECESSARY A^2-I-A_11*A=sum N_Y with degree(X)-1-A_11 summands; each entry lies between 0 and that number. Degrees <=degree(X) are pruned incrementally.',
+            'NO_GENERAL_ASSOCIATIVITY all remaining binary fusion coefficients, all dual involutions, and full associativity await the closed graph list. This execution determines no residual ring-extension count.',
+            'IDENTITY rooted graph canonical codes only. Ring invariants, ring isomorphism quotient, dimensions, family comparisons and braiding tests have NOT been run on these graphs.',
+            'GRAPH_STREAM_SHA256 '+self.digest.hexdigest()+'; digest binds ordered canonical graph codes, not a completeness certificate.',
+            'RESUME_BOUNDARY max_known_vertices='+str(self.max_known)+' stage='+self.stage+' root_choice='+str(getattr(self,'root_choice',None))]
+        # Split all long diagnostics rather than silently truncating them.
+        fixed=[]
+        for t in eq:
+            if len(t)<=300: fixed.append(t)
+            else:
+                parts=[t[i:i+275] for i in range(0,len(t),275)]
+                fixed.extend('CONT '+str(j+1)+'/'+str(len(parts))+' '+p for j,p in enumerate(parts))
+        payload={'frontier_stack':self.stack,'counts_by_generator_degree_and_loop_count':self.hist,'example_unextended_graphs':self.samples,'last_canonical_code':self.last_key,'known_rooted_graphs':total,'general_ring_extension_status':'not executed; not implemented in this graph-stage method'}
+        text=json.dumps(payload,sort_keys=True,separators=(',',':'))
+        parts=[text[i:i+275] for i in range(0,len(text),275)]
+        fixed.extend('FRONTIER '+str(j+1)+'/'+str(len(parts))+' '+p for j,p in enumerate(parts))
+        assert len(fixed)<=64 and all(len(t)<=300 for t in fixed)
+        return {'schema':'method-derived-obstruction@v1','statement':'INCOMPLETE census chunk: commutative, multiplicity-free based fusion rings of rank '+str(self.n)+' generated by one self-dual simple X with d_X^2<=6, restricted to 2<=d_X<=sqrt(6). This document records only the graph-stage traversal and exact necessary-condition pruning. It does not obstruct categorification and does not assert zero unclassified rings. Counts of rings, complete associative extensions and family classifications are unknown. The frontier or missing extension stage is a hole in the requested census. No presentation is emitted.','equations':fixed,'scope':'Proposer diagnostic only, not independent verification. COMPLETE coverage of this residual ring chunk is NOT claimed. All graph extensions not yet traversed and every retained graph whose fusion coefficients remain unassigned are uncovered. Only necessary associativity constraints involving X^2 were checked; general coefficient propagation, ring classification and F/R solving were not performed. No assertion about rings outside the commutative, multiplicity-free, one-self-dual-generator, d_X^2<=6 slice.'}
+
+def construct(parameters):
+    n=parameters['rank']; assert 17<=n<=24
+    return Enumerator(n).run()

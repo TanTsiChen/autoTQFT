@@ -1,0 +1,85 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "availability": "automatic only in a later session launched with this run root named in AUTOTQFT_METHOD_ROOTS (--method-roots); the reader recomputes the rule from this root's worker ledger and reopens the bound evidence; every output of a reused method is validated again",
+ "domain": {
+  "description": "Two intrinsic specifications: q=2 gives rank 10, H=C2^2 and two dimension-2 noninvertibles; q=4 gives rank 12, H=C2 and four dimension-sqrt(2) noninvertibles. Each specification is executed at most once unless diagnostics justify revision. No relabelling or orientation inputs.",
+  "max_rank": 12,
+  "output_profile": "scalar-N/F/R",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "q": {
+     "enum": [
+      2,
+      4
+     ],
+     "type": "integer"
+    }
+   },
+   "required": [
+    "q"
+   ],
+   "type": "object"
+  }
+ },
+ "experiments_at_qualification": 2,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "limitations": [],
+ "name": "graded-stabilizer-equation-elimination",
+ "not_claimed": [
+  "method correctness beyond the qualified inputs",
+  "family coverage",
+  "novelty",
+  "trusted repository installation",
+  "publication, database release or writer activation"
+ ],
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "program_sha256": "85773d3d85b2d5625d3247bdbc2b389b24e4af04ef4405b3b822e77f42f4f410",
+ "qualified_inputs": [
+  {
+   "candidate_record_id": "theory-candidate-sha256:42bf643d87fed5e8d085557d8ba95d279ce0ae3b2ea7643309522f0c6eca07eb",
+   "experiment": "v0001/0001",
+   "identity_id": "SP2-sha256-9c5fa89d0dab145d4de2d941ec7a6c6e61c2e9c893276e9a82d5e6b96a7a6604",
+   "input": {
+    "q": 2
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-f540cab3ef566931c630c743979517278c2c2123734dd941c7b32673c28e10da",
+   "retained_root": "validations/0001",
+   "validation_ordinal": 1
+  },
+  {
+   "candidate_record_id": "theory-candidate-sha256:53100644145e5ba1874c4de3d65e8680a4b903e2673afd34c3dd97481c499197",
+   "experiment": "v0001/0002",
+   "identity_id": "SP2-sha256-240a991d7d42ad696d96ccaab90137b38a5bcc522fef6789d13b4e1b6f7c094a",
+   "input": {
+    "q": 4
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-afe25c708085a2c00a6796ebe82ca1d16e493cbf04e96a1184e3340cb4a12fc8",
+   "retained_root": "validations/0002",
+   "validation_ordinal": 2
+  }
+ ],
+ "qualified_ordinal": 1,
+ "rule": "The worker qualifies one exact version for its declared domain when at least one candidate of that version reached verifier_positive_identity_terminal in this run, reopened by the evidence owner and bound to this exact version and input, and no in-domain experiment of that version ended as a mathematical counterexample, contract rejection, invalid output, unsupported output, implementation failure or ingestion failure. Resource stops, unavailable execution, unsupported inputs and unresolved validations are recorded as limitations. A later in-domain experiment of the same version that blocks the rule revokes the qualification. A proposer's own claim never qualifies a method.",
+ "schema": "autotqft-method-qualification@v1",
+ "scope": "experimental",
+ "source_sha256": "299acf540f00ad071efca7814dd2ead547b0d131f609e06c39b11489fb63d872",
+ "statement_sha256": "ea77fbd5bdb95fa39f4c83bc2a2798cfb7eeac86eb45847985116332393809ad",
+ "version": 1,
+ "version_id": "method-version-sha256-a141f426a5729eed701b0cc9d382d7ab1057999443e147a6a89312576bb6d8d1"
+}

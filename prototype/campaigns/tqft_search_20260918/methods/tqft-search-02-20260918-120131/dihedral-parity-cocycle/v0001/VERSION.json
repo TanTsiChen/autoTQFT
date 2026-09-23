@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 2,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "dihedral-parity-cocycle",
+ "path": "method-experiments/dihedral-parity-cocycle/v0001",
+ "predecessor": null,
+ "program_sha256": "0e8f6711de48d2a34d66fcf77e3d37f0c8a1c6784ea515606b85cfb168318e03",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "32638d88c9b63b2381a0ee1c484854fd7c98cf5f84f58b008e95c122a4de4484",
+ "statement_sha256": "5ce3aaec0cf5f208d2cf9e5b690aae119bb38a25923d72235c17fc177f47e151",
+ "version": 1,
+ "version_id": "method-version-sha256-5269d16d289ad6579b9fc2145bf97b1a8106bd7fc113df84c3bba582bd083848"
+}

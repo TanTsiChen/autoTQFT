@@ -1,0 +1,19 @@
+{
+ "addresses": [
+  "v0001/0004"
+ ],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 3,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "diagonal-boson-condensation",
+ "path": "method-experiments/diagonal-boson-condensation/v0002",
+ "predecessor": 1,
+ "program_sha256": "6f315ba1eb9e7ed8f72fec425dbdb3fdb29e23d21d973044a67e40c5f7c0bac3",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "96318ee78a9ca608138270fd6fa68e23595c6f745c908f2d5cb11a90173f43c6",
+ "statement_sha256": "8ec4fc7ba7d8f236b02e3377c49d175f53325a01d848bec754e0ee3953b70280",
+ "version": 2,
+ "version_id": "method-version-sha256-72d85afc23b62801fc54d762991e806ffd7331e6f9077e879d55d3923cb7c656"
+}

@@ -1,0 +1,139 @@
+import itertools as it
+import math
+import sympy as sp
+from sympy.polys.polyclasses import ANP
+from sympy.polys.domains import QQ
+from autotqft_method_kit import root_of_unity, fkey, rkey, presentation
+
+
+def obstruct(statement,equations,scope):
+    return {'schema':'method-derived-obstruction@v1','statement':statement,'equations':equations,'scope':scope}
+
+
+def compare_families(n):
+    x=sp.Symbol('x'); matches=[]; generated=0
+    target=[(sp.Rational(1),)]*n
+    for r in range(13,17):
+        for tag,nn,ms in [('full',r+1,range(1,r+1)),('adj-even',2*r,range(1,2*r,2)),('adj-odd',2*r+1,range(1,2*r,2))]:
+            phi=sp.Poly(sp.cyclotomic_poly(nn,x),x,domain=sp.QQ)
+            den=sp.Poly(2-x-x**(nn-1),x,domain=sp.QQ)
+            inv=sp.invert(den,phi); vals=[]
+            for m in ms:
+                num=sp.Poly(2-x**m-x**(nn-m),x,domain=sp.QQ)
+                p=(num*inv).rem(phi)
+                vals.append(tuple(reversed(p.all_coeffs())))
+            generated+=1
+            if sorted(vals)==target: matches.append('A:'+tag+':n='+str(nn))
+        nn=2*r-7
+        vals=[(sp.Rational(1),)]*2+[(sp.Rational(4),)]*((nn-1)//2)+[(sp.Rational(nn),)]*2
+        generated+=1
+        if sorted(vals)==target: matches.append('B:N='+str(nn))
+    assert generated==16
+    return matches
+
+
+def factor_test(n):
+    subs=[]
+    for step in range(1,n+1):
+        if n%step==0: subs.append(tuple(range(0,n,step)))
+    for a in subs:
+        for b in subs:
+            if len(a)>1 and len(b)>1 and len(a)*len(b)==n:
+                products=[(x+y)%n for x in a for y in b]
+                if len(set(products))==n: return (a,b)
+    return None
+
+
+def exact_matrix_rank(exponents,order):
+    x=sp.Symbol('x'); p=sp.Poly(sp.cyclotomic_poly(order,x),x)
+    mod=[QQ(int(c)) for c in p.all_coeffs()]
+    zero=ANP([],mod,QQ); one=ANP([QQ.one],mod,QQ)
+    z=ANP([QQ.one,QQ.zero],mod,QQ)
+    powers=[one]
+    for i in range(1,order): powers.append(powers[-1]*z)
+    assert powers[-1]*z==one
+    matrix=[[powers[e%order] for e in row] for row in exponents]
+    rows=len(matrix); cols=len(matrix[0]); pivot=0
+    for col in range(cols):
+        pos=next((j for j in range(pivot,rows) if matrix[j][col]!=zero),None)
+        if pos is None: continue
+        matrix[pivot],matrix[pos]=matrix[pos],matrix[pivot]
+        inv=one/matrix[pivot][col]
+        for k in range(col,cols): matrix[pivot][k]=matrix[pivot][k]*inv
+        for j in range(pivot+1,rows):
+            v=matrix[j][col]
+            if v==zero: continue
+            for k in range(col,cols): matrix[j][k]=matrix[j][k]-v*matrix[pivot][k]
+        pivot+=1
+        if pivot==rows: break
+    return pivot,int(p.degree())
+
+
+def construct(parameters):
+    branch=parameters['branch']; first,last=branch.split('-q'); n=int(first[1:]); q=int(last)
+    order=2*n; labels=['x'+str(a) for a in range(n)]
+    mul={(a,b):(a+b)%n for a,b in it.product(range(n),repeat=2)}
+    for a,b,c in it.product(range(n),repeat=3): assert mul[mul[a,b],c]==mul[a,mul[b,c]]
+    assert all(mul[a,(-a)%n]==0 for a in range(n))
+    fusion=[[labels[a],labels[b],labels[c],1] for (a,b),c in mul.items()]
+    fcount=sum(1 for a,b,c in it.product(range(1,n),repeat=3))
+    rcount=sum(1 for a,b in it.product(range(1,n),repeat=2))
+    pcount=sum(1 for a,b,c,d in it.product(range(n),repeat=4))
+    dimension_degree=1
+    if fcount>25000 or pcount>6000000 or dimension_degree>4:
+        return obstruct('This ring exceeds the original cost gate.',[str((n,fcount,rcount,pcount,dimension_degree))],'This ring only; equations were not generated. No relaxation.')
+    factors=factor_test(n); matches=compare_families(n)
+    if factors is not None or matches:
+        return obstruct('The ring fails a target exclusion.',[str(factors),str(matches)],'This intrinsic ring only; no equations solved.')
+    assert all(len({(a+1)%n,(a-1)%n})==2 for a in range(n))
+
+    # Eliminate initially unknown braiding exponents using the two generator hexagons.
+    rcoef=[[None]*n for a in range(n)]
+    for a in range(n): rcoef[a][0]=rcoef[0][a]=0
+    rcoef[1][1]=1
+    for a in range(2,n): rcoef[a][1]=(rcoef[a-1][1]+rcoef[1][1])%order
+    for a in range(1,n):
+        for b in range(2,n): rcoef[a][b]=(rcoef[a][b-1]+rcoef[a][1])%order
+    # The wrapping forward generator hexagon solves each remaining F-chart variable.
+    xcoef=[(rcoef[a][n-1]+rcoef[a][1]-rcoef[a][0])%order for a in range(n)]
+    fcoef={}
+    for a,b,c in it.product(range(n),repeat=3):
+        fcoef[a,b,c]=0 if b+c<n else xcoef[a]
+    assert all(fcoef[a,b,c]==0 for a,b,c in it.product(range(n),repeat=3) if 0 in (a,b,c))
+
+    # Complete exact modular elimination of the residual generator variable.
+    constraints=set(); pentagon_residues=[]; hexagon_residues=[]
+    for a,b,c,d in it.product(range(n),repeat=4):
+        residue=(fcoef[mul[a,b],c,d]+fcoef[a,b,mul[c,d]]-fcoef[a,b,c]-fcoef[a,mul[b,c],d]-fcoef[b,c,d])%order
+        constraints.add(residue); pentagon_residues.append(residue)
+    for a,b,c in it.product(range(n),repeat=3):
+        f=mul[a,b]
+        forward=(rcoef[c][a]+fcoef[a,c,b]+rcoef[c][b]-fcoef[c,a,b]-fcoef[a,b,c]-rcoef[c][f])%order
+        inverse=(-rcoef[a][c]+fcoef[a,c,b]-rcoef[b][c]-fcoef[c,a,b]-fcoef[a,b,c]+rcoef[f][c])%order
+        constraints.add(forward); constraints.add(inverse)
+        hexagon_residues.extend((forward,inverse))
+    allowed=[v for v in range(order) if all(co*v%order==0 for co in constraints)]
+    if q not in allowed:
+        return obstruct('Selected generator phase violates a generated coherence congruence.',['allowed='+str(allowed),'phase='+str(q),'residual coefficients='+str(sorted(constraints))],'Only this cyclic transport chart and selected phase; other gauges are not exhausted.')
+    assert len(pentagon_residues)==pcount and len(hexagon_residues)==2*n**3
+    assert all(q*v%order==0 for v in pentagon_residues+hexagon_residues)
+    fexp={key:(q*v)%order for key,v in fcoef.items()}
+    rexp=[[(q*v)%order for v in row] for row in rcoef]
+    monodromy=[[(rexp[a][b]+rexp[b][a])%order for b in range(n)] for a in range(n)]
+    transparent=[a for a in range(n) if all(e==0 for e in monodromy[a])]
+    srank,field_degree=exact_matrix_rank(monodromy,order)
+    if transparent!=[0] or srank!=n:
+        return obstruct('The solved branch is degenerate and is not emitted.',['transparent='+str(transparent),'Srank='+str(srank),'rank='+str(n)],'This solved phase only; the listed transparent objects describe its Mueger centre at the fusion-basis level. No target relaxation.')
+    assert field_degree<=64
+    literals={e:root_of_unity(order,e) for e in sorted(set(fexp.values())|{e for row in rexp for e in row})}
+    F={}; R={}
+    for a,b,c in it.product(range(1,n),repeat=3):
+        d=mul[mul[a,b],c]; e=mul[a,b]; f=mul[b,c]
+        F[fkey(labels[a],labels[b],labels[c],labels[d],labels[e],labels[f])]=literals[fexp[a,b,c]]
+    for a,b in it.product(range(1,n),repeat=2):
+        R[rkey(labels[a],labels[b],labels[mul[a,b]])]=literals[rexp[a][b]]
+    assert len(F)==fcount and len(R)==rcount
+    ring='C'+str(n)+'; dims=1^'+str(n)+'; D2='+str(n)+'; dimfield=Q:1; tensor=no; A/B=distinct; F='+str(fcount)+'; R='+str(rcount)+'; P='+str(pcount)
+    cat='eliminated q='+str(q)+'; K=Q(zeta_'+str(order)+'):'+str(field_degree)+'; transparent=[0]; Srank='+str(srank)+'; pentagons='+str(pcount)+'; both-hexagons='+str(2*n**3)+'; residuals=0; chart_phases='+str(len(allowed))
+    assert len(ring)<=200 and len(cat)<=200
+    return presentation(labels,labels[0],fusion,F,R,ring=ring,cat=cat)

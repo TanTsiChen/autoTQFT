@@ -1,0 +1,156 @@
+from fractions import Fraction
+from math import gcd, lcm
+from autotqft_method_kit import rational, root_of_unity, fkey, rkey, presentation
+
+Z=(0,0,1); O=(1,0,1)
+def el(a,b=0,d=1):
+    if d<0: a,b,d=-a,-b,-d
+    g=gcd(gcd(abs(a),abs(b)),d)
+    return (a//g,b//g,d//g)
+def add(x,y): return el(x[0]*y[2]+y[0]*x[2],x[1]*y[2]+y[1]*x[2],x[2]*y[2])
+def neg(x): return (-x[0],-x[1],x[2])
+def mul(x,y):
+    a,b,d=x; c,e,f=y
+    return el(a*c-b*e,a*e+b*c-b*e,d*f)
+def conj(x): return el(x[0]-x[1],-x[1],x[2])
+def divreal(x,y):
+    if y[1] or not y[0]: raise ValueError('nonrational or zero norm')
+    return el(x[0]*y[2],x[1]*y[2],x[2]*y[0])
+ROOTS=(O,(0,1,1),(-1,-1,1))
+def root(k): return ROOTS[k%3]
+def acc(v,k,x):
+    t=add(v.get(k,Z),x)
+    if t==Z: v.pop(k,None)
+    else: v[k]=t
+def inner(v,w):
+    s=Z
+    for k,x in v.items():
+        if k in w: s=add(s,mul(conj(x),w[k]))
+    return s
+def primitive(cs):
+    cs=[Fraction(c) for c in cs]; d=1
+    for c in cs: d=lcm(d,c.denominator)
+    out=[int(c*d) for c in cs]; g=0
+    for c in out: g=gcd(g,abs(c))
+    out=[c//g for c in out]
+    if out[-1]<0: out=[-c for c in out]
+    return out
+def literal(x,phase=0):
+    phase%=4
+    if phase>=2: x=neg(x); phase-=2
+    a=Fraction(x[0],x[2]); b=Fraction(x[1],x[2])
+    if not phase:
+        if not b: return rational(a.numerator,a.denominator)
+        cs=primitive([a*a-a*b+b*b,-2*a+b,1]); ix=2 if b>0 else 1
+    elif not b:
+        if not a: return rational(0)
+        cs=primitive([a*a,0,1]); ix=2 if a>0 else 1
+    elif 2*a==b:
+        cs=primitive([-3*b*b/4,0,1]); ix=1 if b>0 else 2
+    else:
+        norm=a*a-a*b+b*b
+        cs=primitive([norm*norm,0,2*a*a-2*a*b-b*b,0,1])
+        ix=(0 if b>0 else 2)+(1 if a-b/2<0 else 2)
+    return {'coeffs':cs,'root_order':'real_imag_lex_exact@v1','root_index':ix}
+
+def construct(parameters):
+    modulus=parameters['lift_order']; exponent=parameters['braiding_exponent']
+    group=[(r,s) for s in range(2) for r in range(3)]; generators=[(1,0),(0,1)]
+    def gm(x,y): return ((x[0]+(-1 if x[1] else 1)*y[0])%3,(x[1]+y[1])%2)
+    base=[]
+    for eps in range(2): base.append({'grades':[(0,0)],'action':{h:[(0,el((-1)**(eps*h[1])))] for h in group}})
+    for k,j in [(0,1)]+[(1,j) for j in range(3)]:
+        action={}
+        for a,b in group: action[a,b]=[((b+i)%2,root(j*((-1)**((b+i)%2))*a)) for i in range(2)]
+        base.append({'grades':[(k,0),((-k)%3,0)],'action':action})
+    for eps in range(2):
+        action={h:[((h[0]+(-1)**h[1]*i)%3,el((-1)**(eps*h[1]))) for i in range(3)] for h in group}
+        base.append({'grades':[((2*i)%3,1) for i in range(3)],'action':action})
+    reps=[]; degrees=[]
+    for a in range(modulus):
+        for r in base:
+            if r['grades'][0][1]==a%2: reps.append(r); degrees.append(a)
+    rank=len(reps); dims=[len(r['grades']) for r in reps]; labels=list('0123456789ABCDEF')
+    embeddings={}; fusion={}; rows=[]
+    for a in range(rank):
+        for b in range(rank):
+            fusion[a,b]=[]; carry=(degrees[a]+degrees[b])//modulus
+            for c in range(rank):
+                if degrees[c]!=(degrees[a]+degrees[b])%modulus: continue
+                available={(i,j,k) for i in range(dims[a]) for j in range(dims[b]) for k in range(dims[c]) if gm(reps[a]['grades'][i],reps[b]['grades'][j])==reps[c]['grades'][k]}
+                solutions=[]
+                while available:
+                    seed=min(available); vals={seed:O}; queue=[seed]; consistent=True
+                    while queue:
+                        i,j,k=queue.pop()
+                        for h in generators:
+                            ii,pa=reps[a]['action'][h][i]; jj,pb=reps[b]['action'][h][j]; kk,pc=reps[c]['action'][h][k]
+                            t=(ii,jj,kk); value=mul(vals[i,j,k],mul(mul(pa,pb),conj(pc)))
+                            if carry*h[1]: value=neg(value)
+                            if t in vals:
+                                if vals[t]!=value: consistent=False
+                            else:
+                                if t not in available: raise ValueError('orbit escaped grading')
+                                vals[t]=value; queue.append(t)
+                    available.difference_update(vals)
+                    if consistent: solutions.append(vals)
+                if len(solutions)>1: raise ValueError('fusion multiplicity exceeds one')
+                if solutions:
+                    cols=[{} for _ in range(dims[c])]
+                    for (i,j,k),v in solutions[0].items(): cols[k][i,j]=v
+                    embeddings[a,b,c]=cols; fusion[a,b].append(c)
+                    rows.append([labels[a],labels[b],labels[c],1])
+            if sum(dims[c] for c in fusion[a,b])!=dims[a]*dims[b]: raise ValueError('incomplete tensor decomposition')
+    def left(a,b,c,d,e):
+        v={}
+        for (u,k),x in embeddings[e,c,d][0].items():
+            for (i,j),y in embeddings[a,b,e][u].items(): acc(v,(i*dims[b]+j)*dims[c]+k,mul(x,y))
+        return v
+    def right(a,b,c,d,f):
+        v={}
+        for (i,u),x in embeddings[a,f,d][0].items():
+            for (j,k),y in embeddings[b,c,f][u].items(): acc(v,(i*dims[b]+j)*dims[c]+k,mul(x,y))
+        return v
+    F={}; R={}; rawR={}; litcache={}; rcache={}
+    def lit(x,phase):
+        key=(x,phase%4)
+        if key not in litcache: litcache[key]=literal(*key)
+        return litcache[key]
+    for a in range(1,rank):
+        for b in range(1,rank):
+            for c in range(1,rank):
+                phase=-exponent*degrees[a]*((degrees[b]+degrees[c])//modulus)
+                outcomes=sorted({d for e in fusion[a,b] for d in fusion[e,c]})
+                for d in outcomes:
+                    es=[e for e in fusion[a,b] if d in fusion[e,c]]; fs=[f for f in fusion[b,c] if d in fusion[a,f]]
+                    rv={f:right(a,b,c,d,f) for f in fs}; norms={f:inner(rv[f],rv[f]) for f in fs}
+                    for e in es:
+                        lv=left(a,b,c,d,e); reconstructed={}
+                        for f in fs:
+                            value=divreal(inner(rv[f],lv),norms[f])
+                            for k,x in rv[f].items(): acc(reconstructed,k,mul(value,x))
+                            F[fkey(labels[a],labels[b],labels[c],labels[d],labels[e],labels[f])]=lit(value,phase)
+                        if reconstructed!=lv: raise ValueError('recoupling reconstruction failed')
+    phase_lookup={}
+    for s in range(2):
+        for k in range(3): phase_lookup[neg(root(k)) if s else root(k)]=(24*s+16*k)%48
+    for a in range(rank):
+        for b in range(rank):
+            for c in fusion[a,b]:
+                v={}
+                for (i,j),x in embeddings[a,b,c][0].items():
+                    jj,p=reps[b]['action'][reps[a]['grades'][i]][j]; acc(v,(jj,i),mul(x,p))
+                target=embeddings[b,a,c][0]; value=divreal(inner(target,v),inner(target,target))
+                if {k:mul(value,x) for k,x in target.items()}!=v: raise ValueError('braiding reconstruction failed')
+                if value not in phase_lookup: raise ValueError('non-root braiding scalar in chosen gauge')
+                ph=(phase_lookup[value]+3*exponent*degrees[a]*degrees[b])%48
+                rawR[a,b,c]=ph
+                if a and b:
+                    if ph not in rcache: rcache[ph]=root_of_unity(48,ph)
+                    R[rkey(labels[a],labels[b],labels[c])]=rcache[ph]
+    transparent=[]
+    for a in range(rank):
+        if all((rawR[a,b,c]+rawR[b,a,c])%48==0 for b in range(rank) for c in fusion[a,b]): transparent.append(a)
+    if transparent!=[0]: raise ValueError('proposer monodromy diagnostic found nontrivial centre')
+    if rank!=16 or max(dims)<=1: raise ValueError('rank or nonpointed design constraint')
+    return presentation(labels,labels[0],rows,F,R,ring='Z4 flux lift of S3 double with sign-character carry',cat='Fusion-changing cyclic-lift braided zesting')

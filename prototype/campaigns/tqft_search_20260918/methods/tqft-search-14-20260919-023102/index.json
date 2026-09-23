@@ -1,0 +1,32 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "methods": [
+  {
+   "concluded": {
+    "at_version": 2,
+    "name": "alcove-minuscule-intrinsic-screen",
+    "outcome": "unresolved",
+    "qualified_versions": [],
+    "revoked_versions": []
+   },
+   "latest_version": 2,
+   "name": "alcove-minuscule-intrinsic-screen",
+   "qualified_versions": [],
+   "revoked_versions": []
+  },
+  {
+   "concluded": {
+    "at_version": 2,
+    "name": "cyclic-equivariant-hexagon-elimination",
+    "outcome": "unresolved",
+    "qualified_versions": [],
+    "revoked_versions": []
+   },
+   "latest_version": 2,
+   "name": "cyclic-equivariant-hexagon-elimination",
+   "qualified_versions": [],
+   "revoked_versions": []
+  }
+ ],
+ "schema": "autotqft-method-experiments-index@v1"
+}

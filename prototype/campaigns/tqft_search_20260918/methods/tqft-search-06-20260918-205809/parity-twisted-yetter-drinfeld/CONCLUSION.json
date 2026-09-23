@@ -1,0 +1,10 @@
+{
+ "at_version": 4,
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "name": "parity-twisted-yetter-drinfeld",
+ "outcome": "unresolved",
+ "qualified_versions": [
+  1
+ ],
+ "revoked_versions": []
+}

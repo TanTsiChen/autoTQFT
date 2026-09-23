@@ -1,0 +1,434 @@
+**Partial census only: no new bound closed.** All eight chunks returned `derived_obstruction`. Two internally checked fusion tables were reported, at ranks 17 and 20; both fail the method’s transparency test. No F/R candidate was written.
+
+Scope throughout: **commutative, multiplicity-free based fusion rings, generated under fusion summands by one self-dual simple \(X\)**, with
+\[
+2+\sqrt5\le d_X^2\le6.
+\]
+
+The requested full family classification was **not completed**. This is recorded as a hole, not as evidence that either table matches no standard family.
+
+## Premise Correction
+
+Fusion generation does **not** imply that the unit is cyclic for \(N_X\), that \(N_X\) has simple spectrum, or that every basis element is an integer polynomial in \(X\).
+
+The confined code generated odd-metaplectic rule tables, checked their based-ring axioms, and obtained
+\[
+\chi_{N_X}(t)=t^{(N-1)/2}(t^2-1)(t^2-N),\qquad
+\operatorname{rank}K(1,X,X^2,\ldots)=5.
+\]
+This includes \(N=27,29,\ldots,41\), at ranks 17–24. These are premise audits, **not rings counted in the first slab**.
+
+The recursion therefore retained noncyclic branches. It applied exact PSD tests and polynomial-derived individual or aggregate fusion constraints during neighborhood placement, followed by Boolean fusion extension where necessary. The code’s small audits passed: 192 PSD comparisons and rooted-neighborhood coverage checks with 4, 20, and 136 classes at ranks 3, 4, and 5.
+
+## Census Table
+
+These are the method-reported counts. `null` means **no new bound closed**. The inherited closure remains \(d_X^2<2+\sqrt5\), as supplied in your brief; it was not independently reverified.
+
+| Rank | Largest new \(d_X^2\) bound closed | Rings found | Classified per family | Transparency-excluded | Unclassified, classification pending | Chunk |
+|---:|---:|---:|---|---:|---:|---|
+| 17 | `null` | 1 | `{}` | 1 | 1 | `hole` |
+| 18 | `null` | 0 | `{}` | 0 | 0 | `hole` |
+| 19 | `null` | 0 | `{}` | 0 | 0 | `hole` |
+| 20 | `null` | 1 | `{}` | 1 | 1 | `hole` |
+| 21 | `null` | 0 | `{}` | 0 | 0 | `hole` |
+| 22 | `null` | 0 | `{}` | 0 | 0 | `hole` |
+| 23 | `null` | 0 | `{}` | 0 | 0 | `hole` |
+| 24 | `null` | 0 | `{}` | 0 | 0 | `hole` |
+
+For the two found tables, exact comparisons against generated A1 full, A1 adjoint, and odd-metaplectic tables produced no match. The remaining requested comparisons are explicitly pending in their records. Consequently, “unclassified” here does **not** mean “demonstrated unmatched.”
+
+No upward chunk was eligible.
+
+## Typed Outcomes
+
+Method: `sound-layered-ring-prefix-census`, version 1.
+
+Retained experiment root: `method-experiments/sound-layered-ring-prefix-census/v0001/experiments`.
+
+| Reference | Rank | Bound | Typed outcome, verbatim | Execution seconds | Internal stop reason, verbatim |
+|---|---:|---:|---|---:|---|
+| `v0001/0001` | 17 | 6 | `derived_obstruction` | 705.025 | `classification_gate_not_all_requested_families_implemented` |
+| `v0001/0002` | 18 | 6 | `derived_obstruction` | 870.413 | `soft_deadline` |
+| `v0001/0003` | 19 | 6 | `derived_obstruction` | 870.342 | `soft_deadline` |
+| `v0001/0004` | 20 | 6 | `derived_obstruction` | 43.187 | `classification_gate_not_all_requested_families_implemented` |
+| `v0001/0005` | 21 | 6 | `derived_obstruction` | 870.337 | `soft_deadline` |
+| `v0001/0006` | 22 | 6 | `derived_obstruction` | 870.334 | `soft_deadline` |
+| `v0001/0007` | 23 | 6 | `derived_obstruction` | 870.361 | `soft_deadline` |
+| `v0001/0008` | 24 | 6 | `derived_obstruction` | 870.394 | `soft_deadline` |
+
+Common returned fields, verbatim:
+
+```json
+{
+  "artifact": null,
+  "candidate_record_id": null,
+  "classification": "derived_obstruction",
+  "execution_status": "completed",
+  "exit_code": 0,
+  "reason": null,
+  "outcome_class": "derived_obstruction"
+}
+```
+
+Final feedback:
+
+```json
+{
+  "counts": {"derived_obstruction": 8},
+  "qualified": false,
+  "revoked": false
+}
+```
+
+Method conclusion:
+
+```json
+{
+  "at_version": 1,
+  "outcome": "unresolved",
+  "qualified_versions": [],
+  "revoked_versions": []
+}
+```
+
+These are retained proposer diagnostics, **not exact-verifier verdicts or nonexistence proofs**. There were no candidates to validate.
+
+## Exact Holes
+
+Every hole includes the active generator prefix and later DFS siblings. The retained `RESUME` entries contain the full stack, selected neighborhood choices, and next-option ordinals.
+
+The compact checkpoints below reproduce the active matrices and cursor values. Bit \(j\) of row \(i\) denotes \(A_{ij}=1\). Vertices are zero-indexed; unit \(=0\), generator \(=1\). Unassigned entries are not asserted to be zero in a completion.
+
+`next_by_row` lists the retained stack’s `next` values for rows \(1,\ldots,p\). With the frozen source’s lexicographic `options` iterator, the selected child ordinal at an ancestor is its cursor minus one. Thus these cursors, the current stage, and the fixed initial prefix `(2,1)` specify the resume boundary.
+
+```json
+[
+  {
+    "rank":17,
+    "next_row":17,
+    "stage":"check",
+    "phase":"record_and_classification",
+    "next_by_row":[2,1,2,2,3,17,1,1,1,2,3,3,1,1,1,1,0],
+    "active_rows_bitmasks":[2,13,2,50,72,392,592,32,32,1088,6656,25600,99328,2048,2048,4096,4096],
+    "active_layers":[0,1,2,2,3,3,4,4,4,5,6,7,7,8,8,8,8]
+  },
+  {
+    "rank":18,
+    "next_row":17,
+    "stage":"expand",
+    "phase":"prefix_check",
+    "next_by_row":[2,1,2,2,2,3,3,2,28,2,2,18,3,2,3,1,1],
+    "active_rows_bitmasks":[2,13,2,50,72,136,784,3104,4160,576,8320,16512,37120,197632,67584,69632,57344,8192],
+    "active_layers":[0,1,2,2,3,3,4,4,5,5,5,5,6,6,6,7,7,7]
+  },
+  {
+    "rank":19,
+    "next_row":16,
+    "stage":"expand",
+    "phase":"prefix_check",
+    "next_by_row":[2,1,2,2,2,2,3,3,3,2,2,2,1,5,6,0],
+    "active_rows_bitmasks":[2,13,2,50,72,136,272,1568,6208,24704,32896,65792,131328,512,66048,328704,51200,4096,32768],
+    "active_layers":[0,1,2,2,3,3,4,4,5,5,5,6,6,6,6,6,7,7,7]
+  },
+  {
+    "rank":20,
+    "next_row":20,
+    "stage":"check",
+    "phase":"record_and_classification",
+    "next_by_row":[2,1,1,2,2,2,2,3,3,1,1,2,2,3,3,1,1,1,1,0],
+    "active_rows_bitmasks":[2,13,2,18,104,144,272,544,3136,12416,256,256,16896,33280,200704,794624,16384,16384,32768,32768],
+    "active_layers":[0,1,2,2,3,4,4,5,5,6,6,6,7,7,8,8,9,9,9,9]
+  },
+  {
+    "rank":21,
+    "next_row":20,
+    "stage":"expand",
+    "phase":"prefix_check",
+    "next_by_row":[2,1,2,2,2,2,2,2,3,3,3,2,5,24,17,2,2,6,3,1],
+    "active_rows_bitmasks":[2,13,2,50,72,136,272,544,1088,6272,24832,98816,131584,132096,17408,34816,264192,536576,1376256,655360,262144],
+    "active_layers":[0,1,2,2,3,3,4,4,5,5,6,6,6,7,7,7,7,7,8,8,9]
+  },
+  {
+    "rank":22,
+    "next_row":18,
+    "stage":"expand",
+    "phase":"prefix_check",
+    "next_by_row":[2,1,1,2,2,2,3,3,2,2,2,2,3,2,37,2,5,10],
+    "active_rows_bitmasks":[2,13,2,18,104,144,272,1568,6208,8320,16512,33024,65792,393728,525312,1083392,2101248,532480,8192,147456,32768,65536],
+    "active_layers":[0,1,2,2,3,4,4,5,5,6,6,6,6,7,7,7,7,8,8,8,8,8]
+  },
+  {
+    "rank":23,
+    "next_row":19,
+    "stage":"expand",
+    "phase":"prefix_check",
+    "next_by_row":[2,1,1,2,2,2,2,3,3,28,2,2,2,2,3,2,3,1,1],
+    "active_rows_bitmasks":[2,13,2,18,104,144,272,544,3136,12416,1280,16640,33280,66048,133120,790528,1056768,6307840,32768,32768,65536,131072,131072],
+    "active_layers":[0,1,2,2,3,4,4,5,5,6,6,6,7,7,7,8,8,8,9,9,9,9,9]
+  },
+  {
+    "rank":24,
+    "next_row":21,
+    "stage":"expand",
+    "phase":"prefix_check",
+    "next_by_row":[2,1,1,2,2,2,2,3,2,2,21,2,12,2,2,2,2,3,11,2,5],
+    "active_rows_bitmasks":[2,13,2,18,104,144,272,544,3136,4224,8448,2304,16896,9216,102400,147456,278528,557056,3211264,4849664,8650752,262144,524288,1048576],
+    "active_layers":[0,1,2,2,3,4,4,5,5,6,6,6,7,7,8,9,9,10,10,11,11,11,12,12]
+  }
+]
+```
+
+Frozen source SHA-256:
+
+```text
+529020c0b473b26afdf7548fb2c33da0fb384e126e4eb6ca38e7fee67a4363dd
+```
+
+## Ring Records
+
+The following are the complete retained ring records, with segmented JSON joined and whitespace reformatted.
+
+All polynomial coefficient arrays are in **ascending degree**. Dimension field coefficients use \(1,x,x^2,\ldots\), where \(x=d_X\) is selected by `perron_interval`. Fusion upper-triangle entries are ordered by \(i=0,\ldots,n-1\), then \(j=i,\ldots,n-1\); bit \(k\) records \(N_{ij}^k=1\).
+
+Both invertible-group tables describe \(C_2^3\). The rank-17 record has trivial universal grading; the rank-20 record has \(C_2\) universal grading. Both therefore report a forced transparent invertible under any braided categorification.
+
+**Rank 17 — `v0001/0001`**
+
+```json
+{
+  "D2": {
+    "field_coefficients":["24","-20","0","6","2"],
+    "integral":false,
+    "minimal_polynomial":[-218861568,27357696,-1269360,27496,-276,1]
+  },
+  "classification_matches":[],
+  "classification_pending":[
+    "A2 low level",
+    "B2 low level",
+    "G2 low level",
+    "even metaplectic",
+    "pointed",
+    "Tambara-Yamagami",
+    "near-group",
+    "Haagerup-Izumi type",
+    "Deligne products; comparisons not implemented in this version"
+  ],
+  "dX_minpoly":[-2,10,5,-7,-1,1],
+  "dimension_class_by_object":[0,1,0,2,3,1,4,0,0,3,2,1,1,0,0,0,0],
+  "dimension_class_multiplicities":[8,4,2,2,1],
+  "dimension_classes":[
+    {
+      "d2_in_perron_field":["1","0","0","0","0"],
+      "d2_minpoly":[-1,1],
+      "d2_rational":true,
+      "d_in_perron_field":["1","0","0","0","0"],
+      "d_minpoly":[-1,1]
+    },
+    {
+      "d2_in_perron_field":["0","0","1","0","0"],
+      "d2_minpoly":[-4,120,-169,79,-15,1],
+      "d2_rational":false,
+      "d_in_perron_field":["0","1","0","0","0"],
+      "d_minpoly":[-2,10,5,-7,-1,1]
+    },
+    {
+      "d2_in_perron_field":["4","0","-4","0","1"],
+      "d2_minpoly":[-256,864,-769,235,-27,1],
+      "d2_rational":false,
+      "d_in_perron_field":["-2","0","1","0","0"],
+      "d_minpoly":[-16,-8,25,-1,-5,1]
+    },
+    {
+      "d2_in_perron_field":["2","-8","1","2","0"],
+      "d2_minpoly":[-576,1584,-1137,307,-31,1],
+      "d2_rational":false,
+      "d_in_perron_field":["0","-4","0","1","0"],
+      "d_minpoly":[24,48,15,-11,-3,1]
+    },
+    {
+      "d2_in_perron_field":["4","-4","2","2","0"],
+      "d2_minpoly":[-16384,21504,-8080,1120,-60,1],
+      "d2_rational":false,
+      "d_in_perron_field":["2","0","-5","0","1"],
+      "d_minpoly":[-128,128,20,-28,-2,1]
+    }
+  ],
+  "dual":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],
+  "finite_group_character_ring":false,
+  "finite_group_reason":"generator lies strictly between 2 and sqrt(6), so is nonintegral",
+  "fusion_upper_triangle_bitmasks":[
+    1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384,32768,65536,
+    13,2,50,72,392,592,32,32,1088,6656,25600,99328,2048,2048,4096,4096,
+    1,8,16,32,64,256,128,512,1024,2048,4096,16384,8192,65536,32768,
+    461,610,50,1624,8,8,6224,123968,6656,6656,1024,1024,1024,1024,
+    1941,72,7274,16,16,123416,6224,1088,1088,512,512,512,512,
+    13,592,2,2,1088,6656,99328,25600,4096,4096,2048,2048,
+    131007,64,64,7274,1624,592,592,64,64,64,64,
+    1,4,512,1024,4096,2048,65536,32768,16384,8192,
+    1,512,1024,4096,2048,32768,65536,8192,16384,
+    1941,610,72,72,16,16,16,16,
+    461,50,50,8,8,8,8,
+    13,392,2,2,32,32,
+    13,32,32,2,2,
+    1,4,256,128,
+    1,128,256,
+    1,4,
+    1
+  ],
+  "generator":1,
+  "graph_rows_bitmasks":[2,13,2,50,72,392,592,32,32,1088,6656,25600,99328,2048,2048,4096,4096],
+  "invertible_group":{
+    "elements":[0,2,7,8,13,14,15,16],
+    "table":[
+      [0,1,2,3,4,5,6,7],
+      [1,0,3,2,5,4,7,6],
+      [2,3,0,1,7,6,5,4],
+      [3,2,1,0,6,7,4,5],
+      [4,5,7,6,0,1,3,2],
+      [5,4,6,7,1,0,2,3],
+      [6,7,5,4,3,2,0,1],
+      [7,6,4,5,2,3,1,0]
+    ]
+  },
+  "layers":[0,1,2,2,3,3,4,4,4,5,6,7,7,8,8,8,8],
+  "perron_interval":["662253/278428","767230/322563"],
+  "rank":17,
+  "slice":"commutative, multiplicity-free, one self-dual fusion generator",
+  "target_status":"not designated; full requested classification is unfinished",
+  "tensor_product":{
+    "is_tensor_product":false,
+    "test":"prime rank"
+  },
+  "transparent_invertible_forced_in_any_braiding":true,
+  "unit":0,
+  "universal_grading_group":{
+    "components":[[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]],
+    "table":[[0]]
+  }
+}
+```
+
+**Rank 20 — `v0001/0004`**
+
+```json
+{
+  "D2":{
+    "field_coefficients":["48","-2","-28","2","8"],
+    "integral":false,
+    "minimal_polynomial":[-208007168,26000896,-1227168,27036,-274,1]
+  },
+  "classification_matches":[],
+  "classification_pending":[
+    "A2 low level",
+    "B2 low level",
+    "G2 low level",
+    "even metaplectic",
+    "pointed",
+    "Tambara-Yamagami",
+    "near-group",
+    "Haagerup-Izumi type",
+    "Deligne products; comparisons not implemented in this version"
+  ],
+  "dX_minpoly":[-4,7,5,-6,-1,1],
+  "dimension_class_by_object":[0,1,0,2,3,4,2,4,1,3,0,0,2,2,1,1,0,0,0,0],
+  "dimension_class_multiplicities":[8,4,4,2,2],
+  "dimension_classes":[
+    {
+      "d2_in_perron_field":["1","0","0","0","0"],
+      "d2_minpoly":[-1,1],
+      "d2_rational":true,
+      "d_in_perron_field":["1","0","0","0","0"],
+      "d_minpoly":[-1,1]
+    },
+    {
+      "d2_in_perron_field":["0","0","1","0","0"],
+      "d2_minpoly":[-16,89,-117,60,-13,1],
+      "d2_rational":false,
+      "d_in_perron_field":["0","1","0","0","0"],
+      "d_minpoly":[-4,7,5,-6,-1,1]
+    },
+    {
+      "d2_in_perron_field":["4","0","-4","0","1"],
+      "d2_minpoly":[-4,69,-173,92,-17,1],
+      "d2_rational":false,
+      "d_in_perron_field":["-2","0","1","0","0"],
+      "d_minpoly":[-2,5,11,-4,-3,1]
+    },
+    {
+      "d2_in_perron_field":["4","-3","-3","1","1"],
+      "d2_minpoly":[-1024,1856,-1152,297,-31,1],
+      "d2_rational":false,
+      "d_in_perron_field":["0","-3","0","1","0"],
+      "d_minpoly":[32,40,-4,-15,-1,1]
+    },
+    {
+      "d2_in_perron_field":["8","2","-5","0","1"],
+      "d2_minpoly":[-256,784,-744,225,-26,1],
+      "d2_rational":false,
+      "d_in_perron_field":["4","0","-5","0","1"],
+      "d_minpoly":[-16,4,24,-5,-4,1]
+    }
+  ],
+  "dual":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19],
+  "finite_group_character_ring":false,
+  "finite_group_reason":"generator lies strictly between 2 and sqrt(6), so is nonintegral",
+  "fusion_upper_triangle_bitmasks":[
+    1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384,32768,65536,131072,262144,524288,
+    13,2,18,104,144,272,544,3136,12416,256,256,16896,33280,200704,794624,16384,16384,32768,32768,
+    1,8,16,32,64,128,256,512,2048,1024,4096,8192,16384,32768,131072,65536,524288,262144,
+    101,402,584,3112,12304,272,49696,64,64,204928,790656,16896,33280,4096,4096,8192,8192,
+    3693,12562,402,49736,104,995472,16,16,49696,49696,12416,12416,512,512,512,512,
+    52261,584,983426,144,49736,32,32,12304,12304,544,544,128,128,128,128,
+    101,12304,18,49696,8,8,790656,204928,33280,16896,8192,8192,4096,4096,
+    52261,544,12562,128,128,584,584,144,144,32,32,32,32,
+    13,12416,2,2,33280,16896,794624,200704,32768,32768,16384,16384,
+    3693,512,512,402,402,104,104,16,16,16,16,
+    1,4,8192,4096,32768,16384,524288,262144,131072,65536,
+    1,8192,4096,32768,16384,262144,524288,65536,131072,
+    101,3112,18,272,8,8,64,64,
+    101,272,18,64,64,8,8,
+    13,3136,2,2,256,256,
+    13,256,256,2,2,
+    1,4,2048,1024,
+    1,1024,2048,
+    1,4,
+    1
+  ],
+  "generator":1,
+  "graph_rows_bitmasks":[2,13,2,18,104,144,272,544,3136,12416,256,256,16896,33280,200704,794624,16384,16384,32768,32768],
+  "invertible_group":{
+    "elements":[0,2,10,11,16,17,18,19],
+    "table":[
+      [0,1,2,3,4,5,6,7],
+      [1,0,3,2,5,4,7,6],
+      [2,3,0,1,7,6,5,4],
+      [3,2,1,0,6,7,4,5],
+      [4,5,7,6,0,1,3,2],
+      [5,4,6,7,1,0,2,3],
+      [6,7,5,4,3,2,0,1],
+      [7,6,4,5,2,3,1,0]
+    ]
+  },
+  "layers":[0,1,2,2,3,4,4,5,5,6,6,6,7,7,8,8,9,9,9,9],
+  "perron_interval":["612459/277067","698072/315797"],
+  "rank":20,
+  "slice":"commutative, multiplicity-free, one self-dual fusion generator",
+  "target_status":"not designated; full requested classification is unfinished",
+  "tensor_product":{
+    "factors":[[0,16],[0,2,3,5,6,9,10,11,14,15]],
+    "is_tensor_product":true,
+    "test":"exact simple-product bijection of commuting based subrings"
+  },
+  "transparent_invertible_forced_in_any_braiding":true,
+  "unit":0,
+  "universal_grading_group":{
+    "components":[
+      [0,2,3,5,6,9,10,11,14,15],
+      [1,4,7,8,12,13,16,17,18,19]
+    ],
+    "table":[[0,1],[1,0]]
+  }
+}
+```
+
+Neither record has integral \(D^2\), so integral factorization is inapplicable. Neither passes the transparency test. **Candidates written: none. Pentagon/hexagon solve slots used: zero.** The run ends `unresolved`, with all eight first-slab chunks still open.

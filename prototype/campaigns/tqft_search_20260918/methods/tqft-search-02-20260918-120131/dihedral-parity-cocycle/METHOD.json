@@ -1,0 +1,77 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": {
+  "at_version": 1,
+  "name": "dihedral-parity-cocycle",
+  "outcome": "unresolved",
+  "qualified_versions": [],
+  "revoked_versions": []
+ },
+ "created_ordinal": 2,
+ "latest_version": 1,
+ "name": "dihedral-parity-cocycle",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "The dihedral group uses pairs (r,s), with r modulo 5 and s modulo 2, and multiplication (r,s)(t,u)=(r+(-1)^s t,s+u).",
+   "Work over characteristic zero at the embedding zeta_5=exp(2*pi*i/5).",
+   "Electric representations, rotation-flux representations induced from cyclic centralizers, and reflection-flux representations induced from order-two centralizers form the complete simple list.",
+   "The homogeneous equivariance orbit algorithm is used without discarding any Hom components; an input is rejected if any multiplicity exceeds one or a tensor-product dimension check fails.",
+   "The parity twist is alpha(p,q,r)=(-1)^(p*q*r), beta(p,q)=i^(p*q) on flux degree.",
+   "The electric sign object B has even flux degree and monodromy (-1)^degree(X). Combined with non-degeneracy before the twist this gives the same no-transparent-odd-object argument as in the rank-8 calibration.",
+   "Cyclotomic arithmetic uses integer coefficient vectors modulo Phi_5. Minimal polynomials are derived as exact Galois-orbit products; root ordering reduces to sign comparisons in Q(sqrt(5)), with only positive common sine factors removed.",
+   "All complete tables must fit the program's output limit; this is an operational restriction, not a mathematical conclusion."
+  ],
+  "input_domain": {
+   "description": "The nontrivial parity cocycle on the order-10 dihedral double, rank 16. The group-intertwiner recipe was calibrated at order 6 in symmetric-group-parity-cocycle v1; this method derives its order-10 data afresh.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "parity_twist": {
+      "const": 1,
+      "type": "integer"
+     },
+     "rotation_order": {
+      "const": 5,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "rotation_order",
+     "parity_twist"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "A larger-rank non-pointed candidate from an explicit cocycle construction, without using a stored category or F/R table.",
+  "max_rank": 16,
+  "output_profile": "scalar-N/F/R",
+  "subject": "A rank-16 flux-parity cocycle twist of the Drinfeld double of the dihedral group of order 10, with all N/F/R coordinates derived from monomial group representations.",
+  "theorem_dependencies": [
+   "Classification of simple D(G) modules by conjugacy-class representatives and centralizer irreducible representations.",
+   "Yetter-Drinfeld realization of Rep(D(G)), including tensor-product grading and the braiding v_g tensor w -> g.w tensor v_g.",
+   "Maschke semisimplicity and Schur orthogonality for extracting scalar recoupling coefficients from equivariant embeddings.",
+   "Abelian 3-cocycle twisting of a graded braided category by the explicitly stated normalized Z2 cocycle pair.",
+   "Non-degeneracy of a characteristic-zero Drinfeld center and the grading-charge argument for preservation under this parity twist.",
+   "Cyclotomic Galois theory: the orbit product of an element is its irreducible minimal polynomial; Q(zeta_5) and Q(i) are linearly disjoint."
+  ]
+ },
+ "version_count": 1
+}

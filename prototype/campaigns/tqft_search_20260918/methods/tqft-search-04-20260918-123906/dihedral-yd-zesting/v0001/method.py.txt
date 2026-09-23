@@ -1,0 +1,409 @@
+from functools import lru_cache, cmp_to_key
+from math import gcd, isqrt
+import json
+import sys
+from autotqft_method_kit import rational, root_of_unity, presentation
+
+
+def construct(parameters):
+    n = parameters['n']
+    ell = parameters['lambda']
+    wbit = (parameters['omega'] + parameters['parity_twist']) % 2
+    texp = (parameters['t'] + parameters['parity_twist']) % 4
+    m = n - 1
+    zero = (0,) * m
+    one = (1,) + (0,) * (m - 1)
+    negone = tuple(-x for x in one)
+
+    def add(a, b):
+        return tuple(x + y for x, y in zip(a, b))
+
+    def scale(a, s):
+        return tuple(s * x for x in a)
+
+    @lru_cache(maxsize=100000)
+    def mul(a, b):
+        if a == zero or b == zero:
+            return zero
+        if a == one:
+            return b
+        if b == one:
+            return a
+        v = [0] * n
+        for j, x in enumerate(a):
+            if x:
+                for k, y in enumerate(b):
+                    if y:
+                        v[(j + k) % n] += x * y
+        return tuple(v[j] - v[-1] for j in range(m))
+
+    roots = []
+    for k in range(n):
+        v = [0] * n
+        v[k] = 1
+        roots.append(tuple(v[j] - v[-1] for j in range(m)))
+
+    @lru_cache(maxsize=100000)
+    def conj(a):
+        out = zero
+        for j, x in enumerate(a):
+            if x:
+                out = add(out, scale(roots[-j % n], x))
+        return out
+
+    def fullmul(a, b):
+        ar, ai, br, bi = a[:m], a[m:], b[:m], b[m:]
+        return add(mul(ar, br), scale(mul(ai, bi), -1)) + add(mul(ar, bi), mul(ai, br))
+
+    def fullconj(a):
+        return conj(a[:m]) + scale(conj(a[m:]), -1)
+
+    def iscale(a, exponent):
+        exponent %= 4
+        if exponent == 0:
+            return a + zero
+        if exponent == 1:
+            return zero + a
+        if exponent == 2:
+            return scale(a, -1) + zero
+        return zero + scale(a, -1)
+
+    def normalized(a, den):
+        assert den > 0
+        g = den
+        for x in a:
+            g = gcd(g, abs(x))
+        return tuple(x // g for x in a), den // g
+
+    def substitute(a, k, si):
+        ar = zero
+        ai = zero
+        for j in range(m):
+            ar = add(ar, scale(roots[(j * k) % n], a[j]))
+            ai = add(ai, scale(roots[(j * k) % n], si * a[m + j]))
+        return ar + ai
+
+    # Root ordering uses certified dyadic bounds, not floating point sorting.
+    @lru_cache(maxsize=16)
+    def trig_bounds(bits):
+        d = 1 << bits
+        def sq(lo, hi):
+            l = isqrt(lo * d)
+            u = isqrt(hi * d)
+            if u * u < hi * d:
+                u += 1
+            return l, u
+        def div(v, q):
+            return v[0] // q, -((-v[1]) // q)
+        def minus(v):
+            return -v[1], -v[0]
+        if n == 3:
+            s = div(sq(3*d, 3*d), 2)
+            return [(d, d), (-d//2, -d//2)], [(0, 0), s]
+        rt = sq(5*d, 5*d)
+        c1 = div((rt[0]-d, rt[1]-d), 4)
+        c2 = div((-rt[1]-d, -rt[0]-d), 4)
+        s1 = div(sq(10*d+2*rt[0], 10*d+2*rt[1]), 4)
+        s2 = div(sq(10*d-2*rt[1], 10*d-2*rt[0]), 4)
+        return [(d,d), c1, c2, c2], [(0,0), s1, s2, minus(s2)]
+
+    def sign_real(a):
+        for bits in (16, 32, 64, 128, 256, 512, 1024):
+            cs, sn = trig_bounds(bits)
+            lo = hi = 0
+            for j in range(m):
+                for coeff, interval in ((a[j], cs[j]), (-a[m+j], sn[j])):
+                    if coeff >= 0:
+                        lo += coeff * interval[0]
+                        hi += coeff * interval[1]
+                    else:
+                        lo += coeff * interval[1]
+                        hi += coeff * interval[0]
+            if lo > 0:
+                return 1
+            if hi < 0:
+                return -1
+        raise ArithmeticError('Exact root order failed to separate real algebraic numbers')
+
+    def cmp_roots(a, b):
+        if a == b:
+            return 0
+        ca, cb = fullconj(a), fullconj(b)
+        re = tuple(a[j]+ca[j]-b[j]-cb[j] for j in range(2*m))
+        if any(re):
+            return sign_real(re)
+        diff = tuple(a[j]-b[j] for j in range(2*m))
+        return sign_real(diff[m:] + scale(diff[:m], -1))
+
+    unit_roots = {}
+    for j in range(n):
+        for k in range(4):
+            unit_roots[iscale(roots[j], k)] = (4*j + n*k) % (4*n)
+    lit_cache = {}
+
+    def literal(num, den=1):
+        num, den = normalized(num, den)
+        key = (num, den)
+        if key in lit_cache:
+            return lit_cache[key]
+        if not any(num[1:]):
+            result = rational(num[0], den)
+        elif den == 1 and num in unit_roots:
+            result = root_of_unity(4*n, unit_roots[num])
+        else:
+            import sympy as sp
+            size = 2*m
+            columns = []
+            for j in range(size):
+                basis = tuple(1 if k == j else 0 for k in range(size))
+                columns.append(fullmul(num, basis))
+            mat = sp.Matrix(size, size, lambda j, k: columns[k][j])
+            poly = mat.charpoly().as_poly().sqf_part()
+            coeffs = [int(c) for c in reversed(poly.all_coeffs())]
+            coeffs = [c * den**j for j, c in enumerate(coeffs)]
+            g = 0
+            for c in coeffs:
+                g = gcd(g, abs(c))
+            if coeffs[-1] < 0:
+                g = -g
+            coeffs = [c // g for c in coeffs]
+            embeddings = sorted({substitute(num, k, si) for k in range(1,n) for si in (1,-1)}, key=cmp_to_key(cmp_roots))
+            assert len(embeddings) == len(coeffs)-1
+            result = {'coeffs': coeffs, 'root_order': 'real_imag_lex_exact@v1', 'root_index': embeddings.index(num)+1}
+        lit_cache[key] = result
+        return result
+
+    def gmul(g, h):
+        return ((g[0] + (-1 if g[1] else 1)*h[0]) % n, (g[1]+h[1]) % 2)
+
+    group = [(a,b) for b in range(2) for a in range(n)]
+    objs = []
+
+    def make(label, kind, h=0, k=0, sign=1):
+        if kind == 'one':
+            flux = [(0,0)]
+        elif kind in ('E','C'):
+            flux = [(h % n,0), (-h % n,0)]
+        else:
+            flux = [(2*j % n,1) for j in range(n)]
+        dim = len(flux)
+        act = {}
+        for a,b in group:
+            arr = []
+            for j in range(dim):
+                if kind == 'one':
+                    arr.append((0, one if not b or sign == 1 else negone))
+                elif kind in ('E','C'):
+                    out = (j+b) % 2
+                    arr.append((out, roots[((-1 if out else 1)*k*a) % n]))
+                else:
+                    out = (a + (-1 if b else 1)*j) % n
+                    arr.append((out, one if not b or sign == 1 else negone))
+            act[(a,b)] = arr
+        objs.append({'label':label, 'kind':kind, 'h':h, 'k':k, 'sign':sign, 'dim':dim, 'flux':flux, 'act':act, 'parity':int(kind=='T')})
+
+    make('1', 'one')
+    make('B', 'one', sign=-1)
+    for k in range(1,(n+1)//2):
+        make('E' if n == 3 else 'E'+str(k), 'E', k=k)
+    for h in range(1,(n+1)//2):
+        for k in range(n):
+            make('C'+str(k) if n == 3 else 'C'+str(h)+'_'+str(k), 'C', h=h, k=k)
+    make('T0','T',sign=1)
+    make('T1','T',sign=-1)
+    rank = len(objs)
+    labels = [x['label'] for x in objs]
+
+    def vadd(a, b):
+        out = dict(a)
+        for j,x in b.items():
+            y = add(out.get(j,zero),x)
+            if y == zero:
+                out.pop(j,None)
+            else:
+                out[j] = y
+        return out
+
+    def vscale(a, s):
+        return {j:mul(x,s) for j,x in a.items() if mul(x,s) != zero}
+
+    def inner(a, b):
+        out = zero
+        for j,x in a.items():
+            y = b.get(j)
+            if y is not None:
+                out = add(out,mul(conj(x),y))
+        return out
+
+    def norm(a):
+        v = inner(a,a)
+        assert v[0] > 0 and not any(v[1:]), ('noninteger norm',v)
+        return v[0]
+
+    def tensor_action(a, b, g, vec):
+        aa, bb = objs[a], objs[b]
+        db = bb['dim']
+        ma, mb = aa['act'][g], bb['act'][g]
+        twist = -1 if ell and aa['parity'] and bb['parity'] and g[1] else 1
+        out = {}
+        for ij,x in vec.items():
+            i,j = divmod(ij,db)
+            ii,ph = ma[i]
+            jj,ps = mb[j]
+            out[ii*db+jj] = scale(mul(x,mul(ph,ps)),twist)
+        return out
+
+    I = {}
+    norms = {}
+    fusion = {}
+    for a in range(rank):
+        for b in range(rank):
+            aa,bb = objs[a],objs[b]
+            da,db = aa['dim'],bb['dim']
+            fusion[(a,b)] = []
+            grades = [gmul(ga,gb) for ga in aa['flux'] for gb in bb['flux']]
+            for c,cc in enumerate(objs):
+                if a == 0 or b == 0:
+                    if c != (b if a == 0 else a):
+                        continue
+                    cols = [{j:one} for j in range(cc['dim'])]
+                else:
+                    seed = None
+                    for ij,g in enumerate(grades):
+                        if g != cc['flux'][0]:
+                            continue
+                        v = {ij:one}
+                        if cc['kind'] in ('one','E','C'):
+                            projected = {}
+                            k = cc['k']
+                            for t in range(n):
+                                projected = vadd(projected,vscale(tensor_action(a,b,(t,0),v),roots[-k*t % n]))
+                            v = projected
+                        if cc['kind'] in ('one','T'):
+                            v = vadd(v,vscale(tensor_action(a,b,(0,1),v),one if cc['sign'] == 1 else negone))
+                        if v:
+                            d = 0
+                            for x in v.values():
+                                for z in x:
+                                    d = gcd(d,abs(z))
+                            v = {j:tuple(z//d for z in x) for j,x in v.items()}
+                            first = v[min(v)]
+                            if mul(first,conj(first)) == one:
+                                v = vscale(v,conj(first))
+                            seed = v
+                            break
+                    if seed is None:
+                        continue
+                    if cc['kind'] == 'one':
+                        cols = [seed]
+                    elif cc['kind'] in ('E','C'):
+                        cols = [seed,tensor_action(a,b,(0,1),seed)]
+                    else:
+                        cols = [tensor_action(a,b,(j,0),seed) for j in range(n)]
+                for j,col in enumerate(cols):
+                    assert all(grades[ij] == cc['flux'][j] for ij in col)
+                    for g in ((1,0),(0,1)):
+                        jj,phase = cc['act'][g][j]
+                        assert tensor_action(a,b,g,col) == vscale(cols[jj],phase), ('equivariance',labels[a],labels[b],labels[c],j,g)
+                nn = norm(cols[0])
+                for j,col in enumerate(cols):
+                    assert norm(col) == nn
+                    for k in range(j):
+                        assert inner(col,cols[k]) == zero
+                I[(a,b,c)] = cols
+                norms[(a,b,c)] = nn
+                fusion[(a,b)].append(c)
+            assert sum(objs[c]['dim'] for c in fusion[(a,b)]) == da*db, ('dimension exhaustion',labels[a],labels[b])
+    for a in range(rank):
+        for b in range(rank):
+            assert fusion[(a,b)] == fusion[(b,a)]
+
+    F = {}
+    for a in range(1,rank):
+        for b in range(1,rank):
+            for c in range(1,rank):
+                db,dc = objs[b]['dim'],objs[c]['dim']
+                left,right = {},{}
+                for e in fusion[(a,b)]:
+                    ie = I[(a,b,e)]
+                    for d in fusion[(e,c)]:
+                        vec = {}
+                        for kc,x in I[(e,c,d)][0].items():
+                            k,l = divmod(kc,dc)
+                            for ij,y in ie[k].items():
+                                at = ij*dc+l
+                                z = add(vec.get(at,zero),mul(x,y))
+                                if z == zero:
+                                    vec.pop(at,None)
+                                else:
+                                    vec[at] = z
+                        left.setdefault(d,{})[e] = vec
+                for f in fusion[(b,c)]:
+                    jf = I[(b,c,f)]
+                    df = objs[f]['dim']
+                    for d in fusion[(a,f)]:
+                        vec = {}
+                        for ik,x in I[(a,f,d)][0].items():
+                            i,k = divmod(ik,df)
+                            for jl,y in jf[k].items():
+                                at = i*db*dc+jl
+                                z = add(vec.get(at,zero),mul(x,y))
+                                if z == zero:
+                                    vec.pop(at,None)
+                                else:
+                                    vec[at] = z
+                        right.setdefault(d,{})[f] = vec
+                assert left.keys() == right.keys()
+                omega = -1 if wbit and objs[a]['parity'] and objs[b]['parity'] and objs[c]['parity'] else 1
+                for d,ev in left.items():
+                    fv = right[d]
+                    f_norm = {f:norm(v) for f,v in fv.items()}
+                    for e,v in ev.items():
+                        for f,u in fv.items():
+                            val = scale(inner(u,v),omega)
+                            key = '|'.join(labels[j] for j in (a,b,c,d,e,f))
+                            F[key] = literal(val+zero,f_norm[f])
+
+    R = {}
+    rdata = {}
+    for a in range(rank):
+        for b in range(rank):
+            aa,bb = objs[a],objs[b]
+            da,db = aa['dim'],bb['dim']
+            phase = texp if aa['parity'] and bb['parity'] else 0
+            for c in fusion[(a,b)]:
+                if a == 0 or b == 0:
+                    rdata[(a,b,c)] = (one+zero,1)
+                    continue
+                braided = {}
+                for ij,x in I[(a,b,c)][0].items():
+                    i,j = divmod(ij,db)
+                    jj,y = bb['act'][aa['flux'][i]][j]
+                    at = jj*da+i
+                    braided[at] = mul(x,y)
+                val = inner(I[(b,a,c)][0],braided)
+                num,den = normalized(iscale(val,phase),norms[(b,a,c)])
+                assert any(num), ('zero braiding',a,b,c)
+                rdata[(a,b,c)] = (num,den)
+                R['|'.join(labels[j] for j in (a,b,c))] = literal(num,den)
+
+    transparent = []
+    for a in range(rank):
+        ok = True
+        for b in range(rank):
+            for c in fusion[(a,b)]:
+                x,xd = rdata[(a,b,c)]
+                y,yd = rdata[(b,a,c)]
+                if fullmul(x,y) != scale(one,xd*yd)+zero:
+                    ok = False
+        if ok:
+            transparent.append(labels[a])
+    # A successful return records this diagnostic without treating it as evidence.
+    assert transparent == ['1'], ('unexpected monodromy diagnostic',transparent)
+    duals = {labels[a]:[labels[b] for b in range(rank) if 0 in fusion[(a,b)]] for a in range(rank)}
+    w = (-1)**wbit
+    tsq = (-1)**texp
+    diag = {'n':n,'lambda':'B' if ell else '1','omega11_1':w,'t11_exponent_i':texp,'positive_hexagon_phase':tsq == (-1)**ell*w,'inverse_hexagon_phase':tsq == w,'transparent_objects_proposer_only':transparent,'duals':duals,'fusion_rows':[[labels[a],labels[b],labels[c],1] for (a,b),cs in fusion.items() for c in cs],'F_count':len(F),'R_count':len(R),'literal_count':len(lit_cache)}
+    print('PROPOSER_DIAGNOSTIC '+json.dumps(diag,separators=(',',':')),file=sys.stderr)
+    cat = 'YD D(D%d);lambda=%s;omega=%d;t=i^%d;transparent=%s;phase_hex=%s,%s' % (n,'B' if ell else '1',w,texp,','.join(transparent),diag['positive_hexagon_phase'],diag['inverse_hexagon_phase'])
+    return presentation(labels,'1',diag['fusion_rows'],F,R,ring='derived dihedral sign-zesting n=%d lambda=%d' % (n,ell),cat=cat)

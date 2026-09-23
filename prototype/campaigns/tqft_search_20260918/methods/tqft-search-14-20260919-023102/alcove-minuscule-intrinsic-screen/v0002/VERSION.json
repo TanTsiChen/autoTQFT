@@ -1,0 +1,20 @@
+{
+ "addresses": [
+  "v0001/0006",
+  "v0001/0008"
+ ],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 2,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "alcove-minuscule-intrinsic-screen",
+ "path": "method-experiments/alcove-minuscule-intrinsic-screen/v0002",
+ "predecessor": 1,
+ "program_sha256": "a8a3503445898aa67aba07fe11444ae283118e808b0b1d88df4c6d9b54842aa7",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "1fb0c0b541704584d71d1a7f1948e74be92bc95386fd9c3f51e8f66469ae9fce",
+ "statement_sha256": "b8e10df5c6c9583a837731c14f8ee98b1c8c9cf3fa733c3470cca8418157daa9",
+ "version": 2,
+ "version_id": "method-version-sha256-1a9e1968cb31c190c79209189c50f147329e311feef9b8afe08367135d693809"
+}

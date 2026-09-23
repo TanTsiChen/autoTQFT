@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 4,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "fusion-path-centroid-reflection",
+ "path": "method-experiments/fusion-path-centroid-reflection/v0001",
+ "predecessor": null,
+ "program_sha256": "350b676abcfb3fba597d2ac5ea4b791820f777c731a9d81761368d20ca694add",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "31ef8d8f693fe8cb37c2d89d572d22eb98b65cca94127a302e9818879b492128",
+ "statement_sha256": "7ab212bda1062d6febbf9227d30d13e37f27e565c1727f240ecbab9fc3d4daf8",
+ "version": 1,
+ "version_id": "method-version-sha256-9bb193ce7f7970ef08b9532cdf4fad6886e4846e7025606152196b9051672a19"
+}

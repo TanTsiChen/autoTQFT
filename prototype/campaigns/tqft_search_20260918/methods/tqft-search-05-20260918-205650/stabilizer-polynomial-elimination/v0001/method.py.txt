@@ -1,0 +1,187 @@
+from itertools import product, permutations, combinations
+from collections import Counter
+from functools import lru_cache
+import json
+import sympy as s
+from autotqft_method_kit import presentation, rational, root_of_unity
+
+def add(p,q):
+    r=dict(p)
+    for m,c in q.items():
+        r[m]=r.get(m,0)+c
+        if not r[m]: del r[m]
+    return r
+
+def sub(p,q): return add(p,{m:-c for m,c in q.items()})
+def mul(p,q):
+    r={}
+    for m,c in p.items():
+        for n,d in q.items():
+            k=tuple(sorted(m+n)); r[k]=r.get(k,0)+c*d
+    return {m:c for m,c in r.items() if c}
+
+def subst(p,v,q):
+    out={}; powers={0:{():1},1:q}
+    for m,c in p.items():
+        k=m.count(v)
+        for j in range(2,k+1):
+            if j not in powers: powers[j]=mul(powers[j-1],q)
+        out=add(out,mul({tuple(x for x in m if x!=v):c},powers[k]))
+    return out
+
+def ev(p,values,K):
+    out=K.zero
+    for m,c in p.items():
+        t=K.convert(c)
+        for v in m: t*=values[v]
+        out+=t
+    return out
+
+def solve(raw,anchors,K,limit=256):
+    nodes=[0]
+    def rec(eqs,trail):
+        nodes[0]+=1
+        if nodes[0]>limit: return None
+        while True:
+            eqs=[p for p in eqs if p]
+            if any(set(p)=={()} for p in eqs): return None
+            choices=[]
+            for i,p in enumerate(eqs):
+                for m,c in p.items():
+                    if len(m)==1 and all(m[0] not in n for n in p if n!=m): choices.append((len(p),sum(map(len,p)),m[0],i,c))
+            if choices:
+                _,_,v,i,c=min(choices); q={m:-d/c for m,d in eqs[i].items() if m!=(v,)}
+                trail=trail+[(v,q)]; eqs=[subst(p,v,q) for j,p in enumerate(eqs) if j!=i]; continue
+            live=set(v for p in eqs for m in p for v in m)
+            if not live:
+                values={}
+                for v,q in reversed(trail): values[v]=ev(q,values,K)
+                return values
+            singles=[p for p in eqs if len(set(v for m in p for v in m))==1]
+            if not singles: return None
+            p=min(singles,key=lambda p:(max(map(len,p)),len(p))); v=next(v for m in p for v in m); z=s.Symbol('z')
+            expression=sum(K.to_sympy(c)*z**len(m) for m,c in p.items())
+            roots=list(s.Poly(expression,z,domain=K).ground_roots())
+            roots.sort(key=lambda r:(0 if r.is_positive is True else 1,str(r)))
+            for root in roots:
+                q={():K.from_sympy(root)}; result=rec([subst(p,v,q) for p in eqs],trail+[(v,q)])
+                if result is not None: return result
+            return None
+    values=rec([{m:K.convert(c) for m,c in p.items()} for p in raw]+anchors,[])
+    return values,nodes[0]
+
+def derive(n):
+    T={}
+    for g,h in product(range(n),repeat=2): T[g,h]=((g+h)%n,)
+    for g in range(n): T[g,n]=T[n,g]=(n,)
+    choices=[]
+    for k in range(n+1):
+        for support in combinations(range(n),k):
+            if len(support)!=n: continue
+            if all(g in support for g in range(n)): choices.append(tuple(support))
+    if len(choices)!=1: raise RuntimeError('Stabilizer ring not determined')
+    T[n,n]=choices[0]
+    if not all(Counter(z for x in T[a,b] for z in T[x,c])==Counter(z for x in T[b,c] for z in T[a,x]) for a,b,c in product(range(n+1),repeat=3)): raise RuntimeError('Ring associativity failed')
+    return T
+
+def construct(parameters):
+    n=parameters['stabilizer_order']; rank=n+1; T=derive(n)
+    zeta=(s.sqrt(2+s.sqrt(2))+s.I*s.sqrt(2-s.sqrt(2)))/2
+    K=s.QQ.algebraic_field(zeta); names=[]; index={}; fc={}
+    def var(key):
+        if key not in index: index[key]=len(names); names.append(key)
+        return {(index[key],):1}
+    def F(a,b,c,d,e,f):
+        key=(a,b,c,d,e,f)
+        if key in fc: return fc[key]
+        if e not in T[a,b] or d not in T[e,c] or f not in T[b,c] or d not in T[a,f]: return {}
+        if 0 in (a,b,c): p={():1}
+        elif a<n and b==n and c<n: p=var(('interleave',a,c))
+        elif a==n and b<n and c==n: p=var(('middle',b,d))
+        elif a==b==c==n: p=var(('matrix',e,f))
+        else: p={():1}
+        fc[key]=p; return p
+    coords=[]
+    for a,b,c in product(range(1,rank),repeat=3):
+        for e in T[a,b]:
+            for d in T[e,c]:
+                for f in T[b,c]:
+                    if d in T[a,f]: coords.append((a,b,c,d,e,f)); F(a,b,c,d,e,f)
+    raw={}; pent_count=0
+    for a,b,c,d in product(range(rank),repeat=4):
+        for f in T[a,b]:
+            for g in T[f,c]:
+                for e in T[g,d]:
+                    for l in T[c,d]:
+                        for k in T[b,l]:
+                            if e not in T[a,k]: continue
+                            pent_count+=1; p=mul(F(f,c,d,e,g,l),F(a,b,l,e,f,k))
+                            for h in T[b,c]:
+                                if g in T[a,h] and k in T[h,d]: p=sub(p,mul(mul(F(a,b,c,g,f,h),F(a,h,d,e,g,k)),F(b,c,d,k,h,l)))
+                            if p: raw[tuple(sorted(p.items()))]=p
+    seed=K.from_sympy(-s.Integer(1) if n==2 else s.I)
+    fvalues,fnodes=solve(list(raw.values()),[{(index[('interleave',1,1)],):K.one,():-seed}],K)
+    if fvalues is None or len(fvalues)!=len(names): raise RuntimeError('F elimination unresolved: '+str({'unknowns':len(names),'nodes':fnodes}))
+    if any(ev(p,fvalues,K) for p in raw.values()): raise RuntimeError('F substitution failure')
+    def fv(*key): return ev(F(*key),fvalues,K)
+    for a,b,c in product(range(rank),repeat=3):
+        for d in set(z for e in T[a,b] for z in T[e,c]):
+            left=[e for e in T[a,b] if d in T[e,c]]; right=[f for f in T[b,c] if d in T[a,f]]; det=K.zero
+            for p in permutations(range(len(right))):
+                term=K.convert((-1)**sum(p[i]>p[j] for i in range(len(p)) for j in range(i+1,len(p))))
+                for i,j in enumerate(p): term*=fv(a,b,c,d,left[i],right[j])
+                det+=term
+            if not det: raise RuntimeError('Singular F block')
+    chi=fv(1,n,1,n,n,n); residual=chi*chi-K.one
+    if residual:
+        raise NotImplementedError('EXACT_CHART_OBSTRUCTION '+json.dumps({'n':n,'ring':'g^n=1; g*m=m; m*m=sum(g^j)','pentagons':pent_count,'F_unknowns':len(names),'F_coordinates':len(coords),'F_substitution':'all generated pentagons vanish; all blocks nonsingular','hexagon_objects':{'a':'m','b':'g1','c':'g1','d':'m','e':'m','g':'g2'},'H_plus':'R(g1,g1;g2)=chi','H_minus':'R(g1,g1;g2)^(-1)=chi','chi':str(K.to_sympy(chi)),'chi_squared_minus_one':str(K.to_sympy(residual)),'scope':'restricted chart; both enumerated C rings contain this stabilizer subring but exhaustive gauge normalization is not established'}))
+    rcoords=[(a,b,c) for a,b in product(range(1,rank),repeat=2) for c in T[a,b]]; ri={key:i for i,key in enumerate(rcoords)}; nr=len(ri)
+    def RP(a,b,c,inverse=False):
+        if not a or not b: return {():K.one}
+        return {(ri[a,b,c]+(nr if inverse else 0),):K.one}
+    heqs={}; hcount=0
+    for a,b,c in product(range(rank),repeat=3):
+        for e in T[c,a]:
+            for d in T[e,b]:
+                for g in T[c,b]:
+                    if d not in T[a,g]: continue
+                    for inverse in (False,True):
+                        hcount+=1
+                        p=mul(mul(RP(a,c,e,True) if inverse else RP(c,a,e),{():fv(a,c,b,d,e,g)}),RP(b,c,g,True) if inverse else RP(c,b,g))
+                        for f in T[a,b]:
+                            if d in T[c,f]:
+                                q=mul({():fv(c,a,b,d,e,f)*fv(a,b,c,d,f,g)},RP(f,c,d,True) if inverse else RP(c,f,d)); p=sub(p,q)
+                        p={m:v for m,v in p.items() if v}
+                        if p: heqs[tuple(sorted(p.items()))]=p
+    for i in range(nr): heqs[('inverse',i)]={(i,i+nr):K.one,():-K.one}
+    anchor={(ri[n,n,0],):K.one,():-K.from_sympy(zeta)}
+    rvalues,rnodes=solve(list(heqs.values()),[anchor],K)
+    if rvalues is None or len(rvalues)!=2*nr: raise RuntimeError('R elimination unresolved '+str({'unknowns':2*nr,'nodes':rnodes,'F00':K.to_sympy(fvalues[index['matrix',0,0]])}))
+    if any(ev(p,rvalues,K) for p in heqs.values()): raise RuntimeError('R substitution failure')
+    def rv(a,b,c): return K.one if not a or not b else rvalues[ri[a,b,c]]
+    unit_roots={K.from_sympy(s.expand(zeta**j)):j for j in range(16)}
+    @lru_cache(None)
+    def literal(x):
+        expr=s.simplify(K.to_sympy(x))
+        if expr.is_Rational: return rational(int(s.numer(expr)),int(s.denom(expr)))
+        if x in unit_roots: return root_of_unity(16,unit_roots[x])
+        z=s.Symbol('z'); p=s.Poly(s.minimal_polynomial(expr,z),z).clear_denoms()[1].primitive()[1]
+        if p.LC()<0: p=-p
+        if p.degree()!=2 or expr.is_real is not True: raise RuntimeError('Literal branch outside the implemented exact real quadratic encoder: '+str(expr))
+        midpoint=-p.nth(1)/(2*p.nth(2)); high=s.simplify(expr-midpoint).is_positive
+        if high is None: raise RuntimeError('Unresolved exact root order')
+        return {'coeffs':[int(p.nth(i)) for i in range(3)],'root_order':'real_imag_lex_exact@v1','root_index':2 if high else 1}
+    labels=['g'+str(i) for i in range(n)]+['m']
+    FF={'|'.join(labels[i] for i in key):literal(fv(*key)) for key in coords}
+    RR={'|'.join(labels[i] for i in key):literal(rvalues[ri[key]]) for key in rcoords}
+    dims=[K.one]*n+[K.from_sympy(s.sqrt(n))]
+    transparent=[a for a in range(rank) if all(rv(a,b,c)*rv(b,a,c)==K.one for b in range(rank) for c in T[a,b])]
+    SS=[[sum((dims[c]*rv(a,b,c)*rv(b,a,c) for c in T[a,b]),K.zero) for b in range(rank)] for a in range(rank)]
+    det=K.zero
+    for p in permutations(range(rank)):
+        term=K.convert((-1)**sum(p[i]>p[j] for i in range(rank) for j in range(i+1,rank)))
+        for i,j in enumerate(p): term*=SS[i][j]
+        det+=term
+    if n==2 and (transparent!=[0] or det!=K.convert(-8)): raise RuntimeError('Unexpected proposer monodromy diagnostics')
+    cat='direct elimination auxiliary; FP=1,1,sqrt2; D2=4; centre=g0; Sdet=-8; ring-product=no; pentagons='+str(pent_count)+'; hexagons='+str(hcount)
+    return presentation(labels,labels[0],[[labels[a],labels[b],labels[c],1] for a,b in product(range(rank),repeat=2) for c in T[a,b]],FF,RR,ring='intrinsically derived auxiliary Zn fixed-simple ring; n='+str(n),cat=cat)

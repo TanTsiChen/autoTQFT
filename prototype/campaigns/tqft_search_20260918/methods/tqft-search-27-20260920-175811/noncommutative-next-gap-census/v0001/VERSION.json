@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 2,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "noncommutative-next-gap-census",
+ "path": "method-experiments/noncommutative-next-gap-census/v0001",
+ "predecessor": null,
+ "program_sha256": "62c427a8ca43a0be2e67e42e739594fc8ba0c949c779222caac211e492b942f9",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "c730bf27260029dcc49234d16422659defe83b1802db8afcb48d1d24772cb89c",
+ "statement_sha256": "92b82098aff7eddd1b706c3adb4a14cd52d77f2633ddbc4783ca456c85ef53b1",
+ "version": 1,
+ "version_id": "method-version-sha256-103d913136a711e2cc203cc96ab7b0fbb30cc52c128d8775bcc9e56070af8c29"
+}

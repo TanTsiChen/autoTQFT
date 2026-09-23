@@ -1,0 +1,42 @@
+{
+ "assumptions": [
+  "Work over characteristic zero with the complex embedding zeta_3 having positive imaginary part.",
+  "S3 is presented as pairs (r,s), with (r,s)(t,u)=(r+(-1)^s t mod 3,s+u mod 2).",
+  "Simple D(S3) modules are induced from the irreducible representations of conjugacy-class centralizers; all the representations used here are monomial in the chosen bases.",
+  "Homogeneous equivariant embeddings determine fusion; the implementation rejects any multiplicity exceeding one rather than discarding it.",
+  "The grading is the parity of the flux, not the parity character of the electric representation.",
+  "For parity_twist=1, the associator and braiding are multiplied by alpha(p,q,r)=(-1)^(p*q*r) and beta(p,q)=i^(p*q). These normalized abelian cocycle data are assumed to be used in the declared F convention.",
+  "The electric sign object B has neutral flux degree and monodromy (-1)^degree(X). Thus a transparent object after twisting would have to be 1 in even degree or B in odd degree; the latter is impossible. The code also computes the simple-object/channel transparency test as a proposer diagnostic.",
+  "parity_twist=0 is a base-derivation calibration only, not a scientific novelty target."
+ ],
+ "input_domain": {
+  "description": "The two parity cocycles on the flux grading of D(S3). First test parity_twist=0 at rank 8 to calibrate the group-derived intertwiners; parity_twist=1 is the rank-8 cocycle-twisted target.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "parity_twist": {
+     "enum": [
+      0,
+      1
+     ],
+     "type": "integer"
+    }
+   },
+   "required": [
+    "parity_twist"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Derive, without stored F/R tables, a non-pointed rank-8 candidate with an explicit nontrivial cocycle construction and a separate non-degeneracy argument.",
+ "max_rank": 8,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Scalar N/F/R presentations derived from Yetter-Drinfeld representations of S3, followed by the nontrivial abelian cocycle twist of their flux-parity grading.",
+ "theorem_dependencies": [
+  "Classification of simple representations of the untwisted Drinfeld double of a finite group by conjugacy classes and irreducible centralizer representations.",
+  "The equivalence between Rep(D(G)) and finite-dimensional Yetter-Drinfeld modules, with tensor-product grading and braiding v_g tensor w -> g.w tensor v_g.",
+  "Maschke semisimplicity and Schur orthogonality: equivariant embeddings and their exact Hermitian overlaps give scalar recoupling and braiding coefficients.",
+  "The abelian 3-cocycle twisting theorem for a braided category graded by an abelian group; for Z2 the pair alpha(p,q,r)=(-1)^(p*q*r), beta(p,q)=i^(p*q) satisfies the normalized pentagon and both hexagons.",
+  "Non-degeneracy of the characteristic-zero Drinfeld center and the grading-charge argument stated in the assumptions."
+ ]
+}

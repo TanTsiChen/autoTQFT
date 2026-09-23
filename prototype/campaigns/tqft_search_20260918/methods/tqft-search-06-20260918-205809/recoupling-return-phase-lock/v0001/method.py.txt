@@ -1,0 +1,75 @@
+from itertools import product
+import sympy as s
+from autotqft_method_kit import rational, root_of_unity, fkey, rkey, presentation
+
+def construct(parameters):
+    labels=['1','x']; unit='1'
+    N={('1','1'):['1'],('1','x'):['x'],('x','1'):['x'],('x','x'):['1','x']}
+    coords=[]
+    for a,b,c,d in product(labels,repeat=4):
+        if unit in (a,b,c): continue
+        for e in N[a,b]:
+            if d not in N[e,c]: continue
+            for f in N[b,c]:
+                if d in N[a,f]: coords.append((a,b,c,d,e,f))
+    assert len(coords)==5
+    gauge=('x','x','x','x','1','x')
+    unknown_keys=[k for k in coords if k!=gauge]
+    unknown=s.symbols('f0:'+str(len(unknown_keys)))
+    F=dict(zip(unknown_keys,unknown)); F[gauge]=s.Integer(1)
+    def ff(a,b,c,d,e,f):
+        if e not in N[a,b] or d not in N[e,c] or f not in N[b,c] or d not in N[a,f]: return s.Integer(0)
+        return s.Integer(1) if unit in (a,b,c) else F[a,b,c,d,e,f]
+    equations=set()
+    for a,b,c,d in product(labels,repeat=4):
+        for f in N[a,b]:
+            for g in N[f,c]:
+                for e in N[g,d]:
+                    for l in N[c,d]:
+                        for k in N[b,l]:
+                            if e not in N[a,k]: continue
+                            lhs=ff(f,c,d,e,g,l)*ff(a,b,l,e,f,k)
+                            rhs=sum(ff(a,b,c,g,f,h)*ff(a,h,d,e,g,k)*ff(b,c,d,k,h,l) for h in N[b,c] if g in N[a,h] and k in N[h,d])
+                            eq=s.expand(lhs-rhs)
+                            if eq!=0: equations.add(eq)
+    solutions=s.solve(sorted(equations,key=str),unknown,dict=True)
+    accepted=[]
+    for sol in solutions:
+        if any(u not in sol for u in unknown): continue
+        vals={k:s.simplify(v.subs(sol)) for k,v in F.items()}
+        mat=s.Matrix([[vals['x','x','x','x',e,f] for f in ['1','x']] for e in ['1','x']])
+        if s.simplify(mat.det())==0 or vals['x','x','x','1','x','x']==0: continue
+        a=vals['x','x','x','x','1','1']
+        if a.is_real and a.is_positive: accepted.append(vals)
+    assert len(accepted)==1
+    F=accepted[0]
+    assert all(s.simplify(eq.subs(dict(zip(unknown,[F[k] for k in unknown_keys]))))==0 for eq in equations)
+    a=F['x','x','x','x','1','1']; sign=1 if a.is_positive else -1
+    phase=parameters['orientation']*sign
+    rx=s.I if phase==1 else -s.I
+    # Determine the unit-output braid channel from its scalar hexagon, not a table.
+    r1=s.simplify(rx**2)
+    R={('x','x','x'):rx,('x','x','1'):r1}
+    d=s.symbols('d',positive=True)
+    dims=[v for v in s.solve(d*d-d-1,d) if v.is_positive]
+    assert len(dims)==1
+    dx=dims[0]; dd={'1':s.Integer(1),'x':dx}
+    def rv(a,b,c): return s.Integer(1) if '1' in (a,b) else R[a,b,c]
+    transparent=[a for a in labels if all(s.simplify(rv(a,b,c)*rv(b,a,c)-1)==0 for b in labels for c in N[a,b])]
+    Smat=s.Matrix([[sum(dd[c]*rv(a,b,c)*rv(b,a,c) for c in N[a,b]) for b in labels] for a in labels])
+    assert transparent==['1'] and s.simplify(Smat.det()+2*dx)==0
+    assert s.simplify(1+dx**2-(dx+2))==0
+    def literal(v):
+        v=s.simplify(v)
+        if v.is_Rational: return rational(int(v.p),int(v.q))
+        if v==s.I: return root_of_unity(4,1)
+        if v==-s.I: return root_of_unity(4,3)
+        t=s.Symbol('t'); poly=s.Poly(s.minpoly(v,t),t).clear_denoms()[1].primitive()[1]
+        if poly.LC()<0: poly=-poly
+        real_roots=poly.real_roots()
+        assert len(real_roots)==poly.degree()
+        which=[i+1 for i,r in enumerate(real_roots) if s.simplify(v-r)==0]
+        assert len(which)==1
+        return {'coeffs':[int(c) for c in reversed(poly.all_coeffs())],'root_order':'real_imag_lex_exact@v1','root_index':which[0]}
+    fusion=[[a,b,c,1] for a,b in product(labels,repeat=2) for c in N[a,b]]
+    return presentation(labels,unit,fusion,{fkey(*k):literal(v) for k,v in F.items()},{rkey(*k):literal(v) for k,v in R.items()},ring='Rank 2, x*x=1+x; pentagons solved in off-diagonal-one gauge',cat='UNPROVED return-phase lock; FP=(1,phi);D2=phi+2;monodromy-transparent=1;Sdet=-2phi;no-ring-product')

@@ -1,0 +1,98 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "availability": "automatic only in a later session launched with this run root named in AUTOTQFT_METHOD_ROOTS (--method-roots); the reader recomputes the rule from this root's worker ledger and reopens the bound evidence; every output of a reused method is validated again",
+ "domain": {
+  "description": "Small calibration levels 2 and 4, and target levels 6 and 8 (ranks 7 and 9). No Galois or relabelling parameters are offered.",
+  "max_rank": 9,
+  "output_profile": "scalar-N/F/R",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "level": {
+     "enum": [
+      2,
+      4,
+      6,
+      8
+     ],
+     "type": "integer"
+    }
+   },
+   "required": [
+    "level"
+   ],
+   "type": "object"
+  }
+ },
+ "experiments_at_qualification": 3,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "limitations": [],
+ "name": "tl-rational-recoupling",
+ "not_claimed": [
+  "method correctness beyond the qualified inputs",
+  "family coverage",
+  "novelty",
+  "trusted repository installation",
+  "publication, database release or writer activation"
+ ],
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "program_sha256": "4fa31c07286b57206b322d843f55eefd683bd8226ae210cf2c49140e70e6c534",
+ "qualified_inputs": [
+  {
+   "candidate_record_id": "theory-candidate-sha256:5caccc96bbd3672de0e5166cd6d54b6b981f50fca6a424c626e295d1993f5c44",
+   "experiment": "v0001/0001",
+   "identity_id": "SP2-sha256-e02520e26de569f9cc34d66f3ceff1d3e389924ab71f9a78191f6c0f763f468e",
+   "input": {
+    "level": 2
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-75f9fe97cb57460986cd6426b25e0316bcac21d243d4b6f6cd2f9226d1da6510",
+   "retained_root": "validations/0001",
+   "validation_ordinal": 1
+  },
+  {
+   "candidate_record_id": "theory-candidate-sha256:bfd13f1746d3c05bff7921b64d059621ff1ed3480a8b1ecbe97a8356dbd71c93",
+   "experiment": "v0001/0002",
+   "identity_id": "SP2-sha256-bbce0338f34e051b2b996cf41a9504a3e2a7154dcf8f2fe25c3cdfc4b7b34417",
+   "input": {
+    "level": 6
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-2b010358db38a2c4f2460a380ea33ad694e0e8653e8621add117c69e77e614f9",
+   "retained_root": "validations/0002",
+   "validation_ordinal": 2
+  },
+  {
+   "candidate_record_id": "theory-candidate-sha256:2ce6a097d9512aac988786d2378a2f08a2ba8ce1756086e7231bc980602b877e",
+   "experiment": "v0001/0003",
+   "identity_id": "SP2-sha256-964bfe6d65561b26c4097c131893e82d468fd98374f5699e7a38255835bdd901",
+   "input": {
+    "level": 8
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-7581fd163dda1059ead9494999e9fd915b95f0bfc643603a8b5689b3b5605f23",
+   "retained_root": "validations/0003",
+   "validation_ordinal": 3
+  }
+ ],
+ "qualified_ordinal": 1,
+ "rule": "The worker qualifies one exact version for its declared domain when at least one candidate of that version reached verifier_positive_identity_terminal in this run, reopened by the evidence owner and bound to this exact version and input, and no in-domain experiment of that version ended as a mathematical counterexample, contract rejection, invalid output, unsupported output, implementation failure or ingestion failure. Resource stops, unavailable execution, unsupported inputs and unresolved validations are recorded as limitations. A later in-domain experiment of the same version that blocks the rule revokes the qualification. A proposer's own claim never qualifies a method.",
+ "schema": "autotqft-method-qualification@v1",
+ "scope": "experimental",
+ "source_sha256": "0d360a3534cb3d9b08e3bad15d7dda347586f7af0ba83203386598d2a17f33e5",
+ "statement_sha256": "068ba40f80b7fe2f47a40333a5ddf5ba329927707287498f2a75c6fdb449b2f7",
+ "version": 1,
+ "version_id": "method-version-sha256-036eda3859a7c971147ddf2214bb530c6ec2c7afcdeb7f76dde715f19774a1ca"
+}

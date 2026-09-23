@@ -1,0 +1,255 @@
+from fractions import Fraction as Q
+from functools import lru_cache
+from itertools import product,permutations
+from math import gcd,lcm,isqrt
+import json
+import sympy as sp
+
+class Field:
+ def __init__(self,m):
+  self.m=m; x=sp.Symbol('x'); self.x=x; self.pol=sp.Poly(sp.cyclotomic_poly(m,x),x); self.d=self.pol.degree(); self.ph=[int(self.pol.nth(i)) for i in range(self.d)]
+  self.zero=(Q(0),)*self.d; self.one=(Q(1),)+(Q(0),)*(self.d-1); self.roots=[]; a=self.one
+  for j in range(m):
+   self.roots.append(a); a=self.reduce([Q(0)]+list(a))
+  assert a==self.one
+  self.root_index={v:i for i,v in enumerate(self.roots)}
+ def reduce(self,a):
+  a=list(a)+[Q(0)]*max(0,self.d-len(a))
+  for j in range(len(a)-1,self.d-1,-1):
+   if a[j]:
+    c=a[j]
+    for k,p in enumerate(self.ph):
+     if p:a[j-self.d+k]-=c*p
+  return tuple(a[:self.d])
+ def r(self,j):return self.roots[int(j)%self.m]
+ def add(self,a,b):return tuple(x+y for x,y in zip(a,b))
+ def sub(self,a,b):return tuple(x-y for x,y in zip(a,b))
+ def scale(self,a,c):return tuple(x*c for x in a)
+ @lru_cache(None)
+ def mul(self,a,b):
+  aa=[(i,c) for i,c in enumerate(a) if c]; bb=[(i,c) for i,c in enumerate(b) if c]; v=[Q(0)]*(2*self.d-1)
+  for i,c in aa:
+   for j,e in bb:v[i+j]+=c*e
+  return self.reduce(v)
+ @lru_cache(None)
+ def inv(self,a):
+  v=sum(sp.Rational(c.numerator,c.denominator)*self.x**i for i,c in enumerate(a) if c); p=sp.Poly(sp.invert(v,self.pol.as_expr(),self.x),self.x)
+  return tuple(Q(int(p.nth(i).p),int(p.nth(i).q)) for i in range(self.d))
+ @lru_cache(None)
+ def aut(self,a,u):
+  v=self.zero
+  for j,c in enumerate(a):
+   if c:v=self.add(v,self.scale(self.r(j*u),c))
+  return v
+ def sqrt(self,n):
+  fac=sp.factorint(n); t=1; d=1
+  for p,e in fac.items():t*=int(p)**(int(e)//2); d*=int(p)**(int(e)%2)
+  if d==1:return self.scale(self.one,Q(t))
+  disc=d if d%4==1 else 4*d; assert self.m%disc==0; v=self.zero
+  for a in range(disc):
+   c=int(sp.kronecker_symbol(disc,a))
+   if c:v=self.add(v,self.scale(self.r(a*self.m//disc),Q(c)))
+  v=self.scale(v,Q(t,1 if disc==d else 2)); assert self.mul(v,v)==self.scale(self.one,Q(n)); return v
+ def enc(self,a):
+  terms=[]
+  for i,c in enumerate(a):
+   if c:terms.append(str(c) if i==0 else str(c)+'z'+str(i))
+  return '+'.join(terms).replace('+-','-') or '0'
+@lru_cache(None)
+def field(m):return Field(m)
+def emb(a,f,g):
+ assert g.m%f.m==0; v=g.zero
+ for j,c in enumerate(a):
+  if c:v=g.add(v,g.scale(g.r(j*g.m//f.m),c))
+ return v
+POINT=['V','S','Sb','TC','DS','F','TC2','SS','SSb']
+PRODS={'SI':('S','A2'),'IIb':('A2','A2b'),'A3S':('A3','S'),'M5S':('M5','S'),'M8S':('M8','S')}
+CORP=POINT+['A'+str(k) for k in range(1,24)]+['M5','M8']+list(PRODS)
+def pq(name,a):
+ b=[(a>>i)&1 for i in range(4)]
+ if name=='V':return Q(0)
+ if name=='S':return Q(b[0],4)
+ if name=='Sb':return Q(-b[0],4)
+ if name=='TC':return Q(b[0]*b[1],2)
+ if name=='DS':return Q(b[0]-b[1],4)
+ if name=='F':return Q(b[0]+b[1]+b[0]*b[1],2)
+ if name=='TC2':return Q(b[0]*b[1]+b[2]*b[3],2)
+ return Q((b[0]+b[1])*(1 if name=='SS' else -1),4)
+def obj(f,S,T,xi,labels):return {'f':f,'S':S,'T':T,'xi':xi,'labels':labels,'r':len(T)}
+@lru_cache(None)
+def data(name):
+ if name in POINT:
+  r={'V':1,'S':2,'Sb':2,'TC2':16}.get(name,4); f=field(8); den=f.scale(f.sqrt(r),Q(1,r)); T=[f.r(int(8*pq(name,a))) for a in range(r)]
+  S=[[f.mul(den,f.r(int(8*(pq(name,a^b)-pq(name,a)-pq(name,b))))) for b in range(r)] for a in range(r)]
+  xi=f.mul(den,tuple(sum(t[i] for t in T) for i in range(f.d))); return obj(f,S,T,xi,list(range(r)))
+ if name=='A2b':
+  a=data('A2');f=a['f'];return obj(f,[[f.aut(v,f.m-1) for v in row] for row in a['S']],[f.aut(v,f.m-1) for v in a['T']],f.aut(a['xi'],f.m-1),a['labels'])
+ if name.startswith('A') and name[1:].isdigit():
+  k=int(name[1:]);n=k+2;f=field(8*n);w=f.scale(f.mul(f.r(6*n),f.sqrt(2*n)),Q(1,2*n)); vals=[f.mul(w,f.sub(f.r(4*j),f.r(-4*j))) for j in range(2*n)]
+  return obj(f,[[vals[((a+1)*(b+1))%(2*n)] for b in range(k+1)] for a in range(k+1)],[f.r(2*a*(a+2)) for a in range(k+1)],f.r(3*k),list(range(k+1)))
+ if name=='M5':
+  f=field(40);s=f.sqrt(5);o=f.one;z=f.zero;two=f.scale(o,Q(2));ns=f.scale(s,Q(-1));c=lambda j:f.scale(f.add(f.r(8*j),f.r(-8*j)),Q(2))
+  raw=[[o,o,two,two,s,s],[o,o,two,two,ns,ns],[two,two,c(1),c(2),z,z],[two,two,c(2),c(4),z,z],[s,ns,z,z,s,ns],[s,ns,z,z,ns,s]]
+  den=f.scale(s,Q(1,10));return obj(f,[[f.mul(den,v) for v in row] for row in raw],[f.r(e) for e in [0,0,16,24,10,30]],f.r(20),['1','z','Y1','Y2','X+','X-'])
+ if name=='M8':
+  f=field(32);labs=[a for a in product(range(3),repeat=4) if a[0]+2*a[1]+a[2]+a[3]<=2]; ws=[(Q(1),Q(0),Q(0),Q(0)),(Q(1),Q(1),Q(0),Q(0)),(Q(1,2),Q(1,2),Q(1,2),Q(-1,2)),(Q(1,2),)*4];rho=(3,2,1,0)
+  weights=[tuple(sum(a[j]*ws[j][i] for j in range(4)) for i in range(4)) for a in labs]; shifts=[tuple(v[i]+rho[i] for i in range(4)) for v in weights]
+  weyl=[]
+  for p in permutations(range(4)):
+   sg=(-1)**sum(p[i]>p[j] for i in range(4) for j in range(i+1,4))
+   for signs in product([-1,1],repeat=4):
+    if signs[0]*signs[1]*signs[2]*signs[3]==1:weyl.append((p,signs,sg))
+  S=[]
+  for v in shifts:
+   row=[]
+   for w in shifts:
+    counts=[0]*32
+    for p,s,sg in weyl:
+     e=-4*sum(s[i]*v[p[i]]*w[i] for i in range(4));assert e.denominator==1;counts[int(e)%32]+=sg
+    a=f.zero
+    for j,c in enumerate(counts):
+     if c:a=f.add(a,f.scale(f.r(j),Q(c,128)))
+    row.append(a)
+   S.append(row)
+  T=[f.r(int(2*sum(v[i]*(v[i]+2*rho[i]) for i in range(4)))) for v in weights]
+  return obj(f,S,T,f.r(28),[''.join(map(str,a)) for a in labs])
+ if name in PRODS:
+  aa,bb=PRODS[name];a=data(aa);b=data(bb);f=field(lcm(a['f'].m,b['f'].m));AS=[[emb(v,a['f'],f) for v in row] for row in a['S']];BS=[[emb(v,b['f'],f) for v in row] for row in b['S']];AT=[emb(v,a['f'],f) for v in a['T']];BT=[emb(v,b['f'],f) for v in b['T']];ids=list(product(range(a['r']),range(b['r'])))
+  return obj(f,[[f.mul(AS[i][k],BS[j][l]) for k,l in ids] for i,j in ids],[f.mul(AT[i],BT[j]) for i,j in ids],f.mul(emb(a['xi'],a['f'],f),emb(b['xi'],b['f'],f)),ids)
+ raise ValueError(name)
+
+def canonical(S,T):
+ r=len(T);groups={}
+ for i in range(r):groups.setdefault((int(i!=0),T[i],S[i][i],S[0][i]),[]).append(i)
+ initial=[groups[k] for k in sorted(groups)]
+ def refine(cells):
+  while True:
+   new=[]
+   for cell in cells:
+    gs={}
+    for i in cell:
+     key=tuple(tuple(sorted(S[i][j] for j in block)) for block in cells);gs.setdefault(key,[]).append(i)
+    new.extend(gs[k] for k in sorted(gs))
+   if len(new)==len(cells):return new
+   cells=new
+ def rec(cells):
+  cells=refine(cells);ix=next((i for i,c in enumerate(cells) if len(c)>1),None)
+  if ix is None:
+   p=[c[0] for c in cells];return (tuple(T[i] for i in p),tuple(S[i][j] for i in p for j in p)),p
+  best=None
+  for v in cells[ix]:
+   out=rec(cells[:ix]+[[v],[w for w in cells[ix] if w!=v]]+cells[ix+1:])
+   if best is None or out[0]<best[0] or out[0]==best[0] and out[1]<best[1]:best=out
+  return best
+ return rec(initial)
+def units(m):return [u for u in range(1,m) if gcd(u,m)==1]
+def generators(m):
+ h={1};g=[]
+ for u in units(m):
+  if u not in h:
+   g.append(u);new=set(h);v=u
+   while v not in h:
+    new.update(a*v%m for a in h);v=v*u%m
+   h=new
+ assert len(h)==len(units(m));return g
+class Report:
+ def __init__(self):self.eq=[];self.seq=0
+ def put(self,s):
+  s=str(s);self.seq+=1
+  if len(s)<=300:self.eq.append(s);return
+  chunks=[s[i:i+275] for i in range(0,len(s),275)]
+  self.eq.extend('@'+str(self.seq)+'.'+str(j+1)+'/'+str(len(chunks))+':'+v for j,v in enumerate(chunks))
+ def end(self,statement):
+  assert len(self.eq)<=64,(len(self.eq),'equations');assert all(len(s)<=300 for s in self.eq)
+  return {'schema':'method-derived-obstruction@v1','statement':statement,'equations':self.eq,'scope':'Untrusted exact derivation, not a verifier verdict. Modular-data equivalence is not braided equivalence. Only the explicitly generated corpus is covered; no claim of a census. @n.j/t chunks concatenate in j order without added characters.'}
+def js(v):return json.dumps(v,separators=(',',':'))
+@lru_cache(None)
+def fusion(name):
+ a=data(name);f=a['f'];r=a['r'];S=a['S'];X=[[f.mul(f.aut(S[c][j],f.m-1),f.inv(S[0][j])) for j in range(r)] for c in range(r)];N={}
+ for i in range(r):
+  for b in range(i,r):
+   p=[f.mul(S[i][j],S[b][j]) for j in range(r)]
+   row=[]
+   for c in range(r):
+    v=f.zero
+    for j in range(r):v=f.add(v,f.mul(p[j],X[c][j]))
+    assert not any(v[1:]) and v[0].denominator==1 and v[0]>=0,(name,i,b,c,v)
+    row.append(int(v[0]))
+   N[i,b]=row;N[b,i]=row
+ return N
+
+def modular(part):
+ R=Report();D={n:data(n) for n in CORP};R.put('CORP='+js(CORP));R.put('Coordinates: z=e(1/m), Q[z]/Phi_m; azj means a*z^j. e(t)=exp(2*pi*i*t). H fixes every S,T,xi entry; actual field=Q(z)^H. U lists generators z->z^u; action group U(m)/H. p gives original indices in canonical order, unit first.')
+ if part==0:
+  R.put('A_k:n=k+2,m=8n,r=k+1; S_ab=(z^(4(a+1)(b+1))-z^(-4(a+1)(b+1)))/(z^(2n)*sqrt(2n)); T_a=z^(2a(a+2));xi=z^(3k). Positive sqrt is the positive-discriminant quadratic Gauss sum; indices 0..k.')
+  R.put('Pointed indices are bit masks, addition XOR. q:V=0,S=a0/4,Sb=-a0/4,TC=a0a1/2,DS=(a0-a1)/4,F=(a0+a1+a0a1)/2,TC2=(a0a1+a2a3)/2,SS=(a0+a1)/4,SSb=-(a0+a1)/4. S_ab=e(q(a+b)-q(a)-q(b))/sqrt(r);T=e(q).')
+  R.put('Products:SI=S*A2;IIb=A2*A2rev;A3S=A3*S;M5S=M5*S;M8S=M8*S. Lexicographic product indices; S,T tensor,xi multiply. M8:D4 level2 weights a1+2a2+a3+a4<=2 lex order; Weyl sum /128 in m=32, T=e((lambda,lambda+2rho)/16),xi=e(7/8).')
+  for name,a in D.items():
+   f=a['f'];vals=list(dict.fromkeys(a['T']+[a['xi']]+[v for row in a['S'] for v in row]));H=[u for u in units(f.m) if all(f.aut(v,u)==v for v in vals)];p=canonical(a['S'],a['T'])[1];xe=f.root_index[a['xi']]
+   tau=f.zero
+   for s,t in zip(a['S'][0],a['T']):tau=f.add(tau,f.mul(f.mul(s,s),t))
+   assert f.mul(tau,f.inv(a['S'][0][0]))==a['xi'],('Gauss',name)
+   R.put(name+':m='+str(f.m)+';H='+js(H)+';U='+js(generators(f.m))+';p='+js(p)+';xi=z^'+str(xe)+';Gauss=OK')
+  parent=[list(range(len(CORP))) for j in range(2)];w=[]
+  def root(P,i):
+   while P[i]!=i:i=P[i]
+   return i
+  def join(P,i,j):P[root(P,j)]=root(P,i)
+  for i,na in enumerate(CORP):
+   a=D[na];fa=a['f'];oa=fa.m//gcd(fa.root_index[a['xi']],fa.m)
+   for j in range(i+1,len(CORP)):
+    nb=CORP[j];b=D[nb];fb=b['f'];ob=fb.m//gcd(fb.root_index[b['xi']],fb.m)
+    if a['r']!=b['r'] or oa!=ob:continue
+    f=field(lcm(fa.m,fb.m));AS=[[emb(v,fa,f) for v in row] for row in a['S']];BS=[[emb(v,fb,f) for v in row] for row in b['S']];AT=[emb(v,fa,f) for v in a['T']];BT=[emb(v,fb,f) for v in b['T']];ax=emb(a['xi'],fa,f);bx=emb(b['xi'],fb,f);bk,bp=canonical(BS,BT)
+    for u in units(f.m):
+     if f.aut(ax,u)!=bx or f.aut(AS[0][0],u)!=BS[0][0]:continue
+     tt=[f.aut(v,u) for v in AT]
+     if sorted(tt)!=sorted(BT):continue
+     ss=[[f.aut(v,u) for v in row] for row in AS];ak,ap=canonical(ss,tt)
+     if ak==bk:
+      join(parent[1],i,j)
+      if u==1:join(parent[0],i,j)
+      perm=[0]*a['r']
+      for x,y in zip(ap,bp):perm[x]=y
+      w.append([na,nb,f.m,u,perm]);break
+  for label,P in zip(['MD_PARTITION','GALOIS_PARTITION'],parent):
+   groups={}
+   for i,n in enumerate(CORP):groups.setdefault(root(P,i),[]).append(n)
+   R.put(label+'='+js(list(groups.values())))
+  R.put('CROSS_WITNESSES [source,target,m,u,index_map]='+js(w))
+  return R.end('Modular organization part 1/2: a single exact corpus-wide partition, fixed-field descriptions, action generators and canonical permutation witnesses. Every corpus Gauss sum was checked exactly. The partitions obstruct unsupported identifications; they do not establish braided equivalence. Part 2 returns all rank-at-most-six matrices using exact polynomial coordinate dictionaries.')
+ for name,a in D.items():
+  if a['r']>6:continue
+  f=a['f'];vals=sorted(set(v for row in a['S'] for v in row));ix={v:i for i,v in enumerate(vals)}
+  R.put(name+':m='+str(f.m)+';values='+js([f.enc(v) for v in vals])+';Sidx='+js([[ix[v] for v in row] for row in a['S']])+';Texp='+js([f.root_index[v] for v in a['T']])+';xiExp='+str(f.root_index[a['xi']]))
+ for m in sorted(set(a['f'].m for a in D.values() if a['r']<=6)):
+  f=field(m);R.put('Phi_'+str(m)+' coefficients ascending='+js(f.ph+[1]))
+ R.put('Sidx selects values with zero-based indices; Texp and xiExp select powers of the same z. Original order is used; p in part 1 converts these matrices to canonical order. M5 labels=[1,z,Y1,Y2,X+,X-]. SI uses lexicographic (S index,A2 index).')
+ return R.end('Modular organization part 2/2: explicit exact S and T for every corpus member of rank at most six, including odd metaplectic fusion controls and SI. Polynomial-coordinate dictionaries and cyclotomic polynomials make entries exact; no stdout or file is needed. Canonical ordering and the corpus-wide partitions are in part 1.')
+
+def tensor(name):
+ a=data(name);r=a['r']
+ if name in POINT:return {(i,j):[int(c==i^j) for c in range(r)] for i in range(r) for j in range(r)}
+ if name=='A2b':return tensor('A2')
+ if name.startswith('A') and name[1:].isdigit():
+  k=int(name[1:]);return {(i,j):[int(abs(i-j)<=c<=min(i+j,2*k-i-j) and (i+j+c)%2==0) for c in range(r)] for i in range(r) for j in range(r)}
+ if name in ['M5','M8']:return fusion(name)
+ aa,bb=PRODS[name];A=tensor(aa);B=tensor(bb);ra=data(aa)['r'];rb=data(bb)['r'];ids=list(product(range(ra),range(rb)))
+ return {(i,j):[A[x,v][h]*B[y,w][l] for h,l in ids] for i,(x,y) in enumerate(ids) for j,(v,w) in enumerate(ids)}
+def atlas(part):
+ R=Report();R.put('Tensor convention: zero-based indices, unit=0; N_ab^c=N_ba^c, N_0b^c=delta_bc. Unlisted output channels have multiplicity zero. A_k: N_ab^c=1 iff |a-b|<=c<=min(a+b,2k-a-b), a+b+c even; else 0. Pointed: c=a XOR b. Products: N=N_left*N_right in lex pair indices.')
+ if part==0:
+  R.put('Atlas rows: name|rank|invertibles|sum_abc(N)|max multiplicity. These are generated tensors, not a rank census; the two metaplectic tensors are evaluated by exact Verlinde sums.')
+  for name in CORP:
+   a=data(name);f=a['f'];N=tensor(name);inv=sum(f.mul(v,v)==f.mul(a['S'][0][0],a['S'][0][0]) for v in a['S'][0]);R.put(name+'|'+str(a['r'])+'|'+str(inv)+'|'+str(sum(sum(v) for v in N.values()))+'|'+str(max(max(v) for v in N.values())))
+  name='M5'
+ else:name='M8'
+ a=data(name);f=a['f'];N=fusion(name);R.put(name+' labels='+js(a['labels']))
+ for i in range(1,a['r']):
+  for j in range(i,a['r']):R.put(name+':'+str(i)+'*'+str(j)+'='+','.join(str(c)+(('x'+str(n)) if n!=1 else '') for c,n in enumerate(N[i,j]) if n))
+ if name=='M8':
+  D=[i for i in range(a['r']) if f.mul(a['S'][0][i],a['S'][0][i])==f.mul(a['S'][0][0],a['S'][0][0])];assert all(a['T'][i]==f.one for i in D);cent=[j for j in range(a['r']) if all(a['S'][i][j]==a['S'][0][j] for i in D)];ad=sorted(set(c for j in cent for c,n in enumerate(N[j,j]) if n));assert set(ad)<=set(D)
+  R.put('GT witness: D='+js(D)+' are bosonic invertibles; Dcentralizer='+js(cent)+'; union support(X*Xdual),X in Dcentralizer='+js(ad)+' subset D. Symmetric-subcategory criterion implies group-theoretical under the declared modular-category hypothesis.')
+ return R.end('Rank atlas part '+str(part+1)+'/2. Every reported metaplectic coefficient is an exact nonnegative integer obtained from Verlinde, with no stored fusion table. Part 1 gives all 39 ranks and tensor summaries plus M5; part 2 gives all M8 nonunit unordered fusion products and its group-theoretical criterion witness.')
+def construct(parameters):
+ return modular(parameters['part']) if parameters['program']=='modular' else atlas(parameters['part'])

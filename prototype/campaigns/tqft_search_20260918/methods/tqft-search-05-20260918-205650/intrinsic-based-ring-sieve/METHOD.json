@@ -1,0 +1,73 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": {
+  "at_version": 1,
+  "name": "intrinsic-based-ring-sieve",
+  "outcome": "unresolved",
+  "qualified_versions": [],
+  "revoked_versions": []
+ },
+ "created_ordinal": 2,
+ "latest_version": 1,
+ "name": "intrinsic-based-ring-sieve",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "Commutative, associative, unital, multiplicity-free based rings satisfying rigidity and Frobenius reciprocity.",
+   "Invertibles act by permutations, duality conjugates that action to its inverse, and N(i,j,g)=1 precisely when i=g*j*.",
+   "The FP dimensions are the specified positive elements of Q(sqrt(2)).",
+   "A finite invertible group acts with orbit-stabilizer cardinalities, and all invertibles in i*i* are exactly the stabilizer of i.",
+   "No claim is made that a surviving based ring has a categorification or a braiding. This front end stops without a presentation when F/R completion is unresolved.",
+   "The tool charges an admitted execution before its code runs. Thus the product exclusion occurs before candidate emission, not before the tool's proposal-slot charge; pre-charge execution is unavailable."
+  ],
+  "input_domain": {
+   "description": "The three prescribed dimension profiles B, C, D. The implementation fully enumerates compatible permutation actions and binary invariant trilinear tensors, tests associativity, quotients by dimension-preserving based isomorphisms, and searches all possible tensor factors. It is only a ring-sieve stage, not a complete F/R solver.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "target": {
+      "enum": [
+       "B",
+       "C",
+       "D"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "target"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Identify the actual nonproduct ring candidates before investing in exact mixed-block completion and avoid treating the dimension profile as a unique ring when it is not.",
+  "max_rank": 9,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Exhaustive finite based-ring enumeration for Targets B, C, and D, with tensor-product exclusion before any category presentation could be emitted.",
+  "theorem_dependencies": [
+   "The axioms of an associative based fusion ring, Frobenius reciprocity and duality.",
+   "The FP dimension homomorphism and orbit-stabilizer theorem; independence of 1 and sqrt(2) over Q.",
+   "Symmetry of the trilinear coefficient dim Hom(1,i*j*k), its invariance under moving an invertible between legs, and its duality invariance, derived from commutativity and rigidity.",
+   "A multiplication bijection from two commuting based subrings to the full basis exhibits a tensor-product based ring; ranks multiply under tensor product.",
+   "The scalar pentagon and both hexagons are required for any future completion; ring enumeration alone does not replace them."
+  ]
+ },
+ "version_count": 1
+}

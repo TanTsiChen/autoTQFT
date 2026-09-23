@@ -1,0 +1,78 @@
+{
+ "assumptions": [
+  "The group is {(a,b): a in Z/n, b in Z/2}, with (a,b)(c,d)=(a+(-1)^b c,b+d); n is 3 or 5. The induced simple representations used in code exhaust the conjugacy-class/centralizer construction.",
+  "The tensor products are multiplicity-free. The code checks equivariance, homogeneity, column orthogonality and dimension exhaustion rather than importing fusion rules.",
+  "The sign object B has identity flux, B^2=1, c(B,B)=1, c(B,X)=id in the chosen Yetter-Drinfeld convention, and c(X,B)=(-1)^parity(X). The chosen B^2 identification is 1.",
+  "Zesting is realized on underlying tensor vectors by multiplying the group action by sign(g)^(lambda*p*q). Moving B past the third factor with c(B,X) gives the identity vector associator before the scalar omega. The normalized associative cochain is omega(p,q,r)=(-1)^(omega*p*q*r).",
+  "The proposed braided-zesting ansatz uses the original homogeneous-vector braiding multiplied by i^(t*p*q); the optional parity cocycle multiplies omega by (-1)^(p*q*r) and the braiding by i^(p*q). These are hypotheses to be tested, not an assertion that every declared input solves both hexagons.",
+  "In this ansatz the associative pentagon requires w^2=1. The positive hexagon requires t11^2=(-1)^lambda*w; the inverse/swapped hexagon requires t11^2=w. Monoidal natural automorphisms of the identity are parity characters here and are absorbed by changing the sign of t11. Inputs with incompatible phase constraints are explicitly diagnostic probes and are still submitted to the independent exact verifier.",
+  "Intertwiner overlaps use the standard positive Hermitian product of the monomial induced representations; embeddings are not normalized to unit length, so overlap coefficients divide by the squared norm of the target vector. Unit embeddings are identities.",
+  "All arithmetic for embeddings and overlaps is in Z[zeta_n]; output conversion uses the exact field Q(zeta_n,i), characteristic polynomials and exact interval root ordering. There are no imported F/R tables or external records.",
+  "The computed transparent-object list is a proposer monodromy diagnostic only. It describes a Mueger centre only conditional on a braided presentation; it is not verification evidence."
+ ],
+ "input_domain": {
+  "description": "n=3 or 5; lambda=0 or 1 selects the trivial or sign-boson 2-cocycle; omega selects the normalized sign 3-cochain; t is the exponent of i in t(1,1); parity_twist optionally adds the parity abelian cocycle. Contradictory phase inputs are designated diagnostic probes, not claimed braided-zesting theorem solutions. Relabelling T0 and T1 identifies t with t+2, so those pairs will not both be used as proposed distinct targets.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "lambda": {
+     "enum": [
+      0,
+      1
+     ],
+     "type": "integer"
+    },
+    "n": {
+     "enum": [
+      3,
+      5
+     ],
+     "type": "integer"
+    },
+    "omega": {
+     "enum": [
+      0,
+      1
+     ],
+     "type": "integer"
+    },
+    "parity_twist": {
+     "enum": [
+      0,
+      1
+     ],
+     "type": "integer"
+    },
+    "t": {
+     "enum": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "integer"
+    }
+   },
+   "required": [
+    "n",
+    "lambda",
+    "omega",
+    "t",
+    "parity_twist"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Derive the untwisted calibration without stored tables, test whether the prescribed nonselfdual associative zesting admits the proposed braided data, and seek distinct terminal identities among compatible parity twists and the rank-16 dihedral secondary target.",
+ "max_rank": 16,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Exact scalar presentations proposed from monomial Yetter-Drinfeld representations of the odd dihedral groups D_n (n=3 gives S3), with sign-boson associative zesting and scalar braided-zesting phase probes.",
+ "theorem_dependencies": [
+  "Yetter-Drinfeld/Drinfeld-double structure: simples are induced from irreducible centralizer representations on conjugacy classes; tensor grading is flux multiplication and c(v_g tensor w)=g.w tensor v_g.",
+  "Schur orthogonality and semisimplicity: homogeneous equivariant embeddings of distinct simples have orthogonal images; their overlaps give scalar F and R coordinates in the declared unnormalized gauge.",
+  "Associative zesting theorem, conditional on its coherence equations: lambda(p,q)=B^(lambda*p*q), lambda(0,q)=lambda(p,0)=1; the normalized lambda associativity maps obey the zesting pentagon, whose scalar obstruction in this convention is c(B,B)=1 and hence w^2=1.",
+  "Braided zesting theorem, conditional on both zesting hexagons, not merely the pentagon: the proposed scalar t and parity-character natural automorphisms must satisfy t11^2=(-1)^lambda*w and t11^2=w in this vector convention. The code reports both conditions separately and verifier feedback decides the emitted presentation.",
+  "Abelian 3-cocycle action on a Z2-graded braided category: alpha(p,q,r)=(-1)^(p*q*r), beta(p,q)=i^(p*q) changes (w,t11) to (-w,i*t11).",
+  "Canonical exact algebraic literals: the square-free characteristic polynomial of multiplication by an element of a number field is its minimal polynomial; embeddings and exact real/imaginary ordering identify the required root."
+ ]
+}

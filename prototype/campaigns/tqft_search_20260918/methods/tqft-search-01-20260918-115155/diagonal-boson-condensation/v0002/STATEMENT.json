@@ -1,0 +1,54 @@
+{
+ "assumptions": [
+  "Inputs have level k in {2,6} and odd s in {1,3,5,7}; k=2 is a small calibration and k=6 is the rank-7 target. Level 10 is excluded because its complete emitted table exceeded the output byte ceiling.",
+  "The parent cyclic category uses q_s(x)=exp(pi*i*s*x*x/4), associator omega(x,y,z)=(-1)^(s*x*floor((y+z)/4)), and braiding exp(pi*i*s*x*y/4), with residues 0 through 3.",
+  "The diagonal invertible h=(k,2) has order two, twist and self-braiding +1, and trivial restricted associator. Thus A=1+h is the regular algebra of a Tannakian Z2.",
+  "The centralizer of h consists of (a,x) with x congruent to a modulo 2. Translation by h acts freely because it shifts x by 2. Representatives are (a,a mod 2), so local-module simples are labelled 0 through k without fixed-point splitting.",
+  "For odd a and b, the quotient output label is k-c for each parent fusion output c; otherwise fusion is unchanged. This remains multiplicity-free.",
+  "The quotient fusion basis lifts ab->c to the parent morphism ab->c tensor h^u, with u=(a mod 2)(b mod 2). Recoupling these lifts and moving h to the right derives every quotient F; the same lifts derive R.",
+  "Non-degeneracy design: both parent factors are non-degenerate; the local modules of the connected etale algebra A in this modular parent are non-degenerate. The implementation also checks the exact monodromy exponent criterion, as a proposer diagnostic only, separate from the worker's pentagon/hexagon checks."
+ ],
+ "input_domain": {
+  "description": "Size-supported levels 2 and 6 with the four odd cyclic metric parameters. Level 2 is calibration only; level 6 targets rank 7. Level 10 is outside this revised domain after the recorded unsupported_output.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "level": {
+     "enum": [
+      2,
+      6
+     ],
+     "type": "integer"
+    },
+    "s": {
+     "enum": [
+      1,
+      3,
+      5,
+      7
+     ],
+     "type": "integer"
+    }
+   },
+   "required": [
+    "level",
+    "s"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Target distinct non-pointed rank-7 braided identities with fusion changed by the nontrivial associative carry cocycle; no Galois or relabelling parameter is used.",
+ "max_rank": 7,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Fusion-changing Z2 braided zesting realized as local modules over 1+(k,2) in SU(2)_k times the cyclic metric category (Z4,q_s), with a size-supported rank-7 target.",
+ "theorem_dependencies": [
+  "Temperley-Lieb-Jones / semisimplified U_q(sl2) fusion and the quantum Racah 6j summation at q=exp(pi*i/(k+2)).",
+  "Normalized trivalent gauge u_ab^c=Delta(a,b,c)*sqrt([c+1]) removes square roots from F; channel braiding is the type A1 ribbon eigenvalue.",
+  "Eilenberg-Mac Lane abelian cocycles construct the cyclic metric braided category from the displayed omega and braiding.",
+  "Sine S-matrix orthogonality and the odd-s cyclic bicharacter establish non-degeneracy of the parent factors; their Deligne product is non-degenerate.",
+  "A bosonic order-two invertible with trivial restricted associator generates a Tannakian subcategory and its regular connected etale algebra.",
+  "The local-module modularization theorem for a connected etale algebra in a non-degenerate braided fusion category gives a non-degenerate local-module category.",
+  "Free Tannakian orbits in the centralizer give the simple local modules; lifted trivalent morphisms, associator naturality and central half-braiding compute their recoupling.",
+  "Exact linear dependence in the real Chebyshev field and rational conjugate intervals produce canonical minimal-polynomial literals; R values are derived roots of unity."
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "methods": [
+  {
+   "concluded": {
+    "at_version": 1,
+    "name": "record-modular-atlas",
+    "outcome": "unresolved",
+    "qualified_versions": [],
+    "revoked_versions": []
+   },
+   "latest_version": 1,
+   "name": "record-modular-atlas",
+   "qualified_versions": [],
+   "revoked_versions": []
+  },
+  {
+   "concluded": {
+    "at_version": 1,
+    "name": "record-witt-order-eno",
+    "outcome": "unresolved",
+    "qualified_versions": [],
+    "revoked_versions": []
+   },
+   "latest_version": 1,
+   "name": "record-witt-order-eno",
+   "qualified_versions": [],
+   "revoked_versions": []
+  },
+  {
+   "concluded": {
+    "at_version": 1,
+    "name": "record-isotropic-graded-deck",
+    "outcome": "unresolved",
+    "qualified_versions": [],
+    "revoked_versions": []
+   },
+   "latest_version": 1,
+   "name": "record-isotropic-graded-deck",
+   "qualified_versions": [],
+   "revoked_versions": []
+  }
+ ],
+ "schema": "autotqft-method-experiments-index@v1"
+}

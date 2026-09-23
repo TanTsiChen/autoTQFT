@@ -1,0 +1,100 @@
+{
+ "assumptions": [
+  "Parent fusion is C15 plus m with m*m=sum a. In a declared gauge the all-group, gg-m, m-gg, g-mm and mm-g associators are one; remaining phases and the Fourier block are solved from pentagons as fifteenth roots times tau=sign/sqrt(15).",
+  "Inversion is strict before vertex-gauge transport. C8 equivariant objects satisfy the supplied parity selection. Odd carry cocycles twist their C4 grading.",
+  "The crossed-braiding ansatz uses a computed quadratic refinement and Gauss-sum root. The grade correction is enumerated modulo 16 and both descended hexagons are checked internally.",
+  "For action_gauge lambda, parent basis g(a,b;c)=lambda*a*b*(a-b) for group pairs and lambda*a for group-m is normalized. Its inversion tensorator is the gauge coboundary; canonical channel renormalization induces the implemented final vertex gauge.",
+  "Only a complete presentation with internal transparent set {I0} and exact S-rank 22 is emitted. This is a search, not a census of inequivalent actions."
+ ],
+ "input_domain": {
+  "description": "A search on the fixed ring over odd cocycle classes, bicharacters, tau signs, four grade refinements, two Gauss-root branches and a finite family of transported action gauges.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "action_gauge": {
+     "enum": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "type": "integer"
+    },
+    "alpha_sign": {
+     "enum": [
+      -1,
+      1
+     ],
+     "type": "integer"
+    },
+    "bicharacter": {
+     "enum": [
+      1,
+      2,
+      4,
+      7,
+      8,
+      11,
+      13,
+      14
+     ],
+     "type": "integer"
+    },
+    "cocycle_class": {
+     "enum": [
+      1,
+      3
+     ],
+     "type": "integer"
+    },
+    "grade_refinement": {
+     "enum": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "type": "integer"
+    },
+    "tau_sign": {
+     "enum": [
+      -1,
+      1
+     ],
+     "type": "integer"
+    }
+   },
+   "required": [
+    "bicharacter",
+    "tau_sign",
+    "cocycle_class",
+    "grade_refinement",
+    "alpha_sign",
+    "action_gauge"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Emit an internally nondegenerate complete presentation on the target ring, while retaining only scope-limited diagnostics on a failed ansatz and leaving independent verification to its owner.",
+ "max_rank": 22,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Odd C4 lifts of the supplied rank-22 C8 orbit construction, with pentagon-derived parent data, scalar crossed-braiding correction and explicit action-tensorator gauge transport.",
+ "theorem_dependencies": [
+  "Equivariantization multiplicities and F/R maps are projections to cyclic-character intertwiners.",
+  "The describe pentagons generate the parent phase equations; exact cyclic Fourier sums check the remaining equations.",
+  "Normalized carry cocycles twist graded associators. Tensor-basis changes transport associators, braidings and action tensorators by the displayed coboundaries.",
+  "Cyclotomic automorphisms and certified rational intervals produce canonical exact literals in Q(zeta_240).",
+  "Positive fusion dimensions define the requested monodromy-weighted S; an exact S*S^*=120 I identity proves rank 22 internally, not verifier validity."
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": {
+  "at_version": 1,
+  "name": "noncommutative-small-generator-census",
+  "outcome": "unresolved",
+  "qualified_versions": [],
+  "revoked_versions": []
+ },
+ "created_ordinal": 1,
+ "latest_version": 1,
+ "name": "noncommutative-small-generator-census",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "All structure constants are 0 or 1; the unit is simple; duality is involutive and reverses products; N_ab^c=N_{b c*}^{a*}=N_{c* a}^{b*}, and N_ab^c=N_{b* a*}^{c*}. Associativity is required.",
+   "Generation means closure under fusion summands, not polynomial generation. The resulting X graph is connected, symmetric, binary, and the unit is an unlooped degree-one vertex.",
+   "A based ring includes N_ab^1=delta_{b,a*}; its positive trace inner product makes left multiplication a faithful finite-dimensional star algebra. No categorifiability, spherical structure, or braiding is assumed.",
+   "At these ranks the connected binary symmetric graphs below radius 2 are A_n,D_n,T_n; at radius 2 they are cycle, affine D, doubly-looped path, fork-loop. Graphs are constructed, not imported.",
+   "Only exhaustive finite residual-product assignments may close an extension problem. Unsupported residual bases or a spectral test that does not force commutativity are explicit holes. Derived records are proposer diagnostics, not verifier certificates."
+  ],
+  "input_domain": {
+   "description": "One rank and one stratum per execution; multiplicity-free, one self-dual summand-generator, commutativity NOT assumed, d_X <= 2.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "rank": {
+      "maximum": 24,
+      "minimum": 17,
+      "type": "integer"
+     },
+     "stratum": {
+      "enum": [
+       "lt2",
+       "eq2"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "rank",
+     "stratum"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Derive complete chunk counts without imposing commutativity: exact spectral multiplicities first obstruct noncommutative matrix blocks; exact Krylov/residual enumeration supplies the independent commutative control. No N/F/R candidate unless separately justified.",
+  "max_rank": 24,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Rank 17\u201324 multiplicity-free based fusion rings, one self-dual summand-generator X, commutativity NOT assumed, d_X <= 2; rank/stratum census diagnostics.",
+  "theorem_dependencies": [
+   "Perron-Frobenius, dimension positivity and d_a>=1 for based fusion rings; spectral-radius classifications for connected undirected graphs with loops at radii <2 and =2.",
+   "Finite-dimensional complex C*-algebra decomposition into matrix blocks. In the regular representation an eigenvalue in a size-d block has multiplicity divisible by d. A self-adjoint matrix with a single eigenvalue is scalar.",
+   "Associativity and the stated cyclic and reversing Frobenius identities as defining constraints; exact rational linear algebra and characteristic-polynomial factorization.",
+   "Truncated A1 Clebsch-Gordan coefficient formula and its even-label restriction; character restriction/induction for groups <a,b | a^m=1, bab^-1=a^-1, b^2=a^t>, t=0 or m/2. Their fusion tables are generated arithmetically in code for control matching.",
+   "Cyclotomicity of fusion-category Frobenius-Perron dimensions, reserved as the first categorifiability obstruction if any noncommutative ring survives."
+  ]
+ },
+ "version_count": 1
+}

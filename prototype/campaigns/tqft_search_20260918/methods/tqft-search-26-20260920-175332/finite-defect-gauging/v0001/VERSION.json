@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "finite-defect-gauging",
+ "path": "method-experiments/finite-defect-gauging/v0001",
+ "predecessor": null,
+ "program_sha256": "d2b114f50cca97b2b966143cbf78354970e87cf0659c62501d60fc52b3bd138d",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "9558e549aac3b7ccbaa7829c75955f17d295858e9c7595000326ef39477542af",
+ "statement_sha256": "2b47be6497f3292a133f29e106705b6c3e3cb34f7fbe6754702e912917c03b7b",
+ "version": 1,
+ "version_id": "method-version-sha256-bafe5ecabbfbcfcfdc265fd519dcf7b9e95bdd81a8d47797fe692ba8365630ee"
+}

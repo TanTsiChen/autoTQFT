@@ -1,0 +1,67 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": {
+  "at_version": 1,
+  "name": "record-isotropic-graded-deck",
+  "outcome": "unresolved",
+  "qualified_versions": [],
+  "revoked_versions": []
+ },
+ "created_ordinal": 3,
+ "latest_version": 1,
+ "name": "record-isotropic-graded-deck",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "Same 39-member unitary corpus as record-modular-atlas. Each invertible group here is elementary abelian of exponent two, with twist q valued in quarters.",
+   "For pointed members the deck uses the entire metric group; for nonpointed members it uses only Inv(C), whose restricted braiding may be degenerate. This does not enumerate noninvertible connected-etale algebras.",
+   "Canonical positive ribbon structures are used, so braided equivalence preserves the quadratic twist grading. No file writes, stdout reports or floating-point arithmetic."
+  ],
+  "input_domain": {
+   "description": "Pages 0..3 partition all isometry templates of the 39 invertible-sector profiles. Each page contains exact H lists, Gram matrices, characteristic polynomials, isometry witnesses, automorphism orbits, inclusion covers, annulus restrictions and the new grading column.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "page": {
+      "maximum": 3,
+      "minimum": 0,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "page"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Return and refine the invented incidence invariant, and expose its limitations on nonpointed Witt-trivial categories instead of mistaking absent invertible Lagrangians for absent boundaries.",
+  "max_rank": 24,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Four returned pages of an isotropic-incidence deck covering all 39 corpus members, extended to their invertible sectors and refined by a new twist-graded centralizer column.",
+  "theorem_dependencies": [
+   "A braided equivalence induces an isomorphism of Inv(C) preserving q and hence permutes isotropic subgroups and their incidence vectors.",
+   "For subgroup algebras A_H=sum_(h in H) h, dim Hom(A_H,A_K)=|H intersect K|. Thus the intersection Gram matrix is an integer incidence Gram matrix and its characteristic polynomial is invariant under relabeling.",
+   "An isotropic subgroup H gives a connected-etale algebra of dimension |H|; it is Lagrangian in modular C iff |H|^2=FPdim(C). For pointed Lagrangian H,K, annulus degeneracy |A/(H+K)|=|H intersect K|.",
+   "New refinement theorem: a q-preserving group isomorphism maps Hperp in Inv(C) to the corresponding orthogonal and preserves q(g). Therefore B_H(t)=sum_(g in Hperp intersect Inv(C)) t^(4q(g) mod4) is invariant as an attached row decoration. This uses only invertibles, not an assumed complete list of bulk simples.",
+   "A1 invertibles are 0,k with q(k)=k/4. M5 invertibles are 1,z with q(z)=0. M8 invertibles have D4 atlas indices [0,2,5,10], form V4 and have q=0. Products take direct sums of these quadratic groups; the companion Verlinde atlas computes the latter fusion witnesses."
+  ]
+ },
+ "version_count": 1
+}

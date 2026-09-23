@@ -1,0 +1,29 @@
+import itertools
+from autotqft_method_kit import rational, root_of_unity, fkey, rkey, presentation
+
+def construct(parameters):
+ bulk=parameters['bulk']; p=parameters['p'] if bulk=='dw-z-two' else 1
+ def alpha(a,b,c): return (-1)**(p*a*b*c)
+ for a,b,c,d in itertools.product(range(2),repeat=4):
+  assert alpha(b,c,d)*alpha(a,(b+c)%2,d)*alpha(a,b,c)==alpha((a+b)%2,c,d)*alpha(a,b,(c+d)%2)
+ if bulk=='dw-z-two':
+  for g,x,y in itertools.product(range(2),repeat=3): assert alpha(g,x,y)*alpha(x,y,g)*alpha(x,g,y)==(-1)**(p*g*x*y)
+ pts=list(itertools.product(range(2),repeat=2)); labels=[''.join(map(str,a)) for a in pts]
+ ix={a:i for i,a in enumerate(pts)}
+ def plus(a,b): return tuple((x+y)%2 for x,y in zip(a,b))
+ fusion=[[labels[i],labels[j],labels[ix[plus(a,b)]],1] for i,a in enumerate(pts) for j,b in enumerate(pts)]
+ F={}; R={}
+ for a,b,c in itertools.product(pts[1:],repeat=3):
+  e=plus(a,b); f=plus(b,c); d=plus(e,c)
+  val=(-1)**(a[0]*b[0]*c[0]+a[1]*b[1]*c[1]) if p else 1
+  F[fkey(labels[ix[a]],labels[ix[b]],labels[ix[c]],labels[ix[d]],labels[ix[e]],labels[ix[f]])]=rational(val)
+ for a,b in itertools.product(pts[1:],repeat=2):
+  c=plus(a,b)
+  val=root_of_unity(4,a[0]*b[0]-a[1]*b[1]) if p else rational((-1)**(a[0]*b[1]))
+  R[rkey(labels[ix[a]],labels[ix[b]],labels[ix[c]])]=val
+ # Recompute the radical of the symmetric bicharacter.
+ radical=[]
+ for a in pts:
+  if all(((a[0]*b[0]-a[1]*b[1])%2==0 if p else (a[0]*b[1]+a[1]*b[0])%2==0) for b in pts): radical.append(a)
+ assert radical==[(0,0)]
+ return presentation(labels,labels[0],fusion,F,R,ring='V4; dims=1^4; D=4; primes=2; Gal=1; inv=4; U=V4; transparent=unit',cat=('DW Z2 alpha=1 toric control' if not p else ('CY Semion x Semion-rev control' if bulk=='cy-semion' else 'DW Z2 alpha=(-1)^abc control'))+'; pointed; F=27 R=9 P=256 H=128')

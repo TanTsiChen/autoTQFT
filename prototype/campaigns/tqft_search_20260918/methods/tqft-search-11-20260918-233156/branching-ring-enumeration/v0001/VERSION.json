@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "branching-ring-enumeration",
+ "path": "method-experiments/branching-ring-enumeration/v0001",
+ "predecessor": null,
+ "program_sha256": "eb7185777a1289c49aff0aa0a4d7beb9791a1dce2f4093c51c2766d408ddf3ba",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "90c5add331a3e52d59a83b8972eac1c78a0a5b333e1e4fc6e0bc8f30097c077b",
+ "statement_sha256": "e98968b96801bb86aae48b70afdf9bce8a83353c97681c25b0a5bcfd8e459990",
+ "version": 1,
+ "version_id": "method-version-sha256-12b529eb0f4381b973eca113c92264fe0967ea10221f4823ef82a1d9e09ce109"
+}

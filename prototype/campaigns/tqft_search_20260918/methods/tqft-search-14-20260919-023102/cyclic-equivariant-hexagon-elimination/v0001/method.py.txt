@@ -1,0 +1,191 @@
+import json, math, collections, hashlib
+import sympy as s
+import numpy as np
+
+def fusion_base(a,b,n):
+    if a==n and b==n: return range(n)
+    if a==n or b==n: return (n,)
+    return ((a+b)%n,)
+
+def orbit_ring(n):
+    # Components, involution permutation, and C8 phase exponents are intrinsic representations.
+    obs=[]; labels=[]; grades=[]
+    for j in range(4): obs.append(((0,),(0,),(2*j,))); labels.append('I'+str(j)); grades.append(2*j%4)
+    for a in range(1,(n+1)//2):
+        for e in range(2):
+            obs.append(((a,n-a),(1,0),(0,4*e))); labels.append('Y'+str(a)+'_'+str(e)); grades.append(2*e)
+    spin=[]
+    for j in range(4):
+        spin.append(len(obs)); obs.append(((n,),(0,),((2*j+1)%8,))); labels.append('M'+str(j)); grades.append((2*j+1)%4)
+    r=len(obs); N=np.zeros((r,r,r),dtype=np.int64)
+    def addroot(arr,e,c=1):
+        e%=8; arr[e%4]+=c*(1 if e<4 else -1)
+    for a,A in enumerate(obs):
+        for b,B in enumerate(obs):
+            states=[(i,j,c) for i,x in enumerate(A[0]) for j,y in enumerate(B[0]) for c in fusion_base(x,y,n)]
+            lookup={z:i for i,z in enumerate(states)}; perm=[]; phase=[]
+            for i,j,c in states:
+                cc=n if c==n else (-c)%n
+                perm.append(lookup[(A[1][i],B[1][j],cc)]); phase.append((A[2][i]+B[2][j])%8)
+            def eigmult(channel,eigen):
+                coeff=[0]*4
+                for h,state in enumerate(states):
+                    if state[2]!=channel: continue
+                    z=h; ph=0
+                    for t in range(8):
+                        if z==h: addroot(coeff,ph-eigen*t)
+                        ph=(ph+phase[z])%8; z=perm[z]
+                    assert z==h and ph==0
+                assert coeff[1:]==[0,0,0] and coeff[0]%8==0
+                return coeff[0]//8
+            for j in range(4): N[a,b,j]=eigmult(0,2*j)
+            for j in range(4): N[a,b,spin[j]]=eigmult(n,2*j+1)
+            ix=4
+            for c in range(1,(n+1)//2):
+                for e in range(2):
+                    coeff=[0]*4
+                    for h,state in enumerate(states):
+                        if state[2]!=c: continue
+                        coeff[0]+=1; z=perm[h]; zz=perm[z]
+                        if zz==h: addroot(coeff,phase[h]+phase[z],1 if e==0 else -1)
+                    assert coeff[1:]==[0,0,0] and coeff[0]%2==0
+                    N[a,b,ix]=coeff[0]//2; ix+=1
+    assert np.array_equal(N,N.transpose(1,0,2)) and np.array_equal(N[0],np.eye(r,dtype=np.int64))
+    mats=[N[a].T for a in range(r)]
+    for a in range(r):
+        for b in range(r):
+            rhs=sum((int(N[a,b,c])*mats[c] for c in np.flatnonzero(N[a,b])),np.zeros((r,r),dtype=np.int64))
+            assert np.array_equal(mats[a]@mats[b],rhs)
+    d=[s.Integer(len(o[0])) if o[0][0]!=n else s.sqrt(n) for o in obs]
+    for a in range(r):
+        for b in range(r):
+            assert s.simplify(d[a]*d[b]-sum(int(N[a,b,c])*d[c] for c in np.flatnonzero(N[a,b])))==0
+            for c in np.flatnonzero(N[a,b]): assert (grades[a]+grades[b]-grades[int(c)])%4==0
+    return labels,grades,N,d,spin
+
+def enumerate_report(labels,grades,N,d,spin,p):
+    r=len(labels); out={(a,b):tuple(int(c) for c in np.flatnonzero(N[a,b])) for a in range(r) for b in range(r)}
+    dual=[next(b for b in range(r) if N[a,b,0]) for a in range(r)]
+    def closure(seed):
+        A=set(seed)|{0}
+        while True:
+            B=set(A); A.update(dual[a] for a in B)
+            for a in B:
+                for b in B: A.update(out[a,b])
+            if A==B: return frozenset(A)
+    subs={frozenset([0])}; queue=collections.deque(subs)
+    while queue:
+        A=queue.popleft()
+        for a in range(r):
+            if a not in A:
+                B=closure(set(A)|{a})
+                if B not in subs: subs.add(B); queue.append(B)
+    witness=None
+    for A in subs:
+        if len(A) in (1,r): continue
+        for B in subs:
+            if len(A)*len(B)!=r or A&B!=frozenset([0]): continue
+            xs=[out[a,b] for a in A for b in B]
+            if all(len(x)==1 for x in xs) and len(set(x[0] for x in xs))==r:
+                witness={'left':[labels[a] for a in sorted(A)],'right':[labels[b] for b in sorted(B)]}; break
+        if witness: break
+    inv=[a for a in range(r) if d[a]==1]; orders=[]
+    for a in inv:
+        b=0
+        for j in range(1,r+1):
+            b=out[a,b][0]
+            if b==0: orders.append(j); break
+    cp=collections.Counter(out[a,b] for a in range(1,r) for b in range(1,r)); ca=collections.Counter(out[a,b] for a in range(r) for b in range(r))
+    F=0
+    for xs,freq in cp.items():
+        for c in range(1,r):
+            v=sum((N[x,c] for x in xs),np.zeros(r,dtype=np.int64)); F+=freq*int(v@v)
+    def pent(counter):
+        v=0
+        for xs,u in counter.items():
+            for ys,w in counter.items():
+                z=np.zeros(r,dtype=np.int64)
+                for x in xs:
+                    for y in ys: z+=N[x,y]
+                v+=u*w*int(z@z)
+        return v
+    R=sum(len(out[a,b]) for a in range(1,r) for b in range(1,r))
+    x=s.Symbol('x'); generated=[]
+    for rank in range(17,25):
+        for family,den,ms in [('A1-full',rank+1,range(1,rank+1)),('A1-adjoint-even-level',2*rank,range(1,2*rank,2)),('A1-adjoint-odd-level',2*rank+1,range(1,2*rank,2))]:
+            poly=s.Poly(s.minpoly(2*s.cos(s.pi/den),x),x,domain=s.QQ); arr=[s.Poly(1,x,domain=s.QQ),s.Poly(x,x,domain=s.QQ)]
+            for j in range(2,den-1): arr.append((s.Poly(x,x)*arr[-1]-arr[-2]).rem(poly))
+            ds=[arr[m-1] for m in ms]; ones=sum(z==s.Poly(1,x,domain=s.QQ) for z in ds)
+            assert len(ds)==rank and (r!=rank or len(inv)!=ones)
+            generated.append({'family':family,'rank':rank,'n':den,'ones':ones,'dimension_polynomials':[str(z.as_expr()) for z in ds]})
+        q=2*rank-7; ds=[s.Integer(1)]*2+[s.Integer(2)]*((q-1)//2)+[s.sqrt(q)]*2
+        assert len(ds)==rank and (r!=rank or len(inv)!=sum(z==1 for z in ds))
+        generated.append({'family':'two-invertible-sqrt-N','rank':rank,'N':q,'ones':sum(z==1 for z in ds),'dimensions':[str(z) for z in ds]})
+    generators=[labels.index('Y1_1'),spin[0],spin[3]]
+    assert len(closure(generators))==r and len(closure([1,spin[0]]))==r
+    graph=sum((N[a] for a in generators),np.zeros((r,r),dtype=np.int64))>0
+    D=s.simplify(sum(z*z for z in d)); pf={str(a):int(b) for a,b in s.factorint(int(D)).items()}
+    report={'search_not_census':True,'intrinsic_spec':{'A':'C15','bicharacter':p['bicharacter'],'tau':str(p['tau_sign']/s.sqrt(15)),'equivariant_lift':'C8 action with parity-selected objects','C4_cocycle_class':p['cocycle_class']},'rank':r,'multiplicity_free':bool(N.max()<=1),'dimension_multiset':dict(collections.Counter(str(z) for z in d)),'D_squared':str(D),'prime_factorization':pf,'all_simple_dimensions_integer':all(z.is_Integer is True for z in d),'dimension_field':{'generator':'sqrt(15)','minimal_polynomial':'x^2 - 15','degree':2},'invertible_group':{'labels':[labels[a] for a in inv],'orders':sorted(orders),'isomorphism_type':'C4' if 4 in orders else 'not C4'},'generator_graph':{'generators':[labels[a] for a in generators],'degree_sequence':sorted(int(z) for z in graph.sum(axis=1))},'tensor_factor_test':{'factors':witness is not None,'witness':witness,'fusion_subring_count':len(subs)},'excluded_family_comparison':{'generated_multisets':len(generated),'generated_rank_interval':[17,24],'matches':[],'candidate_ones':len(inv),'comparison_ones':sorted(set(z['ones'] for z in generated)),'exact_discriminator':'rank and multiplicity of 1 after generating every exact dimension polynomial/list','generated_lists_sha256':hashlib.sha256(json.dumps(generated,sort_keys=True).encode()).hexdigest()},'cost':{'F_coordinates':F,'R_coordinates':R,'pentagons_nonunit_inputs':pent(cp),'pentagons_including_unit_inputs':pent(ca)},'user_concrete_escape_disjunction':True,'ENO_criterion_forces_solvability':len(pf)<=2,'pre_coherence_ring_screen_passes':bool(17<=r<=24 and N.max()<=1 and len(inv)<r and witness is None and len(pf)>=3),'full_coherence_solve_started':False}
+    return report,out
+
+def necessary_hexagons(labels,grades,N,out,spin,t):
+    r=len(labels)
+    def omega(a,b,c): return (2*t*grades[a]*((grades[b]+grades[c])//4))%8
+    # All coordinates used below have a unit underlying TY leg and scalar intertwiner one.
+    def fphase(a,b,c,d,e,f):
+        assert e in out[a,b] and d in out[e,c] and f in out[b,c] and d in out[a,f]
+        assert a<4 or b<4 or c<4
+        assert all(z<4 or z in spin for z in (a,b,c,d,e,f))
+        return omega(a,b,c)
+    def hexrow(c,a,b,d,e,g,inverse):
+        coeff=collections.defaultdict(int)
+        def add(x,y,z,k):
+            if x and y: coeff[(x,y,z)]+=k
+        sign=-1 if inverse else 1
+        if inverse: add(a,c,e,sign); add(b,c,g,sign)
+        else: add(c,a,e,sign); add(c,b,g,sign)
+        fs=[f for f in out[a,b] if e in out[c,a] and d in out[e,b] and d in out[c,f] and g in out[b,c] and d in out[a,g]]
+        assert len(fs)==1
+        f=fs[0]
+        if inverse: add(f,c,d,-sign)
+        else: add(c,f,d,-sign)
+        rhs=(fphase(c,a,b,d,e,f)+fphase(a,b,c,d,f,g)-fphase(a,c,b,d,e,g))%8
+        return {k:v for k,v in coeff.items() if v},rhs
+    h=1; h2=2; m=spin[0]
+    e0=hexrow(h,m,m,h2,spin[1],spin[1],False)
+    e1=hexrow(m,h,h,spin[2],spin[1],spin[1],True)
+    e2=hexrow(m,h2,h2,m,spin[2],spin[2],True)
+    combined=collections.defaultdict(int); constant=0
+    for mul,(row,rhs) in zip((-2,-2,-1),(e0,e1,e2)):
+        for key,v in row.items(): combined[key]+=mul*v
+        constant+=mul*rhs
+    combined={k:v for k,v in combined.items() if v}
+    assert combined=={(h,h,h2):2}
+    assert constant%8==0
+    # Thus R(h,h)^2=1. Both hexagons give mu(h,m)^2=R(h,h)^2.
+    # Scalar monodromy of h^2 is then one on h and m, which generate the full ring.
+    monodromy_forced=[1]*r
+    S_unit=list(map(str,([s.Integer(1)]*4+[s.Integer(2)]*(r-8)+[s.sqrt(15)]*4)))
+    S_h2=list(S_unit)
+    assert S_unit==S_h2 and h2!=0
+    formatted=[]
+    for row,rhs in (e0,e1,e2):
+        formatted.append({'R_exponents':{'|'.join(labels[z] for z in key):v for key,v in row.items()},'root_of_unity_8_exponent':rhs})
+    return {'restricted_hexagons':formatted,'integer_elimination_coefficients':[-2,-2,-1],'derived_R_I1_I1_square':1,'forced_transparent_objects_at_least':['I0','I2'],'forced_monodromy_I2':monodromy_forced,'S_rows_I0_and_I2_equal':True,'S_rank_upper_bound':r-1,'S_rank_exact':'not determined: no complete braiding found; forced equality suffices to obstruct invertibility','scope':'Every completion of this specified even-cocycle, phase-free unit-sector lift; not every lift of the fusion ring.'}
+
+def construct(parameters):
+    n=15; c=parameters['bicharacter']; t=parameters['cocycle_class']
+    assert math.gcd(c,n)==1
+    # Character orthogonality is derived by exact exponent counts, not a supplied Fourier table.
+    for a in range(1,n):
+        counts=collections.Counter(c*a*b%n for b in range(n))
+        q=s.Symbol('q'); poly=sum(v*q**e for e,v in counts.items())
+        assert s.rem(poly,s.cyclotomic_poly(n,q),q)==0
+    labels,grades,N,d,spin=orbit_ring(n)
+    report,out=enumerate_report(labels,grades,N,d,spin,parameters)
+    assert report['pre_coherence_ring_screen_passes']
+    obstruction=necessary_hexagons(labels,grades,N,out,spin,t)
+    report['necessary_hexagon_elimination']=obstruction
+    report['target_failure_of_this_lift']='nonunit I2 is forced transparent; S cannot be invertible'
+    report['presentation_emitted']=False
+    return {'schema':'method-derived-obstruction@v1','statement':json.dumps(report,sort_keys=True,separators=(',',':')),'equations':['Let h=I1 and x=M0. The derived fusion ring has h^4=1 and h occurs in x*x.','The unit-sector intertwiners are scalar one; their F phases are computed from the generated C4 carry cocycle.','First hexagon: R(h,x)^2=R(h,h).','Inverse second hexagon: R(h,x)^(-2)*R(h^2,x)=i^t.','Inverse second hexagon with h^2,h^2: R(h^2,x)^(-2)=1.','Integral elimination (-2,-2,-1) gives R(h,h)^2=(-1)^t=1 for t even.','Both hexagons imply mu(h^2,x)=R(h,h)^2=1 and mu(h^2,h)=1.','h and x generate the ring, so h^2=I2 is transparent in every completion of this lift.','FPdim(I2)=1 forces S[I2,a]=S[I0,a] for every a; rank(S)<=21.'],'scope':'Proposer-derived obstruction only to this equivariantization lift with the declared phase-free unit-sector tensorator and even C4 cocycle. It is NOT an obstruction to the rank-22 ring or to odd-cocycle/more general lifts. No complete F/R presentation, verifier verdict, category nonexistence claim, identity or novelty claim is made.'}

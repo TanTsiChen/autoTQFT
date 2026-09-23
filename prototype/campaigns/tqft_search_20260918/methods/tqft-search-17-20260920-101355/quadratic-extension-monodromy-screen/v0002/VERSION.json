@@ -1,0 +1,20 @@
+{
+ "addresses": [
+  "v0001/0001",
+  "v0001/0002"
+ ],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 2,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "quadratic-extension-monodromy-screen",
+ "path": "method-experiments/quadratic-extension-monodromy-screen/v0002",
+ "predecessor": 1,
+ "program_sha256": "3e9178b9281638d7b381dfc7aaecf9bc4e53a968734a0f266df7c5ad6844b1a5",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "56e05fa5798b2caf813e65633702bee48a8006d296f09f7b5873a7f7ef671d12",
+ "statement_sha256": "0c69284637dfa16acb057f27f0520169bb50a641ed402f3eecbfd957cf605134",
+ "version": 2,
+ "version_id": "method-version-sha256-d49e033db02eec50b6c16dd9038659ec0dd66692c31044ac7a427c9858486cf6"
+}

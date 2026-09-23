@@ -1,0 +1,376 @@
+import itertools as it
+import collections
+import time
+import json
+import math
+import hashlib
+import zlib
+import base64
+import sympy as sp
+
+class Deadline(Exception): pass
+END=0
+
+def tick():
+    if time.monotonic()>END: raise Deadline()
+
+def bits(m):
+    while m:
+        b=m&-m; yield b.bit_length()-1; m-=b
+
+def mat(rows):
+    n=len(rows)
+    return [[(rows[i]>>j)&1 for j in range(n)] for i in range(n)]
+
+def square(a):
+    n=len(a)
+    return [[sum(a[i][k]*a[k][j] for k in range(n)) for j in range(n)] for i in range(n)]
+
+def ipd(m):
+    m=[r[:] for r in m]; n=len(m); old=1
+    for k in range(n):
+        p=m[k][k]
+        if p<=0: return False
+        for i in range(k+1,n):
+            for j in range(i,n):
+                x=p*m[i][j]-m[i][k]*m[k][j]
+                assert x%old==0
+                m[i][j]=m[j][i]=x//old
+        old=p
+    return True
+
+def qs(a):
+    x,y=a
+    if not y: return (x>0)-(x<0)
+    if not x: return (y>0)-(y<0)
+    if x>0 and y>0: return 1
+    if x<0 and y<0: return -1
+    c=(x*x>5*y*y)-(x*x<5*y*y)
+    return c if x>0 else -c
+
+def qm(a,b):
+    x,y=a; z,w=b
+    return x*z+5*y*w,x*w+y*z
+
+def qdiv(a,b):
+    x,y=a; z,w=b; d=z*z-5*w*w
+    p=x*z-5*y*w; q=y*z-x*w
+    assert d and p%d==0 and q%d==0
+    return p//d,q//d
+
+def qpd(m):
+    m=[r[:] for r in m]; n=len(m); old=(1,0)
+    for k in range(n):
+        p=m[k][k]
+        if qs(p)<=0: return False
+        for i in range(k+1,n):
+            for j in range(i,n):
+                x=qm(p,m[i][j]); y=qm(m[i][k],m[k][j])
+                m[i][j]=m[j][i]=qdiv((x[0]-y[0],x[1]-y[1]),old)
+        old=p
+    return True
+
+def in_slab(rows):
+    n=len(rows); b=square(mat(rows))
+    assert ipd([[(441 if i==j else 0)-100*b[i][j] for j in range(n)] for i in range(n)])
+    return not qpd([[(2-b[i][j],1) if i==j else (-b[i][j],0) for j in range(n)] for i in range(n)])
+
+def canon(rows,root=None,collect=False):
+    n=len(rows); groups=collections.defaultdict(list)
+    for v in range(n): groups[(int(v!=root) if root is not None else 0,(rows[v]>>v)&1,rows[v].bit_count())].append(v)
+    initial=[tuple(x) for k,x in sorted(groups.items())]
+    best=None; labs=[]
+    def refine(part):
+        while True:
+            masks=[sum(1<<v for v in cell) for cell in part]; out=[]
+            for cell in part:
+                g=collections.defaultdict(list)
+                for v in cell: g[tuple((rows[v]&m).bit_count() for m in masks)].append(v)
+                out.extend(tuple(vs) for k,vs in sorted(g.items()))
+            if len(out)==len(part): return out
+            part=out
+    def visit(part):
+        nonlocal best,labs
+        tick(); part=refine(part)
+        nons=[(len(c),i) for i,c in enumerate(part) if len(c)>1]
+        if not nons:
+            lab=[c[0] for c in part]; rev={v:i for i,v in enumerate(lab)}
+            code=tuple(sum(1<<rev[w] for w in bits(rows[v])) for v in lab)
+            if best is None or code<best: best=code; labs=[lab]
+            elif collect and code==best: labs.append(lab)
+            return
+        _,i=min(nons); cell=part[i]
+        for v in cell:
+            visit(part[:i]+[(v,),tuple(w for w in cell if w!=v)]+part[i+1:])
+    visit(initial)
+    return (best,labs) if collect else best
+
+def scaled(values):
+    d=1
+    for v in values: d=sp.ilcm(d,sp.denom(v))
+    d=int(d)
+    return [int(v*d) for v in values],d
+
+def enumerate_graphs(n,part,loop_limit,state):
+    current={(0,)}
+    if part=='b': current.add((1,))
+    state['prefix_counts']=[[1,len(current)]]
+    for order in range(2,n+1):
+        nxt=set(); state['working_prefix']=order
+        for rows in sorted(current):
+            tick(); k=len(rows); a=mat(rows)
+            C=sp.Matrix([[(21 if i==j else 0)-10*a[i][j] for j in range(k)] for i in range(k)])
+            inv=C.inv(method='DM'); nums,den=scaled(list(inv)); ni=[nums[i*k:(i+1)*k] for i in range(k)]
+            assert all(x>=0 for x in nums)
+            avail=[i for i in range(k) if rows[i].bit_count()<4]
+            oldloops=sum((rows[i]>>i)&1 for i in range(k))
+            for loop in ([0] if part=='a' else [0,1]):
+                if loop_limit and oldloops+loop>loop_limit: continue
+                maxsize=4-loop
+                def extend(chosen,start,quad):
+                    for pos in range(start,len(avail)):
+                        v=avail[pos]; more=chosen+[v]
+                        q=quad+ni[v][v]+2*sum(ni[v][w] for w in chosen)
+                        if (21-10*loop)*den<=100*q: continue
+                        h=list(rows)+[sum(1<<w for w in more)+(loop<<k)]
+                        for w in more: h[w]|=1<<k
+                        nxt.add(canon(tuple(h)))
+                        if len(more)<maxsize: extend(more,pos+1,q)
+                extend([],0,0)
+        current=nxt; state['prefix_counts'].append([order,len(current)])
+        state['working_prefix_complete']=order
+    return sorted(current)
+
+def mul(a,p):
+    n=len(a); out=[[0]*n for _ in range(n)]
+    for i in range(n):
+        for j in range(n):
+            if a[i][j]:
+                for k in range(n): out[i][k]+=p[j][k]
+    return out
+
+def powers(a):
+    n=len(a); out=[[[int(i==j) for j in range(n)] for i in range(n)]]
+    for t in range(n): out.append(mul(a,out[-1]))
+    return out
+
+def assoc(prod):
+    n=len(prod); sh=(n+1).bit_length()
+    enc=[[None if prod[i][j] is None else sum(1<<(sh*k) for k in bits(prod[i][j])) for j in range(n)] for i in range(n)]
+    for i in range(n):
+        for j in range(n):
+            if prod[i][j] is None: continue
+            for k in range(n):
+                if prod[j][k] is None: continue
+                left=[enc[m][k] for m in bits(prod[i][j])]; right=[enc[i][m] for m in bits(prod[j][k])]
+                if None not in left and None not in right and sum(left)!=sum(right): return False,[i,j,k]
+    return True,None
+
+def bool_rings(rows,u,stats):
+    n=len(rows); a=mat(rows); x=next(bits(rows[u])); code,labs=canon(rows,u,True); base=labs[0]; found=[]; proof=[]
+    for lab in labs:
+        dual=[0]*n
+        for i,j in zip(base,lab): dual[i]=j
+        if any(dual[dual[i]]!=i for i in range(n)): continue
+        tick(); stats['dualities']+=1
+        keys={}; ids={}
+        for tr in it.combinations_with_replacement(range(n),3):
+            key=min(tr,tuple(sorted(dual[i] for i in tr)))
+            if key not in keys: keys[key]=len(keys)
+            ids[tr]=keys[key]
+        def vid(i,j,k): return ids[tuple(sorted((i,j,k)))]
+        vals=[-1]*len(keys); good=True
+        for j in range(n):
+            for k in range(n):
+                for v,b in [(vid(u,j,k),int(j==dual[k])),(vid(x,j,k),a[dual[k]][j])]:
+                    if vals[v]>=0 and vals[v]!=b: good=False
+                    vals[v]=b
+        if not good: proof.append('fixed-duality-conflict'); continue
+        eqs=set(); good=True
+        for i in range(n):
+            tick()
+            for j in range(n):
+                for k in range(n):
+                    co=collections.Counter()
+                    for l in bits(rows[k]): co[vid(i,j,dual[l])]+=1
+                    for l in bits(rows[j]): co[vid(i,l,dual[k])]-=1
+                    rhs=0; terms=[]
+                    for v,c in co.items():
+                        if not c: continue
+                        if vals[v]>=0: rhs-=c*vals[v]
+                        else: terms.append((v,c))
+                    terms.sort()
+                    if not terms:
+                        if rhs: good=False
+                        continue
+                    if terms[0][1]<0: terms=[(v,-c) for v,c in terms]; rhs=-rhs
+                    eqs.add((tuple(terms),rhs))
+        if not good: proof.append('fixed-commutation-conflict'); continue
+        eqs=sorted(eqs); watch=[[] for _ in vals]
+        for e,(terms,rhs) in enumerate(eqs):
+            for v,c in terms: watch[v].append(e)
+        tids=[[[vid(i,j,dual[k]) for k in range(n)] for j in range(n)] for i in range(n)]
+        def propagate(vs,initial):
+            queue=collections.deque(initial); inq=set(initial)
+            while queue:
+                e=queue.popleft(); inq.discard(e); terms,rhs=eqs[e]; unknown=[]; target=rhs
+                for v,c in terms:
+                    if vs[v]<0: unknown.append((v,c))
+                    else: target-=c*vs[v]
+                lo=sum(min(0,c) for v,c in unknown); hi=sum(max(0,c) for v,c in unknown)
+                if not lo<=target<=hi: return False
+                forced=[]
+                for v,c in unknown:
+                    low=lo-min(0,c); high=hi-max(0,c)
+                    zero=low<=target<=high; one=low+c<=target<=high+c
+                    if not zero and not one: return False
+                    if zero!=one: forced.append((v,int(one)))
+                for v,b in forced:
+                    if vs[v]>=0:
+                        if vs[v]!=b: return False
+                        continue
+                    vs[v]=b
+                    for z in watch[v]:
+                        if z not in inq: inq.add(z); queue.append(z)
+            return True
+        before=len(found)
+        def dfs(vs,changed=None):
+            tick(); stats['boolean_nodes']+=1
+            if not propagate(vs,range(len(eqs)) if changed is None else watch[changed]): return
+            prod=[[None]*n for _ in range(n)]
+            for i in range(n):
+                for j in range(n):
+                    rr=[vs[v] for v in tids[i][j]]
+                    if -1 not in rr: prod[i][j]=sum(b<<k for k,b in enumerate(rr))
+            ok,why=assoc(prod); stats['incremental_assoc_checks']+=1
+            if not ok: return
+            remaining=[v for v,b in enumerate(vs) if b<0]
+            if not remaining: found.append((prod,dual[:])); return
+            v=max(remaining,key=lambda z:len(watch[z]))
+            for b in (0,1):
+                w=vs[:]; w[v]=b; dfs(w,v)
+        dfs(vals); proof.append('Boolean-solutions='+str(len(found)-before))
+    return found,proof
+
+def extract(rows,u,ps,stats):
+    n=len(rows); K=sp.Matrix([[ps[t][i][u] for t in range(n+1)] for i in range(n)])
+    r=len(K.rref()[1]); stats['krylov_ranks'][str(r)]+=1
+    basis=K[:,:r]; rr=list(basis.T.rref()[1]); inv=basis.extract(rr,range(r)).inv(method='DM')
+    if r<n:
+        co=inv*K.extract(rr,[r]); nums,den=scaled(co)
+        for i in range(n):
+            for j in range(n):
+                v=den*ps[r][i][j]-sum(nums[t]*ps[t][i][j] for t in range(r))
+                if v: return [],['Krylov-relation-not-matrix-relation',r,i,j,v,den]
+        out,proof=bool_rings(rows,u,stats)
+        return out,['noncyclic-Boolean-complete',r,proof]
+    prod=[[None]*n for _ in range(n)]
+    for i in range(n):
+        tick(); nums,den=scaled(inv[:,i])
+        for j in range(n):
+            mask=0
+            for k in range(n):
+                val=sum(nums[t]*ps[t][k][j] for t in range(n))
+                if val not in (0,den): return [],['unique-cyclic-coefficient-not-0/1',i,j,k,val,den]
+                if val: mask|=1<<k
+            prod[i][j]=mask
+            if prod[j][i] is not None and prod[j][i]!=mask: return [],['commutativity-failure',i,j]
+        good,why=assoc(prod); stats['incremental_assoc_checks']+=1
+        if not good: return [],['incremental-associativity-failure',why]
+    for i in range(n):
+        for j in range(n):
+            if bool(prod[i][j]&(1<<u))!=(i==j): return [],['unit-duality-failure',i,j]
+    return [(prod,list(range(n)))],['unique-cyclic-ring']
+
+def connected(rows,start):
+    seen={start}; q=[start]
+    for v in q:
+        for w in bits(rows[v]):
+            if w not in seen: seen.add(w); q.append(w)
+    return len(seen)==len(rows)
+
+def ring_key(prod,dual,u):
+    n=len(prod); choices=[]
+    for x in range(n):
+        if x==u or dual[x]!=x: continue
+        rows=tuple(prod[x]); a=mat(rows)
+        if not connected(rows,u): continue
+        if not ipd([[(21 if i==j else 0)-10*a[i][j] for j in range(n)] for i in range(n)]): continue
+        code=canon(rows,u); choices.append((code,rows))
+    assert choices
+    mincode=min(x[0] for x in choices); best=None
+    for code,rows in choices:
+        if code!=mincode: continue
+        cc,labs=canon(rows,u,True)
+        for lab in labs:
+            rev={v:i for i,v in enumerate(lab)}
+            full=tuple(sum(1<<rev[k] for k in bits(prod[i][j])) for i in lab for j in lab)
+            if best is None or full<best: best=full
+    return json.dumps([n,mincode,best],separators=(',',':'))
+
+def pack(records,eq,state):
+    raw=json.dumps(records,separators=(',',':'),sort_keys=True)
+    enc=base64.b85encode(zlib.compress(raw.encode(),9)).decode(); pieces=[enc[i:i+260] for i in range(0,len(enc),260)]
+    if len(eq)+len(pieces)+1>63:
+        state['holes'].append('detailed-certificate-output-ceiling')
+        eq.append('Full records not retained: output ceiling; SHA256='+hashlib.sha256(raw.encode()).hexdigest()); return
+    eq.append('records: concatenate records85[i], base64.b85decode, zlib.decompress, JSON. SHA256='+hashlib.sha256(raw.encode()).hexdigest())
+    for i,s in enumerate(pieces): eq.append('records85['+str(i)+']='+s)
+
+def construct(p):
+    global END
+    start=time.monotonic(); END=start+p['wall_seconds']; n=p['rank']; part=p['part']; lc=p['loops']; xd=p['x_degree']
+    state={'rank':n,'part':part,'loops':lc,'x_degree':xd,'interval':'sqrt(2+sqrt(5)) <= d_X < 21/10','graphs_enumerated':0,'graph_enumeration_complete':False,'unit_root_orbits':0,'root_orbits_completed':0,'rings_found':0,'rings_classified':0,'rings_excluded_transparency':0,'rings_unclassified':0,'holes':[]}
+    stats={'dualities':0,'boolean_nodes':0,'incremental_assoc_checks':0,'krylov_ranks':collections.Counter()}
+    records=[]; identities={}; stage='connected-graph-enumeration'; active=None; chosen=[]
+    try:
+        allrows=enumerate_graphs(n,part,lc,state)
+        stage='exact-slab-filter'
+        for rows in allrows:
+            tick(); loops=sum((rows[i]>>i)&1 for i in range(n))
+            if part=='b' and not loops: continue
+            if lc and loops!=lc: continue
+            if in_slab(rows): chosen.append(rows)
+        state['graphs_enumerated']=len(chosen); state['graph_enumeration_complete']=True
+        state['graphs_by_loop_count']=dict(sorted(collections.Counter(sum((r[i]>>i)&1 for i in range(n)) for r in chosen).items()))
+        roots={}; stage='unit-root-orbits'
+        for rows in chosen:
+            groups=collections.defaultdict(list)
+            for u in range(n):
+                if rows[u].bit_count()!=1 or ((rows[u]>>u)&1): continue
+                x=next(bits(rows[u])); degree=rows[x].bit_count()
+                if xd and xd!=degree: continue
+                groups[canon(rows,u)].append(u)
+            roots[rows]=list(groups.values()); state['unit_root_orbits']+=len(groups)
+        stage='rooted-ring-extraction'
+        for rows in chosen:
+            tick(); ps=powers(mat(rows)); rec={'adjacency_masks':rows,'roots':[]}; records.append(rec)
+            for orbit in roots[rows]:
+                u=orbit[0]; active={'adjacency_masks':rows,'orbit':orbit}
+                found,why=extract(rows,u,ps,stats); rrec={'u':u,'orbit':orbit,'obstruction_or_result':why,'rings':[]}; rec['roots'].append(rrec)
+                for prod,dual in found:
+                    key=ring_key(prod,dual,u); rid=hashlib.sha256(key.encode()).hexdigest(); rrec['rings'].append(rid)
+                    if key not in identities:
+                        identities[key]=rid
+                        records.append({'ring_id':rid,'rank':n,'adjacency_masks':rows,'degrees':sorted(x.bit_count() for x in rows),'unit':u,'X':next(bits(rows[u])),'dual':dual,'fusion_masks':prod,'canonical_fusion_table':key,'classification_status':'pending dimensions, grading, transparency, tensor decomposition and exact standard-family comparisons; explicit hole'})
+                state['root_orbits_completed']+=1; active=None
+    except Deadline:
+        state['holes'].append('cooperative-wall-stop during '+stage)
+        if active: records.append({'unfinished_root':active})
+        if not state['graph_enumeration_complete']: state['graphs_enumerated']=len(chosen)
+    state['rings_found']=len(identities); state['rings_unclassified']=len(identities)
+    if identities:
+        state['holes'].append('survivor-classification-pending'); state['rings_excluded_transparency']=None
+    state['ring_extraction_complete']=state['graph_enumeration_complete'] and state['root_orbits_completed']==state['unit_root_orbits'] and not any('wall-stop' in h for h in state['holes'])
+    state['family_counts_status']='all zero, vacuous' if not identities and state['ring_extraction_complete'] else 'unresolved; no inferred zero family counts'
+    state['seconds']=round(time.monotonic()-start,3)
+    prefix=state.pop('prefix_counts',[])
+    eq=['Upper prune: exact Schur complement of 21I-10A; final exact PD(441I-100A^2). Lower prune: exact Q(sqrt(5)) test of (2+sqrt(5))I-A^2. No floating-point exclusion.', 'All connected vertex augmentations, every admissible neighbor subset, both loop choices for part b, exact graph canonicalization; no tree-only restriction.', 'Associativity checked incrementally on fully fixed products and at every terminal Boolean assignment; noncyclic units are not discarded.']
+    s='Completed prefix counts='+json.dumps(prefix,separators=(',',':'))
+    eq.extend(s[i:i+280] for i in range(0,len(s),280))
+    s='Extraction counters='+json.dumps(stats,separators=(',',':'))
+    eq.extend(s[i:i+280] for i in range(0,len(s),280))
+    pack(records,eq,state)
+    statement='Multiplicity-free only; commutative only; one self-dual generator only. NEXT slab sqrt(2+sqrt(5)) <= d_X < 21/10, not the requested 2 < d_X < sqrt(2+sqrt(5)) slab. '+json.dumps(state,separators=(',',':'),sort_keys=True)
+    assert len(statement)<2000 and len(eq)<=64 and all(len(s)<=300 for s in eq)
+    return {'schema':'method-derived-obstruction@v1','statement':statement,'equations':eq,'scope':'Untrusted proposer derivation, never a verifier verdict or proof of categorical existence/nonexistence. Multiplicity-free only, commutative only, one self-dual generator only. This extension concerns sqrt(2+sqrt(5)) <= d_X < 21/10, separate from 2 < d_X < sqrt(2+sqrt(5)). A chunk is reported complete only if both completion flags are true and holes is empty. No F/R presentation, novelty or release claim.'}

@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "intrinsic-cost-and-source-enumeration",
+ "path": "method-experiments/intrinsic-cost-and-source-enumeration/v0001",
+ "predecessor": null,
+ "program_sha256": "e772b6474846fda73095af7e7bc73d351065d73d8f00a9649226dce79c87492f",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "7e0a1e835e87cd43a7407495a6769a395b83c82465d79e6979cb182f1f633563",
+ "statement_sha256": "dca0433015ea3c7a93c3c17b22b84bfe2674d61064997c4a9af2c903034f13d9",
+ "version": 1,
+ "version_id": "method-version-sha256-1dca7759e80351ddc2c413bc28231c663c44b3d73c343fad7c69170703af811c"
+}

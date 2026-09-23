@@ -1,0 +1,264 @@
+Implemented six analysis programs in `exact-organization-suite@v2`, but this is a **partial deliverable**, not the complete classification requested.
+
+- All **16 proposal slots** were charged, including four for the additional organizing principle.
+- All **14 emitted controls** reached `verifier_positive_identity_terminal`.
+- Two initial Witt executions ended as `implementation_failure` because the sandbox denied a report-file write.
+- The worker experimentally qualified version 2. **That qualification concerns its control presentations, not independent verification of the invariant reports.**
+- I recorded the overall task as `unresolved`, with the missing requirements listed below.
+
+The registered version is under `method-experiments/exact-organization-suite/v0002`, with source SHA-256:
+`b9cfc313381f920244cb2c6ce1fdc868552d6593e906690d1db0c6a551fe903e`.
+
+**Reporting Limitation**
+
+Version 2 prints exact JSON reports to diagnostic stdout and binds their SHA-256 digests into the emitted controls. The available tools expose execution and validation receipts, **not that stdout**. I therefore cannot honestly supply the requested verbatim transcript of every computed matrix and orbit.
+
+The definitions quoted below are verbatim registered source strings. The mathematical tables are exact consequences of the submitted formulas, **not a claimed transcription or independent verification of the execution reports**.
+
+**Corpus**
+
+The generated pointed corpus contains 18 controls: Vec, semion, anti-semion, toric code, double semion, three fermions, semion squared, two toric layers, semion to the fourth power, seven cyclic metric controls, a cyclic-3/semion product, and \(Z(\mathrm{Vec}_{\mathbb Z_3})\).
+
+The modular batches additionally generated:
+- Standard unitary \(A_1{}_k\) modular data for every \(1\leq k\leq23\).
+- \(SO(5)_2\) and \(SO(8)_2\), representing the odd and even standard metaplectic families.
+
+These are known-family controls, not novelty claims. `Rep(D_15)` appears only as an ENO structural example—not as a generated full fusion-ring presentation.
+
+### 1. Modular/Galois
+
+Registered definition:
+
+> Normalized S, twist T, xi, Galois action and conjugate-data classes modulo simultaneous unit-preserving permutation.
+
+**Exact construction.** For an additive quadratic form \(q:A\to\mathbb Q/\mathbb Z\),
+\[
+T_{aa}=e^{2\pi i q(a)},\qquad
+S_{ab}=\frac{e^{2\pi i(q(a+b)-q(a)-q(b))}}{\sqrt{|A|}},
+\qquad
+\xi=\frac{\sum_a e^{2\pi i q(a)}}{\sqrt{|A|}}.
+\]
+
+For \(A_1{}_k\),
+\[
+S_{ab}=\sqrt{\frac2{k+2}}\sin\frac{\pi(a+1)(b+1)}{k+2},
+\quad
+T_{aa}=e^{2\pi i a(a+2)/(4(k+2))},
+\quad
+\xi=e^{2\pi i\,3k/(8(k+2))}.
+\]
+
+Metaplectic data are derived through Weyl determinants, not stored matrices. Arithmetic uses rational power-basis coordinates modulo cyclotomic polynomials. The modular executions completed their exact Gauss-sum and dimension assertions.
+
+**Theorem and invariance.** Metric-group balancing and Kac–Peterson formulas supply the data; ribbon equivalence preserves them up to simultaneous permutation. Cyclotomic automorphisms act by \(\zeta_M\mapsto\zeta_M^u\), with the actual generated field obtained from the pointwise stabilizer.
+
+**Organizing output.** The program constructs per-input conjugate-data classes, permutation witnesses, stabilizers, and action tables. Some exact source-derived examples are:
+
+| Control | Degree of \(\mathbb Q(S,T)\) | Classes among its Galois conjugates, modulo simultaneous permutation |
+|---|---:|---:|
+| Semion | 4 | 4 |
+| Toric code | 1 | 1 |
+| Double semion | 2 | 1 |
+| Three fermions | 1 | 1 |
+| Two toric layers | 1 | 1 |
+
+**Limit:** this does not decide braided equivalence in general. Galois conjugates need not be positive unitary data. Cross-field merging into a complete corpus-wide Galois-orbit partition remains unimplemented.
+
+### 2. Witt Reduction
+
+Registered definition:
+
+> Witt class by maximal isotropic reduction; central charge mod 8.
+
+**Exact construction.** Enumerate isotropic subgroups \(H\), form \(H^\perp/H\), and compare maximal reductions by explicit metric-group isometries. The code asserts agreement of all maximal reductions for each generated pointed input.
+
+**Theorem and invariance.** Connected-etale condensation preserves the Witt class; Deligne product adds classes; completely anisotropic representatives are unique up to braided equivalence. Central charge is a necessary, not sufficient, Witt invariant under the stated ribbon hypotheses.
+
+The proposed pointed partition is:
+
+| Corpus members grouped together | Anisotropic rank | \(c\bmod8\) |
+|---|---:|---:|
+| Vec, toric, double-semion, toric-square, center-Z3 | 1 | 0 |
+| semion, cyclic-8-one | 2 | 1 |
+| anti-semion | 2 | 7 |
+| three-fermion, semion-fourth | 4 | 4 |
+| semion-square | 4 | 2 |
+| cyclic-3-plus | 3 | 2 |
+| cyclic-3-minus | 3 | 6 |
+| cyclic-4-one | 4 | 1 |
+| cyclic-4-three | 4 | 3 |
+| cyclic-5-one | 5 | 0 |
+| cyclic-5-two | 5 | 4 |
+| cyclic-3-times-semion | 6 | 3 |
+
+The first row is the calculation’s Witt-trivial/gapped-boundary class. In particular, `cyclic-5-one` illustrates why **central charge zero does not establish Witt triviality**.
+
+Both dedicated Witt slots failed at report-file writing. Version 2 successfully reran this calculation as a nested audit in all twelve subsequent executions.
+
+**Limit:** general nonpointed anisotropic representatives and Witt-equivalence decisions remain unresolved. Their nontrivial central charges obstruct Witt triviality for the generated nonpointed controls.
+
+### 3. Condensation Graph
+
+Registered definition:
+
+> All pointed local-module arrows Hperp/H, with explicit isometries.
+
+**Exact construction.** For every pointed source and every isotropic subgroup, compute its orthogonal quotient and test it against every pointed target.
+
+**Theorem and invariance.** Pointed connected-etale algebras correspond to isotropic subgroups; their local-module categories have dimension
+\[
+\operatorname{FPdim}(C_A^0)=|A|/|H|^2.
+\]
+Metric isometries preserve the resulting relation. Nonidentity arrows strictly decrease dimension, giving a directed acyclic graph after identifying equivalent vertices.
+
+The proposed strict graph has these edges; multiplicities count distinct enumerated subgroups, not automorphism orbits:
+
+| Source | Target | Subgroups producing the arrow |
+|---|---|---:|
+| toric | Vec | 2 |
+| double-semion | Vec | 1 |
+| toric-square | toric | 9 |
+| toric-square | Vec | 6 |
+| semion-fourth | three-fermion | 1 |
+| cyclic-8-one | semion | 1 |
+| center-Z3 | Vec | 2 |
+
+**Physical limit:** these are local-module condensation arrows. Reversing one is an extension problem, not automatically a specified finite-symmetry gauging. No general G-crossed gauging construction or nonpointed pairwise decision procedure was implemented.
+
+### 4. ENO Organization
+
+Registered definition:
+
+> Exact structural memberships and dimension obstructions; unknown entries remain unresolved.
+
+The requested hierarchy needed correction:
+\[
+\text{pointed}\subseteq\text{group-theoretical}\subseteq
+\text{weakly group-theoretical},
+\qquad
+\text{solvable}\subseteq\text{weakly group-theoretical}.
+\]
+Group-theoretical and solvable categories are not nested in general.
+
+**Theorems used:** group-theoretical implies integral; weakly group-theoretical implies weakly integral; ENO’s \(p^a q^b\) dimension theorem implies solvability.
+
+| Controls | Global dimension | GT | WGT | Solvable |
+|---|---|---|---|---|
+| Generated abelian pointed controls | Exact group order | Yes | Yes | Yes |
+| \(A_1{}_1\) | \(2\) | Yes | Yes | Yes |
+| \(A_1{}_2\) | \(4\) | No | Yes | Yes |
+| \(A_1{}_4\) | \(12=2^2\cdot3\) | No | Yes | Yes |
+| Other generated \(A_1{}_k\) | \((k+2)/(1-\cos(2\pi/(k+2)))\), noninteger | No | No | No |
+| \(SO(5)_2\) | \(20=2^2\cdot5\) | No | Yes | Yes |
+| \(SO(8)_2\) | \(32=2^5\) | Unresolved | Yes | Yes |
+| Structural example \(\mathrm{Rep}(D_{15})\) | \(30=2\cdot3\cdot5\) | Yes | Yes | Yes |
+
+Thus three distinct prime factors are **necessary, not sufficient**, for nonsolvability when global dimension is integral. Prime factorization does not apply directly to noninteger global dimensions.
+
+### 5. Rank Atlas
+
+Registered definition:
+
+> Rank/fusion-ring table with exact modular refinements.
+
+**Exact construction.** Finite abelian fusion rings are indexed by element-order histograms and refined by metric isometry. The A1 entries contain the full generated truncated Clebsch–Gordan fusion tensor:
+\[
+N_{ab}^{c}=1
+\iff
+|a-b|\leq c\leq\min(a+b,2k-a-b),\quad c\equiv a+b\pmod2.
+\]
+
+**Theorem and invariance.** Element-order counts determine a finite abelian group. Metric isometry determines the pointed modular refinement. Fusion-ring isomorphism and modular-data permutation preserve these atlas coordinates.
+
+The pointed portion is:
+
+| Rank | Fusion group | Modular-data classes represented |
+|---:|---|---:|
+| 1 | Trivial | 1 |
+| 2 | \(\mathbb Z_2\) | 2 |
+| 3 | \(\mathbb Z_3\) | 2 |
+| 4 | \(\mathbb Z_4\) | 2 |
+| 4 | \(\mathbb Z_2^2\) | 4 |
+| 5 | \(\mathbb Z_5\) | 2 |
+| 6 | \(\mathbb Z_6\) | 1 |
+| 8 | \(\mathbb Z_8\) | 1 |
+| 9 | \(\mathbb Z_3^2\) | 1 |
+| 16 | \(\mathbb Z_2^4\) | 2 |
+
+One standard A1 entry occurs at every rank 2–24; rank 2 is aliased to semion.
+
+**Limit:** metaplectic Verlinde fusion tensors and their atlas comparisons were not implemented.
+
+### 6. Additional Principle
+
+Registered definition:
+
+> Isotropic-incidence deck: inclusion poset, intersection Gram matrix and Lagrangian annulus matrix.
+
+This proposal organizes phases by their **landscape of condensable algebras and boundary overlaps**, rather than only bulk modular data.
+
+For isotropic subgroups define
+\[
+G_{HK}=|H\cap K|.
+\]
+The code constructs the subgroup inclusion poset, \(G\), its integer characteristic polynomial, and its restriction to Lagrangian subgroups.
+
+**Theorem and invariance.** A metric isometry permutes subgroup incidence. With \(M_{H,a}=1_{a\in H}\), \(G=MM^\mathsf T\). For Lagrangian \(H,K\), the pointed annulus degeneracy is
+\[
+|A/(H+K)|=|H\cap K|.
+\]
+
+Four dedicated slots exercised the following source-derived invariant values:
+
+| Control | Isotropic subgroups | Lagrangian subgroups | \(\det(xI-G)\) |
+|---|---:|---:|---|
+| Toric code | 3 | 2 | \((x-1)(x^2-4x+1)\) |
+| Double semion | 2 | 1 | \(x^2-3x+1\) |
+| Three fermions | 1 | 0 | \(x-1\) |
+| Two toric layers | 16 | 6 | \(x^6(x-4)^4(x-1)^4(x^2-23x+31)\) |
+
+The corresponding annulus characteristic polynomials are
+\[
+(x-3)(x-1),\qquad x-2,\qquad 1,\qquad x(x-12)(x-3)^4.
+\]
+
+This is a proposed organizing method, not a claim that its ingredients are novel or that it is a complete invariant.
+
+**Verbatim Typed Outcomes**
+
+Each grouped row applies to every listed execution.
+
+| Executions | Experiment classification | Validation outcome |
+|---|---|---|
+| Slab reuse: DW \(p=1\); CY \(p=0\) | `candidate_written` | `verifier_positive_identity_terminal` |
+| Witt v1: samples 0, 1 | `implementation_failure` | No candidate emitted |
+| Modular v2: samples 0, 1 | `candidate_written` | `verifier_positive_identity_terminal` |
+| Condensation v2: samples 0, 1 | `candidate_written` | `verifier_positive_identity_terminal` |
+| ENO v2: samples 0, 1 | `candidate_written` | `verifier_positive_identity_terminal` |
+| Atlas v2: samples 0, 1 | `candidate_written` | `verifier_positive_identity_terminal` |
+| Boundary v2: samples 0, 1, 2, 3 | `candidate_written` | `verifier_positive_identity_terminal` |
+
+Both Witt failures included:
+```text
+PermissionError: [Errno 1] Operation not permitted: 'organization-report.json'
+```
+
+The required isotropic-method reuse was refused before charging a slot:
+```text
+Error: invalid_request: input 1 is not fresh: it equals a qualified input of tqft-search-26-20260920-175332:isotropic-algebra-lattice@v1 or an input already applied in this session
+```
+
+One validation request contained a mistyped candidate identifier and returned:
+```text
+Error: invalid_request: unknown candidate record id in this run
+```
+The corrected request subsequently reached `verifier_positive_identity_terminal`.
+
+Final operational conclusion:
+```text
+outcome: unresolved
+qualified_versions: [2]
+revoked_versions: []
+```
+
+The remaining blockers are substantive: unavailable verbatim report export, exhausted fresh inputs for the required isotropic reuse, no direct ingestion of reused category tables, and the explicitly unimplemented nonpointed and cross-field classifications.

@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "dihedral-yd-zesting",
+ "path": "method-experiments/dihedral-yd-zesting/v0001",
+ "predecessor": null,
+ "program_sha256": "a1d3f730ffb068ba3a61f18ae42a241618fa3830396093c7bb1de24c6e6daa4b",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "f51fdbed0b4a308561a542e71816f431a3dbc5cd354cdd1bf54c9ae5ca542a8d",
+ "statement_sha256": "4497aa9358a7964e02fa78a66851f9bcc650dd25adf1f78c41132ff5f0569cd9",
+ "version": 1,
+ "version_id": "method-version-sha256-b21600c0d3e4e7add3cdaad18e3a2ed6eaf6f76bc1e2062dd3a6b8ee3f26e4c4"
+}

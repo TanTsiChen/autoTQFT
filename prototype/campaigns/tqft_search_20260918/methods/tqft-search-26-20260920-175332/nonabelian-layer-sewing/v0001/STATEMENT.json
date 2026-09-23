@@ -1,0 +1,37 @@
+{
+ "assumptions": [
+  "Fibonacci is generated as the even sector of A1 level 3, not imported as a stored table.",
+  "The diagonal run uses the canonical algebra sum_x x tensor x* in C tensor C^rev.",
+  "The permutation run specifies the A1 level-8 extension and checks that de-equivariantizing its even sector by 0+8 has the required Fibonacci-reverse squared neutral ring and twist branching.",
+  "The latter is a checked ring/ribbon inverse-gauging control, not a general algorithm synthesizing crossed F/R data from an arbitrary permutation action."
+ ],
+ "input_domain": {
+  "description": "Two non-Abelian layer inputs: opposite-layer diagonal condensation, or two equal reverse layers with their swap action and selected extension.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "operation": {
+     "enum": [
+      "opposite-diagonal",
+      "swap-extension"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "operation"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Check noninvertible diagonal condensation and a non-Abelian-anyon permutation gauging without replacing the crossed extension by ordinary equivariantization.",
+ "max_rank": 9,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Non-Abelian layer controls: canonical diagonal condensation of Fibonacci and its reverse, and a chosen swap gauging of two reverse-Fibonacci layers realized by an exact inverse-condensation branching map.",
+ "theorem_dependencies": [
+  "For nondegenerate C the canonical diagonal algebra in C tensor C^rev is connected etale and Lagrangian, and its local modules are Vec.",
+  "A Tannakian Rep(G) subcategory of a nondegenerate braided category permits de-equivariantization to a G-crossed braided category; equivariantization recovers the original category.",
+  "For A1_8, label 8 is a boson of order two; free even orbits induce one object each and the fixed label 4 splits into two objects. The generated branching homomorphism and ribbon phases identify the neutral two-layer seed.",
+  "Permutation gauging of weakly group-theoretical seeds stays weakly group-theoretical when defined; Witt and weak-group-theoretical statements do not imply an arbitrary permutation gauging is in the short excluded list."
+ ]
+}

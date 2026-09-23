@@ -1,0 +1,20 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "methods": [
+  {
+   "concluded": null,
+   "latest_version": 1,
+   "name": "intrinsic-ring-cost-enumeration",
+   "qualified_versions": [],
+   "revoked_versions": []
+  },
+  {
+   "concluded": null,
+   "latest_version": 1,
+   "name": "intrinsic-adjoint-racah-recoupling",
+   "qualified_versions": [],
+   "revoked_versions": []
+  }
+ ],
+ "schema": "autotqft-method-experiments-index@v1"
+}

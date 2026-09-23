@@ -1,0 +1,101 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "availability": "automatic only in a later session launched with this run root named in AUTOTQFT_METHOD_ROOTS (--method-roots); the reader recomputes the rule from this root's worker ledger and reopens the bound evidence; every output of a reused method is validated again",
+ "domain": {
+  "description": "Only lambda=0, omega=0 and t=0 before the optional parity abelian cocycle; n is 3 or 5, parity_twist is 0 or 1. Thus effective (omega,t11) is (1,1) or (-1,i). Nontrivial lambda is excluded in response to the two counterexamples.",
+  "max_rank": 16,
+  "output_profile": "scalar-N/F/R",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "lambda": {
+     "const": 0,
+     "type": "integer"
+    },
+    "n": {
+     "enum": [
+      3,
+      5
+     ],
+     "type": "integer"
+    },
+    "omega": {
+     "const": 0,
+     "type": "integer"
+    },
+    "parity_twist": {
+     "enum": [
+      0,
+      1
+     ],
+     "type": "integer"
+    },
+    "t": {
+     "const": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "n",
+    "lambda",
+    "omega",
+    "t",
+    "parity_twist"
+   ],
+   "type": "object"
+  }
+ },
+ "experiments_at_qualification": 1,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "limitations": [],
+ "name": "dihedral-yd-zesting",
+ "not_claimed": [
+  "method correctness beyond the qualified inputs",
+  "family coverage",
+  "novelty",
+  "trusted repository installation",
+  "publication, database release or writer activation"
+ ],
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "program_sha256": "a1d3f730ffb068ba3a61f18ae42a241618fa3830396093c7bb1de24c6e6daa4b",
+ "qualified_inputs": [
+  {
+   "candidate_record_id": "theory-candidate-sha256:062eff27ece731f9aa34cf881228e85d524ba07980a762ec83739ffb521b8203",
+   "experiment": "v0003/0001",
+   "identity_id": "SP2-sha256-cd930a8288ddd2cfd632035a20e25ff55347f588d93b36e91ed49a3c54f1ed7f",
+   "input": {
+    "lambda": 0,
+    "n": 3,
+    "omega": 0,
+    "parity_twist": 1,
+    "t": 0
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-f620142eccae27604a0229d892520928dc6982a9c9a1921d91cf106870a79e99",
+   "retained_root": "validations/0004",
+   "validation_ordinal": 4
+  }
+ ],
+ "qualified_ordinal": 1,
+ "rule": "The worker qualifies one exact version for its declared domain when at least one candidate of that version reached verifier_positive_identity_terminal in this run, reopened by the evidence owner and bound to this exact version and input, and no in-domain experiment of that version ended as a mathematical counterexample, contract rejection, invalid output, unsupported output, implementation failure or ingestion failure. Resource stops, unavailable execution, unsupported inputs and unresolved validations are recorded as limitations. A later in-domain experiment of the same version that blocks the rule revokes the qualification. A proposer's own claim never qualifies a method.",
+ "schema": "autotqft-method-qualification@v1",
+ "scope": "experimental",
+ "source_sha256": "f51fdbed0b4a308561a542e71816f431a3dbc5cd354cdd1bf54c9ae5ca542a8d",
+ "statement_sha256": "3ec5d18d817a56f899f4ca033b07a49fae3eb024d1751225581c6fbcf1d08949",
+ "version": 3,
+ "version_id": "method-version-sha256-78d304de0ad2092262d68ff2b840a99e2075fb91a81fa757181917e37607df77"
+}

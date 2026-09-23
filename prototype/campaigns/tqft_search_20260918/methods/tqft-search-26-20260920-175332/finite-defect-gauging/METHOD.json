@@ -1,0 +1,70 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": {
+  "at_version": 1,
+  "name": "finite-defect-gauging",
+  "outcome": "withdrawn",
+  "qualified_versions": [],
+  "revoked_versions": []
+ },
+ "created_ordinal": 1,
+ "latest_version": 1,
+ "name": "finite-defect-gauging",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "Only the two declared seeds are implemented; no general action or general crossed associator solver is claimed.",
+   "The inversion seed has metric q(a)=exp(2*pi*i*a*a/3); choose a Z2-crossed extension. Its two H3(Z2,U1) choices have the same fusion ring.",
+   "For A4 use the strict trivial action on Vec, trivial associator, and untwisted crossed extension Vec_A4.",
+   "Ring reports that exclude the requested escape target are proposer-derived obstructions to that target, not obstructions to existence."
+  ],
+  "input_domain": {
+   "description": "Two internally generated seeds; inversion includes an anyon-permuting action, and A4 is a non-abelian gauge group.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "seed": {
+      "enum": [
+       "z-three-inversion",
+       "a-four-vacuum"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "seed"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Compute full output rings, including multiplicities, before deciding whether scalar verification or an escape search is appropriate.",
+  "max_rank": 24,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Exact ring-level gauging controls: inversion of a Z3 metric category and the untwisted A4 gauge theory obtained by gauging Vec.",
+  "theorem_dependencies": [
+   "For a specified categorical G-action, the obstruction to lifting the action is in H3(G,Inv(C)); after the appropriate categorical lift, the crossed-extension obstruction is in H4(G,U1). Vanishing is required, and choices are torsors, not automatic for arbitrary actions.",
+   "For inversion on Z3, positive-degree cohomology with Z3 coefficients vanishes by coprime orders; H4(Z2,U1)=0. The equivariantization of the corresponding Tambara-Yamagami crossed extension has the stated odd metaplectic fusion rules.",
+   "The untwisted gauging of Vec by a finite group G is Z(Vec_G). Its simple objects are conjugacy-class/centralizer-irrep pairs, and the double character inner product computes fusion multiplicities.",
+   "Gauging a weakly group-theoretical category remains weakly group-theoretical when the extension exists. This alone does NOT put it into the user's shorter excluded-family list.",
+   "A fusion category of global dimension p^a*q^b is solvable. An integral example of that dimension is in the explicitly excluded integral two-prime control class."
+  ]
+ },
+ "version_count": 1
+}

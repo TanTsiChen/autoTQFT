@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "intrinsic-ring-cost-enumeration",
+ "path": "method-experiments/intrinsic-ring-cost-enumeration/v0001",
+ "predecessor": null,
+ "program_sha256": "145bef47142fe975c5e423afe90069a0ddcce4d3a51538f012c9180217668cad",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "a2750807693667b4dfd81a69911462fc40d1cf56c2bcb5fb89fe2e5faeaee249",
+ "statement_sha256": "1d9864176539a07046c8874cc382052cc18878f8d267bf7a8eb94eab0ed20910",
+ "version": 1,
+ "version_id": "method-version-sha256-3e5b25405be01dabb9cd1758d0ecd670be31f1a99f336f31b5126bc30ef4fc08"
+}

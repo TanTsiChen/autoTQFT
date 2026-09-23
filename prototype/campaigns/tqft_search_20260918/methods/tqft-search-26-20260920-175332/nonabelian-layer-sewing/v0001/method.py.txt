@@ -1,0 +1,38 @@
+import itertools
+import numpy as np
+import sympy as s
+from autotqft_method_kit import presentation
+
+def alcove(k):
+ N=np.zeros((k+1,k+1,k+1),dtype=np.int64)
+ for a,b in itertools.product(range(k+1),repeat=2):
+  for c in range(abs(a-b),min(a+b,2*k-a-b)+1,2): N[a,b,c]=1
+ return N
+
+def construct(parameters):
+ fib=alcove(3)[np.ix_([0,2],[0,2],[0,2])]; pts=list(itertools.product(range(2),repeat=2)); prod=np.zeros((4,4,4),dtype=np.int64)
+ for i,a in enumerate(pts):
+  for j,b in enumerate(pts):
+   for l,c in enumerate(pts): prod[i,j,l]=fib[a[0],b[0],c[0]]*fib[a[1],b[1],c[1]]
+ phi=(1+s.sqrt(5))/2; D=1+phi**2
+ assert s.simplify(D**2-(30+10*s.sqrt(5))/4)==0
+ if parameters['operation']=='opposite-diagonal':
+  A_dim=1+phi**2; assert s.simplify(D**2/A_dim**2)==1
+  return presentation(['1'],'1',[['1','1','1',1]],{},{},ring='Vec; dims=[1]; D=1; primes=[]; Gal=1; inv=1; U=1; transparent=unit',cat='Fib x Fib-rev; diagonal A=1+(tau,tau); dim(A)=(5+sqrt5)/2; Lagrangian control; F=R=0 P=1')
+ N=alcove(8); even=[0,2,4,6,8]; ind={0:[1,0,0,0],8:[1,0,0,0],2:[0,0,0,1],6:[0,0,0,1],4:[0,1,1,0]}
+ for a,b in itertools.product(even,repeat=2):
+  lhs=np.einsum('i,j,ijl->l',np.array(ind[a]),np.array(ind[b]),prod)
+  rhs=sum((int(N[a,b,c])*np.array(ind[c]) for c in even),start=np.zeros(4,dtype=np.int64))
+  assert np.array_equal(lhs,rhs)
+ swap=[0,2,1,3]; assert np.array_equal(prod,prod[np.ix_(swap,swap,swap)])
+ # Phases in units of 1/5; tau in the reverse Fibonacci seed has phase 3/5.
+ phases=[0,3,3,1]
+ for j in even:
+  for t,m in enumerate(ind[j]):
+   if m: assert (s.Rational(j*(j+2),40)-s.Rational(phases[t],5))%1==0
+ p3=np.einsum('abe,ecd->abcd',N,N,optimize=True); fc=int(np.sum(p3[1:,1:,1:,:]**2)); p4=np.einsum('abce,edf->abcdf',p3,N,optimize=True); pc=int(np.sum(p4**2))
+ text=';'.join(chr(65+a)+chr(65+b)+':'+''.join(chr(65+c) for c in range(9) if N[a,b,c]) for a in range(9) for b in range(a,9))
+ lines=['rule=swap gauging of Fib-rev x Fib-rev by the specified inverse-condensation extension','branching: 0,8->1; 2,6->(tau,tau); 4->(tau,1)+(1,tau); all induction products and twists checked','classification=exact generated A1(level=8) fusion ring; rank=9; max_N=1','dims=[1,delta,phi^2,phi*delta,2*phi,phi*delta,phi^2,delta,1]; phi=(1+sqrt5)/2; delta=sqrt((5+sqrt5)/2)','dimension_field=Q(zeta20+zeta20^-1); Gal=units(20)/{+1,-1}=C4','global_dimension=30+10*sqrt5; minimal_polynomial=t^2-60*t+400; norm-prime support=[2,5]','invertibles=[0,8]; universal_grading=Z2 (label parity); transparent=[0] by A1 modularity','basis_F_entries='+str(fc)+'; pentagon_basis_pairs='+str(pc)+'; pentagon_floor_seconds='+str(round(pc/69861,4))+'; hexagon_time=not_estimated','ring encoding A=0,...,I=8; AB:CD means A*B=C+D; commutative upper triangle']
+ lines+=['ring['+str(i//270)+']='+text[i:i+270] for i in range(0,len(text),270)]
+ assert max(map(len,lines))<=300
+ return {'schema':'method-derived-obstruction@v1','statement':'This chosen symmetric non-Abelian stack extension is an A1 control, not an escape output.','equations':lines,'scope':'Branching/ring/ribbon calculation only; no crossed associator solver or complete A1_8 F/R presentation is claimed.'}

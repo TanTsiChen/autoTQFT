@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "odd-cyclic-fourier-descent",
+ "path": "method-experiments/odd-cyclic-fourier-descent/v0001",
+ "predecessor": null,
+ "program_sha256": "8623793ef67be7d94c0b1d5322226aeee6a893539310c600c676f303af4d1386",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "7cb6bb3a19b3fbbddf3f9f06faa92075183f56bb1de80421281e6b8f1c417ea4",
+ "statement_sha256": "5af1275578d57129be04f18a3170caa8df14311fe6ba1d589312cafec42170f0",
+ "version": 1,
+ "version_id": "method-version-sha256-b75c84bb084d61335d1b4db75e1d49a2b3c588bec4dec37307d0d46d4b011054"
+}

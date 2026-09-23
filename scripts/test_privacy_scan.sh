@@ -35,6 +35,7 @@ git -C "$repo" config user.email 'automation@example.invalid' || exit 2
   printf 'api%s=%s\n' 'Token' 'process.env.API_TOKEN'
   printf 'client%s=%s\n' 'Secret' 'os.getenv("CLIENT_SECRET")'
   printf 'contact=%s\n' 'automation@example.invalid'
+  printf 'M=%s\n' 'A@A-np.eye(n,dtype=np.int64)'
 } >"$repo/safe.txt"
 git -C "$repo" add safe.txt || exit 2
 git -C "$repo" commit -qm 'add safe fixture' || exit 2

@@ -1,0 +1,65 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": {
+  "at_version": 1,
+  "name": "literal-reciprocity-contract-audit",
+  "outcome": "unresolved",
+  "qualified_versions": [],
+  "revoked_versions": []
+ },
+ "created_ordinal": 1,
+ "latest_version": 1,
+ "name": "literal-reciprocity-contract-audit",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "Interpret the requested equality literally: N_ab^c=N_{b c*}^{a*}=N_{c a*}^{b*}.",
+   "The unit satisfies N_1b^c=N_b1^c=delta_bc and 1*=1.",
+   "Based-ring duality is an involution permuting the basis and satisfying (ab)*=b*a*.",
+   "The requested odd-rank d_X=2 commutative control includes a ring whose invertible group is C4.",
+   "No generator graph or extension enumeration is performed while the literal constraints conflict with that control."
+  ],
+  "input_domain": {
+   "description": "Audit the literal contract simultaneously at ranks 17 to 24, for the multiplicity-free, one-self-dual-generator, not-necessarily-commutative slice d_X <= 2. This is a pre-census diagnostic, not a rank/stratum census chunk.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "audit": {
+      "const": "literal-reciprocity"
+     }
+    },
+    "required": [
+     "audit"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Prevent a purported noncommutative census from silently assuming a different reciprocity equation or falsely reproducing an incompatible C4 control; emit only a derived-obstruction diagnostic.",
+  "max_rank": 24,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Contract audit for multiplicity-free based fusion rings, rank 17 to 24, one self-dual simple fusion-summand generator, d_X <= 2; commutativity NOT assumed.",
+  "theorem_dependencies": [
+   "Associativity, unit, based-ring duality and Frobenius reciprocity are defining constraints; this audit uses unit and duality only.",
+   "In a group of invertible basis elements duality is group inversion.",
+   "No Perron-Frobenius, spectral-radius classification, cyclotomicity theorem, external catalogue or ring table is used in this diagnostic."
+  ]
+ },
+ "version_count": 1
+}

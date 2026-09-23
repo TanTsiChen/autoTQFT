@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 4,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "centralizer-and-center",
+ "path": "method-experiments/centralizer-and-center/v0001",
+ "predecessor": null,
+ "program_sha256": "1d195aa7540434824a382eb501fb21488bd9c1869aa40b6d080cecfbc9675a4e",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "781ebeaac7cb2dbac6e16d04f87bd21d7940dc76461f65f79fa81e59c2710f0b",
+ "statement_sha256": "898c832f50ec95e777a26ca5951d270b0a32a96915dd8ccc64cededa43d51c93",
+ "version": 1,
+ "version_id": "method-version-sha256-8bbc94f16e2c1003f4030d23a31d3f930c3c2f07eb402dc71ac2a3879d7e5a00"
+}

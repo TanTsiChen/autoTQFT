@@ -1,0 +1,85 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "availability": "automatic only in a later session launched with this run root named in AUTOTQFT_METHOD_ROOTS (--method-roots); the reader recomputes the rule from this root's worker ledger and reopens the bound evidence; every output of a reused method is validated again",
+ "domain": {
+  "description": "Forward non-Lagrangian condensation, or the specified reverse extension, with the same generated quotient and ambient metric data.",
+  "max_rank": 16,
+  "output_profile": "scalar-N/F/R",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "direction": {
+     "enum": [
+      "local-modules",
+      "split-uncondensation"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "direction"
+   ],
+   "type": "object"
+  }
+ },
+ "experiments_at_qualification": 2,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "limitations": [],
+ "name": "isotropic-algebra-lattice",
+ "not_claimed": [
+  "method correctness beyond the qualified inputs",
+  "family coverage",
+  "novelty",
+  "trusted repository installation",
+  "publication, database release or writer activation"
+ ],
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "program_sha256": "9a5d0d5e9708fac652cb7a9a8aef0936aa66cd3c78ee08024912e55baf2b0256",
+ "qualified_inputs": [
+  {
+   "candidate_record_id": "theory-candidate-sha256:d941371e7b84a8346527661c174283f079bab95e7eb5044fed3c36873f266ddc",
+   "experiment": "v0001/0001",
+   "identity_id": "SP2-sha256-5ded8201242ff3bc88f1ad877f00988ebac6418d2de4b47a939b1e3404bd3d67",
+   "input": {
+    "direction": "local-modules"
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-6c1a41bb2d103462a020f2ea137db5b19648c60c9a7047f8e192ecec874782c2",
+   "retained_root": "validations/0003",
+   "validation_ordinal": 3
+  },
+  {
+   "candidate_record_id": "theory-candidate-sha256:b9aaa06fb8d5a70cbe0b71a88395644360e2079494023a73a34e6989ddb4407e",
+   "experiment": "v0001/0002",
+   "identity_id": "SP2-sha256-a682339465cbc488ee7b1f3963aa0fd634f4813c196e9a509b564d812b879614",
+   "input": {
+    "direction": "split-uncondensation"
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-650ca18e6215f3a66c79034bdda3a32625382e13f5a79e925a8f05dadd599d9c",
+   "retained_root": "validations/0004",
+   "validation_ordinal": 4
+  }
+ ],
+ "qualified_ordinal": 2,
+ "rule": "The worker qualifies one exact version for its declared domain when at least one candidate of that version reached verifier_positive_identity_terminal in this run, reopened by the evidence owner and bound to this exact version and input, and no in-domain experiment of that version ended as a mathematical counterexample, contract rejection, invalid output, unsupported output, implementation failure or ingestion failure. Resource stops, unavailable execution, unsupported inputs and unresolved validations are recorded as limitations. A later in-domain experiment of the same version that blocks the rule revokes the qualification. A proposer's own claim never qualifies a method.",
+ "schema": "autotqft-method-qualification@v1",
+ "scope": "experimental",
+ "source_sha256": "84f7cbeb08c9a861b4750d358611cc0193505108f43ec82badfbd6d1069b830c",
+ "statement_sha256": "83a4934d4ce4cae76558dd4e0928911cf932ba9556b887ebe1f61b7850a4030c",
+ "version": 1,
+ "version_id": "method-version-sha256-650338aa226146c7c8c1d72e332dc9c1a2a9fbf1ff9fd40a7ad4e41cb771cdab"
+}

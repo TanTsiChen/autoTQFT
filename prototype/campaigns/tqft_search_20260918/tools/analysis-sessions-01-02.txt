@@ -1,0 +1,63 @@
+# Post-hoc analysis (no authority) — Fri Sep 18 12:36:53 CST 2026
+== tqft-search-01-20260918-115155 #1 verifier_positive_identity_terminal stage=retention method=tl-rational-recoupling v1 exp=v0001/0001
+   identity SP2-sha256-e02520e26de569f9cc34d
+   rank 3 dims [1.0, 1.414214, 1.0] D2=4.0 pointed=False nondegenerate=True transparent=['0'] (smin/smax=1.00e+00) F=14 R=5 ring=derived TL A1 level 2 cat=rational Racah primitive-root level 2
+   rules: 1*1=0+2; 1*2=1; 2*2=0
+== tqft-search-01-20260918-115155 #2 verifier_positive_identity_terminal stage=retention method=tl-rational-recoupling v1 exp=v0001/0002
+   identity SP2-sha256-bbce0338f34e051b2b996
+   rank 7 dims [1.0, 1.847759, 2.414214, 2.613126, 2.414214, 1.847759, 1.0] D2=27.313708 pointed=False nondegenerate=True transparent=['0'] (smin/smax=1.00e+00) F=1448 R=71 ring=derived TL A1 level 6 cat=rational Racah primitive-root level 6
+   rules: 1*1=0+2; 1*2=1+3; 1*3=2+4; 1*4=3+5; 1*5=4+6; 1*6=5; 2*2=0+2+4; 2*3=1+3+5; 2*4=2+4+6; 2*5=3+5; 2*6=4; 3*3=0+2+4+6; 3*4=1+3+5; 3*5=2+4; 3*6=3; 4*4=0+2+4; 4*5=1+3; 4*6=2; 5*5=0+2; 5*6=1; 6*6=0
+== tqft-search-01-20260918-115155 #3 verifier_positive_identity_terminal stage=retention method=tl-rational-recoupling v1 exp=v0001/0003
+   identity SP2-sha256-964bfe6d65561b26c4097
+   rank 9 dims [1.0, 1.902113, 2.618034, 3.077684, 3.236068, 3.077684, 2.618034, 1.902113, 1.0] D2=52.36068 pointed=False nondegenerate=True transparent=['0'] (smin/smax=1.00e+00) F=5636 R=148 ring=derived TL A1 level 8 cat=rational Racah primitive-root level 8
+   rules: 1*1=0+2; 1*2=1+3; 1*3=2+4; 1*4=3+5; 1*5=4+6; 1*6=5+7; 1*7=6+8; 1*8=7; 2*2=0+2+4; 2*3=1+3+5; 2*4=2+4+6; 2*5=3+5+7; 2*6=4+6+8; 2*7=5+7; 2*8=6; 3*3=0+2+4+6; 3*4=1+3+5+7; 3*5=2+4+6+8; 3*6=3+5+7; 3*7=4+6; 3*8=5; 4*4=0+2+4+6+8; 4*5=1+3+5+7; 4*6=2+4+6; 4*7=3+5; 4*8=4; 5*5=0+2+4+6; 5*6=1+3+5; 5*7=2+4; 5*8=3; 6*6=0+2+4; 6*7=1+3; 6*8=2; 7*7=0+2; 7*8=1; 8*8=0
+== tqft-search-01-20260918-115155 #4 verifier_positive_identity_terminal stage=retention method=diagonal-boson-condensation v1 exp=v0001/0001
+   identity SP2-sha256-08dd64962a7e960804619
+   rank 3 dims [1.0, 1.414214, 1.0] D2=4.0 pointed=False nondegenerate=True transparent=['0'] (smin/smax=1.00e+00) F=14 R=5 ring=diagonal-boson quotient level 2 cat=derived local modules level 2 cyclic metric s=1
+   rules: 1*1=0+2; 1*2=1; 2*2=0
+== tqft-search-01-20260918-115155 #5 verifier_positive_identity_terminal stage=retention method=diagonal-boson-condensation v1 exp=v0001/0002
+   identity SP2-sha256-e6ec973e99368b77647e3
+   rank 7 dims [1.0, 1.847759, 2.414214, 2.613126, 2.414214, 1.847759, 1.0] D2=27.313708 pointed=False nondegenerate=True transparent=['0'] (smin/smax=1.00e+00) F=1448 R=71 ring=diagonal-boson quotient level 6 cat=derived local modules level 6 cyclic metric s=1
+   rules: 1*1=4+6; 1*2=1+3; 1*3=2+4; 1*4=3+5; 1*5=0+2; 1*6=5; 2*2=0+2+4; 2*3=1+3+5; 2*4=2+4+6; 2*5=3+5; 2*6=4; 3*3=0+2+4+6; 3*4=1+3+5; 3*5=2+4; 3*6=3; 4*4=0+2+4; 4*5=1+3; 4*6=2; 5*5=4+6; 5*6=1; 6*6=0
+== tqft-search-01-20260918-115155 #6 verifier_positive_identity_terminal stage=retention method=diagonal-boson-condensation v1 exp=v0001/0003
+   identity SP2-sha256-152b61d53ce845f92d54d
+   rank 7 dims [1.0, 1.847759, 2.414214, 2.613126, 2.414214, 1.847759, 1.0] D2=27.313708 pointed=False nondegenerate=True transparent=['0'] (smin/smax=1.00e+00) F=1448 R=71 ring=diagonal-boson quotient level 6 cat=derived local modules level 6 cyclic metric s=3
+   rules: 1*1=4+6; 1*2=1+3; 1*3=2+4; 1*4=3+5; 1*5=0+2; 1*6=5; 2*2=0+2+4; 2*3=1+3+5; 2*4=2+4+6; 2*5=3+5; 2*6=4; 3*3=0+2+4+6; 3*4=1+3+5; 3*5=2+4; 3*6=3; 4*4=0+2+4; 4*5=1+3; 4*6=2; 5*5=4+6; 5*6=1; 6*6=0
+== tqft-search-01-20260918-115155 #7 verifier_positive_identity_terminal stage=retention method=diagonal-boson-condensation v2 exp=v0002/0001
+   identity SP2-sha256-6c77d318d7fb6a7e84a27
+   rank 7 dims [1.0, 1.847759, 2.414214, 2.613126, 2.414214, 1.847759, 1.0] D2=27.313708 pointed=False nondegenerate=True transparent=['0'] (smin/smax=1.00e+00) F=1448 R=71 ring=diagonal-boson quotient level 6 cat=derived local modules level 6 cyclic metric s=5
+   rules: 1*1=4+6; 1*2=1+3; 1*3=2+4; 1*4=3+5; 1*5=0+2; 1*6=5; 2*2=0+2+4; 2*3=1+3+5; 2*4=2+4+6; 2*5=3+5; 2*6=4; 3*3=0+2+4+6; 3*4=1+3+5; 3*5=2+4; 3*6=3; 4*4=0+2+4; 4*5=1+3; 4*6=2; 5*5=4+6; 5*6=1; 6*6=0
+== tqft-search-01-20260918-115155 #8 verifier_positive_identity_terminal stage=retention method=diagonal-boson-condensation v2 exp=v0002/0002
+   identity SP2-sha256-7c3a6a1531c3156553cec
+   rank 7 dims [1.0, 1.847759, 2.414214, 2.613126, 2.414214, 1.847759, 1.0] D2=27.313708 pointed=False nondegenerate=True transparent=['0'] (smin/smax=1.00e+00) F=1448 R=71 ring=diagonal-boson quotient level 6 cat=derived local modules level 6 cyclic metric s=7
+   rules: 1*1=4+6; 1*2=1+3; 1*3=2+4; 1*4=3+5; 1*5=0+2; 1*6=5; 2*2=0+2+4; 2*3=1+3+5; 2*4=2+4+6; 2*5=3+5; 2*6=4; 3*3=0+2+4+6; 3*4=1+3+5; 3*5=2+4; 3*6=3; 4*4=0+2+4; 4*5=1+3; 4*6=2; 5*5=4+6; 5*6=1; 6*6=0
+== tqft-search-02-20260918-120131 #1 verifier_positive_identity_terminal stage=retention method=symmetric-group-parity-cocycle v1 exp=v0001/0001
+   identity SP2-sha256-2c35a8fc39300fadfcf3c
+   rank 8 dims [1.0, 1.0, 2.0, 2.0, 2.0, 2.0, 3.0, 3.0] D2=36.0 pointed=False nondegenerate=True transparent=['1'] (smin/smax=1.00e+00) F=2623 R=101 ring=S3 double fusion derived by equivariant intertwiners cat=S3 flux-parity abelian cocycle twist t=0
+   rules: B*B=1; B*E=E; B*C0=C0; B*C1=C1; B*C2=C2; B*T0=T1; B*T1=T0; E*E=1+B+E; E*C0=C1+C2; E*C1=C0+C2; E*C2=C0+C1; E*T0=T0+T1; E*T1=T0+T1; C0*C0=1+B+C0; C0*C1=E+C2; C0*C2=E+C1; C0*T0=T0+T1; C0*T1=T0+T1; C1*C1=1+B+C1; C1*C2=E+C0; C1*T0=T0+T1; C1*T1=T0+T1; C2*C2=1+B+C2; C2*T0=T0+T1; C2*T1=T0+T1; T0*T0=1+E+C0+C1+C2; T0*T1=B+E+C0+C1+C2; T1*T1=1+E+C0+C1+C2
+== tqft-search-02-20260918-120131 #2 verifier_positive_identity_terminal stage=retention method=symmetric-group-parity-cocycle v1 exp=v0001/0002
+   identity SP2-sha256-cd930a8288ddd2cfd6320
+   rank 8 dims [1.0, 1.0, 2.0, 2.0, 2.0, 2.0, 3.0, 3.0] D2=36.0 pointed=False nondegenerate=True transparent=['1'] (smin/smax=1.00e+00) F=2623 R=101 ring=S3 double fusion derived by equivariant intertwiners cat=S3 flux-parity abelian cocycle twist t=1
+   rules: B*B=1; B*E=E; B*C0=C0; B*C1=C1; B*C2=C2; B*T0=T1; B*T1=T0; E*E=1+B+E; E*C0=C1+C2; E*C1=C0+C2; E*C2=C0+C1; E*T0=T0+T1; E*T1=T0+T1; C0*C0=1+B+C0; C0*C1=E+C2; C0*C2=E+C1; C0*T0=T0+T1; C0*T1=T0+T1; C1*C1=1+B+C1; C1*C2=E+C0; C1*T0=T0+T1; C1*T1=T0+T1; C2*C2=1+B+C2; C2*T0=T0+T1; C2*T1=T0+T1; T0*T0=1+E+C0+C1+C2; T0*T1=B+E+C0+C1+C2; T1*T1=1+E+C0+C1+C2
+
+# AnyonWiki ring matches
+== $AUTOTQFT_WORK/dsh-runs/tqft-search-01-20260918-115155/validations/0001 rank 3 D2=4.0
+   FR_3_1_0_1 \(\text{FR}^{3,0}_{1} :\ \text{Ising}\) flags={'FC': 'T', 'PFC': 'T', 'UFC': 'T', 'BFC': 'T', 'MFC': 'T'}
+== $AUTOTQFT_WORK/dsh-runs/tqft-search-01-20260918-115155/validations/0002 rank 7 D2=27.3137
+   FR_7_1_0_7 \(\text{FR}^{7,0}_{7} :\ \text{SU}(2)_6\) flags={'FC': 'T', 'PFC': 'T', 'UFC': 'T', 'BFC': 'T', 'MFC': 'T'}
+== $AUTOTQFT_WORK/dsh-runs/tqft-search-01-20260918-115155/validations/0003 rank 9 D2=52.3607
+   FR_9_1_0_27 \(\text{FR}^{9,0}_{27} :\ \text{SU}(2)_8\) flags={'FC': 'T', 'PFC': 'T', 'UFC': 'T', 'BFC': 'T', 'MFC': 'T'}
+== $AUTOTQFT_WORK/dsh-runs/tqft-search-01-20260918-115155/validations/0004 rank 3 D2=4.0
+   FR_3_1_0_1 \(\text{FR}^{3,0}_{1} :\ \text{Ising}\) flags={'FC': 'T', 'PFC': 'T', 'UFC': 'T', 'BFC': 'T', 'MFC': 'T'}
+== $AUTOTQFT_WORK/dsh-runs/tqft-search-01-20260918-115155/validations/0005 rank 7 D2=27.3137
+   FR_7_1_2_11 \(\text{Zest}(SU(2)_6):\ \text{FR}^{7,2}_{11}\) flags={'FC': 'T', 'PFC': 'T', 'UFC': 'T', 'BFC': 'T', 'MFC': 'T'}
+== $AUTOTQFT_WORK/dsh-runs/tqft-search-01-20260918-115155/validations/0006 rank 7 D2=27.3137
+   FR_7_1_2_11 \(\text{Zest}(SU(2)_6):\ \text{FR}^{7,2}_{11}\) flags={'FC': 'T', 'PFC': 'T', 'UFC': 'T', 'BFC': 'T', 'MFC': 'T'}
+== $AUTOTQFT_WORK/dsh-runs/tqft-search-01-20260918-115155/validations/0007 rank 7 D2=27.3137
+   FR_7_1_2_11 \(\text{Zest}(SU(2)_6):\ \text{FR}^{7,2}_{11}\) flags={'FC': 'T', 'PFC': 'T', 'UFC': 'T', 'BFC': 'T', 'MFC': 'T'}
+== $AUTOTQFT_WORK/dsh-runs/tqft-search-01-20260918-115155/validations/0008 rank 7 D2=27.3137
+   FR_7_1_2_11 \(\text{Zest}(SU(2)_6):\ \text{FR}^{7,2}_{11}\) flags={'FC': 'T', 'PFC': 'T', 'UFC': 'T', 'BFC': 'T', 'MFC': 'T'}
+== $AUTOTQFT_WORK/dsh-runs/tqft-search-02-20260918-120131/validations/0001 rank 8 D2=36.0
+   FR_8_1_0_14 \(\text{FR}^{8,0}_{14}:\ \text{Rep}(D(D_3))\) flags={'FC': 'T', 'PFC': 'T', 'UFC': 'T', 'BFC': 'T', 'MFC': 'T'}
+== $AUTOTQFT_WORK/dsh-runs/tqft-search-02-20260918-120131/validations/0002 rank 8 D2=36.0
+   FR_8_1_0_14 \(\text{FR}^{8,0}_{14}:\ \text{Rep}(D(D_3))\) flags={'FC': 'T', 'PFC': 'T', 'UFC': 'T', 'BFC': 'T', 'MFC': 'T'}

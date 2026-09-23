@@ -1,0 +1,71 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": null,
+ "created_ordinal": 1,
+ "latest_version": 1,
+ "name": "graded-stabilizer-equation-elimination",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [
+  1
+ ],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "The structural input is G=C_q x (C2)^k, q in {2,4}, q*2^k=8; there is one transitive orbit of q noninvertibles of FP dimension sqrt(2^k), with the second factor as stabilizer.",
+   "The grading group is C_(2q): an invertible (i,h) has degree 2i and m_i has degree 2i+1. Multiplicity-freeness, the dimension character and grading determine the noninvertible products; rigidity is checked rather than presumed from a table.",
+   "The search chart has independent unknown F signs, magnitude 1 on one-dimensional blocks, and magnitude 1/sqrt(|H|) on the |H| by |H| blocks. This real equal-magnitude chart is an ansatz, not an exhaustive gauge normal form.",
+   "Only sign-valued changes of fusion-space bases are used to fix a gauge. Every surviving sign is obtained from the generated pentagon equations and the necessary linear consequences of both hexagons, followed by exact finite branching and substitution.",
+   "R coordinates are independent unknown powers of zeta_16. Both hexagon systems are generated and solved by modular linear elimination followed by exact cyclotomic branching; the field restriction is an ansatz, not an exhaustiveness claim.",
+   "Search is bounded by 2^20 F-sign branches, 64 nonsingular F solutions, and 262144 R branches per F solution. If bounds intervene, an emitted obstruction describes only an explicitly failed branch and does not assert exhaustion.",
+   "Every emitted candidate passes proposer-side exact substitution in all generated nonunit pentagons and both hexagons, invertibility checks for every F block, and a complete search for complementary based fusion subrings. These checks are proposer diagnostics, never independent verifier evidence."
+  ],
+  "input_domain": {
+   "description": "Two intrinsic specifications: q=2 gives rank 10, H=C2^2 and two dimension-2 noninvertibles; q=4 gives rank 12, H=C2 and four dimension-sqrt(2) noninvertibles. Each specification is executed at most once unless diagnostics justify revision. No relabelling or orientation inputs.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "q": {
+      "enum": [
+       2,
+       4
+      ],
+      "type": "integer"
+     }
+    },
+    "required": [
+     "q"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Produce a complete presentation by solving equations on an indecomposable ring, not by evaluating a named construction. Retain narrowly scoped equation-derived obstructions if the selected chart or branch fails.",
+  "max_rank": 12,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Direct exact solution of the scalar pentagon and both hexagons on intrinsically derived, nonsplit cyclically graded rings with eight invertibles and two or four noninvertibles; an extension of the documented strategy of stabilizer-polynomial-elimination, not a reuse of its unavailable source.",
+  "theorem_dependencies": [
+   "Fusion-ring associativity, rigidity/Frobenius reciprocity, the action of invertible simples, and the positive Frobenius-Perron dimension character.",
+   "The explicit scalar pentagon and two hexagon conventions in describe; unit-leg associators use the strict-unit Kronecker gauge.",
+   "The gauge transformation formula for rescaling one-dimensional fusion spaces; row reduction over F2 and linear elimination over Z/16.",
+   "For real equal-magnitude terms, attaining the triangle-inequality bound forces all term signs to agree; a zero sum of four signs has two positive and two negative terms.",
+   "The cyclotomic field Q(zeta_16), with defining polynomial X^8+1; sqrt(2)=zeta_16^2-zeta_16^6.",
+   "A based tensor product gives complementary dual-closed fusion subrings whose simple pairwise products are singletons and biject onto the simple basis; exhaustive subring enumeration tests this necessary criterion.",
+   "Transparent objects are detected by channelwise monodromy; the monodromy-weighted S numerator is the sum of FP-dimension-weighted monodromy eigenvalues. Its rank is computed over Q(zeta_16), without asserting a pivotal or modular structure."
+  ]
+ },
+ "version_count": 1
+}

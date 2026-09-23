@@ -1,0 +1,53 @@
+{
+ "assumptions": [
+  "k is one of 6,10,14 and s is one of 1,3,5,7. The k=6 input is the single below-rank-8 calibration; target ranks are 11 and 15.",
+  "Use the semisimple SU(2)_k quotient at q=exp(pi*i/(k+2)), with admissible integer labels 0,...,k and truncated Clebsch-Gordan fusion. All channels have multiplicity at most one.",
+  "Use the positive-real quantum-integer embedding [2]=2*cos(pi/(k+2)). Starting with normalized quantum Racah symbols, rescale each trivalent embedding by u_ab^c=sqrt([c+1])*Delta(a,b,c). This makes F=(-1)^((a+b+c+d)/2)*[e+1]*Delta(a,b,e)^2*Delta(e,c,d)^2 times the Racah sum, and leaves R unchanged because the gauge is symmetric in a,b.",
+  "The cyclic metric category has associator omega(i,j,h)=(-1)^(s*i*floor((j+h)/4)) and braiding exp(pi*i*s*i*j/4). The boson B=(k,2) has order two, trivial self-braiding and associator, and centralizes precisely pairs (a,n) with a+n even.",
+  "A=1+B is taken with the normalized group-algebra multiplication. Tensoring by B acts freely on pairs because it shifts the Z4 charge by two, even when a=k/2. No fixed-point resolution or multiplicity spaces are needed.",
+  "The explicit quotient basis is the lift of the channel X_a X_b -> B^(p(a)*p(b)) X_c. Transporting a B strand through the right input uses c_(B,X_a). The code implements the resulting F as baseF(a,b,c,J^t d,J^u e,J^w f)/(baseF(J,e,c,Jd,Je,d)^u) times (baseF(J,a,f,Jd,Ja,d)/(h(a)*baseF(a,J,f,Jd,Ja,Jf)))^w, where u=p(a)p(b), w=p(b)p(c), t=floor((p(a)+p(b)+p(c))/2), and h(a)=i^(a+s*p(a)) is a real sign. R is baseR(a,b,J^u c)*exp(pi*i*s*p(a)*p(b)/4). This coordinate transport is an untrusted implementation to be tested, not a claimed theorem proof.",
+  "All displayed F entries lie in Q(2*cos(pi/(k+2))) of degree at most eight; R entries lie in a cyclotomic field of degree at most 32. Minimal polynomials and exact real-root indices are derived in the execution. No external tables, records, files, network access, or precomputed presentation data are used."
+ ],
+ "input_domain": {
+  "description": "k=6 is calibration only; k=10,14 are target ranks. Odd s chooses the auxiliary metric Z4 braiding/condensation data. Only one s per k is planned, to avoid spending slots on plausible Galois repeats.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "level": {
+     "enum": [
+      6,
+      10,
+      14
+     ],
+     "type": "integer"
+    },
+    "z4_phase": {
+     "enum": [
+      1,
+      3,
+      5,
+      7
+     ],
+     "type": "integer"
+    }
+   },
+   "required": [
+    "level",
+    "z4_phase"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Propose complete rank-11 and rank-15 fusion-changing modular-category presentations. Odd labels acquire dual k-a rather than a, distinguishing the proposed fusion rules from ordinary type-A1 rings. Exact identity and all coherence decisions are delegated to the verifier and identity owner.",
+ "max_rank": 15,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Complete scalar N/F/R proposal for the local-module quotient of SU(2)_k times the cyclic metric category C(Z4,q_s), by A=1+(k,2); representatives X_a=(a,a mod 2), with fusion-changing associative zesting lambda(1,1)=k.",
+ "theorem_dependencies": [
+  "Quantum Racah / q-6j recoupling theorem for the semisimple type-A1 quantum-group category at level k; the summation uses admissible triangles and [k+2]=0 truncation.",
+  "Trivalent-basis gauge transformation F'=(u_ab^e*u_ec^d)/(u_bc^f*u_af^d)*F and R'=(u_ab^c/u_ba^c)*R.",
+  "Eilenberg-Mac Lane abelian cocycle realization of the cyclic metric group Z4 with quadratic form q_s(n)=exp(pi*i*s*n^2/4).",
+  "Simple-current local-module condensation / braided de-equivariantization theorem: local modules over a connected commutative separable algebra in a modular category form a modular category. The transparent order-two boson in its centralizer admits the orbit-category realization used here.",
+  "For a free order-two action, local-module simple objects are the B-orbits of local simple objects; their tensor product is induced from the ambient category, with associativity transported using the ambient F and the boson's half-braiding.",
+  "Cyclotomic reciprocity expresses the minimal polynomial of zeta+zeta^(-1) from Phi_(2(k+2)); Newton identities give characteristic polynomials of exact field elements, whose primitive squarefree parts are minimal polynomials. Certified rational root isolation plus integer interval arithmetic determines the exact root index."
+ ]
+}

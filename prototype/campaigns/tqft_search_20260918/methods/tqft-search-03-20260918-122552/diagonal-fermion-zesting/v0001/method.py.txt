@@ -1,0 +1,269 @@
+from fractions import Fraction
+from functools import lru_cache
+from math import gcd, lcm
+import sympy as sp
+from sympy.polys.domains import ZZ
+from sympy.polys.sqfreetools import dup_sqf_part
+from autotqft_method_kit import rational, root_of_unity, fkey, rkey, presentation
+
+
+class RealCyclotomic:
+    def __init__(self, L):
+        x, z = sp.symbols('x z')
+        phi = sp.Poly(sp.cyclotomic_poly(2 * L, z), z)
+        d = phi.degree() // 2
+        ts = [sp.Integer(2), x]
+        for j in range(2, d + 1):
+            ts.append(sp.expand(x * ts[-1] - ts[-2]))
+        expr = phi.nth(d)
+        for j in range(1, d + 1):
+            expr += phi.nth(d + j) * ts[j]
+        self.poly = sp.Poly(expr, x, domain=sp.QQ)
+        self.x = x
+        self.d = d
+        self.mod = tuple(int(self.poly.nth(j)) for j in range(d))
+        self.nzmod = [(j, a) for j, a in enumerate(self.mod) if a]
+        self.zero = ((0,) * d, 1)
+        self.one = ((1,) + (0,) * (d - 1), 1)
+        self.gen = ((0, 1) + (0,) * (d - 2), 1)
+        traces = [d]
+        for n in range(1, d):
+            traces.append(-sum(int(self.poly.nth(d-j)) * traces[n-j]
+                               for j in range(1, n)) - n * int(self.poly.nth(d-n)))
+        self.traces = traces
+        self.boxes = {}
+
+    def norm(self, nums, den=1):
+        if den < 0:
+            nums, den = [-a for a in nums], -den
+        g = den
+        for a in nums:
+            g = gcd(g, a)
+            if g == 1:
+                break
+        if g != 1:
+            nums, den = [a // g for a in nums], den // g
+        return (tuple(nums), den)
+
+    def scale(self, a, n):
+        if n == 1:
+            return a
+        if n == 0 or a == self.zero:
+            return self.zero
+        return self.norm([v * n for v in a[0]], a[1])
+
+    def add(self, a, b):
+        if a == self.zero:
+            return b
+        if b == self.zero:
+            return a
+        den = lcm(a[1], b[1])
+        u, v = den // a[1], den // b[1]
+        return self.norm([u*p + v*q for p, q in zip(a[0], b[0])], den)
+
+    @lru_cache(maxsize=100000)
+    def mul(self, a, b):
+        if a == self.zero or b == self.zero:
+            return self.zero
+        if a == self.one:
+            return b
+        if b == self.one:
+            return a
+        d = self.d
+        out = [0] * (2*d-1)
+        for i, u in enumerate(a[0]):
+            if u:
+                for j, v in enumerate(b[0]):
+                    if v:
+                        out[i+j] += u*v
+        for i in range(2*d-2, d-1, -1):
+            t = out[i]
+            if t:
+                for j, v in self.nzmod:
+                    out[i-d+j] -= t*v
+        return self.norm(out[:d], a[1]*b[1])
+
+    @lru_cache(maxsize=None)
+    def inv(self, a):
+        if a == self.zero:
+            raise ZeroDivisionError('zero field element')
+        p = sp.Poly.from_list(list(reversed(a[0])), self.x, domain=sp.QQ)
+        b = sp.invert(p, self.poly)
+        cs = [b.nth(j) * a[1] for j in range(self.d)]
+        den = lcm(*(int(v.q) for v in cs))
+        return self.norm([int(v * den) for v in cs], den)
+
+    def root_boxes(self, bits):
+        if bits not in self.boxes:
+            S = 1 << bits
+            intervals = self.poly.intervals(eps=sp.Rational(1, S))
+            boxes = []
+            for (lo, hi), multiplicity in intervals:
+                if multiplicity != 1:
+                    raise ArithmeticError('base field polynomial not squarefree')
+                boxes.append((int(sp.floor(lo*S)), int(sp.ceiling(hi*S))))
+            if len(boxes) != self.d:
+                raise ArithmeticError('base field not totally real')
+            self.boxes[bits] = boxes
+        return self.boxes[bits]
+
+    def root_index(self, a, degree):
+        bits = 256
+        while bits <= 4096:
+            S = 1 << bits
+            images = []
+            for i, (xl, xh) in enumerate(self.root_boxes(bits)):
+                lo = hi = 0
+                for v in reversed(a[0]):
+                    ps = (lo*xl, lo*xh, hi*xl, hi*xh)
+                    lo = min(ps)//S + v*S
+                    hi = -((-max(ps))//S) + v*S
+                lo = lo // a[1]
+                hi = -((-hi)//a[1])
+                images.append((lo, hi, i == self.d-1))
+            groups = []
+            for lo, hi, selected in sorted(images):
+                if groups and lo <= groups[-1][1]:
+                    groups[-1][1] = max(groups[-1][1], hi)
+                    groups[-1][2] = groups[-1][2] or selected
+                else:
+                    groups.append([lo, hi, selected])
+            # Each interval contains an embedding; degree-many disjoint groups
+            # certifies that every group contains exactly one distinct root.
+            if len(groups) == degree:
+                return next(j+1 for j, g in enumerate(groups) if g[2])
+            bits *= 2
+        raise ArithmeticError('could not separate conjugates by exact intervals')
+
+    @lru_cache(maxsize=None)
+    def literal(self, a):
+        if not any(a[0][1:]):
+            return rational(a[0][0], a[1])
+        ps = [Fraction(self.d)]
+        cs = [Fraction(1)]
+        power = self.one
+        for n in range(1, self.d+1):
+            power = self.mul(power, a)
+            ps.append(Fraction(sum(v*t for v, t in zip(power[0], self.traces)), power[1]))
+            cs.append(-sum(cs[n-j]*ps[j] for j in range(1, n+1))/n)
+        den = lcm(*(v.denominator for v in cs))
+        dense = [ZZ(int(v*den)) for v in cs]
+        primitive = [int(v) for v in dup_sqf_part(dense, ZZ)]
+        if primitive[0] < 0:
+            primitive = [-v for v in primitive]
+        g = 0
+        for v in primitive:
+            g = gcd(g, v)
+        primitive = [v//g for v in primitive]
+        degree = len(primitive)-1
+        if degree > 64 or max(abs(v).bit_length() for v in primitive) > 256:
+            raise ArithmeticError('literal bound exceeded')
+        return {'coeffs': list(reversed(primitive)),
+                'root_order': 'real_imag_lex_exact@v1',
+                'root_index': self.root_index(a, degree)}
+
+
+def construct(parameters):
+    k = parameters['level']
+    s = parameters['z4_phase']
+    if k not in (6, 10, 14) or s not in (1, 3, 5, 7):
+        raise ValueError('outside declared level and metric-data domain')
+    L = k+2
+    Q = RealCyclotomic(L)
+    one, zero = Q.one, Q.zero
+    qi = [zero, one]
+    for n in range(1, k+1):
+        qi.append(Q.add(Q.mul(Q.gen, qi[-1]), Q.scale(qi[-2], -1)))
+    fac = [one]
+    for n in range(1, k+2):
+        fac.append(Q.mul(fac[-1], qi[n]))
+    ifac = [Q.inv(v) for v in fac]
+
+    @lru_cache(maxsize=None)
+    def delta2(a, b, c):
+        v = Q.mul(fac[(a+b-c)//2], fac[(a+c-b)//2])
+        v = Q.mul(v, fac[(b+c-a)//2])
+        return Q.mul(v, ifac[(a+b+c)//2+1])
+
+    @lru_cache(maxsize=None)
+    def racah(alphas, betas):
+        total = zero
+        for z in range(max(alphas), min(min(betas), k)+1):
+            term = fac[z+1]
+            for a in alphas:
+                term = Q.mul(term, ifac[z-a])
+            for b in betas:
+                term = Q.mul(term, ifac[b-z])
+            total = Q.add(total, Q.scale(term, -1 if z & 1 else 1))
+        return total
+
+    @lru_cache(maxsize=None)
+    def baseF(a, b, c, d, e, f):
+        if not a or not b or not c:
+            return one
+        alphas = tuple(sorted(((a+b+e)//2, (e+c+d)//2,
+                               (b+c+f)//2, (a+f+d)//2)))
+        betas = tuple(sorted(((a+b+c+d)//2, (a+c+e+f)//2,
+                              (b+d+e+f)//2)))
+        v = Q.mul(qi[e+1], Q.mul(delta2(a,b,e), delta2(e,c,d)))
+        v = Q.mul(v, racah(alphas, betas))
+        return Q.scale(v, -1 if ((a+b+c+d)//2) & 1 else 1)
+
+    @lru_cache(maxsize=None)
+    def left_transport(e, c, d):
+        return Q.inv(baseF(k, e, c, k-d, k-e, d))
+
+    @lru_cache(maxsize=None)
+    def right_inverse_transport(a, f, d):
+        num = baseF(k, a, f, k-d, k-a, d)
+        den = baseF(a, k, f, k-d, k-a, k-f)
+        h = -1 if ((a+s*(a & 1))//2) & 1 else 1
+        return Q.scale(Q.mul(num, Q.inv(den)), h)
+
+    labels = [str(a) for a in range(k+1)]
+    fusion = {}
+    rows = []
+    for a in range(k+1):
+        for b in range(k+1):
+            outputs = list(range(abs(a-b), min(a+b, 2*k-a-b)+1, 2))
+            if (a & 1) and (b & 1):
+                outputs = sorted(k-c for c in outputs)
+            fusion[a,b] = tuple(outputs)
+            rows.extend([labels[a], labels[b], labels[c], 1] for c in outputs)
+    fusion_sets = {ab: frozenset(cs) for ab, cs in fusion.items()}
+    F, R = {}, {}
+    for a in range(1, k+1):
+        for b in range(1, k+1):
+            u = (a & 1)*(b & 1)
+            for c in range(1, k+1):
+                w = (b & 1)*(c & 1)
+                t = ((a & 1)+(b & 1)+(c & 1))//2
+                for e in fusion[a,b]:
+                    E = k-e if u else e
+                    for d in fusion[e,c]:
+                        D = k-d if t else d
+                        lt = left_transport(e,c,d) if u else one
+                        for f in fusion[b,c]:
+                            if d not in fusion_sets[a,f]:
+                                continue
+                            H = k-f if w else f
+                            v = Q.mul(lt, baseF(a,b,c,D,E,H))
+                            if w:
+                                v = Q.mul(v, right_inverse_transport(a,f,d))
+                            F[fkey(labels[a],labels[b],labels[c],labels[d],labels[e],labels[f])] = Q.literal(v)
+    order = 4*L
+    @lru_cache(maxsize=None)
+    def phase(exponent):
+        return root_of_unity(order, exponent % order)
+    for a in range(1, k+1):
+        for b in range(1, k+1):
+            u = (a & 1)*(b & 1)
+            for c in fusion[a,b]:
+                C = k-c if u else c
+                exponent = (C*(C+2)-a*(a+2)-b*(b+2))//2
+                exponent += 2*L*((a+b-C)//2)
+                exponent += (L//2)*s*u
+                R[rkey(labels[a],labels[b],labels[c])] = phase(exponent)
+    return presentation(labels, '0', rows, F, R,
+                        ring='diagonal-fermion-zested-A1-level-%d' % k,
+                        cat='derived-local-modules-A1-%d-Z4-phase-%d' % (k,s))

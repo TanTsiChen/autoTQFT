@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 3,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "intrinsic-based-ring-sieve",
+ "path": "method-experiments/intrinsic-based-ring-sieve/v0001",
+ "predecessor": null,
+ "program_sha256": "ecd12c5bb3322325a05a831e07a4371675d74d0e6f241018e3c888427882229f",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "e897c3558148acddb292a13f6978d7c44372868c86389c7ec71ee28739c85cd5",
+ "statement_sha256": "59d22002db52e6945513f9cd513663f40e0969390e62bdfa19f08d688534a276",
+ "version": 1,
+ "version_id": "method-version-sha256-f713996be8b00a5db4dc1b8e76388a9ddd8599c290dd954629328b2eac17499c"
+}

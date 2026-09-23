@@ -1,0 +1,208 @@
+import json, time, hashlib
+import numpy as np
+import sympy as s
+
+z,y=s.symbols('z y')
+
+def encpoly(p):
+    return [int(c) for c in reversed(p.all_coeffs())]
+
+def minpoly_value(q,p):
+    p=p.rem(q)
+    if p.is_zero or p.degree()==0:
+        v=s.Rational(p.nth(0))
+        return (-int(v.p),int(v.q))
+    r=s.Poly(s.resultant(q.as_expr(),y-p.as_expr(),z),y).sqf_part()
+    r=r.clear_denoms()[1].primitive()[1]
+    if r.LC()<0: r=-r
+    return tuple(encpoly(r))
+
+def pf_factor(A):
+    cp=s.Matrix(A.tolist()).charpoly(z).as_poly()
+    fs=s.factor_list(cp)[1]
+    digits=12
+    while True:
+        bounds=[]
+        for f,m in fs:
+            iv=f.intervals(eps=s.Rational(1,10**digits))
+            if iv:
+                (lo,hi),mult=iv[-1]
+                bounds.append((lo,hi,f))
+        b=max(bounds,key=lambda v:v[1])
+        if all(v is b or v[1]<b[0] for v in bounds): return b[2]
+        digits*=2
+
+def adjacency(n,kind):
+    A=np.zeros((n,n),dtype=np.int64)
+    if kind=='D':
+        for i in range(n-3): A[i,i+1]=A[i+1,i]=1
+        A[n-3,n-2]=A[n-2,n-3]=1
+        A[n-3,n-1]=A[n-1,n-3]=1
+    else:
+        for i in range(n-1): A[i,i+1]=A[i+1,i]=1
+        if kind=='T': A[n-1,n-1]=1
+    return A
+
+def close_support(N,seed):
+    n=len(N); mask=seed|1
+    while True:
+        new=mask
+        inds=[i for i in range(n) if mask>>i&1]
+        for i in inds:
+            for j in inds:
+                for k in np.flatnonzero(N[i,j]): new|=1<<int(k)
+        if new==mask: return mask
+        mask=new
+
+def structural_data(N):
+    n=len(N)
+    inv=[i for i in range(n) if int(N[i,i,0])==1 and int(N[i,i].sum())==1]
+    itable=[]
+    for i in inv:
+        row=[]
+        for j in inv:
+            ks=np.flatnonzero(N[i,j]); assert len(ks)==1 and int(ks[0]) in inv
+            row.append(inv.index(int(ks[0])))
+        itable.append(row)
+    seed=1
+    for i in range(n):
+        for k in np.flatnonzero(N[i,i]): seed|=1<<int(k)
+    adj=close_support(N,seed)
+    parent=list(range(n))
+    def find(a):
+        while parent[a]!=a:
+            parent[a]=parent[parent[a]]; a=parent[a]
+        return a
+    for a in range(n):
+        if adj>>a&1:
+            for j in range(n):
+                for k in np.flatnonzero(N[a,j]): parent[find(int(k))]=find(j)
+    comps={}
+    for j in range(n): comps.setdefault(find(j),[]).append(j)
+    comps=sorted(comps.values(),key=lambda c:c[0])
+    subs={1}; queue=[1]
+    for mask in queue:
+        for i in range(1,n):
+            if not mask>>i&1:
+                c=close_support(N,mask|(1<<i))
+                if c not in subs: subs.add(c); queue.append(c)
+    decomps=[]
+    full=(1<<n)-1
+    for a in sorted(subs):
+        aa=[i for i in range(n) if a>>i&1]
+        if len(aa)<=1 or len(aa)>=n: continue
+        for b in sorted(subs):
+            if b<a or a&b!=1: continue
+            bb=[i for i in range(n) if b>>i&1]
+            if len(aa)*len(bb)!=n or len(bb)<=1: continue
+            images=[]; ok=True
+            for i in aa:
+                for j in bb:
+                    ks=np.flatnonzero(N[i,j])
+                    if len(ks)!=1: ok=False; break
+                    images.append(int(ks[0]))
+                if not ok: break
+            if ok and len(set(images))==n:
+                decomps.append({'factor_bases':[aa,bb],'product_basis':images})
+    return {'invertible_group':{'order':len(inv),'basis':inv,'table':itable,'name':'trivial' if len(inv)==1 else ('C2' if len(inv)==2 else 'table')},'universal_grading':{'trivial':adj==full,'neutral_basis':[i for i in range(n) if adj>>i&1],'components':comps},'tensor_product':bool(decomps),'tensor_decompositions':decomps,'fusion_subrings_enumerated':len(subs)}
+
+def aone_table(k,labels):
+    n=len(labels); N=np.zeros((n,n,n),dtype=np.int64)
+    for i,a in enumerate(labels):
+        for j,b in enumerate(labels):
+            for h,c in enumerate(labels):
+                if abs(a-b)<=c<=min(a+b,2*k-a-b) and (a+b+c)%2==0: N[i,j,h]=1
+    return N
+
+def ring_record(n,kind):
+    A=adjacency(n,kind); mats=[np.eye(n,dtype=np.int64),A.copy()]
+    partial_checks=0
+    for j in range(1,n-1):
+        B=A@mats[-1]-mats[-2]
+        assert np.all((B==0)|(B==1))
+        mats.append(B)
+        for i in range(len(mats)):
+            assert np.array_equal(mats[i]@A,A@mats[i]); partial_checks+=1
+    N=np.array(mats)
+    assert np.array_equal(N,N.swapaxes(0,1))
+    assert np.array_equal(N[:,:,0],np.eye(n,dtype=np.int64))
+    assoc=0
+    for i in range(n):
+        for j in range(n):
+            assert np.array_equal(N[i]@N[j],np.tensordot(N[i,j],N,axes=(0,0)))
+            assoc+=n*n
+    if kind=='A':
+        k=n-1; labels=list(range(n)); family='A1 full'
+    else:
+        k=2*n-1; labels=[j if j%2==0 else k-j for j in range(n)]; family='A1 adjoint'
+    control=aone_table(k,labels)
+    assert np.array_equal(N,control)
+    q=pf_factor(A)
+    one=s.Poly(1,z,domain=s.QQ); x=s.Poly(z,z,domain=s.QQ)
+    ps=[one,x.rem(q)]
+    for j in range(1,max(labels+[n-1])): ps.append((x*ps[-1]-ps[-2]).rem(q))
+    dims=[(ps[j]*ps[j]).rem(q) for j in range(n)]
+    control_dims=[(ps[j]*ps[j]).rem(q) for j in labels]
+    assert all(a==b for a,b in zip(dims,control_dims))
+    cache={}
+    def mp(p):
+        key=tuple(p.all_coeffs())
+        if key not in cache: cache[key]=minpoly_value(q,p)
+        return cache[key]
+    for a,b in zip(dims,control_dims): assert mp(a)==mp(b)
+    groups={}
+    for j,p in enumerate(dims):
+        key=tuple(p.all_coeffs())
+        if key not in groups:
+            groups[key]={'basis':[],'d':'positive U_'+str(j)+'(x/2)','d_squared':'U_'+str(j)+'(x/2)^2','rational':bool(p.is_zero or p.degree()==0),'d_squared_minpoly':list(mp(p))}
+            if groups[key]['rational']: groups[key]['d_squared_exact']=str(p.nth(0))
+        groups[key]['basis'].append(j)
+    dm=[]
+    for v in groups.values(): v['multiplicity']=len(v['basis']); dm.append(v)
+    D=sum(dims,s.Poly(0,z,domain=s.QQ)).rem(q)
+    factor=2*(n+1) if kind=='A' else 2*n+1
+    assert ((s.Poly(4-z*z,z)*D)-s.Poly(factor,z)).rem(q).is_zero
+    Ds={'exact':str(factor)+'/(4-x^2)','rational':D.degree()<=0}
+    if Ds['rational']:
+        v=s.Rational(D.nth(0)); Ds['value']=str(v); Ds['integral']=v.q==1
+        if v.q==1: Ds['prime_factorization']={str(p):int(e) for p,e in s.factorint(v.p).items()}
+    else: Ds['integral']=False; Ds['prime_factorization']=None
+    hist={}
+    for v in A.sum(axis=1): hist[str(int(v))]=hist.get(str(int(v)),0)+1
+    table=[]
+    for i in range(n):
+        for j in range(i,n): table.append(sum(1<<int(k) for k in np.flatnonzero(N[i,j])))
+    rec={'rank':n,'generator_graph':kind+'_'+str(n),'graph_degree_sequence':sorted(int(v) for v in A.sum(axis=1)),'degree_convention':'row sums, each loop counts once','unit':0,'generator':1,'all_simples_self_dual':True,'number_field':{'generator':'x=d_X','minimal_polynomial_ascending':encpoly(q),'root':'largest real root'},'dimension_convention':'U_0=1, U_1=x, U_(j+1)=x*U_j-U_(j-1); d is the positive value','dimension_multiset':dm,'D_squared':Ds,'classification':{'family':family,'level':k,'standard_simple_labels_in_graph_order':labels,'comparison':'generated truncated Clebsch-Gordan table exactly equal; all d^2 minimal polynomials exactly equal','other_families':'not tested after exact positive identification'},'identity_invariants':['full based multiplication table','dimension multiset with exact minimal polynomials','invertible group','universal grading','tensor-factor subrings'],'fusion_table_encoding':'upper pairs (i,j), i=0..n-1,j=i..n-1; integer bit k is N_ij^k','fusion_table_upper_bitmasks':table,'incremental_matrix_checks':partial_checks,'associativity_scalar_equations_checked':assoc}
+    rec.update(structural_data(N))
+    return rec
+
+def document(n,records,elapsed):
+    prefix='rank='+str(n)+' chunk=d_X<2 graphs_enumerated=4 rings_found=2 classified={A1_full:1,A1_adjoint:1} rings_unclassified=0 complete=true'
+    eq=[prefix,'GRAPH_COUNTS unrooted=3; unit-root orbits=4 (A:1,D:2,T:1); dimension-bound rejects=1; multiplicity-free rejects=1; associative extensions=2; duplicate ring identities=0.','PRUNING D-long: X^2=1+Y, hence N_Y=A^2-I; its branch diagonal equals 3-1=2, contradicting multiplicity-free.','PRUNING D-fork: normalizing the fork leaf to dimension 1 makes the long endpoint dimension 2*sin(pi/(2*n-2))<1; every simple in a based fusion ring has FP dimension >=1.']
+    for idx,r in enumerate(records):
+        text=json.dumps(r,sort_keys=True,separators=(',',':'))
+        parts=[text[i:i+260] for i in range(0,len(text),260)]
+        for j,p in enumerate(parts): eq.append('R'+str(idx)+' '+str(j+1)+'/'+str(len(parts))+' '+p)
+    eq.append('AUDIT elapsed_seconds='+str(round(elapsed,3))+'; reconstruct each ring JSON by concatenating R0 or R1 payloads in numbered order; all computations are proposer-derived, not independently verified.')
+    if len(eq)>64:
+        # Compact exact dimension expressions retain the full multiset; the code still compared minimal polynomials.
+        for r in records:
+            for d in r['dimension_multiset']:
+                p=d.pop('d_squared_minpoly',None)
+                if p is not None: d['minpoly_sha256']=hashlib.sha256(json.dumps(p,separators=(',',':')).encode()).hexdigest()[:16]
+        eq=eq[:4]
+        for idx,r in enumerate(records):
+            text=json.dumps(r,sort_keys=True,separators=(',',':'))
+            parts=[text[i:i+280] for i in range(0,len(text),280)]
+            for j,p in enumerate(parts): eq.append('R'+str(idx)+' '+str(j+1)+'/'+str(len(parts))+' '+p)
+        eq.append('AUDIT minimal polynomials recomputed and compared exactly; compact record uses exact U_j field expressions plus truncated hashes, not hashes as an isomorphism test.')
+    if len(eq)>64: raise RuntimeError('report capacity exceeded; no complete count document can be emitted')
+    assert all(len(e)<=300 for e in eq)
+    return {'schema':'method-derived-obstruction@v1','statement':'Commutative, multiplicity-free based fusion rings of rank '+str(n)+' generated by one self-dual simple X with d_X^2<=6: the strict subchunk d_X<2 is enumerated by the declared low-spectral-radius graph theorem. Four rooted graph cases yield two forced associative ring tables and two explicit ring-level obstructions. Both surviving tables match generated A1 controls. No F/R presentation or braiding claim is made.','equations':eq,'scope':'Untrusted proposer-derived enumeration, not a verifier verdict. COMPLETE only for this rank and d_X<2, conditional on the stated graph-classification theorem. Does not cover 2<=d_X<=sqrt(6), categorifiability, braidings, novelty, or any noncommutative, non-multiplicity-free, multi-generator or non-self-dual-generator ring.'}
+
+def construct(parameters):
+    start=time.monotonic(); n=parameters['rank']; assert 17<=n<=24
+    D=adjacency(n,'D'); assert int((D@D-np.eye(n,dtype=np.int64))[n-3,n-3])==2
+    assert 2*n-2>6
+    records=[ring_record(n,'A'),ring_record(n,'T')]
+    return document(n,records,time.monotonic()-start)

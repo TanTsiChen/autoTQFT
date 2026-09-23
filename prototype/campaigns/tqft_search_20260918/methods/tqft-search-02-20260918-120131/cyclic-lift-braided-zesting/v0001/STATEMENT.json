@@ -1,0 +1,47 @@
+{
+ "assumptions": [
+  "Begin with the S3 Yetter-Drinfeld representations derived inside this code, not an external presentation.",
+  "A simple is a pair (X,a) with a in {0,1,2,3} and a mod 2 equal to the flux parity of X.",
+  "Let B be the electric sign representation, and epsilon(a,b)=floor((a+b)/4). Define (X,a) tensor (Y,b)=(B^epsilon(a,b) tensor X tensor Y,(a+b) mod 4). On underlying representation spaces this multiplies the diagonal group action by sign(g)^epsilon(a,b).",
+  "The associator on underlying vector spaces is alpha(a,b,c)=(-i)^(a*epsilon(b,c)); the braiding is the ordinary Yetter-Drinfeld braiding multiplied by beta(a,b)=zeta_16^(a*b).",
+  "B has trivial flux, c_(B,X)=1, and c_(X,B)=(-1)^degree(X). These asymmetric braiding factors are essential to the zesting coherence identities.",
+  "The carry identity gives associative tensor actions, and alpha is a normalized cyclic Z4 3-cocycle. The braided compatibility equations use beta(c,a)beta(c,b)/beta(c,a+b mod 4)=i^(c*epsilon(a,b)) and (-i)^(c*epsilon(a,b))*(-1)^(c*epsilon(a,b))=i^(c*epsilon(a,b)); the inverse hexagon has the corresponding inverse factors.",
+  "The expected non-degeneracy follows from the local-module interpretation: condense the boson (B,4) in D(S3) Deligne C(Z8,q), q(a)=zeta_16^(a*a), and take the local modules. The displayed zesting gauge is a proposed explicit realization of that construction.",
+  "The code independently computes the channelwise transparency test from its emitted R values, as a proposer diagnostic only.",
+  "All fusion spaces must be zero- or one-dimensional; the implementation rejects larger Hom spaces and failed dimension decompositions.",
+  "Exact arithmetic is Q(zeta_3) in integer coefficient vectors. F phases add at most i; R is a root of unity of order dividing 48. No coordinate has degree exceeding 16."
+ ],
+ "input_domain": {
+  "description": "One explicitly specified Z4-lift zesting at rank 16. Its underlying S3 intertwiner recipe was tested in symmetric-group-parity-cocycle v1. The nontrivial carry inserts B and changes the fusion rules.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "braiding_exponent": {
+     "const": 1,
+     "type": "integer"
+    },
+    "lift_order": {
+     "const": 4,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "lift_order",
+    "braiding_exponent"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "A non-pointed rank-16 target obtained by a genuinely fusion-changing zesting/condensation, rather than a plain product or a Galois change of a standard family.",
+ "max_rank": 16,
+ "output_profile": "scalar-N/F/R",
+ "subject": "A fusion-changing rank-16 braided zesting of the S3 double: lift flux parity to Z4 and insert the electric sign object on degree carries.",
+ "theorem_dependencies": [
+  "Classification and Yetter-Drinfeld realization of finite-group Drinfeld-double representations.",
+  "Maschke semisimplicity and Schur orthogonality for deriving recoupling coefficients from exact homogeneous equivariant embeddings.",
+  "Braided zesting of a graded braided category by an invertible-object-valued 2-cocycle and compatible associative and braided scalar data; the full data and the carry coherence identities are specified in the assumptions.",
+  "Condensation theorem: local modules over a connected commutative separable algebra in a non-degenerate braided fusion category form a non-degenerate braided category.",
+  "For a free order-two boson action, simple local modules are centralizing simple objects modulo the boson action; here the pointed Z8 coordinate makes that action free.",
+  "Non-degeneracy of finite-group Drinfeld centers and of the pointed metric group (Z8,q(a)=zeta_16^(a*a))."
+ ]
+}

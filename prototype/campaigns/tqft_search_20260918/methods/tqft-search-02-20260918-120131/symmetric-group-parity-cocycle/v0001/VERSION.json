@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "symmetric-group-parity-cocycle",
+ "path": "method-experiments/symmetric-group-parity-cocycle/v0001",
+ "predecessor": null,
+ "program_sha256": "1b819a9eaf8f3c4d4fb8531d71a6a15258ba31e1455d51464126dc756521fc62",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "053dd94bccb3778b993b952e059a2f69457c35bcf20bf6f73e73398b3527d54b",
+ "statement_sha256": "60bb0c5c7a5f2d214c7835a22c9b146d4c0e60b1ca3b6fa1c5f19b76354316a3",
+ "version": 1,
+ "version_id": "method-version-sha256-46521e491d21ef93ddea6862a1b6a50825c1d657a04e01233483a1fcf6c4032e"
+}

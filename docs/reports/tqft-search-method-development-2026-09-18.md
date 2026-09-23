@@ -9,8 +9,11 @@ configuration), 16 proposal slots, a 3600 s identity budget and eight method
 versions. Sessions 01 and 02 ran on the frozen main commit `ea5ced44`; sessions
 03 and 04 ran on the frozen local commit `844b78e7`, which adds the bounded
 `AUTOTQFT_METHOD_MAX_OUTPUT_BYTES` ceiling (16 MiB declared for those runs).
-Briefs, launch records, run roots and post-hoc analysis files stay under the
-machine-local work root; nothing here is a release, a novelty claim or product
+Briefs, launch and verification drivers, the post-hoc analysis tools and the
+proposer-generated method sources are copied under
+`prototype/campaigns/tqft_search_20260918/` as inert campaign records; run
+roots, retained evidence and experiment outputs stay under the machine-local
+work root. Nothing here is a release, a novelty claim or product
 state. Firewall class `source_blind`: no external record was supplied to any
 session; the catalogue comparison below is a separate post-hoc reading.
 
@@ -37,7 +40,8 @@ peak sampled RSS under 140 MB), which motivated the bounded ceiling override.
 
 ## Post-hoc reading (machine-local diagnostics, no authority)
 
-Two floating-point tools under the work root read the retained `SPEC.json`
+Two floating-point tools (`analyze_retained.py` and `match_anyonwiki.py` in
+the campaign directory's `tools/`) read the retained `SPEC.json`
 files: transparency of every object from the gauge-invariant monodromy
 R(a,b,c)R(b,a,c) and invertibility of the monodromy-weighted S-matrix, and
 fusion-ring isomorphism against the cached AnyonWiki list of multiplicity-free

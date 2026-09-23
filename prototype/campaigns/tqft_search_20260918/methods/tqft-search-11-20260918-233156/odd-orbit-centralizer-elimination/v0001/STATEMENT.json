@@ -1,0 +1,60 @@
+{
+ "assumptions": [
+  "The searched intrinsic input is an odd cyclic group of order n in {13,15,17}, a primitive symmetric character seed k, and a Fourier normalization sign tau_sign. No external records or F/R coordinate tables are inputs.",
+  "An auxiliary fixed-simple ring has group simples a in Z/n and m*m=sum(a). A transport gauge sets the unmarked one-dimensional associators to 1. The remaining character arrays and Fourier block are unknowns constrained by the character recurrences, the mixed pentagon, Fourier orthogonality and n*tau^2=1. This is a specific normalized TY chart, not a gauge census. Code solves those reduced equations from the primitive seed; it does not eliminate an unrestricted associator ideal.",
+  "Half-braidings are solved in a particular support chart: the two one-dimensional lifts of 0, paired lifts of a and -a, and two lifts of m. Character and quadratic recurrences determine the group-leg coefficients; the remaining m-leg coefficient is solved by an exact root search satisfying delta^2=tau*sum(r_a). These are structural ansatzes, not a census of the centre.",
+  "All target fusion multiplicities and trivalent embeddings are solved as kernels of the centrality equations against the group generator and m. Target F values are obtained by exact linear recoupling, target R values by intertwining the solved half-braiding. No target F or R coordinate is hardcoded.",
+  "The field is Q(zeta_(8n)), of degrees 48,32,64 respectively. It contains the character seeds, the positive sqrt(n) through a quadratic Gauss sum, and the selected delta root. Hence it contains the dimension multiset {1,1,2 repeated (n-1)/2 times,sqrt(n),sqrt(n)} and all solved coordinates in this chart.",
+  "Before emission, all transparent objects and the monodromy-weighted S rank are computed exactly. Nontrivial transparency or deficient S rank returns a branch-scoped proposer obstruction. Complete independent pentagon and hexagon verification remains the owner's task.",
+  "Minimal-polynomial candidates are formed from numerical conjugates only after exact Galois-orbit enumeration; the polynomial is checked by exact field substitution and exact orbit degree. Root order uses exact grouping of equal real parts and outward interval separation. Literal degree and coefficient-width bounds are enforced.",
+  "This is a search over the three rings enumerated before equations. Each ring is allowed at most three solver executions in this run in addition to the shared enumeration. Parameter variation is a character/Fourier branch, not a relabelling."
+ ],
+ "input_domain": {
+  "description": "Three enumerated odd-orbit rings; primitive k selects a character branch, tau_sign selects a Fourier normalization. These inputs do not assert distinct identities.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "k": {
+     "maximum": 16,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "n": {
+     "enum": [
+      13,
+      15,
+      17
+     ],
+     "type": "integer"
+    },
+    "tau_sign": {
+     "enum": [
+      1,
+      -1
+     ],
+     "type": "integer"
+    }
+   },
+   "required": [
+    "n",
+    "k",
+    "tau_sign"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Attempt complete exact presentations on branching, ring-indecomposable dimension profiles different from the previous path-recursion searches, solving the cheapest enumerated candidate first.",
+ "max_rank": 12,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Exact character, Fourier, half-braiding and intertwiner elimination for a branching odd-orbit subring inside an auxiliary centre; rank 10, 11 or 12 only.",
+ "theorem_dependencies": [
+  "The attached methods' intrinsic-ring, explicitly bounded chart, exact elimination, full-coordinate and pre-emission diagnostic strategy; their hidden implementation bytes are not reused.",
+  "The normalized Tambara-Yamagami pentagon reduction: a nondegenerate symmetric bicharacter and a Fourier normalization tau with n*tau^2=1 describe the stated transport chart. The character recurrences, mixed-block equality and Fourier equations are the reduced equations actually solved.",
+  "The Drinfeld-centre half-braiding equation and its tensor-product half-braiding obtained by associator transport. Central morphisms are kernels of naturality equations, and trivalent recoupling yields scalar associators in a multiplicity-free subcategory.",
+  "An odd cyclic group has a quadratic refinement r(a+b)=r(a)r(b)chi(a,b). Fourier orthogonality reduces the remaining m-leg half-braiding equation to delta^2=tau*sum(r). This is a declared elimination theorem, not a pasted coordinate table.",
+  "Quadratic Gauss sums for odd squarefree n, giving sqrt(n) in Q(zeta_(4n)); the exact identity sqrt(n)^2=n is checked in the implementation.",
+  "Strict-unit scalar conventions in describe, basis changes on multiplicity-one fusion spaces, exact nullspace and rank elimination over a cyclotomic field.",
+  "Channelwise identity monodromy defines transparency. The dimension-weighted monodromy matrix is ranked exactly. This diagnostic is not independent evidence of a pivotal or modular category.",
+  "Exact cyclotomic arithmetic, Galois-orbit degree of a minimal polynomial, and interval-certified ordering of its conjugates."
+ ]
+}

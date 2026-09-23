@@ -1,0 +1,43 @@
+{
+ "assumptions": [
+  "The minuscule alcove rule is used with D_l roots e_i +/- e_j and level two.",
+  "All mathematical assumptions of version 1 remain: the stronger literal ENO requirement is distinguished from the concrete irrational-dimension disjunction; output obstructions concern the target only.",
+  "The l=15 case is deliberately not in this screening domain because global dimension with three primes must not be treated as an obstruction.",
+  "The attached frozen sources are unavailable and are not imported."
+ ],
+ "input_domain": {
+  "description": "A search, not a census: the seven D_l level-two rings with l in {10,11,12,13,14,16,17}.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "lie_rank": {
+     "enum": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      16,
+      17
+     ],
+     "type": "integer"
+    }
+   },
+   "required": [
+    "lie_rank"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Complete low-cost ring screening without expression swell; keep the rank-22 three-prime case separate and unresolved pending coherence construction.",
+ "max_rank": 24,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Revised exact intrinsic D_l level-two ring screening, using number-field rather than expression-domain linear elimination.",
+ "theorem_dependencies": [
+  "Minuscule affine-alcove fusion rule and generation by vector and half-spin representations.",
+  "Perron-Frobenius theorem; exact cyclic matrix-algebra elimination.",
+  "Based-ring tensor factorization via fusion subrings and bijective singleton cross-products.",
+  "Etingof-Nikshych-Ostrik solvability theorem for FP dimension p^a q^b, without requiring integral simple dimensions.",
+  "A1 Chebyshev quantum-dimension formula and the user's explicitly specified two-invertible comparison family."
+ ]
+}

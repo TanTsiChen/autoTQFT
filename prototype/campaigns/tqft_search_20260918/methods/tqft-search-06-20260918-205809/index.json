@@ -1,0 +1,36 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "methods": [
+  {
+   "concluded": {
+    "at_version": 4,
+    "name": "parity-twisted-yetter-drinfeld",
+    "outcome": "unresolved",
+    "qualified_versions": [
+     1
+    ],
+    "revoked_versions": []
+   },
+   "latest_version": 4,
+   "name": "parity-twisted-yetter-drinfeld",
+   "qualified_versions": [
+    1
+   ],
+   "revoked_versions": []
+  },
+  {
+   "concluded": {
+    "at_version": 1,
+    "name": "recoupling-return-phase-lock",
+    "outcome": "withdrawn",
+    "qualified_versions": [],
+    "revoked_versions": []
+   },
+   "latest_version": 1,
+   "name": "recoupling-return-phase-lock",
+   "qualified_versions": [],
+   "revoked_versions": []
+  }
+ ],
+ "schema": "autotqft-method-experiments-index@v1"
+}

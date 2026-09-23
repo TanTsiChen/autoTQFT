@@ -1,0 +1,556 @@
+import math, itertools, collections, functools, json, sys, time
+from fractions import Fraction
+import sympy as sp
+import numpy as np
+from autotqft_method_kit import presentation
+
+START = time.monotonic()
+def log(x):
+    print('%.2f %s' % (time.monotonic()-START, x), file=sys.stderr, flush=True)
+
+class KField:
+    def __init__(self, order=240):
+        self.order=order
+        z=sp.Symbol('z'); p=sp.Poly(sp.cyclotomic_poly(order,z),z)
+        self.deg=p.degree(); self.mod=[int(p.nth(i)) for i in range(self.deg)]
+        self.zero=(1,()); self.one=(1,((0,1),))
+        self.powers=[]
+        for k in range(2*self.deg):
+            if k<self.deg: self.powers.append(((k,1),))
+            else:
+                v=collections.defaultdict(int)
+                for j,c in enumerate(self.mod):
+                    if c:
+                        for i,a in self.powers[k-self.deg+j]: v[i]-=c*a
+                self.powers.append(tuple(sorted((i,a) for i,a in v.items() if a)))
+        self.roots=[]
+        for k in range(order):
+            if k<len(self.powers): v=(1,self.powers[k])
+            else: v=self.mul(self.roots[-1],(1,((1,1),)))
+            self.roots.append(v)
+        self.units=[u for u in range(order) if math.gcd(u,order)==1]
+        self.literal_cache={}
+        self.intervals=None
+    def norm(self,v,d=1):
+        v={i:a for i,a in v.items() if a}
+        if not v: return self.zero
+        if d<0: v={i:-a for i,a in v.items()}; d=-d
+        g=math.gcd(d,math.gcd(*v.values()))
+        return (d//g,tuple(sorted((i,a//g) for i,a in v.items())))
+    def rat(self,p,q=1): return self.norm({0:p},q)
+    def add(self,a,b):
+        if not a[1]: return b
+        if not b[1]: return a
+        g=math.gcd(a[0],b[0]); x=b[0]//g; y=a[0]//g
+        v=collections.defaultdict(int)
+        for i,c in a[1]: v[i]+=c*x
+        for i,c in b[1]: v[i]+=c*y
+        return self.norm(v,a[0]*x)
+    def neg(self,a): return (a[0],tuple((i,-c) for i,c in a[1]))
+    def sub(self,a,b): return self.add(a,self.neg(b))
+    def scale(self,a,p,q=1): return self.norm({i:c*p for i,c in a[1]},a[0]*q)
+    @functools.lru_cache(maxsize=100000)
+    def mul(self,a,b):
+        if not a[1] or not b[1]: return self.zero
+        raw=collections.defaultdict(int)
+        for i,c in a[1]:
+            for j,d in b[1]: raw[i+j]+=c*d
+        out=collections.defaultdict(int)
+        for k,c in raw.items():
+            if c:
+                for i,d in self.powers[k]: out[i]+=c*d
+        return self.norm(out,a[0]*b[0])
+    def root(self,e): return self.roots[e%self.order]
+    def rootsum(self,terms,den=1):
+        v=collections.defaultdict(int)
+        for e,c in terms.items():
+            if c:
+                for i,d in self.root(e)[1]: v[i]+=c*d
+        return self.norm(v,den)
+    @functools.lru_cache(maxsize=20000)
+    def auto(self,a,u):
+        return self.rootsum({i*u:c for i,c in a[1]},a[0])
+    def conj(self,a): return self.auto(a,self.order-1)
+    def interval_init(self,bits=256):
+        Q=1<<bits
+        def atan_bounds(q,n):
+            s=sum((Fraction((-1)**k,(2*k+1)*q**(2*k+1)) for k in range(n)),Fraction(0))
+            t=Fraction((-1)**n,(2*n+1)*q**(2*n+1))
+            return (min(s,s+t),max(s,s+t))
+        a,b=atan_bounds(5,bits); c,d=atan_bounds(239,bits)
+        pi=(16*a-4*d,16*b-4*c)
+        def fl(x): return x.numerator//x.denominator
+        def ce(x): return -((-x.numerator)//x.denominator)
+        pi=(fl(pi[0]*Q),ce(pi[1]*Q))
+        def imul(x,y):
+            t=[a*b for a in x for b in y]
+            return (min(t)//Q,-((-max(t))//Q))
+        def idiv(x,n): return (x[0]//n,-((-x[1])//n))
+        N=bits+20
+        assert Fraction(7**(N+1),math.factorial(N+1))*Q<1
+        vals=[]
+        for j in range(self.deg):
+            x=(pi[0]*2*j//self.order,-((-pi[1]*2*j)//self.order))
+            term=(Q,Q); re=[0,0]; im=[0,0]
+            for k in range(N+1):
+                target=re if k%2==0 else im
+                if (k//2)%2==0: target[0]+=term[0]; target[1]+=term[1]
+                else: target[0]-=term[1]; target[1]-=term[0]
+                term=idiv(imul(term,x),k+1)
+            vals.append(((re[0]-2,re[1]+2),(im[0]-2,im[1]+2)))
+        self.intervals=(bits,vals)
+    def real_sign(self,a):
+        if a==self.zero: return 0
+        if self.intervals is None: self.interval_init()
+        for rep in range(3):
+            lo=hi=0
+            for j,c in a[1]:
+                l,h=self.intervals[1][j][0]
+                if c>=0: lo+=c*l; hi+=c*h
+                else: lo+=c*h; hi+=c*l
+            if lo>0: return 1
+            if hi<0: return -1
+            self.interval_init(self.intervals[0]*2)
+        raise ArithmeticError('certified real sign unresolved')
+    def cmp_complex(self,a,b):
+        diff=self.sub(a,b)
+        if diff==self.zero: return 0
+        re=self.add(diff,self.conj(diff))
+        if re!=self.zero: return self.real_sign(re)
+        im=self.mul(self.sub(diff,self.conj(diff)),self.root(-self.order//4))
+        return self.real_sign(im)
+    def literal(self,a):
+        if a in self.literal_cache: return self.literal_cache[a]
+        if not a[1] or all(i==0 for i,c in a[1]):
+            r={'rat':[0 if not a[1] else a[1][0][1],a[0]]}
+            self.literal_cache[a]=r; return r
+        orbit=sorted({self.auto(a,u) for u in self.units},key=functools.cmp_to_key(self.cmp_complex))
+        poly=[self.one]
+        for v in orbit:
+            nxt=[self.zero]*(len(poly)+1)
+            for j,c in enumerate(poly):
+                nxt[j]=self.sub(nxt[j],self.mul(c,v))
+                nxt[j+1]=self.add(nxt[j+1],c)
+            poly=nxt
+        assert all(not c[1] or all(i==0 for i,v in c[1]) for c in poly)
+        den=math.lcm(*(c[0] for c in poly))
+        coeff=[(c[1][0][1] if c[1] else 0)*(den//c[0]) for c in poly]
+        g=math.gcd(*coeff); coeff=[c//g for c in coeff]
+        assert len(coeff)-1<=64 and max(abs(c).bit_length() for c in coeff)<=256
+        for j,v in enumerate(orbit):
+            self.literal_cache[v]={'coeffs':coeff,'root_order':'real_imag_lex_exact@v1','root_index':j+1}
+        return self.literal_cache[a]
+
+
+def fusion_base(a,b,n=15):
+    if a==n and b==n: return tuple(range(n))
+    if a==n or b==n: return (n,)
+    return ((a+b)%n,)
+
+
+def orbit_ring(n=15):
+    obs=[]; labels=[]; grades=[]
+    for j in range(4):
+        obs.append(((0,),(0,),(2*j,))); labels.append('I'+str(j)); grades.append(2*j%4)
+    for a in range(1,(n+1)//2):
+        for e in range(2):
+            obs.append(((a,n-a),(1,0),(0,4*e))); labels.append('Y'+str(a)+'_'+str(e)); grades.append(2*e)
+    spin=[]
+    for j in range(4):
+        spin.append(len(obs)); obs.append(((n,),(0,),((2*j+1)%8,))); labels.append('M'+str(j)); grades.append((2*j+1)%4)
+    r=len(obs); N=np.zeros((r,r,r),dtype=np.int64); embeddings={}
+    def addroot(arr,e,c=1):
+        e%=8; arr[e%4]+=c*(1 if e<4 else -1)
+    for a,A in enumerate(obs):
+        for b,B in enumerate(obs):
+            states=[(i,j,k) for i,x in enumerate(A[0]) for j,y in enumerate(B[0]) for k in fusion_base(x,y,n)]
+            lookup={z:i for i,z in enumerate(states)}; perm=[]; phase=[]
+            for i,j,k in states:
+                kk=n if k==n else (-k)%n
+                perm.append(lookup[(A[1][i],B[1][j],kk)]); phase.append((A[2][i]+B[2][j])%8)
+            def eigmult(channel,eigen):
+                coeff=[0]*4
+                for h,state in enumerate(states):
+                    if state[2]!=channel: continue
+                    z=h; ph=0
+                    for t in range(8):
+                        if z==h: addroot(coeff,ph-eigen*t)
+                        ph=(ph+phase[z])%8; z=perm[z]
+                    assert z==h and ph==0
+                assert coeff[1:]==[0,0,0] and coeff[0]%8==0
+                return coeff[0]//8
+            for j in range(4): N[a,b,j]=eigmult(0,2*j)
+            for j in range(4): N[a,b,spin[j]]=eigmult(n,2*j+1)
+            ix=4
+            for c in range(1,(n+1)//2):
+                for e in range(2):
+                    coeff=[0]*4
+                    for h,state in enumerate(states):
+                        if state[2]!=c: continue
+                        coeff[0]+=1; z=perm[h]; zz=perm[z]
+                        if zz==h: addroot(coeff,phase[h]+phase[z],1 if e==0 else -1)
+                    assert coeff[1:]==[0,0,0] and coeff[0]%2==0
+                    N[a,b,ix]=coeff[0]//2; ix+=1
+            for c in np.flatnonzero(N[a,b]):
+                c=int(c); C=obs[c]
+                pairs=[(ci,h) for ci,k in enumerate(C[0]) for h,st in enumerate(states) if st[2]==k]
+                coeffs={}; ci,h=min(pairs); v=0; begin=(ci,h)
+                while (ci,h) not in coeffs:
+                    coeffs[ci,h]=v
+                    v=(v+phase[h]-C[2][ci])%8; ci,h=C[1][ci],perm[h]
+                assert (ci,h)==begin and v==0 and len(coeffs)==len(pairs)
+                embeddings[a,b,c]={(ci,states[h][0],states[h][1]):v for (ci,h),v in coeffs.items()}
+    assert np.array_equal(N,N.transpose(1,0,2)) and np.array_equal(N[0],np.eye(r,dtype=np.int64)) and int(N.max())==1
+    out={(a,b):tuple(int(c) for c in np.flatnonzero(N[a,b])) for a in range(r) for b in range(r)}
+    mats=[N[a].T for a in range(r)]
+    for a in range(r):
+        for b in range(r):
+            assert np.array_equal(mats[a]@mats[b],sum((mats[c] for c in out[a,b]),np.zeros((r,r),dtype=np.int64)))
+            for c in out[a,b]: assert (grades[a]+grades[b]-grades[c])%4==0
+    return labels,grades,obs,spin,N,out,embeddings
+
+
+def ring_report(labels,grades,obs,spin,N,out):
+    r=len(labels); dual=[next(b for b in range(r) if 0 in out[a,b]) for a in range(r)]
+    def closure(seed):
+        A=set(seed)|{0}
+        while True:
+            B=set(A); A.update(dual[a] for a in B)
+            for a in B:
+                for b in B: A.update(out[a,b])
+            if A==B: return frozenset(A)
+    subs={frozenset([0])}; queue=collections.deque(subs)
+    while queue:
+        A=queue.popleft()
+        for a in range(r):
+            if a not in A:
+                B=closure(set(A)|{a})
+                if B not in subs: subs.add(B); queue.append(B)
+    factors=[]
+    for A in subs:
+        if len(A) in (1,r): continue
+        for B in subs:
+            if len(A)*len(B)!=r or A&B!=frozenset([0]): continue
+            xs=[out[a,b] for a in A for b in B]
+            if all(len(x)==1 for x in xs) and len({x[0] for x in xs})==r: factors.append([sorted(A),sorted(B)])
+    orders=[]
+    for a in range(4):
+        b=0
+        for j in range(1,5):
+            b=out[a,b][0]
+            if b==0: orders.append(j); break
+    for a in range(r):
+        for b in range(r):
+            if a in spin and b in spin: target=(15,0)
+            elif a in spin or b in spin: target=(0,len(obs[b if a in spin else a][0]))
+            else: target=(len(obs[a][0])*len(obs[b][0]),0)
+            got=(sum(len(obs[c][0]) for c in out[a,b] if c not in spin),sum(1 for c in out[a,b] if c in spin))
+            assert got==target
+    cp=collections.Counter(out[a,b] for a in range(1,r) for b in range(1,r))
+    ca=collections.Counter(out[a,b] for a in range(r) for b in range(r))
+    F=0
+    for xs,freq in cp.items():
+        for c in range(1,r):
+            v=sum((N[x,c] for x in xs),np.zeros(r,dtype=np.int64)); F+=freq*int(v@v)
+    def pent(counter):
+        v=0
+        for xs,u in counter.items():
+            for ys,w in counter.items():
+                z=np.zeros(r,dtype=np.int64)
+                for x in xs:
+                    for y in ys: z+=N[x,y]
+                v+=u*w*int(z@z)
+        return v
+    gens=[labels.index('Y1_1'),spin[0],spin[3]]
+    assert len(closure(gens))==r and len(closure([1,spin[0]]))==r
+    graph=sum((N[a] for a in gens),np.zeros((r,r),dtype=np.int64))>0
+    report={'rank':r,'dimensions':{'1':4,'2':14,'sqrt(15)':4},'D_squared':120,'prime_factorization':{'2':3,'3':1,'5':1},'dimension_field':'Q(sqrt(15))','presentation_field':'Q(zeta_240), degree 64','invertible_orders':sorted(orders),'factor_witnesses':factors,'fusion_subrings':len(subs),'generator_degrees':sorted(int(x) for x in graph.sum(axis=1)),'cost':{'F':F,'R':sum(len(out[a,b]) for a in range(1,r) for b in range(1,r)),'pentagons_nonunit':pent(cp),'pentagons_with_units':pent(ca)},'search_not_census':True}
+    assert not factors and sorted(orders)==[1,2,4,4]
+    return report,dual
+
+
+def derive_parent(c,tau,K,n=15):
+    m=n; keys={}
+    for tag in ('B','E','H'):
+        for a in range(1,n):
+            for b in range(1,n): keys[tag,a,b]=len(keys)
+    @functools.lru_cache(None)
+    def code(a,b,c,d,e,f):
+        if e not in fusion_base(a,b,n) or d not in fusion_base(e,c,n) or f not in fusion_base(b,c,n) or d not in fusion_base(a,f,n): return None
+        if a==0 or b==0 or c==0: return (-1,0)
+        if a==m and b==m and c==m: return (keys.get(('H',e,f),-1),1)
+        if a!=m and b==m and c!=m: return (keys.get(('B',a,c),-1),0)
+        if a==m and b!=m and c==m: return (keys.get(('E',b,d),-1),0)
+        return (-1,0)
+    rows=set(); multis=[]; equations=0
+    for a,b,cc,d in itertools.product(range(n+1),repeat=4):
+        for f in fusion_base(a,b,n):
+            for g in fusion_base(f,cc,n):
+                for e in fusion_base(g,d,n):
+                    for l in fusion_base(cc,d,n):
+                        for k in fusion_base(b,l,n):
+                            if e not in fusion_base(a,k,n): continue
+                            equations+=1
+                            L=[code(f,cc,d,e,g,l),code(a,b,l,e,f,k)]
+                            rr=[]
+                            for h in fusion_base(b,cc,n):
+                                if g in fusion_base(a,h,n) and k in fusion_base(h,d,n):
+                                    R=[code(a,b,cc,g,f,h),code(a,h,d,e,g,k),code(b,cc,d,k,h,l)]
+                                    if all(x is not None for x in R): rr.append(R)
+                            live=all(x is not None for x in L)
+                            if len(rr)==1:
+                                assert live
+                                assert sum(x[1] for x in L)==sum(x[1] for x in rr[0])
+                                v=collections.Counter()
+                                for idx,sc in L:
+                                    if idx>=0: v[idx]+=1
+                                for idx,sc in rr[0]:
+                                    if idx>=0: v[idx]-=1
+                                row=tuple(sorted((i,x%15) for i,x in v.items() if x%15))
+                                if row: rows.add(row)
+                            elif len(rr)>1: multis.append((L if live else None,rr))
+                            else: assert not live
+    log('parent pentagons enumerated=%d distinct linear rows=%d multi-term=%d' % (equations,len(rows),len(multis)))
+    def solve(p):
+        piv={}
+        for tup,rhs in [(r,0) for r in sorted(rows)]+[(((keys['B',1,1],1),),c%p)]:
+            row={i:x%p for i,x in tup if x%p}; v=rhs
+            while row:
+                i=max(row); z=row[i]
+                if i not in piv:
+                    iv=pow(z,-1,p); row={j:x*iv%p for j,x in row.items()}; v=v*iv%p; piv[i]=(row,v); break
+                pr,pv=piv[i]; v=(v-z*pv)%p
+                for j,x in pr.items():
+                    q=(row.get(j,0)-z*x)%p
+                    if q: row[j]=q
+                    elif j in row: del row[j]
+            if not row: assert v%p==0
+        sol=[0]*len(keys)
+        for i,(row,v) in sorted(piv.items()): sol[i]=(v-sum(x*sol[j] for j,x in row.items() if j!=i))%p
+        return sol,len(piv)
+    a,r3=solve(3); b,r5=solve(5); sol=[(10*x+6*y)%15 for x,y in zip(a,b)]
+    assert all(sum(sol[i]*v for i,v in row)%15==0 for row in rows)
+    @functools.lru_cache(None)
+    def phase(a,b,c,d,e,f):
+        z=code(a,b,c,d,e,f)
+        if z is None: return None
+        return (0 if z[0]<0 else sol[z[0]],z[1])
+    def product(cs):
+        if cs is None: return K.zero
+        exponent=sum(0 if idx<0 else sol[idx] for idx,sc in cs)
+        power=sum(sc for idx,sc in cs); v=K.root(16*exponent)
+        for j in range(power): v=K.mul(v,tau)
+        return v
+    for L,Rs in multis:
+        left=product(L); right=K.zero
+        for R in Rs: right=K.add(right,product(R))
+        assert left==right
+    # Inversion invariance is checked on every allowed parent coordinate.
+    for a,b,c in itertools.product(range(n+1),repeat=3):
+        for e in fusion_base(a,b,n):
+            for d in fusion_base(e,c,n):
+                for f in fusion_base(b,c,n):
+                    if d not in fusion_base(a,f,n): continue
+                    ids=(a,b,c,d,e,f); inv=tuple(m if x==m else (-x)%n for x in ids)
+                    assert phase(*ids)==phase(*inv)
+    log('parent derived; ranks mod3/mod5=%d/%d variables=%d' % (r3,r5,len(keys)))
+    return phase,{'parent_pentagons':equations,'linear_ranks':[r3,r5],'unknown_phases':len(keys)}
+
+
+def grade_solution(t,k):
+    solutions=[]
+    for b1,b2,b3 in itertools.product(range(16),repeat=3):
+        b=[0,b1,b2,b3]
+        if any((b[r]-t*r)%4 for r in range(4)): continue
+        good=True
+        for p,q,r in itertools.product(range(4),repeat=3):
+            carry=(p+q)//4; pq=(p+q)%4
+            if (b[r]*p+b[r]*q-b[r]*pq-4*t*r*carry)%16: good=False; break
+            if ((b[p]+b[q]-b[pq])*r+4*t*r*carry+4*r*(p%2)*(q%2))%16: good=False; break
+        if good: solutions.append(b)
+    assert len(solutions)==4
+    return sorted(solutions)[k],solutions
+
+
+def descend_F(labels,grades,obs,N,out,V,parent,t,tau,K):
+    r=len(labels); F={}
+    def tree(a,b,c,d,e,left):
+        terms=[]
+        if left:
+            for (di,ei,ci),p in V[e,c,d].items():
+                for (ee,ai,bi),q in V[a,b,e].items():
+                    if ee==ei: terms.append(((di,ai,bi,ci),obs[e][0][ei],(p+q)%8))
+        else:
+            for (di,ai,fi),p in V[a,e,d].items():
+                for (ff,bi,ci),q in V[b,c,e].items():
+                    if ff==fi: terms.append(((di,ai,bi,ci),obs[e][0][fi],(p+q)%8))
+        return terms
+    for a,b,c in itertools.product(range(1,r),repeat=3):
+        ds=sorted({d for e in out[a,b] for d in out[e,c]})
+        twist=(60*t*grades[a]*((grades[b]+grades[c])//4))%240
+        for d in ds:
+            left={e:tree(a,b,c,d,e,True) for e in out[a,b] if d in out[e,c]}
+            right={f:tree(a,b,c,d,f,False) for f in out[b,c] if d in out[a,f]}
+            for e,L in left.items():
+                for f,R in right.items():
+                    terms=collections.Counter(); scale=None
+                    for ix,ee,p in L:
+                        for iy,ff,q in R:
+                            if ix!=iy: continue
+                            di,ai,bi,ci=ix
+                            v=parent(obs[a][0][ai],obs[b][0][bi],obs[c][0][ci],obs[d][0][di],ee,ff)
+                            if v is None: continue
+                            phase,sc=v
+                            if scale is None: scale=sc
+                            assert scale==sc
+                            terms[(30*(p-q)+16*phase+twist)%240]+=1
+                    z=K.rootsum(terms,len(R))
+                    if scale: z=K.mul(z,tau)
+                    F[a,b,c,d,e,f]=z
+    log('descended F coordinates=%d unique=%d' % (len(F),len(set(F.values()))))
+    return F
+
+
+def descend_R(labels,grades,obs,spin,out,V,c,beta,tau,K,alpha_sign):
+    n=15; r=len(labels)
+    # Derive q by q(0)=1, q(a)^2=chi(a,a)^(-1) and the odd-order quadratic law.
+    q=[(-pow(2,-1,n)*c*a*a)%n for a in range(n)]
+    for a,b in itertools.product(range(n),repeat=2):
+        assert (q[(a+b)%n]-q[a]-q[b]+c*a*b)%n==0
+    gauss=K.rootsum(collections.Counter(16*x for x in q))
+    square=K.mul(tau,gauss)
+    roots=[e for e in range(240) if K.root(2*e)==square]
+    assert len(roots)==2
+    alpha=roots[0]+(120 if alpha_sign<0 else 0)
+    R={}
+    for a in range(1,r):
+        A=obs[a]
+        for b in range(1,r):
+            B=obs[b]; correction=15*beta[grades[a]]*grades[b]
+            for d in out[a,b]:
+                source=V[a,b,d]; target=V[b,a,d]; terms=collections.Counter(); transported={}
+                for (di,ai,bi),v in source.items():
+                    x=A[0][ai]; y=B[0][bi]; k=obs[d][0][di]
+                    if x!=n:
+                        exponent=16*(c*x*y%n if y!=n else q[x]); bb=bi
+                    else:
+                        exponent=16*q[y] if y!=n else alpha-16*q[k]
+                        exponent+=30*B[2][bi]; bb=B[1][bi]
+                    key=(di,bb,ai); power=(30*v+exponent+correction)%240
+                    transported[key]=K.root(power)
+                    assert key in target
+                    terms[(power-30*target[key])%240]+=1
+                z=K.rootsum(terms,len(target))
+                assert z!=K.zero
+                for key,v in target.items(): assert transported[key]==K.mul(z,K.root(30*v))
+                R[a,b,d]=z
+    log('descended R coordinates=%d alpha exponent=%d' % (len(R),alpha%240))
+    return R,alpha%240
+
+
+def getF(F,out,a,b,c,d,e,f,K):
+    if e not in out[a,b] or d not in out[e,c] or f not in out[b,c] or d not in out[a,f]: return K.zero
+    if a==0 or b==0 or c==0: return K.one
+    return F[a,b,c,d,e,f]
+
+
+def diagnostic_hexagons(labels,grades,spin,out,F,R,K):
+    r=len(labels); count=0
+    def ff(a,b,c,d,e,f): return getF(F,out,a,b,c,d,e,f,K)
+    def rr(a,b,c,inverse):
+        if a==0 or b==0: return K.one
+        v=R[b,a,c] if inverse else R[a,b,c]
+        # Proposed R values are phases; enforce the inverse before using conjugation.
+        assert K.mul(v,K.conj(v))==K.one
+        return K.conj(v) if inverse else v
+    triples=sorted(itertools.product(range(1,r),repeat=3),key=lambda z:(sum(x>=4 for x in z),sum(x in spin for x in z),z))
+    for c,a,b in triples:
+        for e in out[c,a]:
+            for d in out[e,b]:
+                for g in out[c,b]:
+                    if d not in out[a,g]: continue
+                    for inverse in (False,True):
+                        count+=1
+                        L=K.mul(K.mul(rr(c,a,e,inverse),ff(a,c,b,d,e,g)),rr(c,b,g,inverse))
+                        Z=K.zero
+                        for f in out[a,b]:
+                            if d not in out[c,f]: continue
+                            term=K.mul(K.mul(ff(c,a,b,d,e,f),ff(a,b,c,d,f,g)),rr(c,f,d,inverse))
+                            Z=K.add(Z,term)
+                        if L!=Z:
+                            return {'checked':count,'inverse':inverse,'objects':[labels[x] for x in (c,a,b,d,e,g)],'lhs':K.literal(L),'rhs':K.literal(Z),'residue':K.literal(K.sub(L,Z))}
+        if count and count%10000<5: log('hexagons checked=%d' % count)
+    return {'checked':count,'all_passed':True}
+
+
+def S_test(labels,obs,spin,out,R,sqrt15,K):
+    r=len(labels); dims=[sqrt15 if a in spin else K.rat(len(obs[a][0])) for a in range(r)]
+    S=[]; transparent=[]
+    def rr(a,b,c): return K.one if a==0 or b==0 else R[a,b,c]
+    for a in range(r):
+        row=[]; tr=True
+        for b in range(r):
+            z=K.zero
+            for c in out[a,b]:
+                mu=K.mul(rr(a,b,c),rr(b,a,c))
+                if mu!=K.one: tr=False
+                z=K.add(z,K.mul(dims[c],mu))
+            row.append(z)
+        S.append(row)
+        if tr: transparent.append(labels[a])
+    for a,b in itertools.product(range(r),repeat=2):
+        z=K.zero
+        for c in range(r): z=K.add(z,K.mul(S[a][c],K.conj(S[b][c])))
+        if z!=K.rat(120 if a==b else 0):
+            return {'transparent_objects':transparent,'orthogonality':False,'first_pair':[labels[a],labels[b]],'residue':K.literal(K.sub(z,K.rat(120 if a==b else 0))),'exact_rank':'unresolved'}
+    return {'transparent_objects':transparent,'orthogonality':True,'exact_rank':r,'identity':'S*S_conjugate_transpose=120*I'}
+
+
+def obstruction(report,parameters,kind,detail,eqs):
+    statement={'input':parameters,'ring':report,'obstructed_ansatz':kind,'diagnostic':detail,'presentation_emitted':False}
+    text=json.dumps(statement,separators=(',',':'),sort_keys=True)
+    if len(text)>1950:
+        statement['diagnostic']={k:v for k,v in detail.items() if k not in ('lhs','rhs','residue')}
+        text=json.dumps(statement,separators=(',',':'),sort_keys=True)
+    assert len(text)<=2000
+    return {'schema':'method-derived-obstruction@v1','statement':text,'equations':[x[:300] for x in eqs], 'scope':'Untrusted proposer derivation for this explicit ansatz only, not an obstruction to the ring or all odd lifts. Search, not a census. No verifier, identity, existence or novelty verdict.'}
+
+
+def construct(parameters):
+    c=parameters['bicharacter']; t=parameters['cocycle_class']; sign=parameters['tau_sign']; k=parameters['grade_refinement']
+    assert math.gcd(c,15)==1 and t in (1,3)
+    labels,grades,obs,spin,N,out,V=orbit_ring()
+    report,dual=ring_report(labels,grades,obs,spin,N,out)
+    log('ring '+json.dumps(report,separators=(',',':')))
+    K=KField(); sqrt15=K.mul(K.root(-60),K.rootsum(collections.Counter(16*a*a for a in range(15))))
+    assert K.mul(sqrt15,sqrt15)==K.rat(15) and K.conj(sqrt15)==sqrt15
+    if K.real_sign(sqrt15)<0: sqrt15=K.neg(sqrt15)
+    tau=K.scale(sqrt15,sign,15)
+    parent,derivation=derive_parent(c,tau,K)
+    beta,solutions=grade_solution(t,k)
+    log('grade solutions '+str(solutions)+' selected '+str(beta))
+    F=descend_F(labels,grades,obs,N,out,V,parent,t,tau,K)
+    R,alpha=descend_R(labels,grades,obs,spin,out,V,c,beta,tau,K,parameters['alpha_sign'])
+    assert len(F)==report['cost']['F'] and len(R)==report['cost']['R']
+    h=1; h2=2; x=spin[0]
+    def f(a,b,c,d,e,f): return getF(F,out,a,b,c,d,e,f,K)
+    # Reproduce the three supplied hexagons, retaining their actual generated F phases.
+    eqs=['Parent F phases are solved from pentagons in the declared gauge, not loaded from a table.', 'h=I1, h^2=I2, x=M0; h lies in x*x; h and x generate the derived ring.', 'Grade correction b='+str(beta)+' modulo 16; beta(p,q)=zeta_16^(b[p]*q).', 'Forward correction: b[r]*(p+q-[p+q]_4)=4*t*r*floor((p+q)/4) mod 16.', 'Inverse correction: (b[p]+b[q]-b[[p+q]_4])*r=-4*t*r*floor((p+q)/4)-4*r*(p mod 2)*(q mod 2) mod 16.', 'The three h,x hexagons eliminate with weights (-2,-2,-1): R(h,h)^2=(-1)^t=-1 for odd t; this does not force h^2 transparent.']
+    hx=diagnostic_hexagons(labels,grades,spin,out,F,R,K)
+    log('hexagon diagnostics '+json.dumps(hx,separators=(',',':')))
+    if not hx.get('all_passed'):
+        eqs+=['Failing '+('inverse' if hx['inverse'] else 'forward')+' hexagon at (c,a,b,d,e,g)='+str(hx['objects']), 'Exact residual literal: '+json.dumps(hx['residue'],separators=(',',':'))]
+        return obstruction(report,parameters,'crossed-braiding formula after odd descent',hx,eqs)
+    sr=S_test(labels,obs,spin,out,R,sqrt15,K)
+    log('S diagnostics '+json.dumps(sr,separators=(',',':')))
+    if not sr.get('orthogonality') or sr['transparent_objects']!=['I0']:
+        return obstruction(report,parameters,'required nondegeneracy diagnostic',sr,eqs+[str(sr)])
+    assert K.mul(R[h,h,h2],R[h,h,h2])==K.rat(-1)
+    assert K.mul(R[h2,x,x],R[x,h2,x])==K.rat(-1)
+    log('serializing exact literals')
+    FF={'|'.join(labels[i] for i in key):K.literal(v) for key,v in F.items()}
+    RR={'|'.join(labels[i] for i in key):K.literal(v) for key,v in R.items()}
+    fusion=[[labels[a],labels[b],labels[d],1] for a in range(len(labels)) for b in range(len(labels)) for d in out[a,b]]
+    log('emitting S_rank=22 transparent=I0 cost='+str(report['cost'])+' unique_literals='+str(len(K.literal_cache)))
+    cat='odd-descent c=%d tau=%d t=%d k=%d alpha=%d; Q(zeta_240); Srank=22; F=67725 R=889 P=7015729' % (c,sign,t,k,parameters['alpha_sign'])
+    return presentation(labels,labels[0],fusion,FF,RR,ring='C8-orbit-C15-rank22-D120',cat=cat)

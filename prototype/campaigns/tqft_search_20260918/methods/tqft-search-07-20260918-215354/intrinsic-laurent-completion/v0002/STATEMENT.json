@@ -1,0 +1,58 @@
+{
+ "assumptions": [
+  "Every ring is checked for associativity, Frobenius reciprocity and the requested FP dimension homomorphism.",
+  "C forces a unique fixed dimension-two object by the dimension equation and multiplicity-free associativity; only its rank-five subsystem is solved.",
+  "B has two length-two sqrt(2) orbits with distinct stabilizers; intrinsic square shifts give two nonproduct types after exchanging these orbits.",
+  "D has a free transitive Z4 orbit, since d^2=1+2d; all squares with one invertible and two distinct noninvertibles are enumerated and checked.",
+  "F nonvanishing is propagated from scalar blocks through generated binomials and necessary determinant monomials; incomplete propagation is explicitly chart-limited.",
+  "Independent gauge weights give a covering slice. Integer-kernel characters quotient fusion-basis gauges, not simple-object relabellings.",
+  "Obstructions are proposer derivations, not verifier verdicts."
+ ],
+ "input_domain": {
+  "description": "A full ring; C forced rank-five subsystem; B1/B2 the two square-shift nonproduct rank-nine rings; D0/D1/D2 the three intrinsically enumerated rank-eight rings; control auxiliary rank three. For control, branch selects R(m,m,1)=exp(pi*i*(2*branch+1)/8) after solving.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "branch": {
+     "maximum": 7,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "enumerate_associators": {
+     "type": "boolean"
+    },
+    "target": {
+     "enum": [
+      "A",
+      "C",
+      "B1",
+      "B2",
+      "D0",
+      "D1",
+      "D2",
+      "control"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "target",
+    "branch",
+    "enumerate_associators"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Compute gauge-cover obstructions with explicit scope and produce a terminally calibrated reusable direct solver, without treating the earlier unenumerated chart as exhaustive.",
+ "max_rank": 9,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Full-coordinate direct pentagon/double-hexagon solver with intrinsic A, B and D rings, a forced C subsystem and an auxiliary rank-three control.",
+ "theorem_dependencies": [
+  "Based-ring axioms, rigidity, FP dimensions and invertible permutation action.",
+  "The session's scalar pentagon and both scalar hexagons.",
+  "Trivalent basis-rescaling torus action; integer-kernel characters separate cosets over the complex numbers.",
+  "Nonsingular matrices have nonzero determinant monomials.",
+  "Exact Laurent and rational Groebner elimination, with no stored category table or named construction evaluated.",
+  "A based tensor decomposition gives complementary fusion subrings with bijective simple pairwise products."
+ ]
+}

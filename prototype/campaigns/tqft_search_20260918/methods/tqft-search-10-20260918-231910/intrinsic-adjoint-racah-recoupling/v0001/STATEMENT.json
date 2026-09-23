@@ -1,0 +1,64 @@
+{
+ "assumptions": [
+  "The structural specification is the even polynomial basis U_(2j)(X/2), 0<=j<r, in Z[X]/(U_(2r)(X/2)), with r in 10..14. All N entries are obtained by polynomial reduction inside construct.",
+  "Set m=2r+1 and q=exp(pi*i/m). The positive FP dimensions are [2j+1]_q. Their field K=Q(q+q^-1) has degree phi(2m)/2; F coordinates in the rational gauges used here lie in K, and R and monodromy calculations lie in L=Q(q). These degrees are at most 14 and 28 respectively.",
+  "The starting orthonormal quantum Racah recoupling is rescaled by the symmetric, unit-normalized fusion basis g_ab^c=Delta(a,b,c)*sqrt([2c+1]). This cancels all square roots from F. The right chart instead uses the reciprocal g; the bubble chart further multiplies the left gauge by [a+b+c+1]!/[2c+1]!.",
+  "No F or R coordinate table is embedded. Quantum integers, factorials, triangle factors, Racah sums, braiding phases, cyclotomic polynomials, multiplication matrices and minimal polynomials are computed inside construct.",
+  "Both orientations are supported. Reverse orientation changes R to its inverse, not the positive FP character or real F values. No claim is made that these charts exhaust possible completions or gauges.",
+  "The implementation checks every nonunit singleton-generated dual-closed fusion subring, all channelwise transparent objects and the exact monodromy-weighted S rank before emission. It performs selected exact pentagon/hexagon convention checks and exact inverse-block checks, not exhaustive proposer-side substitution of every pentagon. The independent validation owner remains necessary.",
+  "A branch whose canonical literals exceed 256 bits or whose compact coordinate serialization alone exceeds 16 MiB returns a narrowly scoped derived obstruction to that chart's emission, not a claim of nonexistence. Any detected degeneracy likewise returns an obstruction rather than a presentation."
+ ],
+ "input_domain": {
+  "description": "Five intrinsically specified rings, three explicit rational recoupling gauges and two braiding orientations. Branches may encounter stated literal or serialization limitations. No relabelling parameters.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "chart": {
+     "enum": [
+      "left",
+      "right",
+      "bubble"
+     ],
+     "type": "string"
+    },
+    "orientation": {
+     "enum": [
+      1,
+      -1
+     ],
+     "type": "integer"
+    },
+    "rank": {
+     "enum": [
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "type": "integer"
+    }
+   },
+   "required": [
+    "rank",
+    "chart",
+    "orientation"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Attempt the cheapest no-invertibles indecomposable ring first, using compact exact real-field associators and exact pre-emission monodromy diagnostics, with fully accounted coordinates and narrowly scoped failure documents.",
+ "max_rank": 14,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Exact recoupling on intrinsically derived even Chebyshev-quotient rings of ranks 10 through 14, extending the attached methods' intrinsic-ring and exact-equation workflow with a theorem-dependent finite Racah sum instead of unrestricted elimination.",
+ "theorem_dependencies": [
+  "Chebyshev recurrence and the quotient description of the truncated A1 representation ring, with its positive sine dimension character at the least positive angle.",
+  "The quantum Racah/Wigner 6j recoupling identity and the braiding eigenvalue (-1)^(a+b-c) q^(c(c+1)-a(a+1)-b(b+1)) for integer-spin labels in the semisimple root-of-unity quotient. This is a declared construction theorem, not a memorized table.",
+  "The rescaling law F_new=(g_ab^e g_ec^d)/(g_bc^f g_af^d) F_old for one-dimensional fusion spaces. Symmetric rescalings preserve the scalar R values; normalized unit rescalings preserve implicit unit legs.",
+  "Cyclotomic reciprocity yields the minimal polynomial of q+q^-1. A field element's multiplication-matrix characteristic polynomial is a power of its irreducible minimal polynomial; its squarefree primitive part and certified real root ordering give canonical exact literals.",
+  "Exact rational interval isolation of real polynomial roots and interval Horner evaluation certify root indices.",
+  "A nontrivial based tensor factor embeds as a proper dual-closed based subring. Singleton closures suffice to rule out any such subring when all of them are the entire ring.",
+  "Transparency means every allowed channel has monodromy 1; the requested S numerator is the exact sum of positive FP-dimension-weighted monodromy eigenvalues. Its rank is calculated by field Gaussian elimination.",
+  "The scalar pentagon and both hexagon conventions of describe. All claimed construction properties remain proposer statements until owner validation."
+ ]
+}

@@ -1,0 +1,253 @@
+from fractions import Fraction as Fr
+from itertools import product, combinations
+import json, signal
+Z=(0,0); O=(1,0); W=(0,1)
+def ad(x,y): return (x[0]+y[0],x[1]+y[1])
+def ng(x): return (-x[0],-x[1])
+def su(x,y): return ad(x,ng(y))
+def mu(x,y):
+    if x==Z or y==Z: return Z
+    if x==O: return y
+    if y==O: return x
+    a,b=x; c,d=y
+    return (a*c-b*d,a*d+b*c-b*d)
+def iv(x):
+    a,b=x; n=a*a-a*b+b*b
+    if not n: raise ZeroDivisionError('field inverse')
+    return (Fr(a-b)/n,-Fr(b)/n)
+def dv(x,y): return mu(x,iv(y))
+def pw(x,n):
+    if n<0: return pw(iv(x),-n)
+    out=O
+    while n:
+        if n&1: out=mu(out,x)
+        x=mu(x,x); n//=2
+    return out
+
+def put(v,k,x):
+    if x==Z: return
+    z=ad(v.get(k,Z),x)
+    if z==Z: v.pop(k,None)
+    else: v[k]=z
+
+def scaled(v,x): return {k:mu(a,x) for k,a in v.items() if mu(a,x)!=Z}
+def proportional(v,w):
+    if not w: return not v
+    k=min(w)
+    return k in v and scaled(w,dv(v[k],w[k]))==v
+
+def gm(a,b): return ((a[0]+(-1 if a[1] else 1)*b[0])%3,(a[1]+b[1])%2)
+def gi(a): return (((-1 if a[1] else 1)*(-a[0]))%3,a[1])
+def conj(a,b): return gm(gm(a,b),gi(a))
+G=list(product(range(3),range(2))); one=(0,0); rr=(1,0); ss=(0,1)
+labels=['1','B','E','C0','C1','C2','T0','T1']
+def modules():
+    out={}
+    for name in labels:
+        if name in ['1','B']:
+            cos=[one]; H=G; flux=one
+            char={h:((-1 if name=='B' and h[1] else 1),0) for h in H}
+        elif name=='E' or name.startswith('C'):
+            cos=[one,ss]; H=[(i,0) for i in range(3)]
+            q=1 if name=='E' else int(name[1]); flux=one if name=='E' else rr
+            char={h:pw(W,q*h[0]) for h in H}
+        else:
+            cos=[(i,0) for i in range(3)]; H=[one,ss]; flux=ss
+            q=int(name[1]); char={h:((-1 if q and h[1] else 1),0) for h in H}
+        act={}
+        for h in G:
+            cols=[]
+            for t in cos:
+                opts=[(j,char[gm(gi(u),gm(h,t))]) for j,u in enumerate(cos) if gm(gi(u),gm(h,t)) in char]
+                assert len(opts)==1
+                cols.append(opts[0])
+            act[h]=cols
+        out[name]={'d':len(cos),'cos':cos,'H':H,'char':char,'act':act,'grades':[conj(t,flux) for t in cos],'flux':flux,'p':flux[1]}
+    return out
+
+def blocks(B,A):
+    n=len(B); rows=sorted(set().union(*(v.keys() for v in B+A)))
+    mat=[[v.get(k,Z) for v in B+A] for k in rows]
+    for col in range(n):
+        p=next((j for j in range(col,len(mat)) if mat[j][col]!=Z),None)
+        assert p is not None
+        mat[col],mat[p]=mat[p],mat[col]
+        inv=iv(mat[col][col]); mat[col]=[mu(x,inv) for x in mat[col]]
+        for j in range(len(mat)):
+            if j!=col and mat[j][col]!=Z:
+                c=mat[j][col]; mat[j]=[su(x,mu(c,y)) for x,y in zip(mat[j],mat[col])]
+    assert all(all(x==Z for x in r[n:]) for r in mat[n:])
+    return [r[n:] for r in mat[:n]]
+
+def construct(parameters):
+    assert parameters=={'zest':True}
+    M=modules(); dims={a:M[a]['d'] for a in labels}
+    def action(a,b,h,v):
+        db=dims[b]; ans={}; sign=(-1 if M[a]['p'] and M[b]['p'] and h[1] else 1,0)
+        for k,z in v.items():
+            i,j=divmod(k,db); ii,x=M[a]['act'][h][i]; jj,y=M[b]['act'][h][j]
+            put(ans,ii*db+jj,mu(z,mu(sign,mu(x,y))))
+        return ans
+    N={(a,b):[] for a in labels for b in labels}; I={}
+    for a,b,c in product(labels,repeat=3):
+        eligible=[i*dims[b]+j for i in range(dims[a]) for j in range(dims[b]) if gm(M[a]['grades'][i],M[b]['grades'][j])==M[c]['flux']]
+        first=None
+        for k in eligible:
+            v={}
+            for h in M[c]['H']:
+                for j,x in action(a,b,h,{k:O}).items(): put(v,j,mu(iv(M[c]['char'][h]),x))
+            if not v: continue
+            if first is None: first=scaled(v,iv(v[min(v)]))
+            else: assert proportional(v,first)
+        if first is None: continue
+        cols=[action(a,b,t,first) for t in M[c]['cos']]
+        for h in [rr,ss]:
+            for j,v in enumerate(cols):
+                jj,x=M[c]['act'][h][j]
+                assert action(a,b,h,v)==scaled(cols[jj],x)
+        for j,v in enumerate(cols): assert all(gm(M[a]['grades'][k//dims[b]],M[b]['grades'][k%dims[b]])==M[c]['grades'][j] for k in v)
+        N[a,b].append(c); I[a,b,c]=cols
+    assert all(dims[a]*dims[b]==sum(dims[c] for c in N[a,b]) for a,b in product(labels,repeat=2))
+    for a,b,c in product(labels,repeat=3):
+        assert all(sum(d in N[e,c] for e in N[a,b])==sum(d in N[a,e] for e in N[b,c]) for d in labels)
+        assert N[a,b]==N[b,a]
+    dual={a:next(b for b in labels if '1' in N[a,b]) for a in labels}
+    def subrings(n):
+        ans=[]
+        for s in combinations(labels[1:],n-1):
+            S={'1',*s}
+            if all(set(N[a,b])<=S for a,b in product(S,repeat=2)) and all(dual[a] in S for a in S): ans.append(S)
+        return ans
+    small=subrings(2); large=subrings(4)
+    assert not large
+    F={}
+    for a,b,c,d in product(labels,repeat=4):
+        if '1' in [a,b,c]: continue
+        es=[e for e in N[a,b] if d in N[e,c]]; fs=[f for f in N[b,c] if d in N[a,f]]
+        if not es: continue
+        assert len(es)==len(fs)
+        L=[]; R=[]; db=dims[b]; dc=dims[c]
+        for e in es:
+            v={}
+            for k,x in I[e,c,d][0].items():
+                ei,ci=divmod(k,dc)
+                for j,y in I[a,b,e][ei].items(): put(v,j*dc+ci,mu(x,y))
+            L.append(v)
+        for f in fs:
+            v={}
+            for k,x in I[a,f,d][0].items():
+                ai,fi=divmod(k,dims[f])
+                for j,y in I[b,c,f][fi].items(): put(v,ai*db*dc+j,mu(x,y))
+            R.append(v)
+        mat=blocks(R,L)
+        for i,e in enumerate(es):
+            for j,f in enumerate(fs): F[a,b,c,d,e,f]=mat[j][i]
+    def ff(a,b,c,d,e,f):
+        if e not in N[a,b] or d not in N[e,c] or f not in N[b,c] or d not in N[a,f]: return Z
+        return O if '1' in (a,b,c) else F[a,b,c,d,e,f]
+    pentagons=0
+    for a,b,c,d in product(labels[1:],repeat=4):
+        for f in N[a,b]:
+            for g in N[f,c]:
+                for e in N[g,d]:
+                    for l in N[c,d]:
+                        for k in N[b,l]:
+                            if e not in N[a,k]: continue
+                            lhs=mu(ff(f,c,d,e,g,l),ff(a,b,l,e,f,k)); rhs=Z
+                            for h in N[b,c]:
+                                if g in N[a,h] and k in N[h,d]: rhs=ad(rhs,mu(ff(a,b,c,g,f,h),mu(ff(a,h,d,e,g,k),ff(b,c,d,k,h,l))))
+                            assert lhs==rhs
+                            pentagons+=1
+    variables=[(a,b,c) for a,b in product(labels[1:],repeat=2) for c in N[a,b]]
+    index={v:i for i,v in enumerate(variables)}
+    def plus(u,v,s=1):
+        w=dict(u)
+        for i,n in v.items():
+            w[i]=w.get(i,0)+s*n
+            if not w[i]: del w[i]
+        return w
+    def rv(a,b,c,p=1): return {} if '1' in (a,b) else {index[a,b,c]:p}
+    records=[]; polys=[]; binom=[]
+    for a,b,c,d in product(labels,repeat=4):
+        for e in N[c,a]:
+            if d not in N[e,b]: continue
+            for g in N[c,b]:
+                if d not in N[a,g]: continue
+                for inverse in [False,True]:
+                    meta=['inverse_hexagon' if inverse else 'hexagon',a,b,c,d,e,g]; poly={}
+                    def term(exp,coef): put(poly,tuple(sorted(exp.items())),coef)
+                    if inverse: exp=plus(rv(a,c,e,-1),rv(b,c,g,-1))
+                    else: exp=plus(rv(c,a,e),rv(c,b,g))
+                    term(exp,ff(a,c,b,d,e,g))
+                    for f in N[a,b]:
+                        if d not in N[c,f]: continue
+                        coef=ng(mu(ff(c,a,b,d,e,f),ff(a,b,c,d,f,g)))
+                        term(rv(f,c,d,-1) if inverse else rv(c,f,d),coef)
+                    if not poly: continue
+                    k=len(records); records.append(meta); polys.append(poly)
+                    if len(poly)==2:
+                        (u,x),(v,y)=list(poly.items()); binom.append((plus(dict(u),dict(v),-1),dv(ng(y),x),{k}))
+    subs={}; subproof={}; changed=True; pending=binom[:]
+    def resolve(exp,coef=O):
+        exp=dict(exp); used=set(); todo=[j for j in exp if j in subs]
+        while todo:
+            j=todo.pop()
+            if j not in exp: continue
+            power=exp.pop(j); fac,v=subs[j]; coef=mu(coef,pw(fac,power)); exp=plus(exp,v,power); used|=subproof[j]
+            todo=[j for j in exp if j in subs]
+        return exp,coef,used
+    while changed:
+        changed=False; nxt=[]
+        for exp,k,proof in pending:
+            v,c,used=resolve(exp); k=dv(k,c); proof=proof|used
+            if not v:
+                assert k==O, ('binomial contradiction',sorted(proof),k)
+                continue
+            opts=[j for j in v if abs(v[j])==1]
+            if not opts: nxt.append((v,k,proof)); continue
+            j=min(opts); p=v.pop(j)
+            subs[j]=(pw(k,p),{i:-n*p for i,n in v.items()}); subproof[j]=proof; changed=True
+        pending=nxt
+    free=[j for j in range(len(variables)) if j not in subs]
+    reduced={}; uses={}; normalized=[]
+    for ref,poly in enumerate(polys):
+        ans={}; used=set()
+        for exp,c in poly.items():
+            v,c,t=resolve(dict(exp),c); used|=t; put(ans,tuple(sorted(v.items())),c)
+        if not ans: continue
+        mins={j:min(dict(e).get(j,0) for e in ans) for j in free}
+        ans={tuple((j,dict(e).get(j,0)-mins[j]) for j in free if dict(e).get(j,0)!=mins[j]):c for e,c in ans.items()}
+        pivot=min(ans); ans={e:dv(c,ans[pivot]) for e,c in ans.items()}; key=tuple(sorted(ans.items()))
+        if key not in reduced: reduced[key]=ref; uses[key]=used; normalized.append(key)
+    import sympy as s
+    ws=(-1+s.sqrt(3)*s.I)/2; xs=s.symbols('x0:'+str(len(free))); xd=dict(zip(free,xs))
+    def expression(poly):
+        out=0
+        for exp,c in poly:
+            a,b=map(Fr,c); term=s.Rational(a.numerator,a.denominator)+s.Rational(b.numerator,b.denominator)*ws
+            for j,n in exp: term*=xd[j]**n
+            out+=term
+        return s.expand(out)
+    expr=[expression(p) for p in normalized]
+    def basis(ids): return s.groebner([expr[j] for j in ids],*xs,extension=ws)
+    def monomials(gb): return [p.as_expr() for p in gb.polys if len(p.terms())==1]
+    selected=[]; gb=None
+    def timeout(signum,frame): raise TimeoutError('small-block guard')
+    signal.signal(signal.SIGALRM,timeout); signal.alarm(40)
+    assert len(free)<=10
+    for k in sorted(range(len(expr)),key=lambda k:(len(expr[k].free_symbols),s.count_ops(expr[k]))):
+        if gb is not None and gb.reduce(expr[k])[1]==0: continue
+        selected.append(k); gb=basis(selected)
+        if monomials(gb): break
+    assert monomials(gb), 'no nonzero-variable obstruction extracted'
+    keep=selected[:]
+    for k in selected:
+        trial=[j for j in keep if j!=k]
+        if trial and monomials(basis(trial)): keep=trial
+    gb=basis(keep); witness=monomials(gb)[0]
+    signal.alarm(0)
+    used=set().union(*(uses[normalized[j]] for j in keep))
+    diag={'F_coordinates':len(F),'pentagons':pentagons,'general_R_variables':len(variables),'raw_hexagons':len(records),'binomial_equations':len(binom),'monomial_eliminations':len(subs),'free_variables':{str(xd[j]):variables[j] for j in free},'unique_reduced_polynomials':len(reduced),'responsible_reduced_equations':[{'polynomial':str(expr[j]),'source':records[reduced[normalized[j]]]} for j in keep],'nonzero_monomial_forced_to_zero':str(witness),'reduced_basis':[str(p.as_expr()) for p in gb.polys],'binomial_dependency_count':len(used),'associator_enumeration':'NOT COMPLETED','diagnostic_authority':'proposer only; not a verifier receipt'}
+    # The complete dependency list is reproducible from this frozen program; retain a compact tail.
+    diag['binomial_dependency_equation_indices']=sorted(used)
+    raise RuntimeError('GENERAL_R_OBSTRUCTION '+json.dumps(diag,separators=(',',':')))

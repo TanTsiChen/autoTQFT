@@ -1,0 +1,19 @@
+{
+ "addresses": [
+  "v0001/0001"
+ ],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 2,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "graded-mixed-block-elimination",
+ "path": "method-experiments/graded-mixed-block-elimination/v0002",
+ "predecessor": 1,
+ "program_sha256": "b19052d976482e919e13ba20c9af17a546df6d7e84d8affbeffce079375d5bd6",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "75e14b5761b79936ba71090686e95ce33d1a4eb553f3d93cab5d7fecdc188fdb",
+ "statement_sha256": "9240bc3715ca8495ce86b14ece0d0c9ec74033e271319b6d89958649b0599562",
+ "version": 2,
+ "version_id": "method-version-sha256-7d271ed0d091da1addd8d9bbc8d66285da44b78ac52fe03b6ddda1cbf6d37892"
+}

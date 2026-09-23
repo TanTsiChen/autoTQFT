@@ -1,0 +1,275 @@
+from fractions import Fraction as Q
+from itertools import product, permutations
+from math import gcd, lcm
+import json, hashlib
+import sympy as sp
+from autotqft_method_kit import presentation,fkey,rkey,root_of_unity
+
+def metric(name,mod,r,family='pointed'):
+ p=list(product(*[range(n) for n in mod])); ix={x:i for i,x in enumerate(p)}
+ add=[[ix[tuple((a[k]+b[k])%mod[k] for k in range(len(mod)))] for b in p] for a in p]
+ q=[sum((Q(r[i][j])*a[i]*a[j] for i in range(len(mod)) for j in range(len(mod))),Q(0))%1 for a in p]
+ n=len(p)
+ assert all(any((q[add[a][b]]-q[a]-q[b])%1 for b in range(n)) for a in range(1,n))
+ return dict(name=name,mod=mod,r=r,pts=p,add=add,q=q,rank=n,family=family)
+def cyc(n,t,name):
+ assert n*t%2==0 and gcd(n,t)==1
+ return metric(name,[n],[[Q(t,2*n)]],'cyclic metric with cocycle')
+def tensor(A,B,name):
+ k=len(A['mod']); h=len(B['mod']); r=[[Q(0)]*(k+h) for _ in range(k+h)]
+ for i in range(k):
+  for j in range(k): r[i][j]=A['r'][i][j]
+ for i in range(h):
+  for j in range(h): r[k+i][k+j]=B['r'][i][j]
+ return metric(name,A['mod']+B['mod'],r,'Deligne product')
+def corpus():
+ V=metric('Vec',[],[]); S=cyc(2,1,'semion'); R=cyc(2,-1,'anti-semion')
+ T=metric('toric',[2,2],[[0,Q(1,2)],[0,0]],'Z(Vec_Z2)')
+ D=tensor(S,R,'double-semion'); D['family']='Z(Vec_Z2^omega), omega=(-1)^abc'
+ F=metric('three-fermion',[2,2],[[Q(1,2),Q(1,2)],[0,Q(1,2)]])
+ SS=tensor(S,S,'semion-square')
+ a=[V,S,R,T,D,F,SS,tensor(T,T,'toric-square'),tensor(SS,SS,'semion-fourth')]
+ a += [cyc(3,2,'cyclic-3-plus'),cyc(3,-2,'cyclic-3-minus'),cyc(4,1,'cyclic-4-one'),cyc(4,3,'cyclic-4-three'),cyc(5,2,'cyclic-5-one'),cyc(5,4,'cyclic-5-two'),cyc(8,1,'cyclic-8-one')]
+ return a+[tensor(a[9],S,'cyclic-3-times-semion'),metric('center-Z3',[3,3],[[0,Q(1,3)],[0,0]],'Z(Vec_Z3)')]
+def order(C,a):
+ x=a;n=1
+ while x: x=C['add'][x][a];n+=1
+ return n
+def ringsig(C):
+ h={}
+ for a in range(C['rank']):
+  o=order(C,a);h[o]=h.get(o,0)+1
+ return sorted(h.items())
+def subgroups(C):
+ add=C['add'];seen={frozenset([0])};todo=list(seen)
+ while todo:
+  H=todo.pop()
+  for a in range(C['rank']):
+   if a in H: continue
+   K=set(H);x=a
+   while x not in H: K.update(add[x][h] for h in H);x=add[x][a]
+   K=frozenset(K)
+   if K not in seen:seen.add(K);todo.append(K)
+ return sorted(seen,key=lambda H:(len(H),tuple(sorted(H))))
+def isotropic(C):return [H for H in subgroups(C) if all(C['q'][a]==0 for a in H)]
+def quotient(C,H):
+ add=C['add'];q=C['q']
+ perp=[a for a in range(C['rank']) if all((q[add[a][h]]-q[a]-q[h])%1==0 for h in H)]
+ cosets=sorted({tuple(sorted(add[a][h] for h in H)) for a in perp});ix={a:i for i,K in enumerate(cosets) for a in K};p=[K[0] for K in cosets]
+ assert ix[0]==0 and len(p)*len(H)**2==C['rank']
+ return dict(name=C['name']+'/H',rank=len(p),add=[[ix[add[a][b]] for b in p] for a in p],q=[q[a] for a in p])
+def isometry(A,B):
+ n=A['rank']
+ if n!=B['rank'] or ringsig(A)!=ringsig(B) or sorted(A['q'])!=sorted(B['q']):return None
+ aa=A['add'];bb=B['add'];qa=A['q'];qb=B['q'];oa=[order(A,x) for x in range(n)];ob=[order(B,x) for x in range(n)]
+ def go(f):
+  if len(f)==n:return [f[a] for a in range(n)]
+  a=next(x for x in range(n) if x not in f)
+  for b in range(n):
+   if b in f.values() or oa[a]!=ob[b] or qa[a]!=qb[b]:continue
+   g=dict(f);x=y=0;good=True
+   for _ in range(oa[a]):
+    for h,v in f.items():
+     ah=aa[x][h];bv=bb[y][v]
+     if qa[ah]!=qb[bv] or (ah in g and g[ah]!=bv):good=False;break
+     g[ah]=bv
+    if not good:break
+    x=aa[x][a];y=bb[y][b]
+   if good and len(set(g.values()))==len(g):
+    z=go(g)
+    if z is not None:return z
+  return None
+ return go({0:0})
+class Field:
+ def __init__(self,m):
+  self.m=m;self.x=sp.Symbol('x');p=sp.Poly(sp.cyclotomic_poly(m,self.x),self.x);self.d=p.degree();self.f=[int(p.nth(i)) for i in range(self.d+1)]
+  self.zero=(Q(0),)*self.d;self.one=(Q(1),)+(Q(0),)*(self.d-1);v=self.one;self.roots=[]
+  for _ in range(m):
+   self.roots.append(v);w=[Q(0)]+list(v);c=w.pop()
+   for j in range(self.d):w[j]-=c*self.f[j]
+   v=tuple(w)
+  assert v==self.one
+ def E(self,k):return self.roots[k%self.m]
+ def add(self,a,b):return tuple(x+y for x,y in zip(a,b))
+ def scale(self,a,c):return tuple(x*c for x in a)
+ def sub(self,a,b):return self.add(a,self.scale(b,-1))
+ def mul(self,a,b):
+  w=[Q(0)]*(2*self.d-1)
+  for i,x in enumerate(a):
+   if x:
+    for j,y in enumerate(b):
+     if y:w[i+j]+=x*y
+  for k in range(len(w)-1,self.d-1,-1):
+   c=w[k]
+   if c:
+    for j in range(self.d):w[k-self.d+j]-=c*self.f[j]
+  return tuple(w[:self.d])
+ def inv(self,a):
+  p=sum(sp.Rational(v.numerator,v.denominator)*self.x**i for i,v in enumerate(a));f=sum(v*self.x**i for i,v in enumerate(self.f));z=sp.Poly(sp.invert(p,f,self.x),self.x)
+  return tuple(Q(z.nth(i)) for i in range(self.d))
+ def sigma(self,a,u):
+  z=self.zero
+  for i,c in enumerate(a):
+   if c:z=self.add(z,self.scale(self.E(i*u),c))
+  return z
+ def sqrtint(self,n):
+  s=d=1
+  for p,e in sp.factorint(n).items():s*=int(p)**(int(e)//2);d*=int(p)**(int(e)%2)
+  if d==1:return self.scale(self.one,s)
+  D=d if d%4==1 else 4*d
+  assert self.m%D==0
+  z=self.zero
+  for a in range(D):
+   c=int(sp.kronecker_symbol(D,a))
+   if c:z=self.add(z,self.scale(self.E(a*(self.m//D)),c))
+  z=self.scale(z,Q(s,1 if D==d else 2));assert self.mul(z,z)==self.scale(self.one,n)
+  return z
+def pointdata(C):
+ n=C['rank'];q=C['q'];d=1
+ for p,e in sp.factorint(n).items():d*=int(p)**(int(e)%2)
+ D=d if d%4==1 else 4*d;m=lcm(8,D,*[x.denominator for x in q]);K=Field(m);factor=K.scale(K.sqrtint(n),Q(1,n))
+ ex=[[int(m*((q[C['add'][a][b]]-q[a]-q[b])%1)) for b in range(n)] for a in range(n)]
+ S=[[K.mul(factor,K.E(e)) for e in row] for row in ex];t=[int(m*x) for x in q];tau=K.zero
+ for e in t:tau=K.add(tau,K.E(e))
+ return K,S,t,dict(name=C['name'],rank=n,dimension=n,q=q,xi=K.mul(factor,tau),field=m,S_exponents=ex,S_denominator_sqrt=n,T_exponents=t)
+def a1(k):
+ n=k+2;m=8*n;K=Field(m);factor=K.scale(K.sqrtint(2*n),Q(1,2*n));vals={j:K.mul(factor,K.sub(K.E(4*j-2*n),K.E(-4*j-2*n))) for j in range(2*n)}
+ S=[[vals[((a+1)*(b+1))%(2*n)] for b in range(k+1)] for a in range(k+1)];t=[2*a*(a+2)%m for a in range(k+1)];d=[K.one,K.add(K.E(4),K.E(-4))]
+ for a in range(2,k+1):d.append(K.sub(K.mul(d[1],d[-1]),d[-2]))
+ D=tau=K.zero
+ for a in range(k+1):
+  v=K.mul(d[a],d[a]);D=K.add(D,v);tau=K.add(tau,K.mul(v,K.E(t[a])))
+ xi=K.mul(S[0][0],tau);assert xi==K.E(3*k);assert K.mul(K.mul(S[0][0],S[0][0]),D)==K.one
+ return K,S,t,dict(name='A1_'+str(k),rank=k+1,field=m,dimension=D,xi=xi,xi_exponent=Q(3*k,8*n),S_formula='sqrt(2/(k+2))*sin(pi*(a+1)*(b+1)/(k+2))',T_exponents=t)
+def determinant(K,A):
+ z=K.zero;n=len(A)
+ for p in permutations(range(n)):
+  w=K.one
+  for i in range(n):w=K.mul(w,A[i][p[i]])
+  z=K.add(z,K.scale(w,(-1)**sum(p[i]>p[j] for i in range(n) for j in range(i+1,n))))
+ return z
+def metaplectic(kind):
+ ell=2 if kind=='B' else 4;N=2*ell+1 if kind=='B' else 2*ell;K=Field(8*N);marks=[1,1] if kind=='B' else [1,2,1,1];fund=[]
+ for i in range(ell):
+  if kind=='B' and i==ell-1:v=[1]*ell
+  elif kind=='D' and i>=ell-2:v=[1]*(ell-1)+([-1] if i==ell-2 else [1])
+  else:v=[2 if j<=i else 0 for j in range(ell)]
+  fund.append(v)
+ weights=[a for a in product(range(3),repeat=ell) if sum(x*y for x,y in zip(a,marks))<=2];lam=[[sum(a[j]*fund[j][i] for j in range(ell)) for i in range(ell)] for a in weights];rho=[2*(ell-i)-1 if kind=='B' else 2*(ell-i-1) for i in range(ell)];shifted=[[w[i]+rho[i] for i in range(ell)] for w in lam]
+ def W(x,y):
+  z=determinant(K,[[K.sub(K.E(-2*a*b),K.E(2*a*b)) for b in y] for a in x])
+  if kind=='D':z=K.add(z,determinant(K,[[K.add(K.E(-2*a*b),K.E(2*a*b)) for b in y] for a in x]))
+  return z
+ U=[[W(x,y) for y in shifted] for x in shifted];scale=K.mul(K.inv(U[0][0]),K.scale(K.sqrtint(N),Q(1,2*N)));S=[[K.mul(scale,v) for v in row] for row in U];t=[sum(w[i]*(w[i]+2*rho[i]) for i in range(ell))%K.m for w in lam];inv00=K.inv(S[0][0]);D=tau=K.zero
+ for a in range(len(lam)):
+  d=K.mul(S[0][a],inv00);v=K.mul(d,d);D=K.add(D,v);tau=K.add(tau,K.mul(v,K.E(t[a])))
+ xi=K.mul(tau,S[0][0]);assert D==K.scale(K.one,4*N);assert xi==K.E(N*(N-1))
+ return K,S,t,dict(name='SO('+str(N)+')_2',rank=len(lam),field=K.m,weights=weights,dimension=4*N,xi=xi,xi_exponent=Q(N-1,8)%1,S=S,T_exponents=t)
+def sameST(S,t,U,v):
+ n=len(t)
+ if n!=len(v) or sorted(t)!=sorted(v):return None
+ sig=lambda M,T,i:(T[i],M[i][i],tuple(sorted(M[i])))
+ sa=[sig(S,t,i) for i in range(n)];sb=[sig(U,v,i) for i in range(n)]
+ if sa[0]!=sb[0] or sorted(sa)!=sorted(sb):return None
+ def go(f):
+  if len(f)==n:return [f[i] for i in range(n)]
+  a=min((i for i in range(n) if i not in f),key=lambda i:sum(sa[i]==sb[j] for j in range(n) if j not in f.values()))
+  for b in range(n):
+   if b in f.values() or sa[a]!=sb[b]:continue
+   if all(S[a][i]==U[b][j] and S[i][a]==U[j][b] for i,j in f.items()):
+    g=dict(f);g[a]=b;z=go(g)
+    if z is not None:return z
+  return None
+ return go({0:0})
+def galois(K,S,t):
+ units=[u for u in range(K.m) if gcd(u,K.m)==1];unique=set(v for row in S for v in row);classes=[];stab=[]
+ for u in units:
+  memo={v:K.sigma(v,u) for v in unique};U=[[memo[v] for v in row] for row in S];v=[u*x%K.m for x in t]
+  if U==S and v==t:stab.append(u)
+  for c in classes:
+   p=sameST(c['S'],c['T'],U,v)
+   if p is not None:c['members'].append(dict(u=u,permutation=p));break
+  else:classes.append(dict(representative=u,S=U,T=v,members=[dict(u=u,permutation=list(range(len(t))))]))
+ ix={z['u']:i for i,c in enumerate(classes) for z in c['members']}
+ return dict(ambient_conductor=K.m,units=units,pointwise_stabilizer=stab,actual_field_degree=len(units)//len(stab),modular_data_classes=[dict(representative=c['representative'],members=c['members']) for c in classes],action=[[ix[u*c['representative']%K.m] for c in classes] for u in units],warning='Conjugate data are not automatically positive unitary categories.')
+def partition(cs):
+ groups=[]
+ for C in cs:
+  for g in groups:
+   p=isometry(C,g[0])
+   if p is not None:g[1].append(dict(name=C['name'],permutation=p));break
+  else:groups.append((C,[dict(name=C['name'],permutation=list(range(C['rank'])))]))
+ return [dict(representative=C['name'],members=m) for C,m in groups]
+def program_modular(cs,sample):
+ rows=[]
+ for C in cs:
+  K,S,t,r=pointdata(C);r['galois']=galois(K,S,t);rows.append(r)
+ for k in (range(1,12) if sample%2==0 else range(12,24)):
+  K,S,t,r=a1(k);r['galois']=galois(K,S,t);rows.append(r)
+ K,S,t,r=metaplectic('B' if sample%2==0 else 'D');r['galois']=galois(K,S,t);rows.append(r)
+ return dict(definition='Normalized S, twist T, xi, Galois action and conjugate-data classes modulo simultaneous unit-preserving permutation.',theorem='Metric balancing; Kac-Peterson; cyclotomic Galois action.',rows=rows,pointed_modular_classes=partition(cs),cross_family='A1_1 matches semion; other A1 ranks differ, except same-rank metaplectics have different global dimensions. Cross-field conjugate comparisons unresolved.',limit='Modular data do not decide braided equivalence in general.')
+def program_witt(cs,sample):
+ rows=[];reps=[]
+ for C in cs:
+  hs=isotropic(C);maximal=[H for H in hs if not any(H<J for J in hs)];qs=[quotient(C,H) for H in maximal];A=qs[0]
+  assert all(isometry(A,B) is not None for B in qs);assert len(isotropic(A))==1
+  for j,B in enumerate(reps):
+   if isometry(A,B) is not None:break
+  else:j=len(reps);reps.append(A)
+  K,S,t,r=pointdata(C);ex=[Q(u,K.m) for u in range(K.m) if K.E(u)==r['xi']];assert len(ex)==1
+  rows.append(dict(name=C['name'],dimension=C['rank'],xi=r['xi'],field=K.m,c_mod_8=8*ex[0],anisotropic=dict(rank=A['rank'],add=A['add'],q=A['q']),witt_class=j,witt_trivial=A['rank']==1,lagrangians=[sorted(H) for H in hs if len(H)**2==C['rank']]))
+ return dict(definition='Witt class by maximal isotropic reduction; central charge mod 8.',theorem='Condensation invariance, Deligne additivity, unique completely anisotropic representative.',rows=rows,classes=[[r['name'] for r in rows if r['witt_class']==j] for j in range(len(reps))],nonpointed=[dict(name='A1_'+str(k),c_mod_8=Q(3*k,k+2),witt_trivial=False,witt_class='unresolved') for k in range(2,24)]+[dict(name='SO(5)_2',c_mod_8=4,witt_trivial=False,witt_class='unresolved'),dict(name='SO(8)_2',c_mod_8=7,witt_trivial=False,witt_class='unresolved')],limit='Central charge is necessary, not sufficient for Witt equivalence; general nonpointed anisotropic reduction unimplemented.')
+def program_condensation(cs,sample):
+ edges=[];rows=[]
+ for C in cs:
+  for H in isotropic(C):
+   B=quotient(C,H);targets=[]
+   for D in cs:
+    p=isometry(B,D)
+    if p is not None:targets.append(dict(name=D['name'],isometry=p))
+   rows.append(dict(source=C['name'],H=sorted(H),algebra_dimension=len(H),local_dimension=B['rank'],quotient_q=B['q'],quotient_add=B['add'],targets=targets))
+   if len(H)>1:
+    edges += [dict(A=C['name'],B=t['name'],H=sorted(H)) for t in targets]
+ return dict(definition='All pointed local-module arrows Hperp/H, with explicit isometries.',theorem='Isotropic subgroups classify pointed connected-etale algebras; local dimension=|A|/|H|^2.',strict_edges=edges,quotients=rows,vertices_mod_equivalence=partition(cs),nonpointed_pairs='unresolved',physical_limit='Reverse arrows are extension problems, not automatic gauging; no G-crossed data are supplied.')
+def fusion(k):return [[a,b,c,1] for a in range(k+1) for b in range(k+1) for c in range(abs(a-b),min(a+b,2*k-a-b)+1,2)]
+def factors(n):return sorted((int(p),int(e)) for p,e in sp.factorint(n).items())
+def program_eno(cs,sample):
+ rows=[dict(name=C['name'],dimension=C['rank'],factorization=factors(C['rank']),pointed=True,group_theoretical=True,weakly_group_theoretical=True,solvable=True,reason='finite abelian pointed') for C in cs]
+ for k in range(1,24):
+  integral=k in (1,2,4);D={1:2,2:4,4:12}.get(k)
+  rows.append(dict(name='A1_'+str(k),dimension=D if D else dict(expression='(k+2)/(1-cos(2*pi/(k+2)))',k=k),factorization=factors(D) if D else 'not integer: criterion inapplicable',pointed=k==1,group_theoretical=k==1,weakly_group_theoretical=integral,solvable=integral,reason='rational-cosine theorem; k=2,4 have nonintegral simple dimensions; ENO'))
+ rows += [dict(name='SO(5)_2',dimension=20,factorization=factors(20),pointed=False,group_theoretical=False,weakly_group_theoretical=True,solvable=True,reason='sqrt(5) spinors and ENO'),dict(name='SO(8)_2',dimension=32,factorization=factors(32),pointed=False,group_theoretical='unresolved',weakly_group_theoretical=True,solvable=True,reason='ENO prime-power criterion'),dict(name='Rep(D_15)',rank=9,dimension=30,factorization=factors(30),pointed=False,group_theoretical=True,weakly_group_theoretical=True,solvable=True,reason='structural fusion control D_15=C15 semidirect C2; not an emitted N/F/R presentation')]
+ return dict(definition='Exact structural memberships and dimension obstructions; unknown entries remain unresolved.',theorem='ENO p^a*q^b implies solvable; WGT implies weak integrality; GT implies integrality.',rows=rows,inclusions=[['pointed','group_theoretical'],['group_theoretical','weakly_group_theoretical'],['solvable','weakly_group_theoretical']],not_a_chain='Rep(A5) is GT but not solvable; Ising is solvable but not GT. Rep(A5) is a theorem counterexample, not a generated corpus member.',third_prime='Necessary, not sufficient for nonsolvability at integral dimension: Rep(D_15) has dimension 30.')
+def program_atlas(cs,sample):
+ groups={}
+ for C in cs:groups.setdefault((C['rank'],json.dumps(ringsig(C))),[]).append(C)
+ rows=[dict(rank=n,fusion_ring_signature=json.loads(sig),modular_classes=partition(items),families=[dict(name=C['name'],family=C['family']) for C in items]) for (n,sig),items in sorted(groups.items())]
+ for k in range(2,24):rows.append(dict(rank=k+1,fusion_ring_signature=dict(type='A1 truncated Clebsch-Gordan',level=k,N=fusion(k)),modular_classes=[dict(name='A1_'+str(k),twist_exponents=sorted(Q(a*(a+2),4*(k+2))%1 for a in range(k+1)))],family='unitary A1'))
+ return dict(definition='Rank/fusion-ring table with exact modular refinements.',theorem='Element orders determine a finite abelian group; metric isometry determines pointed modular refinements; truncated Clebsch-Gordan gives A1 fusion.',rows=sorted(rows,key=lambda r:r['rank']),alias={'A1_1':'semion'},metaplectic_atlas_status='unresolved: no generated Verlinde fusion tensors or cross-ring comparison in this atlas')
+def program_boundary(cs,sample):
+ C=next(C for C in cs if C['name']==['toric','double-semion','three-fermion','toric-square'][sample]);hs=isotropic(C);G=sp.Matrix([[len(H&J) for J in hs] for H in hs]);lag=[i for i,H in enumerate(hs) if len(H)**2==C['rank']];L=G.extract(lag,lag);M=sp.Matrix([[int(a in H) for a in range(C['rank'])] for H in hs]);assert G==M*M.T
+ for i in lag:
+  for j in lag:
+   plus={C['add'][a][b] for a in hs[i] for b in hs[j]};assert G[i,j]*len(plus)==C['rank']
+ return dict(definition='Isotropic-incidence deck: inclusion poset, intersection Gram matrix and Lagrangian annulus matrix.',theorem='Metric isometry permutes subgroup incidence; G=M*M^T; on Lagrangians |A/(H+J)|=|H intersect J|.',category=C['name'],rank=C['rank'],isotropic_subgroups=[sorted(H) for H in hs],covers=[[i,j] for i,H in enumerate(hs) for j,J in enumerate(hs) if H<J and not any(H<K<J for K in hs)],gram=G.tolist(),gram_rank=int(G.rank()),gram_charpoly=[int(x) for x in G.charpoly().all_coeffs()],lagrangian_indices=lag,annulus=L.tolist(),annulus_charpoly=[int(x) for x in L.charpoly().all_coeffs()],organizing_key=[C['rank'],len(hs),len(lag),[int(x) for x in G.charpoly().all_coeffs()]],limit='Proposed layout, not a novelty or completeness claim.')
+def exact_json(x):
+ if isinstance(x,Q):return {'rat':[x.numerator,x.denominator]}
+ if isinstance(x,sp.Integer):return int(x)
+ raise TypeError(type(x).__name__)
+def emit(C,cat):
+ labels=['a'+str(i) for i in range(C['rank'])];add=C['add'];pts=C['pts'];mod=C['mod'];r=C['r'];n=C['rank'];N=[[labels[a],labels[b],labels[add[a][b]],1] for a in range(n) for b in range(n)];F={};R={}
+ for a in range(1,n):
+  for b in range(1,n):
+   phase=sum((Q(r[i][j])*pts[a][i]*pts[b][j] for i in range(len(mod)) for j in range(len(mod))),Q(0))%1
+   R[rkey(labels[a],labels[b],labels[add[a][b]])]=root_of_unity(phase.denominator,phase.numerator)
+   for c in range(1,n):
+    phase=sum((Q(r[i][i])*pts[a][i]*mod[i]*((pts[b][i]+pts[c][i])//mod[i]) for i in range(len(mod))),Q(0))%1;e=add[a][b];f=add[b][c];d=add[e][c]
+    F[fkey(labels[a],labels[b],labels[c],labels[d],labels[e],labels[f])]=root_of_unity(phase.denominator,phase.numerator)
+ return presentation(labels,labels[0],N,F,R,ring='generated finite abelian control',cat=cat)
+def construct(parameters):
+ cs=corpus();mode=parameters['program'];sample=parameters['sample'];funcs=dict(modular=program_modular,witt=program_witt,condensation=program_condensation,eno=program_eno,atlas=program_atlas,boundary=program_boundary);report=funcs[mode](cs,sample)
+ if mode!='witt':report['witt_audit']=program_witt(cs,sample)
+ report['authority']='untrusted exact diagnostic; verification of the separate scalar control does not certify this report'
+ report['corpus_provenance']='generated formulas, no catalogue; declared slab controls independently reconstructed, not imported; isotropic reuse refused'
+ text=json.dumps(report,default=exact_json,sort_keys=True,separators=(',',':'));print(text,flush=True);digest=hashlib.sha256(text.encode('ascii')).hexdigest();C=next(C for C in cs if C['name']==['toric','double-semion','three-fermion','toric-square'][sample])
+ return emit(C,mode+'; control='+C['name']+'; analysis-sha256='+digest)

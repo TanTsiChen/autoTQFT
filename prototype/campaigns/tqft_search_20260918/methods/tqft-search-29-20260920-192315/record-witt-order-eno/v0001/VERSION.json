@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 2,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "record-witt-order-eno",
+ "path": "method-experiments/record-witt-order-eno/v0001",
+ "predecessor": null,
+ "program_sha256": "ab332cb0a8d1392d120c74e08fe8676dfef6163ca6c4f2cb4605565a66dfa5b2",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "451b64d2d647b57f30e2e870161202c5a7d9b0b3d5bcb883da56c92cb08e5977",
+ "statement_sha256": "3ffdad4eabfbd697cf8e80eea24ab4b62de7fb8be6a644a565b119b6bac44e49",
+ "version": 1,
+ "version_id": "method-version-sha256-aa06f50fba29bf2236d4788f5193a3f6b2670c471c86837583f3d1193f0e986d"
+}

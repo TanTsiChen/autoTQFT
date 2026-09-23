@@ -1,0 +1,61 @@
+{
+ "assumptions": [
+  "The dihedral presentation with n=3 is S3; simples come from the explicit conjugacy classes and centralizer representations generated in code, not from stored F/R data.",
+  "The tensor products are multiplicity-free; exact homogeneous equivariance, orthogonality and dimension-exhaustion checks are retained.",
+  "B has identity flux, B^2=1, c(B,B)=1, c(B,X)=id and c(X,B)=(-1)^parity(X). Its self-identification is scalar 1.",
+  "The sign-zested product twists the tensor action by sign(g)^(p*q). In the c(B,X) convention, its vector associator is the identity before the normalized scalar w. The remaining input has w=-1 and t11=-1 after the parity cocycle transform.",
+  "The associative scalar equation is w^2=1. The scalar-phase braided-zesting equations are t11^2=-w and t11^2=w. This input is an explicit diagnostic probe of their incompatibility, not a claim to solve the braided-zesting theorem.",
+  "Monoidal natural automorphisms of the identity reduce to parity characters for this fusion ring and only change the sign of t11; T0/T1 relabelling also accounts for that sign redundancy.",
+  "Unnormalized intertwiner overlaps use the Hermitian product and divide by the target squared norm, with identity unit embeddings.",
+  "Arithmetic and canonical literals are generated exactly in Q(zeta_3,i); root indices use exact interval ordering of all field embeddings.",
+  "The transparent list is a proposer monodromy diagnostic only and is not a Mueger-centre assertion for a rejected presentation."
+ ],
+ "input_domain": {
+  "description": "Only the untested parity-cocycle transform of the sign-boson probe: n=3, lambda=1, omega=0, t=1, parity_twist=1. Effective data are w=-1, t11=-1. This is a diagnostic input, not a claimed solution of both zesting hexagons.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "lambda": {
+     "const": 1,
+     "type": "integer"
+    },
+    "n": {
+     "const": 3,
+     "type": "integer"
+    },
+    "omega": {
+     "const": 0,
+     "type": "integer"
+    },
+    "parity_twist": {
+     "const": 1,
+     "type": "integer"
+    },
+    "t": {
+     "const": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "n",
+    "lambda",
+    "omega",
+    "t",
+    "parity_twist"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Resolve the remaining parity-twisted phase representative after the inverse-hexagon counterexample without repeating a sign-related relabelling or assuming a braided solution.",
+ "max_rank": 8,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Remaining parity-cocycle-transformed sign-boson associative-zesting diagnostic for the monomial Yetter-Drinfeld derivation of D(S3).",
+ "theorem_dependencies": [
+  "Yetter-Drinfeld/Drinfeld-double classification and braiding c(v_g tensor w)=g.w tensor v_g.",
+  "Semisimplicity and Schur orthogonality for homogeneous equivariant embedding overlaps and scalar F/R extraction.",
+  "Associative zesting theorem conditional on its pentagon: lambda(p,q)=B^(p*q), with scalar condition w^2=c(B,B)=1.",
+  "Braided zesting theorem conditional on both hexagons: in the stated phase ansatz t11^2=-w and t11^2=w; neither is inferred from the pentagon alone.",
+  "The Z2 abelian cocycle alpha(p,q,r)=(-1)^(p*q*r), beta(p,q)=i^(p*q) sends (w,t11) to (-w,i*t11).",
+  "The square-free characteristic polynomial of field multiplication and exact ordered embeddings give canonical algebraic literals."
+ ]
+}

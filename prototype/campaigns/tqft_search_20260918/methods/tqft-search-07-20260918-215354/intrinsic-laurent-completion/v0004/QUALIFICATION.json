@@ -1,0 +1,84 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "availability": "automatic only in a later session launched with this run root named in AUTOTQFT_METHOD_ROOTS (--method-roots); the reader recomputes the rule from this root's worker ledger and reopens the bound evidence; every output of a reused method is validated again",
+ "domain": {
+  "description": "Auxiliary rank-three control only, with exact branch selection and complete proposer diagnostics in the returned cat field. Target obstruction probes are outside the qualified candidate-producing domain.",
+  "max_rank": 3,
+  "output_profile": "scalar-N/F/R",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "branch": {
+     "maximum": 7,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "enumerate_associators": {
+     "const": true,
+     "type": "boolean"
+    },
+    "target": {
+     "const": "control",
+     "type": "string"
+    }
+   },
+   "required": [
+    "target",
+    "branch",
+    "enumerate_associators"
+   ],
+   "type": "object"
+  }
+ },
+ "experiments_at_qualification": 1,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "limitations": [],
+ "name": "intrinsic-laurent-completion",
+ "not_claimed": [
+  "method correctness beyond the qualified inputs",
+  "family coverage",
+  "novelty",
+  "trusted repository installation",
+  "publication, database release or writer activation"
+ ],
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "program_sha256": "89f5afcf924aa3bbc3c073dfac1a7d4d4b18ed1a3781d8d4c815ab1496bc66ac",
+ "qualified_inputs": [
+  {
+   "candidate_record_id": "theory-candidate-sha256:3dd609c7bee46445ddec36c72745e80d0e83162e3bf996892890ae9a140dd353",
+   "experiment": "v0004/0001",
+   "identity_id": "SP2-sha256-08dd64962a7e960804619a704391385b9ee660d4dc4fef6ac8901ec6147eb925",
+   "input": {
+    "branch": 1,
+    "enumerate_associators": true,
+    "target": "control"
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-770714fa2e0377ec906f79449e2a6ce048617c6bf94be37876556478d0420542",
+   "retained_root": "validations/0003",
+   "validation_ordinal": 3
+  }
+ ],
+ "qualified_ordinal": 1,
+ "rule": "The worker qualifies one exact version for its declared domain when at least one candidate of that version reached verifier_positive_identity_terminal in this run, reopened by the evidence owner and bound to this exact version and input, and no in-domain experiment of that version ended as a mathematical counterexample, contract rejection, invalid output, unsupported output, implementation failure or ingestion failure. Resource stops, unavailable execution, unsupported inputs and unresolved validations are recorded as limitations. A later in-domain experiment of the same version that blocks the rule revokes the qualification. A proposer's own claim never qualifies a method.",
+ "schema": "autotqft-method-qualification@v1",
+ "scope": "experimental",
+ "source_sha256": "715efdb17e9d478dce0bbea763c110294a3ce4d80e28a22d22870f1f3cc46e59",
+ "statement_sha256": "87dcc4cb58515cf67cacd13452214205b43bb19139852dc29e30ab906e905a27",
+ "version": 4,
+ "version_id": "method-version-sha256-aed480e4829f8483ea56b658fa984fc9499ee6969954e56d71d610214f942762"
+}

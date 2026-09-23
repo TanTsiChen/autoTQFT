@@ -1,0 +1,39 @@
+{
+ "assumptions": [
+  "The tensor action is multiplied by the sign character exactly when both flux parities are odd; all homogeneous intertwiner spaces must pass the multiplicity-one and equivariance checks.",
+  "The ordinary vector-space associativity identification is the proposed associator; its complete nonunit pentagons are checked exactly in the confined code.",
+  "Every admissible R triple is an independent nonzero variable. No scalar braided-zesting form is imposed.",
+  "An exception carrying research diagnostics is an execution nonresult, never a verifier obstruction receipt.",
+  "All target F gauge classes are NOT enumerated by this method; no associator classification conclusion is assumed.",
+  "The independent ring-wide derivation is conditional on the explicitly declared structural theorems."
+ ],
+ "input_domain": {
+  "description": "Only the sign-twisted research input. If exact necessary conditions obstruct a braiding, the program records diagnostic text in an exception rather than emitting an incomplete or fabricated N/F/R presentation.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "zest": {
+     "const": true,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "zest"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Derive the target ring and F without a table; obtain exact necessary-equation certificates for a general R, with a separate conditional ring-wide argument and explicit unresolved associator enumeration.",
+ "max_rank": 8,
+ "output_profile": "scalar-N/F/R",
+ "subject": "The derived sign-parity-twisted S3 Yetter-Drinfeld associator and unrestricted braiding obstruction investigation.",
+ "theorem_dependencies": [
+  "Finite-group Yetter-Drinfeld simple-module classification and recoupling of homogeneous equivariant intertwiners.",
+  "Complementary fusion subrings are necessary for a based-ring tensor decomposition.",
+  "Weakly integral fusion categories are pseudo-unitary; a spherical pivotal braided category has the associated ribbon twist and balancing identities.",
+  "Monodromy with an invertible object is multiplicative on fusion channels.",
+  "A transparent order-two invertible with twist one generates Rep(Z2); de-equivariantization by its regular algebra is braided, and its simples are determined by orbits and stabilizer representations.",
+  "TY associator normal-form theorem: a category with nine invertibles and one object m satisfying g*m=m and m*m=sum(g) has a nondegenerate symmetric bicharacter chi and a gauge with F(g,h,m)=F(m,g,h)=1 and F(g,m,h)=chi(g,h). This theorem is used for an obstruction, not an emitted table.",
+  "An abelian group of order nine is Z9 or Z3 x Z3; a bicharacter on an odd-order group whose values square to one is trivial."
+ ]
+}

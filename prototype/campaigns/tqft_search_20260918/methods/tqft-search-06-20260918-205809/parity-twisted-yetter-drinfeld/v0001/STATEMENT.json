@@ -1,0 +1,36 @@
+{
+ "assumptions": [
+  "The version-1 input is unzested; its tensor product and braiding are those explicitly constructed from the group law.",
+  "All intertwiner spaces admitted by the implementation must have dimension zero or one, checked by projection and proportionality.",
+  "No classification of associators on the target ring is assumed or claimed. The dormant zested branch investigates only its derived associator.",
+  "For the dormant ring-wide obstruction argument: use the canonical spherical/ribbon structure of a weakly integral braided fusion category; this is a theorem dependency, not verifier evidence."
+ ],
+ "input_domain": {
+  "description": "Version 1 calibrates the unzested construction only. The source contains an inaccessible sign-twist research branch for a later explicitly revised domain.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "zest": {
+     "const": false,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "zest"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Derive all fusion, F and R coordinates without a stored table; establish a verifier-calibrated reference and expose exact diagnostic obstructions without confusing them with verifier decisions.",
+ "max_rank": 8,
+ "output_profile": "scalar-N/F/R",
+ "subject": "A derived monomial Yetter-Drinfeld presentation for S3, with a separately gated sign-parity twist investigation.",
+ "theorem_dependencies": [
+  "The classification of simple Yetter-Drinfeld modules over a finite group by conjugacy classes and irreducible centralizer representations.",
+  "Recoupling homogeneous equivariant embeddings gives associator coordinates; the action of the homogeneous degree gives the Yetter-Drinfeld braiding.",
+  "Necessary tensor-factor criterion: a based-ring tensor decomposition gives complementary fusion subrings whose simple pairwise products biject onto the basis.",
+  "Dormant obstruction branch only: weakly integral fusion categories are pseudo-unitary; the spherical pivotal structure of a braided fusion category gives a ribbon twist.",
+  "Dormant obstruction branch only: a transparent order-two invertible of twist one generates Rep(Z2); its regular-algebra de-equivariantization is braided, with simples described by orbits and stabilizer representations.",
+  "Dormant obstruction branch only: the associator normal-form theorem for Tambara-Yamagami fusion rules supplies a nondegenerate symmetric bicharacter chi and gauges F(g,h,m)=F(m,g,h)=1, F(g,m,h)=chi(g,h). This dependency is used only for a conditional obstruction, never as an emitted F table."
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": null,
+ "created_ordinal": 4,
+ "latest_version": 2,
+ "name": "stabilizer-polynomial-elimination",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [
+  2
+ ],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "Multiplicity-free commutative based ring, two invertibles Z2, one fixed simple m of FP dimension sqrt(2).",
+   "The transport-normalized F chart is explicit and is not asserted to exhaust all gauges.",
+   "All nontrivial F values are obtained by elimination of the generated pentagons. All R values are obtained by elimination of both generated hexagon systems and inverse relations.",
+   "The R root branch must be chosen compatibly with the solved F branch; every odd sixteenth root is tried in a deterministic orientation order, with full substitution checks.",
+   "Every associator block must be nonsingular and every R entry nonzero.",
+   "This version excludes the n=4 obstruction probe from its candidate-producing domain. It does not claim that the n=4 target is impossible."
+  ],
+  "input_domain": {
+   "description": "Auxiliary Z2 fixed-simple ring only. Orientation chooses the order of exact braiding-root branch tests. The rank-three output is a positive control for the equation engine and is not mislabeled as a full target.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "orientation": {
+      "enum": [
+       1,
+       -1
+      ],
+      "type": "integer"
+     },
+     "stabilizer_order": {
+      "const": 2
+     }
+    },
+    "required": [
+     "stabilizer_order",
+     "orientation"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Produce a reusable small direct equation solver with independently checked complete output, while respecting compatibility between the associator sign and braiding-root branch.",
+  "max_rank": 3,
+  "output_profile": "scalar-N/F/R",
+  "subject": "A direct exact auxiliary rank-three pentagon/hexagon solver on the intrinsically determined Z2 fixed-simple ring; not a completion of any rank-eight or rank-nine target.",
+  "theorem_dependencies": [
+   "Based-ring associativity, rigidity/Frobenius reciprocity, the FP dimension homomorphism, and permutation action of invertibles.",
+   "Gauge rescalings of one-dimensional fusion spaces; the extra transport normalization remains an ansatz.",
+   "The exact scalar pentagon and both scalar hexagons with zero on forbidden coordinates.",
+   "Exact polynomial elimination and finite root backtracking over Q(zeta_16).",
+   "Nonsingularity of F and nonzero R; definition of transparent objects by monodromy.",
+   "Ranks multiply under based tensor product, excluding a nontrivial factorization at prime rank three."
+  ]
+ },
+ "version_count": 2
+}

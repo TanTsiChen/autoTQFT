@@ -1,0 +1,159 @@
+from fractions import Fraction as Q
+from itertools import product
+import json
+import sympy as sp
+P=['V','S','Sb','TC','DS','F','TC2','SS','SSb']
+PRODS={'SI':('S','A2'),'IIb':('A2','A2b'),'A3S':('A3','S'),'M5S':('M5','S'),'M8S':('M8','S')}
+CORP=P+['A'+str(k) for k in range(1,24)]+['M5','M8']+list(PRODS)
+def js(v):return json.dumps(v,separators=(',',':'))
+class Report:
+ def __init__(self):self.eq=[];self.seq=0
+ def put(self,s):
+  s=str(s);self.seq+=1
+  if len(s)<=300:self.eq.append(s);return
+  chunks=[s[i:i+275] for i in range(0,len(s),275)];self.eq.extend('@'+str(self.seq)+'.'+str(j+1)+'/'+str(len(chunks))+':'+v for j,v in enumerate(chunks))
+ def end(self,s):
+  assert len(self.eq)<=64;assert all(len(x)<=300 for x in self.eq)
+  return {'schema':'method-derived-obstruction@v1','statement':s,'equations':self.eq,'scope':'Proposer derivation, not a verifier verdict. The finite-corpus Witt partition is conditional on the declared family and algebra theorems. Nonpointed condensation/gauging arrows are not exhaustive. @n.j/t chunks concatenate without extra characters.'}
+def rank(n):
+ if n in P:return {'V':1,'S':2,'Sb':2,'TC2':16}.get(n,4)
+ if n in ['M5','M8']:return (int(n[1:])+7)//2 if n=='M5' else int(n[1:])//2+7
+ if n=='A2b':return 3
+ if n in PRODS:return rank(PRODS[n][0])*rank(PRODS[n][1])
+ return int(n[1:])+1
+def q(n,a):
+ b=[(a>>i)&1 for i in range(4)]
+ if n=='V':return Q(0)
+ if n=='S':return Q(b[0],4)
+ if n=='Sb':return Q(-b[0],4)
+ if n=='TC':return Q(b[0]*b[1],2)
+ if n=='DS':return Q(b[0]-b[1],4)
+ if n=='F':return Q(b[0]+b[1]+b[0]*b[1],2)
+ if n=='TC2':return Q(b[0]*b[1]+b[2]*b[3],2)
+ return Q((b[0]+b[1])*(1 if n=='SS' else -1),4)
+def iso(n):
+ r=rank(n);seen={(0,)};todo=[(0,)]
+ for H in todo:
+  for a in range(r):
+   if a not in H and all(q(n,a^h)%1==0 for h in H):
+    K=tuple(sorted(set(H)|{a^h for h in H}))
+    if K not in seen:seen.add(K);todo.append(K)
+ return sorted(seen,key=lambda H:(len(H),H))
+def local(n,H):
+ per=[a for a in range(rank(n)) if all((q(n,a^h)-q(n,a)-q(n,h))%1==0 for h in H)];cs=sorted(set(tuple(sorted(a^h for h in H)) for a in per));vals=[q(n,C[0])%1 for C in cs];assert len(cs)*len(H)**2==rank(n);return per,cs,vals
+
+def charge(n):
+ if n in P:
+  if n in ['S','Sb']:return Q(1 if n=='S' else 7)
+  if n in ['SS','SSb']:return Q(2 if n=='SS' else 6)
+  return Q(4 if n=='F' else 0)
+ if n=='A2b':return (-charge('A2'))%8
+ if n in PRODS:return (charge(PRODS[n][0])+charge(PRODS[n][1]))%8
+ if n in ['M5','M8']:return Q(int(n[1:])-1)
+ k=int(n[1:]);return Q(3*k,k+2)
+def dim(n):
+ if n in P:return rank(n)
+ if n in ['M5','M8']:return 4*int(n[1:])
+ if n=='A2b':return 4
+ if n in PRODS:
+  a,b=map(dim,PRODS[n]);return a*b if isinstance(a,int) and isinstance(b,int) else '('+str(a)+')*('+str(b)+')'
+ k=int(n[1:]);return {1:2,2:4,4:12}.get(k,'d('+str(k)+')')
+def wkey(n):
+ if n in ['V','TC','DS','TC2','IIb','M8S']:return '0'
+ if n in ['S','A1']:return 's'
+ if n in ['Sb','M8']:return '-s'
+ return n
+def partition():
+ g={}
+ for n in CORP:g.setdefault(wkey(n),[]).append(n)
+ return list(g.values())
+def witt(part):
+ R=Report();R.put('Convention: c in Q/8Z; multiplicative central charge xi=e(c/8). e(t)=exp(2*pi*i*t). Equal c is necessary, never sufficient, for Witt equivalence. d(k)=2(k+2)/(2-z-z^-1), z=e(1/(k+2)), Phi_(k+2)(z)=0.')
+ if part==0:
+  R.put('Witt rows: name|c mod8|xi exponent mod1|class key|obstruction. Class keys only label the returned partition; no order of a general Witt generator is asserted.')
+  for n in CORP:
+   c=charge(n);R.put(n+'|'+str(c)+'|'+str((c/8)%1)+'|'+wkey(n)+'|'+('Lagrangian witness in part2' if c==0 else 'xi!=1'))
+  R.put('WITT_PARTITION='+js(partition()));R.put('WITT_TRIVIAL='+js([n for n in CORP if wkey(n)=='0']))
+  cols={}
+  for n in CORP:cols.setdefault(charge(n),[]).append(n)
+  collisions=[v for v in cols.values() if len(v)>1];R.put('EQUAL_CHARGE_BLOCKS='+js(collisions))
+  unresolved=[(a,b) for g in collisions for a in g for b in g if a<b and wkey(a)!=wkey(b)]
+  assert {frozenset(p) for p in unresolved}=={frozenset(['SS','A4']),frozenset(['F','M5']),frozenset(['A10','SI'])}
+  R.put('Different-charge blocks are Witt-inequivalent. The only equal-charge pairs not joined by the algebra witnesses are SS/A4,F/M5,A10/SI; all three are separated in part2. Thus this is one corpus-wide Witt partition, conditional on the declared theorems.')
+  return R.end('Witt organization part 1/2: exact charges modulo 8 for all 39 members, an algebra-witnessed corpus partition, and the obstruction xi!=1 for every nontrivial class. The three equal-charge false positives are resolved by anisotropic representatives in part 2, not by charge alone.')
+ for n in P:
+  H=max(iso(n),key=lambda h:(len(h),h));per,cs,vals=local(n,H);assert not any(v==0 for v in vals[1:]);R.put(n+':maximal H='+js(H)+';Hperp='+js(per)+';cosets='+js(cs)+';q_local='+js([str(v) for v in vals])+';anisotropic rank='+str(len(cs)))
+ for n,N in [('M5',5),('M8',8)]:
+  den=2*N;coef=N-1;vals=[Q(coef*a*a,den)%1 for a in range(N)];subs=[]
+  for g in range(1,N+1):
+   H=sorted({j*g%N for j in range(N)})
+   if all(vals[h]==0 for h in H):subs.append(H)
+  H=max(subs,key=len);per=[a for a in range(N) if all((vals[(a+h)%N]-vals[a]-vals[h])%1==0 for h in H)];cs=sorted(set(tuple(sorted((a+h)%N for h in H)) for a in per));red=[vals[C[0]] for C in cs]
+  R.put(n+':boson algebra dimension=2;local=Z'+str(N)+';q(j)='+str(Q(coef,den))+'j^2;next H='+js(H)+';Hperp='+js(per)+';cosets='+js(cs)+';q_aniso='+js([str(v) for v in red]))
+ R.put('M5 -> (Z5,2j^2/5), anisotropic rank5. F has anisotropic rank4. Both c=4, but uniqueness of completely anisotropic Witt representative obstructs F~M5.')
+ R.put('A4 --A=0+4,dim(A)=2--> (Z3,j^2/3), anisotropic rank3. SS has no nonunit twist1 and rank4. Both c=2, but anisotropic ranks obstruct SS~A4.')
+ thetaI=[Q(0),Q(1,2),Q(5,16)];thetaSI=[(Q(s,4)+Q(a*(a+2),16))%1 for s in range(2) for a in range(3)];assert all(t for t in thetaI[1:]) and all(t for t in thetaSI[1:])
+ z=sp.sqrt(3);assert sp.simplify((48+24*z)/(3+z)**2)==4
+ R.put('A10 --A=0+6,dim(A)=3+sqrt(3)--> I5;d(10)=48+24sqrt(3);d(10)/(3+sqrt(3))^2=4;I5 twists='+js([str(v) for v in thetaI]))
+ R.put('SI twists='+js([str(v) for v in thetaSI])+';I5 and SI have no nonunit twist1, hence are completely anisotropic; ranks 3 versus 6 obstruct A10~SI although both c=5/2.')
+ R.put('IIb: canonical diagonal algebra 1*1 + sigma*sigma + psi*psi;dim(A)=1+2+1=4;global dimension 16/4^2=1. Thus IIb is Witt-trivial.')
+ R.put('M8S:condense M8 boson (dim2) -> (Z8,7j^2/16)*S. H=<(2,1)>=[(0,0),(2,1),(4,0),(6,1)] is isotropic Lagrangian,|H|=4. Composite algebra dim=2*4=8;64/8^2=1. Thus M8S is Witt-trivial.')
+ R.put('M8 -> (Z8,7j^2/16) -> (Z2,3j^2/4)=Sb; hence [M8]=-[S]. A1=S. TC,DS,TC2 have the displayed Lagrangian subgroups. These witnesses generate every nonsingleton WITT_PARTITION block.')
+ R.put('A3S:condense H={(0,0),(3,1)},dim2 -> Fib with rank2,twist e(2/5),global dimension (5+sqrt(5))/2. M5S -> (Z5,2j^2/5)*S, anisotropic rank10. These identify representatives, not merely charges.')
+ R.put('WITT_PARTITION='+js(partition()))
+ return R.end('Witt organization part 2/2: computed metric quotients, Lagrangian and nonpointed local-module witnesses, and the three equal-charge inequivalence obstructions. Central charge alone would have incorrectly conflated SS/A4, F/M5 and A10/SI. No full presentation or independent verifier receipt is supplied for these derivations.')
+
+def condensation(part):
+ R=Report();R.put('Arrow C->D means connected-etale local modules; Delta(D)=Delta(C)/dim(A)^2. For pointed C, A=sum_(h in H) h and D=Hperp/H. Only nonidentity arrows are listed. Gauging arrows require the specified crossed-extension choice and obey Delta(gauged)=|G|^2 Delta(seed).')
+ if part==0:
+  edges=0
+  for n in P:
+   for H in iso(n):
+    if len(H)==1:continue
+    per,cs,vals=local(n,H);t='V' if len(cs)==1 else 'TC';assert len(cs)==1 or len(cs)==4 and sorted(vals)==[0,0,0,Q(1,2)]
+    R.put(n+' -> '+t+';H='+js(H)+';Hperp='+js(per)+';Delta='+str(rank(n))+'/'+str(len(H))+'^2='+str(len(cs))+';q_local='+js([str(v) for v in vals]));edges+=1
+  R.put('POINTED_EDGE_COUNT='+str(edges)+';complete isotropic-subgroup edge list for '+js(P)+';S,Sb,F,SS,SSb,V have no nonidentity such arrows.')
+  R.put('GAUGE V -> TC;G=Z2;trivial action,untwisted DW crossed extension;Delta=1*2^2=4;condensation inverse H=[0,1] or [0,2].')
+  R.put('GAUGE V -> DS;G=Z2;trivial action,nontrivial H^3(Z2,U1) crossed extension;Delta=1*2^2=4;condensation inverse H=[0,3].')
+  R.put('GAUGE TC -> TC2;G=Z2;split untwisted extension on a new factor;Delta=4*2^2=16;condensation inverse H=[0,1] on the added toric factor (factor ordering fixed).')
+  return R.end('Condensation order part 1/2: the complete nonidentity isotropic-subgroup edge list for the nine pointed corpus controls, with exact algebras, orthogonals and dimension laws. Three data-specified reverse gauging choices are included; arbitrary inverse condensations are not inferred.')
+ R.put('Auxiliary vertices: Z5q=(Z5,2j^2/5),Z8q=(Z8,7j^2/16),Z3q=(Z3,j^2/3),I5=Ising spin e(5/16),Fib=rank2 twist e(2/5);Z8S=Z8q*S;Z5S=Z5q*S. These vertices organize arrows, not additional corpus members.')
+ R.put('M5 -> Z5q;A=1+z;H=[0,1];dim(A)=2;Delta=20/2^2=5.')
+ for g in [2,5,10]:R.put('M8 -> Z8q;A=0+'+str(g)+' in the D4 atlas labels;H=[0,'+str(g)+'];dim(A)=2;Delta=32/2^2=8;triality-related choices.')
+ R.put('Z8q -> Sb;H=[0,4];Hperp=[0,2,4,6];cosets=[[0,4],[2,6]];q_local=[0,3/4];Delta=8/2^2=2.')
+ R.put('M8 -> Sb;A=sum_[0,2,5,10] (bosonic V4);dim(A)=4;Delta=32/4^2=2. This is the composite local-module reduction.')
+ for k in range(4,24,4):
+  target='Z3q' if k==4 else 'D'+str(k);R.put('A'+str(k)+' -> '+target+';A=0+'+str(k)+';H=[0,'+str(k)+'];dim(A)=2;Delta='+str(dim('A'+str(k)))+'/2^2;local rank='+str(k//4+2)+'.')
+ R.put('A10 -> I5;A=0+6;dim(A)=3+sqrt(3);Delta=(48+24sqrt(3))/(3+sqrt(3))^2=4;local rank3.')
+ R.put('A3S -> Fib;H=[(0,0),(3,1)];dim(A)=2;Delta=2*(5+sqrt(5))/2^2=(5+sqrt(5))/2.')
+ R.put('IIb -> V;A=sum_(j=0..2) (j,jdual);dim(A)=1+2+1=4;Delta=16/4^2=1;this is not an invertible-subgroup algebra.')
+ R.put('M5S -> Z5S;H=[(0,0),(1,0)];dim(A)=2;Delta=40/2^2=10.')
+ for g in [2,5,10]:R.put('M8S -> Z8S;H=[(0,0),('+str(g)+',0)];dim(A)=2;Delta=64/2^2=16.')
+ R.put('M8S -> DS;H=V4*{0} with D4 indices [0,2,5,10];dim(A)=4;Delta=64/4^2=4;local=Sb*S.')
+ R.put('Z8S -> DS;H=[(0,0),(4,0)];dim(A)=2;Delta=16/2^2=4;local=Sb*S.')
+ H=[(2*j%8,j%2) for j in range(4)];assert all((Q(7*a*a,16)+Q(s,4))%1==0 for a,s in H)
+ R.put('Z8S -> V;H='+js(H)+';dim(A)=4;Delta=16/4^2=1;H is Lagrangian.')
+ R.put('M8S -> V;A=induced lift of the preceding H algebra through M8S->Z8S;dim(A)=2*4=8;Delta=64/8^2=1.')
+ for N in [5,8]:R.put('GAUGE Z'+str(N)+'q -> M'+str(N)+';G=Z2;inversion j->-j,standard SO('+str(N)+')_2 crossed extension;Delta='+str(N)+'*2^2='+str(4*N)+'.')
+ R.put('Dk means local modules of 0+k in A_k, not a guessed category from its dimension. The graph is strictly dimension-decreasing along condensations and increasing along gauging arrows. Nonpointed arrows listed here are specified witnesses, not all possible algebras.')
+ return R.end('Condensation order part 2/2: nonpointed bosonic, simple-current, exceptional and diagonal algebra arrows, exact dimensions, metaplectic inversion gauging and the M8S Lagrangian chain. This deepens the pointed graph but does not claim exhaustive nonpointed condensation classification.')
+
+def eno(part):
+ R=Report();R.put('ENO columns: name|Delta=FPdim(C)|prime factorization when integral|pointed,GT,WGT,solvable (Y/N)|deciding criterion. d(k)=2(k+2)/(2-z-z^-1),z=e(1/(k+2)),Phi_(k+2)(z)=0. Thus every d(k) is an exact algebraic-number coordinate, not a decimal.')
+ R.put('Criteria: AB=finite abelian pointed; PQ=ENO p^a*q^b implies solvable; NI=nonintegral simple dimension obstructs GT; NW=nonrational global dimension obstructs WGT and solvability; DG=symmetric D with (Dcentralizer)_ad subset D; PROD=Deligne product closure.')
+ names=P+['A'+str(k) for k in range(1,12)] if part==0 else ['A'+str(k) for k in range(12,24)]+['M5','M8']+list(PRODS)
+ for n in names:
+  d=dim(n);fac=js([[int(p),int(e)] for p,e in sp.factorint(d).items()]) if isinstance(d,int) else 'nonintegral'
+  if n in P or n=='A1':flags='Y,Y,Y,Y';why='AB'
+  elif not isinstance(d,int):flags='N,N,N,N';why='NW: rational-cosine theorem'+(';PROD' if n in PRODS else '')
+  elif n in ['M8','M8S']:flags='N,Y,Y,Y';why='DG;PQ'+(';PROD' if n=='M8S' else '')
+  else:
+   flags='N,N,Y,Y';rad=2 if n in ['A2','SI','IIb'] else 3 if n=='A4' else 5;why='NI:sqrt('+str(rad)+');PQ'+(';PROD' if n in PRODS else '')
+  R.put(n+'|'+str(d)+'|'+fac+'|'+flags+'|'+why)
+ if part==0:R.put('d(k) rational iff cos(2*pi/(k+2)) rational; for k=1..23 this gives k=1,2,4 only, with dimensions 2,4,12. A2,A4 are weakly integral but not integral because they contain sqrt(2),sqrt(3) simples.')
+ else:
+  R.put('M8 DG witness from exact D4 Verlinde tensor: D=[0,2,5,10] bosonic invertibles;Dcentralizer=[0,2,5,6,10];6*6=0+2+5+10. Thus (Dcentralizer)_ad=D. Delta=32=2^5 also supplies PQ solvability.')
+  R.put('Hierarchy is pointed subset GT subset WGT, and solvable subset WGT. GT and solvable are not asserted nested in general. All GT rows in this particular corpus happen to be solvable. Nonintegral fusion objects, not merely noninteger Delta, obstruct GT.')
+ return R.end('ENO organization part '+str(part+1)+'/2: one exact hierarchy row per listed corpus member, including prime factorizations for all integral global dimensions and a named criterion per row. Combining the two parts covers all 39 members; these are family-theorem derivations, not category-verifier verdicts.')
+def construct(parameters):
+ return {'witt':witt,'condensation':condensation,'eno':eno}[parameters['program']](parameters['part'])

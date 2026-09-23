@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "path-generator-equation-elimination",
+ "path": "method-experiments/path-generator-equation-elimination/v0001",
+ "predecessor": null,
+ "program_sha256": "6552865288c02d628220d8457719159163c639a2db48a779625bf0da661780d2",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "8158149ed70dbf8554a349fbb8314695c1f6c46b6260c3d06af2cfe8e1fb8584",
+ "statement_sha256": "4b12d844af87949c008de33471059d53f2bdf5091a9df4c7fa07d577962b40ab",
+ "version": 1,
+ "version_id": "method-version-sha256-699fc0c9d30fef32547d7223e51dd2a2a41d26692084fdb683c79d8a5aff574c"
+}

@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 3,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "cyclic-lift-braided-zesting",
+ "path": "method-experiments/cyclic-lift-braided-zesting/v0001",
+ "predecessor": null,
+ "program_sha256": "86d964c8f6da4c1ea7600be876320fcccd12080df7570cc13e6973fe616685ba",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "0a7fb4618b2d07a6f16ab6360e97111e008699de10e21667d7a88a4b6c713444",
+ "statement_sha256": "d25d14086ce5a45e3fe6b0b2bd886ea1595ac1c1657e6a4e022632df9be34b85",
+ "version": 1,
+ "version_id": "method-version-sha256-98433ec31c4997be4812c006e37c33125f9dd10badcb95dfbf3f0268c15302ac"
+}

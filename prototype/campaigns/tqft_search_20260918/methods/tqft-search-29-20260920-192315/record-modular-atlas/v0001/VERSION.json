@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "record-modular-atlas",
+ "path": "method-experiments/record-modular-atlas/v0001",
+ "predecessor": null,
+ "program_sha256": "72a7068d6ce3ae831a02715ff2adf84a0576fbf88ca6d48b33bce130c9b4419d",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "695f320477faa28ed559293d4ecc11c3e66fd5cde2fc315b0835241d7095820e",
+ "statement_sha256": "267a31ed9b6ff494baa33f214313293eb524b68b1f1376fd25bc5bab8a940e0b",
+ "version": 1,
+ "version_id": "method-version-sha256-739083396a54d726b76a60959341c46cb39dbc609ec28e9e5f696b47f8142712"
+}

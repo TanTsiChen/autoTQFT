@@ -1,0 +1,104 @@
+from fractions import Fraction as Q
+from itertools import permutations
+import json
+import sympy as sp
+P=['V','S','Sb','TC','DS','F','TC2','SS','SSb']
+PRODS={'SI':('S','A2'),'IIb':('A2','A2b'),'A3S':('A3','S'),'M5S':('M5','S'),'M8S':('M8','S')}
+CORP=P+['A'+str(k) for k in range(1,24)]+['M5','M8']+list(PRODS)
+def js(x):return json.dumps(x,separators=(',',':'))
+class Report:
+ def __init__(self):self.eq=[];self.n=0
+ def put(self,s):
+  self.n+=1
+  if len(s)<=300:self.eq.append(s);return
+  v=[s[i:i+275] for i in range(0,len(s),275)];self.eq.extend('@'+str(self.n)+'.'+str(j+1)+'/'+str(len(v))+':'+p for j,p in enumerate(v))
+ def end(self,s):
+  assert len(self.eq)<=64;assert all(len(s)<=300 for s in self.eq)
+  return {'schema':'method-derived-obstruction@v1','statement':s,'equations':self.eq,'scope':'Untrusted invariant derivation, not a verifier verdict or complete classification. Nonpointed decks concern invertible algebras only. Empty LagInv does not exclude noninvertible Lagrangian algebras. @n.j/t chunks concatenate in j order without extra characters.'}
+def profile(n):
+ if n in P:
+  r={'V':1,'S':2,'Sb':2,'TC2':16}.get(n,4);v=[]
+  for a in range(r):
+   b=[(a>>i)&1 for i in range(4)]
+   if n=='V':q=0
+   elif n=='S':q=b[0]
+   elif n=='Sb':q=-b[0]
+   elif n=='TC':q=2*b[0]*b[1]
+   elif n=='DS':q=b[0]-b[1]
+   elif n=='F':q=2*(b[0]+b[1]+b[0]*b[1])
+   elif n=='TC2':q=2*(b[0]*b[1]+b[2]*b[3])
+   else:q=(b[0]+b[1])*(1 if n=='SS' else -1)
+   v.append(q%4)
+  return v
+ if n=='A2b':return [0,2]
+ if n.startswith('A') and n[1:].isdigit():return [0,int(n[1:])%4]
+ if n in ['M5','M8']:return [0]*(2 if n=='M5' else 4)
+ a,b=map(profile,PRODS[n]);return [(x+y)%4 for y in b for x in a]
+def delta(n):
+ if n in P:return len(profile(n))
+ if n=='A2b':return 4
+ if n in ['M5','M8']:return 4*int(n[1:])
+ if n in PRODS:
+  a,b=map(delta,PRODS[n]);return a*b if a is not None and b is not None else None
+ return {1:2,2:4,4:12}.get(int(n[1:]))
+def linear_maps(r):
+ bits=(r-1).bit_length()
+ for basis in permutations(range(1,r),bits):
+  image=[0]
+  for v in basis:image+= [a^v for a in image]
+  if len(set(image))==r:yield image
+def isometry(a,b):
+ if len(a)!=len(b) or sorted(a)!=sorted(b):return None
+ if a==b:return list(range(len(a)))
+ return next((p for p in linear_maps(len(a)) if all(a[i]==b[p[i]] for i in range(len(a)))),None)
+def isotropics(q):
+ r=len(q);seen={(0,)};todo=[(0,)]
+ for H in todo:
+  for a in range(r):
+   if a not in H and all(q[a^h]==0 for h in H):
+    K=tuple(sorted(set(H)|{a^h for h in H}))
+    if K not in seen:seen.add(K);todo.append(K)
+ return sorted(seen,key=lambda h:(len(h),h))
+def coeffs(M):
+ p=sp.Matrix(M).charpoly().all_coeffs();return [int(v) for v in reversed(p)]
+def construct(parameters):
+ R=Report();page=parameters['page'];groups=[]
+ for n in CORP:
+  q=profile(n)
+  for g in groups:
+   p=isometry(g['q'],q)
+   if p is not None:g['members'].append(n);g['maps'][n]=p;break
+  else:groups.append({'root':n,'q':q,'members':[n],'maps':{n:list(range(len(q)))}})
+ pages=[['V','S','Sb','TC','SS','SSb'],['DS','SI','IIb','M5S'],['F','A2','A4','M8','M8S'],['TC2']]
+ assert sorted(g['root'] for g in groups)==sorted(v for a in pages for v in a)
+ R.put('Deck indices are XOR bit masks in Inv(C); Q4[a]=4q(a) mod4. Template maps send template masks to member masks; unlisted maps are identity. A_k masks [0,1] lift to labels [0,k];M5 to [0,1];M8 masks [0,1,2,3] lift to D4 indices [0,2,5,10].')
+ R.put('Products use left-factor bits first (least significant). H_i are all isotropic subgroups ordered by (size,elements). G_ij=|H_i intersect H_j|=dim Hom(A_Hi,A_Hj). chi coefficients are ascending in x for det(xI-G). covers=[i,j] means H_i maximal proper in H_j.')
+ R.put('NEW COLUMN B_i=[b0,b1,b2,b3], b_t=#{g in Inv(C):b(g,h)=0 all h in H_i,4q(g)=t mod4}. Equivalently B_H(u)=sum_(g in Hperp within Inv(C)) u^(4q(g) mod4). All entries are exact counts, not floating-point data.')
+ R.put('Refinement theorem: a braided equivalence preserving the positive ribbon structure induces a q-isometry on Inv(C); it transports H,Hperp and twist grades, so it simultaneously permutes G rows/columns and their B columns. Hence the decorated deck is well defined, not claimed complete.')
+ R.put('LagInv consists of H_i with |H_i|^2=Delta(C); Aann is the corresponding G submatrix. For pointed Lagrangians Aann_ij=|A/(H_i+H_j)|=|H_i intersect H_j|. An empty restriction for nonpointed C does NOT rule out noninvertible Lagrangian algebras.')
+ for g in groups:
+  if g['root'] not in pages[page]:continue
+  name=g['root'];q=g['q'];r=len(q);H=isotropics(q);sets=list(map(set,H));index={h:i for i,h in enumerate(H)};G=[[len(a&b) for b in sets] for a in sets];B=[]
+  for h in H:
+   per=[a for a in range(r) if all((q[a^v]-q[a]-q[v])%4==0 for v in h)];B.append([sum(q[a]==j for a in per) for j in range(4)])
+  maps={n:p for n,p in g['maps'].items() if p!=list(range(r))};R.put('TEMPLATE '+name+';members='+js(g['members'])+';Q4='+js(q)+';nonidentity_maps='+js(maps))
+  for i,h in enumerate(H):R.put(name+':H'+str(i)+'='+js(h)+';B='+js(B[i]))
+  R.put(name+':G='+js(G));R.put(name+':chi='+js(coeffs(G)))
+  cover=[[i,j] for i,a in enumerate(sets) for j,b in enumerate(sets) if a<b and not any(a<c<b for c in sets)]
+  autos=[p for p in linear_maps(r) if all(q[i]==q[p[i]] for i in range(r))];orbits=[];seen=set()
+  for i,h in enumerate(H):
+   if i in seen:continue
+   orbit=sorted({index[tuple(sorted(p[a] for a in h))] for p in autos});seen.update(orbit);orbits.append(orbit)
+  assert all(B[index[tuple(sorted(p[a] for a in h))]]==B[i] for p in autos for i,h in enumerate(H))
+  R.put(name+':covers='+js(cover)+';Aut_q_order='+str(len(autos))+';H_orbits='+js(orbits))
+  lag_groups={}
+  for n in g['members']:
+   lag=tuple(i for i,h in enumerate(H) if delta(n)==len(h)**2);lag_groups.setdefault(lag,[]).append(n)
+  for lag,names in lag_groups.items():
+   A=[[G[i][j] for j in lag] for i in lag];cp=coeffs(A) if A else [1]
+   if names[0] in P:
+    for i in lag:
+     for j in lag:assert Q(r,len({a^b for a in H[i] for b in H[j]}))==G[i][j]
+   R.put(name+':members='+js(names)+';LagInv='+js(lag)+';Aann='+js(A)+';chiAnn='+js(cp))
+ R.put('CORPUS_COVERAGE=39 members in 16 exact Inv(C)-isometry templates across pages 0..3. S/Sb have identical G=[1] but B differs. M8/M8S have identical five-by-five G but B differs. IIb and M8S have LagInv=[] yet are Witt-trivial by noninvertible algebras in the Witt records.')
+ return R.end('Isotropic-incidence deck page '+str(page)+'/3: exact subgroup lists, intersection Gram matrices, characteristic polynomials, inclusion covers, q-isometry witnesses and automorphism orbits, with the new twist-graded invertible-centralizer column B and the Lagrangian-annulus restriction. Together the four pages cover all 39 corpus members. Nonpointed entries are invertible-sector invariants only.')

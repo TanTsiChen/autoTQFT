@@ -1,0 +1,258 @@
+The confined calculation completed all eight boundary chunks without a wall-clock hole. It reports **24 ring extensions: 20 named character-ring controls and four unclassified rings**, at ranks 17, 19, 21 and 23.
+
+Scope throughout: **commutative, multiplicity-free based fusion rings, ONE self-dual tensor generator, and \(d_X=2\) exactly**.
+
+These are retained proposer calculations—not independently verified categories, novelty determinations, or nonexistence proofs. All 12 admitted executions returned `derived_obstruction`. No complete F/R presentation was emitted.
+
+## Census Table
+
+Verbatim emitted census lines, ordered by rank:
+
+```text
+CENSUS rank=17 graphs=4 unit_root_orbits=2 rings=3 dihedral=2 dicyclic_only=0 unclassified=1 tensor_products=0
+CENSUS rank=18 graphs=4 unit_root_orbits=2 rings=3 dihedral=2 dicyclic_only=1 unclassified=0 tensor_products=1
+CENSUS rank=19 graphs=4 unit_root_orbits=2 rings=3 dihedral=2 dicyclic_only=0 unclassified=1 tensor_products=0
+CENSUS rank=20 graphs=4 unit_root_orbits=2 rings=3 dihedral=2 dicyclic_only=1 unclassified=0 tensor_products=1
+CENSUS rank=21 graphs=4 unit_root_orbits=2 rings=3 dihedral=2 dicyclic_only=0 unclassified=1 tensor_products=0
+CENSUS rank=22 graphs=4 unit_root_orbits=2 rings=3 dihedral=2 dicyclic_only=1 unclassified=0 tensor_products=1
+CENSUS rank=23 graphs=4 unit_root_orbits=2 rings=3 dihedral=2 dicyclic_only=0 unclassified=1 tensor_products=0
+CENSUS rank=24 graphs=4 unit_root_orbits=2 rings=3 dihedral=2 dicyclic_only=1 unclassified=0 tensor_products=1
+```
+
+At every rank, the emitted counts for odd/even metaplectic, pointed, A1 full/adjoint, Tambara–Yamagami, near-group and Haagerup–Izumi matches are zero. The four tensor-product matches are character-ring × pointed controls, already included in the dihedral counts.
+
+“Dicyclic only” avoids double counting: at odd ranks, the dihedral control also matches a dicyclic character ring.
+
+## Graph Coverage
+
+The method declares the loop-inclusive classification as a theorem dependency and generates these four graphs at each rank \(n\):
+
+| Graph | Degree multiset, loops counted once | Loops | Admissible unit-root orbits | Extensions reported |
+|---|---|---:|---|---:|
+| Cycle \(C_n\) | \(2^n\) | 0 | None | 0 |
+| Affine-D tree | \(1^4,2^{n-6},3^2\) | 0 | One: all four leaves | 2 |
+| Path with both endpoint loops | \(2^n\) | 2 | None | 0 |
+| Fork-loop tree | \(1^2,2^{n-3},3^1\) | 1 | One: both leaves | 1 |
+
+Here exponents denote multiplicities. The affine-D graph has a path of \(n-4\) nonleaf vertices; the fork-loop graph has a path of \(n-2\) nonleaf vertices, two leaves at one end and a loop at the other.
+
+The implementation checks a positive exact 2-eigenvector, enumerates graph automorphisms, and forces chain fusion matrices by recurrence. It checks associativity incrementally as matrices are fixed. The rejected affine-D branch produces the recorded coefficient
+`N_3[n-2,n-2]=-1`, violating positivity.
+
+## Ring Profiles
+
+The following profiles specify all three records at every rank \(n\):
+
+| Record | Dimensions | Squared dimensions | Invertibles | Universal grading |
+|---|---|---|---|---|
+| `D-C2xC2` | \(1^4,2^{n-4}\) | \(1^4,4^{n-4}\), all rational | \(C_2\times C_2\) | \(C_2\), nontrivial |
+| `D-C4` | \(1^4,2^{n-4}\) | \(1^4,4^{n-4}\), all rational | \(C_4\) | \(C_2\), nontrivial |
+| `L-C2` | \(1^2,2^{n-2}\) | \(1^2,4^{n-2}\), all rational | \(C_2\) | Trivial |
+
+The D records have the affine-D degree sequence; the L record has the fork-loop sequence. Dimension minimal polynomials are \(t-1,t-2\); squared-dimension minimal polynomials are \(t-1,t-4\).
+
+| Rank | \(D^2\), either D record | \(D^2\), L record |
+|---:|---|---|
+| 17 | \(56=2^3\cdot7\) | \(62=2\cdot31\) |
+| 18 | \(60=2^2\cdot3\cdot5\) | \(66=2\cdot3\cdot11\) |
+| 19 | \(64=2^6\) | \(70=2\cdot5\cdot7\) |
+| 20 | \(68=2^2\cdot17\) | \(74=2\cdot37\) |
+| 21 | \(72=2^3\cdot3^2\) | \(78=2\cdot3\cdot13\) |
+| 22 | \(76=2^2\cdot19\) | \(82=2\cdot41\) |
+| 23 | \(80=2^4\cdot5\) | \(86=2\cdot43\) |
+| 24 | \(84=2^2\cdot3\cdot7\) | \(90=2\cdot3^2\cdot5\) |
+
+The code reports these classifications through full fusion-table comparisons and generator minimal-polynomial equality:
+
+- `D-C2xC2`: dihedral character ring of order \(4(n-3)\) at every rank. At odd ranks it also matches `Dic_(n-3)`.
+- `D-C4`: dicyclic character ring `Dic_(n-3)`, order \(4(n-3)\), at even ranks; unmatched at odd ranks.
+- `L-C2`: dihedral character ring of order \(4n-6\) at every rank.
+- Only `D-C2xC2` at even ranks factors: pointed \(C_2\) × the dihedral character ring of order \(2(n-3)\). The remaining records report no nontrivial tensor factorization.
+
+The named character controls have standard symmetric realizations and are not targets. This does not assert that every categorification of a character ring is symmetric.
+
+The method generates comparison tables internally. Even metaplectic comparisons terminate earlier, at an exact dimension-polynomial mismatch; no even-metaplectic full table was generated after that exclusion.
+
+## Unclassified Records
+
+These are the full `R1` records, reassembled from their emitted fragments; only line breaks between JSON fields have been added. They remain **unclassified relative to the declared comparisons**, not established novel or categorifiable.
+
+Rank 17 — retained in `method-experiments/dimension-two-boundary-census/v0001/experiments/0001`:
+
+```json
+{
+"D_squared":56,
+"D_squared_factorization":[[2,3],[7,1]],
+"character_exclusion_if_unmatched":"faithful self-dual degree-2 finite subgroup classification",
+"character_ring_matches":[],
+"degree_loop_once":[[1,4],[2,11],[3,2]],
+"dimensions":[{"d":1,"d_squared":1,"dimension_minpoly":[-1,1],"multiplicity":4,"rational":true,"square_minpoly":[-1,1]},{"d":2,"d_squared":4,"dimension_minpoly":[-2,1],"multiplicity":13,"rational":true,"square_minpoly":[-4,1]}],
+"dual":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,15],
+"fusion":{"encoding":"i<=j row-major; hex support masks; bit k=N_ij^k; j<i by commutativity","labels":["1","g","Y1","Y2","Y3","Y4","Y5","Y6","Y7","Y8","Y9","Y10","Y11","Y12","Y13","h","gh"],"upper_hex":"1,2,4,8,10,20,40,80,100,200,400,800,1000,2000,4000,8000,10000,1,4,8,10,20,40,80,100,200,400,800,1000,2000,4000,10000,8000,b,14,28,50,a0,140,280,500,a00,1400,2800,5000,1a000,4000,4000,23,44,88,110,220,440,880,1100,2200,4400,18800,5000,2000,2000,83,104,208,410,820,1040,2080,4100,18200,4400,2800,1000,1000,203,404,808,1010,2020,4040,18080,4100,2200,1400,800,800,803,1004,2008,4010,18020,4040,2080,1100,a00,400,400,2003,4004,18008,4010,2020,1040,880,500,200,200,18003,4004,2008,1010,820,440,280,100,100,2003,1004,808,410,220,140,80,80,803,404,208,110,a0,40,40,203,104,88,50,20,20,83,44,28,10,10,23,14,8,8,b,4,4,2,1,2"},
+"generator":"Y1",
+"generator_minpoly_ascending":[0,-28,0,231,0,-560,0,606,0,-340,0,103,0,-16,0,1],
+"graph":"affine-D",
+"id":"D-C4",
+"identity_invariants":{"D_squared":56,"invertible_group":"C4","rooted_canonical_table_sha256":"08c63f9f13f554e77d96cb23e363b66727ecab5f09c01425bf0b8914ff944653"},
+"invertible_group":"C4",
+"invertible_indices":[0,1,15,16],
+"invertible_orders":[1,2,4,4],
+"nondegenerate_S_rank_upper_bound":15,
+"rank":17,
+"scope":"commutative, multiplicity-free; ONE self-dual tensor generator X; d_X=2 exactly",
+"standard_family_matches":[],
+"symmetric_realization_named":false,
+"tensor_product":{"is_tensor_product":false,"reason":"odd rank excludes pointed factors; for even rank C4 has no C2 direct factor and U=C2 excludes a C4 pointed factor"},
+"unclassified":true,
+"universal_grading":{"adjoint":[0,1,3,5,7,9,11,13,15,16],"components":[[0,1,3,5,7,9,11,13,15,16],[2,4,6,8,10,12,14]],"group":"C2","table":[[0,1],[1,0]],"trivial":false},
+"verifier_cost_estimate":{"F_coordinates":15094,"R_coordinates":451,"note":"predicate-only extrapolation; field and identity overhead excluded","pentagon_predicates_including_units":636736,"seconds_at_69861_per_second":[636736,69861]}
+}
+```
+
+Rank 19 — retained in `method-experiments/dimension-two-boundary-census/v0001/experiments/0004`:
+
+```json
+{
+"D_squared":64,
+"D_squared_factorization":[[2,6]],
+"character_exclusion_if_unmatched":"faithful self-dual degree-2 finite subgroup classification",
+"character_ring_matches":[],
+"degree_loop_once":[[1,4],[2,13],[3,2]],
+"dimensions":[{"d":1,"d_squared":1,"dimension_minpoly":[-1,1],"multiplicity":4,"rational":true,"square_minpoly":[-1,1]},{"d":2,"d_squared":4,"dimension_minpoly":[-2,1],"multiplicity":15,"rational":true,"square_minpoly":[-4,1]}],
+"dual":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,18,17],
+"fusion":{"encoding":"i<=j row-major; hex support masks; bit k=N_ij^k; j<i by commutativity","labels":["1","g","Y1","Y2","Y3","Y4","Y5","Y6","Y7","Y8","Y9","Y10","Y11","Y12","Y13","Y14","Y15","h","gh"],"upper_hex":"1,2,4,8,10,20,40,80,100,200,400,800,1000,2000,4000,8000,10000,20000,40000,1,4,8,10,20,40,80,100,200,400,800,1000,2000,4000,8000,10000,40000,20000,b,14,28,50,a0,140,280,500,a00,1400,2800,5000,a000,14000,68000,10000,10000,23,44,88,110,220,440,880,1100,2200,4400,8800,11000,62000,14000,8000,8000,83,104,208,410,820,1040,2080,4100,8200,10400,60800,11000,a000,4000,4000,203,404,808,1010,2020,4040,8080,10100,60200,10400,8800,5000,2000,2000,803,1004,2008,4010,8020,10040,60080,10100,8200,4400,2800,1000,1000,2003,4004,8008,10010,60020,10040,8080,4100,2200,1400,800,800,8003,10004,60008,10010,8020,4040,2080,1100,a00,400,400,60003,10004,8008,4010,2020,1040,880,500,200,200,8003,4004,2008,1010,820,440,280,100,100,2003,1004,808,410,220,140,80,80,803,404,208,110,a0,40,40,203,104,88,50,20,20,83,44,28,10,10,23,14,8,8,b,4,4,2,1,2"},
+"generator":"Y1",
+"generator_minpoly_ascending":[0,32,0,-344,0,1092,0,-1572,0,1210,0,-532,0,134,0,-18,0,1],
+"graph":"affine-D",
+"id":"D-C4",
+"identity_invariants":{"D_squared":64,"invertible_group":"C4","rooted_canonical_table_sha256":"81e3e8a3841a40c427bee9b5c6ad1a08327601378430e3d07a32a2138288a3de"},
+"invertible_group":"C4",
+"invertible_indices":[0,1,17,18],
+"invertible_orders":[1,2,4,4],
+"nondegenerate_S_rank_upper_bound":17,
+"rank":19,
+"scope":"commutative, multiplicity-free; ONE self-dual tensor generator X; d_X=2 exactly",
+"standard_family_matches":[],
+"symmetric_realization_named":false,
+"tensor_product":{"is_tensor_product":false,"reason":"odd rank excludes pointed factors; for even rank C4 has no C2 direct factor and U=C2 excludes a C4 pointed factor"},
+"unclassified":true,
+"universal_grading":{"adjoint":[0,1,3,5,7,9,11,13,15,17,18],"components":[[0,1,3,5,7,9,11,13,15,17,18],[2,4,6,8,10,12,14,16]],"group":"C2","table":[[0,1],[1,0]],"trivial":false},
+"verifier_cost_estimate":{"F_coordinates":21792,"R_coordinates":579,"note":"predicate-only extrapolation; field and identity overhead excluded","pentagon_predicates_including_units":1015936,"seconds_at_69861_per_second":[1015936,69861]}
+}
+```
+
+Rank 21 — retained in `method-experiments/dimension-two-boundary-census/v0001/experiments/0006`:
+
+```json
+{
+"D_squared":72,
+"D_squared_factorization":[[2,3],[3,2]],
+"character_exclusion_if_unmatched":"faithful self-dual degree-2 finite subgroup classification",
+"character_ring_matches":[],
+"degree_loop_once":[[1,4],[2,15],[3,2]],
+"dimensions":[{"d":1,"d_squared":1,"dimension_minpoly":[-1,1],"multiplicity":4,"rational":true,"square_minpoly":[-1,1]},{"d":2,"d_squared":4,"dimension_minpoly":[-2,1],"multiplicity":17,"rational":true,"square_minpoly":[-4,1]}],
+"dual":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,19],
+"fusion":{"encoding":"i<=j row-major; hex support masks; bit k=N_ij^k; j<i by commutativity","labels":["1","g","Y1","Y2","Y3","Y4","Y5","Y6","Y7","Y8","Y9","Y10","Y11","Y12","Y13","Y14","Y15","Y16","Y17","h","gh"],"upper_hex":"1,2,4,8,10,20,40,80,100,200,400,800,1000,2000,4000,8000,10000,20000,40000,80000,100000,1,4,8,10,20,40,80,100,200,400,800,1000,2000,4000,8000,10000,20000,40000,100000,80000,b,14,28,50,a0,140,280,500,a00,1400,2800,5000,a000,14000,28000,50000,1a0000,40000,40000,23,44,88,110,220,440,880,1100,2200,4400,8800,11000,22000,44000,188000,50000,20000,20000,83,104,208,410,820,1040,2080,4100,8200,10400,20800,41000,182000,44000,28000,10000,10000,203,404,808,1010,2020,4040,8080,10100,20200,40400,180800,41000,22000,14000,8000,8000,803,1004,2008,4010,8020,10040,20080,40100,180200,40400,20800,11000,a000,4000,4000,2003,4004,8008,10010,20020,40040,180080,40100,20200,10400,8800,5000,2000,2000,8003,10004,20008,40010,180020,40040,20080,10100,8200,4400,2800,1000,1000,20003,40004,180008,40010,20020,10040,8080,4100,2200,1400,800,800,180003,40004,20008,10010,8020,4040,2080,1100,a00,400,400,20003,10004,8008,4010,2020,1040,880,500,200,200,8003,4004,2008,1010,820,440,280,100,100,2003,1004,808,410,220,140,80,80,803,404,208,110,a0,40,40,203,104,88,50,20,20,83,44,28,10,10,23,14,8,8,b,4,4,2,1,2"},
+"generator":"Y1",
+"generator_minpoly_ascending":[0,-36,0,489,0,-1968,0,3630,0,-3652,0,2171,0,-784,0,169,0,-20,0,1],
+"graph":"affine-D",
+"id":"D-C4",
+"identity_invariants":{"D_squared":72,"invertible_group":"C4","rooted_canonical_table_sha256":"5747660060e974b99ef60307ce6bd18500e866f6750c95ad5acfef1f08bb8ae5"},
+"invertible_group":"C4",
+"invertible_indices":[0,1,19,20],
+"invertible_orders":[1,2,4,4],
+"nondegenerate_S_rank_upper_bound":19,
+"rank":21,
+"scope":"commutative, multiplicity-free; ONE self-dual tensor generator X; d_X=2 exactly",
+"standard_family_matches":[],
+"symmetric_realization_named":false,
+"tensor_product":{"is_tensor_product":false,"reason":"odd rank excludes pointed factors; for even rank C4 has no C2 direct factor and U=C2 excludes a C4 pointed factor"},
+"unclassified":true,
+"universal_grading":{"adjoint":[0,1,3,5,7,9,11,13,15,17,19,20],"components":[[0,1,3,5,7,9,11,13,15,17,19,20],[2,4,6,8,10,12,14,16,18]],"group":"C2","table":[[0,1],[1,0]],"trivial":false},
+"verifier_cost_estimate":{"F_coordinates":30202,"R_coordinates":723,"note":"predicate-only extrapolation; field and identity overhead excluded","pentagon_predicates_including_units":1539776,"seconds_at_69861_per_second":[1539776,69861]}
+}
+```
+
+Rank 23 — retained in `method-experiments/dimension-two-boundary-census/v0001/experiments/0008`:
+
+```json
+{
+"D_squared":80,
+"D_squared_factorization":[[2,4],[5,1]],
+"character_exclusion_if_unmatched":"faithful self-dual degree-2 finite subgroup classification",
+"character_ring_matches":[],
+"degree_loop_once":[[1,4],[2,17],[3,2]],
+"dimensions":[{"d":1,"d_squared":1,"dimension_minpoly":[-1,1],"multiplicity":4,"rational":true,"square_minpoly":[-1,1]},{"d":2,"d_squared":4,"dimension_minpoly":[-2,1],"multiplicity":19,"rational":true,"square_minpoly":[-4,1]}],
+"dual":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,22,21],
+"fusion":{"encoding":"i<=j row-major; hex support masks; bit k=N_ij^k; j<i by commutativity","labels":["1","g","Y1","Y2","Y3","Y4","Y5","Y6","Y7","Y8","Y9","Y10","Y11","Y12","Y13","Y14","Y15","Y16","Y17","Y18","Y19","h","gh"],"upper_hex":"1,2,4,8,10,20,40,80,100,200,400,800,1000,2000,4000,8000,10000,20000,40000,80000,100000,200000,400000,1,4,8,10,20,40,80,100,200,400,800,1000,2000,4000,8000,10000,20000,40000,80000,100000,400000,200000,b,14,28,50,a0,140,280,500,a00,1400,2800,5000,a000,14000,28000,50000,a0000,140000,680000,100000,100000,23,44,88,110,220,440,880,1100,2200,4400,8800,11000,22000,44000,88000,110000,620000,140000,80000,80000,83,104,208,410,820,1040,2080,4100,8200,10400,20800,41000,82000,104000,608000,110000,a0000,40000,40000,203,404,808,1010,2020,4040,8080,10100,20200,40400,80800,101000,602000,104000,88000,50000,20000,20000,803,1004,2008,4010,8020,10040,20080,40100,80200,100400,600800,101000,82000,44000,28000,10000,10000,2003,4004,8008,10010,20020,40040,80080,100100,600200,100400,80800,41000,22000,14000,8000,8000,8003,10004,20008,40010,80020,100040,600080,100100,80200,40400,20800,11000,a000,4000,4000,20003,40004,80008,100010,600020,100040,80080,40100,20200,10400,8800,5000,2000,2000,80003,100004,600008,100010,80020,40040,20080,10100,8200,4400,2800,1000,1000,600003,100004,80008,40010,20020,10040,8080,4100,2200,1400,800,800,80003,40004,20008,10010,8020,4040,2080,1100,a00,400,400,20003,10004,8008,4010,2020,1040,880,500,200,200,8003,4004,2008,1010,820,440,280,100,100,2003,1004,808,410,220,140,80,80,803,404,208,110,a0,40,40,203,104,88,50,20,20,83,44,28,10,10,23,14,8,8,b,4,4,2,1,2"},
+"generator":"Y1",
+"generator_minpoly_ascending":[0,40,0,-670,0,3333,0,-7656,0,9724,0,-7462,0,3605,0,-1104,0,208,0,-22,0,1],
+"graph":"affine-D",
+"id":"D-C4",
+"identity_invariants":{"D_squared":80,"invertible_group":"C4","rooted_canonical_table_sha256":"950d26ff73e6c29a004833712a2ad37e58d9b5c88608a6a6e01db76450bc1184"},
+"invertible_group":"C4",
+"invertible_indices":[0,1,21,22],
+"invertible_orders":[1,2,4,4],
+"nondegenerate_S_rank_upper_bound":21,
+"rank":23,
+"scope":"commutative, multiplicity-free; ONE self-dual tensor generator X; d_X=2 exactly",
+"standard_family_matches":[],
+"symmetric_realization_named":false,
+"tensor_product":{"is_tensor_product":false,"reason":"odd rank excludes pointed factors; for even rank C4 has no C2 direct factor and U=C2 excludes a C4 pointed factor"},
+"unclassified":true,
+"universal_grading":{"adjoint":[0,1,3,5,7,9,11,13,15,17,19,21,22],"components":[[0,1,3,5,7,9,11,13,15,17,19,21,22],[2,4,6,8,10,12,14,16,18,20]],"group":"C2","table":[[0,1],[1,0]],"trivial":false},
+"verifier_cost_estimate":{"F_coordinates":40516,"R_coordinates":883,"note":"predicate-only extrapolation; field and identity overhead excluded","pentagon_predicates_including_units":2240128,"seconds_at_69861_per_second":[2240128,69861]}
+}
+```
+
+## Braiding Attempts
+
+All four unmatched records pass the requested tests: commutativity and nontrivial universal grading. The four executions then eliminate the necessary hexagon monodromy subsystem using the declared dependency
+\[
+G\longrightarrow\operatorname{Hom}(U,\mathbb C^\times).
+\]
+Here \(G=C_4\), \(U=C_2\), so every such homomorphism has a nontrivial kernel. The reported upper bound is \(\operatorname{rank}(S)\le n-2\).
+
+| Rank | F coordinates | Pentagon predicates | Throughput-only estimate | Reported S-rank bound | Candidate written |
+|---:|---:|---:|---:|---:|---|
+| 17 | 15,094 | 636,736 | 9.1 s | ≤15 | `false` |
+| 19 | 21,792 | 1,015,936 | 14.5 s | ≤17 | `false` |
+| 21 | 30,202 | 1,539,776 | 22.0 s | ≤19 | `false` |
+| 23 | 40,516 | 2,240,128 | 32.1 s | ≤21 | `false` |
+
+These estimates exclude exact-field arithmetic and identity overhead. The attempts stopped before allocating the full F/R system; they were not full pentagon solves or verifier rejections.
+
+## Typed Outcomes
+
+All references belong to `dimension-two-boundary-census`, version 1. Typed values are reproduced verbatim.
+
+| Reference | Chunk | `classification` | `execution_status` | `exit_code` | `candidate_record_id` |
+|---|---|---|---|---:|---|
+| `v0001/0001` | Census 17 | `derived_obstruction` | `completed` | 0 | `null` |
+| `v0001/0002` | Census 18 | `derived_obstruction` | `completed` | 0 | `null` |
+| `v0001/0003` | Census 24 | `derived_obstruction` | `completed` | 0 | `null` |
+| `v0001/0004` | Census 19 | `derived_obstruction` | `completed` | 0 | `null` |
+| `v0001/0005` | Census 20 | `derived_obstruction` | `completed` | 0 | `null` |
+| `v0001/0006` | Census 21 | `derived_obstruction` | `completed` | 0 | `null` |
+| `v0001/0007` | Census 22 | `derived_obstruction` | `completed` | 0 | `null` |
+| `v0001/0008` | Census 23 | `derived_obstruction` | `completed` | 0 | `null` |
+| `v0001/0009` | Braiding 17 | `derived_obstruction` | `completed` | 0 | `null` |
+| `v0001/0010` | Braiding 19 | `derived_obstruction` | `completed` | 0 | `null` |
+| `v0001/0011` | Braiding 21 | `derived_obstruction` | `completed` | 0 | `null` |
+| `v0001/0012` | Braiding 23 | `derived_obstruction` | `completed` | 0 | `null` |
+
+Final feedback reports:
+
+```json
+{"counts":{"derived_obstruction":12},"qualified":false,"revoked":false}
+```
+
+The operational conclusion is `unresolved`; its returned note is:
+
+```text
+a conclusion is an operational stop, not a mathematical statement
+```
+
+Before version 1 was frozen, one registration attempt returned `invalid_request` for an oversized statement field. It was shortened before execution; it was not a census chunk.
+
+**Remaining limitation:** the requested rank-17 residual continuation was not performed. The available prior-method interface returned no qualified methods and exposed no Session-19 resume cursor. Graph totals alone do not determine that cursor. Thus the boundary calculation has no execution holes, but **additional closure of \(2<d_X\le\sqrt6\) is zero**, pending the actual resume state.

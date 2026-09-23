@@ -1,0 +1,73 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": {
+  "at_version": 1,
+  "name": "intrinsic-obstruction-refinement",
+  "outcome": "unresolved",
+  "qualified_versions": [],
+  "revoked_versions": []
+ },
+ "created_ordinal": 2,
+ "latest_version": 1,
+ "name": "intrinsic-obstruction-refinement",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "Fusion rules are derived from the intrinsic invertible action, FP dimensions, duality and distinct-channel square choices, not from a named category construction.",
+   "A is the unique Z6 ring with two mutually dual sqrt(3) objects. B2 is the checked nonproduct ring with both sqrt(2) orbit squares shifted. D1 is the checked Z4 orbit square x^2=1+gx+g^3x.",
+   "Only scalar-block nonzero entries and binomial/determinant consequences are inverted; for D1 unknown matrix entries are allowed to vanish.",
+   "A's integer gauge-character evaluation uses root-of-unity and sqrt(3)-power encodings only after exact algebraic equality checks.",
+   "B2/D1 seek a single nonsingular exact solution by triangular backtracking, rather than enumerating every radical expression at once.",
+   "The equation engine and all obstruction documents remain untrusted proposer diagnostics."
+  ],
+  "input_domain": {
+   "description": "One continuation per selected intrinsic target: A computes the finite associator gauge quotient; B2 seeks a braided completion; D1 allows zero F entries not forced nonzero. No target is labeled complete without a full presentation.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "target": {
+      "enum": [
+       "A",
+       "B2",
+       "D1"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "target"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Remove repeated ideal-core minimization and premature radical enumeration that can exhaust the wall; preserve unknown zero-support strata rather than silently inverting every F entry.",
+  "max_rank": 9,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Resource-aware continuation of the intrinsic full-coordinate equation search: A gauge quotient, B2 exact branch extraction and D1 zero-support-aware elimination.",
+  "theorem_dependencies": [
+   "Based-ring associativity, rigidity, FP dimensions and invertible permutation action.",
+   "The session's scalar pentagon and double hexagon equations.",
+   "Fusion-basis gauge torus action and saturated integer-kernel characters.",
+   "Exact sparse Laurent elimination, rational Groebner reduction and finite algebraic branch backtracking.",
+   "Necessary nonzero determinant monomial condition; no classification or named construction evaluated."
+  ]
+ },
+ "version_count": 1
+}

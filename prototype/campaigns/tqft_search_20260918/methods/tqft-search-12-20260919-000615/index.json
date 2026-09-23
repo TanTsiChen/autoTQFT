@@ -1,0 +1,28 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "methods": [
+  {
+   "concluded": {
+    "at_version": 1,
+    "name": "intrinsic-cost-and-source-enumeration",
+    "outcome": "unresolved",
+    "qualified_versions": [],
+    "revoked_versions": []
+   },
+   "latest_version": 1,
+   "name": "intrinsic-cost-and-source-enumeration",
+   "qualified_versions": [],
+   "revoked_versions": []
+  },
+  {
+   "concluded": null,
+   "latest_version": 1,
+   "name": "cyclic-generator-equation-elimination",
+   "qualified_versions": [
+    1
+   ],
+   "revoked_versions": []
+  }
+ ],
+ "schema": "autotqft-method-experiments-index@v1"
+}

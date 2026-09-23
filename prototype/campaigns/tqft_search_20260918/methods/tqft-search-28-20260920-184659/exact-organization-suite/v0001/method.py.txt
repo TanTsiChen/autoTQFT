@@ -1,0 +1,358 @@
+from fractions import Fraction as Q
+from itertools import product, permutations
+from math import gcd, lcm, isqrt
+import json, hashlib
+import sympy as sp
+from autotqft_method_kit import presentation, fkey, rkey, root_of_unity
+
+# Finite metric groups: q is stored additively in Q/Z.
+def metric(name, mod, r, family='pointed'):
+    pts=list(product(*[range(n) for n in mod])); idx={x:i for i,x in enumerate(pts)}
+    add=[[idx[tuple((a[k]+b[k])%mod[k] for k in range(len(mod)))] for b in pts] for a in pts]
+    q=[sum((Q(r[i][j])*a[i]*a[j] for i in range(len(mod)) for j in range(len(mod))),Q(0))%1 for a in pts]
+    C={'name':name,'mod':mod,'r':r,'pts':pts,'add':add,'q':q,'family':family,'rank':len(pts)}
+    B=[[ (q[add[a][b]]-q[a]-q[b])%1 for b in range(len(pts))] for a in range(len(pts))]
+    assert all(any(B[a][b] for b in range(len(pts))) for a in range(1,len(pts)))
+    return C
+
+def cyc(n,t,name):
+    assert (n*t)%2==0 and gcd(t,n)==1
+    return metric(name,[n],[[Q(t,2*n)]],'cyclic metric with generated abelian cocycle')
+
+def tensor(A,B,name):
+    k=len(A['mod']); h=len(B['mod']); r=[[Q(0) for _ in range(k+h)] for _ in range(k+h)]
+    for i in range(k):
+        for j in range(k): r[i][j]=A['r'][i][j]
+    for i in range(h):
+        for j in range(h): r[k+i][k+j]=B['r'][i][j]
+    return metric(name,A['mod']+B['mod'],r,'Deligne product')
+
+def corpus():
+    V=metric('Vec',[],[]); S=cyc(2,1,'semion'); R=cyc(2,-1,'anti-semion')
+    T=metric('toric',[2,2],[[0,Q(1,2)],[0,0]],'Z(Vec_Z2)')
+    D=tensor(S,R,'double-semion'); D['family']='Z(Vec_Z2^omega), omega(a,b,c)=(-1)^(abc)'
+    F=metric('three-fermion',[2,2],[[Q(1,2),Q(1,2)],[0,Q(1,2)]])
+    SS=tensor(S,S,'semion-square')
+    out=[V,S,R,T,D,F,SS,tensor(T,T,'toric-square'),tensor(SS,SS,'semion-fourth')]
+    out += [cyc(3,2,'cyclic-3-plus'),cyc(3,-2,'cyclic-3-minus'),cyc(4,1,'cyclic-4-one'),cyc(4,3,'cyclic-4-three'),cyc(5,2,'cyclic-5-one'),cyc(5,4,'cyclic-5-two'),cyc(8,1,'cyclic-8-one')]
+    out += [tensor(out[9],S,'cyclic-3-times-semion'),metric('center-Z3',[3,3],[[0,Q(1,3)],[0,0]],'Z(Vec_Z3)')]
+    return out
+
+def order(C,a):
+    x=a; n=1
+    while x: x=C['add'][x][a]; n+=1
+    return n
+
+def ringsig(C):
+    h={}
+    for a in range(C['rank']):
+        o=order(C,a); h[o]=h.get(o,0)+1
+    return sorted(h.items())
+
+def subgroups(C):
+    add=C['add']; seen={frozenset([0])}; todo=list(seen)
+    while todo:
+        H=todo.pop()
+        for a in range(C['rank']):
+            if a in H: continue
+            K=set(H); x=a
+            while x not in H:
+                K.update(add[x][h] for h in H); x=add[x][a]
+            K=frozenset(K)
+            if K not in seen: seen.add(K); todo.append(K)
+    return sorted(seen,key=lambda H:(len(H),tuple(sorted(H))))
+
+def isotropic(C): return [H for H in subgroups(C) if all(C['q'][a]==0 for a in H)]
+
+def quotient(C,H):
+    add=C['add']; q=C['q']
+    perp=[a for a in range(C['rank']) if all((q[add[a][h]]-q[a]-q[h])%1==0 for h in H)]
+    cosets=sorted({tuple(sorted(add[a][h] for h in H)) for a in perp})
+    index={a:i for i,K in enumerate(cosets) for a in K}; reps=[K[0] for K in cosets]
+    assert index[0]==0 and len(cosets)*len(H)**2==C['rank']
+    return {'name':C['name']+'/H','rank':len(reps),'add':[[index[add[a][b]] for b in reps] for a in reps],'q':[q[a] for a in reps],'cosets':cosets}
+
+def isometry(A,B,quadratic=True):
+    n=A['rank']
+    if n!=B['rank'] or ringsig(A)!=ringsig(B): return None
+    qa=A['q'] if quadratic else [0]*n; qb=B['q'] if quadratic else [0]*n
+    if sorted(qa)!=sorted(qb): return None
+    aa=A['add']; bb=B['add']; oa=[order(A,x) for x in range(n)]; ob=[order(B,x) for x in range(n)]
+    def search(f):
+        if len(f)==n: return [f[a] for a in range(n)]
+        a=next(x for x in range(n) if x not in f)
+        for b in range(n):
+            if b in f.values() or oa[a]!=ob[b] or qa[a]!=qb[b]: continue
+            g=dict(f); x=0; y=0; good=True
+            for _ in range(oa[a]):
+                for h,v in f.items():
+                    ah=aa[x][h]; bv=bb[y][v]
+                    if qa[ah]!=qb[bv] or (ah in g and g[ah]!=bv): good=False; break
+                    g[ah]=bv
+                if not good: break
+                x=aa[x][a]; y=bb[y][b]
+            if good and len(set(g.values()))==len(g):
+                ans=search(g)
+                if ans is not None: return ans
+        return None
+    return search({0:0})
+
+# Exact power-basis arithmetic in Q[z]/Phi_m(z), with no numeric embeddings.
+class Field:
+    def __init__(self,m):
+        self.m=m; x=sp.Symbol('x'); p=sp.Poly(sp.cyclotomic_poly(m,x),x)
+        self.d=p.degree(); self.f=[int(p.nth(i)) for i in range(self.d+1)]; self.x=x
+        self.zero=(Q(0),)*self.d; self.one=(Q(1),)+(Q(0),)*(self.d-1)
+        v=self.one; self.roots=[]
+        for _ in range(m):
+            self.roots.append(v); w=[Q(0)]+list(v); c=w.pop()
+            for j in range(self.d): w[j]-=c*self.f[j]
+            v=tuple(w)
+        assert v==self.one
+    def E(self,k): return self.roots[k%self.m]
+    def add(self,a,b): return tuple(x+y for x,y in zip(a,b))
+    def scale(self,a,c): return tuple(x*c for x in a)
+    def sub(self,a,b): return self.add(a,self.scale(b,-1))
+    def mul(self,a,b):
+        w=[Q(0)]*(2*self.d-1)
+        for i,x in enumerate(a):
+            if x:
+                for j,y in enumerate(b):
+                    if y: w[i+j]+=x*y
+        for k in range(len(w)-1,self.d-1,-1):
+            c=w[k]
+            if c:
+                for j in range(self.d): w[k-self.d+j]-=c*self.f[j]
+        return tuple(w[:self.d])
+    def inv(self,a):
+        p=sum(sp.Rational(v.numerator,v.denominator)*self.x**i for i,v in enumerate(a))
+        f=sum(v*self.x**i for i,v in enumerate(self.f))
+        z=sp.Poly(sp.invert(p,f,self.x),self.x)
+        return tuple(Q(z.nth(i)) for i in range(self.d))
+    def sigma(self,a,u):
+        z=self.zero
+        for i,c in enumerate(a):
+            if c: z=self.add(z,self.scale(self.E(i*u),c))
+        return z
+    def sqrtint(self,n):
+        s=1; d=1
+        for p,e in sp.factorint(n).items(): s*=int(p)**(int(e)//2); d*=int(p)**(int(e)%2)
+        if d==1: return self.scale(self.one,s)
+        D=d if d%4==1 else 4*d
+        assert self.m%D==0
+        z=self.zero
+        for a in range(D):
+            c=int(sp.kronecker_symbol(D,a))
+            if c: z=self.add(z,self.scale(self.E(a*(self.m//D)),c))
+        z=self.scale(z,Q(s,1 if D==d else 2)); assert self.mul(z,z)==self.scale(self.one,n)
+        return z
+
+def conductor(q,n):
+    d=1
+    for p,e in sp.factorint(n).items(): d*=int(p)**(int(e)%2)
+    D=d if d%4==1 else 4*d
+    return lcm(8,D,*[x.denominator for x in q])
+
+def pointdata(C):
+    n=C['rank']; q=C['q']; m=conductor(q,n); K=Field(m); factor=K.scale(K.sqrtint(n),Q(1,n))
+    S=[[K.mul(factor,K.E(int(m*((q[C['add'][a][b]]-q[a]-q[b])%1)))) for b in range(n)] for a in range(n)]
+    t=[int(m*x) for x in q]; tau=K.zero
+    for e in t: tau=K.add(tau,K.E(e))
+    xi=K.mul(factor,tau)
+    return K,S,t,{'name':C['name'],'rank':n,'dimension':n,'q':q,'xi':xi,'field':m,'S_exponents':[[int(m*((q[C['add'][a][b]]-q[a]-q[b])%1)) for b in range(n)] for a in range(n)],'S_denominator_sqrt':n,'T_exponents':t}
+
+def a1(k):
+    n=k+2; m=8*n; K=Field(m); factor=K.scale(K.sqrtint(2*n),Q(1,2*n))
+    vals={j:K.mul(factor,K.sub(K.E(4*j-2*n),K.E(-4*j-2*n))) for j in range(2*n)}
+    S=[[vals[((a+1)*(b+1))%(2*n)] for b in range(k+1)] for a in range(k+1)]
+    t=[(2*a*(a+2))%m for a in range(k+1)]; d=[K.one]
+    if k: d.append(K.add(K.E(4),K.E(-4)))
+    for a in range(2,k+1): d.append(K.sub(K.mul(d[1],d[-1]),d[-2]))
+    D=K.zero; tau=K.zero
+    for a in range(k+1):
+        d2=K.mul(d[a],d[a]); D=K.add(D,d2); tau=K.add(tau,K.mul(d2,K.E(t[a])))
+    xi=K.mul(S[0][0],tau); assert xi==K.E(3*k)
+    assert K.mul(K.mul(S[0][0],S[0][0]),D)==K.one
+    return K,S,t,{'name':'A1_'+str(k),'rank':k+1,'field':m,'dimension':D,'xi':xi,'xi_exponent':Q(3*k,8*n),'S_formula':'sqrt(2/(k+2))*sin(pi*(a+1)*(b+1)/(k+2))','T_exponents':t}
+
+def determinant(K,A):
+    n=len(A); z=K.zero
+    for p in permutations(range(n)):
+        w=K.one
+        for i in range(n): w=K.mul(w,A[i][p[i]])
+        sign=(-1)**sum(p[i]>p[j] for i in range(n) for j in range(i+1,n))
+        z=K.add(z,K.scale(w,sign))
+    return z
+
+def metaplectic(kind):
+    ell=2 if kind=='B' else 4; N=2*ell+1 if kind=='B' else 2*ell; K=Field(8*N)
+    marks=([1]+[2]*(ell-2)+[1]) if kind=='B' else ([1]+[2]*(ell-3)+[1,1])
+    fundamental=[]
+    for i in range(ell):
+        if kind=='B' and i==ell-1: v=[1]*ell
+        elif kind=='D' and i>=ell-2: v=[1]*(ell-1)+([-1] if i==ell-2 else [1])
+        else: v=[2 if j<=i else 0 for j in range(ell)]
+        fundamental.append(v)
+    weights=[a for a in product(range(3),repeat=ell) if sum(x*y for x,y in zip(a,marks))<=2]
+    lam=[[sum(a[j]*fundamental[j][i] for j in range(ell)) for i in range(ell)] for a in weights]
+    rho=[2*(ell-i)-1 if kind=='B' else 2*(ell-i-1) for i in range(ell)]
+    shifted=[[w[i]+rho[i] for i in range(ell)] for w in lam]
+    def W(x,y):
+        minus=[[K.sub(K.E(-2*a*b),K.E(2*a*b)) for b in y] for a in x]
+        z=determinant(K,minus)
+        if kind=='D':
+            plus=[[K.add(K.E(-2*a*b),K.E(2*a*b)) for b in y] for a in x]
+            z=K.add(z,determinant(K,plus))
+        return z
+    U=[[W(x,y) for y in shifted] for x in shifted]
+    scale=K.mul(K.inv(U[0][0]),K.scale(K.sqrtint(N),Q(1,2*N)))
+    S=[[K.mul(scale,v) for v in row] for row in U]
+    t=[sum(w[i]*(w[i]+2*rho[i]) for i in range(ell))%K.m for w in lam]
+    inv00=K.inv(S[0][0]); D=K.zero; tau=K.zero
+    for a in range(len(lam)):
+        d=K.mul(S[0][a],inv00); d2=K.mul(d,d); D=K.add(D,d2); tau=K.add(tau,K.mul(d2,K.E(t[a])))
+    xi=K.mul(tau,S[0][0]); assert D==K.scale(K.one,4*N); assert xi==K.E(N*(N-1))
+    return K,S,t,{'name':'SO('+str(N)+')_2','rank':len(lam),'field':K.m,'weights':weights,'dimension':4*N,'xi':xi,'xi_exponent':Q(N-1,8)%1,'S':S,'T_exponents':t}
+
+def sameST(S,t,U,v):
+    n=len(t)
+    if n!=len(v) or sorted(t)!=sorted(v): return None
+    sig=lambda M,T,i:(T[i],M[i][i],tuple(sorted(M[i])))
+    sa=[sig(S,t,i) for i in range(n)]; sb=[sig(U,v,i) for i in range(n)]
+    if sa[0]!=sb[0] or sorted(sa)!=sorted(sb): return None
+    def go(f):
+        if len(f)==n: return [f[i] for i in range(n)]
+        a=min((i for i in range(n) if i not in f),key=lambda i:sum(sa[i]==sb[j] for j in range(n) if j not in f.values()))
+        for b in range(n):
+            if b in f.values() or sa[a]!=sb[b]: continue
+            if all(S[a][i]==U[b][j] and S[i][a]==U[j][b] for i,j in f.items()):
+                g=dict(f); g[a]=b; z=go(g)
+                if z is not None: return z
+        return None
+    return go({0:0})
+
+def galois(K,S,t):
+    units=[u for u in range(K.m) if gcd(u,K.m)==1]; unique=set(v for row in S for v in row)
+    classes=[]; stab=[]
+    for u in units:
+        memo={v:K.sigma(v,u) for v in unique}; U=[[memo[v] for v in row] for row in S]; v=[u*x%K.m for x in t]
+        if U==S and v==t: stab.append(u)
+        for c in classes:
+            p=sameST(c['S'],c['T'],U,v)
+            if p is not None: c['members'].append({'u':u,'permutation':p}); break
+        else: classes.append({'representative':u,'S':U,'T':v,'members':[{'u':u,'permutation':list(range(len(t)))}]})
+    index={z['u']:i for i,c in enumerate(classes) for z in c['members']}
+    return {'ambient_conductor':K.m,'units':units,'pointwise_stabilizer':stab,'actual_field_degree':len(units)//len(stab),'modular_data_classes':[{'representative':c['representative'],'members':c['members']} for c in classes],'action':[[index[u*c['representative']%K.m] for c in classes] for u in units],'warning':'Conjugate modular data, not automatically unitary categories or corpus members.'}
+
+def pointed_partition(cs):
+    classes=[]
+    for C in cs:
+        for row in classes:
+            p=isometry(C,row['representative'])
+            if p is not None: row['members'].append({'name':C['name'],'permutation':p}); break
+        else: classes.append({'representative':C,'members':[{'name':C['name'],'permutation':list(range(C['rank']))}]})
+    return [{'representative':x['representative']['name'],'members':x['members']} for x in classes]
+
+def program_modular(cs,sample):
+    entries=[]
+    for C in cs:
+        K,S,t,r=pointdata(C); r['galois']=galois(K,S,t); entries.append(r)
+    for k in (range(1,12) if sample%2==0 else range(12,24)):
+        K,S,t,r=a1(k); r['galois']=galois(K,S,t); entries.append(r)
+    K,S,t,r=metaplectic('B' if sample%2==0 else 'D'); r['galois']=galois(K,S,t); entries.append(r)
+    return {'definition':'Exact normalized S, twist T, xi, and cyclotomic automorphism orbits modulo unit-preserving simultaneous permutation.','theorem':'Metric-group balancing, Kac-Peterson, and Gal(Q(zeta_m)/Q)=(Z/m)^*.','entries':entries,'pointed_modular_classes':pointed_partition(cs),'cross_family_comparisons':'A1_1 matches semion. All other A1 entries are nonpointed and have distinct ranks; SO(5)_2 versus A1_5 and SO(8)_2 versus A1_10 have unequal global dimensions. Comparisons with conjugates across differing ambient fields are not implemented.','equivalence_limit':'Modular-data equivalence does not imply braided equivalence in general.'}
+
+def program_witt(cs,sample):
+    rows=[]; reps=[]
+    for C in cs:
+        hs=isotropic(C); maximal=[H for H in hs if not any(H<K for K in hs)]
+        qs=[quotient(C,H) for H in maximal]; A=qs[0]
+        assert all(isometry(A,B) is not None for B in qs)
+        assert len(isotropic(A))==1
+        for j,B in enumerate(reps):
+            if isometry(A,B) is not None: break
+        else: j=len(reps); reps.append(A)
+        K,S,t,r=pointdata(C)
+        exps=[Q(u,K.m) for u in range(K.m) if K.E(u)==r['xi']]
+        assert len(exps)==1
+        rows.append({'name':C['name'],'dimension':C['rank'],'xi':r['xi'],'field':K.m,'c_mod_8':8*exps[0],'anisotropic':{'rank':A['rank'],'add':A['add'],'q':A['q']},'class':j,'witt_trivial':A['rank']==1,'lagrangians':[sorted(H) for H in hs if len(H)**2==C['rank']]})
+    return {'definition':'Pointed Witt class by exhaustive isotropic reduction to a completely anisotropic metric group.','theorem':'Isotropic condensation preserves Witt class; maximal reductions are unique up to braided equivalence; xi is necessary, not sufficient.','rows':rows,'classes':[[r['name'] for r in rows if r['class']==j] for j in range(len(reps))],'nonpointed':[{'name':'A1_'+str(k),'c_mod_8':Q(3*k,k+2),'witt_class':'unresolved','witt_trivial':False if Q(3*k,8*(k+2))%1 else 'unresolved'} for k in range(2,24)]+[{'name':'SO(5)_2','c_mod_8':4,'witt_trivial':False,'witt_class':'unresolved'},{'name':'SO(8)_2','c_mod_8':7,'witt_trivial':False,'witt_class':'unresolved'}]}
+
+def program_condensation(cs,sample):
+    edges=[]; quotients=[]
+    for C in cs:
+        for H in isotropic(C):
+            B=quotient(C,H); targets=[]
+            for D in cs:
+                p=isometry(B,D)
+                if p is not None: targets.append({'name':D['name'],'isometry':p})
+            r={'source':C['name'],'H':sorted(H),'algebra_dimension':len(H),'local_dimension':B['rank'],'quotient_q':B['q'],'quotient_add':B['add'],'targets':targets}
+            quotients.append(r)
+            if len(H)>1:
+                for t in targets: edges.append({'A':C['name'],'B':t['name'],'H':sorted(H)})
+    return {'definition':'A->B iff a generated isotropic H has (Hperp/H,qbar) isometric to B; all pointed algebras are covered.','theorem':'Connected-etale algebras in a pointed modular category correspond to isotropic subgroups; dimension falls by |H|^2.','quotients':quotients,'strict_edges':edges,'vertices_mod_equivalence':pointed_partition(cs),'physical_limit':'Local-module condensation only. Reversing an arrow is an extension problem, not an automatic finite-symmetry gauging; G-crossed data are not supplied.','nonpointed_pairs':'unresolved'}
+
+def a1fusion(k):
+    return [[a,b,c,1] for a in range(k+1) for b in range(k+1) for c in range(abs(a-b),min(a+b,2*k-a-b)+1,2)]
+
+def program_eno(cs,sample):
+    rows=[{'name':C['name'],'dimension':C['rank'],'factorization':sorted((int(p),int(e)) for p,e in sp.factorint(C['rank']).items()),'pointed':True,'group_theoretical':True,'weakly_group_theoretical':True,'solvable':True,'reason':'finite abelian pointed category'} for C in cs]
+    for k in range(1,24):
+        integral=k in (1,2,4); n=k+2
+        D={1:2,2:4,4:12}.get(k)
+        rows.append({'name':'A1_'+str(k),'dimension':D if D else {'expression':'(k+2)/(1-cos(2*pi/(k+2)))','k':k},'factorization':sorted((int(p),int(e)) for p,e in sp.factorint(D).items()) if D else 'not an integer; prime-factor criterion inapplicable','pointed':k==1,'group_theoretical':k==1,'weakly_group_theoretical':integral,'solvable':integral,'reason':'rational-cosine theorem gives integral global dimension only for k=1,2,4; k=2,4 have nonintegral simple dimensions; ENO applies to 4 and 12'})
+    rows += [{'name':'SO(5)_2','dimension':20,'factorization':[[2,2],[5,1]],'pointed':False,'group_theoretical':False,'weakly_group_theoretical':True,'solvable':True,'reason':'spinor dimension sqrt(5); ENO two-prime criterion'},{'name':'SO(8)_2','dimension':32,'factorization':[[2,5]],'pointed':False,'group_theoretical':'unresolved','weakly_group_theoretical':True,'solvable':True,'reason':'ENO prime-power criterion alone does not settle group-theoretical membership here'},{'name':'Rep(D_15)','rank':9,'dimension':30,'factorization':[[2,1],[3,1],[5,1]],'pointed':False,'group_theoretical':True,'weakly_group_theoretical':True,'solvable':True,'reason':'D_15=C15 semidirect C2 is solvable; Rep(G) is Morita equivalent to Vec_G. This is a fusion-only structural control.'}]
+    return {'definition':'Exact membership decisions from structural witnesses and dimension obstructions; unresolved means no implemented witness.','theorem':'ENO p^a*q^b; WGT implies weakly integral; GT implies integral; solvable implies WGT.','inclusions':[['pointed','group_theoretical'],['group_theoretical','weakly_group_theoretical'],['solvable','weakly_group_theoretical']],'not_a_chain':'Rep(A5) is group-theoretical but not solvable; Ising is solvable but not group-theoretical. Rep(A5) is a theorem counterexample, not a generated corpus member.','rows':rows,'third_prime':'Necessary for an integral-dimensional nonsolvable category by ENO, not sufficient: the generated structural control Rep(D_15) has dimension 30.'}
+
+def program_atlas(cs,sample):
+    groups={}
+    for C in cs:
+        sig=json.dumps(ringsig(C)); key=(C['rank'],sig)
+        groups.setdefault(key,[]).append(C)
+    rows=[{'rank':n,'fusion_ring_signature':json.loads(sig),'modular_classes':pointed_partition(items),'families':[{'name':C['name'],'family':C['family']} for C in items]} for (n,sig),items in sorted(groups.items())]
+    for k in range(2,24):
+        N=a1fusion(k); twists=sorted(Q(a*(a+2),4*(k+2))%1 for a in range(k+1))
+        rows.append({'rank':k+1,'fusion_ring_signature':{'type':'A1 truncated Clebsch-Gordan','level':k,'N':N},'modular_classes':[{'name':'A1_'+str(k),'twist_exponents':twists}],'family':'unitary A1'})
+    return {'definition':'Rank-indexed table, exact finite abelian fusion-ring signatures and pointed modular refinements; exact A1 fusion tensors.','theorem':'Element-order histogram determines a finite abelian group; metric isometries determine its pointed modular refinements; truncated Clebsch-Gordan gives A1 N.','rows':sorted(rows,key=lambda r:r['rank']),'alias':{'A1_1':'semion'},'metaplectic_atlas_status':'unresolved: S,T are generated by the modular program, but Verlinde fusion tensors and cross-ring comparisons are not implemented in this atlas.'}
+
+def program_boundary(cs,sample):
+    C=next(C for C in cs if C['name']==['toric','double-semion','three-fermion','toric-square'][sample])
+    hs=isotropic(C); G=sp.Matrix([[len(H&J) for J in hs] for H in hs]); lag=[i for i,H in enumerate(hs) if len(H)**2==C['rank']]
+    L=G.extract(lag,lag); covers=[[i,j] for i,H in enumerate(hs) for j,J in enumerate(hs) if H<J and not any(H<K<J for K in hs)]
+    incidence=sp.Matrix([[int(a in H) for a in range(C['rank'])] for H in hs]); assert G==incidence*incidence.T
+    for i in lag:
+        for j in lag:
+            plus={C['add'][a][b] for a in hs[i] for b in hs[j]}
+            assert G[i,j]*len(plus)==C['rank']
+    return {'definition':'Isotropic-incidence deck: subgroup inclusion poset, intersection Gram matrix, integer characteristic polynomial, and Lagrangian annulus matrix.','theorem':'A metric isometry permutes subgroup incidences. G=M*M^T. For Lagrangian H,J, annulus degeneracy equals |A/(H+J)|=|H intersect J|.','category':C['name'],'rank':C['rank'],'isotropic_subgroups':[sorted(H) for H in hs],'covers':covers,'gram':G.tolist(),'gram_rank':int(G.rank()),'gram_charpoly':[int(x) for x in G.charpoly().all_coeffs()],'lagrangian_indices':lag,'annulus':L.tolist(),'annulus_charpoly':[int(x) for x in L.charpoly().all_coeffs()],'organizing_key':[C['rank'],len(hs),len(lag),[int(x) for x in G.charpoly().all_coeffs()]],'limit':'A new proposed layout, not a claim that these familiar ingredients are novel or form a complete invariant.'}
+
+def exact_json(x):
+    if isinstance(x,Q): return {'rat':[x.numerator,x.denominator]}
+    if isinstance(x,sp.Integer): return int(x)
+    raise TypeError(type(x).__name__)
+
+def emit_control(C,cat):
+    labels=['a'+str(i) for i in range(C['rank'])]; add=C['add']; pts=C['pts']; mod=C['mod']; r=C['r']; n=C['rank']
+    N=[[labels[a],labels[b],labels[add[a][b]],1] for a in range(n) for b in range(n)]; F={}; R={}
+    for a in range(1,n):
+        for b in range(1,n):
+            phase=sum((Q(r[i][j])*pts[a][i]*pts[b][j] for i in range(len(mod)) for j in range(len(mod))),Q(0))%1
+            R[rkey(labels[a],labels[b],labels[add[a][b]])]=root_of_unity(phase.denominator,phase.numerator)
+            for c in range(1,n):
+                phase=sum((Q(r[i][i])*pts[a][i]*mod[i]*((pts[b][i]+pts[c][i])//mod[i]) for i in range(len(mod))),Q(0))%1
+                e=add[a][b]; f=add[b][c]; d=add[e][c]
+                F[fkey(labels[a],labels[b],labels[c],labels[d],labels[e],labels[f])]=root_of_unity(phase.denominator,phase.numerator)
+    return presentation(labels,labels[0],N,F,R,ring='generated finite abelian control',cat=cat)
+
+def construct(parameters):
+    cs=corpus(); mode=parameters['program']; sample=parameters['sample']
+    functions={'modular':program_modular,'witt':program_witt,'condensation':program_condensation,'eno':program_eno,'atlas':program_atlas,'boundary':program_boundary}
+    report=functions[mode](cs,sample)
+    report['authority']='untrusted exact analysis; scalar control verification does not certify this report'
+    report['corpus_provenance']='generated here from formulas, no catalogue; slab controls independently match its declared quadratic data, not an import of retained tables; isotropic reuse was refused'
+    text=json.dumps(report,default=exact_json,sort_keys=True,separators=(',',':'))
+    with open('organization-report.json','w') as f: f.write(text+'\n')
+    print(text,flush=True)
+    digest=hashlib.sha256(text.encode('ascii')).hexdigest()
+    C=next(C for C in cs if C['name']==['toric','double-semion','three-fermion','toric-square'][sample])
+    return emit_control(C,mode+'; control='+C['name']+'; analysis-sha256='+digest)

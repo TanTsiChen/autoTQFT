@@ -1,0 +1,38 @@
+import math,itertools
+import numpy as np
+import sympy as s
+from autotqft_method_kit import rational,root_of_unity,fkey,rkey,presentation
+
+def scan():
+ z=s.Symbol('z'); lines=['ring(k): labels J_k={0,2,...,2*floor(k/2)}; N[a,b,c]=1 iff |a-b|<=c<=min(a+b,2*k-a-b) and c=a+b mod 2; otherwise 0.', 'dimensions(k): z=exp(2*pi*i/(k+2)); for j in J_k, d_j=sum(z^t,t=-j/2..j/2). These expressions specify the complete dimension multiset.', 'D(k>0)=(k+2)/(2-z-z^-1); norm-prime support below is used for nonintegral D, not an undefined integer factorization.', 'Gal is given exactly as U(Z/n)/H, where H is the computed pointwise stabilizer of every dimension. It is abelian in every case.', 'k=0: ring=Vec; dims=[1]; D=1; primes=[]; Gal=1; inv=[0]; U=1; transparent=[0]; F=R=0; control=pointed']
+ for k in range(1,24):
+  n=k+2; labs=list(range(0,k+1,2)); r=len(labs); ix={v:i for i,v in enumerate(labs)}
+  full=np.zeros((k+1,k+1,k+1),dtype=np.int64)
+  for a,b in itertools.product(range(k+1),repeat=2):
+   for c in range(abs(a-b),min(a+b,2*k-a-b)+1,2): full[a,b,c]=1
+  N=full[np.ix_(labs,labs,labs)]; mod=s.Poly(s.cyclotomic_poly(n,z),z,domain=s.QQ)
+  def rem(x): return s.rem(s.Poly(x,z,domain=s.QQ),mod).as_expr()
+  ds=[rem(sum(z**(t%n) for t in range(-j//2,j//2+1))) for j in labs]
+  units=[u for u in range(1,n) if math.gcd(u,n)==1]
+  H=[u for u in units if all(rem(d.subs(z,z**u)-d)==0 for d in ds)]
+  norm=s.Integer(n)**(int(s.totient(n))//2)/s.cyclotomic_poly(n,z).subs(z,1)
+  assert norm.is_Integer
+  primes=sorted(s.factorint(norm))
+  inv=[0,k] if k%2==0 else [0]; trans=inv
+  # The k=2 adjoint is the pointed rank-two exception to trivial universal grading.
+  U='C2' if k==2 else '1'
+  p3=np.einsum('abe,ecd->abcd',N,N,optimize=True); fc=int(np.sum(p3[1:,1:,1:,:]**2)); p4=np.einsum('abce,edf->abcdf',p3,N,optimize=True); pc=int(np.sum(p4**2))
+  lines.append('k='+str(k)+'; rank='+str(r)+'; J='+str(labs)+'; inv='+str(inv)+'; U='+U+'; transparent='+str(trans)+'; '+('FAIL nondegeneracy' if k%2==0 else 'control=A1-adjoint'))
+  lines.append('k='+str(k)+'; Gal=units('+str(n)+')/'+str(H)+'; degree='+str(len(units)//len(H))+'; normD='+str(norm)+'; norm-primes='+str(primes)+'; F='+str(fc)+'; P='+str(pc)+'; P/69861='+str(round(pc/69861,3)))
+ assert len(lines)<=64 and max(map(len,lines))<=300
+ return {'schema':'method-derived-obstruction@v1','statement':'Every generated A1 centralizer is a classified control; positive even levels additionally have nontrivial transparent simple currents.','equations':lines,'scope':'Exact ring and cyclotomic computations by the proposer. No F/R presentation or verifier verdict is claimed for the centralizer scan; this is not a census of other constructions.'}
+def center():
+ pts=list(itertools.product(range(3),repeat=2)); labels=[''.join(map(str,x)) for x in pts]; ix={a:i for i,a in enumerate(pts)}
+ def add(a,b): return ((a[0]+b[0])%3,(a[1]+b[1])%3)
+ assert [a for a in pts if all((a[0]*b[1]+b[0]*a[1])%3==0 for b in pts)]==[(0,0)]
+ N=[[labels[i],labels[j],labels[ix[add(a,b)]],1] for i,a in enumerate(pts) for j,b in enumerate(pts)]; F={}; R={}
+ for a,b,c in itertools.product(pts[1:],repeat=3):
+  e=add(a,b); f=add(b,c); d=add(e,c); F[fkey(labels[ix[a]],labels[ix[b]],labels[ix[c]],labels[ix[d]],labels[ix[e]],labels[ix[f]])]=rational(1)
+ for a,b in itertools.product(pts[1:],repeat=2): R[rkey(labels[ix[a]],labels[ix[b]],labels[ix[add(a,b)]])]=root_of_unity(3,a[0]*b[1])
+ return presentation(labels,labels[0],N,F,R,ring='Z3^2; dims=1^9; D=9; primes=3; Gal=1; inv=9; U=Z3^2; transparent=unit',cat='Z(Vec_Z3); pointed control; F=512 R=64 P=6561 H=1458')
+def construct(parameters): return scan() if parameters['operation']=='all-a-one-centralizers' else center()

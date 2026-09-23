@@ -1,0 +1,3 @@
+Both reconstructions returned derived_obstruction. Correct the G2 Poly-domain equality bug and recognize the rank-20 C2 x adjoint-rank-10 factorization instead of leaving a positive match pending. Resume exact inherited frontiers, split at the shallowest pending sibling, enumerate every Boolean extension and continue after records.
+
+Coverage assessment (belief, not a claim): exact frontier assertions and disjoint fences support continuity in this commutative, multiplicity-free, one-self-dual-generator slab, 2+sqrt(5)<=d_X^2<=6; deadlines and unfinished classifications remain holes, not exclusions.

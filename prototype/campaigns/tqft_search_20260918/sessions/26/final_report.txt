@@ -1,0 +1,293 @@
+Used **all 16 slots** across six programs, allocated **2 + 2 + 2 + 2 + 2 + 6**. Every execution used a 900-second limit; batches contained at most three inputs, and registered sources stayed below 24 KB.
+
+The results separate into:
+- **Eight candidates:** all returned `verifier_positive_identity_terminal`; the identity owner reported six distinct in-run identity IDs and two duplicates.
+- **Eight ring-report experiments:** all returned `derived_obstruction`, including one report covering 24 A1 centralizers.
+- **Four junction rings outside the stated list according to the program’s exact invariant comparisons:** ranks 5, 7, 12 and 22. All have fusion multiplicities greater than one, so none became a scalar presentation.
+- **No unmatched scalar candidate reached pentagon/hexagon solving.** No non-cyclotomic dimension-field obstruction arose.
+
+`derived_obstruction` remains a proposer derivation—not a verifier verdict or a nonexistence result. Family comparisons for ring-only outputs have that same scope. Paths below are tool-reported, run-relative artifact paths.
+
+## 1. Gauging
+
+**Program:** `finite-defect-gauging`
+
+**Rule:** construct a specified crossed extension and equivariantize, \(C\mapsto(C_G)^G\), rather than performing ordinary equivariantization without defects.
+
+**Declared constraints:** a categorical action requires the appropriate \(H^3(G,\operatorname{Inv}(C))\) obstruction to vanish; a crossed extension then requires its \(H^4(G,U(1))\) obstruction to vanish. Gauging preserves weak group-theoreticality when defined, but that theorem alone does **not** imply membership in your shorter excluded list.
+
+| Seed and action | Generated output | Dimensions; global dimension | Typed outcome |
+|---|---|---|---|
+| Metric \(\mathbb Z_3\), inversion by \(\mathbb Z_2\) | Rank-5 odd-metaplectic ring; exact permutation to generated A1 level 4 | \(1,1,2,\sqrt3,\sqrt3\); \(D=12\), primes \(2,3\) | `derived_obstruction` |
+| Vec, untwisted gauging by non-Abelian \(A_4\) | Rank-14 \(D(A_4)\) ring, including multiplicity 2 | \(1^3,3^5,4^6\); \(D=144\), primes \(2,3\) | `derived_obstruction` |
+
+For inversion, the coprime-order argument eliminates the relevant \(\mathbb Z_3\)-valued obstruction, and \(H^4(\mathbb Z_2,U(1))=0\). The braided \(H^3\)-choice was not resolved by an F/R calculation.
+
+For \(A_4\), the code generated even permutations, centralizers and characters, checked character orthogonality, and computed fusion by double-character convolution. No category table was loaded.
+
+Additional diagnostics:
+- Inversion: dimension-field Galois group \(C_2\); two invertibles; universal grading \(C_2\); **238** basis F entries and **3,611** pentagon basis pairs.
+- \(D(A_4)\): dimension field \(\mathbb Q\); three invertibles; three universal-grading components; **62,317** basis F entries and **8,982,806** pentagon basis pairs.
+- Transparency is theorem-predicted to be trivial for these specified gaugings; no complete crossed F/R table was submitted.
+- The \(A_4\) ring is retained, not discarded for multiplicity. Its integral two-prime dimension makes it a control under the declared solvability theorem.
+
+Verbatim recorded statement:
+
+> The generated gauging cannot escape the specified control families on this seed; multiplicity is also a scalar-profile obstruction when max_N>1.
+
+Full rings and diagnostics: `method-experiments/finite-defect-gauging/v0001/experiments`
+
+**Escape assessment:** these seeds are controls. More general seeds or groups are not excluded by the weak group-theoretical closure theorem, but were not implemented here.
+
+## 2. SymTFT Sandwich
+
+**Program:** `topological-slab-transgression`
+
+**Rules and boundaries implemented:**
+- **Dijkgraaf–Witten:** bulk \(G=\mathbb Z_2,\omega_4=1\), with full-group topological boundaries carrying \(\alpha_L=1\) and \(\alpha_R\). The interval retains the three-dimensional action \(\alpha_R/\alpha_L\), producing \(Z(\mathrm{Vec}_G^{\alpha_R/\alpha_L})\).
+- **Crane–Yetter/Walker–Wang:** modular semion seed, opposite surface categories Semion and Semion-reverse, and **no additional inter-surface condensate**. The selected slab gives their product.
+
+**Declared constraints:** boundary cochains must trivialize the restricted bulk four-cocycle. The supported finite-gauge slab is group-theoretical. For a modular CY seed, there are no nontrivial deconfined bulk particles; the surface choice and any additional inter-surface condensation must still be specified.
+
+| Seed run | Output | Typed experiment → validation |
+|---|---|---|
+| DW \(\mathbb Z_2\), both boundary three-cocycles trivial | Toric-code presentation | `candidate_written` → `verifier_positive_identity_terminal` |
+| CY semion, opposite uncoupled surfaces | Double-semion presentation | `candidate_written` → `verifier_positive_identity_terminal` |
+
+Both have fusion group \(\mathbb Z_2^2\), dimensions \(1^4\), global dimension 4, trivial dimension-field Galois group, four invertibles, universal grading \(\mathbb Z_2^2\), and trivial computed bicharacter radical.
+
+**Escape assessment:** both runs are pointed controls. A non-group-theoretical CY surface seed could supply non-group-theoretical slab excitations. Arbitrary nontrivial bulk four-cocycles and arbitrary premodular boundary pairs were **not** implemented.
+
+Records: `method-experiments/topological-slab-transgression/v0001`
+
+## 3. Condensation And Reverse Extension
+
+**Program:** `isotropic-algebra-lattice`
+
+**Rule:** in the two-toric-layer metric group \(A=\mathbb F_2^4\), condense the first electric line \(H\). Compute local modules as \(H^\perp/H\). The reverse operation explicitly restores a chosen hyperbolic plane and the flag \(0<H\).
+
+**Declared constraints:** an isotropic subgroup gives a connected, twist-free, commutative separable algebra. For the nondegenerate pointed input,
+\[
+\operatorname{FPdim}(C_H^0)=\operatorname{FPdim}(C)/|H|^2.
+\]
+Connected-etale condensation in a nondegenerate category preserves its Witt class. The reverse is a specified split extension, **not** a uniquely determined inverse to condensation.
+
+| Operation | Output | Typed experiment → validation |
+|---|---|---|
+| Non-Lagrangian condensation, \(|H|=2\) | Rank-4 toric category; \(16/2^2=4\) | `candidate_written` → `verifier_positive_identity_terminal` |
+| Split un-condensation | Rank-16 two-toric-layer category | `candidate_written` → `verifier_positive_identity_terminal` |
+
+All output dimensions are one. Global dimensions are 4 and 16, with prime support \(\{2\}\). Their dimension fields are \(\mathbb Q\); every object is invertible; universal grading is the full fusion group; the computed radicals are trivial.
+
+The identity owner reported the condensation output as a duplicate of the toric-code slab.
+
+**Escape assessment:** isotropic quotients and these split extensions remain pointed. Noninvertible algebras in non-pointed seeds remain a possible route; Witt preservation alone does not exclude escape.
+
+Records: `method-experiments/isotropic-algebra-lattice/v0001`
+
+## 4. Centralizers And Centers
+
+**Program:** `centralizer-and-center`
+
+**Rules:** generate every full A1 seed of rank at most 24, at levels \(0,\ldots,23\), and centralize its invertible subcategory. Separately construct \(Z(\mathrm{Vec}_{\mathbb Z_3})\).
+
+**Declared constraints:** for modular \(C\), \(\dim(D)\dim(D')=\dim(C)\); a nondegenerate \(D\) yields the factorization \(C\simeq D\boxtimes D'\). A Drinfeld center is nondegenerate and Witt-trivial, but is not being identified with an arbitrary VOA coset or an arbitrary minimal modular extension.
+
+The complete centralizer rings are specified by the generated rule:
+\[
+J_k=\{0,2,\ldots,2\lfloor k/2\rfloor\},
+\]
+\[
+N_{ab}^{c}=1
+\iff |a-b|\le c\le\min(a+b,2k-a-b),\quad c\equiv a+b\pmod2.
+\]
+All other coefficients vanish.
+
+For \(z=e^{2\pi i/(k+2)}\), the complete dimension multiset is
+\[
+d_j=\sum_{t=-j/2}^{j/2}z^t,\qquad
+D_k=\frac{k+2}{2-z-z^{-1}}\quad(k>0).
+\]
+
+**Every centralizer output:**
+- \(k=0\): Vec, pointed control.
+- \(k=1,3,5,\ldots,23\): `control=A1-adjoint`, ranks \(1,2,\ldots,12\), respectively.
+- \(k=2,4,6,\ldots,22\): `FAIL nondegeneracy`, ranks \(2,3,\ldots,12\), respectively; transparent labels are exactly \(0,k\) under the declared A1 ribbon data.
+
+The program computed the pointwise Galois stabilizer of every dimension. In each positive-level case it was \(\{\pm1\}\) in \((\mathbb Z/(k+2))^\times\); hence every reported dimension-field Galois group is abelian. The retained report includes each field degree, global-dimension norm, norm-prime support and cost.
+
+Universal grading is trivial except for the rank-two \(k=2\) adjoint, where it is \(C_2\). The levels 21–23 also exceed the 100,000-F-coordinate working ceiling: **103,256**, **133,419**, and **170,335** entries.
+
+The scan’s typed outcome was `derived_obstruction`. Its recorded statement is:
+
+> Every generated A1 centralizer is a classified control; positive even levels additionally have nontrivial transparent simple currents.
+
+The separate center output has fusion group \(\mathbb Z_3^2\), dimensions \(1^9\), \(D=9\), prime support \(\{3\}\), trivial dimension-field Galois group, nine invertibles, universal grading \(\mathbb Z_3^2\), and trivial computed radical. It returned:
+
+`candidate_written` → `verifier_positive_identity_terminal`
+
+**Escape assessment:** these centralizers remain A1-adjoint, and the cyclic center remains pointed. General cosets and minimal modular extensions remain unimplemented.
+
+Records: `method-experiments/centralizer-and-center/v0001/experiments`
+
+## 5. Non-Abelian Layers
+
+**Program:** `nonabelian-layer-sewing`
+
+**Rules:**
+- Condense the canonical diagonal algebra in Fibonacci \(\boxtimes\) Fibonacci-reverse.
+- Specify a swap extension of two reverse-Fibonacci layers through the generated A1 level-8 ring and its boson-condensation branching map.
+
+**Declared constraints:** the canonical diagonal algebra in \(C\boxtimes C^{\mathrm{rev}}\), for nondegenerate \(C\), is Lagrangian and has Vec as its local modules. Conversely, a Tannakian subcategory allows de-equivariantization to a crossed category whose equivariantization recovers the original category.
+
+| Seed run | Output | Typed outcome |
+|---|---|---|
+| Fibonacci and its reverse, canonical diagonal algebra | Vec | `candidate_written` → `verifier_positive_identity_terminal` |
+| Two reverse-Fibonacci layers, selected swap extension | Rank-9 A1 level-8 ring | `derived_obstruction` |
+
+The swap calculation checked every induction product and ribbon phase for:
+\[
+0,8\mapsto1,\qquad 2,6\mapsto(\tau,\tau),\qquad
+4\mapsto(\tau,1)+(1,\tau).
+\]
+
+Its diagnostics were:
+- Dimensions \(1,\delta,\phi^2,\phi\delta,2\phi,\phi\delta,\phi^2,\delta,1\), where \(\phi=(1+\sqrt5)/2\) and \(\delta=\sqrt{(5+\sqrt5)/2}\).
+- \(D=30+10\sqrt5\), norm-prime support \(\{2,5\}\).
+- Dimension-field Galois group \(C_4\); invertibles \(0,8\); universal grading \(C_2\).
+- **5,636** basis F entries; **294,525** pentagon basis pairs.
+- No crossed associator synthesis or complete A1 level-8 F/R presentation was claimed.
+
+Verbatim recorded statement:
+
+> This chosen symmetric non-Abelian stack extension is an A1 control, not an escape output.
+
+**Escape assessment:** these choices are controls. Noncanonical non-Lagrangian couplings and other crossed extensions are not ruled out by this calculation.
+
+Records: `method-experiments/nonabelian-layer-sewing/v0001/experiments`
+
+## 6. Proposed Junction Principle
+
+**Program:** `oriented-junction-exclusion`
+
+**Physical rule:** allow two oriented charges to join in determinant-neutral three-prong junctions; impose a finite occupancy exclusion; retain triality-neutral excitations. This starts from local junction relations, rather than an existing stacked category.
+
+It is a construction proposal for this session—not a claim of new quantum-group mathematics.
+
+**Exact operation:**
+\[
+h_0=1,\quad h_1=x,\quad
+h_m=xh_{m-1}-yh_{m-2}+h_{m-3},
+\]
+\[
+R_k=\mathbb Z[x,y]/(h_{k+1},h_{k+2}),
+\]
+with Schur basis
+\[
+s_{a,b}=h_{a+b}h_b-h_{a+b+1}h_{b-1},
+\]
+restricted to \(a+b\le k\) and \(a+2b\equiv0\pmod3\).
+
+The code used exact Gröbner reduction to compute every product.
+
+**Declared theorem:** the oriented A2 quantum web, semisimplified at \(q=e^{\pi i/(k+3)}\), gives the SU(3) level-\(k\) construction with the stated fusion ideal. When \(3\nmid k\), the simple-current subcategory is nondegenerate and its triality-neutral centralizer is modular. Thus this proposal remains constrained to a known Lie-theoretic construction.
+
+For \(n=k+3\), its dimensions and global dimension were computed exactly from
+\[
+d_{a,b}=
+\frac{\sin((a+1)\pi/n)\sin((b+1)\pi/n)\sin((a+b+2)\pi/n)}
+{\sin^2(\pi/n)\sin(2\pi/n)},
+\]
+\[
+D=\frac{n^2}{(2-z-z^{-1})^2(2-z^2-z^{-2})},
+\qquad z=e^{2\pi i/n}.
+\]
+
+| Level | Rank | Dimension-field Galois group | Output and typed outcome |
+|---:|---:|---|---|
+| 1 | 1 | Trivial | Vec control; `candidate_written` → `verifier_positive_identity_terminal` |
+| 2 | 2 | \(C_2\) | Reverse-Fibonacci control; `candidate_written` → `verifier_positive_identity_terminal` |
+| 4 | 5 | \(C_3\) | `derived_obstruction`; `FAIL scalar multiplicity-free profile` |
+| 5 | 7 | \(C_2\) | `derived_obstruction`; `FAIL scalar multiplicity-free profile` |
+| 7 | 12 | \(C_2\) | `derived_obstruction`; both profile and F-ceiling failures |
+| 10 | 22 | \(C_6\) | `derived_obstruction`; both profile and F-ceiling failures |
+
+For all four larger rings, the program computed:
+- Only the unit invertible; trivial universal grading.
+- Only the unit transparent, using exact balancing expressions and twists.
+- Noninteger simple dimensions and noninteger global dimension.
+- Every nonunit simple generates the whole fusion ring.
+
+The recorded exclusions were verbatim:
+
+```text
+A1 full/adjoint excluded by multiplicity
+pointed excluded by multiplicity
+metaplectic excluded by noninteger global dimension
+integral two-prime class excluded by noninteger simple dimensions
+nontrivial Deligne products excluded: every nonunit simple generates the entire ring
+```
+
+Their retained costs are:
+
+| Level | Maximum \(N\) | Basis F entries | Pentagon basis pairs | Naive pair-time estimate | Norm-prime support |
+|---:|---:|---:|---:|---:|---|
+| 4 | 2 | 1,218 | 44,933 | 0.643 s | \(\{7\}\) |
+| 5 | 2 | 8,936 | 820,288 | 11.742 s | \(\{2\}\) |
+| 7 | 3 | 256,715 | 122,815,700 | 1,758.001 s | \(\{2,5\}\) |
+| 10 | 4 | 14,428,609 | 52,034,857,485 | 744,834.135 s | \(\{13\}\) |
+
+These are **basis-entry estimates, not matrix-verifier benchmarks**. Hexagon wall time was not estimated.
+
+The global-dimension norms were respectively **343**, **256**, **2,000**, and **10,604,499,373**. “Prime support” here means norm-prime support, not integer factorization of an irrational global dimension.
+
+**Escape assessment:** the exact ring comparisons support leaving your stated list on these four inputs, but multiplicity blocks the scalar presentation profile before solving. They are not novelty claims, and no matrix-valued F/R solver was implemented.
+
+Complete fusion tensors, dimension multisets, Galois stabilizers and diagnostics are retained verbatim in numbered chunks at `method-experiments/oriented-junction-exclusion/v0001/experiments`.
+
+## Candidate Ledger
+
+Every row returned the exact validation outcome **`verifier_positive_identity_terminal`**. Feedback classified each as **`terminal_complete_verified_identity`**.
+
+| Candidate artifact | Output | F / R entries | Estimated pentagon pairs | Reported verifier CPU |
+|---|---|---:|---:|---:|
+| `candidates/0001-candidate.json` | Toric slab | 27 / 9 | 256 | 11.179 s |
+| `candidates/0002-candidate.json` | Double-semion slab | 27 / 9 | 256 | 11.365 s |
+| `candidates/0003-candidate.json` | Condensation quotient | 27 / 9 | 256 | 11.081 s |
+| `candidates/0004-candidate.json` | Split extension | 3,375 / 225 | 65,536 | 52.256 s |
+| `candidates/0005-candidate.json` | \(Z(\mathrm{Vec}_{\mathbb Z_3})\) | 512 / 64 | 6,561 | 12.034 s |
+| `candidates/0006-candidate.json` | Diagonal local modules | 0 / 0 | 1 | 10.388 s |
+| `candidates/0007-candidate.json` | Junction level 1 | 0 / 0 | 1 | 10.156 s |
+| `candidates/0008-candidate.json` | Junction level 2 | 5 / 2 | 50 | 28.563 s |
+
+The identity owner reported candidate 0003 as `duplicate` of 0001, and 0007 as `duplicate` of 0006. The other six were `first_observed` within this run. Every comparison explicitly had `novelty_assessed: false`.
+
+## Qualification And Limits
+
+The worker qualified version 1 of:
+- `topological-slab-transgression`
+- `isotropic-algebra-lattice`
+
+Three qualification requests were refused with these verbatim errors:
+
+```text
+Error: invalid_request: qualification rule not met: v0001/0001 has no typed class
+```
+
+For `centralizer-and-center`.
+
+```text
+Error: invalid_request: qualification rule not met: v0001/0002 has no typed class
+```
+
+For `nonabelian-layer-sewing`.
+
+```text
+Error: invalid_request: qualification rule not met: v0001/0003 has no typed class; v0001/0004 has no typed class; v0001/0005 has no typed class; v0001/0006 has no typed class
+```
+
+For `oriented-junction-exclusion`.
+
+Feedback nevertheless records those experiments as `derived_obstruction`. I preserved the reports and concluded these three methods with `unresolved`; I did not remove experiments to obtain qualification. The seed-restricted gauging escape approach was concluded with `withdrawn`. Those are operational stops, not mathematical verdicts.
+
+**Bottom line:** the run produced retained control presentations and four fully recorded multiplicity-bearing rings whose computed invariants exclude the requested list. It did **not** produce a verifier-retained category outside that list, a general implementation of all six principles, or a new-category claim.

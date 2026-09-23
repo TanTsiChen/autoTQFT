@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "literal-reciprocity-contract-audit",
+ "path": "method-experiments/literal-reciprocity-contract-audit/v0001",
+ "predecessor": null,
+ "program_sha256": "2a3039459acd106984181ae705d84f2ba77fbfb309497bbc213b073cdf6a6006",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "0d61e940651e0da709b6e709e5895f93f4a0c28f81616f97a76595edc84e17df",
+ "statement_sha256": "d079b22aaacb6b04d071f290d21bc565738ce3db8346f4599d2b4c1918ec63fb",
+ "version": 1,
+ "version_id": "method-version-sha256-8928625b14bc5a652a4e4ad8a5fc79d05d8923bfd33de63acc24e0aeb8ca17c5"
+}

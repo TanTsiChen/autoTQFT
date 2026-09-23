@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 6,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "oriented-junction-exclusion",
+ "path": "method-experiments/oriented-junction-exclusion/v0001",
+ "predecessor": null,
+ "program_sha256": "129ecd3a0ce73639b84e101eb33384ad58b14931414b2539dc2a3bce920b08e3",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "7f21bb8744b7c69bce4de8fa1a5b06fa192624e69aeec3652f13298c5632cc08",
+ "statement_sha256": "2aed2f80758916b6dd11a0a6717574c5deffc7b7a95ae62f9ba9133d830dc2e2",
+ "version": 1,
+ "version_id": "method-version-sha256-51465c0b5094cb23145ecee0519f5ee02ac0fbdf4cfdb0da88815304ed38eb4f"
+}

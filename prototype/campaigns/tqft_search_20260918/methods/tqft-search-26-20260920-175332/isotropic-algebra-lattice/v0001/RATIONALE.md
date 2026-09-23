@@ -1,0 +1,3 @@
+The code constructs H, computes H-perp and its cosets, checks twist-freeness and commutativity, and checks the local/global dimension formula. For the reverse it regenerates the local toric seed from the slab rule and adjoins the explicitly chosen hyperbolic defect plane; it does not claim a universal reverse functor.
+
+Escape assessment (belief, not a claim): isotropic reduction of these pointed seeds cannot leave pointed categories, nor can the selected split inverse. A noninvertible connected etale algebra in a non-pointed seed, with exact multiplication and separability data, is a possible route outside the short family list; Witt preservation alone does not prohibit that. A non-pointed quotient from this code would refute its control assessment.

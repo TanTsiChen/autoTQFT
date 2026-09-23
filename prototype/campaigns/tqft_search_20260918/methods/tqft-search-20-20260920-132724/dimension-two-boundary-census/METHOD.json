@@ -1,0 +1,82 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": {
+  "at_version": 1,
+  "name": "dimension-two-boundary-census",
+  "outcome": "unresolved",
+  "qualified_versions": [],
+  "revoked_versions": []
+ },
+ "created_ordinal": 1,
+ "latest_version": 1,
+ "name": "dimension-two-boundary-census",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "Based rings have a simple unit, integral positive basis, duality, Frobenius reciprocity and positive FP dimension homomorphism. Generated means tensor-generated, equivalently connected generator graph, not generated as a Z-algebra.",
+   "Scope is commutative, multiplicity-free, one self-dual tensor generator, d_X=2 exactly. Generator adjacency is symmetric {0,1}; diagonal entries are single loops. Categorifiability and validity are not inferred.",
+   "Standard-family comparison generates defining tables after rank filters, except that an exact dimension/minimal-polynomial obstruction may reject before table generation. In particular, even metaplectic tables are not generated after their dimension polynomial excludes them.",
+   "All decisions are exact integer or rational. Numpy int64 only multiplies bounded rank-at-most-24 matrices with entries 0/1; no floating spectral decisions.",
+   "Derived documents are untrusted calculations. Braiding mode eliminates necessary monodromy equations before allocating F variables when possible."
+  ],
+  "input_domain": {
+   "description": "One rank per census execution; braiding mode recomputes extensions and attempts necessary hexagon/S-rank elimination for unmatched rings. All modes remain commutative, multiplicity-free, one self-dual generator, d_X=2 exactly.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "mode": {
+      "enum": [
+       "census",
+       "braiding"
+      ],
+      "type": "string"
+     },
+     "rank": {
+      "maximum": 24,
+      "minimum": 17,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "rank",
+     "mode"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Bounded graph and ring census with full exact fusion tables, named controls and unmatched records; avoid F allocation when necessary hexagon equations already forbid full S rank.",
+  "max_rank": 24,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Rank 17..24 census of commutative, multiplicity-free based fusion rings with ONE self-dual tensor generator X and d_X=2 EXACTLY; optional necessary hexagon/S-rank elimination for unmatched rings.",
+  "theorem_dependencies": [
+   "Perron-Frobenius; a positive 2-eigenvector certifies radius 2. FP dimension 1 simples are invertible; their fusion matrices are permutation matrices. Associativity and commutativity make these graph automorphisms.",
+   "Loop-inclusive classification, n>=10: connected symmetric {0,1} adjacency of radius 2 is exactly C_n, the affine-D tree (four leaves and n-4 nonleaf path vertices), the path with both endpoint loops, or the fork-loop tree (two leaves, n-2 nonleaf path vertices, terminal loop).",
+   "Classification justification: loopless radius-2 graphs are cycles, affine D, and affine E6/E7/E8 of ranks 7/8/9. The simple bipartite double cover [[0,A],[A,0]] is disconnected only in the loopless bipartite case. Otherwise at 2n>=20 it is a cycle or affine D. Free colour-reversing involutions quotient these to odd cycles/two-loop paths or fork-loop trees. No other loop forms occur in the rank range.",
+   "Associativity means N_i N_j=sum_k N_ij^k N_k, checked incrementally with unit, positivity, commutativity, dimensions and duality. On each admissible root X^2=1+g+Y2. Chain matrices are forced by N_Y(k+1)=N_X N_Yk-N_Y(k-1), with N_Y0=I+N_g. Remaining invertible matrices are exhausted by unit-carrying graph automorphisms.",
+   "Finite-group character and cyclic Fourier orthogonality. Controls are derived from explicit groups (a,b)(c,d)=(a+(-1)^b c+t*b*d mod L,b+d mod 2), t=0 or L/2. Explicit one-dimensional and induced two-dimensional characters are checked for orthogonality and squared-degree completeness; products are exact inner products.",
+   "Group-character exclusion: a faithful self-dual irreducible 2D representation preserves a symmetric or alternating form. Finite irreducible O(2) subgroups are dihedral. Finite SU(2) subgroups are binary dihedral or binary tetrahedral/octahedral/icosahedral; the exceptional McKay graphs have ranks 7/8/9. Connected tensor generation implies faithfulness.",
+   "Comparison dependencies: A1 truncated Clebsch-Gordan and even-label subrings; pointed, Tambara-Yamagami, multiplicity-free near-group, Haagerup-Izumi and odd metaplectic defining fusion formulas. Even metaplectic has four 1's, M-1 copies of 2, four sqrt(M)'s and rank M+7. No external tables are imported.",
+   "Universal grading is computed from the adjoint subring generated by supports of a*a* and its multiplication components. A self-dual tensor generator makes U a quotient of C2, with C2 realized exactly in the bipartite case.",
+   "Deligne products multiply ranks and dimensions. If all dimensions are 1 or 2, at most one factor is nonpointed. Standard integral nonpointed atoms with this dimension alphabet are near-group C2 with multiplicity 1, TY over order-4 groups, and even metaplectic M=4; group-character factors are compared separately.",
+   "Necessary braiding equations: hexagons make invertible monodromy a character of U. Nondegeneracy makes G -> Hom(U,C*) injective, indeed bijective. Therefore |G|>|U| forces proportional invertible S rows and S-rank <= rank-|G|+|U|. This is necessary-equation elimination, not full F/R verification."
+  ]
+ },
+ "version_count": 1
+}

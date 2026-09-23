@@ -1,0 +1,19 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "methods": [
+  {
+   "concluded": {
+    "at_version": 1,
+    "name": "intrinsic-cyclotomic-extension-screen",
+    "outcome": "unresolved",
+    "qualified_versions": [],
+    "revoked_versions": []
+   },
+   "latest_version": 1,
+   "name": "intrinsic-cyclotomic-extension-screen",
+   "qualified_versions": [],
+   "revoked_versions": []
+  }
+ ],
+ "schema": "autotqft-method-experiments-index@v1"
+}

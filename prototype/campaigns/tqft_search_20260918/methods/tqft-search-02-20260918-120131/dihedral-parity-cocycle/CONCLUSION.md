@@ -1,0 +1,3 @@
+Experiment v0001/0001 completed execution in 0.374 seconds but was classified unsupported_output: 'the emitted presentation exceeds 1048576 bytes'. No candidate was written and no validation or identity result exists. The code already uses one-character labels and emits exactly the full scalar coordinate universe; no coordinate omission or out-of-contract compression is acceptable. I stop this rank-16 dihedral-double route within the current output ceiling rather than treating this operational limitation as a mathematical result.
+
+Catalogue assessment (belief, not a claim): the intended output remains a parity-cocycle-twisted dihedral double with noncyclic Z5 x Z5 orbit fusion, but this run supplies no retained evidence for that target.

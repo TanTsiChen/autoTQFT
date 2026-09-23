@@ -1,0 +1,139 @@
+Multiplicity-free; one self-dual summand-generator X; commutativity NOT assumed; d_X <= 2.
+
+**The executed derivation reports zero noncommutative extensions in all 16 requested chunks.** Every chunk returned `derived_obstruction` with `complete=True`; the commutative controls reproduce two rings below 2 and three at 2 at every rank.
+
+These are retained proposer derivations—not exact-verifier verdicts or an independently certified census. The reported authority is:
+
+```text
+proposer_derivation_no_verdict_not_a_nonexistence_proof
+```
+
+## Spectral Reduction
+
+Commutativity was derived, not assumed, and polynomial generation by X was not assumed.
+
+The declared positive-trace/C*-algebra decomposition makes each noncommutative block contribute regular-representation eigenvalue multiplicities of at least two. The exact characteristic-polynomial factorizations found that every unit-eligible graph has either simple spectrum or just one repeated eigenvalue, zero, with multiplicity at most three. A noncommutative block would then have to be scalar at that eigenvalue, contributing multiplicity at least four—a contradiction within the method’s derivation.
+
+The subsequent commutative extension enumeration used exact Krylov reconstruction, exhaustive residual invertible-product assignments, and explicit checks of associativity, unit, duality, multiplicity freedom, and both corrected reciprocity identities.
+
+## Census Records
+
+The following count records are verbatim. `lt2` means d_X < 2; `eq2` means d_X = 2. The classified, non-cyclotomic, and unclassified noncommutative counts are vacuous zeros because no noncommutative ring survived.
+
+```text
+CENSUS rank=17 stratum=lt2 graphs=3 unit_root_orbits=4 commutative=2 noncommutative=0 noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=0 complete=True
+CENSUS rank=17 stratum=eq2 graphs=4 unit_root_orbits=2 commutative=3 noncommutative=0 noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=0 complete=True
+CENSUS rank=18 stratum=lt2 graphs=3 unit_root_orbits=4 commutative=2 noncommutative=0 noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=0 complete=True
+CENSUS rank=18 stratum=eq2 graphs=4 unit_root_orbits=2 commutative=3 noncommutative=0 noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=0 complete=True
+CENSUS rank=19 stratum=lt2 graphs=3 unit_root_orbits=4 commutative=2 noncommutative=0 noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=0 complete=True
+CENSUS rank=19 stratum=eq2 graphs=4 unit_root_orbits=2 commutative=3 noncommutative=0 noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=0 complete=True
+CENSUS rank=20 stratum=lt2 graphs=3 unit_root_orbits=4 commutative=2 noncommutative=0 noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=0 complete=True
+CENSUS rank=20 stratum=eq2 graphs=4 unit_root_orbits=2 commutative=3 noncommutative=0 noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=0 complete=True
+CENSUS rank=21 stratum=lt2 graphs=3 unit_root_orbits=4 commutative=2 noncommutative=0 noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=0 complete=True
+CENSUS rank=21 stratum=eq2 graphs=4 unit_root_orbits=2 commutative=3 noncommutative=0 noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=0 complete=True
+CENSUS rank=22 stratum=lt2 graphs=3 unit_root_orbits=4 commutative=2 noncommutative=0 noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=0 complete=True
+CENSUS rank=22 stratum=eq2 graphs=4 unit_root_orbits=2 commutative=3 noncommutative=0 noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=0 complete=True
+CENSUS rank=23 stratum=lt2 graphs=3 unit_root_orbits=4 commutative=2 noncommutative=0 noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=0 complete=True
+CENSUS rank=23 stratum=eq2 graphs=4 unit_root_orbits=2 commutative=3 noncommutative=0 noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=0 complete=True
+CENSUS rank=24 stratum=lt2 graphs=3 unit_root_orbits=4 commutative=2 noncommutative=0 noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=0 complete=True
+CENSUS rank=24 stratum=eq2 graphs=4 unit_root_orbits=2 commutative=3 noncommutative=0 noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=0 complete=True
+```
+
+The union contains **56 graphs, 48 unit-root orbits, and 40 commutative control extensions**. No executed chunk reported a hole or hit the wall-clock limit.
+
+Graph/root accounting at every rank:
+
+| Stratum | Graph | Unit-root orbits | Commutative extensions | Noncommutative extensions |
+|---|---|---:|---:|---:|
+| `lt2` | A path | 1 | 1 | 0 |
+| `lt2` | D tree | 2 | 0 | 0 |
+| `lt2` | Tadpole | 1 | 1 | 0 |
+| `eq2` | Cycle | 0 | 0 | 0 |
+| `eq2` | Affine D | 1 | 2 | 0 |
+| `eq2` | Doubly-looped path | 0 | 0 | 0 |
+| `eq2` | Fork-loop | 1 | 1 | 0 |
+
+## Family Controls
+
+The family assignments were obtained by comparing reconstructed tables against A1 and group-character tables generated inside the code.
+
+| Rank | `lt2`: A1-full | `lt2`: A1-adjoint | `eq2`: dihedral-character | `eq2`: dicyclic-character | `eq2`: odd-C4-affine-D-control |
+|---|---:|---:|---:|---:|---:|
+| 17 | 1 | 1 | 2 | 0 | 1 |
+| 18 | 1 | 1 | 2 | 1 | 0 |
+| 19 | 1 | 1 | 2 | 0 | 1 |
+| 20 | 1 | 1 | 2 | 1 | 0 |
+| 21 | 1 | 1 | 2 | 0 | 1 |
+| 22 | 1 | 1 | 2 | 1 | 0 |
+| 23 | 1 | 1 | 2 | 0 | 1 |
+| 24 | 1 | 1 | 2 | 1 | 0 |
+| Total | 8 | 8 | 16 | 4 | 4 |
+
+The retained family records, verbatim by applicable chunk type, are:
+
+```text
+FAMILIES {"A1-adjoint":1,"A1-full":1}
+FAMILIES {"dihedral-character":2,"odd-C4-affine-D-control":1}
+FAMILIES {"dicyclic-character":1,"dihedral-character":2}
+```
+
+The odd-rank C4-invertible rings remain the specified **commutative controls**, not unclassified noncommutative results or categorifiability claims.
+
+For noncommutative extensions, every requested family bucket is zero: nonabelian pointed, nonabelian near-group, pointed Deligne product, constructed group-theoretical extension/equivariantization, and nonabelian Haagerup–Izumi type. There is **no unclassified noncommutative ring record** to report. Consequently, no surviving-ring dimension/Galois/grading/tensor-product analysis or pentagon solve was triggered.
+
+## Typed Outcomes
+
+Method: `noncommutative-small-generator-census`, version 1.
+
+Every row has the following verbatim feedback fields:
+
+```json
+{"classification":"derived_obstruction","outcome_class":"derived_obstruction","execution_status":"completed","exit_code":0,"reason":null}
+```
+
+| Chunk reference | Rank | Stratum | Typed outcome |
+|---|---:|---|---|
+| `v0001/0001` | 17 | `lt2` | `derived_obstruction` |
+| `v0001/0002` | 17 | `eq2` | `derived_obstruction` |
+| `v0001/0003` | 18 | `lt2` | `derived_obstruction` |
+| `v0001/0004` | 18 | `eq2` | `derived_obstruction` |
+| `v0001/0005` | 19 | `lt2` | `derived_obstruction` |
+| `v0001/0006` | 19 | `eq2` | `derived_obstruction` |
+| `v0001/0007` | 20 | `lt2` | `derived_obstruction` |
+| `v0001/0008` | 20 | `eq2` | `derived_obstruction` |
+| `v0001/0009` | 21 | `lt2` | `derived_obstruction` |
+| `v0001/0010` | 21 | `eq2` | `derived_obstruction` |
+| `v0001/0011` | 22 | `lt2` | `derived_obstruction` |
+| `v0001/0012` | 22 | `eq2` | `derived_obstruction` |
+| `v0001/0013` | 23 | `lt2` | `derived_obstruction` |
+| `v0001/0014` | 23 | `eq2` | `derived_obstruction` |
+| `v0001/0015` | 24 | `lt2` | `derived_obstruction` |
+| `v0001/0016` | 24 | `eq2` | `derived_obstruction` |
+
+Records are retained under `method-experiments/noncommutative-small-generator-census/v0001/experiments`.
+
+Feedback totals:
+
+```json
+{"counts":{"derived_obstruction":16},"qualified":false,"revoked":false}
+```
+
+No N/F/R candidates were emitted, so there were no candidate validations or pentagon attempts.
+
+## Continuation Limit
+
+The continuation method `noncommutative-next-gap-census` was registered, but its first execution was refused **before admission**:
+
+```text
+Error: budget_exhausted: 16 proposal slots allowed in this run, 0 left
+```
+
+Its feedback is:
+
+```json
+{"counts":{},"experiments":[],"qualified":false,"revoked":false}
+```
+
+Thus **2 < d_X < sqrt(2 + sqrt 5) was not executed in this session**. The earlier 255-graph/720-root count was not independently reproduced here. The restart boundary is the beginning of the continuation, input `{"rank":17,"stratum":"gap"}`; all eight continuation ranks remain unexecuted.
+
+Both methods received the operational stop outcome `unresolved`, with no qualified or revoked versions. For the main method, this reflects the distinction between complete proposer-derived chunks and verifier-certified census authority—not a reported coverage hole.

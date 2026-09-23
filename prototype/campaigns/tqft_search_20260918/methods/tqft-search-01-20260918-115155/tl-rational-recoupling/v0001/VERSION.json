@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "tl-rational-recoupling",
+ "path": "method-experiments/tl-rational-recoupling/v0001",
+ "predecessor": null,
+ "program_sha256": "4fa31c07286b57206b322d843f55eefd683bd8226ae210cf2c49140e70e6c534",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "0d360a3534cb3d9b08e3bad15d7dda347586f7af0ba83203386598d2a17f33e5",
+ "statement_sha256": "068ba40f80b7fe2f47a40333a5ddf5ba329927707287498f2a75c6fdb449b2f7",
+ "version": 1,
+ "version_id": "method-version-sha256-036eda3859a7c971147ddf2214bb530c6ec2c7afcdeb7f76dde715f19774a1ca"
+}

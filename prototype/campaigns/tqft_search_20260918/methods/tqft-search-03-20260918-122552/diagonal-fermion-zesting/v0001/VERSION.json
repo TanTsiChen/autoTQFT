@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "diagonal-fermion-zesting",
+ "path": "method-experiments/diagonal-fermion-zesting/v0001",
+ "predecessor": null,
+ "program_sha256": "409a032b302e531ea4889cc4ebdf4b5e04748871a2a949e7f2044d829fc55ad3",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "e089a05bc29b387cd21bfcc6dd326d1bff068dc046a6ca9bddcce2400ff92c45",
+ "statement_sha256": "45b2903ecd7100cf923b73d7ea345ab0a3f7a29d76cc00affe5f2ac591c4bafe",
+ "version": 1,
+ "version_id": "method-version-sha256-f1ae4f899c3b89cd50ce752a2ba15b107f90651586c56ec5aa6589d4df8cac57"
+}

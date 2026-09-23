@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "thin-slab-tree-census",
+ "path": "method-experiments/thin-slab-tree-census/v0001",
+ "predecessor": null,
+ "program_sha256": "682ac75e855517dff5edf9f5bf99eb8b8467bc63e9860b6873a61a7b6e2cfb3f",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "a1b035449ee9902997945216423d42f13a64fcc58ccdc5c01677e3acb405d67b",
+ "statement_sha256": "2c5a4ab19e3d18c1b0bd9a63c0e9a8160a3b1316de14f36e31a9abbe98bb7198",
+ "version": 1,
+ "version_id": "method-version-sha256-8a5fde20951475d1b90bf7cf03734f71e92b975ff143d547526d52d0220e0fa0"
+}

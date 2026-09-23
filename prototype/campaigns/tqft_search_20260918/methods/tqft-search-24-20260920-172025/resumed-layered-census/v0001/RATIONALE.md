@@ -1,0 +1,3 @@
+Reconstruct the two recorded generator graphs internally, then compare exact invariants and compute all characters before resuming. No imported fusion tables or F/R solves.
+
+Coverage assessment (belief, not a claim): the inherited prefix iterator appears suitable for this commutative, multiplicity-free, one-self-dual-generator slab, 2+sqrt(5)<=d_X^2<=6; reconstruction and all diagnostics remain untrusted, and unfinished work remains a hole.

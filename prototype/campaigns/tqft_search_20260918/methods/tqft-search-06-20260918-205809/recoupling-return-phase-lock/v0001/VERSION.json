@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 5,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "recoupling-return-phase-lock",
+ "path": "method-experiments/recoupling-return-phase-lock/v0001",
+ "predecessor": null,
+ "program_sha256": "052718e743f8d6b732e4dffe92b621771a53e306af78f44514d8b2310e7fc5fd",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "067030a08fb3f4bc84fe09ec75454fbd91dded8aaed4ade58f1aa0f5e40ffc2f",
+ "statement_sha256": "cf780730650e77d17c23e29dfb678381cbb5e65076785d6ce00248aa25f9d44a",
+ "version": 1,
+ "version_id": "method-version-sha256-536c26c49f00abe76e42cfe48d07f788805ae3080d6d265e5d4f94a95511b7f3"
+}

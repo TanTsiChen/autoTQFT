@@ -1,0 +1,54 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "methods": [
+  {
+   "concluded": {
+    "at_version": 2,
+    "name": "graded-mixed-block-elimination",
+    "outcome": "unresolved",
+    "qualified_versions": [],
+    "revoked_versions": []
+   },
+   "latest_version": 2,
+   "name": "graded-mixed-block-elimination",
+   "qualified_versions": [],
+   "revoked_versions": []
+  },
+  {
+   "concluded": {
+    "at_version": 1,
+    "name": "intrinsic-based-ring-sieve",
+    "outcome": "unresolved",
+    "qualified_versions": [],
+    "revoked_versions": []
+   },
+   "latest_version": 1,
+   "name": "intrinsic-based-ring-sieve",
+   "qualified_versions": [],
+   "revoked_versions": []
+  },
+  {
+   "concluded": {
+    "at_version": 1,
+    "name": "fusion-path-centroid-reflection",
+    "outcome": "withdrawn",
+    "qualified_versions": [],
+    "revoked_versions": []
+   },
+   "latest_version": 1,
+   "name": "fusion-path-centroid-reflection",
+   "qualified_versions": [],
+   "revoked_versions": []
+  },
+  {
+   "concluded": null,
+   "latest_version": 2,
+   "name": "stabilizer-polynomial-elimination",
+   "qualified_versions": [
+    2
+   ],
+   "revoked_versions": []
+  }
+ ],
+ "schema": "autotqft-method-experiments-index@v1"
+}

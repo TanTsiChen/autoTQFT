@@ -1,0 +1,64 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": null,
+ "created_ordinal": 3,
+ "latest_version": 1,
+ "name": "isotropic-algebra-lattice",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [
+  1
+ ],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "Seed M is two untwisted Z2 gauge layers, with A=F2^4 and R(a,b)=(-1)^(a_e1*b_m1+a_e2*b_m2), F=1.",
+   "H is the first electric line. Its group algebra is connected, twist-free, commutative and separable over C. It is not Lagrangian in the rank-16 seed.",
+   "The inverse operation is not inferred from the local category alone: it explicitly restores a chosen hyperbolic plane and the flag 0<H. Arbitrary un-condensation is not implemented."
+  ],
+  "input_domain": {
+   "description": "Forward non-Lagrangian condensation, or the specified reverse extension, with the same generated quotient and ambient metric data.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "direction": {
+      "enum": [
+       "local-modules",
+       "split-uncondensation"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "direction"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Exercise a non-Lagrangian algebra and an honest, data-specified reverse operation with complete scalar F/R outputs.",
+  "max_rank": 16,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Connected-etale condensation by an isotropic subgroup of a generated metric group, and a specified split inverse along a two-step algebra lattice.",
+  "theorem_dependencies": [
+   "For a finite nondegenerate metric group (A,q) and isotropic H, local modules over the connected etale algebra sum_{h in H} h form the metric quotient H^perp/H; FPdim(C_A^0)=FPdim(C)/|H|^2.",
+   "For a connected etale algebra in a nondegenerate braided fusion category, the local-module category has the same Witt class. The statement needs nondegeneracy; it is not asserted for every premodular input.",
+   "Restoring a split hyperbolic plane realizes a particular inverse algebra-lattice extension. Existence and uniqueness of arbitrary inverse condensations do not follow.",
+   "Isotropic quotients and split hyperbolic extensions of pointed metric categories remain pointed."
+  ]
+ },
+ "version_count": 1
+}

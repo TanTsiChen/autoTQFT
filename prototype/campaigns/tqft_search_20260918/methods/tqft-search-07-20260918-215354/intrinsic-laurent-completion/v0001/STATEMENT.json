@@ -1,0 +1,51 @@
+{
+ "assumptions": [
+  "All fusion spaces are one dimensional on allowed channels; unit coordinates have the program's fixed implicit values.",
+  "For A the grading, dimensions, duality and cyclic invertible action determine the product; the source checks the resulting based ring.",
+  "For C the dimension equation excludes free length-four orbits on dimension-two objects. Two distinct fixed dimension-two objects contradict multiplicity-free associativity, so exactly one fixed self-dual object exists and yields a necessary closed rank-five subsystem.",
+  "Every 1x1 F block and every R coordinate is nonzero. Additional F nonvanishing is inferred from generated binomials and the requirement that each block determinant has at least one nonzero permutation term; if this inference is incomplete, the resulting scope explicitly remains a nonzero-entry chart.",
+  "Only gauge coordinates with linearly independent trivalent-rescaling weights are fixed to one. Over the complex numbers this gives a covering slice, possibly with residual finite repetitions.",
+  "Exact rational Groebner elimination is proposer computation, not evidence-owner verification. A constant ideal is returned as a method-derived-obstruction document, never raised as a mathematical exception."
+ ],
+ "input_domain": {
+  "description": "A: full intrinsically derived rank-eight ring. C: the necessary rank-five fixed-object subsystem derived from the rank-nine specification. control: directly derived rank-three fixed-object ring. The auxiliary subsystem/control is never labeled a full target completion.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "branch": {
+     "maximum": 7,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "enumerate_associators": {
+     "type": "boolean"
+    },
+    "target": {
+     "enum": [
+      "A",
+      "C",
+      "control"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "target",
+    "branch",
+    "enumerate_associators"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Test whether earlier chart-limited A/C obstructions persist on a gauge covering generated mechanically from the full equations; retain exact reduced equations and honest scope. Auxiliary complete outputs can calibrate the engine for later reuse.",
+ "max_rank": 8,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Intrinsic multiplicity-free ring derivation followed by full-coordinate pentagon and double-hexagon Laurent elimination, with gauge-cover diagnostics rather than an assumed fibre-constant chart.",
+ "theorem_dependencies": [
+  "Based-ring associativity, rigidity, Frobenius reciprocity and the positive FP dimension homomorphism.",
+  "The scalar pentagon and the two scalar hexagons in this session's describe output.",
+  "The action F'=(u_ab^e u_ec^d)/(u_bc^f u_af^d) F of nonzero fusion-vertex basis rescalings; a full-row-rank integer torus map is surjective over the complex numbers.",
+  "A nonsingular square matrix has a nonzero determinant monomial. Equality of two monomials propagates nonvanishing.",
+  "Elementary exact polynomial elimination; no category classification, stored F/R table, or evaluated named construction."
+ ]
+}

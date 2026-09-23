@@ -1,0 +1,491 @@
+from __future__ import annotations
+import itertools, json, math
+from functools import lru_cache
+import sympy as s
+import numpy as np
+
+Z=s.Symbol('z')
+
+def scalar(q):
+    q=s.Rational(q)
+    return int(q) if q.q==1 else [int(q.p),int(q.q)]
+
+class Field:
+    def __init__(self,m):
+        self.m=m
+        self.mod=s.Poly(s.cyclotomic_poly(m,Z),Z,domain=s.QQ)
+        self.zero=s.Poly(0,Z,domain=s.QQ)
+        self.one=s.Poly(1,Z,domain=s.QQ)
+        self.cache={}
+    def p(self,n):
+        n%=self.m
+        if n not in self.cache:
+            self.cache[n]=s.Poly(Z**n,Z,domain=s.QQ).rem(self.mod)
+        return self.cache[n]
+    def add(self,a,b): return a+b
+    def mul(self,a,b): return (a*b).rem(self.mod)
+    def pow(self,a,n):
+        out=self.one
+        while n:
+            if n&1: out=self.mul(out,a)
+            a=self.mul(a,a); n//=2
+        return out
+    def inv(self,a): return s.invert(a,self.mod)
+    def sine(self,n): return self.p(n)-self.p(-n)
+    def coefficients(self,a):
+        return [scalar(a.nth(i)) for i in range(max(0,a.degree())+1)] if not a.is_zero else [0]
+    def key(self,a): return tuple(a.all_coeffs())
+    def rational(self,a): return a.is_zero or a.degree()<=0
+    def trace(self,a):
+        ans=s.Rational(0)
+        for (j,),c in a.terms():
+            t=self.m//math.gcd(self.m,j)
+            ans+=c*s.mobius(t)/s.totient(t)
+        return s.cancel(ans)
+    def embed(self,a,old):
+        if self.m==old.m: return a
+        assert self.m%old.m==0
+        out=self.zero
+        for (j,),c in a.terms(): out+=self.p(j*(self.m//old.m))*c
+        return out
+
+FIELDS={}
+def field(m):
+    if m not in FIELDS: FIELDS[m]=Field(m)
+    return FIELDS[m]
+
+def a1dims(k,adj=False):
+    f=field(2*(k+2)); x=f.p(1)+f.p(-1)
+    dims=[f.one,x]
+    for j in range(2,k+1): dims.append(f.mul(x,dims[-1])-dims[-2])
+    js=list(range(0,k+1,2)) if adj else list(range(k+1))
+    ds=[dims[j] for j in js]
+    return f,js,ds,[f.mul(d,d) for d in ds]
+
+def a1ring(k,adj=False):
+    js=list(range(0,k+1,2)) if adj else list(range(k+1)); ix={a:i for i,a in enumerate(js)}
+    n=len(js); N=np.zeros((n,n,n),dtype=np.int64)
+    for i,a in enumerate(js):
+        for j,b in enumerate(js):
+            for c in range(abs(a-b),min(a+b,2*k-a-b)+1,2): N[i,j,ix[c]]=1
+    return N
+
+def rootdata(kind):
+    if kind=='A2': return ((2,-1),(-1,2)),[(1,0),(0,1),(1,1)],(1,1),(1,1),3,1
+    if kind=='B2': return ((2,-1),(-2,2)),[(1,0),(0,1),(1,1),(1,2)],(1,1),(0,2),3,2
+    if kind=='G2': return ((2,-3),(-1,2)),[(1,0),(0,1),(1,1),(2,1),(3,1),(3,2)],(1,2),(0,1),4,3
+    raise ValueError(kind)
+
+def weights(kind,k):
+    h=rootdata(kind)[2]
+    return [(a,b) for a in range(k+1) for b in range(k+1) if h[0]*a+h[1]*b<=k]
+
+def qdims(kind,k,ws):
+    _,roots,_,_,hv,den=rootdata(kind)
+    f=field(2*den*(k+hv))
+    def exps(a,b):
+        if kind=='A2': return [a+1,b+1,a+b+2]
+        if kind=='B2': return [2*a+2,b+1,2*a+b+3,2*a+2*b+4]
+        return [u*(a+1)+3*v*(b+1) for u,v in roots]
+    base=f.one
+    for e in exps(0,0): base=f.mul(base,f.sine(e))
+    inv=f.inv(base); ds=[]
+    for a,b in ws:
+        p=f.one
+        for e in exps(a,b): p=f.mul(p,f.sine(e))
+        ds.append(f.mul(p,inv))
+    return f,ds,[f.mul(d,d) for d in ds]
+
+def exclusions():
+    out=[]
+    def put(name,k,form,ls,f,ss):
+        if 17<=len(ls)<=24: out.append((name,k,form,ls,f,ss))
+    for k in range(16,24):
+        f,ls,ds,ss=a1dims(k); put('A1',k,'full',ls,f,ss)
+    for k in range(32,48):
+        f,ls,ds,ss=a1dims(k,True); put('A1',k,'adjoint',ls,f,ss)
+    for k in range(60,89,4):
+        f,ls,ds,ss=a1dims(k,True); dct=dict(zip(ls,ss)); seen=set(); labels=[]; sq=[]
+        for j in ls:
+            if j in seen: continue
+            orb={j,k-j}; seen.update(orb)
+            if len(orb)==2: labels.append(min(orb)); sq.append(dct[j])
+            else:
+                for e in range(2): labels.append([j,e]); sq.append(dct[j]/4)
+        put('A1',k,'bosonic-local',labels,f,sq)
+    for kind,cap in [('A2',18),('B2',10),('G2',8)]:
+        for k in range(1,cap+1):
+            ws=weights(kind,k)
+            forms=[('full',ws,None)]
+            if kind=='A2':
+                neutral=[w for w in ws if (w[0]+2*w[1])%3==0]
+                forms.append(('adjoint',neutral,None))
+                if k%3==0: forms.append(('bosonic-local',neutral,3))
+            if kind=='B2':
+                neutral=[w for w in ws if w[1]%2==0]
+                forms.append(('adjoint',neutral,None))
+                if k%2==0: forms.append(('bosonic-local',neutral,2))
+            for form,ls,g in forms:
+                if g is None:
+                    if 17<=len(ls)<=24:
+                        f,ds,ss=qdims(kind,k,ls); put(kind,k,form,ls,f,ss)
+                    continue
+                seen=set(); orbs=[]
+                for w in ls:
+                    if w in seen: continue
+                    orb=[]; v=w
+                    while v not in orb:
+                        orb.append(v)
+                        v=(k-v[0]-v[1],v[0]) if kind=='A2' else (k-v[0]-v[1],v[1])
+                    seen.update(orb); orbs.append(orb)
+                rank=sum(g//len(orb) for orb in orbs)
+                if not 17<=rank<=24: continue
+                reps=[orb[0] for orb in orbs]; f,ds,ss=qdims(kind,k,reps); labs=[]; sq=[]
+                for orb,a in zip(orbs,ss):
+                    stab=g//len(orb)
+                    for e in range(stab): labs.append([orb[0],e]); sq.append(a/(stab*stab))
+                put(kind,k,form,labs,f,sq)
+    return out
+
+def sum_poly(f,ss):
+    out=f.zero
+    for a in ss: out+=a
+    return out
+
+def compare(f,ss,ex):
+    D=sum_poly(f,ss); tr=f.trace(D); results=[]
+    for kind,k,form,ls,g,tt in ex:
+        verdict='rank-different'
+        if len(ss)==len(tt):
+            E=sum_poly(g,tt)
+            if tr!=g.trace(E): verdict='different-exact-global-trace'
+            else:
+                h=field(math.lcm(f.m,g.m))
+                aa=sorted([h.key(h.embed(a,f)) for a in ss])
+                bb=sorted([h.key(h.embed(a,g)) for a in tt])
+                verdict='equal-exact-square-multiset' if aa==bb else 'different-exact-square-multiset'
+        results.append([kind,k,form,len(tt),verdict])
+    return results
+
+def spectrum(f,labels,ss):
+    groups={}
+    for label,a in zip(labels,ss):
+        key=f.key(a)
+        if key not in groups: groups[key]={'d2':f.coefficients(a),'rational':f.rational(a),'simples':[]}
+        groups[key]['simples'].append(label)
+    D=sum_poly(f,ss)
+    return {'rank':len(ss),'FP_field':{'zeta_order':f.m,'cyclotomic_polynomial_ascending':f.coefficients(f.mod),'embedding':'z=exp(2*pi*i/order)'},'dimension_multiset':'positive square roots of d2 below','squares':list(groups.values()),'D2':f.coefficients(D),'not_weakly_integral':any(not f.rational(a) for a in ss)}
+
+def support(N):
+    n=len(N)
+    return [[[(c,int(N[a,b,c])) for c in range(n) if N[a,b,c]] for b in range(n)] for a in range(n)]
+
+def costs(N):
+    n=len(N); mf=bool(np.max(N)<=1)
+    L=np.einsum('abf,fcd->abcd',N,N,optimize=True)
+    R=np.einsum('bcf,afd->abcd',N,N,optimize=True)
+    assert np.array_equal(L,R),'associativity failed'
+    if not mf:
+        w=np.argwhere(N>1)[0].tolist()
+        return {'multiplicity_free':False,'multiplicity_witness':w+[int(N[tuple(w)])],'F':None,'R':None,'pentagons':None,'reason':'scalar-N/F/R inadmissible; matrix-coordinate costs are not scalar costs','presentation_field':'not solved; FP field is not an F/R field'}
+    F=int(np.sum(L[1:,1:,1:,:]**2)); rc=int(np.sum(N[1:,1:,:]))
+    H=np.einsum('fde,gde->fg',N,N,optimize=True)
+    A=L.reshape((-1,n)); p=int(np.sum((A@H)*A))
+    return {'multiplicity_free':True,'F':F,'R':rc,'pentagons':p,'pentagon_convention':'raw equations including implicit unit legs','within_F_30000':F<=30000,'within_pentagons_8000000':p<=8000000,'presentation_field':'not solved; FP field is not an F/R field'}
+
+def ringdetails(N,labels,known_factor=None):
+    n=len(N); S=support(N); inv=[]
+    for a in range(n):
+        if all(len(S[a][b])==1 and S[a][b][0][1]==1 for b in range(n)): inv.append(a)
+    table=[[inv.index(S[a][b][0][0]) for b in inv] for a in inv]
+    best=(0,0,[])
+    for x in range(1,n):
+        reached={0}; todo=[0]
+        while todo:
+            a=todo.pop()
+            for b,_ in S[x][a]:
+                if b not in reached: reached.add(b); todo.append(b)
+        deg=sorted(len(S[x][a]) for a in range(n))
+        if len(reached)>best[0]: best=(len(reached),x,deg)
+    return {'cost':costs(N),'invertibles':{'labels':[labels[a] for a in inv],'multiplication_indices':table},'generator_graph':{'simple':labels[best[1]],'reachable':best[0],'degree_sequence':best[2],'degree_convention':'number of outgoing simple support neighbors'},'factorization':known_factor or 'not enumerated after the stated earlier structural obstruction'}
+
+def productring(base,m):
+    r=len(base); ls=list(itertools.product(range(r),range(m))); ix={v:i for i,v in enumerate(ls)}; n=len(ls)
+    N=np.zeros((n,n,n),dtype=np.int64); S=support(base)
+    for i,(a,g) in enumerate(ls):
+        for j,(b,h) in enumerate(ls):
+            for c,v in S[a][b]: N[i,j,ix[c,(g+h)%m]]=v
+    return ls,N
+
+def tensorring(base):
+    r=len(base); ls=list(itertools.product(range(r),repeat=2)); ix={v:i for i,v in enumerate(ls)}; n=len(ls)
+    N=np.zeros((n,n,n),dtype=np.int64); S=support(base)
+    for i,(a,b) in enumerate(ls):
+        for j,(c,d) in enumerate(ls):
+            for e,u in S[a][c]:
+                for h,v in S[b][d]: N[i,j,ix[e,h]]=u*v
+    return ls,N
+
+def crossedring(base,m):
+    r=len(base); ls=list(itertools.product(range(r),range(r),range(m))); ix={v:i for i,v in enumerate(ls)}; n=len(ls)
+    N=np.zeros((n,n,n),dtype=np.int64); S=support(base)
+    for i,(a,b,g) in enumerate(ls):
+        for j,(c,d,h) in enumerate(ls):
+            if g%2: c,d=d,c
+            for e,u in S[a][c]:
+                for t,v in S[b][d]: N[i,j,ix[e,t,(g+h)%m]]=u*v
+    return ls,N
+
+def rotate(t): return t[1:]+t[:1]
+def orbit(t):
+    ans=[]
+    while t not in ans: ans.append(t); t=rotate(t)
+    return ans
+
+def equiv_squares(f,ss,m,gauged=False):
+    seen=set(); labels=[]; squares=[]; orbs=[]
+    for t in itertools.product(range(len(ss)),repeat=m):
+        if t in seen: continue
+        orb=orbit(t); seen.update(orb); orbs.append(orb); stab=m//len(orb); d=f.one
+        for a in t: d=f.mul(d,ss[a])
+        d*=len(orb)**2
+        for e in range(stab): labels.append('U'+','.join(map(str,t))+';'+str(e)); squares.append(d)
+    T=sum_poly(f,ss)
+    if gauged:
+        factor=f.pow(T,m-1)
+        for t in range(1,m):
+            for a,da in enumerate(ss):
+                for e in range(m): labels.append('T'+str(t)+','+str(a)+';'+str(e)); squares.append(f.mul(factor,da))
+    expected=f.pow(T,m)*(m*m if gauged else m)
+    assert sum_poly(f,squares)==expected
+    return labels,squares,orbs
+
+def free_orbit_multiplicity(base,X,Y):
+    S=support(base); ox=orbit(X); oy=orbit(Y)
+    assert len(oy)==len(Y),'the output orbit must have trivial stabilizer'
+    vals=[]
+    for z in oy:
+        total=0
+        for x in ox:
+            for y in ox:
+                v=1
+                for a,b,c in zip(x,y,z): v*=int(base[a,b,c])
+                total+=v
+        vals.append(total)
+    assert len(set(vals))==1
+    return vals[0]
+
+def mm(A,B):
+    return tuple(tuple(sum(A[i][t]*B[t][j] for t in range(2)) for j in range(2)) for i in range(2))
+def mv(A,v): return (A[0][0]*v[0]+A[0][1]*v[1],A[1][0]*v[0]+A[1][1]*v[1])
+def det(A): return A[0][0]*A[1][1]-A[0][1]*A[1][0]
+
+def quantum_ring(kind,k):
+    C,roots,co,theta,hv,den=rootdata(kind); I=((1,0),(0,1))
+    refl=[]
+    for j in range(2): refl.append(tuple(tuple(int(a==b)-C[a][j]*int(b==j) for b in range(2)) for a in range(2)))
+    W={I}; todo=[I]
+    while todo:
+        M=todo.pop()
+        for T in refl:
+            Q=mm(T,M)
+            if Q not in W: W.add(Q); todo.append(Q)
+    dc=det(C)
+    def rootcoords(v):
+        a=C[1][1]*v[0]-C[0][1]*v[1]; b=-C[1][0]*v[0]+C[0][0]*v[1]
+        if a%dc or b%dc: return None
+        return a//dc,b//dc
+    other=[r for r in roots if r not in [(1,0),(0,1)]]
+    @lru_cache(None)
+    def partition(j,a,b):
+        if a<0 or b<0:return 0
+        if j==len(other):return 1
+        u,v=other[j]; cap=min(a//u if u else a+b+1,b//v if v else a+b+1)
+        return sum(partition(j+1,a-t*u,b-t*v) for t in range(cap+1))
+    def multiplicity(lam,mu):
+        out=0
+        for M in W:
+            v=mv(M,(lam[0]+1,lam[1]+1)); r=rootcoords((v[0]-mu[0]-1,v[1]-mu[1]-1))
+            if r is not None: out+=det(M)*partition(0,*r)
+        return out
+    def allowed(lam,mu):
+        dom=next(v for v in (mv(M,mu) for M in W) if min(v)>=0)
+        r=rootcoords((lam[0]-dom[0],lam[1]-dom[1]))
+        return r is not None and min(r)>=0
+    @lru_cache(None)
+    def representation(lam):
+        seen={lam}; todo=[lam]
+        while todo:
+            mu=todo.pop()
+            for j in range(2):
+                v=(mu[0]-C[0][j],mu[1]-C[1][j])
+                if v not in seen and allowed(lam,v):seen.add(v);todo.append(v)
+        ans=[]
+        for mu in seen:
+            a=multiplicity(lam,mu)
+            assert a>0,(kind,lam,mu,a)
+            ans.append((mu,a))
+        return ans
+    K=k+hv
+    @lru_cache(None)
+    def fold(v):
+        sign=1
+        for count in range(200):
+            if 0 in v:return None,0
+            if v[0]<0:v=mv(refl[0],v);sign=-sign;continue
+            if v[1]<0:v=mv(refl[1],v);sign=-sign;continue
+            ht=co[0]*v[0]+co[1]*v[1]
+            if ht==K:return None,0
+            if ht>K:
+                t=ht-K;v=(v[0]-t*theta[0],v[1]-t*theta[1]);sign=-sign;continue
+            return (v[0]-1,v[1]-1),sign
+        raise RuntimeError('affine folding iteration limit')
+    ls=weights(kind,k); ix={w:i for i,w in enumerate(ls)}; n=len(ls); N=np.zeros((n,n,n),dtype=np.int64)
+    for i,lam in enumerate(ls):
+        rep=representation(lam)
+        for j,mu in enumerate(ls):
+            for gamma,m in rep:
+                nu,sgn=fold((mu[0]+gamma[0]+1,mu[1]+gamma[1]+1))
+                if sgn:N[i,j,ix[nu]]+=m*sgn
+    assert np.min(N)>=0 and np.array_equal(N,N.transpose(1,0,2))
+    return ls,N
+
+def factor_search(N,cap=4096):
+    n=len(N); S=support(N); dual=[]
+    for a in range(n):
+        poss=[b for b in range(n) if N[a,b,0]]; assert len(poss)==1;dual.append(poss[0])
+    def closure(xs):
+        old=set(xs)|{0}
+        while True:
+            new=old|{dual[a] for a in old}
+            for a in old:
+                for b in old:new.update(c for c,v in S[a][b])
+            if new==old:return frozenset(old)
+            old=new
+    seen={frozenset([0])}; todo=list(seen); complete=True
+    while todo:
+        A=todo.pop()
+        for x in range(1,n):
+            if x in A:continue
+            B=closure(set(A)|{x})
+            if B not in seen:
+                seen.add(B);todo.append(B)
+                if len(seen)>cap:complete=False;todo=[];break
+    for A in seen:
+        if len(A) in (1,n):continue
+        for B in seen:
+            if len(A)*len(B)!=n:continue
+            images=[];good=True
+            for a in A:
+                for b in B:
+                    if len(S[a][b])!=1 or S[a][b][0][1]!=1:good=False;break
+                    images.append(S[a][b][0][0])
+                if not good:break
+            if good and len(set(images))==n:return {'tensor_product':True,'factor_indices':[sorted(A),sorted(B)],'subring_census_complete':complete}
+    return {'tensor_product':False if complete else None,'subring_census_complete':complete,'subrings_enumerated':len(seen)}
+
+def emit(mechanism,statement,report,equations,scope):
+    text=json.dumps(report,separators=(',',':'),sort_keys=True)
+    chunks=[text[i:i+270] for i in range(0,len(text),270)]
+    eq=list(equations)+['report-json-part '+str(i+1)+'/'+str(len(chunks))+': '+c for i,c in enumerate(chunks)]
+    assert len(eq)<=64,('report exceeds obstruction equation bound',len(text),len(eq))
+    assert max(map(len,eq))<=300
+    return {'schema':'method-derived-obstruction@v1','statement':mechanism+': '+statement,'equations':eq,'scope':scope}
+
+def construct(parameters):
+    branch=parameters['branch']; case=parameters['case']; report={'branch':branch,'case':case,'enumeration':'finite construction search, not a category census','no_solver_started':True}
+    equations=[]; N=None; labels=None
+    if branch=='lie':
+        kind,k=('A2',5) if case==1 else ('G2',7)
+        ls=weights(kind,k);f,ds,ss=qdims(kind,k,ls);labels=[str(a)+','+str(b) for a,b in ls]
+        report.update(spectrum(f,labels,ss)); assert report['not_weakly_integral']
+        qls,N=quantum_ring(kind,k);assert ls==qls
+        for a in range(len(ls)):
+            for b in range(len(ls)):
+                rhs=f.zero
+                for c in range(len(ls)):
+                    if N[a,b,c]:rhs+=ds[c]*int(N[a,b,c])
+                assert f.mul(ds[a],ds[b])==rhs,('FP homomorphism',a,b)
+        report.update(ringdetails(N,labels,factor_search(N)))
+        mechanism='generated-Lie-spectrum-exclusion'
+        statement='The intrinsic '+kind+' level '+str(k)+' control has an exactly equal dimension multiset to the generated exclusion family. It is not a target, irrespective of completion.'
+        equations=['FP square rationality was checked before fusion-ring generation.','The exclusion comparison is exact cyclotomic arithmetic, not decimal matching.']
+    elif branch in ('product','condensation'):
+        if branch=='product':k,m=(5,6) if case==1 else (21,2)
+        else:k,m=(3,9) if case==1 else (7,5)
+        f,js,ds,bs=a1dims(k,True);ls=list(itertools.product(range(len(js)),range(m)));labels=[str(js[a])+','+str(g) for a,g in ls];ss=[bs[a] for a,g in ls]
+        report.update(spectrum(f,labels,ss));assert report['not_weakly_integral']
+        base=a1ring(k,True);_,N=productring(base,m)
+        report.update(ringdetails(N,labels,{'tensor_product':True,'factors':['A1 adjoint level '+str(k),'C'+str(m)+' pointed fusion ring'],'factor_ranks':[len(js),m]}))
+        if branch=='product':
+            mechanism='explicit-Deligne-factorization'
+            statement='The proposed quasi-trivial extension has a nontrivial tensor-product fusion ring, witnessed by the two coordinate factors.'
+            equations=['N[(a,g),(b,h),(c,t)] = N_base[a,b,c] * [t=g+h mod m].','The two factor simple sets multiply bijectively to all '+str(len(ls))+' simples.']
+        else:
+            mechanism='non-isotropic-condensation-algebra'
+            statement='The requested regular algebra of the entire cyclic factor is not twist-free, so this specified condensation cannot be a connected etale condensation in the stated ribbon structure.'
+            report['algebra_attempt']={'summands':[[0,j] for j in range(m)],'twist_generator':['root_of_unity',m,1],'remaining_condensations':'not enumerated'}
+            equations=['theta_(0,j)=exp(2*pi*i*j^2/'+str(m)+').','The proposed regular algebra contains (0,1), with theta=exp(2*pi*i/'+str(m)+') != 1.','Connected etale algebras in the assumed pseudounitary ribbon structure have theta_A=id_A.']
+    elif branch=='crossed':
+        k,m=(5,2) if case==1 else (3,6)
+        f,js,ds,bs=a1dims(k,True);ls=list(itertools.product(range(len(js)),range(len(js)),range(m)));labels=[','.join(map(str,v)) for v in ls];ss=[f.mul(bs[a],bs[b]) for a,b,g in ls]
+        report.update(spectrum(f,labels,ss));assert report['not_weakly_integral']
+        _,N=crossedring(a1ring(k,True),m);report.update(ringdetails(N,labels))
+        ix={v:i for i,v in enumerate(ls)};a=ix[0,0,1];b=ix[1,0,0]
+        left=np.flatnonzero(N[a,b]).tolist();right=np.flatnonzero(N[b,a]).tolist();assert left!=right
+        report['noncommutative_witness']={'a':labels[a],'b':labels[b],'ab':[labels[i] for i in left],'ba':[labels[i] for i in right]}
+        mechanism='noncommutative-crossed-fusion-ring';statement='The explicit swap crossed product has noncommuting simple products and therefore cannot admit any braiding on this fusion ring.'
+        equations=['(x,g)*(y,h)=(x tensor g(y),g+h), with g acting by a swap when g is odd.','(1,1,g)*(x,1,0)=(1,x,g), while (x,1,0)*(1,1,g)=(x,1,g).','A braiding would induce [a][b]=[b][a], contradicting these distinct simple labels.']
+    elif branch in ('equivariant','gauging'):
+        if branch=='equivariant':k,adj,m=(5,True,3) if case==1 else (9,True,2)
+        else:k,adj,m=(3,True,3) if case==1 else (3,False,2)
+        f,js,ds,bs=a1dims(k,adj);labels,ss,orbs=equiv_squares(f,bs,m,branch=='gauging')
+        report.update(spectrum(f,labels,ss));assert report['not_weakly_integral']
+        report['base']={'family':'A1','level':k,'adjoint':adj,'rank':len(js)}
+        report['fusion_ring_status']='not fully derived; categorical dimension census and a structural obstruction precede any scalar solving'
+        report['cost']={'F':None,'R':None,'pentagons':None,'presentation_field':'not solved','reason':'no complete candidate ring generated on this obstructed branch'}
+        report['generator_graph']='not derived';report['factorization']='not derived'
+        if branch=='equivariant':
+            report['invertible_group']='C'+str(m)+' (the seed has only the unit invertible)'
+            report['S_obstruction']={'transparent_subcategory':'Rep(C'+str(m)+')','identical_rows':['unit','any nontrivial one-dimensional character'],'determinant':0}
+            mechanism='transparent-equivariantization-kernel'
+            statement='This ordinary permutation equivariantization retains a nontrivial transparent Rep(C_m), so its monodromy S-matrix is singular. Adding defect sectors is a different construction.'
+            equations=['For chi in Rep(C_m), M_(chi,X)=id and d_chi=1.','S_(chi,X)=d_X=S_(unit,X), so two distinct rows coincide and det(S)=0.','Orbit/stabilizer enumeration gives rank '+str(len(labels))+' and global dimension m*Dim(base)^m.']
+        else:
+            base=a1ring(k,adj)
+            X,Y=((1,0,0),(1,1,0)) if case==1 else ((1,2),(0,2))
+            multiplicity=free_orbit_multiplicity(base,X,Y);assert multiplicity==2
+            report['multiplicity_witness']={'X_orbit':orbit(X),'Y_orbit':orbit(Y),'N_XX_Y':multiplicity}
+            report['invertible_group']='contains Rep(C'+str(m)+'); full multiplication not derived'
+            report['cost']['reason']='N_XX^Y=2 already forbids scalar multiplicity-free output; full gauged ring not generated'
+            mechanism='permutation-gauging-multiplicity'
+            statement='The untwisted subcategory already has a fusion coefficient 2 on a free target orbit. Every gauging containing it fails the multiplicity-free target, independent of defect F/R data.'
+            equations=['For a free output orbit Y, its equivariant stabilizer is trivial; the forgetful multiplicity is its actual fusion multiplicity.','The code sums product fusion coefficients over ordered pairs of representatives of X and gets N_XX^Y=2.','These untwisted fusion coefficients persist in a permutation gauging.']
+    elif branch=='action':
+        k,m=(9,4) if case==1 else (13,3)
+        f,js,ds,bs=a1dims(k,True);labels=[str(j)+','+str(g) for j in js for g in range(m)];ss=[a for a in bs for g in range(m)]
+        report.update(spectrum(f,labels,ss));assert report['not_weakly_integral']
+        assert len(set(f.key(a) for a in bs))==len(bs)
+        report['status']='prospective quasi-trivial extension spectrum only; no ring with the requested nontrivial simple permutation was constructed'
+        report['base']={'A1_adjoint_level':k,'rank':len(js),'all_FP_squares_distinct':True}
+        report['invertible_group']='not defined for an unconstructed extension';report['generator_graph']='not defined';report['factorization']='not defined'
+        report['cost']={'F':None,'R':None,'pentagons':None,'presentation_field':'not defined','reason':'required nontrivial action on simples is impossible for this seed'}
+        mechanism='FP-rigid-simple-action'
+        statement='All FP dimensions of this seed are pairwise distinct, so every tensor autoequivalence fixes every simple class. The requested nontrivial action on simples cannot exist.'
+        equations=['FPdim(T(X))=FPdim(X) for any tensor autoequivalence T.','Exact pairwise comparison in Q(zeta_'+str(f.m)+') finds no repeated FP squares in the seed.','This obstructs only actions moving simples, not monoidal actions fixing labels or non-quasi-trivial extensions.']
+    elif branch=='centre':
+        k=7 if case==1 else 9
+        f,js,ds,bs=a1dims(k,True);ls=list(itertools.product(range(len(js)),repeat=2));labels=[str(a)+','+str(b) for a,b in ls];ss=[f.mul(bs[a],bs[b]) for a,b in ls]
+        report.update(spectrum(f,labels,ss));assert report['not_weakly_integral']
+        _,N=tensorring(a1ring(k,True));report.update(ringdetails(N,labels,{'tensor_product':True,'factor_ranks':[len(js),len(js)],'theorem':'Z(C)=C tensor C^rev for modular C'}))
+        report['rank_window_pass']=17<=len(ls)<=24
+        mechanism='modular-centre-square-rank-gap'
+        statement='The centre of this already modular seed has square rank outside 17--24. In fact no integer square lies in that interval. This says nothing about centres of nonbraided exotic seeds.'
+        equations=['Z(C) is braided equivalent to C tensor C^rev for the modular seed.','rank Z(C)=(rank C)^2='+str(len(js))+'^2='+str(len(ls))+'.','4^2=16<17<=rank_target<=24<25=5^2.']
+    else:raise ValueError('unsupported branch')
+    assert report['not_weakly_integral'],'weak-integrality screen must precede all other target claims'
+    ex=exclusions();report['Lie_comparisons']=compare(f,ss,ex)
+    report['Lie_enumeration_scope']='Exact spectra at ranks 17--24 in A1 full k16..23, adjoint k32..47, bosonic-local k60..88; A2 full/adjoint/local k<=18; B2 k<=10; G2 full k<=8. No all-Lie-type census.'
+    if branch=='lie':assert any(x[-1]=='equal-exact-square-multiset' for x in report['Lie_comparisons'])
+    scope='Finite search/conditional construction obstruction only, not a verifier verdict, no category nonexistence outside the stated branch, and no completed N/F/R candidate. No F/R table or external record was used. Null costs mean a full scalar candidate ring was not available, not zero cost. Other Lie types and exotic nonbraided centres remain unsearched.'
+    return emit(mechanism,statement,report,equations,scope)

@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 2,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "graded-stabilizer-nondegeneracy-probe",
+ "path": "method-experiments/graded-stabilizer-nondegeneracy-probe/v0001",
+ "predecessor": null,
+ "program_sha256": "41d21085d05dac9cecf71c4b5e8fcedd310c590c992eeb8218ee3daba05bb380",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "9e92f55a76c1142c46665ae24f7c18a0d7d072c455f2731cbf2f80810f2df5cc",
+ "statement_sha256": "141388e4775810ec21b4a9d90401ed3db455e661af77f76a8b9e39ab18f38d67",
+ "version": 1,
+ "version_id": "method-version-sha256-fa4822091586139842b814403b9b5555a59be8f12b534ee156bfe9bb048faf23"
+}

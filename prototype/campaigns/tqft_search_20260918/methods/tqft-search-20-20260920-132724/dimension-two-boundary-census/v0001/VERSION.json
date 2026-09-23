@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "dimension-two-boundary-census",
+ "path": "method-experiments/dimension-two-boundary-census/v0001",
+ "predecessor": null,
+ "program_sha256": "eec12afe77a4f7bfa5b335d2471f8388469f9a6334c40875f43f76f7ba8c52c1",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "e52eb2d3770a13de99a59e335f8b59b9372125850eec3c3c54e0f9e62c0de168",
+ "statement_sha256": "2987bbc98aae02db9372009b788f24b2ffa2489526a7f458eb2d284e09d22916",
+ "version": 1,
+ "version_id": "method-version-sha256-8a7c7cff57f7af4602910e7eb867212ef22741f364d72f0cb0dd2b6ea3498d30"
+}

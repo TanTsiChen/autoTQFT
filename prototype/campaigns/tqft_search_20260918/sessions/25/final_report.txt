@@ -1,0 +1,47 @@
+The census is blocked by a conflict between the written reciprocity equation and the required control. I have not silently changed either.
+
+**Constraint Conflict**
+Your third term is \(N_{ca^*}^{b^*}\). Substituting \(a=1,\ c=b\) gives
+\[
+1=N_{1b}^{b}=N_{b1}^{b^*}=\delta_{b,b^*}.
+\]
+Thus every simple must be self-dual. The based-ring anti-involution then gives
+\[
+N_{ab}^{c}=N_{b^*a^*}^{c^*}=N_{ba}^{c},
+\]
+forcing commutativity. This argument does **not** assume that fusion-summand generation makes every basis element a polynomial in \(X\).
+
+It also excludes \(C_4\) invertibles: their duality is inversion, which is not the identity. Consequently, the written constraints cannot reproduce the required odd-rank \(d_X=2\) control.
+
+The standard cyclic reciprocity relation is
+\[
+\boxed{N_{ab}^{c}=N_{bc^*}^{a^*}=N_{c^*a}^{b^*}.}
+\]
+
+**Recorded Outcomes**
+The confined-code audit covered ranks 17–24, multiplicity-free, one self-dual generator, \(d_X\le2\), with commutativity **not assumed**.
+
+- Method: `literal-reciprocity-contract-audit`, version 1, experiment `v0001/0001`.
+- Execution: `"classification":"derived_obstruction"`, `"execution_status":"completed"`.
+- Feedback: `"outcome_class":"derived_obstruction"`.
+- Method stop: `"outcome":"unresolved"`.
+- No candidates were emitted; no validation or pentagon solve was attempted.
+
+This is a retained **proposer derivation**, not an exact-verifier verdict or a completed census.
+
+**Coverage Status**
+
+| Rank | \(d_X<2\) chunk | \(d_X=2\) chunk |
+|---:|---|---|
+| 17 | Unexecuted | Unexecuted |
+| 18 | Unexecuted | Unexecuted |
+| 19 | Unexecuted | Unexecuted |
+| 20 | Unexecuted | Unexecuted |
+| 21 | Unexecuted | Unexecuted |
+| 22 | Unexecuted | Unexecuted |
+| 23 | Unexecuted | Unexecuted |
+| 24 | Unexecuted | Unexecuted |
+
+All requested graph, root-orbit, extension, family, non-cyclotomic and unclassified counts remain **uncomputed—not zero**. No census chunk has a typed execution outcome. The resume boundary is **before graph enumeration**; the upward slab is also unexecuted.
+
+May I replace \(N_{ca^*}^{b^*}\) with the standard \(N_{c^*a}^{b^*}\) and proceed with the intended noncommutative census?

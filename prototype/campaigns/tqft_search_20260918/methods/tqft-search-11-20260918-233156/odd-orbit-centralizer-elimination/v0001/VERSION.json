@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 2,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "odd-orbit-centralizer-elimination",
+ "path": "method-experiments/odd-orbit-centralizer-elimination/v0001",
+ "predecessor": null,
+ "program_sha256": "d32516b913f5646379c8448714efd6a83e31c89ed9e9048bd74cae6924a46861",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "084ad3626ca0b9697baf5a678ebc789dcc9b25ed81c901a420d1254bde5f15dc",
+ "statement_sha256": "09b9408b46d4f444003c4278b4b1e48e4c75906e02deda6f2c1a1059a4e16ec0",
+ "version": 1,
+ "version_id": "method-version-sha256-bdafe703991aaf926c88e97d1b0d5a65bfe55af21f762b158f1bcb51fc23dffd"
+}

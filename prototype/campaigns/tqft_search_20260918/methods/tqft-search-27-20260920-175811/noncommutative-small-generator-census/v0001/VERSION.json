@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "noncommutative-small-generator-census",
+ "path": "method-experiments/noncommutative-small-generator-census/v0001",
+ "predecessor": null,
+ "program_sha256": "0e59f523529f51fdb2225d8f5c5583334e05dcbb32182c409901a2a5cfa6a4a1",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "1ccaf9bb6480d7af4216a5957338a77008e83885bd59c6d0f5a4a10b062e96e1",
+ "statement_sha256": "85e8b4544649bce2157e9a138e53018e8d1ce7b78a13c1ed15a3f85508fa1dae",
+ "version": 1,
+ "version_id": "method-version-sha256-4f9404aaab79e507af35829aec2378d28b66beb15b3b1a48e2753f0f0bb15999"
+}

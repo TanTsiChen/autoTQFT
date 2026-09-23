@@ -1,0 +1,118 @@
+All 16 requested chunks returned `derived_obstruction`, reporting **255 graphs, 720 unit-root orbits, zero rings, and no computational holes**.
+
+Scope: **multiplicity-free only, commutative only, one self-dual generator only**, rank 17–24, with \(2<d_X<\sqrt{2+\sqrt5}\). These are retained proposer-derived results—not an exact-verifier nonexistence verdict.
+
+## Census Table
+
+Part **a** is loopless; part **b** has at least one loop. “Transparent” counts rings excluded by the requested transparency test.
+
+| Rank | Part | Graphs | Unit-root orbits | Rings found | Classified | Transparent | Unclassified |
+|---:|:---:|---:|---:|---:|---:|---:|---:|
+| 17 | a | 16 | 47 | 0 | 0 | 0 | 0 |
+| 17 | b | 6 | 12 | 0 | 0 | 0 | 0 |
+| 18 | a | 20 | 60 | 0 | 0 | 0 | 0 |
+| 18 | b | 6 | 12 | 0 | 0 | 0 | 0 |
+| 19 | a | 20 | 61 | 0 | 0 | 0 | 0 |
+| 19 | b | 7 | 14 | 0 | 0 | 0 | 0 |
+| 20 | a | 23 | 70 | 0 | 0 | 0 | 0 |
+| 20 | b | 7 | 14 | 0 | 0 | 0 | 0 |
+| 21 | a | 25 | 77 | 0 | 0 | 0 | 0 |
+| 21 | b | 8 | 16 | 0 | 0 | 0 | 0 |
+| 22 | a | 28 | 86 | 0 | 0 | 0 | 0 |
+| 22 | b | 8 | 16 | 0 | 0 | 0 | 0 |
+| 23 | a | 30 | 95 | 0 | 0 | 0 | 0 |
+| 23 | b | 9 | 18 | 0 | 0 | 0 | 0 |
+| 24 | a | 33 | 104 | 0 | 0 | 0 | 0 |
+| 24 | b | 9 | 18 | 0 | 0 | 0 | 0 |
+| **Total** | **a** | **195** | **600** | **0** | **0** | **0** | **0** |
+| **Total** | **b** | **60** | **120** | **0** | **0** | **0** | **0** |
+
+Every chunk retained these fields verbatim:
+
+```json
+"graph_enumeration_complete": true
+"ring_extraction_complete": true
+"holes": []
+```
+
+Every retained part-b graph has exactly **one loop**. The method reports zero graphs with two or more loops in this interval. No timeout-driven subdivision by loop count or degree of X was needed.
+
+The per-family counts, identical in every chunk, are retained verbatim:
+
+```json
+{
+  "A1-adjoint": 0,
+  "A1-full": 0,
+  "A2": 0,
+  "B2": 0,
+  "Deligne-products": 0,
+  "G2": 0,
+  "Haagerup-Izumi": 0,
+  "Tambara-Yamagami": 0,
+  "even-metaplectic": 0,
+  "named-finite-group": 0,
+  "near-group": 0,
+  "odd-metaplectic": 0,
+  "pointed": 0
+}
+```
+
+These family counts are **vacuous zeros**, not results of family comparisons: no ring survived extraction.
+
+## Typed Outcomes
+
+Method: `thin-slab-tree-census`, version 1.
+
+| Chunk | Rank/Part | Classification |
+|:---|:---:|:---|
+| `v0001/0001` | 17/a | `derived_obstruction` |
+| `v0001/0002` | 17/b | `derived_obstruction` |
+| `v0001/0003` | 18/a | `derived_obstruction` |
+| `v0001/0004` | 18/b | `derived_obstruction` |
+| `v0001/0005` | 19/a | `derived_obstruction` |
+| `v0001/0006` | 19/b | `derived_obstruction` |
+| `v0001/0007` | 20/a | `derived_obstruction` |
+| `v0001/0008` | 20/b | `derived_obstruction` |
+| `v0001/0009` | 21/a | `derived_obstruction` |
+| `v0001/0010` | 21/b | `derived_obstruction` |
+| `v0001/0011` | 22/a | `derived_obstruction` |
+| `v0001/0012` | 22/b | `derived_obstruction` |
+| `v0001/0013` | 23/a | `derived_obstruction` |
+| `v0001/0014` | 23/b | `derived_obstruction` |
+| `v0001/0015` | 24/a | `derived_obstruction` |
+| `v0001/0016` | 24/b | `derived_obstruction` |
+
+Every admitted execution also returned:
+
+```json
+{
+  "execution_status": "completed",
+  "exit_code": 0,
+  "candidate_record_id": null,
+  "reason": null
+}
+```
+
+The tool-reported record directory is `method-experiments/thin-slab-tree-census/v0001/experiments/`. Each record retains canonical graph codes, unit-root orbit members, and rooted extraction outcomes in its losslessly compressed `equations` payload, with decoding instructions and a SHA-256 digest.
+
+## Derivation And Limits
+
+- No spectral-interval classification was imported. The code generated and exactly tested the finite subgraph witnesses used to exclude cycles with attachments, degree-four vertices, and internal loops.
+- Remaining trees and loop decorations were enumerated up to exact tree isomorphism. Spectral pruning used exact arithmetic in Q(sqrt(5)); the lower endpoint used an exact PSD test on `4I - A²`.
+- Rooted extraction used Krylov reconstruction where the unit was cyclic. Noncyclic cases included graph-preserving duality involutions and exhaustive Boolean fusion-coefficient solving, with incremental associativity checks.
+- **Unclassified-ring records: none. Complete presentations written: none.** Consequently, no per-ring dimension, grading, tensor-product, or finite-group records were needed, and no pentagon or hexagon solve was triggered.
+- The method is **not qualified**: no presentation reached the exact verifier or retained-identity pipeline.
+
+## Budget And Stop
+
+All **16 available proposal slots** were used, in batches of at most three.
+
+A separate next-slab method was frozen for \(\sqrt{2+\sqrt5}\le d_X<2.1\). Its rank-17/a execution was refused before admission, verbatim:
+
+```text
+Error: budget_exhausted: 16 proposal slots allowed in this run, 0 left
+```
+
+Thus the next slab remains **uncomputed**, not empty.
+
+Both methods’ operational stop outcomes were `unresolved`. For the requested slab, that records the absence of an independently owned mathematical verdict—not a reported enumeration or extraction hole.

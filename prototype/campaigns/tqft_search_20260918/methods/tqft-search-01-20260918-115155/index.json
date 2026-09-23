@@ -1,0 +1,24 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "methods": [
+  {
+   "concluded": null,
+   "latest_version": 1,
+   "name": "tl-rational-recoupling",
+   "qualified_versions": [
+    1
+   ],
+   "revoked_versions": []
+  },
+  {
+   "concluded": null,
+   "latest_version": 2,
+   "name": "diagonal-boson-condensation",
+   "qualified_versions": [
+    2
+   ],
+   "revoked_versions": []
+  }
+ ],
+ "schema": "autotqft-method-experiments-index@v1"
+}

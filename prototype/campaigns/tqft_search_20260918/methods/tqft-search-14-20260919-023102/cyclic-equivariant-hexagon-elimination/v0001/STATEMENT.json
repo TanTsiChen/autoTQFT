@@ -1,0 +1,64 @@
+{
+ "assumptions": [
+  "Begin with a hypothetical unit-normalized Tambara-Yamagami category for A=Z/15, bicharacter chi(a,b)=exp(2*pi*i*c*a*b/15) and tau=sign/sqrt(15). Nonunit associator tables are not assumed or copied.",
+  "The involution sends a to -a and fixes m; its lift to a C8 action has the fourth power acting by the TY parity. Select equivariant objects on which that fourth power is +1 on group summands and -1 on m summands.",
+  "The unit-sector tensorator and one-dimensional intertwiners are taken in the phase-free gauge explicitly described by the implementation. This is a restricted construction ansatz, not a claim that all lifts have that gauge.",
+  "Optionally multiply associators by the generated normalized cyclic 3-cocycle omega_t(p,q,r)=i^(t*p*floor((q+r)/4)) for the derived C4 grading, with t in {0,2}. Odd cocycle classes and nontrivial action tensorators are outside this method's domain.",
+  "Only an actual complete N/F/R presentation could be a candidate; a necessary-hexagon obstruction is returned instead if this restricted lift forces a nonunit transparent object."
+ ],
+ "input_domain": {
+  "description": "A restricted search, not a census: seven or more intrinsic bicharacter/sign/even-cocycle choices for the rank-22 orbit construction. The source handles all units c modulo 15, both tau signs, and even cocycle classes. It does not claim to solve odd-cocycle lifts.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "bicharacter": {
+     "enum": [
+      1,
+      2,
+      4,
+      7,
+      8,
+      11,
+      13,
+      14
+     ],
+     "type": "integer"
+    },
+    "cocycle_class": {
+     "enum": [
+      0,
+      2
+     ],
+     "type": "integer"
+    },
+    "tau_sign": {
+     "enum": [
+      -1,
+      1
+     ],
+     "type": "integer"
+    }
+   },
+   "required": [
+    "bicharacter",
+    "tau_sign",
+    "cocycle_class"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Recover the rank-22 three-prime ring without the failed symbolic dimension calculation, report exact field and coherence costs, and test a concrete graded lift by exact hexagon elimination. Any obstruction is limited to that lift, leaving other lifts of the ring open.",
+ "max_rank": 22,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Rank-22 cyclic equivariantization-lift search with exact orbit-intertwiner derivation of N and necessary hexagon elimination before attempting full F/R construction.",
+ "theorem_dependencies": [
+  "Equivariantization fusion multiplicities are dimensions of intertwiner spaces for the stabilizer actions; finite cyclic-character projection computes these exactly.",
+  "TY fusion is a*b=a+b, a*m=m*a=m, and m*m=sum_a a. The positive dimension is derived as the positive solution of d_m^2=15.",
+  "Unit-normalized associators and scalar intertwiners force the specified unit-sector F coordinates to be one before the explicitly generated 3-cocycle twist.",
+  "The cyclic carry formula generates a normalized group 3-cocycle on C4; twisting a graded associator multiplies its coordinates by that cocycle.",
+  "The two exact hexagons are those in describe. Integral elimination of their Laurent-monomial equations is used, not numerical solving.",
+  "For an invertible object, scalar double braiding is multiplicative on every fusion channel. A transparent dimension-one object has the same monodromy-weighted S row as the unit.",
+  "Based-ring factorization criterion via fusion-subring closures and singleton cross-products; Perron-Frobenius uniqueness of the positive dimension homomorphism.",
+  "ENO solvability theorem for global FP dimension with at most two prime divisors; exact A1 Chebyshev dimensions and the user-specified comparison family."
+ ]
+}

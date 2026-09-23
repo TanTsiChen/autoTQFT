@@ -1,0 +1,491 @@
+import itertools as it
+import collections
+import time
+import math
+import json
+import zlib
+import base64
+import hashlib
+from fractions import Fraction
+import sympy as sp
+
+class Deadline(Exception):
+    pass
+
+END = 0
+
+def tick():
+    if time.monotonic() > END:
+        raise Deadline()
+
+def qs(a):
+    x,y=a
+    if y==0: return (x>0)-(x<0)
+    if x==0: return (y>0)-(y<0)
+    if x>0 and y>0: return 1
+    if x<0 and y<0: return -1
+    c=(x*x>5*y*y)-(x*x<5*y*y)
+    return c if x>0 else -c
+
+def qm(a,b):
+    x,y=a; z,w=b
+    return x*z+5*y*w,x*w+y*z
+
+def qsub(a,b): return a[0]-b[0],a[1]-b[1]
+
+def qdiv(a,b):
+    x,y=a; z,w=b
+    den=z*z-5*w*w
+    p=x*z-5*y*w; q=y*z-x*w
+    assert den and p%den==0 and q%den==0, ('nonexact Bareiss division',a,b)
+    return p//den,q//den
+
+def qpd(m):
+    m=[list(r) for r in m]
+    n=len(m); old=(1,0)
+    for k in range(n):
+        p=m[k][k]
+        if qs(p)<=0: return False
+        for i in range(k+1,n):
+            for j in range(i,n):
+                v=qdiv(qsub(qm(p,m[i][j]),qm(m[i][k],m[k][j])),old)
+                m[i][j]=m[j][i]=v
+        old=p
+    return True
+
+def ipsd(m):
+    m=[list(r) for r in m]
+    n=len(m); old=1
+    for k in range(n):
+        p=m[k][k]
+        if p<0: return False
+        if p==0:
+            if any(m[k][j] for j in range(k+1,n)): return False
+            continue
+        for i in range(k+1,n):
+            for j in range(i,n):
+                v=p*m[i][j]-m[i][k]*m[k][j]
+                assert v%old==0
+                m[i][j]=m[j][i]=v//old
+        old=p
+    return True
+
+def adjacency(g,loops):
+    n=len(g); a=[[0]*n for _ in g]
+    for i,nb in enumerate(g):
+        for j in nb: a[i][j]=1
+        if i in loops: a[i][i]=1
+    return a
+
+def square(a):
+    n=len(a)
+    return [[sum(a[i][k]*a[k][j] for k in range(n)) for j in range(n)] for i in range(n)]
+
+def upper(g,loops=frozenset(),tree=True):
+    n=len(g)
+    if tree and not loops:
+        colors=[-1]*n; colors[0]=0; q=[0]
+        for v in q:
+            for w in g[v]:
+                if colors[w]<0: colors[w]=1-colors[v]; q.append(w)
+        sides=[[i for i in range(n) if colors[i]==c] for c in (0,1)]
+        side=min(sides,key=len)
+        m=[[(2-len(set(g[i])&set(g[j])),1) if i==j else (-len(set(g[i])&set(g[j])),0) for j in side] for i in side]
+        return qpd(m)
+    a=adjacency(g,loops); b=square(a)
+    return qpd([[(2-b[i][j],1) if i==j else (-b[i][j],0) for j in range(n)] for i in range(n)])
+
+def above_two(g,loops):
+    b=square(adjacency(g,loops)); n=len(g)
+    return not ipsd([[(4 if i==j else 0)-b[i][j] for j in range(n)] for i in range(n)])
+
+def graph(n,edges):
+    g=[[] for _ in range(n)]
+    for i,j in edges: g[i].append(j); g[j].append(i)
+    return tuple(tuple(sorted(x)) for x in g)
+
+def rooted(g,loops,r,p=-1):
+    ch=sorted(rooted(g,loops,w,r) for w in g[r] if w!=p)
+    return ('[' if r in loops else '(')+''.join(ch)+(']' if r in loops else ')')
+
+def centers(g):
+    if len(g)<=2: return list(range(len(g)))
+    d=[len(v) for v in g]; leaves=[i for i,v in enumerate(d) if v<=1]; left=len(g)
+    while left>2:
+        left-=len(leaves); nxt=[]
+        for v in leaves:
+            d[v]=0
+            for w in g[v]:
+                if d[w]>0:
+                    d[w]-=1
+                    if d[w]==1: nxt.append(w)
+        leaves=nxt
+    return leaves
+
+def canonical(g,loops=frozenset()):
+    return min(rooted(g,loops,c) for c in centers(g))
+
+def decode(code):
+    g=[]; loops=set(); stack=[]
+    for ch in code:
+        if ch in '([':
+            v=len(g); g.append([])
+            if ch=='[': loops.add(v)
+            if stack:
+                w=stack[-1]; g[v].append(w); g[w].append(v)
+            stack.append(v)
+        else: stack.pop()
+    assert not stack
+    return tuple(tuple(x) for x in g),frozenset(loops)
+
+def witness_tests(n):
+    rec=[]
+    for k in range(3,n):
+        g=graph(k+1,[(i,(i+1)%k) for i in range(k)]+[(0,k)])
+        assert not upper(g,tree=False), ('cycle-leaf',k)
+    rec.append('All C_k+pendant-edge witnesses, 3<=k<rank: upper PSD fails exactly.')
+    for k in range(3,n+1):
+        g=graph(k,[(i,(i+1)%k) for i in range(k)])
+        assert not upper(g,frozenset([0]),False), ('cycle-loop',k)
+    rec.append('All C_k+one-loop witnesses, 3<=k<=rank: upper PSD fails exactly; undecorated cycles have radius 2.')
+    tests=[('degree>=5',graph(6,[(0,i) for i in range(1,6)]),frozenset()),('degree4-extension',graph(6,[(0,i) for i in range(1,5)]+[(1,5)]),frozenset()),('loop-at-degree3',graph(4,[(0,1),(0,2),(0,3)]),frozenset([0])),('internal-loop-path4',graph(4,[(0,1),(1,2),(2,3)]),frozenset([1]))]
+    for name,g,l in tests:
+        assert not upper(g,l),name
+    rec.append('K1,5; K1,4 with one edge subdivided; looped claw center; internal-loop P4: upper PSD fails exactly.')
+    return rec
+
+def trees(n,state):
+    current={'()'}
+    state['tree_prefix_counts']=[[1,1]]
+    for k in range(2,n+1):
+        tick(); seen=set(); nxt=set()
+        for code in sorted(current):
+            g,_=decode(code); used=set()
+            for v in range(len(g)):
+                if len(g[v])>=3: continue
+                orbit=rooted(g,frozenset(),v)
+                if orbit in used: continue
+                used.add(orbit)
+                h=[list(x) for x in g]; h[v].append(k-1); h.append([v]); h=tuple(tuple(x) for x in h)
+                cc=canonical(h)
+                if cc in seen: continue
+                seen.add(cc); tick()
+                if upper(h): nxt.add(cc)
+        current=nxt
+        state['tree_prefix_counts'].append([k,len(current)])
+    return sorted(current)
+
+def labelings(g,loops,r,p=-1):
+    children=[w for w in g[r] if w!=p]
+    groups=collections.defaultdict(list)
+    for w in children: groups[rooted(g,loops,w,r)].append(w)
+    orders=[[]]
+    for s,grp in sorted(groups.items()):
+        orders=[a+list(b) for a in orders for b in it.permutations(grp)]
+    for order in orders:
+        pools=[list(labelings(g,loops,w,r)) for w in order]
+        for choices in it.product(*pools):
+            yield [r]+[v for ch in choices for v in ch]
+
+def automorphisms(g,loops,u):
+    labs=list(labelings(g,loops,u)); base=labs[0]; n=len(g)
+    for alt in labs:
+        p=[0]*n
+        for i,j in zip(base,alt): p[i]=j
+        yield p
+
+def mul_left(a,p):
+    n=len(a); out=[[0]*n for _ in range(n)]
+    for i in range(n):
+        for j in range(n):
+            if a[i][j]:
+                for k in range(n): out[i][k]+=p[j][k]
+    return out
+
+def powers(a):
+    n=len(a); out=[[[int(i==j) for j in range(n)] for i in range(n)]]
+    for k in range(n): out.append(mul_left(a,out[-1]))
+    return out
+
+def scaled(v):
+    den=1
+    for x in v: den=sp.ilcm(den,sp.denom(x))
+    den=int(den)
+    return [int(x*den) for x in v],den
+
+def bits(mask):
+    while mask:
+        b=mask & -mask; yield b.bit_length()-1; mask-=b
+
+def check_partial(products):
+    n=len(products); shift=(n+1).bit_length()
+    enc=[[None if products[i][j] is None else sum(1<<(shift*k) for k in bits(products[i][j])) for j in range(n)] for i in range(n)]
+    for i in range(n):
+        for j in range(n):
+            ij=products[i][j]
+            if ij is None: continue
+            for k in range(n):
+                jk=products[j][k]
+                if jk is None: continue
+                ls=[enc[m][k] for m in bits(ij)]
+                rs=[enc[i][m] for m in bits(jk)]
+                if None not in ls and None not in rs and sum(ls)!=sum(rs):
+                    return False,[i,j,k]
+    return True,None
+
+def ring_identity(prod,dual,u):
+    n=len(prod); candidates=[]
+    for x in range(n):
+        if x==u or dual[x]!=x: continue
+        g=[[] for _ in range(n)]; loops=set(); good=True
+        for j in range(n):
+            for k in bits(prod[x][j]):
+                if j==k: loops.add(j)
+                else: g[j].append(k)
+        if sum(map(len,g))!=2*(n-1): continue
+        seen={u}; q=[u]
+        for v in q:
+            for w in g[v]:
+                if w not in seen: seen.add(w); q.append(w)
+        if len(seen)!=n: continue
+        s=rooted(g,loops,u)
+        candidates.append((s,x,g,loops))
+    assert candidates
+    best_code=min(z[0] for z in candidates); best=None
+    for s,x,g,loops in candidates:
+        if s!=best_code: continue
+        for lab in labelings(g,loops,u):
+            rev={v:i for i,v in enumerate(lab)}
+            rows=tuple(sum(1<<rev[k] for k in bits(prod[i][j])) for i in lab for j in lab)
+            if best is None or rows<best: best=rows
+    exact=json.dumps([n,best_code,best],separators=(',',':'))
+    return exact,hashlib.sha256(exact.encode()).hexdigest()
+
+def solve_boolean(g,loops,u,a,stats):
+    n=len(g); x=g[u][0]; found=[]; proofs=[]
+    for dual in automorphisms(g,loops,u):
+        tick()
+        if any(dual[dual[i]]!=i for i in range(n)): continue
+        stats['dualities']+=1
+        key_to_id={}; ids={}
+        for tr in it.combinations_with_replacement(range(n),3):
+            key=min(tr,tuple(sorted(dual[t] for t in tr)))
+            if key not in key_to_id: key_to_id[key]=len(key_to_id)
+            ids[tr]=key_to_id[key]
+        def vid(i,j,k): return ids[tuple(sorted((i,j,k)))]
+        vals=[-1]*len(key_to_id)
+        ok=True
+        for j in range(n):
+            for k in range(n):
+                for v,b in [(vid(u,j,k),int(j==dual[k])),(vid(x,j,k),a[dual[k]][j])]:
+                    if vals[v]>=0 and vals[v]!=b: ok=False
+                    vals[v]=b
+        if not ok:
+            proofs.append('duality-fixed-coefficient-conflict'); continue
+        eqset=set(); bad=False
+        for i in range(n):
+            for j in range(n):
+                for k in range(n):
+                    co=collections.Counter()
+                    for l in range(n):
+                        if a[k][l]: co[vid(i,j,dual[l])]+=1
+                        if a[l][j]: co[vid(i,l,dual[k])]-=1
+                    rhs=0; row=[]
+                    for v,c in co.items():
+                        if not c: continue
+                        if vals[v]>=0: rhs-=c*vals[v]
+                        else: row.append((v,c))
+                    row.sort()
+                    if not row:
+                        if rhs: bad=True
+                        continue
+                    if row[0][1]<0: row=[(v,-c) for v,c in row]; rhs=-rhs
+                    eqset.add((tuple(row),rhs))
+            tick()
+        if bad:
+            proofs.append('commutation-fixed-conflict'); continue
+        equations=sorted(eqset); watch=[[] for _ in vals]
+        for e,(row,rhs) in enumerate(equations):
+            for v,c in row: watch[v].append(e)
+        tids=[[[vid(i,j,dual[k]) for k in range(n)] for j in range(n)] for i in range(n)]
+        def propagate(vs,initial):
+            queue=collections.deque(initial); inq=set(initial)
+            while queue:
+                e=queue.popleft(); inq.discard(e); row,rhs=equations[e]
+                unknown=[]; target=rhs
+                for v,c in row:
+                    if vs[v]<0: unknown.append((v,c))
+                    else: target-=c*vs[v]
+                lo=sum(min(0,c) for v,c in unknown); hi=sum(max(0,c) for v,c in unknown)
+                if target<lo or target>hi: return False
+                forced=[]
+                for v,c in unknown:
+                    low=lo-min(0,c); high=hi-max(0,c)
+                    zero=low<=target<=high; one=low+c<=target<=high+c
+                    if not zero and not one: return False
+                    if zero!=one: forced.append((v,int(one)))
+                for v,b in forced:
+                    if vs[v]>=0:
+                        if vs[v]!=b: return False
+                        continue
+                    vs[v]=b
+                    for z in watch[v]:
+                        if z not in inq: inq.add(z); queue.append(z)
+            return True
+        local=0
+        def dfs(vs,changed=None):
+            nonlocal local
+            tick(); stats['boolean_nodes']+=1
+            init=range(len(equations)) if changed is None else watch[changed]
+            if not propagate(vs,init): return
+            product=[[None]*n for _ in range(n)]
+            for i in range(n):
+                for j in range(n):
+                    row=[vs[v] for v in tids[i][j]]
+                    if -1 not in row: product[i][j]=sum(b<<k for k,b in enumerate(row))
+            good,fail=check_partial(product); stats['incremental_assoc_checks']+=1
+            if not good: return
+            remaining=[v for v,b in enumerate(vs) if b<0]
+            if not remaining:
+                found.append((product,list(dual))); local+=1; return
+            v=max(remaining,key=lambda z:len(watch[z]))
+            for b in (0,1):
+                w=vs[:]; w[v]=b; dfs(w,v)
+        dfs(vals)
+        proofs.append('exhaustive-boolean-solutions='+str(local))
+    return found,proofs
+
+def extract(g,loops,u,a,ps,stats):
+    n=len(g); k=sp.Matrix([[ps[t][i][u] for t in range(n+1)] for i in range(n)])
+    piv=k.rref()[1]; r=len(piv); stats['krylov_ranks'][str(r)]+=1
+    basis=k[:,:r]; rows=list(basis.T.rref()[1]); small=basis.extract(rows,range(r)); inv=small.inv(method='DM')
+    if r<n:
+        c=inv*k.extract(rows,[r]); nums,den=scaled(c)
+        for i in range(n):
+            for j in range(n):
+                val=den*ps[r][i][j]-sum(nums[t]*ps[t][i][j] for t in range(r))
+                if val:
+                    return [],['Krylov-relation-not-matrix-relation',r,i,j,val,den]
+        rings,proof=solve_boolean(g,loops,u,a,stats)
+        return rings,['noncyclic-Boolean-complete',r,proof]
+    product=[[None]*n for _ in range(n)]
+    for i in range(n):
+        tick(); nums,den=scaled(inv[:,i])
+        for j in range(n):
+            mask=0
+            for h in range(n):
+                val=sum(nums[t]*ps[t][h][j] for t in range(n))
+                if val not in (0,den):
+                    return [],['unique-cyclic-coefficient-not-0/1',i,j,h,val,den]
+                if val: mask|=1<<h
+            product[i][j]=mask
+            if product[j][i] is not None and mask!=product[j][i]:
+                return [],['unique-cyclic-noncommutative',i,j]
+        good,fail=check_partial(product); stats['incremental_assoc_checks']+=1
+        if not good: return [],['incremental-associativity-failure',fail]
+    for i in range(n):
+        for j in range(n):
+            if bool(product[i][j] & (1<<u)) != (i==j):
+                return [],['unit-duality-failure',i,j]
+    assert all(product[u][i]==(1<<i) for i in range(n))
+    return [(product,list(range(n)))],['unique-cyclic-ring']
+
+def retain_payload(records,equations,state):
+    raw=json.dumps(records,separators=(',',':'),sort_keys=True)
+    if len(raw)<=240 and len(equations)<63:
+        equations.append('records='+raw); return
+    enc=base64.b85encode(zlib.compress(raw.encode(),9)).decode()
+    pieces=[enc[i:i+260] for i in range(0,len(enc),260)]
+    room=64-len(equations)-1
+    equations.append('records codec: concatenate records85[i] in index order; base64.b85decode then zlib.decompress then JSON. SHA256='+hashlib.sha256(raw.encode()).hexdigest())
+    if len(pieces)>room:
+        state['holes'].append('certificate-output-ceiling: '+str(len(pieces))+' blocks required, '+str(room)+' available')
+        equations.pop()
+        equations.append('Detailed certificate payload not retained: output ceiling; raw SHA256='+hashlib.sha256(raw.encode()).hexdigest())
+        return
+    for i,s in enumerate(pieces): equations.append('records85['+str(i)+']='+s)
+
+def construct(parameters):
+    global END
+    started=time.monotonic(); END=started+parameters['wall_seconds']
+    n=parameters['rank']; part=parameters['part']; lc=parameters['loops']; xd=parameters['x_degree']
+    state={'rank':n,'part':part,'loops':lc,'x_degree':xd,'interval':'2 < d_X < sqrt(2+sqrt(5))','graphs_enumerated':0,'graph_enumeration_complete':False,'unit_root_orbits':0,'unit_root_vertices':0,'root_orbits_completed':0,'rings_found':0,'rings_classified':0,'rings_excluded_transparency':0,'rings_unclassified':0,'holes':[]}
+    stats={'dualities':0,'boolean_nodes':0,'incremental_assoc_checks':0,'krylov_ranks':collections.Counter()}
+    records=[]; equations=[]; identities={}; done_graphs=set(); stage='structural-witnesses'; active=None
+    try:
+        equations=witness_tests(n)
+        stage='tree-enumeration'; base=trees(n,state); decorated={}
+        stage='loop-decoration'
+        for code in base:
+            tick(); g,_=decode(code)
+            if part=='a':
+                if lc not in (0,): continue
+                if above_two(g,frozenset()): decorated[code]=(g,frozenset())
+                continue
+            leaves=[i for i in range(n) if len(g[i])==1]
+            counts=[lc] if lc else range(1,len(leaves)+1)
+            for m in counts:
+                for choice in it.combinations(leaves,m):
+                    tick(); loops=frozenset(choice); cc=canonical(g,loops)
+                    if cc in decorated: continue
+                    if upper(g,loops) and above_two(g,loops): decorated[cc]=decode(cc)
+        state['graphs_enumerated']=len(decorated); state['graph_enumeration_complete']=True
+        state['graphs_by_loop_count']=dict(sorted(collections.Counter(len(z[1]) for z in decorated.values()).items()))
+        rootsets={}
+        for code,(g,loops) in sorted(decorated.items()):
+            orbits=collections.defaultdict(list)
+            for u in range(n):
+                if len(g[u])==1 and u not in loops:
+                    x=g[u][0]; degree=len(g[x])+int(x in loops)
+                    if not xd or degree==xd: orbits[rooted(g,loops,u)].append(u)
+            rootsets[code]=list(orbits.values())
+            state['unit_root_orbits']+=len(orbits); state['unit_root_vertices']+=sum(map(len,orbits.values()))
+        stage='rooted-ring-extraction'
+        for code,(g,loops) in sorted(decorated.items()):
+            tick(); a=adjacency(g,loops); ps=powers(a); rr=[]
+            record={'graph':code,'roots':rr}
+            records.append(record)
+            for orbit in rootsets[code]:
+                u=orbit[0]; active={'graph':code,'root':u,'orbit':orbit,'loops':len(loops),'x_degree':len(g[g[u][0]])+int(g[u][0] in loops)}
+                rings,why=extract(g,loops,u,a,ps,stats)
+                entry={'u':u,'orbit':orbit,'obstruction_or_result':why,'ring_ids':[]}; rr.append(entry)
+                for prod,dual in rings:
+                    exact,rid=ring_identity(prod,dual,u); entry['ring_ids'].append(rid)
+                    if exact not in identities:
+                        identities[exact]=rid
+                        records.append({'ring_id':rid,'rank':n,'graph':code,'degrees':sorted(len(g[i])+int(i in loops) for i in range(n)),'unit':u,'X':g[u][0],'dual':dual,'fusion_masks':prod,'canonical_fusion_table':exact,'classification_status':'pending: dimensions, families, grading, transparency and tensor decomposition are a hole; no category claim'})
+                state['root_orbits_completed']+=1; active=None
+            done_graphs.add(code)
+    except Deadline:
+        state['holes'].append('cooperative-wall-stop during '+stage)
+        if active: records.append({'unfinished_root':active})
+        if stage=='loop-decoration':
+            state['graphs_enumerated']=len(decorated)
+        if stage=='rooted-ring-extraction':
+            state['unfinished_graph_codes']=[c for c in sorted(decorated) if c not in done_graphs]
+    state['rings_found']=len(identities); state['rings_unclassified']=len(identities)
+    if identities: state['holes'].append('survivor-classification-pending')
+    state['ring_extraction_complete']=state['graph_enumeration_complete'] and state['root_orbits_completed']==state['unit_root_orbits'] and not any('wall-stop' in s for s in state['holes'])
+    families=['A1-full','A1-adjoint','A2','B2','G2','odd-metaplectic','even-metaplectic','pointed','Tambara-Yamagami','near-group','Haagerup-Izumi','Deligne-products','named-finite-group']
+    state['family_counts']={s:0 for s in families}
+    if identities:
+        state['family_counts_status']='NOT COMPARED; classification hole'
+        state['rings_excluded_transparency']=None
+    else: state['family_counts_status']='vacuous if extraction complete; otherwise lower bounds only'
+    state['seconds']=round(time.monotonic()-started,3)
+    prefix=state.pop('tree_prefix_counts',[])
+    equations.append('Tree prefix counts [order,upper-PSD subcubic trees]: '+json.dumps(prefix,separators=(',',':')))
+    equations.append('Extraction counters: '+json.dumps(stats,separators=(',',':')))
+    if len(equations[-2])>300:
+        s=equations.pop(-2)
+        equations.extend(s[i:i+280] for i in range(0,len(s),280))
+    retain_payload(records,equations,state)
+    if 'unfinished_graph_codes' in state:
+        codes=state.pop('unfinished_graph_codes'); equations.append('Unfinished graph count='+str(len(codes))+'; all unprocessed graph/root combinations are holes, not exclusions.')
+    statement='Multiplicity-free only; commutative only; one self-dual generator only; 2 < d_X < sqrt(2+sqrt(5)). '+json.dumps(state,separators=(',',':'),sort_keys=True)
+    if len(statement)>1950:
+        equations.append('Additional status: '+str(state.get('graphs_by_loop_count',{})))
+        state.pop('family_counts',None)
+        statement='Multiplicity-free only; commutative only; one self-dual generator only; 2 < d_X < sqrt(2+sqrt(5)). '+json.dumps(state,separators=(',',':'),sort_keys=True)
+    assert len(statement)<2000 and len(equations)<=64 and all(len(s)<=300 for s in equations), [(i,len(s)) for i,s in enumerate(equations)]
+    return {'schema':'method-derived-obstruction@v1','statement':statement,'equations':equations,'scope':'Untrusted proposer derivation only, not an exact-verifier verdict, category existence/nonexistence, novelty, or release. Multiplicity-free only, commutative only, one self-dual generator only, 2 < d_X < sqrt(2+sqrt(5)). Counts are complete only where graph_enumeration_complete and ring_extraction_complete are true and holes is empty. No survivor is classified by absence of a comparison implementation. No F/R or braiding claim.'}

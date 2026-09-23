@@ -1,0 +1,85 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": {
+  "at_version": 1,
+  "name": "sound-layered-ring-prefix-census",
+  "outcome": "unresolved",
+  "qualified_versions": [],
+  "revoked_versions": []
+ },
+ "created_ordinal": 1,
+ "latest_version": 1,
+ "name": "sound-layered-ring-prefix-census",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "Generation means closure under fusion summands, equivalently connected N_X, not generation as a Z-algebra. A is symmetric, nonnegative, with unit row e_X; its other eigenvalues need not be distinct.",
+   "A completed row fixes its neighborhood. Before processing the first unfinished layer L, A^j e_0 is exact for j<=L. Integer or rational polynomial relations on these columns imply the same linear combinations of fusion matrices. No integrality of polynomial coefficients or simple spectrum is assumed.",
+   "Every simple FP dimension is at least one. Therefore (A_prefix^(2k) 1)_0 <= B^k is necessary. Prefix matrices are entrywise bounded by any completion.",
+   "Only permutations of unfinished vertices with identical completed neighborhoods and layer are used to omit equivalent neighborhood choices. No broader graph or ring isomorphism quotient is presumed.",
+   "A chunk closes only if the DFS empties and all its ring extensions and classifications finish. Time expiry or a classification gate retains the exact active prefix. A diagnostic count of zero is not an emptiness result.",
+   "Documents are proposer-derived diagnostics only. Every document states commutative, multiplicity-free, one self-dual generator, rank and bound. No presentation is emitted by this version; an unmatched ring requires a subsequent method revision and at most four solve slots."
+  ],
+  "input_domain": {
+   "description": "One rank/bound chunk per execution, starting at 2+sqrt(5) inclusively. B=6 first; higher integral B only after the preceding chunk at that rank closes. The soft deadline reserves time to serialize an exact unfinished generator prefix.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "bound_sq": {
+      "maximum": 41,
+      "minimum": 6,
+      "type": "integer"
+     },
+     "rank": {
+      "maximum": 24,
+      "minimum": 17,
+      "type": "integer"
+     },
+     "soft_seconds": {
+      "maximum": 870,
+      "minimum": 10,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "rank",
+     "bound_sq",
+     "soft_seconds"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Replace graph-only enumeration by a layered generator recursion with incremental, exact polynomial-packet fusion constraints, without wrongly excluding noncyclic fusion generators; retain auditable holes when the chunk does not close.",
+  "max_rank": 24,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Bounded prefix census of commutative multiplicity-free based fusion rings of rank 17-24 with one self-dual fusion generator X, in 2+sqrt(5) <= d_X^2 <= B. Partial chunks are holes, not exclusions.",
+  "theorem_dependencies": [
+   "Frobenius reciprocity makes N_X symmetric for self-dual X and N_i^T=N_i*. Fusion generation is connectedness of N_X. Commutative based-ring multiplication matrices commute.",
+   "Cyclicity of e_0 over Q is equivalent to full Krylov rank; then rational polynomial reconstruction is unique. Simple spectrum alone does not imply cyclicity at the unit. Integral polynomial reconstruction additionally needs an integral lattice test.",
+   "Perron-Frobenius monotonicity; for symmetric nonnegative A, rho(A)^2<=B iff B I-A^2 is PSD. Fraction-free symmetric elimination gives an exact PSD test; integer Rayleigh witnesses and row-sum upper bounds are exact shortcuts.",
+   "All simple FP dimensions are algebraic integers >=1; dimension one characterizes invertibles in a based fusion ring. Polynomial evaluation on a Perron root can be computed from the adjugate and exact isolating intervals.",
+   "Boolean fusion variables, unit/dual equations, generator associativity, dimension equations and polynomial packet equations are necessary. Every completed extension is separately checked for full associativity and Frobenius reciprocity.",
+   "The universal grading components are the orbits under the adjoint based subring. In any braided categorification, monodromy maps invertibles into characters of the universal grading; |G|>|U| forces a nontrivial transparent invertible.",
+   "A1 full/adjoint fusion rules are generated by the truncated sl2 product formula. Odd-metaplectic rule formulas are generated modulo odd N and checked as based-ring tables, not assumed categorifiable. Other standard-family comparisons are an explicit unfinished classification gate if a ring is encountered.",
+   "Small exhaustive matrix tests audit PSD and the neighborhood iterator; generated metaplectic tables audit the false cyclicity premise. These finite tests are not a theorem or independent verification of coverage."
+  ]
+ },
+ "version_count": 1
+}

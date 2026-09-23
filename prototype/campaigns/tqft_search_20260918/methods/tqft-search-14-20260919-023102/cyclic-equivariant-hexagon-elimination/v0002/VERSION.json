@@ -1,0 +1,19 @@
+{
+ "addresses": [
+  "v0001/0001"
+ ],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 4,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "cyclic-equivariant-hexagon-elimination",
+ "path": "method-experiments/cyclic-equivariant-hexagon-elimination/v0002",
+ "predecessor": 1,
+ "program_sha256": "3bb94638a4e89eb97a8fbbced15c4c3b7efec3973128a971d61fc6b69eaa168b",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "e3c503af1bd7b11322f884d126cb35b63e97eaccf862dfc677c0333ca05e02a3",
+ "statement_sha256": "8f8af1ced24492a760595687eeede6900b81fabaf51f7173e91bb61caec80d22",
+ "version": 2,
+ "version_id": "method-version-sha256-2f3a544a24f48c29631d08eb6c64831058f91992ab46eed35ce56e5a9d92441c"
+}

@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "small-generator-low-radius-census",
+ "path": "method-experiments/small-generator-low-radius-census/v0001",
+ "predecessor": null,
+ "program_sha256": "793e607b8f99497ebf960422df075deac643a70d4eb86e439d678a592025f689",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "2ca9da87dcbf910fd53e855caef9a2031776a00e66a15c37f68c2886adb261c2",
+ "statement_sha256": "e613e0ddabb0de4a86ab3925612c199cc2b09779282172d73ab3d28fbdaceb22",
+ "version": 1,
+ "version_id": "method-version-sha256-425ee7f5d19b486141c578dbf98954f5046f2965caeae2b042fef896ba7f3cb4"
+}

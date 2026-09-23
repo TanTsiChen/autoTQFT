@@ -1,0 +1,46 @@
+{
+ "assumptions": [
+  "Unitary positive spherical structures; twists rather than anomaly-shifted T; equivalences fix the tensor unit and preserve S,T,xi.",
+  "Corpus: V,S,Sb,TC,DS,F,TC2,SS,SSb; A1..A23=SU(2)_k; M5=SO(5)_2 and M8=SO(8)_2; SI=S*A2, IIb=A2*A2rev, A3S=A3*S, M5S=M5*S, M8S=M8*S. These are representatives of the odd/even metaplectic families, not all their variants.",
+  "Exact rational arithmetic in Q[z]/Phi_m with z=exp(2*pi*i/m); no numerical approximations. Canonicalization is for modular data, not braided categories.",
+  "Derived-obstruction records report obstructions to conflating distinct data, together with the exact organizing structures; these records are untrusted derivations, not verifier receipts."
+ ],
+ "input_domain": {
+  "description": "Two complementary modular record parts and two fusion-atlas record parts. Concatenate numbered chunks within each returned equations list. All organizing outputs use the returned record channel.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "part": {
+     "maximum": 1,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "program": {
+     "enum": [
+      "modular",
+      "atlas"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "program",
+    "part"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Return previously trapped organizing data, compute a single cross-corpus modular/Galois partition, and compute both omitted metaplectic Verlinde tensors. No novelty or category-equivalence claim.",
+ "max_rank": 24,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Record-returning exact cyclotomic modular-data organization and fusion atlas of a generated 39-member control corpus.",
+ "theorem_dependencies": [
+  "Metric-group modular data: T_a=e(q(a)), S_ab=e(q(a+b)-q(a)-q(b))/sqrt(|A|), xi=sum(T)/sqrt(|A|).",
+  "A1 Kac-Peterson formula S_ab=(e((a+1)(b+1)/(2n))-e(-(a+1)(b+1)/(2n)))/(i*sqrt(2n)), T_a=e(a(a+2)/(4n)), xi=e(3k/(8n)), n=k+2; truncated Clebsch-Gordan fusion.",
+  "D4 level-two Kac-Peterson Weyl sum: even signed permutations, rho=(3,2,1,0), S=sum_w det(w)e(-(w(lambda+rho),mu+rho)/8)/128; integrable weights a1+2a2+a3+a4<=2. Standard odd SO(5)_2 cosine-block formula with twists (1,1,e(2/5),e(3/5),i,-i).",
+  "Verlinde formula on these nondegenerate unitary data gives their integer fusion tensors; Deligne products take Kronecker products of S,T and fusion.",
+  "Quadratic Gauss sum for a positive fundamental discriminant D is sqrt(D). Cyclotomic automorphisms are z->z^u for gcd(u,m)=1; the pointwise stabilizer specifies the actual field of the data as a fixed field.",
+  "Exact colored-graph individualization/refinement with exhaustive branching gives a canonical unit-preserving S,T ordering. S,T equivalence is weaker than braided equivalence.",
+  "For a modular category, a symmetric fusion subcategory D with (D')_ad contained in D implies group-theoretical; the atlas computes this witness for M8."
+ ]
+}

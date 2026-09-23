@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 2,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "small-generator-residual-graph-census",
+ "path": "method-experiments/small-generator-residual-graph-census/v0001",
+ "predecessor": null,
+ "program_sha256": "ba2e85896508b58e9d016550bb0f81ce36577cd357bdc34f57792571a7a21fdb",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "4b0aa0608101869b249e6a2c2a3b301d12913c7df459a8e240910928410d3187",
+ "statement_sha256": "e75e750419a798c8e6b03c19317992bf974a1c8252a24314b18d829aec8df64f",
+ "version": 1,
+ "version_id": "method-version-sha256-da718103db7da1bd7eb74db57aef43b0af0248eb3b046ededd9989476ba4d1b8"
+}

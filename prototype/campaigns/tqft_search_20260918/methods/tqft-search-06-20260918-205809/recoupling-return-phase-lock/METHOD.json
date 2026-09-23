@@ -1,0 +1,67 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": {
+  "at_version": 1,
+  "name": "recoupling-return-phase-lock",
+  "outcome": "withdrawn",
+  "qualified_versions": [],
+  "revoked_versions": []
+ },
+ "created_ordinal": 2,
+ "latest_version": 1,
+ "name": "recoupling-return-phase-lock",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "The input is the based rank-two ring x*x=1+x, a specified real associator branch, and a phase orientation; no F or R table is supplied.",
+   "Work in strict-unit multiplicity-free gauge and normalize the nonzero off-diagonal entry F(x,x,x;x;1,x)=1.",
+   "Select the nondegenerate real pentagon solution with positive F(x,x,x;x;1,1). This is a branch selection, not an enumeration assertion.",
+   "Unproved construction ansatz: lock the self-channel R(x,x,x) to a quarter-turn whose orientation is the sign of the positive return amplitude, then determine R(x,x,1) from the one-dimensional direct hexagon.",
+   "The ansatz is deliberately not assumed to satisfy the remaining hexagons; only the exact verifier may judge the emitted candidate."
+  ],
+  "input_domain": {
+   "description": "A single orientation-positive test of the proposed local phase rule on the rank-two ring, using the positive return-amplitude associator branch.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "orientation": {
+      "const": 1,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "orientation"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Test whether discrete local recoupling-return information can synchronize braid phases without a group model, product, extension, condensation, centre or quantum-group formula. A hexagon counterexample would precisely refute this phase-lock ansatz on the test datum.",
+  "max_rank": 2,
+  "output_profile": "scalar-N/F/R",
+  "subject": "An unproved recoupling-return phase-lock principle, tested on the rank-two based ring x*x=1+x after deriving its associator from pentagons.",
+  "theorem_dependencies": [
+   "The multiplicity-free vertex-gauge transformation permits normalization of a nonzero off-diagonal recoupling entry.",
+   "The pentagon and both hexagon equations are exactly the conventions supplied by describe.",
+   "For proposer diagnostics only, the positive dimension character of a connected fusion ring is its Frobenius-Perron dimension character.",
+   "No category classification, named category-construction theorem, or external table is used."
+  ]
+ },
+ "version_count": 1
+}

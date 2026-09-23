@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "sound-layered-ring-prefix-census",
+ "path": "method-experiments/sound-layered-ring-prefix-census/v0001",
+ "predecessor": null,
+ "program_sha256": "ac14ccd45efe043be0fbc84994d375396f4f6da6c95264aef340c9ded940258d",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "529020c0b473b26afdf7548fb2c33da0fb384e126e4eb6ca38e7fee67a4363dd",
+ "statement_sha256": "8f3e37531ec20d38879b72e702aabf282d5160c95ad44a811013c85ebe56107a",
+ "version": 1,
+ "version_id": "method-version-sha256-93c2c10abf9435e7de31a4f493658f499cfd15d7a9f84a45476c3679086b0f8d"
+}

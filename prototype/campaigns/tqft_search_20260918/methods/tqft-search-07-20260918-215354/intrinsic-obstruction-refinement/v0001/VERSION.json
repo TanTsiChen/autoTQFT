@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 5,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "intrinsic-obstruction-refinement",
+ "path": "method-experiments/intrinsic-obstruction-refinement/v0001",
+ "predecessor": null,
+ "program_sha256": "392bbe21b0cd8f2491d542414602d5bb3fe52f7c43d1f5f300ee1205d554d62e",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "d9d32c133440611371e6ce7b14b4dbdf7dc07f0652109cea536aa740a5173f76",
+ "statement_sha256": "0c995a66d35ea7d4a0d67fa4dd3c0e99c9c1565cc993672d619bc6aeca822151",
+ "version": 1,
+ "version_id": "method-version-sha256-09dd891fb3bc43a27801c86222e57f3e84ac43fb8b0f5b26ee853c491df78d84"
+}

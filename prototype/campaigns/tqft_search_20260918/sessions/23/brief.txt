@@ -1,0 +1,1149 @@
+Session tqft-search-23: continue the one-generator census from session 22's exact resume boundaries, and first name its two rings.
+
+You are the category proposer in the method-development program. Read the program-method-development skill, call autotqft_method_development_describe, then autotqft_method_development_list_methods. Earlier runs are attached, but the method you are continuing is NOT qualified, so list_methods will not expose it; its complete source, statement summary and resume boundaries are embedded verbatim below. Register it (revised as you see fit) as your own method and continue. This session continues a census, not a search.
+
+This launch declares a per-execution wall clock of 900 seconds, an emitted-presentation ceiling of 16 MiB and a presented-rank ceiling of 24.
+
+State of the census, stated once. Slice: commutative, multiplicity-free based fusion rings of rank 17 to 24 generated (closure under fusion summands) by ONE self-dual simple X. Closed at every rank: d_X < 2 (exactly A1 full at level n-1 and A1 adjoint at level 2n-1); d_X = 2 (dihedral and dicyclic character rings, plus at odd rank one C4-invertible ring with |G| > |U|); 2 < d_X < sqrt(2 + sqrt 5) (empty). Open: 2 + sqrt 5 <= d_X^2 <= 6. Session 22 ran the method below on that slab, one chunk per rank, and closed no rank: ranks 18, 19, 21, 22, 23 and 24 hit its 870 s soft deadline in the prefix phase after about 1.7 M prefix nodes each; ranks 17 and 20 each found ONE ring and stopped by the method's own rule to record it, then stopped again at its classification gate because comparisons against A2, B2, G2, even metaplectic, pointed, Tambara-Yamagami, near-group, Haagerup-Izumi and Deligne products were not implemented. Both rings: eight invertibles, generator dimension with a degree-5 minimal polynomial (rank 17: t^5 - t^4 - 7t^3 + 5t^2 + 10t - 2; rank 20: t^5 - t^4 - 6t^3 + 5t^2 + 7t - 4), non-integral D^2 in a degree-5 field, no tensor factorisation, universal grading trivial (rank 17) or of order 2 (rank 20), hence a transparent invertible under any braiding. Their full records, including fusion tables as row bitmasks, are in the attached run tqft-search-22 under method-experiments/sound-layered-ring-prefix-census/v0001/experiments/0001 and 0004 (RING0 fragments), and the session's premise audit (odd-metaplectic spinor: Krylov rank 5, so neither a cyclic unit nor simple spectrum is necessary) stands.
+
+Tasks of this session, in order.
+1. Name the two rings (two slots at most). Reconstruct them from the embedded records or by re-running the recursion to the same prefix, and classify them completely: implement the missing comparisons (A2, B2, G2 at low level, even metaplectic, pointed, Tambara-Yamagami, near-group, Haagerup-Izumi type, Deligne products), and also test the structures their invariants suggest -- an order-8 invertible group with irrational simple dimensions is what a group extension or equivariantization of a smaller ring looks like, so test whether each ring is a G-graded extension of, or the G-equivariantization of, an A1 or other small ring you can generate, and compute the character table (all ring homomorphisms to C, exactly) and the Frobenius-Perron dimensions of the adjoint subring. Report the result as: matched (name the family and parameters), or unmatched after the full list, with the evidence. An unmatched ring here is still not a target, because |G| > |U| forces a transparent invertible; say so.
+2. Resume the six prefix holes and the two ring-stopped chunks from the exact boundaries below, with the method changed so that finding a ring records it and CONTINUES the enumeration instead of stopping. Give each rank up to two slots and split a rank's work by the next open choice at the shallowest active row so that two executions cover disjoint subtrees; a chunk closes only when its whole subtree is exhausted, and a chunk that hits the deadline reports its new exact boundary and the fraction of its subtree it closed if you can bound it. Report per rank: closed or hole, prefix nodes visited, rings found, and each ring's classification by the same full list.
+3. If a rank closes with time to spare, do not raise the bound in this session; report the closure and stop.
+
+Rules of this session:
+1. Everything is derived inside your method's code in the confined execution: no ring table, no external catalogue, no literature list. Declare every theorem dependency and every assumption in the statement; keep the premise audit.
+2. Multiplicity-free only, commutative only, one self-dual generator only, 2 + sqrt 5 <= d_X^2 <= 6. Say so in every document.
+3. Each execution returns a method-derived-obstruction@v1 document (statement under 2000 characters; per-ring records and resume boundaries in the equations list). Keep any run_method batch under four inputs. Do not solve pentagons or hexagons: every ring in this slab found so far has a transparent invertible, and a ring without one would first need the full classification of task 1 before any solve.
+4. In the method rationale keep the paragraph "Coverage assessment (belief, not a claim)".
+5. Finish with a verbatim report: the two rings' classifications with evidence; the census table by rank (closed or hole, nodes, rings, classifications); the list of chunks with typed outcomes.
+
+=== Session 22 method source (method.py, verbatim) ===
+from fractions import Fraction as Q
+from itertools import permutations
+from math import gcd, lcm
+import time, json, zlib, base64
+import numpy as np
+import sympy as sp
+
+class Budget(Exception):
+    pass
+
+T = sp.Symbol('t')
+Y = sp.Symbol('y')
+
+def bits(x):
+    while x:
+        z = x & -x
+        yield z.bit_length()-1
+        x -= z
+
+def touch(deadline):
+    if time.monotonic() >= deadline:
+        raise Budget()
+
+def matrix(rows):
+    m = len(rows)
+    return [[(rows[i] >> j) & 1 for j in range(m)] for i in range(m)]
+
+def mv(rows, v):
+    return [sum(v[j] for j in bits(r)) for r in rows]
+
+def psd(rows, B):
+    n = len(rows)
+    C = [[(rows[i] & rows[j]).bit_count() for j in range(n)] for i in range(n)]
+    if max(map(sum, C), default=0) <= B:
+        return True
+    v = [1]*n
+    for _ in range(6):
+        w = mv(rows, v)
+        if sum(a*a for a in w) > B*sum(a*a for a in v):
+            return False
+        v = w
+    M = [[(B if i == j else 0)-C[i][j] for j in range(n)] for i in range(n)]
+    previous = 1
+    for k in range(n):
+        p = M[k][k]
+        if p < 0:
+            return False
+        if p == 0:
+            if any(M[k][j] for j in range(k+1, n)):
+                return False
+            continue
+        for i in range(k+1, n):
+            for j in range(i, n):
+                a = p*M[i][j]-M[i][k]*M[k][j]
+                assert a % previous == 0
+                M[i][j] = M[j][i] = a//previous
+        previous = p
+    return True
+
+def options(rows, layers, p, n, B):
+    m = len(rows)
+    history = (1 << p)-1
+    cells = {}
+    for j in range(p+1, m):
+        if abs(layers[j]-layers[p]) <= 1:
+            key = (layers[j], rows[j] & history)
+            cells.setdefault(key, []).append(j)
+    groups = list(cells.values())
+    free = B-rows[p].bit_count()
+    def counts(k, left, acc):
+        if k == len(groups):
+            for new in range(min(left, n-m)+1):
+                if p+1 == m+new and m+new < n:
+                    continue
+                yield tuple(acc)+(new,)
+            return
+        for c in range(min(len(groups[k]), left)+1):
+            yield from counts(k+1, left-c, acc+[c])
+    for loop in (0, 1):
+        if loop > free:
+            continue
+        for v in counts(0, free-loop, []):
+            yield (loop,)+v, groups
+
+def child(rows, layers, p, choice, groups):
+    loop, new = choice[0], choice[-1]
+    a = list(rows)+[0]*new
+    ls = list(layers)+[layers[p]+1]*new
+    if loop:
+        a[p] |= 1 << p
+    neighbors = []
+    for cell, c in zip(groups, choice[1:-1]):
+        neighbors.extend(cell[:c])
+    neighbors.extend(range(len(rows), len(a)))
+    for j in neighbors:
+        a[p] |= 1 << j
+        a[j] |= 1 << p
+    return tuple(a), tuple(ls), p+1
+
+def krylov(rows, degree):
+    v = [1]+[0]*(len(rows)-1)
+    out = []
+    for _ in range(degree+1):
+        out.append(v)
+        v = mv(rows, v)
+    return out
+
+def packets(rows, degree):
+    K = krylov(rows, degree)
+    basis = []
+    for j, col in enumerate(K):
+        v = list(map(Q, col))
+        q = [Q(int(k == j)) for k in range(degree+1)]
+        for pivot, w, r in basis:
+            c = v[pivot]
+            if c:
+                v = [a-c*b for a, b in zip(v, w)]
+                q = [a-c*b for a, b in zip(q, r)]
+        nz = [k for k, a in enumerate(v) if a]
+        if not nz:
+            continue
+        pivot = nz[0]
+        c = v[pivot]
+        v = [a/c for a in v]
+        q = [a/c for a in q]
+        fresh = []
+        for pp, w, r in basis:
+            c = w[pivot]
+            if c:
+                w = [a-c*b for a, b in zip(w, v)]
+                r = [a-c*b for a, b in zip(r, q)]
+            fresh.append((pp, w, r))
+        fresh.append((pivot, v, q))
+        basis = sorted(fresh)
+    out = []
+    for _, v, q in basis:
+        while len(q) > 1 and q[-1] == 0:
+            q.pop()
+        d = 1
+        for a in v+q:
+            d = lcm(d, a.denominator)
+        c = [int(a*d) for a in v]
+        a = [int(b*d) for b in q]
+        nz = [b for b in c if b]
+        possible = {0}
+        for b in nz:
+            possible |= {x+b for x in possible}
+            if len(possible) > 65536:
+                possible = None
+                break
+        out.append({'c':c, 'q':a, 'allowed':possible,
+                    'lo':sum(min(0, b) for b in nz),
+                    'hi':sum(max(0, b) for b in nz),
+                    'gcd':gcd(*nz) if nz else 1})
+    return out
+
+def powers(rows, degree, B):
+    n = len(rows)
+    dtype = object if B**((degree+1)//2) >= 2**60 else np.int64
+    A = np.array(matrix(rows), dtype=dtype)
+    out = [np.eye(n, dtype=dtype)]
+    for _ in range(degree):
+        out.append(out[-1] @ A)
+    return out
+
+def evaluate(q, pw, B):
+    bound = sum(abs(c)*B**((j+1)//2) for j, c in enumerate(q))
+    dtype = object if bound >= 2**60 or pw[0].dtype == object else np.int64
+    out = np.zeros(pw[0].shape, dtype=dtype)
+    for c, a in zip(q, pw):
+        if c:
+            out += c*a.astype(dtype, copy=False)
+    return out
+
+def distances(rows, p):
+    n = len(rows)
+    d = [n+1]*n
+    queue = list(range(p, n))
+    for i in queue:
+        d[i] = 0
+    for i in queue:
+        for j in bits(rows[i]):
+            if d[j] > d[i]+1:
+                d[j] = d[i]+1
+                queue.append(j)
+    return d
+
+def packet_check(rows, p, P, B):
+    degree = max(len(z['q'])-1 for z in P)
+    pw = powers(rows, degree, B)
+    d = distances(rows, p)
+    matrices = []
+    for z in P:
+        M = evaluate(z['q'], pw, B)
+        k = len(z['q'])-1
+        allowed = z['allowed']
+        for i in range(len(rows)):
+            for j in range(i, len(rows)):
+                if k > d[i]+d[j]:
+                    continue
+                value = int(M[i,j])
+                if allowed is not None:
+                    if value not in allowed:
+                        return False, []
+                elif value < z['lo'] or value > z['hi'] or value % z['gcd']:
+                    return False, []
+        matrices.append(M)
+    return True, matrices
+
+def root_walk(rows, B, steps):
+    v = [1]*len(rows)
+    upper = 1
+    for j in range(1, steps+1):
+        v = mv(rows, v)
+        if j % 2 == 0:
+            upper *= B
+            if v[0] > upper:
+                return False
+    return True
+
+def connected(rows):
+    seen, todo = {0}, [0]
+    for i in todo:
+        for j in bits(rows[i]):
+            if j not in seen:
+                seen.add(j)
+                todo.append(j)
+    return len(seen) == len(rows)
+
+def canonical_small(rows):
+    n = len(rows)
+    values = []
+    for tail in permutations(range(2, n)):
+        order = (0, 1)+tail
+        values.append(tuple(sum(((rows[i] >> j) & 1) << k for k,j in enumerate(order)) for i in order))
+    return min(values)
+
+def setproduct(F, i, j, support):
+    value = sum(1 << k for k in support)
+    assert len(set(support)) == len(support)
+    F[i][j] = F[j][i] = value
+
+def metaplectic(N):
+    assert N >= 3 and N % 2 == 1
+    r, n = (N-1)//2, (N+7)//2
+    F = [[0]*n for _ in range(n)]
+    for i in range(n):
+        setproduct(F, 0, i, [i])
+    setproduct(F, 1, 1, [0])
+    setproduct(F, 1, 2, [3])
+    setproduct(F, 1, 3, [2])
+    for i in range(4, n):
+        setproduct(F, 1, i, [i])
+        setproduct(F, 2, i, [2,3])
+        setproduct(F, 3, i, [2,3])
+    for a in (2,3):
+        setproduct(F, a, a, [0]+list(range(4,n)))
+    setproduct(F, 2, 3, [1]+list(range(4,n)))
+    def C(a):
+        a %= N
+        a = min(a, N-a)
+        return [0,1] if a == 0 else [a+3]
+    for i in range(1,r+1):
+        for j in range(i,r+1):
+            setproduct(F, i+3, j+3, C(i+j)+C(i-j))
+    return F
+
+def fusion_matrix(F, x):
+    n = len(F)
+    return tuple(sum(((F[x][j] >> i) & 1) << j for j in range(n)) for i in range(n))
+
+def verify_ring(F):
+    n = len(F)
+    for i in range(n):
+        if F[0][i] != 1 << i:
+            return False
+        for j in range(n):
+            if F[i][j] != F[j][i] or not F[i][j]:
+                return False
+    dual = []
+    for i in range(n):
+        ds = [j for j in range(n) if F[i][j] & 1]
+        if len(ds) != 1:
+            return False
+        dual.append(ds[0])
+    for i in range(n):
+        for j in range(n):
+            for k in range(n):
+                if ((F[i][j] >> k)&1) != ((F[dual[i]][k] >> j)&1):
+                    return False
+    support = [[list(bits(F[i][j])) for j in range(n)] for i in range(n)]
+    for i in range(n):
+        for j in range(n):
+            for k in range(n):
+                left, right = [0]*n, [0]*n
+                for a in support[i][j]:
+                    for b in support[a][k]:
+                        left[b] += 1
+                for a in support[j][k]:
+                    for b in support[i][a]:
+                        right[b] += 1
+                if left != right:
+                    return False
+    return True
+
+def audit(n, deadline):
+    psd_tests = 0
+    for mask in range(64):
+        rows, k = [0]*3, 0
+        for i in range(3):
+            for j in range(i,3):
+                if (mask >> k)&1:
+                    rows[i] |= 1 << j
+                    rows[j] |= 1 << i
+                k += 1
+        A = sp.Matrix(matrix(rows))
+        for B in (2,4,6):
+            expected = (B*sp.eye(3)-A*A).is_positive_semidefinite
+            assert expected is not None and psd(rows,B) == bool(expected)
+            psd_tests += 1
+    coverage = {}
+    for m in (3,4,5):
+        brute = set()
+        pairs = [(i,j) for i in range(1,m) for j in range(i,m)]
+        for mask in range(1 << len(pairs)):
+            rows = [2,1]+[0]*(m-2)
+            for k,(i,j) in enumerate(pairs):
+                if (mask >> k)&1:
+                    rows[i] |= 1 << j
+                    rows[j] |= 1 << i
+            if connected(rows):
+                brute.add(canonical_small(rows))
+        generated = set()
+        def walk(rows, layers, p):
+            if p == len(rows):
+                if len(rows) == m:
+                    generated.add(canonical_small(rows))
+                return
+            for choice, groups in options(rows,layers,p,m,m):
+                a,b,c = child(rows,layers,p,choice,groups)
+                walk(a,b,c)
+        walk((2,1),(0,1),1)
+        assert generated == brute
+        coverage[m] = len(brute)
+        touch(deadline)
+    examples = []
+    for N in (5,2*n-7):
+        F = metaplectic(N)
+        assert verify_ring(F)
+        A = fusion_matrix(F,2)
+        assert connected(A)
+        P = packets(A,len(A)-1)
+        f = sp.Matrix(matrix(A)).charpoly(T).as_expr()
+        expect = T**((N-1)//2)*(T*T-1)*(T*T-N)
+        assert sp.expand(f-expect) == 0
+        assert len(P) == 5
+        ok, Ms = packet_check(A,len(A),P,max(N,6))
+        assert ok
+        for z,M in zip(P,Ms):
+            for j in range(len(A)):
+                for k in range(len(A)):
+                    assert int(M[k,j]) == sum(c*((F[i][j] >> k)&1) for i,c in enumerate(z['c']))
+        examples.append({'N':N,'rank':len(A),'Krylov_rank':len(P),'charpoly':'t^%d*(t^2-1)*(t^2-%d)'%((N-1)//2,N),'fusion_axioms_checked':True})
+        touch(deadline)
+    return {'PSD_tests':psd_tests,'rooted_iterator_classes':coverage,'cyclicity_counterexamples':examples,'integer_polynomial_rule':'not assumed; rational reconstruction only'}
+
+def coeffs(poly):
+    return [int(a) for a in reversed(poly.all_coeffs())]
+
+def perron(rows):
+    f = sp.Poly(sp.Matrix(matrix(rows)).charpoly(T).as_expr(),T)
+    intervals = f.intervals(eps=sp.Rational(1,2**36))
+    (a,b), _ = intervals[-1]
+    for g,_ in sp.factor_list(f)[1]:
+        if (a == b and g.eval(a) == 0) or (a < b and g.count_roots(a,b)):
+            return f, g.monic(), [a,b]
+    raise AssertionError('Perron factor not isolated')
+
+def sign_at(g, m, interval, deadline):
+    g = sp.rem(sp.Poly(g,T,domain=sp.QQ),m)
+    if g.is_zero:
+        return 0
+    a,b = interval
+    while True:
+        lo = hi = sp.Rational(0)
+        for c in g.all_coeffs():
+            candidates = (lo*a,lo*b,hi*a,hi*b)
+            lo,hi = min(candidates)+c,max(candidates)+c
+        if lo > 0:
+            interval[:] = [a,b]
+            return 1
+        if hi < 0:
+            interval[:] = [a,b]
+            return -1
+        if a == b:
+            return int(sp.sign(g.eval(a)))
+        touch(deadline)
+        a,b = m.refine_root(a,b,eps=(b-a)/4)
+
+def minpoly_image(g,m):
+    g = sp.rem(g,m)
+    if g.degree() <= 0:
+        q = g.nth(0)
+        return sp.Poly(q.q*Y-q.p,Y)
+    res = sp.resultant(m.as_expr(),Y-g.as_expr(),T)
+    h = sp.Poly(res,Y,domain=sp.QQ).sqf_part().clear_denoms()[1].primitive()[1]
+    return -h if h.LC() < 0 else h
+
+def field_dimensions(rows,f,m,interval,deadline):
+    n = len(rows)
+    v = [1]+[0]*(n-1)
+    H = [v]
+    fc = f.all_coeffs()
+    for j in range(1,n):
+        v = mv(rows,v)
+        v[0] += int(fc[j])
+        H.append(v)
+    numerators = [sp.rem(sp.Poly.from_list([H[j][i] for j in range(n)],T),m) for i in range(n)]
+    inverse = sp.invert(numerators[0],m)
+    ds = [sp.rem(g*inverse,m) for g in numerators]
+    polys = {}
+    for g in ds:
+        touch(deadline)
+        if sign_at(g-1,m,interval,deadline) < 0:
+            return None,'dimension_below_one'
+        key = tuple(g.all_coeffs())
+        if key not in polys:
+            polys[key] = minpoly_image(g,m)
+        if polys[key].LC() != 1:
+            return None,'nonintegral_dimension'
+    for i,g in enumerate(ds):
+        if g == sp.Poly(1,T,domain=sp.QQ) and rows[i].bit_count() != 1:
+            return None,'dimension_one_not_leaf'
+    return (ds,polys),None
+
+def complete_extension(rows,P,Ms,ds,m,deadline,stats):
+    n = len(rows)
+    pair = [(i,j) for i in range(n) for j in range(i,n)]
+    ids = {ij:k*n for k,ij in enumerate(pair)}
+    size = len(pair)*n
+    def var(i,j,k):
+        return ids[min(i,j),max(i,j)]+k
+    values = [-1]*size
+    def fix(i,j,k,value):
+        q = var(i,j,k)
+        if values[q] != -1 and values[q] != value:
+            return False
+        values[q] = value
+        return True
+    for i in range(n):
+        for k in range(n):
+            if not fix(0,i,k,int(i == k)) or not fix(1,i,k,(rows[k] >> i)&1):
+                return None,True
+    for z,M in zip(P,Ms):
+        support = [i for i,c in enumerate(z['c']) if c]
+        if len(support) == 1:
+            i = support[0]
+            c = z['c'][i]
+            for j in range(n):
+                for k in range(n):
+                    v = int(M[k,j])
+                    if v not in (0,c) or not fix(i,j,k,int(v == c)):
+                        return None,True
+    if all(v != -1 for v in values):
+        F = [[sum(values[var(i,j,k)] << k for k in range(n)) for j in range(n)] for i in range(n)]
+        return (F,True) if verify_ring(F) else (None,True)
+    equations = []
+    def equation(terms,rhs):
+        d = {}
+        for q,c in terms:
+            d[q] = d.get(q,0)+int(c)
+        a = [(q,c) for q,c in d.items() if c]
+        equations.append((a,int(rhs)))
+    for i in range(n):
+        equation([(var(i,j,0),1) for j in range(n)],1)
+    for i in range(n):
+        touch(deadline)
+        for j in range(n):
+            for k in range(n):
+                equation([(var(a,j,k),1) for a in bits(rows[i])]+[(var(i,j,b),-1) for b in bits(rows[k])],0)
+    for z,M in zip(P,Ms):
+        support = [(i,c) for i,c in enumerate(z['c']) if c]
+        if len(support) > 1:
+            for j in range(n):
+                for k in range(n):
+                    equation([(var(i,j,k),c) for i,c in support],int(M[k,j]))
+    # Dimensions give linear equations, without selecting a dual involution.
+    degree = m.degree()
+    for i,j in pair:
+        target = sp.rem(ds[i]*ds[j],m)
+        for e in range(degree):
+            c = [g.nth(e) for g in ds]
+            b = target.nth(e)
+            denominator = 1
+            for a in c+[b]:
+                denominator = lcm(denominator,int(a.q))
+            equation([(var(i,j,k),int(a*denominator)) for k,a in enumerate(c) if a],int(b*denominator))
+        touch(deadline)
+    def propagate(v):
+        changed = True
+        while changed:
+            changed = False
+            for z,(terms,rhs) in enumerate(equations):
+                if z % 256 == 0:
+                    touch(deadline)
+                fixed = 0
+                unknown = []
+                lo = hi = 0
+                for q,c in terms:
+                    if v[q] == -1:
+                        unknown.append((q,c))
+                        lo += min(0,c)
+                        hi += max(0,c)
+                    else:
+                        fixed += c*v[q]
+                remaining = rhs-fixed
+                if remaining < lo or remaining > hi:
+                    return False
+                for q,c in unknown:
+                    low,high = lo-min(0,c),hi-max(0,c)
+                    zero = low <= remaining <= high
+                    one = low <= remaining-c <= high
+                    if not zero and not one:
+                        return False
+                    if zero != one:
+                        value = int(one)
+                        if v[q] != -1 and v[q] != value:
+                            return False
+                        if v[q] == -1:
+                            v[q] = value
+                            changed = True
+            for i in range(n):
+                duals = [j for j in range(n) if v[var(i,j,0)] == 1]
+                if len(duals) > 1:
+                    return False
+                if duals:
+                    d = duals[0]
+                    for j in range(n):
+                        for k in range(n):
+                            a,b = var(i,j,k),var(d,k,j)
+                            if v[a] >= 0 and v[b] >= 0 and v[a] != v[b]:
+                                return False
+                            if v[a] < 0 <= v[b]:
+                                v[a] = v[b]
+                                changed = True
+                            elif v[b] < 0 <= v[a]:
+                                v[b] = v[a]
+                                changed = True
+        return True
+    weights = [0]*size
+    for terms,_ in equations:
+        for q,_ in terms:
+            weights[q] += 1
+    order = sorted(range(size),key=lambda q:(q % n != 0,-weights[q],q))
+    stack = [values]
+    while stack:
+        touch(deadline)
+        v = stack.pop()
+        stats['extension_states'] += 1
+        if not propagate(v):
+            continue
+        unknown = next((q for q in order if v[q] == -1),None)
+        if unknown is None:
+            F = [[sum(v[var(i,j,k)] << k for k in range(n)) for j in range(n)] for i in range(n)]
+            if verify_ring(F):
+                return F,False
+            stats['extension_full_rejections'] += 1
+            continue
+        one = v.copy()
+        one[unknown] = 1
+        v[unknown] = 0
+        stack.extend((one,v))
+    return None,True
+
+def a1(n,adjoint=False):
+    level = 2*n-1 if adjoint else n-1
+    labels = list(range(0,level+1,2)) if adjoint else list(range(level+1))
+    index = {a:i for i,a in enumerate(labels)}
+    F = [[0]*n for _ in range(n)]
+    for i,a in enumerate(labels):
+        for j,b in enumerate(labels):
+            F[i][j] = sum(1 << index[c] for c in range(abs(a-b),min(a+b,2*level-a-b)+1,2))
+    return F
+
+def exact_match(F,H,deadline):
+    n = len(F)
+    A = fusion_matrix(F,1)
+    for x in range(1,n):
+        if not (H[x][x] & 1):
+            continue
+        B = fusion_matrix(H,x)
+        if not connected(B):
+            continue
+        left = [(r.bit_count(),(r >> i)&1,i == 0,i == 1) for i,r in enumerate(A)]
+        right = [(r.bit_count(),(r >> i)&1,i == 0,i == x) for i,r in enumerate(B)]
+        for _ in range(n):
+            universe = sorted(set(left+right))
+            codes = {v:i for i,v in enumerate(universe)}
+            lc,rc = [codes[v] for v in left],[codes[v] for v in right]
+            if sorted(lc) != sorted(rc):
+                break
+            ll = [(lc[i],tuple(sorted(lc[j] for j in bits(A[i])))) for i in range(n)]
+            rr = [(rc[i],tuple(sorted(rc[j] for j in bits(B[i])))) for i in range(n)]
+            if len(set(ll+rr)) == len(universe):
+                left,right = ll,rr
+                break
+            left,right = ll,rr
+        if sorted(left) != sorted(right):
+            continue
+        mapping, used = {0:0,1:x},{0,x}
+        def search():
+            touch(deadline)
+            if len(mapping) == n:
+                for i in range(n):
+                    for j in range(n):
+                        image = sum(1 << mapping[k] for k in bits(F[i][j]))
+                        if image != H[mapping[i]][mapping[j]]:
+                            return None
+                return [mapping[i] for i in range(n)]
+            choices = []
+            for i in range(n):
+                if i in mapping:
+                    continue
+                candidates = [j for j in range(n) if j not in used and left[i] == right[j] and all(((A[i] >> k)&1) == ((B[j] >> v)&1) for k,v in mapping.items())]
+                if not candidates:
+                    return None
+                choices.append((len(candidates),i,candidates))
+            _,i,candidates = min(choices)
+            for j in candidates:
+                mapping[i] = j
+                used.add(j)
+                ans = search()
+                if ans is not None:
+                    return ans
+                used.remove(j)
+                del mapping[i]
+            return None
+        answer = search()
+        if answer is not None:
+            return {'generator_image':x,'basis_permutation':answer,'exact_full_fusion_table_match':True,'dimension_minpolys_equal_by_exact_rooted_conjugacy':True}
+    return None
+
+def grading_record(F):
+    n = len(F)
+    dual = [next(j for j in range(n) if F[i][j]&1) for i in range(n)]
+    G = [i for i in range(n) if F[i][dual[i]] == 1]
+    generators = set()
+    for i in range(n):
+        generators.update(bits(F[i][dual[i]]))
+    parent = list(range(n))
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for a in generators:
+        for b in range(n):
+            for c in bits(F[a][b]):
+                parent[find(c)] = find(b)
+    components = []
+    for root in sorted(set(find(i) for i in range(n))):
+        components.append([i for i in range(n) if find(i) == root])
+    components.sort(key=lambda c:(0 not in c,c))
+    where = {i:k for k,c in enumerate(components) for i in c}
+    U = []
+    for C in components:
+        row = []
+        for D in components:
+            results = {where[k] for i in C for j in D for k in bits(F[i][j])}
+            assert len(results) == 1
+            row.append(results.pop())
+        U.append(row)
+    position = {g:i for i,g in enumerate(G)}
+    multiplication = [[position[next(bits(F[i][j]))] for j in G] for i in G]
+    return dual,{'elements':G,'table':multiplication}, {'components':components,'table':U},len(G)>len(U)
+
+def tensor_test(F,dual,deadline):
+    n = len(F)
+    possible = {d for d in range(2,n) if n % d == 0}
+    if not possible:
+        return {'is_tensor_product':False,'test':'prime rank'}
+    limit = max(possible)
+    def closure(seed):
+        S = set(seed)
+        changed = True
+        while changed:
+            changed = False
+            for i in list(S):
+                if dual[i] not in S:
+                    S.add(dual[i]); changed = True
+            for i in list(S):
+                for j in list(S):
+                    for k in bits(F[i][j]):
+                        if k not in S:
+                            S.add(k); changed = True
+            if len(S) > limit:
+                return None
+        return frozenset(S)
+    queue,seen = [frozenset((0,))],{frozenset((0,))}
+    factors = []
+    for S in queue:
+        touch(deadline)
+        if len(S) in possible:
+            for R in factors:
+                if len(R)*len(S) != n or R & S != {0}:
+                    continue
+                products = [F[i][j] for i in S for j in R]
+                if len(set(products)) == n and all(v.bit_count() == 1 for v in products):
+                    return {'is_tensor_product':True,'factors':[sorted(S),sorted(R)],'test':'exact simple-product bijection of commuting based subrings'}
+            factors.append(S)
+        for i in range(n):
+            if i not in S:
+                R = closure(S | {i})
+                if R is not None and R not in seen:
+                    seen.add(R); queue.append(R)
+    return {'is_tensor_product':False,'test':'all proper divisor-rank based subrings exhausted','subrings':len(seen)}
+
+def ring_record(F,rows,layers,ds,polys,m,interval,deadline):
+    n = len(F)
+    classes,index = [],{}
+    object_dimensions = []
+    for g in ds:
+        key = tuple(g.all_coeffs())
+        if key not in index:
+            square = sp.rem(g*g,m)
+            index[key] = len(classes)
+            classes.append({'d_minpoly':coeffs(polys[key]),'d_in_perron_field':[str(g.nth(k)) for k in range(m.degree())], 'd2_in_perron_field':[str(square.nth(k)) for k in range(m.degree())], 'd2_rational':square.degree() <= 0,'d2_minpoly':coeffs(minpoly_image(square,m))})
+        object_dimensions.append(index[key])
+        touch(deadline)
+    D = sp.rem(sum((g*g for g in ds),sp.Poly(0,T,domain=sp.QQ)),m)
+    Drecord = {'field_coefficients':[str(D.nth(k)) for k in range(m.degree())], 'minimal_polynomial':coeffs(minpoly_image(D,m)), 'integral':D.degree() <= 0 and D.nth(0).q == 1}
+    if Drecord['integral']:
+        Drecord['value'] = int(D.nth(0))
+        Drecord['factorization'] = {str(p):int(e) for p,e in sp.factorint(int(D.nth(0))).items()}
+    dual,G,U,transparent = grading_record(F)
+    rec = {'slice':'commutative, multiplicity-free, one self-dual fusion generator','rank':n,'unit':0,'generator':1,'graph_rows_bitmasks':list(rows),'layers':list(layers),'fusion_upper_triangle_bitmasks':[F[i][j] for i in range(n) for j in range(i,n)],'dual':dual,'dX_minpoly':coeffs(m),'perron_interval':list(map(str,interval)), 'dimension_classes':classes,'dimension_class_by_object':object_dimensions,'dimension_class_multiplicities':[object_dimensions.count(i) for i in range(len(classes))],'D2':Drecord,'invertible_group':G,'universal_grading_group':U,'transparent_invertible_forced_in_any_braiding':transparent,'finite_group_character_ring':False,'finite_group_reason':'generator lies strictly between 2 and sqrt(6), so is nonintegral' if ds[1].degree() > 0 else 'pending','classification_matches':[]}
+    if ds[1].degree() <= 0:
+        rec['finite_group_character_ring'] = 'pending'
+    for name,H in [('A1-full',a1(n)),('A1-adjoint',a1(n,True)),('odd-metaplectic',metaplectic(2*n-7))]:
+        match = exact_match(F,H,deadline)
+        if match is not None:
+            rec['classification_matches'].append({'family':name,**match})
+    rec['tensor_product'] = tensor_test(F,dual,deadline)
+    rec['classification_pending'] = ['A2 low level','B2 low level','G2 low level','even metaplectic','pointed','Tambara-Yamagami','near-group','Haagerup-Izumi type','Deligne products; comparisons not implemented in this version']
+    rec['target_status'] = 'not designated; full requested classification is unfinished'
+    return rec
+
+def encode_entries(label, obj, width=265):
+    text = json.dumps(obj,sort_keys=True,separators=(',',':'))
+    if len(text) > 11500:
+        text = 'zlib-base64:'+base64.b64encode(zlib.compress(text.encode(),9)).decode()
+    pieces = [text[i:i+width] for i in range(0,len(text),width)]
+    return [('%s[%d/%d]:'%(label,i+1,len(pieces)))+s for i,s in enumerate(pieces)]
+
+def construct(parameters):
+    n,B = parameters['rank'],parameters['bound_sq']
+    started = time.monotonic()
+    deadline = started+parameters['soft_seconds']
+    stats = {k:0 for k in ['prefix_nodes','spectral_prunes','root_walk_prunes','packet_prunes','complete_generator_matrices','below_slab','dimension_prunes','extension_states','extension_full_rejections','noncyclic_leaves','ring_tables_found']}
+    audit_result = audit(n,deadline)
+    def frame(rows,layers,p,via=None,P=None,depth=None):
+        return {'rows':rows,'layers':layers,'p':p,'via':via,'next':0,'stage':'check','packets':P,'depth':depth}
+    stack = [frame((2,1),(0,1),1)]
+    status,reason = 'hole','soft_deadline'
+    rings = []
+    active_phase = 'prefix_check'
+    try:
+        while stack:
+            touch(deadline)
+            f = stack[-1]
+            rows,layers,p = f['rows'],f['layers'],f['p']
+            if f['stage'] == 'check':
+                active_phase = 'prefix_check'
+                stats['prefix_nodes'] += 1
+                if not psd(rows,B):
+                    stats['spectral_prunes'] += 1
+                    stack.pop(); continue
+                if not root_walk(rows,B,2*n+2):
+                    stats['root_walk_prunes'] += 1
+                    stack.pop(); continue
+                full = p == len(rows)
+                depth = n-1 if full else layers[p]
+                if f['packets'] is None or f['depth'] != depth:
+                    P = packets(rows,depth)
+                else:
+                    P = f['packets']
+                ok,Ms = packet_check(rows,p,P,B)
+                if not ok:
+                    stats['packet_prunes'] += 1
+                    stack.pop(); continue
+                f['packets'],f['depth'] = P,depth
+                if full:
+                    assert len(rows) == n
+                    stats['complete_generator_matrices'] += 1
+                    active_phase = 'slab_filter'
+                    if psd(rows,4):
+                        stats['below_slab'] += 1
+                        stack.pop(); continue
+                    cp,mp,interval = perron(rows)
+                    if sign_at(sp.Poly(T**4-4*T*T-1,T),mp,interval,deadline) < 0:
+                        stats['below_slab'] += 1
+                        stack.pop(); continue
+                    active_phase = 'dimension_filter'
+                    data,why = field_dimensions(rows,cp,mp,interval,deadline)
+                    if data is None:
+                        stats['dimension_prunes'] += 1
+                        stack.pop(); continue
+                    ds,dpolys = data
+                    if len(P) < n:
+                        stats['noncyclic_leaves'] += 1
+                    active_phase = 'fusion_extension'
+                    F,exhausted = complete_extension(rows,P,Ms,ds,mp,deadline,stats)
+                    if F is None:
+                        assert exhausted
+                        stack.pop(); continue
+                    stats['ring_tables_found'] += 1
+                    active_phase = 'record_and_classification'
+                    # Retain a complete table even if an algebraic record subtask reaches its deadline.
+                    rings.append({'rank':n,'graph_rows_bitmasks':list(rows),'layers':list(layers),'fusion_upper_triangle_bitmasks':[F[i][j] for i in range(n) for j in range(i,n)],'record_status':'pending_exact_dimension_group_and_classification_record'})
+                    rings[-1] = ring_record(F,rows,layers,ds,dpolys,mp,interval,deadline)
+                    reason = 'classification_gate_not_all_requested_families_implemented'
+                    break
+                f['stage'] = 'expand'
+                f['iterator'] = options(rows,layers,p,n,B)
+            else:
+                active_phase = 'neighborhood_choice'
+                try:
+                    choice,groups = next(f['iterator'])
+                except StopIteration:
+                    stack.pop(); continue
+                ordinal = f['next']
+                f['next'] += 1
+                a,b,c = child(rows,layers,p,choice,groups)
+                stack.append(frame(a,b,c,{'ordinal':ordinal,'choice':choice},f['packets'],f['depth']))
+        if not stack:
+            status,reason = 'closed','DFS_exhausted_no_pending_extensions_or_records'
+    except Budget:
+        reason = 'soft_deadline'
+    resume = None
+    if stack:
+        top = stack[-1]
+        resume = {'meaning':'The active generator prefix and all later DFS siblings remain unclosed. Earlier rejected subcases inside this active prefix are intentionally not credited as a closed prefix. Reconstruct from root (rows 2,1), lexicographic options, selected choices and next ordinals.', 'phase':active_phase,'stack':[{'p':f['p'],'via':f['via'],'next':f['next'],'stage':f['stage']} for f in stack], 'active_rows_bitmasks':list(top['rows']),'active_layers':list(top['layers']),'next_row':top['p'],'root_fixed':[0,1]}
+    elapsed = round(time.monotonic()-started,3)
+    census = {'rank':n,'bound_sq':B,'lower_sq':'2+sqrt(5), inclusive','status':status,'largest_new_bound_closed':B if status == 'closed' else None,'rings_found':stats['ring_tables_found'],'classified_per_family':{},'excluded_by_transparency':sum(bool(r.get('transparent_invertible_forced_in_any_braiding',False)) for r in rings),'unclassified':sum(not r.get('classification_matches') for r in rings),'classification_incomplete':len(rings),'no_F_R_attempt':True}
+    for r in rings:
+        for match in r.get('classification_matches',[]):
+            key = match['family']
+            census['classified_per_family'][key] = census['classified_per_family'].get(key,0)+1
+    equations = ['SLICE: commutative; multiplicity-free; one self-dual fusion generator X; rank=%d; 2+sqrt(5)<=d_X^2<=%d.'%(n,B), 'PREMISE: fusion generation does NOT imply a cyclic unit, simple spectrum, or integral-polynomial reconstruction. None is a necessary prune.', 'RELIABILITY: a walk using an unassigned edge has length >=dist(i,unfinished)+dist(j,unfinished)+1; only shorter polynomial entries are tested.', 'PSD: exact integer Rayleigh witnesses, row-sum certificates, or fraction-free symmetric elimination of B*I-A^2; no floating-point exclusions.', 'CENSUS_IDENTITY: no general isomorphism quotient is claimed. The search stops at its first ring for record/classification work; zero rings is not emptiness unless status is closed.']
+    equations += encode_entries('AUDIT',audit_result)
+    equations += encode_entries('CENSUS',census)
+    equations += encode_entries('COUNTS',stats)
+    equations += encode_entries('STOP',{'reason':reason,'elapsed_seconds':elapsed,'soft_seconds':parameters['soft_seconds'],'phase':active_phase})
+    if resume is not None:
+        equations += encode_entries('RESUME',resume)
+    for i,r in enumerate(rings):
+        equations += encode_entries('RING%d'%i,r)
+    if len(equations) > 64:
+        payload = {'census':census,'stats':stats,'resume':resume,'rings':rings,'audit':audit_result,'reason':reason,'elapsed_seconds':elapsed}
+        blob = base64.b64encode(zlib.compress(json.dumps(payload,sort_keys=True,separators=(',',':')).encode(),9)).decode()
+        chunks = [blob[i:i+260] for i in range(0,len(blob),260)]
+        equations = equations[:5]+['LOSSLESS_PAYLOAD: concatenate PAYLOAD pieces, base64 decode, zlib decompress, parse JSON.']+[('PAYLOAD[%d/%d]:'%(i+1,len(chunks)))+c for i,c in enumerate(chunks)]
+    assert len(equations) <= 64 and all(len(s) <= 300 for s in equations)
+    statement = 'Commutative, multiplicity-free based fusion-ring prefix census, one self-dual fusion generator X, rank %d, 2+sqrt(5)<=d_X^2<=%d: %s; reason=%s; rings found=%d. The requested inference from fusion generation to simple spectrum is contradicted by internally generated, axiom-checked odd-metaplectic rule tables. This execution instead retains noncyclic branches and applies exact spectral, dimension, and polynomial-packet necessary conditions during layered neighborhood recursion. The equations carry counts and an exact unfinished DFS prefix when present. This is an untrusted method-derived diagnostic, not an exact-verifier verdict or a proof of absence.'%(n,B,status,reason,stats['ring_tables_found'])
+    assert len(statement) < 2000
+    return {'schema':'method-derived-obstruction@v1','statement':statement,'equations':equations,'scope':'Commutative, multiplicity-free, one self-dual fusion generator only, rank=%d, 2+sqrt(5)<=d_X^2<=%d. Any hole covers the active prefix and later siblings, not an empty slab. Prior-session closures are not independently reverified. A ring record can have explicitly pending family comparisons; that is not an unmatched target. No pentagons, hexagons, categorifiability, novelty, equivalence verdict, or independent coverage certification is claimed.'%(n,B)}
+
+=== Session 22 method kit (kit.py, verbatim) ===
+"""Helper module a generated method may import inside the confined execution.
+
+The worker embeds this file's text into every method program as the module
+``autotqft_method_kit``; nothing from the repository is importable there.
+The helpers only produce canonical exact literals and assemble a ``spec@v3``
+document.  They decide nothing: the qualified exact verifier recomputes every
+pentagon and hexagon equation on the emitted presentation, and this module's
+completeness check is a convenience mirror of the worker-side diagnostic.
+"""
+
+import math
+
+ROOT_ORDER = "real_imag_lex_exact@v1"
+
+
+def rational(numerator, denominator=1):
+    """Canonical exact rational literal ``{"rat": [p, q]}`` with q > 0 and gcd 1."""
+    if type(numerator) is not int or type(denominator) is not int or denominator == 0:
+        raise ValueError("rational literal needs integer numerator and nonzero integer denominator")
+    if denominator < 0:
+        numerator, denominator = -numerator, -denominator
+    g = math.gcd(abs(numerator), denominator)
+    return {"rat": [numerator // g, denominator // g]}
+
+
+def integer(value):
+    return rational(value, 1)
+
+
+def _cyclotomic_coefficients(order):
+    """Ascending integer coefficients of the order-th cyclotomic polynomial."""
+    import sympy
+    x = sympy.Symbol("x")
+    polynomial = sympy.Poly(sympy.cyclotomic_poly(order, x), x)
+    coefficients = [int(c) for c in reversed(polynomial.all_coeffs())]
+    return coefficients
+
+
+def root_of_unity(order, exponent):
+    """Canonical exact literal for exp(2*pi*i*exponent/order).
+
+    The value is reduced to its primitive order first.  Orders 1 and 2 give
+    rational literals; otherwise the literal is the primitive cyclotomic
+    polynomial with the root index of the verifier's canonical root order
+    (increasing real part, then increasing imaginary part).
+    """
+    if type(order) is not int or type(exponent) is not int or order < 1:
+        raise ValueError("root_of_unity needs a positive integer order and an integer exponent")
+    exponent %= order
+    g = math.gcd(exponent, order)
+    order, exponent = order // g, exponent // g
+    if order == 1:
+        return rational(1)
+    if order == 2:
+        return rational(-1)
+    primitive = sorted((e for e in range(order) if math.gcd(e, order) == 1),
+                       key=lambda e: (-min(e, order - e), 0 if 2 * e > order else 1))
+    return {"coeffs": _cyclotomic_coefficients(order), "root_order": ROOT_ORDER,
+            "root_index": primitive.index(exponent) + 1}
+
+
+def fkey(a, b, c, d, e, f):
+    """Key of the F coordinate F^{abc}_d from ((a b) c) with e in a*b to (a (b c)) with f in b*c."""
+    return "|".join((a, b, c, d, e, f))
+
+
+def rkey(a, b, c):
+    """Key of the R coordinate: eigenvalue of the braiding a*b -> b*a in the channel c."""
+    return "|".join((a, b, c))
+
+
+def coordinate_universe(labels, unit, fusion):
+    """The F and R keys a complete scalar presentation must carry (unit legs excluded).
+
+    ``fusion`` is the list of ``[a, b, c, 1]`` rows with nonzero multiplicity.
+    """
+    products = {}
+    for a, b, c, value in fusion:
+        if value > 0:
+            products.setdefault((a, b), set()).add(c)
+    nonunit = [label for label in labels if label != unit]
+    f_keys = set()
+    for a in nonunit:
+        for b in nonunit:
+            for c in nonunit:
+                for e in products.get((a, b), ()):
+                    for f in products.get((b, c), ()):
+                        for d in products.get((e, c), set()) & products.get((a, f), set()):
+                            f_keys.add(fkey(a, b, c, d, e, f))
+    r_keys = {rkey(a, b, c) for a in nonunit for b in nonunit for c in products.get((a, b), ())}
+    return {"F": sorted(f_keys), "R": sorted(r_keys)}
+
+
+def presentation(labels, unit, fusion, F, R, ring="generated", cat="generated"):
+    """Assemble one ``spec@v3`` scalar braided presentation and check its key sets.
+
+    ``F`` and ``R`` map keys (see ``fkey``/``rkey``) to exact literals; every
+    key of ``coordinate_universe`` must be present and no other key may
+    appear.  Missing or extra keys raise ``ValueError`` naming them.
+    """
+    labels = [str(label) for label in labels]
+    if len(set(labels)) != len(labels) or unit not in labels or any("|" in label for label in labels):
+        raise ValueError("labels must be distinct strings without '|' and contain the unit")
+    rows = []
+    seen = set()
+    for row in fusion:
+        a, b, c, value = row
+        if (a, b, c) in seen:
+            raise ValueError("fusion row repeated: %s" % ((a, b, c),))
+        seen.add((a, b, c))
+        if value not in (0, 1):
+            raise ValueError("this presentation profile is multiplicity-free: N must be 0 or 1")
+        if value == 1:
+            rows.append([str(a), str(b), str(c), 1])
+    universe = coordinate_universe(labels, unit, rows)
+    problems = []
+    for name, table, expected in (("F", F, universe["F"]), ("R", R, universe["R"])):
+        missing = sorted(set(expected) - set(table))
+        extra = sorted(set(table) - set(expected))
+        if missing:
+            problems.append("%s missing %d keys, e.g. %s" % (name, len(missing), missing[:6]))
+        if extra:
+            problems.append("%s has %d unexpected keys (unit legs and forbidden channels are implicit), e.g. %s" % (name, len(extra), extra[:6]))
+    if problems:
+        raise ValueError("; ".join(problems))
+    return {"schema": "spec@v3", "indexing": "scalar@v1", "ring": str(ring), "cat": str(cat),
+            "labels": labels, "unit": unit, "N": rows,
+            "F": {key: F[key] for key in universe["F"]}, "R": {key: R[key] for key in universe["R"]},
+            "unrecognised": [], "multiplicity_free": True}
+
+=== Session 22 STATEMENT.json (verbatim) ===
+{
+ "assumptions": [
+  "Generation means closure under fusion summands, equivalently connected N_X, not generation as a Z-algebra. A is symmetric, nonnegative, with unit row e_X; its other eigenvalues need not be distinct.",
+  "A completed row fixes its neighborhood. Before processing the first unfinished layer L, A^j e_0 is exact for j<=L. Integer or rational polynomial relations on these columns imply the same linear combinations of fusion matrices. No integrality of polynomial coefficients or simple spectrum is assumed.",
+  "Every simple FP dimension is at least one. Therefore (A_prefix^(2k) 1)_0 <= B^k is necessary. Prefix matrices are entrywise bounded by any completion.",
+  "Only permutations of unfinished vertices with identical completed neighborhoods and layer are used to omit equivalent neighborhood choices. No broader graph or ring isomorphism quotient is presumed.",
+  "A chunk closes only if the DFS empties and all its ring extensions and classifications finish. Time expiry or a classification gate retains the exact active prefix. A diagnostic count of zero is not an emptiness result.",
+  "Documents are proposer-derived diagnostics only. Every document states commutative, multiplicity-free, one self-dual generator, rank and bound. No presentation is emitted by this version; an unmatched ring requires a subsequent method revision and at most four solve slots."
+ ],
+ "input_domain": {
+  "description": "One rank/bound chunk per execution, starting at 2+sqrt(5) inclusively. B=6 first; higher integral B only after the preceding chunk at that rank closes. The soft deadline reserves time to serialize an exact unfinished generator prefix.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "bound_sq": {
+     "maximum": 41,
+     "minimum": 6,
+     "type": "integer"
+    },
+    "rank": {
+     "maximum": 24,
+     "minimum": 17,
+     "type": "integer"
+    },
+    "soft_seconds": {
+     "maximum": 870,
+     "minimum": 10,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "rank",
+    "bound_sq",
+    "soft_seconds"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Replace graph-only enumeration by a layered generator recursion with incremental, exact polynomial-packet fusion constraints, without wrongly excluding noncyclic fusion generators; retain auditable holes when the chunk does not close.",
+ "max_rank": 24,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Bounded prefix census of commutative multiplicity-free based fusion rings of rank 17-24 with one self-dual fusion generator X, in 2+sqrt(5) <= d_X^2 <= B. Partial chunks are holes, not exclusions.",
+ "theorem_dependencies": [
+  "Frobenius reciprocity makes N_X symmetric for self-dual X and N_i^T=N_i*. Fusion generation is connectedness of N_X. Commutative based-ring multiplication matrices commute.",
+  "Cyclicity of e_0 over Q is equivalent to full Krylov rank; then rational polynomial reconstruction is unique. Simple spectrum alone does not imply cyclicity at the unit. Integral polynomial reconstruction additionally needs an integral lattice test.",
+  "Perron-Frobenius monotonicity; for symmetric nonnegative A, rho(A)^2<=B iff B I-A^2 is PSD. Fraction-free symmetric elimination gives an exact PSD test; integer Rayleigh witnesses and row-sum upper bounds are exact shortcuts.",
+  "All simple FP dimensions are algebraic integers >=1; dimension one characterizes invertibles in a based fusion ring. Polynomial evaluation on a Perron root can be computed from the adjugate and exact isolating intervals.",
+  "Boolean fusion variables, unit/dual equations, generator associativity, dimension equations and polynomial packet equations are necessary. Every completed extension is separately checked for full associativity and Frobenius reciprocity.",
+  "The universal grading components are the orbits under the adjoint based subring. In any braided categorification, monodromy maps invertibles into characters of the universal grading; |G|>|U| forces a nontrivial transparent invertible.",
+  "A1 full/adjoint fusion rules are generated by the truncated sl2 product formula. Odd-metaplectic rule formulas are generated modulo odd N and checked as based-ring tables, not assumed categorifiable. Other standard-family comparisons are an explicit unfinished classification gate if a ring is encountered.",
+  "Small exhaustive matrix tests audit PSD and the neighborhood iterator; generated metaplectic tables audit the false cyclicity premise. These finite tests are not a theorem or independent verification of coverage."
+ ]
+}
+
+=== Session 22 resume boundaries (from its final report, verbatim) ===
+[
+  {
+    "rank":17,
+    "next_row":17,
+    "stage":"check",
+    "phase":"record_and_classification",
+    "next_by_row":[2,1,2,2,3,17,1,1,1,2,3,3,1,1,1,1,0],
+    "active_rows_bitmasks":[2,13,2,50,72,392,592,32,32,1088,6656,25600,99328,2048,2048,4096,4096],
+    "active_layers":[0,1,2,2,3,3,4,4,4,5,6,7,7,8,8,8,8]
+  },
+  {
+    "rank":18,
+    "next_row":17,
+    "stage":"expand",
+    "phase":"prefix_check",
+    "next_by_row":[2,1,2,2,2,3,3,2,28,2,2,18,3,2,3,1,1],
+    "active_rows_bitmasks":[2,13,2,50,72,136,784,3104,4160,576,8320,16512,37120,197632,67584,69632,57344,8192],
+    "active_layers":[0,1,2,2,3,3,4,4,5,5,5,5,6,6,6,7,7,7]
+  },
+  {
+    "rank":19,
+    "next_row":16,
+    "stage":"expand",
+    "phase":"prefix_check",
+    "next_by_row":[2,1,2,2,2,2,3,3,3,2,2,2,1,5,6,0],
+    "active_rows_bitmasks":[2,13,2,50,72,136,272,1568,6208,24704,32896,65792,131328,512,66048,328704,51200,4096,32768],
+    "active_layers":[0,1,2,2,3,3,4,4,5,5,5,6,6,6,6,6,7,7,7]
+  },
+  {
+    "rank":20,
+    "next_row":20,
+    "stage":"check",
+    "phase":"record_and_classification",
+    "next_by_row":[2,1,1,2,2,2,2,3,3,1,1,2,2,3,3,1,1,1,1,0],
+    "active_rows_bitmasks":[2,13,2,18,104,144,272,544,3136,12416,256,256,16896,33280,200704,794624,16384,16384,32768,32768],
+    "active_layers":[0,1,2,2,3,4,4,5,5,6,6,6,7,7,8,8,9,9,9,9]
+  },
+  {
+    "rank":21,
+    "next_row":20,
+    "stage":"expand",
+    "phase":"prefix_check",
+    "next_by_row":[2,1,2,2,2,2,2,2,3,3,3,2,5,24,17,2,2,6,3,1],
+    "active_rows_bitmasks":[2,13,2,50,72,136,272,544,1088,6272,24832,98816,131584,132096,17408,34816,264192,536576,1376256,655360,262144],
+    "active_layers":[0,1,2,2,3,3,4,4,5,5,6,6,6,7,7,7,7,7,8,8,9]
+  },
+  {
+    "rank":22,
+    "next_row":18,
+    "stage":"expand",
+    "phase":"prefix_check",
+    "next_by_row":[2,1,1,2,2,2,3,3,2,2,2,2,3,2,37,2,5,10],
+    "active_rows_bitmasks":[2,13,2,18,104,144,272,1568,6208,8320,16512,33024,65792,393728,525312,1083392,2101248,532480,8192,147456,32768,65536],
+    "active_layers":[0,1,2,2,3,4,4,5,5,6,6,6,6,7,7,7,7,8,8,8,8,8]
+  },
+  {
+    "rank":23,
+    "next_row":19,
+    "stage":"expand",
+    "phase":"prefix_check",
+    "next_by_row":[2,1,1,2,2,2,2,3,3,28,2,2,2,2,3,2,3,1,1],
+    "active_rows_bitmasks":[2,13,2,18,104,144,272,544,3136,12416,1280,16640,33280,66048,133120,790528,1056768,6307840,32768,32768,65536,131072,131072],
+    "active_layers":[0,1,2,2,3,4,4,5,5,6,6,6,7,7,7,8,8,8,9,9,9,9,9]
+  },
+  {
+    "rank":24,
+    "next_row":21,
+    "stage":"expand",
+    "phase":"prefix_check",
+    "next_by_row":[2,1,1,2,2,2,2,3,2,2,21,2,12,2,2,2,2,3,11,2,5],
+    "active_rows_bitmasks":[2,13,2,18,104,144,272,544,3136,4224,8448,2304,16896,9216,102400,147456,278528,557056,3211264,4849664,8650752,262144,524288,1048576],
+    "active_layers":[0,1,2,2,3,4,4,5,5,6,6,6,7,7,8,9,9,10,10,11,11,11,12,12]
+  }
+]

@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 2,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "topological-slab-transgression",
+ "path": "method-experiments/topological-slab-transgression/v0001",
+ "predecessor": null,
+ "program_sha256": "ada55774cc33483c4f57850e6173569de0bde3079378206f37749e7440c0a005",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "5d006bb3a0d3f99b74cc85b21301804f306f7a65342f0d2900293da3531ba562",
+ "statement_sha256": "dfc6c5ed9262e6d03a8fb1479a403eeeaff6dcfa4c70e033dd00f3a38cef3dca",
+ "version": 1,
+ "version_id": "method-version-sha256-05ba6d9c31ac9aff1cc27547eb1f4b5ed674495d1f8f9914eaa6ae63c475a3d2"
+}

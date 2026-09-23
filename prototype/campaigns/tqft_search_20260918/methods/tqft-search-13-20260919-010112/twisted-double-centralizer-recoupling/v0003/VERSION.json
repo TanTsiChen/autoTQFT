@@ -1,0 +1,20 @@
+{
+ "addresses": [
+  "v0002/0001",
+  "v0002/0002"
+ ],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 3,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "twisted-double-centralizer-recoupling",
+ "path": "method-experiments/twisted-double-centralizer-recoupling/v0003",
+ "predecessor": 2,
+ "program_sha256": "dff938d939d9a82e537f06933e563f971ee5167f5b07b38e37320ff9a8aa97d9",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "a8aa1607c58fbb589dbc886c8fabd1b8a0686a18bdc2cecb407ca9d41dcd9552",
+ "statement_sha256": "d3dd9fcaccd8cf9182cca5ba0d83bb0597a8b0fc78a002eeb38d95bcc7ac666f",
+ "version": 3,
+ "version_id": "method-version-sha256-ca55453cc11a4469f33a33f84df93381ecf33e5af0b7ec5d37e19029df74113f"
+}

@@ -1,0 +1,53 @@
+{
+ "assumptions": [
+  "The intrinsic datum is a path with k+1 vertices, distinguished endpoint 0, adjacency A, and the recursion N_0=I, N_1=A, N_(j+1)=A*N_j-N_(j-1), with N_(k+1)=0. Coefficients, associativity, duals and multiplicity-freeness are checked inside the code. The output uses either every vertex or the even-vertex closed subring.",
+  "The auxiliary highest-weight chart uses E*v_i=[a-i+1]*v_(i-1), F*v_i=[i+1]*v_(i+1), K*v_i=q^(a-2i), Delta(E)=E tensor K+1 tensor E, Delta(F)=F tensor 1+K^-1 tensor F. Highest-vector and projection equations are solved, not supplied as F tables. Its root-of-unity semisimplification is an explicit theorem dependency, not an exhaustive ansatz for all categories on the ring.",
+  "The trivalent gauge multiplies the solved highest-vector embedding by q^(m*(b-m+1))*[a]!/([a-m]![m]!), m=(a+b-c)/2. It is a chosen chart, not a gauge-class classification.",
+  "The generator cells F(a,b,1) are computed by solving intertwiner projection equations. All other F coordinates are solved recursively from the generated pentagon with fourth leg 1 and the highest channel (c-1)*1 -> c.",
+  "The highest-channel generator braiding is normalized to R(1,1,2)=zeta_(4(k+2))^g. The remaining R(1,1,0) is solved from the generator hexagon. Forward and inverse generator hexagons are eliminated separately to obtain R(1,a) and R(a,1); general R(a,b) is then eliminated from hexagons. No F or R table, external record or catalogue is used.",
+  "The code substitutes all output-ring hexagons if time permits by completing the loop, but does not substitute every nongenerating pentagon itself; it counts that full equation universe and leaves independent full verification to the owner. A failed equation, nontrivial transparent object, singular weighted S, tensor factor or literal bound produces only a branch-scoped proposer obstruction.",
+  "All output is restricted to exact canonical literals of degree at most 64 and coefficient width at most 256 bits. Numerical conjugate approximations only propose integer minimal-polynomial coefficients: an exact field evaluation and an exact Galois-orbit degree certify that polynomial. Root ordering uses outward interval endpoints followed by rational comparisons.",
+  "Only the declared four structural specifications and at most four non-relabelled root branches per specification are intended. Fresh branch choices are not claimed inequivalent; their identities belong to the owner."
+ ],
+ "input_domain": {
+  "description": "Four intrinsic structural specifications: full path k=10 (rank 11), full path k=12 (rank 13), even vertices of k=19 (rank 10), and even vertices of k=23 (rank 12). g is a primitive root exponent and is checked against the selected cyclotomic order. Up to four deliberately selected branches per specification; no relabelling parameter.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "g": {
+     "maximum": 11,
+     "minimum": -11,
+     "type": "integer"
+    },
+    "specification": {
+     "enum": [
+      "full-10",
+      "full-12",
+      "even-19",
+      "even-23"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "specification",
+    "g"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Solve generator equations on intrinsically derived rings with two or one invertibles and a much larger non-pointed global dimension, then reject degeneracy and tensor factors before spending a validation slot.",
+ "max_rank": 13,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Generator-local exact elimination on intrinsic finite path fusion specifications, extending the attached methods' derive-ring / solve-equations / diagnose-before-emission strategy to a large non-pointed part.",
+ "theorem_dependencies": [
+  "The attached graded-stabilizer-equation-elimination and stabilizer-polynomial-elimination statements motivate generator elimination, explicit ansatz boundaries, complete coordinates and branch-scoped feedback; their source bytes are not exposed and are not claimed reused.",
+  "Associativity and Frobenius reciprocity of a commutative based ring; positive Perron eigenvector of path adjacency; Chebyshev recursion from the path graph, checked by integer arithmetic.",
+  "Highest-weight representation and tilting-module semisimplification theorem for U_q(sl_2) at q of order 2(k+2): the alcove labels 0 through k and negligible quotient realize the path recursion. This is a declared structural theorem dependency from standard quantum-group representation theory, not a literature F/R table.",
+  "Coassociative intertwiner recoupling gives associator coordinates in the semisimplification; local projections to allowed simple summands survive the negligible quotient. Generator pentagons propagate these coordinates because label c occurs in (c-1)*1.",
+  "The exact pentagon and both hexagon equations in describe, strict-unit gauge, and change-of-basis gauge factors for multiplicity-one fusion spaces.",
+  "Cyclotomic arithmetic and the Galois-orbit characterization of the minimal polynomial in Q(zeta_n). Outward-rounded mpmath interval trigonometric functions supply only rational isolating bounds; exact arithmetic certifies separations.",
+  "A based tensor product has complementary dual-closed based fusion subrings with singleton pair products bijecting onto the basis; exhaustive closure enumeration tests this necessary condition inside the code.",
+  "Transparency is channelwise identity monodromy. The monodromy-weighted S numerator is computed with the positive path Perron dimensions and ranked by exact field elimination. No relation between the dimension of the pointed part and the adjoint subcategory is used."
+ ]
+}

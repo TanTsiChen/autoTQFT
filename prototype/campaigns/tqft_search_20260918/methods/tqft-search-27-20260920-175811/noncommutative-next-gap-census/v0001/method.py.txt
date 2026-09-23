@@ -1,0 +1,192 @@
+import itertools, hashlib, json, time
+from fractions import Fraction as Q
+import numpy as np
+import sympy as s
+
+CONTRACT='Multiplicity-free; one self-dual summand-generator X; commutativity NOT assumed. Continuation after d_X <= 2: 2<d_X<sqrt(2+sqrt(5)).'
+class Wall(Exception): pass
+
+def clock(end,boundary):
+    if time.monotonic()>end: raise Wall(boundary)
+
+def bracket(bits=80):
+    lo=Q(2); hi=Q(3)
+    for k in range(bits):
+        m=(lo+hi)/2
+        if m**4-4*m*m-1<0: lo=m
+        else: hi=m
+    return lo,hi
+
+def rootcode(T,v,p=-1):
+    E,L=T
+    return str(L[v])+'('+''.join(sorted(rootcode(T,w,v) for w in E[v] if w!=p))+')'
+
+def canonical(T):
+    E,L=T; n=len(E)
+    if n<=2: centers=list(range(n))
+    else:
+        deg=[len(x) for x in E]; leaves=[v for v in range(n) if deg[v]==1]; left=n
+        while left>2:
+            left-=len(leaves); nxt=[]
+            for v in leaves:
+                deg[v]=0
+                for w in E[v]:
+                    if deg[w]>0:
+                        deg[w]-=1
+                        if deg[w]==1: nxt.append(w)
+            leaves=nxt
+        centers=leaves
+    return min(rootcode(T,v) for v in centers)
+
+def roots(T):
+    E,L=T; rr={}
+    for u in range(len(E)):
+        if len(E[u])==1 and L[u]==0: rr.setdefault(rootcode(T,u),u)
+    return sorted(rr.values())
+
+def positive(T,q,strict=True):
+    E,L=T
+    def rec(v,p):
+        d=q-L[v]
+        for w in E[v]:
+            if w==p: continue
+            z=rec(w,v)
+            if z is None or z<=0: return None
+            d-=1/z
+        return d
+    z=rec(0,-1)
+    return z is not None and (z>0 if strict else z>=0)
+
+def below(T,lo,hi):
+    if positive(T,lo): return True
+    if not positive(T,hi): return False
+    # The threshold has nonreal algebraic conjugates, so equality is impossible.
+    for bits in (160,320,640,1280):
+        a,b=bracket(bits)
+        if positive(T,a): return True
+        if not positive(T,b): return False
+    raise Wall('spectral separation unresolved for tree='+canonical(T))
+
+def enumerate_trees(n,lo,hi,end):
+    current={'0()':(((),),(0,)),'1()':(((),),(1,))}; history=[]
+    for k in range(2,n+1):
+        accepted={}; seen=set()
+        for pi,(pc,T) in enumerate(sorted(current.items())):
+            E,L=T
+            clock(end,'generation rank=%d parent_index=%d parent=%s'%(k,pi,pc))
+            for v in range(k-1):
+                for loop in (0,1):
+                    EE=tuple(tuple(x)+(k-1,) if i==v else tuple(x) for i,x in enumerate(E))+((v,),)
+                    U=(EE,L+(loop,)); key=canonical(U)
+                    if key in seen: continue
+                    seen.add(key)
+                    if below(U,lo,hi): accepted[key]=U
+        current=accepted; history.append((k,len(seen),len(current)))
+    return current,history
+
+def matrix(T):
+    E,L=T; A=np.zeros((len(E),len(E)),dtype=np.int64)
+    for i in range(len(E)):
+        A[i,i]=L[i]
+        for j in E[i]: A[i,j]=1
+    return A
+
+def cycle_witnesses(n,hi):
+    q=s.Rational(hi.numerator,hi.denominator); z=s.Symbol('z'); witnesses=[]
+    for k in range(3,n):
+        A=s.zeros(k+1)
+        for i in range(k): A[i,(i+1)%k]=A[(i+1)%k,i]=1
+        A[0,k]=A[k,0]=1
+        cp=A.charpoly(z).as_poly()
+        if cp.eval(q)>=0: raise Wall('cycle coverage unproved at cycle length=%d'%k)
+        witnesses.append(k)
+    return witnesses
+
+def spectral(A):
+    z=s.Symbol('z'); cp=s.Matrix(A.tolist()).charpoly(z).as_expr(); fs=s.factor_list(cp,z)[1]
+    repeated=[(str(f),int(s.degree(f,z)),int(m)) for f,m in fs if m>1]
+    forced=not repeated or (len(repeated)==1 and repeated[0][1]==1 and repeated[0][2]<=3)
+    distinct=sum(int(s.degree(f,z)) for f,m in fs)
+    return forced,distinct,repeated
+
+def dimension_witness(T,u,v,limit=256):
+    E,L=T; n=len(E); w=[int(i==u)-int(i==v) for i in range(n)]
+    for k in range(1,limit+1):
+        w=[(1+L[i])*w[i]+sum(w[j] for j in E[i]) for i in range(n)]
+        if min(w)>=0 and max(w)>0: return 'PF(%d,%d)'%(v,k)
+    return None
+
+def root_exclusion(T,A,u,distinct):
+    E,L=T; n=len(E); x=E[u][0]
+    if not L[x] and len(E[x])==2:
+        y=next(v for v in E[x] if v!=u)
+        M=A@A-np.eye(n,dtype=np.int64)
+        for i,j in itertools.product(range(n),repeat=2):
+            if M[i,j] not in (0,1): return 'P(%d,%d,%d,%d)'%(y,i,j,M[i,j]),True
+    for v in range(n):
+        if v!=u and len(E[v])==1:
+            result=dimension_witness(T,u,v)
+            if result: return result,True
+    Ao=np.array(A,dtype=object); powers=[np.eye(n,dtype=object)]
+    for k in range(1,n): powers.append(powers[-1]@Ao)
+    Kall=s.Matrix(np.column_stack([M[:,u] for M in powers]).tolist())
+    piv=Kall.rref()[1]; r=len(piv); K=Kall[:,list(piv)]
+    if r<distinct: return 'K(%d,%d)'%(r,distinct),True
+    p=K.row_join(s.eye(n)).rref()[1]; rem=[k-r for k in p if k>=r]
+    C=K.row_join(s.eye(n)[:,rem]) if rem else K
+    Ci=C.inv(); den=int(s.ilcm(*[q.q for q in Ci])); H=np.array(Ci*den,dtype=object)
+    for i in range(n):
+        if any(H[k,i] for k in range(r,n)): continue
+        M=sum((int(H[k,i])*powers[int(piv[k])] for k in range(r)),np.zeros((n,n),dtype=object))
+        for a,b in itertools.product(range(n),repeat=2):
+            if M[a,b] not in (0,den):
+                return 'P(%d,%d,%d,%s)'%(i,a,b,s.Rational(M[a,b],den)),True
+    return 'HOLE(Krylov=%d,residual=%s)'%(r,rem),False
+
+def pack(atoms):
+    out=[]; line=''
+    for atom in atoms:
+        if len(atom)>300: raise ValueError('oversized equation '+atom)
+        if line and len(line)+3+len(atom)>300: out.append(line); line=''
+        line+=(' | ' if line else '')+atom
+    if line: out.append(line)
+    if len(out)>64: raise Wall('record packing exceeded 64 equations; resume with finer subchunks')
+    return out
+
+def construct(parameters):
+    n=parameters['rank']; assert 17<=n<=24 and parameters['stratum']=='gap'
+    end=time.monotonic()+840; lo,hi=bracket(); atoms=[CONTRACT]; complete=True; hole=[]
+    ng=None; nr=0; closed=0; hist=[]; accepted_spectral=0; records=[]; counters={}
+    try:
+        cy=cycle_witnesses(n,hi)
+        atoms+=['CYCLE exclusion: det(qI-A(C_k+leaf))<0 at q>sqrt(2+sqrt(5)), all k=3..%d. Every cyclic graph with a unit leaf contains one such subgraph.'%(n-1)]
+        alltrees,hist=enumerate_trees(n,lo,hi,end)
+        gap=[(key,T) for key,T in sorted(alltrees.items()) if not positive(T,Q(2),strict=False)]
+        ng=len(gap); nr=sum(len(roots(T)) for key,T in gap)
+        for gi,(key,T) in enumerate(gap):
+            clock(end,'extension graph_index=%d tree=%s root_index=0'%(gi,key))
+            A=matrix(T); rr=roots(T); forced,distinct,repeated=spectral(A)
+            gid=hashlib.sha256(key.encode()).hexdigest()[:10]
+            tag=','.join('%s:%d'%(f,m) for f,d,m in repeated) or 'none'
+            if forced: accepted_spectral+=1
+            ans=[]
+            for ri,u in enumerate(rr):
+                clock(end,'extension graph_index=%d tree=%s root_index=%d root=%d'%(gi,key,ri,u))
+                if not forced: reason='HOLE(spectral-blocks)'; done=False
+                else: reason,done=root_exclusion(T,A,u,distinct)
+                ans.append('%d:%s'%(u,reason)); counters[reason.split('(')[0]]=counters.get(reason.split('(')[0],0)+1
+                if done: closed+=1
+                else: hole.append('%s/root=%d/%s'%(gid,u,reason))
+            records.append('GRAPH %s tree=%s repeat=%s roots=%s'%(gid,key,tag,';'.join(ans)))
+        complete=not hole
+    except Wall as exc:
+        complete=False; hole.append(str(exc))
+    count='CENSUS rank=%d stratum=gap graphs=%s unit_root_orbits=%d commutative=%s noncommutative=%s noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=%s complete=%s'%(n,ng if ng is not None else 'UNKNOWN',nr,'0' if complete else 'UNKNOWN','0' if complete else 'UNKNOWN','0' if complete else 'UNKNOWN',complete)
+    atoms.insert(1,count)
+    atoms+=['BLOCK TEST: C[R]=direct_sum M_d(C); only one repeated eigenvalue with multiplicity <=3 precludes every d>=2. Graphs passing=%d.'%accepted_spectral]
+    atoms+=['ROOT WITNESSES: P(i,a,b,q) means the forced matrix L_i[a,b]=q is not 0 or 1; K(r,s) means Krylov rank r misses one of s spectral ideals; PF(v,k) means (I+A)^k(e_unit-e_v)>=0 nonzero, hence d_v<1.']
+    atoms+=['ENUMERATION accepted looped trees by size: '+','.join('%d:%d'%(k,a) for k,t,a in hist)]
+    atoms+=['ROOT COUNTS '+json.dumps(counters,sort_keys=True,separators=(',',':'))+'; closed=%d/%d; no rings emitted.'%(closed,nr)]
+    atoms+=records+['HOLE '+h for h in hole]
+    eq=pack(atoms)
+    return {'schema':'method-derived-obstruction@v1','statement':CONTRACT+' '+count+'. Trees are generated by exact spectral-pruned leaf augmentation, cyclic unit-rooted graphs are covered by finite determinant witnesses, and each retained root has a displayed exclusion or a resume boundary.','equations':eq,'scope':CONTRACT+' Untrusted proposer derivation, not a verifier verdict, proof of nonexistence, category classification, or release. No F/R candidate and no pentagon solve. Any surviving root or incomplete enumeration is a hole; the earlier 255/720 totals are not used by code.'}

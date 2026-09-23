@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 5,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "stabilizer-polynomial-elimination",
+ "path": "method-experiments/stabilizer-polynomial-elimination/v0001",
+ "predecessor": null,
+ "program_sha256": "f7f3f78b12d7fcac1c3e7264c2c3e0cbc2f0cbdc9036d4652ff2ed9853acc123",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "22f9a8f5ea584dbb0acf4a75be0a038ff524adab6c59f82254fb60d9b02cc507",
+ "statement_sha256": "06b6b05843df3fe42718c5284577d25457856506e34a270e4a571104689da2e4",
+ "version": 1,
+ "version_id": "method-version-sha256-6bb182b7f1a5f3dd8c1028b50ee51f184844d6da2860f39483a4201e6e64d913"
+}

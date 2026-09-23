@@ -1,0 +1,10 @@
+{
+ "at_version": 2,
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "name": "exact-organization-suite",
+ "outcome": "unresolved",
+ "qualified_versions": [
+  2
+ ],
+ "revoked_versions": []
+}

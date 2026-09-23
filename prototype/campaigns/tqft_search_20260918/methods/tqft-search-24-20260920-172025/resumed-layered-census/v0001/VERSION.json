@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "resumed-layered-census",
+ "path": "method-experiments/resumed-layered-census/v0001",
+ "predecessor": null,
+ "program_sha256": "e1395478b8891195e9b97d60235777c9316e097a49c4a0f87c1ba17c99399b96",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "a37163a350a98a54a3277c1b1f0acf2f33e29997517d0a0a86fcff7a38bf8da7",
+ "statement_sha256": "8e50d3dee1ddc5bd244ec97471c738a07b00c0d62068e778d0cb53e5ab70ec71",
+ "version": 1,
+ "version_id": "method-version-sha256-8339239cb86139e8e3bdd352ba64fc175a1fdcb6c00d51d4de9f07baebaac8b7"
+}

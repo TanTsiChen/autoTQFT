@@ -1,0 +1,352 @@
+import json, math, itertools, time
+from functools import lru_cache
+import sympy as sp
+import numpy as np
+from sympy.polys.matrices import DomainMatrix
+from sympy.polys.domains import ZZ
+from autotqft_method_kit import presentation, rational, root_of_unity
+
+class BranchBound(Exception):
+    pass
+
+class Field:
+    def __init__(self, coeffs):
+        self.p=tuple(int(a) for a in coeffs)
+        self.n=len(self.p)-1
+        assert self.p[-1]==1
+        self.x=sp.Symbol('T')
+        self.poly=sp.Poly.from_list(list(reversed(self.p)),self.x,domain=sp.QQ)
+        self.zero=((0,)*self.n,1)
+        self.one=((1,)+(0,)*(self.n-1),1)
+    def norm(self, v, den=1):
+        v=list(v)
+        if den<0: v=[-a for a in v]; den=-den
+        g=den
+        for a in v: g=math.gcd(g,abs(a))
+        return (tuple(a//g for a in v),den//g)
+    def num(self, a): return ((int(a),)+(0,)*(self.n-1),1)
+    def neg(self,a): return (tuple(-x for x in a[0]),a[1])
+    def add(self,a,b):
+        if a==self.zero:return b
+        if b==self.zero:return a
+        g=math.gcd(a[1],b[1]); u=b[1]//g; v=a[1]//g
+        return self.norm([x*u+y*v for x,y in zip(a[0],b[0])],a[1]*u)
+    def sub(self,a,b):return self.add(a,self.neg(b))
+    def mul(self,a,b):
+        if a==self.zero or b==self.zero:return self.zero
+        if a==self.one:return b
+        if b==self.one:return a
+        n=self.n; w=[0]*(2*n-1)
+        for i,x in enumerate(a[0]):
+            if x:
+                for j,y in enumerate(b[0]):
+                    if y:w[i+j]+=x*y
+        for k in range(2*n-2,n-1,-1):
+            c=w[k]
+            if c:
+                for j in range(n):
+                    if self.p[j]:w[k-n+j]-=c*self.p[j]
+        return self.norm(w[:n],a[1]*b[1])
+    def prod(self, seq):
+        a=self.one
+        for b in seq:a=self.mul(a,b)
+        return a
+    @lru_cache(None)
+    def inv(self,a):
+        if a==self.zero:raise ZeroDivisionError('field zero')
+        p=sp.Poly.from_list(list(reversed(a[0])),self.x,domain=sp.QQ)
+        v=sp.invert(p,self.poly)
+        cs=[v.nth(i)*a[1] for i in range(self.n)]
+        den=1
+        for c in cs:den=math.lcm(den,int(sp.denom(c)))
+        return self.norm([int(c*den) for c in cs],den)
+    def div(self,a,b):return self.mul(a,self.inv(b))
+    def rank(self, rows):
+        a=[list(row) for row in rows]; pivot=0
+        for j in range(len(a[0])):
+            p=next((i for i in range(pivot,len(a)) if a[i][j]!=self.zero),None)
+            if p is None:continue
+            a[pivot],a[p]=a[p],a[pivot]
+            inv=self.inv(a[pivot][j])
+            for k in range(j,len(a[0])):a[pivot][k]=self.mul(a[pivot][k],inv)
+            for i in range(pivot+1,len(a)):
+                c=a[i][j]
+                if c==self.zero:continue
+                for k in range(j,len(a[0])):a[i][k]=self.sub(a[i][k],self.mul(c,a[pivot][k]))
+            pivot+=1
+            if pivot==len(a):break
+        return pivot
+
+class RealLiterals:
+    def __init__(self,field):
+        self.f=field; self.cache={}; self.roots={}; self.maxbits=0
+    def intervals(self,bits):
+        if bits not in self.roots:
+            scale=1<<bits
+            intervals=self.f.poly.intervals(eps=sp.Rational(1,scale*8))
+            out=[]
+            for (a,b),mult in intervals:
+                assert mult==1
+                out.append((int(sp.floor(a*scale)),int(sp.ceiling(b*scale))))
+            assert len(out)==self.f.n
+            self.roots[bits]=out
+        return self.roots[bits]
+    def eval_intervals(self,v,bits):
+        scale=1<<bits; out=[]
+        for a,b in self.intervals(bits):
+            lo=hi=v[0][-1]*scale
+            for c in reversed(v[0][:-1]):
+                vals=(lo*a,lo*b,hi*a,hi*b)
+                lo=min(vals)//scale+c*scale
+                hi=-((-max(vals))//scale)+c*scale
+            out.append((lo,hi))
+        return out
+    def literal(self,v):
+        if v in self.cache:return self.cache[v]
+        if not any(v[0][1:]):
+            lit=rational(v[0][0],v[1])
+            width=max(abs(v[0][0]).bit_length(),v[1].bit_length())
+            if width>256:raise BranchBound('rational coordinate width %d exceeds 256 bits'%width)
+            self.maxbits=max(self.maxbits,width); self.cache[v]=lit
+            return lit
+        n=self.f.n; columns=[]; cur=list(v[0])
+        for j in range(n):
+            columns.append(cur[:])
+            lead=cur[-1]
+            cur=[0]+cur[:-1]
+            for i in range(n):cur[i]-=lead*self.f.p[i]
+        mat=[[columns[j][i] for j in range(n)] for i in range(n)]
+        cp=[int(c) for c in DomainMatrix.from_list(mat,ZZ).charpoly()]
+        coeffs=[cp[n-i]*(v[1]**i) for i in range(n+1)]
+        gcd=0
+        for a in coeffs:gcd=math.gcd(gcd,abs(a))
+        coeffs=[a//gcd for a in coeffs]
+        intervals=self.eval_intervals(v,128)
+        ordered=sorted((a,b,j) for j,(a,b) in enumerate(intervals))
+        overlap=any(ordered[i][1]>=ordered[i+1][0] for i in range(n-1))
+        if overlap:
+            p=sp.Poly.from_list(list(reversed(coeffs)),self.f.x,domain=sp.ZZ).sqf_part().primitive()[1]
+            coeffs=[int(p.nth(i)) for i in range(p.degree()+1)]
+        if coeffs[-1]<0:coeffs=[-a for a in coeffs]
+        degree=len(coeffs)-1
+        bits=128
+        while True:
+            intervals=self.eval_intervals(v,bits)
+            ordered=sorted((a,b,j) for j,(a,b) in enumerate(intervals))
+            groups=[]
+            for a,b,j in ordered:
+                if groups and a<=groups[-1][1]:
+                    groups[-1][1]=max(groups[-1][1],b); groups[-1][2].append(j)
+                else:groups.append([a,b,[j]])
+            if len(groups)==degree and all(len(g[2])==n//degree for g in groups):break
+            bits*=2
+            if bits>4096:raise ArithmeticError('root order isolation unresolved')
+        index=next(i+1 for i,g in enumerate(groups) if n-1 in g[2])
+        width=max(abs(c).bit_length() for c in coeffs)
+        if width>256:
+            raise BranchBound('minimal polynomial degree=%d, maximum coefficient width=%d > 256; coeffs=%s'%(degree,width,str(coeffs)[:170]))
+        self.maxbits=max(self.maxbits,width)
+        lit={'coeffs':coeffs,'root_order':'real_imag_lex_exact@v1','root_index':index}
+        self.cache[v]=lit
+        return lit
+
+def construct(parameters):
+    started=time.monotonic()
+    rank=parameters['rank']; chart=parameters['chart']; orientation=parameters['orientation']
+    level=2*rank-1; m=level+2; x=sp.Symbol('X')
+    u=[sp.Poly(1,x),sp.Poly(x,x)]
+    for j in range(1,level+1):u.append(sp.Poly(x,x)*u[-1]-u[-2])
+    n=np.zeros((rank,rank,rank),dtype=np.int64)
+    for a in range(rank):
+        for b in range(rank):
+            rem=(u[2*a]*u[2*b]).rem(u[level+1])
+            for c in range(level,-1,-1):
+                v=int(rem.nth(c))
+                if v:
+                    assert c%2==0 and v==1
+                    n[a,b,c//2]=v; rem-=v*u[c]
+            assert rem.is_zero
+    products={(a,b):tuple(int(c) for c in np.flatnonzero(n[a,b])) for a in range(rank) for b in range(rank)}
+    for a in range(rank):
+        for b in range(rank):
+            assert np.array_equal(n[a]@n[b],sum((n[a,b,c]*n[c] for c in range(rank)),np.zeros((rank,rank),dtype=np.int64)))
+    duals=[int(np.argmax(n[a,:,0])) for a in range(rank)]
+    invertibles=[a for a in range(rank) if len(products[a,duals[a]])==1]
+    closures=[]
+    for seed in range(1,rank):
+        sub={0,seed,duals[seed]}
+        while True:
+            old=set(sub)
+            for a in old:
+                for b in old:sub.update(products[a,b])
+            sub.update(duals[a] for a in list(sub))
+            if old==sub:break
+        closures.append(len(sub))
+    factors=not all(v==rank for v in closures)
+    assert invertibles==[0] and not factors
+    paths3=np.einsum('abf,fcd->abcd',n,n,optimize=True)
+    paths4=np.einsum('abcg,gde->abcde',paths3,n,optimize=True)
+    fcount=int(np.square(paths3[1:,1:,1:,:]).sum())
+    rcount=int(n[1:,1:,:].sum()); pcount=int(np.square(paths4[1:,1:,1:,1:,:]).sum())
+    cyclo=sp.Poly(sp.cyclotomic_poly(2*m,x),x)
+    deg=cyclo.degree()//2
+    v0=sp.Poly(2,x); v1=sp.Poly(x,x); vs=[v0,v1]
+    for j in range(2,deg+1):vs.append(sp.Poly(x,x)*vs[-1]-vs[-2])
+    realpoly=sp.Poly(cyclo.nth(deg),x)
+    for j in range(1,deg+1):realpoly+=int(cyclo.nth(deg+j))*vs[j]
+    K=Field([int(realpoly.nth(i)) for i in range(deg+1)])
+    L=Field([int(cyclo.nth(i)) for i in range(2*deg+1)])
+    s=K.norm([0,1]+[0]*(deg-2)); q=L.norm([0,1]+[0]*(2*deg-2))
+    powers=[L.one]
+    for i in range(1,2*m):powers.append(L.mul(powers[-1],q))
+    assert L.mul(powers[-1],q)==L.one
+    sl=L.add(q,powers[-1]); spowers=[L.one]
+    for i in range(1,deg):spowers.append(L.mul(spowers[-1],sl))
+    @lru_cache(None)
+    def embed(v):
+        ans=L.zero
+        for c,w in zip(v[0],spowers):
+            if c:ans=L.add(ans,L.mul(L.num(c),w))
+        return L.norm(ans[0],ans[1]*v[1])
+    qi=[K.zero,K.one]
+    for i in range(2,m+1):qi.append(K.sub(K.mul(s,qi[-1]),qi[-2]))
+    assert qi[m]==K.zero
+    dims=[qi[2*a+1] for a in range(rank)]
+    d2=K.zero
+    for d in dims:d2=K.add(d2,K.mul(d,d))
+    dl=[embed(d) for d in dims]
+    def rv(a,b,c):
+        if c not in products[a,b]:return L.zero
+        exponent=orientation*(c*(c+1)-a*(a+1)-b*(b+1))
+        out=powers[exponent%(2*m)]
+        return L.neg(out) if (a+b-c)%2 else out
+    transparent=[]; smatrix=[]
+    for a in range(rank):
+        central=True; row=[]
+        for b in range(rank):
+            val=L.zero
+            for c in products[a,b]:
+                mon=L.mul(rv(a,b,c),rv(b,a,c))
+                if mon!=L.one:central=False
+                val=L.add(val,L.mul(dl[c],mon))
+            row.append(val)
+        smatrix.append(row)
+        if central:transparent.append(a)
+    srank=L.rank(smatrix)
+    dimensions=[math.sin((2*j+1)*math.pi/m)/math.sin(math.pi/m) for j in range(rank)]
+    diagnostics=[
+        'rank=%d; k=%d; chart=%s; orientation=%d; N=%d; F=%d; R=%d; pentagon_nonunit=%d.'%(rank,level,chart,orientation,int(n.sum()),fcount,rcount,pcount),
+        'FP dimensions in label order: [%s].'%','.join('%.10g'%d for d in dimensions),
+        'd_j=[2j+1]_q=sin((2j+1)*pi/%d)/sin(pi/%d); D^2=%d/(4*sin(pi/%d)^2)=%.12g.'%(m,m,m,m,sum(d*d for d in dimensions)),
+        'Inv=%s; singleton closure sizes=%s; factors=%s; transparent=%s; exact S rank=%d; S invertible=%s.'%(invertibles,closures,factors,transparent,srank,srank==rank),
+        'K minimal polynomial ascending coefficients=%s; degree=%d. L=Q(zeta_%d), degree=%d.'%(list(K.p),deg,2*m,2*deg)
+    ]
+    def obstruction(statement,extra):
+        equations=diagnostics+[str(e)[:300] for e in extra]
+        assert all(len(e)<=300 for e in equations)
+        return {'schema':'method-derived-obstruction@v1','statement':statement,'equations':equations,'scope':'This concerns only the stated recoupling chart, branch and operational bounds. It is not a census, a verifier verdict, or a proof that the ring has no completion in another gauge or presentation. No target condition is relaxed.'}
+    if transparent!=[0] or srank!=rank:
+        return obstruction('The selected braiding branch fails the required non-degeneracy check.',['Centrality is tested channelwise by R(a,b,c)R(b,a,c)=1; S_ab is the exact sum_c N_ab^c d_c R(a,b,c)R(b,a,c).'])
+    fact=[K.one]
+    for j in range(1,m):fact.append(K.mul(fact[-1],qi[j]))
+    invfact=[K.inv(f) for f in fact]
+    @lru_cache(None)
+    def delta(a,b,c):
+        return K.prod([fact[a+b-c],fact[a+c-b],fact[b+c-a],invfact[a+b+c+1]])
+    @lru_cache(None)
+    def racah(ts,us):
+        ans=K.zero
+        for z in range(max(ts),min(min(us),m-2)+1):
+            term=K.prod([fact[z+1]]+[invfact[z-t] for t in ts]+[invfact[t-z] for t in us])
+            ans=K.add(ans,K.neg(term) if z%2 else term)
+        return ans
+    @lru_cache(None)
+    def fv(a,b,c,d,e,f):
+        if e not in products[a,b] or d not in products[e,c] or f not in products[b,c] or d not in products[a,f]:return K.zero
+        if not a or not b or not c:return K.one
+        ts=(a+b+e,e+c+d,b+c+f,a+f+d)
+        us=(a+b+c+d,a+c+e+f,b+d+e+f)
+        total=racah(tuple(sorted(ts)),tuple(sorted(us)))
+        if chart=='right':pref=K.prod([qi[2*f+1],delta(b,c,f),delta(a,f,d)])
+        else:
+            pref=K.prod([qi[2*e+1],delta(a,b,e),delta(e,c,d)])
+            if chart=='bubble':
+                pref=K.prod([pref,fact[ts[0]+1],fact[ts[1]+1],fact[2*f+1],invfact[ts[2]+1],invfact[ts[3]+1],invfact[2*e+1]])
+        ans=K.mul(pref,total)
+        return K.neg(ans) if (a+b+c+d)%2 else ans
+    checks=list(itertools.product([1,2],repeat=3))+[(1,rank-1,rank-1),(rank-1,1,rank-2),(rank-2,rank-1,1)]
+    for a,b,c in checks:
+        for d in range(rank):
+            for e in products[c,a]:
+                if d not in products[e,b]:continue
+                for g in products[c,b]:
+                    if d not in products[a,g]:continue
+                    for inverse in [False,True]:
+                        def bra(u,v,w):return L.inv(rv(v,u,w)) if inverse else rv(u,v,w)
+                        lhs=L.prod([bra(c,a,e),embed(fv(a,c,b,d,e,g)),bra(c,b,g)])
+                        rhs=L.zero
+                        for f in products[a,b]:
+                            ff=fv(c,a,b,d,e,f); gg=fv(a,b,c,d,f,g)
+                            if ff==K.zero or gg==K.zero:continue
+                            rhs=L.add(rhs,L.prod([embed(ff),embed(gg),bra(c,f,d)]))
+                        if lhs!=rhs:
+                            return obstruction('The selected recoupling chart fails a proposer-side hexagon convention check.',['a,b,c,d,e,g=%s; inverse=%s; exact residue numerator=%s'%((a,b,c,d,e,g),inverse,str(L.sub(lhs,rhs)[0])[:180])])
+    quadchecks=[(1,1,1,1),(1,1,rank-1,rank-1),(rank-1,1,1,rank-1)]
+    for a,b,c,d in quadchecks:
+        for f in products[a,b]:
+            for g in products[f,c]:
+                for e in products[g,d]:
+                    for l in products[c,d]:
+                        for k in products[b,l]:
+                            if e not in products[a,k]:continue
+                            lhs=K.mul(fv(f,c,d,e,g,l),fv(a,b,l,e,f,k)); rhs=K.zero
+                            for h in products[b,c]:
+                                if g not in products[a,h] or k not in products[h,d]:continue
+                                rhs=K.add(rhs,K.prod([fv(a,b,c,g,f,h),fv(a,h,d,e,g,k),fv(b,c,d,k,h,l)]))
+                            if lhs!=rhs:
+                                return obstruction('The selected recoupling chart fails a proposer-side pentagon convention check.',['a,b,c,d,e,f,g,k,l=%s; residue=%s'%((a,b,c,d,e,f,g,k,l),str(K.sub(lhs,rhs))[:150])])
+    labels=[str(i) for i in range(rank)]
+    fusion=[[str(a),str(b),str(c),1] for a in range(rank) for b in range(rank) for c in products[a,b]]
+    R={}
+    for a in range(1,rank):
+        for b in range(1,rank):
+            for c in products[a,b]:
+                exponent=orientation*(c*(c+1)-a*(a+1)-b*(b+1))+m*((a+b-c)%2)
+                R['%d|%d|%d'%(a,b,c)]=root_of_unity(2*m,exponent)
+    literals=RealLiterals(K); F={}; bytes_used=len(json.dumps(R,separators=(',',':')))+len(json.dumps(fusion,separators=(',',':')))
+    coordinate=None
+    try:
+        for a in range(1,rank):
+            for b in range(1,rank):
+                for c in range(1,rank):
+                    for d in range(rank):
+                        es=[e for e in products[a,b] if d in products[e,c]]
+                        fs=[f for f in products[b,c] if d in products[a,f]]
+                        assert len(es)==len(fs)
+                        for e in es:
+                            for f in fs:
+                                coordinate=(a,b,c,d,e,f)
+                                key='|'.join(str(v) for v in coordinate)
+                                lit=literals.literal(fv(*coordinate)); F[key]=lit
+                                bytes_used+=len(key)+4+len(json.dumps(lit,separators=(',',':')))
+                                if bytes_used>16777216:
+                                    raise BranchBound('compact coordinate serialization lower bound %d > 16777216 bytes after %d/%d F entries'%(bytes_used,len(F),fcount))
+        assert len(F)==fcount and len(R)==rcount
+    except BranchBound as exc:
+        return obstruction('The selected rational recoupling chart cannot be emitted within the declared exact-literal/serialization bounds.',['First blocked coordinate=%s.'%(coordinate,),str(exc),'Emitted F entries=0; internally prepared F entries=%d; unique canonical values=%d; maximum accepted coefficient width=%d.'%(len(F),len(literals.cache),literals.maxbits)])
+    for a in range(1,rank):
+        for b in range(1,rank):
+            for c in range(a,rank):
+                for d in range(rank):
+                    es=[e for e in products[a,b] if d in products[e,c]]
+                    fs=[f for f in products[b,c] if d in products[a,f]]
+                    for e in es:
+                        for ep in es:
+                            value=K.zero
+                            for f in fs:value=K.add(value,K.mul(fv(a,b,c,d,e,f),fv(c,b,a,d,f,ep)))
+                            if value!=(K.one if e==ep else K.zero):
+                                return obstruction('A computed associator block fails the exact inverse-block check.',['a,b,c,d,e,eprime=%s; exact inverse product differs from identity.'%((a,b,c,d,e,ep),)])
+    ring='Even Chebyshev quotient U_%d(X/2)=0; basis U_2j, j=0..%d; Inv={0}; no proper nontrivial based subring.'%(2*rank,rank-1)
+    cat='Racah %s ori=%d; FP_j=sin((2j+1)pi/%d)/sin(pi/%d); D2=%d/(4sin(pi/%d)^2); Z={0}; Srank=%d; factors=false; F=%d R=%d.'%(chart,orientation,m,m,m,m,srank,fcount,rcount)
+    assert len(ring)<=200 and len(cat)<=200
+    return presentation(labels,'0',fusion,F,R,ring=ring,cat=cat)

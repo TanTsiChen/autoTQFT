@@ -1,0 +1,42 @@
+{
+ "assumptions": [
+  "Unit, binary nonnegative coefficients, associative multiplication, involutive product-reversing duality, N_ab^1=delta_{b,a*}, and corrected reciprocity N_ab^c=N_{b c*}^{a*}=N_{c* a}^{b*}=N_{b* a*}^{c*}. No braiding, categorifiability or commutativity is assumed.",
+  "The unit vertex is unlooped of degree one and X has a connected symmetric binary adjacency matrix. Generation is by fusion summands, not assumed polynomial generation.",
+  "Every connected graph with an ordinary cycle and a unit leaf contains a cycle with one additional attached edge as a nonnegative subgraph. Such subgraphs are tested for every possible cycle length, rather than assumed excluded.",
+  "Every looped tree is obtainable by leaf augmentation, assigning a binary loop to each new vertex. Spectral-radius monotonicity permits pruning every parent above the upper bound. Canonical colored-tree encodings deduplicate without discarding distinct loop placements.",
+  "Only a witnessed contradiction closes a root. Spectral-block ambiguity, a surviving ring or unresolved residual product yields an explicit hole, never a zero count. A soft deadline preserves a deterministic restart/resume boundary."
+ ],
+ "input_domain": {
+  "description": "One rank and the single continuation stratum per execution; multiplicity-free, one self-dual summand-generator, commutativity NOT assumed; continuation after d_X <= 2.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "rank": {
+     "maximum": 24,
+     "minimum": 17,
+     "type": "integer"
+    },
+    "stratum": {
+     "const": "gap",
+     "type": "string"
+    }
+   },
+   "required": [
+    "rank",
+    "stratum"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Independently regenerate the next spectral interval, check the earlier 255-graph/720-root control only after enumeration, and derive root-level contradictions or explicit holes without importing graph or ring tables.",
+ "max_rank": 24,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Continuation of the rank 17\u201324 multiplicity-free census, one self-dual summand-generator X, commutativity NOT assumed: after d_X <= 2, examine 2 < d_X < sqrt(2+sqrt(5)).",
+ "theorem_dependencies": [
+  "Perron-Frobenius, principal-subgraph monotonicity, and d_a>=1 for based fusion rings.",
+  "Exact rational Schur-complement positive-definiteness/semidefiniteness test on a tree; dyadic root isolation of t^4-4t^2-1 with 2<t<3. Integer symmetric matrices have only real conjugates of eigenvalues, so t itself cannot occur.",
+  "Finite-dimensional complex C*-algebra decomposition of the positive-trace based algebra and regular-block eigenvalue multiplicities, as in the completed d_X <= 2 diagnostic method.",
+  "Associativity, the corrected Frobenius identities and exact Krylov linear algebra as defining constraints. If X^2=1+Y then L_Y=A^2-I, without a commutativity assumption.",
+  "Cyclotomicity of fusion-category dimensions is the first categorifiability filter if a noncommutative ring survives; this method does not silently classify such a survivor."
+ ]
+}

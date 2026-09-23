@@ -1,0 +1,73 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": {
+  "at_version": 1,
+  "name": "fusion-path-centroid-reflection",
+  "outcome": "withdrawn",
+  "qualified_versions": [],
+  "revoked_versions": []
+ },
+ "created_ordinal": 3,
+ "latest_version": 1,
+ "name": "fusion-path-centroid-reflection",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "The candidate fusion ring is selected by exhaustive enumeration of regular Z4 actions on the four noninvertibles, binary two-term noninvertible products, rigidity, duality and associativity.",
+   "The proposed new principle is an ANSATZ, not a theorem: identify ordered left/right fusion-path frames by their FP dimension centroids, and use the unique rank-one reflection fixing their summed centroid while reversing its orthogonal complement.",
+   "This local reflection is conjectured, for this test only, to satisfy global pentagons. The exact verifier is explicitly expected to be capable of refuting that conjecture.",
+   "All one-dimensional associator blocks and all unit transport blocks are normalized to one. Braiding is the trivial scalar ansatz; both hexagons remain mandatory.",
+   "Candidate-level transparent-object and S-matrix diagnostics are formal calculations from the emitted N/R, not statements that a braided category exists."
+  ],
+  "input_domain": {
+   "description": "Target D; choose one of the three based-isomorphism classes by its canonical ring key after enumeration. This is a candidate-producing conjectural ansatz, not a solver claiming to complete the target.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "ring_index": {
+      "maximum": 2,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "target": {
+      "const": "D"
+     }
+    },
+    "required": [
+     "target",
+     "ring_index"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Test a new geometry-of-fusion-paths local-to-global construction hypothesis on a nonproduct irrational-dimension ring, retaining exact counterexamples rather than silently patching F values.",
+  "max_rank": 8,
+  "output_profile": "scalar-N/F/R",
+  "subject": "An invented local-to-global ansatz: dimension-centroid reflections as associators on an intrinsically enumerated nonproduct Target D ring.",
+  "theorem_dependencies": [
+   "The based-ring axioms, rigidity and Frobenius reciprocity.",
+   "The FP dimension homomorphism, orbit-stabilizer theorem, and linear independence of 1 and sqrt(2).",
+   "Elementary linear algebra: 2*v*v^T/(v^T*v)-I is an invertible involutive reflection.",
+   "The exact scalar pentagon and both scalar hexagons as independent tests, not as consequences already established for the reflection ansatz.",
+   "Ranks multiply under based-ring tensor products; all rank-two/rank-four factor candidates are exhaustively checked."
+  ]
+ },
+ "version_count": 1
+}

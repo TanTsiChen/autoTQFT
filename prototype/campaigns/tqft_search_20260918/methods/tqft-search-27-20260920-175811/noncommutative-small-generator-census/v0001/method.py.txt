@@ -1,0 +1,262 @@
+import itertools, hashlib, json
+import numpy as np
+import sympy as s
+
+CONTRACT='Multiplicity-free; one self-dual summand-generator X; commutativity NOT assumed; d_X <= 2.'
+
+def graph(n,kind):
+    A=np.zeros((n,n),dtype=np.int64)
+    def edge(a,b): A[a,b]=A[b,a]=1
+    if kind in ('A','T','double-loop-path'):
+        for i in range(n-1): edge(i,i+1)
+        if kind!='A': A[n-1,n-1]=1
+        if kind=='double-loop-path': A[0,0]=1
+    elif kind=='D':
+        for i in range(n-3): edge(i,i+1)
+        edge(n-3,n-2); edge(n-3,n-1)
+    elif kind=='affine-D':
+        edge(0,2); edge(1,2)
+        for i in range(2,n-3): edge(i,i+1)
+        edge(n-3,n-2); edge(n-3,n-1)
+    elif kind=='fork-loop':
+        edge(0,2); edge(1,2)
+        for i in range(2,n-1): edge(i,i+1)
+        A[n-1,n-1]=1
+    elif kind=='cycle':
+        for i in range(n): edge(i,(i+1)%n)
+    else: raise ValueError(kind)
+    return A
+
+def signature(A,v,p=-1):
+    return str(int(A[v,v]))+'('+''.join(sorted(signature(A,w,v) for w in range(len(A)) if w!=p and w!=v and A[v,w]))+')'
+
+def root_orbits(A):
+    roots={}
+    for u in range(len(A)):
+        if A[u,u]==0 and sum(A[u])==1:
+            roots.setdefault(signature(A,u),u)
+    return sorted(roots.values())
+
+def isos(A,u,B,v):
+    if signature(A,u)!=signature(B,v): return []
+    def rec(a,pa,b,pb):
+        ga={}; gb={}
+        for M,x,p,g in ((A,a,pa,ga),(B,b,pb,gb)):
+            for y in range(len(M)):
+                if y!=x and y!=p and M[x,y]: g.setdefault(signature(M,y,x),[]).append(y)
+        maps=[{a:b}]
+        for key,aa in ga.items():
+            opts=[]
+            for bb in itertools.permutations(gb[key]):
+                mm=[{}]
+                for x,y in zip(aa,bb):
+                    mm=[dict(d,**{}) | e for d in mm for e in rec(x,a,y,b)]
+                opts+=mm
+            maps=[d | e for d in maps for e in opts]
+        return maps
+    return [[d[i] for i in range(len(A))] for d in rec(u,-1,v,-1)]
+
+def spectral(A):
+    z=s.Symbol('z'); cp=s.Matrix(A.tolist()).charpoly(z).as_expr()
+    factors=s.factor_list(cp,z)[1]
+    repeated=[(str(f),s.degree(f,z),int(m)) for f,m in factors if m>1]
+    forced=not repeated or (len(repeated)==1 and repeated[0][1]==1 and repeated[0][2]<=3)
+    distinct=sum(int(s.degree(f,z)) for f,m in factors)
+    return bool(forced),distinct,[(int(s.degree(f,z)),int(m)) for f,m in factors],repeated
+
+def dimension_witness(A,u,v,limit=2048):
+    w=[int(i==u)-int(i==v) for i in range(len(A))]
+    neigh=[[j for j in range(len(A)) if A[i,j]] for i in range(len(A))]
+    for k in range(1,limit+1):
+        w=[w[i]+sum(w[j] for j in neigh[i]) for i in range(len(A))]
+        if min(w)>=0 and max(w)>0:
+            return 'PF dimension exclusion: (I+A)^%d(e_%d-e_%d)>=0, nonzero; hence d_%d<d_unit=1.'%(k,u,v,v)
+    return None
+
+def checked(N,A,u):
+    n=len(A); I=np.eye(n,dtype=np.int64)
+    if not np.array_equal(N[u],I) or not np.array_equal(N[:,u,:],I): return 'unit'
+    if np.any((N!=0)&(N!=1)): return 'multiplicity'
+    x=int(np.flatnonzero(A[:,u])[0])
+    if not np.array_equal(N[x],A.T): return 'generator'
+    if not np.array_equal(N,N.swapaxes(0,1)): return 'commutativity (derived, not assumed)'
+    Q=N[:,:,u]
+    if not np.all(Q.sum(axis=1)==1): return 'unique dual'
+    D=np.argmax(Q,axis=1)
+    if any(D[D[a]]!=a for a in range(n)) or D[x]!=x: return 'duality'
+    for a,b,c in itertools.product(range(n),repeat=3):
+        if not (N[a,b,c]==N[b,D[c],D[a]]==N[D[c],a,D[b]]==N[D[b],D[a],D[c]]): return 'corrected reciprocity'
+    L=np.einsum('abe,ecd->abcd',N,N,optimize=True)
+    R=np.einsum('bce,aed->abcd',N,N,optimize=True)
+    if not np.array_equal(L,R): return 'associativity'
+    return None
+
+def extensions(A,u,distinct,kind):
+    n=len(A)
+    if kind=='D' and u in (n-2,n-1):
+        witness=dimension_witness(A,u,0)
+        if witness: return [],witness,True
+    Ao=np.array(A,dtype=object); powers=[np.eye(n,dtype=object)]
+    for k in range(2*n): powers.append(powers[-1]@Ao)
+    Kall=s.Matrix(np.column_stack([powers[k][:,u] for k in range(n)]).tolist())
+    piv=Kall.rref()[1]; r=len(piv); K=Kall[:,list(piv)]
+    if r<distinct:
+        return [],'Krylov rank %d < %d distinct eigenvalues: the unit misses a spectral ideal.'%(r,distinct),True
+    dims=None
+    if kind in ('affine-D','fork-loop'):
+        ker=(s.Matrix(A.tolist())-2*s.eye(n)).nullspace()
+        assert len(ker)==1
+        dims=[s.cancel(q/ker[0][u]) for q in ker[0]]
+    order=sorted(range(n),key=lambda i:(dims is not None and dims[i]!=1,i))
+    J=s.eye(n)[:,order]
+    p=K.row_join(J).rref()[1]
+    rem=[order[k-r] for k in p if k>=r]
+    C=K.row_join(s.eye(n)[:,rem]) if rem else K
+    Ci=C.inv(); den=s.ilcm(*[q.q for q in Ci]) if len(Ci)>1 else 1
+    den=int(den); H=np.array(Ci*den,dtype=object)
+    basis=[powers[int(k)] for k in piv]
+    known={}
+    for i in range(n):
+        if any(H[k,i] for k in range(r,n)): continue
+        M=sum((int(H[k,i])*basis[k] for k in range(r)),np.zeros((n,n),dtype=object))
+        bad=[(a,b,M[a,b]) for a in range(n) for b in range(n) if M[a,b] not in (0,den)]
+        if bad:
+            a,b,q=bad[0]
+            return [],'Forced L_%d[%d,%d]=%s violates {0,1}; Krylov rank=%d.'%(i,a,b,str(s.Rational(q,den)),r),True
+        known[i]=np.array(M//den,dtype=np.int64)
+    inv=[i for i in range(n) if dims is not None and dims[i]==1]
+    if rem and any(i not in inv for i in rem):
+        return [],'HOLE residual basis %s is not proven invertible; resume before its product enumeration.'%rem,False
+    pairs=list(itertools.combinations_with_replacement(range(len(rem)),2))
+    found={}; rejected={}; tried=0
+    choices=itertools.product(inv,repeat=len(pairs)) if pairs else [()]
+    for choice in choices:
+        tried+=1; products={}
+        for (a,b),c in zip(pairs,choice): products[a,b]=products[b,a]=c
+        Bs=list(basis); okay=True
+        for a,v in enumerate(rem):
+            cols=[powers[int(k)][:,v] for k in piv]
+            cols += [np.eye(n,dtype=object)[:,products[a,b]] for b in range(len(rem))]
+            M=np.column_stack(cols)@H
+            if any(q not in (0,den) for q in M.flat): okay=False; break
+            M=np.array(M//den,dtype=np.int64)
+            if not (np.all(M.sum(axis=0)==1) and np.all(M.sum(axis=1)==1)): okay=False; break
+            Bs.append(M)
+        if not okay:
+            rejected['residual-not-permutation']=rejected.get('residual-not-permutation',0)+1; continue
+        matrices=[]
+        for i in range(n):
+            if i in known: matrices.append(known[i]); continue
+            M=sum((int(H[k,i])*Bs[k] for k in range(n)),np.zeros((n,n),dtype=object))
+            if any(q not in (0,den) for q in M.flat): okay=False; break
+            matrices.append(np.array(M//den,dtype=np.int64))
+        if not okay:
+            rejected['nonbinary']=rejected.get('nonbinary',0)+1; continue
+        N=np.transpose(np.array(matrices,dtype=np.int64),(0,2,1))
+        reason=checked(N,A,u)
+        if reason:
+            rejected[reason]=rejected.get(reason,0)+1; continue
+        key=min(N[np.ix_(g,g,g)].astype(np.uint8).tobytes() for g in isos(A,u,A,u))
+        found[key]=N
+    return list(found.values()),'Krylov=%d; residual=%s; assignments=%d; rejections=%s; rooted-ring classes=%d.'%(r,rem,tried,json.dumps(rejected,separators=(',',':')),len(found)),True
+
+def aone(level,adj=False):
+    labels=list(range(0,level+1,2 if adj else 1)); at={x:i for i,x in enumerate(labels)}
+    M=np.zeros((len(labels),)*3,dtype=np.int64)
+    for i,a in enumerate(labels):
+        for j,b in enumerate(labels):
+            for c in range(abs(a-b),min(a+b,2*level-a-b)+1,2): M[i,j,at[c]]=1
+    return M,at[level-1] if adj else at[1]
+
+def group_character_ring(m,t):
+    # Restricted cyclic weights and b eigenvalues derive the irreducible characters.
+    assert (2*t)%m==0
+    fixed=[a for a in range(m) if (2*a)%m==0]
+    one=[(a,b) for a in fixed for b in range(4) if (2*b)%4==(4*a*t//m)%4]
+    two=[a for a in range(1,m) if a<(-a)%m]
+    at={v:i for i,v in enumerate(one)}; bt={v:len(one)+i for i,v in enumerate(two)}
+    n=len(one)+len(two); M=np.zeros((n,n,n),dtype=np.int64)
+    def induced(r):
+        r%=m
+        if r in fixed: return [at[a,b] for a,b in one if a==r]
+        return [bt[min(r,(-r)%m)]]
+    for i,(a,b) in enumerate(one):
+        for j,(c,d) in enumerate(one): M[i,j,at[(a+c)%m,(b+d)%4]]=1
+        for c,j in bt.items():
+            for k in induced(a+c): M[i,j,k]=M[j,i,k]=1
+    for a,i in bt.items():
+        for b,j in bt.items():
+            for r in (a+b,a-b):
+                for k in induced(r): M[i,j,k]+=1
+    return M,bt[1]
+
+def matches(N,A,u,M,x):
+    if len(N)!=len(M): return False
+    B=M[x].T
+    return any(np.array_equal(N,M[np.ix_(g,g,g)]) for g in isos(A,u,B,0))
+
+def invertible_type(N,u):
+    n=len(N); D=np.argmax(N[:,:,u],axis=1)
+    inv=[a for a in range(n) if N[a,D[a]].sum()==1]
+    orders=[]
+    for a in inv:
+        b=u
+        for k in range(1,len(inv)+1):
+            out=np.flatnonzero(N[a,b]); assert len(out)==1
+            b=int(out[0])
+            if b==u: orders.append(k); break
+    if len(inv)==4: typ='C4' if max(orders)==4 else 'C2xC2'
+    elif len(inv)==2: typ='C2'
+    elif len(inv)==1: typ='trivial'
+    else: typ='orders='+str(sorted(orders))
+    return inv,typ
+
+def classify(N,A,u,kind):
+    n=len(N); inv,typ=invertible_type(N,u)
+    if kind=='A':
+        M,x=aone(n-1); assert matches(N,A,u,M,x)
+        family='A1-full'; detail='level=%d; d_j=sin((j+1)pi/%d)/sin(pi/%d),j=0..%d'%(n-1,n+1,n+1,n-1)
+    elif kind=='T':
+        M,x=aone(2*n-1,True); assert matches(N,A,u,M,x)
+        family='A1-adjoint'; detail='level=%d; d_j=sin((2j+1)pi/%d)/sin(pi/%d),j=0..%d'%(2*n-1,2*n+1,2*n+1,n-1)
+    elif kind in ('affine-D','fork-loop'):
+        m=2*n-6 if kind=='affine-D' else 2*n-3
+        M,x=group_character_ring(m,0)
+        if matches(N,A,u,M,x): family='dihedral-character'
+        elif m%2==0 and matches(N,A,u,*group_character_ring(m,m//2)): family='dicyclic-character'
+        else:
+            assert kind=='affine-D' and n%2==1 and typ=='C4'
+            family='odd-C4-affine-D-control'
+        detail='dims=1^%d,2^%d; D2=%d; factors=%s'%(len(inv),n-len(inv),len(inv)+4*(n-len(inv)),s.factorint(len(inv)+4*(n-len(inv))))
+    else: family='unmatched-commutative'; detail='requires control classification'
+    key=min(N[np.ix_(g,g,g)].astype(np.uint8).tobytes() for g in isos(A,u,A,u))
+    rid=hashlib.sha256(key).hexdigest()[:16]
+    return family,'RING id=%s; rank=%d; graph=%s; root=%d; commutative; family=%s; invertibles=%s; %s'%(rid,n,kind,u,family,typ,detail)
+
+def construct(parameters):
+    n=parameters['rank']; st=parameters['stratum']
+    assert 17<=n<=24 and st in ('lt2','eq2')
+    kinds=['A','D','T'] if st=='lt2' else ['cycle','affine-D','double-loop-path','fork-loop']
+    eq=[CONTRACT,'BLOCK TEST: C[R]=direct_sum M_d(C); L_X eigenmultiplicities in each block are d times those of X. With only one repeated eigenvalue of multiplicity <=3, d>=2 would require a scalar block of multiplicity d^2>=4: contradiction.']
+    comm=0; roots=0; holes=[]; fam={}; details=[]
+    for kind in kinds:
+        A=graph(n,kind); rr=root_orbits(A); roots+=len(rr)
+        if not rr:
+            eq.append('GRAPH %s: 1 graph; 0 unit-root orbits (no unlooped degree-one vertex).'%kind); continue
+        forced,distinct,factors,repeated=spectral(A)
+        eq.append('GRAPH %s: unit roots=%s; exact charpoly factor (degree,multiplicity)=%s; repeated=%s; noncommutative-block exclusion=%s.'%(kind,rr,factors,repeated,forced))
+        if not forced:
+            holes.append('%s: noncommutative extension search required'%kind); continue
+        for u in rr:
+            rings,reason,complete=extensions(A,u,distinct,kind)
+            eq.append('ROOT %s/%d: %s'%(kind,u,reason))
+            if not complete: holes.append('%s/%d: %s'%(kind,u,reason))
+            for N in rings:
+                family,record=classify(N,A,u,kind); comm+=1; fam[family]=fam.get(family,0)+1; details.append(record)
+    counts='CENSUS rank=%d stratum=%s graphs=%d unit_root_orbits=%d commutative=%d noncommutative=%s noncomm_classified=0 noncyclotomic=0 unclassified_noncomm=0 complete=%s'%(n,st,len(kinds),roots,comm,'0' if not holes else 'UNKNOWN',not holes)
+    eq=[CONTRACT,counts]+eq[1:]+['FAMILIES '+json.dumps(fam,sort_keys=True,separators=(',',':'))]+details
+    if holes: eq+=['HOLE '+h for h in holes]
+    for e in eq: assert len(e)<=300,('equation too long',len(e),e)
+    assert len(eq)<=64
+    statement=CONTRACT+' '+counts+'. This chunk derives exclusion of noncommutative extensions through exact regular-block spectra, then enumerates the forced commutative extensions without importing tables. Counts are rooted-graph-isomorphism classes; generated family controls distinguish the retained rings.'
+    return {'schema':'method-derived-obstruction@v1','statement':statement,'equations':eq,'scope':CONTRACT+' Untrusted proposer derivation, not exact-verifier evidence, novelty, categorifiability, or a released census. Graph classification and finite-dimensional C*-algebra decomposition are declared dependencies. No F/R presentations or pentagon attempts. Holes, if any, are explicit resume boundaries.'}

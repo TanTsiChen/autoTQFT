@@ -1,0 +1,593 @@
+from itertools import product
+from collections import Counter
+from fractions import Fraction
+import json
+import sys
+import time
+from autotqft_method_kit import presentation, rational, root_of_unity, fkey, rkey, coordinate_universe
+
+
+def log(kind, data):
+    print(kind + ' ' + json.dumps(data, sort_keys=True), file=sys.stderr, flush=True)
+
+
+def obstruction(statement, equations, scope):
+    doc = {'schema': 'method-derived-obstruction@v1', 'statement': statement,
+           'equations': [str(x)[:300] for x in equations[:64]], 'scope': scope}
+    log('PROPOSER_OBSTRUCTION', doc)
+    return doc
+
+
+class GF2:
+    def __init__(self):
+        self.rows = {}
+        self.bad = None
+
+    def add(self, mask, bit=0, origin=''):
+        while mask:
+            p = mask.bit_length() - 1
+            if p not in self.rows:
+                self.rows[p] = (mask, bit)
+                return True
+            a, b = self.rows[p]
+            mask ^= a
+            bit ^= b
+        if bit:
+            self.bad = origin
+            return False
+        return True
+
+    def expressions(self, n):
+        free = [i for i in range(n) if i not in self.rows]
+        pos = {i: j for j, i in enumerate(free)}
+        d = len(free)
+        ex = [0] * n
+        for i in range(n):
+            if i in pos:
+                ex[i] = 1 << pos[i]
+            else:
+                mask, bit = self.rows[i]
+                mask ^= 1 << i
+                val = bit << d
+                while mask:
+                    t = mask & -mask
+                    val ^= ex[t.bit_length() - 1]
+                    mask ^= t
+                ex[i] = val
+        return ex, d
+
+
+def parity(x):
+    return x.bit_count() & 1
+
+
+def remap(mask, expressions):
+    ans = 0
+    while mask:
+        t = mask & -mask
+        ans ^= expressions[t.bit_length() - 1]
+        mask ^= t
+    return ans
+
+
+def nonsingular_integer(rows):
+    a = [[Fraction(x) for x in row] for row in rows]
+    n = len(a)
+    for j in range(n):
+        p = next((i for i in range(j, n) if a[i][j]), None)
+        if p is None:
+            return False
+        a[j], a[p] = a[p], a[j]
+        for i in range(j + 1, n):
+            if a[i][j]:
+                c = a[i][j] / a[j][j]
+                for k in range(j, n):
+                    a[i][k] -= c * a[j][k]
+    return True
+
+
+def modular_echelon(equations, n, linear_f):
+    # RHS is eight times an F-sign expression, so row operations on it are XORs.
+    rows = []
+    seen = set()
+    for sparse, mask in equations:
+        key = (sparse, mask)
+        if key in seen:
+            continue
+        seen.add(key)
+        row = [0] * n
+        for i, c in sparse:
+            row[i] = c % 16
+        rows.append([row, mask])
+    columns = list(range(n))
+    p = 0
+    while p < n and p < len(rows):
+        best = None
+        for i in range(p, len(rows)):
+            for j in range(p, n):
+                c = rows[i][0][j]
+                if c:
+                    val = (c & -c).bit_length() - 1
+                    if best is None or val < best[0]:
+                        best = (val, i, j)
+                        if val == 0:
+                            break
+            if best is not None and best[0] == 0:
+                break
+        if best is None:
+            break
+        val, ri, cj = best
+        rows[p], rows[ri] = rows[ri], rows[p]
+        if cj != p:
+            columns[p], columns[cj] = columns[cj], columns[p]
+            for row, mask in rows:
+                row[p], row[cj] = row[cj], row[p]
+        row = rows[p][0]
+        divisor = 1 << val
+        inv = pow(row[p] // divisor, -1, 16)
+        for j in range(p, n):
+            row[j] = (row[j] * inv) % 16
+        for i in range(p + 1, len(rows)):
+            other, mask = rows[i]
+            c = other[p]
+            if c:
+                multiplier = c // divisor
+                for j in range(p, n):
+                    other[j] = (other[j] - multiplier * row[j]) % 16
+                if multiplier & 1:
+                    rows[i][1] ^= rows[p][1]
+        p += 1
+    for row, mask in rows[p:]:
+        if any(row):
+            raise RuntimeError('modular echelon invariant')
+        if not linear_f.add(mask, 0, 'zero row of the two hexagon linear systems'):
+            return None
+    return rows[:p], columns
+
+
+def construct(parameters):
+    started = time.monotonic()
+    q = parameters['q']
+    h = 8 // q
+    n = 8 + q
+    invs = [(i, a) for i in range(q) for a in range(h)]
+    gi = {x: i for i, x in enumerate(invs)}
+    labels = ['g%d_%d' % x for x in invs] + ['m%d' % i for i in range(q)]
+    unit = gi[(0, 0)]
+    degrees = [2 * i for i, a in invs] + [2 * i + 1 for i in range(q)]
+    prod = [[None] * n for _ in range(n)]
+    for a in range(n):
+        for b in range(n):
+            if a < 8 and b < 8:
+                i, x = invs[a]
+                j, y = invs[b]
+                out = (gi[((i + j) % q, x ^ y)],)
+            elif a < 8 or b < 8:
+                g, m = (a, b) if a < 8 else (b, a)
+                out = (8 + (invs[g][0] + m - 8) % q,)
+            else:
+                # Grading and the dimension sum force every invertible in this coset.
+                deg = (degrees[a] + degrees[b]) % (2 * q)
+                out = tuple(c for c in range(8) if degrees[c] == deg)
+                if len(out) != h:
+                    return obstruction('The structural dimension/grading constraints conflict.',
+                                       [str((a, b, out))], 'Only this declared structural specification.')
+            prod[a][b] = out
+    dual = []
+    for a in range(n):
+        ds = [b for b in range(n) if unit in prod[a][b]]
+        if len(ds) != 1:
+            return obstruction('Rigidity fails in the derived ring.', [str((a, ds))], 'Only this ring specification.')
+        dual.append(ds[0])
+    for a, b, c in product(range(n), repeat=3):
+        l = Counter(t for x in prod[a][b] for t in prod[x][c])
+        r = Counter(t for x in prod[b][c] for t in prod[a][x])
+        if l != r:
+            return obstruction('Associativity fails in the derived ring.', [str((a, b, c, l, r))], 'Only this ring specification.')
+    # Exact dimension checks use the basis 1,sqrt(h), including h=4.
+    for a, b in product(range(n), repeat=2):
+        if a < 8 and b < 8:
+            expected = (1, 0)
+        elif a >= 8 and b >= 8:
+            expected = (h, 0)
+        else:
+            expected = (0, 1)
+        got = (sum(c < 8 for c in prod[a][b]), sum(c >= 8 for c in prod[a][b]))
+        if expected != got:
+            return obstruction('The proposed positive dimension character fails.', [str((a, b, expected, got))], 'Only this specification.')
+    fullmask = (1 << n) - 1
+    subrings = []
+    for mask in range(1, fullmask, 2):
+        size = mask.bit_count()
+        if size <= 1 or n % size:
+            continue
+        objs = [a for a in range(n) if mask >> a & 1]
+        if any(not (mask >> dual[a] & 1) for a in objs):
+            continue
+        if any(not (mask >> c & 1) for a in objs for b in objs for c in prod[a][b]):
+            continue
+        subrings.append((mask, objs))
+    factors = []
+    for am, aa in subrings:
+        for bm, bb in subrings:
+            if len(aa) * len(bb) != n or (am & bm) != (1 << unit):
+                continue
+            products = [prod[a][b] for a in aa for b in bb]
+            if all(len(x) == 1 for x in products) and len({x[0] for x in products}) == n:
+                factors.append(([labels[a] for a in aa], [labels[b] for b in bb]))
+    if factors:
+        return obstruction('The derived ring fails the requested nonfactorization condition.',
+                           [json.dumps(x) for x in factors], 'This is only the computed based-ring factor test, not a categorical claim.')
+    nonunit = [a for a in range(n) if a != unit]
+    ftuples = []
+    for a, b, c in product(nonunit, repeat=3):
+        for e in prod[a][b]:
+            for d in prod[e][c]:
+                for f in prod[b][c]:
+                    if d in prod[a][f]:
+                        ftuples.append((a, b, c, d, e, f))
+    fidx = {key: i for i, key in enumerate(ftuples)}
+    rtuples = [(a, b, c) for a in nonunit for b in nonunit for c in prod[a][b]]
+    ridx = {key: i for i, key in enumerate(rtuples)}
+    nf, nr = len(ftuples), len(rtuples)
+    fusion = [[labels[a], labels[b], labels[c], 1] for a in range(n) for b in range(n) for c in prod[a][b]]
+    expected_f = 7**3 + 3*7**2*q + 3*7*q*q*h + q**3*h*h
+    expected_r = 7**2 + 2*7*q + q*q*h
+    expected_p = 7**4 + 4*7**3*q + 6*7**2*q*q*h + 4*7*q**3*h*h + q**4*h**3
+    if (nf, nr) != (expected_f, expected_r):
+        raise RuntimeError('coordinate count implementation invariant')
+    log('PRE_SOLVE_COUNTS', {'rank': n, 'F': nf, 'R': nr, 'pentagons': expected_p,
+                            'tensor_factors': factors, 'subrings_tested': len(subrings),
+                            'group': 'C%d x (C2)^%d' % (q, h.bit_length()-1)})
+
+    def fi(a, b, c, d, e, f):
+        if e not in prod[a][b] or d not in prod[e][c] or f not in prod[b][c] or d not in prod[a][f]:
+            return None
+        if a == unit or b == unit or c == unit:
+            return (0, 0)
+        return (1 << fidx[(a, b, c, d, e, f)], int(a >= 8 and b >= 8 and c >= 8))
+
+    def times(terms):
+        if any(x is None for x in terms):
+            return None
+        mask, power = 0, 0
+        for m, p in terms:
+            mask ^= m
+            power += p
+        return mask, power
+
+    lin = GF2()
+    gauge = GF2()
+    gauge_pivots = []
+    for i, (a, b, c, d, e, f) in enumerate(ftuples):
+        gm = 0
+        for key in ((a, b, e), (e, c, d), (b, c, f), (a, f, d)):
+            if key[0] != unit and key[1] != unit:
+                gm ^= 1 << ridx[key]
+        old = len(gauge.rows)
+        gauge.add(gm)
+        if len(gauge.rows) > old:
+            lin.add(1 << i, 0, 'sign gauge')
+            gauge_pivots.append(i)
+    pentagons = []
+    balanced = []
+    for a, b, c, d in product(nonunit, repeat=4):
+        for f in prod[a][b]:
+            for g in prod[f][c]:
+                for e in prod[g][d]:
+                    for l in prod[c][d]:
+                        for k in prod[b][l]:
+                            if e not in prod[a][k]:
+                                continue
+                            lhs = times((fi(f,c,d,e,g,l), fi(a,b,l,e,f,k)))
+                            rhs = []
+                            for t in prod[b][c]:
+                                if g in prod[a][t] and k in prod[t][d]:
+                                    term = times((fi(a,b,c,g,f,t), fi(a,t,d,e,g,k), fi(b,c,d,k,t,l)))
+                                    if term is not None:
+                                        rhs.append(term)
+                            pentagons.append((lhs, tuple(rhs)))
+                            origin = 'pentagon ' + str((a,b,c,d,e,f,g,k,l))
+                            if lhs is not None and len(rhs) == 1 and lhs[1] == rhs[0][1]:
+                                lin.add(lhs[0] ^ rhs[0][0], 0, origin)
+                            elif lhs is not None and len(rhs) == h and all(t[1] == lhs[1]+2 for t in rhs):
+                                for term in rhs:
+                                    lin.add(lhs[0] ^ term[0], 0, origin + ' saturated real sum')
+                            elif lhs is None and len(rhs) == 2 and rhs[0][1] == rhs[1][1]:
+                                lin.add(rhs[0][0] ^ rhs[1][0], 1, origin + ' zero sum of two')
+                            elif lhs is None and len(rhs) == 4 and len({t[1] for t in rhs}) == 1:
+                                masks = tuple(t[0] for t in rhs)
+                                lin.add(masks[0]^masks[1]^masks[2]^masks[3], 0, origin + ' zero sum parity')
+                                balanced.append(masks)
+                            elif lhs is None and not rhs:
+                                pass
+                            else:
+                                return obstruction('A generated pentagon is incompatible with the chosen magnitude chart.',
+                                                   [origin, 'lhs='+str(lhs), 'rhs='+str(rhs)],
+                                                   'This does not exhaust general complex F values or other gauges.')
+                            if lin.bad:
+                                return obstruction('The exact sign equations contradict this real equal-magnitude chart.',
+                                                   [lin.bad, 'GF(2) elimination produced 0=1.'],
+                                                   'No assertion about F values outside the chart, or about all completions.')
+    if len(pentagons) != expected_p:
+        raise RuntimeError('pentagon count implementation invariant')
+
+    def rlinear(items):
+        counts = Counter()
+        for a, b, c, sign in items:
+            if a != unit and b != unit:
+                counts[ridx[(a,b,c)]] += sign
+        return tuple(sorted((i, v % 16) for i, v in counts.items() if v % 16))
+
+    heq = []
+    hsum = []
+    allhex = []
+    for a, b, c in product(range(n), repeat=3):
+        for e in prod[c][a]:
+            for g in prod[c][b]:
+                for d in prod[e][b]:
+                    if d not in prod[a][g]:
+                        continue
+                    lf = fi(a,c,b,d,e,g)
+                    rhs = []
+                    for f in prod[a][b]:
+                        ff = times((fi(c,a,b,d,e,f), fi(a,b,c,d,f,g)))
+                        if ff is not None:
+                            rhs.append((f, ff))
+                    for inverse in (False, True):
+                        if inverse:
+                            lr = rlinear(((a,c,e,-1),(b,c,g,-1)))
+                            rr = [rlinear(((f,c,d,-1),)) for f, ff in rhs]
+                        else:
+                            lr = rlinear(((c,a,e,1),(c,b,g,1)))
+                            rr = [rlinear(((c,f,d,1),)) for f, ff in rhs]
+                        record = (lf, lr, tuple((ff, r) for (f,ff),r in zip(rhs,rr)))
+                        allhex.append(record)
+                        if len(rhs) == 1 and lf is not None and lf[1] == rhs[0][1][1]:
+                            cs = Counter(dict(lr))
+                            for i, v in rr[0]:
+                                cs[i] -= v
+                            sparse = tuple(sorted((i,v%16) for i,v in cs.items() if v%16))
+                            heq.append((sparse, lf[0]^rhs[0][1][0]))
+                        elif lf is not None and lf[1] == 1 and len(rhs) == h and all(ff[1] == 2 for f,ff in rhs):
+                            hsum.append(record)
+                        else:
+                            return obstruction('A hexagon has no equation in the selected magnitude chart.',
+                                               [str((a,b,c,d,e,g,inverse)), str(record)],
+                                               'Only this restricted magnitude chart is addressed.')
+    modular = modular_echelon(heq, nr, lin)
+    if modular is None or lin.bad:
+        return obstruction('Linear consequences of both hexagons contradict the F chart.',
+                           [lin.bad or 'zero modular row forces a contradictory F sign'],
+                           'Only real equal-magnitude associators and zeta_16 braidings in this chart.')
+    rrows, rcolumns = modular
+    fexpressions, ffree = lin.expressions(nf)
+    balance_reduced = sorted({tuple(sorted(remap(m, fexpressions) for m in row)) for row in balanced})
+    blocks = {}
+    for i, (a,b,c,d,e,f) in enumerate(ftuples):
+        blocks.setdefault((a,b,c,d), {})[(e,f)] = i
+    block_indices = []
+    for entries in blocks.values():
+        es = sorted({e for e,f in entries})
+        fs = sorted({f for e,f in entries})
+        if len(es) != len(fs):
+            return obstruction('A nonsquare associator block is forced by the ring.', [str(entries)], 'Only this ring.')
+        if len(es) > 1:
+            block_indices.append([[entries[(e,f)] for f in fs] for e in es])
+    rrank = len(rrows)
+    params = [('free',j,16) for j in range(rrank,nr)]
+    params += [('high',j,rrows[j][0][j]) for j in range(rrank) if rrows[j][0][j] > 1]
+
+    def backsolve(fbits, values, homogeneous=False):
+        x = [0] * nr
+        highs = {}
+        for (kind,j,mod), v in zip(params, values):
+            if kind == 'free':
+                x[j] = v
+            else:
+                highs[j] = v
+        for i in range(rrank-1,-1,-1):
+            row, mask = rrows[i]
+            div = row[i]
+            b = 0 if homogeneous else 8*parity(mask & fbits)
+            b -= sum(row[j]*x[j] for j in range(i+1,nr))
+            if b % div:
+                raise RuntimeError('modular divisibility implementation invariant')
+            x[i] = (b//div) % (16//div) + (16//div)*highs.get(i,0)
+        out = [0]*nr
+        for j, old in enumerate(rcolumns):
+            out[old] = x[j]
+        return out
+
+    zero_params = [0]*len(params)
+    generators = []
+    for k, entry in enumerate(params):
+        values = zero_params[:]
+        values[k] = 1
+        vec = backsolve(0, values, True)
+        if any((entry[2]*v)%16 for v in vec):
+            raise RuntimeError('modular parameter order implementation invariant')
+        generators.append((entry[2],vec))
+    mm_indices = [i for i,(a,b,c) in enumerate(rtuples) if a>=8 and b>=8]
+    anchor = mm_indices[0]
+    generators.sort(key=lambda item: (item[1][anchor] != 0, sum(item[1][i] != 0 for i in mm_indices), item[0]), reverse=True)
+    rspace = 1
+    for mod, vec in generators:
+        rspace *= mod
+    log('ELIMINATION', {'gauge_rank':len(gauge_pivots), 'F_linear_rank':len(lin.rows),
+                        'F_free_bits':ffree, 'balanced_constraints':len(balance_reduced),
+                        'R_linear_rank':rrank, 'R_parameter_moduli':[x[0] for x in generators],
+                        'R_space_size':str(rspace), 'hexagons':len(allhex), 'nonlinear_hexagons':len(hsum),
+                        'seconds':time.monotonic()-started})
+
+    def phase(sparse, rv):
+        return sum(c*rv[i] for i,c in sparse) % 16
+
+    def addroot(acc, exponent, coefficient):
+        exponent %= 16
+        if exponent >= 8:
+            acc[exponent-8] -= coefficient
+        else:
+            acc[exponent] += coefficient
+
+    def sum_residue(record, fbits, rv):
+        lf, lr, right = record
+        arr = [0]*8
+        s = -1 if parity(lf[0]&fbits) else 1
+        p = phase(lr,rv)
+        if h == 4:
+            addroot(arr,p,2*s)
+        else:
+            addroot(arr,p+2,s)
+            addroot(arr,p+6,-s)
+        for ff, rr in right:
+            s = -1 if parity(ff[0]&fbits) else 1
+            addroot(arr,phase(rr,rv),-s)
+        return tuple(arr)
+
+    nonlinear = []
+    seen = set()
+    for record in hsum:
+        if record not in seen:
+            seen.add(record)
+            nonlinear.append(record)
+    f_limit = min(1 << ffree, 1 << 20)
+    accepted_f = 0
+    total_r = 0
+    chosen = None
+    last_residue = None
+    last_branch = None
+    for assignment in range(f_limit):
+        z = assignment | (1 << ffree)
+        if any(sum(parity(m&z) for m in row) != 2 for row in balance_reduced):
+            continue
+        fbits = 0
+        for i, expression in enumerate(fexpressions):
+            if parity(expression&z):
+                fbits |= 1 << i
+        matrices = set()
+        good = True
+        for block in block_indices:
+            mat = tuple(tuple(-1 if fbits>>i&1 else 1 for i in row) for row in block)
+            if mat not in matrices:
+                matrices.add(mat)
+                if not nonsingular_integer(mat):
+                    good = False
+                    break
+        if not good:
+            continue
+        accepted_f += 1
+        rv = backsolve(fbits,zero_params)
+        counters = [0]*len(generators)
+        for rtrial in range(min(rspace,262144)):
+            total_r += 1
+            bad = next((sum_residue(rec,fbits,rv) for rec in nonlinear if any(sum_residue(rec,fbits,rv))), None)
+            if bad is None:
+                chosen = (fbits,rv[:],assignment,rtrial)
+                break
+            last_residue = bad
+            last_branch = (assignment,rtrial)
+            for j,(mod,vec) in enumerate(generators):
+                rv = [(a+b)%16 for a,b in zip(rv,vec)]
+                counters[j] += 1
+                if counters[j] < mod:
+                    break
+                counters[j] = 0
+        if chosen is not None:
+            break
+        log('F_BRANCH_EXHAUSTED', {'assignment':assignment,'R_tested':min(rspace,262144), 'R_space':str(rspace),
+                                  'seconds':time.monotonic()-started})
+        if accepted_f >= 64:
+            break
+    if chosen is None:
+        if accepted_f == 0 and f_limit == (1 << ffree):
+            return obstruction('No nonsingular F solution survives the fully enumerated real equal-magnitude sign chart.',
+                               ['Generated pentagons: '+str(len(pentagons)),
+                                'Sign-gauge quotient free bits: '+str(ffree),
+                                'Balanced sums and F-block determinants rejected every sign assignment.'],
+                               'This is a proposer-derived obstruction to this chart only, not to complex associators or all completions.')
+        return obstruction('The last tested exact F/R branch fails a generated hexagon.',
+                           ['F/R branch indices: '+str(last_branch),
+                            'Nonzero residue in Q[z]/(z^8+1): '+str(last_residue),
+                            'F solutions tested: '+str(accepted_f)+'; R branches tested: '+str(total_r)],
+                           'Only the explicitly tested branches are addressed. Search bounds, other F gauges, and other cyclotomic fields are not exhausted.')
+    fbits, rv, chosen_assignment, chosen_r = chosen
+    # Full substitution is distinct from the elimination and branch filters.
+    for number,(lhs,rhs) in enumerate(pentagons):
+        powers = ([lhs[1]] if lhs is not None else []) + [x[1] for x in rhs]
+        if not powers:
+            continue
+        top = max(powers)
+        if any((top-p)%2 for p in powers):
+            raise RuntimeError('unexpected parity in exact pentagon magnitudes')
+        total = 0
+        if lhs is not None:
+            total += (-1 if parity(lhs[0]&fbits) else 1)*h**((top-lhs[1])//2)
+        for mask,power in rhs:
+            total -= (-1 if parity(mask&fbits) else 1)*h**((top-power)//2)
+        if total:
+            return obstruction('Full substitution contradicts the selected F branch.',
+                               ['pentagon index '+str(number),'scaled exact residue '+str(total)],
+                               'Only this selected branch; an elimination implementation error is also possible.')
+    for sparse,mask in heq:
+        if (phase(sparse,rv)-8*parity(mask&fbits))%16:
+            return obstruction('Full substitution contradicts a monomial hexagon of the selected branch.',
+                               [str(sparse),'F sign mask '+str(mask)], 'Only this F/R branch, not the ring.')
+    for record in hsum:
+        residue = sum_residue(record,fbits,rv)
+        if any(residue):
+            return obstruction('Full substitution contradicts a sum hexagon of the selected branch.',
+                               [str(residue)], 'Only this F/R branch, not the ring.')
+
+    def rex(a,b,c):
+        return 0 if a==unit or b==unit else rv[ridx[(a,b,c)]]
+
+    transparent = [a for a in range(n) if all((rex(a,b,c)+rex(b,a,c))%16==0 for b in range(n) for c in prod[a][b])]
+    # Exact field Gaussian elimination for the FP-monodromy-weighted S numerator.
+    import sympy as sp
+    zeta = sp.exp(sp.I*sp.pi/8)
+    K = sp.QQ.algebraic_field(zeta)
+    zz = K.from_sympy(zeta)
+    roots = [zz**i for i in range(16)]
+    dim = K.convert(2) if h==4 else roots[2]-roots[6]
+    dims = [K.one]*8 + [dim]*q
+    smat = [[sum((dims[c]*roots[(rex(a,b,c)+rex(b,a,c))%16] for c in prod[a][b]),K.zero)
+             for b in range(n)] for a in range(n)]
+    srank = 0
+    for j in range(n):
+        pivot = next((i for i in range(srank,n) if smat[i][j]),None)
+        if pivot is None:
+            continue
+        smat[srank],smat[pivot] = smat[pivot],smat[srank]
+        pv = smat[srank][j]
+        for i in range(srank+1,n):
+            if smat[i][j]:
+                ratio = smat[i][j]/pv
+                for k in range(j,n):
+                    smat[i][k] -= ratio*smat[srank][k]
+        srank += 1
+    diagnostics = {'rank':n,'FP_dimensions':{labels[i]:('1' if i<8 else ('2' if h==4 else 'sqrt(2)')) for i in range(n)},
+                   'D_squared':16,'transparent_objects':[labels[a] for a in transparent],
+                   'S_rank':srank,'S_invertible':srank==n,'ring_tensor_factors':factors,
+                   'invertible_group':'C%d x (C2)^%d'%(q,h.bit_length()-1),
+                   'counts':{'F':nf,'R':nr,'pentagons':len(pentagons),'hexagons':len(allhex)},
+                   'chosen_F_assignment':chosen_assignment,'chosen_R_trial':chosen_r,
+                   'F_sign_bits_hex':hex(fbits),'R_exponents':rv,
+                   'F_candidates_tested':accepted_f,'R_candidates_tested':total_r,
+                   'seconds':time.monotonic()-started}
+    log('PROPOSER_DIAGNOSTICS',diagnostics)
+    F = {}
+    for i,key in enumerate(ftuples):
+        sign = -1 if fbits>>i&1 else 1
+        if all(x>=8 for x in key[:3]):
+            literal = rational(sign,2) if h==4 else {'coeffs':[-1,0,2],'root_order':'real_imag_lex_exact@v1','root_index':2 if sign>0 else 1}
+        else:
+            literal = rational(sign)
+        F[fkey(*(labels[x] for x in key))] = literal
+    root_literals = {e:root_of_unity(16,e) for e in set(rv)}
+    R = {rkey(*(labels[x] for x in key)):root_literals[rv[i]] for i,key in enumerate(rtuples)}
+    ring = 'intrinsic C%d-graded; G=C%d x (C2)^%d; FP=1^8,%s^%d; D2=16; no based tensor factor'%(2*q,q,h.bit_length()-1,'2' if h==4 else 'sqrt2',q)
+    cat = 'equation-solved signs/phases; S_rank=%d/%d; centre=%s; branch=%d,%d'%(srank,n,','.join(labels[a] for a in transparent),chosen_assignment,chosen_r)
+    if len(cat)>200:
+        cat = cat[:200]
+    return presentation(labels,labels[unit],fusion,F,R,ring=ring,cat=cat)

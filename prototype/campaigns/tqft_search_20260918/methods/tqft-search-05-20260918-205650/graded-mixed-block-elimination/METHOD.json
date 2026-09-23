@@ -1,0 +1,76 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": {
+  "at_version": 2,
+  "name": "graded-mixed-block-elimination",
+  "outcome": "unresolved",
+  "qualified_versions": [],
+  "revoked_versions": []
+ },
+ "created_ordinal": 1,
+ "latest_version": 2,
+ "name": "graded-mixed-block-elimination",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "Commutative, associative, unital, multiplicity-free based fusion ring with Frobenius reciprocity and the duality specified in Target A.",
+   "The invertibles act by permutations, and the coefficient of an invertible in U times V is fixed by rigidity.",
+   "The chosen search chart normalizes the pointed block and the noninterleaved transport blocks to one and identifies coordinates under the order-two fibre of the invertible group. Exhaustiveness of this chart is NOT assumed or claimed.",
+   "Associator matrices must be nonsingular; all braiding coordinates must be nonzero.",
+   "The interleaved stabilizer generator coordinate is searched over the cube roots of one. This is the character constraint of the transport-normalized mixed pentagons, not a claim about all possible gauges.",
+   "An equation obstruction is a proposer diagnostic; the execution interface may classify a stopped, non-emitting execution as an implementation failure rather than as a mathematical negative."
+  ],
+  "input_domain": {
+   "description": "Target A only, with a choice of the two primitive stabilizer-character branches. The code also tests the trivial branch as a singular/inconsistent control. A negative in this chart does not classify the target outside the chart.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "character_branch": {
+      "enum": [
+       1,
+       2
+      ],
+      "type": "integer"
+     },
+     "target": {
+      "const": "A"
+     }
+    },
+    "required": [
+     "target",
+     "character_branch"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Enumerate the ring from the structural specification, generate the actual pentagons, eliminate the remaining mixed-block variables, and extract incompatible hexagons instead of quoting a construction or a symbol table.",
+  "max_rank": 8,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Direct equation elimination for the prescribed rank-eight cyclic-six graded ring, in an explicitly restricted transport-normalized associator ansatz.",
+  "theorem_dependencies": [
+   "Fusion-ring associativity, positivity, rigidity/Frobenius reciprocity, and multiplicity-free duality.",
+   "The Frobenius-Perron dimension homomorphism and equality of dimensions of the two components of a faithful finite-group grading.",
+   "The exact scalar pentagon and both scalar hexagons in the conventions returned by describe.",
+   "Changes of bases of one-dimensional fusion spaces act as gauge rescalings; the additional transport normalization here is a search ansatz, not an invoked classification theorem.",
+   "Exact polynomial substitution and elimination over Q(sqrt(3),i); invertibility of an associator and cancellation of nonzero braiding coordinates."
+  ]
+ },
+ "version_count": 2
+}

@@ -1,0 +1,19 @@
+{
+ "addresses": [
+  "v0001/0001"
+ ],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 2,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "parity-twisted-yetter-drinfeld",
+ "path": "method-experiments/parity-twisted-yetter-drinfeld/v0002",
+ "predecessor": 1,
+ "program_sha256": "75ae9aa9e568a394fc92e9220e9b40b04e291cf4a4542b06be2dd1db47500db8",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "21959267a2c702c82455de677ba49d41ea1b37de9aedb620ece67758a016da6c",
+ "statement_sha256": "bbdd2dcbf5c3cd5247e39a801910f7646857d25b3d4ce3d7a65ea4aeec94812a",
+ "version": 2,
+ "version_id": "method-version-sha256-58370a21fe08b3d3f87df3922d7b0f6905b0c0d4f4515e8a3778721763322658"
+}

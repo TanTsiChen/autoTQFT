@@ -1,0 +1,290 @@
+from fractions import Fraction as Fr
+from itertools import product, combinations
+from math import gcd, lcm
+import json
+from autotqft_method_kit import rational, root_of_unity, fkey, rkey, presentation
+
+Z=(0,0); O=(1,0); W=(0,1)
+def ad(x,y): return (x[0]+y[0],x[1]+y[1])
+def ng(x): return (-x[0],-x[1])
+def su(x,y): return ad(x,ng(y))
+def mu(x,y):
+    if x==Z or y==Z: return Z
+    if x==O: return y
+    if y==O: return x
+    a,b=x; c,d=y
+    return (a*c-b*d,a*d+b*c-b*d)
+def iv(x):
+    a,b=x; n=a*a-a*b+b*b
+    if not n: raise ZeroDivisionError('field inverse')
+    return (Fr(a-b)/n,-Fr(b)/n)
+def dv(x,y): return mu(x,iv(y))
+def pw(x,n):
+    if n<0: return pw(iv(x),-n)
+    out=O
+    while n:
+        if n&1: out=mu(out,x)
+        x=mu(x,x); n//=2
+    return out
+
+def put(v,k,x):
+    if x==Z: return
+    z=ad(v.get(k,Z),x)
+    if z==Z: v.pop(k,None)
+    else: v[k]=z
+
+def scaled(v,x): return {k:mu(a,x) for k,a in v.items() if mu(a,x)!=Z}
+def proportional(v,w):
+    if not w: return not v
+    k=min(w)
+    if k not in v: return False
+    return scaled(w,dv(v[k],w[k]))==v
+
+def gm(a,b): return ((a[0]+(-1 if a[1] else 1)*b[0])%3,(a[1]+b[1])%2)
+def gi(a): return (((-1 if a[1] else 1)*(-a[0]))%3,a[1])
+def conj(a,b): return gm(gm(a,b),gi(a))
+G=list(product(range(3),range(2))); one=(0,0); rr=(1,0); ss=(0,1)
+labels=['1','B','E','C0','C1','C2','T0','T1']
+
+def modules():
+    out={}
+    for name in labels:
+        if name in ['1','B']:
+            cos=[one]; H=G; flux=one
+            char={h:((-1 if name=='B' and h[1] else 1),0) for h in H}
+        elif name=='E' or name.startswith('C'):
+            cos=[one,ss]; H=[(i,0) for i in range(3)]
+            q=1 if name=='E' else int(name[1]); flux=one if name=='E' else rr
+            char={h:pw(W,q*h[0]) for h in H}
+        else:
+            cos=[(i,0) for i in range(3)]; H=[one,ss]; flux=ss
+            q=int(name[1]); char={h:((-1 if q and h[1] else 1),0) for h in H}
+        act={}
+        for h in G:
+            cols=[]
+            for t in cos:
+                opts=[(j,char[gm(gi(u),gm(h,t))]) for j,u in enumerate(cos) if gm(gi(u),gm(h,t)) in char]
+                assert len(opts)==1
+                cols.append(opts[0])
+            act[h]=cols
+        grades=[conj(t,flux) for t in cos]
+        out[name]={'d':len(cos),'cos':cos,'H':H,'char':char,'act':act,'grades':grades,'flux':flux,'p':flux[1]}
+    return out
+
+def blocks(B,A):
+    n=len(B)
+    rows=sorted(set().union(*(v.keys() for v in B+A)))
+    mat=[[v.get(k,Z) for v in B+A] for k in rows]
+    row=0
+    for col in range(n):
+        p=next((j for j in range(row,len(mat)) if mat[j][col]!=Z),None)
+        assert p is not None, 'dependent intertwiners'
+        mat[row],mat[p]=mat[p],mat[row]
+        inv=iv(mat[row][col]); mat[row]=[mu(x,inv) for x in mat[row]]
+        for j in range(len(mat)):
+            if j!=row and mat[j][col]!=Z:
+                c=mat[j][col]; mat[j]=[su(x,mu(c,y)) for x,y in zip(mat[j],mat[row])]
+        row+=1
+    assert all(all(x==Z for x in r[n:]) for r in mat[n:]), 'recoupling span failure'
+    return [r[n:] for r in mat[:n]]
+
+def rank(mat):
+    mat=[r[:] for r in mat]; row=0
+    for col in range(len(mat[0])):
+        p=next((j for j in range(row,len(mat)) if mat[j][col]!=Z),None)
+        if p is None: continue
+        mat[row],mat[p]=mat[p],mat[row]
+        inv=iv(mat[row][col]); mat[row]=[mu(x,inv) for x in mat[row]]
+        for j in range(row+1,len(mat)):
+            if mat[j][col]!=Z:
+                c=mat[j][col]; mat[j]=[su(x,mu(c,y)) for x,y in zip(mat[j],mat[row])]
+        row+=1
+    return row
+
+def construct(parameters):
+    zest=parameters['zest']; M=modules(); dims={a:M[a]['d'] for a in labels}
+    def action(a,b,h,v):
+        db=dims[b]; ans={}; sign=(-1 if zest and M[a]['p'] and M[b]['p'] and h[1] else 1,0)
+        for k,z in v.items():
+            i,j=divmod(k,db); ii,x=M[a]['act'][h][i]; jj,y=M[b]['act'][h][j]
+            put(ans,ii*db+jj,mu(z,mu(sign,mu(x,y))))
+        return ans
+    N={(a,b):[] for a in labels for b in labels}; I={}
+    for a,b,c in product(labels,repeat=3):
+        eligible=[i*dims[b]+j for i in range(dims[a]) for j in range(dims[b]) if gm(M[a]['grades'][i],M[b]['grades'][j])==M[c]['flux']]
+        first=None
+        for k in eligible:
+            v={}
+            for h in M[c]['H']:
+                for j,x in action(a,b,h,{k:O}).items(): put(v,j,mu(iv(M[c]['char'][h]),x))
+            if not v: continue
+            if first is None: first=scaled(v,iv(v[min(v)]))
+            else: assert proportional(v,first), 'multiplicity exceeds one'
+        if first is None: continue
+        cols=[action(a,b,t,first) for t in M[c]['cos']]
+        for h in [rr,ss]:
+            for j,v in enumerate(cols):
+                jj,x=M[c]['act'][h][j]
+                assert action(a,b,h,v)==scaled(cols[jj],x), 'not equivariant'
+        for j,v in enumerate(cols):
+            assert all(gm(M[a]['grades'][k//dims[b]],M[b]['grades'][k%dims[b]])==M[c]['grades'][j] for k in v)
+        N[a,b].append(c); I[a,b,c]=cols
+    assert all(dims[a]*dims[b]==sum(dims[c] for c in N[a,b]) for a,b in product(labels,repeat=2))
+    for a,b,c in product(labels,repeat=3):
+        left={d:sum(d in N[e,c] for e in N[a,b]) for d in labels}
+        right={d:sum(d in N[a,e] for e in N[b,c]) for d in labels}
+        assert left==right and N[a,b]==N[b,a]
+    dual={a:next(b for b in labels if '1' in N[a,b]) for a in labels}
+    assert len(set(dual.values()))==8
+    def subrings(n):
+        ans=[]
+        for s in combinations(labels[1:],n-1):
+            S={'1',*s}
+            if all(set(N[a,b])<=S for a,b in product(S,repeat=2)) and all(dual[a] in S for a in S): ans.append(S)
+        return ans
+    factors=[]; small=subrings(2); large=subrings(4)
+    for A in small:
+        for B in large:
+            if A&B!={'1'}: continue
+            images=[N[a,b] for a,b in product(A,B)]
+            if all(len(x)==1 for x in images) and len({x[0] for x in images})==8: factors.append((sorted(A),sorted(B)))
+    assert not factors, 'unexpected tensor decomposition'
+    F={}
+    for a,b,c,d in product(labels,repeat=4):
+        if '1' in [a,b,c]: continue
+        es=[e for e in N[a,b] if d in N[e,c]]
+        fs=[f for f in N[b,c] if d in N[a,f]]
+        if not es: continue
+        assert len(es)==len(fs)
+        L=[]; R=[]; db=dims[b]; dc=dims[c]
+        for e in es:
+            v={}
+            for k,x in I[e,c,d][0].items():
+                ei,ci=divmod(k,dc)
+                for j,y in I[a,b,e][ei].items(): put(v,j*dc+ci,mu(x,y))
+            L.append(v)
+        for f in fs:
+            v={}
+            for k,x in I[a,f,d][0].items():
+                ai,fi=divmod(k,dims[f])
+                for j,y in I[b,c,f][fi].items(): put(v,ai*db*dc+j,mu(x,y))
+            R.append(v)
+        mat=blocks(R,L)
+        for i,e in enumerate(es):
+            for j,f in enumerate(fs): F[a,b,c,d,e,f]=mat[j][i]
+    def ff(a,b,c,d,e,f):
+        if e not in N[a,b] or d not in N[e,c] or f not in N[b,c] or d not in N[a,f]: return Z
+        return O if '1' in (a,b,c) else F[a,b,c,d,e,f]
+    diag={'fp':dims,'D2':sum(d*d for d in dims.values()),'dual':dual,'self_dual_count':sum(a==b for a,b in dual.items()),'tensor_factors':factors,'factor_subring_counts':[len(small),len(large)],'F_coordinates':len(F)}
+    if zest:
+        assert diag['D2']==36 and diag['self_dual_count']==6 and dual['T0']=='T1'
+        assert N['T0','T0']==['B','E','C0','C1','C2']
+        pentagons=0
+        for a,b,c,d in product(labels[1:],repeat=4):
+            for f in N[a,b]:
+                for g in N[f,c]:
+                    for e in N[g,d]:
+                        for l in N[c,d]:
+                            for k in N[b,l]:
+                                if e not in N[a,k]: continue
+                                lhs=mu(ff(f,c,d,e,g,l),ff(a,b,l,e,f,k)); rhs=Z
+                                for h in N[b,c]:
+                                    if g in N[a,h] and k in N[h,d]: rhs=ad(rhs,mu(ff(a,b,c,g,f,h),mu(ff(a,h,d,e,g,k),ff(b,c,d,k,h,l))))
+                                assert lhs==rhs, ('proposer pentagon failure',a,b,c,d,e,f,g,k,l,lhs,rhs)
+                                pentagons+=1
+        diag['proposer_pentagons_checked_nonunit']=pentagons
+        # All admissible nonunit R variables are independent Laurent variables.
+        vars=[(a,b,c) for a,b in product(labels[1:],repeat=2) for c in N[a,b]]
+        index={v:i for i,v in enumerate(vars)}; pivots={}; equations=[]; proof=[]; obstruction=None
+        def rv(a,b,c,power):
+            return {} if '1' in (a,b) else {index[a,b,c]:power}
+        def plus(u,v,s=1):
+            w=dict(u)
+            for i,n in v.items():
+                w[i]=w.get(i,0)+s*n
+                if not w[i]: del w[i]
+            return w
+        def reduce_row(v,k,history):
+            nonlocal obstruction
+            v=dict(v)
+            while v:
+                p=min(v)
+                if p not in pivots:
+                    pivots[p]=(v,k,history); return
+                w,l,old=pivots[p]; a=v[p]; b=w[p]; common=gcd(abs(a),abs(b)); aa=a//common; bb=b//common
+                if max(abs(aa),abs(bb))>64: return
+                v=plus({j:n*bb for j,n in v.items()},w,-aa); k=dv(pw(k,bb),pw(l,aa))
+                history=plus({j:n*bb for j,n in history.items()},old,-aa)
+            if k!=O and obstruction is None:
+                obstruction={'residue':str(k),'equation_powers':history}
+        for a,b,c,d in product(labels,repeat=4):
+            if obstruction is not None: break
+            for e in N[c,a]:
+                if d not in N[e,b]: continue
+                for g in N[c,b]:
+                    if d not in N[a,g]: continue
+                    L=ff(a,c,b,d,e,g)
+                    terms=[(f,mu(ff(c,a,b,d,e,f),ff(a,b,c,d,f,g))) for f in N[a,b] if d in N[c,f]]
+                    terms=[(f,k) for f,k in terms if k!=Z]
+                    if L==Z or len(terms)!=1: continue
+                    f,K=terms[0]
+                    for inverse in [False,True]:
+                        if inverse: v=plus(plus(rv(a,c,e,-1),rv(b,c,g,-1)),rv(f,c,d,-1),-1)
+                        else: v=plus(plus(rv(c,a,e,1),rv(c,b,g,1)),rv(c,f,d,1),-1)
+                        eq={'kind':'inverse_hexagon' if inverse else 'hexagon','objects':[a,b,c,d,e,g],'sole_rhs_channel':f,'coefficient_ratio':str(dv(K,L)),'exponents':{str(vars[j]):n for j,n in v.items()}}
+                        j=len(equations); equations.append(eq); reduce_row(v,dv(K,L),{j:1})
+        if obstruction:
+            proof=[{'equation':equations[j],'power':n} for j,n in sorted(obstruction.pop('equation_powers').items())]
+            obstruction['proof']=proof
+        diag['general_R_variable_count']=len(vars); diag['singleton_hexagon_equations_processed']=len(equations); diag['fixed_F_general_R_obstruction']=obstruction
+        # Independent ring-wide argument, conditional on the declared structural theorems.
+        fixed=[a for a in labels if N['B',a]==[a]]
+        assert len(fixed)==4 and all(a in N[a,a] for a in fixed)
+        assert N['B','B']==['1'] and N['B','T0']==['T1']
+        centre_steps=['For fixed X with X in X^2: mu_B(X)^2=mu_B(X)=1; balancing gives theta_B=1.', 'B*T=Tdual and ribbon dual twists agree, so mu_B(T)=1; B is transparent.', 'Rep(Z2) de-equivariantization: one unit, eight invertibles, one self-dual m of dimension 3; m*m=sum of all nine invertibles.']
+        odd_groups=[]
+        for moduli in [(9,),(3,3)]:
+            elems=list(product(*(range(n) for n in moduli)))
+            torsion={n:[k for k in range(n) if (2*k)%n==0] for n in moduli}
+            assert all(v==[0] for v in torsion.values())
+            assert len(elems)==9
+            odd_groups.append({'moduli':moduli,'chi_exponents_after_direct_and_inverse_hexagons':torsion,'forced_character_matrix_rank':1,'required_rank':9})
+        diag['conditional_ring_obstruction']={'steps':centre_steps,'normal_form_dependency':'TY associator normal-form theorem, not an enumeration of target F','direct_hexagon':'(a=h,b=m,c=g,d=m,e=gh,g_channel=m): r(g,h)*beta(g)=chi(h,g)*beta(g)','inverse_hexagon':'same tuple: r(h,g)^(-1)*alpha(g)^(-1)=chi(h,g)*alpha(g)^(-1)','consequence':'Swap g,h in the direct equation; symmetry of chi and invertibility imply chi(g,h)^2=1. Odd order then forces trivial chi, contradicting nondegeneracy.','group_checks':odd_groups}
+        diag['associator_gauge_class_enumeration']='NOT COMPLETED; only the explicitly derived sign-twisted associator was computed'
+        diag['fusion']={a+'*'+b:N[a,b] for i,a in enumerate(labels) for b in labels[i:]}
+        raise RuntimeError('RESEARCH_DIAGNOSTIC_NOT_VERIFIER_EVIDENCE '+json.dumps(diag,separators=(',',':')))
+    R={}
+    for a,b in product(labels,repeat=2):
+        for c in N[a,b]:
+            v={}
+            for k,x in I[a,b,c][0].items():
+                i,j=divmod(k,dims[b]); jj,y=M[b]['act'][M[a]['grades'][i]][j]
+                put(v,jj*dims[a]+i,mu(x,y))
+            target=I[b,a,c][0]; k=min(target); value=dv(v.get(k,Z),target[k])
+            assert value!=Z and v==scaled(target,value)
+            if '1' not in (a,b): R[a,b,c]=value
+    def r(a,b,c): return O if '1' in (a,b) else R[a,b,c]
+    transparent=[a for a in labels if all(mu(r(a,b,c),r(b,a,c))==O for b in labels for c in N[a,b])]
+    Smat=[]
+    for a in labels:
+        row=[]
+        for b in labels:
+            x=Z
+            for c in N[a,b]: x=ad(x,mu((dims[c],0),mu(r(a,b,c),r(b,a,c))))
+            row.append(x)
+        Smat.append(row)
+    srank=rank(Smat)
+    assert transparent==['1'] and srank==8
+    cache={}
+    def literal(v):
+        if v in cache: return cache[v]
+        a,b=map(Fr,v)
+        if not b: out=rational(a.numerator,a.denominator)
+        else:
+            coeff=[a*a-a*b+b*b,-2*a+b,Fr(1)]; den=lcm(*(x.denominator for x in coeff)); nums=[int(x*den) for x in coeff]
+            common=gcd(*nums); nums=[x//common for x in nums]
+            out={'coeffs':nums,'root_order':'real_imag_lex_exact@v1','root_index':2 if b>0 else 1}
+        cache[v]=out; return out
+    fusion=[[a,b,c,1] for a,b in product(labels,repeat=2) for c in N[a,b]]
+    out=presentation(labels,'1',fusion,{fkey(*k):literal(v) for k,v in F.items()},{rkey(*k):literal(v) for k,v in R.items()},ring='S3 YD derived by centralizer projections; tensor-prime by exhaustive complementary-subring test',cat='Derived untwisted D(S3); FP=1,1,2,2,2,2,3,3;D2=36;transparent=1;unnormalized-S-rank=8;selfdual=8;no-ring-product')
+    return out

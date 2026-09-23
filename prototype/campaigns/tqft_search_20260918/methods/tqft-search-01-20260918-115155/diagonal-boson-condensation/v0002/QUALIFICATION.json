@@ -1,0 +1,97 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "availability": "automatic only in a later session launched with this run root named in AUTOTQFT_METHOD_ROOTS (--method-roots); the reader recomputes the rule from this root's worker ledger and reopens the bound evidence; every output of a reused method is validated again",
+ "domain": {
+  "description": "Size-supported levels 2 and 6 with the four odd cyclic metric parameters. Level 2 is calibration only; level 6 targets rank 7. Level 10 is outside this revised domain after the recorded unsupported_output.",
+  "max_rank": 7,
+  "output_profile": "scalar-N/F/R",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "level": {
+     "enum": [
+      2,
+      6
+     ],
+     "type": "integer"
+    },
+    "s": {
+     "enum": [
+      1,
+      3,
+      5,
+      7
+     ],
+     "type": "integer"
+    }
+   },
+   "required": [
+    "level",
+    "s"
+   ],
+   "type": "object"
+  }
+ },
+ "experiments_at_qualification": 2,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "limitations": [],
+ "name": "diagonal-boson-condensation",
+ "not_claimed": [
+  "method correctness beyond the qualified inputs",
+  "family coverage",
+  "novelty",
+  "trusted repository installation",
+  "publication, database release or writer activation"
+ ],
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "program_sha256": "6f315ba1eb9e7ed8f72fec425dbdb3fdb29e23d21d973044a67e40c5f7c0bac3",
+ "qualified_inputs": [
+  {
+   "candidate_record_id": "theory-candidate-sha256:83a3ef9562c7ad04f67d7a767e1f1f570c631558058897ad8c84bb7b4bd44496",
+   "experiment": "v0002/0001",
+   "identity_id": "SP2-sha256-6c77d318d7fb6a7e84a27d54eff28c22d98d70274995bf5a2bb5115175e420ce",
+   "input": {
+    "level": 6,
+    "s": 5
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-13993a3074a1d52fdd9405dbb0f20332587f8d438f9f669dc3aaadb66fa26cb5",
+   "retained_root": "validations/0007",
+   "validation_ordinal": 7
+  },
+  {
+   "candidate_record_id": "theory-candidate-sha256:f6d8c2a18f573cc967e8ac6ae074cdf9b06c48522092d56ca051d126e73e9c62",
+   "experiment": "v0002/0002",
+   "identity_id": "SP2-sha256-7c3a6a1531c3156553cecbef03df16dd2ee143de348cc4eec87b8ace304a2e34",
+   "input": {
+    "level": 6,
+    "s": 7
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-a0278a8508dda8b8c01b129ab66a246a7b3b1998efbb71b070f1ad8da989afd4",
+   "retained_root": "validations/0008",
+   "validation_ordinal": 8
+  }
+ ],
+ "qualified_ordinal": 2,
+ "rule": "The worker qualifies one exact version for its declared domain when at least one candidate of that version reached verifier_positive_identity_terminal in this run, reopened by the evidence owner and bound to this exact version and input, and no in-domain experiment of that version ended as a mathematical counterexample, contract rejection, invalid output, unsupported output, implementation failure or ingestion failure. Resource stops, unavailable execution, unsupported inputs and unresolved validations are recorded as limitations. A later in-domain experiment of the same version that blocks the rule revokes the qualification. A proposer's own claim never qualifies a method.",
+ "schema": "autotqft-method-qualification@v1",
+ "scope": "experimental",
+ "source_sha256": "96318ee78a9ca608138270fd6fa68e23595c6f745c908f2d5cb11a90173f43c6",
+ "statement_sha256": "8ec4fc7ba7d8f236b02e3377c49d175f53325a01d848bec754e0ee3953b70280",
+ "version": 2,
+ "version_id": "method-version-sha256-72d85afc23b62801fc54d762991e806ffd7331e6f9077e879d55d3923cb7c656"
+}

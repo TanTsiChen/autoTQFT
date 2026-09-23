@@ -1,0 +1,102 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": {
+  "at_version": 3,
+  "name": "twisted-double-centralizer-recoupling",
+  "outcome": "unresolved",
+  "qualified_versions": [],
+  "revoked_versions": []
+ },
+ "created_ordinal": 1,
+ "latest_version": 3,
+ "name": "twisted-double-centralizer-recoupling",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "The attached qualified method statements are extended as a derive-ring/count-before-recoupling workflow. Their unavailable source bytes are not claimed reused; their qualified inputs fail this session's target.",
+   "The finite group consists of pairs (a,x) modulo (3,4), with multiplication (a,x)(b,y)=(a+(-1)^x b,x+y). Group operations, classes and centralizers are derived, not imported.",
+   "The order-three cyclic carry cocycle is averaged with inversion over F3 and extended to the semidirect product; the order-four carry cocycle is inflated along x. The complete normalized group-cocycle equation is checked inside the code.",
+   "q in {0,1}, p in {0,1,2,3}, j in {0,1,2,3} with j congruent to p modulo 2 define the mathematical branch domain. The execution schedule is a bounded search using 16 slots including one corrected retry, not a census of all tuples or cocycles. The remaining scheduled branches respect four attempts per ring type, including the failed first recoupling.",
+   "All representations are derived from the group presentation: central flux uses four one-dimensional and two two-dimensional monomial representations; the other centralizers are cyclic and their projective characters are solved from generator powers. Twisted induction and the complete theta action law are recomputed.",
+   "The selected subcategory is the centralizer of s=(T^2,chi_j), determined by direct monodromy on every induced module. Rank, positive dimensions, character-projector fusion multiplicities, associativity, duals and all requested ring preflight data precede intertwiner solving.",
+   "Intertwiners are invariant vectors of monomial Hom-space actions, derived by orbit propagation. A pivot-entry gauge is used without square-root normalizations. Triple-vector overlaps retain and sum all internal contributions; no F or R table is supplied.",
+   "The full and both even-/odd-level adjoint A1 dimension multisets at ranks 13 through 16 and family-(b) at every rank in that interval are generated and compared exactly through squared positive dimensions. Complementary dual-closed based subrings are exhaustively enumerated to test based tensor factorization.",
+   "Transparency is computed from all channel monodromies and the complete monodromy-weighted S numerator is ranked exactly before any presentation can be emitted. A degenerate branch returns only a scoped proposer obstruction.",
+   "All coordinates are computed in Q(zeta_144), degree 48. This is a sufficient common coordinate field, not a minimal-field claim. The dimension field is Q, degree one, because the positive induced-representation dimensions are integers.",
+   "Canonical exact literals use either canonical rational/root-of-unity constructors or the product over the distinct exact cyclotomic Galois orbit. The polynomial descends to Q by exact field arithmetic, is made primitive with positive leading coefficient, and its degree is the orbit size. Root order compares real parts exactly for equality, then separates unequal real parts by outward intervals; ties use imaginary parts in the same way. Degree 64 and 256-bit bounds are enforced.",
+   "A small local forward-hexagon diagnostic checks implementation conventions, not the full pentagon or both full hexagon systems. Complete coordinate accounting is performed at ingestion; expensive complete candidates remain unvalidated for the requested external verification run.",
+   "Every result is a proposer diagnostic or an untrusted candidate, not independent evidence of validity, identity, equivalence, novelty, existence or release."
+  ],
+  "input_domain": {
+   "description": "Bounded search in q in {0,1}, p in {0,1,2,3}, and j in {0,1,2,3} with equal p/j parity. The schema admits the enclosing box; unequal parity returns an explicit branch obstruction rather than constructing. Sixteen scheduled attempts include one corrected retry and omit one conjugate branch; no census is claimed.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "j": {
+      "enum": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "type": "integer"
+     },
+     "p": {
+      "enum": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "type": "integer"
+     },
+     "q": {
+      "enum": [
+       0,
+       1
+      ],
+      "type": "integer"
+     }
+    },
+    "required": [
+     "q",
+     "p",
+     "j"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Emit complete rank-16 nonpointed rational-dimension candidates outside both excluded dimension families, avoiding tensor-product fusion rings and excluding computed degenerate braidings before emission; prioritize proposals over million-equation validation.",
+  "max_rank": 16,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Intrinsic rank-16 centralizer search in cocycle-twisted doubles of C3 semidirect C4, with projective-intertwiner recoupling and exact pre-emission dimension, factorization and monodromy diagnostics.",
+  "theorem_dependencies": [
+   "Normalized finite-group three-cocycles; averaging under inversion in characteristic three and extension of an invariant cyclic cochain to a semidirect product.",
+   "The DPR twisted-double formulas for theta projective multiplication, gamma coproduct, omega-inverse associator, and homogeneous-degree action braiding, declared in version 1 and unchanged in source.",
+   "Classification of simple twisted-double modules by conjugacy classes and projective irreducible centralizer representations; twisted groupoid induction and the sum-of-squared-dimensions completeness criterion.",
+   "Complete reducibility and invariant-projector characters compute fusion. Schur orthogonality for unitary monomial actions gives scalar embedding norms; overlap of the two triple embeddings gives recoupling coordinates.",
+   "A braided centralizer is tensor closed. Channelwise identity monodromy determines transparent objects. Exact Gaussian elimination determines the rank of the dimension-weighted S numerator.",
+   "A based tensor factorization has complementary dual-closed based subrings whose singleton pair products biject onto the basis; closure enumeration tests this condition.",
+   "Cyclotomic quotient arithmetic and Galois-orbit minimal polynomials; outward interval trigonometric/exponential evaluation supplies rational separation bounds only, with exact equality checks in the cyclotomic field.",
+   "The exact pentagon and both hexagon conventions from describe and canonical exact literal/coordinate contracts. Only the independent completion, verifier, identity and evidence owners can decide their authoritative outcomes."
+  ]
+ },
+ "version_count": 3
+}

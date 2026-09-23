@@ -1,0 +1,20 @@
+{
+ "addresses": [
+  "v0001/0001",
+  "v0001/0002"
+ ],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 2,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "intrinsic-laurent-completion",
+ "path": "method-experiments/intrinsic-laurent-completion/v0002",
+ "predecessor": 1,
+ "program_sha256": "be5d45815799757d5973772ff8881f09e585ce80e6468cd8021bfc6c67cf03d7",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "9d7fbc41d5d348a01280f16deaa0220c03e53150f765711cf4450f1b0cb97f83",
+ "statement_sha256": "85b6581249096a5818411566cd71a3c320d1313024cc7ad618d1d08ffbb36f0a",
+ "version": 2,
+ "version_id": "method-version-sha256-75c43284412b77315ca0ec900c7037ca234d62ea74bbd6a29cb037ed49dab3fa"
+}

@@ -1,0 +1,55 @@
+{
+ "assumptions": [
+  "This is a preflight/search method, not a presentation-producing solver. Its obstruction documents exclude only specified branches or subsearches; surviving rings are explicitly reported rather than represented as obstructed.",
+  "The pointed part is a census of commutative pointed fusion rings of ranks 13 through 16, using finite abelian groups. It is not a census of nonpointed rings or braided structures.",
+  "The other probes are the untwisted doubles of A4 and the dihedral group of order 10; the centre of a cyclic order-three Tambara-Yamagami category; cyclic Tambara-Yamagami rings of stabilizer orders 12,13,14,15; and the cyclically graded stabilizer specifications (q,H)=(3,C2^2),(2,C7). Twists and other groups are outside the search.",
+  "Graded-stabilizer multiplication is derived from G=C_q x H acting transitively on m_i, with g_(i,h)m_j=m_(i+j) and m_i m_j=sum_h g_(i+j+1,h). This is an intrinsic ring specification, not an assumed F/R table.",
+  "All reported dimension fields use the positive dimension character. All generated rings are checked for associativity, rigidity, multiplicity, and that character before coordinate counts are reported.",
+  "Both excluded families are generated for every rank 13--16. Full A1 has n=r+1; adjoint A1 has n=2r and n=2r+1. Positive dimensions are compared exactly using their squares in cyclotomic quotient fields, including every entry of each multiset.",
+  "F coordinates exclude unit legs; R coordinates exclude unit arguments. Pentagon counts include all unit cases and all external four-tuples, and are therefore conservative costs. Counts use squared multiplicities of triple and quadruple products, not rank estimates.",
+  "A ring already excluded by a demonstrated multiplicity or dimension-multiset obstruction may be stopped before constructing its remaining fusion coefficients. Such probes explicitly report coordinate counts as not computed, and are not proposed to the equation solver."
+ ],
+ "input_domain": {
+  "description": "Ten named, bounded preflight experiments. Run pointed-census first. Each other input is one distinct excluded-source probe, not an attempted completion. The full search is not a census beyond its pointed part.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "probe": {
+     "enum": [
+      "pointed-census",
+      "double-a4",
+      "double-dihedral-five",
+      "ty-centre-three",
+      "ty-cyclic-twelve",
+      "ty-cyclic-thirteen",
+      "ty-cyclic-fourteen",
+      "ty-cyclic-fifteen",
+      "graded-three-klein-four",
+      "graded-two-seven"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "probe"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Report admissible low-cost rings before any equation-solving slot, while documenting why common nonpointed sources fail this target. Surviving pointed rings are allowed by the user's stated target and need no relaxation.",
+ "max_rank": 16,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Pre-equation enumeration extending the attached intrinsic-ring and based-subring diagnostics, with a census of pointed rings of ranks 13--16 and explicitly bounded double, Tambara-Yamagami-centre, and graded-stabilizer probes.",
+ "theorem_dependencies": [
+  "Finite abelian group classification and the group-ring description of commutative pointed fusion rings.",
+  "Associativity, Frobenius reciprocity, the positive Frobenius-Perron dimension character, and multiplicativity of dimension.",
+  "A based tensor product corresponds to complementary dual-closed based subrings with singleton pair products bijecting onto the basis. The implementation exhaustively enumerates closed subrings of each fully generated ring.",
+  "The described scalar F and R universes and pentagon convention: the total pentagon-index count is the sum of squares of fourfold fusion multiplicities; the F count is the corresponding sum for threefold products with nonunit inputs.",
+  "Cyclotomic polynomial arithmetic; equality of positive dimension multisets is equivalent to equality of squared-dimension multisets.",
+  "Simple objects of an untwisted Drinfeld double are pairs of conjugacy classes and irreducible representations of centralizers, of dimension class-size times representation-dimension. The electric sector contains Rep(G) as a fusion subcategory.",
+  "The standard permutation representation minus the invariant line of A4 is irreducible of dimension three; irreducibility and its tensor-square multiplicity are checked by exact character inner products. Dihedral irreducibles are derived by pairing the nontrivial rotation characters under inversion.",
+  "For a Tambara-Yamagami category on an odd cyclic group A, its centre has 2|A| invertibles, |A|(|A|-1)/2 dimension-two objects and 2|A| objects of dimension sqrt(|A|); for |A|=3 its fusion ring is a pointed C3 factor times the rank-five metaplectic ring. The latter is generated here by the length-five path recursion, not an F/R table.",
+  "In a nondegenerate braided fusion category, C_ad is the centralizer of C_pt and FPdim(C_ad)=FPdim(C)/|G(C)|. The stabilizer H is contained in C_ad because m m* contains every h in H. Thus a generalized TY ring with global dimension 2|G| and |H|>2 cannot be nondegenerate. This is an explicit theorem-dependent obstruction, not a direct pentagon verdict. For ordinary TY rings the additional braided-TY elementary-abelian-2 condition is not needed.",
+  "For a cyclic pointed ring, a prospective monodromy bicharacter zeta_n^(kab) is nondegenerate when gcd(k,n)=1; exact character orthogonality computes its rank. No F/R equations are solved in this preflight."
+ ]
+}

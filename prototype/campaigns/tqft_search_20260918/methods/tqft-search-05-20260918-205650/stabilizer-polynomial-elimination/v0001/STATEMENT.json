@@ -1,0 +1,43 @@
+{
+ "assumptions": [
+  "The auxiliary subring has n invertibles forming Zn and one fixed simple m of FP dimension sqrt(n), with n equal to 2 or 4; rigidity and dimensions determine m*m by enumeration.",
+  "The same explicit transport-normalized chart as the earlier mixed-block solver is used. Its exhaustion over all gauges is not asserted.",
+  "All admissible interleaving and noninvertible F entries remain unknown until the generated pentagons are eliminated; no nontrivial F or R table is supplied.",
+  "The stabilizer-generator interleaving seed is a primitive n-th root; associator determinants must be nonzero.",
+  "For n=2 one exact braiding root is selected as a branch constraint, after which both complete hexagon systems and R-inverse relations must be solved.",
+  "For n=4 a nonzero local residual stops without a presentation and is a chart obstruction only.",
+  "The n=2 result is explicitly an auxiliary rank-three presentation. It is not represented as a rank-nine target solution."
+ ],
+ "input_domain": {
+  "description": "Auxiliary stabilizer blocks n=2 (occurring in one surviving B ring) and n=4 (occurring in both C rings). The only emitted branch is n=2 with the selected braiding root; n=4 is an equation-obstruction probe.",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "stabilizer_order": {
+     "enum": [
+      2,
+      4
+     ],
+     "type": "integer"
+    }
+   },
+   "required": [
+    "stabilizer_order"
+   ],
+   "type": "object"
+  }
+ },
+ "intended_benefit": "Retain a small independently checkable direct solver, use its mixed equations for conditional obstructions in larger rings, and qualify only if a complete candidate reaches terminal identity.",
+ "max_rank": 5,
+ "output_profile": "scalar-N/F/R",
+ "subject": "Direct exact solution of an intrinsically determined stabilizer subring: a cyclic invertible group and one fixed simple of dimension sqrt(group order). This is an auxiliary equation solver, not a completed Target B or C presentation.",
+ "theorem_dependencies": [
+  "Based-ring associativity, rigidity/Frobenius reciprocity, group action on simples, and the FP dimension homomorphism.",
+  "The scalar pentagon and both scalar hexagons exactly as specified by describe, including zero on forbidden channels.",
+  "Gauge rescaling of one-dimensional fusion spaces; additional normalization is an ansatz rather than an undeclared classification.",
+  "Exact polynomial elimination and backtracking over roots in Q(zeta_16); a root branch is not accepted until substitution into every generated equation succeeds.",
+  "Nonsingularity of associators and nonzero braiding coordinates.",
+  "The monodromy scalar tensor-product identity is a consequence of the two hexagons when the indicated monodromies are scalar. Any use to obstruct a larger ring is conditional on extending the solved local block.",
+  "Ranks multiply in a tensor product of based rings, so a prime-rank ring cannot factor nontrivially."
+ ]
+}

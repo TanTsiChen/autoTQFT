@@ -1,0 +1,399 @@
+from __future__ import annotations
+import itertools as it
+import math
+import time
+from collections import Counter
+import numpy as np
+import sympy as sp
+
+MODULI={'C9':(9,), 'C3xC3':(3,3), 'C10':(10,), 'C11':(11,), 'C12':(12,), 'C6xC2':(6,2)}
+
+def abelian_table(moduli):
+    els=list(it.product(*(range(m) for m in moduli)))
+    pos={x:i for i,x in enumerate(els)}
+    return tuple(tuple(pos[tuple((a+b)%m for a,b,m in zip(x,y,moduli))] for y in els) for x in els)
+
+def closure(T,generators):
+    seen={0}; queue=[0]
+    for x in queue:
+        for g in generators:
+            y=T[x][g]
+            if y not in seen: seen.add(y); queue.append(y)
+    return frozenset(seen)
+
+class SmallGroup:
+    def __init__(self,T):
+        self.T=tuple(tuple(row) for row in T); self.n=len(T)
+        self.inv=tuple(next(j for j in range(self.n) if T[i][j]==0) for i in range(self.n))
+        self.orders=[]
+        for i in range(self.n):
+            x=i; o=1
+            while x: x=T[x][i]; o+=1
+            self.orders.append(o)
+        todo=set(range(self.n)); self.classes=[]; sizes=[0]*self.n
+        while todo:
+            x=min(todo); c=sorted({T[T[a][x]][self.inv[a]] for a in range(self.n)})
+            self.classes.append(c); todo.difference_update(c)
+            for z in c: sizes[z]=len(c)
+        self.sig=tuple((self.orders[i],sizes[i]) for i in range(self.n))
+        self.key=(self.n,tuple(sorted(Counter(self.sig).items())))
+        self.abelian=all(v==1 for v in sizes)
+        self.gens=[]; have=frozenset([0])
+        while len(have)<self.n:
+            g=next(i for i in range(self.n) if i not in have)
+            self.gens.append(g); have=closure(T,self.gens)
+
+class CensusStop(Exception): pass
+
+def permutations_table(n,even=False):
+    ident=tuple(range(n)); els=[]
+    for p in it.permutations(range(n)):
+        parity=sum(p[i]>p[j] for i in range(n) for j in range(i+1,n))%2
+        if not even or not parity: els.append(p)
+    els=[ident]+[p for p in els if p!=ident]; index={p:i for i,p in enumerate(els)}
+    return tuple(tuple(index[tuple(p[q[i]] for i in range(n))] for q in els) for p in els)
+
+def integer_partitions(n,lo=1):
+    if n==0: yield ()
+    else:
+        for a in range(lo,n+1):
+            for tail in integer_partitions(n-a,a): yield (a,)+tail
+
+def abelian_groups(n):
+    choices=[]
+    for p,e in sp.factorint(n).items():
+        choices.append([tuple(int(p)**a for a in part) for part in integer_partitions(int(e))])
+    for factors in it.product(*choices):
+        yield SmallGroup(abelian_table(tuple(m for part in factors for m in part)))
+
+def mappings(A,B,check):
+    candidates=[[j for j in range(B.n) if B.sig[j]==A.sig[g]] for g in A.gens]
+    def attempt(images):
+        gs=A.gens[:len(images)]; mp={0:0}; used={0}; queue=[0]
+        for x in queue:
+            for g,h in zip(gs,images):
+                y=A.T[x][g]; z=B.T[mp[x]][h]
+                if y in mp:
+                    if mp[y]!=z: return None
+                else:
+                    if z in used: return None
+                    mp[y]=z; used.add(z); queue.append(y)
+        return mp
+    def rec(images):
+        check()
+        if len(images)==len(A.gens):
+            mp=attempt(images)
+            if mp is not None and len(mp)==A.n: yield tuple(mp[i] for i in range(A.n))
+            return
+        for h in candidates[len(images)]:
+            trial=images+[h]
+            if attempt(trial) is not None: yield from rec(trial)
+    yield from rec([])
+
+def cyclic_extension(A,p,alpha,c):
+    n=A.n; powers=[tuple(range(n))]
+    for i in range(1,p): powers.append(tuple(alpha[x] for x in powers[-1]))
+    table=[]
+    for i in range(p):
+        for h in range(n):
+            row=[]
+            for j in range(p):
+                for k in range(n):
+                    z=A.T[h][powers[i][k]]
+                    if i+j>=p: z=A.T[z][c]
+                    row.append(((i+j)%p)*n+z)
+            table.append(tuple(row))
+    return tuple(table)
+
+def group_census(seconds):
+    start=time.monotonic(); deadline=start+seconds
+    groups={}; buckets={}; complete=set(); autos={}; stopped=False
+    def check():
+        if time.monotonic()>deadline: raise CensusStop()
+    def register(G,bounded=True):
+        if bounded: check()
+        bucket=buckets.setdefault(G.key,[])
+        for old in bucket:
+            if G.abelian or G.T==old.T: return old,False
+            if next(mappings(G,old,check if bounded else (lambda:None)),None) is not None: return old,False
+        bucket.append(G); groups.setdefault(G.n,[]).append(G)
+        return G,True
+    for n in range(1,61):
+        for G in abelian_groups(n): register(G,False)
+    for n,even in [(4,True),(4,False),(5,True)]: register(SmallGroup(permutations_table(n,even)),False)
+    for n in range(2,31):
+        A=SmallGroup(abelian_table((n,)))
+        for p in range(2,61//n+1):
+            for u in range(1,n):
+                if math.gcd(u,n)==1 and pow(u,p,n)==1:
+                    register(SmallGroup(cyclic_extension(A,p,tuple((u*x)%n for x in range(n)),0)),False)
+        if n%2==0 and 2*n<=60:
+            register(SmallGroup(cyclic_extension(A,2,tuple((-x)%n for x in range(n)),n//2)),False)
+    seed_seconds=time.monotonic()-start
+    def finish(n):
+        if n in complete: return
+        check()
+        if n==1: complete.add(1); return
+        for p in sorted(int(x) for x in sp.factorint(n)):
+            m=n//p; finish(m)
+            for A in list(groups[m]):
+                check()
+                if A.T not in autos: autos[A.T]=list(mappings(A,A,check))
+                for alpha in autos[A.T]:
+                    check(); ap=tuple(range(m))
+                    for j in range(p): ap=tuple(alpha[x] for x in ap)
+                    for c in range(m):
+                        if alpha[c]!=c: continue
+                        inner=tuple(A.T[A.T[c][x]][A.inv[c]] for x in range(m))
+                        if ap!=inner: continue
+                        table=cyclic_extension(A,p,alpha,c)
+                        if all(table[i][j]==table[j][i] for i in range(n) for j in range(i)): continue
+                        register(SmallGroup(table))
+        complete.add(n)
+    if seconds:
+        try:
+            for n in range(1,61): finish(n)
+        except CensusStop: stopped=True
+    else: stopped=True
+    return groups,sorted(complete),{'groups_derived':sum(map(len,groups.values())), 'all_orders_complete':len(complete)==60,'soft_stop':stopped,'elapsed_seconds':round(time.monotonic()-start,3),'seed_seconds':round(seed_seconds,3)}
+
+def subgroup_group(G,els):
+    els=[0]+[x for x in sorted(els) if x]; pos={x:i for i,x in enumerate(els)}
+    return SmallGroup(tuple(tuple(pos[G.T[a][b]] for b in els) for a in els))
+
+def character_degrees(G):
+    n=G.n
+    if G.abelian: return [1]*n
+    counts=[0]*n
+    for a in range(n):
+        for b in range(n): counts[G.T[G.T[G.T[a][b]][G.inv[a]]][G.inv[b]]]+=1
+    mat=sp.Matrix([[sum(counts[G.T[ci[0]][G.inv[y]]] for y in cj) for cj in G.classes] for ci in G.classes])
+    degrees=[]
+    for value,mult in mat.eigenvals().items():
+        d2=sp.Rational(n*n)/value
+        if not d2.is_Integer or int(d2)<1: raise ArithmeticError('bad commutator eigenvalue')
+        d=math.isqrt(int(d2))
+        if d*d!=d2: raise ArithmeticError('non-square character degree')
+        degrees.extend([d]*int(mult))
+    if sum(d*d for d in degrees)!=n: raise ArithmeticError('character degree sum failed')
+    return sorted(degrees)
+
+def double_profiles(groups):
+    profiles=[]; audit=[]; screened=0
+    for order in sorted(groups):
+        for index,G in enumerate(groups[order]):
+            centralizers=[]
+            for c in G.classes:
+                g=c[0]; els=[x for x in range(order) if G.T[x][g]==G.T[g][x]]
+                centralizers.append((len(c),subgroup_group(G,els)))
+            rank=sum(len(C.classes) for size,C in centralizers); screened+=1
+            if rank>24 or rank<2: continue
+            dims=[]
+            for size,C in centralizers: dims.extend(size*d for d in character_degrees(C))
+            if len(dims)!=rank or sum(d*d for d in dims)!=order*order: raise ArithmeticError('double dimension identity')
+            name='D(group-%d-%d)'%(order,index+1)
+            profiles.append({'name':name,'family':'double','dims':[sp.Integer(x) for x in dims],'rank':rank,'inv':dims.count(1)})
+            audit.append({'name':name,'order':order,'rank':rank,'dims':dict(sorted(Counter(dims).items()))})
+    return profiles,audit,screened
+
+def standard_profiles(groups):
+    out=[]
+    def add(name,family,dims,inv):
+        if 2<=len(dims)<=24: out.append({'name':name,'family':family,'dims':dims,'rank':len(dims),'inv':inv})
+    for r in range(2,25):
+        k=r-1; th=sp.pi/(k+2)
+        add('A1-full-k%d'%k,'A1-full',[sp.sin((j+1)*th)/sp.sin(th) for j in range(k+1)],2)
+        add('pointed-r%d'%r,'pointed',[sp.Integer(1)]*r,r)
+    for k in range(2,48):
+        th=sp.pi/(k+2)
+        add('A1-adjoint-k%d'%k,'A1-adjoint',[sp.sin((j+1)*th)/sp.sin(th) for j in range(0,k+1,2)],2 if k%2==0 else 1)
+    for n in range(3,42,2):
+        add('odd-metaplectic-N%d'%n,'odd-metaplectic',[sp.Integer(1)]*2+[sp.Integer(2)]*((n-1)//2)+[sp.sqrt(n)]*2,2)
+    for m in range(2,18):
+        add('even-metaplectic-m%d'%m,'even-metaplectic',[sp.Integer(1)]*4+[sp.Integer(2)]*(m-1)+[sp.sqrt(m)]*4,4)
+    for k in range(1,6):
+        th=sp.pi/(k+3); a2=[]; b2=[]
+        for a in range(k+1):
+            for b in range(k-a+1):
+                a2.append(sp.sin((a+1)*th)*sp.sin((b+1)*th)*sp.sin((a+b+2)*th)/(sp.sin(th)**2*sp.sin(2*th)))
+                x=sp.Rational(2*a+b+3,2); y=sp.Rational(b+1,2)
+                b2.append(sp.sin((x-y)*th)*sp.sin((x+y)*th)*sp.sin(x*th)*sp.sin(y*th)/(sp.sin(th)*sp.sin(2*th)*sp.sin(3*th/2)*sp.sin(th/2)))
+        add('A2-k%d'%k,'A2',a2,3); add('B2-k%d'%k,'B2',b2,2)
+    doubles,audit,screened=double_profiles(groups); out.extend(doubles); base=list(out)
+    for i,A in enumerate(base):
+        for B in base[i:]:
+            if 17<=A['rank']*B['rank']<=24:
+                add(A['name']+' x '+B['name'],'Deligne-pairs',[a*b for a in A['dims'] for b in B['dims']],A['inv']*B['inv'])
+    return out,audit,screened
+
+def compare_profiles(profiles,g,s):
+    x=sp.Symbol('x'); wanted=sp.Poly(x*x-s*x-1,x,domain=sp.QQ).monic()
+    matches=[]; undecided=[]; plausible=[]; cache={}
+    def classify(d):
+        d=sp.simplify(d)
+        if d==1: return 1
+        key=str(d)
+        if key not in cache:
+            try:
+                poly=sp.Poly(sp.minpoly(d,x),x,domain=sp.QQ).monic()
+                cache[key]=2 if poly==wanted else 0
+            except (NotImplementedError,ValueError,sp.PolynomialError): cache[key]=-1
+        return cache[key]
+    for P in profiles:
+        if P['rank']!=2*g or P['inv']!=g: continue
+        plausible.append(P['name']); counts=Counter(classify(d) for d in P['dims'])
+        if counts.get(-1): undecided.append(P['name'])
+        elif counts.get(1)==g and counts.get(2)==g: matches.append(P['name'])
+    return matches,undecided,plausible
+
+def select_support(T,s):
+    n=len(T); inv=[next(j for j in range(n) if T[i][j]==0) for i in range(n)]
+    orbits=[]; used=set()
+    for t in range(n):
+        if t not in used:
+            o=tuple(sorted({t,inv[t]})); orbits.append(o); used.update(o)
+    best=None
+    for mask in range(1<<len(orbits)):
+        S=tuple(sorted(x for i,o in enumerate(orbits) if mask>>i&1 for x in o))
+        if len(S)!=s: continue
+        H=closure(T,[T[a][b] for a in S for b in S]); key=(-len(H),S)
+        if best is None or key<best[0]: best=(key,S,H)
+    if best is None: raise ValueError('no inversion-stable support of this size')
+    return best[1],best[2]
+
+def based_subrings(fusion,dual):
+    n=len(fusion)
+    def close(seed):
+        S=set(seed)|{0}
+        while True:
+            old=len(S); now=list(S); S.update(dual[a] for a in now)
+            for a in now:
+                for b in now: S.update(fusion[a][b])
+            if len(S)==old: return frozenset(S)
+    seed=frozenset([0]); seen={seed}; queue=[seed]
+    for A in queue:
+        for x in range(n):
+            if x not in A:
+                B=close(set(A)|{x})
+                if B not in seen: seen.add(B); queue.append(B)
+    factors=[]
+    for i,A in enumerate(queue):
+        if len(A)<=1 or len(A)>=n: continue
+        for B in queue[i:]:
+            if len(B)<=1 or len(A)*len(B)!=n: continue
+            values=[]
+            for a in A:
+                for b in B:
+                    if len(fusion[a][b])!=1: break
+                    values.append(fusion[a][b][0])
+                else: continue
+                break
+            if len(values)==n and len(set(values))==n: factors.append((sorted(A),sorted(B)))
+    return queue,factors
+
+def quadratic_ring(group,s):
+    T=abelian_table(MODULI[group]); g=len(T); n=2*g; S,H=select_support(T,s)
+    fusion=[[[] for _ in range(n)] for _ in range(n)]
+    for a in range(n):
+        for b in range(n):
+            ij=T[a%g][b%g]
+            if a<g and b<g: values=[ij]
+            elif a<g or b<g: values=[g+ij]
+            else: values=[ij]+[g+T[ij][t] for t in S]
+            fusion[a][b]=sorted(values)
+    N=np.zeros((n,n,n),dtype=np.int64)
+    for a in range(n):
+        for b in range(n): N[a,b,fusion[a][b]]=1
+    left=np.einsum('abe,ecd->abcd',N,N,optimize=True)
+    if not np.array_equal(left,np.einsum('bce,aed->abcd',N,N,optimize=True)): raise ArithmeticError('associativity failed')
+    inv=[next(j for j in range(g) if T[i][j]==0) for i in range(g)]; dual=inv+[g+x for x in inv]
+    for a in range(n):
+        if fusion[a][dual[a]].count(0)!=1: raise ArithmeticError('duality failed')
+    f_count=int(np.sum(left[1:,1:,1:,:]**2)); r_count=int(np.sum(N[1:,1:,:]))
+    paths=(left.reshape(n**3,n)@N.reshape(n,n*n)).reshape(n,n,n,n,n)
+    pentagons=int(np.sum(paths**2)); pent_nonunit=int(np.sum(paths[1:,1:,1:,1:,:]**2)); del paths
+    subrings,factors=based_subrings(fusion,dual)
+    adj={0}
+    for a in range(n): adj.update(fusion[a][dual[a]])
+    changed=True
+    while changed:
+        old=len(adj); members=list(adj); adj.update(dual[a] for a in members)
+        for a in members:
+            for b in members: adj.update(fusion[a][b])
+        changed=len(adj)!=old
+    if adj!=set(H)|{g+T[S[0]][h] for h in H}: raise ArithmeticError('adjoint formula failed')
+    grade_size=g//len(H); unseen=set(range(n)); components=[]
+    while unseen:
+        comp={min(unseen)}; todo=list(comp)
+        for a in todo:
+            for b in fusion[g][a]:
+                if b not in comp: comp.add(b); todo.append(b)
+        unseen.difference_update(comp); components.append(sorted(comp))
+    Ddisc=s*s+4; sf=1
+    for p,e in sp.factorint(Ddisc).items():
+        if int(e)%2: sf*=int(p)
+    conductor=sf if sf%4==1 else 4*sf
+    if len(H)<=1: raise ArithmeticError('claimed obstruction not derived')
+    return {'rank':n,'group':group,'support':list(S),'support_size':s,'dims':'1^%d,((%d+sqrt(%d))/2)^%d'%(g,s,Ddisc,g),
+            'D2':'%d*(%d+%d*sqrt(%d))/2'%(g,Ddisc,s,Ddisc),'D2_polynomial':[g*g*Ddisc,-g*Ddisc,1],
+            'norm_factor':{int(p):int(e) for p,e in sp.factorint(g*g*Ddisc).items()},
+            'F':f_count,'R':r_count,'pentagons_all':pentagons,'pentagons_nonunit_legs':pent_nonunit,
+            'trial_conductor':conductor,'trial_degree':int(sp.totient(conductor)),'adjoint_rank':len(adj),'H_order':len(H),'grading_order':grade_size,
+            'factor_subring_count':len(subrings),'factorizations':factors,
+            'graph_degrees':dict(sorted(Counter(len(fusion[g][a]) for a in range(n)).items())),'graph_component_sizes':sorted(map(len,components))}
+
+def compact(value):
+    import json
+    return json.dumps(value,separators=(',',':'),sort_keys=True)
+
+def construct(parameters):
+    group=parameters['group']; s=parameters['support_size']; ring=quadratic_ring(group,s)
+    groups,complete,audit=group_census(parameters['group_seconds'])
+    profiles,doubles,screened=standard_profiles(groups)
+    # Regression is derived from the generated sine formula, not from a stored dimension table.
+    regression,reg_unknown,_=compare_profiles(profiles,10,2)
+    expected='pointed-r5 x A1-adjoint-k6'
+    if expected not in regression or reg_unknown: raise ArithmeticError('exact generated-family regression failed: '+str(regression))
+    matches,undecided,nearest=compare_profiles(profiles,ring['rank']//2,s)
+    counts=Counter(P['family'] for P in profiles); in_range=Counter(P['family'] for P in profiles if 17<=P['rank']<=24)
+    eq=[]
+    def line(text):
+        if len(text)>300: raise ValueError('obstruction equation too long: '+text[:100])
+        eq.append(text)
+    line('SEARCH, not a census of fusion rings; one intrinsic ring: '+compact({'group':group,'support':ring['support'],'rank':ring['rank']}))
+    line('Dimension multiset: '+ring['dims']+'; D^2='+ring['D2'])
+    line('D^2 is irrational: integer prime factorization is inapplicable, hence not p^a*q^b for integer primes/exponents. Algebraic norm factors='+compact(ring['norm_factor']))
+    line('Minimal polynomial for D^2, ascending coefficients='+compact(ring['D2_polynomial']))
+    line('Invertible group='+group+'; x-graph degree:multiplicity='+compact(ring['graph_degrees'])+'; component sizes='+compact(ring['graph_component_sizes']))
+    line('Fusion associativity and unit-dual coefficients checked in code; all N in {0,1}. Complete dual-closed subring census size='+str(ring['factor_subring_count']))
+    if ring['factorizations']:
+        A,B=ring['factorizations'][0]
+        line('Based tensor factorization FOUND: factor bases '+compact(A)+' and '+compact(B)+'; simple multiplication is a bijection. Number found='+str(len(ring['factorizations'])))
+    else: line('Based tensor factorization: NONE in the complete subring-pair test for this ring (untrusted computation).')
+    line('PRE-SOLVE COST '+compact({k:ring[k] for k in ['F','R','pentagons_all','pentagons_nonunit_legs']}))
+    line('Trial field Q(zeta_%d), conductor=%d, degree=%d, chosen to contain FP dimensions; no F/R solved or presentation field established.'%(ring['trial_conductor'],ring['trial_conductor'],ring['trial_degree']))
+    line('Cost gates '+compact({'F_le_30000':ring['F']<=30000,'pentagons_le_8000000':ring['pentagons_all']<=8000000,'trial_conductor_le_60':ring['trial_conductor']<=60}))
+    line('x*x=1+sum(t in T)t*x. H=<tu:t,u in T>; |H|=%d. Direct adjoint closure has rank %d; universal grading order=%d.'%(ring['H_order'],ring['adjoint_rank'],ring['grading_order']))
+    line('For invertible a, monodromy mu_a(z)=mu_a(u)*mu_a(v) whenever N[u,v,z]=1, hence mu_a factors through the universal grading.')
+    line('a -> mu_a is a homomorphism from %d invertibles into %d grading characters. Its transparent kernel has at least %d elements >1.'%(ring['rank']//2,ring['grading_order'],ring['H_order']))
+    line('Any compatible braiding therefore has nonunit transparent invertibles; their monodromy-weighted S rows are proportional to the unit row, so det(S)=0. No F/R solve is attempted.')
+    line('Generated-family counts (base members rank 2..24, plus product rank 17..24; duplicates NOT removed): '+compact(dict(counts)))
+    line('Generated-family counts directly in rank 17..24: '+compact(dict(in_range)))
+    line('Double census status '+compact(audit))
+    line('Orders with exhaustive solvable-extension census, with A5 additionally at 60: '+compact(complete))
+    line('Group orders not exhaustively covered: '+compact([n for n in range(1,61) if n not in complete]))
+    for start in range(1,61,15):
+        line('Derived group counts by order '+compact({n:len(groups[n]) for n in range(start,min(start+15,61))}))
+    line('All '+str(screened)+' derived groups have their double rank computed from centralizer class counts. Character degrees computed from the commutator operator for every double of rank 2..24.')
+    for D in doubles:
+        if 17<=D['rank']<=24: line('Derived double multiset '+compact(D))
+    line('Exact multiset comparison uses rank, invertible count, then monic QQ minimal polynomials of positive dimensions. Generated A1-adjoint-k6 x pointed-r5 regression PASSED.')
+    for label,items in [('MATCH',matches),('UNDECIDED',undecided)]:
+        if not items: line('Family comparison '+label+': []')
+        else:
+            for i in range(0,len(items),3): line('Family comparison '+label+': '+compact(items[i:i+3]))
+    line('Other Lie types beyond A1,A2,B2 NOT enumerated. Product list is complete only relative to the generated smaller-member list; missing group types propagate to products.')
+    line('No spec@v3 candidate, F/R literal, independent verifier result, equivalence assertion or novelty assertion is emitted.')
+    if len(eq)>64: raise ValueError('too many obstruction equations')
+    return {'schema':'method-derived-obstruction@v1','statement':'The selected intrinsic quadratic based ring cannot meet the requested non-degeneracy condition: any compatible braiding has a transparent invertible kernel of order at least %d, so its monodromy-weighted S matrix is singular. This is a method-derived necessary-condition obstruction, not a verifier verdict.'%ring['H_order'],
+            'equations':eq,'scope':'Only the selected group/support quadratic ring is obstructed. This is a search, not a census of rank 17..24 categories. No F/R gauge classes are enumerated. The finite-group exclusion is exhaustive only for the explicitly completed orders; other Lie types and omitted product factors remain unscreened. The obstruction does not assert that the ring has any fusion or braided realization. Trial field and pre-solve counts are diagnostic, not a presentation or verification.'}

@@ -224,7 +224,9 @@ sub scan_handle {
       push @conversation_bleed_lines, $line_number;
     }
 
-    while ($line =~ /([A-Z0-9._%+-]+\@[A-Z0-9.-]+\.[A-Z]{2,})/ig) {
+    # An address is never called or continued by a letter: a Python matrix product
+    # such as `A@A-np.eye(n)` is code, not a mailbox, and must not be a finding.
+    while ($line =~ /([A-Z0-9._%+-]+\@[A-Z0-9.-]+\.[A-Z]{2,})(?![A-Za-z(])/ig) {
       my $mail = $1;
       $finding->($line_number, 'personal_email')
         unless $mail =~ /\@(?:[A-Za-z0-9-]+\.)*example\.(?:invalid|test|com|net|org)$/i

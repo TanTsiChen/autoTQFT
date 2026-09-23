@@ -1,0 +1,116 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "availability": "automatic only in a later session launched with this run root named in AUTOTQFT_METHOD_ROOTS (--method-roots); the reader recomputes the rule from this root's worker ledger and reopens the bound evidence; every output of a reused method is validated again",
+ "domain": {
+  "description": "Six selected primitive-monodromy branches on the two rings admitted by the preflight. The finite selection is not an equivalence classification and does not claim novelty.",
+  "max_rank": 16,
+  "output_profile": "scalar-N/F/R",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "branch": {
+     "enum": [
+      "c13-q2",
+      "c13-q4",
+      "c13-q6",
+      "c16-q1",
+      "c16-q3",
+      "c16-q5"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "branch"
+   ],
+   "type": "object"
+  }
+ },
+ "experiments_at_qualification": 6,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "limitations": [
+  {
+   "class": "unresolved",
+   "experiment": "v0001/0001",
+   "reason": "CompleteScalarIdentityUnavailable: the exact survivor identity process did not close; no identity follows"
+  },
+  {
+   "class": "unresolved",
+   "experiment": "v0001/0003",
+   "reason": "CompleteScalarIdentityUnavailable: the exact survivor identity process did not close; no identity follows"
+  },
+  {
+   "class": "unresolved",
+   "experiment": "v0001/0004",
+   "reason": "CompleteScalarIdentityUnavailable: the exact survivor identity process did not close; no identity follows"
+  }
+ ],
+ "name": "cyclic-generator-equation-elimination",
+ "not_claimed": [
+  "method correctness beyond the qualified inputs",
+  "family coverage",
+  "novelty",
+  "trusted repository installation",
+  "publication, database release or writer activation"
+ ],
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "program_sha256": "c34d3f6ff57baea1b3a83b5ba09ee6a1ca56dd92f1b893e95b15b9cbc59a7e3b",
+ "qualified_inputs": [
+  {
+   "candidate_record_id": "theory-candidate-sha256:fef6b2fb60246f5aa961a3676a2ca0a2c002dc01af2e279ec6fe23aec0dfafa0",
+   "experiment": "v0001/0002",
+   "identity_id": "SP2-sha256-3573a457c2d7b20045923ced6d6bb4c61563968031cad1de633add8dd680bc5d",
+   "input": {
+    "branch": "c16-q1"
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-48c1239297e5aeb2f60077f00d655dffb4cf521f95c1eb56a2c1491f90cf33ae",
+   "retained_root": "validations/0002",
+   "validation_ordinal": 2
+  },
+  {
+   "candidate_record_id": "theory-candidate-sha256:502d3066f14fb4bbeb6523198365143f784b959ec327a50eac925b7d1caa3828",
+   "experiment": "v0001/0005",
+   "identity_id": "SP2-sha256-a5dd3ea3fc270fe44b30e59bb6cb9f64fd3463ab276ce09de4f8ccf4cf31afd9",
+   "input": {
+    "branch": "c16-q3"
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-1eb28cb3ef7c2a6d38db9a4f88e7886ef8cbb01911932dfd6d22deb4352325b7",
+   "retained_root": "validations/0005",
+   "validation_ordinal": 5
+  },
+  {
+   "candidate_record_id": "theory-candidate-sha256:ca6b13322a774ad83542a977cc6770bf667ac49a93e8eed1c4874fb0f6d7ff99",
+   "experiment": "v0001/0006",
+   "identity_id": "SP2-sha256-fb1613227b7855fbfd541b69da724bacd549014260e4193e792f328993cb27c9",
+   "input": {
+    "branch": "c16-q5"
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-f8a1e4c9d719151845dc507e5e818cdc368fcf4a0634e826a5f9dea2f8b89082",
+   "retained_root": "validations/0006",
+   "validation_ordinal": 6
+  }
+ ],
+ "qualified_ordinal": 1,
+ "rule": "The worker qualifies one exact version for its declared domain when at least one candidate of that version reached verifier_positive_identity_terminal in this run, reopened by the evidence owner and bound to this exact version and input, and no in-domain experiment of that version ended as a mathematical counterexample, contract rejection, invalid output, unsupported output, implementation failure or ingestion failure. Resource stops, unavailable execution, unsupported inputs and unresolved validations are recorded as limitations. A later in-domain experiment of the same version that blocks the rule revokes the qualification. A proposer's own claim never qualifies a method.",
+ "schema": "autotqft-method-qualification@v1",
+ "scope": "experimental",
+ "source_sha256": "3f0fed544efa16e3963a0d27bebf6c02b991760133445eb9f2d29a1084e97bc5",
+ "statement_sha256": "176b6e9706b3162fdc662c48a0072907c081bca12a6f771e53a3364f1b887e58",
+ "version": 1,
+ "version_id": "method-version-sha256-95e3ba3348f3b2579731d318385c99273ab4f9045733d62cbd96782b63e04c2f"
+}

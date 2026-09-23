@@ -1,0 +1,85 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "availability": "automatic only in a later session launched with this run root named in AUTOTQFT_METHOD_ROOTS (--method-roots); the reader recomputes the rule from this root's worker ledger and reopens the bound evidence; every output of a reused method is validated again",
+ "domain": {
+  "description": "The two parity cocycles on the flux grading of D(S3). First test parity_twist=0 at rank 8 to calibrate the group-derived intertwiners; parity_twist=1 is the rank-8 cocycle-twisted target.",
+  "max_rank": 8,
+  "output_profile": "scalar-N/F/R",
+  "parameter_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "parity_twist": {
+     "enum": [
+      0,
+      1
+     ],
+     "type": "integer"
+    }
+   },
+   "required": [
+    "parity_twist"
+   ],
+   "type": "object"
+  }
+ },
+ "experiments_at_qualification": 2,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "limitations": [],
+ "name": "symmetric-group-parity-cocycle",
+ "not_claimed": [
+  "method correctness beyond the qualified inputs",
+  "family coverage",
+  "novelty",
+  "trusted repository installation",
+  "publication, database release or writer activation"
+ ],
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "program_sha256": "1b819a9eaf8f3c4d4fb8531d71a6a15258ba31e1455d51464126dc756521fc62",
+ "qualified_inputs": [
+  {
+   "candidate_record_id": "theory-candidate-sha256:4ed51a2f53edf45d67db7a714788ccfce4d8688194c89784ed0209a11c9e1b30",
+   "experiment": "v0001/0001",
+   "identity_id": "SP2-sha256-2c35a8fc39300fadfcf3cc8e4a388cf4b44cf52e37f5d42d262b7311f783fb6e",
+   "input": {
+    "parity_twist": 0
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-b934a14dfe1af72ff953989a1beb98a4eaad5425be6a0360e4c2e386164a3611",
+   "retained_root": "validations/0001",
+   "validation_ordinal": 1
+  },
+  {
+   "candidate_record_id": "theory-candidate-sha256:d5e2769cd8f884f7730f84287a20bd31e5a066147039094e8736564b05e0c370",
+   "experiment": "v0001/0002",
+   "identity_id": "SP2-sha256-cd930a8288ddd2cfd632035a20e25ff55347f588d93b36e91ed49a3c54f1ed7f",
+   "input": {
+    "parity_twist": 1
+   },
+   "result_id": "finite-symmetry-verified-category-sha256-1e090d245bfebb67992850bb5075e588243d4259c252813aca29a30c8eb18cba",
+   "retained_root": "validations/0002",
+   "validation_ordinal": 2
+  }
+ ],
+ "qualified_ordinal": 1,
+ "rule": "The worker qualifies one exact version for its declared domain when at least one candidate of that version reached verifier_positive_identity_terminal in this run, reopened by the evidence owner and bound to this exact version and input, and no in-domain experiment of that version ended as a mathematical counterexample, contract rejection, invalid output, unsupported output, implementation failure or ingestion failure. Resource stops, unavailable execution, unsupported inputs and unresolved validations are recorded as limitations. A later in-domain experiment of the same version that blocks the rule revokes the qualification. A proposer's own claim never qualifies a method.",
+ "schema": "autotqft-method-qualification@v1",
+ "scope": "experimental",
+ "source_sha256": "053dd94bccb3778b993b952e059a2f69457c35bcf20bf6f73e73398b3527d54b",
+ "statement_sha256": "60bb0c5c7a5f2d214c7835a22c9b146d4c0e60b1ca3b6fa1c5f19b76354316a3",
+ "version": 1,
+ "version_id": "method-version-sha256-46521e491d21ef93ddea6862a1b6a50825c1d657a04e01233483a1fcf6c4032e"
+}

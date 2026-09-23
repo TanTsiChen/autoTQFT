@@ -1,0 +1,91 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": {
+  "at_version": 2,
+  "name": "quadratic-extension-monodromy-screen",
+  "outcome": "withdrawn",
+  "qualified_versions": [],
+  "revoked_versions": []
+ },
+ "created_ordinal": 1,
+ "latest_version": 2,
+ "name": "quadratic-extension-monodromy-screen",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "G is the abelian group specified by its cyclic factor orders. T is an inversion-stable subset of the requested size, chosen algorithmically to maximize the generated adjoint subgroup; x*=x.",
+   "This is a search of one deterministically selected ring per input, not a census of all rings or all categorifications. Nonzero fusion coefficients must be 1, associativity and duality are checked internally.",
+   "An emitted obstruction concerns any braided realization of this particular based ring and the necessary non-degeneracy test; it does not assert categorifiability or its absence.",
+   "Family exclusion records count generated parameterized members, not distinct equivalence classes. Finite-group enumeration is complete only for explicitly finished orders; a soft time limit can leave the requested all-orders exclusion incomplete.",
+   "The cyclotomic field reported before solving is an ansatz containing the FP dimension field, not a claim that F/R coordinates exist over it. Nonintegral global dimensions have no ordinary integer prime factorization; their algebraic norm is factored separately.",
+   "There is no accessible earlier frozen source in the registry in this run. The extension is conceptual: add cost, factorization and monodromy screens to an intrinsic graded-ring specification, rather than claiming byte-level reuse."
+  ],
+  "input_domain": {
+   "description": "The six displayed abelian group specifications, inversion-stable support size 2..9 smaller than the group order, and an internal group-census time allowance. One ring is selected per call. All in-domain rings with support size >=2 are expected to encounter the derived monodromy obstruction.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "group": {
+      "enum": [
+       "C9",
+       "C3xC3",
+       "C10",
+       "C11",
+       "C12",
+       "C6xC2"
+      ],
+      "type": "string"
+     },
+     "group_seconds": {
+      "maximum": 720,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "support_size": {
+      "maximum": 9,
+      "minimum": 2,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "group",
+     "support_size",
+     "group_seconds"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Derive and screen rank-17-to-24 irrational-dimension rings without importing any F/R data; expose the precise non-degeneracy obstruction and exclusion-census gaps before expensive elimination.",
+  "max_rank": 24,
+  "output_profile": "scalar-N/F/R",
+  "subject": "An intrinsic search of commutative quadratic based rings Z[G][x]/(x^2-1-A*x), A=sum(t in T)t, at ranks 18,20,22,24, with an explicit monodromy-grading obstruction before any scalar F/R elimination.",
+  "theorem_dependencies": [
+   "Associativity of a central monic quadratic extension of a commutative group algebra, and the based-ring involution test.",
+   "For a braided fusion category, monodromy with an invertible simple gives a multiplicative scalar on every fusion channel. It factors through the universal grading. The homomorphism from invertible objects to characters of that grading has transparent kernel.",
+   "For this ring, if H=<tu:t,u in T>, the adjoint based subring is H union (t0 H)x, and the universal grading has order |G|/|H|. A kernel of size at least |H| obstructs non-degeneracy.",
+   "A based tensor factorization is detected by enumerating dual-closed fusion subrings and testing whether their pairwise simple products give a bijection to the whole basis.",
+   "Weyl sine-product quantum dimension formula for A1,A2,B2; standard odd/even metaplectic dimension formulas are exclusion dependencies, not F/R tables.",
+   "Every finite solvable group has a normal subgroup of prime index. Cyclic extensions are described by an automorphism alpha and c with alpha^p=Inn(c), alpha(c)=c. The only nonabelian simple group of order at most 60 is A5.",
+   "Irreducibles of the untwisted double are conjugacy-class/centralizer-irrep pairs, with dimension class_size*irrep_degree. On the center of the group algebra, the commutator-sum operator has eigenvalue |G|^2/d^2 for each irreducible degree d.",
+   "The conductor of Q(sqrt(d)) for positive squarefree d is its fundamental discriminant. This is used only to specify a trial cyclotomic field, not a necessary field of every presentation."
+  ]
+ },
+ "version_count": 2
+}

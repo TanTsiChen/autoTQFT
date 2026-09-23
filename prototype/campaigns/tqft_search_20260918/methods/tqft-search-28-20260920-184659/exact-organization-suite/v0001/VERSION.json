@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "exact-organization-suite",
+ "path": "method-experiments/exact-organization-suite/v0001",
+ "predecessor": null,
+ "program_sha256": "f9822554aff9a5f3d26cf4532a42fffb48c29372449373d314a57c414d041ea7",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "bc973400d2f0bedf650dbdb22d0b995ae45e834233832d8303c448ed15866c07",
+ "statement_sha256": "ddde990fb4cde428d987b7e4499a887141267e7c8c3236ee7a8aab8170585bdd",
+ "version": 1,
+ "version_id": "method-version-sha256-e997e650f32f7401e029ef8b1ebf04c9299cbbd681f1b3a37d66996483cc42a2"
+}

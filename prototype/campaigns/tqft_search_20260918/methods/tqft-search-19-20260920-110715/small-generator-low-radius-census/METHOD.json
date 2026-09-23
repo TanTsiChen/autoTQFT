@@ -1,0 +1,66 @@
+{
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "concluded": {
+  "at_version": 1,
+  "name": "small-generator-low-radius-census",
+  "outcome": "unresolved",
+  "qualified_versions": [],
+  "revoked_versions": []
+ },
+ "created_ordinal": 1,
+ "latest_version": 1,
+ "name": "small-generator-low-radius-census",
+ "origin": {
+  "allowed_information": [
+   "the program-method-development skill",
+   "this program's describe output",
+   "worker tool results returned in this session",
+   "the proposer's own prior knowledge"
+  ],
+  "external_records_supplied": false,
+  "firewall_class": "source_blind",
+  "model": "gpt-6-astra",
+  "note": "the run manifest records the effective route and model; a null value here means the worker environment did not carry it",
+  "proposal_method": "model",
+  "proposer_kind": "untrusted_worker",
+  "reasoning_effort": "max",
+  "route": "relay-openai"
+ },
+ "qualified_versions": [],
+ "revoked_versions": [],
+ "statement": {
+  "assumptions": [
+   "The unit is a nonloop leaf adjacent to X. Connected generator graphs express generation under simple constituents, not necessarily algebra generation.",
+   "Based rings include a positive basis, unit and duality with N_ab^0=delta(a,b*), Frobenius reciprocity and associativity. Their FP dimensions are at least one.",
+   "All counting and family comparisons are derived in code; obstruction documents are proposer diagnostics, not verifier evidence."
+  ],
+  "input_domain": {
+   "description": "Eight disjoint low-radius chunks, one per rank. The complementary closed interval 2<=d_X<=sqrt(6) is not covered by this method.",
+   "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "rank": {
+      "maximum": 24,
+      "minimum": 17,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "rank"
+    ],
+    "type": "object"
+   }
+  },
+  "intended_benefit": "Audit the exhaustible low-radius stratum without any pentagon or hexagon solve, and identify controls by generated fusion tables and exact squared-dimension minimal polynomials.",
+  "max_rank": 24,
+  "output_profile": "scalar-N/F/R",
+  "subject": "Rank 17-24 commutative multiplicity-free based fusion rings generated, under taking simple constituents, by one self-dual simple X with d_X^2<=6; this method covers exactly the subchunks d_X<2.",
+  "theorem_dependencies": [
+   "Perron-Frobenius and uniqueness of the normalized positive dimension character.",
+   "Classification of connected symmetric 0/1 looped graphs of spectral radius strictly below 2: A,D,E and endpoint-loop tadpoles. At ranks 17-24 only A_n,D_n,T_n remain.",
+   "Polynomial recurrence along an unbranched unit-rooted path, associativity as a defining constraint, and the A1 truncated Clebsch-Gordan rule used to generate comparison rings.",
+   "Elementary sine monotonicity gives the forbidden dimension 2*sin(pi/(2*n-2))<1 for D_n rooted at a fork leaf."
+  ]
+ },
+ "version_count": 1
+}

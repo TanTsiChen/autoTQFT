@@ -1,0 +1,17 @@
+{
+ "addresses": [],
+ "authority": "untrusted_proposal_only_no_verdict_no_writer",
+ "created_ordinal": 1,
+ "experiment_count": 0,
+ "kit_sha256": "54b3a7a90de5144b3c2fb5c1254cb5f9d74224700046ddc3030e8ae77bd9a17b",
+ "name": "graded-stabilizer-equation-elimination",
+ "path": "method-experiments/graded-stabilizer-equation-elimination/v0001",
+ "predecessor": null,
+ "program_sha256": "85773d3d85b2d5625d3247bdbc2b389b24e4af04ef4405b3b822e77f42f4f410",
+ "qualified": false,
+ "revoked": false,
+ "source_sha256": "299acf540f00ad071efca7814dd2ead547b0d131f609e06c39b11489fb63d872",
+ "statement_sha256": "ea77fbd5bdb95fa39f4c83bc2a2798cfb7eeac86eb45847985116332393809ad",
+ "version": 1,
+ "version_id": "method-version-sha256-a141f426a5729eed701b0cc9d382d7ab1057999443e147a6a89312576bb6d8d1"
+}

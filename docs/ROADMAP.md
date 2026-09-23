@@ -883,12 +883,18 @@ Release requires three kinds of actual evidence:
    requirements for concurrency planning, not scientific effort limits.
 
 The [evidence audit and relative-twist precision increment](reports/numerical-topological-extraction-precision-2026-09-22.md)
-close the first demonstrated final-observable comparison gap. Next review the
-measured S/spin/dimension-to-target consumer with explicit conventions and
-unresolved branches, then qualify the remaining consequential accuracy,
-refinement and stopping decisions before closing the supported version and
-its consumers. Reuse completed evidence; do not require every model, size or
-production job to repeat a benchmark.
+close the first demonstrated final-observable comparison gap. The
+[measured-data consumer](reports/numerical-modular-target-consumer-2026-09-23.md)
+now also closes locally, including complex/non-Abelian/adverse controls, original
+Hu evidence and actual comparison/proposer decisions. Its explicit joint labels,
+generator directions and all vacuum hypotheses preserve source uncertainty.
+Next identify the remaining state/observable-accuracy or physical-applicability
+gap from the existing positive and adverse evidence, then qualify the numerical
+agent's consequential refinement or justified stop on that question. The current
+proposer's continuation is a recorded inquiry, not an executed study or a demand
+for a target-fitting result. Close the supported version only after those actual
+capabilities and its consumers are qualified. Reuse completed evidence; do not
+require every model, size or production job to repeat a benchmark.
 An individual model can remain unresolved without invalidating a qualified
 method, but an unqualified core extraction capability remains open. These
 criteria add no controller, schema or new release framework.

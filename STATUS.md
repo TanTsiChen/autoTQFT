@@ -50,8 +50,21 @@ The [combined delivery](docs/reports/numerical-permutation-twist-delivery-2026-0
 joins these increments with merged PR #64 at `c5d035ba`: all 343 affected tests,
 40 independent coordinate controls and original Hu/agent consumers pass. Both
 compression and relative-twist comparison preserve coordinate uncertainty and
-unchanged precision requirements. Publication and independent receiving remain
-separate from this local qualification.
+unchanged precision requirements. Independent review is complete and
+PR #65 is merged at `6426df9b`.
+
+The [measured-modular-data consumer](docs/reports/numerical-modular-target-consumer-2026-09-23.md)
+then closes locally on executable `d690bc82`: all 237 affected tests and G0/G1
+pass. The existing target-aware tool compares complete complex S, relative twists
+and S-derived dimensions under one explicit label/direction hypothesis, retaining
+all vacuum branches and source defects. Actual comparison and proposer roles
+consume original Hu evidence and preserve insufficient accuracy/coverage; the
+proposer requests prerequisite-focused evaluation of the unchanged Hamiltonian.
+Independent raw-entry arithmetic agrees, and 175 numerical resources, eight
+quantities and 21 report links reopen after cleanup. No new state or solve is
+needed. This qualifies comparison and feedback, not accurate Hu T, the unexecuted
+next study or the complete autonomous extraction release. Publication and
+independent receiving of this increment remain separate.
 
 PR #60's [category-consumer boundary repair](docs/reports/theory-category-consumer-boundary-2026-09-22.md)
 receives the theory owner's `ccecd3b0` checked-data work and separates complete

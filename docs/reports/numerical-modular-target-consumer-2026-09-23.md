@@ -67,8 +67,54 @@ consumer qualification, not a new autonomous research result.
 Two initial test failures are retained: the first exposed the missing legacy
 public rational decoder, now fixed; the second used an unsupported two-factor
 MPS control, corrected to four factors without changing production DMRG.
-Broader affected checks and an actual comparison role are the next validation
-stages, not results asserted by this initial record.
+After those corrections, all 237 affected tests pass on executable
+`d690bc82` (50.537 seconds). The first actual role exposed a DSH-only schema
+failure before inference: the two direction enums lacked an explicit string
+type. Adding that type fixes the live interface; Python schema validation alone
+had not qualified it. The original failed startup is retained.
+
+The actual `gpt-6-astra` / `max` target-comparison role completes in 723.541
+seconds. It receives the original study and typed prediction, not developer
+comparison answers or selected measurement identifiers. It chooses the final
+retained measurement, evaluates both vacuum/label hypotheses with the correct
+inverse-T convention, and records eight quantity comparisons plus 17 scoped
+interpretation rows. Independent raw-entry phase arithmetic reproduces its
+modular comparisons within `2e-14`. All eight quantities reopen and enter the
+feedback task without a state load, solve or comparison recomputation.
+
+The role distinguishes its `1e-6` target-discrepancy criterion from state error.
+It retains the nearer twist difference `0.0046422` without choosing that vacuum,
+and preserves the alternative difference `1.9997267`, finite overlap, physical
+leakage and unqualified state/coverage evidence. It also checks historical
+GSD/gap/geometry and finite entropy evidence. Its final interpretation is
+insufficient data, no phase-level directional evidence, multiple compatible
+hypotheses and analysis sensitivity. This is useful adverse interpretation of
+real data, not a successful accurate T measurement. Positive finite extraction
+and consequential refinement remain supported by the separately qualified
+original checkerboard, entropy and exact controls.
+
+A separate actual proposer feedback role completes in 232.789 seconds. It
+reads the original numerical study and separate comparison, preserves the
+unchanged Hamiltonian, and chooses `continue`: first qualify candidate-span
+accuracy/coverage and distinguish variational mixing from physical geometry.
+It does not select a vacuum by target proximity, demand two states, prescribe
+numerical parameters or infer a phase. This is a consequential recorded next
+question, not an executed new study. Both role ledgers retain zero request
+errors. The first feedback-launch attempt omitted the launcher's required task
+text and exited before inference; the corrected command and original failure
+log remain. No production launcher change was needed.
+
+Independent public receiving reopens 175 original numerical resources and all
+eight comparison quantities, validates the actual feedback, and checks 21
+report links. All 592 protected textual evidence files remain unchanged; no
+state is loaded or solved and no completed comparison is recomputed. Original
+scientific states and their bindings remain with their source studies. The
+benchmark proposal was reused by the developer without a new independent
+source-conformance check, so this is a numerical/comparison/feedback consumer
+qualification, not a newly qualified autonomous proposal episode.
+
+Ordinary G0/G1 passes on the same frozen executable source in 1,683.777
+seconds. These development invariants do not supply a phase or release verdict.
 
 ## Scientific review and lifecycle
 
@@ -82,6 +128,30 @@ the wider scope. Existing extraction, precision and research evidence is reused.
 Evidence and scripts are under `WORK/numerical-modular-consumer-u9l6dke2`.
 The existing qualified numerical environment is reused with four threads.
 Original scientific states, source studies and exact category remain read-only;
-no new retained state archives or expanded source copies are created. Final
-receiving, temporary-input disposition and outstanding dependencies will be
-recorded here when this work unit closes. Publication is separate.
+no new retained state archives or expanded source copies are created. After all
+workers and observers end, byte comparison permits removal of four
+duplicate task-staging directories and the two completed disposable harness
+homes: 67,147,991 bytes. All 886 protected retained files remain unchanged, and
+the public consumers reopen after cleanup. Canonical role transcripts, original
+failed-start logs, qualification scripts/results and scientific evidence remain.
+The existing numerical states, category and shared runtime remain dependencies;
+no receiver currently depends on the removed copies. Git retains the exact
+producing source. This unit is locally closed; publication and independent
+full-chain receiving remain separate.
+
+## Next numerical work
+
+This closes the measured-data-to-target consumer; it does not close the entire
+extraction release.
+Reuse the [existing evidence audit](numerical-topological-extraction-precision-2026-09-22.md)
+and actual warm-refinement episodes to identify a concrete remaining capability
+before allocating a new experiment. Prioritize state/observable accuracy,
+physical subspace and operation applicability, and consequential numerical
+refinement or a justified stop. Do not prescribe a favorable vacuum, relax an
+accuracy requirement or require each new size to replay a benchmark.
+
+The actual comparison also lists ancillary unmeasured responses among possible
+future evidence. Those are not added to the numerical release requirements:
+Hall/thermal-response development, general transport and microscopic F/R remain
+outside the declared scope. No scientific result is silently upgraded or deleted
+to simplify the record.

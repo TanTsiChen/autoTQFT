@@ -383,10 +383,18 @@ the [lifecycle review](docs/reports/numerical-lifecycle-audit-2026-09-21.md)
 records corrected transport/retry boundaries. These are not new category,
 solver, physical-phase or theory-receiving claims.
 
-The combined source census is **460 executable files /215,638 lines**:
-174 live-core /72,838, 285 claim-scoped /142,683 and one historical /117.
+The combined source census is **458 executable files /214,965 lines**:
+174 live-core /72,838, 283 claim-scoped /142,010 and one historical /117.
 The approved P1-R ceilings remain **300 files /120,000 lines**; the gap is
-**160 files /95,638 lines**. The recoupling reduction removes 15 implementation
+**158 files /94,965 lines**. The
+[reference-owner retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#reference-owner-retirement)
+removes two executable files and 673 lines net, including retained controls.
+All 3,848 original occurrences, nine rank routes and 28 complete N fibres agree;
+3,829 original files remain unchanged. Three-source rebuilding, independent
+replay and adverse-input integration pass. Only the separate policy execution
+layer is removed: the 110 source FC assertions, actual source/data bindings
+and independent mathematical implementations remain. No DB is rewritten.
+The recoupling reduction removes 15 implementation
 lines and adds 34 control lines; it is scientific/performance progress, not
 material P1-R contraction. Current-format reader retirement removes 181
 executable lines; the public method-input capability adds 126 including its

@@ -501,9 +501,7 @@
       "current_scope": "The source-universe query marks every higher-rank source record outside its declared finite diagnostic window and fixes permanent_project_boundary=false. Direct reference preparation accepts requested candidate ranks, preserves every source occurrence and derives comparison buckets without issuing a verdict or filtering the input union.",
       "locations": [
         "prototype/source_universe.py",
-        "prototype/source_universe_test.py",
-        "prototype/three_database_category_reference_policy.py",
-        "prototype/three_database_category_reference_policy_test.py"
+        "prototype/source_universe_test.py"
       ],
       "source_tokens": [
         {
@@ -515,7 +513,7 @@
           "token": "\"permanent_project_boundary\": False"
         },
         {
-          "path": "prototype/three_database_category_reference_policy.py",
+          "path": "prototype/source_universe.py",
           "token": "--candidate-rank"
         }
       ],

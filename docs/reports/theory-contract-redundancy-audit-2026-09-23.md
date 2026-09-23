@@ -562,3 +562,54 @@ coefficient embedding or proof scope require scientific validation, not a
 mechanical field mapping. The next allocation returns to large parent/algebra
 inputs and the complete local-module research path, not another compatibility
 or hash framework.
+
+## Reference-owner retirement
+
+The current source-universe owner now prepares complete three-source reference
+inputs directly. The separate policy implementation and its exclusive test
+module are removed, recoverable at `9fe90f6d`. They repeated membership,
+selector/capability and metadata checks around already checked source records.
+The resulting query has no policy ID, reference-subject digest, wrapper or new
+stored scope. Roles come from source-native record kinds; capabilities come
+from the actual exact invariant data, rather than copied selector lists.
+
+One scientific premise must remain: the 110 AnyonWiki FC assertions are absent
+from the universe's fields. The existing declaration supplies that subset and
+its actual source-universe binding. They are source assertions, not proofs of
+categorifiability. The declaration and all original source/DB artifacts remain
+unchanged. No independent source parser, invariant arithmetic or complete
+N-isomorphism implementation is removed.
+
+The qualification compares all 3,848 actual source occurrences and all seven
+comparison buckets at each of nine candidate ranks before and after the cut.
+Every scientific value agrees. All 28 complete rank-eight N fibres also agree:
+27 are empty and one has eight unit-fixing maps. These are necessary-invariant
+comparisons, not category equivalence or novelty. All 3,829 original files
+(30,516,017 bytes) remain unchanged. Three query trials give medians 5.157 s
+before and 4.926 s after; the principal result is whole-responsibility removal,
+not a category-construction or general verification speedup.
+
+The retained source integration rebuilds all three universes from original
+captures, runs their independent replayers and checks the complete query and
+adverse inputs; it passes in 68.57 s. Focused controls cover every source role,
+missing/duplicate sources, wrong universe or FC binding, absent complete N,
+ambiguous mapping and incorrect record kind. The actual public CLI reproduces
+the full comparison, and incompatible query options are rejected. Disposable
+integration artifacts are cleaned on exit. This is not full external-category
+reproduction or new evidence that a source's category claims are true.
+
+The initial CLI check exposed an integer-rank-key mismatch with the storage
+canonicalizer. Ordinary query serialization replaces it; the actual CLI now
+agrees on all records/ranks and rejects three incompatible option combinations
+in 6.40 s. Its focused regression also corrected a test-only registry object
+identity assumption to value equality. No new serialization protocol is added.
+
+Evidence and the bounded comparison driver are in
+`WORK/theory-reference-owner.PqhUPnfj`. Its full temporary comparison copy is
+removed after both the direct query and actual CLI agree; the README states
+how to regenerate it from producing source and unchanged original inputs.
+The executable reduction is two files
+and 673 lines net, including the retained controls. The resulting census is
+458 files /214,965 lines; whole P1-A/P1-R and independent downstream receiving
+remain open. The next material cut must again remove a complete redundant
+responsibility, not discard independent mathematics or accumulate tiny cuts.

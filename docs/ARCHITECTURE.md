@@ -1397,11 +1397,15 @@ unchanged, and old structural-only reads use qualified Git source `82494170`.
 Historical artifact serializers, grading/writer wrappers and unused
 fixed trial launchers do not acquire retention authority merely from age.
 
-External source work uses `source_universe` and its reference policy for three
+External source work uses `source_universe` directly for three
 sources, complete occurrence/rank/N windows and source-native assertions.
 The current query reads the three original universes directly. The fixed
-repository declaration owns source-native roles and expected capabilities;
-there is no second policy-submission API or self-mirroring candidate schema.
+repository declaration supplies only the 110 AnyonWiki FC assertions absent
+from the universe fields, with their actual universe binding. The source owner
+derives roles from source-native record kinds and capabilities from checked
+invariants. The separate policy implementation and its duplicate membership,
+prose/producer checks, policy ID and reference-subject digest are retired;
+there is no replacement facade, policy-submission API or self-mirroring schema.
 The obsolete union-selection/membership producer's source binding remains
 historical evidence, not an import or current-code lock. The shared universe
 boundary returns its checked document and decoded artifacts by mapping ID;

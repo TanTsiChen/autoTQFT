@@ -1847,16 +1847,15 @@ pass. The receiver's ten-stage qualification costs 884.46 s, peak child RSS
 matrix-reduction increments, not all later Jiaqi or level-five algebra claims.
 No repeated numerical solve or method study is required to close that receiving.
 
-For the next P1-R interface review, the proposed successor is the **existing
-complete construction record plus existing closed-object proof**, retaining
-original candidate/parameter, stratum/ruleset, source mode and optional identity
-at the current evidence owner. It is not a bare proof with discarded origin or
-a new archive service. The proposed retirement is fresh single-output generic
-request/bundle/origin production and joining; real multi-output/coverage and
-necessary original-result reads stay. Those three records are currently
-readable lattice-task attachments, so the receiving owner must review their
-replacement before cutover. Direction approval at `7e504d1c` does not imply
-implementation acceptance, publication or whole-gap completion.
+The later locally qualified increments need a separate implementation receiving
+decision; direction approval at `7e504d1c` does not imply acceptance or publication:
+
+| Increment | Actual receiving scope and reusable input |
+| --- | --- |
+| Current construction/proof storage, ending at `23584149` | One current format, not a bare proof or another archive service. Check complete N/F versus N/F/R, original candidate/source mode, optional identity and useful group/basis information at the actual task/worker consumer. Nine one-time-converted records and their mapping are in `WORK/theory-current-storage.osMhZNP0`; original DBs remain unchanged. Convert only additional old data actually needed, rather than restoring obsolete runtime readers. Real generic multi-output/coverage remains. |
+| Named retained-parent/report inputs, `cd261a06` | Review public `input_files`, retained-ID/report resolution, confined worker input and complete generated output together. `WORK/theory-method-inputs.gwtio9KT` retains the actual large-parent/algebra qualification and task/worker read; reuse it without another model or numerical run. Reports remain untrusted, with no arbitrary host-path grant. |
+| Equal-output A1 reduction, `9fe90f6d` | Mathematical construction/output-stage change only. Complete selected primary values and existing independent formula/verification controls agree; no new consumer fields, assurance upgrade or matrix performance claim. |
+| Direct source reference query, over `9fe90f6d` | The [reference-owner retirement](theory-contract-redundancy-audit-2026-09-23.md#reference-owner-retirement) changes the diagnostic Python/CLI owner, not lattice category input. All actual occurrences and selected complete fibres agree; no separate lattice receive operation is required for the retired unused policy metadata. |
 
 Self-review: this batch completes baseline qualification, a real fresh-candidate
 type repair and the retired protocol's generated-resource cleanup. It does
@@ -2246,9 +2245,13 @@ language superiority follows. The canonical output gauge is unchanged;
 Jiaqi's real-field rational gauge is useful research evidence, not a second
 installed production constructor.
 
-`WORK/theory-recoupling.oZyJWpze` retains the bounded drivers, complete-value
-comparisons, timing summaries and fresh negative proof; unchanged original
-methods and compared positive data remain recoverable from the supplied ZIP.
+`WORK/theory-recoupling.oZyJWpze` retains the bounded drivers, comparison
+summaries, selected benchmark inputs, timing data and fresh negative proof;
+unchanged original methods and compared positive data remain in the supplied
+ZIP. At paired-unit closeout, seven duplicate replay specs, four equal benchmark
+outputs and the reference unit's full temporary comparison copy are removed:
+12 files /18,994,983 bytes. The local README and cleanup summary give recovery
+sources; the newly captured unverified S02 output and negative proof remain.
 No model call, full gate, large coherence rerun or source checkout is created.
 This unit removes 15 implementation lines and adds 34 control lines; its net
 19-line increase is not material P1-R contraction. The next unit is the

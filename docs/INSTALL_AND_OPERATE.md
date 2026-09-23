@@ -386,20 +386,22 @@ The fixed scope producer and reader are retired. Current comparisons prepare
 all records directly from the original three source-universe files:
 
 ```sh
-"$AUTOTQFT_PYTHON" -B prototype/three_database_category_reference_policy.py \
+"$AUTOTQFT_PYTHON" -B prototype/source_universe.py \
   "$ANYONWIKI_UNIVERSE" "$GHY_UNIVERSE" "$KAC_UNIVERSE" \
   --candidate-rank 3 8
 ```
 
 Those variables name `source_universe.json` files, not source directories.
 Artifacts resolve beside each universe. The Python entry is
-`three_database_category_reference_policy.prepare_reference_inputs(paths, ranks)`.
-It validates the complete source envelopes, policy membership and exact
-invariant bindings, then returns every occurrence and rank-action bucket.
-`read_policy()` reads the existing repository declaration once and derives all
-source-native roles and capabilities. It no longer accepts another candidate
-policy or path; the old submission/schema protocol is recoverable at
-`36c1ec79`. The declaration and all completed source artifacts remain unchanged.
+`source_universe.prepare_reference_inputs(paths, ranks)`.
+It checks the actual complete source envelopes and exact invariant bindings,
+then returns every occurrence and rank-action bucket. Source-native roles are
+explicit; comparison capabilities come from the checked invariant data. The
+unchanged repository declaration supplies only its 110 AnyonWiki FC assertions
+and their source-universe binding, not another membership list, policy identity
+or prose/producer-hash check. The independent policy execution layer is retired;
+its previous implementation is recoverable at `9fe90f6d`. All completed source
+artifacts remain unchanged.
 `source_universe.load_source_universe` and `validate_source_universe` return
 `(document, comparisons_by_mapping_id)`. Use those checked operation-local
 values directly; each new operation reopens and checks its actual inputs.
@@ -413,7 +415,7 @@ For claim-selected source integration, set the local `ANYONWIKI_DIR`,
 the pinned captures, then run:
 
 ```sh
-"$AUTOTQFT_PYTHON" -B prototype/three_database_category_reference_policy_test.py --external
+"$AUTOTQFT_PYTHON" -B prototype/source_universe_test.py --external
 ```
 
 This reconstructs all three source universes, runs their independent replayers

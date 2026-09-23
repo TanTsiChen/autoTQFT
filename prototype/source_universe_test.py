@@ -2,11 +2,14 @@
 
 import copy
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import shutil
+import sys
 import tempfile
+import time
 import zipfile
 from unittest.mock import patch
 
@@ -457,11 +460,231 @@ def _source_pin_controls():
         _must_fail(lambda: FILES.portable_tree_identity(root / "absent"))
 
 
+def _reference_input_controls(registry):
+    """Already-checked small envelopes exercise the direct reference query.
+
+    Actual source validation and artifact corruption use the controls below;
+    --external additionally runs all three raw-source independent replayers.
+    """
+    declaration, _ = SOURCE._load_json(os.path.join(REPO, "sources",
+        "three_database_category_reference_policy_v1_candidate.json"), "FC assertions")
+    body = declaration["body"]
+    package = body["selector_sets"]["anyonwiki_fc_positive_record_ids"]
+    members = SOURCE.zlib.decompress(SOURCE.base64.b64decode(package["payload"])).decode().splitlines()
+    universe = {"universe_id":registry["sources"]["anyonwiki"]["source_universe_replay"]["universe_id"],
+                "body":{"records":[{"record_id":r} for r in members]}}
+    assert len(SOURCE._fc_reference_ids(universe)) == len(members) == 110
+    # Only the FC subset and its actual source binding are needed, not a second
+    # copy of every source member, policy identity, prose or summary assertion.
+    minimal = {"body":{"bindings":body["bindings"], "selector_sets":{
+        "anyonwiki_fc_positive_record_ids":{"payload":package["payload"]}}}}
+    with patch.object(SOURCE,"_load_json",return_value=(minimal,b"")):
+        assert SOURCE._fc_reference_ids(universe) == set(members)
+        _must_fail(lambda: SOURCE._fc_reference_ids(dict(universe,universe_id="another source")))
+        universe["body"]["records"].pop()
+        _must_fail(lambda: SOURCE._fc_reference_ids(universe))
+    fc = "anyonwiki:based-ring:FR_3_1_1_1"
+    cases = {
+        "anyonwiki": [("aggregate-categorification:R:C", "N"),
+                      ("based-ring:FR_3_1_1_1", "N"), ("based-ring:FR_3_1_1_2", "N"),
+                      ("listed-categorification:R:C", "N"), ("modular-data:R:block-1:row-1", "N")],
+        "gannon_hoehn": [("listed-record:missing", None), ("listed-record:present", "rank")],
+        "kac": [("A:1:1", "N"), ("A:1:2", "rank")],
+    }
+    checked = {}
+    for source, entries in cases.items():
+        records, comparisons = [], {}
+        for name, kind in entries:
+            record_id = ("KAC:kac-single-factor-wzw-baseline-plus-ghy-v2:" if source == "kac" else source+":")+name
+            mappings = []
+            if kind is not None:
+                body = _invariant_body(record_id)
+                body.update(source_id=source, mapping_id=record_id+":invariants")
+                if kind == "rank":
+                    body["invariants"].pop("fusion_tensor")
+                mappings = [{"mapping_kind":"exact_necessary_invariants", "state":"AVAILABLE",
+                             "mapping_id":body["mapping_id"]}]
+                comparisons[body["mapping_id"]] = {"profile_id":record_id, "body":body}
+            records.append({"record_id":record_id,"comparison_mappings":mappings})
+        checked[source] = ({"universe_id":registry["sources"][source]["source_universe_replay"]["universe_id"],
+                            "body":{"source_id":source,"records":records}}, comparisons)
+    def load(path, **kwargs):
+        assert kwargs["source_registry"] == registry
+        return checked[path]
+    with patch.object(SOURCE,"load_source_universe",side_effect=load) as reader, \
+         patch.object(SOURCE,"_fc_reference_ids",return_value={fc}), \
+         patch("subprocess.Popen",side_effect=AssertionError("reference query launched a process")):
+        paths = list(cases)
+        result = SOURCE.prepare_reference_inputs(reversed(paths),[2,3,3,4],source_registry=registry)
+        assert reader.call_count == 3
+        assert result["occurrence_count"] == 9 and result["artifact_reopen_count"] == 8
+        assert list(result["actions_by_rank"]) == [2,3,4]
+        with patch("sys.stdout", new_callable=io.StringIO) as output:
+            SOURCE._main(paths + ["--candidate-rank", "2", "3", "4"])
+        assert json.loads(output.getvalue()) == json.loads(json.dumps(result))
+        expected = {2:[0,0,6,0,6,4,0,5,5], 3:[1,1,6,1,6,4,2,5,5], 4:[0,0,6,0,6,4,0,5,5]}
+        for rank, actions in expected.items():
+            buckets = result["actions_by_rank"][rank]
+            assert sorted(i for bucket in buckets.values() for i in bucket) == list(range(9))
+            for ordinal, action in enumerate(actions):
+                assert ordinal in buckets[SOURCE.ACTION_KEYS[action]]
+        assert SOURCE.prepare_reference_inputs(paths,[],source_registry=registry)["actions_by_rank"] == {}
+        for ranks in ([True],[3.0],[0],[-1],["3"]):
+            _must_fail(lambda: SOURCE.prepare_reference_inputs(paths,ranks,source_registry=registry))
+        for bad in (paths[:-1], paths+[paths[0]]):
+            _must_fail(lambda: SOURCE.prepare_reference_inputs(bad,[3],source_registry=registry))
+        original = copy.deepcopy(checked)
+        for mutation in ("source", "universe", "capability", "ambiguous", "channel"):
+            doc, _ = checked["anyonwiki"]
+            if mutation == "source": doc["body"]["source_id"] = "own_canon"
+            elif mutation == "universe": doc["universe_id"] = "another universe"
+            elif mutation == "capability": doc["body"]["records"][0]["comparison_mappings"] = []
+            elif mutation == "ambiguous": doc["body"]["records"][0]["comparison_mappings"] *= 2
+            else: doc["body"]["records"][0]["record_id"] = "gannon_hoehn:modular-data:forged"
+            _must_fail(lambda: SOURCE.prepare_reference_inputs(paths,[3],source_registry=registry))
+            checked = copy.deepcopy(original)
+    unknown = dict(result["rows"][0],exact_rank=None)
+    assert SOURCE._comparison_action(unknown,3) == SOURCE.ACTION_KEYS[3]
+    print("REFERENCE_INPUT_CONTROLS_PASS nine_source_role_cases",flush=True)
+
+
+def _full_source_integration():
+    """Check actual source builders/replayers and the current complete query.
+
+    These counts describe the pinned capture, not search or capability limits.
+    Generated mapping artifacts are disposable; original sources are read-only.
+    No selection envelope, category verdict or product artifact is minted here.
+    """
+    import source_universe_anyonwiki as AW
+    import source_universe_anyonwiki_independent as AW_INDEPENDENT
+    import source_universe_ghy_online as GHY
+    import source_universe_ghy_independent as GHY_INDEPENDENT
+    import source_universe_kac as KAC
+    import source_universe_kac_independent as KAC_INDEPENDENT
+
+    source = SOURCE
+    started = time.monotonic()
+    inputs = {}
+    for name in ("ANYONWIKI_DIR", "GANNONHOEHN_DIR", "KAC_SOURCE_CAPTURE",
+                 "KAC_VALIDATION_DERIVED"):
+        value = os.environ.get(name)
+        if not value or not os.path.exists(value):
+            raise ValueError(name + " must name a present external input")
+        inputs[name] = os.path.realpath(value)
+    with open(source.SOURCE_REGISTRY_PATH, encoding="utf-8") as handle:
+        registry = json.load(handle)
+    expected_replays = {
+        "anyonwiki": {"source_item_count": 5393, "source_record_count": 2745,
+            "based_ring_record_count": 353, "modular_data_record_count": 410,
+            "listed_categorification_record_count": 989,
+            "aggregate_categorification_record_count": 993,
+            "shared_categorification_locator_count": 723,
+            "listed_only_categorification_locator_count": 266,
+            "aggregate_only_categorification_locator_count": 270},
+        "gannon_hoehn": {"source_item_count": 2038, "source_record_count": 677,
+            "parsed_record_count": 655, "field_absent_record_count": 21,
+            "parse_unresolved_record_count": 1},
+        "kac": {"query_point_count": 426, "parsed_record_count": 426,
+            "full_fusion_record_count": 130, "metadata_only_record_count": 296},
+    }
+    with tempfile.TemporaryDirectory(prefix="autotqft-reference-inputs-") as temporary:
+        roots = {name: os.path.join(temporary, name) for name in SOURCE._SOURCE_IDS[1:]}
+        for root in roots.values():
+            os.makedirs(root)
+        generators = (
+            (AW.generate, (inputs["ANYONWIKI_DIR"],)),
+            (GHY.generate, (inputs["GANNONHOEHN_DIR"],)),
+            (KAC.generate, (inputs["KAC_SOURCE_CAPTURE"], inputs["KAC_VALIDATION_DERIVED"])),
+        )
+        universes, paths = {}, {}
+        for name, (generate, arguments) in zip(SOURCE._SOURCE_IDS[1:], generators):
+            print("BEGIN_REFERENCE_SOURCE", name, flush=True)
+            document = generate(*arguments, roots[name], registry)
+            universes[name] = document
+            body = document["body"]
+            enumeration = body["enumeration"]
+            replay = registry["sources"][name]["source_universe_replay"]
+            assert enumeration["entire_pinned_snapshot"] is True
+            assert enumeration["source_item_accounting_complete"] is True
+            assert enumeration["source_local_record_identity_preserved"] is True
+            assert enumeration["deduplicated_before_accounting"] is False
+            assert document["universe_id"] == replay["universe_id"]
+            for field in ("source_item_count", "source_record_count"):
+                assert enumeration[field] == replay[field]
+            paths[name] = os.path.join(roots[name], "source_universe.json")
+            with open(paths[name], "xb") as handle:
+                handle.write(SOURCE.CI.canonical_bytes(document))
+        replayers = (
+            ("anyonwiki", AW_INDEPENDENT.replay, {"root": inputs["ANYONWIKI_DIR"]}),
+            ("gannon_hoehn", GHY_INDEPENDENT.replay,
+             {"capture_root": inputs["GANNONHOEHN_DIR"]}),
+            ("kac", KAC_INDEPENDENT.replay, {"capture_path": inputs["KAC_SOURCE_CAPTURE"],
+             "query_manifest_path": os.path.join(source.REPO, "sources", "kac_query_manifest_v2.json")}),
+        )
+        for name, replay, arguments in replayers:
+            print("BEGIN_REFERENCE_INDEPENDENT", name, flush=True)
+            actual = replay(paths[name], artifact_root=roots[name],
+                            source_registry=registry, **arguments)
+            assert actual == expected_replays[name]
+        print("BEGIN_COMPLETE_REFERENCE_QUERY", flush=True)
+        selected = list(paths.values())
+        with patch("subprocess.Popen", side_effect=AssertionError("reference query launched a process")):
+            result = SOURCE.prepare_reference_inputs(selected, range(1, 10))
+            expected_ids = [(name, record["record_id"]) for name in SOURCE._SOURCE_IDS[1:]
+                            for record in universes[name]["body"]["records"]]
+            assert [(row["source_id"], row["record_id"]) for row in result["rows"]] == expected_ids
+            assert len(set(expected_ids)) == result["occurrence_count"] == 3848
+            for buckets in result["actions_by_rank"].values():
+                assert sorted(i for bucket in buckets.values() for i in bucket) == list(range(3848))
+            assert SOURCE.prepare_reference_inputs(reversed(selected), range(1, 10)) == result
+
+            def reject(requested):
+                try:
+                    SOURCE.prepare_reference_inputs(requested, [3, 8])
+                except (ValueError, TypeError, jsonschema.ValidationError):
+                    return
+                raise AssertionError("invalid source selection entered the complete reference query")
+
+            reject(selected[:2])
+            reject([selected[0], selected[0], selected[2]])
+            annex = os.path.join(temporary, "annex.json")
+            with open(annex, "w") as handle:
+                json.dump({"schema": "ghy-current-support-adapter-contract@v1-candidate",
+                           "source_id": "gannon_hoehn", "annex_role": "VALIDATION_SUPPORT_ANNEX",
+                           "claim_boundaries": {"external_union_membership_authority": False}}, handle)
+            reject([selected[0], annex, selected[2]])
+            # Alter only fresh test copies, never the source capture.
+            # A coherently reminted replacement universe is still not the pinned one.
+            original = universes["gannon_hoehn"]
+            for mutation in ("definition", "duplicate", "omission", "replacement"):
+                changed = copy.deepcopy(original)
+                body = changed["body"]
+                if mutation == "definition":
+                    body["universe_definition_id"] += "-replacement"
+                elif mutation == "duplicate":
+                    body["records"].append(copy.deepcopy(body["records"][0]))
+                elif mutation == "omission":
+                    body["records"].pop()
+                else:
+                    body["records"][0]["record_id"] += "-replacement"
+                body["enumeration"]["source_record_count"] = len(body["records"])
+                changed["universe_id"] = source._hash_id(source.UNIVERSE_SCHEMA, body)
+                with open(paths["gannon_hoehn"], "wb") as handle:
+                    handle.write(SOURCE.CI.canonical_bytes(changed))
+                reject(selected)
+            with open(paths["gannon_hoehn"], "wb") as handle:
+                handle.write(SOURCE.CI.canonical_bytes(original))
+            assert SOURCE.prepare_reference_inputs(selected, range(1, 10)) == result
+    print("COMPLETE_REFERENCE_INPUT_INTEGRATION_PASS", result["occurrence_count"],
+          "seconds", time.monotonic() - started, flush=True)
+
+
 def main():
     _source_pin_controls()
     registry = json.load(open(
         os.path.join(REPO, "sources", "manifest.json"), encoding="utf-8"))
     rank_window_controls(registry)
+    _reference_input_controls(registry)
     with tempfile.TemporaryDirectory() as root:
         body = _body(root, registry)
         universe = SOURCE.seal_source_universe(
@@ -556,4 +779,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--external"]:
+        _full_source_integration()
+    elif not sys.argv[1:]:
+        main()
+    else:
+        raise SystemExit("usage: source_universe_test.py [--external]")

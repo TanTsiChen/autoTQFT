@@ -830,9 +830,15 @@ class LocalVerificationCampaignSession:
         batch_reference = REFERENCE.build(
             "local-verification-campaign-batch-sha256-" +
             _sha256(batch_raw), CAMPAIGN_BATCH_SCHEMA, batch_raw)
-        diagnostics = batch["diagnostics"]
+        diagnostics = batch.get("diagnostics", {})
         for field in SCIENTIFIC_COUNTER_FIELDS:
-            self._telemetry["scientific_" + field] += diagnostics[field]
+            key = "scientific_" + field
+            count = diagnostics.get(field) if isinstance(diagnostics, dict) else None
+            previous = self._telemetry[key]
+            # Missing observations are unknown, not zero and not a reason to
+            # discard a separately checked complete mathematical result.
+            self._telemetry[key] = (previous + count if type(previous) is int and
+                                   type(count) is int and count >= 0 else None)
         for row in batch["results"]:
             self._telemetry["result_outcome_counts"][
                 row["kernel"]["outcome"]] += 1

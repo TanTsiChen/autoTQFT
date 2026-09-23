@@ -72,9 +72,13 @@ def read_category_input(retained_root):
     construction = inspected["construction_artifacts"]
     representation_data = None
     if "construction_data" in inspected:
-        stratum = construction["references"]["stratum"]
         construction_reference = construction["references"]["construction"]
-        body = inspected["construction_data"]["stratum"]["body"]
+        recorded_body = inspected["construction_data"]["construction"]["body"]
+        # New results retain group coordinates with the construction, not a
+        # second copy of the entire parameter catalogue. Existing DBs keep
+        # their original stratum source and are never rematerialized.
+        group_source = construction["references"].get("stratum", construction_reference)
+        body = inspected["construction_data"].get("stratum", {"body": recorded_body})["body"]
         # Recorded coordinates are a proposed group map, not proof or a
         # family-name dispatch. The complete N predicate below must pass.
         try:
@@ -86,10 +90,9 @@ def read_category_input(retained_root):
                 if len(mapping) == len(coordinates):
                     data = {"cyclic_orders": [int(x[2:]) for x in factors],
                             "label_coordinates": mapping}
-                    sources.append(stratum)
+                    sources.append(group_source)
         except (KeyError, TypeError, ValueError):
             pass  # No supported source coordinates; not a category verdict.
-        recorded_body = inspected["construction_data"]["construction"]["body"]
         representation_data = recorded_body.get("representation_data")
         if (type(representation_data) is not dict or
                 type(representation_data.get("group")) is not dict or

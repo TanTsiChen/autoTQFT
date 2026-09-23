@@ -33,6 +33,23 @@ a guaranteed new discovery are not prerequisites for this research release.
 
 ## Current code state
 
+The local [contract reduction](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#implementation-follow-through)
+removes descriptive-text identities from all 21 structured routes, their
+parameter/ruleset reference machinery and the six-member completion wrapper.
+Construction returns mathematical data directly; retention no longer duplicates
+the output presentation inside construction metadata. Completed readers no
+longer call today's proposal validator or rebuild today's receipt/declaration.
+Unused receipt reuse identities, whole identity-registry locks, diagnostic
+admission and whole-environment equality are removed. Original DBs and canonical
+BR/SP2 identities are unchanged. Focused mathematical, native identity, retained
+read and 48 actual category-consumer tests pass. After correcting the duplicate
+matrix-envelope gate and obsolete protocol assertions, all 48 worker/presentation
+and 22 generated-method tests pass, as does the native development kernel.
+The remaining earlier development groups passed before that repair; the whole
+gate was not restarted. This is a first responsibility cut, not closure of the
+whole audit or P1-A/P1-R. Per-run source/evidence assembly, generated-method
+qualification and bounded-resume simplification remain explicit next work.
+
 PR #60's [category-consumer boundary repair](docs/reports/theory-category-consumer-boundary-2026-09-22.md)
 receives the theory owner's `ccecd3b0` checked-data work and separates complete
 evidence from optional diagnostics and representation metadata. Explicit unit
@@ -311,11 +328,14 @@ the [lifecycle review](docs/reports/numerical-lifecycle-audit-2026-09-21.md)
 records corrected transport/retry boundaries. These are not new category,
 solver, physical-phase or theory-receiving claims.
 
-The combined source census is **462 executable files /218,202 lines**:
-175 live-core /74,874, 286 claim-scoped /143,211 and one historical /117.
+The combined source census is **460 executable files /216,580 lines**:
+174 live-core /73,505, 285 claim-scoped /142,958 and one historical /117.
 The approved P1-R ceilings remain **300 files /120,000 lines**; the gap is
-**162 files /98,202 lines**. The confined-codec regression adds 46 control
-lines; removing the unused import is not whole-responsibility contraction.
+**160 files /96,580 lines**. The current contract cut removes two executable
+files and 1,622 executable lines net, including the new regressions; eight
+exclusive parameter schemas are also retired, outside this executable census.
+The preceding confined-codec regression added 46 control lines; removing its
+unused import alone was not whole-responsibility contraction.
 Formula-check ownership and single-construction
 retention remove 151 executable lines net, including all new controls and old
 v3 reads; no executable file is removed. This is not a whole-gap solution.

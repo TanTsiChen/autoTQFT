@@ -442,11 +442,8 @@ r = ScalarIdentity._mint_spine_identity(
 
 # The historical NOCAT codec remains readable. No current producer may infer
 # nonexistence from an identity or mint a short-ID catalogue entry.
-nocat = ScalarIdentity.CanonicalIdentity.mint_registered_identity(
-    ScalarIdentity.IDENTITY_DOMAIN_REGISTRY,
-    (object_kind = "categorical_spine", identity_profile = ScalarIdentity.SPINE_KEY_SCHEMA,
-     equivalence_ruleset = "autotqft-rules@0.2",
-     canonicalizer = ScalarIdentity.CanonicalIdentity.CANONICALIZER),
+nocat = ScalarIdentity.CanonicalIdentity.mint_identity(
+    "autotqft.spine.nocat@autotqft-rules-0.2", "SP",
     Dict{String,Any}("schema" => ScalarIdentity.SPINE_KEY_SCHEMA, "level" => "NOCAT",
                     "based_ring_identity" => based_ring))
 @assert nocat["id"] == controls["expected"]["NOCAT"]

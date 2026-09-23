@@ -1,0 +1,397 @@
+# Theory contract and defensive-machinery audit
+
+## Conclusion and scope
+
+The theory implementation has a systemic boundary-design problem, not just
+the wording regression reported on PR #66. Ordinary scientific values have
+accumulated document identities, source inventories, authority declarations
+and checks of those declarations. Some prevent mathematically unchanged work
+from proceeding. Others add maintenance and serialization without supplying a
+scientific proposition.
+
+The target is minimal design and minimal protection: remove unnecessary
+mechanisms, not accelerate hashing or add a compatibility framework. Ordinary
+in-process calculation should not mint or check content addresses. Validate
+scientific input at its actual boundary, pass the checked value, and verify
+the complete output. Use a checksum only at a concrete retained-data boundary
+where it has an identified consumer; do not propagate that requirement into
+every intermediate function.
+
+Audited baseline: `6bff7ab9`, theory worktree. The initial audit was read-only.
+The implementation follow-through below records the subsequent local changes
+and their actual validation scope separately; original databases remain intact.
+
+Static coverage included the six live theory packages, their protocol and
+schema consumers, native Julia identity/verifier/solver bindings, the flat
+external-source readers, and relevant tests and development-gate routing.
+The six packages contain 78 non-test Python files /33,038 lines and 30 Python
+test files. This is a scoped census, not the whole repository or an estimate
+of removable lines. Mathematics, interfaces and scaffolding coexist in these
+files; their size alone does not justify deletion.
+
+Dynamic coverage was deliberately small: all 21 registered structured-input
+routes, one real retained scalar-subcategory vertical, and two isolated
+boundary checks. It does not establish that every legacy protocol or
+scientific algorithm has been exhaustively audited.
+
+## Findings
+
+### 1. All 21 structured-input routes bind acceptance to descriptive text
+
+Confirmed with an in-memory controlled edit. For each constructor in
+`completion/finite_symmetry.py:FAMILIES`, an originally accepted parameter was
+built. A trailing space was added to a descriptive stratum field, using the
+existing document builder to produce the resulting stratum. The mathematical
+parameter body, excluding its stratum reference, remained exactly unchanged.
+The original parameter was rejected in **21/21** cases; a newly built
+parameter passed. Removing the patch restored acceptance.
+
+Owners:
+
+- `search/presented.py`: SCALAR, FUSION and BRAIDED;
+- `search/subcategory.py`: the three complete subcategory profiles;
+- `search/representation.py`: six representation/double construction routes;
+- `search/quantum_group.py`: A1 and SO(5);
+- `search/pointed_quadratic.py`: bicharacter and three quadratic profiles;
+- `search/braided_ty.py`: V4 and E3;
+- `search/deligne.py`: the scalar product parameter.
+
+The changed fields were `parameter_rule`, `selection_scope`, `intended_use`,
+or the human-readable TY group description. No mathematical domain, fusion
+table, F/R coordinate or theorem premise was changed. This demonstrates a
+shared latent failure mode; it does not assert that all 21 routes have already
+experienced a historical regression.
+
+**Remove:** prose-derived stratum equality as input admission. A single
+proposal needs its construction kind, exact parameters and output profile,
+not an identity of today's description of the whole search domain. A finite
+coverage study may separately record its selected domain; that is not an
+ordinary candidate-validity condition. Restoring one old sentence alone does
+not close this finding.
+
+### 2. Completed subcategory reads still enter today's proposal validator
+
+Confirmed through the real public producer and reader, without mocking the
+verifier. A full subcategory of the trivial braided Z2 presentation reached
+`TERMINAL_COMPLETE_VERIFIED_IDENTITY`. `evidence.finite_symmetry.reopen` passed.
+Changing only the stratum description as above then produced:
+
+```text
+finite-symmetry recorded proposal closure is invalid
+  -> subcategory parameter changed its exact contract
+```
+
+Restoring the description made the same untouched archive readable again.
+The disposable diagnostic directory was removed on exit.
+
+Cause: `evidence/finite_symmetry.py:_closed_construction` calls
+`search/subcategory.py:check_presentation`, which calls `validate_parameter`.
+The comment that recorded reads do not rerun today's parameter validator is
+therefore false for this branch. The original PR finding's unaffected
+completed *presented* results must not be generalized to all families.
+
+**Remove:** the current-proposal dependency from recorded scientific reads.
+Check the retained parent/child coordinates and proof subject directly.
+Do not rewrite an old result or reconstruct its parameter using today's text.
+
+### 3. Single-object construction still has a multi-document identity chain
+
+The ordinary `complete_candidate` call returns six separately referenced
+members: source candidate, source parameter, stratum, ruleset, construction
+and complete presentation. Family implementations repeatedly implement the
+same document/reference/ID machinery. The full presentation is embedded in a
+presented parameter and again in its construction, as well as being emitted
+as the complete presentation. Generic completion additionally has request,
+bundle and per-occurrence origin envelopes.
+
+The previous removal of single-output batch wrappers was useful but did not
+remove this lower-level duplication. A different scientific role does not by
+itself require a new document, identifier, schema or source fingerprint.
+
+**Contract:** ordinary construction returns the complete mathematical object
+and the small amount of method/input metadata a real consumer needs. Keep
+multiple outcomes and the selected denominator when actually enumerating;
+do not impose that archive protocol on a single supplied category. Store a
+large N/F/R payload once at the retained-data boundary, not once per wrapper.
+
+### 4. Repeated validation and serialization inside one operation
+
+A profiled real scalar-subcategory `complete_candidate` call made two
+`validate_parameter` calls, four `stratum_document` calls and two
+`ruleset_reference` calls, reading the same constructor source twice. It made
+four scalar complete-spec checks and 29 `canonical_bytes` calls. The scalar
+check delegates to the shared category check: these are not eight independent
+mathematical validations. The recursive `copy_exact` call count is likewise
+not a count of whole-presentation copies.
+
+The repeated stratum/ruleset generation follows directly from completion
+assembling references and construction assembling the same references again.
+Parameter-reference generation also revalidates parameters before construction
+revalidates them. The retained construction join then adds another boundary.
+
+**Remove:** reconstruction and serialization used only to compare a value
+with itself along the same owned call chain. Keep independent exact category
+verification and validation of genuinely new/untrusted data. This is not a
+request for persistent caches, global validation tokens or a new wrapper type.
+No wall-time speedup for R4 or large matrix verification is claimed here.
+
+### 5. The verifier's `reuse_key` has no operational reuse consumer
+
+`verification/receipt.py:reuse_key` hashes a second projection of the receipt,
+including runtime, implementation, component closure, plan and process flags.
+Every receipt builder fills it; `validate_scoped` recalculates it. Repository
+code searches found only its producer, validator, schema and tests, not a
+cache/reuse decision that consumes the key. The enclosing receipt already
+has its own body-derived identifier.
+
+**Remove:** this unused secondary identity and its exclusive machinery from
+new ordinary execution. Do not invent a cache to justify keeping it. Preserve
+old retained bytes where an actual reader needs them; an old field need not
+be regenerated or used as a new execution gate.
+
+### 6. Global identity-table locks couple unrelated capabilities
+
+`identity/domains.py` pins the whole current table's digest and entry count
+(125). `identity/spine.py` opens it at import. Julia `ScalarIdentity.jl` loads
+another fixed table through `CanonicalIdentity.IdentityDomains` and a second
+literal digest. These are distinct from the mathematical gauge/orbit work.
+
+Confirmed: changing an unrelated `atlas_assembled_revision` domain in memory,
+while leaving every based-ring and categorical-spine entry unchanged, rejects
+the whole current table with `differs from its reviewed binding`.
+
+**Contract:** use the few explicit semantic identity domains needed by each
+consumer and test their meaning. Remove the global byte lock and unrelated
+registry dependency. Keep actual canonical forms, equivalence scopes and
+mathematical comparisons. Do not conflate an SP2 database address with proof
+of equivalence, or rename recorded database identities in place.
+
+### 7. Per-object implementation/attestation machinery exceeds ordinary needs
+
+`verification/closed_object.py:_implementation_snapshot` reads and references
+16 source/schema/registry files on the Python exact path. The resulting
+implementation record, component closure and runtime attestation feed a
+receipt, which is then wrapped and validated again. `local_batch.py` and
+`completion/scalar.py` have additional worker snapshot/manifest machinery.
+
+`backends/exact_runtime.py` also requires configured Project/Manifest bytes
+to equal repository bytes. The native probe imports Hecke and Singular even
+for selected kernels whose arithmetic does not use both packages. Recording
+which environment ran is useful; equal metadata or an attestation digest is
+not an independent scientific check.
+
+**Contract:** record the actual source/environment once per necessary run or
+selected retained study. Do not make ordinary in-memory mathematical results
+build a source-artifact graph. Keep executable-cache compatibility checks and
+the exact source needed for a selected independent replay at their own narrow
+boundaries. Do not replace this machinery with another provenance framework.
+
+### 8. Operational diagnostics have become acceptance conditions
+
+`verification/closed_object.py:validate_kernel_batch` requires particular
+observation/process counts and exact diagnostic key sets. For example, a
+one-shot result requires one runtime observation and one runtime-binding
+validation; persistent results require fixed worker-topology booleans.
+Kernel, implementation, request, origin and receipt objects repeat many
+`*_authority: false` and `*_computed: false` fields with strict field checks.
+
+**Separate:** mathematical completeness, actual input/result association and
+scientific outcomes are acceptance conditions. Process counters, messages and
+ordinary execution topology are observations. A selected independence claim
+can require real execution evidence, but self-reported false flags cannot
+establish it. Keep useful internal progress; remove repeated declarations and
+non-scientific counters from generic mathematical acceptance.
+
+### 9. Whole-environment equality blocks an otherwise unchanged call
+
+Confirmed: adding only an unused display-note variable to the supplied
+environment makes `evidence/finite_symmetry.py:run_real` reject before input
+or output preparation: `requires the current environment`.
+
+**Remove:** equality against all of `os.environ`. Resolve the actual selected
+backend and scientific controls, and apply the existing source-exposure
+boundary. An unrelated environment entry is not a mathematical input change.
+
+### 10. Experimental method reuse carries a second qualification workflow
+
+`search/programs/method_development/verbs.py` retains source, helper kit and an
+assembled program embedding those inputs, then binds source/statement/kit/
+program digests into version and qualification records. Listing an available
+method traverses the original worker ledger and reopens its qualifying
+category results; applying it repeats selected checks. New outputs still go
+through complete verification.
+
+This is a design-reduction finding, not a claim that frozen methods currently
+compare against today's source. Their recorded-source behavior is deliberate.
+The question is why untrusted experimental execution requires a separate
+qualification lifecycle in addition to output verification.
+
+**Contract:** keep the actual experimental source, declared assumptions,
+inputs, outcomes and useful failure history. Treat experiment history as
+feedback, not authority to accept a category. Simplify method selection and
+reuse without weakening execution confinement or allowing generated code to
+modify the trusted checker. Coordinate the public tool change with its real
+consumer; do not preserve every obsolete experiment by a compatibility layer.
+
+### 11. Tests partly enforce representation instead of behavior
+
+`identity/spine_canonical_layout_test.py` uses `inspect.getsource` to require
+the literal strings `if coefficient == 0` and `if value != 0`, after already
+checking sparse/dense behavior. Equivalent correct implementation changes can
+therefore fail the test. Other suites repeat envelope shape, authority and
+unused reuse-key expectations that should disappear with their owner.
+
+**Replace:** implementation-text assertions with scientific behavior and
+relevant cost controls. Keep exact mathematical reference cases and necessary
+stored-identity examples; not every literal digest in a test is a code lock.
+The 21-route descriptive-edit probe also exposes missing cross-revision input
+tests; current-builder/current-validator round trips cannot catch that defect.
+
+### 12. Resume and external evidence need explicit, narrow exceptions
+
+`search/bounded_scalar.py` distinguishes conservative whole-ring attempt reuse
+from completed-result reading. Its resume binding collects proposer/verifier
+sources, runtime observations and control files, even at a fresh run. This
+should be reduced with the execution owners, not generalized to every object.
+Minimal interrupted-work recovery still must not reuse a computation whose
+scientific inputs or producing method have been invalidated.
+
+External-source readers bind captured source bytes and, for selected external
+error claims, their original source occurrence. Witness and matrix-equivalence
+readers also join certificates to the problem actually checked. These are
+real scientific associations, not evidence that all intermediate documents
+need hashes. Keep necessary original data and the association, once at the
+appropriate boundary. A routine calculation must not inherit a complete
+external-universe or release audit.
+
+## Scientific boundary and execution order
+
+Production DBs are not the only valuable data: original external evidence,
+costly results and the input to a proof also matter. Protecting them means not
+overwriting originals, not confusing proof subjects, and keeping recoverable
+source where needed. It does **not** imply repeated hashing, immutable
+intermediate envelopes, current-code equality or permanent compatibility for
+disposable experiments. Generated-code confinement and source-blind study
+isolation address different risks and are not removed with these protocols.
+
+Refactor by complete responsibilities, in this order:
+
+1. Cut the ordinary single-category parameter/construction/read chain over to
+   mathematical fields and a small shared interface. Remove prose-derived
+   admission and current-proposal validation from completed reads together;
+   do not stop after restoring the old sentence. Exercise all served route
+   profiles and the affected original-result consumers.
+2. Contract verification/evidence assembly: one complete mathematical check,
+   one result, one retained payload; remove duplicate source graphs, unused
+   reuse identities, repeated authority fields and diagnostic admission.
+   Keep full predicate coverage and wrong-subject/negative-result controls.
+3. Simplify method research and bounded solver orchestration through those
+   same owners. Keep actual complete batches and minimal interrupted-work
+   recovery, not a general archive/qualification service around every call.
+4. Remove global registry locks and source-text tests; retain the actual
+   equivalence mathematics and relevant semantic regression controls. These
+   disjoint cuts can accompany the earlier work without spawning agents.
+5. Check real category-proposer and downstream category consumers on the
+   contracted implementation. Retire predecessor code, exclusive schemas and
+   tests in the same cutover; no parallel replacement framework. Independent
+   receiving and publication remain separate from sender-side success.
+
+This audit establishes concrete reduction targets and two scientific-input/
+recorded-read failure modes. It does not close P1-A/P1-R, claim an exhaustive
+correctness review of the mathematics, or claim that deleting hashes solves
+the expensive R4 algebra problem.
+
+## Implementation follow-through
+
+The first implementation unit removes responsibilities rather than adding
+exceptions for one old description or optimizing digest computation:
+
+- All 21 structured routes now accept mathematical parameter bodies without
+  parameter/stratum IDs or regenerated rulesets. Old incidental IDs do not
+  control admission. The constructor returns complete data and useful method,
+  group or representation information, not six reference/byte pairs.
+- New retained constructions reference the single output `SPEC.json`; they
+  do not embed it again or emit stratum/ruleset sidecars. Original candidate
+  input remains recorded. Original v3/v4 readers remain, without rewriting
+  those records or calling today's constructor/parameter validator.
+- Subcategory reads directly check the recorded parent, selected tensor/dual
+  closure and complete child coordinates. Primary and dependent readers join
+  their recorded full kernel/parent/trace instead of rebuilding today's
+  receipt or implementation declaration.
+- New receipts have no unused `reuse_key`. Recorded optional reuse fields
+  remain readable without recomputation; they are not a second proof identity.
+- Python and Julia identity owners use their unchanged explicit semantic
+  domains. The registry loader, global digest/count lock and exclusive table
+  tests are retired; canonical forms and BR/SP2/refinement identities remain.
+- Batch acceptance retains each subject, actual parent and complete exact
+  kernel, not process counts, topology, diagnostic key sets or aggregate
+  telemetry. Missing cost observations are unknown, not zero.
+- Configured Project/Manifest bytes no longer need to equal repo bytes.
+  The actual runtime observation and process deadline still apply. An unused
+  caller environment field no longer prevents otherwise identical execution.
+- Source-text performance assertions and eight exclusive old parameter
+  schemas are removed with their responsibilities, not replaced by wrappers.
+
+Validation completed so far:
+
+- All 21 parameter builders/validators run with SHA256 and catalogue access
+  forbidden. Wrong requested profiles and incomplete mathematical inputs still
+  reject; presented bad associators still reach an exact `DISPROVED` result.
+  Parameters generated by the actual `6bff7ab9` builders also pass unchanged
+  on all 21 current routes. That diagnostic reads the retired schemas from Git;
+  its first invocation failed because those schema files were already removed
+  locally, not because a mathematical parameter was rejected.
+- The same scalar-subcategory completion profile now makes one parameter
+  validation, no catalogue/ruleset reconstruction, two complete-spec checks
+  (parent and child) and five canonical encodings, versus two, four/two, four
+  and 29 respectively at the audited baseline. This is measured call-chain
+  reduction, not a claimed large-category or R4 wall-time speedup.
+- Pointed controls preserve the finite domains, exact output bytes and orbit
+  accounting. TY controls cover all 64 V4 constructions and adverse inputs.
+  All 34 tensor-product tests pass, including selected complete matrix and
+  representation-module outputs; all 48 category-input consumer tests pass.
+- Complete native local-batch tests pass, including Rep(A4) matrix children.
+  Python F/R controls preserve positive/zero-R/changed-F distinctions and
+  refuse wrong parent occurrences. All 75,264 predicate-trace combinations
+  pass. New original-receipt controls forbid builders during primary and
+  dependent reads; complete recorded bytes remain unchanged.
+- The original local-module category reopens and reaches the actual exporter
+  with process launches forbidden; all nine original files are unchanged.
+  It remains complete N/F/R with unresolved identity, not a new identity claim.
+- Both Julia identity suites and Python spine/pruning controls pass without
+  changing golden identities. Runtime tests accept a configured project with
+  a comment-only change and still record that actual environment. Receipt,
+  boundary-registry and source-lifecycle checks pass.
+
+The broad development run passed through the mathematical, identity and
+retained-result suites, then found one obsolete DSH protocol test, three
+obsolete metadata-only rejection expectations and two genuine matrix worker
+regressions. The new completion boundary had compared the old generic
+scalar/braided envelope defaults with the actual typed matrix NF/NFR input.
+That duplicate admission condition is removed; the mathematical parameter and
+full verifier own output scope. The obsolete controls now check domain/profile
+errors and independent catalogue values instead of authority declarations.
+The full worker/presentation rerun passes all 48 tests in 334.783 seconds;
+the complete generated-method suite passes all 22 tests in 823.358 seconds,
+including confined native execution and real matrix proofs. The remaining
+native development kernel also passes. Final dead-declaration cleanup passes
+all nine selected worker/presentation tests, finite-result/archive controls,
+pointed formula controls and the lifecycle check. The earlier development
+groups passed before the repair; the entire gate was not restarted solely to
+match an implementation fingerprint. Independent downstream acceptance and
+remote publication remain separate. No new heavy campaign, model invocation
+or subagent is part of this unit. All test sessions are terminal.
+
+Current executable census: 460 files /216,580 lines, versus 462 /218,202 at
+the audited baseline: **two executable files and 1,622 executable lines net
+removed**, including controls. Eight removed JSON schemas are additional
+non-executable material. Retired source remains recoverable in Git. No
+scientific DB, original proof or external capture was removed.
+
+Remaining work is not hidden by this result. Findings 4 and 7 still require
+reducing repeated proof/source assembly and declaration fields through the execution owners; native
+observation still imports unused packages on some paths. Finding 10's generated
+method qualification/reuse lifecycle has not been cut over, and finding 12's
+resume source bindings still need their narrow execution-owner reduction.
+These are whole next units, with real public consumers and negative controls,
+not reasons to add compatibility layers or declare whole P1-R complete.

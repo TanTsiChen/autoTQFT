@@ -977,9 +977,7 @@
         "prototype/autotqft/identity/lattice.py",
         "prototype/autotqft/evidence/exact_json_test.py",
         "prototype/autotqft/evidence/files.py",
-        "prototype/autotqft/identity/domains.py",
         "prototype/identity_domain_registry_proposal.json",
-        "prototype/identity_domain_registry_test.py",
         "prototype/jl/src/CanonicalIdentity.jl",
         "prototype/jl/src/CanonicalGaugeLattice.jl",
         "prototype/jl/src/ScalarRefinements.jl",
@@ -1010,8 +1008,8 @@
           "token": "def compare_identity_for_write("
         },
         {
-          "path": "prototype/autotqft/identity/domains.py",
-          "token": "class ValidatedCurrentIdentityRegistry:"
+          "path": "prototype/autotqft/identity/spine.py",
+          "token": "_BASED_RING_DOMAIN ="
         },
         {
           "path": "prototype/identity_domain_registry_proposal.json",
@@ -1027,7 +1025,7 @@
         },
         {
           "path": "prototype/jl/src/CanonicalIdentity.jl",
-          "token": "function IdentityDomains(raw::Vector{UInt8}, expected_sha256::AbstractString)"
+          "token": "function mint_identity(domain, namespace, payload)"
         },
         {
           "path": "prototype/jl/src/ScalarIdentity.jl",

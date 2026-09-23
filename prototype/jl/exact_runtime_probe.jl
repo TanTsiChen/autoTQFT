@@ -1,8 +1,8 @@
 #!/usr/bin/env julia
-# Path-free observation of the pinned exact-algebra runtime.  Physical project,
+# Path-free observation of the configured exact-algebra runtime. Physical project,
 # depot, executable, host, and user paths are deliberately excluded from the
-# persistent artifact.  The caller separately requires the active Project and
-# Manifest bytes to equal the repository-pinned environment.
+# persistent artifact. Project/Manifest fingerprints record what ran; they do
+# not require equality with the repository environment.
 
 module ExactRuntimeProbe
 

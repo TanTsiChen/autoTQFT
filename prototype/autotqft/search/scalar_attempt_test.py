@@ -201,7 +201,6 @@ def check_recorded_verifications(attempt, verifications, role, base):
     changed = copy.deepcopy(summary)
     body = changed["verification_rows"][0]["receipt"]["body"]
     body["verification_route_profile"] = "unrelated-exact-route@v1"
-    body["reuse_key"] = RECEIPT.reuse_key(body)
     changed["verification_rows"][0]["receipt"] = mint_document_body(RECEIPT.SCHEMA, body)
     RECEIPT.validate_scoped(changed["verification_rows"][0]["receipt"])
     reject(lambda: ATTEMPT.reopen_recorded_verifications(changed, base, role),

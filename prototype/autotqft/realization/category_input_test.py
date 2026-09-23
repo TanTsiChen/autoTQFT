@@ -632,7 +632,7 @@ class CategoryInputTest(unittest.TestCase):
                 self.assertIn(raw, case["files"].values())
             constructor = json.loads(finite_symmetry.read_retained_artifact(
                 case["root"], construction["references"]["construction"]))
-            self.assertEqual(constructor["body"]["spec"], exported["complete_presentation"])
+            self.assertEqual(constructor["body"]["complete_presentation"], exported["construction_context"]["subject"])
 
     def test_exact_structure_reaches_the_existing_input_without_native_work(self):
         for case in self.cases.values():
@@ -695,7 +695,7 @@ class CategoryInputTest(unittest.TestCase):
         case = self.cases["z2_z4"]
         exported = category_input.export_category_input(case["root"])
         context = exported["construction_context"]
-        stratum = context["recorded_construction"]["references"]["stratum"]
+        stratum = context["recorded_construction"]["references"]["construction"]
         structure, = (item for item in context["structures"] if item["role"] == "fusion_labels")
         self.assertEqual(structure["sources"], [context["subject"], stratum])
         self.assertEqual(structure["data"]["cyclic_orders"], [2, 4])
@@ -704,7 +704,7 @@ class CategoryInputTest(unittest.TestCase):
         inspected = finite_symmetry.inspect_retained_result(case["root"])
         for mutation in ("wrong-coordinate", "duplicate-label", "wrong-order", "missing", "bool"):
             supplied = copy.deepcopy(inspected)
-            body = supplied["construction_data"]["stratum"]["body"]
+            body = supplied["construction_data"]["construction"]["body"]
             if mutation == "wrong-coordinate":
                 body["label_coordinates"][0]["coordinate"] = [1, 0]
             elif mutation == "duplicate-label":
@@ -953,7 +953,7 @@ class CategoryInputTest(unittest.TestCase):
         structure = enriched["construction_context"]["structures"][0]
         coordinates = structure["data"]["label_coordinates"]
         coordinates["e1"], coordinates["e2"] = coordinates["e2"], coordinates["e1"]
-        structure["sources"].append(enriched["construction_context"]["recorded_construction"]["references"]["stratum"])
+        structure["sources"].append(enriched["construction_context"]["recorded_construction"]["references"]["construction"])
         structure["checks"] = [scalar_spec.check_finite_abelian_fusion_labels(
             case["files"]["SPEC.json"], enriched["construction_context"]["subject"], structure["data"])]
         legacy = copy.deepcopy(current)

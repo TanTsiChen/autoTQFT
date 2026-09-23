@@ -76,11 +76,9 @@ def mint_document_body(schema, body):
             field: prefix + digest, "body": exact}
 
 
-def _remint(document, mutation, refresh_reuse_key=False):
+def _remint(document, mutation):
     body = copy.deepcopy(document["body"])
     mutation(body)
-    if refresh_reuse_key and document["schema"] == RECEIPT.SCHEMA:
-        body["reuse_key"] = RECEIPT.reuse_key(body)
     return mint_document_body(document["schema"], body)
 
 
@@ -116,7 +114,7 @@ def changed_kernel_evidence(execution, schema, mutation):
             row["evidence_artifacts"] = sorted([
                 reference if ref["artifact_schema"] == schema else ref
                 for ref in row["evidence_artifacts"]], key=lambda ref: ref["artifact_id"])
-    changed = _remint(receipt, change, refresh_reuse_key=True)
+    changed = _remint(receipt, change)
     return ReceiptEvidence(changed,
         ((key, execution.artifact_bytes(key)) for key in execution.artifact_ids),
         [(reference["artifact_id"], raw)])
@@ -334,7 +332,7 @@ def main():
     assert not hasattr(RECEIPT, "build_scoped")
     assert RECEIPT.validate(primary) == primary
     fresh_historical = _remint(
-        primary, lambda body: body.__setitem__("fresh_process", True), True)
+        primary, lambda body: body.__setitem__("fresh_process", True))
     assert RECEIPT.validate_scoped(fresh_historical) == fresh_historical
     for reader, value in ((RECEIPT.document_reference, fresh_historical),
                           (RECEIPT.loads_exact_document, CI.canonical_bytes(fresh_historical))):
@@ -407,8 +405,7 @@ def main():
         lambda: RECEIPT.validate_scoped(_remint(
             child,
             lambda body: body.__setitem__(
-                "independent_from_parent", True),
-            refresh_reuse_key=True)),
+                "independent_from_parent", True))),
         "dependent child masquerading as independent evidence")
 
     # A scoped exact counterexample is terminal without running later work.
@@ -425,8 +422,7 @@ def main():
                         "based-ring-counterexample",
                         "exact-counterexample@v1")],
                 },
-            ])),
-        refresh_reuse_key=True)
+            ])))
     RECEIPT.validate_scoped(disproved)
     rejects(
         lambda: RECEIPT.validate_scoped(_remint(
@@ -453,8 +449,7 @@ def main():
                     "evidence_artifacts": [_reference(
                         "input-disposition-" + terminal.lower(),
                         "exact-input-disposition@v1")],
-                }])),
-            refresh_reuse_key=True)
+                }])))
         RECEIPT.validate_scoped(input_disposition)
 
     # Receipt metadata cannot stand in for an independent mathematical proof.
@@ -462,7 +457,7 @@ def main():
     for field, value in (("independent_from_parent", True),
             ("parent_implementation_ids", ["different-implementation"])):
         rejects(lambda: RECEIPT.validate_scoped(_remint(primary,
-            lambda body: body.__setitem__(field, value), refresh_reuse_key=True)),
+            lambda body: body.__setitem__(field, value))),
             "ordinary receipt asserted independent assurance")
     _, runtime, _, components, _, _ = _receipt_inputs()
 
@@ -635,23 +630,14 @@ def main():
         }),
         "equivalence entrypoint accepted a set scope")
 
-    # Full-binding reuse is stable under exact identity and invalidated by a
-    # changed subject, implementation, plan, route, runtime, or assurance path.
-    assert RECEIPT.reuse_key(primary["body"]) == primary[
-        "body"]["reuse_key"]
-    rejects(
-        lambda: RECEIPT.validate_scoped(_remint(
-            primary,
-            lambda body: body.__setitem__(
-                "verification_route_profile", "changed-route@v1"))),
-        "stale partial-key verification reuse")
+    assert "reuse_key" not in primary["body"]
 
     print(
         "solver_verifier_contract_test: four explicit solver quantifiers, "
         "lossless complete-presentation accounting, path-free no-authority "
         "proposal bundles, separate closed-object/set/equivalence entrypoints, "
         "C7-before-C8 global quotient closure, cheap-exact scoped refutation, "
-        "full-binding reuse and no metadata-only independence passed")
+        "no unused reuse keys or metadata-only independence passed")
 
 
 if __name__ == "__main__":

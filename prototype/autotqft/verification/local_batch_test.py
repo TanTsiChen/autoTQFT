@@ -206,6 +206,21 @@ def _assert_dependent_evidence(parent, execution):
         assert family.parent_receipt(subject[0]["artifact_id"]) == execution.receipt
 
 
+def _retired_receipt_metadata(execution, reader):
+    """Old evidence keeps its recorded bytes, not today's builder shape."""
+    receipt = copy.deepcopy(execution.receipt)
+    receipt["body"].update(reuse_key="verification-reuse-sha256-" + "0" * 64,
+        reuse_collision_policy="sha256_address_hit_requires_exact_artifact_byte_comparison")
+    receipt["receipt_id"] = "verification-receipt-sha256-" + RECEIPT._document_digest(receipt["body"])
+    raw = CI.canonical_bytes(receipt)
+    with patch.object(RECEIPT, "build_primary", side_effect=AssertionError("rebuilt saved primary")), \
+            patch.object(RECEIPT, "build_dependent_object_receipt", side_effect=AssertionError("rebuilt saved child")), \
+            patch.object(OBJECT, "implementation_document", side_effect=AssertionError("rebuilt saved implementation")):
+        original = reader(raw, lambda ref: execution.artifact_bytes(ref["artifact_id"]))
+    assert original.receipt == receipt
+    assert original.artifact_bytes(receipt["receipt_id"]) == raw
+
+
 def _recorded_dependent_controls(parent, execution):
     receipt = execution.receipt
     receipt_raw = CI.canonical_bytes(receipt)
@@ -214,6 +229,7 @@ def _recorded_dependent_controls(parent, execution):
             patch.object(OBJECT, "_implementation_snapshot", side_effect=AssertionError("current primary source")), \
             patch.object(CHILD, "snapshot_implementation", side_effect=AssertionError("current child source")):
         reopened = OBJECT.resolve_recorded_braided_child(receipt_raw, read)
+        _retired_receipt_metadata(execution, OBJECT.resolve_recorded_braided_child)
     assert reopened.artifact_ids == execution.artifact_ids
     assert all(reopened.artifact_bytes(key) == execution.artifact_bytes(key) for key in execution.artifact_ids)
     rejects(lambda: OBJECT.resolve_recorded_execution(receipt_raw, read), "dependent proof at a primary-only reader")
@@ -377,7 +393,7 @@ def _receiving_tamper_controls(execution):
 
     old_reference, _ = batch_reference(old_batch)
 
-    def changed_batch(alter, label):
+    def changed_batch(alter, label, *, rejected=True):
         batch = copy.deepcopy(old_batch)
         alter(batch)
         reference, raw = batch_reference(batch)
@@ -393,14 +409,21 @@ def _receiving_tamper_controls(execution):
                 "runtime_contract", "implementation", "component_closure",
                 "predicate_plan", "outcome")}, execution_trace=trace)
         receipt_raw = CI.canonical_bytes(receipt)
-        rejects(lambda: OBJECT.resolve_recorded_execution(receipt_raw, lambda ref:
-            raw if ref == reference else execution.artifact_bytes(ref["artifact_id"])), label)
+        receive = lambda: OBJECT.resolve_recorded_execution(receipt_raw, lambda ref:
+            raw if ref == reference else execution.artifact_bytes(ref["artifact_id"]))
+        if rejected:
+            rejects(receive, label)
+        else:
+            receive()
         store = {key: execution.artifact_bytes(key) for key in execution.artifact_ids
                  if key not in {old_reference["artifact_id"], execution.receipt["receipt_id"]}}
         store[reference["artifact_id"]] = raw
         parent = OBJECT.ClosedObjectExecution(receipt_raw, store)
         with patch.object(OBJECT, "resolve_recorded_execution", wraps=OBJECT.resolve_recorded_execution) as read:
-            rejects(lambda: OBJECT.validate_fusion_parent(parent), label + " used as an F parent")
+            if rejected:
+                rejects(lambda: OBJECT.validate_fusion_parent(parent), label + " used as an F parent")
+            else:
+                OBJECT.validate_fusion_parent(parent)
             assert read.call_count == 1
 
     changed_batch(lambda b: b["results"][0].update(subject_sha256="0" * 64),
@@ -410,15 +433,15 @@ def _receiving_tamper_controls(execution):
     changed_batch(lambda b: b["results"][-1]["kernel"].update(outcome="PROVED"),
             "a malformed later sibling hidden behind a positive first result")
     changed_batch(lambda b: b["diagnostics"].update(fusion_presentation_evaluation_count=0),
-            "a re-bound batch with incomplete aggregate evaluation")
+            "changed aggregate telemetry", rejected=False)
     changed_batch(lambda b: b["diagnostics"].update(worker_runtime_binding_consumed=False),
-            "scientific results without a validated shared runtime")
+            "changed observation metadata", rejected=False)
 
 
 def _assert_subject_receipts(executions, references, route):
     runtime_ids = set()
     implementation_ids = set()
-    reuse_keys = set()
+    receipt_ids = set()
     routes = (
         [route] * len(executions) if isinstance(route, str) else list(route))
     assert len(routes) == len(executions)
@@ -437,10 +460,11 @@ def _assert_subject_receipts(executions, references, route):
         assert body["fresh_process"] is False
         runtime_ids.add(body["runtime_contract"]["artifact_id"])
         implementation_ids.add(body["implementation"]["artifact_id"])
-        reuse_keys.add(body["reuse_key"])
+        assert "reuse_key" not in body
+        receipt_ids.add(receipt["receipt_id"])
     assert len(runtime_ids) == 1
     assert len(implementation_ids) == 1
-    assert len(reuse_keys) == len(executions)
+    assert len(receipt_ids) == len(executions)
 
 
 def _assert_generic_exception_poison_boundary():
@@ -546,6 +570,7 @@ def check_python():
         _public_roundtrip(executions)
         for execution in executions:
             body = execution.receipt["body"]
+            _retired_receipt_metadata(execution, OBJECT.resolve_recorded_execution)
             assert body["outcome"] == "PROVED" and body["fresh_process"] is False
             assert body["verification_route_profile"] == "exact-scalar-closed-object@v1"
             assert _kernel(execution, OBJECT.KERNEL_SCHEMA)["braided"] is None
@@ -796,8 +821,8 @@ def check_one_shot():
     }
 
     # A malformed row violates a shared-kernel output invariant.  It poisons
-    # the whole batch; no sibling PROVED result is retained.  Aggregate and
-    # per-item evaluation-accounting disagreement has the same disposition.
+    # the whole batch; no sibling PROVED result is retained. Telemetry is not
+    # a mathematical verdict or a required execution topology.
     malformed_row = copy.deepcopy(primary_batch)
     del malformed_row["results"][0]["kernel"]["outcome"]
     _rejects(lambda: BATCH.validate_kernel_batch(
@@ -810,9 +835,8 @@ def check_one_shot():
                  "a successful prefix from malformed worker output")
     bad_count = copy.deepcopy(primary_batch)
     bad_count["diagnostics"]["fusion_presentation_evaluation_count"] -= 1
-    _rejects(lambda: BATCH.validate_kernel_batch(
-        bad_count, "primary", tuple(primary_items), "fusion_category"),
-        BATCH.LocalVerificationBatchRejected, "incomplete evaluation accounting")
+    BATCH.validate_kernel_batch(bad_count, "primary", tuple(primary_items), "fusion_category")
+    assert bad_count["results"] == primary_batch["results"]
 
     # The single-object endpoint is a scientific differential for the same
     # implementation family, not an algorithmically independent verifier.
@@ -1332,31 +1356,18 @@ def check_persistent():
             for row in one_shot_children
         ]
 
-        # Stored worker output remains independently validated on the Python
-        # side.  Self-consistent false-authority or count-type mutations fail.
-        changed_authority = copy.deepcopy(child_batch)
-        changed_authority["writer_invoked"] = True
-        _rejects(
-            lambda: BATCH.validate_kernel_batch(
-                changed_authority, "braided_child", (bad_braided_item,),
-                "fusion_category", persistent_worker=True,
-                parent_raw=fusion_raw,
-                parent_receipt_raw=CI.canonical_bytes(
-                    primary_fusion[0].receipt)),
-            BATCH.LocalVerificationBatchRejected,
-            "a writer-authority escalation")
-        changed_count = copy.deepcopy(child_batch)
-        changed_count["diagnostics"][
-            "braided_presentation_evaluation_count"] = True
-        _rejects(
-            lambda: BATCH.validate_kernel_batch(
-                changed_count, "braided_child", (bad_braided_item,),
-                "fusion_category", persistent_worker=True,
-                parent_raw=fusion_raw,
-                parent_receipt_raw=CI.canonical_bytes(
-                    primary_fusion[0].receipt)),
-            BATCH.LocalVerificationBatchRejected,
-            "a Boolean scientific count")
+        # Process declarations and cost observations do not override the
+        # separately checked subject, parent and complete mathematical kernel.
+        for diagnostics in ({}, {"braided_presentation_evaluation_count": True},
+                            {"runtime_attestation_observation_count": 17, "note": "new progress field"}):
+            observed = copy.deepcopy(child_batch)
+            observed["diagnostics"] = diagnostics
+            observed["writer_invoked"] = True  # metadata grants no writer authority
+            BATCH.validate_kernel_batch(
+                observed, "braided_child", (bad_braided_item,), "fusion_category",
+                persistent_worker=True, parent_raw=fusion_raw,
+                parent_receipt_raw=CI.canonical_bytes(primary_fusion[0].receipt))
+            assert observed["results"] == child_batch["results"]
     except BaseException:
         session._abort()
         raise

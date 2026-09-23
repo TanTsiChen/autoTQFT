@@ -109,7 +109,7 @@ The live Python code is under `prototype/autotqft/`:
 | Package | Responsibility | Main public boundary |
 | --- | --- | --- |
 | `search` | method-neutral candidate envelope and exact finite-symmetry constructors | validate/build parameter candidates; construct complete family data |
-| `completion` | exact proposal materialization and necessary multi-output accounting | return one construction's original reference/byte members; retain request/bundle accounting for genuine solver batches |
+| `completion` | exact proposal materialization and necessary multi-output accounting | return the complete construction and useful mathematical metadata; retain request/bundle accounting only for genuine solver batches |
 | `verification` | complete-spec validation, shared scalar/matrix execution, and typed receipts | `closed_object.execute_closed_presentation`; freeze or reopen one complete presentation |
 | `identity` | based-ring spine, scalar SP2, scoped cyclic source orbits and exact matrix pair/finite-partition evidence | compute or validate the selected identity/equivalence claim for the same complete proofs; no implicit global matrix quotient |
 | `evidence` | canonical JSON, references, atomic files, and retained result | run or reopen one complete finite-symmetry result |
@@ -151,6 +151,23 @@ checks while sharing that intake. Copies preserve the canonical round trip's
 value language, sorted keys, tuple-to-list conversion and child isolation;
 they do not encode and parse a transient whole document. Distinct deep-copy
 semantics remain separate. There is no parsed-proof cache or new schema.
+
+Structured parameters are ordinary mathematical inputs, not content-addressed
+stratum/ruleset documents. All 21 construction routes check the selected family,
+profile and coordinates without rebuilding a catalogue or hashing descriptive
+text. Completion returns one construction. At retention, the writer stores its
+output in `SPEC.json` and references it from construction metadata; it does not
+emit stratum/ruleset sidecars or a second embedded output spec. Original supplied
+input bytes remain evidence, including an originally supplied presentation.
+
+Completed readers check the recorded inputs, mathematical obligations and proof
+subjects. They do not reconstruct today's parameter, implementation declaration
+or receipt to compare serialized shapes. Optional historical fields stay in
+original records; they do not become fresh execution gates. Batch input/parent
+bindings and complete mathematical results are checked, while process counts,
+topology and log metadata are observations, not validity conditions. Explicit
+BR/SP2/refinement domains belong to their identity owners; no whole-registry
+digest or entry count controls ordinary identity calculation.
 
 The shared Python/Julia data-contract owner `evidence.category_contract` reuses one checked
 validator for each already process-local schema definition. Every document

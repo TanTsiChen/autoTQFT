@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.evidence import exact_json as CI
@@ -67,26 +68,21 @@ class PresentedScalarTest(unittest.TestCase):
         parameter = PRESENTED.build_parameter(METHOD, {"n": 2, "semion": True}, z2(semion=True))
         self.assertEqual(parameter["schema"], PRESENTED.PARAMETER_SCHEMA)
         self.assertEqual(PRESENTED.validate_parameter(parameter), parameter)
-        reference, raw = PRESENTED.parameter_reference(parameter)
-        self.assertEqual(raw, CI.canonical_bytes(parameter))
-        self.assertEqual(reference["artifact_schema"], PRESENTED.PARAMETER_SCHEMA)
-        self.assertEqual(PRESENTED.stratum_reference()[0]["artifact_schema"], PRESENTED.STRATUM_SCHEMA)
-        self.assertEqual(PRESENTED.ruleset_reference()[0]["artifact_schema"], PRESENTED.RULESET_SCHEMA)
+        self.assertNotIn("parameter_id", parameter)
+        self.assertNotIn("stratum_id", parameter["body"])
         construction = PRESENTED.construct(parameter)
         self.assertEqual(construction["schema"], PRESENTED.CONSTRUCTION_SCHEMA)
         self.assertEqual(construction["body"]["spec"], z2(semion=True))
         self.assertEqual(construction["body"]["constructor_route"], PRESENTED.CONSTRUCTOR_ROUTE)
         self.assertTrue(construction["body"]["structural_checks"]["passthrough"])
-        self.assertEqual(construction["body"]["structural_checks"]["method_version_id"], METHOD["version_id"])
         # The completion table binds the family exactly once, by its parameter schema.
         family = COMPLETION.FAMILIES[PRESENTED.PARAMETER_SCHEMA]
         self.assertIs(family["constructor"], PRESENTED)
         self.assertEqual(family["route"], PRESENTED.CONSTRUCTOR_ROUTE)
-        # A changed byte inside a bound parameter is refused, not silently reread.
+        # Method input is untrusted data, not a self-sealed experiment record.
         altered = CI.loads_canonical_document(CI.canonical_bytes(parameter))
         altered["body"]["input_parameters"]["n"] = 3
-        with self.assertRaises(ValueError):
-            PRESENTED.validate_parameter(altered)
+        self.assertEqual(PRESENTED.validate_parameter(altered), altered)
 
     def test_refusals_precede_any_candidate(self):
         with self.assertRaisesRegex(ValueError, "not one complete canonical spec@v3"):
@@ -101,13 +97,12 @@ class PresentedScalarTest(unittest.TestCase):
         self.assertEqual(len(PRESENTED.build_parameter(METHOD, {}, cyclic_trivial(PRESENTED.MAX_RANK))["body"]["spec"]["labels"]),
                          PRESENTED.MAX_RANK)
         for broken in (dict(METHOD, origin="human"), {k: v for k, v in METHOD.items() if k != "origin"},
-                       dict(METHOD, source_sha256="zz"), dict(METHOD, method_id="")):
+                       dict(METHOD, method_id="")):
             with self.assertRaises(ValueError):
                 PRESENTED.build_parameter(broken, {}, z2())
         with self.assertRaisesRegex(ValueError, "JSON object"):
             PRESENTED.build_parameter(METHOD, ["not", "an", "object"], z2())
-        with self.assertRaisesRegex(ValueError, "exceeds"):
-            PRESENTED.build_parameter(METHOD, {"pad": "x" * 20000}, z2())
+        PRESENTED.build_parameter(METHOD, {"pad": "x" * 20000}, z2())
 
     def test_real_vertical_and_mathematical_counterexample(self):
         """The unchanged bridge decides a presented spec: retained identity or DISPROVED."""
@@ -151,13 +146,9 @@ class PresentedMatrixTest(unittest.TestCase):
                 self.assertEqual(envelope["body"]["requested_claim"]["presentation_profile"], spec["indexing"])
                 self.assertEqual(envelope["body"]["requested_claim"]["blocking_profile"],
                                  "braided_fusion_category" if constructor.braided else "fusion_category")
-                members = COMPLETION.complete_candidate(CI.canonical_bytes(envelope), root=tmp)
-                subject, raw = members["complete_presentation"]
-                self.assertEqual(raw, CI.canonical_bytes(spec))
-                self.assertEqual(subject["artifact_schema"], constructor.PRESENTATION_PROFILE)
-                construction = CI.loads_canonical_document(members["construction"][1])["body"]
-                self.assertEqual(construction["spec"], spec)
-                self.assertEqual(construction["scientific_verdict"], "NONE")
+                construction = COMPLETION.complete_candidate(CI.canonical_bytes(envelope), root=tmp)
+                self.assertEqual(construction["body"]["spec"], spec)
+                self.assertEqual(set(construction), {"schema", "body"})
                 # Caller mutation cannot change a later candidate's claim scope.
                 envelope["body"]["requested_claim"]["blocking_claims"].append("family_coverage")
                 envelope["candidate_record_id"] = CANDIDATE._candidate_id(envelope["body"])
@@ -205,6 +196,71 @@ class PresentedMatrixTest(unittest.TestCase):
             inspected = RESULT.inspect_retained_result(terminal)
             self.assertEqual(inspected["complete_spec_raw"], CI.canonical_bytes(z2(semion=True)))
             self.assertEqual(inspected["result"]["body"]["parameter_schema"], BRAIDED.PARAMETER_SCHEMA)
+
+class StructuredBoundaryTest(unittest.TestCase):
+    def test_all_routes_use_coordinates_without_hash_or_catalogue_admission(self):
+        # One point from every served route; no expensive double construction.
+        parameters = []
+        for family in COMPLETION.FAMILIES.values():
+            c = family["constructor"]
+            spec = z2() if getattr(c, "braided", True) else dict(z2(), R={})
+            kwargs = {}
+            if c in (PRESENTED, FUSION, BRAIDED):
+                args = (METHOD, {}, spec)
+            elif c in (COMPLETION.SUBCATEGORY.SCALAR, COMPLETION.SUBCATEGORY.FUSION,
+                        COMPLETION.SUBCATEGORY.BRAIDED):
+                args = ("parent", spec, spec["labels"])
+            elif c is COMPLETION.STACKED_SCALAR:
+                args = ("left", spec, "right", spec)
+            else:
+                row = c.stratum_document()["body"]["parameter_points"][0]
+                keys = (c.INPUT_KEYS if hasattr(c, "INPUT_KEYS") else
+                        ("matrix", "tau_sign", "generator_delta_signs", "epsilon_sign")
+                        if c in (COMPLETION.BRAIDED_TY.V4, COMPLETION.BRAIDED_TY.E3) else
+                        ("matrix",) if c is COMPLETION.POINTED_BICHARACTER else
+                        ("p_parameters", "q01_parameter"))
+                args, kwargs = (), {key: row[key] for key in keys}
+            with patch.object(c, "stratum_document", side_effect=AssertionError("builder loads catalogue")), \
+                 patch("hashlib.sha256", side_effect=AssertionError("builder hashes input")):
+                p = c.build_parameter(*args, **kwargs)
+            parameters.append((c, p))
+        self.assertEqual(len(parameters), 21)
+        for c, p in parameters:
+            with self.subTest(schema=p["schema"]):
+                self.assertNotIn("parameter_id", p)
+                self.assertNotIn("stratum_id", p["body"])
+                old = CI.copy_exact(p)
+                old["parameter_id"] = "previous-experiment"
+                old["body"]["stratum_id"] = "previous-description"
+                with patch.object(c, "stratum_document", side_effect=AssertionError("catalogue admission")), \
+                     patch("hashlib.sha256", side_effect=AssertionError("parameter hashing")):
+                    self.assertEqual(c.validate_parameter(p), p)
+                    self.assertEqual(c.validate_parameter(old), old)
+                wrong = CI.copy_exact(p)
+                wrong["body"]["requested_output"] = "partial"
+                with self.assertRaises(ValueError):
+                    c.validate_parameter(wrong)
+
+    def test_subcategory_read_is_independent_of_current_proposal_code(self):
+        c = COMPLETION.SUBCATEGORY.SCALAR
+        spec = z2()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            parameter = c.build_parameter("parent", spec, spec["labels"])
+            from autotqft.evidence.finite_symmetry_test import _write_source
+            name, _ = _write_source(root, "input", parameter, c,
+                                    "deterministic_constructor", "subcategory-control")
+            output = root / "category"
+            result = RESULT.run_real(name, source_root=root, output_directory=output,
+                                     environment=dict(os.environ, AUTOTQFT_DISPLAY_NOTE="unused"))
+            with patch.object(c, "validate_parameter", side_effect=AssertionError("current validator")), \
+                 patch.object(c, "construct", side_effect=AssertionError("current constructor")), \
+                 patch("subprocess.Popen", side_effect=AssertionError("read launched a backend")):
+                self.assertEqual(RESULT.reopen(output), result)
+            stored = CI.loads_canonical_document((output / "CONSTRUCTION.json").read_bytes())
+            self.assertNotIn("spec", stored["body"])
+            self.assertNotIn("stratum", stored["body"])
+            self.assertNotIn("ruleset", stored["body"])
 
 if __name__ == "__main__":
     unittest.main()

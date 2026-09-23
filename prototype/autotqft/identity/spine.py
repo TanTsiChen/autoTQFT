@@ -9,35 +9,18 @@ from math import factorial, prod
 import re
 
 from autotqft.evidence import exact_json as CI
-from autotqft.identity import domains as IDR
 
 
 SPINE_KEY_SCHEMA = "spine-canonical-key@v3"
 BASED_RING_KEY_SCHEMA = "based-ring-canonical-key@v1"
 BASED_RING_CANONICALIZATION = "unit-duality-layout-lexmin@v1"
-IDENTITY_DOMAIN_REGISTRY_SHA256 = (
-    "59630fd7729056299c6cf48e0031178b"
-    "5c5a1212344720b841e708db63d67439")
-# The fixed current table includes these original domains unchanged. Retain
-# the original binding above for persisted native scalar artifact contracts.
-_IDENTITIES = IDR.open_default_current_identity_registry()
-_SPINE_RULESETS = {
-    "NOCAT": "autotqft-rules@0.2",
-    "F": "equivalence@v1",
-    "R": "equivalence@v1-joint-fr-gauge@2",
-}
-_BASED_RING_PROFILE = {
-    "object_kind": "based_ring",
-    "identity_profile": BASED_RING_KEY_SCHEMA,
-    "equivalence_ruleset": BASED_RING_CANONICALIZATION,
-}
-_SPINE_PROFILES = {
-    level: {
-        "object_kind": "categorical_spine",
-        "identity_profile": SPINE_KEY_SCHEMA,
-        "equivalence_ruleset": ruleset,
-    }
-    for level, ruleset in _SPINE_RULESETS.items()
+# These are the existing stored identity domains, not a hash of an unrelated
+# capability registry. Their payloads and resulting database addresses stay unchanged.
+_BASED_RING_DOMAIN = "autotqft.based-ring@isomorphism-v1"
+_SPINE_DOMAINS = {
+    "NOCAT": "autotqft.spine.nocat@autotqft-rules-0.2",
+    "F": "autotqft.spine.f@equivalence-v1",
+    "R": "autotqft.spine.r@equivalence-v1-joint-fr-gauge-2",
 }
 _SPINE_ID = re.compile(r"^SP2-sha256-[0-9a-f]{64}$")
 _BASED_RING_ID = re.compile(r"^BR2-sha256-[0-9a-f]{64}$")
@@ -519,13 +502,13 @@ def canonical_based_ring(labels, unit, fusion_tensor):
 
 
 def mint_based_ring_identity(labels, unit, fusion_tensor):
-    return _IDENTITIES.mint_identity(
-        _BASED_RING_PROFILE,
+    return CI.mint_identity(
+        _BASED_RING_DOMAIN, "BR",
         canonical_based_ring(labels, unit, fusion_tensor))
 
 
 def validate_based_ring_identity(identity):
-    _IDENTITIES.validate_identity(_BASED_RING_PROFILE, identity)
+    CI.validate_identity(identity, expected_domain=_BASED_RING_DOMAIN, expected_namespace="BR")
     if not _BASED_RING_ID.fullmatch(identity["id"]):
         raise ValueError("based-ring identity does not use a full BR address")
     payload = identity["payload"]
@@ -548,7 +531,7 @@ def mint_spine_identity(
         level, labels, unit, fusion_tensor, *,
         canonical_f_orbit_signature=None,
         canonical_joint_fr_orbit_signature=None):
-    if level not in _SPINE_PROFILES:
+    if level not in _SPINE_DOMAINS:
         raise ValueError("unsupported spine identity level")
     payload = {
         "schema": SPINE_KEY_SCHEMA,
@@ -568,7 +551,7 @@ def mint_spine_identity(
             "canonical_joint_fr_orbit_signature")
     elif canonical_joint_fr_orbit_signature is not None:
         raise ValueError("F identity cannot carry a joint F/R signature")
-    return _IDENTITIES.mint_identity(_SPINE_PROFILES[level], payload)
+    return CI.mint_identity(_SPINE_DOMAINS[level], "SP", payload)
 
 
 def validate_spine_identity(identity, expected_level=None):
@@ -576,12 +559,12 @@ def validate_spine_identity(identity, expected_level=None):
     if (
             not isinstance(payload, dict) or
             payload.get("schema") != SPINE_KEY_SCHEMA or
-            payload.get("level") not in _SPINE_PROFILES):
+            payload.get("level") not in _SPINE_DOMAINS):
         raise ValueError("invalid scalar spine identity")
     level = payload["level"]
     if expected_level is not None and level != expected_level:
         raise ValueError("spine identity level mismatch")
-    _IDENTITIES.validate_identity(_SPINE_PROFILES[level], identity)
+    CI.validate_identity(identity, expected_domain=_SPINE_DOMAINS[level], expected_namespace="SP")
     if not _SPINE_ID.fullmatch(identity["id"]):
         raise ValueError("spine identity does not use a full SP address")
     required = {
@@ -607,7 +590,7 @@ def validate_spine_identity(identity, expected_level=None):
 def expected_f_parent_identity(r_identity):
     validate_spine_identity(r_identity, expected_level="R")
     payload = r_identity["payload"]
-    return _IDENTITIES.mint_identity(_SPINE_PROFILES["F"], {
+    return CI.mint_identity(_SPINE_DOMAINS["F"], "SP", {
         "schema": SPINE_KEY_SCHEMA,
         "level": "F",
         "based_ring_identity": payload["based_ring_identity"],

@@ -16,7 +16,7 @@ from unittest.mock import patch
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
-from autotqft.completion import finite_symmetry as COMPLETION
+from autotqft.completion import finite_symmetry as COMPLETION, contract as CONTRACT
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
@@ -221,13 +221,33 @@ def _v3_archive(source_file, source_root, current_root, output):
     Reuse the actual proof/identity; production never dual-writes this shape.
     """
     source = RESULT._load_source(source_file, source_root)
-    members = COMPLETION.complete_candidate(source["candidate_raw"], parameter_raw=source["parameter_raw"])
+    # Exercise recorded historical accounting, without resurrecting its writer
+    # in the live constructor interface.
+    c = source["family"]["constructor"]
+    construction = COMPLETION.complete_candidate(source["candidate_raw"], parameter_raw=source["parameter_raw"])
+    spec_raw = CI.canonical_bytes(construction["body"]["spec"])
+    members = {
+        "source_candidate": (RESULT._reference(source["candidate"]["candidate_record_id"], CANDIDATE.SCHEMA,
+                                               source["candidate_raw"]), source["candidate_raw"]),
+        "source_parameter": (source["parameter_reference"], source["parameter_raw"]),
+        "complete_presentation": (CONTRACT.presentation_reference(spec_raw, COMPLETION.BRAIDED_PRESENTATION_PROFILE), spec_raw),
+    }
+    for role, doc in (
+            ("stratum", c.stratum_document()),
+            ("ruleset", {"schema": c.PARAMETER_SCHEMA.replace("parameter@", "ruleset@"),
+                         "body": {"scope": "recorded historical rule"}})):
+        raw = CI.canonical_bytes(doc)
+        members[role] = (RESULT._reference("historical-" + role, doc["schema"], raw), raw)
+        construction["body"][role] = members[role][0]
+    construction["body"]["parameter"] = source["parameter_reference"]
+    raw = CI.canonical_bytes(construction)
+    members["construction"] = (RESULT._reference("historical-construction", c.CONSTRUCTION_SCHEMA, raw), raw)
     subject, spec_raw = members["complete_presentation"]
     inputs = [members[key] for key in ("source_candidate", "source_parameter", "stratum", "ruleset")]
-    request = COMPLETION.CONTRACT.build_request(
+    request = CONTRACT.build_request(
         "braided-fusion-category-validity@v1", subject["artifact_schema"], [r for r, _ in inputs],
         members["source_parameter"][0], source["family"]["route"], "no-equivalence-claim@v1", "synthetic_regression")
-    batch = COMPLETION.CONTRACT.materialize_batch(request,
+    batch = CONTRACT.materialize_batch(request,
         [{"origin_id": source["candidate"]["candidate_record_id"] + "/original", "spec": CI.loads_canonical_document(spec_raw)}],
         "COMPLETED", 1, "original single construction", lane="symmetry_coordinates", route=source["family"]["route"],
         source_mode="synthetic_regression", presentation_profile=subject["artifact_schema"],
@@ -333,14 +353,14 @@ def main():
 
         # A known construction or external check is not source-blind discovery.
         # All modes share exact verification, retention and original-result reads.
-        for mode in sorted(COMPLETION.CONTRACT.SOURCE_MODES):
+        for mode in sorted(CONTRACT.SOURCE_MODES):
             mode_output = parent / mode
             with _patched_operations(_operations([])):
                 summary = RESULT.run_real(control_file, source_root=source,
                                           output_directory=mode_output, source_mode=mode)
                 inspected = RESULT.inspect_retained_result(mode_output)
                 assert inspected["source_mode"] == inspected["result"]["body"]["source_mode"] == mode
-                assert set(inspected["construction_artifacts"]["references"]) == {"stratum", "ruleset", "construction"}
+                assert set(inspected["construction_artifacts"]["references"]) == {"construction"}
                 assert not (mode_output / RESULT._REQUEST_FILE).exists()
                 assert not (mode_output / RESULT._BUNDLE_FILE).exists()
                 assert RESULT.reopen(mode_output) == summary
@@ -354,7 +374,7 @@ def main():
         original_candidate_loader = COMPLETION.CANDIDATE.load_parameter_candidate
         original_completion = COMPLETION.complete_candidate(
             (source / control_file).read_bytes(), root=os.fspath(source))
-        assert set(original_completion) == {"source_candidate", "source_parameter", "stratum", "ruleset", "construction", "complete_presentation"}
+        assert set(original_completion) == {"schema", "body"}
 
         def swap_parameter_after_load(document, **input_source):
             frozen = original_candidate_loader(document, **input_source)
@@ -398,7 +418,7 @@ def main():
         assert retained["result_reference"]["artifact_schema"] == RESULT.SCHEMA
         construction = retained["construction_artifacts"]
         assert construction["availability"] == "retained"
-        assert set(construction["references"]) == {"stratum", "ruleset", "construction"}
+        assert set(construction["references"]) == {"construction"}
         references = list(retained["result"]["body"]["artifacts"].values()) + list(
             construction["references"].values()) + [retained["result_reference"]]
         ordered = references[::-1] + references[:1]
@@ -417,10 +437,10 @@ def main():
         for role, document in retained["construction_data"].items():
             assert CI.canonical_bytes(document) == RESULT.read_retained_artifact(
                 control_output, construction["references"][role])
-        retained["construction_data"]["stratum"]["body"].clear()
+        retained["construction_data"]["construction"]["body"].clear()
         with _patched_operations(operations):
             retained = RESULT.inspect_retained_result(control_output)
-        assert retained["construction_data"]["stratum"]["body"]
+        assert retained["construction_data"]["construction"]["body"]
         for reference in references:
             raw = RESULT.read_retained_artifact(control_output, reference)
             assert len(raw) == reference["byte_count"]
@@ -431,7 +451,7 @@ def main():
                             dict(reference, media_type="text/plain")):
                 _rejects(lambda: RESULT.read_retained_artifact(control_output, changed),
                          "an altered artifact reference")
-        assert construction["provenance_only"]
+        assert not construction["provenance_only"]
         for component in construction["provenance_only"]:
             _rejects(lambda: RESULT.read_retained_artifact(control_output, component["artifact"]),
                      "provenance-only implementation bytes as an archived member")
@@ -441,8 +461,7 @@ def main():
 
         with patch.object(RESULT, "_resolve", no_work), \
                 patch.object(POINTED, "construct", no_work), \
-                patch.object(POINTED, "parameter_reference", no_work), \
-                patch.object(POINTED, "_component_reference", no_work), \
+                patch.object(POINTED, "validate_parameter", no_work), \
                 patch("subprocess.Popen", no_work):
             parameter_path.unlink()
             try:
@@ -454,7 +473,7 @@ def main():
             finally:
                 parameter_path.write_bytes(parameter_raw)
             # Damaged storage never falls back to historical reconstruction.
-            sidecar = next(control_output.glob("*.bin"))
+            sidecar = control_output / "CONSTRUCTION.json"
             saved = sidecar.read_bytes()
             sidecar.unlink()
             _rejects(lambda: _reopen(control_output, operations),
@@ -473,7 +492,7 @@ def main():
                              "corruption on public artifact read: " + name)
             leaf.write_bytes(raw)
 
-        leaf = next(control_output.glob("*.bin"))
+        leaf = control_output / "CONSTRUCTION.json"
         raw = leaf.read_bytes()
         other = parent / "borrowed-artifact"
         other.write_bytes(raw)
@@ -605,7 +624,7 @@ def main():
             assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (
                 expected_counts)
             with _patched_operations(operations), patch.object(
-                    constructor, "parameter_reference", no_work):
+                    constructor, "validate_parameter", no_work):
                 inspected = RESULT.inspect_retained_result(output, summary)
             for reference in inspected["construction_artifacts"]["references"].values():
                 assert RESULT.read_retained_artifact(output, reference)
@@ -640,7 +659,7 @@ def main():
                     environment=os.environ.copy())
                 assert completed.call_count == 1
             with patch.object(RESULT, "_resolve", no_work), \
-                    patch.object(POINTED, "_component_reference", no_work), \
+                    patch.object(POINTED, "stratum_document", no_work), \
                     patch("subprocess.Popen", no_work):
                 assert RESULT.reopen(real_output) == real
                 with patch.object(RESULT, "_read_regular", wraps=RESULT._read_regular) as reads, \

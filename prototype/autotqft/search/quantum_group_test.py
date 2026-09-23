@@ -173,10 +173,6 @@ def main():
             for name in ("p", "r", "kappa", "lambda")} == {
                 "p": 2, "r": 1, "kappa": 1, "lambda": 1}
     assert METAPLECTIC.stratum_document()["body"]["parameter_count"] == 1
-    ruleset = METAPLECTIC.ruleset_document()
-    assert ruleset["body"]["formula_source"] == (
-        "Ardonne_Finch_Titsworth_metaplectic_FR@arxiv_1608_03762v2")
-    assert "components" not in ruleset["body"]
     for level in range(1, 5):
         selected = QUANTUM_GROUP.A1.build_parameter(level=level)
         assert QUANTUM_GROUP.A1.validate_parameter(selected) == selected
@@ -202,7 +198,6 @@ def main():
     _a1_controls()
     primary = MATERIALIZER.metaplectic_primary()
     construction = METAPLECTIC.construct_from_primary(parameter, primary)
-    assert construction["body"]["scientific_verdict"] == "NONE"
     spec = construction["body"]["spec"]
     assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (58, 725, 47)
     assert spec["F"]["phi1|phi1|phi1|phi1|1|1"] == {"rat": [1, 2]}

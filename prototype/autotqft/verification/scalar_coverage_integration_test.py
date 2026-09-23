@@ -386,7 +386,7 @@ def check_empty():
                     if reference == body["subject"]:
                         continue
                     changed = _remint(execution.receipt, lambda value: value["execution_trace"][0].update(
-                        evidence_artifacts=[ref for ref in bound if ref != reference]), refresh_reuse_key=True)
+                        evidence_artifacts=[ref for ref in bound if ref != reference]))
                     altered = RECEIPT.ReceiptEvidence(changed,
                         ((key, execution.artifact_bytes(key)) for key in execution.artifact_ids))
                     rejects(lambda: QUOTIENT.terminal_braiding_partition(family, [], [altered]),

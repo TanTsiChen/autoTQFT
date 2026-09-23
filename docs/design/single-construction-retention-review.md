@@ -258,7 +258,7 @@ implemented and reviewed under these boundaries.
 
 ## Local implementation candidate
 
-The theory candidate uses `finite-symmetry-verified-category@v4-candidate`
+The first implementation at `80fb52ff` uses `finite-symmetry-verified-category@v4-candidate`
 in the existing evidence owner. Its result records `source_mode` directly and
 names the original construction instead of request/bundle; stratum/ruleset
 references and original bytes remain reachable through that construction.
@@ -271,3 +271,13 @@ No original result or task is migrated. The
 passes eight frozen stages, 70 public controls and eight original consumer
 roots. Full-chain implementation acceptance remains separate from this sender
 evidence and direction approval at `7e504d1c`.
+
+The subsequent local [contract reduction](../reports/theory-contract-redundancy-audit-2026-09-23.md#implementation-follow-through)
+also removes that six-member completion wrapper and new stratum/ruleset
+sidecars. Completion returns the complete construction; at retention the
+construction references its output spec instead of embedding it again.
+Mathematical parameters and original input bytes remain. Existing v3/v4
+records are read as recorded, without current proposal/receipt builders.
+The downstream group, representation and exact splitting-basis information is
+preserved. This follow-through requires receiving the actual changed attachment
+set; the earlier direction approval is not retroactive acceptance of it.

@@ -271,7 +271,8 @@ def _parse_source(candidate_raw, parameter_raw):
         # Fresh completion owns family-input validation; the closure below
         # binds these original bytes to the complete, separately proved spec.
         parameter_reference = _reference(
-            parameter["parameter_id"], payload["payload_schema"], parameter_raw)
+            parameter.get("parameter_id", "source-parameter-sha256-" + _sha256(parameter_raw)),
+            payload["payload_schema"], parameter_raw)
         if body["origin"]["coordinate_lane"] != "symmetry_coordinate":
             _reject("finite-symmetry source changed its proposal boundary")
         return {
@@ -313,11 +314,26 @@ def _resolve(source, source_mode):
     try:
         if source_mode not in COMPLETION_CONTRACT.SOURCE_MODES:
             _reject("unsupported finite-symmetry source mode")
-        members = COMPLETION.complete_candidate(
+        construction = COMPLETION.complete_candidate(
             source["candidate_raw"], parameter_raw=source["parameter_raw"])
-        raw_by_id = {ref["artifact_id"]: raw for ref, raw in members.values()}
-        return _closed_construction(source, members["construction"][0],
-            members["complete_presentation"][1], raw_by_id.__getitem__, source_mode)
+        spec_raw = CI.canonical_bytes(construction["body"]["spec"])
+        profile = getattr(source["family"]["constructor"], "PRESENTATION_PROFILE",
+                          COMPLETION.BRAIDED_PRESENTATION_PROFILE)
+        presentation = COMPLETION_CONTRACT.presentation_reference(spec_raw, profile)
+        # Store the complete output once, not both inside CONSTRUCTION and SPEC.
+        recorded = {"schema": construction["schema"], "body": {
+            **{k: v for k, v in construction["body"].items() if k != "spec"},
+            "parameter": source["parameter_reference"], "complete_presentation": presentation,
+        }}
+        construction_raw = CI.canonical_bytes(recorded)
+        producer = _reference("construction-sha256-" + _sha256(construction_raw),
+                              recorded["schema"], construction_raw)
+        raw_by_id = {
+            source["candidate"]["candidate_record_id"]: source["candidate_raw"],
+            source["parameter_reference"]["artifact_id"]: source["parameter_raw"],
+            presentation["artifact_id"]: spec_raw, producer["artifact_id"]: construction_raw,
+        }
+        return _closed_construction(source, producer, spec_raw, raw_by_id.__getitem__, source_mode)
     except FiniteSymmetryVerifiedCategoryRejected:
         raise
     except (KeyError, OSError, TypeError, UnicodeError, ValueError,
@@ -367,14 +383,11 @@ def _closed_construction(source, producer, spec_raw, read_artifact, source_mode)
         body = construction["body"]
         if (producer["artifact_schema"] != constructor.CONSTRUCTION_SCHEMA or
                 construction["schema"] != producer["artifact_schema"] or
-                construction["construction_id"] != producer["artifact_id"] or
+                construction.get("construction_id", producer["artifact_id"]) != producer["artifact_id"] or
                 body["parameter"] != source["parameter_reference"] or
-                body["stratum"]["artifact_schema"] != constructor.STRATUM_SCHEMA or
-                body["ruleset"]["artifact_schema"] != constructor.RULESET_SCHEMA or
                 body["constructor_route"] != source["family"]["route"] or
-                body["spec"] != spec or spec["unrecognised"] or body["scientific_verdict"] != "NONE" or
-                body["coordinate_closure"] !=
-                    "complete-exact-%s-materialized-unverified" % ("nfr" if braided else "nf")):
+                (body["spec"] != spec if "spec" in body else
+                 body.get("complete_presentation") != proposal_reference) or spec["unrecognised"]):
             _reject("finite-symmetry recorded construction join changed")
         for reference, raw in (
                 (candidate_reference, source["candidate_raw"]),
@@ -382,14 +395,18 @@ def _closed_construction(source, producer, spec_raw, read_artifact, source_mode)
                 (proposal_reference, spec_raw)):
             if read(reference) != raw:
                 _reject("finite-symmetry recorded proposal bytes changed")
-        metadata = []
-        for reference in (body["stratum"], body["ruleset"]):
+        # Read historical metadata only when the original result retained it.
+        # A fresh single-object construction has no catalogue/ruleset archive.
+        metadata = {}
+        for role in ("stratum", "ruleset"):
+            if role not in body:
+                continue
+            reference = body[role]
             record = CI.loads_canonical_document(read(reference), "retained construction metadata")
             if record.get("schema") != reference["artifact_schema"]:
                 _reject("retained construction metadata schema changed")
-            metadata.append(record)
-        stratum, ruleset = metadata
-        provenance = ruleset["body"].get("components", [])
+            metadata[role] = record
+        provenance = metadata.get("ruleset", {}).get("body", {}).get("components", [])
         for component in provenance:
             REFERENCE.validate(component["artifact"])
         return {
@@ -400,10 +417,10 @@ def _closed_construction(source, producer, spec_raw, read_artifact, source_mode)
             "spec_raw": spec_raw,
             "construction_artifacts": {
                 "availability": "retained",
-                "references": dict(stratum=body["stratum"], ruleset=body["ruleset"], construction=producer),
+                "references": {"construction": producer, **{role: body[role] for role in metadata}},
                 "provenance_only": provenance,
             },
-            "construction_data": {"stratum": stratum, "construction": construction},
+            "construction_data": {**metadata, "construction": construction},
             "artifact_bytes": artifacts,
             "artifact_inventory": [{
                 "artifact_id": artifact_id, "byte_count": len(raw),
@@ -850,8 +867,6 @@ def run_real(source_candidate_file, *, source_root, output_directory,
     each result's recorded mode, without rewriting existing records.
     """
     configured = os.environ.copy() if environment is None else dict(environment)
-    if configured != dict(os.environ):
-        _reject("finite-symmetry verification requires the current environment")
     target = _fresh_target(output_directory, repo)
     proof_target = (None if verification_output_directory is None else
                     _fresh_target(verification_output_directory, repo))

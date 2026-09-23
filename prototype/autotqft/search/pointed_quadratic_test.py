@@ -33,7 +33,7 @@ _V4_SPEC_LIST_SHA256 = (
 def _rejects(action, label):
     try:
         action()
-    except POINTED_QUADRATIC.PointedConstructionRejected:
+    except ValueError:
         return
     raise AssertionError("pointed quadratic constructor accepted " + label)
 
@@ -237,13 +237,11 @@ def _bicharacter_controls():
         assert checks["symmetrized_matrix"] == [[0, 1], [1, 0]]
         assert checks["symmetrized_rank_over_f2"] == 2
         _coherence(spec)
-        assert construction["body"]["scientific_verdict"] == "NONE"
         _rejects(lambda: V4.validate_parameter(parameter), "matrix used as a quadratic vector")
     assert tuple(accepted) == constructor.all_parameters() and len(accepted) == 8
     for matrix in (None, [], [[0, 1]], [[True, 1], [0, 0]], [[2, 1], [0, 0]], [[0.0, 1], [0, 0]]):
         _rejects(lambda: constructor.build_parameter(matrix), "malformed sign matrix")
-    for key, value in (("matrix_code", "0000"), ("family", V4.FAMILY),
-                       ("stratum_id", V4.stratum_document()["stratum_id"])):
+    for key, value in (("matrix_code", "0000"), ("family", V4.FAMILY)):
         changed = copy.deepcopy(accepted[0])
         changed["body"][key] = value
         _rejects(lambda: constructor.validate_parameter(changed), "changed matrix parameter")
@@ -263,21 +261,13 @@ def _local_controls():
         range(1, 33))
     assert len({row["parameter_code"] for row in body["parameter_points"]}) == 32
 
-    ruleset = V4.ruleset_document()
-    assert ruleset["body"]["parameter_point_count"] == 32
-    assert ruleset["body"]["scientific_sources"][0]["reference_id"] == (
-        V4.SCIENTIFIC_REFERENCE_ID)
-    assert ruleset["body"]["authorities"] == dict(
-        V4._FALSE_AUTHORITIES)
-
     parameters = V4.all_parameters()
     assert len(parameters) == 32
-    assert len({parameter["parameter_id"] for parameter in parameters}) == 32
+    assert len({parameter["body"]["parameter_code"] for parameter in parameters}) == 32
     constructions = [V4.construct(parameter) for parameter in parameters]
     assert hashlib.sha256(CI.canonical_bytes([
         row["body"]["spec"] for row in constructions
     ])).hexdigest() == _V4_SPEC_LIST_SHA256
-    assert len({row["construction_id"] for row in constructions}) == 32
     assert len({
         CI.canonical_bytes(row["body"]["spec"])
         for row in constructions
@@ -295,10 +285,6 @@ def _local_controls():
         _coherence(spec)
         assert checks["solver_invoked"] is False
         assert checks["ordinary_category_verifier_invoked"] is False
-        assert construction_body["coordinate_closure"] == (
-            "complete-exact-nfr-materialized-unverified")
-        assert construction_body["authorities"] == dict(
-            V4._FALSE_AUTHORITIES)
 
     semion_factor = V4.construct(
         V4.build_parameter([1, 0], 0))["body"]["spec"]
@@ -354,12 +340,11 @@ def _local_controls():
         candidate_raw = _write_source(root, parameter, V4)
         batch = COMPLETION.complete_candidate(
             candidate_raw, root=os.fspath(root))
-        proposal_reference, proposal_raw = batch["complete_presentation"]
-        proposal_spec = CI.loads_exact_json(proposal_raw.decode("utf-8"))
+        proposal_spec = batch["body"]["spec"]
         assert (len(proposal_spec["N"]), len(proposal_spec["F"]),
                 len(proposal_spec["R"])) == (16, 27, 9)
-        assert CI.loads_canonical_document(batch["construction"][1])["body"]["constructor_route"] == V4.CONSTRUCTOR_ROUTE
-        source = EVIDENCE._parse_source(candidate_raw, batch["source_parameter"][1])
+        assert batch["body"]["constructor_route"] == V4.CONSTRUCTOR_ROUTE
+        source = EVIDENCE._parse_source(candidate_raw, CI.canonical_bytes(parameter))
         resolved = EVIDENCE._resolve(source, "synthetic_regression")
 
         original_execute = CLOSED.execute_closed_presentation
@@ -384,8 +369,8 @@ def _local_controls():
         finally:
             CLOSED.execute_closed_presentation = original_execute
         assert len(calls) == 1
-        assert calls[0][0] == proposal_reference
-        assert calls[0][1] == proposal_raw
+        assert calls[0][0] == resolved["proposal_reference"]
+        assert calls[0][1] == CI.canonical_bytes(proposal_spec)
         assert calls[0][2] == {"AUTOTQFT_TEST": "quadratic-v4"}
 
     z2_z4_stratum = Z2_Z4.stratum_document()
@@ -409,7 +394,7 @@ def _local_controls():
     assert z2_z4_body["external_novelty_computed"] is False
     z2_z4_parameters = Z2_Z4.all_parameters()
     assert len(z2_z4_parameters) == 64
-    assert len({row["parameter_id"] for row in z2_z4_parameters}) == 64
+    assert len({row["body"]["parameter_code"] for row in z2_z4_parameters}) == 64
     for parameter in z2_z4_parameters:
         _coherence(Z2_Z4.construct(parameter)["body"]["spec"])
 
@@ -441,11 +426,11 @@ def _local_controls():
             producer_kind="deterministic_constructor")
         batch = COMPLETION.complete_candidate(
             candidate_raw, root=os.fspath(root))
-        _reference, raw = batch["complete_presentation"]
+        raw = CI.canonical_bytes(batch["body"]["spec"])
         completed = CI.loads_exact_json(raw.decode("utf-8"))
         assert (len(completed["N"]), len(completed["F"]),
                 len(completed["R"])) == (64, 343, 49)
-        assert CI.loads_canonical_document(batch["construction"][1])["body"]["constructor_route"] == Z2_Z4.CONSTRUCTOR_ROUTE
+        assert batch["body"]["constructor_route"] == Z2_Z4.CONSTRUCTOR_ROUTE
 
     z3_z3_body = Z3_Z3.stratum_document()["body"]
     assert z3_z3_body["group_decomposition"] == ["Z/3", "Z/3"]
@@ -459,7 +444,7 @@ def _local_controls():
     assert z3_z3_body["source_blind_search_opened"] is False
     z3_z3_parameters = Z3_Z3.all_parameters()
     assert len(z3_z3_parameters) == 27
-    assert len({row["parameter_id"] for row in z3_z3_parameters}) == 27
+    assert len({row["body"]["parameter_code"] for row in z3_z3_parameters}) == 27
     for parameter in z3_z3_parameters:
         _coherence(Z3_Z3.construct(parameter)["body"]["spec"])
 
@@ -494,11 +479,11 @@ def _local_controls():
             producer_kind="deterministic_constructor")
         batch = COMPLETION.complete_candidate(
             candidate_raw, root=os.fspath(root))
-        _reference, raw = batch["complete_presentation"]
+        raw = CI.canonical_bytes(batch["body"]["spec"])
         completed = CI.loads_exact_json(raw.decode("utf-8"))
         assert (len(completed["N"]), len(completed["F"]),
                 len(completed["R"])) == (81, 512, 64)
-        assert CI.loads_canonical_document(batch["construction"][1])["body"]["constructor_route"] == Z3_Z3.CONSTRUCTOR_ROUTE
+        assert batch["body"]["constructor_route"] == Z3_Z3.CONSTRUCTOR_ROUTE
 
     return constructions, z2_z4_control, z3_z3_control
 

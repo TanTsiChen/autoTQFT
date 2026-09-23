@@ -988,9 +988,11 @@ The subsequent [autonomous measurement follow-up](reports/numerical-finite-follo
 qualifies one real MES/physical-action/local-transition decision sequence on
 retained checkerboard states, including refinement and a justified stop.
 The [non-self-dual interpretation handoff](reports/numerical-non-self-dual-interpretation-handoff-2026-09-21.md)
-now gives the exact original consumer and convention controls for theory
-co-review. Receive a qualified general pointed physical profile before exposing
-its predictions; do not remove the self-duality check in isolation. Numerical
+is now qualified through isolated theory delivery `c563bf30` and
+[numerical direction receiving](reports/numerical-pointed-receiving-2026-09-22.md).
+Full-chain should receive that opt-in public profile on the published reader
+baseline before exposing its predictions; do not copy a private interpreter
+onto an older baseline. Numerical
 agents own further coverage, local-indistinguishability, geometry and method
 choices. Developers extend a tool for a demonstrated missing capability, without
 turning completion of either model's research into a release condition. A new
@@ -1049,7 +1051,7 @@ including the reviewed native variance route through existing C jobs.
 Numerical completion, full-chain receiving and publication retain their own
 scopes. Further bond, geometry, coverage and precision questions belong to the
 numerical agent's research decisions. Complete complex checkerboard alignment
-remains an optional retained-data consumer; it needs no new solve.
+is now qualified by the contributor-experience unit below, without a new solve.
 The observed variance preparation cost is now
 [corrected and qualified](reports/numerical-mps-variance-centering-2026-09-22.md):
 native sparse MPO addition preserves the same signed measurement and removes
@@ -1059,6 +1061,74 @@ comparison. No new model study or further variance optimization is a completion
 prerequisite. Extend tools only for a demonstrated unsupported physical
 operation or correctness/cost defect. Reviewed contributor recipes remain
 scoped physical inputs, not model-specific production defaults.
+
+The [contributor-experience unit](reports/numerical-contributor-action-comparison-2026-09-22.md)
+is locally complete on executable source `fb4ca55e`: complete complex-action
+comparison, positive/adverse transfer, existing-owner generalization, two actual
+role judgments and cumulative/lifecycle closeout all pass at their finite scope.
+Checkerboard meets the selected 1e-4 comparison and honeycomb does not; neither
+result upgrades original spectral or modular interpretation. The supported
+developer version above remains closed.
+
+The next [reliability unit](reports/numerical-reliability-transfer-2026-09-22.md)
+is also locally complete: joined optional-estimate receiving, matched native
+DMRG diagnosis, one fresh physical-input decision episode and evidence/lifecycle
+closeout. All 422 affected tests and G0/G1 pass on executable `d497d1a2`.
+The installed native default avoids the reproduced tiny forced-Lanczos failure;
+only public option wording is clarified afterward. The fresh role selects
+boundary/width comparisons and local physical discrimination without a supplied
+target count, retaining unresolved lowest-index coverage and the absence of a
+two-direction scaling limit. This qualifies that decision episode, not a
+mandatory experiment sequence or general autonomous improvement.
+
+The subsequent [finite-MPS entropy judgment](reports/numerical-entropy-judgment-2026-09-22.md)
+closes on executable `81bfdbf8`: the role chooses its own ED reference and
+physical regions, detects cancellation in a seemingly accurate subtraction,
+and refines actual component and combined entropies. Independent receiving
+confirms every selected measurement and the supported finite accuracy; the
+role retains the absence of thermodynamic TEE evidence. G0/G1 and post-cleanup
+receiving pass. Separately, merged PR #62 passes 19 selected actual consumers
+with no numerical design conflict found. Complete complex-action comparison
+remains a later separately qualified increment, outside that PR.
+
+The measured [MES direct-check cost](reports/numerical-mes-direct-checks-2026-09-22.md)
+is corrected on executable `c8b9a613`. Already unqualified optimization attempts
+no longer reconstruct a full MPS; all eligible minima retain direct verification.
+The actual Hu workload preserves all 512 optimizer returns and its original
+finite MES data, with a 6.54-fold complete-driver speedup. All 67 affected
+controls, G0/G1 and original-study receiving pass. This closes the observed
+cost issue without a new solver or an additional model/size research requirement.
+
+Next developer work follows an observed unsupported operation or correctness/
+cost defect. The shared non-self-dual physical interpretation has completed
+theory delivery and independent numerical convention checks; full-chain source
+integration and publication remain open. Numerical tools preserve conditional
+finite actions and ambiguity without a kernel change. Further selected
+model coverage, bond or geometry studies belong to the numerical agent, not a
+new release checklist. Publication/receiving is separate from local completion.
+Later extensions follow this order when there is a demonstrated missing consumer:
+
+1. Use the retained Hu/Xiao method review and original results to select a
+   concrete missing operation or agent decision. This unit resolves the retained
+   candidate/MES/action comparison, including complex phase/label alignment.
+   Separate correct same-state contraction from state precision,
+   spectral coverage and physical applicability before proposing a change.
+2. Reuse complete small ED, original Hu states and already qualified controls
+   for matched positive and adverse transfer tests. Vary the assumptions of the
+   proposed capability, rather than merely increasing size. Exercise actual
+   measurements and, for a claimed agent capability, consequential choices on
+   changed inputs without a supplied expected answer. Existing seven-space,
+   graded-permutation and q=2,3,4 algebra controls retain their scopes; they do
+   not establish a microscopic modular operation for another model.
+3. Promote only the tested invariant operation into the existing tools and
+   make the scoped experience usable by the numerical agent. A production
+   change needs demonstrated scientific, correctness, generality or cost value.
+   Xiao's replica-SWAP contraction and controlled analysis compression remain
+   reviewed candidates, not adopted or qualified capabilities. Assess them
+   against the existing native measurement on the same states when there is
+   a concrete benefit to test, including observable error and whole-operation
+   time/memory. No model-specific default, mandatory new solver or retrieval
+   framework follows from contributor reuse.
 
 The earlier delivery's original
 [capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and

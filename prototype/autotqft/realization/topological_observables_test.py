@@ -2,6 +2,7 @@
 
 from types import SimpleNamespace
 import math
+import json
 import unittest
 from unittest.mock import patch
 
@@ -18,6 +19,77 @@ def frame(states, sites, *, twice_spin=1):
     document['local_spaces']['Q'] = standard_local_space('spin', twice_spin=twice_spin)
     return SimpleNamespace(model=interpret(document), states=states,
         energies=np.zeros(states.shape[1], np.float64), quality={'tolerance': 1e-10})
+
+
+class ActionFrameComparisonTest(unittest.TestCase):
+    def test_physical_ray_alignment_retains_nonorthogonality_and_complex_action(self):
+        rng = np.random.default_rng(47122)
+        for q in (1, 2, 3, 4, 7):
+            for complex_action in (False, True):
+                with self.subTest(q=q, complex_action=complex_action):
+                    v = rng.normal(size=(q+5, q))
+                    if complex_action:
+                        v = v+1j*rng.normal(size=v.shape)
+                    v /= np.linalg.norm(v, axis=0)
+                    u = np.linalg.qr(rng.normal(size=(q+5, q+5))+
+                        (1j*rng.normal(size=(q+5, q+5)) if complex_action else 0))[0]
+                    order = rng.permutation(q)
+                    phases = np.exp(1j*rng.uniform(-np.pi, np.pi, q))
+                    other = v[:, order]*phases
+                    a, b = v.conj().T@u@v, other.conj().T@u@other
+                    ga, gb = v.conj().T@v, other.conj().T@other
+                    answer = topo.compare_action_frames(a, b, ga, gb, v.conj().T@other, tolerance=1e-12)
+                    json.dumps(answer, allow_nan=False)
+                    self.assertTrue(answer['within_tolerance'])
+                    self.assertFalse(answer['assignment_tied_at_roundoff'])
+                    np.testing.assert_allclose(obs.matrix_from_record(answer['aligned_matrix']), a, atol=2e-14)
+                    np.testing.assert_allclose(obs.matrix_from_record(answer['aligned_gram_matrix']), ga, atol=2e-14)
+                    np.testing.assert_array_equal(answer['candidate_column_order'], np.argsort(order))
+                    np.testing.assert_array_equal(obs.matrix_from_record(answer['candidate_matrix']), b)
+
+    def test_state_error_survives_alignment_and_matches_direct_vector_difference(self):
+        rng = np.random.default_rng(90712)
+        v = np.linalg.qr(rng.normal(size=(12, 4))+1j*rng.normal(size=(12, 4)))[0]
+        other = v+0.025*(rng.normal(size=v.shape)+1j*rng.normal(size=v.shape))
+        other /= np.linalg.norm(other, axis=0)
+        order = np.array([2, 0, 3, 1])
+        phases = np.exp(1j*np.array([0.7, -1.3, 2.4, -0.4]))
+        other = other[:, order]*phases
+        u = np.roll(np.eye(12), 1, axis=0)
+        a, b = v.conj().T@u@v, other.conj().T@u@other
+        answer = topo.compare_action_frames(a, b, v.conj().T@v, other.conj().T@other,
+                                          v.conj().T@other, tolerance=1e-4)
+        selected = other[:, answer['candidate_column_order']]*obs.matrix_from_record(answer['candidate_ray_phases'])[:, 0]
+        expected = selected.conj().T@u@selected-a
+        self.assertFalse(answer['within_tolerance'])
+        np.testing.assert_allclose(obs.matrix_from_record(answer['difference']), expected, atol=2e-14)
+        np.testing.assert_allclose(answer['ray_distance_squared'], np.linalg.norm(selected-v, axis=0)**2, atol=2e-14)
+
+    def test_wrong_operator_is_not_repaired_by_identical_entry_magnitudes(self):
+        a = np.diag([1., -1.])
+        answer = topo.compare_action_frames(a, -a, np.eye(2), np.eye(2), np.eye(2), tolerance=1e-6)
+        self.assertFalse(answer['within_tolerance'])
+        self.assertEqual(answer['max_entry_error'], 2.)
+
+    def test_ambiguous_and_orthogonal_rays_remain_explicit(self):
+        v = np.eye(4)[:, :2]
+        rotation = np.array([[1., 1.], [1., -1.]])/np.sqrt(2)
+        other = v@rotation
+        action = np.diag([1., -1., 1., -1.])
+        answer = topo.compare_action_frames(v.T@action@v, other.T@action@other,
+            v.T@v, other.T@other, v.T@other)
+        self.assertTrue(answer['assignment_tied_at_roundoff'])
+        self.assertGreater(answer['max_entry_error'], 0.9)
+        orthogonal = np.eye(4)[:, 2:]
+        answer = topo.compare_action_frames(v.T@action@v, orthogonal.T@action@orthogonal,
+            v.T@v, orthogonal.T@orthogonal, v.T@orthogonal)
+        self.assertEqual(answer['status'], 'unresolved_ray_phases')
+        self.assertNotIn('aligned_matrix', answer)
+        self.assertIsNone(answer['within_tolerance'])
+
+    def test_inconsistent_physical_overlaps_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'inconsistent'):
+            topo.compare_action_frames(np.eye(2), np.eye(2), np.eye(2), np.eye(2), 1.01*np.eye(2))
 
 
 class ChernGridTest(unittest.TestCase):
@@ -275,10 +347,44 @@ class TopologicalObservablesTest(unittest.TestCase):
 
     def test_flat_entanglement_manifold_is_not_a_qualified_mes_basis(self):
         result = frame(np.eye(4)[:, :2], 2)
-        output = topo.mes(result, 2, region=[0], starts=8, seed=9313, memory_bytes=2**29)
+        with patch.object(topo.PurityFunctional, 'direct', side_effect=AssertionError('No isolated minimum to reconstruct.')):
+            output = topo.mes(result, 2, region=[0], starts=8, seed=9313, memory_bytes=2**29)
         self.assertEqual(output['status'], 'unresolved')
         self.assertFalse(output['bases'])
         self.assertTrue(all(abs(row['renyi2_nats']) < 1e-10 for row in output['attempts']))
+        self.assertTrue(all(row['direct_purity_difference'] is None for row in output['attempts']))
+
+    def test_unfinished_mes_search_retains_attempts_without_reconstructing_states(self):
+        rng = np.random.default_rng(15937)
+        states = np.linalg.qr(rng.normal(size=(16, 3))+1j*rng.normal(size=(16, 3)))[0]
+        with patch.object(topo.PurityFunctional, 'direct', side_effect=AssertionError('Unfinished optimization.')):
+            output = topo.mes(frame(states, 4), 3, region=[0], starts=4, seed=39117,
+                              max_iterations=1, tolerance=1e-10, memory_bytes=2**29)
+        self.assertFalse(output['bases'])
+        self.assertFalse(output['minima'])
+        self.assertEqual(len(output['attempts']), 4)
+        for row in output['attempts']:
+            self.assertEqual(row['status'], 'unresolved_or_nonisolated')
+            self.assertGreater(row['gradient_norm'], 1e-10)
+            self.assertIsNone(row['direct_purity_difference'])
+            self.assertIn('coefficients', row)
+        json.dumps(output, allow_nan=False)
+
+    def test_mes_minima_still_require_independent_direct_purity_agreement(self):
+        result = frame(np.eye(4)[:, [0, 3]], 2)
+        # Standard BFGS finds the two pure-product minima. A disagreement with
+        # direct state contraction must reject them despite the small gradient.
+        with patch.object(topo.PurityFunctional, 'direct', return_value=.75) as direct:
+            output = topo.mes(result, 2, region=[0], starts=4, seed=39117,
+                              tolerance=1e-10, memory_bytes=2**29)
+        self.assertEqual(direct.call_count, 4)
+        self.assertFalse(output['minima'])
+        self.assertFalse(output['bases'])
+        for row in output['attempts']:
+            self.assertLessEqual(row['gradient_norm'], 1e-10)
+            self.assertGreater(row['minimum_tangent_curvature'], 1e-7)
+            self.assertGreater(row['direct_purity_difference'], .2)
+            self.assertEqual(row['status'], 'unresolved_or_nonisolated')
 
     def test_nonorthogonal_product_minima_are_retained_without_basis_repair(self):
         # This span contains exactly two product rays, |00> and |++>.

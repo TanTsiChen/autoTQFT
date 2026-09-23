@@ -2220,6 +2220,18 @@ MES optimization nor changes its original precision or coverage assessment.
 Any `mapping_class` action can similarly select one retained MES basis. Raw
 action projection in that frame does not require a U*S^-1 decomposition or a
 particular topological interpretation; finite nonorthogonality remains visible.
+`compare_measurements(quantity="action_matrix", comparison="refinement")`
+compares two such retained actions on the same physical instance, cut and
+literal ket operation. Original ED/MPS or MPS/MPS overlap measurements and
+candidate Gram matrices establish the cross-frame overlaps. Standard linear
+assignment selects a ray permutation from overlap magnitudes; matched overlaps
+supply individual phases. The action entries do not select the alignment.
+The comparison preserves nonorthogonal MES columns, both original action
+diagnostics, matching ambiguity and finite ray distances. Missing overlaps
+remain missing. An empirical matrix tolerance does not establish state
+accuracy, spectral coverage or an anyon identification. This small-matrix
+postprocessing reuses text evidence without loading physical states or
+repeating the numerical experiment.
 Physical action steps apply to ket columns in listed order. A factor
 permutation is a gather map: destination factor `i` receives source factor
 `order[i]`. A geometric old-to-new site map therefore needs inversion before
@@ -2271,6 +2283,12 @@ combination set without a hidden cap. These checks do not certify the basin,
 global optimization or ground-space completeness. A numerical agent can
 distinguish a need for tighter optimization from a need for more independent
 starts using the retained direction and discovery evidence.
+
+Every prospective isolated stationary minimum still requires agreement with
+direct physical-state purity before acceptance. Attempts already failing the
+gradient or isolation check retain their coefficients and diagnostics, with
+`direct_purity_difference: null`; they do not reconstruct a full MPS for a
+check that cannot qualify them. A skipped check is not agreement or convergence.
 
 `measure(kind="chern")` consumes rectangular `grid_experiment_ids`, two ordered
 `grid_parameters` and their positive exact-expression `periods`. Grid

@@ -132,6 +132,16 @@ STATEMENT_SCHEMA = {
 }
 
 CONVENTIONS = {
+    "research_scope": (
+        "Separate a search restriction from a theorem excluding categories. "
+        "Solvable or weakly group-theoretical does not itself mean completely classified or previously identified. "
+        "A family match/miss, matching modular data or a Galois orbit of twists does not prove category equivalence or novelty. "
+        "Full transparency means symmetric, not necessarily Tannakian. "
+        "Complete N/F or N/F/R validity does not alone supply the spherical, ribbon or unitary structure needed by a selected physical interpretation. "
+        "Numerical recognition proposes exact coordinates; the ordinary exact verifier must still check the complete presentation. "
+        "Failure of one presentation is not nonexistence for its ring; a known construction remains useful evidence, not a new discovery. "
+        "State theorem hypotheses and the exact scope of every asserted obstruction. "
+        "See docs/design/agentic-theory-control-and-proposal-experiments.md for the scientific boundary."),
     "research_report": "Declare output_profile=untrusted-research-report and omit max_rank for a calculation returning a diagnostic JSON object, not a category. Use the same construct(parameters) function and confined execution grant. Finite JSON numbers are allowed; all assertions, errors, timings and conclusions remain untrusted. No candidate, category verdict, distinctness or experimental category-method qualification is granted. run_method returns report metadata; feedback with report_reference=<experiment reference> reads one bounded report. Revision and further in-run calculations use the existing verbs. Do not fabricate a category to carry analysis.",
     "splitting_basis": "For a complete matrix N/F or N/F/R, construct(parameters) may return {spec: <the unchanged complete spec@v3>, splitting_basis: <an untrusted JSON object>} instead of the spec alone. This is still one output under the same combined byte grant. The basis object supplies simple_modules rows (label, positive integer vector_space_dimension) and fusion_basis (indexing=multiplicity@v2, channels with labels=[a,b,c] and injections, one (d_a*d_b)-by-d_c exact matrix per multiplicity). Tensor rows have left index first/right index fastest, with J_ab^c: V_c -> V_a tensor V_b and left_tree_i=sum_j right_tree_j*F[i,j]. The verifier checks every binary basis and triple equality; false/missing premises use generic pentagons. Full input, rigidity, F invertibility and both requested hexagons remain. This neither proves module/metric/UMTC claims nor supplies missing F or R. A scalar presentation cannot use this optional input.",
     "presentation": "Complete spec@v3 with scalar@v1 or multiplicity@v2 indexing: labels (distinct strings without '|'), unit, N as rows [a,b,c,n] for every nonzero fusion multiplicity, F and R tables, ring and cat strings, unrecognised []. Declare complete-exact-nf-presentation@v1 (R empty, no braiding claim) or complete-exact-nfr-presentation@v1. The retained scalar-N/F/R profile still requires scalar@v1, multiplicity_free true and rank <=16. A complete matrix proof with unsupported identity can support experimental method availability after the worker checks the qualification rule; it is not a distinct search terminal or a theorem about the method.",

@@ -75,6 +75,32 @@ the minimum cost of one tool-free complete-data response. Do not rerun this
 exposed question after a refactor or turn literal data into a new constructor
 family solely because its proposal method differs.
 
+## Scientific interpretation of search feedback
+
+A category proposer's selected family or resource boundary is not a theorem
+about all reachable categories. A failed presentation or incomplete search
+cannot refute categorifiability. Known constructions remain useful controls
+and research inputs; a new construction method is not automatically a new
+category. Keep this guidance in the existing method `describe` response, not
+in a new screening or classification framework.
+
+In particular, the two-prime FP-dimension theorem gives solvability, not a
+complete classification or a novelty exclusion ([ENO, arXiv:0809.3031v2,
+Theorem 1.6](https://arxiv.org/pdf/0809.3031v2)). Matching modular data, and
+still less a twist Galois orbit, does not generally determine braided category
+equivalence ([Mignard--Schauenburg, arXiv:1708.02796v2,
+Corollary 4.2](https://arxiv.org/pdf/1708.02796v2)). Full transparency gives
+symmetry, not necessarily a Tannakian category: the elementary counterexample
+is sVec, with C2 fusion, trivial F and R(a,b)=(-1)^(ab). Its double braiding
+is trivial while the odd object's self-braiding is -1.
+
+Exact-looking coordinates obtained by numerical recognition remain proposals
+until complete exact verification. Complete N/F or N/F/R validity is separate
+from physical applicability: for example, the ordinary oriented Turaev--Viro
+construction needs spherical fusion data ([Turaev--Virelizier,
+arXiv:1006.3501v5, Introduction](https://arxiv.org/abs/1006.3501v5)). An untrusted
+report does not discharge these extra hypotheses or certify its classifications.
+
 ## Candidate-specific method research
 
 The purpose is to construct and verify scientifically useful structured

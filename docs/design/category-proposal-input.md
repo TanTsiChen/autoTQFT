@@ -474,8 +474,8 @@ candidates and finite numerical uncertainty remain visible. The
 [pointed receiving report](../reports/pointed-interpretation-handoff-2026-09-22.md)
 records local qualification and the separate receiving-owner boundary.
 
-The extended profile preserves imaginary phases as the original exact indexed
-roots of x²+1. Other coefficient gauges/profiles return `unsupported`; this
+The fourth-root V4 profile preserves imaginary phases as the original exact
+indexed roots of x²+1. Gauges outside that profile return `unsupported`; this
 does not test whether a suitable equivalent unitary gauge exists. Failure of a checked
 modularity premise returns `inapplicable`. Neither changes retained category
 validity or proves that no realization exists. The selected category program

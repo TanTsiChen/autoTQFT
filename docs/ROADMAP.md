@@ -528,10 +528,13 @@ qualified study representations, sizes and measurements. The theory-co-reviewed
 now supplies conditional predictions for the unchanged negative-indicator
 presentation through existing consumers. Select it explicitly for fresh
 research inputs; preserve the positive-cup default and historical comparisons.
-Weighted metrics, non-self-duals and broader physical profiles remain separate
-needs when an actual input requires them. Their absence neither invalidates
-the category nor blocks construction research. Reuse the existing
-interpretation and research-input boundaries.
+The [general pointed profile](reports/pointed-interpretation-handoff-2026-09-22.md)
+now handles non-self-dual pointed inputs in a separate locally qualified delivery;
+independent receiving remains open. Weighted metrics, nonpointed non-self-duals
+and broader physical profiles remain separate needs when an actual input
+requires them. Their absence neither invalidates the category nor blocks
+construction research. Reuse the existing interpretation and research-input
+boundaries.
 The separately received [fixed S3 fusion-basis normalization](reports/s3-normalized-fusion-receiving-2026-09-16.md)
 makes fresh public output usable by the existing positive-cup interpretation.
 Its receiving is closed; historical S3 research retains its original inputs.

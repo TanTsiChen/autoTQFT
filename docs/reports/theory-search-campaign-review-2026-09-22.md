@@ -2,13 +2,17 @@
 
 Scope: `jiaqis-search-sep19th` at `a0ffcb474915c9472b92adc39f8d044851169273`,
 against merged main `38cc20a6295fb9e471db0cf27d470c0517bda1f6` (PR #60).
-This is a receiving review, not a reproduction of the 29 reported sessions,
-an adoption of generated methods, or a new category result. The theory
-worktree was fast-forwarded to that main without rewriting either history.
+The initial review below is supplemented by the
+[supplied-archive audit](#supplied-campaign-archives-and-first-bounded-audit)
+at branch `537ee9198b1efa0360604fad43b3fe9efd937d4d`, including the
+[complete commit delta and final receiving disposition](#updated-branch-and-final-receiving-disposition).
+This remains a receiving review, not a reproduction of all 29 reported sessions, an adoption of
+generated methods, or a new category result. The initial theory worktree
+was fast-forwarded to that main without rewriting either history.
 
 ## Scientific disposition
 
-The branch changes 15 files, predominantly its
+The initially reviewed commit changes 15 files, predominantly its
 [campaign report](https://github.com/TanTsiChen/autoTQFT/blob/a0ffcb474915c9472b92adc39f8d044851169273/docs/reports/tqft-search-method-development-2026-09-18.md)
 and coordination records. Construction programs, exact organizing calculations
 and reported complete witnesses are useful research assets even when they
@@ -20,9 +24,9 @@ the following conclusions cannot be adopted unchanged.
 | STATUS lines 843--845 and 872--882: the scalar verifier reaches only classified families | Not established by these searches. Their selected constructions/censuses do not exhaust all multiplicity-free categories. Preserve the empirical no-new-discovery outcome, not a universal impossibility conclusion. |
 | Report lines 473--493 and 612--615: two-prime solvability excludes novelty | ENO's solvability theorem is not complete category classification or an identity proof. It cannot be a general novelty filter. |
 | Report lines 593--605: one Galois orbit of twists identifies one modular category | A twist orbit is weaker than modular-data agreement, which itself does not generally determine braided equivalence. Keep the invariant computation separate from category identity. |
-| Report lines 291--310: full transparency identifies a Tannakian category | Full transparency establishes symmetry only; sVec is a direct counterexample to the additional implication. This does not decide the reported rank-ten example's actual Tannakian status. |
+| Report lines 291--310: full transparency identifies a Tannakian category | The general implication is false. The subsequent [self-braiding audit](#symmetric-example-and-non-tannakian-control) does establish the original rank-ten example as Tannakian; a same-N/F parity control is symmetric but not Tannakian. Correct the inference, not the original positive category. |
 | One successful control qualifies the analysis or construction theorem | Operational method availability and the control's category proof do not certify the method's entire domain or its Witt/condensation/classification report. |
-| A rank-22 verification taking approximately 15.2 hours measures the verifier's reach | It is one reported workload, not a rank ceiling, complexity bound or prediction for different inputs. The original receipt has not been independently reopened here. |
+| A rank-22 verification taking approximately 15.2 hours measures the verifier's reach | It is one reported workload, not a rank ceiling, complexity bound or prediction for different inputs. Its supplied receipt now reopens; the computation has not been independently rerun. |
 
 The [research policy](../design/agentic-theory-control-and-proposal-experiments.md#scientific-interpretation-of-search-feedback)
 records the precise mathematical sources and the separate spherical/ribbon/
@@ -83,7 +87,7 @@ Use root-of-unity quantum recoupling/semisimplification with justified
 conventions, or the complete generic matrix verifier; do not substitute
 ordinary SU(3) tensor products or suppress unsupported proof premises.
 
-## Actual execution and missing handoff
+## Actual execution and receiving boundary
 
 Current main already supplies complete scalar/matrix N/F and N/F/R intake,
 selected matrix identity, confined Python/authorized Julia methods and the
@@ -91,26 +95,19 @@ bounded `untrusted-research-report` profile. Old environment switches, shared
 lattice timeout changes and obstruction-as-report transport are not adopted.
 No separate category/report framework is needed.
 
-The branch tree contains the campaign report, not the generated method source
-or original proof roots. No matching `tqft-search-*` directories were found in
-the checked shared work area (depth two); this is not a claim about other
-machines or unsearched locations. Issues #55/#56 identify runs but attach no
-method source. Receiving needs only the selected material:
-
-- Session 26 `oriented-junction-exclusion@v1`: original method/program, statement,
-  version record, inputs and exact ring output. Treat it as an N-level input
-  until full F/R exists.
-- Session 28 `exact-organization-suite@v2`, or its selected session-29 successor:
-  original source, inputs and raw returned structures, including failed outputs.
-  Replay through the present report profile; do not transfer an old control's
-  proof to the organizing assertions.
-- For one selected already-complete construction: its original complete
-  presentation, proof/identity evidence and producing source/environment.
-  Prefer a bounded member; do not restart the rank-22 run by default.
-
-There is no need to transfer every run, environment or frozen checkout.
-Receiving an old proof and qualifying a fresh method execution are different
-operations; neither rewrites the original evidence.
+The initial branch carried the campaign report without its generated programs
+or original proof roots. The subsequently supplied two archives now provide
+the original methods, versioned statements, inputs, experiment outputs and
+59 self-contained closed-presentation receipts. Session 26 and sessions 28/29
+are no longer blocked on missing program material. Their first bounded
+replays and exact checks are recorded below. The separately retained
+`validations/NNNN` roots remain absent: old identity results and automatic
+method qualification cannot be received merely from their summary records.
+The package is sufficient to begin a comprehensive review, not to declare all
+historical claims independently checked. Select any further missing root for
+a specific receiving claim; do not request all 7.7 GB or another full checkout.
+Receiving old evidence, rerunning a program and independently checking its
+mathematics remain different operations; none rewrites original evidence.
 The selected handoff and scientific corrections are
 [posted on the reviewed branch](https://github.com/TanTsiChen/autoTQFT/commit/a0ffcb474915c9472b92adc39f8d044851169273#commitcomment-201502662).
 
@@ -129,6 +126,349 @@ exact factorization, polynomial remainder and Groebner-basis checks all agree,
 with normal exits in 0.63, 0.72 and 0.84 seconds. The runtime dependency is now
 available; these controls do not test `alatc` or a complete F/R construction.
 No activation settings were changed by this review.
+
+## Supplied campaign archives and first bounded audit
+
+Supplemental receiving completed 2026-09-23.
+
+The user supplied `tqft_search_20260918_full.zip` and
+`tqft_search_20260918_campaign_records.zip`. The receiving implementation is
+theory `da78152b`; the remote branch was checked at `537ee919`. Archive members
+are read directly: no campaign checkout, wholesale extraction, installation,
+credential use, original-database write or long campaign was launched.
+
+| Material check | Observed scope |
+| --- | --- |
+| Full archive | 5,185 files, 393,200,235 expanded bytes; CRC/path checks pass; no duplicate member names, symlinks or encrypted entries |
+| Records archive | 683 files, 4,029,813 expanded bytes; all agree byte-for-byte with `full/records/` and the branch's `prototype/campaigns/tqft_search_20260918/` |
+| Session accounting | 29 numbered sessions, 30 run roots including the first session-14 attempt; every root has launch and worker ledger records. Sessions 9, 10, 11 and the first session-14 attempt lack terminal run manifests. Absence is not successful campaign completion. |
+| Generated methods | 50 method names within their run roots, 69 versions; source/program/kit and canonical statement references agree. No method is installed or automatically requalified. |
+| Candidate records | 93 submitted presentations, ranks 1--22; every one declares `scalar@v1` with maximum multiplicity one. Ring/report outputs are counted separately, not as complete matrix categories. |
+| Experiments, excluding reused copies | 287: 88 candidate writes, 175 derived reports, 14 implementation failures, 6 resource stops, 3 unsupported outputs and 1 invalid output. These are recorded classifications, not independently adjudicated mathematical outcomes. |
+| Closed-object evidence | All 59 supplied receipts reopen with their complete bound bytes and recorded `PROVED` outcomes, while subprocess launch is forbidden. This includes the standalone rank-16 session-13 and rank-22 session-16 receipts. It is evidence-closure checking, not independent algebraic reverification. |
+| Missing retained results | All 34 retained-root references in the 14 qualification records are absent. Their identity/qualification conclusions cannot be reopened from this package. The closed-object receipts above are available independently. |
+
+### Original-program replay and record limitations
+
+Execute the unchanged archived programs through the existing confined Python
+runner: clean environment, no network or child processes, explicit input and
+output files, one thread, 90-second per-call bound and 2 GiB diagnostic RSS
+ceiling. These are selected replay grants, not new machine-wide resource rules.
+Historical selected calls were approximately 0.2--31 seconds; the rank-22
+15-hour verification is not among them.
+
+All 34 selected calls terminate: six session-26 oriented-junction inputs,
+two session-28 version-1 failures, twelve version-2 inputs and fourteen
+session-29 report inputs. All 32 successful returned JSON values agree with
+the original records. Both failures reproduce the original `PermissionError`
+when version 1 tries writing an undeclared `organization-report.json`; they
+are program/execution-boundary failures, not category obstructions.
+Total measured replay time is 31.355 seconds, maximum sampled RSS
+104,611,840 bytes. This is one local execution, not a comparative speed claim.
+
+Four session-28 version-2 stdout records (experiments 0001, 0002, 0007, 0008)
+retain only the last 65,536 bytes. They start inside JSON and are not complete
+analysis documents. Fresh complete stdout matches those suffixes, and the
+returned presentations, including their analysis digests, match exactly.
+The complete fresh reports are retained separately; original archive bytes
+are unchanged. Version-2 control validity still cannot certify its attached
+modular/Witt/condensation assertions. Session-29's returned report structures
+avoid this particular stdout-loss boundary, but remain untrusted mathematics.
+
+### First independent mathematical checks
+
+The session-26 Groebner/character-quotient result is compared with
+[Begin--Mathieu--Walton, hep-th/9206032v1, equations (3)--(6)](https://arxiv.org/pdf/hep-th/9206032v1).
+Here the paper's third weight is `dual(c)`, reversing the two Dynkin labels,
+for the output coefficient `N[a,b,c]`. Integer threshold arithmetic checks
+every coefficient, including zeros, and every possible non-neutral output.
+
+| Level | Neutral rank | Maximum N | Nonzero N | All neutral coefficients checked |
+| --- | --- | --- | --- | --- |
+| 4 | 5 | 2 | 53 | 125 |
+| 5 | 7 | 2 | 133 | 343 |
+| 7 | 12 | 3 | 606 | 1,728 |
+| 10 | 22 | 4 | 3,487 | 10,648 |
+
+All 12,844 neutral coefficients and 25,688 outside-sector zeros agree.
+The level-four ring also agrees with N from our already-proved complete
+`alatc` N/F/R witness, whose existing receipt reopens without computation.
+The level-5/7/10 reports do **not** supply F/R; this audit does not turn them
+into newly verified complete categories. The constant-cost coefficient formula
+is useful for future ring construction/accounting, but its sub-0.01-second
+coefficient comparison is not a timing of F/R construction or verification.
+
+For all 16 supplied session-29 invertible-sector templates, a separate
+all-subsets calculation reproduces every isotropic subgroup, intersection
+Gram entry and twist-graded orthogonal-complement count. Its scope is the
+finite quadratic data actually supplied. It does not independently justify
+every corpus member's assignment to that data, every Witt claim, all
+noninvertible algebra objects or a category classification.
+
+Two small returned complete presentations are also freshly checked by the
+current exact verifier: session-26 Fibonacci `PROVED` in 16.792 seconds and
+session-28's toric control `PROVED` in 15.020 seconds. Replacing one nonunit
+Fibonacci F coordinate by 2 is `DISPROVED` at a concrete pentagon equation
+in 15.706 seconds. Original receipts are not substituted for these runs;
+the runs use the current qualified verifier, not a new independent verifier.
+No identity, unitarity, modularity or novelty result is inferred from them.
+
+### Symmetric example and non-Tannakian control
+
+Session 08 candidate 0001 matches its original closed proof. Fresh verification
+of its complete rank-ten N/F/R is `PROVED` in 15.115 seconds, checking 186,880
+scalar pentagon and 26,240 hexagon predicates. All 112 fusion channels have
+identity double braiding. Its positive dimension character is eight 1s and
+two 2s, with global FP dimension 16.
+
+The additional classification argument uses [EGNO, Corollary 9.9.25 and
+Theorem 9.9.26](https://math.mit.edu/~etingof/egnobookfinal.pdf): a symmetric
+fusion category over C has a super fiber functor and is equivalent to
+`Rep(G,z)`. The underlying ordinary vector dimensions are the FP dimensions.
+For a simple a of pure parity p, the ordinary trace of self-braiding is
+`(-1)^p d[a]`; in these multiplicity-free coordinates it is
+`sum_c d[c] R[a,a,c]`. This is an ordinary trace, not an assumed signed
+categorical dimension. The measured traces are +1 on all eight invertibles
+and +2 on both remaining simples. Thus every simple is even: this particular
+category is Tannakian, with `|G|=16`. No particular group is identified.
+
+As an adverse classification control, retain the same N and F and multiply R
+by `(-1)^(p(a)p(b))`, with both noninvertible simples odd. The grading holds
+on every fusion channel. The new complete presentation is also `PROVED`
+(14.935 seconds, the same full coherence denominators), remains fully
+transparent, but its two self-braiding traces are -2. It is not Tannakian.
+This is a concrete same-fusion counterexample to the original inference,
+not a refutation of category validity or a new-category discovery.
+
+### Selected session-29 structure audit
+
+The original modular/Witt/condensation/ENO programs distinguish central-charge
+agreement, modular-data agreement, Galois relation, Witt relation and category
+equivalence. Do not attribute every earlier summary overclaim to these later
+programs. Their successful replay still does not certify every report entry.
+
+- Six additional exact finite-quadratic calculations check `Z5`, `Z3`,
+  `Z8 -> Sb`, `Z8 x S -> DS`, `Z8 x S -> Vec` and `Z5 x S`. They verify
+  nondegeneracy, isotropy, orthogonal complements, quotient cosets, descended
+  quadratic values and the stated anisotropy. In particular the order-four
+  subgroup generated by `(2,1)` in `Z8 x Z2` is Lagrangian. This verifies the
+  supplied quadratic models, not the preceding metaplectic-to-pointed functor.
+- For the supplied SO(8) level-two ring, all 14,641 associativity entries,
+  the positive integer dimension character and duals are checked. D4 weights
+  give exact twist exponents; balancing, without the program's S matrix,
+  gives `D=[0,2,5,10]`, `D'=[0,2,5,6,10]` and `(D')_ad=D`. D is closed and
+  twist-trivial. This supports the group-theoretical conclusion under the
+  declared modular-category realization, by [DGNO, arXiv:0704.0195v2,
+  Corollaries 4.13--4.14](https://arxiv.org/pdf/0704.0195v2). No F/R for that
+  realization is constructed by this check.
+- [DMNO, arXiv:1009.2117v2, Proposition 5.4, Theorem 5.13 and Section 6.4](https://arxiv.org/pdf/1009.2117v2)
+  supports local-module Witt invariance, uniqueness of the completely
+  anisotropic representative, and the cited SU(2) level-4/10 reductions.
+  The no-nonunit-twist-one test requires the canonical positive spherical
+  structure: see [Schopieray, arXiv:1706.02265v1, Lemma 2.2.4](https://arxiv.org/pdf/1706.02265v1).
+  ENO's two-prime theorem supports solvability only, as already stated above.
+
+No new counterexample was found in this selected session-29 review. Named
+nonpointed algebras and crossed extensions were literature-backed mathematical
+inputs at this audit stage. The selected level-five follow-through below now
+supplies one multiplication/splitting witness, not general local-module/gauging
+data. The entire 39-member modular/Galois partition and all historical
+exclusion claims are not independently certified by these selected checks.
+
+### Next matrix question and complete preflight
+
+Select the level-five neutral SU(3) factor to study a nonpointed algebra, not
+merely a larger rank. The known conformal-embedding lead is
+`A2,5 -> A5,1` (SU(3) level five into SU(6) level one), from the serial
+`A_n,n+3` family in [DMNO's Appendix](https://arxiv.org/pdf/1009.2117v2).
+Our exact ring/dimension/twist preflight singles out `A=1+(2,2)` as the
+candidate: `(2,2)` is the sole nonunit twist-one simple, its self-fusion back
+to itself has multiplicity two, `d(A)=4+2sqrt(2)`, and
+`FPdim(C)=48+32sqrt(2)`. The conditional local-module dimension is 2.
+These premises do not construct associative commutative separable
+multiplication or any local-module data.
+
+| Complete neutral presentation accounting | Level 4 control | Level 5 target |
+| --- | ---: | ---: |
+| Rank / maximum multiplicity | 5 / 2 | 7 / 2 |
+| Nonempty F matrices / maximum dimension | 425 / 8 | 1,635 / 13 |
+| F / R coordinates | 1,372 / 56 | 9,360 / 148 |
+| All pentagon entries | 44,933 | 820,288 |
+| Both-hexagon entries | 2,744 | 18,720 |
+
+Full path accounting and the level-five exact dimension checks take 1.277
+seconds. Counts are not independent equations, backend peak allocations or
+runtime forecasts. Follow-through must construct complete F/R through the
+existing matrix route before checking the proposed algebra; it must not
+replace the parent with its smaller condensate or pretend condensation can
+be inverted without additional data. No heavy construction was launched during
+that preflight; the next bounded study follows below.
+
+### Complete level-five parent and checked algebra
+
+The level-five study uses verifier source `da78152b` and the existing clean
+`alatc` checkout `c885a379`, with fresh outputs in
+`WORK/theory-a2-algebra.z4DQsJ`. Only the seven triality-neutral labels are
+constructed; all 1,029 neutral-input/ambient-output fusion coefficients agree
+with the independent threshold formula, including every outside-sector zero.
+The original supplied archives and published databases are unchanged.
+
+Construction, numerical recognition and export finish in 69.05 s, with peak
+RSS 328.59 MiB. Recognition is an untrusted proposal step. The ordinary exact
+verifier then proves the complete 9,360 F and 148 R coordinates in 570.84 s:
+1,635 invertible associator blocks, all 820,288 pentagon entries and both
+hexagons' 18,720 entries. Peak verification RSS is 1.83 GiB. Pentagon checking
+takes 462.88 s and hexagons 88.37 s; construction is no longer the dominant
+cost in this case. These are complete measured runs, not projected timings.
+No sampled equations or partial-category substitution is used.
+
+In this exact parent presentation, the study constructs multiplication and
+an explicit separability section for `A=1+X`, `X=(2,2)`. The unit coefficients
+are fixed to 1. Discovery uses `m_XX^1=sqrt(d_X)`, the exact eigenvalue-one
+space of `R_XX^X`, and the resulting quadratic associativity equations.
+This is a sufficient witness search, not an exhaustive classification. The
+stored section is subsequently checked as an actual A-bimodule map; no
+assumed unitary gauge or numeric residual tolerance substitutes for a check.
+
+| Finite algebra diagram | All scalar entries checked |
+| --- | ---: |
+| Left and right unit | 4 |
+| Associativity | 28 |
+| Commutativity | 6 |
+| Multiplication composed with section equals identity | 2 |
+| Left / right bimodule compatibility | 28 / 28 |
+
+All 96 entries vanish exactly. Associativity includes ambient intermediate
+simples outside A, with the appropriate zero multiplication coefficients;
+bimodule checks include every simple summand of A tensor A. The reverse
+reassociation uses the actual inverse F matrix, not an assumed adjoint.
+The exported multiplication and section pass a separate retained-data replay
+without rerunning the discovery step.
+
+The checker is qualified against literal pointwise multiplication and diagonal
+splitting on functions on four points in Rep(A4), whose object is `1+3` and
+whose `3 x 3 -> 3` channel has multiplicity two. Direct ordinary-vector-space
+matrix identities pass before conversion to fusion coordinates. A deliberately
+nonorthogonal mixing of the two intertwiner bases exercises inverse/transpose
+conventions; all 78 categorical equations agree. Changing multiplication,
+zeroing the section, and changing self-braiding each fails the corresponding
+expected checks. This is independent concrete calibration, not a formal proof
+of the checker for all possible categories.
+
+Definitions 2.5 and 3.1 of [DMNO](https://arxiv.org/pdf/1009.2117v2) identify
+this checked witness as a connected commutative separable (etale) algebra:
+the unit occurs once and the multiplication splits as a bimodule morphism.
+An additional all-entry monodromy check covers 148 matrix entries and finds
+only the unit transparent. The positive dimension character passes all 49
+fusion-product equations. Thus DMNO Corollary 3.32 applies and yields
+`FPdim(C_A^0)=FPdim(C)/FPdim(A)^2=2`.
+The theorem implication is distinct from the finite program checks. No
+explicit local-module N/F/R, semion chirality, parent identity, unitarity,
+novelty, general condensation or finite-symmetry gauging is inferred.
+
+The local drivers and original outputs retain the complete category proof,
+algebra coefficients, positive/adverse controls and resource logs. Their
+frozen verifier source is recoverable from Git, not another permanent source
+archive; the shared qualified environment and existing upstream checkout are
+reused. Both compute and its sole observation pane are terminal. After
+no-consumer checks, the 92 MiB temporary source archive is removed; 6.9 MiB
+of necessary inputs, proof, drivers and logs remain with recovery instructions.
+The closed parent proof reopens with subprocess launch forbidden. No
+production executable or public API is added by this case study.
+This resolves a selected scientific existence question, not whole P1-A/P1-R
+or independent downstream acceptance. The next allocation returns to material
+responsibility contraction and receiving, rather than another rank sweep.
+
+### Updated branch and final receiving disposition
+
+The remote branch was checked again on 2026-09-23: `537ee919` is the single
+commit after the initial `a0ffcb47` review, titled *Copy the tqft-search
+campaign programs into the repository*. Its full delta is 687 files,
+46,906 additions and four deletions: the 683 already compared campaign
+records, report archive-location prose, 36 executable archive registrations,
+and a privacy-scanner/test change. Reviewing the ZIP contents alone would
+have missed the last code change. All 1,200 lines of the updated report have
+now been reviewed and all 69 archived method-version declarations inventoried
+for the following receiving decisions, not mechanically certified as theorems.
+
+Two additional finite checks use `closeout-checks.py` and
+`closeout-checks.json` in the existing audit directory:
+
+- **Branching does not exclude A1.** The original session-1 SU(2) level-six
+  closed proof reopens with subprocess launch forbidden. All 343 fusion
+  coefficients agree with truncated SU(2) fusion and all 49 duality entries
+  agree. Label 3 is self-dual and generates all seven simples; its fusion
+  graph has maximum degree four, with `3*3=0+2+4+6`. Label 1 has the usual
+  path graph. Thus the report's session-11/13 inference from existence of a
+  branching generator to exclusion of the entire A1 family is false, even
+  when "generator" means tensor-generating. This refutes that inference,
+  not the archived category or a suitably restricted graph census. The
+  existing proposer `describe` guidance now states the distinction.
+- **Do not accept the scanner patch unchanged.** Executing the actual old
+  and new Perl expressions confirms that the added negative lookahead fixes
+  the intended matrix-expression false positive. It also changes a synthetic
+  address immediately followed by `(contact)` from detected to undetected;
+  plain and space-separated addresses remain detected. The new test covers
+  only the false positive. This is a concrete privacy-lint regression, not a
+  reason to reject the mathematical archive. No scanner change is imported.
+
+| Material or claim | Receiving disposition at `537ee919` |
+| --- | --- |
+| Programs, inputs, ledgers and complete presentations | Materials received. The 683 Git records match the archives; 59 original closed-category receipts reopen and selected independent checks/replays are recorded above. All 93 submitted presentations are scalar/multiplicity-free. Receipt reopening is not a fresh independent verification of every presentation. No automatic installation or method qualification. |
+| TL/known-family, parity/zesting and double constructions (sessions 1--4 and later controls) | Reusable research sources at their recorded inputs. Candidate validity, method-domain correctness and identity remain separate; 34 missing historical qualification-root references are not reconstructed from summary verdicts. |
+| Elimination and ring obstructions (sessions 5--8 and later experiments) | Retain actual chart, zero-pattern, gauge and resource conditions. A contradiction on one restricted chart is not nonexistence for the whole fusion ring. Failed implementations and incomplete runs are not negative categories. |
+| Symmetric/modular/family/novelty conclusions (sessions 8--18) | Correct the transparency/Tannakian, generator/family, solvability/classification and invariant/identity inferences. The selected rank-ten Tannakian claim has additional finite evidence; generic full transparency does not suffice. Nonmodularity alone does not exclude every TQFT construction: the chosen interpretation needs its own spherical/ribbon/unitary premises. |
+| Graph/ring censuses and resumptions (sessions 19--25 and 27) | Held as conditional research, not admitted live exhaustiveness or novelty filters. The bounded-generator domains, reciprocity, spectral assumptions, incomplete branches and stopping conditions need claim-specific qualification before adoption. Tensor generation does not imply cyclicity of the unit vector under one fusion matrix. A method registration, resumed prefix or exhausted budget is not completed coverage. |
+| Physical organizing calculations (session 26) | The six selected replays match their outputs; exact selected fusion arithmetic is independently checked. A useful diagnostic, known control or proposed recipe is not general gauging, orbifold, condensation or new complete category construction. The separate A2 studies above state their complete-data and algebra scope. |
+| Modular/Witt/isotropic organization (sessions 28--29) | Accept the recorded selected finite quadratic checks and explicitly discharged theorem premises only. The whole 39-member partition, equivalences and asserted exclusions remain uncertified, not refuted wholesale. Use the current untrusted-report channel, not a dummy category or authoritative obstruction carrier. |
+| Archived adapters, environment overrides and lifecycle registrations | No wholesale merge into active execution. Current generated-method/report, exact verification and execution-grant owners remain authoritative. The old records stay recoverable from Git and the supplied archives without 683 new active-tree files or 36 archived executables in the live census. |
+| Privacy-scanner delta | Not accepted unchanged: the finite false-negative example above is a regression. Its desired matrix-syntax improvement is independent of scientific receiving and needs a separately qualified implementation if adopted. |
+
+The **bounded receiving decision is closed**: the updated commit has an
+explicit disposition, useful evidence is retained and unsupported claims are
+not promoted. This does **not** certify every campaign theorem, merge the
+branch, install its programs, establish novelty or close P1-A/P1-R. The
+unadmitted claims and missing evidence above remain visible; pursue them when
+a named scientific operation needs them, not as a new all-session release gate.
+
+The eight affected public-advertisement and confined-report controls pass in
+0.451 seconds, including unchanged report nonauthority and typed failures.
+No full qualification suite or real-model campaign is rerun for this guidance
+change. Original archives and DBs remain unchanged; no remote comment or merge
+is made by this receiving unit.
+
+### Disposition and next research
+
+The missing-program blocker and bounded updated-branch receiving review are
+resolved. Selected replay, exact/structure audits and the complete level-five
+parent/algebra study are finished. Whole-campaign theorem qualification is
+not claimed. Next:
+
+1. Return to the next material P1-R responsibility replacement and existing
+   receiving. The selected level-five parent and algebra now have complete
+   finite evidence; further local-module work needs a named complete-output
+   obligation. Neither that witness nor existing level-four receiving closes
+   general condensation, finite-symmetry gauging or a release milestone.
+2. Review further census/exclusion or partition claims when needed for a named
+   scientific adoption. Preserve counterexamples, missing terminal evidence
+   and quantifier limits; a successful program/control is not a theorem about
+   its entire advertised domain. Do not turn all 29 sessions into a new gate.
+3. Request a selected missing `validations/NNNN` root only when its historical
+   identity/qualification is needed. Do not import the entire campaign corpus
+   as live code or recreate its older framework. Reuse current report and
+   complete-category intake; whole P1-R contraction remains open.
+
+Local evidence is `WORK/jiaqi-campaign-review.OqvPwupW`: inventory and source
+comparison, bounded replay outputs, exact mathematical/structure/preflight
+checks and five fresh verification roots. The original ZIPs remain the
+archived inputs; no expanded campaign checkout was created.
+Initial local audit-driver API/format mistakes are separate from campaign
+failures; final runs use the proper kernel accessor, canonical statement bytes,
+named output keys and explicit truncated-stdout handling. No active computation
+remains from this audit. There is no remote publication or whole P1-A/P1-R
+completion claim. The archive studies add no production mathematical kernel;
+the updated-branch follow-through adds one guidance line and its existing
+public-advertisement assertion, not a screening framework or P1-R contraction.
 
 ## Implementation and qualification
 
@@ -1307,6 +1647,14 @@ remain in `WORK/theory-main-receiving.oEcrWP`.
 
 ## Incremental theory receiving handoff
 
+The proposed single-construction storage change has a dedicated
+[full-chain decision document](../design/single-construction-retention-review.md).
+It maps the three proposed retired attachments to preserved scientific data,
+states the original-result boundary and names the actual consumer checks.
+The receiving owner approved its direction at `7e504d1c`; the local
+implementation and its qualification are recorded below. Its implementation
+acceptance remains separate from the completed capability receiving.
+
 Receive the local `refactor/theory-matrix-closeout-20260922` line over published
 `03681352`: theory implementation `d1333855`, preserving merge `84fd7f0a`, and
 the separately qualified candidate correction `8cedb3a6`. Later snapshot
@@ -1325,12 +1673,16 @@ their completed directories or run their constructors again merely for receiving
 | `theory-fr-retirement.cifaGzQ2/public/rank32-m2-category` | Complete matrix N/F/R and all requested hexagons under the qualified tensor/fusion-count reduction; no novelty or physical interpretation claim. |
 | `theory-fr-retirement.cifaGzQ2/public/rank16-twisted-nf-category` | Complete matrix N/F only; no invented R or braided/physical claim. |
 
-Sender-side public export, actual task preparation and worker reads are already
-qualified at the scopes above. Receiving should check the actual public/task/
-worker path on its joined source, preserve original bytes and return the
-accepting commit and scope; no numerical solve or repeated method study is
-needed for this handoff. Separate receiving of these later provenance and
-complete-data increments remains open until that evidence exists.
+Independent receiving is now complete at `cebea87b`, documented at `eb4da075`
+in the full-chain owner's `docs/reports/theory-capabilities-receiving-2026-09-23.md`.
+The selected 25-file increment through theory cutoff `da78152b` is received
+over main `28413240`, not by merging the entire theory history. Eight original
+category/task/worker paths preserve their bytes with construction/subprocesses
+forbidden; 163 shared controls and the complete matrix method/feedback loop
+pass. The receiver's ten-stage qualification costs 884.46 s, peak child RSS
+2,473,705,472 bytes. It accepts the complete-data, cyclic/closure-first and
+matrix-reduction increments, not all later Jiaqi or level-five algebra claims.
+No repeated numerical solve or method study is required to close that receiving.
 
 For the next P1-R interface review, the proposed successor is the **existing
 complete construction record plus existing closed-object proof**, retaining
@@ -1340,8 +1692,8 @@ a new archive service. The proposed retirement is fresh single-output generic
 request/bundle/origin production and joining; real multi-output/coverage and
 necessary original-result reads stay. Those three records are currently
 readable lattice-task attachments, so the receiving owner must review their
-replacement before cutover. No changed storage format, saving estimate or
-whole-gap completion is approved or claimed by this handoff.
+replacement before cutover. Direction approval at `7e504d1c` does not imply
+implementation acceptance, publication or whole-gap completion.
 
 Self-review: this batch completes baseline qualification, a real fresh-candidate
 type repair and the retired protocol's generated-resource cleanup. It does
@@ -1406,3 +1758,86 @@ required original-result reader is retained; fresh-format simplification alone
 does not demonstrate net contraction. The 31 open tasks and the pre-release
 scientific obligations remain open. No publication or independent owner
 acceptance is inferred.
+
+## Single-construction replacement and formula qualification
+
+Implementation `80fb52ff` follows the full-chain direction approval `7e504d1c`,
+not a unilateral public cutover. `completion.finite_symmetry` now returns six
+original reference/byte members: candidate, parameter, stratum, ruleset,
+construction and complete presentation. `evidence.finite_symmetry` writes one
+v4 result, directly binding construction and source mode to the same complete
+proof and optional identity. It no longer produces a generic single-member
+request/bundle/origin chain. The existing schema owner distinguishes original
+v3 reads from new v4 writes; there is no dual writer, migration or new service.
+The original v3 branch shares construction, proof and identity checks and reads
+each original member once. Actual generic multi-output/coverage is unchanged.
+
+Consumers use checked construction data rather than a v3 availability label.
+Matrix results with unknown identity keep their construction information;
+bare primary proofs still invent none. New tasks omit the three retired
+attachments and expose recorded source mode. Original v3 views do not acquire
+that new field, so already prepared tasks need no reminting. The source mode
+is provenance, not an independently proved source-blindness claim.
+
+The same unit removes repeated pointed-family coherence sweeps from ordinary
+construction. All 131 finite parameter values (8 bicharacter, 32 V4, 64 Z2 x Z4,
+27 Z3 x Z3) are qualified from their emitted N/F/R, rather than calling the
+constructor's formula helpers as the test oracle. Exact phase arithmetic checks
+all pentagons and both hexagons; altered F and R fail. The independent Julia
+check covers its declared 34 positives and three negatives, not all 131.
+Every ordinary candidate still passes the unchanged complete exact verifier.
+The constructor no longer advertises counts for checks it did not perform.
+
+Three alternating complete 131-input construction trials retain identical
+canonical SPEC bytes: median 3.0156 -> 1.3415 s. The earlier paired Z2 x Z4
+construction/proof/identity/retention/read trial changes 0.6125 -> 0.5881 s;
+that small full-path difference is not a demonstrated general speedup.
+For the packaging replacement alone, the same current mathematical code is
+used on both sides: full construction, proof, identity, export, task assembly
+and task read take medians 0.7006 -> 0.6912 s over three alternating trials.
+This is timing noise, not an acceleration claim. The complete result shrinks
+13 -> 10 files and 1,333,792 -> 1,324,838 bytes; large coordinate data dominate.
+
+Eight frozen-source stages all pass in 401.87 s, peak child RSS 1,935,065,088
+bytes: pointed independent checks, retention/adverse controls, 70 public
+consumer/presented tests, original readers and costs, the complete matrix
+method/negative-feedback loop (274.25 s), fresh-input method reuse, generic
+multi-output accounting and schema controls. Eight original category roots
+cover A2 levels four/five, S3/A4 cyclic twists, matrix tensor N/F and N/F/R,
+and the older A4 control. With constructors and subprocess launches forbidden,
+each original export exactly matches the producing-baseline reader, its old
+task's resources are read by the current worker, and all 114 original files
+remain unchanged. The level-five bare proof read accepts no algebra theorem.
+The final operation-local read-once adjustment separately passes retention and
+all 70 public controls on the development tree; the frozen matrix run was not
+hot-patched. Source lifecycle, 70 references, 20 privacy self-tests and diff
+checks pass. Full G0/G1 and independent implementation receiving are not claimed.
+
+Evidence is `WORK/theory-single-construction.ZryhniD4`: `terminal.json`,
+`original-consumers.json`, `complete-cost.json`, bounded drivers and per-stage
+logs. The frozen source is recoverable from `da78152b` plus `source.patch`;
+the final reader change is separately qualified. Initial test-only missing
+`Worker` import and frozen environment's missing explicit data-root selection
+were corrected before this passing run; neither altered mathematical code.
+After terminal success, no-consumer and reverse-patch recovery checks, the
+creator-owned 92 MiB expanded source and its completed compute/observer session
+are removed. About 908 KiB of drivers, patch, terminal evidence and logs remain;
+no original category or other session's source is removed.
+
+Physical census, including tests and old v3 reads, changes 462/218,307 to
+462/218,156: 151 executable lines removed net, no executable files.
+Live-core is 175/74,874, claim-scoped 286/143,165, historical 1/117.
+This simplifies a real shared chain but leaves a 162-file/98,156-line P1-R gap.
+The self-review therefore keeps the next allocation on an unmet reusable
+matrix scientific operation and a materially sized responsibility replacement,
+not more small protocol/timing adjustments. Existing 31 open tasks are not
+silently closed. Receiving owner acceptance of this implementation, publication
+and whole P1-A/P1-R completion remain distinct.
+
+For full-chain receiving, review `80fb52ff` over its already accepted
+`cebea87b` capability baseline, not the entire theory branch. Check new v4
+task assembly and actual worker resources, unknown matrix identity, source-mode
+provenance, and unchanged original v3 views/tasks on the joined source.
+The preceding `9a399042` is separate proposer guidance from the bounded Jiaqi
+review; it is not a storage dependency. Return the implementation accepting
+commit and scope without promoting later scientific claims or publication.

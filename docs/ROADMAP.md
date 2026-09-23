@@ -187,11 +187,12 @@ and exact-verification control, including an altered-F negative. Do not repeat
 the N-only pilot or describe numerical recognition itself as proof. This case
 now qualifies the reusable construction/research input and actual local lattice
 task/worker read, retaining quantum-group, neutral-sector and multiplicity/gauge
-information without inventing ordinary finite-group splitting data. Separate
-receiving-owner acceptance remains open. Optional execution authority and broader family
-qualification remain separate, with no mandatory Wolfram backend or implicit
-permission for generated methods. Missing Jiaqi originals do not block this
-work or P1-R; do not restart the broad census or long rank-22 verification.
+information without inventing ordinary finite-group splitting data. Independent
+capability receiving is complete at `cebea87b`. Optional execution authority and
+broader family qualification remain separate, with no mandatory Wolfram backend
+or implicit permission for generated methods. The supplied Jiaqi originals have
+completed bounded receiving; do not restart the broad census or long rank-22
+verification without a new scoped scientific need.
 
 Matrix identity consumes shared exact-ideal primitives without the scalar
 completion/proof/chart stack. That dependency cut alone was not physical
@@ -227,10 +228,31 @@ contraction or general matrix physical interpretation.
 
 | Order | Concrete work and existing owners | Exit evidence and dependency |
 | --- | --- | --- |
-| 1. Whole-repository P1-R responsibility replacements | Decide whether fresh single-construction results need persisted generic request/bundle/origin records. The actual consumer trace is complete: these are readable lattice-task attachments, not private implementation details. Preserve source mode, original construction joins, complete proof and optional identity; name the existing successor and net producer/reader/control retirement, then obtain receiving-owner review before cutover. Keep real multi-output/coverage accounting and original-result reads. Price the remaining theory, full-chain and numerical responsibility replacements against the whole gap. | Complete mathematical output/accounting, adverse controls and required original reads agree; full cost and physical census are recorded. Replaying the full materializer during readonly inspection was [tested and rejected](reports/theory-search-campaign-review-2026-09-22.md#construction-closure-trial-and-receiving-boundary); do not repeat that tiny cut or substitute a bare proof root. The remaining whole-repository gap still lacks a credible removal plan. Keep 300 files /120,000 lines; neither test deletion, a list of large modules nor a replacement archive framework closes it. |
-| 2. Reusable P1-A science and actual receiving | Reuse the qualified complete A2 input and existing high-rank/multiplicity studies. Close separate receiving-owner acceptance of the new provenance-preserving A2 artifact; local task/worker qualification is already complete. Select further research by a named unmet construction/proof question with a strong mathematical baseline, not another exposed control or a larger rank alone. Alternate that material scientific unit with P1-R responsibility replacements. | A reusable input/program reaches complete exact verification, retained evidence and actual receiving. Preserve construction origin, closed-sector selection, complete multiplicity coordinates and gauge. Unsupported identity/physical diagnostics do not block valid data or become positive claims. A2 is not the whole P1-A scope, an ordinary finite-group splitting certificate, a mandatory Wolfram backend or evidence of model advantage. |
+| 1. Whole-repository P1-R responsibility replacements | Qualify and hand off the implemented single-construction replacement under direction approval `7e504d1c`: six original completion members, direct construction/source mode, shared full proof and original v3 reads. Remove fresh single-output request/bundle/origin production, not actual multi-output/coverage accounting. The [measured local unit](reports/theory-search-campaign-review-2026-09-22.md#single-construction-replacement-and-formula-qualification) passes eight stages and eight original consumer paths; independent implementation receiving remains. Price further whole-responsibility retirements against the remaining cross-owner gap. | Complete mathematical output/accounting, adverse controls and old tasks agree; no constructor or current-source lock on reads. The combined formula/retention unit removes 151 executable lines including controls, no files: the remaining gap is 162 files /98,156 lines. This is not a credible whole-gap removal plan. Keep 300 files /120,000 lines; no test deletion, bare proof losing provenance, cosmetic merging or replacement archive framework. |
+| 2. Reusable P1-A science and actual receiving | A2/cyclic-double/tensor capability receiving is complete at `cebea87b`; do not keep asking for it or rerun its studies. Select the next unmet high-rank/multiplicity construction/proof question using the qualified complete A2 input or existing structured controls, with a strong mathematical baseline. Turn useful study output into a reusable complete program where its required premises are available; do not equate a checked algebra with constructed local-module N/F/R. Alternate that unit with material P1-R retirement. | A reusable input/program reaches complete exact verification, retained evidence and actual receiving. Preserve construction origin, closed-sector selection, complete multiplicity coordinates and gauge. Unsupported identity/physical diagnostics do not block valid data or become positive claims. Named gauging/orbifold still lack their operation-specific implementation; unrelated generated-method success does not close them. No exposed-control model trial, larger rank alone or assumed LLM advantage. |
 | 3. Retained scoped obligations and demonstrated gaps | Finish the retained construction/program, finite-enumeration, source-native comparison, reference/GAP, refinement and real-issue obligations at their existing scopes. Preserve the closed original R4 join and R3_002 public quotient. Reconcile implemented #29/#56 boundaries and actual #55 matrix consumers; only demonstrated residuals call for new implementation or a named method study. | Each retained pre-release obligation has completion evidence or an explicit approved scope change. Lower priority closes nothing. Gauging/orbifold need their selected mathematical inputs and complete operation, not menu aliases or unrelated generated-method success. Keep global/product obligations separate. |
 | 4. Joint first-release closeout | Reconcile the release capabilities below against actual scientific evidence, public entrypoints, receiving, physical/architectural P1-R and remaining task scopes. Update current documentation in place and review it again. | Every advertised profile and affected original read is qualified; no scalar report, isolated test or merge promotes its scope. Necessary evidence/source/environment remain recoverable and temporary dependencies close. Publication, product/API activation and DB release still need separate authority. |
+
+The supplied Jiaqi archives resolve the missing-program blocker. Follow the
+[receiving research order](reports/theory-search-campaign-review-2026-09-22.md#disposition-and-next-research):
+the full updated-commit delta at `537ee919` has a closed bounded receiving
+decision, including the nonarchive code change; selected replay and structure
+audits are complete. The branching-generator family exclusion is refuted and
+the scanner patch is not accepted unchanged. Conditional census/Witt claims
+and missing historical identity evidence remain unadmitted, not a mandatory
+all-session gate. No corpus import or blanket branch merge is planned. The original
+rank-ten Tannakian result now has a valid additional argument and an exact
+non-Tannakian control. The selected level-five neutral SU(3) parent now has
+complete exact N/F/R verification and an explicitly checked connected
+commutative separable algebra `1+(2,2)`, with independent matrix controls.
+This closes that bounded algebra-existence question, not construction of
+local-module F/R or general condensation. Return allocation to a material
+P1-R responsibility replacement and existing receiving; further algebra/module
+work needs a named unmet scientific operation and complete output. Do not
+repeat closed checks, import hundreds
+of historical files as live code, or require a full campaign replay before
+continuing P1-R. Missing identity/qualification roots are requested only for
+a selected historical receiving claim.
 
 The selected cyclic-double runtime gap is now locally closed: every public
 parameter reaches complete verification and actual lattice task/worker reading
@@ -245,7 +267,10 @@ focused evidence. Use the [incremental theory handoff](reports/theory-search-cam
 for actual consumer acceptance without new source/data copies. The proposed
 single-construction successor reuses complete construction records and the
 closed-object proof owner; retain source mode and lineage, and review the
-changed task-attachment surface before cutover. No fresh format is adopted
+changed task-attachment surface before cutover. The
+[receiver decision proposal](design/single-construction-retention-review.md)
+states the exact information mapping, old-result boundary and tests; it is
+not approval, implementation or a measured saving. No fresh format is adopted
 yet. Do not repeat baseline qualification or count data-file retirement as
 meeting the executable ceilings.
 
@@ -253,8 +278,9 @@ The completed A2 intake, cyclic-double runtime, tensor-product proof, coverage,
 source-interpretation, scalar-refinement and identity-facade units retain their
 exact scopes in [status](../STATUS.md) and the
 [qualification report](reports/theory-search-campaign-review-2026-09-22.md).
-Do not repeat them absent a changed claim or regression. They do not supply
-independent receiving, general gauging/orbifold, runtime-agent Wolfram permission,
+Do not repeat them absent a changed claim or regression. The later A2/cyclic/
+tensor consumer increment is independently received at `cebea87b`; these
+scoped qualifications do not supply general gauging/orbifold, runtime-agent Wolfram permission,
 novelty or whole-repository contraction. A real boundary defect takes priority,
 but its repair is not a substitute for the responsibility replacement above.
 
@@ -272,16 +298,15 @@ embeddings. A proof-backed replacement need not wait for an infeasible old
 largest run; a few matching samples do not establish its theorem. Neither a
 rank increase nor a lower RSS alone proves scientific or performance progress.
 
-The structured-construction trace now covers parameter/stratum/ruleset,
-solver request, origin, construction/spec, proposal bundle, complete verification,
-optional identity and the actual public result/task consumers. Turn that review
-into an accepted responsibility replacement, not another review cycle or small
-materialization cut. Keep each distinct scientific premise and necessary original
-byte join; contract layering by itself is not a scientific premise. Identify a
-qualified existing successor before removing a producer, reader or its exclusive
-controls. Do not create a replacement archive framework merely to rename this
-chain. While receiving review is pending, advance an independent retained P1-A
-scientific need rather than rerun these already complete sender comparisons.
+The structured-construction trace has produced the locally qualified
+single-construction replacement, pending implementation receiving. Preserve
+each distinct scientific premise and original byte join; new results no longer
+need the extra generic single-output representation. Its modest net contraction
+does not justify further polishing of the same path. Select the next materially
+sized responsibility and its qualified existing successor before removing a
+producer, reader or exclusive controls. Do not create a replacement archive
+framework merely to rename a chain. While receiving is pending, advance an
+independent retained P1-A need rather than rerun completed sender comparisons.
 The remaining large native
 solver/witness/verification modules and external-source/physical consumers are
 review regions, not presumed dead code.

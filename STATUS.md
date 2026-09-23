@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-22. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-23. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -54,22 +54,73 @@ indexing declarations: both ordinary and cyclic-twisted domains now request
 three original S3/A4 results reopen without construction or subprocesses, with
 125 files unchanged. This changes neither exact verification nor old DBs.
 The [incremental handoff](docs/reports/theory-search-campaign-review-2026-09-22.md#incremental-theory-receiving-handoff)
-names the existing complete A2, cyclic-double and tensor results that still
-need separate receiving-owner acceptance. Owned computation/observation is
+names the existing complete A2, cyclic-double and tensor results independently
+received at `cebea87b` over main `28413240`, with receiving report `eb4da075`.
+Eight original category/task/worker paths pass unchanged; method, integration
+and publication remain separate. Owned computation/observation is
 closed; the 109 MiB temporary source worktree is removed after no-consumer
 checks, with source recoverable in Git and 1.4 MiB of qualification evidence
 retained. No remote publication or whole P1-A/P1-R closure is claimed.
+
+The subsequent [single-construction replacement](docs/reports/theory-search-campaign-review-2026-09-22.md#single-construction-replacement-and-formula-qualification)
+at `80fb52ff` implements the direction approved at `7e504d1c`: new results directly retain
+construction/source mode and full proof, without a generic single-output
+request/bundle/origin chain. Original v3 reads and actual multi-output accounting
+remain. Eight-stage frozen qualification passes in 401.87 s, including matrix
+method/feedback/reuse, 70 public controls and eight unchanged original reads.
+Pointed formula qualification covers all 131 finite inputs; every ordinary
+candidate still requires full exact verification. This local implementation
+still needs independent receiving, not another direction decision. It neither
+adds general gauging/orbifold nor establishes a new category or model advantage.
 
 The preceding main `abef1744` includes PR #61, PR #59 and the independently reviewed PR #58 baseline. PR #59 records the lattice model inventory and completed method-revision allocation. Combined `aa874b4d` independently receives theory cutoff `93f09330`: 264 Python consumer tests, five generated-method/report controls, six matrix double-braiding controls and 73 DSH tests pass. Original scalar/matrix inputs reach actual lattice workers, and the previous research episode reopens unchanged. The initial external test selector's nonexistent-module error is retained separately. [Receiving scope and evidence](docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md). Uncommitted theory work is excluded; theory publication stays separate.
 
 The [Jiaqi campaign review](docs/reports/theory-search-campaign-review-2026-09-22.md)
 separates useful constructions from unsupported classification/novelty
-exclusions. Its generated methods and original proofs have not been received;
-the current matrix/report interfaces need no duplicate implementation. Two
+exclusions. The supplied archives now match the 683 campaign files at branch
+`537ee919`: 59 original closed-object receipts reopen, including rank 22;
+34 bounded original-program calls reproduce 32 successful outputs and two
+original execution failures. Independent threshold arithmetic agrees with all
+12,844 neutral fusion coefficients at levels 4/5/7/10 (maximum multiplicity
+2/2/3/4), and the level-four N agrees with our complete A2 proof. Two small
+fresh category checks pass; an altered F is rejected. All 93 submitted
+presentations in the archive are multiplicity-free; the larger-multiplicity
+ring reports are not complete N/F/R. Missing retained identity/qualification
+roots and four truncated analysis stdout records remain explicitly scoped;
+fresh replay restores the latter without changing originals. The
+[updated-commit receiving decision](docs/reports/theory-search-campaign-review-2026-09-22.md#updated-branch-and-final-receiving-disposition)
+now covers the full `a0ffcb47..537ee919` delta, including four nonarchive
+files. A finite check of the archived A1 level-six fusion ring refutes the
+branching-generator family exclusion. The scanner patch is not accepted:
+it fixes a matrix-expression false positive but misses an address immediately
+followed by a parenthesis. The receiving decision is closed with explicit
+accepted/corrected/held scopes, not blanket mathematical qualification or a
+branch merge. Eight affected guidance/report tests pass; the archive adds no
+live executables. See the
+[archive audit](docs/reports/theory-search-campaign-review-2026-09-22.md#supplied-campaign-archives-and-first-bounded-audit).
+The subsequent structure audit establishes the original rank-ten example as
+Tannakian using exact self-braiding traces, while a same-N/F parity control is
+symmetric but not Tannakian; both complete presentations freshly verify.
+Selected session-29 quadratic reductions and the SO(8) level-two GT criterion
+pass at their stated premises. The subsequent
+[level-five nonpointed-algebra study](docs/reports/theory-search-campaign-review-2026-09-22.md#complete-level-five-parent-and-checked-algebra)
+constructs complete rank-seven, multiplicity-two neutral SU(3) N/F/R in
+69.05 s. Ordinary exact verification is `PROVED` in 570.84 s: all 820,288
+pentagon and 18,720 hexagon entries. A finite exact checker validates all
+96 algebra equations for `1+(2,2)`, including explicit bimodule splitting;
+an independent four-point function algebra in nonorthogonal Rep(A4) bases
+and three adverse controls qualify its conventions. Retained coefficients
+replay without solving again. All 148 monodromy matrix entries and 49
+dimension products are checked; only the unit is transparent. Cited local-module
+theory therefore gives FP dimension 2, but no local-module F/R, identity,
+unitarity, general condensation or novelty is claimed. These external study
+drivers add no production executable and do not physically contract P1-R,
+close receiving or certify the whole campaign.
+The current matrix/report interfaces need no duplicate implementation. Two
 independent exact fusion calculations agree on the rank-five A2_4 neutral
 factor, but no complete F/R is produced by that check. The existing method
-description now carries the corrected scientific-scope guidance; nine focused
-controls pass. This is neither a fresh LLM experiment nor P1-R contraction.
+description carries the corrected scientific-scope guidance. This is neither
+a fresh LLM experiment nor P1-R contraction.
 The receiving feedback is [published on the reviewed branch](https://github.com/TanTsiChen/autoTQFT/commit/a0ffcb474915c9472b92adc39f8d044851169273#commitcomment-201502662).
 The subsequent local Wolfram/`alatc` experiment produces a **complete exact
 rank-five, multiplicity-two A2 level-four neutral N/F/R presentation**.
@@ -134,8 +185,8 @@ native run including startup, decoding and all requested braiding changes from
 25.94 to 15.25 seconds. These are selected complete workloads, not a universal
 speedup. Final 83 controls, existing matrix/gauge controls and actual retained
 NF/NFR lattice task/worker reads pass. Identity remains uncomputed and physical
-interpretation unsupported; no general gauging or independent receiving-owner
-acceptance is claimed. The [qualification record](docs/reports/theory-search-campaign-review-2026-09-22.md#complete-tensor-product-fusion-proof)
+interpretation unsupported; no general gauging is claimed. Independent receiving
+of this selected consumer increment is `cebea87b`. The [qualification record](docs/reports/theory-search-campaign-review-2026-09-22.md#complete-tensor-product-fusion-proof)
 records source scopes, failures, costs and remaining boundaries.
 
 The concurrent native ownership refactor removes the whole scalar completion
@@ -150,8 +201,9 @@ The current A2/native batch is locally qualified: ordinary G0/G1 passes in
 1,572.72 seconds, and final affected-consumer tests pass after fixing the
 shared ideal owner's standalone root dependency and constant-ideal handling.
 The broad gate and the subsequent focused repair have separately recorded
-source scopes. No whole-repository contraction, downstream acceptance or
-publication follows from this batch closeout.
+source scopes. Independent selected-capability receiving at `cebea87b` is a
+later decision, not a consequence of that sender gate. Neither whole-repository
+contraction nor publication follows from this batch closeout.
 The subsequent supported ED/MPS developer increment is
 [independently closed](docs/reports/numerical-ed-mps-developer-closeout-2026-09-22.md)
 with the subsequent [native variance correction](docs/reports/numerical-mps-variance-centering-2026-09-22.md)
@@ -250,10 +302,14 @@ the [lifecycle review](docs/reports/numerical-lifecycle-audit-2026-09-21.md)
 records corrected transport/retry boundaries. These are not new category,
 solver, physical-phase or theory-receiving claims.
 
-The combined source census is **462 executable files /218,305 lines**:
-175 live-core /75,076, 286 claim-scoped /143,112 and one historical /117.
+The combined source census is **462 executable files /218,156 lines**:
+175 live-core /74,874, 286 claim-scoped /143,165 and one historical /117.
 The approved P1-R ceilings remain **300 files /120,000 lines**; the gap is
-**162 files /98,305 lines**. Receiving published PR #62 adds 815 lines to the
+**162 files /98,156 lines**. Formula-check ownership and single-construction
+retention remove 151 executable lines net, including all new controls and old
+v3 reads; no executable file is removed. This is not a whole-gap solution.
+The preceding proposer guidance/control adds two lines, not contraction.
+Receiving published PR #62 adds 815 lines to the
 previous theory-delivery census; the candidate-indexing correction adds six,
 and closure-first construction with its controls adds 21.
 None is a theory refactor saving. Separately, 23 generated snapshots of the
@@ -277,7 +333,7 @@ completeness scan, retaining all input and coherence predicates. The selected
 rank-32/multiplicity-two complete N/F/R verification changes from 18.66 to
 3.42 seconds; 6,569 domain and 194 existing matrix/gauge controls pass.
 Both complete NF/NFR controls also pass actual retained category, lattice task
-and worker reads; independent owner acceptance remains separate. An 11-line
+and worker reads; their independent owner acceptance is now `cebea87b`. An 11-line
 schema-test correction preserves PR #60's explicit-unit read semantics.
 This is scoped scientific/performance progress, not P1-A/P1-R closure.
 The preceding [worker-boundary repair](docs/reports/theory-search-campaign-review-2026-09-22.md#worker-control-and-cleanup)
@@ -290,7 +346,8 @@ is rejected and fully restored: complete original-result/task comparisons pass,
 but 13 lines of proposed savings do not justify readonly rematerialization.
 The consumer trace confirms that request/bundle/origin are actual lattice-task
 attachments; their retirement needs a reviewed replacement preserving original
-construction provenance. No executable census or public representation changes.
+construction provenance. That trial changed no executable census or public
+representation; the subsequent approved-direction replacement above is separate.
 The numerical non-self-dual pointed interpretation is implemented separately
 at `d164e522` on published `03681352`, with documentation closeout `c563bf30`;
 it is not imported into this worktree. All 176 selected affected controls,

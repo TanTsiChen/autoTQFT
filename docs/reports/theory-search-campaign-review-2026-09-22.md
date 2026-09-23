@@ -1350,3 +1350,59 @@ obligations. Next allocation returns to the whole construction/proof/retention
 replacement with receiving review and a credible cross-owner gap plan, paired
 with an actual unmet matrix operation; not another baseline gate, a larger
 known-category sweep or unrelated framework work.
+
+## Closure before intertwiner construction
+
+On `5e38c616`, selecting a closed subcategory of a graded double still solves
+every parent intertwiner before testing closure. The final replacement at
+`075d4fcb` uses the complete parent character-derived fusion table to test
+tensor and dual closure first, then solves only selected pairs. Every retained
+Hom space still has its exact dimension, full grading/action equations and
+invertible complete splitting. The same ordered seeds preserve the gauge;
+the full exact verifier remains unchanged. No parent coverage is claimed.
+
+The parent fusion table also preserves the existing matrix encoding for
+multiplicity-free children of the matrix parent. An intermediate `e989d4d2`
+trial changed that encoding by discarding parent multiplicities; the exact
+comparison catches it and `075d4fcb` corrects it. Both unit-only and rank-three
+A4 children now match their original complete coordinates and module metadata.
+The comparison driver's separate bytes-versus-text JSON error is retained,
+corrected without changing production, and not reported as a mathematical
+failure or a passing invocation.
+
+Final focused controls pass in 23.99 s, including all A4 multiplicity-two Hom
+dimensions from independent linear equations, complex matrix gauges, missing
+and duplicate splitting maps, observer failure and rejection of invalid or
+nonclosed selections before any basis solve. Four paired complete constructions,
+ordinary full N/F/R proofs and public reads also pass; reads forbid constructors
+and subprocesses. Original complete presentations and available module data
+agree exactly.
+
+| Complete case | Construction seconds, before → after | Construction + proof + public read seconds |
+| --- | ---: | ---: |
+| A4 electric subcategory, rank 4/multiplicity 2 | 1.383 → 0.205 | 20.503 → 17.686 |
+| S3 electric subcategory, rank 3 | 0.098 → 0.035 | 16.485 → 15.390 |
+| Full untwisted S3 double, rank 8 | 0.576 → 0.570 | 19.494 → 18.831 |
+| Full cyclic-twisted C3 double, rank 9 | 0.237 → 0.227 | 16.922 → 16.394 |
+
+This is one paired run, not a universal speedup. The A4 intertwiner denominator
+falls from 196 to 16 and S3's from 64 to 9; complete parent fusion checks remain
+196 and 64 respectively. Native verification/startup variation is not caused
+by this unchanged verifier. Whole drivers take 73.69/68.54 s, peak process RSS
+1,913,044,992/1,839,136,768 bytes, zero swaps. Evidence is retained in
+`WORK/theory-double-closure.yXaUxQU9`; the completed 92 MiB source worktree,
+ended observer and redundant trial/baseline proof copies are removed after
+no-consumer checks. The unit retains 4.3 MiB of final proofs, comparison inputs,
+logs, failed-trial records and source-recovery instructions. Actual source is
+Git-recoverable; existing DBs and other-owner work are untouched.
+
+Self-review: this fixes a real candidate-local computational waste, not a new
+gauging/orbifold operation, model capability or whole P1-R retirement. It adds
+seven implementation and fourteen control lines, no files; the census becomes
+462/218,305, with a remaining 162-file/98,305-line gap. Do not expand the next
+allocation into more small timing controls. Return to the whole responsibility
+replacement and actual receiving, pricing any proposed deletion **after** the
+required original-result reader is retained; fresh-format simplification alone
+does not demonstrate net contraction. The 31 open tasks and the pre-release
+scientific obligations remain open. No publication or independent owner
+acceptance is inferred.

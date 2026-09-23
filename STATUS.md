@@ -100,6 +100,19 @@ LLM advantage or independent receiving-owner acceptance. The
 [qualification](docs/reports/theory-search-campaign-review-2026-09-22.md#cyclic-inflation-twisted-double-construction)
 adds 147 executable lines and no files; it is not P1-R contraction.
 
+Local `075d4fcb` checks a selected double subcategory's exact tensor/dual
+closure before solving its intertwiners. Full ambient fusion data and the
+original matrix-indexing convention remain; no verification equation is
+sampled. The A4 multiplicity-two child needs 16, not 196, intertwiner pairs.
+Four complete before/after presentations and module data agree and pass full
+N/F/R verification and public reads. Two additional multiplicity-free A4
+children preserve their original matrix encoding. Construction takes
+1.383→0.205 s for the A4 child; its complete path is 20.503→17.686 s in one
+paired run, with native-startup variation not attributed to this reduction.
+The [closure-first qualification](docs/reports/theory-search-campaign-review-2026-09-22.md#closure-before-intertwiner-construction)
+records negative controls, an intermediate encoding correction and the
+unchanged scientific scope. This adds 21 executable lines, not P1-R savings.
+
 The selected nonzero powers now also reach the actual finite-symmetry proposer,
 complete validation and retained reader through the existing representation
 owner. All three public parameters pass: S3 power 1 has complete SP2 identity;
@@ -237,12 +250,13 @@ the [lifecycle review](docs/reports/numerical-lifecycle-audit-2026-09-21.md)
 records corrected transport/retry boundaries. These are not new category,
 solver, physical-phase or theory-receiving claims.
 
-The combined source census is **462 executable files /218,284 lines**:
-175 live-core /75,069, 286 claim-scoped /143,098 and one historical /117.
+The combined source census is **462 executable files /218,305 lines**:
+175 live-core /75,076, 286 claim-scoped /143,112 and one historical /117.
 The approved P1-R ceilings remain **300 files /120,000 lines**; the gap is
-**162 files /98,284 lines**. Receiving published PR #62 adds 815 lines to the
-previous theory-delivery census; the candidate-indexing correction adds six.
-Neither is a theory refactor saving. Separately, 23 generated snapshots of the
+**162 files /98,305 lines**. Receiving published PR #62 adds 815 lines to the
+previous theory-delivery census; the candidate-indexing correction adds six,
+and closure-first construction with its controls adds 21.
+None is a theory refactor saving. Separately, 23 generated snapshots of the
 already retired scalar/A1 release protocol leave the current tree, removing
 18,163,399 bytes of obsolete packaging material. Their original blobs remain
 recoverable at published `03681352`; current registry data, mathematical

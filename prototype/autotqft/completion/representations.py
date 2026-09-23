@@ -183,7 +183,8 @@ def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe
     # Projection trees: T_ec (T_ab x I); injection trees: (J_ab x I) J_ec.
     # In both cases L_i = sum_j R_j F[i,j], so coordinates are change[j,i].
     assert not cyclic_projection or (projections and associator is None)
-    assert all(len(maps.get(key, [])) == n for key, n in fusion.items())
+    assert all(len(maps.get((a,b,c), [])) == fusion.get((a,b,c),0)
+               for a,b,c in product(labels,repeat=3))
     matrix = any(n > 1 for n in fusion.values())
     unit = labels[0]
     # Lift each first intertwiner once per triple, then join only nonzero
@@ -515,14 +516,15 @@ def _double_intertwiners(source, observe, twist=None, simple_labels=None):
     # Character products include EVERY possible parent summand. Only after
     # exact closure is established may the omitted intertwiner problems be
     # skipped. Each retained Hom basis uses the same seeds and gauge as before.
-    fusion = _double_fusion(group,field,modules,dimensions,observe,twist,labels)
+    fusion = _double_fusion(group,field,modules,dimensions,observe,twist)
     if any(fusion[a,b,c] for a,b in product(labels,repeat=2) for c in parent if c not in labels):
         raise ValueError("double selected simples are not tensor closed")
     if any(sum(fusion[a,b,unit] for b in labels) != 1 for a in labels):
         raise ValueError("double selected simples are not dual closed")
     modules = {a:modules[a] for a in labels}
     dimensions = {a:dimensions[a] for a in labels}
-    fusion = {key:value for key,value in fusion.items() if key[2] in modules}
+    # Retain the ambient fusion table, including its scalar/matrix indexing
+    # convention; only unselected tensor splitting problems are omitted.
     injections = {}
     inverses = [group.index(_inverse(g)) for g in group]
     images = {c:[modules[c]["actions"][g] for g in group] for c in labels}
@@ -683,7 +685,7 @@ def _fusion_basis_data(labels, injections, metrics, field, observe):
     }
 
 
-def _double_fusion(group, field, modules, dimensions, observe, twist=None, input_labels=None):
+def _double_fusion(group, field, modules, dimensions, observe, twist=None):
     """Exact invariant-projector traces on the checked graded modules."""
     labels=tuple(modules)
     characters={}
@@ -707,9 +709,8 @@ def _double_fusion(group, field, modules, dimensions, observe, twist=None, input
     for a,b in product(labels,repeat=2):
         assert inner(characters[a],conjugate[b])==field(int(a==b))
     fusion={}
-    inputs = labels if input_labels is None else input_labels
-    observe("CHARACTER_PRODUCTS",0,len(inputs)**2)
-    for ordinal,(a,b) in enumerate(product(inputs,repeat=2),1):
+    observe("CHARACTER_PRODUCTS",0,len(labels)**2)
+    for ordinal,(a,b) in enumerate(product(labels,repeat=2),1):
         tensor={}
         for (g,x),v in characters[a].items():
             for (h,y),w in characters[b].items():
@@ -722,8 +723,8 @@ def _double_fusion(group, field, modules, dimensions, observe, twist=None, input
             assert value.is_Integer and value>=0
             fusion[a,b,c]=int(value)
         assert sum(fusion[a,b,c]*dimensions[c] for c in labels)==dimensions[a]*dimensions[b]
-        if b==inputs[-1]:
-            observe("CHARACTER_PRODUCTS",ordinal,len(inputs)**2)
+        if b==labels[-1]:
+            observe("CHARACTER_PRODUCTS",ordinal,len(labels)**2)
     return fusion
 
 

@@ -458,7 +458,7 @@ def _double_complete_controls():
         for phase in ("CHARACTER_PRODUCTS", "INTERTWINERS", "ASSOCIATOR_ROWS", "BRAIDING_PAIRS", "FUSION_METRICS"):
             rows = [row for row in events if row[0] == phase]
             assert rows[0][1] == 0 and rows[-1][1] == rows[-1][2]
-            if phase in ("CHARACTER_PRODUCTS", "INTERTWINERS"):
+            if phase == "INTERTWINERS":
                 assert rows[0][2] == len(labels)**2
         try:
             P.project(spec)
@@ -591,6 +591,14 @@ def _graded_double_controls():
     spec,data = FR.REP.quantum_double(labels,group="A4",with_construction_data=True,
                                     stage_observer=lambda *row: events.append(row))
     assert ("INTERTWINERS",16,16) in events
+    for selected in (labels[:1], labels[:3]):
+        child = FR.REP.quantum_double(selected,group="A4")
+        assert child["indexing"] == spec["indexing"] == "multiplicity@v2"
+        assert child["N"] == [row for row in spec["N"] if all(a in selected for a in row[:3])]
+        for table in ("F", "R"):
+            count = 6 if table == "F" else 3
+            assert child[table] == {key:value for key,value in spec[table].items()
+                                    if all(a in selected for a in key.split("|")[:count])}
     _check_fusion_basis(spec,data)
     original = FR.REP._double_intertwiners
     def complex_basis(*args):

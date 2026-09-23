@@ -1493,7 +1493,11 @@ this adapter never rotates refresh tokens or writes the source file.
 
 Account paths, provider details, model overrides and any backup-account order
 are machine-local settings. Keep them outside version control (for example
-in the ignored `.autotqft/env.local`). Never copy auth into a checkout, task
+in the ignored `.autotqft/env.local`) and follow the
+[local configuration boundary](PRIVACY_AND_INFORMATION_POLICY.md#local-configuration-boundary).
+Use neutral run names; account aliases and their order must not appear in
+reports, task records, agent instructions or remote configuration.
+Never copy auth into a checkout, task
 input, run home or report. An operator may retry a quota-exhausted attempt with
 another explicitly selected local home and a fresh run root; there is no hidden
 account rotation. Preserve the failed attempt as an operational failure.
@@ -2871,23 +2875,23 @@ claim that every historical harness already enforces cleanup automatically.
 
 ### Memory budget and host safety
 
-Use approximately **32 GB** as the current local development/test budget for
-one complete heavy task and its worker tree. The **8 GiB** toy-machine profile
-is a preferred lightweight diagnostic, not an admission or automatic-stop limit.
-Small controlled overruns of the design budget are acceptable when memory
-growth and measured host headroom remain safe. Do not replace the old threshold
-with a mechanical kill at exactly 32 GB, or treat the budget as unlimited.
+Configure allowed host memory and thread capacity in the local execution
+configuration. Repository documentation and shared defaults do not encode a
+developer's workstation capacity or a planned deployment machine. Explicitly
+synthetic small-resource controls remain useful diagnostics, not production
+admission or automatic-stop limits.
 
-The planned production research machine has approximately **1 TB of RAM**.
-This is deployment context, not a portable default or a per-job reservation.
-Production numerical planning uses the granted execution-node allocation and
-actual available memory, accounting for the complete solver/measurement path,
-concurrent jobs and overhead. Configure that allocation through the existing
-job-local resource inputs; do not increase local test budgets or encode this
-machine capacity in the lattice contract. Local budget exhaustion does not
-establish production infeasibility or reject a candidate. Before a production
-launch, reassess the complete workload against its actual allocation; local
-implementation tests need not reproduce the production size.
+Numerical planning uses the granted execution-node allocation and actual
+physical capacity, accounting for the complete solver/measurement path,
+concurrent jobs and overhead. Resource estimates coordinate concurrent work;
+they are not scientific stopping criteria or automatic kill thresholds.
+Temporarily occupied resources cause otherwise runnable jobs to wait. Review
+an exceeded estimate against actual memory use and available capacity rather
+than declaring the scientific task infeasible. Configure each request through
+the existing job-local resource inputs, without encoding machine capacity in
+the lattice contract. Before a production launch, reassess the complete
+workload against its actual allocation; local implementation tests need not
+reproduce the production size.
 
 Within the selected allocation, prioritize time complexity and complete-workload
 elapsed time over a smaller RSS peak. Use additional memory when a fixed-workload

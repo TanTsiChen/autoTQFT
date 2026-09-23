@@ -160,8 +160,13 @@ Each handoff supplies:
 - the intended receiving branch, outstanding decisions and next owner action.
 
 Use this list in the existing task, PR or handoff note; no new schema or
-per-commit report is required. A new or resumed session reads this agreement
-and the current status/roadmap before using a delivery. Updating one checkout
+per-commit report is required. All sessions apply the
+[local configuration boundary](PRIVACY_AND_INFORMATION_POLICY.md#local-configuration-boundary)
+to handoff text, filenames and attachments. Keep concrete deployment settings
+local and identify retained runs with neutral IDs.
+
+A new or resumed session reads this agreement and the current status/roadmap
+before using a delivery. Updating one checkout
 does not update another session's context or checked-out files.
 
 Prefer focused commits on that baseline. For an uncommitted delivery,

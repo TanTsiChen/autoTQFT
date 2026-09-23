@@ -66,8 +66,9 @@ effects from bulk scaling and stops without claiming GSD, TEE or S/T. One
 earlier operational log misreading is explicitly corrected in its retained
 transcript. All four C jobs are collected; 46 public files and 13 report links
 reopen after cleanup, with 384 scientific/job files unchanged. The shared
-non-self-dual physical-interpretation extension still needs theory co-review;
-this numerical completion does not imply universal autonomy or phase discovery.
+non-self-dual physical interpretation now has theory delivery and numerical
+convention acceptance; full-chain integration remains separate. This numerical
+completion does not imply universal autonomy or phase discovery.
 
 The [finite-MPS entropy judgment and PR #62 review](docs/reports/numerical-entropy-judgment-2026-09-22.md)
 also close locally. On numerical source `81bfdbf8`, a fresh Hu role chooses a
@@ -175,8 +176,14 @@ coordinate receiving and public reopening. Positive finite evidence and its
 coverage/geometry limitations survive; no phase or general-learning claim follows.
 The [non-self-dual interpretation handoff](docs/reports/numerical-non-self-dual-interpretation-handoff-2026-09-21.md)
 reproduces the shared category-to-prediction gap and its S/T convention issue;
-production profile extension awaits theory co-review. Existing numerical
-measurement kernels require no correction from these controls.
+the isolated theory delivery `c563bf30` now passes
+[independent numerical receiving](docs/reports/numerical-pointed-receiving-2026-09-22.md).
+All 56 selected tests pass; the original C4 and Hu ED/MPS evidence reopen
+unchanged. Public predictions preserve complex S, categorical duals and declared
+action directions without upgrading finite measurements. Existing numerical
+kernels need no correction. The opt-in profile remains on the delivered branch,
+pending full-chain integration and publication; this older numerical baseline
+does not silently acquire the newer public category reader.
 
 The [selected-coordinate ED/MPS comparison](docs/reports/numerical-ed-mps-coordinate-overlap-2026-09-21.md)
 is locally qualified at `85a90e2b`: original Hu checkerboard 4x4, N=4 needs

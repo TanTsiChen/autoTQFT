@@ -981,9 +981,11 @@ The subsequent [autonomous measurement follow-up](reports/numerical-finite-follo
 qualifies one real MES/physical-action/local-transition decision sequence on
 retained checkerboard states, including refinement and a justified stop.
 The [non-self-dual interpretation handoff](reports/numerical-non-self-dual-interpretation-handoff-2026-09-21.md)
-now gives the exact original consumer and convention controls for theory
-co-review. Receive a qualified general pointed physical profile before exposing
-its predictions; do not remove the self-duality check in isolation. Numerical
+is now qualified through isolated theory delivery `c563bf30` and
+[numerical direction receiving](reports/numerical-pointed-receiving-2026-09-22.md).
+Full-chain should receive that opt-in public profile on the published reader
+baseline before exposing its predictions; do not copy a private interpreter
+onto an older baseline. Numerical
 agents own further coverage, local-indistinguishability, geometry and method
 choices. Developers extend a tool for a demonstrated missing capability, without
 turning completion of either model's research into a release condition. A new
@@ -1081,9 +1083,10 @@ controls, G0/G1 and original-study receiving pass. This closes the observed
 cost issue without a new solver or an additional model/size research requirement.
 
 Next developer work follows an observed unsupported operation or correctness/
-cost defect. The shared non-self-dual physical-interpretation extension remains
-open under its existing handoff and requires theory co-review; numerical tools
-already preserve the conditional finite action and ambiguity. Further selected
+cost defect. The shared non-self-dual physical interpretation has completed
+theory delivery and independent numerical convention checks; full-chain source
+integration and publication remain open. Numerical tools preserve conditional
+finite actions and ambiguity without a kernel change. Further selected
 model coverage, bond or geometry studies belong to the numerical agent, not a
 new release checklist. Publication/receiving is separate from local completion.
 Later extensions follow this order when there is a demonstrated missing consumer:

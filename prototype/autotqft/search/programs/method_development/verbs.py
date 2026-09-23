@@ -136,6 +136,7 @@ CONVENTIONS = {
         "Separate a search restriction from a theorem excluding categories. "
         "Solvable or weakly group-theoretical does not itself mean completely classified or previously identified. "
         "A family match/miss, matching modular data or a Galois orbit of twists does not prove category equivalence or novelty. "
+        "A fusion graph belongs to a specified generator: even an A1 category can have a tensor-generating simple with a branching graph. "
         "Full transparency means symmetric, not necessarily Tannakian. "
         "Complete N/F or N/F/R validity does not alone supply the spherical, ribbon or unitary structure needed by a selected physical interpretation. "
         "Numerical recognition proposes exact coordinates; the ordinary exact verifier must still check the complete presentation. "

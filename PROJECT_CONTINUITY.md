@@ -104,6 +104,13 @@ pre-release obligations need completion evidence or an explicit user-approved
 scope change; a closed method comparison does not close unfinished capability,
 refactoring, finite coverage, external-validation or receiving obligations.
 
+Ground scientific reviews in reproducible program checks where practical,
+including the complete relevant denominator and known/adverse controls for a
+new checker. Distinguish checked data from implications of cited theorems and
+from unresolved hypotheses; the reviewing agent's own derivation is not the
+sole evidence. Mechanization should serve the scientific claim, not require
+formalizing every argument or create another assurance framework.
+
 Check whether each scientific unit advances the matrix proposal/research path
 or an actual hard candidate, and whether a whole-repository responsibility was
 retired or an owner acceptance progressed. Keep code-research permission,

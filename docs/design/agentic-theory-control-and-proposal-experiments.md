@@ -94,6 +94,14 @@ symmetry, not necessarily a Tannakian category: the elementary counterexample
 is sVec, with C2 fusion, trivial F and R(a,b)=(-1)^(ab). Its double braiding
 is trivial while the odd object's self-braiding is -1.
 
+Fusion graphs depend on the chosen generator. Existence of a self-dual,
+tensor-generating simple with a branching graph does not exclude the A1 family:
+in the received SU(2) level-six example, label 3 generates all seven simples
+and `3*3=0+2+4+6`, whereas label 1 gives the usual path. The
+[finite archive check](../reports/theory-search-campaign-review-2026-09-22.md#updated-branch-and-final-receiving-disposition)
+checks every fusion coefficient and generator closure. A restriction on one
+distinguished generator is not a category-wide family exclusion.
+
 Exact-looking coordinates obtained by numerical recognition remain proposals
 until complete exact verification. Complete N/F or N/F/R validity is separate
 from physical applicability: for example, the ordinary oriented Turaev--Viro

@@ -1527,6 +1527,52 @@ class MethodDevelopmentConfinementTest(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_DEPOT_PATH'),
                          'Selected native runtime is required.')
+    def test_native_exact_codec_reuses_selected_sources_without_host_writes(self):
+        # A research constructor needs exact IO, not the verifier or a package
+        # manager. Keep the same confined permissions; no scratch-write grant
+        # should be necessary just to read and serialize algebraic numbers.
+        root = Path(__file__).resolve().parents[3] / 'jl' / 'src'
+        files = {name: (root / name).read_bytes() for name in ('SpecIO.jl', 'Exact.jl')}
+        source = b'''include("SpecIO.jl")
+using .SpecIO, Nemo
+import JSON
+E=SpecIO.Exact; q=E.QQb
+values=[q(0),q(-1),q(2)/3,sqrt(q(2)),sqrt(q(2)+sqrt(q(2))),
+        E.qqbar_from_root_index(BigInt[-1,-1,big(10)^30],E.EXACT_ROOT_ORDER,1),
+        E.qqbar_from_root_index(BigInt[-1,-1,big(10)^30],E.EXACT_ROOT_ORDER,2)]
+for n in (3,4,8,16)
+    z=E.standard_primitive_root(n)
+    append!(values,[z^k for k in 0:n-1])
+end
+encoded=[E.serialize_qqbar(v) for v in values]
+@assert all(SpecIO.rebuild_exact(v)==x for (v,x) in zip(encoded,values))
+@assert E.qqbar_from([1,0,1],0.0,1.0)==Nemo.root_of_unity(q,4)
+rejected=0
+for operation in (() -> E.qqbar_from([1,0,1],3.0,0.0),
+                  () -> E.qqbar_from([0,-1,10_000_000_000_000],0.0,0.0),
+                  () -> E.qqbar_from_root_index([-1,0,1],E.EXACT_ROOT_ORDER,1),
+                  () -> E.qqbar_from_root_index([1,0,1],E.EXACT_ROOT_ORDER,true))
+    try
+        operation()
+    catch error
+        error isa E.ExactInputError || rethrow()
+        global rejected+=1
+    end
+end
+@assert rejected==4
+open(joinpath(ENV["RESEARCH_OUTPUT"],"codec.json"),"w") do io
+    JSON.print(io,Dict("roundtrips"=>length(values),"rejected"=>rejected))
+end
+'''
+        result, emitted = VERBS.JULIA.isolated_julia(
+            source, files, ['codec.json'], seconds=120, memory_bytes=4*1024**3)
+        self.assertEqual(result['status'], 'completed',
+                         (result, emitted.get('stderr.txt', b'').decode(errors='replace')))
+        self.assertEqual(json.loads(emitted['output-codec.json']),
+                         {'roundtrips': 38, 'rejected': 4})
+
+    @unittest.skipUnless(os.environ.get('JULIA_BIN') and os.environ.get('JULIA_DEPOT_PATH'),
+                         'Selected native runtime is required.')
     def test_native_source_has_no_host_write_read_network_or_child_authority(self):
         source = '''using Sockets
 function construct(p)

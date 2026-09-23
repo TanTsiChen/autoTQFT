@@ -124,9 +124,17 @@ branching-generator family exclusion. The scanner patch is not accepted:
 it fixes a matrix-expression false positive but misses an address immediately
 followed by a parenthesis. Material receiving is closed, but scientific
 assimilation remains active: disposition alone does not adopt useful methods
-or resolve implementation gaps. The follow-through covers all 29 sessions
-and 69 method versions. All five actual campaign bases already had a matrix
-kernel but exposed only scalar braided method input; fusion-only and report
+or resolve implementation gaps. The inventory covers all 29 sessions and 69
+method versions; it is not complete source-level assimilation. The
+[broader contribution study](docs/reports/theory-search-campaign-review-2026-09-22.md#learning-from-other-constructions-and-failures)
+adds 12 matching original replays and exact checks of a failed but locally
+invertible F ansatz, the reciprocity-premise correction, all 2,744 A4-double
+fusion coefficients, a pointed quotient and split fixed-point branching.
+Known outputs and failed attempts retain methodological value; rank-22 is
+not the sole research target. Recoupling/zesting and elimination still need
+paired source study and selective adoption, alongside the existing public
+matrix-input and contraction tasks. All five actual campaign bases already
+had a matrix kernel but exposed only scalar braided method input; fusion-only and report
 paths were also disconnected. Later matrix/report integration fixes those
 specific gaps. The current public template now selects general complete N/F/R
 instead of the restricted scalar profile; eight focused tests pass.

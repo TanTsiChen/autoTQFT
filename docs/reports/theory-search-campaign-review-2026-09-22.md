@@ -448,10 +448,12 @@ exit conditions. Correct that allocation; do not repeat completed audits.
 
 1. Receive each substantive delivery as a mathematical result, reusable
    method, corrected inference or explicit unresolved question. The table
-   below covers all sessions and all 69 method versions; it is not another
-   runtime registry. First use the rank-22 proof to settle the family-level
-   claim, then follow the multiplicity-bearing research into actual usable
-   inputs and complete outputs. Particular-class identity remains distinct.
+   below inventories all sessions and all 69 method versions; it does not
+   mean every method has been understood or adopted. Read original programs,
+   premises and failures before judging their contribution. Rank-22 is one
+   case, not the campaign's value criterion or a prerequisite to the others.
+   The broader method study below includes unsuccessful and known-family
+   outputs; particular-class identity remains a separate question.
 2. Finish the public large-parent/algebra input path for the already executed
    local-module program, through the existing read-only evidence and confined
    execution owners. Preserve input exposure and actual consumer receiving;
@@ -474,14 +476,55 @@ exit conditions. Correct that allocation; do not repeat completed audits.
 | Sessions / method versions | Scientific assimilation and remaining obligation |
 | --- | --- |
 | 1--4 / 10 | TL recoupling, double and zesting sources are retained, not automatically installed. Compare useful generalization with current recoupling/double owners; preserve the failed sign-zesting cases when adopting a method. Known outputs do not remove the need to review the construction argument. |
-| 5--7 / 16 | Restricted-chart and full-coordinate elimination contain useful zero-support/gauge lessons. Assess actual premises against current completion; do not turn chart inconsistency or resource stops into nonexistence. No broad rerun is scheduled. |
+| 5--7 / 16 | The S05 reflection ansatz now has an exact local-invertibility versus pentagon-failure study below. Restricted-chart and full-coordinate elimination still need paired source review against current completion; do not turn chart inconsistency or resource stops into nonexistence. No broad rerun is scheduled. |
 | 8 / 2 | The rank-ten complete category, added Tannakian argument and symmetric non-Tannakian control are checked. Keep the corrected premise in research guidance; group identification is not supplied. |
 | 9--15 / 14 | Recoupling, twisted-centralizer and orbit-lift programs remain research sources. The branching-generator exclusion is already refuted. Session 15 supplies no new method version; missing terminal evidence is not success. Review useful source-level reductions before live adoption. |
 | 16 / 2 | The selected original rank-22 complete proof is received. The full ring/monodromy check below closes known-family membership using stated theorems, not the identity of all fifteen proposals. Constructor reuse and class-specific identity require their own scope. |
 | 17--18 / 3 | Quadratic/cyclotomic screening is a source of conditional constraints, not an accepted universal novelty filter. Retain useful exact reductions only with their theorem hypotheses and a control outside an overbroad exclusion. |
-| 19--25 and 27 / 11 | Graph/census results retain their finite domains, incomplete branches, reciprocity correction and tensor-generation versus cyclic-vector distinction. Session 23 has no registered method. No high-rank census restart or blanket exhaustiveness claim. |
-| 26 / 6 | All six program declarations are reviewed; six inputs of oriented-junction-exclusion are replayed, not all six programs. A2 neutral N at levels 4/5/7/10 is independently checked; our later level-4/5 complete matrix and local-module results are separate follow-through. Finish reusable parent/algebra inputs and receiving; review useful remaining operation sources, without claiming higher-level F/R or general operations delivered. |
+| 19--25 and 27 / 11 | Graph/census results retain their finite domains, incomplete branches and tensor-generation versus cyclic-vector distinction. S25's original reciprocity diagnosis is replayed and independently checked on C4 and noncommutative S3 below; it is useful premise checking, not a failed category search. Session 23 has no registered method. No high-rank census restart or blanket exhaustiveness claim. |
+| 26 / 6 | All six programs' sources/statements are now read and the 16 calls in the original S26 run replayed. Selected character-ring, pointed-quotient and branching checks below supplement the earlier independent A2 neutral N checks at levels 4/5/7/10. Our later level-4/5 complete matrix and local-module results are separate follow-through. Replays do not qualify every theorem, complete F/R, or general operation. Finish reusable parent/algebra inputs and receiving; preserve explicit inverse-construction choices and fixed-point splitting. |
 | 28--29 / 5 | Selected exact quadratic/isotropic and structural checks are accepted; the complete Witt partition is not. Report transport is now repaired, but exporting a report is not proving its claims. Adopt only useful premise-checked calculations. |
+
+#### Learning from other constructions and failures
+
+The rank-22 follow-through did not discharge the other contributions. This
+unit reads the original programs and statements of S05's
+`fusion-path-centroid-reflection`, S25's `literal-reciprocity-contract-audit`
+and the five other S26 programs. Twelve additional unchanged confined calls
+all reproduce their archived output in 2.445 s total. The cumulative selected
+replay count is 46: 44 matching successful outputs and two previously
+reproduced denied-write failures. This establishes operational agreement,
+not independent mathematical validity. Original material remains unchanged.
+
+`WORK/jiaqi-campaign-review.OqvPwupW/contributions.py` supplies the following
+finite checks in 1.599 s; `contributions-summary.json` retains the results.
+
+| Contribution | What was actually checked and learned | Implication for current work |
+| --- | --- | --- |
+| S05 centroid-reflection F ansatz | The based ring passes the current checker. All 823 nonunit F blocks square to the identity in their listed coordinate bases: 1,527 exact matrix entries. Nevertheless, the current scalar checker rejects a pentagon; separate exact evaluation at `(g1,x0,x1,x0,x0,x1,x0,x3,x1)` gives LHS 0, RHS 1. | Preserve this as an explicit failed construction with useful feedback. Local invertibility does not settle global coherence; neither this failure nor its formal S/center calculation settles the ring's categorifiability. Do not label the original, explicitly conjectural ansatz dishonest or scientifically worthless. |
+| S25 reciprocity premise audit | All 64 C4 and 216 S3 triples satisfy the corrected cyclic formula. The requested erroneous formula fails on 16 and 36 triples respectively; C4 already fails at `(1,g,g)`. Both rings pass our current based-ring checker. | Research can productively diagnose an inconsistent question before enumeration. The reported obstruction belongs to the stated premises, not category existence. Our core already uses the correct relation; no new verifier is needed. |
+| S26 finite-defect gauging, A4 seed | All 2,744 fusion coefficients, including zeros and multiplicity two, match current `quantum_double_fusion` after the recorded centralizer-character relabeling. Jiaqi computes centralizer characters directly; the current implementation takes traces of graded modules. Both use character products, so this is implementation agreement, not two independent mathematical algorithms. | Reuse the existing character-first owner and this cross-check. Cheap complete N can inform closure and work estimates before expensive splitting bases/F/R. Do not import a duplicate constructor, claim a measured speedup, or equate this ring report with supplied crossed F/R. |
+| S26 isotropic algebra lattice | The explicit order-16 ambient group has an order-two algebra subgroup, order-eight orthogonal and four cosets; the chosen bicharacter descends. The rank-four quotient and rank-16 split reconstruction match the specified N, F and R formulas. | Preserve the explicit ambient/algebra inputs and the extra hyperbolic-plane choice in the inverse construction. The program does not purport to recover a unique parent from quotient data. This is useful operation-input design even though these are known pointed controls. |
+| S26 nonabelian layer sewing | All 729 reported A1 level-eight N coefficients match the alcove formula. All 25 even-subring induction products and six twist channels agree with the two-Fibonacci-factor branching; label 4 splits into two different simples. | Keep split fixed points and extension choices, not only orbit labels, when designing composition. Ring/twist compatibility does not supply a G-crossed associator. The other call's Vec output uses the chosen diagonal construction and dimension argument; it does not compute general algebra multiplication or local-module F/R. |
+
+Two further S26 programs deserve source-level lessons without overstating
+this unit's checks. `topological-slab-transgression` explicitly selects small
+DW/semion inputs and checks finite cocycle and nondegeneracy conditions; it
+does not implement an arbitrary bulk-to-boundary construction.
+`centralizer-and-center` calculates exact dimension-field, transparency and
+fusion-path information before F/R. These are useful scoped preflight
+questions. Its `P/69861` timing conversion is not a qualified lower bound or
+portable ETA, and a transparent subcategory need not be invalid as a fusion
+category. The original programs are replayed here; their entire theorem and
+physical interpretations are not independently qualified by those replays.
+
+The next source comparisons remain recoupling/zesting and restricted-chart
+versus full-coordinate elimination, with their actual assumptions and failed
+cases, alongside current owners. Fold useful lessons into the existing
+high-multiplicity public-input and P1-R units; do not start a second framework,
+make all-session replay a prerequisite, or declare the whole campaign
+assimilated. Understanding, implementation adoption and receiving are three
+different states.
 
 #### Historical matrix capability versus usable research
 

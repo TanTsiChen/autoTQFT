@@ -111,6 +111,16 @@ from unresolved hypotheses; the reviewing agent's own derivation is not the
 sole evidence. Mechanization should serve the scientific claim, not require
 formalizing every argument or create another assurance framework.
 
+Study contributed methods before judging their value. A known-family output,
+failed ansatz or incorrect conclusion can still teach a construction, useful
+reduction, counterexample or implementation gap. Read the relevant original
+program, assumptions and failure evidence; separate understanding from replay,
+verification and adoption. A complete inventory is not complete assimilation,
+and the largest-rank or most promising novelty candidate must not eclipse the
+other contributions. Record useful lessons and remaining questions in the
+existing research report; do not create another review framework or require
+every archived computation to finish again before development can continue.
+
 Check whether each scientific unit advances the matrix proposal/research path
 or an actual hard candidate, and whether a whole-repository responsibility was
 retired or an owner acceptance progressed. Keep code-research permission,

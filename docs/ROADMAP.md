@@ -239,6 +239,16 @@ or treat it as general gauging. Further P1-A operation work must name its
 coherent mathematical input and complete output, while independent receiving
 and the whole P1-R gap remain open.
 
+The published-main `03681352` receiving unit is qualified on `84fd7f0a`; its
+candidate-indexing repair and retired generated-resource cleanup have separate
+focused evidence. Use the [incremental theory handoff](reports/theory-search-campaign-review-2026-09-22.md#incremental-theory-receiving-handoff)
+for actual consumer acceptance without new source/data copies. The proposed
+single-construction successor reuses complete construction records and the
+closed-object proof owner; retain source mode and lineage, and review the
+changed task-attachment surface before cutover. No fresh format is adopted
+yet. Do not repeat baseline qualification or count data-file retirement as
+meeting the executable ceilings.
+
 The completed A2 intake, cyclic-double runtime, tensor-product proof, coverage,
 source-interpretation, scalar-refinement and identity-facade units retain their
 exact scopes in [status](../STATUS.md) and the
@@ -1687,7 +1697,6 @@ unit; a replacement task must retain the actual unfinished scientific work.
 
 | Work | Existing tasks | When it enters execution |
 | --- | --- | --- |
-| Published numerical increment coordination | `T-FULLCHAIN-CORRELATION-PUBLISH` | PR #53 is merged at `4dd16688`; its imported task is still open. The owning session reconciles publication/receiving closure against that evidence; this does not reopen its completed numerical experiments. |
 | Complete discovery, symmetry, method-neutral proposal and solver interface | `T-DISCOVERY`, `T-SYM`, `T-AI-PROPOSE`, `T-SV-EXEC`, `T-LIT-KNOWLEDGE` | P1-A/P1-R now; generic R4 has the explicit P1-C delivery above. Literature-informed and answer-blind methods retain distinct input contracts. |
 | Mathematical foundations and exact group-tool reuse | `T-SCI-REF`, `T-GAP-CAP-AUDIT` | P0 global screening and each affected algorithm decision; use primary mathematical sources and fixed-workload controls, not a new generic CAS adapter. |
 | DSH program completion | `T-DSH-P3` | Gauging and orbifold are still typed `unsupported` programs, not completed constructors. Extension currently selects a complete pointed Z2 x Z4 stratum; it is not a general G-crossed extension. Finish the retained scoped construction/composition obligation through existing owners after its mathematical input/output premises are specified; a generic generated-method success or a fixed double constructor does not close it. Condensation and gauging need distinct propositions. Do not reopen the completed scalar method calibration or silently expand this task to arbitrary symmetry gauging. |
@@ -1704,6 +1713,9 @@ AUD-2's original missing-version attribution is closed by the existing
 runtime observation and result bindings, qualified on 2026-09-21; see the
 [scoped audit](reports/theory-execution-owner-contraction-2026-09-15.md#aud-2-runtime-attribution-reconciliation--2026-09-21).
 This neither supplies a negative-category certificate nor rewrites old DBs.
+`T-FULLCHAIN-CORRELATION-PUBLISH` is also closed in the received ledger:
+PR #53 publication/receiving and the subsequent PR #57/#58 fixes are complete
+at their recorded scopes. Neither task belongs to the current open queue.
 
 Before a scientific candidate release, package the actual verifier/identity
 implementation and runtime bindings, obtain claim-required independent

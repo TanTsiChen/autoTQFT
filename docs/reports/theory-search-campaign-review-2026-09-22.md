@@ -1223,3 +1223,130 @@ public categories reopen through current code after cleanup in 5.96 s, with
 subprocesses and reconstruction forbidden. Original DBs, shared environments
 and other-owner trees are untouched. Ledger event 3186, lifecycle, 69 boundary
 records, 70 references, targeted privacy and diff checks pass.
+
+## Published-baseline receiving and candidate indexing
+
+The qualified theory work above is committed at `d1333855`. Local merge
+`84fd7f0a` receives published main `03681352` (PR #62) without rewriting either
+history. Incoming executable changes belong to the published numerical and
+full-chain paths; the theory implementation is unchanged by this merge.
+All 3,187 local ledger events survive. The existing writer appends the 51
+upstream events, preserving their payloads and every prior task state; the
+combined ledger has 3,238 events, 274 tasks and 31 open tasks. This is baseline
+receiving, not independent acceptance of the new theory outputs.
+
+Review of the actual proposer finds a separate type-description defect:
+ordinary and cyclic-twisted A4 double candidates inherit `scalar@v1`, although
+their complete output is `multiplicity@v2`. The verifier uses the actual
+complete spec and was not weakened by that incorrect request annotation.
+`8cedb3a6` supplies the constructor's indexing at the existing candidate writer;
+no schema, executor, compatibility layer or stricter old-result check is added.
+
+The new assertion fails against the predecessor and passes after correction.
+Four focused selectors pass in 0.315 s, including all fourteen finite families,
+repeated selected occurrences and proposal-only behavior with construction
+forbidden. All three original cyclic-double results reopen in 9.66 s, maximum
+process RSS 761,118,720 bytes, zero swaps, with constructors and subprocesses
+forbidden. All 125 original files remain unchanged; the old scalar-labelled
+A4 request does not conceal or invalidate its complete matrix proof.
+Evidence is retained in `WORK/theory-main-receiving.oEcrWP`.
+
+The indexing correction adds six executable lines and no file. Combined census
+is 462 files /218,284 lines, still 162 files /98,284 lines above the approved
+ceilings. It is an interface-correctness repair, not P1-R contraction or a new
+category result. The ordinary G0/G1 and combined public-consumer qualification
+run on frozen `84fd7f0a`; the later three-file correction has the separate
+focused qualification above. G0/G1 passes in 1,692.12 s, reported maximum
+process RSS 2,732,785,664 bytes, zero swaps. The follow-on test driver names a
+nonexistent `autotqft.realization.lattice_task_test`: its 156 actual tests pass,
+but the extra import error makes that invocation exit 1. The corrected
+`category_input_test`, `study_handoff_test` and `partial_study_test` invocation
+passes all 156 tests in 76.855 s (process elapsed 77.43 s), maximum process RSS
+1,969,340,416 bytes, zero swaps. The original failure remains recorded and
+G0/G1 is not repeated. These source scopes are distinct; this is not a new
+independent mathematical assurance campaign or receiving-owner acceptance.
+
+Both drivers exit, the sole passive observer closes, and the fixed source is
+clean with no open-file consumer. Its 109 MiB worktree is removed; exact source
+is Git-recoverable. The unit retains 1.4 MiB of logs, drivers, review records
+and recovery information. No original category, shared environment or
+other-owner worktree changes, and no remote publication occurs.
+
+## Retired release-protocol generated snapshots
+
+The category-v2/scalar-A1 callback and layered-release executors and their
+exclusive schemas were already retired. Their 23 generated protocol snapshots
+are now removed from the current theory tree as the corresponding resource
+retirement: profile/callback bindings, runtime/byte envelopes, occurrence
+manifests and layered replay summaries. Together they occupy 18,163,399 bytes.
+They are not a current category DB or the mathematical fixtures used by the
+ordinary verifier. This is physical data-file contraction, not removal of an
+executable source, improvement of an algebra algorithm or closure of P1-R.
+
+The pre-removal audit checks every selected file against its identical blob
+on published `03681352`, recording exact paths, sizes, Git object identities,
+schemas and last-changing commits. Current Python, Julia, DSH, shell and CI
+sources have no references to this retired protocol family or its common
+closure/profile schemas. Three historical identity-registry artifacts mention
+the old family; their bytes remain unchanged and their original replay still
+uses producing Git, not the current registry reader. The live reader consumes
+`identity_domain_registry_current_candidate.json`, which is not removed or
+modified. No Git object or outside scientific-store path is deleted. Git
+recovery of these snapshots is checked; historical protocol execution is not
+rerun or claimed newly qualified.
+
+Post-removal checks pass: 96 complete scalar/matrix N/F and N/F/R controls,
+115 off-contract refusals and schema-definition reuse; all 125 current domain
+identities; 69 theory boundaries; 70 scientific references; and the source
+lifecycle check. The same three original S3/A4 public category reads pass in
+9.56 s with construction and subprocesses forbidden, maximum process RSS
+764,100,608 bytes, zero swaps. All 125 original files remain unchanged.
+This is compared with the same pre-retirement read at 9.66 s; no performance
+gain is inferred from the small timing difference. Review manifest and logs
+remain in `WORK/theory-main-receiving.oEcrWP`.
+
+## Incremental theory receiving handoff
+
+Receive the local `refactor/theory-matrix-closeout-20260922` line over published
+`03681352`: theory implementation `d1333855`, preserving merge `84fd7f0a`, and
+the separately qualified candidate correction `8cedb3a6`. Later snapshot
+retirement changes no executable source. This is independent of the pointed
+physical-interpretation delivery `d164e522`/`c563bf30`, already accepted by the
+numerical/full-chain owners; do not combine their publication or reopen that
+completed acceptance.
+
+Reuse these original results in the shared scientific work store; do not copy
+their completed directories or run their constructors again merely for receiving:
+
+| Original category root under `WORK/` | Required consumer distinction |
+| --- | --- |
+| `theory-a2-intake.FmxWYb/category` | Complete A2 level-four neutral N/F/R, rank five/multiplicity two; original quantum-group, closed-sector and gauge provenance; `external_validation_no_ingest`, not ordinary finite-group splitting data. |
+| `theory-identity-retirement.paD9Ye/twisted-worker/{s3-1,a4-1,a4-2}-final/validations/0001` | All three cyclic-double parameters and their full coordinates; S3 has scoped SP2 identity, both A4 identities remain unknown. Preserve quotient/cocycle conventions without inventing ordinary untwisted module data. |
+| `theory-fr-retirement.cifaGzQ2/public/rank32-m2-category` | Complete matrix N/F/R and all requested hexagons under the qualified tensor/fusion-count reduction; no novelty or physical interpretation claim. |
+| `theory-fr-retirement.cifaGzQ2/public/rank16-twisted-nf-category` | Complete matrix N/F only; no invented R or braided/physical claim. |
+
+Sender-side public export, actual task preparation and worker reads are already
+qualified at the scopes above. Receiving should check the actual public/task/
+worker path on its joined source, preserve original bytes and return the
+accepting commit and scope; no numerical solve or repeated method study is
+needed for this handoff. Separate receiving of these later provenance and
+complete-data increments remains open until that evidence exists.
+
+For the next P1-R interface review, the proposed successor is the **existing
+complete construction record plus existing closed-object proof**, retaining
+original candidate/parameter, stratum/ruleset, source mode and optional identity
+at the current evidence owner. It is not a bare proof with discarded origin or
+a new archive service. The proposed retirement is fresh single-output generic
+request/bundle/origin production and joining; real multi-output/coverage and
+necessary original-result reads stay. Those three records are currently
+readable lattice-task attachments, so the receiving owner must review their
+replacement before cutover. No changed storage format, saving estimate or
+whole-gap completion is approved or claimed by this handoff.
+
+Self-review: this batch completes baseline qualification, a real fresh-candidate
+type repair and the retired protocol's generated-resource cleanup. It does
+not solve the executable contraction gap or the retained operation/receiving
+obligations. Next allocation returns to the whole construction/proof/retention
+replacement with receiving review and a credible cross-owner gap plan, paired
+with an actual unmet matrix operation; not another baseline gate, a larger
+known-category sweep or unrelated framework work.

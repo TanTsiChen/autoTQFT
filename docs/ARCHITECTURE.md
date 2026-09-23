@@ -1315,6 +1315,13 @@ exclusive schema definitions on current main. These are obsolete submission
 formats, not the current read-only domain tables or exact coordinate schemas.
 Original registry/proof/release artifacts remain unchanged; their old protocol
 readers and schemas are recoverable together at producing Git revisions.
+The 23 generated scalar/A1 release-protocol snapshots also leave the current
+tree: callback/profile/runtime bindings, occurrence manifests and layered
+replay summaries are historical protocol outputs, not current category inputs.
+Their exact original blobs remain recoverable from published `03681352`;
+removal does not rewrite current identity-domain data, mathematical fixtures
+or completed DBs. Historical replay still needs its producing source, not a
+new compatibility reader on main.
 Current C6/C7, complete results, coordinate/refinement mathematics and the
 maintained scalar/matrix schema contracts retain their existing owners.
 

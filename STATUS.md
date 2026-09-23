@@ -44,8 +44,21 @@ controls qualify the subcategory/feedback follow-through in `45e249f7`. The
 publication record on PR #60 owns the final gate and remote-head checks.
 PR #60 is merged at `38cc20a6`; its tree matches the reviewed `29d910d2`.
 The qualified theory increment is retained separately at local `d1333855`.
-Published main `03681352` (PR #62) is being received without rewriting either
-history; combined-source qualification is pending.
+Local merge `84fd7f0a` receives published main `03681352` (PR #62), preserving
+both histories and all task events. G0/G1 passes on that fixed source in
+1,692.12 s; all 156 affected public-consumer tests pass after correcting a
+nonexistent test selector, with its failed driver log retained. Subsequent
+`8cedb3a6` fixes fresh A4 double proposals'
+indexing declarations: both ordinary and cyclic-twisted domains now request
+`multiplicity@v2`, not the scalar default. Four focused controls pass; the
+three original S3/A4 results reopen without construction or subprocesses, with
+125 files unchanged. This changes neither exact verification nor old DBs.
+The [incremental handoff](docs/reports/theory-search-campaign-review-2026-09-22.md#incremental-theory-receiving-handoff)
+names the existing complete A2, cyclic-double and tensor results that still
+need separate receiving-owner acceptance. Owned computation/observation is
+closed; the 109 MiB temporary source worktree is removed after no-consumer
+checks, with source recoverable in Git and 1.4 MiB of qualification evidence
+retained. No remote publication or whole P1-A/P1-R closure is claimed.
 
 The preceding main `abef1744` includes PR #61, PR #59 and the independently reviewed PR #58 baseline. PR #59 records the lattice model inventory and completed method-revision allocation. Combined `aa874b4d` independently receives theory cutoff `93f09330`: 264 Python consumer tests, five generated-method/report controls, six matrix double-braiding controls and 73 DSH tests pass. Original scalar/matrix inputs reach actual lattice workers, and the previous research episode reopens unchanged. The initial external test selector's nonexistent-module error is retained separately. [Receiving scope and evidence](docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md). Uncommitted theory work is excluded; theory publication stays separate.
 
@@ -224,11 +237,18 @@ the [lifecycle review](docs/reports/numerical-lifecycle-audit-2026-09-21.md)
 records corrected transport/retry boundaries. These are not new category,
 solver, physical-phase or theory-receiving claims.
 
-The combined source census is **462 executable files /218,278 lines**:
-175 live-core /75,067, 286 claim-scoped /143,094 and one historical /117.
+The combined source census is **462 executable files /218,284 lines**:
+175 live-core /75,069, 286 claim-scoped /143,098 and one historical /117.
 The approved P1-R ceilings remain **300 files /120,000 lines**; the gap is
-**162 files /98,278 lines**. Receiving published PR #62 adds 815 lines to the
-previous theory-delivery census, not a new theory refactor saving. The
+**162 files /98,284 lines**. Receiving published PR #62 adds 815 lines to the
+previous theory-delivery census; the candidate-indexing correction adds six.
+Neither is a theory refactor saving. Separately, 23 generated snapshots of the
+already retired scalar/A1 release protocol leave the current tree, removing
+18,163,399 bytes of obsolete packaging material. Their original blobs remain
+recoverable at published `03681352`; current registry data, mathematical
+fixtures and completed DBs are unchanged. Affected schema/identity/boundary
+checks and original category reads pass. This reduces maintained data files,
+not the executable census. The
 [whole-gap responsibility audit](docs/reports/theory-search-campaign-review-2026-09-22.md#whole-gap-responsibility-review)
 found 136,773 implementation lines before tests at its earlier baseline and no qualified whole-gap
 removal plan. Neither deleting tests nor tiny helper deduplication closes this

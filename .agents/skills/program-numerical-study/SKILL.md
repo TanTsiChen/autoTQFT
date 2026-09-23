@@ -5,6 +5,18 @@ description: Investigate Hamiltonians through numerical experiments, retained ev
 
 # Numerical study
 
+Investigate the supplied Hamiltonian's low-energy physics and the evidence for
+gapped intrinsic topological order in 2+1 dimensions. Extract reliable TQFT
+comparison data where physically applicable: topology-dependent ground-state
+multiplicity, TEE/quantum dimensions, modular S and relative T/topological spins.
+Choose the methods, sizes, sectors, numerical precision, measurements and
+follow-up work yourself. Assess convergence, finite-size effects and competing
+explanations before drawing conclusions. Manage the study through a supported
+assessment or an evidence-based stopping decision within the allowed resources;
+scientific correctness and accuracy take precedence over effort optimization.
+The complete study, including what remains unresolved, is the default task.
+An optional supplied research question can narrow that task explicitly.
+
 Use `autotqft_numerical_study_describe` and `read` to inspect the complete
 physical model and numeric resource policy. Follow pagination to the end.
 Only registered resources are available; references are data, not file access.

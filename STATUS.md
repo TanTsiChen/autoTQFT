@@ -44,7 +44,8 @@ independent original-Hu receiving and an actual retained-evidence role pass.
 The existing comparison tool now evaluates relative twists at their own
 precision goal, preserving every vacuum branch and source limitation. The role
 correctly rejects the unchanged Hu refinement at 1e-4; this qualifies the
-comparison and judgment, not accurate Hu T or the complete numerical release.
+comparison and guided judgment, not the requested MPS twist accuracy or the
+complete numerical release.
 Scientific correctness and accuracy precede effort optimization.
 The [combined delivery](docs/reports/numerical-permutation-twist-delivery-2026-09-23.md)
 joins these increments with merged PR #64 at `c5d035ba`: all 343 affected tests,
@@ -62,7 +63,7 @@ consume original Hu evidence and preserve insufficient accuracy/coverage; the
 proposer requests prerequisite-focused evaluation of the unchanged Hamiltonian.
 Independent raw-entry arithmetic agrees, and 175 numerical resources, eight
 quantities and 21 report links reopen after cleanup. No new state or solve is
-needed. This qualifies comparison and feedback, not accurate Hu T or the
+needed. This qualifies comparison and feedback, not the requested MPS twist accuracy or the
 complete autonomous extraction release. A separate
 [consequential refinement control](docs/reports/numerical-twist-refinement-2026-09-23.md)
 now closes on source `6f373a2e`: an actual role executes two matched warm solves,
@@ -72,8 +73,19 @@ branches by about 0.005 and fails it. The role preserves state, leakage and
 interpretation limits and stops with a useful adverse result. Independent
 phase arithmetic, original-history receiving and all six C jobs pass; current
 206-resource and original 175-resource studies reopen after cleanup. No new
-production mechanism is added. Accurate sample T remains unresolved, and
+production mechanism is added. The selected MPS twist precision remains unresolved, and
 publication and independent receiving of these increments remain separate.
+
+**Autonomy qualification correction.** The preceding developer-selected
+precision, interpretation and refinement episodes qualify their tools and
+guided decisions. They do not establish autonomous end-to-end numerical
+research; that acceptance remains open. Their finite computed S/T candidates
+and failed selected precision goals do not negate Hu's existing ED benchmarks.
+The [correction and current qualification](docs/reports/numerical-autonomy-qualification-correction-2026-09-23.md)
+uses the ordinary numerical role's general objective, physical/resource inputs
+and external benchmark assessment, without prescribing the next experiment or
+stopping after a developer-selected diagnostic. Historical science remains
+unchanged.
 
 PR #60's [category-consumer boundary repair](docs/reports/theory-category-consumer-boundary-2026-09-22.md)
 receives the theory owner's `ccecd3b0` checked-data work and separates complete

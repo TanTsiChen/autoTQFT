@@ -1753,6 +1753,27 @@ correctly scoped conclusions, revised explanations and full added cost matter;
 more tool calls, accumulated instructions or changes to a solver do not by
 themselves establish research improvement.
 
+Autonomous research qualification uses the same general numerical-role task
+across benchmark models. Supply the physical definition and filling/sector
+conditions, allowed resources, and eligible original evidence or reviewed
+general method knowledge. Do not supply a developer-selected next calculation,
+candidate count, refinement schedule, reference size, measurement sequence,
+desired result or case-specific stopping rule. The role owns those decisions.
+Selected follow-up questions remain valid scientific tasks, but their executions
+qualify the supplied question rather than independent end-to-end planning.
+
+Evaluate the complete episode outside the research context against reviewed
+Hu/Xiao and independent references, including useful positive extraction,
+convergence decisions, missed feasible observations, and warranted uncertainty.
+Keep numerical precision distinct from finite-size differences and compare
+like-for-like physical and matrix conventions. A collection of guided controls,
+or repeated correct abstention, does not establish autonomous extraction.
+Developer scientific steering during a run makes that episode assisted; retain
+it as such rather than counting the continuation as an unassisted success.
+An operational allowance ending a run is a limitation of that test, not proof
+that the scientific question was adequately investigated. These distinctions
+use existing inputs, transcripts and reports; they add no runtime gate or role.
+
 The matched-size `ed_size_qualification` campaign holds couplings and physical
 boundary conventions fixed across 6--10 sites. Its six spin/fermion families
 include a closing band, a massive band, edge modes, exact degeneracy,

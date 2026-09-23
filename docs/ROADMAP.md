@@ -882,6 +882,13 @@ Release requires three kinds of actual evidence:
    is preferable to relaxing its required precision. Memory estimates remain
    requirements for concurrency planning, not scientific effort limits.
 
+   Qualify this with complete studies under the same general role instruction,
+   leaving scientific planning and stopping to the agent. Model-specific
+   refinement questions and developer-directed continuations are guided
+   controls, not evidence of independent whole-study capability. Keep reference
+   answers on the evaluator side and assess both achieved results and feasible
+   opportunities missed by the agent.
+
 The [evidence audit and relative-twist precision increment](reports/numerical-topological-extraction-precision-2026-09-22.md)
 close the first demonstrated final-observable comparison gap. The
 [measured-data consumer](reports/numerical-modular-target-consumer-2026-09-23.md)
@@ -889,16 +896,17 @@ now also closes locally, including complex/non-Abelian/adverse controls, origina
 Hu evidence and actual comparison/proposer decisions. Its explicit joint labels,
 generator directions and all vacuum hypotheses preserve source uncertainty.
 The [consequential refinement control](reports/numerical-twist-refinement-2026-09-23.md)
-now also closes: the numerical role executes matched warm branches and detects
-a fixed-bond phase plateau that fails bond refinement. It preserves unresolved
-accuracy and physical applicability, with independent receiving and reviewed
-stopping. Further companion/state refinement is a numerical research question,
-not an automatic developer benchmark or a demand for a target-fitting result.
-Next review the combined positive and adverse evidence against the three
-release requirements above, receive the coherent measured-data/judgment
-increment through its consumers, and select any remaining concrete capability
-gap before another experiment. Close the supported version only after those
-actual capabilities are qualified. Reuse completed evidence; do not require
+closes a developer-selected precision question: the role executes matched warm
+branches and detects a fixed-bond plateau that fails bond refinement. Its
+calculations and adverse precision judgment remain useful guided evidence.
+They do not qualify autonomous whole-study planning or complete the known
+benchmark reproduction. The [qualification correction](reports/numerical-autonomy-qualification-correction-2026-09-23.md)
+replaces successive prescribed follow-ups with the general numerical task.
+Next assess an actual complete study, without developer scientific steering,
+against the three release requirements above. Use any demonstrated capability
+gap to select implementation work; do not substitute another prescribed local
+exercise for that assessment. Receive and publish the coherent increment only
+at its supported scope. Reuse completed evidence; do not require
 every model, size or production job to repeat a benchmark.
 An individual model can remain unresolved without invalidating a qualified
 method, but an unqualified core extraction capability remains open. These

@@ -1,5 +1,6 @@
 """Focused adversarial tests for the AnyonWiki native-claim lane."""
 
+from copy import deepcopy
 import hashlib
 import json
 import os
@@ -283,57 +284,24 @@ def _must_raise(exception_type, action):
         "AnyonWiki native-claim projection raised no expected exception")
 
 
-def _payload(candidate, item):
-    reference = item["assertion"]["assertion_payload"]
-    return CI.loads_exact_json(
-        candidate.artifact_bytes(reference["artifact_id"]).decode("utf-8"))
-
-
-def _raw_bytes(candidate, field):
-    reference = field["raw_field_artifact"]
-    return candidate.artifact_bytes(reference["artifact_id"])
+def _payload(item):
+    return item["assertion"]["assertion_payload"]
 
 
 def _independent(candidate, universe, root, artifact_root, registry, semantic):
     return REPLAY.replay(
-        candidate.profile_raw, candidate.artifact_closure(),
-        universe=universe, root=root, artifact_root=artifact_root,
+        candidate, universe=universe, root=root, artifact_root=artifact_root,
         source_registry=registry, semantic_profile_path=semantic)
 
 
-def _profile_from_subset(profile, raw_fields, items, *, bindings=None):
-    body = profile["body"]
-    if bindings is None:
-        bindings = body["bindings"]
-    return NATIVE.build_profile(
-        source_occurrence=body["source_occurrence"],
-        bindings=bindings, raw_fields=raw_fields, items=items)
-
-
-def _closure_for(profile, available):
-    return {
-        reference["artifact_id"]: available[reference["artifact_id"]]
-        for reference in NATIVE._artifact_references(profile)
-    }
-
-
-def _replace_raw_field(candidate, field_key, replacement):
-    """Build a generically exact one-field forgery for replay controls."""
-    profile = candidate.profile
-    body = profile["body"]
-    prior = next(
-        row for row in body["raw_fields"]
-        if row["source_field_occurrence_key"] == field_key)
-    reference = NATIVE.artifact_reference(
-        prior["raw_field_artifact"]["artifact_schema"], replacement,
-        media_type=prior["raw_field_artifact"]["media_type"])
-    prior["raw_field_artifact"] = reference
-    forged = profile
-    available = candidate.artifact_closure()
-    available[reference["artifact_id"]] = replacement
-    closure = _closure_for(forged, available)
-    NATIVE.validate_artifact_closure(forged, closure)
-    return forged, closure
+def _change(record, path, value):
+    """Alter one interpreted datum without rebuilding an artifact graph."""
+    changed = deepcopy(record)
+    target = changed
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = value
+    return changed
 
 
 def main():
@@ -365,8 +333,7 @@ def main():
         standalone = PRIMARY.build_record_profile(
             universe, RING_ID, root=root, artifact_root=artifact_root,
             source_registry=registry, semantic_profile_path=semantic)
-        assert standalone.profile_raw == ring.profile_raw
-        assert standalone.artifact_closure() == ring.artifact_closure()
+        assert standalone == ring
 
         ring_summary = _independent(
             ring, universe, root, artifact_root, registry, semantic)
@@ -377,9 +344,8 @@ def main():
         assert ring_summary["raw_field_count"] == 5
         ring_items = {
             item["native_item_key"]: item
-            for item in ring.profile["body"]["items"]}
-        fusion_payload = _payload(
-            ring, ring_items["based-ring:fusion-tensor"])
+            for item in ring["items"]}
+        fusion_payload = _payload(ring_items["based-ring:fusion-tensor"])
         assert fusion_payload == {
             "schema": PRIMARY.ASSERTION_PAYLOAD_SCHEMA,
             "claim_kind": "exact_integer_fusion_tensor",
@@ -401,52 +367,19 @@ def main():
             NATIVE.explicit_profiles("DECLARED", [
                 "anyonwiki-multtab-canonical-lexicographic@v1-candidate"]))
 
-        forged_fusion_raw = CI.canonical_bytes({
-            **fusion_payload,
-            "coefficients": [["1", "1", "1", 2]],
-        })
-        forged_fusion_reference = NATIVE.artifact_reference(
-            PRIMARY.ASSERTION_PAYLOAD_SCHEMA, forged_fusion_raw)
-        prior_fusion_item = ring_items["based-ring:fusion-tensor"]
-        forged_fusion_item = NATIVE.build_assertion_item(
-            prior_fusion_item["native_item_key"],
-            prior_fusion_item["source_field_occurrence_keys"],
-            prior_fusion_item["raw_field_keys"],
-            assertion_profile=fusion_assertion["assertion_profile"],
-            assertion_payload=forged_fusion_reference,
-            subject_level=fusion_assertion["subject"]["subject_level"],
-            source_subject_key=fusion_assertion["subject"][
-                "source_subject_key"],
-            epistemic_qualifier=fusion_assertion["epistemic_qualifier"],
-            conventions=fusion_assertion["conventions"],
-            units=fusion_assertion["units"],
-            coordinate_ordering=fusion_assertion["coordinate_ordering"],
-            comparison_mode=fusion_assertion["comparison_mode"])
-        forged_fusion_profile = _profile_from_subset(
-            ring.profile, ring.profile["body"]["raw_fields"], [
-                forged_fusion_item
-                if item["native_item_key"] == "based-ring:fusion-tensor"
-                else item for item in ring.profile["body"]["items"]])
-        forged_fusion_available = ring.artifact_closure()
-        forged_fusion_available[forged_fusion_reference["artifact_id"]] = (
-            forged_fusion_raw)
-        forged_fusion_closure = _closure_for(
-            forged_fusion_profile, forged_fusion_available)
-        NATIVE.validate_artifact_closure(
-            forged_fusion_profile, forged_fusion_closure)
-        _must_fail(lambda: replay_session.replay(
-            forged_fusion_profile, forged_fusion_closure))
-
-        forged_multtab_profile, forged_multtab_closure = _replace_raw_field(
-            ring, "based-ring/fusion-tensor", b"1,1,1,2\n")
-        _must_fail(lambda: replay_session.replay(
-            forged_multtab_profile, forged_multtab_closure))
+        _must_fail(lambda: replay_session.replay(_change(
+            ring, ["items", 0, "assertion", "assertion_payload", "coefficients"],
+            [["1", "1", "1", 2]])))
+        fusion_field = next(index for index, field in enumerate(ring["raw_fields"])
+                            if field["source_field_occurrence_key"] == "based-ring/fusion-tensor")
+        _must_fail(lambda: replay_session.replay(_change(
+            ring, ["raw_fields", fusion_field, "raw"], b"1,1,1,2\\n")))
         expected_tokens = {
             "ring-categorifiability-status:fc": "T",
             "ring-categorifiability-status:bfc": "T",
         }
         for key, token in expected_tokens.items():
-            payload = _payload(ring, ring_items[key])
+            payload = _payload(ring_items[key])
             assert payload["claim_kind"] == (
                 "independent_structure_positive_existence_over_complex")
             assert payload["source_token"] == token
@@ -460,7 +393,7 @@ def main():
             negative = ring_items[key]
             assert negative["item_kind"] == "SCIENTIFIC_ASSERTION"
             assert len(negative["raw_field_keys"]) == 1
-            payload = _payload(ring, negative)
+            payload = _payload(negative)
             assert payload["source_boolean"] is False
             assert payload["source_token"] == "F"
             assert payload["source_polarity"] == (
@@ -470,34 +403,33 @@ def main():
             assert payload["nonexistence_theorem_authority_asserted"] is False
             assert payload["same_witness_as_other_columns_asserted"] is False
             raw_field = next(
-                field for field in ring.profile["body"]["raw_fields"]
+                field for field in ring["raw_fields"]
                 if field["source_field_occurrence_key"] == negative["raw_field_keys"][0])
-            raw_reference = raw_field["raw_field_artifact"]
-            assert ring.artifact_bytes(raw_reference["artifact_id"]) == b"F"
+            assert raw_field["raw"] == b"F"
         blank = ring_items["ring-categorifiability-status:ufc"]
         assert blank["item_kind"] == "SOURCE_FIELD_ABSENT"
         assert blank["raw_field_keys"] == []
 
         category_summary = replay_session.replay(
-            category.profile_raw, category.artifact_closure())
+            category)
         assert category_summary["semantic_scope"] == (
             "listed_category_existence_and_positive_properties_only")
         assert category_summary["assertion_item_count"] == 4
         assert category_summary["non_assertion_item_count"] == 2
         category_items = {
             item["native_item_key"]: item
-            for item in category.profile["body"]["items"]}
+            for item in category["items"]}
         for name in ("braided", "spherical", "modular"):
             item = category_items["listed-category:property:" + name]
             assert item["item_kind"] == "SCIENTIFIC_ASSERTION"
-            assert _payload(category, item)["source_boolean"] is True
+            assert _payload(item)["source_boolean"] is True
         for name in ("unitary", "ribbon"):
             item = category_items["listed-category:property:" + name]
             assert item["item_kind"] == "SOURCE_FIELD_ABSENT"
             assert item["raw_field_keys"] == []
 
         aggregate_summary = replay_session.replay(
-            aggregate.profile_raw, aggregate.artifact_closure())
+            aggregate)
         assert aggregate_summary == {
             "source_id": "anyonwiki",
             "source_local_occurrence_id": AGGREGATE_ID,
@@ -513,28 +445,16 @@ def main():
         }
         aggregate_items = {
             item["native_item_key"]: item
-            for item in aggregate.profile["body"]["items"]}
+            for item in aggregate["items"]}
         aggregate_fields = {
             field["source_field_occurrence_key"]: field
-            for field in aggregate.profile["body"]["raw_fields"]}
-        assert _raw_bytes(
-            aggregate, aggregate_fields["aggregate-category/existence"]
-        ) == b"FusionCategories/FR_1_1_0_1/cat_1_1_1"
-        assert _raw_bytes(
-            aggregate, aggregate_fields["aggregate-category/fusion-support"]
-        ) == b"1 1 1\n"
-        assert _raw_bytes(
-            aggregate, aggregate_fields["aggregate-category/f-symbol"]
-        ) == b"1 1 1 1 1 1 1.0 0.0\n"
-        assert _raw_bytes(
-            aggregate, aggregate_fields["aggregate-category/pivotal-symbol"]
-        ) == b"1 1.0 0.0\n"
-        assert _raw_bytes(
-            aggregate, aggregate_fields["aggregate-category/r-symbol"]
-        ) == b"1 1 1 1.0 0.0\n"
-        assert _raw_bytes(
-            aggregate, aggregate_fields["aggregate-category/individual-zip"]
-        ) == b"nested-zip-fixture"
+            for field in aggregate["raw_fields"]}
+        assert aggregate_fields["aggregate-category/existence"]["raw"] == b"FusionCategories/FR_1_1_0_1/cat_1_1_1"
+        assert aggregate_fields["aggregate-category/fusion-support"]["raw"] == b"1 1 1\n"
+        assert aggregate_fields["aggregate-category/f-symbol"]["raw"] == b"1 1 1 1 1 1 1.0 0.0\n"
+        assert aggregate_fields["aggregate-category/pivotal-symbol"]["raw"] == b"1 1.0 0.0\n"
+        assert aggregate_fields["aggregate-category/r-symbol"]["raw"] == b"1 1 1 1.0 0.0\n"
+        assert aggregate_fields["aggregate-category/individual-zip"]["raw"] == b"nested-zip-fixture"
         assert aggregate_items[
             "aggregate-category:individual-zip"]["item_kind"] == (
                 "SOURCE_METADATA_NONASSERTION")
@@ -545,7 +465,7 @@ def main():
             item = aggregate_items[key]
             assert item["assertion"]["comparison_mode"] == (
                 "PRECISION_CERTIFIED_AGREEMENT_REQUIRED")
-            payload = _payload(aggregate, item)
+            payload = _payload(item)
             assert payload["finite_decimal_lexemes_preserved_exactly"] is True
             assert payload["source_exact_algebraic_values_asserted"] is False
             assert payload["source_correctness_authority_asserted"] is False
@@ -553,13 +473,13 @@ def main():
             assert payload["category_identity_asserted"] is False
 
         no_r_summary = replay_session.replay(
-            aggregate_no_r.profile_raw, aggregate_no_r.artifact_closure())
+            aggregate_no_r)
         assert no_r_summary["assertion_item_count"] == 4
         assert no_r_summary["non_assertion_item_count"] == 2
         assert no_r_summary["raw_field_count"] == 5
         no_r_items = {
             item["native_item_key"]: item
-            for item in aggregate_no_r.profile["body"]["items"]}
+            for item in aggregate_no_r["items"]}
         absent_r = no_r_items["aggregate-category:r-symbol"]
         assert absent_r["item_kind"] == "SOURCE_FIELD_ABSENT"
         assert absent_r["raw_field_keys"] == []
@@ -567,88 +487,35 @@ def main():
             "anyonwiki-aggregate-optional-r-source-field-absent-not-false-"
             "not-nonexistence@v1-candidate")
 
-        # Exact generic closure is insufficient: one changed F-token stream
-        # must fail the independently reconstructed source projection.
-        forged_f, forged_f_artifacts = _replace_raw_field(
-            aggregate, "aggregate-category/f-symbol",
-            b"1 1 1 1 1 1 2.0 0.0\n")
-        _must_fail(lambda: replay_session.replay(
-            forged_f, forged_f_artifacts))
+        # One changed decimal lexeme is not an equivalent source datum.
+        f_field = next(index for index, field in enumerate(aggregate["raw_fields"])
+                       if field["source_field_occurrence_key"] == "aggregate-category/f-symbol")
+        _must_fail(lambda: replay_session.replay(_change(
+            aggregate, ["raw_fields", f_field, "raw"], b"1 1 1 1 1 1 2.0 0.0\\n")))
+        omitted = deepcopy(aggregate)
+        omitted["items"] = [item for item in omitted["items"]
+                            if item["native_item_key"] != "aggregate-category:f-symbol"]
+        omitted["raw_fields"] = [field for field in omitted["raw_fields"]
+                                 if field["source_field_occurrence_key"] != "aggregate-category/f-symbol"]
+        _must_fail(lambda: replay_session.replay(omitted))
 
-        # Omitting one complete raw field/item pair remains structurally valid
-        # as transport, but source-native completeness replay rejects
-        # the lost aggregate occurrence field.
-        aggregate_body = aggregate.profile["body"]
-        omitted_f_item = next(
-            item for item in aggregate_body["items"]
-            if item["native_item_key"] == "aggregate-category:f-symbol")
-        omitted_f_raw_id = omitted_f_item["raw_field_keys"][0]
-        aggregate_omitted = _profile_from_subset(
-            aggregate.profile,
-            [field for field in aggregate_body["raw_fields"]
-             if field["source_field_occurrence_key"] != omitted_f_raw_id],
-            [item for item in aggregate_body["items"]
-             if item["native_item_key"] != "aggregate-category:f-symbol"])
-        aggregate_omitted_artifacts = _closure_for(
-            aggregate_omitted, aggregate.artifact_closure())
-        NATIVE.validate_artifact_closure(
-            aggregate_omitted, aggregate_omitted_artifacts)
-        _must_fail(lambda: replay_session.replay(
-            aggregate_omitted, aggregate_omitted_artifacts))
-
-        # A missing optional R member cannot be rewritten as a negative
-        # scientific assertion, even with consistent exact-byte references.
-        no_r_body = aggregate_no_r.profile["body"]
-        archive_item_id = no_r_body["raw_fields"][0]["raw_item_id"]
-        forged_r_raw = b"F"
-        forged_r_reference = NATIVE.artifact_reference(
-            "anyonwiki-source-raw-field@v1-candidate", forged_r_raw,
-            media_type="text/plain")
-        forged_r_field = NATIVE.build_raw_field(
-            "aggregate-category/r-symbol", archive_item_id,
-            "FusionCategories/FR_1_1_0_1/cat_2_0_1/2_0_1_hexsol.txt",
-            forged_r_reference)
-        forged_r_payload_raw = CI.canonical_bytes({
+        # Missing optional R cannot be promoted to a nonexistence assertion.
+        forged_r = deepcopy(aggregate_no_r)
+        forged_r["items"] = [deepcopy(aggregate_items["aggregate-category:r-symbol"])
+                              if item["native_item_key"] == "aggregate-category:r-symbol" else item
+                              for item in forged_r["items"]]
+        item = next(item for item in forged_r["items"]
+                    if item["native_item_key"] == "aggregate-category:r-symbol")
+        item["assertion"]["assertion_payload"] = {
             "schema": PRIMARY.ASSERTION_PAYLOAD_SCHEMA,
             "claim_kind": "forged_absent_r_negative_assertion",
-            "source_boolean": False,
-            "source_nonexistence_asserted": True,
-        })
-        forged_r_payload = NATIVE.artifact_reference(
-            PRIMARY.ASSERTION_PAYLOAD_SCHEMA, forged_r_payload_raw)
-        forged_r_item = NATIVE.build_assertion_item(
-            "aggregate-category:r-symbol",
-            ["aggregate-category/r-symbol"],
-            [forged_r_field["source_field_occurrence_key"]],
-            assertion_profile=(
-                "aggregate-fusion-category-r-symbol-numeric-token-"
-                "assertion@v1-candidate"),
-            assertion_payload=forged_r_payload,
-            subject_level=(
-                "aggregate-fusion-category-source-occurrence@v1-candidate"),
-            source_subject_key=AGGREGATE_NO_R_ID,
-            epistemic_qualifier="source-explicit-assertion@v1-candidate",
-            conventions=NATIVE.explicit_profiles(
-                "DECLARED", ["anyonwiki-forged-r-negative@v1-candidate"]),
-            units=NATIVE.explicit_profiles("NOT_APPLICABLE"),
-            coordinate_ordering=NATIVE.explicit_profiles("NOT_APPLICABLE"),
-            comparison_mode="EXACT_EQUALITY_REQUIRED")
-        forged_r_profile = _profile_from_subset(
-            aggregate_no_r.profile,
-            no_r_body["raw_fields"] + [forged_r_field],
-            [forged_r_item if item["native_item_key"] ==
-             "aggregate-category:r-symbol" else item
-             for item in no_r_body["items"]])
-        forged_r_available = aggregate_no_r.artifact_closure()
-        forged_r_available[forged_r_reference["artifact_id"]] = forged_r_raw
-        forged_r_available[forged_r_payload["artifact_id"]] = (
-            forged_r_payload_raw)
-        forged_r_artifacts = _closure_for(
-            forged_r_profile, forged_r_available)
-        NATIVE.validate_artifact_closure(
-            forged_r_profile, forged_r_artifacts)
-        _must_fail(lambda: replay_session.replay(
-            forged_r_profile, forged_r_artifacts))
+            "source_boolean": False, "source_nonexistence_asserted": True,
+        }
+        forged_field = deepcopy(aggregate_fields["aggregate-category/r-symbol"])
+        forged_field["raw"] = b"F"
+        forged_r["raw_fields"].append(forged_field)
+        forged_r["raw_fields"].sort(key=lambda row: row["source_field_occurrence_key"])
+        _must_fail(lambda: replay_session.replay(forged_r))
 
         _must_fail(lambda: PRIMARY._numeric_solution_summary(
             b"1 1 1 1 1 1 algebraic 0.0\n", 1, 6,
@@ -658,153 +525,99 @@ def main():
             "malformed F fixture"))
 
         modular_summary = replay_session.replay(
-            modular.profile_raw, modular.artifact_closure())
+            modular)
         assert modular_summary["semantic_scope"] == (
             "fusion_ring_associated_s_t_row_only")
         assert modular_summary["assertion_item_count"] == 2
         assert modular_summary["non_assertion_item_count"] == 0
-        for item in modular.profile["body"]["items"]:
+        for item in modular["items"]:
             assert item["assertion"]["subject"]["subject_level"] == (
                 "fusion-ring-associated-s-t-row@v1-candidate")
-            payload = _payload(modular, item)
+            payload = _payload(item)
             assert payload["category_existence_asserted"] is False
             assert payload["category_identity_asserted"] is False
-        assert modular.profile["body"]["authority"] == NATIVE.AUTHORITY
+        assert modular["authority"] == NATIVE.AUTHORITY
         assert modular_summary["category_reference_role_granted"] is False
         assert modular_summary["novelty_role_granted"] is False
 
-        # Producer code is not replicated into each source record. Its current
-        # checkout is neither a semantic premise nor a read-time version lock.
-        assert "source_adapter" not in modular.profile["body"]["bindings"]
+        # Current producer source is not an input or a read-time version lock.
         with patch.object(PRIMARY, "_read", side_effect=without_current_producer):
             rebuilt = PRIMARY.build_record_profile(
                 universe, MODULAR_ID, root=root, artifact_root=artifact_root,
                 source_registry=registry, semantic_profile_path=semantic)
-        assert rebuilt.profile_raw == modular.profile_raw
-        assert replay_session.replay(
-            rebuilt.profile_raw, rebuilt.artifact_closure()) == modular_summary
-
+        assert rebuilt == modular
+        assert replay_session.replay(rebuilt) == modular_summary
         _must_fail(lambda: session.build_many([RING_ID, RING_ID]))
 
-        # The record can encode an internally exact but source-incomplete
-        # subset.  Independent source replay, not version compatibility, closes
-        # that scientific gap.
-        modular_body = modular.profile["body"]
-        first_item = modular_body["items"][0]
-        first_raw_id = first_item["raw_field_keys"][0]
-        first_raw = next(
-            field for field in modular_body["raw_fields"]
-            if field["source_field_occurrence_key"] == first_raw_id)
-        omitted = _profile_from_subset(
-            modular.profile, [first_raw], [first_item])
-        omitted_artifacts = _closure_for(
-            omitted, modular.artifact_closure())
-        NATIVE.validate_artifact_closure(omitted, omitted_artifacts)
-        _must_fail(lambda: replay_session.replay(
-            omitted, omitted_artifacts))
-
-        # A structurally valid extra category-existence assertion on an S/T row
-        # must not be promoted by this ring-level channel.
-        forged_artifacts = modular.artifact_closure()
-        forged_payload_raw = CI.canonical_bytes({
+        # No source item may be omitted, duplicated or promoted in subject.
+        omitted = deepcopy(modular)
+        omitted["items"] = omitted["items"][:1]
+        raw_key = omitted["items"][0]["raw_field_keys"][0]
+        omitted["raw_fields"] = [field for field in omitted["raw_fields"]
+                                 if field["source_field_occurrence_key"] == raw_key]
+        _must_fail(lambda: replay_session.replay(omitted))
+        forged = deepcopy(modular)
+        forged["items"][0]["assertion"]["assertion_payload"] = {
             "schema": PRIMARY.ASSERTION_PAYLOAD_SCHEMA,
             "claim_kind": "forged_category_existence_from_s_t_row",
             "source_boolean": True,
-        })
-        forged_payload = NATIVE.artifact_reference(
-            PRIMARY.ASSERTION_PAYLOAD_SCHEMA, forged_payload_raw)
-        forged_artifacts[forged_payload["artifact_id"]] = forged_payload_raw
-        field = modular_body["raw_fields"][0]
-        forged_item = NATIVE.build_assertion_item(
-            "forged:category-existence",
-            [field["source_field_occurrence_key"]], [field["source_field_occurrence_key"]],
-            assertion_profile="fusion-category-existence-assertion@v1-candidate",
-            assertion_payload=forged_payload,
-            subject_level=(
-                "listed-fusion-category-source-occurrence@v1-candidate"),
-            source_subject_key=MODULAR_ID,
-            epistemic_qualifier="source-explicit-assertion@v1-candidate",
-            conventions=NATIVE.explicit_profiles(
-                "DECLARED", ["anyonwiki-forged-s-t-promotion@v1-candidate"]),
-            units=NATIVE.explicit_profiles("NOT_APPLICABLE"),
-            coordinate_ordering=NATIVE.explicit_profiles("NOT_APPLICABLE"),
-            comparison_mode="EXACT_EQUALITY_REQUIRED")
-        forged = _profile_from_subset(
-            modular.profile, modular_body["raw_fields"],
-            [item for item in modular_body["items"] if item != first_item] +
-            [forged_item])
-        forged_artifacts = _closure_for(forged, forged_artifacts)
-        NATIVE.validate_artifact_closure(forged, forged_artifacts)
-        _must_fail(lambda: replay_session.replay(
-            forged, forged_artifacts))
+        }
+        _must_fail(lambda: replay_session.replay(forged))
+        duplicate = deepcopy(modular)
+        duplicate["items"].append(deepcopy(duplicate["items"][0]))
+        duplicate["items"][-1]["native_item_key"] = "renamed-duplicate"
+        _must_fail(lambda: replay_session.replay(duplicate))
 
-        first_assertion = first_item["assertion"]
-        duplicate = NATIVE.build_assertion_item(
-            "renamed-duplicate", first_item["source_field_occurrence_keys"],
-            first_item["raw_field_keys"],
-            assertion_profile=first_assertion["assertion_profile"],
-            assertion_payload=first_assertion["assertion_payload"],
-            subject_level=first_assertion["subject"]["subject_level"],
-            source_subject_key=first_assertion["subject"][
-                "source_subject_key"],
-            epistemic_qualifier=first_assertion["epistemic_qualifier"],
-            conventions=first_assertion["conventions"],
-            units=first_assertion["units"],
-            coordinate_ordering=first_assertion["coordinate_ordering"],
-            comparison_mode=first_assertion["comparison_mode"])
-        duplicate_profile = _profile_from_subset(
-            modular.profile, modular_body["raw_fields"],
-            modular_body["items"] + [duplicate])
-        _must_fail(lambda: replay_session.replay(
-            duplicate_profile, modular.artifact_closure()))
+        # Compare all fields with exact types, including payloads, original
+        # binary bytes and context. Python False == 0 must not pass.
+        def leaf_paths(value, prefix=()):
+            if type(value) is dict:
+                for key, child in value.items():
+                    yield from leaf_paths(child, (*prefix, key))
+            elif type(value) is list:
+                for key, child in enumerate(value):
+                    yield from leaf_paths(child, (*prefix, key))
+            else:
+                yield prefix, value
 
-        # Input bytes, not internal ID self-consistency, bind every role.
-        # No omission, corruption or extra material survives the owning read.
-        original_profile = modular.profile
-        original_artifacts = modular.artifact_closure()
-        for key, raw in original_artifacts.items():
-            for replacement in (None, raw + b"changed"):
-                changed = dict(original_artifacts)
-                if replacement is None:
-                    del changed[key]
-                else:
-                    changed[key] = replacement
-                _must_raise(NATIVE.NativeClaimProfileRejected,
-                            lambda: replay_session.replay(original_profile, changed))
-        _must_raise(NATIVE.NativeClaimProfileRejected, lambda: replay_session.replay(
-            original_profile, {**original_artifacts, "unexpected": b"extra"}))
-        for malformed in (b'{"a":1,"a":2}', b'{"a":0.1}', b'{"a":NaN}',
-                          b' {"a":1}', b'{"a":"\\ud800"}'):
-            _must_raise(NATIVE.NativeClaimProfileRejected,
-                        lambda: replay_session.replay(malformed, {}))
-        for role in ("source_schema", "semantic_profile", "parse_envelope"):
-            changed = modular.profile
-            prior = changed["body"]["bindings"][role]
-            raw = original_artifacts[prior["artifact_id"]] + b" "
-            reference = NATIVE.artifact_reference(
-                prior["artifact_schema"], raw, media_type=prior["media_type"])
-            changed["body"]["bindings"][role] = reference
-            closure = _closure_for(changed, {**original_artifacts, reference["artifact_id"]: raw})
-            NATIVE.validate_artifact_closure(changed, closure)
+        mutation_count = 0
+        for original in bulk.values():
+            for path, value in leaf_paths(original):
+                replacements = [None, 0.5]
+                if type(value) is bytes:
+                    replacements += [value + b"changed", bytearray(value)]
+                elif type(value) is str:
+                    replacements += [value + "changed"]
+                elif type(value) is bool:
+                    replacements += [not value, int(value)]
+                elif type(value) is int:
+                    replacements += [value + 1, float(value)]
+                for replacement in replacements:
+                    if type(replacement) is type(value) and replacement == value:
+                        continue
+                    _must_raise(REPLAY.AnyonWikiNativeClaimIndependentRejected,
+                                lambda: replay_session.replay(_change(original, path, replacement)))
+                    mutation_count += 1
+            for key in original:
+                changed = deepcopy(original)
+                del changed[key]
+                _must_raise(REPLAY.AnyonWikiNativeClaimIndependentRejected,
+                            lambda: replay_session.replay(changed))
+            _must_fail(lambda: replay_session.replay({**original, "extra": b"unaccounted"}))
+            # Mutating a returned record cannot corrupt subsequent reads or
+            # the already initialized independent source context.
+            changed = session.build(original["record"]["record_id"])
+            changed["snapshot"].clear()
+            changed["record"].clear()
+            changed["projection"].clear()
+            changed["items"].clear()
+            changed["raw_fields"].clear()
+            assert session.build(original["record"]["record_id"]) == original
+            replay_session.replay(original)
+        assert mutation_count > 2000
+        for malformed in (None, [], b'{"a":1,"a":2}', b'{"a":0.1}', b'{"a":NaN}'):
             _must_raise(REPLAY.AnyonWikiNativeClaimIndependentRejected,
-                        lambda: replay_session.replay(changed, closure))
-        for field, value in (
-                ("comparison_mode", "EXACT_EQUALITY_REQUIRED"),
-                ("units", NATIVE.explicit_profiles("DECLARED", ["invented-units@v1"])),
-                ("coordinate_ordering", NATIVE.explicit_profiles("NOT_APPLICABLE")),
-                ("subject", {"subject_level": "category@v1", "source_subject_key": MODULAR_ID})):
-            changed = modular.profile
-            assertion = changed["body"]["items"][0]["assertion"]
-            assert assertion[field] != value
-            assertion[field] = value
-            NATIVE.validate_artifact_closure(changed, original_artifacts)
-            _must_raise(REPLAY.AnyonWikiNativeClaimIndependentRejected,
-                        lambda: replay_session.replay(changed, original_artifacts))
-        for key in ("authority", "source_occurrence", "raw_fields", "items"):
-            changed = modular.profile
-            changed["body"][key] = None
-            _must_raise(NATIVE.NativeClaimProfileRejected,
-                        lambda: replay_session.replay(changed, original_artifacts))
+                        lambda: replay_session.replay(malformed))
 
         concept_path = os.path.join(root, "pages", "Concepts", "S-Matrix.md")
         original_concept = open(concept_path, "rb").read()
@@ -883,6 +696,7 @@ def main():
         _must_fail(lambda: invalid.build(RING_ID))
         _must_fail(lambda: invalid.build(CATEGORY_ID))
 
+    print("exact source value mutations:", mutation_count)
     print(
         "external_record_native_claim_profile_anyonwiki_test=PASS "
         "T positive existential semantics, history-bound F source-negative "

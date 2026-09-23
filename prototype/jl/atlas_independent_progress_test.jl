@@ -181,4 +181,70 @@ end
     end
 end
 
+# These are the mathematical sentinels formerly exercised through the F/R
+# coordinate-blob adapters. Both implementations now read the same complete
+# spec directly. Input generation is shared; the two proof algorithms are not.
+include(joinpath(@__DIR__, "src", "Verify.jl"))
+include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
+using .MatrixPresentationFixtures, Nemo
+
+@testset "direct complete matrix F/R independent controls" begin
+    mktempdir() do temporary
+        path = joinpath(temporary, "complete.spec.json")
+        function check(document, fusion, braided)
+            original = deepcopy(document)
+            write_document(path, document)
+            @test first(Verify.verify_fusion_category_v2(path)) == fusion
+            @test first(AtlasRIndependent.AtlasFIndependent.verify(path)) == fusion
+            @test first(Verify.verify_braided_v2(path)) == braided
+            @test first(AtlasRIndependent.verify(path)) == braided
+            @test document == original
+        end
+        legacy = joinpath(@__DIR__, "..", "fixtures", "mult_control_a4.spec.json")
+        labels, unit, n, f, r = Verify.load_spec_v2(legacy)
+        # The historical fixture is only a test input: immediately replace its
+        # decimal selectors by exact algebraic literals before either proof.
+        a4 = exact_matrix_document(JSON.parsefile(legacy), f, r)
+        @test length(a4["F"]) == 123 && maximum(values(n)) == 2
+        check(a4, :PROVED, :PROVED)
+        Q = Nemo.QQBarField()
+        gauge = Dict(key => identity_matrix(Q, m) for (key, m) in n if m > 0)
+        gauge[("3", "3", "3")] = matrix(Q, [Q(2) Q(1); Q(0) Q(1)])
+        gf, gr = gauge_tables(labels, unit, n, f, r, gauge)
+        @test gr[("3", "3", "3")][(1, 2)] != gr[("3", "3", "3")][(2, 1)]
+        check(exact_matrix_document(a4, gf, gr), :PROVED, :PROVED)
+        for (table, key, expected_f) in (
+                ("F", "1|3|3|3|3|3|1|1|2|1", :INPUT_INVALID),
+                ("R", "1|3|3|1|1", :PROVED))
+            bad = deepcopy(a4)
+            bad[table][key] = Dict("rat" => [table == "F" ? 1 : 0, 1])
+            check(bad, expected_f, :INPUT_INVALID)
+        end
+        _z2_transport(path)
+        z2 = JSON.parsefile(path)
+        z2["ring"], z2["cat"] = "Z2", "complete-control"
+        for (table, value, expected_f) in (("F", 0, :DISPROVED),
+                ("F", 2, :DISPROVED), ("R", 0, :PROVED), ("R", 2, :PROVED))
+            bad = deepcopy(z2)
+            bad[table][first(keys(bad[table]))] = Dict("rat" => [value, 1])
+            check(bad, expected_f, :DISPROVED)
+        end
+        # Noncommutative Vec(S3) has a complete associator, but no braiding.
+        group = JSON.parsefile(joinpath(@__DIR__, "..", "fixtures", "vec_s3.json"))
+        labels, unit = group["basis_labels"], group["unit_label"]
+        product = Dict((row["a"], row["b"]) => row["c"] for row in group["fusion_coefficients"])
+        nonunit = filter(!=(unit), labels)
+        s3 = Dict("schema" => "spec@v3", "indexing" => "multiplicity@v2",
+            "ring" => "Vec(S3)", "cat" => "trivial-associator",
+            "labels" => labels, "unit" => unit, "multiplicity_free" => true, "unrecognised" => [],
+            "N" => [[a, b, c, 1] for ((a, b), c) in product],
+            "F" => Dict(join((a, b, c, product[(product[(a,b)],c)],
+                product[(a,b)], product[(b,c)], "1", "1", "1", "1"), "|") => Dict("rat" => [1,1])
+                for a in nonunit for b in nonunit for c in nonunit),
+            "R" => Dict(join((a, b, product[(a,b)], "1", "1"), "|") => Dict("rat" => [1,1])
+                for a in nonunit for b in nonunit if product[(a,b)] == product[(b,a)]))
+        check(s3, :PROVED, :DISPROVED)
+    end
+end
+
 println("atlas_independent_progress_test: PASS")

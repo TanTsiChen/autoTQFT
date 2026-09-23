@@ -709,32 +709,23 @@ class LocalVerificationCampaignSession:
         if self._process is None or self._process.stdout is None:
             raise LocalVerificationCampaignUnavailable(
                 "persistent exact worker has no response channel")
-        while True:
-            line = self._process.stdout.readline()
-            if line == "":
-                raise LocalVerificationCampaignUnavailable(
-                    "persistent exact worker ended before its response")
-            value = line.rstrip("\n")
-            if value == expected:
-                return
-            self._telemetry["worker_protocol_log_line_count"] += 1
+        # The native driver reserves stdout for one control line per command;
+        # scientific progress belongs to stderr. A later matching line cannot
+        # repair an out-of-order, truncated or oversized response.
+        if self._process.stdout.readline(1024) != expected + "\n":
+            raise LocalVerificationCampaignUnavailable(
+                "persistent exact worker control response is absent, truncated, or unexpected")
 
     def _abort(self):
         process = self._process
         self._process = None
-        if process is not None and process.poll() is None:
+        if process is not None:
             try:
-                process.kill()
-                process.wait()
+                with process:
+                    if process.poll() is None:
+                        process.kill()
             except OSError:
                 pass
-        if process is not None:
-            for stream in (process.stdin, process.stdout, getattr(process, "stderr", None)):
-                if stream is not None:
-                    try:
-                        stream.close()
-                    except OSError:
-                        pass
         if self._temporary is not None:
             self._temporary.cleanup()
             self._temporary = None

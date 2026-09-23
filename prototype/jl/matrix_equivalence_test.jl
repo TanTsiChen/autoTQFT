@@ -10,14 +10,36 @@
 # fixtures/a4_neargroup_classification_certificate.json), and pointed
 # Z2/Z3/V4 cocycle categories give the multiplicity-free embedding
 # regression against released equivalence@v1 machinery.
+# Load the shared ideal owner before any category stack can mask a dependency.
+include(joinpath(@__DIR__, "src", "ExactIdeals.jl"))
+using Test
+import Singular, Nemo
+let
+    R, (x,) = Singular.polynomial_ring(Singular.QQ, ["x"]; ordering = :lex)
+    points = ExactIdeals.solutions_from_gb(Singular.std(Singular.Ideal(R, [x^2 - 2])), 1)
+    @test length(points) == 2 && all(point[1]^2 == 2 for point in points)
+    @test points[1] != points[2]
+    for generators in ([one(R)], [2one(R), x], [x, one(R)])
+        @test isempty(ExactIdeals.solutions_from_gb(Singular.Ideal(R, generators), 1))
+    end
+    # Constant-only systems use no coordinates even when Singular needs a
+    # dummy ring variable: the empty tuple is a solution only to the zero ideal.
+    @test isempty(ExactIdeals.solutions_from_gb(Singular.Ideal(R, [one(R)]), 0))
+    @test only(ExactIdeals.solutions_from_gb(Singular.Ideal(R, [zero(R)]), 0)) == Dict()
+    @test ExactIdeals.solutions_from_gb(Singular.Ideal(R, [zero(R)]), 1) === nothing
+end
+
 include(joinpath(@__DIR__, "src", "MatrixEquivalence.jl"))
 using .MatrixEquivalence
 using .MatrixEquivalence.Verify
 using .MatrixEquivalence.GaugeClasses
 using .MatrixEquivalence.MatrixGaugeWitnessDualBasis
 using Nemo
-using Test
 import JSON, SHA
+
+# A matrix pair must not import the scalar categorification/certificate stack.
+@test !isdefined(MatrixEquivalence, :Solve)
+@test !isdefined(MatrixEquivalence, :Witness)
 
 struct OperationalFailureCertificate <: AbstractDict{String,Any}
     error::Exception
@@ -40,7 +62,7 @@ const Z2_DISTINCT_RESULT_SHA256 =
     "2989813ce201d2d778607c31fda042777a02a3ca10cbe1828ada822b189cdfdb"
 
 result_sha256(document) = SHA.bytes2hex(SHA.sha256(
-    codeunits(MatrixEquivalence.Solve.canonical_json(document))))
+    codeunits(MatrixEquivalence.canonical_json(document))))
 
 include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
 using .MatrixPresentationFixtures
@@ -179,9 +201,9 @@ end
     protocol_path, protocol_handle = mktemp()
     close(protocol_handle)
     old_native_protocol_enabled =
-        MatrixEquivalence.Solve.C4_NATIVE_PROTOCOL_ENABLED[]
+        MatrixEquivalence.ExactIdeals.NATIVE_PROTOCOL_ENABLED[]
     observed = try
-        MatrixEquivalence.Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
+        MatrixEquivalence.ExactIdeals.NATIVE_PROTOCOL_ENABLED[] = true
         open(protocol_path, "w") do handle
             redirect_stderr(handle) do
                 MatrixEquivalence.decide_pair(
@@ -199,7 +221,7 @@ end
             end
         end
     finally
-        MatrixEquivalence.Solve.C4_NATIVE_PROTOCOL_ENABLED[] =
+        MatrixEquivalence.ExactIdeals.NATIVE_PROTOCOL_ENABLED[] =
             old_native_protocol_enabled
     end
     protocol_raw = read(protocol_path, String)
@@ -237,7 +259,7 @@ end
     broken_protocol_path, broken_protocol_handle = mktemp()
     close(broken_protocol_handle)
     broken_observed = try
-        MatrixEquivalence.Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
+        MatrixEquivalence.ExactIdeals.NATIVE_PROTOCOL_ENABLED[] = true
         open(broken_protocol_path, "w") do handle
             redirect_stderr(handle) do
                 MatrixEquivalence.decide_pair(
@@ -247,7 +269,7 @@ end
             end
         end
     finally
-        MatrixEquivalence.Solve.C4_NATIVE_PROTOCOL_ENABLED[] =
+        MatrixEquivalence.ExactIdeals.NATIVE_PROTOCOL_ENABLED[] =
             old_native_protocol_enabled
     end
     @test broken_observed == result

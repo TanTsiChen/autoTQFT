@@ -464,11 +464,13 @@ root. Scope external-source environment variables to those commands; ordinary
 source-blind category/identity checks must not inherit them. A shallow source
 capture can provide current table bytes but lack the history needed to
 establish their meaning; this is operational unavailability,
-not a source refutation. Current `anyonwiki-source-record@v1` values retain
-the complete scoped field/assertion projection without per-item hash graphs or
-producer-source copies. They are not verified categories. Historical generic
-native-profile records use source `2e9fbf26` or their own producing revision;
-do not rewrite them or remint their IDs against current code. Source-only
+not a source refutation. Current adapters exchange process-local dictionaries
+with original raw bytes and inline field/assertion values, not a serialized
+candidate or artifact closure. Independent reconstruction checks the entire
+value and its exact types. These are not verified categories. Historical
+`anyonwiki-source-record@v1` records use source `38cc20a6` or their producing
+revision; older generic native-profile records use `2e9fbf26` or their producing
+revision. Do not rewrite them or remint their IDs against current code. Source-only
 intake does not run numeric S conversion, duality inference or bounded rational
 recognition. Default numeric candidate readers remain separate.
 Historical S+h N/FP alias artifacts use source `1f6bc662` or their producing
@@ -487,6 +489,22 @@ This retirement does not remove the generic numerical/exactification kernels
 or change another workflow's conservative resume boundary. Current selected
 Z14 work uses exact source completion and the public complete-category consumer
 below, not the obsolete mechanical trial.
+
+For an exact scalar braided `spec@v3`, the native
+`ScalarRefinements.scalar_refinements(path)` function first verifies complete
+N/F/R, then returns both complete child sets, Smith counts, classifications,
+full canonical parent/child identities, stabilizer quotients and Drinfeld
+lineage. Run its focused qualification with:
+
+```sh
+"$JULIA_BIN" --startup-file=no --history-file=no \
+  --project="$JULIA_VERIFY_PROJECT" prototype/jl/scalar_refinements_test.jl
+```
+
+It does not write a category database or release child profiles. The retired
+scalar-refinement bundle writer/replayer is available with its original tests
+at Git revision `38cc20a6`; use that source for a specifically required old
+protocol replay. Do not recreate compatibility wrappers or rewrite old bundles.
 
 The fixed constrained-phase Z14 survivor has a strict persisted
 exact-invariant artifact, not a category or slot checkpoint. The exact

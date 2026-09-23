@@ -16,7 +16,6 @@ than source-exact algebraic values or source-correctness evidence.
 """
 
 from collections import Counter
-import hashlib
 import json
 import os
 import tempfile
@@ -141,7 +140,7 @@ def _assert_adapter_scope(supported_ids, channel_by_record_id):
 
 
 def _assert_unique_raw_terminal_partition(profile):
-    body = profile["body"]
+    body = profile
     raw_ids = [row["source_field_occurrence_key"] for row in body["raw_fields"]]
     assert len(raw_ids) == len(set(raw_ids))
     references = Counter(
@@ -153,7 +152,7 @@ def _assert_unique_raw_terminal_partition(profile):
 
 
 def _assert_authority_boundaries(profile, replay_summary):
-    assert profile["body"]["authority"] == PRIMARY.NATIVE.AUTHORITY
+    assert profile["authority"] == PRIMARY.NATIVE.AUTHORITY
     for key in (
             "category_reference_role_granted",
             "novelty_role_granted",
@@ -174,7 +173,7 @@ def _empty_census():
 
 
 def _accumulate_census(census, profile, replay_summary):
-    body = profile["body"]
+    body = profile
     census["semantic_scope"][replay_summary["semantic_scope"]] += 1
     census["raw_fields_per_profile"][str(len(body["raw_fields"]))] += 1
     for item in body["items"]:
@@ -234,50 +233,19 @@ def _assert_aggregate_census(census):
     })
 
 
-def _framed_update(hasher, raw):
-    assert isinstance(raw, bytes)
-    hasher.update(len(raw).to_bytes(8, "big"))
-    hasher.update(raw)
-
-
-def _candidate_digest(profile_raw, artifact_closure):
-    hasher = hashlib.sha256()
-    _framed_update(
-        hasher, b"autotqft-anyonwiki-native-candidate-closure@v1")
-    _framed_update(hasher, profile_raw)
-    for artifact_id in sorted(artifact_closure):
-        _framed_update(hasher, artifact_id.encode("utf-8"))
-        _framed_update(hasher, artifact_closure[artifact_id])
-    return hasher.digest()
-
-
-def _ordered_accumulator(domain):
-    hasher = hashlib.sha256()
-    _framed_update(
-        hasher, b"autotqft-anyonwiki-native-ordered-aggregate@v1")
-    _framed_update(hasher, domain.encode("utf-8"))
-    return hasher
-
-
-def _accumulate_digest(hasher, record_id, candidate_digest):
-    _framed_update(hasher, record_id.encode("utf-8"))
-    _framed_update(hasher, candidate_digest)
-
-
 def _consume_candidate(
-        *, record_id, lane, profile, profile_raw, artifact_closure,
-        replay_summary, lane_census, overall_census, digest_accumulators,
+        *, record_id, lane, profile,
+        replay_summary, lane_census, overall_census,
         seen_source_occurrence_ids):
-    body = profile["body"]
-    occurrence = body["source_occurrence"]
-    assert occurrence["source_id"] == "anyonwiki"
-    assert occurrence["source_local_occurrence_id"] == record_id
+    body = profile
+    assert body["source_id"] == "anyonwiki"
+    assert body["record"]["record_id"] == record_id
     assert replay_summary["source_id"] == "anyonwiki"
     assert replay_summary["source_local_occurrence_id"] == record_id
     assert replay_summary["semantic_scope"] == (
         _EXPECTED_SEMANTIC_SCOPE[lane])
 
-    source_occurrence_id = occurrence["source_local_occurrence_id"]
+    source_occurrence_id = body["record"]["record_id"]
     assert source_occurrence_id not in seen_source_occurrence_ids
     seen_source_occurrence_ids.add(source_occurrence_id)
 
@@ -292,9 +260,6 @@ def _consume_candidate(
 
     _accumulate_census(lane_census, profile, replay_summary)
     _accumulate_census(overall_census, profile, replay_summary)
-    digest = _candidate_digest(profile_raw, artifact_closure)
-    for accumulator in digest_accumulators:
-        _accumulate_digest(accumulator, record_id, digest)
 
 
 def _load_root_and_registry():
@@ -317,10 +282,6 @@ def main():
     wall_time = {}
     censuses = {
         lane: _empty_census() for lane in (*_LANE_ORDER, "overall")
-    }
-    digests = {
-        lane: _ordered_accumulator(lane)
-        for lane in (*_LANE_ORDER, "overall")
     }
 
     with tempfile.TemporaryDirectory() as artifact_root:
@@ -376,24 +337,15 @@ def main():
         for lane in _LANE_ORDER:
             lane_started = time.perf_counter()
             for record_id in ids_by_lane[lane]:
-                candidate = primary.build(record_id)
-                profile_raw = candidate.profile_raw
-                artifact_closure = candidate.artifact_closure()
-                replay_summary = independent.replay(
-                    profile_raw, artifact_closure)
-                profile = candidate.profile
+                profile = primary.build(record_id)
+                replay_summary = independent.replay(profile)
                 _consume_candidate(
                     record_id=record_id, lane=lane, profile=profile,
-                    profile_raw=profile_raw,
-                    artifact_closure=artifact_closure,
                     replay_summary=replay_summary,
                     lane_census=censuses[lane],
                     overall_census=censuses["overall"],
-                    digest_accumulators=(digests[lane], digests["overall"]),
                     seen_source_occurrence_ids=seen_source_occurrence_ids)
-                del (
-                    profile, replay_summary, artifact_closure, profile_raw,
-                    candidate)
+                del profile, replay_summary
                 completed = len(seen_source_occurrence_ids)
                 if completed % 50 == 0 or completed == TOTAL_ADAPTER_PROFILE_COUNT:
                     print("source records: %d/%d" % (
@@ -439,10 +391,6 @@ def main():
             key: _serializable_census(value)
             for key, value in sorted(censuses.items())
         },
-        "ordered_aggregate_sha256": {
-            key: value.hexdigest()
-            for key, value in sorted(digests.items())
-        },
         "wall_time_seconds": wall_time,
         "execution_contract": {
             "build_many_used": False,
@@ -452,8 +400,8 @@ def main():
             "independent_complete_source_universe_replay": True,
             "whole_run_timeout_applied": False,
             "memory_cap_applied": False,
-            "fixed_expected_aggregate_digest_required": False,
-            "profile_lifetime": "STREAM_ONE_BUILD_REPLAY_ACCOUNT_RELEASE",
+            "record_lifetime": "STREAM_ONE_INTERPRET_CHECK_ACCOUNT_RELEASE",
+            "candidate_artifact_graph": False,
         },
         "authority_grants": {
             "source_correctness": False,

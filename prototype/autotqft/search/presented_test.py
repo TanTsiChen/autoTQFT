@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.evidence import exact_json as CI
@@ -24,6 +25,26 @@ from autotqft.search.programs import validate as VALIDATE
 
 METHOD = {"method_id": "cyclic-pointed", "version_id": "method-version-sha256-" + "a" * 64,
           "source_sha256": "b" * 64, "statement_sha256": "c" * 64, "origin": "generated-method"}
+
+
+def legacy_parameter(constructor, spec, input_parameters=None):
+    """Original v1 parameter shape and strata from published main 6426df9b.
+
+    These retained input identifiers are fixtures, not locks on current prose.
+    """
+    strata = {
+        "scalar": "d7f5cfc9cb96263e9d6ad036992fdf652d19a820aa5d3efb7875a5322c9a3541",
+        "fusion": "e8cfedb2eeb29ffcfeb2d131e1be4d6f23199aa6c069dba1db2d333ac65c66f2",
+        "braided": "3656c49cc6954f277e86880d18d50c58ef081ab7f5d8c8c7e7078c4499a65fae",
+    }
+    return constructor._document("parameter", {
+        "family": constructor.FAMILY,
+        "stratum_id": "symmetry-presented-%s-stratum-sha256-%s" %
+                      (constructor.name, strata[constructor.name]),
+        "method": CI.copy_exact(METHOD), "input_parameters": input_parameters or {},
+        "spec": CI.copy_exact(spec), "requested_output": constructor.PRESENTATION_PROFILE,
+        "scientific_verdict": "NONE",
+    })
 
 
 def z2(*, semion=False, wrong_associator=False):
@@ -83,11 +104,17 @@ class PresentedScalarTest(unittest.TestCase):
         self.assertIs(family["constructor"], PRESENTED)
         self.assertEqual(family["route"], PRESENTED.CONSTRUCTOR_ROUTE)
         self.assertTrue(family["origin_suffix"](parameter).startswith("method-"))
-        # A changed byte inside a bound parameter is refused, not silently reread.
+        # Untrusted input changes are allowed; a previously bound candidate
+        # must still refuse changed source bytes at its actual file boundary.
         altered = CI.loads_canonical_document(CI.canonical_bytes(parameter))
         altered["body"]["input_parameters"]["n"] = 3
-        with self.assertRaises(ValueError):
-            PRESENTED.validate_parameter(altered)
+        self.assertEqual(PRESENTED.validate_parameter(altered), altered)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            envelope = write_candidate(root, "bound", parameter)
+            (root / "bound-parameter.json").write_bytes(CI.canonical_bytes(altered))
+            with self.assertRaisesRegex(ValueError, "bytes changed"):
+                CANDIDATE.load_parameter_candidate(envelope, root=root)
 
     def test_refusals_precede_any_candidate(self):
         with self.assertRaisesRegex(ValueError, "not one complete canonical spec@v3"):
@@ -115,7 +142,7 @@ class PresentedScalarTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "candidates"
             root.mkdir()
-            write_candidate(root, "semion", PRESENTED.build_parameter(METHOD, {"n": 2, "semion": True}, z2(semion=True)))
+            write_candidate(root, "semion", legacy_parameter(PRESENTED, z2(semion=True), {"n": 2, "semion": True}))
             output = Path(tmp) / "semion-output"
             summary = RESULT.run_real("semion-candidate.json", source_root=os.fspath(root),
                                       output_directory=os.fspath(output))
@@ -124,7 +151,7 @@ class PresentedScalarTest(unittest.TestCase):
             inspected = RESULT.inspect_retained_result(output, summary)
             self.assertEqual(inspected["result"]["body"]["constructor_route"], PRESENTED.CONSTRUCTOR_ROUTE)
             self.assertEqual(inspected["result"]["body"]["parameter_schema"], PRESENTED.PARAMETER_SCHEMA)
-            write_candidate(root, "wrong", PRESENTED.build_parameter(METHOD, {"n": 2, "wrong": True}, z2(wrong_associator=True)))
+            write_candidate(root, "wrong", legacy_parameter(PRESENTED, z2(wrong_associator=True), {"n": 2, "wrong": True}))
             with self.assertRaises(RESULT.FiniteSymmetryVerifiedCategoryRejected) as caught:
                 RESULT.run_real("wrong-candidate.json", source_root=os.fspath(root),
                                 output_directory=os.fspath(Path(tmp) / "wrong-output"))
@@ -206,6 +233,70 @@ class PresentedMatrixTest(unittest.TestCase):
             inspected = RESULT.inspect_retained_result(terminal)
             self.assertEqual(inspected["complete_spec_raw"], CI.canonical_bytes(z2(semion=True)))
             self.assertEqual(inspected["result"]["body"]["parameter_schema"], BRAIDED.PARAMETER_SCHEMA)
+
+
+class RecordedParameterBoundaryTest(unittest.TestCase):
+    def test_unchanged_legacy_parameters_reach_public_completion(self):
+        cases = ((PRESENTED, z2()), (FUSION, dict(z2(), R={})),
+                 (BRAIDED, z2()), (FUSION, PresentedMatrixTest.fusion_spec()))
+        for constructor, spec in cases:
+            with self.subTest(route=constructor.name, indexing=spec["indexing"]), tempfile.TemporaryDirectory() as tmp:
+                parameter = legacy_parameter(constructor, spec)
+                raw = CI.canonical_bytes(parameter)
+                with patch.object(constructor, "build_parameter", side_effect=AssertionError("rebuild input")), \
+                     patch.object(constructor, "stratum_document", side_effect=AssertionError("current description")):
+                    self.assertEqual(constructor.validate_parameter(parameter), parameter)
+                root = Path(tmp)
+                envelope = write_candidate(root, "old", parameter)
+                batch = COMPLETION.complete_candidate(CI.canonical_bytes(envelope), root=root)
+                _, output = batch.proposal(batch.proposal_ids[0])
+                self.assertEqual(output, CI.canonical_bytes(spec))
+                self.assertEqual((root / "old-parameter.json").read_bytes(), raw)
+                self.assertEqual(CI.canonical_bytes(parameter), raw)
+
+    def test_legacy_metadata_cannot_hide_invalid_scientific_input(self):
+        for constructor in (PRESENTED, FUSION, BRAIDED):
+            spec = z2() if constructor.braided else dict(z2(), R={})
+            parameter = legacy_parameter(constructor, spec)
+            for field in ("family", "requested_output"):
+                wrong = CI.copy_exact(parameter)
+                wrong["body"][field] = "wrong"
+                with self.subTest(route=constructor.name, field=field), self.assertRaises(ValueError):
+                    constructor.validate_parameter(wrong)
+            incomplete = CI.copy_exact(parameter)
+            incomplete["body"]["spec"]["F"] = {}
+            with self.subTest(route=constructor.name, field="F"), self.assertRaisesRegex(ValueError, "complete canonical"):
+                constructor.validate_parameter(incomplete)
+
+    def test_recorded_subcategory_read_checks_coordinates_without_proposal_validation(self):
+        from autotqft.evidence.finite_symmetry_test import _write_source
+        constructor = COMPLETION.SUBCATEGORY.SCALAR
+        spec = z2()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            parameter = constructor.build_parameter("parent", spec, spec["labels"])
+            name, _ = _write_source(root, "input", parameter, constructor,
+                                    "deterministic_constructor", "subcategory-control")
+            output = root / "category"
+            result = RESULT.run_real(name, source_root=root, output_directory=output)
+            child = constructor.construct(parameter)["body"]["spec"]
+            before = {p.relative_to(output): p.read_bytes() for p in output.rglob("*") if p.is_file()}
+            with patch.object(constructor, "validate_parameter", side_effect=AssertionError("current proposal validator")), \
+                 patch.object(constructor, "construct", side_effect=AssertionError("current constructor")), \
+                 patch("subprocess.Popen", side_effect=AssertionError("read launches backend")):
+                self.assertEqual(RESULT.reopen(output), result)
+                constructor.check_presentation(parameter, child)
+                wrong = CI.copy_exact(child)
+                wrong["F"][next(iter(wrong["F"]))] = {"rat": [-1, 1]}
+                with self.assertRaises(ValueError):
+                    constructor.check_presentation(parameter, wrong)
+                reordered = CI.copy_exact(parameter)
+                reordered["body"]["simple_labels"].reverse()
+                with self.assertRaises(ValueError):
+                    constructor.check_presentation(reordered, child)
+            after = {p.relative_to(output): p.read_bytes() for p in output.rglob("*") if p.is_file()}
+            self.assertEqual(after, before)
+
 
 if __name__ == "__main__":
     unittest.main()

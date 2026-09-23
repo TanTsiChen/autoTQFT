@@ -109,7 +109,7 @@ The live Python code is under `prototype/autotqft/`:
 | Package | Responsibility | Main public boundary |
 | --- | --- | --- |
 | `search` | method-neutral candidate envelope and exact finite-symmetry constructors | validate/build parameter candidates; construct complete family data |
-| `completion` | request/bundle accounting and deterministic materialization | bind the existing solver quantifiers and complete supported proposals into one exact batch |
+| `completion` | exact proposal materialization and necessary multi-output accounting | return one construction's original reference/byte members; retain request/bundle accounting for genuine solver batches |
 | `verification` | complete-spec validation, shared scalar/matrix execution, and typed receipts | `closed_object.execute_closed_presentation`; freeze or reopen one complete presentation |
 | `identity` | based-ring spine, scalar SP2, scoped cyclic source orbits and exact matrix pair/finite-partition evidence | compute or validate the selected identity/equivalence claim for the same complete proofs; no implicit global matrix quotient |
 | `evidence` | canonical JSON, references, atomic files, and retained result | run or reopen one complete finite-symmetry result |

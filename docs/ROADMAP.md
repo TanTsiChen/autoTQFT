@@ -245,10 +245,18 @@ rank-ten Tannakian result now has a valid additional argument and an exact
 non-Tannakian control. The selected level-five neutral SU(3) parent now has
 complete exact N/F/R verification and an explicitly checked connected
 commutative separable algebra `1+(2,2)`, with independent matrix controls.
-This closes that bounded algebra-existence question, not construction of
-local-module F/R or general condensation. Return allocation to a material
-P1-R responsibility replacement and existing receiving; further algebra/module
-work needs a named unmet scientific operation and complete output. Do not
+The subsequent exact local-module program constructs complete N/F/R and
+passes ordinary verification, independent small controls and confined reuse;
+see the [qualified study](reports/theory-search-campaign-review-2026-09-22.md#constructed-local-modules-and-confined-exact-reuse).
+It is not an installed general condensation operation. Return allocation to
+material P1-R responsibility replacement and actual receiving. The next P1-A
+integration question is explicit read-only parent/algebra inputs for reusable
+method research: the current 4-KiB parameter contract cannot carry this
+974,668-byte parent. Use a bounded existing evidence-read boundary, preserve
+input-exposure rules, and obtain receiving of any shared contract change;
+do not embed the parent in generated source, grant arbitrary host reads or
+silently raise every limit. Do not rerun the completed local-module example
+without a changed mathematical or consumer claim. Do not
 repeat closed checks, import hundreds
 of historical files as live code, or require a full campaign replay before
 continuing P1-R. Missing identity/qualification roots are requested only for
@@ -264,14 +272,17 @@ and the whole P1-R gap remain open.
 The published-main `03681352` receiving unit is qualified on `84fd7f0a`; its
 candidate-indexing repair and retired generated-resource cleanup have separate
 focused evidence. Use the [incremental theory handoff](reports/theory-search-campaign-review-2026-09-22.md#incremental-theory-receiving-handoff)
-for actual consumer acceptance without new source/data copies. The proposed
-single-construction successor reuses complete construction records and the
-closed-object proof owner; retain source mode and lineage, and review the
-changed task-attachment surface before cutover. The
-[receiver decision proposal](design/single-construction-retention-review.md)
-states the exact information mapping, old-result boundary and tests; it is
-not approval, implementation or a measured saving. No fresh format is adopted
-yet. Do not repeat baseline qualification or count data-file retirement as
+for actual consumer acceptance without new source/data copies. The
+single-construction successor is implemented and sender-qualified at
+`80fb52ff`, following receiving-owner direction `7e504d1c`; independent
+implementation acceptance remains separate. It reuses complete construction
+records and the closed-object proof owner, preserving source mode, lineage
+and original v3 task reads. The
+[receiver decision](design/single-construction-retention-review.md)
+states the information mapping and consumer tests; the
+[implementation report](reports/theory-search-campaign-review-2026-09-22.md#single-construction-replacement-and-formula-qualification)
+records actual costs and its limited net reduction. Do not repeat baseline
+qualification or count data-file retirement as
 meeting the executable ceilings.
 
 The completed A2 intake, cyclic-double runtime, tensor-product proof, coverage,

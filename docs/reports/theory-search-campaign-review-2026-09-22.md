@@ -1841,3 +1841,100 @@ provenance, and unchanged original v3 views/tasks on the joined source.
 The preceding `9a399042` is separate proposer guidance from the bounded Jiaqi
 review; it is not a storage dependency. Return the implementation accepting
 commit and scope without promoting later scientific claims or publication.
+
+## Constructed local modules and confined exact reuse
+
+The next unit uses the original complete rank-seven, multiplicity-two parent
+and checked algebra in `WORK/theory-a2-algebra.z4DQsJ`, read-only. Its scientific
+question is to construct the local-module category, not infer F/R from the
+previous dimension calculation or repeat parent verification. Original parent
+evidence reopens with process execution forbidden. Baseline codec/verifier
+source is `23e3e724`; the independently scoped codec fix is `a4468afc`.
+
+The finite program follows algebra/module and relative-tensor definitions in
+[EGNO, section 7.8](https://math.mit.edu/~etingof/egnobookfinal.pdf) and
+[Kong, sections 2 and A.2](https://arxiv.org/pdf/1307.8244).
+It rechecks unit, associativity, commutativity and both bimodule-splitting
+identities. For every parent simple it constructs the free right module,
+solves all linear intertwiner/locality constraints, splits the local summand,
+and checks simple endomorphism spaces and isomorphisms. Relative tensor
+products are actual blockwise cokernels of the two action maps. Action,
+associator and braiding must descend; complete splitting bases determine
+every child F/R coordinate. In particular, the program checks the descent
+equalities, not just a formula evaluated with an arbitrary section. Unit
+bases use the module unitors. No orthogonal-basis assumption or nonlinear
+pentagon solve is used to construct the child; ordinary complete verification
+still checks the emitted category independently of this construction.
+
+For the A2 input, the two simple local modules have underlying objects
+`(0,0)+(2,2)` and `(0,3)+(3,0)`. All seven free-module local decompositions
+are checked: the unit and `(2,2)` each contain the first, `(0,3)` and `(3,0)`
+each the second; the other three have no local summand. The derived fusion is
+Z2. All unit F/R are one; the nontrivial associator is `F_sss^s=-1` and
+self-braiding is `R_ss^1=-i` in the declared source-row convention. These are
+computed quotient coordinates, not inserted known answers. The ordinary
+verifier proves all 16 pentagon and 16 hexagon entries. The data agree with
+the anti-semion presentation; the retained matrix identity remains explicitly
+uncomputed. This is not novelty, a physical interpretation, a unitary/ribbon
+qualification or a new generic condensation theorem.
+
+| Complete operation | Wall seconds | Observed peak memory |
+| --- | ---: | ---: |
+| Fun(four points) in nonorthogonal Rep(A4): construct complete three-object output | 9.41 | 922,959,872 B child RSS |
+| Unit algebra in the same parent: reconstruct complete parent N/F/R | 9.12 | 896,434,176 B child RSS |
+| A2 local modules: construct complete two-object output | 12.01 | 906,887,168 B child RSS |
+| Ordinary exact verification, respectively | 19.77 /19.71 /19.67 | not separately measured |
+| Same A2 program in the existing confined Julia backend, including cold loading | 32.15 | 973,471,744 B sampled RSS |
+| A2 candidate through completion, full verification, retention and read-only reopen | 19.59 | not separately measured |
+
+The parent construction/proof cost remains the earlier reported cost; it is
+not included again in these incremental numbers. Confined reuse returns
+byte-identical complete spec data. There is no measured comparison against
+a generic nonlinear completion and no universal speedup claim. Finite
+object/product/triple events expose the actual operation; the 180-second
+confined allocation and 4-GiB study allowance are not global science limits.
+
+All 158 focused study assertions pass: perturbed multiplication/splitting/
+braiding are refused, a wrong module action and non-descending quotient map
+fail, and the unit algebra preserves every original N row and all 123 F/15 R
+coordinates, while also emitting the strict-unit coordinates. The independent
+literal four-point algebra gives the C3 fusion control. Separately, replacing
+the derived A2 self-braid by one yields ordinary `DISPROVED` at a hexagon.
+
+Confined reuse initially fails before any category calculation: the codec's
+unused Hecke import loads Pkg/Downloads, whose temporary-file creation is
+denied. Removing only that unused import keeps the existing Nemo arithmetic,
+encoding and permissions. The new real confined regression passes 38 exact
+roundtrips, a legacy selector and four malformed/ambiguous input refusals in
+21.93 s. Seven method-interface tests and the process-boundary controls also
+pass. No full gate rerun or broad Hecke retirement is claimed.
+
+The ordinary presented-candidate path retains parent receipt/algebra lineage
+with `external_validation_no_ingest`, complete N/F/R and
+`COMPLETE_VERIFIED_IDENTITY_UNRESOLVED`. Sender-side actual lattice task
+preparation/reading checks 16 resources with subprocesses forbidden; all nine
+original result files are unchanged. The deliverable is
+`WORK/theory-local-modules.c3xXilud/delivery/category`. This is not independent
+full-chain acceptance, a new physical task or permission to rerun discovery
+on read. No new public schema or authority wrapper is added.
+
+The retained local program is experimentally reusable, not installed as a
+general operation: algebra support currently has no repeated simple summands,
+and unresolved larger algebraic spectral splitting must stop without a
+nonexistence claim. Existing runtime method parameters are limited to 4 KiB;
+the 974,668-byte parent cannot pass that interface yet. The successful backend
+study supplies explicit frozen inputs; it does not establish runtime-agent
+access or justify bypassing the method contract. A future integration needs
+bounded, exposure-aware, read-only evidence inputs through existing owners,
+not a larger embedded-source payload or arbitrary host-read permission.
+
+Self-review: this closes the selected missing local-module F/R computation
+and fixes a demonstrated reuse defect. It does not close whole P1-A/P1-R,
+the gauging/orbifold obligations or independent receiving. The production
+change adds no file and 46 test lines net: census 462/218,202, gap
+162/98,202. No material whole-responsibility retirement happened in this unit;
+that remains the next allocation alongside receiving, before extending the
+completed example. Original inputs/results stay readable; the local study
+retains its program, controls, proofs, failure evidence and environment/source
+recovery instructions, not a duplicated whole checkout. All owned compute
+and observers are terminal.

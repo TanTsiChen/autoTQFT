@@ -111,11 +111,20 @@ pentagon and 18,720 hexagon entries. A finite exact checker validates all
 an independent four-point function algebra in nonorthogonal Rep(A4) bases
 and three adverse controls qualify its conventions. Retained coefficients
 replay without solving again. All 148 monodromy matrix entries and 49
-dimension products are checked; only the unit is transparent. Cited local-module
-theory therefore gives FP dimension 2, but no local-module F/R, identity,
-unitarity, general condensation or novelty is claimed. These external study
-drivers add no production executable and do not physically contract P1-R,
-close receiving or certify the whole campaign.
+dimension products are checked; only the unit is transparent. The subsequent
+[local-module construction](docs/reports/theory-search-campaign-review-2026-09-22.md#constructed-local-modules-and-confined-exact-reuse)
+now computes the two local simples, all relative tensor products and complete
+N/F/R, rather than inferring F/R from FP dimension 2. Construction takes
+12.01 s and ordinary exact verification 19.67 s. All 158 study controls pass;
+an altered output braid is `DISPROVED`. The same program runs in the existing
+confined backend with byte-identical output in 32.15 s. Complete data and
+parent/algebra provenance pass the retained-result and actual task readers;
+identity remains uncomputed. This is a bounded reusable research program,
+not an installed general condensation operation, an LLM comparison,
+unitarity or novelty evidence. Its public method-input integration and
+independent receiving remain open. Codec commit `a4468afc` removes an unused
+Hecke import that blocked confined reuse; permissions and exact predicates
+are unchanged. These studies do not close whole P1-A/P1-R or the campaign.
 The current matrix/report interfaces need no duplicate implementation. Two
 independent exact fusion calculations agree on the rank-five A2_4 neutral
 factor, but no complete F/R is produced by that check. The existing method
@@ -302,10 +311,12 @@ the [lifecycle review](docs/reports/numerical-lifecycle-audit-2026-09-21.md)
 records corrected transport/retry boundaries. These are not new category,
 solver, physical-phase or theory-receiving claims.
 
-The combined source census is **462 executable files /218,156 lines**:
-175 live-core /74,874, 286 claim-scoped /143,165 and one historical /117.
+The combined source census is **462 executable files /218,202 lines**:
+175 live-core /74,874, 286 claim-scoped /143,211 and one historical /117.
 The approved P1-R ceilings remain **300 files /120,000 lines**; the gap is
-**162 files /98,156 lines**. Formula-check ownership and single-construction
+**162 files /98,202 lines**. The confined-codec regression adds 46 control
+lines; removing the unused import is not whole-responsibility contraction.
+Formula-check ownership and single-construction
 retention remove 151 executable lines net, including all new controls and old
 v3 reads; no executable file is removed. This is not a whole-gap solution.
 The preceding proposer guidance/control adds two lines, not contraction.

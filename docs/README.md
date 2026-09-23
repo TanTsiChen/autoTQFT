@@ -221,6 +221,9 @@ a substitute for the roadmap or status page.
 - [Complete category consumer boundary](reports/theory-category-consumer-boundary-2026-09-22.md):
   explicit unit coordinates, optional diagnostics/metadata, historical proposal
   integrity and one-read task assembly, with public-path counterexamples and controls.
+- [Category method campaign receiving review](reports/theory-search-campaign-review-2026-09-22.md):
+  corrected scientific screening, exact A2 neutral-factor accounting, missing
+  original method material and the existing matrix/report execution boundary.
 - [Target, model and observable boundaries](reports/lattice-target-observable-boundaries-2026-09-07.md):
   target-derived TEE, a separate conditional entropy request, and the next-stage
   ED/DMRG/dynamics method review; the physical model contract remains unchanged.

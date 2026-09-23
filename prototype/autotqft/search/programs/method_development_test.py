@@ -322,6 +322,7 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             self.assertIn("pentagon", described["conventions"])
             self.assertIn("hexagons", described["conventions"])
             self.assertIn("splitting_basis", described["conventions"])
+            self.assertIn("research_scope", described["conventions"])
             self.assertIn("presentation(labels, unit, fusion, F, R", described["conventions"]["source_contract"])
             self.assertEqual(described["limits"]["max_versions_per_method"], VERBS.MAX_VERSIONS_DEFAULT)
             self.assertEqual(described["limits"]["max_experiments_per_version"], VERBS.MAX_EXPERIMENTS_PER_VERSION)
@@ -531,7 +532,6 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
 
     def test_bounded_research_report_without_category_carrier(self):
         """A real high-multiplicity cost calculation returns analysis, not a proof."""
-        from autotqft.verification.coordinates import F
         n = 10  # Rep(Aff1(F11)): ten invertibles and one dimension-ten object.
         labels = [str(a) for a in range(n)] + ["X"]
         fusion = [[str(a), str(b), str((a+b) % n), 1] for a in range(n) for b in range(n)]
@@ -578,8 +578,16 @@ def construct(p):
                 self.assertEqual((report["status"], report["untrusted"]), ("available", True))
                 data = report["data"]
                 self.assertEqual((data["rank"], data["multiplicity"], data["dimension_mismatches"]), (11, 9, 0))
-                coordinates = F._coordinate_universe(({"basis_labels": labels}, {(a,b,c):m for a,b,c,m in fusion}))
-                self.assertEqual(data["F_coordinates"], sum("0" not in key[:3] for key in coordinates))
+                # Count individual fusion paths independently of the method's
+                # block-dimension product; no retired coordinate-blob adapter.
+                products = {}
+                for a, b, c, multiplicity in fusion:
+                    products.setdefault((a, b), []).extend([c] * multiplicity)
+                expected = sum(d == target
+                    for a in labels[1:] for b in labels[1:] for c in labels[1:]
+                    for e in products.get((a, b), ()) for d in products.get((e, c), ())
+                    for f in products.get((b, c), ()) for target in products.get((a, f), ()))
+                self.assertEqual(data["F_coordinates"], expected)
                 self.assertGreater(data["seconds"], 0)
                 self.assertEqual(data["claimed_verdict"], "PROVED")  # Still untrusted; no promoted field.
                 self.assertEqual(worker.ledger["validations"], [])
@@ -653,6 +661,10 @@ def construct(p):
                          name=name, statement=statement)
                 run, validations = _run_and_validate(worker, name, [{"n": 2}])
                 self.assertEqual(run["experiments"][0]["classification"], "candidate_written")
+                envelope = CI.loads_canonical_document((Path(tmp) / "candidates" / "0001-candidate.json").read_bytes())
+                self.assertEqual(envelope["body"]["requested_claim"]["presentation_profile"], spec["indexing"])
+                self.assertEqual(envelope["body"]["requested_claim"]["blocking_profile"],
+                                 "braided_fusion_category" if constructor.braided else "fusion_category")
                 validation, = validations
                 self.assertEqual(validation["verification_outcome"], verdict)
                 self.assertEqual(validation["verification_proved"], verdict == "PROVED")

@@ -9,8 +9,6 @@ import subprocess
 import tempfile
 from unittest.mock import patch
 
-from autotqft.verification.coordinates import F as F
-from autotqft.verification import coordinates_test as FIX
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import closed_object as OBJECT
 from autotqft.evidence import exact_json as CI
@@ -30,24 +28,49 @@ def rejects(action, expected=(ValueError, RuntimeError)):
 
 
 def pointed_spec(order, value, *, names=None, source_order=None):
-    parent, _proposition = FIX._pointed_n(order, names=names, source_order=source_order)
-    compact = FIX._compact_blob(parent, FIX._pointed_entries(order, value, names=names))
-    logical = F.decode(CI.canonical_bytes(compact))
-    dense = F.decode(CI.canonical_bytes(FIX._dense_blob(compact)))
-    assert logical == dense
-    assert FIX._scalar_spec(logical) == FIX._scalar_spec(dense)
-    return FIX._scalar_spec(logical)
+    """Write the full cyclic associator directly; this establishes no validity."""
+    source_order = list(range(order)) if source_order is None else source_order
+    names = {a: "o%d" % a for a in range(order)} if names is None else names
+    return {
+        "schema": "spec@v3", "indexing": "scalar@v1",
+        "ring": "cyclic-test-input", "cat": "supplied-associator",
+        "labels": [names[a] for a in source_order], "unit": names[0],
+        "N": [[names[a], names[b], names[(a+b) % order], 1]
+              for a in source_order for b in source_order],
+        "F": {"|".join(names[x] for x in (a, b, c, (a+b+c) % order,
+                                          (a+b) % order, (b+c) % order)): value(a, b, c)
+              for a, b, c in itertools.product(range(1, order), repeat=3)},
+        "R": {}, "unrecognised": [], "multiplicity_free": True}
+
+
+def rat(value):
+    q = Fraction(value)
+    return {"rat": [q.numerator, q.denominator]}
+
+
+def zeta3(exponent):
+    exponent %= 3
+    return rat(1) if exponent == 0 else {
+        "coeffs": [1, 1, 1], "root_order": "real_imag_lex_exact@v1",
+        "root_index": 2 if exponent == 1 else 1}
+
+
+def coboundary_value(order, a, b, c):
+    def cochain(x, y):
+        return -1 if (x, y) == (1, 1) else 1
+    return rat(cochain(a, b)*cochain((a+b) % order, c)*
+               cochain(b, c)*cochain(a, (b+c) % order))
 
 
 def fusion_cases():
     cases = {
-        "rank-one": pointed_spec(1, lambda *_args: FIX._rat(1)),
-        "z2": pointed_spec(2, lambda *_args: FIX._rat(1)),
-        "z3-trivial": pointed_spec(3, lambda *_args: FIX._rat(1)),
-        "z3-gauged": pointed_spec(3, lambda a, b, c: FIX._coboundary_value(3, a, b, c)),
-        "z3-cocycle": pointed_spec(3, lambda a, b, c: FIX._zeta3(a * ((b + c) // 3))),
+        "rank-one": pointed_spec(1, lambda *_args: rat(1)),
+        "z2": pointed_spec(2, lambda *_args: rat(1)),
+        "z3-trivial": pointed_spec(3, lambda *_args: rat(1)),
+        "z3-gauged": pointed_spec(3, lambda a, b, c: coboundary_value(3, a, b, c)),
+        "z3-cocycle": pointed_spec(3, lambda a, b, c: zeta3(a * ((b + c) // 3))),
         "z3-relabeled": pointed_spec(
-            3, lambda *_args: FIX._rat(1), names={0: "unit", 1: "right", 2: "left"},
+            3, lambda *_args: rat(1), names={0: "unit", 1: "right", 2: "left"},
             source_order=[2, 0, 1]),
     }
     zero = CI.loads_exact_json((FIXTURES / "fusion_category/r6_026_solver_counterexample.json").read_text())
@@ -62,7 +85,7 @@ def fusion_cases():
         "schema": "spec@v3", "indexing": "scalar@v1", "ring": "Vec(S3)", "cat": "trivial-associator",
         "labels": labels, "unit": unit, "multiplicity_free": True, "unrecognised": [],
         "N": [[a, b, c, 1] for (a, b), c in product.items()], "R": {},
-        "F": {"|".join((a, b, c, product[product[a, b], c], product[a, b], product[b, c])): FIX._rat(1)
+        "F": {"|".join((a, b, c, product[product[a, b], c], product[a, b], product[b, c])): rat(1)
               for a in nonunit for b in nonunit for c in nonunit}}
     return cases
 
@@ -159,14 +182,14 @@ def main():
     check_cli_progress(cases["z3-trivial"], subjects["z3-trivial"])
 
     bad = copy.deepcopy(cases["z3-trivial"])
-    bad["F"][next(iter(bad["F"]))] = FIX._rat(2)
+    bad["F"][next(iter(bad["F"]))] = rat(2)
     original = IDENTITY._run_kernel
     def forbidden(*_args, **_kwargs):
         raise AssertionError("invalid input reached exact identity")
     IDENTITY._run_kernel = forbidden
     try:
         rejects(lambda: verified_identity("invalid-F", bad))
-        for field, value in (("F", {}), ("R", {"o1|o1|o2": FIX._rat(1)}),
+        for field, value in (("F", {}), ("R", {"o1|o1|o2": rat(1)}),
                              ("indexing", "matrix@v1"), ("multiplicity_free", False)):
             changed = copy.deepcopy(cases["z3-trivial"])
             changed[field] = value
@@ -224,7 +247,9 @@ def check_original_gauge_consumers():
     heuristic gauge solver. Comparison never promotes an N-only/modular match
     or an invalid/incomplete presentation to a complete-category identity.
     """
-    import identity as LEGACY
+    import metamorphic_test as META
+    import verify_modular as MOD
+    from autotqft.verification import scalar as FC
     from autotqft.backends import exact_algebraic as ALG
 
     def load(folder, name):
@@ -236,9 +261,9 @@ def check_original_gauge_consumers():
             "labels": original["basis_labels"], "unit": original["unit_label"],
             "N": [[row[k] for k in ("a", "b", "c", "n")]
                   for row in original["fusion_coefficients"]],
-            "F": {key: ALG.serialize(LEGACY.FC.exact_value(value))
+            "F": {key: ALG.serialize(FC.exact_value(value))
                   for key, value in original["f_symbols"].items()},
-            "R": ({key: ALG.serialize(LEGACY.FC.exact_value(value))
+            "R": ({key: ALG.serialize(FC.exact_value(value))
                    for key, value in original["r_symbols"].items()} if braided else {}),
             "multiplicity_free": True, "unrecognised": [],
         }
@@ -272,20 +297,36 @@ def check_original_gauge_consumers():
             ("fibonacci", {("tau", "tau", "tau"): 3, ("tau", "tau", "1"): Fraction(1, 2)}),
             ("toric_code", {("e", "m", "f"): 2, ("m", "e", "f"): 3})):
         parent = originals[name]
-        changed = LEGACY.apply_gauge(parent, gauge)
-        sigma = {label: label for label in parent["basis_labels"]}
-        assert LEGACY._verify_gauge(parent, changed, sigma, gauge)
+        changed = META.apply_gauge(parent, gauge)
+        # Independent cross-multiplied laws on every supplied coordinate,
+        # separate from both the generator and the native orbit computation.
+        def u(a, b, c):
+            return 1 if parent["unit_label"] in (a, b) else gauge.get((a, b, c), 1)
+
+        for table in ("f_symbols", "r_symbols"):
+            assert set(changed[table]) == set(parent[table])
+            for key, value in parent[table].items():
+                if table == "f_symbols":
+                    a, b, c, d, e, f = key.split("|")
+                    numerator, denominator = u(a, b, e) * u(e, c, d), u(b, c, f) * u(a, f, d)
+                else:
+                    a, b, c = key.split("|")
+                    numerator, denominator = u(a, b, c), u(b, a, c)
+                assert numerator != 0 and denominator != 0
+                assert ALG.zero_status(FC.exact_value(changed[table][key]) * denominator
+                                       - FC.exact_value(value) * numerator) == "zero"
         assert (changed["f_symbols"], changed["r_symbols"]) != (
             parent["f_symbols"], parent["r_symbols"])
         assert complete(name + "-gauged", changed) == subjects[name]
-        assert LEGACY.MOD.check(changed)["outcome"] == LEGACY.MOD.PROVED
-        assert LEGACY.modular_equivalent(parent, changed)["outcome"] == LEGACY.MODULAR_DATA_EQUIVALENT
+        modular = MOD.check(changed)
+        assert modular["outcome"] == MOD.PROVED
+        assert modular["data"]["twists"] == MOD.check(parent)["data"]["twists"]
     anti = copy.deepcopy(originals["semion"])
     anti["r_symbols"] = {"s|s|1": "-I"}
     opposite = complete("anti-semion", anti)
     assert opposite != subjects["semion"]
     assert SPINE.expected_f_parent_identity(opposite) == SPINE.expected_f_parent_identity(subjects["semion"])
-    assert LEGACY.modular_equivalent(originals["semion"], anti)["outcome"] == LEGACY.DISTINCT
+    assert MOD.check(originals["semion"])["data"]["twists"] != MOD.check(anti)["data"]["twists"]
 
 
 def check_phase_backend():
@@ -337,7 +378,7 @@ def check_phase_backend():
         print("COMPLETE_PHASE_IDENTITY_PASS", index + 1, flush=True)
     assert IDENTITY._python_kernel(fusion_cases()["r6-zero-support"], fusion_only=True) is not None
     zero = copy.deepcopy(parent)
-    zero["F"][next(iter(zero["F"]))] = FIX._rat(0)
+    zero["F"][next(iter(zero["F"]))] = rat(0)
     raw = CI.canonical_bytes(zero)
     reference = REFERENCE.build("invalid-pointed-zero", "complete-exact-nfr-presentation@v1", raw)
     assert OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category",
@@ -395,7 +436,7 @@ def check_rational_backend():
 
     for order in (3, 4, 6, 8, 10, 11):
         parent = REP.dihedral(order)
-        assert any(value == FIX._rat(0) for value in parent["F"].values()) == (order != 4)
+        assert any(value == rat(0) for value in parent["F"].values()) == (order != 4)
         weights = {tuple(key.split("|")): Fraction((-1 if i % 2 else 1) * (i % 3 + 1))
                    for i, key in enumerate(parent["R"])}
         weight = lambda *vertex: weights.get(vertex, Fraction(1))
@@ -436,7 +477,7 @@ def check_eisenstein_backend():
     import sympy
 
     parent = REP.quantum_double()
-    assert any(value == FIX._rat(0) for value in parent["F"].values())
+    assert any(value == rat(0) for value in parent["F"].values())
     decoded = ALG.scalar_field_values(value for level in ("F", "R") for value in parent[level].values())
     z = 1 + sympy.sqrt(3)*sympy.I
     field = ALG.Field([*decoded.values(), z])
@@ -561,7 +602,7 @@ def _check_eighth_degree_orbit(parent, weight_vertex, *, conjugate_distinct):
     assert IDENTITY.compute_complete_scalar_fusion_identity(raw) == identities[0]["fusion_semantic_parent"]
     for table in ("F", "R"):
         bad = copy.deepcopy(parent)
-        bad[table][next(iter(bad[table]))] = FIX._rat(0)
+        bad[table][next(iter(bad[table]))] = rat(0)
         raw = CI.canonical_bytes(bad)
         ref = REFERENCE.build("eighth-degree-bad-"+table, "spec@v3", raw)
         proof = OBJECT.execute_closed_presentation(ref, raw, "braided_fusion_category", scalar_only=True)
@@ -691,7 +732,7 @@ def check_fusion_batch_transport(cases, subjects):
 
     # A braided parent can imply a fusion category, but forgetting R is an
     # explicit scientific projection, never an implicit batch fallback.
-    braided = dict(cases["z2"], R={"o1|o1|o0": FIX._rat(1)})
+    braided = dict(cases["z2"], R={"o1|o1|o0": rat(1)})
     incomplete = copy.deepcopy(cases["z3-trivial"])
     incomplete["F"].pop(next(iter(incomplete["F"])))
     with patch("subprocess.Popen", side_effect=AssertionError("malformed F batch launched")):

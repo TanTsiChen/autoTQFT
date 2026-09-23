@@ -15,7 +15,8 @@ import ..SpecIO: Exact
 import Nemo
 
 export fusion_identity, braided_orbit_fields, scalar_orbit_batch, encode,
-       SCALAR_GAUGE_SIGNATURE_SCHEMA
+       SCALAR_GAUGE_SIGNATURE_SCHEMA, refinement_identity_context,
+       refinement_child_identity
 
 const QQBAR = Nemo.QQBarField()
 const JOINT_GAUGE_RULESET = "equivalence@v1-joint-fr-gauge@2"
@@ -1499,6 +1500,97 @@ function _mint_spine_identity(
         IDENTITY_DOMAIN_REGISTRY,
         profile,
         payload)
+end
+
+"""All canonical parent minimizers for scalar refinement identities.
+
+This is identity mathematics, not category validity or child completeness.
+One operation shares the parent calculation across every child; no persistent
+cache or source/version lock is involved. Every minimizing label map is kept,
+including maps with identical invariant vectors but different child actions.
+"""
+function refinement_identity_context(labels, unit, Nrows, F, R)
+    context = _orbit_context(labels, unit, Nrows)
+    context.joint_matrix === nothing &&
+        error("balanced refinement identity requires a commutative based ring")
+    canonical_F = _pull_f_to_canonical(F, context)
+    canonical_R = _pull_r_to_canonical(R, context)
+    function minimizers(joint)
+        matrix = joint ? context.joint_matrix : context.fmatrix
+        cache = Dict{String,Any}()
+        candidates = [
+            begin
+                values = Nemo.QQBarFieldElem[
+                    canonical_F[ntuple(i -> sigma[key[i]], 6)]
+                    for key in context.fkeys]
+                if joint
+                    append!(values, Nemo.QQBarFieldElem[
+                        canonical_R[ntuple(i -> sigma[key[i]], 3)]
+                        for key in context.rkeys])
+                end
+                signature = _serialize_signature(
+                    _canonical_lattice_signature(values, matrix, cache))
+                (; sigma, signature)
+            end
+            for sigma in context.automorphisms]
+        isempty(candidates) && error("canonical ring has no automorphism")
+        signature = minimum(c.signature for c in candidates)
+        expected = joint ? _joint_orbit_signature(F, R, context) :
+            _f_orbit_signature(F, context)
+        signature == expected.serialized ||
+            error("refinement minimizers disagree with parent orbit identity")
+        signature, [c.sigma for c in candidates if c.signature == signature]
+    end
+    fsignature, fmaps = minimizers(false)
+    rsignature, rmaps = minimizers(true)
+    fusion = _mint_spine_identity("F", context.based_ring_identity;
+        f_signature=fsignature)
+    braided = _mint_spine_identity("R", context.based_ring_identity;
+        f_signature=fsignature, joint_signature=rsignature)
+    (; labels=String.(labels), canonical=context,
+       pivotal=(identity=fusion, minimizers=fmaps),
+       balanced=(identity=braided, minimizers=rmaps))
+end
+
+"""Exact scalar child key bound to the full canonical parent envelope.
+
+The complete minimizer-coordinate orbit is the key, never one representative
+or a solver index. The caller separately proves validity and completeness.
+"""
+function refinement_child_identity(kind::Symbol, child, parents)
+    kind in (:pivotal, :balanced) || error("unsupported refinement kind")
+    child isa AbstractDict && Set(keys(child)) == Set(parents.labels) &&
+        all(v -> v isa Nemo.QQBarFieldElem && !iszero(v), values(child)) ||
+        error("child needs one nonzero exact coordinate per simple label")
+    context = parents.canonical
+    parent = getproperty(parents, kind)
+    canonical_child = Dict(label => child[context.canonical_to_source[label]]
+        for label in context.labels)
+    coordinate_sets = Dict{String,Any}()
+    for sigma in parent.minimizers
+        coordinates = [Exact.serialize_qqbar(canonical_child[sigma[label]])
+            for label in context.labels]
+        coordinate_sets[CanonicalIdentity.canonical_json(coordinates)] = coordinates
+    end
+    profile = (
+        object_kind="categorical_refinement_child",
+        identity_profile=kind == :pivotal ? "pivotal-refinement-child-key@v1" :
+            "balanced-refinement-child-key@v1",
+        equivalence_ruleset=kind == :pivotal ? "equivalence@v1-parent-stabilizer@v1" :
+            "equivalence@v1-joint-fr-gauge@2-parent-stabilizer@v1",
+        canonicalizer=CanonicalIdentity.CANONICALIZER)
+    payload = Dict{String,Any}(
+        "schema" => "categorical-refinement-child-key@v1",
+        "kind" => String(kind),
+        "coordinate_convention" => "simple-label-scalars-pullback@v1",
+        "canonicalization" => "canonical-parent-signature-minimizer-orbit@v1",
+        "equivalence_ruleset" => profile.equivalence_ruleset,
+        "canonical_labels" => copy(context.labels),
+        "parent" => Dict("schema" => "canonical-identity-reference@v1",
+            "id" => parent.identity["id"], "canonical_identity" => deepcopy(parent.identity)),
+        "canonical_parent_minimizer_coordinate_orbit" =>
+            [coordinate_sets[key] for key in sort!(collect(keys(coordinate_sets)))])
+    CanonicalIdentity.mint_registered_identity(IDENTITY_DOMAIN_REGISTRY, profile, payload)
 end
 
 function _prepare_fusion_orbit(

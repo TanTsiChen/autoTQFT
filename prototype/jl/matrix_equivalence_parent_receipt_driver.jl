@@ -69,7 +69,7 @@ function main()
     witness_path === nothing || push!(exact_inputs, witness_path)
     output_absolute in Set(abspath.(exact_inputs)) &&
         error("output must not overwrite an exact pair input")
-    MatrixEquivalence.Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
+    MatrixEquivalence.ExactIdeals.NATIVE_PROTOCOL_ENABLED[] = true
     progress = MatrixEquivalence.stderr_progress_callback(
         "PARENT_RECEIPT_PAIR")
     observed_coefficient_home_route = Ref{Union{Nothing,String}}(nothing)

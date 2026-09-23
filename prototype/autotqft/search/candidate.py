@@ -16,12 +16,6 @@ SCHEMA = "theory-candidate@v1"
 AUTHORITY = "untrusted_proposal_only_no_verdict_no_writer"
 _PROTOTYPE = Path(__file__).resolve().parents[2]
 _SCHEMA_PATH = _PROTOTYPE / "schemas" / "theory_candidate_v1.schema.json"
-_REQUEST = {
-    "presentation_profile": "scalar@v1",
-    "blocking_profile": "braided_fusion_category",
-    "blocking_claims": ["object_existence"],
-    "optional_enrichment_profiles": [],
-}
 
 
 @functools.lru_cache(maxsize=1)
@@ -67,10 +61,13 @@ def load_parameter_candidate(document, *, root=None, parameter_raw=None):
     _validator().validate(document)
     body = document["body"]
     payload = body["payload"]
+    claim = body["requested_claim"]
     if (
             body["authority"] != AUTHORITY or
             document["candidate_record_id"] != _candidate_id(body) or
-            body["requested_claim"] != _REQUEST or
+            claim["blocking_profile"] not in ("fusion_category", "braided_fusion_category") or
+            claim["blocking_claims"] != ["object_existence"] or
+            claim["optional_enrichment_profiles"] != [] or
             payload["kind"] != "structured_ansatz" or
             payload["media_type"] != "application/json" or
             payload["object_coordinate_closure_assertion"] != "not_claimed"):
@@ -97,7 +94,8 @@ def load_parameter_candidate(document, *, root=None, parameter_raw=None):
 
 def build_parameter_candidate(
         root, payload_file, payload_schema, coordinate_lane,
-        producer_kind, producer_ruleset):
+        producer_kind, producer_ruleset, *, presentation_profile="scalar@v1",
+        blocking_profile="braided_fusion_category"):
     """Build one untrusted, content-bound symmetry-parameter candidate."""
     raw = Path(resolve_file(root, payload_file)).read_bytes()
     body = {
@@ -116,7 +114,12 @@ def build_parameter_candidate(
             "sha256": hashlib.sha256(raw).hexdigest(),
             "object_coordinate_closure_assertion": "not_claimed",
         },
-        "requested_claim": dict(_REQUEST),
+        "requested_claim": {
+            "presentation_profile": presentation_profile,
+            "blocking_profile": blocking_profile,
+            "blocking_claims": ["object_existence"],
+            "optional_enrichment_profiles": [],
+        },
     }
     document = {
         "schema": SCHEMA,

@@ -15,7 +15,6 @@ import sympy
 
 import characterize as CH
 import solver_verifier_exact_modular_datum_comparison as MODULAR_COMPARISON
-import identity as ID
 from autotqft.backends import exact_algebraic as NF
 import obstructions as OB
 import negative_test as NEGATIVE
@@ -248,19 +247,6 @@ def main():
     finally:
         FC.check_braided = original_braided_check
         MOD.NF.zero_status = original_mod_zero_status
-
-    # An undecided exact modular-data comparison cannot prove distinctness.
-    semion = _fixture("semion")
-    semion_modular = MOD.check(semion)
-    original_identity_mod_check = ID.MOD.check
-    original_identity_zero_status = ID.NF.zero_status
-    ID.MOD.check = lambda _spec: semion_modular
-    ID.NF.zero_status = lambda _x: "unknown"
-    try:
-        assert ID.modular_equivalent(semion, semion)["outcome"] == ID.INDETERMINATE
-    finally:
-        ID.MOD.check = original_identity_mod_check
-        ID.NF.zero_status = original_identity_zero_status
 
     # Unknown determinant equality cannot certify Deligne primality.
     original_characterize_zero_status = CH.NF.zero_status

@@ -28,10 +28,15 @@ particular, proposal success is not category existence, verifier success is not
 novelty, and one pair decision is not a global quotient.
 
 Complete scalar identity uses the SP2 owner after complete exact verification.
-The claim-scoped `identity.py` retains its legacy ring-key codec, modular-data
-and supplied-gauge checks, not its obsolete heuristic gauge solver or a second
-profile-guessing category-comparison entrypoint. Its complete ring mappings
-use the current identity owner, with legacy map ordering retained.
+The old flat `identity.py` facade, ring-key codec and graded comparison protocol
+are retired. Bounded enumeration and characterization use the current complete
+based-ring canonical payload directly, not digest equality. The source-native
+two-path modular comparison retains every ring map and exact S/T comparison;
+an invariant match is not category equivalence. Independent supplied-gauge
+generation and cross-multiplied witness checks remain in the existing
+metamorphic and complete-identity controls, not a second production facade.
+Historical fingerprints/results remain unchanged and use their producing Git
+revision when replay is needed.
 
 Claim-scoped canonical-SAT evidence uses one shared-bit relabeling encoding,
 with separate Python and Julia CNF reconstruction and LRAT proof replay.
@@ -153,18 +158,20 @@ still receives complete shape and semantic validation, with the library's
 draft and error selection preserved. Neither input validity nor mathematical
 proofs are cached; recorded artifacts and contracts are unchanged.
 
-`verification.coordinates` owns complete N/F/R byte decoding and selected
-independent qualification. It returns complete coordinate data, not a graph
-of physical/logical/validity identities. N retains dense/sparse fusion tensors,
-explicit dual data and two based-ring checks. F/R retain every matrix entry,
-strict-unit rule and parent coordinate; the R driver checks F and R together,
-without separately rerunning a serialized positive F proposition.
+`verification.coordinates` owns dense/sparse N decoding, explicit dual data
+and two based-ring checks. The retired F/R coordinate-blob schemas, adapters
+and dual-replay launchers are not another current category representation.
 `verification.independent_based_ring` and `identity.independent_scalar` own
-the independent N and full scalar C7 mathematics. These are qualification
-capabilities, not mandatory duplicate execution of every ordinary candidate.
+the independent N and full scalar C7 mathematics. Independent C7 reads complete
+`spec@v3` directly through the existing scalar contract, retaining its own
+all-minimizer, coordinate, saturated-lattice and exact invariant algorithms.
+Explicit strict-unit contradictions are refused before any projection; C7
+still requires an already valid category and is not a coherence proof.
+These are qualification capabilities, not mandatory duplicate execution of
+every ordinary candidate.
 Native independent F/R and exact monomial kernels remain distinct from the
-primary implementation. Moving the shared contract and mathematical owners
-does not by itself count as source contraction.
+primary implementation. Current mathematical controls exercise both F/R
+implementations directly on complete data, including genuine multiplicity.
 
 The small `realization.category_input` consumer calls the public evidence
 reader and inspector. It preserves complete data, construction parameters,
@@ -191,7 +198,7 @@ backends suffice for admitted local arithmetic; unsupported optional arithmetic
 leaves this diagnostic uncomputed. Public export starts no native process.
 Other errors propagate. Receiving duplicates no algorithm, and complete data,
 original proofs and physical interpretation retain their separate meanings.
-For fresh public dihedral/selected S3/A4-double sources, `completion.representations`
+For fresh public dihedral/selected untwisted S3/A4-double sources, `completion.representations`
 returns optional module coordinates and complete scalar or matrix splitting bases from
 the same construction. The separate module-reconstruction helper is retired.
 `search.representation` records them with the complete construction; the same
@@ -211,6 +218,12 @@ check their own complete propositions. Python owns the bounded quadratic-input
 normalization; independent QQBar/C6 qualifies its full output. No new physical
 profile or generic basis-change framework is introduced. Old records are not
 enriched or regauged by current-constructor replay.
+Selected cyclic-inflation S3/A4 doubles use the same representation constructor
+and public proposal/completion/verification chain. Their explicit cocycle power
+changes projective actions and the ambient associator, not just R. The recorded
+group, quotient character, cocycle formula and convention stay readable as
+construction inputs. They do not enter the ordinary representation/metric
+certificate view; no physical action, general gauging or identity is inferred.
 Exact recoupling uses a diagonal subsystem when singleton rows cover all
 channels; otherwise it keeps general exact row reduction. Both routes verify
 the full original change-of-basis equation, including nonpivot rows. The old
@@ -841,6 +854,14 @@ use their recorded-protocol reader without current-code equality or an old
 producer in main. Actual scalar/multiplicity spec and verdict contracts remain
 in `evidence.category_contract`, together with the NOCAT pivot/witness checks
 and shared schema definitions consumed by current global-empty completion.
+`ExactIdeals.jl` owns the shared Singular/Nemo point extraction and sparse
+tracked-basis primitives, explicitly loading Hecke's exact QQBar polynomial
+root support. Matrix identity no longer imports the scalar
+categorification, presolve, toric, chart or Witness stack to obtain them.
+Scalar completion and coverage keep their full mathematics and consume the
+same primitives. `SparsePoly.jl` remains engine-free replay arithmetic;
+moving a proposer primitive does not make its output a proof or contract
+the physical repository by itself.
 Native isolated membership discovery has one owner in `Witness.jl` for
 degree-bounded, exact and unit-ideal queries. It shares Singular transport,
 timeout and child cleanup, not scientific acceptance. A hit still needs exact
@@ -875,8 +896,13 @@ kernel validation, receipt assembly and recorded reading. Its dependent reader
 resolves the full primary N/F proof, positive fusion scope and empty R before
 joining the original child kernel, implementation and any complete native batch.
 The fresh-child entry additionally checks the exact request occurrence. Both
-roles share direct artifact loading and stage validation; their mathematical
-propositions remain distinct. `local_batch` owns execution, not a second proof
+roles share direct artifact loading and one fixed stage-trace checker: contract
+then F (primary) or exact parent binding (dependent), then R when requested.
+Known scalar or matrix indexing is required after the primary contract or the
+dependent parent binding. A dependent input may fail that binding with unknown
+indexing; a non-proof stops the route, and consumed/evaluated flags must match
+its actual stages. The
+mathematical propositions remain distinct. `local_batch` owns execution, not a second proof
 implementation. Reading does not recompute C1/C4/C5 or compare recorded source
 to today's checkout, and a positive label cannot replace the full kernel.
 Unused independent/composite-assurance/state factories and the generic pair
@@ -923,6 +949,14 @@ spec field. Native `Verify` owns the sufficient basis proof and unchanged
 generic fallback: full input/C1/rigidity precede it, while F invertibility and
 both requested hexagons remain mandatory. A rejected optional basis is not a
 category refutation; an unexpected backend failure is not a safe fallback.
+Without auxiliary data, the same native owner can prove fusion coherence by
+complete tensor factorization. Object labels nominate a decomposition only;
+the original full input/C1/rigidity checks, exact Cartesian N/F factorization
+and complete factor verification supply the proof. This also proves F
+invertibility; all requested R/hexagon checks remain unchanged. Explicit
+coefficient/basis inputs keep their existing route. There is no new public
+contract, certificate store, constructor replay or orchestration owner; see
+the [mathematical boundary](design/multiplicity.md#complete-tensor-product-fusion-proof).
 All native execution uses `backends.julia_process`;
 persistent reuse is not algorithmic independence.
 Independent C6/C7 remain separate. This retirement changes neither attempt
@@ -990,7 +1024,15 @@ request and complete proposal bundle, exact domain, every positive object
 receipt and an embedded or separate untrusted candidate. A negative or
 nonterminal object cannot fill the exact positive root count; missing members,
 byte-identical aliases and changed parent/profile bindings are refused before
-algebra. The quotient consumer reopens these original C8 premises and the
+algebra. F and R candidates share one byte-contract validator and assembler;
+their full-atlas/main-slice and fixed-parent hexagon proof requirements remain
+distinct. The existing schemas, candidate bytes and empty-result protocols do
+not change. The complete-chain qualification has one production-path owner in
+`verification.scalar_coverage_integration_test`: atlas, main slice and empty R
+use the actual causal proposal/archive boundary. The separate flat drivers and
+Julia-only empty fixture are retired; Python supplies the untrusted strict
+Vec(S3) associator, and ordinary native verification and empty-locus replay
+still check it. The quotient consumer reopens these original C8 premises and the
 recorded kernel, without rebuilding a second declaration, rechecking object
 validity or repeating coverage. Julia retains the complete ideal, zero-stratum,
 atlas and Aut(N)/gauge mathematics; Python owns intake and retained reading.
@@ -1250,12 +1292,22 @@ artifact bindings remain unchanged; each identity still validates its full
 preimage. The table's fixed data binding is checked on opening, not repeated
 for every identity, and binds neither current code nor mathematical validity.
 The native `CanonicalIdentity` owner likewise loads the bound table once into
-immutable tuples. `ScalarIdentity`, `Spine` and `RefinementArtifacts` select
+immutable tuples. `ScalarIdentity` and `Spine` select
 their existing profiles through that value; the separate mutable native
 registry and its duplicate test entrypoints are retired. Both recorded domain
 tables, every full identity preimage and native mathematical independence
 remain. Neither language rechecks an unchanged table for each identity or
 uses its data binding as a current-code lock or mathematical proof.
+
+The selected native `ScalarRefinements` consumer composes complete scalar
+pivotal/balancing enumeration, independent Smith/count checks, parent-stabilizer
+quotient and Drinfeld lineage. `ScalarIdentity` owns the parent-bound child
+keys and shares one canonical parent/minimizer calculation across all children
+in that operation. The consumer returns full mathematical values directly.
+The old `RefinementArtifacts` persistent bundle, dedicated writer/replayer and
+extra lineage/completeness envelopes are retired, with original data untouched
+and historical replay recoverable at producing Git. This is not a new live
+Python controller, storage protocol, product writer or matrix refinement solver.
 
 The retired atlas subject-registry succession, identity-domain overlays and
 category-v2 scalar/A1 callback/release protocols no longer keep their 53
@@ -1280,14 +1332,11 @@ owners. Current search candidates use the ordinary local-batch verification
 and retention path. No replacement scheduler, serialized proof cache or new
 execution framework is introduced.
 
-`verification.coordinates` shares exact matrix decoding and native replay
-transport. Its complete coordinate schemas do not require identity envelopes.
-The independent scalar C7 consumer receives the same complete coordinates;
-its all-minimizer, saturated-lattice and exact invariant calculations remain
-independent. Physical bytes, logical coordinates, validity and category
-identity are still different claims. Decoding is not a pentagon or hexagon
-proof. Historical envelope experiments remain recoverable at their producing
-revision; current main does not keep their temporary proposition protocol.
+Physical bytes, complete coordinates, validity and category identity remain
+different claims. Historical F/R coordinate-blob experiments and their replay
+records are recoverable at the producing Git revision; current independent
+C7 records retain the complete `spec@v3` input as `complete_presentation`.
+No old DB or scientific result is rewritten to match the new input boundary.
 
 Python `verification.matrix_polynomials` and native `MatrixFusionScheme.jl`
 independently reconstruct the full polynomial problem and gauge paths.
@@ -1339,19 +1388,23 @@ unchanged. Current source-blind retained selection belongs to
 complete proof/identity joins, not the old catalog's classifications. Neither
 inventory nor scoped identity equality establishes novelty or global coverage.
 
-The AnyonWiki source-record consumer carries original source/semantic bytes,
-all scoped raw fields and typed assertions/non-assertions directly. Source-local
-keys replace per-field/item binding digests, IDs and a second declaration
-partition. The primary and independent source projections remain distinct;
+The AnyonWiki source interpreter returns process-local values: the original
+record and snapshot, parsed projection, raw field bytes and typed scientific
+assertions/non-assertions. There is no candidate serialization, per-field
+artifact-ID graph, parse-envelope artifact or closed-map reassembly. The
+55-line shared vocabulary only arranges fields; it validates no science.
+The primary and independent source projections remain distinct;
 primary exact multiplication-table parsing has one owner in `db_anyonwiki`.
 Source-only intake preserves integer N and raw tokens without float conversion,
 duality inference or rational recognition. Numeric candidate construction is a
 separate option; source interpretation does not assert mathematical validity.
-The owning operation checks the closed artifact map once, and independent
-source reconstruction checks every field and scientific item. Structural
-transport validation alone is not source correctness or semantic completeness.
+Each interpreter validates its source universe and semantic/history inputs
+once. Independent reconstruction compares the complete returned value,
+including raw binary bytes and exact scalar types; Boolean/integer coercion
+does not pass. No mutable primary cache escapes through the returned value.
 Producer source is not copied into every record or checked against today's
-checkout. Old generic native-profile experiments use their producing revision;
+checkout. Historical native-profile and `anyonwiki-source-record@v1` experiments
+use their producing revision, including `38cc20a6` for the latter;
 original source captures, N/FP artifacts and completed data are not rewritten.
 The retired S+h experiment's N/FP intermediate-artifact producer, transport and
 exclusive expression kernel use qualified source `1f6bc662` or their producing
@@ -1545,6 +1598,14 @@ Source revisions are experimental versions, not trusted installation. The
 and its method/input provenance without proving it. The generated-method worker
 selects the statement's explicit complete N/F or N/F/R profile; the existing
 scalar contract and parameter bytes remain supported without a duplicate owner.
+Generated-method and explicitly profiled supplied candidates carry their actual
+scalar/matrix indexing and fusion/braided requested profile. These untrusted requests do not replace the
+complete spec and proof as validity authority. The existing result writer
+propagates the selected source mode through completion, origin and retention;
+original-result reads use the recorded mode, not a source-blind constant.
+Known external construction qualification therefore uses the same chain without
+being labelled discovery. No new source-mode schema or completed-DB rewrite is
+introduced.
 The shared completion and
 closed-object path retains a full matrix validity proof; absent qualified
 identity it returns an identity-stage nonresult, never
@@ -1644,6 +1705,16 @@ The public A4 entry is fixed rank fourteen/multiplicity two, not arbitrary-group
 classification. Independent full Hom and F/R reconstruction, ordinary exact
 verification and actual local receiving qualify its own scope. No native
 verifier shortcut or current-source DB lock is introduced.
+
+Its optional `cyclic_cocycle` parameter inflates the stated cyclic cocycle along
+S3 -> C2 or A4 -> C3; C2/C3 are small convention controls. One shared path checks
+the quotient, cocycle and projective actions, uses weighted inverse actions in
+the Reynolds projector, and includes both tensor-action and ambient-associator
+changes before materializing every F/R coordinate. Zero retains the original
+output. Nonzero projective modules are not exported as ordinary representation
+or splitting-certificate data. The existing presented-data verifier and actual
+lattice reader consume complete output without a new schema or family menu;
+this does not implement general gauging or arbitrary group cohomology.
 
 Parameter orbits use the full declared group, not a sample. They reduce
 construction/search redundancy but are not verified category identity;

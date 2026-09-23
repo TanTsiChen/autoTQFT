@@ -284,6 +284,35 @@ def main():
             guided_output / RESULT._SPEC_FILE).read_bytes()
         assert all(control[field] is False for field in RESULT._FALSE_AUTHORITIES)
 
+        # A known construction or external check is not source-blind discovery.
+        # All modes share exact verification, retention and original-result reads.
+        for mode in sorted(COMPLETION.CONTRACT.SOURCE_MODES):
+            mode_output = parent / mode
+            with _patched_operations(_operations([])):
+                summary = RESULT.run_real(control_file, source_root=source,
+                                          output_directory=mode_output, source_mode=mode)
+                inspected = RESULT.inspect_retained_result(mode_output)
+                origin = CI.loads_canonical_document(RESULT.read_retained_artifact(
+                    mode_output, inspected["construction_artifacts"]["references"]["origin"]))
+                assert origin["body"]["source_mode"] == mode
+                assert RESULT.reopen(mode_output) == summary
+            batch = COMPLETION.complete_candidate(
+                (source / control_file).read_bytes(), root=source, source_mode=mode)
+            assert batch.request["body"]["source_mode"] == mode
+            assert batch.bundle["body"]["source_mode"] == mode
+            assert batch.bundle["body"]["proposals"][0]["source_mode"] == mode
+            source_value = RESULT._load_source(control_file, source)
+            raw = batch.proposal(batch.proposal_ids[0])[1]
+            wrong_bundle = batch.bundle
+            wrong_bundle["body"]["source_mode"] = "unknown"
+            _rejects(lambda: RESULT._closed_proposal(
+                source_value, batch.request, wrong_bundle, raw, batch.artifact_bytes),
+                "a changed source-mode join")
+        with patch.object(POINTED, "construct", side_effect=AssertionError("invalid mode entered algebra")):
+            _rejects(lambda: RESULT.run_real(control_file, source_root=source,
+                     output_directory=parent / "wrong-mode", source_mode="unknown"),
+                     "an unknown source mode")
+
         parameter_path = source / "control-parameter.json"
         parameter_raw = parameter_path.read_bytes()
         original_candidate_loader = COMPLETION.CANDIDATE.load_parameter_candidate

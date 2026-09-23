@@ -37,15 +37,15 @@ module MatrixEquivalence
 include(joinpath(@__DIR__, "Verify.jl"))
 include(joinpath(@__DIR__, "GaugeClasses.jl"))
 include(joinpath(@__DIR__, "MatrixGaugeWitnessDualBasis.jl"))
-include(joinpath(@__DIR__, "Solve.jl"))
+include(joinpath(@__DIR__, "SparsePoly.jl"))
+include(joinpath(@__DIR__, "ExactIdeals.jl"))
 using .Verify
 using .GaugeClasses
 import .MatrixGaugeWitnessDualBasis
-import .Solve
+import .ExactIdeals
+import .Verify.SpecIO: canonical_json
 import .Verify: CoefficientFields
 import Singular, Nemo, SHA
-
-const SparsePolys = Solve.SparsePolys
 
 export decide_pair, decide_proved_pair, replay_distinct_certificate,
        witness_gauge_matrices, stderr_progress_callback,
@@ -171,7 +171,7 @@ function _stderr_progress_callback(
                 stderr,
                 string(
                     PROGRESS_PREFIX,
-                    Solve.canonical_json(document), "\n"))
+                    canonical_json(document), "\n"))
             flush(stderr)
         catch
             nothing
@@ -184,7 +184,7 @@ end
 stderr_progress_callback(context) = _stderr_progress_callback(context)
 
 function _observed_singular(worker, progress)
-    (progress === nothing || !Solve.C4_NATIVE_PROTOCOL_ENABLED[]) &&
+    (progress === nothing || !ExactIdeals.NATIVE_PROTOCOL_ENABLED[]) &&
         return worker()
     redirect_stdout(stderr) do
         Singular.with_prot(worker, true)
@@ -1114,7 +1114,7 @@ function _unit_ideal_certificate(A, B, sigma, system,
         # proved inconsistency.  Recompute with provenance here rather than
         # imposing tracked transformations on every consistent gauge system.
         tracked_basis, transformation = _observed_singular(
-            () -> Solve.Witness._lift_std_sparse_no_copy(I), progress)
+            () -> ExactIdeals.lift_std_sparse(I), progress)
         constant_index = _unit_basis_index(tracked_basis)
         constant_index === nothing &&
             error("tracked standard basis did not reproduce the unit ideal")
@@ -1561,11 +1561,11 @@ function _witness_search(A::PairSide, B::PairSide, sigma,
             attempt_id, attempt_ordinal, WITNESS_SLICE_ATTEMPTS,
             "STARTED")
         extraction_started = time_ns()
-        solutions = Solve.solutions_from_gb(
+        solutions = ExactIdeals.solutions_from_gb(
             G, length(system.variables))
         solutions === nothing &&
             (solutions = _progress_stdout(
-                () -> Solve.solutions_via_triang(
+                () -> ExactIdeals.solutions_via_triang(
                     G, length(system.variables);
                     progress = progress === nothing ? nothing :
                         (_args...; _details...) -> nothing),

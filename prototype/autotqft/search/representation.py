@@ -1,8 +1,8 @@
 """Representation-based proposal domains sharing complete construction accounting.
 
 The dihedral window retains its original ten parameters and symmetric-braiding
-scope. Selected untwisted S3/A4 doubles use the same graded-module construction,
-including A4's matrix channels; neither is an enumeration of doubles or a
+scope. Selected untwisted and cyclic-inflation S3/A4 doubles use the same
+graded-module construction, including A4's matrix channels; neither is an enumeration of doubles or a
 physical TQFT/symmetry-action qualification.
 The S4-ring pair selects ordinary representations or a coherent three-fermion
 equivariantization; the latter changes tensor products and F, not only R.
@@ -29,20 +29,24 @@ class RepresentationConstructor:
     S4_CONSTRUCTIONS = ("representation", "three-fermion-equivariantization")
 
     def __init__(self, key):
-        if key not in ("dihedral-representation", "s3-drinfeld-double", "a4-drinfeld-double", "s4-tensor-constructions"):
+        if key not in ("dihedral-representation", "s3-drinfeld-double", "a4-drinfeld-double", "s4-tensor-constructions",
+                       "s3-cyclic-twisted-double", "a4-cyclic-twisted-double"):
             raise ValueError("unsupported representation proposal domain")
         self.key = key
         self._dihedral = key == "dihedral-representation"
         self._s4 = key == "s4-tensor-constructions"
-        self._double_group = "A4" if key == "a4-drinfeld-double" else "S3"
+        self._twisted = key.endswith("-cyclic-twisted-double")
+        self._double_group = "A4" if key.startswith("a4-") else "S3"
+        self._quotient_order = 3 if self._double_group == "A4" else 2
         self._prefix = "symmetry-" + key + "-"
         self.FAMILY = ("dihedral-representation-rotation-orders-3-through-12@v1"
                        if self._dihedral else
                        "s4-ring-representation-and-three-fermion-equivariantization@v1"
-                       if self._s4 else self._double_group.lower()+"-untwisted-drinfeld-double@v1")
+                       if self._s4 else self._double_group.lower()+"-cyclic-inflation-twisted-double@v1"
+                       if self._twisted else self._double_group.lower()+"-untwisted-drinfeld-double@v1")
         self.CONSTRUCTOR_ROUTE = "exact-" + key + "-constructor@v1"
         self.INPUT_KEYS = (("rotation_order",) if self._dihedral else
-                           ("construction",) if self._s4 else ())
+                           ("construction",) if self._s4 else ("cyclic_cocycle",) if self._twisted else ())
         for kind in ("parameter", "stratum", "ruleset", "construction"):
             setattr(self, kind.upper() + "_SCHEMA", self._prefix + kind + "@v1-candidate")
 
@@ -62,6 +66,8 @@ class RepresentationConstructor:
                  for i,n in enumerate(self.ROTATION_ORDERS,1)] if self._dihedral else
                 [{"ordinal": i, "construction": name}
                  for i, name in enumerate(self.S4_CONSTRUCTIONS, 1)] if self._s4 else
+                [{"ordinal": p, "cyclic_cocycle": p, "cyclic_quotient_order": self._quotient_order}
+                 for p in range(1, self._quotient_order)] if self._twisted else
                 [{"ordinal": 1}])
         return self._document("stratum", {
             "family": self.FAMILY, "constructor_route": self.CONSTRUCTOR_ROUTE,
@@ -70,6 +76,8 @@ class RepresentationConstructor:
                                 if self._dihedral else
                                 "two specified S4-ring tensor constructions, not a category or finite-group census"
                                 if self._s4 else
+                                "nonzero powers of one selected cyclic quotient cocycle; not all H3, distinct categories or general gauging"
+                                if self._twisted else
                                 "one fixed untwisted %s double, not finite-group or twisted-double coverage" % self._double_group),
             "output_scope": ("complete symmetric braided N/F/R; not modular or a physical symmetry action"
                              if self._dihedral else
@@ -77,9 +85,11 @@ class RepresentationConstructor:
             "scientific_verdict": "NONE",
         })
 
-    def build_parameter(self, rotation_order=_MISSING, *, construction=_MISSING):
+    def build_parameter(self, rotation_order=_MISSING, *, construction=_MISSING, cyclic_cocycle=_MISSING):
         if not self._s4 and construction is not _MISSING:
             raise ValueError("this representation domain has no tensor-construction parameter")
+        if not self._twisted and cyclic_cocycle is not _MISSING:
+            raise ValueError("this domain has no cyclic-cocycle parameter")
         if self._dihedral:
             if type(rotation_order) is not int or rotation_order not in self.ROTATION_ORDERS:
                 raise ValueError("rotation_order must be one of the declared integers 3 through 12")
@@ -91,6 +101,11 @@ class RepresentationConstructor:
                 raise ValueError("select one declared S4-ring tensor construction")
             selected = {"construction": construction,
                         "point_ordinal": self.S4_CONSTRUCTIONS.index(construction) + 1}
+        elif self._twisted:
+            if (rotation_order is not _MISSING or type(cyclic_cocycle) is not int or
+                    not 1 <= cyclic_cocycle < self._quotient_order):
+                raise ValueError("select a nonzero cyclic_cocycle power below the declared quotient order")
+            selected = {"cyclic_cocycle": cyclic_cocycle, "point_ordinal": cyclic_cocycle}
         else:
             if rotation_order is not _MISSING:
                 raise ValueError("the %s double has one fixed parameter; no alternative coordinates" % self._double_group)
@@ -140,6 +155,8 @@ class RepresentationConstructor:
                      if self._dihedral else
                      "complete ordinary S4 representations or coherent three-fermion equivariantization, including the changed tensor action and associator"
                      if self._s4 else
+                     "DPR double twisted by the declared cyclic inflation; projective action, tensor action and inverse-cocycle injection-tree associator all participate; no ordinary representation/metric export"
+                     if self._twisted else
                      "complete graded A4 modules and all grading-compatible Reynolds images, with exact positive matrix fusion metrics in the original gauge"
                      if self._double_group == "A4" else
                      "complete graded S3 modules and grading-compatible Reynolds images, with positive scalar fusion metrics normalized to identity"),
@@ -160,6 +177,17 @@ class RepresentationConstructor:
             mode = parameter["body"]["construction"]
             spec, data = REP.symmetric_four(construction=mode, with_construction_data=True)
             checks = {"construction": mode, "rank": len(spec["labels"])}
+        elif self._twisted:
+            power = parameter["body"]["cyclic_cocycle"]
+            spec = REP.quantum_double(group=self._double_group, cyclic_cocycle=power)
+            data = None  # Projective modules are not ordinary representation-data witnesses.
+            checks = {"construction": "cyclic-inflation-twisted-double", "group": self._double_group,
+                      "group_order": 12 if self._double_group == "A4" else 6,
+                      "cyclic_quotient_order": self._quotient_order, "cyclic_cocycle": power,
+                      "quotient_character": "0:1p" if self._double_group == "A4" else "sign",
+                      "cocycle_formula": "exp(2*pi*i*p*a*floor((b+c)/n)/n)",
+                      "associator_convention": "inverse-cocycle-on-injection-tree",
+                      "rank": len(spec["labels"])}
         else:
             spec, data = REP.quantum_double(group=self._double_group, with_construction_data=True,
                                           orthonormal=self._double_group == "S3")
@@ -179,4 +207,6 @@ class RepresentationConstructor:
 DIHEDRAL = RepresentationConstructor("dihedral-representation")
 S3_DOUBLE = RepresentationConstructor("s3-drinfeld-double")
 A4_DOUBLE = RepresentationConstructor("a4-drinfeld-double")
+S3_TWISTED_DOUBLE = RepresentationConstructor("s3-cyclic-twisted-double")
+A4_TWISTED_DOUBLE = RepresentationConstructor("a4-cyclic-twisted-double")
 S4 = RepresentationConstructor("s4-tensor-constructions")

@@ -201,15 +201,17 @@ now prove the exact braided-stabilizer inclusion into the fusion stabilizer,
 complete raw-child action equivariance on both `u` and `gamma`, and descent of
 the verifier-derived lineage to child orbits. The strict-inclusion `V4`
 control has six fusion actions, two braided actions, three balanced orbits,
-and two induced pivotal orbits. A proposal-only scalar bundle now supplies
-canonical parent-bound child identities, typed lineage and completeness
-identities, and fresh exact replay from an embedded scalar `spec@v3` parent.
+and two induced pivotal orbits. `ScalarRefinements` composes the complete
+scalar calculation directly, retaining canonical parent-bound child identities,
+all counts, partitions and lineage witnesses. The old proposal bundle's
+persistence and separate lineage/completeness identity wrappers are retired;
+original data and producing-revision replay remain available.
 The separate single-child successor applies the same exact parent-stabilizer
 semantics to one proved balanced presentation without invoking the global
 Smith enumeration. It mints the balanced and induced-pivotal child identities,
 replays Drinfeld equivariance for every braided-parent stabilizer action, and
-reproduces the same lineage and wrapper identities as the full pointed-`Z3`
-bundle. The `V4` control fixes the distinction between the six-element fusion
+reproduced the same lineage and wrapper identities as the historical full
+pointed-`Z3` bundle. The `V4` control fixes the distinction between the six-element fusion
 stabilizer, two-element braided stabilizer, size-two balanced orbit, and size-
 three induced-pivotal orbit. This is a local identity path, not a complete
 child-set proof. It is not a released profile or product authority, the claim-
@@ -340,29 +342,32 @@ irrelevant and any omitted, repeated, extra, or table-absent coordinate
 rejects certification. It then recomputes the fusion and braided parent
 stabilizers, the forgetful inclusion, every raw-child action edge, and every
 orbit-lineage target. The verifier independently owns complete Smith counts
-and the Drinfeld formula. `RefinementArtifacts` now composes those two proof
-surfaces only after both pass, binds complete exact F/R parent envelopes, and
-mints proposal-only child, lineage, and completeness identities.
+and the Drinfeld formula. `ScalarRefinements.scalar_refinements` composes those
+proof surfaces after complete parent verification. Its direct return binds
+complete exact F/R parent envelopes and child identities to the complete
+coordinate, classification, partition and lineage calculation. It neither
+writes a bundle nor mints a second identity for that calculation.
 
 The child key pulls the parent and child to canonical based-ring coordinates,
 retains every automorphism attaining the minimal saturated-lattice parent
 signature, and serializes the complete sorted exact child-coordinate orbit
-under those minimizers. The bundle requires the resulting identity partition
+under those minimizers. The consumer requires the resulting identity partition
 to equal the independently replayed parent-stabilizer quotient. Solver order
 and an arbitrary tie-breaking representative therefore cannot enter
 scientific identity.
 
-Fresh native replay regenerates the complete mathematical bundle from its
-embedded parent and compares canonical bytes, including every exact identity,
-reference, partition, count and classification. A persisted load also checks
-its canonical exact-JSON file form. The former unused Python structural mirror
-and exclusive schema are retired; all of its semantic negative and byte-form
-controls belong to the existing native suite. That mirror never supplied a
-second mathematical implementation. Its historical structural-only read is
-recoverable at `82494170`, without rewriting original artifacts or binding
-completed results to current code. A new write constructs the fully checked
-bundle once; it does not repeat that same builder as supposed independent
-assurance. Explicit replay and later loads still reconstruct all mathematics.
+Parent canonicalization and both complete minimizer sets are computed once
+per operation by `ScalarIdentity`; they are shared across children, never
+persistently cached. No minimizing map is discarded just because another map
+has the same parent signature. Child keys keep their existing exact payloads.
+
+The unconsumed native bundle writer/replayer, its completeness and lineage
+identity wrappers and exclusive protocol tests are retired. Their original
+data remains unchanged, with full old-protocol replay available at producing
+Git revision `38cc20a6`. Current tests compare the original mathematical values
+with the direct complete result, rather than maintaining that old protocol.
+The earlier Python mirror was structural only, not independent mathematics.
+Independent Smith/count, full action, quotient and Drinfeld checks remain.
 Pointed `Z3` passes gauge and presentation
 invariance, conjugate-braiding separation, and mutation controls; rank-one
 `Vec` proves that an empty explicit F/R coordinate universe remains valid.
@@ -416,7 +421,7 @@ involutive obstruction. Balancing controls cover a ribbon and a balanced non-rib
 pointed `Z3` structure, an arbitrary non-unitary vertex-basis gauge transform,
 relabelling, incomplete inputs, and a multiplicity-two block whose trace and determinant
 agree with the target while the full matrix does not. This remains checker
-evidence until composed by the proposal-only scalar artifact; it is not a
+evidence until composed by the complete scalar consumer; it is not a
 released child writer. The parent prerequisite is now
 stronger: the committed representation-theoretic writer constructs a genuine
 braided `Rep(A4)` parent from explicit intertwiners and the symmetric flip, and
@@ -429,8 +434,8 @@ F/R-isometry mutations are rejected. A rejected metric remains a rejected candid
 witness, never a proof of non-unitarizability. The metric predicate currently proves only
 a parent witness. The balanced-to-induced-pivotal coordinate primitive and
 positive-dimension child-specific unitary-ribbon theorem application are
-implemented locally. Persistent general scalar child and lineage artifacts
-now exist, but no atomic unitary-child theorem artifact exists. The complete
+implemented locally. Historical scalar child/lineage bundles remain readable
+at their producing source, but no atomic unitary-child theorem artifact exists. The complete
 character proposal
 enumerator now extracts all raw pivotal and balancing solutions through an exact Smith
 transformation; an independent relation-lattice/Smith/count checker verifies every
@@ -440,8 +445,8 @@ ring automorphisms, filters them by exact F or joint F/R parent-orbit membership
 replays every child edge. A nontrivial `V4` cocycle control proves why all of `Aut(N)`
 cannot be used in place of the stabilizer. A second pointed `V4` control
 proves the proper braided-to-fusion stabilizer inclusion and lineage-orbit
-descent. The proposal scalar bundle now persists and freshly replays that
-completeness and lineage. Profile release, compatible-metric existence
+descent. The direct scalar consumer preserves that complete calculation
+without the old persistence protocol. Profile release, compatible-metric existence
 enumeration, the direct atomic unitary-child witness, and the multiplicity
 `equivalence@v2` stabilizer/orbit proof remain open.
 
@@ -449,7 +454,7 @@ The content-bound primary-artifact lane now also accepts one dense complete
 exact pivotal presentation, binds it to one complete exact `F` proposition,
 reconstructs every scalar or matrix pivotal-operator block, and reports local
 pivotal validity separately from sphericality. It retains non-spherical
-children and does not use the stronger enumeration bundle merely to validate
+children and does not use complete enumeration merely to validate
 one nominated child. A successor component now gives one such proved-valid
 multiplicity-free scalar child its existing
 `pivotal-refinement-child-key@v1` identity under the exact F-parent

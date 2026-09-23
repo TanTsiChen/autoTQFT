@@ -269,6 +269,82 @@ construction or transport, all binary and triple checks, the remaining
 verification and affected consumers against the current qualified route.
 An improvement on one structured input is not a universal fast verifier.
 
+#### Complete matrix coordinate accounting
+
+The native fusion verifier first checks every supplied F key, multiplicity
+index and explicit strict-unit value. Parsed logical coordinates are unique;
+zero-valued entries still count as supplied data. For each nonunit triple
+`a,b,c` and output `d`, define
+
+```text
+L_d = sum_e N[a,b,e] N[e,c,d]
+R_d = sum_f N[b,c,f] N[a,f,d].
+```
+
+The full block has exactly `L_d R_d` entries. Joining nonzero fusion supports
+and summing this product gives the complete expected nonunit F cardinality.
+The admissibility check proves the supplied set is a subset of that universe;
+equal cardinality therefore proves equality. It cannot compensate a missing
+entry with a forbidden or duplicate one, nor with an explicit unit entry.
+This removes the unconditional six-label scan and second multiplicity-index
+expansion. Counts use arbitrary-precision integers and make no associativity
+assumption; all original based-ring, rigidity, invertibility and coherence
+predicates remain. `MATRIX_F_COORDINATE_COUNT` uses the existing observational
+progress mechanism, with nonunit input triples as its exact denominator.
+This is data completeness, not a proof of category validity or classification.
+
+#### Complete tensor-product fusion proof
+
+The ordinary matrix verifier can discharge fusion coherence by an exact
+Deligne-product decomposition of the **supplied complete presentation**.
+This needs no additional certificate, spec field, persistence protocol or
+constructor call. Product-shaped object labels (`a*b` or a JSON pair) are
+untrusted hints for one candidate decomposition, not mathematical evidence.
+Explicitly supplied coefficient-field or splitting-basis data keep their
+existing checked arithmetic/certificate route instead of tensor inference.
+The caller first checks the original based ring, every required F coordinate,
+all supplied unit identities and rigidity. The sufficient proof then checks:
+
+1. The object-to-pair map is a bijection onto the full Cartesian product,
+   with the stated unit pair. Both factor ranks are nontrivial and smaller
+   than the input rank; this makes recursive products terminate, not a
+   scientific rank cap.
+2. Restriction to either unit slice supplies the factor fusion data and F
+   blocks. Every positive fusion coefficient and the complete support agree
+   with `N[(a,A),(b,B),(c,C)] = N_left[a,b,c] N_right[A,B,C]`.
+   Consequently every absent coefficient is also the correct zero.
+3. Each Hom index uses `i = (i_left - 1) * N_right + i_right`, with its
+   own channel width. Every supplied F coordinate, including zero and
+   off-diagonal entries, equals the product of the corresponding factor
+   coordinates. Factor-unit slots use the full identity matrix, not an
+   all-ones block; the original completeness check covers omitted
+   convention-fixed entries.
+4. Both restricted complete fusion presentations pass the existing exact
+   verifier. A factorization of invalid factors is not a positive result.
+
+The local proof is coordinate-level: the fusion-support bijection identifies
+each full path basis with a tensor product of factor path bases, up to its
+explicit index permutation. The checked F equalities identify each elementary
+reassociation with the tensor product of the two factor reassociations in
+these bases. Factor invertibility therefore proves product invertibility;
+composition along either pentagon path gives the tensor product of the two
+factor paths with the same endpoint permutations. The verified factor
+pentagons give equality of every product coefficient. This specializes
+[EGNO, Proposition 4.6.1 and Corollary 4.6.2](https://math.mit.edu/~etingof/egnobookfinal.pdf#page=90)
+to the repository's stored path convention; the theorem does not replace
+any of the input, factorization or factor-validity checks above.
+<!-- scientific-ref: EGNO_reverse_braiding_deligne_product@tensor_categories_2015 -->
+
+Failed hints or unproved factors select the unchanged generic fusion proof.
+Unexpected implementation/backend/resource errors propagate as nonresults;
+observer failure cannot change the mathematical result. Any requested R data,
+invertibility and both complete hexagons still use the original braided
+checker, whether or not R factorizes. The fusion proof grants no identity,
+primality, coverage, unitarity, modularity, novelty or lattice claim. It applies
+also to products with nontrivial associators that have no ordinary
+vector-space splitting certificate; it is not general factorization search,
+gauging or an arbitrary-category complexity bound.
+
 ### D3.3 Solver (matrix-valued pentagon)
 
 `MatrixFusionScheme.jl` now constructs the complete strict-unit system for any

@@ -19,6 +19,48 @@ const FIXTURE = joinpath(
 include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
 using .MatrixPresentationFixtures
 
+@testset "complete matrix F domain cardinality" begin
+    function dense_count(labels, unit, n)
+        nv(a,b,c) = BigInt(get(n, (a,b,c), 0))
+        sum(nv(a,b,e)*nv(e,c,d)*nv(b,c,f)*nv(a,f,d)
+            for a in labels for b in labels for c in labels if unit ∉ (a,b,c)
+            for d in labels for e in labels for f in labels; init=BigInt(0))
+    end
+    labels = ["1", "x"]
+    triples = [(a,b,c) for a in labels for b in labels for c in labels]
+    # Exhaust all 3^8 tensors, including nonassociative and nonunital input:
+    # the count itself must not borrow a validity assumption from its caller.
+    for values in Iterators.product(ntuple(_ -> 0:2, 8)...)
+        n = Dict(zip(triples, values))
+        @test Verify._matrix_f_coordinate_count(labels,"1",n) == dense_count(labels,"1",n)
+    end
+    n = Dict(triple => 10^10 for triple in triples)
+    @test Verify._matrix_f_coordinate_count(labels,"1",n) == dense_count(labels,"1",n) > typemax(Int)
+    @test Verify._matrix_f_coordinate_count(["1"],"1",Dict(("1","1","1")=>1)) == 0
+    loaded = Verify._load_matrix_spec_envelope(FIXTURE)
+    labels, unit, n, f, r = loaded.data
+    events = []
+    @test Verify._matrix_f_coordinate_count(labels,unit,n;progress=e->push!(events,e)) == 123
+    @test Verify._matrix_f_coordinate_count(labels,unit,n;progress=e->error("observer failure")) == 123
+    @test first(events).state == "STARTED" && last(events).state == "RETURNED"
+    @test last(events).completed == last(events).total == 27
+    # An extra inadmissible entry cannot replace a missing admissible entry
+    # merely by preserving the count. Unit entries cannot fill the hole either.
+    base = first(keys(f)); index = first(keys(f[base]))
+    for substitution in (:out_of_bounds, :unit)
+        changed = deepcopy(f)
+        delete!(changed[base],index)
+        if substitution == :out_of_bounds
+            changed[base][(99,1,1,1)] = Q(1)
+        else
+            changed[(unit,unit,unit,unit,unit,unit)] = Dict((1,1,1,1)=>Q(1))
+        end
+        bad = merge(loaded,(data=(labels,unit,n,changed,r),))
+        expected = substitution == :out_of_bounds ? :INPUT_INVALID : :INPUT_INCOMPLETE
+        @test first(Verify._verify_fusion_category_v2_loaded(bad)) == expected
+    end
+end
+
 @testset "scalar embedding agrees with the scalar hexagon" begin
     work = mktempdir()
     scalar_doc = Dict{String,Any}(

@@ -9,6 +9,14 @@ This is a dependency index, not a literature search corpus or a claim of
 bibliographic completeness. Its use and review rules are owned by the
 [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
+### `Mason_Ng_twisted_double@arxiv_math_0002246v1_eq4_12`
+
+- **Source:** Geoffrey Mason and Siu-Hung Ng, [*Group Cohomology and Gauge Equivalence of some Twisted Quantum Doubles*](https://arxiv.org/pdf/math/0002246v1).
+- **Pin:** arXiv:math/0002246v1, inspected 2026-09-22.
+- **Locator:** Section 2, equations (4)--(12), PDF pages 6--7: multiplication and tensor-action transgressions, inverse-cocycle associator and universal R.
+- **Repository role:** `completion.representations` constructs selected cyclic-quotient twists of graded modules. The quotient homomorphism and normalized cyclic 3-cocycle are checked exactly. Projective inverse actions, tensor actions, associator and braiding all enter complete N/F/R materialization; the ordinary verifier remains independent of these formulas.
+- **Applicability:** the implemented cyclic inflation is not all cohomology classes, general symmetry gauging or an arbitrary G-crossed extension algorithm. Projective graded modules must not be exported as ordinary group representations or used with their old splitting certificate. A completed presentation does not establish identity, novelty, compatible unitarity or a physical realization.
+
 ### `SLEPc_Hermitian_block_methods@3.25.1`
 
 - **Source:** SLEPc developers, [block LOBPCG](https://slepc.upv.es/release/manualpages/EPS/EPSLOBPCG.html), [generalized Davidson](https://slepc.upv.es/release/manualpages/EPS/EPSGD.html), and the [eigensolver manual](https://slepc.upv.es/release/documentation/manual/eps.html); PETSc developers, [Python installation and multiple architectures](https://petsc.org/release/petsc4py/install.html).
@@ -377,7 +385,7 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015).
 - **Pin:** published first edition, DOI 10.1090/surv/205; author-final PDF used for locator replay.
 - **Locator:** Definition 1.11.1; Proposition 4.6.1 and Corollary 4.6.2; Definition 8.1.4 and equation (8.3); Definition 8.10.1 and equation (8.32).
-- **Repository role:** fixes the Deligne-product, reverse-braiding, and ribbon-structure conventions used to name the first construction/relation edge profiles.
+- **Repository role:** fixes the Deligne-product, reverse-braiding, and ribbon-structure conventions used to name the first construction/relation edge profiles. Proposition 4.6.1 and Corollary 4.6.2 also support the complete tensor-product fusion proof in `docs/design/multiplicity.md`, after exact coordinate factorization and complete factor verification.
 - **Applicability:** these definitions do not establish any product edge, reverse edge, or ribbon child in autoTQFT; the implementation must translate the conventions to complete exact `N/F/R` and refinement coordinates and recheck every applicable axiom and equivalence.
 
 ### `Muger_modular_centralizer_factorization@arxiv_math_0201017v1`

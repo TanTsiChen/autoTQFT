@@ -23,6 +23,7 @@ module Witness
 import Singular, Nemo, JSON, SHA
 import ..Solve
 import ..Solve: CoefficientFields
+import ..ExactIdeals: lift_std_sparse
 using ..SparsePolys
 
 const GENERATOR_CORE_THRESHOLD = 4096
@@ -792,29 +793,11 @@ function _localized_unit_content_generators(R, selected, b)
         nontrivial = nontrivial)
 end
 
-"""Compute a tracked basis and return its transformation as a sparse module.
-
-The pinned Singular.jl wrapper named `lift_std_sparse_transformation_matrix`
-calls the dense `id_LiftStd` entry point and then copies that matrix into a
-module.  LibSingular exposes `id_LiftStd_sparse`, which performs the same exact
-tracked standard-basis computation but transfers the result directly as a
-sparse module.  Avoiding that representation copy changes no algebraic
-semantics; every selected transformation row is still checked below.
-"""
-function _lift_std_sparse_no_copy(
-        M::Singular.sideal{S}; complete_reduction::Bool = false) where S
-    R = Singular.base_ring(M)
-    basis_ptr, transform_ptr = GC.@preserve M R begin
-        Singular.libSingular.id_LiftStd_sparse(
-            M.ptr, R.ptr, complete_reduction)
-    end
-    Singular.sideal{S}(R, basis_ptr), Singular.Module(R, transform_ptr)
-end
 
 function _observed_lift_std_sparse(I, progress)
     (progress === nothing || !Solve.C4_NATIVE_PROTOCOL_ENABLED[]) &&
-        return _lift_std_sparse_no_copy(I)
-    Singular.with_prot(() -> _lift_std_sparse_no_copy(I), true)
+        return lift_std_sparse(I)
+    Singular.with_prot(() -> lift_std_sparse(I), true)
 end
 
 """Carry exact provenance through one bounded standard-basis computation.

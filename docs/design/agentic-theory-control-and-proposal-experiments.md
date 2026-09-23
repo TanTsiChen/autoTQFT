@@ -75,6 +75,32 @@ the minimum cost of one tool-free complete-data response. Do not rerun this
 exposed question after a refactor or turn literal data into a new constructor
 family solely because its proposal method differs.
 
+## Scientific interpretation of search feedback
+
+A category proposer's selected family or resource boundary is not a theorem
+about all reachable categories. A failed presentation or incomplete search
+cannot refute categorifiability. Known constructions remain useful controls
+and research inputs; a new construction method is not automatically a new
+category. Keep this guidance in the existing method `describe` response, not
+in a new screening or classification framework.
+
+In particular, the two-prime FP-dimension theorem gives solvability, not a
+complete classification or a novelty exclusion ([ENO, arXiv:0809.3031v2,
+Theorem 1.6](https://arxiv.org/pdf/0809.3031v2)). Matching modular data, and
+still less a twist Galois orbit, does not generally determine braided category
+equivalence ([Mignard--Schauenburg, arXiv:1708.02796v2,
+Corollary 4.2](https://arxiv.org/pdf/1708.02796v2)). Full transparency gives
+symmetry, not necessarily a Tannakian category: the elementary counterexample
+is sVec, with C2 fusion, trivial F and R(a,b)=(-1)^(ab). Its double braiding
+is trivial while the odd object's self-braiding is -1.
+
+Exact-looking coordinates obtained by numerical recognition remain proposals
+until complete exact verification. Complete N/F or N/F/R validity is separate
+from physical applicability: for example, the ordinary oriented Turaev--Viro
+construction needs spherical fusion data ([Turaev--Virelizier,
+arXiv:1006.3501v5, Introduction](https://arxiv.org/abs/1006.3501v5)). An untrusted
+report does not discharge these extra hypotheses or certify its classifications.
+
 ## Candidate-specific method research
 
 The purpose is to construct and verify scientifically useful structured
@@ -185,7 +211,9 @@ Ordinary refactoring does not invalidate a bound program. Older experimental
 availability lacking this binding is not silently upgraded: a new reuse needs
 ordinary current qualification, while its original complete category evidence
 remains readable without recomputation or rewritten provenance.
-Local public/lattice consumption is qualified, not formal full-chain acceptance.
+Actual scalar/matrix public/task/worker receiving is recorded in
+[status](../../STATUS.md#category-to-lattice-delivery); it does not supply
+additional physical interpretation or unrestricted equivalence.
 The worker can select two complete matrix candidates for a budgeted C7
 comparison with certificate replay and an explicit N/F or N/F/R profile. A
 supplied full exact label/basis witness checks all required F/R equations
@@ -202,8 +230,8 @@ avoid unnecessary solves. Failed comparisons provide no distinctness; all
 experiments, duplicates, failures and pair costs remain visible. The selected
 denominator is not the whole method domain, global identity or novelty.
 Native source revision, failed execution, complete matrix proof and fresh
-reuse pass focused controls. Broader matrix identity, formal receiving and
-scientific usefulness remain unfinished. Access to further theory source or
+reuse pass focused controls. Broader matrix identity and scientific usefulness
+remain unfinished. Access to further theory source or
 literature is not implied by a native grant; declare that study exposure
 separately. This policy alone changes no execution permissions, verifier or
 recorded result.

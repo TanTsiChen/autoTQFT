@@ -69,7 +69,60 @@ def _rejects(action):
     raise AssertionError("malformed exact modular comparison was accepted")
 
 
+def check_original_modular_consumers():
+    """Old R3 examples now consume the complete two-path S/T comparison.
+
+    Complete-category validity precedes projection. Matching modular data is
+    still only an invariant match, never a category-equivalence certificate.
+    """
+    from autotqft.verification import scalar as FC
+
+    specs, kernels = {}, {}
+    for name in ("fibonacci", "ising", "toric_code", "semion", "anti_semion"):
+        fixture = "semion" if name == "anti_semion" else name
+        original = CI.loads_source_json((HERE / "fixtures/braided" / (fixture + ".json")).read_bytes())
+        if name == "anti_semion":
+            original["r_symbols"] = {"s|s|1": "-I"}
+        specs[name] = {
+            "schema": "spec@v3", "indexing": "scalar@v1", "ring": name, "cat": name,
+            "labels": original["basis_labels"], "unit": original["unit_label"],
+            "N": [[row[k] for k in ("a", "b", "c", "n")]
+                  for row in original["fusion_coefficients"]],
+            "F": {key: PRODUCT.EXACT.serialize(FC.exact_value(value))
+                  for key, value in original["f_symbols"].items()},
+            "R": {key: PRODUCT.EXACT.serialize(FC.exact_value(value))
+                  for key, value in original["r_symbols"].items()},
+            "multiplicity_free": True, "unrecognised": [],
+        }
+        positions = {label: i for i, label in enumerate(specs[name]["labels"])}
+        specs[name]["N"].sort(key=lambda row: tuple(positions[x] for x in row[:3]))
+        kernels[name] = PRODUCT.project(specs[name])
+    results = []
+    for a, b, count, outcome in (
+            ("fibonacci", "fibonacci", 1, "COMPATIBLE_FIBRE"),
+            ("ising", "ising", 1, "COMPATIBLE_FIBRE"),
+            ("toric_code", "toric_code", 2, "COMPATIBLE_FIBRE"),
+            ("fibonacci", "ising", 0, "BASED_RING_NONISOMORPHIC"),
+            ("semion", "fibonacci", 0, "BASED_RING_NONISOMORPHIC"),
+            ("semion", "anti_semion", 0, "EXACT_ASSERTION_NONMATCH")):
+        source = _source(kernels[a], {x: x for x in specs[a]["labels"]})
+        result = COMPARISON.compare(_subject(specs[a]), source, _subject(specs[b]), kernels[b])
+        assert result["outcome"] == outcome and result["compatible_mapping_count"] == count
+        assert not result["category_equivalence_authority"]
+        if a == b == "toric_code":
+            assert result["based_ring_mapping_count"] == 6
+        results.append({"left": a, "right": b, "result": result})
+        print("ORIGINAL_MODULAR_PASS", a, b, outcome, flush=True)
+    # An unavailable exact comparison cannot yield a negative decision.
+    with patch.object(PRODUCT.EXACT, "serialize", side_effect=
+                      PRODUCT.EXACT.ProductExactAlgebraicOperationalUnavailable("controlled undecidability")):
+        _rejects(lambda: COMPARISON.compare(
+            _subject(specs[a]), source, _subject(specs[b]), kernels[b]))
+    return results
+
+
 def main():
+    check_original_modular_consumers()
     labels = ("a", "b")
     values = {(a, b): sympy.sqrt(2) if a == b else -sympy.sqrt(2)
               for a in labels for b in labels}

@@ -54,7 +54,10 @@ def write_candidate(root, stem, parameter, ruleset="dsh-generated-method@v1:test
     (root / (stem + "-parameter.json")).write_bytes(CI.canonical_bytes(parameter))
     envelope = CANDIDATE.build_parameter_candidate(
         os.fspath(root), stem + "-parameter.json", parameter["schema"],
-        "symmetry_coordinate", "untrusted_worker", ruleset)
+        "symmetry_coordinate", "untrusted_worker", ruleset,
+        presentation_profile=parameter["body"]["spec"]["indexing"],
+        blocking_profile=("fusion_category" if parameter["body"]["requested_output"] ==
+                          FUSION.PRESENTATION_PROFILE else "braided_fusion_category"))
     (root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
     return envelope
 
@@ -146,6 +149,9 @@ class PresentedMatrixTest(unittest.TestCase):
             with self.subTest(profile=constructor.PRESENTATION_PROFILE, indexing=spec["indexing"]), tempfile.TemporaryDirectory() as tmp:
                 parameter = constructor.build_parameter(METHOD, {}, spec)
                 envelope = write_candidate(Path(tmp), "input", parameter)
+                self.assertEqual(envelope["body"]["requested_claim"]["presentation_profile"], spec["indexing"])
+                self.assertEqual(envelope["body"]["requested_claim"]["blocking_profile"],
+                                 "braided_fusion_category" if constructor.braided else "fusion_category")
                 batch = COMPLETION.complete_candidate(CI.canonical_bytes(envelope), root=tmp)
                 subject, raw = batch.proposal(batch.proposal_ids[0])
                 self.assertEqual(raw, CI.canonical_bytes(spec))
@@ -153,6 +159,13 @@ class PresentedMatrixTest(unittest.TestCase):
                 self.assertEqual(batch.request["body"]["target_profile"],
                                  "braided-fusion-category-validity@v1" if constructor.braided else "fusion-category-validity@v1")
                 self.assertEqual(batch.bundle["body"]["proposals"][0]["verification_state"], "NOT_YET_VERIFIED")
+                # Caller mutation cannot change a later candidate's claim scope.
+                envelope["body"]["requested_claim"]["blocking_claims"].append("family_coverage")
+                envelope["candidate_record_id"] = CANDIDATE._candidate_id(envelope["body"])
+                with self.assertRaises(ValueError):
+                    CANDIDATE.load_parameter_candidate(envelope, root=tmp)
+                fresh = write_candidate(Path(tmp), "fresh", parameter)
+                self.assertEqual(fresh["body"]["requested_claim"]["blocking_claims"], ["object_existence"])
         with self.assertRaises(ValueError):
             BRAIDED.build_parameter(METHOD, {}, nf)  # Missing R never becomes complete N/F/R.
         with self.assertRaises(ValueError):

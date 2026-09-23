@@ -23,7 +23,7 @@ from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search.presented import SCALAR as PRESENTED_SCALAR, FUSION as PRESENTED_FUSION, BRAIDED as PRESENTED_BRAIDED
 from autotqft.search import deligne as STACKED_SCALAR
 from autotqft.search import subcategory as SUBCATEGORY
-from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, A4_DOUBLE, S4
+from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, A4_DOUBLE, S3_TWISTED_DOUBLE, A4_TWISTED_DOUBLE, S4
 from autotqft.verification import scalar_spec as SPEC
 
 
@@ -84,6 +84,12 @@ FAMILIES = MappingProxyType({
         (A4_DOUBLE, "untwisted A4 Drinfeld double",
          lambda _p: "A4-untwisted",
          "one selected graded A4-module construction materialized complete unverified multiplicity-bearing N/F/R, not all doubles or a physical TQFT"),
+        (S3_TWISTED_DOUBLE, "cyclic-inflation twisted S3 double",
+         lambda p: "S3-cyclic-" + str(p["body"]["cyclic_cocycle"]),
+         "one selected cyclic-inflation cocycle materialized complete unverified N/F/R; no general gauging, identity or physical claim"),
+        (A4_TWISTED_DOUBLE, "cyclic-inflation twisted A4 double",
+         lambda p: "A4-cyclic-" + str(p["body"]["cyclic_cocycle"]),
+         "one selected cyclic-inflation cocycle materialized complete unverified multiplicity-bearing N/F/R; no general gauging, identity or physical claim"),
         (S4, "S4-ring tensor construction",
          lambda p: p["body"]["construction"],
          "one selected ordinary representation or coherent three-fermion equivariantization materialized complete unverified N/F/R, not a braiding change on fixed F or a census"),

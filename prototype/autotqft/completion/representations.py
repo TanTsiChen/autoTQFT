@@ -12,7 +12,7 @@ still require their separate complete checks.
 """
 from copy import deepcopy
 from itertools import permutations, product
-from math import isqrt
+from math import isqrt, lcm
 
 import sympy as S
 from sympy import Matrix, eye
@@ -87,7 +87,8 @@ def _column(matrix):
                       (matrix.shape[0]*matrix.shape[1], 1), matrix.domain)
 
 
-def _reynolds_basis(target, source, inverses, dimension, *, projections, inner=None, seeds=None):
+def _reynolds_basis(target, source, inverses, dimension, *, projections, inner=None, seeds=None,
+                    inverse_weights=None):
     """Ordered exact Hom basis; callers prove its dimension and full group action.
 
     Local reduction: T intertwines, so l*A(g)*T = l*T*B(g). If the rows
@@ -111,7 +112,10 @@ def _reynolds_basis(target, source, inverses, dimension, *, projections, inner=N
         inverse_frame = frame.extract(list(range(size)), list(pivots)).inv()
     positions = ([(0, j) for j in range(columns)] if projections else
                  [(i, 0) for i in range(rows)]) if cyclic else list(product(range(rows), range(columns)))
-    left, right = [target[i].to_list() for i in inverses], [m.to_list() for m in source]
+    inverse_target = [target[i] for i in inverses]
+    if inverse_weights is not None:
+        inverse_target = [m*w for m,w in zip(inverse_target,inverse_weights,strict=True)]
+    left, right = [m.to_list() for m in inverse_target], [m.to_list() for m in source]
     basis, evaluations = [], []
     for i,j in (product(range(rows), range(columns)) if seeds is None else seeds):
         values = [sum((a[u][i]*b[j][v] for a,b in zip(left,right)),zero)/field(order)
@@ -178,9 +182,9 @@ def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe
               *, projections=False, associator=None, cyclic_projection=False):
     # Projection trees: T_ec (T_ab x I); injection trees: (J_ab x I) J_ec.
     # In both cases L_i = sum_j R_j F[i,j], so coordinates are change[j,i].
-    assert associator is None or projections
     assert not cyclic_projection or (projections and associator is None)
-    assert all(len(maps.get(key, [])) == n for key, n in fusion.items())
+    assert all(len(maps.get((a,b,c), [])) == fusion.get((a,b,c),0)
+               for a,b,c in product(labels,repeat=3))
     matrix = any(n > 1 for n in fusion.values())
     unit = labels[0]
     # Lift each first intertwiner once per triple, then join only nonzero
@@ -207,16 +211,18 @@ def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe
             for alpha, te in enumerate(first,1):
                 pair = _kron(te,identities[dimensions[c]])
                 for d, second in channels[e,c]:
-                    left_blocks.setdefault(d,[]).extend(
-                        ((e,alpha,beta), final_projection(td)*pair if projections else pair*td)
-                        for beta,td in enumerate(second,1))
+                    for beta,td in enumerate(second,1):
+                        tree = final_projection(td)*pair if projections else pair*td
+                        if transformation is not None and not projections:
+                            tree = transformation*tree
+                        left_blocks.setdefault(d,[]).append(((e,alpha,beta),tree))
         for f, first in channels[b,c]:
             for gamma, tf in enumerate(first,1):
                 pair = _kron(identities[dimensions[a]],tf)
                 for d, second in channels[a,f]:
                     for delta,td in enumerate(second,1):
                         tree = final_projection(td)*pair if projections else pair*td
-                        if transformation is not None:
+                        if transformation is not None and projections:
                             tree = tree*transformation
                         right_blocks.setdefault(d,[]).append(((f,gamma,delta),tree))
         for d in labels:
@@ -365,15 +371,22 @@ def _induced_graded_module(group, field, representative, character):
 
 
 def _double_modules(group_name="S3"):
-    if group_name not in ("S3", "A4"):
-        raise ValueError("selected double group must be S3 or A4")
+    if group_name not in ("S3", "A4", "C2", "C3"):
+        raise ValueError("selected double group must be S3, A4, C2 or C3")
     identity, transposition, cycle = (0,1,2), (1,0,2), (1,2,0)
     omega = (-1+S.sqrt(3)*S.I)/2
     field = S.QQ.algebraic_field(omega)
     phase = field.from_sympy(omega)
     def induced(representative, character):
         return _induced_graded_module(group,field,representative,character)
-    if group_name == "A4":
+    if group_name in ("C2", "C3"):
+        n = int(group_name[1:])
+        group = tuple(tuple((i+k) % n for i in range(n)) for k in range(n))
+        root = field(-1) if n == 2 else phase
+        modules = {"%d:%d" % (g,k): induced(group[g], lambda x,k=k: root**(k*group.index(x)))
+                   for g,k in product(range(n),repeat=2)}
+        identity = tuple(range(n))
+    elif group_name == "A4":
         labels,dimensions,images,_,_ = _a4_modules(field=field)
         vertices = ((1,1,1),(1,-1,-1),(-1,1,-1),(-1,-1,1))
         group = tuple(tuple(vertices.index(tuple(m.to_Matrix()*Matrix(v))) for v in vertices)
@@ -438,10 +451,80 @@ def _double_modules(group_name="S3"):
     return group,field,modules,dimensions
 
 
-def _double_intertwiners(source, observe):
+def _cyclic_double_twist(source, group_name, power, observe):
+    """DPR cocycles inflated along the selected cyclic abelianization.
+
+    For chi:G->Z/n, omega(g,h,k)=zeta_n^(p chi(g) floor((chi(h)+chi(k))/n)).
+    Its transgressions are theta_g(x,y)=omega(g,x,y) and
+    gamma_x(g,h)=omega(x,g,h). Multiplying each original action by
+    zeta_(n*n)^(p chi(g) chi(x)) gives its required projective multiplier.
+    This is not arbitrary H^3(G) or an arbitrary G-crossed extension solver.
+    """
+    # scientific-ref: Mason_Ng_twisted_double@arxiv_math_0002246v1_eq4_12
+    n = 2 if group_name in ("S3", "C2") else 3
+    if type(power) is not int or not 0 <= power < n:
+        raise ValueError("cyclic_cocycle must be an integer from 0 through quotient order minus one")
+    if power == 0:
+        return source, None
+    group,old_field,original,dimensions = source
+    if group_name == "S3":
+        charges = {x: sum(x[i] > x[j] for i in range(3) for j in range(i+1,3)) % 2 for x in group}
+    elif group_name == "A4":
+        # The nontrivial 0:1p module is the chosen character of A4/V4 = Z3.
+        third_root = old_field.from_sympy((-1+S.sqrt(3)*S.I)/2)
+        charges = {x: next(k for k in range(3)
+                           if original["0:1p"]["actions"][x].to_list()[0][0] == third_root**k)
+                   for x in group}
+    else:
+        charges = {x: group.index(x) for x in group}
+    assert set(charges.values()) == set(range(n))
+    assert all(charges[_compose(x,y)] == (charges[x]+charges[y]) % n for x,y in product(group,repeat=2))
+    field = S.QQ.algebraic_field(S.exp(2*S.pi*S.I/lcm(3,n*n)))
+    phase = field.from_sympy(S.exp(2*S.pi*S.I/(n*n)))
+    assert phase**(n*n) == field.one and phase**n != field.one
+    def exponent(a,b,c):
+        return power*n*a*((b+c)//n)
+    # Prove normalization and the full cyclic cocycle identity before lifting
+    # it along the checked homomorphism. No group tuple is sampled.
+    observe("CYCLIC_COCYCLE",0,n**4)
+    for a,b,c,d in product(range(n),repeat=4):
+        assert (exponent(b,c,d)+exponent(a,(b+c)%n,d)+exponent(a,b,c)-
+                exponent((a+b)%n,c,d)-exponent(a,b,(c+d)%n)) % (n*n) == 0
+    assert all(exponent(0,b,c) == exponent(b,0,c) == exponent(b,c,0) == 0
+               for b,c in product(range(n),repeat=2))
+    observe("CYCLIC_COCYCLE",n**4,n**4)
+    modules = {}
+    for a,module in original.items():
+        q = charges[module["grades"][0]]
+        assert all(charges[g] == q for g in module["grades"])
+        actions = {x: m.convert_to(field)*phase**(power*q*charges[x])
+                   for x,m in module["actions"].items()}
+        assert all(actions[x]*actions[y] == actions[_compose(x,y)]*
+                   phase**exponent(q,charges[x],charges[y]) for x,y in product(group,repeat=2))
+        modules[a] = {"grades": module["grades"], "actions": actions}
+    return (group,field,modules,dimensions), (n,power,charges,phase)
+
+
+def _double_intertwiners(source, observe, twist=None, simple_labels=None):
     group,field,modules,dimensions = source
-    labels = tuple(modules)
-    fusion = _double_fusion(group,field,modules,dimensions,observe)
+    parent,unit = tuple(modules),next(iter(modules))
+    labels = parent if simple_labels is None else simple_labels
+    if (not isinstance(labels,(list,tuple)) or not labels or labels[0] != unit or
+            any(type(a) is not str or a not in parent for a in labels) or
+            len(set(labels)) != len(labels)):
+        raise ValueError("double labels must be distinct known simples, with the unit first")
+    # Character products include EVERY possible parent summand. Only after
+    # exact closure is established may the omitted intertwiner problems be
+    # skipped. Each retained Hom basis uses the same seeds and gauge as before.
+    fusion = _double_fusion(group,field,modules,dimensions,observe,twist)
+    if any(fusion[a,b,c] for a,b in product(labels,repeat=2) for c in parent if c not in labels):
+        raise ValueError("double selected simples are not tensor closed")
+    if any(sum(fusion[a,b,unit] for b in labels) != 1 for a in labels):
+        raise ValueError("double selected simples are not dual closed")
+    modules = {a:modules[a] for a in labels}
+    dimensions = {a:dimensions[a] for a in labels}
+    # Retain the ambient fusion table, including its scalar/matrix indexing
+    # convention; only unselected tensor splitting problems are omitted.
     injections = {}
     inverses = [group.index(_inverse(g)) for g in group]
     images = {c:[modules[c]["actions"][g] for g in group] for c in labels}
@@ -450,6 +533,15 @@ def _double_intertwiners(source, observe):
         da,db = dimensions[a],dimensions[b]
         tensor_maps = {g:_kron(modules[a]["actions"][g],modules[b]["actions"][g]) for g in group}
         grades = [_compose(x,y) for x in modules[a]["grades"] for y in modules[b]["grades"]]
+        inverse_weights = None
+        if twist is not None:
+            n,p,charges,phase = twist
+            qa,qb = (charges[modules[label]["grades"][0]] for label in (a,b))
+            tensor_maps = {g:m*phase**(p*n*charges[g]*((qa+qb)//n)) for g,m in tensor_maps.items()}
+            q = (qa+qb) % n
+            inverse_weights = [phase**(-p*n*q*((charges[g]+charges[_inverse(g)])//n)) for g in group]
+            assert all(tensor_maps[g]*tensor_maps[_inverse(g)]*w == _eye(da*db,field)
+                       for g,w in zip(group,inverse_weights,strict=True))
         for c in labels:
             if not fusion[a,b,c]:
                 continue
@@ -457,7 +549,8 @@ def _double_intertwiners(source, observe):
             # Averaging on grading-preserving Hom is an invariant projector.
             # Its exact character trace gives the COMPLETE Hom denominator.
             basis = _reynolds_basis(list(tensor_maps.values()), images[c], inverses, fusion[a,b,c],
-                projections=False, seeds=((i,j) for i,j in product(range(da*db),range(dc))
+                projections=False, inverse_weights=inverse_weights,
+                seeds=((i,j) for i,j in product(range(da*db),range(dc))
                                           if grades[i] == modules[c]["grades"][j]))
             for injection in basis:
                 assert injection.rank() == dc
@@ -592,7 +685,7 @@ def _fusion_basis_data(labels, injections, metrics, field, observe):
     }
 
 
-def _double_fusion(group, field, modules, dimensions, observe):
+def _double_fusion(group, field, modules, dimensions, observe, twist=None):
     """Exact invariant-projector traces on the checked graded modules."""
     labels=tuple(modules)
     characters={}
@@ -607,6 +700,10 @@ def _double_fusion(group, field, modules, dimensions, observe):
     # On the g-graded block, the finite x-action has roots-of-unity eigenvalues:
     # its inverse trace is the exact conjugate character, without approximation.
     conjugate={a:{(g,_inverse(x)):v for (g,x),v in row.items()} for a,row in characters.items()}
+    if twist is not None:
+        n,p,charges,phase = twist
+        conjugate={a:{(g,x):v*phase**(-p*n*charges[g]*((charges[x]+charges[_inverse(x)])//n))
+                      for (g,x),v in row.items()} for a,row in conjugate.items()}
     def inner(left,right):
         return sum((v*right.get(key,field.zero) for key,v in left.items()),field.zero)/field(len(group))
     for a,b in product(labels,repeat=2):
@@ -619,7 +716,8 @@ def _double_fusion(group, field, modules, dimensions, observe):
             for (h,y),w in characters[b].items():
                 if x==y:
                     key=(_compose(g,h),x)
-                    tensor[key]=tensor.get(key,field.zero)+v*w
+                    factor = field.one if twist is None else phase**(p*n*charges[x]*((charges[g]+charges[h])//n))
+                    tensor[key]=tensor.get(key,field.zero)+v*w*factor
         for c in labels:
             value=field.to_sympy(inner(tensor,conjugate[c]))
             assert value.is_Integer and value>=0
@@ -630,9 +728,11 @@ def _double_fusion(group, field, modules, dimensions, observe):
     return fusion
 
 
-def quantum_double_fusion(*, group="S3", stage_observer=None):
+def quantum_double_fusion(*, group="S3", cyclic_cocycle=0, stage_observer=None):
     """Full dense N by exact character inner products; no F/R bases needed."""
-    return _double_fusion(*_double_modules(group), _observation(stage_observer))
+    observe = _observation(stage_observer)
+    source,twist = _cyclic_double_twist(_double_modules(group),group,cyclic_cocycle,observe)
+    return _double_fusion(*source,observe,twist)
 
 
 def _orthonormal_fusion_basis(spec, data, observe):
@@ -677,31 +777,25 @@ def _orthonormal_fusion_basis(spec, data, observe):
 
 
 def quantum_double(simple_labels=None, *, group="S3", stage_observer=None, with_construction_data=False,
-                   orthonormal=False):
-    """Complete the selected S3/A4 double through one exact graded-module path.
+                   orthonormal=False, cyclic_cocycle=0):
+    """Complete S3/A4 doubles and C2/C3 controls through one graded-module path.
 
-    S3 retains its original gauge and optional scalar normalization. A4 uses
+    At cocycle zero S3 retains its gauge and optional scalar normalization; A4 uses
     the raw multiplicity-bearing splitting gauge over Q(sqrt(-3)); its full
     positive matrix metric is supplied, without a physical/TQFT verdict.
+    Nonzero cyclic inflation changes actions, tensor action and associator.
+    Its projective modules are not the ordinary representation-data contract.
     """
     if type(orthonormal) is not bool:
         raise ValueError("orthonormal must select an explicit Boolean basis choice")
     if orthonormal and group != "S3":
         raise ValueError("normalized fusion basis is qualified only for the S3 double")
-    source = _double_modules(group)
-    elements,field,modules,dimensions = source
-    parent,unit = tuple(modules),next(iter(modules))
-    labels = parent if simple_labels is None else simple_labels
-    if (not isinstance(labels,(list,tuple)) or not labels or labels[0] != unit or
-            any(type(a) is not str or a not in parent for a in labels) or
-            len(set(labels)) != len(labels)):
-        raise ValueError("double labels must be distinct known simples, with the unit first")
+    if cyclic_cocycle != 0 and (orthonormal or with_construction_data):
+        raise ValueError("twisted module/metric export is not the ordinary representation-data contract")
     observe = _observation(stage_observer)
-    parent,dimensions,injections,fusion,field,modules = _double_intertwiners(source,observe)
-    if any(fusion[a,b,c] for a,b in product(labels,repeat=2) for c in parent if c not in labels):
-        raise ValueError("double selected simples are not tensor closed")
-    if any(sum(fusion[a,b,unit] for b in labels) != 1 for a in labels):
-        raise ValueError("double selected simples are not dual closed")
+    source,twist = _cyclic_double_twist(_double_modules(group),group,cyclic_cocycle,observe)
+    elements,field,modules,dimensions = source
+    labels,dimensions,injections,fusion,field,modules = _double_intertwiners(source,observe,twist,simple_labels)
     def braid(a,b):
         da,db = dimensions[a],dimensions[b]
         rows = [[field.zero for _ in range(da*db)] for _ in range(da*db)]
@@ -711,8 +805,17 @@ def quantum_double(simple_labels=None, *, group="S3", stage_observer=None, with_
             for k in range(db):
                 rows[k*da+i][i*db+j] = action[k][j]
         return _dm(rows,field)
+    associator = None
+    if twist is not None:
+        n,p,charges,phase = twist
+        def associator(a,b,c):
+            values = [phase**(-p*n*charges[g]*((charges[h]+charges[k])//n))
+                      for g in modules[a]["grades"] for h in modules[b]["grades"] for k in modules[c]["grades"]]
+            return DM.diag(values,field)
     spec = _complete(labels,dimensions,injections,fusion,field,braid,
-                     "D-%s-rank-%d"%(group,len(labels)),"exact-Reynolds-splitting-basis",observe)
+                     "D-%s-rank-%d"%(group,len(labels)),
+                     "exact-Reynolds-splitting-basis" if twist is None else "cyclic-cocycle-%d-splitting-basis" % cyclic_cocycle,
+                     observe,associator=associator)
     if with_construction_data or orthonormal:
         selected = {a: modules[a] for a in labels}
         data = _representation_construction_data(

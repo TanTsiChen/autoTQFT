@@ -7,7 +7,7 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "Program 4, gauging: condense a boson subgroup of a retained pointed braided category (pointed-in condensation to the local modules) or gauge a finite symmetry. Proposal-only in this version: the condensation constructor is not yet bound, so propose returns the typed nonresult unsupported.",
+ "description": "Program 4, finite-symmetry gauging: requires the selected coherent G-crossed input and equivariantization. No such operation is bound, so propose returns the typed nonresult unsupported. Boson-subgroup condensation is a distinct unimplemented operation; a fixed or cocycle-twisted double constructor does not supply this program's missing input and operation.",
  "verbs": [
   {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs.unsupported", "function": "describe", "output_schema": {"type": "object"}},
   {"name": "propose", "role": "propose", "firewall_class": "source_blind", "module": "autotqft.search.programs.unsupported", "function": "propose", "output_schema": {"type": "object"}}
@@ -17,6 +17,6 @@
  "backends": [],
  "denominator": {"kind": "budget"},
  "output_profile": "scalar-N/F/R",
- "theorem_dependencies": ["for a pointed braided fusion category C(G,q) and an isotropic subgroup H, the category of local modules of the condensable algebra on H is the pointed braided category over H-perp modulo H with the induced quadratic form; this version binds no constructor for it"],
+ "theorem_dependencies": [],
  "constructor_state": "proposal_only"
 }

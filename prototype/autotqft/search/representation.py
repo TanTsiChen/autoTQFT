@@ -37,6 +37,7 @@ class RepresentationConstructor:
         self._s4 = key == "s4-tensor-constructions"
         self._twisted = key.endswith("-cyclic-twisted-double")
         self._double_group = "A4" if key.startswith("a4-") else "S3"
+        self.INDEXING = "multiplicity@v2" if self._double_group == "A4" else "scalar@v1"
         self._quotient_order = 3 if self._double_group == "A4" else 2
         self._prefix = "symmetry-" + key + "-"
         self.FAMILY = ("dihedral-representation-rotation-orders-3-through-12@v1"

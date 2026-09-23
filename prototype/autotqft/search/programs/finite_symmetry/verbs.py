@@ -233,7 +233,8 @@ def propose(params, worker, program):
             (root / payload_file).write_bytes(CI.canonical_bytes(parameter))
             envelope = CANDIDATE.build_parameter_candidate(
                 os.fspath(root), payload_file, constructor.PARAMETER_SCHEMA,
-                "symmetry_coordinate", kind, ruleset)
+                "symmetry_coordinate", kind, ruleset,
+                presentation_profile=getattr(constructor, "INDEXING", "scalar@v1"))
             candidate_file = stem + "-candidate.json"
             (root / candidate_file).write_bytes(CI.canonical_bytes(envelope))
             record.update(candidate_record_id=envelope["candidate_record_id"],

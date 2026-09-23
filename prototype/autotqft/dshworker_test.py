@@ -275,7 +275,8 @@ class DshWorkerTest(unittest.TestCase):
                 first = len(worker.ledger["candidates"]) + 1
                 # Selecting two points never builds every full parameter or
                 # silently quotients a repeated proposal occurrence.
-                with patch.object(constructor, "all_parameters", side_effect=AssertionError("full parameter sweep")):
+                with patch.object(constructor, "all_parameters", side_effect=AssertionError("full parameter sweep")), \
+                     patch.object(constructor, "construct", side_effect=AssertionError("construction during proposal")):
                     result = worker.dispatch("finite-symmetry.propose", {
                         "family": family, "slots": 3, "point_ordinals": [count, 1, count]})
                 records = result["candidates"]
@@ -284,6 +285,9 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertTrue(all(r["producer_kind"] == "untrusted_worker" for r in records))
                 for record in records:
                     envelope = json.loads((Path(root) / record["artifact"]).read_text())
+                    self.assertEqual(envelope["body"]["requested_claim"]["presentation_profile"],
+                                     "multiplicity@v2" if family in ("a4-drinfeld-double", "a4-cyclic-twisted-double")
+                                     else "scalar@v1", family)
                     _, parameter, parameter_raw = CANDIDATE.load_parameter_candidate(
                         envelope, root=Path(root) / "candidates")
                     constructor.validate_parameter(parameter)

@@ -307,11 +307,11 @@ def _load_source(source_candidate_file, source_root):
             "finite-symmetry source files could not be frozen") from exc
 
 
-def _resolve(source):
+def _resolve(source, source_mode):
     try:
         batch = COMPLETION.complete_candidate(
             source["candidate_raw"], parameter_raw=source["parameter_raw"],
-            source_mode="source_blind_discovery")
+            source_mode=source_mode)
         if len(batch.proposal_ids) != 1:
             _reject("one finite-symmetry parameter did not produce one proposal")
         proposal_id = batch.proposal_ids[0]
@@ -352,6 +352,7 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
             return raw
 
         COMPLETION_CONTRACT.validate_bundle(bundle, request)
+        source_mode = request["body"]["source_mode"]
         inputs = request["body"]["input_artifacts"]
         constructor = source["family"]["constructor"]
         presentation_profile = getattr(constructor, "PRESENTATION_PROFILE", COMPLETION.BRAIDED_PRESENTATION_PROFILE)
@@ -368,7 +369,7 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
             "braided-fusion-category-validity@v1" if braided else "fusion-category-validity@v1",
             presentation_profile, inputs,
             source["parameter_reference"], source["family"]["route"],
-            "no-equivalence-claim@v1", "source_blind_discovery")
+            "no-equivalence-claim@v1", source_mode)
         if request != expected_request:
             _reject("finite-symmetry recorded request changed")
         spec = CI.loads_exact_json(spec_raw.decode("utf-8"))
@@ -408,7 +409,7 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
         raw_origin_id = origin["body"]["raw_origin_id"]
         expected_origin = COMPLETION_CONTRACT.build_origin(
             "symmetry_coordinates", source["family"]["route"],
-            "source_blind_discovery", inputs, [producer], raw_origin_id,
+            source_mode, inputs, [producer], raw_origin_id,
             1, proposal_reference)
         if (origin != expected_origin or origin["origin_id"] != origin_id or
                 not raw_origin_id.startswith(
@@ -843,7 +844,8 @@ def _production_verify(batch, proposal_id, reference, environment):
 
 
 def run_real(source_candidate_file, *, source_root, output_directory,
-             repo=DEFAULT_REPO, environment=None, verification_output_directory=None):
+             repo=DEFAULT_REPO, environment=None, verification_output_directory=None,
+             source_mode="source_blind_discovery"):
     """Complete one proposal, optionally preserving its full verification.
 
     The optional fresh, separate directory receives the same execution's
@@ -854,6 +856,8 @@ def run_real(source_candidate_file, *, source_root, output_directory,
     A matching
     negative or operational verifier result is also retained before rejection;
     neither it nor a positive proof alone establishes successful search.
+    Source mode is provenance, not verification authority. Retained readers use
+    the original request's mode, without rewriting existing records.
     """
     configured = os.environ.copy() if environment is None else dict(environment)
     if configured != dict(os.environ):
@@ -866,7 +870,7 @@ def run_real(source_candidate_file, *, source_root, output_directory,
     source = _load_source(source_candidate_file, source_root)
     resolved = _observed(
         "EXACT_COMPLETION", "deterministic complete N/F or N/F/R materialization",
-        _resolve, source)
+        _resolve, source, source_mode)
     staging = Path(tempfile.mkdtemp(
         prefix=".autotqft-finite-symmetry-v3-",
         dir=os.fspath(target.parent)))
@@ -974,6 +978,8 @@ def main(argv=None):
     parser.add_argument("--source-candidate")
     parser.add_argument("--output")
     parser.add_argument("--verification-output", help="Optional fresh separate root for the same complete verification execution; no recomputation.")
+    parser.add_argument("--source-mode", choices=sorted(COMPLETION_CONTRACT.SOURCE_MODES),
+                        default="source_blind_discovery")
     parser.add_argument("--repo", default=DEFAULT_REPO)
     arguments = parser.parse_args(argv)
     if not arguments.run_real:
@@ -989,7 +995,8 @@ def main(argv=None):
         arguments.source_candidate, source_root=arguments.source_root,
         output_directory=arguments.output, repo=arguments.repo,
         environment=os.environ.copy(),
-        verification_output_directory=arguments.verification_output)
+        verification_output_directory=arguments.verification_output,
+        source_mode=arguments.source_mode)
     print(CI.canonical_json(result))
     return 0
 

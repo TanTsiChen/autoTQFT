@@ -613,6 +613,7 @@ Actual receiving is recorded below, not inferred from sender tests.
 | S4 public entry `12fdca6a`, ordinary modules `235e29df`, shared pagination `4f2aa553`, selected-product delivery `92b2d433` | Accepted at `c5d8bdcf` on published main `4dd16688`; original complete inputs, optional data and paging pass |
 | Ordered retained-member reads, qualified at `fbc10199` | Accepted at `c5d8bdcf`; original subject, requested occurrence and exact-byte reads pass without reconstruction |
 | Complete matrix/method, group/module/fusion-basis and optional proof/report delivery through `93f09330` | Independently qualified on combined `aa874b4d`: 12 original scalar and four matrix inputs reach actual public/task/worker consumers; 236 original evidence files remain unchanged. [Receiving report](docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md) |
+| Complete-input profiles/source modes, cyclic S3/A4 construction and matrix proof improvements through `da78152b` | Locally accepted at `cebea87b`: eight original public/task/worker reads, 163 shared tests, generated-method feedback and native controls pass. [Capability receiving](docs/reports/theory-capabilities-receiving-2026-09-23.md); P1-R and Jiaqi conclusions are separate batches. |
 
 The [receiving-owner report](docs/reports/theory-progress-receiving-2026-09-20.md)
 records actual public exporter, task writer and worker checks on twelve

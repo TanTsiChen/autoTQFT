@@ -263,9 +263,10 @@ class _Subcategory:
         This binds proposal provenance, not parent validity. Complete positive
         child verification is required independently by the evidence reader.
         """
-        parameter = self.validate_parameter(parameter)
         body = parameter["body"]
         parent, labels = body["parent"]["spec"], body["simple_labels"]
+        if _selected_labels(parent, labels, self.braided) != labels:
+            raise ValueError("recorded selection is not in the parent simple order")
         selected = set(labels)
         if (spec.get("labels") != labels or any(spec.get(key) != parent[key] for key in (
                 "schema", "indexing", "unit", "multiplicity_free", "unrecognised")) or

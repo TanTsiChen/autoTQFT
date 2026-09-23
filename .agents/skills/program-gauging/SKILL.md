@@ -7,7 +7,10 @@ description: "How to use the autotqft_gauging_* tools of the gauging program (pr
 
 You are an untrusted proposer. The exact owners decide every outcome.
 
-Scope: boson-subgroup condensation of a retained pointed braided category or gauging of a finite symmetry.
+Scope: finite-symmetry gauging with a specified coherent G-crossed input and
+equivariantization. Boson-subgroup condensation is a distinct operation and is
+also unimplemented. A fixed or cocycle-twisted double constructor does not by
+itself implement the input and operation of this program.
 
 In this version the program has **no exact constructor**. The tools are:
 

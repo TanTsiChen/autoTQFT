@@ -555,6 +555,38 @@ const _MATRIX_COEFFICIENT_FIELD_MIN_DIMENSION = 16
 # This is a measured arithmetic heuristic, not an equation or resource bound.
 const _MATRIX_COEFFICIENT_FIELD_MIN_PREDICATES = 1_000_000
 
+"""Count the complete nonunit F domain by joining the two fusion trees.
+
+For each (a,b,c,d), the block has dim((ab)c -> d) * dim(a(bc) -> d)
+entries. This does not assume associativity or discard zero-valued entries.
+Once all supplied coordinates are distinct and admissible, equal cardinality
+proves completeness without visiting labels^6 or expanding multiplicity indices.
+"""
+function _matrix_f_coordinate_count(labels, unit, Nd; progress=nothing)
+    products = Dict{Tuple{String,String},Dict{String,Int}}()
+    for ((a,b,c), n) in Nd
+        n > 0 && (get!(products, (a,b), Dict{String,Int}())[c] = n)
+    end
+    empty_product = Dict{String,Int}()
+    outputs(a,b) = get(products, (a,b), empty_product)
+    nonunit = filter(!=(unit), labels)
+    tracker = start_progress(progress, "MATRIX_F_COORDINATE_COUNT", () -> BigInt(length(nonunit))^3)
+    total = BigInt(0)
+    for a in nonunit, b in nonunit, c in nonunit
+        left, right = Dict{String,BigInt}(), Dict{String,BigInt}()
+        for (e, nab) in outputs(a,b), (d, nec) in outputs(e,c)
+            left[d] = get(left,d,BigInt(0)) + BigInt(nab)*nec
+        end
+        for (f, nbc) in outputs(b,c), (d, naf) in outputs(a,f)
+            right[d] = get(right,d,BigInt(0)) + BigInt(nbc)*naf
+        end
+        total += sum(size*get(right,d,BigInt(0)) for (d,size) in left; init=BigInt(0))
+        advance_progress!(tracker, (a,b,c))
+    end
+    finish_progress!(tracker)
+    total
+end
+
 function _verify_fusion_category_v2_loaded(
         loaded,
         based_ring::Union{Nothing,_VerifiedBasedRingDomain} = nothing;
@@ -608,19 +640,12 @@ function _verify_fusion_category_v2_loaded(
                         "contradicts its canonical value")
         end
     end
-    nonunit = [x for x in labels if x != unit]
-    for a in nonunit, b in nonunit, c in nonunit, d in labels, e in labels, f in labels
-        allowed(a, b, c, d, e, f) || continue
-        blk = get(FM, (a, b, c, d, e, f), nothing)
-        blk === nothing &&
-            return (:INPUT_INCOMPLETE, "missing F block ($a|$b|$c|$d|$e|$f)")
-        for al in 1:Nv(a, b, e), be in 1:Nv(e, c, d),
-            ga in 1:Nv(b, c, f), de in 1:Nv(a, f, d)
-            haskey(blk, (al, be, ga, de)) ||
-                return (:INPUT_INCOMPLETE,
-                        "missing F entry ($a|$b|$c|$d|$e|$f|$al|$be|$ga|$de)")
-        end
-    end
+    expected_coordinates = _matrix_f_coordinate_count(labels, unit, Nd; progress=progress)
+    supplied_coordinates = sum(BigInt(length(block)) for (base,block) in FM
+        if unit ∉ base[1:3]; init=BigInt(0))
+    supplied_coordinates == expected_coordinates ||
+        return (:INPUT_INCOMPLETE,
+                "complete matrix F domain has $supplied_coordinates/$expected_coordinates admissible nonunit entries")
     # Rigidity is not implied by pentagon plus invertible associator blocks.
     # With the simple-unit pairing already certified at rung 0, the standard
     # skeletal rigidity criterion is the non-vanishing of the unit-to-unit
@@ -634,6 +659,11 @@ function _verify_fusion_category_v2_loaded(
         iszero(FMel(a, da, a, a, unit, unit, 1, 1, 1, 1)) &&
             return (:DISPROVED, "rigidity: zero F-bubble for $a")
     end
+    # Honour explicitly supplied arithmetic/basis routes, including their
+    # existing input-image checks. Tensor inference needs no auxiliary data.
+    tensor = coefficient_home===nothing && splitting_basis===nothing ?
+        _try_tensor_fusion(loaded; progress=progress) : nothing
+    tensor === nothing || return tensor
     # This is an exact arithmetic route, not a category/family selector.
     # Input completeness and rigidity were checked above on the original data.
     large = any(
@@ -658,6 +688,120 @@ function _verify_fusion_category_v2_loaded(
             pentagon_count=pentagon_count, splitting_certificate=certificate)
     end
     _verify_matrix_equations(loaded, QQBAR, nothing; progress=progress, pentagon_count=pentagon_count)
+end
+
+"""Prove a complete matrix presentation by exact tensor factorization.
+
+Product-shaped labels are only a hint. The full Cartesian object bijection,
+every fusion coefficient, every F coordinate (including zeros and unit-slot
+identities), and both restricted fusion categories must check. Tensor products
+and path-basis permutations then give invertibility and the pentagon; R still
+goes through the complete braided verifier. A failed hint selects the generic
+proof, never a negative category claim. See the tensor-product proof section
+in docs/design/multiplicity.md.
+
+Caller precondition: the original based ring, complete F domain, redundant
+unit entries and rigidity have already been checked on these same data.
+# scientific-ref: EGNO_reverse_braiding_deligne_product@tensor_categories_2015
+"""
+function _try_tensor_fusion(loaded; progress=nothing)
+    labels, unit, Nd, FM, RM = loaded.data
+    components = Dict{String,NTuple{2,String}}()
+    for label in labels
+        pair = nothing
+        if startswith(label, "[")
+            pair = try
+                SpecIO.parse_exact_json(label; description="product-label hint")
+            catch error
+                error isa SpecificationInputError || rethrow()
+                nothing
+            end
+        end
+        if !(pair isa AbstractVector && length(pair)==2 &&
+                all(x -> x isa String && !isempty(x), pair))
+            pair = split(label, '*')
+            length(pair)==2 && all(!isempty, pair) || return nothing
+        end
+        components[label] = (String(pair[1]), String(pair[2]))
+    end
+    factor_labels = ntuple(k -> unique([components[x][k] for x in labels]), 2)
+    all(xs -> 1 < length(xs) < length(labels), factor_labels) || return nothing
+    reverse = Dict(pair => label for (label,pair) in components)
+    length(reverse)==length(labels)==BigInt(length(factor_labels[1]))*length(factor_labels[2]) ||
+        return nothing
+    units = components[unit]
+    factors = ntuple(2) do k
+        slice = Dict(x => components[x][k] for x in labels
+                     if components[x][3-k]==units[3-k])
+        n = Dict(ntuple(i -> slice[key[i]], 3) => m for (key,m) in Nd
+                 if all(x -> haskey(slice,x), key))
+        f = Dict(ntuple(i -> slice[key[i]], 6) => block for (key,block) in FM
+                 if all(x -> haskey(slice,x), key))
+        merge(loaded, (data=(factor_labels[k],units[k],n,f,empty(RM)),
+                       multiplicity_free=all(m -> m<=1, values(n))))
+    end
+    nleft, nright = factors[1].data[3], factors[2].data[3]
+    support = BigInt(count(>(0),values(nleft)))*count(>(0),values(nright))
+    count(>(0),values(Nd))==support || return nothing
+    nprogress = start_progress(progress,"TENSOR_FUSION_COEFFICIENTS",()->support)
+    for (left,mleft) in nleft, (right,mright) in nright
+        mleft>0 && mright>0 || continue
+        key = ntuple(k -> reverse[(left[k],right[k])], 3)
+        if get(Nd,key,0) != BigInt(mleft)*mright
+            fail_progress!(nprogress,key; orientation="NOT_FACTORED")
+            return nothing
+        end
+        advance_progress!(nprogress,key)
+    end
+    finish_progress!(nprogress)
+    Z, O = QQb(0), QQb(1)
+    function entry(factor, key, index)
+        _, u, n, f, _ = factor.data
+        a,b,c,d,e,g = key
+        al,be,ga,de = index
+        a==u && return (e==b && g==d && be==ga) ? O : Z
+        b==u && return (e==a && g==c && be==de) ? O : Z
+        c==u && return (e==d && g==b && al==de) ? O : Z
+        block = get(f,key,nothing)
+        block===nothing ? nothing : get(block,index,nothing)
+    end
+    coordinates = sum(length,values(FM);init=0)
+    fprogress = start_progress(progress,"TENSOR_ASSOCIATOR_COORDINATES",()->coordinates)
+    products = Dict{Tuple{QQBarFieldElem,QQBarFieldElem},QQBarFieldElem}()
+    for (base,block) in FM
+        left = ntuple(k -> components[base[k]][1], 6)
+        right = ntuple(k -> components[base[k]][2], 6)
+        a,b,c,d,e,f = right
+        widths = (get(nright,(a,b,e),0), get(nright,(e,c,d),0),
+                  get(nright,(b,c,f),0), get(nright,(a,f,d),0))
+        all(>(0),widths) || return nothing
+        for (index,value) in block
+            li = ntuple(k -> div(index[k]-1,widths[k])+1, 4)
+            ri = ntuple(k -> mod(index[k]-1,widths[k])+1, 4)
+            lv, rv = entry(factors[1],left,li), entry(factors[2],right,ri)
+            expected = (lv===nothing || rv===nothing) ? nothing :
+                get!(products,(lv,rv)) do
+                    lv*rv
+                end
+            if value != expected
+                fail_progress!(fprogress,(base...,index...); orientation="NOT_FACTORED")
+                return nothing
+            end
+            advance_progress!(fprogress,(base...,index...))
+        end
+    end
+    finish_progress!(fprogress)
+    for k in 1:2
+        proof = _observed_exact_operation(progress,"TENSOR_FACTOR_$k") do
+            # Ranks strictly decrease, including recursively encoded products.
+            _verify_fusion_category_v2_loaded(factors[k];progress=progress)
+        end
+        proof[1]==:PROVED || return nothing
+    end
+    (:PROVED, "complete tensor factorization: ranks " *
+        "$(length(factor_labels[1])) × $(length(factor_labels[2])), " *
+        "$support fusion coefficients and $coordinates supplied F coordinates; " *
+        "both complete fusion factors verified")
 end
 
 struct _SplittingBasisRejected <: Exception

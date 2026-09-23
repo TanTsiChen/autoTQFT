@@ -194,6 +194,18 @@ controls. The old native producer and thin generation/replay commands are
 retired; their completed records and producing sources remain unchanged.
 No replacement GAP exporter is added, and A4 matrix identity remains separate.
 
+The same Python owner exposes `quantum_double(group="S3", cyclic_cocycle=1)`
+and `quantum_double(group="A4", cyclic_cocycle=p)` for `p` equal to 1 or 2.
+These are selected cyclic-quotient twists, not arbitrary cocycles or gauging.
+The default zero parameter preserves untwisted outputs. Nonzero values refuse
+the ordinary `with_construction_data` and `orthonormal` exports: projective
+actions and a nontrivial ambient associator need their own compatible data.
+Pass the complete returned spec through the existing `presented.BRAIDED`
+input and verifier; no runtime-family choice is added. The qualified rank-14
+cases take about 15 seconds to construct and 102--114 seconds to verify/retain,
+before actual receiving. Reuse their recorded qualification; new scientific
+work uses a fixed source, fresh output and meaningful internal progress.
+
 ## Ordinary development
 
 Load the environment and active Python package:
@@ -225,6 +237,17 @@ not a duplicate current generator or a reminted completed result. The separate
 obsolete A1 direct-return archive protocol is retained in source `71f03746`;
 current public A1 results use the ordinary finite-symmetry reader.
 
+The existing finite-symmetry worker also accepts `s3-cyclic-twisted-double`
+with `parameters: [{cyclic_cocycle: 1}]`, and `a4-cyclic-twisted-double` with
+power 1 or 2. Use `slots: 1` and then the same `validate` verb with the returned
+candidate id. Proposal only binds the parameter; validation constructs complete
+N/F/R and runs the ordinary exact checker. A4 has rank 14 and multiplicity two:
+use the frozen-source/tmux rule for full validations, based on its measured
+multi-minute cost. The original untwisted S3/A4 domains still take `{}`.
+These are selected cyclic inflations, not arbitrary H3 or general gauging.
+Projective modules are not exported as ordinary representation certificates.
+An unresolved identity does not erase a complete positive category result.
+
 TY callers use `autotqft.search.braided_ty.V4` or `.E3` directly. The V4
 control also checks the complete C4 fusion construction and a wrong-inverse
 negative. `autotqft.completion.tambara_yamagami.cyclic_four_fusion(p, sign)`
@@ -234,8 +257,8 @@ N/F with empty R. Send its exact bytes through
 do not select the braided-only `scalar_only` option or pass it off as N/F/R.
 The current braided public proposer is unchanged.
 
-For a complete scalar braided proposal, the existing writer can also retain
-the full verification from its single execution:
+For a supported complete scalar or matrix N/F or N/F/R proposal, the existing
+writer can also retain the full verification from its single execution:
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry \
@@ -243,6 +266,14 @@ the full verification from its single execution:
   --source-candidate candidate.json --output "$AUTOTQFT_WORK/category" \
   --verification-output "$AUTOTQFT_WORK/complete-verification"
 ```
+
+Set `--source-mode external_validation_no_ingest` for externally supplied
+construction checks, or `synthetic_regression` for labelled regression inputs;
+the default is `source_blind_discovery` and `source_blind_production` is also
+supported. The API keyword is `source_mode`. This records origin throughout
+the request, proposal and retained construction; it grants no scientific or
+ingest authority. A known external construction must not inherit a source-blind
+discovery label. Existing results retain their recorded mode without migration.
 
 Set `AUTOTQFT_PROPOSAL_ROOT` to the existing method-labelled proposal and its
 referenced artifacts. Both output roots must be fresh, separate, outside the

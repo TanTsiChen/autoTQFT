@@ -13,7 +13,7 @@ from autotqft.search import candidate as CANDIDATE
 from autotqft.search.pointed_quadratic import BICHARACTER as BICHARACTER
 from autotqft.search import pointed_quadratic as QUADRATIC
 from autotqft.search import braided_ty as TY
-from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, A4_DOUBLE, S4, RepresentationConstructor
+from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, A4_DOUBLE, S3_TWISTED_DOUBLE, A4_TWISTED_DOUBLE, S4, RepresentationConstructor
 from autotqft.search import quantum_group as QUANTUM_GROUP
 from autotqft.search.programs import AUTHORITY, parameters
 
@@ -31,6 +31,8 @@ FAMILIES = {
     "dihedral-representation": DIHEDRAL,
     "s3-drinfeld-double": S3_DOUBLE,
     "a4-drinfeld-double": A4_DOUBLE,
+    "s3-cyclic-twisted-double": S3_TWISTED_DOUBLE,
+    "a4-cyclic-twisted-double": A4_TWISTED_DOUBLE,
     "s4-tensor-constructions": S4,
     "a1-wzw": QUANTUM_GROUP.A1,
     "odd-metaplectic-so5": QUANTUM_GROUP.SO5,
@@ -161,7 +163,7 @@ def parameter_orbits(params, worker, program):
         "matrix_codes": {"type": "array", "items": {"type": "string"}, "description": "Matrix codes m00m01m10m11 chosen from the stratum; omit for deterministic enumeration in stratum order."},
         "parameter_codes": {"type": "array", "items": {"type": "string"}, "description": "Quadratic-form codes from the selected stratum."},
         "point_ordinals": {"type": "array", "items": {"type": "integer", "minimum": 1}, "description": "One exact stratum ordinal per slot, including repeats. Do not combine selection fields."},
-        "parameters": {"type": "array", "items": {"type": "object"}, "description": "One compact constructor input per slot, instead of catalogue selection. Bicharacter: {matrix} (2x2 binary, nonsingular symmetrization). Quadratic: {p_parameters: [p0,p1], q01_parameter}, in the source ranges. Braided TY: {matrix, tau_sign, generator_delta_signs, epsilon_sign}; matrix symmetric nonsingular binary of size 2 (V4) or 3 (E3), all signs +/-1, one delta sign per generator. No other keys; do not combine selection fields. Dihedral: {rotation_order: n}, integer 3 through 12, group order 2n; symmetric braided output, not modular. Untwisted S3 Drinfeld double: {}, one fixed non-pointed braided construction; no alternative group or cocycle. S4-ring: {construction: 'representation'} or {construction: 'three-fermion-equivariantization'}, changing the full tensor construction, not just R. A1/WZW: {level: k}, integer 1 through 4. Fixed SO(5)2: {}. These are public search windows, not physical symmetry actions. Existing exact constructors validate the domain."},
+        "parameters": {"type": "array", "items": {"type": "object"}, "description": "One compact constructor input per slot, instead of catalogue selection. Bicharacter: {matrix} (2x2 binary, nonsingular symmetrization). Quadratic: {p_parameters: [p0,p1], q01_parameter}, in the source ranges. Braided TY: {matrix, tau_sign, generator_delta_signs, epsilon_sign}; matrix symmetric nonsingular binary of size 2 (V4) or 3 (E3), all signs +/-1, one delta sign per generator. No other keys; do not combine selection fields. Dihedral: {rotation_order: n}, integer 3 through 12, group order 2n; symmetric braided output, not modular. Untwisted S3/A4 Drinfeld double: {}, one fixed construction per group. s3-cyclic-twisted-double: {cyclic_cocycle: 1}; a4-cyclic-twisted-double: {cyclic_cocycle: 1} or {cyclic_cocycle: 2}. These inflate the specified cyclic quotient cocycle and change the full tensor construction, not only R; no arbitrary H3 or general gauging. S4-ring: {construction: 'representation'} or {construction: 'three-fermion-equivariantization'}, changing the full tensor construction, not just R. A1/WZW: {level: k}, integer 1 through 4. Fixed SO(5)2: {}. These are public search windows, not physical symmetry actions. Existing exact constructors validate the domain."},
         "extension_group": {"type": "string", "description": "For the extension program only: Z2 x Z4."},
     }, required=("slots",)))
 def propose(params, worker, program):
@@ -231,7 +233,8 @@ def propose(params, worker, program):
             (root / payload_file).write_bytes(CI.canonical_bytes(parameter))
             envelope = CANDIDATE.build_parameter_candidate(
                 os.fspath(root), payload_file, constructor.PARAMETER_SCHEMA,
-                "symmetry_coordinate", kind, ruleset)
+                "symmetry_coordinate", kind, ruleset,
+                presentation_profile=getattr(constructor, "INDEXING", "scalar@v1"))
             candidate_file = stem + "-candidate.json"
             (root / candidate_file).write_bytes(CI.canonical_bytes(envelope))
             record.update(candidate_record_id=envelope["candidate_record_id"],

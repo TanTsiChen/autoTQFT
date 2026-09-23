@@ -77,46 +77,58 @@ class _Presented:
                        "scalar or matrix " + ("braided" if self.braided else "fusion"))
         return self._document("stratum", {
             "family": self.FAMILY, "constructor_route": self.CONSTRUCTOR_ROUTE,
-            "parameter_rule": "one complete canonical " + description + " spec@v3 emitted by an untrusted generated method, with the method provenance and the exact method input",
+            "parameter_rule": "one complete canonical " + description + " spec@v3 supplied by an untrusted method, with the method provenance and the exact method input",
             "finite": False, "scientific_verdict": "NONE", "max_rank": self.MAX_RANK,
             "scope": "one presented complete presentation; no method correctness, family coverage or novelty claim",
         })
 
     def build_parameter(self, method, input_parameters, spec, *, splitting_basis=None):
-        if type(spec) is not dict:
-            raise ValueError("presented presentation must be a JSON object")
-        labels = spec.get("labels")
-        if type(labels) is not list:
-            raise ValueError("presentation is not one complete canonical spec@v3: labels must be a list")
-        if self.MAX_RANK is not None and len(labels) > self.MAX_RANK:
-            raise ValueError("presented rank %d is unsupported; the declared experimental ceiling is %d"
-                             % (len(labels), self.MAX_RANK))
-        if self.scalar_only and spec.get("indexing") != "scalar@v1":
-            raise ValueError("presented scalar contract requires scalar@v1")
-        try:
-            CONTRACT.validate_complete_spec_v3(spec, braided=self.braided)
-        except (ValueError, jsonschema.ValidationError) as exc:
-            raise ValueError("presentation is not one complete canonical spec@v3: " + str(exc)) from exc
-        if splitting_basis is not None and (type(splitting_basis) is not dict or spec["indexing"] != "multiplicity@v2"):
-            raise ValueError("a splitting-basis proposal requires a matrix presentation and a JSON object")
-        return self._document("parameter", {
+        return self.validate_parameter(self._document("parameter", {
             "family": self.FAMILY, "stratum_id": self.stratum_document()["stratum_id"],
-            "method": _method(method), "input_parameters": _input(input_parameters),
+            "method": CI.copy_exact(method), "input_parameters": CI.copy_exact(input_parameters),
             "spec": CI.copy_exact(spec), "requested_output": self.PRESENTATION_PROFILE,
             **({"splitting_basis": CI.copy_exact(splitting_basis)} if splitting_basis is not None else {}),
             "scientific_verdict": "NONE",
-        })
+        }))
 
     def validate_parameter(self, document):
+        """Check the supplied input, without reconstructing today's description.
+
+        Parameter/stratum IDs describe the original proposal. Candidate-file
+        integrity is checked by its bound reader, not by regenerating input.
+        """
         try:
+            if type(document) is not dict or document.get("schema") != self.PARAMETER_SCHEMA:
+                raise ValueError("unsupported presented parameter schema")
             body = document["body"]
-            expected = self.build_parameter(body["method"], body["input_parameters"], body["spec"],
-                                            splitting_basis=body.get("splitting_basis"))
-            if CI.canonical_bytes(document) != CI.canonical_bytes(expected):
-                raise ValueError("presented parameter changed its exact contract")
-            return expected
+            if (type(body) is not dict or body.get("family") != self.FAMILY or
+                    body.get("requested_output") != self.PRESENTATION_PROFILE):
+                raise ValueError("presented parameter changed its construction family or output profile")
+            # These fields remain required by the currently served method
+            # provenance and completion consumers, independently of source text.
+            _method(body["method"])
+            _input(body["input_parameters"])
+            spec = body["spec"]
+            if type(spec) is not dict:
+                raise ValueError("presented presentation must be a JSON object")
+            labels = spec.get("labels")
+            if type(labels) is not list:
+                raise ValueError("presentation is not one complete canonical spec@v3: labels must be a list")
+            if self.MAX_RANK is not None and len(labels) > self.MAX_RANK:
+                raise ValueError("presented rank %d is unsupported; the declared experimental ceiling is %d"
+                                 % (len(labels), self.MAX_RANK))
+            if self.scalar_only and spec.get("indexing") != "scalar@v1":
+                raise ValueError("presented scalar contract requires scalar@v1")
+            try:
+                CONTRACT.validate_complete_spec_v3(spec, braided=self.braided)
+            except (ValueError, jsonschema.ValidationError) as exc:
+                raise ValueError("presentation is not one complete canonical spec@v3: " + str(exc)) from exc
+            basis = body.get("splitting_basis")
+            if basis is not None and (type(basis) is not dict or spec["indexing"] != "multiplicity@v2"):
+                raise ValueError("a splitting-basis proposal requires a matrix presentation and a JSON object")
         except (KeyError, TypeError) as exc:
             raise ValueError("invalid presented parameter") from exc
+        return document
 
     def parameter_reference(self, parameter):
         return _reference(self.validate_parameter(parameter), "parameter")
@@ -138,7 +150,7 @@ class _Presented:
             "family": self.FAMILY, "constructor_route": self.CONSTRUCTOR_ROUTE,
             "parameter_schema": self.PARAMETER_SCHEMA,
             "rule": "copy complete strict-unit exact spec@v3 unchanged with its declared N/F or N/F/R profile; bind method provenance and exact input; no category verdict",
-            "scope": "passthrough of an untrusted generated method's output; no method correctness, coverage, novelty or physical claim",
+            "scope": "passthrough of an untrusted method's output; no method correctness, coverage, novelty or physical claim",
             "components": components, "scientific_verdict": "NONE",
         }), "ruleset")
 

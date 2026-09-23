@@ -255,14 +255,18 @@ def reynolds_controls():
     # Independent full elementary-matrix averaging: no cyclic evaluation or
     # reconstruction. Both gauges must select the same ordered seeds, including
     # noncyclic modules and complex nonunitary coordinates.
-    def full_basis(target, source, inverses, dimension, *, projections, inner=None, seeds=None):
+    def full_basis(target, source, inverses, dimension, *, projections, inner=None, seeds=None,
+                   inverse_weights=None):
         field, rows, columns = target[0].domain, target[0].shape[0], source[0].shape[0]
+        # Invert the actual matrices independently of either the group's
+        # inverse index or the proposed projective inverse weights.
+        inverse_target = [matrix.inv() for matrix in target]
         basis = []
         for i,j in (product(range(rows),range(columns)) if seeds is None else seeds):
             seed = REP.DM.from_dok({(i,j):field.one},(rows,columns),field)
             t = REP.DM.zeros((rows,columns),field)
             for g in range(len(inverses)):
-                t += target[inverses[g]]*seed*source[g]
+                t += inverse_target[g]*seed*source[g]
             t = t*(field.one/field(len(inverses)))
             if not t.to_dok() or (basis and REP.DM.hstack(*map(REP._column,basis+[t])).rank() == len(basis)):
                 continue
@@ -311,7 +315,10 @@ def reynolds_controls():
     # normalized multiplicity-two gauge, coherent tensor action and grading.
     for constructor,kwargs in ((REP.alternating_four,{}), (REP.symmetric_four,{}),
             (REP.symmetric_four,{"construction":"three-fermion-equivariantization"}),
-            (REP.quantum_double,{"with_construction_data":True})):
+            (REP.quantum_double,{"with_construction_data":True}),
+            (REP.quantum_double,{"group":"C3","cyclic_cocycle":1}),
+            (REP.quantum_double,{"group":"S3","cyclic_cocycle":1}),
+            (REP.quantum_double,{"group":"A4","cyclic_cocycle":1})):
         actual = constructor(**kwargs)
         with patch.object(REP,"_reynolds_basis",full_basis):
             assert constructor(**kwargs) == actual
@@ -334,6 +341,49 @@ def reynolds_controls():
             else:
                 raise AssertionError("unchecked reconstructed matrix entry admitted")
     print("REYNOLDS_CONTROLS_PASS full matrices, cyclic/noncyclic, multiplicities, gauges and grading", flush=True)
+
+
+def cyclic_double_controls():
+    from autotqft.verification import scalar as SCALAR
+    from autotqft.evidence import exact_json as CI
+    # Order three distinguishes omega from omega^-1; an order-two-only
+    # control cannot expose a reversed associator convention.
+    for group,power in (("C2",1),("C3",1),("C3",2)):
+        spec = REP.quantum_double(group=group,cyclic_cocycle=power)
+        fusion = {(a,b,c):n for a,b,c,n in spec["N"]}
+        atoms = {CI.canonical_json(value):value for table in ("F","R") for value in spec[table].values()}
+        decoded = {key:ALGEBRAIC.decode(value) for key,value in atoms.items()}
+        selected = dict(schema_version="BraidedFusionCategoryPresentationSpec@v1-draft",
+            convention_version="autotqft-braided-conventions@v0-draft",
+            basis_labels=spec["labels"],unit_label=spec["unit"],
+            dual={a:next(b for b in spec["labels"] if fusion.get((a,b,spec["unit"])) == 1)
+                  for a in spec["labels"]},
+            fusion_coefficients=[dict(a=a,b=b,c=c,n=n) for a,b,c,n in spec["N"]],
+            f_symbols={key:decoded[CI.canonical_json(value)] for key,value in spec["F"].items()},
+            r_symbols={key:decoded[CI.canonical_json(value)] for key,value in spec["R"].items()})
+        assert SCALAR.check_braided(selected)["outcome"] == "PROVED"
+        missing = copy.deepcopy(selected)
+        del missing["f_symbols"][next(iter(missing["f_symbols"]))]
+        assert SCALAR.check_braided(missing)["outcome"] == "INPUT_INCOMPLETE"
+        if group == "C3":
+            wrong = copy.deepcopy(selected)
+            wrong["f_symbols"] = {key:1/value for key,value in selected["f_symbols"].items()}
+            assert SCALAR.check_braided(wrong)["outcome"] == "DISPROVED"
+    for value in (-1,2,True,1.0,"1"):
+        try:
+            REP.quantum_double(cyclic_cocycle=value)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid cyclic cocycle admitted")
+    for kwargs in ({"orthonormal":True},{"with_construction_data":True}):
+        try:
+            REP.quantum_double(cyclic_cocycle=1,**kwargs)
+        except ValueError as exc:
+            assert "ordinary representation-data contract" in str(exc)
+        else:
+            raise AssertionError("projective modules mislabelled as ordinary representations")
+    print("CYCLIC_DOUBLE_CONTROLS_PASS complete scalar pentagon/hexagon, convention and refusals",flush=True)
 
 
 def group_controls():
@@ -446,6 +496,7 @@ def group_controls():
 def main(*, julia=False):
     _check_cocycle()
     reynolds_controls()
+    cyclic_double_controls()
     cyclic_evaluation_controls()
     group_controls()
     raw = FIXTURE.read_bytes()

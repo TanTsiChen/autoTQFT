@@ -27,6 +27,8 @@ claim validity, existence, equivalence, novelty, or release.
    `s3-drinfeld-double` (one fixed untwisted double of S3, eight simples),
    `a4-drinfeld-double` (one fixed untwisted double of A4, fourteen simples and
    multiplicity-two channels),
+   `s3-cyclic-twisted-double` and `a4-cyclic-twisted-double` (selected
+   nonzero cocycles inflated from C2 and C3 respectively),
    `s4-tensor-constructions` (two specified constructions on the S4 fusion ring),
    `a1-wzw` (positive-chiral levels 1–4) and `odd-metaplectic-so5`
    (the one fixed SO(5)₂ member).
@@ -66,6 +68,16 @@ claim validity, existence, equivalence, novelty, or release.
    A4-double also takes `{}`. Its underlying group has order 12; the same
    graded-module algorithm constructs complete matrix N/F/R. These two fixed
    known inputs qualify capability, not novelty or general group coverage.
+   The separate cyclic-twisted domains take `{cyclic_cocycle: p}`: p=1 for
+   S3, or p=1,2 for A4. These use the sign quotient S3→C2 or the declared
+   character A4→C3, with omega(a,b,c)=exp(2*pi*i*p*a*floor((b+c)/n)/n).
+   Projective actions, tensor action, F and R all change together. The group,
+   quotient character, cocycle and injection-tree associator convention are
+   retained; ordinary group-module/splitting certificates are absent, not
+   fabricated from projective actions. The original untwisted domains and
+   their single parameters are unchanged. These choices do not exhaust H3,
+   establish distinct-category counts, implement general gauging or supply
+   physical symmetry data. Full verification remains mandatory.
    S4-ring input is `{construction: "representation"}` or
    `{construction: "three-fermion-equivariantization"}`. Both have five
    simples and complete braided N/F/R, with the same N but different tensor

@@ -653,6 +653,10 @@ def construct(p):
                          name=name, statement=statement)
                 run, validations = _run_and_validate(worker, name, [{"n": 2}])
                 self.assertEqual(run["experiments"][0]["classification"], "candidate_written")
+                envelope = CI.loads_canonical_document((Path(tmp) / "candidates" / "0001-candidate.json").read_bytes())
+                self.assertEqual(envelope["body"]["requested_claim"]["presentation_profile"], spec["indexing"])
+                self.assertEqual(envelope["body"]["requested_claim"]["blocking_profile"],
+                                 "braided_fusion_category" if constructor.braided else "fusion_category")
                 validation, = validations
                 self.assertEqual(validation["verification_outcome"], verdict)
                 self.assertEqual(validation["verification_proved"], verdict == "PROVED")

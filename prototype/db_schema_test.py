@@ -6,6 +6,7 @@ The producer-side Python validator and the exact Julia checker both enforce the 
 may rely on the other to make an off-contract object safe.  Run: python3 db_schema_test.py
 """
 import json
+import copy
 import itertools
 import os
 import random
@@ -171,9 +172,19 @@ def _complete_coordinate_controls():
                             _rejects(missing, lambda doc: DBS.validate_complete_spec_v3(doc, braided=braided),
                                      "missing %s coordinate" % field)
                     unit_entry = dict(spec, F=dict(F))
-                    unit_entry["F"]["0|0|0|0|0|0" + ("" if scalar else "|1|1|1|1")] = {"rat": [1, 1]}
-                    _rejects(unit_entry, lambda doc: DBS.validate_complete_spec_v3(doc, braided=braided),
-                             "strict-unit coordinates must be omitted")
+                    key = "0|0|0|0|0|0" + ("" if scalar else "|1|1|1|1")
+                    unit_entry["F"][key] = {"rat": [1, 1]}
+                    if n.get(("0", "0", "0"), 0):
+                        # The structural reader retains explicit unit values,
+                        # even contradictions; exact verification decides them.
+                        for value in (1, 0):
+                            unit_entry["F"][key] = {"rat": [value, 1]}
+                            original = copy.deepcopy(unit_entry)
+                            assert DBS.validate_complete_spec_v3(unit_entry, braided=braided) == original
+                            assert unit_entry == original
+                    else:
+                        _rejects(unit_entry, lambda doc: DBS.validate_complete_spec_v3(doc, braided=braided),
+                                 "unit coordinate has no fusion support")
     # Completeness must count, not enumerate this impossible output. The
     # missing m^4 block is a structural nonresult, not nonexistence of a category.
     huge = dict(schema="spec@v3", indexing="multiplicity@v2", ring="count-only", cat="not-a-category",

@@ -18,6 +18,131 @@ from solver_verifier_object_executor_test import _exercise_retention, rejects
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def tensor_controls():
+    from autotqft.completion import representations as REP
+    from autotqft.search import deligne as PRODUCT
+    from autotqft.backends import julia_process as PROCESS
+    from autotqft.realization import category_input
+
+    z2 = dict(schema="spec@v3", indexing="multiplicity@v2", labels=["1", "x"], unit="1",
+        ring="Z2", cat="control", N=[["1", "1", "1", 1], ["1", "x", "x", 1],
+        ["x", "1", "x", 1], ["x", "x", "1", 1]],
+        F={"x|x|x|x|1|1|1|1|1|1": {"rat": [1, 1]}},
+        R={"x|x|1|1|1": {"rat": [1, 1]}}, unrecognised=[], multiplicity_free=True)
+    a4 = REP.alternating_four()
+    product = PRODUCT.product_spec(a4, z2)
+    examples = {"a4": a4, "product": product,
+        "twisted": PRODUCT.product_spec(REP.alternating_four(twisted=True), z2, braided=False),
+        "m4": PRODUCT.product_spec(a4, a4), "pointed": PRODUCT.product_spec(z2, z2),
+        "nested": PRODUCT.product_spec(product, z2),
+        "diagonal": PRODUCT.product_spec(z2, z2, simple_pairs=[["1", "1"], ["x", "x"]]),
+        "false-factor": PRODUCT.product_spec(dict(z2, F={next(iter(z2["F"])): {"rat": [2, 1]}}),
+                                             z2, braided=False)}
+    with tempfile.TemporaryDirectory(prefix="tensor-fusion-controls-") as temporary:
+        root = Path(temporary)
+        for name, spec in examples.items():
+            (root / (name + ".json")).write_bytes(CI.canonical_bytes(spec))
+        native = root / "controls.jl"
+        native.write_text('''
+include(joinpath(ARGS[1], "src", "Verify.jl"))
+include(joinpath(ARGS[1], "test_support", "MatrixPresentationFixtures.jl"))
+using .MatrixPresentationFixtures, Nemo, Test
+load(name)=Verify._load_spec_v3_matrix_envelope(joinpath(ARGS[2],name*".json"))
+fusion(x;kw...)=Verify._verify_fusion_category_v2_loaded(x;kw...)
+braid(x)=Verify._verify_braided_after_fusion_v2_loaded(x)
+function relabel(x, names)
+    labels,u,n,f,r=x.data
+    sigma=Dict(zip(labels,names))
+    mapkey(key)=map(a->sigma[a],key)
+    merge(x,(data=(names,sigma[u],Dict(mapkey(k)=>v for (k,v) in n),
+        Dict(mapkey(k)=>v for (k,v) in f),Dict(mapkey(k)=>v for (k,v) in r)),))
+end
+@testset "complete tensor fusion proof and unchanged braiding" begin
+    for name in ("product","twisted","m4","pointed","nested")
+        data=load(name); original=deepcopy(data); events=[]
+        result=fusion(data;progress=e->push!(events,e))
+        @test result[1]==:PROVED && occursin("complete tensor factorization",result[2])
+        @test fusion(data;progress=e->error("broken observer"))==result
+        @test any(e->e.phase=="TENSOR_ASSOCIATOR_COORDINATES" && e.state=="RETURNED" &&
+            e.completed==sum(length,values(data.data[4])),events)
+        name=="twisted" || @test braid(data)[1]==:PROVED
+        # Removing only the label hint selects the original complete proof.
+        plain=relabel(data,["object-$i" for i in eachindex(data.data[1])])
+        @test Verify._try_tensor_fusion(plain)===nothing
+        @test fusion(plain)[1]==:PROVED
+        @test data==original
+    end
+    for names in (["1*1","1*x","x*1","x*x"], # Cartesian names, nonproduct N
+                  ["1*1","1*x","x*1","y*y"], # incomplete Cartesian set
+                  ["1*1","[\\"1\\",\\"1\\"]","x*1","x*x"], # aliased hints
+                  ["[*1","[bad","1*x","x*x"]) # malformed JSON is only a bad hint
+        data=relabel(load("a4"),names)
+        @test Verify._try_tensor_fusion(data)===nothing
+        @test fusion(data)[1]==:PROVED
+    end
+    diagonal=load("diagonal")
+    @test Verify._try_tensor_fusion(diagonal)===nothing
+    @test fusion(diagonal)[1]==:PROVED
+    false_factor=load("false-factor"); events=[]
+    @test fusion(false_factor;progress=e->push!(events,e))[1]==:DISPROVED
+    @test any(e->e.phase=="TENSOR_FACTOR_1",events) # factorization alone is not a proof
+    pointed=load("pointed")
+    for block in values(pointed.data[4]), key in keys(block)
+        saved=block[key]
+        try
+            block[key]=saved+1
+            @test fusion(pointed)[1]==:DISPROVED
+        finally
+            block[key]=saved
+        end
+    end
+    product=load("product")
+    # An explicit auxiliary route retains its own replay/fallback contract.
+    explicit=fusion(product;splitting_basis=Dict())
+    @test explicit[1]==:PROVED && !occursin("tensor factorization",explicit[2])
+    for choose in (iszero, !iszero)
+        bad=deepcopy(product)
+        base,index=first((base,index) for (base,block) in bad.data[4]
+                         for (index,value) in block if choose(value))
+        bad.data[4][base][index]+=1
+        @test fusion(bad)[1]==:DISPROVED
+    end
+    missing=deepcopy(product); block=first(values(missing.data[4])); delete!(block,first(keys(block)))
+    @test fusion(missing)[1]==:INPUT_INCOMPLETE
+    redundant=deepcopy(product)
+    redundant.data[4][("1*1","3*1","3*x","3*x","3*1","3*x")]=Dict((1,1,2,1)=>Verify.QQb(1))
+    @test fusion(redundant)[1]==:INPUT_INVALID
+    badR=deepcopy(product); badR.data[5][("1*x","1*x","1*1")][(1,1)]=Verify.QQb(2)
+    @test fusion(badR)[1]==:PROVED
+    @test braid(badR)[1]==:DISPROVED
+    # A valid, nonfactorized Hom basis must retain the generic positive route.
+    labels,u,n,f,r=product.data; Q=Verify.QQBAR
+    gauge=Dict(key=>identity_matrix(Q,m) for (key,m) in n if m>0)
+    gauge[("3*x","3*x","3*1")]=matrix(Q,[Q(2) Q(1);Q(0) Q(1)])
+    gf,gr=gauge_tables(labels,u,n,f,r,gauge)
+    gauged=merge(product,(data=(labels,u,n,gf,gr),))
+    @test Verify._try_tensor_fusion(gauged)===nothing
+    @test fusion(gauged)[1]==:PROVED
+    @test braid(gauged)[1]==:PROVED
+end
+''', encoding="utf-8")
+        command = PROCESS.configured_julia_command(dict(os.environ), native, Path(HERE) / "jl", root,
+                                                  repo=Path(HERE).parent)
+        subprocess.run(command, check=True, env=dict(os.environ))
+        # The ordinary public proof and retained reader need no new certificate,
+        # receipt protocol, constructor replay or current-source lock.
+        destination = root / "complete-result"
+        assert EXECUTOR.main(["verify", str(root / "m4.json"), str(destination),
+                              "--profile", "braided_fusion_category"]) == 0
+        execution = EXECUTOR.reopen_closed_execution(destination)
+        assert execution.receipt["body"]["outcome"] == "PROVED"
+        _exercise_retention(execution)
+        with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("retained read ran a process")), \
+                mock.patch.object(BATCH, "snapshot_implementation", side_effect=AssertionError("current-source lock")):
+            assert category_input.export_category_input(destination)["complete_presentation"] == examples["m4"]
+    print("COMPLETE_TENSOR_PROOF_PASS exact_factors=true full_NF_NFR=true generic_fallback=true public_retention=true")
+
+
 def splitting_controls():
     from autotqft.completion import representations as REP
     from autotqft.backends import julia_process as PROCESS
@@ -282,6 +407,7 @@ JSON.print(stdout, CF.coefficient_home_coordinates(home; encode_scalar=Verify.Ex
         "fusion-object receipt, exact coordinate transport, retained positives/nonresults "
         "and no solver/set/equivalence authority passed")
     splitting_controls()
+    tensor_controls()
 
 
 if __name__ == "__main__":

@@ -49,6 +49,39 @@ def values(record):
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSObservableControls(unittest.TestCase):
+    def test_nonorthogonal_candidate_correlations_preserve_inherited_roundoff(self):
+        from copy import deepcopy
+        from autotqft.realization.mps_test import MPSControls
+        rng = np.random.default_rng(0)
+        rotation = np.ones((1, 1), np.complex128)
+        for _ in range(4):
+            rotation = np.kron(rotation, np.linalg.qr(rng.normal(size=(2, 2))+1j*rng.normal(size=(2, 2)))[0])
+        columns = rotation[:, [0, 15]] @ np.array([[1., 1.], [0., .03]])
+        columns /= np.linalg.norm(columns, axis=0)
+        doc = document('spin_half')
+        trials = [MPSControls().variance_state(doc, v) for v in columns.T]
+        operators = [{'factor_index': i, 'operator': 'z'} for i in range(4)]
+        products = obs.correlation_products(operators)
+        data = measured.product_diagnostics(trials, products=products, memory_bytes=MEMORY)
+        native = {'status': 'computed', 'method': 'finite_mps', 'request': {'kind': 'products'}, 'result': data}
+        options = dict(operators=operators, state={'q': 2}, momenta=[[0.], [.25]])
+        result = obs.correlation_analysis(trials[0].model, native, **options)
+        self.assertEqual(result['status'], 'computed')
+        self.assertGreater(result['candidate_coordinate_roundoff'], 1e-12)
+        frame = ed_frame(doc, np.linalg.qr(columns)[0])
+        exact = {'status': 'computed', 'request': {'kind': 'products'},
+                 'result': obs.product_diagnostics(frame, [2], products=products, memory_bytes=MEMORY)}
+        reference = obs.correlation_analysis(frame.model, exact, **options)
+        for row, control in zip(result['structure_factors'], reference['structure_factors']):
+            for key in ('raw', 'connected'):
+                self.assertLess(abs(row[key]-control[key]), result['arithmetic_allowance'])
+        pure = obs.correlation_analysis(trials[0].model, native, **{**options, 'state': {'state_index': 1}})
+        self.assertEqual(pure['candidate_coordinate_roundoff'], 0.)
+        broken = deepcopy(native)
+        broken['result']['products'][0]['mean_over_span']['imaginary'] += 1e-4
+        self.assertEqual(obs.correlation_analysis(trials[0].model, broken, **options)['reason'],
+                         'inconsistent_even_hermitian_moments')
+
     def test_sparse_charge_labels_do_not_make_a_product_measurement_enumerate(self):
         from tenpy.linalg import np_conserved as npc
         from tenpy.networks.mps import MPS

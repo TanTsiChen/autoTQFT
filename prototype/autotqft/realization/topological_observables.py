@@ -493,7 +493,7 @@ def mapping_class_matrix(states, transformed_states, *, tolerance=1e-7):
         'scope': 'supplied physical action in the declared basis; cycle/framing, gap and transport convergence require separate evidence'}
 
 
-def mapping_class_overlaps(source_gram, changed_gram, value, *, tolerance=1e-6):
+def mapping_class_overlaps(source_gram, changed_gram, value, *, tolerance=1e-6, coordinate_roundoff=None):
     """Physical projection from contracted MPS Gram/cross-overlap matrices.
 
     Tr(G_image - M* G_source^+ M) is the squared distance to the actual
@@ -510,10 +510,15 @@ def mapping_class_overlaps(source_gram, changed_gram, value, *, tolerance=1e-6):
             not math.isfinite(tolerance) or not 0 < tolerance < 1):
         raise ValueError('Supply finite square source/image Gram and cross-overlap matrices.')
     q = len(value)
-    if max(np.linalg.norm(a-a.conj().T, 'fro') for a in (source_gram, changed_gram)) > tolerance:
+    errors = np.zeros_like(source_gram.real) if coordinate_roundoff is None else double_array(
+        coordinate_roundoff, 'Coordinate overlap roundoff', real=True)
+    if errors.shape != source_gram.shape or not np.all(np.isfinite(errors)) or np.min(errors) < 0:
+        raise ValueError('Supply finite nonnegative entrywise coordinate roundoff allowances.')
+    error = float(np.linalg.norm(errors, 'fro'))
+    if max(np.linalg.norm(a-a.conj().T, 'fro') for a in (source_gram, changed_gram)) > max(tolerance, 2*error):
         raise ValueError('Physical Gram matrices must be Hermitian.')
     weights, vectors = linalg.eigh(source_gram)
-    floor = 128*np.finfo(np.float64).eps*max(1., float(weights[-1]))
+    floor = 128*np.finfo(np.float64).eps*max(1., float(weights[-1]))+error
     if min(weights[0], linalg.eigvalsh(changed_gram)[0]) < -floor:
         raise ValueError('Physical Gram matrices must be positive semidefinite.')
     retained = weights > max(tolerance*tolerance, floor)
@@ -522,6 +527,13 @@ def mapping_class_overlaps(source_gram, changed_gram, value, *, tolerance=1e-6):
     squared = float(np.trace(changed_gram-value.conj().T @ inverse @ value).real)
     condition = float(weights[-1]/weights[retained][0]) if rank else 1.
     allowance = 128*np.finfo(np.float64).eps*q*condition*max(1., float(np.linalg.norm(changed_gram, 2)))
+    # Propagate overlap input error through Tr(H - M* G^-1 M), including
+    # the inverse perturbation. A small final Gram condition alone misses
+    # cancellation already incurred in the original candidate coordinates.
+    inverse_norm = 1/weights[retained][0] if rank else 0.
+    z = np.abs(inverse @ value)
+    allowance += float(np.trace(errors)+(2*np.sum(z*errors)+np.sum((z@z.T)*errors)+
+        inverse_norm*error*error)/(1-inverse_norm*error))
     if squared < -allowance:
         raise ValueError('Inconsistent physical overlaps give negative squared leakage.')
     leakage = math.sqrt(max(0., squared))
@@ -537,6 +549,7 @@ def mapping_class_overlaps(source_gram, changed_gram, value, *, tolerance=1e-6):
     return {'status': status, 'matrix': obs.matrix_record(value),
         'leakage_frobenius': upper, 'leakage_central_estimate': leakage,
         'leakage_squared_roundoff_allowance': allowance,
+        'coordinate_overlap_roundoff_frobenius': error,
         'leakage_method': 'Gram pseudoinverse span distance with conditioning-dependent binary64 upper allowance',
         'unitarity_error': unitary, 'source_gram_matrix': obs.matrix_record(source_gram),
         'transformed_gram_matrix': obs.matrix_record(changed_gram),
@@ -548,7 +561,8 @@ def mapping_class_overlaps(source_gram, changed_gram, value, *, tolerance=1e-6):
         'scope': 'finite physical overlap and floating leakage upper estimate; ground-space coverage, cycle/framing interpretation and physical state precision remain separate obligations'}
 
 
-def compare_action_frames(reference, candidate, reference_gram, candidate_gram, overlap, *, tolerance=None):
+def compare_action_frames(reference, candidate, reference_gram, candidate_gram, overlap, *,
+                          tolerance=None, overlap_errors=(0., 0., 0.)):
     """Compare one physical action using measured ray overlaps for alignment.
 
     Only a column permutation and individual phases are allowed. The action
@@ -562,15 +576,20 @@ def compare_action_frames(reference, candidate, reference_gram, candidate_gram, 
             tolerance is not None and (not math.isfinite(tolerance) or tolerance <= 0)):
         raise ValueError('Compare finite equal-size action, Gram and physical-overlap matrices.')
     q = len(a)
+    errors = double_array(overlap_errors, 'Gram and cross-overlap roundoff', real=True)
+    if errors.shape != (3,) or not np.all(np.isfinite(errors)) or np.min(errors) < 0:
+        raise ValueError('Supply nonnegative finite Frobenius roundoff allowances for both Grams and the cross overlap.')
+    ea, eb, ec = map(float, errors)
     scale = max(1., float(linalg.norm(ga, 2)), float(linalg.norm(gb, 2)))
     floor = 256*np.finfo(np.float64).eps*q*scale
-    if max(linalg.norm(g-g.conj().T, 'fro') for g in (ga, gb)) > floor:
+    if any(linalg.norm(g-g.conj().T, 'fro') > floor+2*error for g, error in ((ga, ea), (gb, eb))):
         raise ValueError('Retained frame Gram matrices must be Hermitian.')
     norms_a, norms_b = np.diag(ga).real, np.diag(gb).real
     if min(np.min(norms_a), np.min(norms_b)) <= 0:
         raise ValueError('Frame comparison requires nonzero physical rays.')
     joint = np.block([[ga, cross], [cross.conj().T, gb]])
-    if linalg.eigvalsh(joint)[0] < -floor:
+    joint_allowance = floor+float(linalg.norm(np.array([[ea, ec], [ec, eb]]), 2))
+    if linalg.eigvalsh((joint+joint.conj().T)/2)[0] < -joint_allowance:
         raise ValueError('The supplied cross overlaps are inconsistent with the physical Gram matrices.')
     scores = np.abs(cross)/np.sqrt(norms_a[:, None]*norms_b[None, :])
     rows, order = optimize.linear_sum_assignment(-scores)
@@ -584,13 +603,16 @@ def compare_action_frames(reference, candidate, reference_gram, candidate_gram, 
             alternatives.append(float(scores[ri, ci].sum()))
     margin = best-max(alternatives) if alternatives else None
     selected = cross[rows, order]
-    phase_resolved = bool(np.all(np.abs(selected) > floor))
-    tied = bool(margin is not None and margin <= 256*np.finfo(np.float64).eps*q)
+    phase_resolved = bool(np.all(np.abs(selected) > floor+ec))
+    score_error = (ec + .5*float(np.max(scores))*(ea/np.min(norms_a)+eb/np.min(norms_b)))/math.sqrt(float(np.min(norms_a)*np.min(norms_b)))
+    tied = bool(margin is not None and margin <= 256*np.finfo(np.float64).eps*q+2*q*score_error)
     answer = {'status': ('ambiguous_ray_matching' if tied else 'aligned') if phase_resolved else 'unresolved_ray_phases',
         'candidate_column_order': order.tolist(), 'overlap_matrix': obs.matrix_record(cross),
         'matched_overlap_magnitudes': scores[rows, order].tolist(),
         'assignment_score': best, 'alternative_assignment_margin': margin,
         'assignment_tied_at_roundoff': tied,
+        'overlap_roundoff_frobenius': errors.tolist(),
+        'joint_gram_roundoff_allowance': joint_allowance,
         'reference_gram_matrix': obs.matrix_record(ga), 'candidate_gram_matrix': obs.matrix_record(gb),
         'reference_matrix': obs.matrix_record(a), 'candidate_matrix': obs.matrix_record(b),
         'tolerance': tolerance, 'within_tolerance': None,
@@ -608,7 +630,7 @@ def compare_action_frames(reference, candidate, reference_gram, candidate_gram, 
         difference=obs.matrix_record(difference), max_entry_error=maximum,
         frobenius_error=float(linalg.norm(difference, 'fro')),
         gram_difference_frobenius=float(linalg.norm(aligned_gram-ga, 'fro')),
-        ray_distance_squared=squared.tolist(), ray_distance_squared_roundoff_allowance=floor,
+        ray_distance_squared=squared.tolist(), ray_distance_squared_roundoff_allowance=floor+ea+eb+2*ec,
         ray_distance_estimates=np.sqrt(np.maximum(0., squared)).tolist(),
         within_tolerance=maximum <= tolerance if tolerance is not None else None)
     return answer

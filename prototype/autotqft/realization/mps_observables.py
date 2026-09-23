@@ -17,7 +17,7 @@ from scipy import linalg
 
 from autotqft.realization import conserved_sectors, mps, observables as obs, topological_observables as topo
 from autotqft.realization.matrix_free import ReferenceUnavailable
-from autotqft.realization.numerical_precision import double_array, require_double_dtype
+from autotqft.realization.numerical_precision import double_array, coordinate_overlap_roundoff, require_double_dtype
 
 
 def _emit(observer, phase, **values):
@@ -660,7 +660,8 @@ def mapping_class(results, *, memory_bytes, order=None, operations=None, coeffic
     if c.ndim != 2 or c.shape[0] != len(results) or not 0 < c.shape[1] <= len(results) or not np.all(np.isfinite(c)):
         raise ValueError('Use finite candidate-coordinate columns for the physical action.')
     gram, image_gram, cross = c.conj().T @ gram @ c, c.conj().T @ image_gram @ c, c.conj().T @ cross @ c
-    measured = topo.mapping_class_overlaps(gram, image_gram, cross, tolerance=tolerance)
+    measured = topo.mapping_class_overlaps(gram, image_gram, cross, tolerance=tolerance,
+        coordinate_roundoff=coordinate_overlap_roundoff(c, c))
     measured.update(resource_estimate=cost, action_rearrangements=[p[1] for p in prepared],
                     action=[{**step, 'matrix': obs.matrix_record(step['matrix'])} if 'matrix' in step else step for step in operations])
     return measured

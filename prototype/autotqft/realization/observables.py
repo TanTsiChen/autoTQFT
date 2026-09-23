@@ -12,7 +12,7 @@ import math
 from types import SimpleNamespace
 
 import numpy as np
-from autotqft.realization.numerical_precision import double_array
+from autotqft.realization.numerical_precision import double_array, coordinate_overlap_roundoff
 
 
 def selected_states(result, count, coefficients):
@@ -809,19 +809,28 @@ def correlation_analysis(model, measured, *, operators, state, momenta, second_m
                             for position in exact_positions], dtype=np.float64)
     vectors = np.asarray(model.geometry.vectors, np.float64)
     roundoff = 64*np.finfo(np.float64).eps
-    first_allowance = roundoff*np.asarray(operator_scales, np.float64)
-    second_allowance = roundoff*np.outer(operator_scales, operator_scales)
-    allowance = float((second_allowance.sum()+roundoff*np.sum(np.abs(means))**2)/n)
+    coordinate_roundoff = 0.
+    if mps and not basic and 'q' in state and result.get('orthonormal_frame_coefficients') is not None:
+        coefficients = matrix_from_record(result['orthonormal_frame_coefficients'])
+        # Both the operator contraction and the candidate metric enter the
+        # normalized span trace. A pure candidate requires neither inversion.
+        errors = coordinate_overlap_roundoff(coefficients, coefficients)
+        coordinate_roundoff = float(2*np.trace(errors)/state['q'])
+    first_allowance = (roundoff+coordinate_roundoff)*np.asarray(operator_scales, np.float64)
+    second_allowance = (roundoff+coordinate_roundoff)*np.outer(operator_scales, operator_scales)
+    mean_size, mean_error = np.sum(np.abs(means)), first_allowance.sum()
+    allowance = float((second_allowance.sum()+roundoff*mean_size**2+2*mean_size*mean_error+mean_error**2)/n)
     first_defect = float(np.max(np.abs(means.imag)))
     second_defect = float(max(np.max(np.abs(joint.imag)), np.max(np.abs(joint-joint.T))))
     output.update(means=matrix_record(means), joint=matrix_record(joint), connected=matrix_record(connected),
         positions=positions.tolist(), arithmetic_allowance=allowance,
+        candidate_coordinate_roundoff=coordinate_roundoff,
         position_reference_factor=operators[0]['factor_index'],
         position_convention='relative to the first selected factor; exact subtraction before float64 conversion',
         first_moment_allowances=first_allowance.tolist(), second_moment_allowances=second_allowance.tolist(),
         first_moment_reality_defect=first_defect, second_moment_reality_symmetry_defect=second_defect,
         moment_reality_symmetry_defect=max(first_defect, second_defect),
-        arithmetic_scope='roundoff scale for this finite sum only; no state, truncation or measurement error bound')
+        arithmetic_scope='binary64 scale for this finite sum and any retained candidate-coordinate projection; no certified contraction, state, truncation or measurement error bound')
     if (np.any(np.abs(means.imag) > first_allowance) or np.any(np.abs(joint.imag) > second_allowance) or
             np.any(np.abs(joint-joint.T) > 2*second_allowance)):
         return {**output, 'reason': 'inconsistent_even_hermitian_moments'}

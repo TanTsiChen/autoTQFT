@@ -12,6 +12,7 @@ from autotqft.lattice.model import interpret
 from autotqft.lattice.operators import standard_local_space
 from autotqft.realization import ed_qualification, observables as obs, topological_observables as topo
 from autotqft.realization.dense_reference import ReferenceUnavailable
+from autotqft.realization.numerical_precision import coordinate_overlap_roundoff
 
 
 def frame(states, sites, *, twice_spin=1):
@@ -90,6 +91,53 @@ class ActionFrameComparisonTest(unittest.TestCase):
     def test_inconsistent_physical_overlaps_are_rejected(self):
         with self.assertRaisesRegex(ValueError, 'inconsistent'):
             topo.compare_action_frames(np.eye(2), np.eye(2), np.eye(2), np.eye(2), 1.01*np.eye(2))
+
+    def test_coordinate_roundoff_preserves_gram_checks_and_raw_differences(self):
+        coefficients = np.array([[1., -1/.03], [0., np.sqrt(1+.03**2)/.03]])
+        error = float(np.linalg.norm(coordinate_overlap_roundoff(coefficients, coefficients), 'fro'))
+        identity = np.eye(2, dtype=np.complex128)
+        gram = identity.copy()
+        gram[0, 1] = 3e-13j
+        cross = identity*(1+3e-13)
+        action = np.diag([1., -1.])
+        with self.assertRaisesRegex(ValueError, 'Hermitian'):
+            topo.compare_action_frames(action, action, gram, identity, cross)
+        answer = topo.compare_action_frames(action, action, gram, identity, cross,
+            overlap_errors=(error, error, error), tolerance=1e-8)
+        self.assertTrue(answer['within_tolerance'])
+        np.testing.assert_array_equal(obs.matrix_from_record(answer['reference_gram_matrix']), gram)
+        self.assertGreater(answer['joint_gram_roundoff_allowance'], 3e-13)
+        self.assertLess(min(answer['ray_distance_squared']), 0.)
+        with self.assertRaisesRegex(ValueError, 'inconsistent'):
+            topo.compare_action_frames(action, action, identity, identity, 1.01*identity,
+                overlap_errors=(error, error, error))
+        with self.assertRaisesRegex(ValueError, 'Hermitian'):
+            topo.compare_action_frames(action, action, identity, gram, cross,
+                overlap_errors=(error, 0., error))
+        wrong = topo.compare_action_frames(action, -action, identity, identity, cross,
+            overlap_errors=(error, error, error), tolerance=1e-8)
+        self.assertFalse(wrong['within_tolerance'])
+        self.assertEqual(wrong['max_entry_error'], 2.)
+
+    def test_projection_input_error_reaches_leakage_and_precision_judgment(self):
+        identity = np.eye(2)
+        cross = identity*(1+3e-13)
+        with self.assertRaisesRegex(ValueError, 'negative squared leakage'):
+            topo.mapping_class_overlaps(identity, identity, cross)
+        errors = np.full((2, 2), 1e-12)
+        answer = topo.mapping_class_overlaps(identity, identity, cross, coordinate_roundoff=errors)
+        self.assertEqual(answer['status'], 'failed_subspace_checks')
+        self.assertGreater(answer['leakage_frobenius'], 1e-6)
+        resolved = topo.mapping_class_overlaps(identity, identity, cross,
+            coordinate_roundoff=errors, tolerance=1e-5)
+        self.assertEqual(resolved['status'], 'computed_conditional')
+        np.testing.assert_array_equal(obs.matrix_from_record(resolved['matrix']), cross)
+        with self.assertRaisesRegex(ValueError, 'negative squared leakage'):
+            topo.mapping_class_overlaps(identity, identity, 1.01*identity, coordinate_roundoff=errors)
+        # Ordinary well-conditioned frames retain useful default precision.
+        identity = np.eye(4)
+        self.assertEqual(topo.mapping_class_overlaps(identity, identity, identity,
+            coordinate_roundoff=coordinate_overlap_roundoff(identity, identity))['status'], 'computed_conditional')
 
 
 class ChernGridTest(unittest.TestCase):

@@ -2232,6 +2232,24 @@ remain missing. An empirical matrix tolerance does not establish state
 accuracy, spectral coverage or an anyon identification. This small-matrix
 postprocessing reuses text evidence without loading physical states or
 repeating the numerical experiment.
+Candidate-coordinate contractions carry their binary64 roundoff scale through
+`C_left† G_cross C_right`. A nearly unit final Gram matrix does not erase the
+cancellation from large coefficients on nonorthogonal original candidates.
+The existing numerical precision owner estimates entry errors from coefficient
+magnitudes; action comparison propagates them into the separate Hermiticity,
+joint-Gram positivity, ray-distance and matching checks. Native action
+projection propagates the same input errors through the Gram inverse and
+leakage subtraction. Raw overlaps remain unchanged. A precision allowance can
+explain a small negative squared distance, but cannot lower the reported leakage
+upper estimate or change the empirical matrix tolerance. Materially inconsistent
+data remain rejected. These are floating arithmetic estimates, not certified
+tensor-contraction, variational-state or TQFT error bounds.
+
+The same coordinate estimate follows retained MPS span averages into correlation
+analysis, with each first/second moment scaled by its own operator norm. A pure
+candidate does not inherit an unrelated span's conditioning. Completed historical
+analyses keep their recorded results; new analyses use their bound original data.
+
 Physical action steps apply to ket columns in listed order. A factor
 permutation is a gather map: destination factor `i` receives source factor
 `order[i]`. A geometric old-to-new site map therefore needs inversion before

@@ -3007,6 +3007,7 @@ def _action_comparison_evidence(params, known, read):
 
 
 def _compare_actions(params, session, known, read):
+    from autotqft.realization.numerical_precision import coordinate_overlap_roundoff
     from autotqft.realization import observables as obs, topological_observables as topo
     frames, entries, context, sources = _action_comparison_evidence(params, known, read)
     left, right = frames
@@ -3018,10 +3019,13 @@ def _compare_actions(params, session, known, read):
     if any(not {'matrix', 'source_gram_matrix'} <= set(v) for v in values):
         raise ValueError('The original actions must retain their complex matrices and physical Gram metrics.')
     result = topo.compare_action_frames(*(obs.matrix_from_record(v[k]) for k in ('matrix', 'source_gram_matrix')
-        for v in values), overlap, tolerance=params.get('tolerance'))
+        for v in values), overlap, tolerance=params.get('tolerance'),
+        overlap_errors=[float(np.linalg.norm(coordinate_overlap_roundoff(a['coefficients'], b['coefficients']), 'fro'))
+                        for a, b in ((left, left), (right, right), (left, right))])
     result.update(quantity='action_matrix', source_diagnostics=[{k: v[k] for k in (
         'status', 'leakage_frobenius', 'leakage_central_estimate', 'leakage_squared_roundoff_allowance',
-        'unitarity_error', 'normalization_error', 'gram_condition_number', 'tolerance', 'scope') if k in v}
+        'coordinate_overlap_roundoff_frobenius', 'unitarity_error', 'normalization_error',
+        'gram_condition_number', 'tolerance', 'scope') if k in v}
         for v in values], source_interpretation_statuses=[f['value']['result']['status'] for f in frames],
         correspondence=params['correspondence'])
     output = {'request': deepcopy(params), 'sources': sources, 'source_context': context,

@@ -862,7 +862,9 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
     (candidates_root / (stem + "-parameter.json")).write_bytes(CI.canonical_bytes(parameter))
     envelope = CANDIDATE.build_parameter_candidate(
         os.fspath(candidates_root), stem + "-parameter.json", constructor.PARAMETER_SCHEMA,
-        "symmetry_coordinate", "untrusted_worker", ruleset)
+        "symmetry_coordinate", "untrusted_worker", ruleset,
+        presentation_profile=spec["indexing"],
+        blocking_profile="braided_fusion_category" if constructor.braided else "fusion_category")
     (candidates_root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
     candidate = {"ordinal": candidate_ordinal, "program": PROGRAM_NAME,
                  "method": record["name"], "version": record["version"], "experiment": record["reference"],

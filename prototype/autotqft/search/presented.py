@@ -77,7 +77,7 @@ class _Presented:
                        "scalar or matrix " + ("braided" if self.braided else "fusion"))
         return self._document("stratum", {
             "family": self.FAMILY, "constructor_route": self.CONSTRUCTOR_ROUTE,
-            "parameter_rule": "one complete canonical " + description + " spec@v3 emitted by an untrusted generated method, with the method provenance and the exact method input",
+            "parameter_rule": "one complete canonical " + description + " spec@v3 supplied by an untrusted method, with the method provenance and the exact method input",
             "finite": False, "scientific_verdict": "NONE", "max_rank": self.MAX_RANK,
             "scope": "one presented complete presentation; no method correctness, family coverage or novelty claim",
         })
@@ -138,7 +138,7 @@ class _Presented:
             "family": self.FAMILY, "constructor_route": self.CONSTRUCTOR_ROUTE,
             "parameter_schema": self.PARAMETER_SCHEMA,
             "rule": "copy complete strict-unit exact spec@v3 unchanged with its declared N/F or N/F/R profile; bind method provenance and exact input; no category verdict",
-            "scope": "passthrough of an untrusted generated method's output; no method correctness, coverage, novelty or physical claim",
+            "scope": "passthrough of an untrusted method's output; no method correctness, coverage, novelty or physical claim",
             "components": components, "scientific_verdict": "NONE",
         }), "ruleset")
 

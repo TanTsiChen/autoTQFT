@@ -275,7 +275,8 @@ class DshWorkerTest(unittest.TestCase):
                 first = len(worker.ledger["candidates"]) + 1
                 # Selecting two points never builds every full parameter or
                 # silently quotients a repeated proposal occurrence.
-                with patch.object(constructor, "all_parameters", side_effect=AssertionError("full parameter sweep")):
+                with patch.object(constructor, "all_parameters", side_effect=AssertionError("full parameter sweep")), \
+                     patch.object(constructor, "construct", side_effect=AssertionError("construction during proposal")):
                     result = worker.dispatch("finite-symmetry.propose", {
                         "family": family, "slots": 3, "point_ordinals": [count, 1, count]})
                 records = result["candidates"]
@@ -284,6 +285,9 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertTrue(all(r["producer_kind"] == "untrusted_worker" for r in records))
                 for record in records:
                     envelope = json.loads((Path(root) / record["artifact"]).read_text())
+                    self.assertEqual(envelope["body"]["requested_claim"]["presentation_profile"],
+                                     "multiplicity@v2" if family in ("a4-drinfeld-double", "a4-cyclic-twisted-double")
+                                     else "scalar@v1", family)
                     _, parameter, parameter_raw = CANDIDATE.load_parameter_candidate(
                         envelope, root=Path(root) / "candidates")
                     constructor.validate_parameter(parameter)
@@ -506,6 +510,43 @@ class DshWorkerTest(unittest.TestCase):
                         self.assertEqual(record["outcome"], "malformed_or_off_stratum")
                         self.assertNotIn("artifact", record)
                 self.assertEqual(worker.ledger["validations"], [])
+
+    def test_cyclic_double_parameters_reach_shared_completion_without_early_construction(self):
+        from autotqft.search.representation import S3_TWISTED_DOUBLE, A4_TWISTED_DOUBLE, S3_DOUBLE, A4_DOUBLE
+        from autotqft.completion import representations as REP, finite_symmetry as COMPLETION
+        from autotqft.evidence import exact_json as CI
+        from autotqft.search import candidate as CANDIDATE
+        for constructor, count in ((S3_TWISTED_DOUBLE, 1), (A4_TWISTED_DOUBLE, 2)):
+            with self.subTest(family=constructor.key), tempfile.TemporaryDirectory() as root:
+                worker = WORKER.Worker(root, "free-exploration")
+                described = worker.dispatch("finite-symmetry.describe", {"family": constructor.key})
+                self.assertEqual(described["denominator"], {"kind": "finite", "count": count})
+                self.assertIn(constructor.key, next(p for p in worker.dispatch("list_programs", {})["programs"]
+                                                   if p["name"] == "finite-symmetry")["description"])
+                page = worker.dispatch("finite-symmetry.stratum", {"family": constructor.key})["stratum_view"]
+                self.assertEqual([r["cyclic_cocycle"] for r in page["parameter_points"]], list(range(1, count + 1)))
+                with patch.object(REP, "quantum_double", side_effect=AssertionError("construction during proposal")):
+                    for power in range(1, count + 1):
+                        for selection in ({"point_ordinals": [power]}, {"parameters": [{"cyclic_cocycle": power}]}):
+                            record = worker.dispatch("finite-symmetry.propose", {
+                                "family": constructor.key, "slots": 1, **selection})["candidates"][0]
+                            self.assertEqual(record["outcome"], "proposed")
+                            self.assertEqual(record["point_ordinal"], power)
+                            raw = Path(CANDIDATE.resolve_file(root, record["artifact"])).read_bytes()
+                            _candidate, parameter, _raw = CANDIDATE.load_parameter_candidate(
+                                CI.loads_exact_json(raw.decode("utf-8")), root=Path(root) / "candidates")
+                            self.assertEqual(parameter, constructor.build_parameter(cyclic_cocycle=power))
+                            self.assertIs(COMPLETION.FAMILIES[parameter["schema"]]["constructor"], constructor)
+                    for value in (None, True, 0, -1, count + 1, "1", 1.0):
+                        with self.assertRaises(ValueError):
+                            constructor.build_parameter(cyclic_cocycle=value)
+                    malformed = worker.dispatch("finite-symmetry.propose", {
+                        "family": constructor.key, "slots": 1, "parameters": [{"cyclic_cocycle": 1, "group": "S4"}]})
+                    self.assertEqual(malformed["candidates"][0]["outcome"], "malformed_or_off_stratum")
+                self.assertEqual(worker.ledger["validations"], [])
+        for constructor in (S3_DOUBLE, A4_DOUBLE):
+            with self.assertRaises(ValueError):
+                constructor.build_parameter(cyclic_cocycle=0)
 
     def test_s4_tensor_constructions_use_existing_candidate_boundary(self):
         from autotqft.search.representation import S4

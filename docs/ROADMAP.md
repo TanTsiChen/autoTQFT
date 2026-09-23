@@ -230,6 +230,14 @@ reuse under the priorities below. PR #39's original author history is preserved.
 retires its dedicated fixed-field producer and receives optional mathematical
 research through the existing lattice research and check interfaces.
 
+The [PR #64 precision receiving](reports/numerical-coordinate-roundoff-receiving-2026-09-23.md)
+closes reproduced coordinate-conditioning failures in the existing numerical
+consumers. Publish and independently review that repair before the next
+consequential lattice research allocation. Newer native-permutation and
+relative-twist capabilities remain a separate numerical delivery; preserve this
+shared precision correction when receiving them. Do not enlarge the repair
+into another framework or repeat already answered physical controls.
+
 The current deliverable is an executable research loop: LLM-guided
 symmetry/structured category proposal, necessary completion and strict
 verification, lattice proposal, staged numerical assessment and feedback.

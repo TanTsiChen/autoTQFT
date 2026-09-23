@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-22. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-23. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -45,15 +45,20 @@ publication record on PR #60 owns the final gate and remote-head checks.
 PR #60 is merged at `38cc20a6` after the user's independent review; its tree
 equals qualified `29d910d2`. Subsequent theory work remains separately owned.
 
-Published main `03681352` also includes PR #61, PR #59 and the independently reviewed PR #58 baseline. PR #59 records the lattice model inventory and completed method-revision allocation. Combined `aa874b4d` independently receives theory cutoff `93f09330`: 264 Python consumer tests, five generated-method/report controls, six matrix double-braiding controls and 73 DSH tests pass. Original scalar/matrix inputs reach actual lattice workers, and the previous research episode reopens unchanged. The initial external test selector's nonexistent-module error is retained separately. [Receiving scope and evidence](docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md). Uncommitted theory work is excluded; theory publication stays separate.
+Published main `21eef64c` also includes PR #61, PR #59 and the independently reviewed PR #58 baseline. PR #59 records the lattice model inventory and completed method-revision allocation. Combined `aa874b4d` independently receives theory cutoff `93f09330`: 264 Python consumer tests, five generated-method/report controls, six matrix double-braiding controls and 73 DSH tests pass. Original scalar/matrix inputs reach actual lattice workers, and the previous research episode reopens unchanged. The initial external test selector's nonexistent-module error is retained separately. [Receiving scope and evidence](docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md). Uncommitted theory work is excluded; theory publication stays separate.
 
 Full-chain independently accepts numerical `37e1ef56` and isolated theory
 `c563bf30` on local combined `5b719ff1`, recorded at `8e536e90`. All 484
 affected tests and G0/G1 pass; original category/worker, numerical evidence
 and complete prior E2E readers preserve their scientific limitations.
-The current publication head carries the numerical delivery and full-chain
-receiving records on main `03681352`. The new pointed interpretation remains
-on its separate theory publication head; it is not installed by this PR.
+The numerical publication now receives main `21eef64c`, where PR #63 has
+published the separately reviewed pointed interpretation. The
+[coordinate-precision receiving](docs/reports/numerical-coordinate-roundoff-receiving-2026-09-23.md)
+repairs confirmed action-comparison, native leakage and span-correlation
+roundoff propagation on `d019244f`. All 524 affected tests and original public
+consumers pass; historical E2E evidence remains unchanged. PR #64 still requires
+independent review and a separate merge decision. Newer numerical `8f3d98fd`
+and theory search/refactoring are outside this publication.
 [Acceptance and source boundaries](docs/reports/fullchain-pointed-numerical-receiving-2026-09-22.md).
 
 The numerical published baseline includes PR #62 at `03681352`, following PR #61

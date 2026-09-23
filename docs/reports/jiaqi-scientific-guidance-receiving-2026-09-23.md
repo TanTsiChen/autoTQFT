@@ -62,3 +62,24 @@ to receive them.
 P1-R retirement and the single-construction retention direction have separate
 commits. Whole P1-A/P1-R, broader matrix physical interpretation, autonomous
 construction usefulness, identity/novelty and publication remain open.
+
+## Publication order
+
+The local branches are stacked to preserve the tested joint source. They are
+separate review batches, not permission to publish the entire stack as one PR.
+
+| Batch | Local branch | Reviewed code/closeout | Immediate base |
+| --- | --- | --- | --- |
+| Complete-data capabilities | `receive/theory-capabilities-20260923` | `cebea87b` / `eb4da075` | merged main `28413240` |
+| Retention direction only | `review/single-construction-retention-20260923` | `7e504d1c` | `eb4da075` |
+| P1-R retirement | `receive/theory-retirement-20260923` | `6204d303` / `f517d22e` | `7e504d1c` |
+| Committed Jiaqi guidance | `receive/jiaqi-scientific-guidance-20260923` | `a645d1c9` plus this documentation closeout | `f517d22e` |
+
+Publish serially against main after the preceding batch has merged, or use the
+immediate preceding branch as the explicit base for a stacked review. Never
+open all four against the old main and call their diffs independent. Run the
+required publication checks on each actual proposed head; this local receiving
+has not pushed branches, opened PRs or merged anything. The final source audit
+matches all 99 frozen theory source/schema/skill deltas and preserves main's
+numerical, realization and harness sources exactly. Other-owner worktrees and
+uncommitted follow-through are outside these batches.

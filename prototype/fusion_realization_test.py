@@ -458,6 +458,8 @@ def _double_complete_controls():
         for phase in ("CHARACTER_PRODUCTS", "INTERTWINERS", "ASSOCIATOR_ROWS", "BRAIDING_PAIRS", "FUSION_METRICS"):
             rows = [row for row in events if row[0] == phase]
             assert rows[0][1] == 0 and rows[-1][1] == rows[-1][2]
+            if phase in ("CHARACTER_PRODUCTS", "INTERTWINERS"):
+                assert rows[0][2] == len(labels)**2
         try:
             P.project(spec)
         except P.IndependentProductModularProjectionInapplicable as exc:
@@ -509,17 +511,18 @@ def _double_complete_controls():
         with patch.object(FR.REP, "_double_fusion", return_value=changed):
             try:
                 FR.REP.quantum_double()
-            except AssertionError:
+            except (AssertionError, ValueError):
                 pass
             else:
                 raise AssertionError("wrong Hom dimension was accepted")
     for labels in (True, "ABC", [], ["B", "A"], ["A", "AB"], ["A", "C"], ["A", "B", "B"]):
-        try:
-            FR.REP.quantum_double(labels)
-        except ValueError:
-            pass
-        else:
-            raise AssertionError("invalid or nonclosed double S3 subset was accepted")
+        with patch.object(FR.REP, "_reynolds_basis", side_effect=AssertionError("invalid selection reached a basis solve")):
+            try:
+                FR.REP.quantum_double(labels)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("invalid or nonclosed double S3 subset was accepted")
 
 
 def _orthonormal_double_controls():
@@ -584,7 +587,10 @@ def _graded_double_controls():
                          (len(equations),len(positions)),field)
         assert len(positions)-exact.rank() == n, (a,b,c)
     labels = ["0:1","0:1p","0:1pp","0:3"]
-    spec,data = FR.REP.quantum_double(labels,group="A4",with_construction_data=True)
+    events = []
+    spec,data = FR.REP.quantum_double(labels,group="A4",with_construction_data=True,
+                                    stage_observer=lambda *row: events.append(row))
+    assert ("INTERTWINERS",16,16) in events
     _check_fusion_basis(spec,data)
     original = FR.REP._double_intertwiners
     def complex_basis(*args):

@@ -504,10 +504,25 @@ def _cyclic_double_twist(source, group_name, power, observe):
     return (group,field,modules,dimensions), (n,power,charges,phase)
 
 
-def _double_intertwiners(source, observe, twist=None):
+def _double_intertwiners(source, observe, twist=None, simple_labels=None):
     group,field,modules,dimensions = source
-    labels = tuple(modules)
-    fusion = _double_fusion(group,field,modules,dimensions,observe,twist)
+    parent,unit = tuple(modules),next(iter(modules))
+    labels = parent if simple_labels is None else simple_labels
+    if (not isinstance(labels,(list,tuple)) or not labels or labels[0] != unit or
+            any(type(a) is not str or a not in parent for a in labels) or
+            len(set(labels)) != len(labels)):
+        raise ValueError("double labels must be distinct known simples, with the unit first")
+    # Character products include EVERY possible parent summand. Only after
+    # exact closure is established may the omitted intertwiner problems be
+    # skipped. Each retained Hom basis uses the same seeds and gauge as before.
+    fusion = _double_fusion(group,field,modules,dimensions,observe,twist,labels)
+    if any(fusion[a,b,c] for a,b in product(labels,repeat=2) for c in parent if c not in labels):
+        raise ValueError("double selected simples are not tensor closed")
+    if any(sum(fusion[a,b,unit] for b in labels) != 1 for a in labels):
+        raise ValueError("double selected simples are not dual closed")
+    modules = {a:modules[a] for a in labels}
+    dimensions = {a:dimensions[a] for a in labels}
+    fusion = {key:value for key,value in fusion.items() if key[2] in modules}
     injections = {}
     inverses = [group.index(_inverse(g)) for g in group]
     images = {c:[modules[c]["actions"][g] for g in group] for c in labels}
@@ -668,7 +683,7 @@ def _fusion_basis_data(labels, injections, metrics, field, observe):
     }
 
 
-def _double_fusion(group, field, modules, dimensions, observe, twist=None):
+def _double_fusion(group, field, modules, dimensions, observe, twist=None, input_labels=None):
     """Exact invariant-projector traces on the checked graded modules."""
     labels=tuple(modules)
     characters={}
@@ -692,8 +707,9 @@ def _double_fusion(group, field, modules, dimensions, observe, twist=None):
     for a,b in product(labels,repeat=2):
         assert inner(characters[a],conjugate[b])==field(int(a==b))
     fusion={}
-    observe("CHARACTER_PRODUCTS",0,len(labels)**2)
-    for ordinal,(a,b) in enumerate(product(labels,repeat=2),1):
+    inputs = labels if input_labels is None else input_labels
+    observe("CHARACTER_PRODUCTS",0,len(inputs)**2)
+    for ordinal,(a,b) in enumerate(product(inputs,repeat=2),1):
         tensor={}
         for (g,x),v in characters[a].items():
             for (h,y),w in characters[b].items():
@@ -706,8 +722,8 @@ def _double_fusion(group, field, modules, dimensions, observe, twist=None):
             assert value.is_Integer and value>=0
             fusion[a,b,c]=int(value)
         assert sum(fusion[a,b,c]*dimensions[c] for c in labels)==dimensions[a]*dimensions[b]
-        if b==labels[-1]:
-            observe("CHARACTER_PRODUCTS",ordinal,len(labels)**2)
+        if b==inputs[-1]:
+            observe("CHARACTER_PRODUCTS",ordinal,len(inputs)**2)
     return fusion
 
 
@@ -778,17 +794,7 @@ def quantum_double(simple_labels=None, *, group="S3", stage_observer=None, with_
     observe = _observation(stage_observer)
     source,twist = _cyclic_double_twist(_double_modules(group),group,cyclic_cocycle,observe)
     elements,field,modules,dimensions = source
-    parent,unit = tuple(modules),next(iter(modules))
-    labels = parent if simple_labels is None else simple_labels
-    if (not isinstance(labels,(list,tuple)) or not labels or labels[0] != unit or
-            any(type(a) is not str or a not in parent for a in labels) or
-            len(set(labels)) != len(labels)):
-        raise ValueError("double labels must be distinct known simples, with the unit first")
-    parent,dimensions,injections,fusion,field,modules = _double_intertwiners(source,observe,twist)
-    if any(fusion[a,b,c] for a,b in product(labels,repeat=2) for c in parent if c not in labels):
-        raise ValueError("double selected simples are not tensor closed")
-    if any(sum(fusion[a,b,unit] for b in labels) != 1 for a in labels):
-        raise ValueError("double selected simples are not dual closed")
+    labels,dimensions,injections,fusion,field,modules = _double_intertwiners(source,observe,twist,simple_labels)
     def braid(a,b):
         da,db = dimensions[a],dimensions[b]
         rows = [[field.zero for _ in range(da*db)] for _ in range(da*db)]

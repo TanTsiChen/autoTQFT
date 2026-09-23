@@ -99,7 +99,7 @@ class StudyHandoffTest(unittest.TestCase):
                 for p in (self.root / name).rglob('*') if p.is_file()}
 
     def quantity_worker(self, numerical_run=None):
-        from autotqft.realization.tqft_interpretation import derive_pointed_v4
+        from autotqft.realization.tqft_interpretation import derive_pointed
         from autotqft.realization.tqft_interpretation_test import presentation
         if numerical_run is None:
             self.prepare()
@@ -108,7 +108,7 @@ class StudyHandoffTest(unittest.TestCase):
                 revision="r0001", category_root=self.root / "category", numerical_run=numerical_run)
         manifest, inputs, _ = read_task(self.root / "comparison-input", role="target_comparison")
         files = {entry["name"]: (entry["kind"], inputs[entry["name"]]) for entry in manifest["files"]}
-        prediction = {**derive_pointed_v4(presentation("0010")), **CATEGORY}
+        prediction = {**derive_pointed(presentation("0010")), **CATEGORY}
         prediction["complete_presentation_reference"] = CATEGORY["retained_result"]["body"]["artifacts"]["complete_presentation"]
         files["interpretation.json"] = ("physical_interpretation", json_text(prediction).encode())
         other = deepcopy(prediction)

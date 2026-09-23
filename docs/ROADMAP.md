@@ -988,9 +988,10 @@ The subsequent [autonomous measurement follow-up](reports/numerical-finite-follo
 qualifies one real MES/physical-action/local-transition decision sequence on
 retained checkerboard states, including refinement and a justified stop.
 The [non-self-dual interpretation handoff](reports/numerical-non-self-dual-interpretation-handoff-2026-09-21.md)
-now gives the exact original consumer and convention controls for theory
-co-review. Receive a qualified general pointed physical profile before exposing
-its predictions; do not remove the self-duality check in isolation. Numerical
+now has a [separate locally qualified pointed-profile implementation](reports/pointed-interpretation-handoff-2026-09-22.md).
+Numerical/full-chain owners must receive its declared cycle/action convention
+and actual consumers before claiming integration. Do not widen the profile to
+nonpointed or matrix inputs, or replace independent receiving with sender tests. Numerical
 agents own further coverage, local-indistinguishability, geometry and method
 choices. Developers extend a tool for a demonstrated missing capability, without
 turning completion of either model's research into a release condition. A new

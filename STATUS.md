@@ -145,10 +145,10 @@ the [lifecycle review](docs/reports/numerical-lifecycle-audit-2026-09-21.md)
 records corrected transport/retry boundaries. These are not new category,
 solver, physical-phase or theory-receiving claims.
 
-The test-inclusive source census is **471 executable files /220,819 lines**:
-177 live-core /75,169, 293 claim-scoped /145,533 and one historical /117.
+The test-inclusive source census is **471 executable files /222,555 lines**:
+177 live-core /75,613, 293 claim-scoped /146,825 and one historical /117.
 The approved P1-R ceilings remain **300 files /120,000 lines**; the gap is
-**171 files /100,819 lines**. The first core-read simplification removes 17
+**171 files /102,555 lines**. The first core-read simplification removes 17
 production lines and adds 28 control-test lines; it is not large-scale physical
 contraction. Current mathematics and independent controls are not dead code merely
 because their lifecycle is claim-scoped. The
@@ -1065,6 +1065,15 @@ lattice proposer through the public retained reader, independently of optional
 physical interpretations. Further physical profiles require their own qualified
 interpretation; an unavailable diagnostic does not reject the complete category
 or prevent construction research.
+
+The [general pointed physical profile](docs/reports/pointed-interpretation-handoff-2026-09-22.md)
+now has a separate local delivery on published `03681352`. It interprets
+non-self-dual finite abelian scalar N/F/R with an explicitly paired complex
+S/T convention; the old profile defaults and V4 outputs are unchanged.
+All 160 affected tests pass, and the original C4 input reaches actual
+task/worker reads without new backend work or changes to its 13 original files.
+Independent numerical/full-chain receiving and publication remain open. This
+bounded consumer capability does not close the wider P1-A/P1-R goals.
 
 The automated loop connects lattice research, authoring, independent scoped
 checks, revision, numerical research, frozen comparison and feedback. It can

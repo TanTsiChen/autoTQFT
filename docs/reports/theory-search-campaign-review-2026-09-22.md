@@ -424,12 +424,12 @@ Two additional finite checks use `closeout-checks.py` and
 | Archived adapters, environment overrides and lifecycle registrations | No wholesale merge into active execution. Current generated-method/report, exact verification and execution-grant owners remain authoritative. The old records stay recoverable from Git and the supplied archives without 683 new active-tree files or 36 archived executables in the live census. |
 | Privacy-scanner delta | Not accepted unchanged: the finite false-negative example above is a regression. Its desired matrix-syntax improvement is independent of scientific receiving and needs a separately qualified implementation if adopted. |
 
-The **bounded receiving decision is closed**: the updated commit has an
-explicit disposition, useful evidence is retained and unsupported claims are
-not promoted. This does **not** certify every campaign theorem, merge the
-branch, install its programs, establish novelty or close P1-A/P1-R. The
-unadmitted claims and missing evidence above remain visible; pursue them when
-a named scientific operation needs them, not as a new all-session release gate.
+The **bounded material-receiving decision is closed; scientific assimilation
+is not**. An inventory and disposition do not discharge adoption of useful
+mathematics or repair of demonstrated theory gaps. The follow-through below
+owns those obligations within P1-A/P1-R, without certifying every campaign
+theorem, merging the archive framework or requiring every old experiment to
+run again. Known-family output can still supply valuable methods and data.
 
 The eight affected public-advertisement and confined-report controls pass in
 0.451 seconds, including unchanged report nonauthority and typed failures.
@@ -442,33 +442,126 @@ is made by this receiving unit.
 The missing-program blocker and bounded updated-branch receiving review are
 resolved. Selected replay, exact/structure audits and the complete level-five
 parent/algebra study are finished. Whole-campaign theorem qualification is
-not claimed. Next:
+not claimed. The earlier instruction to return to contraction and revisit
+other material only on demand left scientific assimilation without concrete
+exit conditions. Correct that allocation; do not repeat completed audits.
 
-1. Return to the next material P1-R responsibility replacement and existing
-   receiving. The selected level-five parent and algebra now have complete
-   finite evidence; further local-module work needs a named complete-output
-   obligation. Neither that witness nor existing level-four receiving closes
-   general condensation, finite-symmetry gauging or a release milestone.
-2. Review further census/exclusion or partition claims when needed for a named
-   scientific adoption. Preserve counterexamples, missing terminal evidence
-   and quantifier limits; a successful program/control is not a theorem about
-   its entire advertised domain. Do not turn all 29 sessions into a new gate.
-3. Request a selected missing `validations/NNNN` root only when its historical
-   identity/qualification is needed. Do not import the entire campaign corpus
-   as live code or recreate its older framework. Reuse current report and
-   complete-category intake; whole P1-R contraction remains open.
+1. Receive each substantive delivery as a mathematical result, reusable
+   method, corrected inference or explicit unresolved question. The table
+   below covers all sessions and all 69 method versions; it is not another
+   runtime registry. First use the rank-22 proof to settle the family-level
+   claim, then follow the multiplicity-bearing research into actual usable
+   inputs and complete outputs. Particular-class identity remains distinct.
+2. Finish the public large-parent/algebra input path for the already executed
+   local-module program, through the existing read-only evidence and confined
+   execution owners. Preserve input exposure and actual consumer receiving;
+   neither embedding a megabyte parent in source nor simply lifting every
+   input limit is a solution. Reuse the qualified matrix NF/NFR and report
+   interfaces instead of rebuilding a matrix verifier.
+3. Audit the useful generalizations of recoupling, equivariantization/zesting,
+   exact ring formulas and theorem-guided reductions against current owners.
+   Adopt missing mathematics where justified; use one complete positive path,
+   applicable negative controls and full-path costs. Keep existing operation
+   obligations explicit: a diagnostic, fixed output or checked algebra alone
+   is not general gauging, orbifold or condensation.
+4. Alternate these scientific units with material P1-R responsibility
+   replacement and receiving. Scope-check every proposed census/partition
+   theorem before using it to prune research, without making all-session
+   replay a release gate. Request missing original identity evidence only for
+   the particular claim being received. Do not import old qualification,
+   hash-lock, adapter or environment-override machinery.
+
+| Sessions / method versions | Scientific assimilation and remaining obligation |
+| --- | --- |
+| 1--4 / 10 | TL recoupling, double and zesting sources are retained, not automatically installed. Compare useful generalization with current recoupling/double owners; preserve the failed sign-zesting cases when adopting a method. Known outputs do not remove the need to review the construction argument. |
+| 5--7 / 16 | Restricted-chart and full-coordinate elimination contain useful zero-support/gauge lessons. Assess actual premises against current completion; do not turn chart inconsistency or resource stops into nonexistence. No broad rerun is scheduled. |
+| 8 / 2 | The rank-ten complete category, added Tannakian argument and symmetric non-Tannakian control are checked. Keep the corrected premise in research guidance; group identification is not supplied. |
+| 9--15 / 14 | Recoupling, twisted-centralizer and orbit-lift programs remain research sources. The branching-generator exclusion is already refuted. Session 15 supplies no new method version; missing terminal evidence is not success. Review useful source-level reductions before live adoption. |
+| 16 / 2 | The selected original rank-22 complete proof is received. The full ring/monodromy check below closes known-family membership using stated theorems, not the identity of all fifteen proposals. Constructor reuse and class-specific identity require their own scope. |
+| 17--18 / 3 | Quadratic/cyclotomic screening is a source of conditional constraints, not an accepted universal novelty filter. Retain useful exact reductions only with their theorem hypotheses and a control outside an overbroad exclusion. |
+| 19--25 and 27 / 11 | Graph/census results retain their finite domains, incomplete branches, reciprocity correction and tensor-generation versus cyclic-vector distinction. Session 23 has no registered method. No high-rank census restart or blanket exhaustiveness claim. |
+| 26 / 6 | All six program declarations are reviewed; six inputs of oriented-junction-exclusion are replayed, not all six programs. A2 neutral N at levels 4/5/7/10 is independently checked; our later level-4/5 complete matrix and local-module results are separate follow-through. Finish reusable parent/algebra inputs and receiving; review useful remaining operation sources, without claiming higher-level F/R or general operations delivered. |
+| 28--29 / 5 | Selected exact quadratic/isotropic and structural checks are accepted; the complete Witt partition is not. Report transport is now repaired, but exporting a report is not proving its claims. Adopt only useful premise-checked calculations. |
+
+#### Historical matrix capability versus usable research
+
+The read-only `assimilation.py` study checks all 29 launch scripts and the 26
+available terminal run manifests. The five actual source bases are `ea5ced44`,
+`844b78e7`, `88f8515e`, `44aa19fb` and `26516796`; each already contains the
+shared matrix closed-object kernel. In **each** base, method-development's
+statement accepts only `scalar-N/F/R`, imports `presented_scalar`, and calls
+closed verification with `scalar_only=True`. Fusion-only generation and a
+dedicated untrusted-report profile are also absent from that method surface.
+No terminal state is inferred for the four run roots missing manifests.
+
+Thus the historical gap was real end-to-end capability, not absence of all
+matrix mathematics. `4b8bfbbd` later connects complete matrix NF/NFR to the
+method consumer and is absent from all five campaign bases. Current report,
+matrix completion and retained/task consumers have their separately recorded
+qualifications. Do not count them as work still to implement, or count a
+kernel's existence as evidence that a research role could use it.
+
+One residual current-surface bias was the public statement template still
+defaulting to the restricted scalar profile and describing only distinct-ID
+yield. It now uses the general complete N/F/R profile and describes a
+scientific construction/proof question. All four supported profiles remain
+advertised; eight focused advertisement and complete-profile controls pass
+in 0.199 s, including general-profile rank-22 statement acceptance and real
+multiplicity input completion. This is a guidance correction, not a new
+matrix kernel, model-effectiveness result or contraction claim.
+
+#### Rank-22 full fusion and nondegeneracy check
+
+`assimilation.py` reads the original session-16 candidate 0001 and its
+standalone `PROVED` receipt with subprocess execution forbidden during proof
+reopening. It does not rerun the approximately 15.2-hour coherence check or
+promote the other fourteen candidates. The selected parameters are
+`bicharacter=1, cocycle_class=1, tau_sign=1, alpha_sign=1`, with both gauges zero.
+
+The independent ring reference uses the C4 action and fusion rules in
+[Bruillard--Plavnik--Rowell, section 3](https://arxiv.org/pdf/1609.04896v3),
+with mixed products recovered by Frobenius reciprocity. The explicit map is
+`g^k -> I_k`, `X_a -> Y_a_0`, `Y_a -> Y_(8-a)_1` and
+`(V1,V2,V3,V4) -> (M0,M3,M1,M2)`. All **10,648** fusion coefficients agree,
+including zeros. The independently assembled reference also passes all
+234,256 associativity entries. All 484 positive dimension products give
+FP dimensions `1,2,sqrt(15)` and total FP dimension 120.
+
+All **932** monodromy channels are checked from the actual R literals,
+including implicit units. Their exact cyclotomic polynomials and canonical
+root ordering reduce the check to rational phase arithmetic, without float
+matching. Only `I0` is transparent; a nontrivial channel is retained for each
+of the other 21 objects. A deleted fusion coefficient breaks the same map;
+an artificial all-one braid makes every object transparent (not a claimed
+valid-category control). Historical-source and finite mathematical checks
+take 0.439 s together. No campaign constructor is imported.
+
+This supports a **known even-metaplectic family membership**, not merely a
+dimension-pattern guess. The inference uses the original complete category
+proof and the finite checks above: FPdim 120 is weakly integral; its canonical
+positive spherical structure exists by
+[ENO, Propositions 8.23--8.24](https://arxiv.org/pdf/math/0203060).
+[DGNO, section 2.8.2 and Theorem 3.4](https://arxiv.org/pdf/0906.0620)
+then give a modular category from that structure and the trivial center.
+The full SO(30)_2 fusion-ring match satisfies the definition of the classified
+even-metaplectic family. This is a theorem-based deduction with mechanically
+checked finite premises, not a new physical-profile certificate.
+No particular braided class, equivalence among fifteen proposals, explicit
+positive pivotal coordinates, unitarity or new category is asserted. The
+family's classification is not a proof that every presentation or every
+unexamined construction in this campaign is known or valid.
 
 Local evidence is `WORK/jiaqi-campaign-review.OqvPwupW`: inventory and source
 comparison, bounded replay outputs, exact mathematical/structure/preflight
-checks and five fresh verification roots. The original ZIPs remain the
+checks, `assimilation.py`/`assimilation-summary.json` and five fresh verification roots. The original ZIPs remain the
 archived inputs; no expanded campaign checkout was created.
 Initial local audit-driver API/format mistakes are separate from campaign
 failures; final runs use the proper kernel accessor, canonical statement bytes,
 named output keys and explicit truncated-stdout handling. No active computation
 remains from this audit. There is no remote publication or whole P1-A/P1-R
-completion claim. The archive studies add no production mathematical kernel;
-the updated-branch follow-through adds one guidance line and its existing
-public-advertisement assertion, not a screening framework or P1-R contraction.
+completion claim. The archive studies add no production mathematical kernel.
+Guidance and its existing public-advertisement controls do not create a
+screening framework or constitute P1-R contraction.
 
 ## Implementation and qualification
 

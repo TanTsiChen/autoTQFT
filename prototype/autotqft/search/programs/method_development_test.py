@@ -324,6 +324,15 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             self.assertIn("research_scope", described["conventions"])
             self.assertIn("specified generator", described["conventions"]["research_scope"])
             self.assertIn("presentation(labels, unit, fusion, F, R", described["conventions"]["source_contract"])
+            self.assertEqual(set(described["limits"]["output_profiles"]), {
+                "scalar-N/F/R", "complete-exact-nf-presentation@v1",
+                "complete-exact-nfr-presentation@v1", "untrusted-research-report"})
+            self.assertEqual(described["statement_template"]["output_profile"],
+                             "complete-exact-nfr-presentation@v1")
+            # The public template must reach the general profile, not impose
+            # the old scalar rank/multiplicity restriction on method research.
+            statement = dict(described["statement_template"], max_rank=22)
+            self.assertEqual(VERBS._statement(statement), statement)
             self.assertEqual(described["limits"]["max_versions_per_method"], VERBS.MAX_VERSIONS_DEFAULT)
             self.assertEqual(described["limits"]["max_experiments_per_version"], VERBS.MAX_EXPERIMENTS_PER_VERSION)
             self.assertIn("every admitted experiment", described["limits"]["charging"])

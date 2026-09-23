@@ -122,10 +122,23 @@ now covers the full `a0ffcb47..537ee919` delta, including four nonarchive
 files. A finite check of the archived A1 level-six fusion ring refutes the
 branching-generator family exclusion. The scanner patch is not accepted:
 it fixes a matrix-expression false positive but misses an address immediately
-followed by a parenthesis. The receiving decision is closed with explicit
-accepted/corrected/held scopes, not blanket mathematical qualification or a
-branch merge. Eight affected guidance/report tests pass; the archive adds no
-live executables. See the
+followed by a parenthesis. Material receiving is closed, but scientific
+assimilation remains active: disposition alone does not adopt useful methods
+or resolve implementation gaps. The follow-through covers all 29 sessions
+and 69 method versions. All five actual campaign bases already had a matrix
+kernel but exposed only scalar braided method input; fusion-only and report
+paths were also disconnected. Later matrix/report integration fixes those
+specific gaps. The current public template now selects general complete N/F/R
+instead of the restricted scalar profile; eight focused tests pass.
+The [rank-22 follow-through](docs/reports/theory-search-campaign-review-2026-09-22.md#rank-22-full-fusion-and-nondegeneracy-check)
+compares all 10,648 fusion coefficients to SO(30)_2 and checks all 932 exact
+monodromy channels, finding only the unit transparent. Together with the
+original complete proof and the cited positive-spherical/classification
+theorems, this establishes known even-metaplectic family membership for that
+sample. Particular-class identity and the other fourteen proposals are not
+settled; useful construction methods still need scoped adoption. No long
+coherence rerun, archive import, new live executable or branch merge occurred.
+See the
 [archive audit](docs/reports/theory-search-campaign-review-2026-09-22.md#supplied-campaign-archives-and-first-bounded-audit).
 The subsequent structure audit establishes the original rank-ten example as
 Tannakian using exact self-braiding traces, while a same-N/F parity control is
@@ -340,10 +353,12 @@ the [lifecycle review](docs/reports/numerical-lifecycle-audit-2026-09-21.md)
 records corrected transport/retry boundaries. These are not new category,
 solver, physical-phase or theory-receiving claims.
 
-The combined source census is **460 executable files /215,664 lines**:
-174 live-core /72,882, 285 claim-scoped /142,665 and one historical /117.
+The combined source census is **460 executable files /215,674 lines**:
+174 live-core /72,883, 285 claim-scoped /142,674 and one historical /117.
 The approved P1-R ceilings remain **300 files /120,000 lines**; the gap is
-**160 files /95,664 lines**. The two contract-reduction units remove two
+**160 files /95,674 lines**. The current research-template correction and
+existing advertisement controls add ten lines; this is not contraction.
+The two contract-reduction units remove two
 executable files and 2,538 executable lines net, including the regressions;
 the second unit removes 916 lines without adding files. Eight exclusive
 parameter schemas are also retired, outside this executable census.

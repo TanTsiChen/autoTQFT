@@ -179,7 +179,7 @@ records actual consumers and remaining physical boundaries.
 
 PR #60 is now merged and received at `38cc20a6`. The
 [Jiaqi campaign review](reports/theory-search-campaign-review-2026-09-22.md)
-is a bounded receiving obligation, not a replacement roadmap: first correct
+is a scientific assimilation obligation within P1-A/P1-R: first correct
 scientific screening, then receive selected original methods/inputs/proofs and
 replay through the current matrix/report interfaces. The independent local
 `alatc` follow-through now closes one complete A2_4 neutral N/F/R construction
@@ -191,8 +191,10 @@ information without inventing ordinary finite-group splitting data. Independent
 capability receiving is complete at `cebea87b`. Optional execution authority and
 broader family qualification remain separate, with no mandatory Wolfram backend
 or implicit permission for generated methods. The supplied Jiaqi originals have
-completed bounded receiving; do not restart the broad census or long rank-22
-verification without a new scoped scientific need.
+completed material receiving, not scientific assimilation. All substantive
+results/methods and demonstrated gaps need an explicit reviewed disposition
+and useful implementation follow-through. Do not restart the broad census
+or long rank-22 verification merely to repeat already retained evidence.
 
 Matrix identity consumes shared exact-ideal primitives without the scalar
 completion/proof/chart stack. That dependency cut alone was not physical
@@ -228,16 +230,19 @@ contraction or general matrix physical interpretation.
 
 | Order | Concrete work and existing owners | Exit evidence and dependency |
 | --- | --- | --- |
-| 1. Whole-repository P1-R responsibility replacements | Hand off the qualified [end-to-end contract reduction](reports/theory-contract-redundancy-audit-2026-09-23.md#end-to-end-reduction-follow-through): direct mathematical inputs/construction, one source record, original proof reads, untrusted method execution/reuse without certification and narrow whole-ring resume. These reductions are implemented, not another planned hash sweep. Continue whole owner replacements alongside the scientific unit below; retain real multi-output/coverage accounting and measure selected native startup/assembly overhead before changing it. | Complete mathematical output, adverse controls and original task reads agree; useful group/representation data and full NF/NFR remain. Independent receiving is separate. Current executable totals and the remaining whole-repository gap are in STATUS. Keep 300 files /120,000 lines without deleting mathematics, cosmetic merging or another archive/compatibility framework. |
-| 2. Reusable P1-A science and actual receiving | A2/cyclic-double/tensor capability receiving is complete at `cebea87b`; do not keep asking for it or rerun its studies. Select the next unmet high-rank/multiplicity construction/proof question using the qualified complete A2 input or existing structured controls, with a strong mathematical baseline. Turn useful study output into a reusable complete program where its required premises are available; do not equate a checked algebra with constructed local-module N/F/R. Alternate that unit with material P1-R retirement. | A reusable input/program reaches complete exact verification, retained evidence and actual receiving. Preserve construction origin, closed-sector selection, complete multiplicity coordinates and gauge. Unsupported identity/physical diagnostics do not block valid data or become positive claims. Named gauging/orbifold still lack their operation-specific implementation; unrelated generated-method success does not close them. No exposed-control model trial, larger rank alone or assumed LLM advantage. |
+| 1. P1-A scientific assimilation and reusable matrix research | Follow the [whole-campaign disposition](reports/theory-search-campaign-review-2026-09-22.md#disposition-and-next-research). The rank-22 full-ring/nondegeneracy check and historical scalar-only interface diagnosis are now completed; do not repeat them. Next finish explicit read-only parent/algebra inputs for the existing complete local-module method. Review useful recoupling, equivariantization/zesting, exact fusion formulas and mathematical reductions against current owners; repair demonstrated gaps instead of shelving known-family results. | Every substantive campaign contribution has its result/method/premise/gap disposition. Selected adopted mathematics reaches a complete positive path, appropriate negatives, full-cost measurement and actual receiving. Matrix NF/NFR and reports use existing interfaces; no all-69-version replay gate, archive-framework import or novelty from invariant agreement. Preserve all other pre-release obligations. |
+| 2. Whole-repository P1-R responsibility replacements, alternating with 1 | Hand off the qualified [end-to-end contract reduction](reports/theory-contract-redundancy-audit-2026-09-23.md#end-to-end-reduction-follow-through): direct mathematical inputs/construction, one source record, original proof reads, untrusted method execution/reuse without certification and narrow whole-ring resume. These reductions are implemented, not another planned hash sweep. Continue whole owner replacements; retain real multi-output/coverage accounting and measure selected native startup/assembly overhead before changing it. | Complete mathematical output, adverse controls and original task reads agree; useful group/representation data and full NF/NFR remain. Independent receiving is separate. Current executable totals and the remaining whole-repository gap are in STATUS. Keep 300 files /120,000 lines without deleting mathematics, cosmetic merging or another archive/compatibility framework. |
 | 3. Retained scoped obligations and demonstrated gaps | Finish the retained construction/program, finite-enumeration, source-native comparison, reference/GAP, refinement and real-issue obligations at their existing scopes. Preserve the closed original R4 join and R3_002 public quotient. Reconcile implemented #29/#56 boundaries and actual #55 matrix consumers; only demonstrated residuals call for new implementation or a named method study. | Each retained pre-release obligation has completion evidence or an explicit approved scope change. Lower priority closes nothing. Gauging/orbifold need their selected mathematical inputs and complete operation, not menu aliases or unrelated generated-method success. Keep global/product obligations separate. |
 | 4. Joint first-release closeout | Reconcile the release capabilities below against actual scientific evidence, public entrypoints, receiving, physical/architectural P1-R and remaining task scopes. Update current documentation in place and review it again. | Every advertised profile and affected original read is qualified; no scalar report, isolated test or merge promotes its scope. Necessary evidence/source/environment remain recoverable and temporary dependencies close. Publication, product/API activation and DB release still need separate authority. |
 
 The supplied Jiaqi archives resolve the missing-program blocker. Follow the
 [receiving research order](reports/theory-search-campaign-review-2026-09-22.md#disposition-and-next-research):
-the full updated-commit delta at `537ee919` has a closed bounded receiving
+the full updated-commit delta at `537ee919` has a closed material-receiving
 decision, including the nonarchive code change; selected replay and structure
-audits are complete. The branching-generator family exclusion is refuted and
+audits are complete. Scientific assimilation remains active. The complete
+rank-22 fusion-ring/nondegeneracy check supports known-family membership using
+the cited theorems, not identity of all fifteen presentations or blanket
+classification of campaign output. The branching-generator family exclusion is refuted and
 the scanner patch is not accepted unchanged. Conditional census/Witt claims
 and missing historical identity evidence remain unadmitted, not a mandatory
 all-session gate. No corpus import or blanket branch merge is planned. The original
@@ -248,8 +253,8 @@ commutative separable algebra `1+(2,2)`, with independent matrix controls.
 The subsequent exact local-module program constructs complete N/F/R and
 passes ordinary verification, independent small controls and confined reuse;
 see the [qualified study](reports/theory-search-campaign-review-2026-09-22.md#constructed-local-modules-and-confined-exact-reuse).
-It is not an installed general condensation operation. Return allocation to
-material P1-R responsibility replacement and actual receiving. The next P1-A
+It is not an installed general condensation operation. Alternate scientific
+assimilation with material P1-R responsibility replacement and receiving. The next P1-A
 integration question is explicit read-only parent/algebra inputs for reusable
 method research: the current 4-KiB parameter contract cannot carry this
 974,668-byte parent. Use a bounded existing evidence-read boundary, preserve

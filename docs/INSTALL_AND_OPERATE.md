@@ -1207,11 +1207,13 @@ its producing source, not a permanent compatibility layer on current main.
 The multiplicity-free L0 algorithms use one Python command,
 `python -m autotqft.search.rings` with `PYTHONPATH=prototype` and the configured
 exact Julia environment. Its `run` action retains reference v1;
-`run-partial-v2` and `run-incremental-v3` select the existing candidate profiles.
+`run-incremental-v3` selects the existing incremental candidate profile.
+The superseded `run-partial-v2` command is retired, not aliased to another
+algorithm. Its historical attempts use their producing Git revision.
 Each takes a positive rank, fresh external root and `--code-snapshot`, with
 optional `--prefix-depth` and `--operational-max-new-subtrees`. A positive
 subtree limit leaves all other units pending; zero disables it. Candidate
-profiles retain their one-to-four-thread/runtime requirements and no-release
+execution retains its one-to-four-thread/runtime requirements and no-release
 claim. `replay` uses the plan's profile and freshly executes every subtree;
 `status` checks saved units without computing new ones. Historical campaigns
 require their bound source, while completed canon reads do not require today's

@@ -1,7 +1,7 @@
 """Exact based-ring partition/subtree worker; Python owns campaigns and files.
 
-Reference enumeration and both pruned associativity strategies remain distinct.
-The pruned strategies share one recursion, leaf and progress owner. One process
+Independent reference enumeration and incremental pruned search remain distinct.
+One process
 reuses its prepared layout mathematics across selected complete subtrees. The
 line protocol is private transport, not a completeness certificate or resume
 format. Every proposed leaf also passes the ordinary native based-ring check;
@@ -16,7 +16,7 @@ include(joinpath(@__DIR__, "PrunedRingSearch.jl"))
 using .CanonicalIdentity: canonical_json, loads_exact_json
 import JSON, SHA
 
-const PROFILES = ("REFERENCE_V1", "PARTIAL_CANONICAL_REFERENCE_V2",
+const PROFILES = ("REFERENCE_V1",
                  "PARTIAL_CANONICAL_INCREMENTAL_ASSOCIATIVITY_V3")
 
 function runtime()
@@ -95,7 +95,7 @@ function subtree(rank, layout, prefix, profile, prepared, progress)
         result
     else
         PrunedRingSearch.enumerate_subtree(prepared, prefix;
-            incremental=profile == last(PROFILES), progress_callback=progress)
+            progress_callback=progress)
     end
     state = profile == first(PROFILES) ? observed : observed.state
     leaves = [leaf(rank,d,n,a) for (d,n,a) in state.rings]

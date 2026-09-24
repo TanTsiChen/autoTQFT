@@ -923,3 +923,40 @@ requires larger whole-responsibility replacements and other owners' work;
 independent proof mathematics is not redundant merely because another exact
 method exists. Do not restart the completed campaign/control studies to fill
 that planning gap or infer P1-A/P1-R completion from this unit.
+
+## Superseded L0 search option
+
+Starting from `e9cbee7c`, retire the intermediate partial-canonical/full-scan
+execution profile, its command and the recursion strategy selector. The
+independent reference enumerator and incremental partial-canonical algorithm
+remain. Every complete leaf still crosses the full associativity and native
+based-ring checks; Python independently checks the accepted based ring. The
+retired profile is refused, not aliased to another algorithm. Its historical
+attempts and qualifications use their producing Git source. No completed DB,
+reference release scope, default profile or activation decision changes.
+
+The original three-strategy rank-1--5 differential passes in 3.79 s. The new
+reference/incremental differential passes in 3.67 s, including independent
+equation-watch support, complete partition, first-difference pruning and
+failed-observer controls. A separate before/after capture compares all complete
+N tables, dualities, automorphism orders and per-subtree counters: all 466
+subtrees agree, with 33 rings, 2,416 nodes and 348,984 incremental equation
+checks. Both captures take 1.96 s. These timings do not establish a kernel
+speedup. Existing wider qualifications remain evidence at their original scope;
+this bounded comparison neither reruns nor enlarges them.
+
+The public campaign suite passes in 114.79 s, with 908,099,584 B maximum RSS.
+It covers interrupted whole-subtree recovery, immutable completed units,
+complete replay, one/two-thread agreement, broken progress consumption,
+cross-attempt comparison, malformed evidence and canonical publication/read.
+Evidence and the comparison driver remain in `WORK/theory-l0-profile.5YB1DUIE`;
+the initial one-off driver docstring error is retained separately. No full gate,
+new R4 completion, external census or independent receiving is claimed.
+
+This is an execution-option retirement, **not material P1-R contraction**:
+the test-inclusive net change is one line removed and no file removed. The
+current total is 457 executable files /216,033 lines. Self-review finds that
+this unit does not satisfy the planned whole-gap responsibility replacement;
+the 157-file /96,033-line gap remains without a sufficient quantified plan.
+Do not count another small option/protocol cut as solving that allocation
+problem or delete unique mathematics and independent controls to meet it.

@@ -1016,18 +1016,12 @@ def promote(evidence_root):
 
 
 REFERENCE = "REFERENCE_V1"
-PARTIAL = "PARTIAL_CANONICAL_REFERENCE_V2"
 INCREMENTAL = "PARTIAL_CANONICAL_INCREMENTAL_ASSOCIATIVITY_V3"
 _AUTHORITIES = {name + "_authority": False for name in (
     "scientific", "exhaustion", "release", "writer", "product", "resume", "standalone")}
 _PROFILES = {
     REFERENCE: (L0_PLAN_SCHEMA, "l0-subtree-exhaustion@v1", L0_INDEX_SCHEMA,
                 L0_REPLAY_SCHEMA, ENUMERATOR_RULESET, "L0"),
-    PARTIAL: ("l0-partial-canonical-exhaustion-plan@v2-candidate",
-              "l0-partial-canonical-subtree@v2-candidate",
-              "l0-partial-canonical-index@v2-candidate",
-              "l0-partial-canonical-replay@v2-candidate",
-              "enum-multfree@v2-candidate-partial-canonical-lex-pruning", "L0PC2"),
     INCREMENTAL: ("l0-partial-canonical-exhaustion-plan@v3-incremental-associativity",
                   "l0-partial-canonical-subtree@v3-incremental-associativity",
                   "l0-partial-canonical-index@v3-incremental-associativity",
@@ -1147,7 +1141,6 @@ def _plan(native, rank, depth, snapshot, profile):
     layouts = []
     for li, layout in enumerate(shape["layouts"], 1):
         domain = {REFERENCE: "autotqft-l0-subtree@v1",
-                  PARTIAL: "autotqft-l0-partial-canonical-subtree@v2-candidate",
                   INCREMENTAL: "autotqft-l0-partial-canonical-subtree@v3-incremental-associativity"}[profile]
         prefixes = layout["prefixes"]
         subtrees = [{"subtree_index": si,
@@ -1459,7 +1452,7 @@ def main(arguments=None):
     parser = argparse.ArgumentParser(
         description="enumerate, replay, publish or read a finite based-ring window")
     commands = parser.add_subparsers(dest="action", required=True)
-    for action in ("run", "run-partial-v2", "run-incremental-v3"):
+    for action in ("run", "run-incremental-v3"):
         command = commands.add_parser(action)
         command.add_argument("rank", type=int)
         command.add_argument("root")
@@ -1489,11 +1482,11 @@ def main(arguments=None):
     promote_parser.add_argument("evidence_root")
     commands.add_parser("canon-validate")
     args = parser.parse_args(arguments)
-    if args.action in ("run", "run-partial-v2", "run-incremental-v3", "replay", "status", "compare-replay"):
+    if args.action in ("run", "run-incremental-v3", "replay", "status", "compare-replay"):
         _require_source_blind_environment()
         if args.action.startswith("run"):
             _clean_snapshot(args.code_snapshot)
-            profile = {"run": REFERENCE, "run-partial-v2": PARTIAL, "run-incremental-v3": INCREMENTAL}[args.action]
+            profile = {"run": REFERENCE, "run-incremental-v3": INCREMENTAL}[args.action]
             with _NativeSearch() as native:
                 plan, _shape = _plan(native, args.rank, args.prefix_depth, args.code_snapshot, profile)
                 summary = _run_campaign(native, plan, args.root, args.operational_max_new_subtrees)

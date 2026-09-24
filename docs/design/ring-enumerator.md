@@ -30,20 +30,21 @@ The reference kernel `prototype/jl/src/Enumerate.jl` works as follows:
    stabilizer and compute its automorphism order. Every accepted table crosses
    the ordinary native based-ring checker.
 
-`PrunedRingSearch.jl` adds the separately qualified partial-canonical pruning
-and selects either full partial-associativity checks or orbit-affected equation
-scheduling. These mathematical strategies share one recursion, leaf check,
-prefix validation and progress owner; the independent reference recursion is
-retained. Their candidate profiles and counters remain distinct from the
-reference release profile. Neither a source move nor equal small-window outputs
-activates a broader release claim.
+`PrunedRingSearch.jl` adds separately qualified partial-canonical pruning and
+orbit-affected associativity checks, with full leaf checks. The independent
+reference recursion is retained. The superseded intermediate partial-canonical
+strategy, which rescanned all determined equations at each assignment, is
+retired; historical attempts use their producing Git revision. The incremental
+profile and its counters remain distinct from the reference release profile.
+Neither retirement nor equal small-window outputs activates a broader release
+claim.
 
 ## Ownership and execution
 
 `autotqft.search.rings` owns complete plans, filesystem behavior, whole-subtree
 recovery, replay assembly, finite-release construction and completed canon
 reading. `RingSearch.jl` exposes only native partition/subtree operations over
-the reference kernel and the two pruned strategies. It owns no persisted files,
+the reference kernel and incremental pruned search. It owns no persisted files,
 release state or admission.
 The old `L0Exhaustion` control owner, Julia campaign CLI and fixture CLI are
 retired; historical attempts use their producing Git revision.
@@ -61,7 +62,7 @@ independent search completeness. See the
 [operating commands](../INSTALL_AND_OPERATE.md) for `run`, candidate-profile
 actions, `replay`, `compare-replay`, `status`, `build`, `validate` and `canon-*`.
 
-Progress is verdict-inert. Partial/incremental kernels expose their existing
+Progress is verdict-inert. Incremental search exposes its existing
 inner counters; reference enumeration currently reports subtree start/return,
 not internal recursive-node updates. Do not claim that a large reference
 subtree already meets hour-scale internal observability. Before such a run,

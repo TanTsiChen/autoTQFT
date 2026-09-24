@@ -302,8 +302,8 @@ The [set-claim candidate-envelope retirement](reports/theory-contract-redundancy
 is now locally qualified across generic coverage, quotient and archive consumers.
 It preserves complete mathematical returns and original evidence, but removes
 only 40 executable lines net and no files. The next P1-R allocation must quantify
-whole producer/consumer/control replacements against the remaining 158-file
-/96,294-line gap, with actual owners and sufficient successor checks; another
+whole producer/consumer/control replacements against the current 157-file
+/96,033-line gap, with actual owners and sufficient successor checks; another
 metadata micro-cut is not an adequate contraction plan. Continue row 1 with an
 unresolved construction or mathematical question, not a repeat of the closed
 local-module or coverage controls. No numerical/lattice implementation moves

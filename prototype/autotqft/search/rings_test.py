@@ -269,6 +269,22 @@ def _test_canon(release, states):
 
 
 def _campaign_controls():
+    # Historical partial-v2 attempts use their producing source, not an alias
+    # that silently changes their search algorithm or counter interpretation.
+    _must_fail(lambda: RELEASE._profile({
+        "schema": "l0-partial-canonical-exhaustion-plan@v2-candidate",
+        "enumerator_ruleset": "enum-multfree@v2-candidate-partial-canonical-lex-pruning"}))
+    unused = Mock()
+    _must_fail(lambda: RELEASE._plan(unused, 3, 2, "0" * 40,
+                                     "PARTIAL_CANONICAL_REFERENCE_V2"))
+    unused.partition.assert_not_called()
+    with contextlib.redirect_stderr(io.StringIO()):
+        try:
+            RELEASE.main(["run-partial-v2", "3", "unused", "--code-snapshot", "0" * 40])
+        except SystemExit as error:
+            assert error.code == 2
+        else:
+            raise AssertionError("retired search command was accepted")
     for failed in (False, True):
         worker = RELEASE._NativeSearch()
         worker.process = Mock()
@@ -292,7 +308,7 @@ def _campaign_controls():
         outputs = []
         expected_counters = {}
         original_attempts = {}
-        for profile in (RELEASE.REFERENCE, RELEASE.PARTIAL, RELEASE.INCREMENTAL):
+        for profile in (RELEASE.REFERENCE, RELEASE.INCREMENTAL):
             plan, _ = RELEASE._plan(native, 3, 2, snapshot, profile)
             assert all(layout["subtree_count"] == len(layout["subtrees"]) for layout in plan["layouts"])
             rows = RELEASE._rows(plan)
@@ -389,7 +405,7 @@ def _campaign_controls():
                 changed["activation_evidence"]["candidate_faster_observed"] = False
                 _must_fail(lambda: RELEASE._prepare_plan(native, changed, root))
             original_attempts[profile] = (plan, {p.relative_to(root): p.read_bytes() for p in root.rglob("*.json")})
-        assert outputs[0] == outputs[1] == outputs[2]
+        assert outputs[0] == outputs[1]
         for rank, depth in ((1, 0), (3, 0), (3, 8)):
             plan, _ = RELEASE._plan(native, rank, depth, snapshot, RELEASE.REFERENCE)
             root = roots / ("reference-r%d-d%d" % (rank, depth))
@@ -423,7 +439,7 @@ def _campaign_controls():
         for target in (RELEASE._ROOT, roots, depots[0], depots[0] / "result", depots[1].parent):
             _must_fail(lambda: RELEASE._external(target, depots))
         assert RELEASE._external(roots / "other", depots) == (roots / "other").resolve()
-    print("L0_CAMPAIGN_CONTROLS_PASS three algorithms/full recovery/replay/negative controls", flush=True)
+    print("L0_CAMPAIGN_CONTROLS_PASS reference/incremental/full recovery/replay/negative controls", flush=True)
 
     # Native thread count changes scheduling only. A closed progress consumer
     # must not change any accepted ring, counter or complete replay obligation.
@@ -437,7 +453,7 @@ def _campaign_controls():
             patch.dict(os.environ, {"JULIA_NUM_THREADS": "2"}), \
             patch.object(RELEASE.subprocess, "Popen", side_effect=closed_progress), \
             RELEASE._NativeSearch() as native:
-        for profile in (RELEASE.REFERENCE, RELEASE.PARTIAL, RELEASE.INCREMENTAL):
+        for profile in (RELEASE.REFERENCE, RELEASE.INCREMENTAL):
             plan, _ = RELEASE._plan(native, 3, 2, snapshot, profile)
             root = Path(temporary, profile)
             RELEASE._run_campaign(native, plan, root)

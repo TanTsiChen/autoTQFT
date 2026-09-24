@@ -1,9 +1,8 @@
-"""One partial-canonical subtree search with two exact associativity strategies.
+"""Partial-canonical subtree search with exact incremental associativity.
 
-Full checks scan every determined equation; incremental checks visit only
-equations touched by the newly assigned Frobenius orbit. Untouched equations
-have the same inputs as at the accepted parent. Both strategies keep the
-original lexical equation order and complete leaf check. Canonical pruning
+Check equations touched by the newly assigned Frobenius orbit. Untouched
+equations have the same inputs as at the accepted parent. Keep the original
+lexical equation order and complete leaf check. Canonical pruning
 rejects only a fixed first unequal cell after a completely fixed equal prefix;
 an earlier unknown cell leaves the comparison undecided.
 
@@ -326,8 +325,7 @@ function _recurse!(
         canonical_plan,
         associativity_plan::AssociativityWatchPlan,
         counters::SearchCounters,
-        progress::SearchProgress,
-        incremental::Bool)
+        progress::SearchProgress)
     state.nodes = Base.Checked.checked_add(state.nodes, 1)
     _node_progress!(progress, state, counters)
     if orbit_index > length(state.orbits)
@@ -352,8 +350,8 @@ function _recurse!(
         for coordinate in state.orbits[orbit_index]
             state.Nv[coordinate...] = value
         end
-        consistent = incremental ? _assoc_ok_after_orbit!(
-            state, associativity_plan, orbit_index, counters) : Enumerate.assoc_ok_partial(state)
+        consistent = _assoc_ok_after_orbit!(
+            state, associativity_plan, orbit_index, counters)
         if !consistent
             state.prunes = Base.Checked.checked_add(state.prunes, 1)
         elseif !partial_canonical_ok(state, canonical_plan)
@@ -362,7 +360,7 @@ function _recurse!(
         else
             _recurse!(
                 state, orbit_index + 1, canonical_plan,
-                associativity_plan, counters, progress, incremental)
+                associativity_plan, counters, progress)
         end
     end
     for coordinate in state.orbits[orbit_index]
@@ -370,11 +368,10 @@ function _recurse!(
     end
 end
 
-"""Exhaust one deterministic subtree with the selected complete check strategy."""
+"""Exhaust one deterministic subtree with orbit-affected associativity checks."""
 function enumerate_subtree(
         layout::PrunedLayout,
         prefix::AbstractVector{<:Integer};
-        incremental::Bool = true,
         progress_callback = nothing)
     values = Int8[]
     for value in prefix
@@ -402,13 +399,13 @@ function enumerate_subtree(
         started_nanoseconds,
         _PROGRESS_WALL_INTERVAL_NANOSECONDS[1],
         2,
-        incremental ? "L0_INCREMENTAL_ASSOCIATIVITY_SUBTREE" : "L0_PARTIAL_CANONICAL_SUBTREE",
+        "L0_INCREMENTAL_ASSOCIATIVITY_SUBTREE",
     )
     _emit!(progress, _progress_event("STARTED", state, counters, progress.phase))
     if partial_canonical_ok(state, layout.canonical)
         _recurse!(
             state, length(values) + 1, layout.canonical,
-            layout.associativity, counters, progress, incremental)
+            layout.associativity, counters, progress)
     else
         counters.canonical_prunes = 1
     end

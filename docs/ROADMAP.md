@@ -74,9 +74,13 @@ required before a candidate-directed research delivery.
 
 ## Priority order
 
-P1-A is the primary scientific line; P1-R is a mandatory concurrent
-whole-repository quality goal. A bounded developer release or a completed
-case study is an intermediate delivery, not the joint goal's stopping point.
+After P0 correctness/receiving closeout, high-rank/genuine-multiplicity
+research, development and testing in P1-A has the highest priority across
+the theory session's workstreams, including P1-R. P1-R remains a mandatory
+whole-repository quality goal and accompanies scientific delivery; general
+contraction is not a prerequisite for starting the next scientific unit.
+A bounded developer release or a completed case study is an intermediate
+delivery, not the joint goal's stopping point.
 A passed constructor control does not mean that the runtime search or a
 downstream consumer can use it. Full facts and closed experiments belong in
 [status](../STATUS.md), not an accumulating experiment queue here.
@@ -166,17 +170,22 @@ category/TQFT and affected public contracts. Full-chain/numerical owners retain
 their implementations and record their own acceptance; this session does not
 edit their worktrees or implement numerical/lattice behavior.
 
-Use the following work units. A reproduced scientific defect takes precedence.
-Alternate substantive P1-A research with material P1-R replacements; receiving
-can proceed independently. These are development priorities, not a new executor,
-agent role or permission to launch subagents or publish.
+Use the following work units. After bounded P0 correctness/receiving closeout,
+start substantive high-rank/genuine-multiplicity P1-A research, development and
+testing. Mathematical and performance improvements belong to that same unit.
+P1-R proceeds alongside it and in safe independent intervals, not by a fixed
+equal alternation or a refactor-first rule. A repair may precede the selected
+science when its correctness or execution actually depends on that repair.
+Receiving can proceed independently; an unrelated publication wait is not a
+P0 blocker. These priorities grant no new executor, agent role, subagent or
+publication authority.
 
 | Order | Work and responsibility | Completion evidence |
 | --- | --- | --- |
 | 0. Affected correctness and receiving baseline | Reconcile a demonstrated defect or a relevant incoming baseline without losing either owner's changes. Correct instructions affecting the selected claim before using them. | Complete affected positive/negative and original-read controls on the actual combined source; preserve the source and scope of each accepted contribution. |
-| 1R. Whole-responsibility contraction | Establish the still-missing quantified replacement plan against the [current physical gap](../STATUS.md#current-code-state). Name each obsolete producer/reader/protocol and its exclusive controls, surviving mathematics, replacement consumer, expected savings and owner. Implement a materially sized qualified replacement, not another inventory or metadata micro-cut. | Remove the predecessor in the same unit; compare complete scientific output and full-path cost, including original-result reads. Record actual net executable files/lines. Necessary mathematics, independent checks and other-owner obligations cannot be deleted to satisfy the ceilings. |
-| 1A. Candidate-directed scientific research | Select an unresolved campaign result, high-rank/genuine-multiplicity construction, local completion, proof or retained operation. Reuse current exact mathematics and the existing generated-method/feedback path. A new model run needs a named unmet scientific question and a strong mathematical baseline. | A complete exact result or precise scoped failure, with assumptions, identity/physical limitations, attribution, full costs and usable retained/public output. A known constructor demo or an interface exercise alone is not the next research unit. |
+| 1A. Highest-priority scientific work | Select an unresolved high-rank/genuine-multiplicity construction, local completion, proof or retained operation, including useful campaign contributions. Reuse current exact mathematics and the existing generated-method/feedback path. A new model run needs a named unmet scientific question and a strong mathematical baseline. | A complete exact result or precise scoped failure, with assumptions, identity/physical limitations, attribution, full costs and usable retained/public output. A known constructor demo or an interface exercise alone is not the next research unit. |
 | Same unit: mathematics and performance | Review structure, field/gauge choice, exact block reductions and sufficient certificates before larger algebra. Python owns control/evidence; a native cutover must replace a complete consumer. | Preserve all predicates, zero strata, embeddings and failure semantics. Measure construction, conversions, verification, applicable identity and public reads under the approximately 32-GB time-first policy. Reject added machinery without demonstrated capability or useful complete-path benefit. |
+| 1R. Supporting whole-responsibility contraction | Establish the still-missing quantified replacement plan against the [current physical gap](../STATUS.md#current-code-state). Name each obsolete producer/reader/protocol and its exclusive controls, surviving mathematics, replacement consumer, expected savings and owner. Implement qualified replacements alongside science without making the scalar contraction queue a default first step. | Remove the predecessor in the same unit; compare complete scientific output and full-path cost, including original-result reads. Record actual net executable files/lines. Necessary mathematics, independent checks and other-owner obligations cannot be deleted to satisfy the ceilings. |
 | 2. Retained obligations and actual receiving | Finish construction/composition, bounded enumeration, source-native/external/reference/GAP, refinements and real issues at their [routed scopes](#remaining-task-ledger-routing). Deliver qualified increments through the [existing receiving packet](reports/theory-incremental-receiving-2026-09-24.md). | Each pre-release obligation has evidence or an explicit approved scope change. Receiver checks the actual combined source and records its accepting commit. Pending receiving neither closes the task nor requires repeated sender experiments. |
 | 3. Joint release | Reconcile [release capabilities](#release-nodes), all retained tasks, actual public consumers, whole-repository contraction and current documentation. | Advertised profiles, affected original reads, claim-required assurance, receiving and storage closeout agree on the final source. A batch, pilot, documentation pass or E2E alone does not close the goal. Remote publication, DB release and product/API activation remain separately authorized. |
 
@@ -198,8 +207,8 @@ with necessary science or ownership, identify the concrete decision and
 evidence; do not silently relax the target or repeatedly substitute small
 cleanup trials for that missing plan.
 
-The next contraction units have these concrete boundaries; they do not
-declare all source in a region redundant:
+The following orders the P1-R queue only; it does not precede the next P1-A
+scientific unit. These boundaries do not declare all source in a region redundant:
 
 1. The native complete-object worker replacement is qualified, including
    matrix/auxiliary-input and original-read controls. Its command/request-file/
@@ -228,10 +237,11 @@ declare all source in a region redundant:
    a list covering every region is not evidence that the ceilings are achievable
    with the proposed replacements.
 
-Alternate completed whole-responsibility units with the unresolved high-rank/
-genuine-multiplicity scientific work above. Closed S13/S16 validity and toy
-constructor demonstrations are not substitutes. Neither a smaller worker nor
-this work-package order closes the unallocated physical gap.
+Keep unresolved high-rank/genuine-multiplicity scientific work first after P0.
+Complete associated and independently scheduled P1-R units without postponing
+all refactoring until research ends. Closed S13/S16 validity and toy constructor
+demonstrations are not substitutes. Neither a smaller worker nor this P1-R
+queue closes the unallocated physical gap or outranks the scientific objective.
 
 The [Agentic Theory Research Campaign (2026-09)](reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone)
 remains part of P1-A in two tracks: investigate its scientific results and

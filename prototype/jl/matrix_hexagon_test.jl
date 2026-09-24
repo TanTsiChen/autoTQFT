@@ -19,6 +19,24 @@ const FIXTURE = joinpath(
 include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
 using .MatrixPresentationFixtures
 
+function compare_hexagon_arithmetic(path)
+    loaded = Verify._load_matrix_spec_envelope(path)
+    events = []
+    field = Verify._verify_braided_after_fusion_v2_loaded(
+        loaded; progress=e->push!(events,e))
+    algebraic = Verify._verify_matrix_hexagons(loaded, Verify.QQBAR)
+    @test field == algebraic
+    @test Verify._verify_braided_after_fusion_v2_loaded(
+        loaded; progress=e->error("observer failure")) == field
+    @test any(e->e.phase=="MATRIX_COEFFICIENT_IMAGE_REPLAY" &&
+        e.state=="RETURNED", events)
+    if field[1] == :PROVED
+        terminal = only(filter(e->e.phase=="MATRIX_HEXAGON" &&
+            e.state=="RETURNED", events))
+        @test terminal.completed == terminal.total > 0
+    end
+end
+
 @testset "complete matrix F domain cardinality" begin
     function dense_count(labels, unit, n)
         nv(a,b,c) = BigInt(get(n, (a,b,c), 0))
@@ -100,6 +118,13 @@ end
         joinpath(work, "semion-v2.json"), lifted)
     @test Verify.verify_braided_v2(lifted_path)[1] ==
           scalar[1]
+    # F is rational while R needs i: mapping only the F alphabet is invalid.
+    compare_hexagon_arithmetic(lifted_path)
+    wrong = deepcopy(lifted)
+    wrong["R"]["s|s|1|1|1"] = Dict("rat"=>[1,1])
+    wrong_path = write_document(joinpath(work,"semion-wrong-R.json"),wrong)
+    @test Verify.verify_braided_v2(wrong_path)[1] == :DISPROVED
+    compare_hexagon_arithmetic(wrong_path)
 end
 
 @testset "order-three pullback direction" begin
@@ -215,6 +240,7 @@ end
         joinpath(work, "a4-exact-v3.json"), exact)
     @test Verify.verify_braided_v2(exact_path)[1] ==
           :PROVED
+    compare_hexagon_arithmetic(exact_path)
 
     # A non-diagonal GL(2) vertex-basis change exercises the full joint
     # F/R convention. The transformed R^{33}_3 is not symmetric, so a hidden
@@ -250,6 +276,7 @@ end
         joinpath(work, "a4-complex-gauge.json"),
         exact_matrix_document(template, complex_F, complex_R))
     @test Verify.verify_braided_v2(complex_path)[1] == :PROVED
+    compare_hexagon_arithmetic(complex_path)
 
     identity_sigma = Dict(label => label for label in labels)
     matrix_witness =

@@ -219,6 +219,45 @@ polling, timeout reads and unavailable interpreter selection. They do not
 launch Playwright or a real model. The normal gate and remote checks still
 qualify the final committed publication head separately.
 
+## PR #72 method-reuse input preparation
+
+The [later independent finding](https://github.com/TanTsiChen/autoTQFT/pull/72#discussion_r4099232471)
+reproduces on `4cd9323f`: an unreadable Python helper is copied and registered
+before program assembly decodes it. The failed first call retains a zero-input
+reuse, which violates the run manifest. Repairing the original helper cannot
+repair the already copied input in that session. A public worker/RPC probe and
+the real DSH CLI reproduce the failure before the repair; no experiment or
+mathematical verification executes in the failing call.
+
+First reuse now reads and assembles its selected source, helper and statement
+before copying or registering them, and passes the prepared program and
+statement directly to execution. The redundant read of the newly copied
+program and statement is removed. Later calls still use the existing local
+copy and honor explicit withdrawal. Unreadable inputs remain a typed request
+refusal, with no phantom reuse or experiment. No rollback manager, current-code
+lock, schema relaxation or mathematical acceptance change is introduced.
+
+The related-path review covers local method execution, inspection, native
+helper intake, selected report/parent inputs, worker checkpointing, manifest
+assembly, lattice-proposal calculations, independent-check calculations and
+operator task preparation. Local method execution assembles its program before
+creating an experiment; inspection performs its helper decoding within the
+existing input-refusal boundary. First native reuse reads its helper files
+before copying. The reviewed realization consumers collect their selected
+inputs before execution or append their record after preparation. No additional
+confirmed input-decoding/accounting defect was identified in these paths.
+
+Six focused Python controls pass, including invalid helper/source encodings,
+a malformed statement and a missing helper. They check refusal without stored
+reuse, successful same-session repair/retry, preservation of a successfully
+copied helper, explicit withdrawal and ordinary exact category validation.
+The TypeScript build and both real DSH CLI/worker composition controls pass:
+missing selected reports and unreadable helpers produce a completed run with
+no phantom reuse, experiment or charged proposal slot. The unreadable-helper
+control fails on the preceding implementation. These use scripted models;
+they do not establish autonomous research yield. The final committed head
+receives the normal native push gate and remote checks separately.
+
 ## Publication and remaining work
 
 A, B and C/D form three dependent theory-only PRs, reviewed in that order.

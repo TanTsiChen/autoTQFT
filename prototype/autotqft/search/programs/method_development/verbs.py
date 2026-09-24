@@ -1411,14 +1411,22 @@ def apply_method(params, worker, program):
             _refuse("invalid_request", "method explicitly withdrawn")
         if reuse is None:
             method = _read_method(root, name, version)
+            language, statement = method["language"], method["statement"]
+            program_raw = _program_text(method["source_raw"],
+                kit_source=method["kit_raw"].decode("utf-8"), language=language)
+        else:
+            language = reuse["language"]
+            statement = _read_json(directory / "STATEMENT.json")
+            program_raw = _version_program(directory, language)
     except (OSError, ValueError, TypeError, KeyError) as exc:
         _refuse("invalid_request", "method input unavailable: " + type(exc).__name__)
-    language = method["language"] if reuse is None else reuse["language"]
     if language not in _grant(worker)["backends"]:
         _refuse("invalid_request", "The launch grants no " + language + " method execution.")
     input_files = params.get("input_files", {})
     copied_inputs = _input_files(worker, input_files)
     if reuse is None:
+        # All selected inputs are readable and the program is assembled before
+        # this run retains a copy or records a reuse. Execute those same bytes.
         directory.mkdir(parents=True)
         extension = "py" if language == "python" else "jl"
         (directory / ("method." + extension + ".txt")).write_bytes(method["source_raw"])
@@ -1426,7 +1434,7 @@ def apply_method(params, worker, program):
             (directory / "kit.py.txt").write_bytes(method["kit_raw"])
         for filename, raw in method["codecs"].items():
             (directory / filename).write_bytes(raw)
-        _write_json(directory / "STATEMENT.json", method["statement"])
+        _write_json(directory / "STATEMENT.json", statement)
         reuse = {"reuse_of": reuse_of, "method_root": root_name, "name": name,
                  "version": version, "language": language, "inputs": 0}
         state["reuses"].append(reuse)
@@ -1434,8 +1442,7 @@ def apply_method(params, worker, program):
     experiments, written = _execute(
         worker, name=name, version=version,
         provenance=_method_provenance(name, version, "reused-generated-method", root_name),
-        statement=_read_json(directory / "STATEMENT.json"),
-        program_raw=_version_program(directory, language), directory=directory, inputs=inputs,
+        statement=statement, program_raw=program_raw, directory=directory, inputs=inputs,
         seconds=seconds, ruleset=ruleset, reuse_of=reuse_of, language=language,
         input_files=input_files, copied_inputs=copied_inputs)
     reuse["inputs"] += len(experiments)

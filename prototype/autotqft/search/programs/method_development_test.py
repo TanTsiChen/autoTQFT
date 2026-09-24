@@ -714,6 +714,55 @@ def construct(p):
                 self.assertEqual(feedback["experiments"][0]["report"]["data"], {"value": 4})
                 self.assertEqual(consumer.ledger["candidates"], [])
 
+    def test_unreadable_reuse_inputs_leave_no_copy_and_can_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+            statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+            statement.pop("max_rank")
+            _propose(producer, 'def construct(p):\n    return {"value": p["n"] ** 2}\n',
+                     name="report", statement=statement)
+            producer.checkpoint()
+            source = producer.run_root / "method-experiments/report/v0001"
+            request = {"method_root": "producer", "name": "report", "version": 1,
+                       "slots": 1, "parameters": [{"n": 2}]}
+            failures = [("kit.py.txt", b"\xff"), ("method.py.txt", b"\xff"),
+                        ("STATEMENT.json", b"{"), ("kit.py.txt", None)]
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}):
+                for index, (filename, damaged) in enumerate(failures):
+                    with self.subTest(filename=filename, damaged=damaged):
+                        consumer = WORKER.Worker(Path(tmp) / ("consumer%d" % index), PROGRAM)
+                        path = source / filename
+                        original = path.read_bytes()
+                        if damaged is None:
+                            path.unlink()
+                        else:
+                            path.write_bytes(damaged)
+                        try:
+                            with patch.object(CONFINED, "isolated_python", side_effect=AssertionError("unreadable input executed")):
+                                _refused(self, consumer, "apply_method", request, "invalid_request")
+                            consumer.checkpoint()
+                            retained = json.loads((consumer.run_root / "worker/ledger.json").read_text())
+                            self.assertEqual(retained["method_development"]["reuses"], [])
+                            self.assertEqual(retained["method_development"]["experiments"], [])
+                            self.assertFalse((consumer.run_root / "method-experiments/reused").exists())
+                        finally:
+                            path.write_bytes(original)
+                        result = _call(consumer, "apply_method", request)
+                        self.assertEqual(result["inputs"], 1)
+                        self.assertEqual(result["experiments"][0]["classification"], "research_report")
+                        self.assertEqual(result["experiments"][0]["reference"], "v0001/0001")
+                        self.assertEqual(consumer.ledger["validations"], [])
+                        # Successful reuse freezes this run's helper as well as its method.
+                        helper = source / "kit.py.txt"
+                        helper_raw = helper.read_bytes()
+                        helper.write_bytes(b"\xff")
+                        try:
+                            repeated = _call(consumer, "apply_method", request)
+                        finally:
+                            helper.write_bytes(helper_raw)
+                        self.assertEqual(repeated["inputs"], 2)
+                        self.assertEqual(repeated["experiments"][0]["classification"], "research_report")
+
     def test_bounded_research_report_without_category_carrier(self):
         """A real high-multiplicity cost calculation returns analysis, not a proof."""
         n = 10  # Rep(Aff1(F11)): ten invertibles and one dimension-ten object.

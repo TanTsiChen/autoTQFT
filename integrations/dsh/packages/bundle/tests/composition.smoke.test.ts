@@ -90,18 +90,22 @@ describe('autotqft-run composition smoke (real dsh, real bundle, real worker, sc
     } finally { cleanup(run.runRoot) }
   }, SMOKE_TIMEOUT_MS)
 
-  it('completes a run after refused first method reuse without phantom accounting', () => {
+  it.each(['missing report', 'unreadable helper'])('completes a run after refused first method reuse without phantom accounting (%s)', (failure) => {
     const producer = launch('method-reuse-source', 'mock-llm.patch.yml', [], undefined, false, {
       AUTOTQFT_PROGRAM: 'method-development', AUTOTQFT_MOCK_METHOD_PROPOSE: '1',
     })
     let consumer: ReturnType<typeof launch> | undefined
     try {
       expect(producer.status, producer.stderr).toBe(0)
+      if (failure === 'unreadable helper') {
+        writeFileSync(join(producer.runRoot, 'method-experiments/scripted-research/v0001/kit.py.txt'), Buffer.from([0xff]))
+      }
       consumer = launch('method-reuse-refused', 'mock-llm.patch.yml', [], undefined, false, {
         AUTOTQFT_PROGRAM: 'method-development', AUTOTQFT_METHOD_ROOTS: producer.runRoot,
         AUTOTQFT_MOCK_METHOD_REUSE: JSON.stringify({
           method_root: basename(producer.runRoot), name: 'scripted-research', version: 1,
-          slots: 1, parameters: [{}], input_files: { 'report.json': 'missing-result' },
+          slots: 1, parameters: [{}],
+          ...failure === 'missing report' ? { input_files: { 'report.json': 'missing-result' } } : {},
         }),
       })
       expect(consumer.status, consumer.stderr).toBe(0)
@@ -114,7 +118,9 @@ describe('autotqft-run composition smoke (real dsh, real bundle, real worker, sc
       const worker = JSON.parse(readFileSync(join(consumer.runRoot, 'worker/ledger.json'), 'utf8'))
       expect(worker.errors).toEqual([{
         method: 'method-development.apply_method', class: 'invalid_request',
-        reason: 'input_files selects unavailable complete evidence or a report not produced in this run',
+        reason: failure === 'missing report'
+          ? 'input_files selects unavailable complete evidence or a report not produced in this run'
+          : 'method input unavailable: UnicodeDecodeError',
       }])
     } finally {
       if (consumer !== undefined) cleanup(consumer.runRoot)

@@ -206,3 +206,56 @@ outputs are cleaned by their fixtures. No duplicate states, expanded checkout
 or new autonomous episode is created. The ordinary gate already running on
 `a1b33e91` does not qualify this later source change. Focused precision and
 applicability work, general-task acceptance and final delivery remain separate.
+
+## Discrimination uses the measured predictions
+
+The next consumer audit reproduces a scientific-feedback obstruction on
+2026-09-24. The assessment check for equal predicted quantities reads only
+`predicted_dimension` or `predicted_gamma_nats`. Two modular-data comparisons
+have neither field, so both appear equal even when their full complex S or
+relative twists differ. This does not change a measured matrix; it wrongly
+refuses a scoped interpretation before that interpretation can reach feedback.
+
+The existing assessment owner now compares the predicted quantities actually
+paired with the retained observation, in the measured column order and stated
+generator directions. It includes S, available relative twists and conditional
+S-derived dimensions, retaining vacuum-branch distinctions. It does not inspect
+unmeasured target quantities, search labels, grade scientific adequacy or
+introduce another classifier. Equal measured predictions still cannot support
+a distinguishing claim, even when names or category records differ.
+
+Focused algebra controls cover distinct complex S, distinct twists with the
+same S, identical predictions under relabelling, inverse-twist conventions,
+S-only evidence and omitted generator directions. In particular, different
+theoretical twists cannot distinguish hypotheses if T was not compared.
+The first test fixture omitted its alternative's source record and failed
+before reaching this check; after fixing that fixture, the base implementation
+fails specifically for distinct S and distinct T. The correction passes ten
+focused tests, followed by all 182 affected handoff, category interpretation
+and feedback tests in 101.957 seconds, including actual ED/native-MPS
+consumers. No measurement implementation is changed.
+
+The public-API reproduction reuses the original Hu honeycomb MPS measurement
+and existing verified category. Two conditional operation-direction hypotheses
+produce twist discrepancies 0.0046422148658 and 1.9999946124530 in the same
+fixed label/vacuum branch. The base refuses the assessment as equal-prediction
+evidence. The corrected consumer rejects the equal-prediction adverse control,
+then accepts the explicitly scoped distinct-prediction comparison; all three
+quantity records reopen and enter the feedback task. This is a finite
+comparison-consumer control, not selection of the physical vacuum or a
+topological phase. The original `unresolved_modular_interpretation`, leakage,
+state-precision and finite-size limitations remain. The original 198 input
+files are unchanged, with zero state loads or solves. The corrected run takes
+0.918 seconds including startup and peaks at 269,910,016 resident bytes.
+
+`WORK/numerical-modular-discrimination-j1btvdlv` retains the original refusals,
+corrected controls, original-data receiving and source recovery information.
+The runtime and scientific sources are reused. Byte checks permit removal of
+42,066,340 duplicate staging bytes; the retained comparison still reopens and
+all three quantities remain in the 209-file feedback input. The completed
+preceding gate's pristine expanded source is also removed after its compute
+and observer end, retaining its Git revision, logs and result. This increment is independent
+of the ongoing general numerical studies and does not qualify their final
+analysis or autonomous use of the correction. The preceding `dd667d12`
+ordinary G0/G1 passes in 1,755.108 seconds with unchanged source; qualification
+of this later implementation remains separate.

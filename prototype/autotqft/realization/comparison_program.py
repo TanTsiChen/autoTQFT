@@ -727,6 +727,17 @@ def assessment_facts(params, session):
     def evidence_for(item):
         return {key for i in item['comparison_indices'] for key in rows[i]['evidence_resources']}
 
+    def compared_predictions(value):
+        if value['quantity'] == 'modular_data':
+            # Use only quantities actually compared, in the measured columns
+            # and declared directions. Unmeasured twists, abstract label names
+            # or a different receipt cannot distinguish identical predictions.
+            return {row['vacuum_column']: {name: row[name]['predicted']
+                    for name in ('S', 'relative_twist', 'quantum_dimensions', 'total_quantum_dimension')
+                    if name in row and row[name]['predicted'] is not None}
+                    for row in value['branches'] if row['status'] == 'compared_conditionally'}
+        return value['predicted_dimension'] if value['quantity'] == 'closed_surface_dimension' else value['predicted_gamma_nats']
+
     for ordinal, hypothesis in enumerate(hypotheses):
         if hypothesis.get('summary', {}).get('assessment', {}).get('discrimination') != 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET':
             continue
@@ -741,8 +752,7 @@ def assessment_facts(params, session):
                 values = [quantities[key] for key in evidence]
                 if all(any(value['quantity'] == other['quantity'] and value['observation'] == other['observation']
                            and value['status'] == other['status'] == 'compared'
-                           and value.get('predicted_dimension', value.get('predicted_gamma_nats')) ==
-                               other.get('predicted_dimension', other.get('predicted_gamma_nats'))
+                           and compared_predictions(value) == compared_predictions(other)
                            for other in focal) for value in values):
                     raise ValueError('Equal measured coarse predictions do not distinguish the supplied alternatives.')
     return {"registered_analyses": selected, 'target_comparison_indices': target_indices,

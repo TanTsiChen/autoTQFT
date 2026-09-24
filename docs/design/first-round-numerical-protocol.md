@@ -492,6 +492,14 @@ state/observable precision, coverage, leakage, nonorthogonality and finite-size
 limitations retain their own evidence. Missing numerical error estimates remain
 missing even when a finite comparison is close.
 
+The assessment's equal-prediction check uses the quantities actually compared
+in the measured column order and declared generator directions. It includes
+complete complex S, measured relative twists and their derived dimensions;
+unmeasured twists and abstract label names supply no extra discrimination.
+Distinct modular predictions must not be mistaken for equal absent GSD/TEE
+fields. Passing this factual check permits a scoped interpretation to be
+recorded; it does not establish its scientific adequacy or identify a phase.
+
 Keep physical qualification distinct from this comparison data. Low energies,
 candidate counts, internal splitting, exterior separation and their size,
 geometry and sector dependence assess the candidate ground manifold and bulk

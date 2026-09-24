@@ -275,6 +275,58 @@ class ModularQuantityTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.compare(target, record, tolerance=tolerance)
 
+    def test_discrimination_uses_only_predictions_compared_in_the_measured_frame(self):
+        from sympy import conjugate
+        from autotqft.backends import exact_algebraic as exact
+        from autotqft.realization.comparison_program import assessment_facts
+
+        for case in ('distinct_T', 'identical', 'inverse_T', 'S_only', 'directions_absent', 'distinct_S'):
+            with self.subTest(case=case):
+                target = self.targets[-1] if case == 'distinct_S' else self.targets[1]
+                alternative = deepcopy(target)
+                data = alternative['derived_data']
+                if case != 'identical':
+                    def mirror(value):
+                        return exact.serialize(conjugate(value if type(value) is int else exact.decode(value)))
+                    data['twists'] = [mirror(v) for v in data['twists']]
+                    data['normalized_S'] = [[mirror(v) for v in row] for row in data['normalized_S']]
+                # Relabelling metadata supplies no new physical observable.
+                data['labels'] = ['alternative_'+str(i) for i in range(len(data['labels']))]
+                measurement = self.measurement(target)
+                if case in {'S_only', 'distinct_S'}:
+                    measurement = {'status': 'computed', 'request': {'kind': 'modular_s'},
+                        'result': {'status': 'computed_three_cut_S',
+                                   'S': measurement['result']['candidates'][0]['S']}}
+                order = list(range(len(data['labels'])))
+                correspondence = self.correspondence(order)
+                if case == 'directions_absent':
+                    correspondence = {'target_indices': order, 'reason': 'Only dimension ratios compared.'}
+                changed = {**correspondence, **({'twist_direction': 'inverse'} if case == 'inverse_T' else {})}
+                quantities = [self.compare(prediction, measurement, correspondence=given, tolerance=1e-8)
+                    for prediction, given in ((target, correspondence), (alternative, changed))]
+                self.assertTrue(all(q['status'] == 'compared' for q in quantities))
+                for q in quantities:
+                    q['observation'] = {'resource': 'inputs/one-measurement.json'}
+                keys = ['quantities/q0001.json', 'quantities/q0002.json']
+                resources = {key: json_text(value).encode() for key, value in zip(keys, quantities)}
+                resources['inputs/alternative.json'] = json_text(alternative).encode()
+                session = SimpleNamespace(index={'numerical_resources': {}, 'numerical': {}},
+                    resources=resources, kinds={'inputs/interpretation.json': 'physical_interpretation',
+                                                'inputs/alternative.json': 'reference'},
+                    ledger={'quantity_comparisons': [{'resource': key} for key in keys]})
+                args = comparison_args()
+                args['comparisons'][0].update(relation='compatible', evidence_resources=[keys[0]])
+                args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'relation': 'tension',
+                    'target_resources': ['inputs/alternative.json'], 'evidence_resources': [keys[1]]})
+                args['summary']['assessment']['discrimination'] = 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET'
+                args['tested_alternatives'] = [{'hypothesis_resource': 'inputs/alternative.json',
+                                               'comparison_indices': [1], 'result': 'disfavored'}]
+                if case in {'distinct_T', 'distinct_S'}:
+                    self.assertEqual(assessment_facts(args, session)['target_comparison_indices'], [0])
+                else:
+                    with self.assertRaisesRegex(ValueError, 'Equal measured coarse'):
+                        assessment_facts(args, session)
+
 
 class StudyHandoffTest(unittest.TestCase):
     def setUp(self):

@@ -149,6 +149,13 @@ controls show both a fixed-bond plateau and a compression setting with stable
 relative T but failed S precision. All source limitations survive; no original
 state or model study is repeated. Final observable accuracy and whole-study
 autonomous use remain separate acceptance questions.
+The [modular discrimination correction](docs/reports/numerical-modular-target-consumer-2026-09-23.md#discrimination-uses-the-measured-predictions)
+then fixes an actual downstream refusal: distinct S/T predictions were compared
+through absent GSD/TEE fields. The current assessment checks the measured
+predictions, preserving equal-prediction and unmeasured-quantity limits.
+All 182 affected tests and original Hu public comparison/feedback receiving
+pass without new solves. Ordinary G0/G1 passes on the preceding `dd667d12`
+source in 1,755.108 seconds; this later correction has separate qualification.
 The [roadmap](docs/ROADMAP.md#numerical-topological-extraction-release)
 owns the next development sequence; the
 [finite-size design](docs/design/first-round-numerical-protocol.md#finite-size-analysis-of-topological-data)

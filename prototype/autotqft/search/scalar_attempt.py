@@ -970,8 +970,10 @@ def find_braided_positive(
     """Find one fully verified braided witness from an arbitrary scalar N.
 
     Every returned F and every opened R batch is archived and verified in full.
-    Parents/children retain the ordinary exact proposal order; a first proved
-    child stops later parent searches. No witness means only that this attempt
+    Search parents/children by first occurrence in the solver's complete return,
+    not by artifact address; a first proved child stops later parent searches.
+    Verification tuples and their ordinals retain the archive's inventory order.
+    No witness means only that this attempt
     found none, never an empty-locus or exhaustion theorem. Operational failures
     keep their existing typed exceptions and leave the published attempt roots.
 
@@ -992,6 +994,14 @@ def find_braided_positive(
     environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
     result = {"fusion_attempt": None, "fusion_verifications": (),
               "braiding_attempts": [], "selected": None}
+
+    def returned_order(attempt, verifications):
+        positions = {}
+        for position, row in enumerate(attempt.reopen_proposal_batch().materializations):
+            positions.setdefault(row["proposal_artifact"]["artifact_id"], position)
+        return sorted(enumerate(verifications, 1),
+                      key=lambda item: positions[item[1].proposal_id])
+
     with ADAPTER.CausalProposalCampaignSession(
             session_nonce=attempt_nonce, environment=environment) as proposer:
         fusion = supervise_scalar_fusion(
@@ -1001,7 +1011,7 @@ def find_braided_positive(
             environment=environment, proposal_session=proposer)
         parents = tuple(fusion.verify_many(environment=environment))
         result.update(fusion_attempt=fusion, fusion_verifications=parents)
-        for ordinal, parent in enumerate(parents, 1):
+        for ordinal, parent in returned_order(fusion, parents):
             if parent.receipt["body"]["outcome"] != "PROVED":
                 continue
             braided = supervise_scalar_braiding(
@@ -1014,7 +1024,7 @@ def find_braided_positive(
             result["braiding_attempts"].append({
                 "parent_verification_ordinal": ordinal,
                 "attempt": braided, "verifications": children})
-            for child in children:
+            for _, child in returned_order(braided, children):
                 if child.receipt["body"]["outcome"] == "PROVED":
                     result["selected"] = (parent, child)
                     return result

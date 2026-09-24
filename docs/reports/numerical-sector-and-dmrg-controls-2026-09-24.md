@@ -243,6 +243,52 @@ runtime are reused and unchanged; only small diagnostic records are retained.
 Ordinary test owners remove their temporary states and C staging. No running
 research source or instruction is changed.
 
+## Actual shallow-MES direction controls
+
+The next focused audit checks the standard optimizer itself, supplementing the
+existing mocked-scatter and retained Hu controls. It uses the analytically
+known product rays `|00>` and
+`(cos(theta)|0> + sin(theta)|1>)` tensor-squared, expresses their two-dimensional
+span in rotated complex coordinates, and runs ordinary SciPy BFGS from twelve
+starts. The exact rays supply an independent direction reference; direct
+Schmidt SVD supplies the entropy reference. Identical columns are also
+represented as native TeNPy MPS. No Hamiltonian is solved and this is not a
+topological model or evidence about the number of ground states.
+
+For angles 0.1 and 0.01, both representations find the two nonorthogonal
+minima without basis repair. With optimizer tolerance 1e-11, their largest
+physical-ray error is respectively 3.93e-12 and 1.13e-9. In the ED control,
+tightening tolerance from 1e-8 to 1e-11 reduces the error at angle 0.01 from
+7.03e-7 to 1.13e-9. These are observed errors against this finite reference,
+not an optimizer accuracy guarantee.
+
+At angles 0.0025 and 0.0005 with tolerance 1e-8, entropy and direct SVD agree
+within 2.23e-15 nats, while candidate directions differ from the exact rays by
+roughly 1e-4 to 1e-3. Both ED and native MPS retain
+`unresolved_basis_direction_precision` and return no MES basis. Tightening the
+ED tolerance alone can instead leave no accepted stationary minima. Small
+entropy differences therefore do not establish usable MES directions, and
+more stringent optimizer settings need not resolve an ill-conditioned
+landscape. The existing local direction estimates remain conditional rather
+than certified bounds. These controls find no new defect requiring an
+optimizer change; they support keeping the uncertainty visible to final S/T
+analysis and research judgment.
+
+The eight ED tolerance controls take 1.220 seconds including startup; the
+eight matched ED/native-MPS controls take 1.767 seconds including startup.
+`WORK/numerical-mes-direction-audit-5qeck744` retains the small drivers, complete
+attempts, independent errors and logs. The producing numerical source is
+`dd667d12`; no runtime, state archive or source checkout is duplicated.
+
+The accompanying static size/geometry review finds no new missing owner:
+the current consumers distinguish numerical refinement, physical-region
+contrast and size comparison, preserve oriented growth/strip/shape families,
+and retain unknown errors and conditional fit assumptions. Existing dynamic
+area-law, spectral-interval and public-consumer controls are reused. This is
+not new finite-size evidence or autonomous-use qualification. A different
+fit, optimizer or geometry policy still needs a demonstrated scientific
+question, rather than being introduced merely to fill a roadmap row.
+
 ## Evidence and lifecycle
 
 Work key `numerical-selected-coordinates-soqtvr0r` retains the original refusal,

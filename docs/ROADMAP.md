@@ -900,34 +900,11 @@ replace the missing whole-study evidence. Reuse unaffected qualifications.
 
 The [current capability assessment](../STATUS.md#numerical-capability-and-qualification)
 separates finite ED/MPS measurement qualification from the unfinished
-autonomous-extraction release. Next developer work proceeds in this order:
+autonomous-extraction release. Developer work follows the dependencies below,
+reusing completed controls. The general studies in item 4 run concurrently;
+their final analyses are not prerequisites for items 1--3.
 
-1. **P0: Locate the actual extraction and planning failures.** The latest
-   general-study invocation exhausted provider usage before final analysis.
-   The research episode remains unfinished. Its bottom-level
-   6x6 MPS job was recovered and collected through the original connection
-   without a replacement solve; the [E2E closeout](reports/numerical-autonomy-e2e-closeout-2026-09-24.md)
-   records the size reasoning, operational errors
-   and scientific limits. It did not reach final analysis and therefore does
-   not qualify autonomous topological extraction or a phase conclusion. Hu's
-   finite honeycomb 4x4 ED S/relative-T evidence remains a positive control;
-   larger lattices are not prerequisites for reproducing it. Xiao's honeycomb
-   S and incomplete T are different qualification claims. Compare the same
-   Hamiltonian, geometry, sectors, physical coordinates and measurement
-   conventions. Separate tool failure, inadequate state/measurement precision,
-   incomplete coverage, physical finite-size effects and missed feasible work.
-   Do not infer engine superiority from unmatched calculations. Resolve the
-   observed tool limitations through scoped controls. The full-product index
-   refusal now has a locally qualified selected-sector correction; receive
-   that increment and test its use when a fresh general study needs it. It was
-   not a memory shortage or a reason for a large-size ED campaign. The next
-   qualification continues the same general task from retained evidence in a
-   fresh invocation. Apply the qualified temporary-wait reminder correction
-   without prescribing a scientific next step. Assess final analysis and
-   stopping when the agent reaches them, and diagnose request errors on their
-   evidence rather than attributing the provider interruption to them.
-   Each follow-up must answer a named capability question.
-2. **P0: Qualify DMRG state and observable refinement.** Use matched small ED
+1. **P0: Qualify shared state and observable precision.** Use matched small ED
    and retained interacting-model controls to identify what changes the
    accuracy of the actual TEE/MES/S/T input or result. Vary the relevant native
    sweep, bond, local-solver, initialization or measurement approximation
@@ -938,13 +915,27 @@ autonomous-extraction release. Next developer work proceeds in this order:
    pass or native stable flag alone does not qualify the topological data.
    Review Xiao's native parameter and contraction experience through these
    controls instead of copying model-specific settings or deadline stops.
-   Extend the retained matched small-ED continuation control to the relevant
-   interacting-state precision question, separating initialization/compilation
-   cost and final observable precision, before deciding the
-   open `max_sweeps` policy. Native defaults and a fixed bond/sweep ladder have
-   not been adopted. Existing swap compression is already qualified in scope;
-   test replica-SWAP or another native contraction improvement only if a named
-   required measurement has a demonstrated cost or accuracy bottleneck.
+   Reuse the completed matched small-ED continuation, controlled-span and
+   final-observable controls. Further work needs a named uncovered precision
+   question, with initialization/compilation cost separated from final accuracy.
+   Keep insufficient requested k, incorrect returned lowest-k states, state
+   precision and incomplete sector coverage distinct. The `max_sweeps` policy
+   remains open; neither native defaults nor a fixed bond/sweep ladder has
+   been adopted.
+2. **P0: Qualify each extraction method through focused tests.** Use the
+   [quantity-level work below](#quantity-level-focused-development-and-goal-correction)
+   for TEE, MES, complete complex S, relative T and derived dimensions. Review
+   applicable Hu/Xiao experience against matched Hamiltonians, geometry,
+   sectors, physical coordinates and conventions. Hu's finite honeycomb 4x4
+   ED S/relative-T evidence is a positive control; a larger lattice is not a
+   prerequisite for reproducing it. Xiao's finite S and incomplete T support
+   different claims. Measure attained accuracy, conditioning and actual cost
+   against an appropriate independent reference. Retain failures and physical
+   limitations; an accurate finite mismatch is useful output. A new optimizer,
+   contraction strategy or interface needs a demonstrated gap or bottleneck.
+   Reuse qualified controls rather than invent a change for every observable.
+   Focused method qualification does not require an LLM episode. Test actual
+   affected consumers when their data or interpretation changes.
 3. **P1: Complete the needed topological-data analysis in the existing owners.** Follow the
    [finite-size design](design/first-round-numerical-protocol.md#finite-size-analysis-of-topological-data):
    qualify TEE region/width and sector-entropy analysis, and cross-size S/T
@@ -962,7 +953,7 @@ autonomous-extraction release. Next developer work proceeds in this order:
    dependence and unresolved correspondence. The existing inverse-power
    interval fit remains an optional conditional method; it is not a universal
    scaling law or a compulsory proof requirement for empirical analysis.
-4. **P1: Qualify general research decisions and transfer.** Let the
+4. **P1, concurrently: Qualify general research decisions and transfer.** Let the
    agent use completed smaller-size results to decide whether the next useful
    step is precision refinement, a new size/geometry, another measurement,
    DMRG or stopping. Converge the actual observable as well as energy, reuse
@@ -980,6 +971,14 @@ autonomous-extraction release. Next developer work proceeds in this order:
    or geometry tests transfer; every model/size need not be repeated. Small-size
    precision checks inform size growth, without imposing a blanket prohibition
    on an explicitly exploratory larger-size pilot.
+   Continue the existing unfinished general study from its retained evidence;
+   the [interruption and continuation audit](reports/numerical-autonomy-e2e-closeout-2026-09-24.md)
+   and current status record its actual source and progress. Review a failure
+   as it appears and feed a concrete method question back into items 1--3;
+   do not wait for final analysis to begin development. Provider interruption,
+   tool failure and a scientific unresolved result remain separate. Assess
+   complete analysis and stopping when the episode reaches them, preserving
+   the frozen scientific source and without prescribing its next calculation.
 5. **P1: Deliver coherent increments and close the release claim.** Run
    focused positive/adverse controls, actual affected ED/TeNPy and C consumers,
    and the applicable repository checks on the delivered source. Qualified
@@ -1026,7 +1025,7 @@ They do not require a new algorithm or a modification to every owner.
 | --- | --- | --- |
 | Low-energy span, GSD and gap | Standard Hermitian solvers, adaptive windows, prefix precision, sector combinations and geometry-aware gap/splitting analysis; complete small ED and joint-sector controls. | Use matched Hu ED/DMRG evidence to separate insufficient k, incorrect returned lowest-k states, state error and incomplete sector coverage. Check how controlled candidate-span error affects downstream observables, and how uncertainty or competing q affects size analysis. Reuse passed solver tests. Agreement with the finite reference and truthful uncertainty are required; a new solver or exact global spectral certification is not. |
 | TEE and entropy-derived D | Physical-region ED/native-MPS entropies, KP/LW subtractions, state-error allowances and area-law/range comparisons. Toric positive, short-range-entangled adverse, interacting Hu refinement and controlled-span entropy-subtraction controls exist. Native complementary-partition reuse is qualified with all seven local spaces and Hu states. | Reuse the completed matched refinement, cancellation, allowance and microscopic-region controls. Further region/width and fit-range work needs a specific unresolved applicability or analysis question; do not repeat these controls or infer bulk TEE from an accurately computed finite intercept. Separate contraction error, state precision and inappropriate geometry. A new fit or contraction strategy needs a demonstrated use or bottleneck; positive bulk TEE is not required from every model. |
-| MES | Standard SciPy optimization, cached ED/native-MPS purity, independent direct contractions, physical Gram metrics, curvature checks, retained finite-overlap minima and rotated/perturbed Hu q=2/4 controls. | The matched Hu span controls pass without an optimizer change; q=4 correctly retains an incomplete basis. Focus further work on shallow/competing minima and input-span error propagated to the final S/T, reusing the qualified rotation, contraction and repeatability evidence. Review clustering and direction-precision decisions with adversarial examples before changing them. Profile preparation, native sums and optimization separately before adding optimizations. Finding q minima does not establish q ground states. |
+| MES | Standard SciPy optimization, cached ED/native-MPS purity, independent direct contractions, physical Gram metrics, curvature checks, retained finite-overlap minima and rotated/perturbed Hu q=2/4 controls. Actual BFGS controls of shallow analytic minima supplement the mocked-scatter controls in both representations. | Matched Hu spans and final S/T direction-error controls pass without an optimizer change; q=4 correctly retains an incomplete basis. Shallow controls distinguish accurate entropy from unresolved directions, including cases not resolved by tighter tolerance. Retain that uncertainty in downstream decisions. Further clustering/search changes need a demonstrated failure or bottleneck; profile preparation, native sums and optimization separately before adding optimizations. Finding q minima does not establish q ground states. |
 | Complete complex S | Two-cut overlaps, three-cut interferometry and physical-action extraction; ED/native-MPS and Hu finite references. Generator S now supports same-geometry refinement using measured ray correspondence, alongside size and cut-overlap comparison. | Matched state/span and MES-direction controls distinguish final S/T precision from energy accuracy. Original Hu compression and warm-refinement data qualify complete-S comparison without new states: stable relative phases can coexist with failed S-entry precision. Preserve finite defects, conditioning and physical applicability; an unlabelled two-cut overlap remains an overlap. Further method changes need a demonstrated gap or bottleneck, not another broad replay. |
 | Relative T / spins | Qualified microscopic actions, direction/framing, leakage, all vacuum branches and relative-phase refinement/size comparisons; toric and Hu honeycomb finite ED/MPS evidence. | The focused review now separates state/span, MES-direction and native action-compression effects on final S and phases. Original bond-dependent phase drift remains a model precision question; the tools preserve it rather than repair or explain it away. Reuse these controls in autonomous judgment assessment. Preserve raw/processed references and inverse-action conventions. A model without a qualified action can remain unsupported; S alone does not supply T. |
 | Individual d_a and S-derived D | Target-free conditional ratios in three-cut and generator measurement outputs, sharing their arithmetic with target comparison. Complex/non-Abelian, uncertain-denominator and original Hu ED/native-MPS controls pass. | The arithmetic and blind-output gap is locally closed. Actual S-entry uncertainty remains unknown unless separately justified; a discrepancy tolerance cannot fill it. Propagate future qualified S precision through the existing ratio function, and compare independent entropy evidence where applicable. Do not count S-derived dimensions as independent data or add a separate measurement pipeline. |

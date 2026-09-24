@@ -17,7 +17,7 @@ in PR #66; its entire source branch was not thereby accepted.
 | Unit | Scope | Current disposition |
 | --- | --- | --- |
 | A | Agentic Theory Research Campaign (2026-09), scoped results review and minimal research-system responsibilities | Scientific/documentation receiving; no implementation cutover. |
-| B | Exact recoupling arithmetic and joint-field matrix hexagons | Separate mathematical implementation review against complete positive/adverse controls. |
+| B | Exact recoupling arithmetic and joint-field matrix hexagons | Received on the campaign branch through the selected mathematical patch; complete positive/adverse controls pass. |
 | C | Complete category/evidence/completion simplification and matched method/DSH consumers | Receive the connected producer/consumer replacement together; preserve distinct source commits and tests for data, verification, search order and method research. |
 | D | Active-document inventory and remaining current-guide correction | Prose-only receiving; full semantic review of 120 active documents remains open. |
 
@@ -62,3 +62,29 @@ Local evidence for this receiving is under `WORK/theory-publication-batches-cd7c
 the ordinary push gate and exact remote-head review are recorded separately
 from these focused checks. No new model research, ED or DMRG solve is required
 for this documentation unit.
+
+## B: exact mathematical kernels
+
+This unit applies the mathematical/test delta of `9fe90f6d` and `8e741c55`
+to receiving `9e348f0d`, rather than importing their accompanying theory task
+history. The original campaign's recoupling study and the later developer
+implementation retain separate attribution. There is no new family dispatcher,
+category format, constructor gauge or acceptance shortcut.
+
+A1 uses exact q-integer recurrence and the complete Racah factorial
+rearrangement, retaining every allowed zero and the original positive square
+root convention. Matrix hexagons use one faithfully checked number field for
+all F and R coefficients, then run the same complete equations. R inversion
+remains matrix inversion, not conjugation or an assumed unitary gauge.
+
+The actual receiving tree passes the complete level-1--4 A1 controls in
+125.436 s: N/F/R, formula, twists, identity, L0/crosspath, five defects and all
+33 unchanged original files. The independent integer rearrangement covers
+107,900 coordinates through level 12. Complete matrix hexagon controls pass
+in 28.061 s, including rational F with complex R, genuine multiplicity,
+nonorthogonal complex gauges, wrong R and observer failure. These times are
+receiving check costs, not paired performance measurements or a new discovery.
+The fixed source patch is unchanged during both tests. Evidence is
+`kernels-focused-source.patch`, `kernels-focused.json` and the terminal log in
+the shared receiving work root named above. The native pre-push gate qualifies
+the final committed publication head separately.

@@ -345,6 +345,16 @@ also to products with nontrivial associators that have no ordinary
 vector-space splitting certificate; it is not general factorization search,
 gauging or an arbitrary-category complexity bound.
 
+Both matrix hexagon orientations use the existing exact coefficient-image
+owner to embed **all F and R values together** into a faithful number field.
+A real associator field alone need not contain the braiding phases. Every
+coordinate image is checked against its original algebraic value before the
+unchanged complete block contractions run; inverse braiding is still actual
+matrix inversion with reversed arguments, not conjugation. The same equation
+function is compared with QQBar arithmetic on scalar, genuine-multiplicity,
+complex nonorthogonal-gauge and wrong-R controls. This changes arithmetic cost,
+not equation coverage, the acceptance contract or stored category data.
+
 ### D3.3 Solver (matrix-valued pentagon)
 
 `MatrixFusionScheme.jl` now constructs the complete strict-unit system for any

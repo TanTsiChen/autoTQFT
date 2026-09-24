@@ -957,7 +957,7 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
     (image=image,triple_blocks=blocks,scalar_equalities=equations,channels=length(channels))
 end
 
-"""Re-establish a faithful exact image of every F coefficient and conjugate.
+"""Re-establish a faithful exact image of every supplied coefficient and conjugate.
 
 The shared constructor proposes coordinates. Irreducibility, the exact
 primitive-root equation and every original QQBar image are checked here before
@@ -1526,9 +1526,26 @@ every fusion multiplicity is one.
 function _verify_braided_after_fusion_v2_loaded(
         loaded; progress = nothing)
     labels, unit, Nd, FM, RM = loaded.data
+    # F and R need one faithful coefficient field. In particular, a real F
+    # field need not contain the braiding phases. Reuse the exact image check
+    # used by the pentagon, then evaluate the same two hexagon contractions.
+    # No family recognition, sampled equations or persistent proof cache.
+    alphabet = unique([value for table in (FM, RM)
+        for block in values(table) for value in values(block)])
+    image = _matrix_coefficient_image(
+        Dict(:all => Dict(enumerate(alphabet))); progress=progress)
+    transport(table) = Dict(key => Dict(index => image.values[value]
+        for (index,value) in block) for (key,block) in table)
+    transported = merge(loaded,
+        (data=(labels,unit,Nd,transport(FM),transport(RM)),))
+    _verify_matrix_hexagons(transported, image.field; progress=progress)
+end
+
+function _verify_matrix_hexagons(loaded, coefficient_field; progress=nothing)
+    labels, unit, Nd, FM, RM = loaded.data
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
-    Z = QQb(0)
-    O = QQb(1)
+    Z = coefficient_field(0)
+    O = coefficient_field(1)
 
     for a in labels, b in labels, c in labels
         Nv(a, b, c) == Nv(b, a, c) ||
@@ -1560,7 +1577,7 @@ function _verify_braided_after_fusion_v2_loaded(
         n = Nv(a, b, c)
         n == 0 && continue
         block = if a == unit || b == unit
-            identity_matrix(QQBAR, n)
+            identity_matrix(coefficient_field, n)
         else
             raw = get(RM, (a, b, c), nothing)
             raw === nothing &&
@@ -1574,7 +1591,7 @@ function _verify_braided_after_fusion_v2_loaded(
                         "missing R entry ($a|$b|$c|$row|$col)")
             end
             matrix(
-                QQBAR,
+                coefficient_field,
                 [raw[(row, col)]
                  for row in 1:n, col in 1:n])
         end
@@ -1621,7 +1638,7 @@ function _verify_braided_after_fusion_v2_loaded(
             for (row, (e, al, be)) in enumerate(initial)
                 # F_cab * R_(c,f): the outer channel leaves s fixed. Reuse
                 # this one row across final columns, not a dense channel map.
-                prefix = Tuple{String,Int,Int,QQBarFieldElem}[]
+                prefix = Tuple{String,Int,Int,typeof(Z)}[]
                 for f in labels, s in 1:Nv(a, b, f), v in 1:Nv(f, c, d)
                     value = Z
                     middle = braid(c, f, d)

@@ -92,16 +92,16 @@ def main():
             return output
         with patch.object(ADAPTERS, "run_category_driver", side_effect=observe_query):
             batch = _run_query(spec, environment)
-        body = batch.bundle["body"]
-        assert batch.request["body"]["query_kind"] == "find_one_presentation"
+        body = batch.bundle
+        assert batch.request["query_kind"] == "find_one_presentation"
         assert len(batch.proposal_ids) == count
         assert body["materialization_accounting"]["complete_presentations_materialized"] == count
-        assert all(row["verification_state"] == "NOT_YET_VERIFIED" for row in body["proposals"])
+        assert all(set(row) == {"proposal_artifact", "origin_ids"} for row in body["proposals"])
         # A single fully checked witness refutes nonexistence. The complete
         # producer batch still contains every sibling and no coverage claim.
         checked = LOCAL.verify_one_proposal(batch, batch.proposal_ids[0], environment=environment)
         assert checked.receipt["body"]["outcome"] == "PROVED"
-        assert body["scientific_verdict"] == "NONE"
+        assert "scientific_verdict" not in body
         assert body["search_exhaustion_authority"] is False
         assert body["certificate_candidates"] == []
         if count == 1:
@@ -129,16 +129,16 @@ def main():
         changed["raw_engine_candidates_seen"] += 1
         with patch.object(ADAPTERS, "run_category_driver", return_value=changed):
             repeated = _run_query(spec, environment)
-        accounting = repeated.bundle["body"]["materialization_accounting"]
+        accounting = repeated.bundle["materialization_accounting"]
         assert accounting["complete_presentations_materialized"] == 3
         assert accounting["distinct_complete_presentations"] == 2
         assert accounting["byte_duplicate_materializations"] == 1
-        assert sum(len(row["origin_ids"]) for row in repeated.bundle["body"]["proposals"]) == 3
+        assert sum(len(row["origin_ids"]) for row in repeated.bundle["proposals"]) == 3
         # The empty-domain query may also return a positive witness; it never
         # turns a request to disprove existence into an empty verdict.
         positive = _run_query(spec, environment, empty=True)
-        assert positive.request["body"]["query_kind"] == "propose_empty_domain_certificate"
-        assert positive.bundle["body"]["certificate_candidates"] == []
+        assert positive.request["query_kind"] == "propose_empty_domain_certificate"
+        assert positive.bundle["certificate_candidates"] == []
         assert sorted(positive.proposal(key)[1] for key in positive.proposal_ids) == sorted(
             batch.proposal(key)[1] for key in batch.proposal_ids)
         assert LOCAL.verify_one_proposal(
@@ -147,7 +147,7 @@ def main():
     print("NOCAT_GLOBAL_EMPTY_START R4_010", flush=True)
     spec = _r4_010()
     find = _run_query(spec, environment)
-    assert not find.proposal_ids and not find.bundle["body"]["certificate_candidates"]
+    assert not find.proposal_ids and not find.bundle["certificate_candidates"]
     captured = []
     native = ADAPTERS.run_category_driver
     def capture(*args, **kwargs):
@@ -157,14 +157,14 @@ def main():
     with patch.object(ADAPTERS, "run_category_driver", side_effect=capture):
         empty = _run_query(spec, environment, empty=True)
     output, witnesses = captured[0]
-    body = empty.bundle["body"]
+    body = empty.bundle
     assert body["execution_outcome"] == "COMPLETED"
     assert not empty.proposal_ids
     assert [row["certificate_kind"] for row in body["certificate_candidates"]] == ["empty_locus"]
-    assert body["scientific_verdict"] == "NONE" and body["search_exhaustion_authority"] is False
+    assert not {"scientific_verdict", "search_exhaustion_authority"} & body.keys()
     assert body["materialization_accounting"]["all_raw_candidate_dispositions_accounted"] is True
     candidate = json.loads(empty.artifact_bytes(body["certificate_candidates"][0]["artifact"]["artifact_id"]))
-    assert candidate["request_id"] == empty.request["request_id"]
+    assert candidate["request"] == empty.request_reference
     refs = db_schema.nocat_proof_witnesses(candidate["proof"])
     assert len(refs) == 2
     for reference in refs:
@@ -232,8 +232,8 @@ def main():
             {**output, "execution_outcome": "UNSUPPORTED", "empty_locus_proof": None},
             {name: raw for name, raw in witnesses.items() if name != "nocat/empty_proof.json"})):
         unresolved = _run_query(spec, environment, empty=True)
-    assert unresolved.bundle["body"]["execution_outcome"] == "UNSUPPORTED"
-    assert unresolved.bundle["body"]["certificate_candidates"] == []
+    assert unresolved.bundle["execution_outcome"] == "UNSUPPORTED"
+    assert unresolved.bundle["certificate_candidates"] == []
     print("nocat_solver_contract_test: current two-query producer, all siblings, global F proof/witness "
           "accounting and nonterminal controls pass; no empty-locus authority")
 

@@ -616,7 +616,7 @@ def execute_scalar_fusion_global_quotient(coverage_execution, *, environment=Non
     request, bundle, coverage, receipts = F_COVERAGE.read_covered_family(coverage_execution)
     coverage_receipt = coverage_execution.receipt
     coverage_reference = RECEIPT.document_reference(coverage_receipt, primary_only=False)
-    request_body = request["body"]
+    request_body = request
     if request_body["equivalence_profile"] != "fusion-equivalence@v1":
         raise ScalarQuotientRejected("fusion quotient was not predeclared by the enumeration request")
     proposal_bindings = coverage["body"]["proposal_bindings"]
@@ -695,7 +695,7 @@ def _empty_terminal(execution):
     try:
         bundle = CI.loads_canonical_document(
             execution.artifact_bytes(bundle_reference["artifact_id"]), "empty-domain bundle")
-        request_reference = bundle["body"]["request_reference"]
+        request_reference = bundle["request_reference"]
         request = COMPLETION.loads_exact_document(
             execution.artifact_bytes(request_reference["artifact_id"]))
         candidate = R_COVERAGE.loads_candidate(
@@ -928,7 +928,7 @@ def execute_scalar_braiding_global_quotient(
             row["proposal_artifact"]["artifact_id"] for row in pair_bindings}:
         raise ScalarQuotientRejected("joint quotient differs from its covered F/R pair union")
     for request, _execution in resolved_groups:
-        if request["body"]["equivalence_profile"] != EQUIVALENCE_PROFILE:
+        if request["equivalence_profile"] != EQUIVALENCE_PROFILE:
             raise ScalarQuotientRejected("joint quotient was not predeclared by one R-family request")
     presentation_profiles = {row["proposal_artifact"]["artifact_schema"] for row in pair_bindings}
     if len(presentation_profiles) != 1:

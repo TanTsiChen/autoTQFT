@@ -51,17 +51,19 @@ def reconstruct(assignments):
             keys = [key for key, ref in references.items() if ref["artifact_schema"] == schema]
             if len(keys) != 1:
                 raise ScalarBatchRejected("scalar return lacks one unique " + schema)
-            return CI.loads_canonical_document(raw_by_id[keys[0]], "scalar return")
+            key = keys[0]
+            if key != schema + ":" + references[key]["sha256"]:
+                raise ScalarBatchRejected("scalar return root has a different immutable address")
+            return references[key], CI.loads_canonical_document(raw_by_id[key], "scalar return")
 
-        request = unique(COMPLETION.REQUEST_SCHEMA)
+        request_reference, request = unique(COMPLETION.REQUEST_SCHEMA)
         COMPLETION.validate_request(request)
         COMPLETION.validate_direct_request(request)
-        request_reference = references[request["request_id"]]
-        body = request["body"]
+        body = request
         mode = _MODES[body["solver_route_profile"]]
-        bundle = unique(COMPLETION.BUNDLE_SCHEMA)
+        bundle_reference, bundle = unique(COMPLETION.BUNDLE_SCHEMA)
         COMPLETION.validate_bundle(bundle, request)
-        returned = bundle["body"]
+        returned = bundle
         if returned["execution_outcome"] != "COMPLETED" or returned["resume_frontiers"]:
             raise ScalarBatchRejected("nonterminal return is not a completed batch")
         materializations = returned["materializations"]
@@ -85,7 +87,7 @@ def reconstruct(assignments):
                     proof["verification_scope"] != "one_closed_presentation" or
                     proof["proposition_profile"] != "fusion-category-validity@v1"):
                 raise ScalarBatchRejected("R return changed its positive exact F receipt")
-        expected = [request_reference, references[bundle["bundle_id"]], *body["input_artifacts"],
+        expected = [request_reference, bundle_reference, *body["input_artifacts"],
                     *(row["proposal_artifact"] for row in returned["proposals"]),
                     *(row["artifact"] for row in returned["certificate_candidates"]),
                     *returned["auxiliary_artifacts"]]
@@ -144,8 +146,8 @@ def reconstruct(assignments):
                 raise ScalarBatchRejected("scalar return has an undeclared coverage candidate")
         elif certificates or auxiliary or returned["coverage"] is not None:
             raise ScalarBatchRejected("ordinary scalar return has undeclared set evidence")
-        return COMPLETION.MaterializedProposalBatch(raw_by_id[request["request_id"]],
-            raw_by_id[bundle["bundle_id"]], raw_by_id, references)
+        return COMPLETION.MaterializedProposalBatch(raw_by_id[request_reference["artifact_id"]],
+            raw_by_id[bundle_reference["artifact_id"]], raw_by_id, references)
     except ScalarBatchRejected:
         raise
     except (KeyError, IndexError, TypeError, ValueError) as exc:
@@ -154,7 +156,7 @@ def reconstruct(assignments):
 
 def _state(batch, manifest_id):
     return {"batch": batch, "manifest_id": manifest_id,
-            "root_reference": batch.artifact_reference(batch.bundle["bundle_id"])}
+            "root_reference": batch.bundle_reference}
 
 
 def _directory(path, *, create=False):
@@ -182,7 +184,7 @@ def load_archive_state(directory, manifest_id):
         raise ScalarBatchRejected("scalar archive root is not a canonical reference list")
     batch = reconstruct((ref, FILES.read_regular(_path(objects, ref["artifact_id"], ".bin")))
                         for ref in references)
-    if (batch.bundle["bundle_id"] != manifest_id or
+    if (batch.bundle_reference["artifact_id"] != manifest_id or
             references != [batch.artifact_reference(key) for key in batch.artifact_ids]):
         raise ScalarBatchRejected("scalar archive root differs from its complete original bundle")
     return _state(batch, manifest_id)
@@ -235,7 +237,7 @@ def archive_batch(batch, directory, quarantine_directory=None):
     objects, roots = (_directory(directory / name, create=True) for name in ("objects", "roots"))
     quarantine = (Path(quarantine_directory) if quarantine_directory is not None else
                   directory.with_name(directory.name + "-quarantine"))
-    manifest_id = checked.bundle["bundle_id"]
+    manifest_id = checked.bundle_reference["artifact_id"]
     root = _path(roots, manifest_id, ".json")
     root_raw = CI.canonical_bytes([ref for ref, _ in assignments])
     existing_root = root.exists() or root.is_symlink()
@@ -286,7 +288,7 @@ def select(batch, proposal_ids=None):
     """Select complete original rows; a subset has no coverage authority."""
     chosen = selection_ids(proposal_ids)
     rows = {row["proposal_artifact"]["artifact_id"]: row
-            for row in batch.bundle["body"]["proposals"]}
+            for row in batch.bundle["proposals"]}
     if chosen is None:
         return tuple(rows.values())
     if not set(chosen).issubset(rows):

@@ -39,7 +39,7 @@ class FusionGroupMapTest(unittest.TestCase):
     def check(self, spec=None, data=None, subject=None):
         raw = exact_json.canonical_bytes(self.spec if spec is None else spec)
         if subject is None:
-            subject = completion_contract.presentation_reference(raw, "complete-exact-nfr-presentation@v1")
+            subject = completion_contract.artifact_reference(raw, "complete-exact-nfr-presentation@v1")
         return scalar_spec.check_finite_abelian_fusion_labels(
             raw, subject, self.data if data is None else data)
 
@@ -105,7 +105,7 @@ class FusionGroupMapTest(unittest.TestCase):
     def test_document_schema_and_mathematical_profile_remain_distinct(self):
         raw = exact_json.canonical_bytes(self.spec)
         direct = reference.build("fusion-label-control", "spec@v3", raw)
-        typed = completion_contract.presentation_reference(raw, "complete-exact-nfr-presentation@v1")
+        typed = completion_contract.artifact_reference(raw, "complete-exact-nfr-presentation@v1")
         for subject in (direct, typed):
             self.assertEqual(self.check(subject=subject)["subject"], subject)
         with self.assertRaises(scalar_spec.CompleteScalarSpecRejected):

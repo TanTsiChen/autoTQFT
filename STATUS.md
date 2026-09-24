@@ -17,12 +17,12 @@ matrix scope nor activate M4, publication or novelty.
 | Capability | Present evidence and remaining gap |
 | --- | --- |
 | Complete matrix construction and verification | Shared exact owners already support genuine-multiplicity N/F and N/F/R, including retained Rep(A4), affine and D(A4) controls. This is not an arbitrary-ring completion or rank-coverage claim. |
-| Generated method research | Complete scalar/matrix profiles, launch-authorized confined Python/Julia programs, same-run revision and fresh-run execution reuse work. The reproduced fresh-run inspection/derivation gap now has a local existing-owner implementation: read source/helpers/rationale and recorded feedback, then propose a changed local successor with predecessor attribution. Ten focused controls pass, including real confined failure/repair, unchanged predecessor bytes and no inherited grant or verdict. Category-negative follow-through, actual model continuation and independent receiving remain pending. The rank-11/multiplicity-9 study establishes neither novelty nor overall model advantage. |
+| Generated method research | Complete scalar/matrix profiles, launch-authorized confined Python/Julia programs, same-run revision and fresh-run execution reuse work. Prior-source/helper/rationale/feedback inspection and explicit attributed derivation are qualified on `4d93f84f`: all 25 method tests pass, including a real category-negative feedback, fresh-context revision and newly proved output. Predecessor bytes remain unchanged and no grant/verdict is inherited. Actual model continuation and independent receiving remain pending. The rank-11/multiplicity-9 study establishes neither novelty nor overall model advantage. |
 | Identity and public consumers | Selected matrix witness/pair/finite-partition consumers are qualified. Full-chain independently receives complete matrix/method and basis/proof output through `93f09330` on combined `aa874b4d`, with actual public/task/worker reads. Unknown identity stays unknown; matrix physical interpretation remains separate. |
 | Mathematical performance | Complete splitting-basis proofs pass exact intake, adversarial controls, retained reads and full regression. D(A4) and rank-11/multiplicity-9 CG public costs improve at their measured scope. Generated matrix methods can explicitly supply the certificate; no automatic inference or universal fast-verifier claim. |
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
-| Whole-repository quality | The current tree has 458 executable sources /216,358 lines, including tests, above both approved P1-R ceilings. Claim-scoped includes necessary mathematics and tests, not only obsolete experiments. Generic completion/proof/coverage still carries request/bundle identity machinery; its contraction must preserve the actual mathematical accounting. |
+| Whole-repository quality | The current tree has 458 executable sources /216,225 lines, including tests, above both approved P1-R ceilings. Claim-scoped includes necessary mathematics and tests, not only obsolete experiments. The generic completion request/return self-sealing and repeated authority fields have a local replacement; complete native/coverage qualification is still pending. Further whole-responsibility contraction remains necessary. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -40,8 +40,9 @@ The local integration receives that published main over the saved theory plan
 theory protocol contraction while retaining PR #66's actual candidate-input
 and completed-reader regression controls. Duplicate old verifier/identity
 definitions introduced by automatic merging are removed. Twelve focused
-public-interface controls and the lifecycle/task checks pass; combined full
-gate and public-consumer qualification are still pending.
+public-interface controls and the lifecycle/task checks pass. Frozen `7d395817`
+passes combined G0/G1 in 1,910.44 s (peak RSS 2,485,223,424 B) and all 94
+category/handoff/physical-interpretation tests in 82.595 s. No swaps occur.
 The other sessions have ongoing documentation work, and their numerical
 general-task episode is not a terminal qualification. Their worktrees are
 unchanged. Delivery, local acceptance and publication remain distinct events.
@@ -73,10 +74,21 @@ source revisions, bounded untrusted research reports, selected retained
 parent/report inputs and optional splitting-basis proof inputs. The new local
 `4d93f84f` repair adds prior-source/helper/rationale/recorded-feedback inspection
 and explicit attributed derivation. It does not grant shared-source writes,
-inherit execution permissions or trust previous outputs. Ten lightweight
-controls and seven yield controls pass; the complete changed method suite is
-being qualified separately from the main-integration gate. Real model
-continuation and independent receiving remain open.
+inherit execution permissions or trust previous outputs. All 25 method tests
+pass in 1,014.069 s (peak RSS 1,837,236,224 B, no swaps), separately from the
+main-integration gate. Logs remain in `WORK/theory-main-method-receiving-OYuZn9GF`;
+the completed method-source copy and its observer are closed, with source
+recoverable from Git. Real model continuation and independent receiving remain open.
+
+The next local P1-R change replaces nested, self-hashed completion requests and
+returns with plain scientific data plus the existing immutable-artifact
+reference. It removes repeated authority fields and native return schema
+variants, not query quantifiers, ordered duplicates, parent proofs or C8
+mathematics. Focused Python/physical-archive controls pass; full native and
+original-category consumer checks are pending. Recorded category subjects now
+come from their original proof/construction, not today's address generator.
+Historical intermediate completion/C8 protocols use their producing reader;
+there is no implicit migration or rewriting of completed evidence.
 
 ### Agentic Theory Research Campaign (2026-09)
 
@@ -123,10 +135,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **458 files /216,358 lines**:
-174 live-core /73,268, 283 claim-scoped /142,973 and one historical /117.
+The current executable census, including tests, is **458 files /216,225 lines**:
+174 live-core /73,182, 283 claim-scoped /142,926 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**158 files /96,358 lines**. Necessary independent mathematics is not a deletion
+**158 files /96,225 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 

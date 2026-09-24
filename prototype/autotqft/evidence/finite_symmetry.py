@@ -310,7 +310,7 @@ def _resolve(source, source_mode):
         spec_raw = CI.canonical_bytes(construction["body"]["spec"])
         profile = getattr(source["family"]["constructor"], "PRESENTATION_PROFILE",
                           COMPLETION.BRAIDED_PRESENTATION_PROFILE)
-        presentation = COMPLETION_CONTRACT.presentation_reference(spec_raw, profile)
+        presentation = COMPLETION_CONTRACT.artifact_reference(spec_raw, profile)
         # Store the complete output once, not both inside CONSTRUCTION and SPEC.
         recorded = {"schema": construction["schema"], "body": {
             **{k: v for k, v in construction["body"].items() if k != "spec"},
@@ -383,16 +383,16 @@ def _closed_construction(source, producer, spec_raw, read_artifact, source_mode)
                 _reject("presented parameter and complete construction differ")
         elif constructor in (COMPLETION.SUBCATEGORY.SCALAR, COMPLETION.SUBCATEGORY.FUSION, COMPLETION.SUBCATEGORY.BRAIDED):
             constructor.check_presentation(source["parameter"], spec)
-        proposal_reference = COMPLETION_CONTRACT.presentation_reference(
-            spec_raw, presentation_profile)
         construction_raw = read(producer)
         construction = CI.loads_canonical_document(construction_raw, "retained construction")
         body = construction["body"]
+        proposal_reference = body["complete_presentation"]
+        COMPLETION_CONTRACT.validate_artifact_bytes(proposal_reference, spec_raw, "complete presentation")
         if (producer["artifact_schema"] != constructor.CONSTRUCTION_SCHEMA or
                 construction["schema"] != producer["artifact_schema"] or
                 body["parameter"] != source["parameter_reference"] or
                 body["constructor_route"] != source["family"]["route"] or
-                body.get("complete_presentation") != proposal_reference or spec["unrecognised"]):
+                proposal_reference["artifact_schema"] != presentation_profile or spec["unrecognised"]):
             _reject("finite-symmetry recorded construction join changed")
         for reference, raw in (
                 (candidate_reference, source["candidate_raw"]),

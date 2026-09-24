@@ -42,14 +42,11 @@ def _request(query_kind="find_one_presentation",
     )
 
 
-def _proposal(name, origins, source_mode="source_blind_discovery"):
+def _proposal(name, origins):
     return {
         "proposal_artifact": _reference(
             name, "complete-exact-nfr-presentation@v1"),
         "origin_ids": origins,
-        "coordinate_closure": "solver_asserted_complete_unverified",
-        "verification_state": "NOT_YET_VERIFIED",
-        "source_mode": source_mode,
     }
 
 
@@ -57,16 +54,15 @@ def _certificate(kind, name):
     return {
         "certificate_kind": kind,
         "artifact": _reference(name, "exact-certificate-candidate@v1"),
-        "scientific_authority": False,
     }
 
 
 def mint_document_body(schema, body):
-    """Hash-consistent adversarial bytes; this helper never validates a claim."""
+    """Adversarial data; only retained proof receipts have an inner identity."""
     exact = CI.loads_exact_json(CI.canonical_json(body))
+    if schema in (COMPLETION.REQUEST_SCHEMA, COMPLETION.BUNDLE_SCHEMA):
+        return {"schema": schema, **exact}
     field, prefix = {
-        COMPLETION.REQUEST_SCHEMA: ("request_id", "solver-request-sha256-"),
-        COMPLETION.BUNDLE_SCHEMA: ("bundle_id", "solver-proposal-bundle-sha256-"),
         RECEIPT.SCHEMA: ("receipt_id", "verification-receipt-sha256-"),
     }[schema]
     digest = hashlib.sha256(CI.canonical_bytes([
@@ -77,13 +73,14 @@ def mint_document_body(schema, body):
 
 
 def _remint(document, mutation):
-    body = copy.deepcopy(document["body"])
+    body = copy.deepcopy(document if document["schema"] in (
+        COMPLETION.REQUEST_SCHEMA, COMPLETION.BUNDLE_SCHEMA) else document["body"])
     mutation(body)
     return mint_document_body(document["schema"], body)
 
 
 def _reject_changes(document, validator, changes, *dependencies):
-    """Run each named, hash-consistent mutation against the real validator."""
+    """Run each named semantic mutation against the real validator."""
     for label, mutation in changes:
         rejects(lambda: validator(_remint(document, mutation), *dependencies), label)
 
@@ -180,16 +177,16 @@ def direct_request_controls():
 def main():
     direct_request_controls()
     # Every query kind carries a distinct, mechanically checked quantifier.
-    for query_kind, expected_scope in COMPLETION.QUERY_SCOPE.items():
+    for query_kind in COMPLETION.QUERY_SCOPE:
         request = _request(query_kind)
-        assert request["body"]["scientific_scope"] == expected_scope
-        assert request["body"]["verdict_authority"] is False
-        assert request["body"]["product_authority"] is False
-        assert request["body"]["operational_controls"][
+        assert request["query_kind"] == query_kind
+        assert not {"body", "request_id", "scientific_scope", "verdict_authority", "product_authority"} & request.keys()
+        assert request["operational_controls"][
             "diagnostic_wall_time_stop_seconds"] is None
-        assert request["body"]["operational_controls"][
+        assert request["operational_controls"][
             "diagnostic_process_tree_memory_stop_bytes"] is None
-        COMPLETION.validate_request(request)
+        with patch.object(hashlib, "sha256", side_effect=AssertionError("request validation computed a hash")):
+            COMPLETION.validate_request(request)
 
     exact_float_controls = COMPLETION.operational_controls(
         wall_time_stop_seconds=0.1)
@@ -203,11 +200,11 @@ def main():
         equivalence_profile="scalar-fr-equivalence@v1",
         source_mode="synthetic_regression",
         operational_controls=exact_float_controls)
-    duration = exact_float_request["body"]["operational_controls"][
+    duration = exact_float_request["operational_controls"][
         "diagnostic_wall_time_stop_seconds"]
     assert duration["numerator_seconds"] / duration["denominator"] == 0.1
-    assert exact_float_request["body"]["operational_controls"][
-        "scientific_scope_effect"] == "none"
+    assert set(exact_float_request["operational_controls"]) == {
+        "diagnostic_wall_time_stop_seconds", "diagnostic_process_tree_memory_stop_bytes", "worker_count"}
 
     request = _request()
     _reject_changes(request, COMPLETION.validate_request, [
@@ -263,13 +260,12 @@ def main():
         "all_raw_candidate_dispositions_accounted": False,
         "resume_frontiers": [_reference("frontier-a", "resumable-solver-frontier@v1")],
     })
-    accounting = resource_bundle["body"]["materialization_accounting"]
+    accounting = resource_bundle["materialization_accounting"]
     assert accounting["complete_presentations_materialized"] == 3
     assert accounting["distinct_complete_presentations"] == 2
     assert accounting["byte_duplicate_materializations"] == 1
-    assert resource_bundle["body"]["scientific_verdict"] == "NONE"
-    assert resource_bundle["body"]["proposals"][0][
-        "verification_state"] == "NOT_YET_VERIFIED"
+    assert not {"body", "bundle_id", "scientific_verdict", "search_exhaustion_authority"} & resource_bundle.keys()
+    assert set(resource_bundle["proposals"][0]) == {"proposal_artifact", "origin_ids"}
     COMPLETION.validate_bundle(resource_bundle, request)
 
     _reject_changes(resource_bundle, COMPLETION.validate_bundle, [
@@ -287,7 +283,7 @@ def main():
         **complete_bundle_arguments, "request": enumeration_request,
         "certificate_candidates": [_certificate("solution_family_coverage", "coverage-certificate")],
     })
-    assert coverage_bundle["body"]["search_exhaustion_authority"] is False
+    assert "search_exhaustion_authority" not in coverage_bundle
     rejects(
         lambda: COMPLETION.validate_bundle(_remint(
             coverage_bundle,

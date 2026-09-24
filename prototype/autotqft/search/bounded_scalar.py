@@ -625,7 +625,7 @@ class BoundedCohort:
                     raise ValueError("one proposal identity names different bytes")
                 presentations[key] = raw
             record = state["record"]
-            body = record["body"]["request"]["body"]
+            body = record["body"]["request"]
             if (record["body"]["invocation_ordinal"] != ordinal or
                     body["source_mode"] != "source_blind_discovery" or
                     ATTEMPT.session_reference(record) != session_binding or

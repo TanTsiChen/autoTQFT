@@ -1787,12 +1787,7 @@
         "prototype/autotqft/completion/scalar.py",
         "prototype/campaigns/c4_nocat_v2.json"
       ],
-      "source_tokens": [
-        {
-          "path": "prototype/nocat_solver_contract_test.py",
-          "token": "all(row[\"verification_state\"] == \"NOT_YET_VERIFIED\""
-        }
-      ],
+      "source_tokens": [],
       "controls": [],
       "miss_semantics": "The mode can settle only the existential counterclaim; remaining F classes stay unenumerated.",
       "terminal_verdict_allowed": false,

@@ -38,10 +38,6 @@ from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
 
 CATEGORY_OUTPUT_SCHEMA = (
     "scientific-scalar-category-proposal-output@v1-candidate")
-CATEGORY_ATLAS_OUTPUT_SCHEMA = (
-    "scientific-scalar-fusion-atlas-proposal-output@v1-candidate")
-CATEGORY_COVERAGE_OUTPUT_SCHEMA = (
-    "scientific-scalar-fusion-coverage-proposal-output@v1-candidate")
 COVERAGE_MODES = {"fusion_atlas", "fusion_main_slice"}
 FUSION_PRESENTATION_PROFILE = "complete-exact-nf-presentation@v1"
 BRAIDED_PRESENTATION_PROFILE = "complete-exact-nfr-presentation@v1"
@@ -49,12 +45,6 @@ BRAIDED_PRESENTATION_PROFILE = "complete-exact-nfr-presentation@v1"
 _REPO = os.fspath(Path(__file__).resolve().parents[3])
 CATEGORY_DRIVER = os.path.join(
     _REPO, "prototype", "jl", "scientific_scalar_category_proposal_driver.jl")
-_OUTPUT_AUTHORITY = (
-    "untrusted_coordinate_solver_output_no_verdict_no_coverage_no_identity_no_writer")
-_ATLAS_OUTPUT_AUTHORITY = (
-    "untrusted_full_ideal_atlas_output_no_verdict_no_coverage_no_identity_no_writer")
-_COVERAGE_OUTPUT_AUTHORITY = (
-    "untrusted_fusion_coverage_output_no_verdict_no_coverage_no_identity_no_writer")
 _OUTCOMES = {"COMPLETED", "UNSUPPORTED", "IMPLEMENTATION_FAILURE"}
 
 
@@ -119,12 +109,8 @@ def validate_category_output(output, mode, input_document):
         raise ProposalAdapterRejected("unknown scalar producer mode")
     family = mode in COVERAGE_MODES
     required = {
-        "schema", "authority", "mode", "execution_outcome", "detail",
+        "schema", "mode", "execution_outcome", "detail",
         "raw_engine_candidates_seen", "complete_presentations",
-        "scientific_verdict", "solution_family_exhaustion_authority",
-        "empty_locus_authority", "exact_equivalence_authority",
-        "category_identity_authority", "admission_authority",
-        "writer_authority", "product_authority",
     }
     if family:
         required.add("coverage_candidate_payload")
@@ -132,12 +118,7 @@ def validate_category_output(output, mode, input_document):
         required.add("empty_locus_proof")
     if (
             not isinstance(output, dict) or set(output) != required or
-            output.get("schema") != (
-                CATEGORY_ATLAS_OUTPUT_SCHEMA if mode == "fusion_atlas" else
-                CATEGORY_COVERAGE_OUTPUT_SCHEMA if family else CATEGORY_OUTPUT_SCHEMA) or
-            output.get("authority") != (
-                _ATLAS_OUTPUT_AUTHORITY if mode == "fusion_atlas" else
-                _COVERAGE_OUTPUT_AUTHORITY if family else _OUTPUT_AUTHORITY) or
+            output.get("schema") != CATEGORY_OUTPUT_SCHEMA or
             output.get("mode") != mode or
             output.get("execution_outcome") not in _OUTCOMES or
             not isinstance(output.get("detail"), str) or
@@ -145,13 +126,7 @@ def validate_category_output(output, mode, input_document):
             isinstance(output.get("raw_engine_candidates_seen"), bool) or
             not isinstance(output.get("raw_engine_candidates_seen"), int) or
             output["raw_engine_candidates_seen"] < 0 or
-            not isinstance(output.get("complete_presentations"), list) or
-            output.get("scientific_verdict") != "NONE" or
-            any(output[field] is not False for field in (
-                "solution_family_exhaustion_authority",
-                "empty_locus_authority", "exact_equivalence_authority",
-                "category_identity_authority", "admission_authority",
-                "writer_authority", "product_authority"))):
+            not isinstance(output.get("complete_presentations"), list)):
         raise ProposalAdapterRejected(
             "category-coordinate solver output contract changed")
     proposals = output["complete_presentations"]
@@ -356,13 +331,12 @@ def complete_scalar_return(prepared, output, witness_bytes=None):
                 candidate = {
                     "schema": "nocat-empty-locus-certificate-candidate@v1",
                     "authority": "untrusted_empty_locus_candidate_no_verdict_no_admission_no_writer",
-                    "request_id": prepared["request"]["request_id"], "proof": proof}
+                    "request": COMPLETION.document_reference(prepared["request"]), "proof": proof}
                 raw = json.dumps(candidate, ensure_ascii=False, sort_keys=True,
                                  separators=(",", ":"), allow_nan=False).encode("utf-8")
                 reference = REFERENCE.build("nocat-empty-candidate-sha256-" + _sha256(raw),
                                             candidate["schema"], raw)
-                certificates = [{"certificate_kind": "empty_locus", "artifact": reference,
-                                 "scientific_authority": False}]
+                certificates = [{"certificate_kind": "empty_locus", "artifact": reference}]
                 retained_certificates = [(reference, raw)]
             elif proof_name in witnesses:
                 raise ProposalAdapterRejected("global F-empty return omitted its proof binding")
@@ -395,9 +369,9 @@ def family_evidence(mode, request, output, input_document, witness_bytes):
     certificates, retained_certificates, witnesses = [], [], []
     if output["execution_outcome"] == "COMPLETED" and output["coverage_candidate_payload"] is not None:
         proposal_references = [
-            COMPLETION.presentation_reference(
+            COMPLETION.artifact_reference(
                 CI.canonical_bytes(row["spec"]),
-                request["body"]["presentation_profile"])
+                request["presentation_profile"])
             for row in output["complete_presentations"]]
         if proposal_references:
             candidate = F_COVERAGE.build_candidate(
@@ -406,7 +380,7 @@ def family_evidence(mode, request, output, input_document, witness_bytes):
             reference = F_COVERAGE.candidate_reference(candidate)
             certificates = [{
                 "certificate_kind": "solution_family_coverage",
-                "artifact": reference, "scientific_authority": False}]
+                "artifact": reference}]
             retained_certificates = [(reference, CI.canonical_bytes(candidate))]
             witnesses = candidate["body"]["witness_artifacts"]
         else:

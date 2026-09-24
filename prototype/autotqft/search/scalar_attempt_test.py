@@ -63,20 +63,11 @@ def scalar_output(outcome="COMPLETED", duplicate=True):
             })
     return {
         "schema": ADAPTER.CATEGORY_OUTPUT_SCHEMA,
-        "authority": ADAPTER._OUTPUT_AUTHORITY,
         "mode": "fusion",
         "execution_outcome": outcome,
         "detail": "focused causal category attempt producer return",
         "raw_engine_candidates_seen": len(rows),
         "complete_presentations": copy.deepcopy(rows),
-        "scientific_verdict": "NONE",
-        "solution_family_exhaustion_authority": False,
-        "empty_locus_authority": False,
-        "exact_equivalence_authority": False,
-        "category_identity_authority": False,
-        "admission_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
     }
 
 
@@ -377,7 +368,7 @@ def check_python():
             "release_authority", "writer_authority", "product_authority"))
         assert len(attempt.proposal_ids) == 1
         selection, = attempt.select_many()
-        assert len(selection["origin_ids"]) == 2 and selection["verification_state"] == "NOT_YET_VERIFIED"
+        assert len(selection["origin_ids"]) == 2 and set(selection) == {"origin_ids", "proposal_artifact"}
         with patch("subprocess.Popen", side_effect=AssertionError("rational F started native verifier")):
             results, counts = counted_local_batch(attempt.verify_many)
         assert len(results) == 1 and results[0].receipt["body"]["outcome"] == "PROVED"
@@ -396,7 +387,7 @@ def check_python():
             reject(attempt.verify_many, "a failed worker as an archived proof",
                    (LOCAL.LocalVerificationCampaignUnavailable,))
         assert frozen_attempt() == before_failure
-        assert attempt.select_many()[0]["verification_state"] == "NOT_YET_VERIFIED"
+        assert set(attempt.select_many()[0]) == {"origin_ids", "proposal_artifact"}
         parent = results[0]
         def braided_driver(mode, raw, environment, *, launch_observer):
             assert mode == "braiding"
@@ -517,7 +508,7 @@ def check_python():
         output["raw_engine_candidates_seen"] = 0
         empty = run_synthetic(base, "empty-return", output)
         assert empty.proposal_ids == () and empty.verify_many() == ()
-        assert empty.reopen_proposal_batch().bundle["body"]["search_exhaustion_authority"] is False
+        assert "search_exhaustion_authority" not in empty.reopen_proposal_batch().bundle
     print("SCALAR_ATTEMPT_PYTHON_PASS exact_request_complete_batch_order_failure_freshness")
 
 

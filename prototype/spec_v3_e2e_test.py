@@ -40,8 +40,8 @@ def _emit_solved(directory):
     raw = CI.canonical_bytes(spec)
     reference = REFERENCE.build("ising-N-only", "complete-exact-n-presentation@v1", raw)
     batch = PROPOSAL.propose_scalar_fusion(reference, raw)
-    assert batch.bundle["body"]["execution_outcome"] == "COMPLETED"
-    assert batch.bundle["body"]["materialization_accounting"]["raw_engine_candidates_seen"] == 4
+    assert batch.bundle["execution_outcome"] == "COMPLETED"
+    assert batch.bundle["materialization_accounting"]["raw_engine_candidates_seen"] == 4
     items = [batch.proposal(proposal_id) for proposal_id in batch.proposal_ids]
     proofs = VERIFY.execute_primary_batch(items)
     assert len(items) == len(proofs) == 4

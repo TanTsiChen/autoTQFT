@@ -239,7 +239,7 @@ class _ScalarCoverage:
                 REFERENCE.validate(reference)
             except (TypeError, ValueError, KeyError) as exc:
                 raise ScalarCoverageRejected("coverage proposal reference is invalid") from exc
-        request_body = request["body"]
+        request_body = request
         body = {
             "authority": self.CANDIDATE_AUTHORITY,
             "solver_request": COMPLETION.document_reference(request),
@@ -463,7 +463,7 @@ class _ScalarCoverage:
             candidate_reference = self.candidate_reference(candidate)
         except (TypeError, ValueError, KeyError) as exc:
             raise ScalarCoverageRejected("C8 request, bundle or candidate is invalid") from exc
-        request_body, bundle_body, body = request["body"], bundle["body"], candidate["body"]
+        request_body, bundle_body, body = request, bundle, candidate["body"]
         if (request_body["query_kind"] != "enumerate_declared_finite_solution_domain" or
                 bundle_body["execution_outcome"] != "COMPLETED" or
                 bundle_body["materialization_accounting"][
@@ -588,7 +588,7 @@ class _ScalarCoverage:
         candidate = self.loads_candidate(read(candidates[0]["artifact_id"]))
         request = COMPLETION.loads_exact_document(read(candidate["body"]["solver_request"]["artifact_id"]))
         bundle = COMPLETION.loads_exact_document(read(body["subject"]["artifact_id"]), request=request)
-        proposal_refs = [row["proposal_artifact"] for row in bundle["body"]["proposals"]]
+        proposal_refs = [row["proposal_artifact"] for row in bundle["proposals"]]
         receipts = {}
         for ref in binding_refs.values():
             if (ref["artifact_schema"] != RECEIPT.SCHEMA or
@@ -607,7 +607,7 @@ class _ScalarCoverage:
             disposition_receipts_by_proposal_id=receipts,
             request_domain_bytes_by_id={
                 ref["artifact_id"]: read(ref["artifact_id"]) for ref in [
-                    *request["body"]["input_artifacts"], request["body"]["exact_coordinate_domain"]]})
+                    *request["input_artifacts"], request["exact_coordinate_domain"]]})
         if (body["subject"] != COMPLETION.bundle_reference(bundle, request) or
                 parents != body["parent_receipt_ids"] or
                 any(binding_refs.get(ref["artifact_id"]) != ref for ref in expected)):
@@ -811,7 +811,7 @@ class _FusionCoverage(_ScalarCoverage):
             COMPLETION.validate_request(request)
         except (TypeError, ValueError) as exc:
             raise ScalarCoverageRejected("coverage candidate requires a valid solver request") from exc
-        if request["body"]["query_kind"] != "enumerate_declared_finite_solution_domain":
+        if request["query_kind"] != "enumerate_declared_finite_solution_domain":
             raise ScalarCoverageRejected("coverage candidate belongs to a different solver quantifier")
         if (not isinstance(proposal_references_in_solver_order, (list, tuple)) or
                 not proposal_references_in_solver_order):
@@ -967,7 +967,7 @@ class _BraidingCoverage(_ScalarCoverage):
         except (TypeError, ValueError, KeyError) as exc:
             raise ScalarCoverageRejected(
                 "braiding coverage requires exact request and parent bindings") from exc
-        request_body = request["body"]
+        request_body = request
         parent_body = fusion_parent_receipt["body"]
         parent_receipt_reference = RECEIPT.document_reference(
             fusion_parent_receipt, primary_only=False)
@@ -1099,11 +1099,10 @@ class _BraidingCoverage(_ScalarCoverage):
                           "scalar-hexagon-enumeration-normal-return-batch@v1")
         request_reference = COMPLETION.document_reference(request)
         bundle_reference = COMPLETION.bundle_reference(bundle, request)
-        bundle_body, candidate_body = bundle["body"], candidate["body"]
+        bundle_body, candidate_body = bundle, candidate["body"]
         accounting = bundle_body["materialization_accounting"]
         certificates = ([{
             "certificate_kind": "empty_locus", "artifact": candidate_reference,
-            "scientific_authority": False,
         }] if embedded else [])
         if (
                 request_body["solver_route_profile"] != expected_route or
@@ -1113,7 +1112,7 @@ class _BraidingCoverage(_ScalarCoverage):
                 bundle_body["proposals"] or
                 any(accounting[key] != 0 for key in (
                     "raw_engine_candidates_seen", "complete_presentations_materialized",
-                    "distinct_complete_presentations", "emitted_distinct_proposals")) or
+                    "distinct_complete_presentations")) or
                 accounting["all_raw_candidate_dispositions_accounted"] is not True or
                 bundle_body["certificate_candidates"] != certificates or
                 candidate_body["solver_request"] != request_reference or

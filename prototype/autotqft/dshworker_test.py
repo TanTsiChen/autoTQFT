@@ -866,7 +866,7 @@ class DshWorkerTest(unittest.TestCase):
                             F={key + "|1|1|1|1": value for key, value in scalar["F"].items()},
                             R={key + "|1|1": value for key, value in scalar["R"].items()})
                 raw = CI.canonical_bytes(spec)
-                subject = CONTRACT.presentation_reference(raw, "complete-exact-nfr-presentation@v1")
+                subject = CONTRACT.artifact_reference(raw, "complete-exact-nfr-presentation@v1")
                 execution = CLOSED.execute_closed_presentation(subject, raw, "braided_fusion_category")
                 self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
                 parent_root = proofs / str(ordinal)
@@ -936,7 +936,7 @@ class DshWorkerTest(unittest.TestCase):
                 source = spec if braided else dict(spec, R={})
                 profile = "complete-exact-nfr-presentation@v1" if braided else "complete-exact-nf-presentation@v1"
                 raw = CI.canonical_bytes(source)
-                subject = CONTRACT.presentation_reference(raw, profile)
+                subject = CONTRACT.artifact_reference(raw, profile)
                 execution = CLOSED.execute_closed_presentation(subject, raw,
                     "braided_fusion_category" if braided else "fusion_category")
                 self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
@@ -1041,7 +1041,7 @@ class DshWorkerTest(unittest.TestCase):
             for name, spec, braided in (("nf", dict(source, R={}), False),
                                         ("nfr", source, True), ("z2", _z2(), True)):
                 raw = CI.canonical_bytes(spec)
-                subject = CONTRACT.presentation_reference(raw,
+                subject = CONTRACT.artifact_reference(raw,
                     "complete-exact-nfr-presentation@v1" if braided else "complete-exact-nf-presentation@v1")
                 execution = CLOSED.execute_closed_presentation(subject, raw,
                     "braided_fusion_category" if braided else "fusion_category")

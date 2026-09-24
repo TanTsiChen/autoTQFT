@@ -1100,8 +1100,9 @@ def _diagnose(worker, record, validation):
         body = receipt["body"]
         profile = {CLOSED.PROPOSITION_PROFILES["fusion_category"]: FUSION.PRESENTATION_PROFILE,
                    CLOSED.PROPOSITION_PROFILES["braided_fusion_category"]: BRAIDED.PRESENTATION_PROFILE}.get(body["proposition_profile"])
-        reference = COMPLETION.presentation_reference(raw, profile)
-        if (receipt["receipt_id"] != row["verification_receipt_id"] or body["subject"] != reference or
+        reference = body["subject"]
+        COMPLETION.validate_artifact_bytes(reference, raw, "negative method presentation")
+        if (receipt["receipt_id"] != row["verification_receipt_id"] or reference["artifact_schema"] != profile or
                 profile not in (FUSION.PRESENTATION_PROFILE, BRAIDED.PRESENTATION_PROFILE) or
                 body["outcome"] != "DISPROVED"):
             raise ValueError("original negative evidence differs from this candidate")

@@ -43,14 +43,12 @@ def _inputs(request, coverage, candidate, subjects, receipts, raw_by_id,
     """Use the real request/bundle/domain boundary for positives and mutations."""
     proposals = [{
         "proposal_artifact": ref, "origin_ids": [origin + str(index)],
-        "coordinate_closure": "solver_asserted_complete_unverified",
-        "verification_state": "NOT_YET_VERIFIED", "source_mode": "synthetic_regression",
     } for index, ref in enumerate(subjects, 1)]
     proposals.sort(key=lambda row: row["proposal_artifact"]["artifact_id"])
     bundle = COMPLETION.build_bundle(request=request, execution_outcome="COMPLETED",
         proposals=proposals, certificate_candidates=[{
             "certificate_kind": "solution_family_coverage",
-            "artifact": coverage.candidate_reference(candidate), "scientific_authority": False}],
+            "artifact": coverage.candidate_reference(candidate)}],
         resume_frontiers=[], raw_engine_candidates_seen=len(subjects),
         complete_presentations_materialized=len(subjects), all_raw_candidate_dispositions_accounted=True)
     return dict(request=request, bundle=bundle, candidate=candidate,
@@ -68,7 +66,7 @@ def _premise_controls(coverage, inputs):
     """Refuse altered/partial premises before any costly native operation."""
     pristine = copy.deepcopy(inputs)
     proposal_id = next(iter(inputs["proposal_bytes_by_id"]))
-    domain_id = inputs["request"]["body"]["exact_coordinate_domain"]["artifact_id"]
+    domain_id = inputs["request"]["exact_coordinate_domain"]["artifact_id"]
     receipt = inputs["disposition_receipts_by_proposal_id"][proposal_id]
     cases = []
     for field in ("proposal_bytes_by_id", "disposition_receipts_by_proposal_id",

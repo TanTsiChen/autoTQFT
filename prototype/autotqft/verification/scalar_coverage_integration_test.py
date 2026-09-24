@@ -36,16 +36,16 @@ def _covered(attempt, coverage, count, *, parent=None, environment=None):
     """One lossless normal return, all positive members, and one C8 execution."""
     with patch("subprocess.Popen", side_effect=AssertionError("archive read launched algebra")):
         batch = attempt.reopen_proposal_batch()
-    assert batch.bundle["body"]["scientific_verdict"] == "NONE"
+    assert "scientific_verdict" not in batch.bundle
     assert len(batch.proposal_ids) == count
     if parent is None:
-        candidates = batch.bundle["body"]["certificate_candidates"]
-        assert len(candidates) == 1 and candidates[0]["scientific_authority"] is False
+        candidates = batch.bundle["certificate_candidates"]
+        assert len(candidates) == 1 and set(candidates[0]) == {"certificate_kind", "artifact"}
         candidate = coverage.loads_candidate(batch.artifact_bytes(candidates[0]["artifact"]["artifact_id"]))
         witnesses = {row["logical_name"]: batch.artifact_bytes(row["artifact"]["artifact_id"])
                      for row in candidate["body"]["witness_artifacts"]}
     else:
-        assert batch.bundle["body"]["certificate_candidates"] == []
+        assert batch.bundle["certificate_candidates"] == []
         candidate, witnesses = ATTEMPT.propose_archived_scalar_braiding_coverage_candidate(
             attempt, parent, environment=environment)
     assert candidate["body"]["scientific_verdict"] == "NONE"
@@ -55,7 +55,7 @@ def _covered(attempt, coverage, count, *, parent=None, environment=None):
         proposal_bytes_by_id={ref["artifact_id"]: batch.artifact_bytes(ref["artifact_id"]) for ref in refs},
         disposition_receipts_by_proposal_id={}, request_domain_bytes_by_id={
             ref["artifact_id"]: batch.artifact_bytes(ref["artifact_id"])
-            for ref in batch.request["body"]["input_artifacts"]})
+            for ref in batch.request["input_artifacts"]})
     with patch("subprocess.Popen", side_effect=AssertionError("unproved objects reached C8 algebra")):
         rejects(lambda: coverage.execute_family_coverage(**inputs, witness_bytes_by_logical_name=witnesses),
                 "coverage before object verification")
@@ -165,7 +165,7 @@ def check_finite(method, *, directory, environment, proposal_session=None):
         if main_slice:
             unclosed = ADAPTER.complete_scalar_return(prepared, output, {})
             assert unclosed.proposal_ids == batch.proposal_ids
-            assert unclosed.bundle["body"]["certificate_candidates"] == []
+            assert unclosed.bundle["certificate_candidates"] == []
             root = Path(directory, "unclosed-control")
             record = ARCHIVE.archive_batch(unclosed, root)
             assert ARCHIVE.load_archive_state(root, record["manifest_id"])["batch"].bundle == unclosed.bundle
@@ -174,7 +174,7 @@ def check_finite(method, *, directory, environment, proposal_session=None):
         fallback = ADAPTER.prepare_scalar_fusion(reference, raw, full_domain=True,
             environment=environment, source_mode="synthetic_regression")
         assert fallback["mode"] == "fusion_atlas"
-        assert (fallback["request"]["request_id"] != prepared["request"]["request_id"]) == main_slice
+        assert (fallback["request"] != prepared["request"]) == main_slice
         unchanged = attempt.reopen_proposal_batch()
         assert original == {key: unchanged.artifact_bytes(key) for key in original}
 
@@ -266,29 +266,27 @@ def _empty_controls(request, bundle, parent, candidate, witnesses):
                 ("equivalence_profile", "fusion-equivalence@v1"),
                 ("solver_route_profile", "unrelated-route@v1"),
                 ("query_kind", "find_one_presentation"),
-                ("exact_coordinate_domain", dict(request["body"]["exact_coordinate_domain"], sha256="0" * 64)),
-                ("input_artifacts", list(reversed(request["body"]["input_artifacts"]))),
-                ("input_artifacts", [request["body"]["input_artifacts"][0]]),
-                ("input_artifacts", [dict(request["body"]["input_artifacts"][0], sha256="0" * 64),
-                                     request["body"]["input_artifacts"][1]])):
-            changed_request = COMPLETION._mint(COMPLETION.REQUEST_SCHEMA, {**request["body"], field: value})
-            changed_bundle = COMPLETION._mint(COMPLETION.BUNDLE_SCHEMA, {
-                **bundle["body"], "request_reference": REFERENCE.build(
-                    changed_request["request_id"], COMPLETION.REQUEST_SCHEMA, CI.canonical_bytes(changed_request))})
+                ("exact_coordinate_domain", dict(request["exact_coordinate_domain"], sha256="0" * 64)),
+                ("input_artifacts", list(reversed(request["input_artifacts"]))),
+                ("input_artifacts", [request["input_artifacts"][0]]),
+                ("input_artifacts", [dict(request["input_artifacts"][0], sha256="0" * 64),
+                                     request["input_artifacts"][1]])):
+            changed_request = {**request, field: value}
+            changed_bundle = {**bundle, "request_reference": COMPLETION.artifact_reference(
+                CI.canonical_bytes(changed_request), COMPLETION.REQUEST_SCHEMA)}
             rejects(lambda: check(changed_request, changed_bundle), "changed empty-domain " + field)
         for field, value in (("raw_engine_candidates_seen", 1), ("complete_presentations_materialized", 1),
-                ("distinct_complete_presentations", 1), ("emitted_distinct_proposals", 1),
+                ("distinct_complete_presentations", 1),
                 ("all_raw_candidate_dispositions_accounted", False)):
-            changed = COMPLETION._mint(COMPLETION.BUNDLE_SCHEMA, {**bundle["body"],
-                "materialization_accounting": {**bundle["body"]["materialization_accounting"], field: value}})
+            changed = {**bundle,
+                "materialization_accounting": {**bundle["materialization_accounting"], field: value}}
             rejects(lambda: check(changed_bundle=changed), "nonzero or unfinished empty accounting")
         for certificates in ([], [dict(certificate_kind="empty_locus",
-                artifact=C8.BRAIDING.candidate_reference(candidate), scientific_authority=False)]):
-            if certificates != bundle["body"]["certificate_candidates"]:
-                changed = COMPLETION._mint(COMPLETION.BUNDLE_SCHEMA, {
-                    **bundle["body"], "certificate_candidates": certificates})
+                artifact=C8.BRAIDING.candidate_reference(candidate))]):
+            if certificates != bundle["certificate_candidates"]:
+                changed = {**bundle, "certificate_candidates": certificates}
                 rejects(lambda: check(changed_bundle=changed), "changed empty-candidate provenance")
-        changed = COMPLETION._mint(COMPLETION.BUNDLE_SCHEMA, {**bundle["body"], "execution_outcome": "RESOURCE_STOPPED"})
+        changed = {**bundle, "execution_outcome": "RESOURCE_STOPPED"}
         rejects(lambda: check(changed_bundle=changed), "unfinished empty return")
         rejects(lambda: check(changed_candidate={"untrusted": "not a proof"}), "arbitrary empty candidate")
     assert CI.canonical_bytes(bundle) == original
@@ -312,12 +310,11 @@ def check_empty():
         with patch("subprocess.Popen", side_effect=AssertionError("empty archive read launched algebra")):
             batch = r_attempt.reopen_proposal_batch()
         request, bundle = batch.request, batch.bundle
-        assert batch.proposal_ids == () and bundle["body"]["proposals"] == []
-        assert bundle["body"]["certificate_candidates"] == []
-        assert bundle["body"]["materialization_accounting"] == dict(raw_engine_candidates_seen=0,
+        assert batch.proposal_ids == () and bundle["proposals"] == []
+        assert bundle["certificate_candidates"] == []
+        assert bundle["materialization_accounting"] == dict(raw_engine_candidates_seen=0,
             complete_presentations_materialized=0, distinct_complete_presentations=0,
-            byte_duplicate_materializations=0, emitted_distinct_proposals=0,
-            all_materialized_complete_presentations_accounted=True, all_raw_candidate_dispositions_accounted=True)
+            byte_duplicate_materializations=0, all_raw_candidate_dispositions_accounted=True)
         candidate, witnesses = ATTEMPT.propose_archived_scalar_braiding_coverage_candidate(r_attempt, parent)
         claim = candidate["body"]["coverage"]
         assert (claim["dim"], claim["vdim"], claim["extracted"]) == (-1, 0, 0)
@@ -334,8 +331,7 @@ def check_empty():
             request_domain_bytes_by_id={parent_ref["artifact_id"]: parent_raw,
                 parent.receipt["receipt_id"]: CI.canonical_bytes(parent.receipt)},
             witness_bytes_by_logical_name=witnesses), "empty return as a nonempty family")
-        changed_request = COMPLETION._mint(COMPLETION.REQUEST_SCHEMA, {
-            **request["body"], "presentation_profile": "unrelated-matrix-profile@v1"})
+        changed_request = {**request, "presentation_profile": "unrelated-matrix-profile@v1"}
         rejects(lambda: coverage.build_candidate(changed_request, parent_ref, parent.receipt, [], claim,
             witnesses, empty_locus=True), "scalar emptiness claiming another presentation profile")
         other_ref = REFERENCE.build("different-positive-parent", parent_ref["artifact_schema"], parent_raw)
@@ -354,7 +350,7 @@ def check_empty():
                                                     witnesses, empty_locus=True)
         direct_bundle = COMPLETION.build_bundle(request=direct_request, execution_outcome="COMPLETED",
             proposals=[], certificate_candidates=[dict(certificate_kind="empty_locus",
-                artifact=coverage.candidate_reference(direct_candidate), scientific_authority=False)],
+                artifact=coverage.candidate_reference(direct_candidate))],
             resume_frontiers=[], raw_engine_candidates_seen=0, complete_presentations_materialized=0,
             all_raw_candidate_dispositions_accounted=True)
         executions = []

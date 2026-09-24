@@ -640,8 +640,8 @@ def check_python():
                 _rejects(lambda: BATCH.verify_one_proposal(
                     proposal, proposal_id, parent_execution=executions[1], environment={}),
                     OBJECT.BraidedChildRejected, "same N/F under another requested parent occurrence")
-                parent_inputs = prepared["request"]["body"]["input_artifacts"]
-                other = COMPLETION.prepare_scalar_braiding(executions[1])["request"]["body"]["input_artifacts"]
+                parent_inputs = prepared["request"]["input_artifacts"]
+                other = COMPLETION.prepare_scalar_braiding(executions[1])["request"]["input_artifacts"]
                 for changed_inputs in ([], list(reversed(parent_inputs)),
                         [other[0], parent_inputs[1]], [parent_inputs[0], other[1]]):
                     _rejects(lambda: BATCH.execute_braided_child_presentation(

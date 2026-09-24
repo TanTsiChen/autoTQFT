@@ -284,6 +284,22 @@ def main():
             guided_output / RESULT._SPEC_FILE).read_bytes()
         assert all(control[field] is False for field in RESULT._FALSE_AUTHORITIES)
 
+        # A retained proof binds its producer-selected subject address. A new
+        # address convention is not a new mathematical acceptance condition.
+        recorded_output = parent / "recorded-subject"
+        with patch.object(CONTRACT, "artifact_reference", side_effect=lambda raw, profile:
+                REFERENCE.build("original-complete-presentation", profile, raw)):
+            recorded = _run(control_file, source, recorded_output, _operations([]))
+        original_files = {p.name: p.read_bytes() for p in recorded_output.iterdir()}
+        with patch.object(CONTRACT, "artifact_reference",
+                          side_effect=AssertionError("read reconstructed a current subject ID")), \
+                patch("subprocess.Popen", side_effect=AssertionError("read launched algebra")), \
+                _patched_operations(_operations([])):
+            assert RESULT.reopen(recorded_output) == recorded
+            inspected = RESULT.inspect_retained_result(recorded_output)
+            assert inspected["complete_presentation_reference"]["artifact_id"] == "original-complete-presentation"
+        assert original_files == {p.name: p.read_bytes() for p in recorded_output.iterdir()}
+
         # A known construction or external check is not source-blind discovery.
         # All modes share exact verification, retention and original-result reads.
         for mode in sorted(CONTRACT.SOURCE_MODES):

@@ -111,7 +111,7 @@ def validate_record(record):
             raise ValueError("retry predecessor is malformed")
         request = COMPLETION.validate_request(body["request"])
         COMPLETION.validate_direct_request(request)
-        route = request["body"]["solver_route_profile"]
+        route = request["solver_route_profile"]
         if route not in {
                 "scalar-pentagon-normal-return-batch@v1",
                 "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1",
@@ -121,7 +121,7 @@ def validate_record(record):
             raise ValueError("unsupported archived scalar route")
         expected_inputs = (["complete-exact-n-presentation@v1"] if route.startswith("scalar-pentagon-")
                            else [ADAPTER.FUSION_PRESENTATION_PROFILE, RECEIPT.SCHEMA])
-        if [ref["artifact_schema"] for ref in request["body"]["input_artifacts"]] != expected_inputs:
+        if [ref["artifact_schema"] for ref in request["input_artifacts"]] != expected_inputs:
             raise ValueError("attempt input schemas changed")
         session = body["producer_session"]
         if session is not None:
@@ -139,23 +139,22 @@ def validate_record(record):
                 raise ValueError("R query substituted a braided parent")
             parent_record = validate_record(parent["record"])
             parent_request = parent_record["body"]["request"]
-            if not parent_request["body"]["solver_route_profile"].startswith("scalar-pentagon-"):
+            if not parent_request["solver_route_profile"].startswith("scalar-pentagon-"):
                 raise ValueError("R query parent is not an F query")
             bundle = COMPLETION.validate_bundle(parent["bundle"], parent_request)
             receipt = RECEIPT.validate_scoped(parent["receipt"])
             proof = receipt["body"]
-            inputs = request["body"]["input_artifacts"]
+            inputs = request["input_artifacts"]
             binding = {
                 "parent_attempt_id": parent_record["attempt_id"],
                 "parent_attempt_record": record_reference(parent_record),
-                "parent_proposal_bundle": REFERENCE.build(
-                    bundle["bundle_id"], COMPLETION.BUNDLE_SCHEMA, CI.canonical_bytes(bundle)),
+                "parent_proposal_bundle": COMPLETION.bundle_reference(bundle, parent_request),
                 "parent_presentation": inputs[0],
                 "positive_parent_receipt": inputs[1],
             }
             if (parent["binding"] != binding or
-                    bundle["body"]["execution_outcome"] != "COMPLETED" or
-                    inputs[0] not in [r["proposal_artifact"] for r in bundle["body"]["proposals"]] or
+                    bundle["execution_outcome"] != "COMPLETED" or
+                    inputs[0] not in [r["proposal_artifact"] for r in bundle["proposals"]] or
                     inputs[1] != RECEIPT.document_reference(receipt) or proof["subject"] != inputs[0] or
                     proof["outcome"] != "PROVED" or proof["verifier_role"] != "primary_exact" or
                     proof["verification_scope"] != "one_closed_presentation" or
@@ -271,7 +270,7 @@ def _record_persistent_worker_exit(
 
 
 def _mode(request):
-    route = request["body"]["solver_route_profile"]
+    route = request["solver_route_profile"]
     if route == "scalar-pentagon-main-slice-normal-return-batch@v1":
         return "fusion_main_slice"
     if route == "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1":
@@ -368,7 +367,7 @@ def _open_completed_attempt_state(base_directory, attempt_id, batch_manifest_id)
             raise ValueError("complete return differs from the exact prelaunch request")
         parent = record["body"]["parent"]
         if parent is not None:
-            receipt_id = request["body"]["input_artifacts"][1]["artifact_id"]
+            receipt_id = request["input_artifacts"][1]["artifact_id"]
             if CI.canonical_bytes(parent["receipt"]) != state["batch"].artifact_bytes(receipt_id):
                 raise ValueError("R return changed its original positive parent receipt")
     except (KeyError, OSError, TypeError, ValueError) as exc:
@@ -654,7 +653,7 @@ def reopen_braided_occurrences(occurrences):
                     fusion["receipt"]["receipt_id"]]):
             raise ScalarAttemptRejected("braided occurrence changed its original F attempt or receipt")
         OBJECT.validate_fusion_parent(fusion["execution"],
-            request_inputs=braided["state"]["request"]["body"]["input_artifacts"])
+            request_inputs=braided["state"]["request"]["input_artifacts"])
         prepared.append({"occurrence_id": row["occurrence_id"],
             "fusion_archive_binding": _artifact_binding(fusion),
             "braided_archive_binding": _artifact_binding(braided),
@@ -666,7 +665,7 @@ def _verification_from_state(verification, state):
     if state["record_raw"] != verification._record_raw:
         raise ScalarAttemptRejected(
             "upstream verification record changed on fresh reopen")
-    if state["request"]["body"]["solver_route_profile"] != verification._route:
+    if state["request"]["solver_route_profile"] != verification._route:
         raise ScalarAttemptRejected(
             "upstream verification route changed on fresh reopen")
     batch_state = state["batch_state"]
@@ -745,7 +744,7 @@ def _archive_qualified_execution(
     return ArchivedScalarVerification(
         state["base_directory"], state["attempt_id"], state["batch_manifest_id"],
         state["record_raw"], proposal_id, CI.canonical_bytes(selection),
-        execution, state["request"]["body"]["solver_route_profile"])
+        execution, state["request"]["solver_route_profile"])
 
 
 def verify_many_archived_proposals(
@@ -788,7 +787,7 @@ def verify_many_archived_proposals(
         (row, row["proposal_artifact"], state["batch_state"]["batch"].artifact_bytes(
              row["proposal_artifact"]["artifact_id"])) for row in selected)
     request = state["request"]
-    body = request["body"]
+    body = request
     route = body["solver_route_profile"]
     # The same fresh archive transaction has checked the full direct request.
     # Dispatch still binds every selected presentation and the exact F parent.
@@ -955,7 +954,7 @@ def supervise_scalar_braiding(
         upstream_parent["execution"], full_domain=full_domain, environment=environment,
         source_mode=source_mode)
     binding = upstream_parent["binding"]
-    if prepared["request"]["body"]["input_artifacts"] != [
+    if prepared["request"]["input_artifacts"] != [
             binding["parent_presentation"],
             binding["positive_parent_receipt"]]:
         raise ScalarAttemptRejected(
@@ -1037,9 +1036,9 @@ def propose_archived_scalar_braiding_coverage_candidate(
             "braiding coverage proposer requires an exact completed attempt")
     state = _fresh_completed_attempt_state(completed_attempt)
     request = state["request"]
-    if request["body"]["solver_route_profile"] != (
+    if request["solver_route_profile"] != (
             "scalar-hexagon-enumeration-normal-return-batch@v1") or (
-            request["body"]["query_kind"] !=
+            request["query_kind"] !=
             "enumerate_declared_finite_solution_domain"):
         raise ScalarAttemptRejected(
             "braiding coverage proposer requires the predeclared R-family route")
@@ -1049,7 +1048,7 @@ def propose_archived_scalar_braiding_coverage_candidate(
             "braiding coverage proposer parent differs from the R archive")
     try:
         OBJECT.validate_fusion_parent(
-            upstream["execution"], request_inputs=request["body"]["input_artifacts"])
+            upstream["execution"], request_inputs=request["input_artifacts"])
     except (KeyError, TypeError, ValueError) as exc:
         raise ScalarAttemptRejected(
             "R verifier parent differs from the archived producer request") from exc

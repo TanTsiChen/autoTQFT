@@ -887,11 +887,16 @@ positive proof is distinct from N/F/R, a source-orbit identity is not arbitrary
 matrix GL equivalence, and a public theory read is not automatic lattice
 acceptance.
 
-`completion.contract` owns the four request quantifiers, v1 proposal bundles,
+`completion.contract` owns the four request quantifiers, plain typed proposal returns,
 complete materialization and all raw-candidate occurrences. Each complete spec
 is retained once; the bundle records its ordered occurrences, including byte
 duplicates, and the complete certificate/witness inventory. Separate per-origin
 artifacts and a producer-output artifact repeating every spec are retired.
+Requests and returns have no inner content ID, canonicalizer envelope or
+repeated authority flags. The existing immutable-artifact reference binds their
+bytes at storage/proof joins; it does not prove a category or coverage. Native
+scalar completion has one output schema with explicit mode and optional
+coverage/emptiness data. Mathematical predicates and source modes are unchanged.
 `evidence.scalar_batch` persists that complete batch through the existing
 physical publisher; there is no v2 projection, replay receipt, bridge envelope
 or selection-qualification protocol. Callers use completion, receipt and artifact-reference
@@ -1351,8 +1356,12 @@ archives remain unchanged and use their producing/qualified Git reader;
 current main does not migrate or permanently interpret every old experiment.
 Specifically needed older scalar-return packaging is converted once outside the
 runtime, checking complete values, order, counts, proofs and consumer joins.
-The original completed C8/quotient evidence keeps its recorded request/bundle;
-reading that proof does not require rematerializing a current scalar archive.
+Completed C8/quotient evidence keeps its recorded request/bundle and producing
+reader; the old nested completion protocol uses `7d395817`. It is not implicitly
+rewritten into the current flat request/return shape. A fresh current finite-domain
+proof follows the ordinary complete C8/quotient path. The change does not impose
+current address generation on completed N/F(/R) category data: their readers
+check the original recorded subjects and bytes, without rematerialization.
 `identity.domains` owns the one read-only indexed domain table for N/F/R,
 scalar identities and refinement artifacts. The generic mutable Python
 registry API, separate SP2 lookup and unconsumed metadata interface are

@@ -5,17 +5,54 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "schema", "canonicalizer", "digest_algorithm", "bundle_id", "body"
+    "schema",
+    "request_reference",
+    "execution_outcome",
+    "proposals",
+    "certificate_candidates",
+    "resume_frontiers",
+    "materialization_accounting"
   ],
   "properties": {
     "schema": {"const": "scientific-solver-proposal-bundle@v1-candidate"},
-    "canonicalizer": {"const": "autotqft-exact-json@v1"},
-    "digest_algorithm": {"const": "sha256"},
-    "bundle_id": {
-      "type": "string",
-      "pattern": "^solver-proposal-bundle-sha256-[0-9a-f]{64}$"
+    "request_reference": {"$ref": "#/$defs/artifactReference"},
+    "execution_outcome": {
+      "enum": ["COMPLETED", "RESOURCE_STOPPED", "INTERRUPTED", "UNSUPPORTED", "IMPLEMENTATION_FAILURE"]
     },
-    "body": {"$ref": "#/$defs/body"}
+    "proposals": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/proposal"}
+    },
+    "certificate_candidates": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/certificateCandidate"}
+    },
+    "resume_frontiers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/artifactReference"}
+    },
+    "materialization_accounting": {"$ref": "#/$defs/accounting"},
+    "materializations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["origin_id", "proposal_artifact"],
+        "properties": {
+          "origin_id": {"type": "string", "minLength": 1},
+          "proposal_artifact": {"$ref": "#/$defs/artifactReference"}
+        }
+      }
+    },
+    "detail": {"type": "string", "minLength": 1},
+    "coverage": {
+      "type": ["object", "null"]
+    },
+    "auxiliary_artifacts": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/artifactReference"}
+    }
   },
   "$defs": {
     "profile": {
@@ -25,10 +62,7 @@
     "artifactReference": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "schema", "artifact_id", "artifact_schema", "media_type",
-        "byte_count", "sha256"
-      ],
+      "required": ["schema", "artifact_id", "artifact_schema", "media_type", "byte_count", "sha256"],
       "properties": {
         "schema": {"const": "scientific-artifact-reference@v1"},
         "artifact_id": {
@@ -41,42 +75,30 @@
           "pattern": "^[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*$"
         },
         "byte_count": {"type": "integer", "minimum": 0},
-        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
       }
     },
     "proposal": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "proposal_artifact", "origin_ids", "coordinate_closure",
-        "verification_state", "source_mode"
-      ],
+      "required": ["proposal_artifact", "origin_ids"],
       "properties": {
         "proposal_artifact": {"$ref": "#/$defs/artifactReference"},
         "origin_ids": {
-          "type": "array", "minItems": 1, "uniqueItems": true,
-          "items": {
-            "type": "string", "minLength": 1
-          }
-        },
-        "coordinate_closure": {
-          "const": "solver_asserted_complete_unverified"
-        },
-        "verification_state": {"const": "NOT_YET_VERIFIED"},
-        "source_mode": {
-          "enum": [
-            "source_blind_discovery",
-            "source_blind_production",
-            "external_validation_no_ingest",
-            "synthetic_regression"
-          ]
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
         }
       }
     },
     "certificateCandidate": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["certificate_kind", "artifact", "scientific_authority"],
+      "required": ["certificate_kind", "artifact"],
       "properties": {
         "certificate_kind": {
           "enum": [
@@ -86,8 +108,7 @@
             "exact_pruning_disposition"
           ]
         },
-        "artifact": {"$ref": "#/$defs/artifactReference"},
-        "scientific_authority": {"const": false}
+        "artifact": {"$ref": "#/$defs/artifactReference"}
       }
     },
     "accounting": {
@@ -97,104 +118,22 @@
         "raw_engine_candidates_seen",
         "complete_presentations_materialized",
         "distinct_complete_presentations",
-        "byte_duplicate_materializations", "emitted_distinct_proposals",
-        "all_materialized_complete_presentations_accounted",
+        "byte_duplicate_materializations",
         "all_raw_candidate_dispositions_accounted"
       ],
       "properties": {
         "raw_engine_candidates_seen": {"type": "integer", "minimum": 0},
-        "complete_presentations_materialized": {
-          "type": "integer", "minimum": 0
-        },
-        "distinct_complete_presentations": {
-          "type": "integer", "minimum": 0
-        },
-        "byte_duplicate_materializations": {
-          "type": "integer", "minimum": 0
-        },
-        "emitted_distinct_proposals": {"type": "integer", "minimum": 0},
-        "all_materialized_complete_presentations_accounted": {"const": true},
+        "complete_presentations_materialized": {"type": "integer", "minimum": 0},
+        "distinct_complete_presentations": {"type": "integer", "minimum": 0},
+        "byte_duplicate_materializations": {"type": "integer", "minimum": 0},
         "all_raw_candidate_dispositions_accounted": {"type": "boolean"}
       }
-    },
-    "body": {
-      "type": "object",
-      "additionalProperties": false,
-      "dependentRequired": {
-        "materializations": ["detail", "auxiliary_artifacts", "coverage"],
-        "detail": ["materializations", "auxiliary_artifacts", "coverage"],
-        "auxiliary_artifacts": ["materializations", "detail", "coverage"],
-        "coverage": ["materializations", "detail", "auxiliary_artifacts"]
-      },
-      "required": [
-        "authority", "request_reference", "query_kind", "source_mode",
-        "execution_outcome", "proposals", "certificate_candidates",
-        "resume_frontiers", "materialization_accounting",
-        "scientific_verdict", "search_exhaustion_authority",
-        "category_identity_authority", "admission_authority",
-        "writer_authority", "product_authority"
-      ],
-      "properties": {
-        "authority": {
-          "const": "untrusted_solver_proposals_no_verdict_no_identity_no_admission_no_writer"
-        },
-        "request_reference": {"$ref": "#/$defs/artifactReference"},
-        "query_kind": {
-          "enum": [
-            "find_one_presentation",
-            "complete_partial_presentation",
-            "enumerate_declared_finite_solution_domain",
-            "propose_empty_domain_certificate"
-          ]
-        },
-        "source_mode": {
-          "enum": [
-            "source_blind_discovery",
-            "source_blind_production",
-            "external_validation_no_ingest",
-            "synthetic_regression"
-          ]
-        },
-        "execution_outcome": {
-          "enum": [
-            "COMPLETED", "RESOURCE_STOPPED", "INTERRUPTED", "UNSUPPORTED",
-            "IMPLEMENTATION_FAILURE"
-          ]
-        },
-        "proposals": {
-          "type": "array", "items": {"$ref": "#/$defs/proposal"}
-        },
-        "certificate_candidates": {
-          "type": "array", "items": {"$ref": "#/$defs/certificateCandidate"}
-        },
-        "resume_frontiers": {
-          "type": "array", "uniqueItems": true,
-          "items": {"$ref": "#/$defs/artifactReference"}
-        },
-        "materialization_accounting": {"$ref": "#/$defs/accounting"},
-        "materializations": {
-          "type": "array",
-          "items": {
-            "type": "object", "additionalProperties": false,
-            "required": ["origin_id", "proposal_artifact"],
-            "properties": {
-              "origin_id": {"type": "string", "minLength": 1},
-              "proposal_artifact": {"$ref": "#/$defs/artifactReference"}
-            }
-          }
-        },
-        "detail": {"type": "string", "minLength": 1},
-        "coverage": {"type": ["object", "null"]},
-        "auxiliary_artifacts": {
-          "type": "array", "items": {"$ref": "#/$defs/artifactReference"}
-        },
-        "scientific_verdict": {"const": "NONE"},
-        "search_exhaustion_authority": {"const": false},
-        "category_identity_authority": {"const": false},
-        "admission_authority": {"const": false},
-        "writer_authority": {"const": false},
-        "product_authority": {"const": false}
-      }
     }
+  },
+  "dependentRequired": {
+    "materializations": ["detail", "auxiliary_artifacts", "coverage"],
+    "detail": ["materializations", "auxiliary_artifacts", "coverage"],
+    "auxiliary_artifacts": ["materializations", "detail", "coverage"],
+    "coverage": ["materializations", "detail", "auxiliary_artifacts"]
   }
 }

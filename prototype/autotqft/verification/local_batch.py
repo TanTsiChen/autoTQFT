@@ -436,7 +436,7 @@ def verify_one_proposal(
     request = batch.request
     batch.bundle  # Validate the complete proposal accounting at this boundary.
     reference, raw = batch.proposal(proposal_id)
-    body = request["body"]
+    body = request
     route = body["solver_route_profile"]
     if route in COMPLETION.DIRECT_REQUEST_FIELDS:
         try:

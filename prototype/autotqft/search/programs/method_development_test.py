@@ -1601,7 +1601,7 @@ def construct(p):
                 self.assertEqual(len(listing["methods"]), 2)
                 self.assertTrue(all(row["available"] for row in listing["methods"]))
                 self.assertEqual(reads.call_count, 1)
-                self.assertEqual(Path(reads.call_args.args[0]), producer.run_root / "worker/ledger.json")
+                self.assertTrue(Path(reads.call_args.args[0]).samefile(producer.run_root / "worker/ledger.json"))
                 for absent in (True, False):
                     if not absent:
                         note.write_bytes(b'\xff')

@@ -178,8 +178,9 @@ complete public matrix/method delivery through `93f09330` on combined
 records actual consumers and remaining physical boundaries.
 
 PR #60 is now merged and received at `38cc20a6`. The
-[Jiaqi campaign review](reports/theory-search-campaign-review-2026-09-22.md)
-is a scientific assimilation obligation within P1-A/P1-R: first correct
+[Agentic Theory Research Campaign (2026-09)](reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone)
+is a research-system learning and scientific assimilation obligation within
+P1-A/P1-R: first correct
 scientific screening, then receive selected original methods/inputs/proofs and
 replay through the current matrix/report interfaces. The independent local
 `alatc` follow-through now closes one complete A2_4 neutral N/F/R construction
@@ -190,10 +191,16 @@ task/worker read, retaining quantum-group, neutral-sector and multiplicity/gauge
 information without inventing ordinary finite-group splitting data. Independent
 capability receiving is complete at `cebea87b`. Optional execution authority and
 broader family qualification remain separate, with no mandatory Wolfram backend
-or implicit permission for generated methods. The supplied Jiaqi originals have
+or implicit permission for generated methods. The supplied campaign originals have
 completed material receiving, not scientific assimilation. All substantive
 results/methods and demonstrated gaps need an explicit reviewed disposition
-and useful implementation follow-through. Do not restart the broad census
+and useful implementation follow-through. Selected substantive research
+trajectories must connect problem selection, method development, experiment,
+feedback and revision to a concrete current-tool or research-practice change,
+or an explicit unresolved lesson. Assess agent-reachable capabilities, not
+just installed kernels; avoid unsupported causal claims when records are
+missing. Keep this analysis within the paired scientific/refactoring units,
+not a new framework or an all-session replay gate. Do not restart the broad census
 or long rank-22 verification merely to repeat already retained evidence.
 
 Matrix identity consumes shared exact-ideal primitives without the scalar
@@ -230,13 +237,13 @@ contraction or general matrix physical interpretation.
 
 | Order | Concrete work and existing owners | Exit evidence and dependency |
 | --- | --- | --- |
-| Completed prerequisite: Jiaqi scientific-results review | The [bounded results review](reports/theory-search-campaign-review-2026-09-22.md#scientific-results-follow-through) now covers the substantive delivery: fresh rank-15/16 complete proofs, the noncyclic rank-16 classification, rank-22 family and invariant distinctions, specific negative witnesses and the named-family Witt partition. | Validity, identity, novelty and method usefulness remain separate. Six S13 /fourteen S16 presentations, specific class identities and 213 Boolean census verdicts retain explicit unresolved questions; no all-version replay or discovery claim. Continue alternating rows 1 and 2; do not repeat the inventory. |
+| Completed prerequisite: campaign scientific-results review | The [bounded results review](reports/theory-search-campaign-review-2026-09-22.md#scientific-results-follow-through) now covers the substantive delivery: fresh rank-15/16 complete proofs, the noncyclic rank-16 classification, rank-22 family and invariant distinctions, specific negative witnesses and the named-family Witt partition. | Validity, identity, novelty and method usefulness remain separate. Six S13 /fourteen S16 presentations, specific class identities and 213 Boolean census verdicts retain explicit unresolved questions; no all-version replay or discovery claim. Research-system learning and assimilation remain in row 1. Continue alternating rows 1 and 2; do not repeat the inventory. |
 | 1. P1-A scientific assimilation and reusable matrix research | Follow the [whole-campaign disposition](reports/theory-search-campaign-review-2026-09-22.md#disposition-and-next-research), not a rank-22-only agenda. The paired elimination review, [public parent/algebra input](reports/theory-search-campaign-review-2026-09-22.md#public-parent-and-algebra-inputs-for-method-research) and selected [recoupling/zesting study](reports/theory-search-campaign-review-2026-09-22.md#recoupling-zesting-and-formula-adoption) are locally complete at their stated scopes. Receive the actual input/complete-output consumer; meanwhile select the next demonstrated mathematical method need from the remaining contributions and operation gaps. Reuse existing character-first, matrix/report and local-module owners, retaining split fixed points and extra inverse-construction inputs. | Record the actual method, premises, useful result or failure lesson before judging each contribution. Adopted mathematics needs complete output, relevant negatives, full-cost evidence and actual receiving. Do not repeat the now-qualified large-input example or treat its success as general condensation/gauging. No all-version replay gate, duplicate archive framework or novelty from invariant agreement. Preserve all other pre-release obligations. |
 | 2. Whole-repository P1-R responsibility replacements, alternating with 1 | Hand off the qualified [end-to-end contract reduction](reports/theory-contract-redundancy-audit-2026-09-23.md#end-to-end-reduction-follow-through) and [current-format retirement](reports/theory-contract-redundancy-audit-2026-09-23.md#one-current-storage-format). The reference-policy owner and [duplicated scalar-return protocol](reports/theory-contract-redundancy-audit-2026-09-23.md#scalar-return-protocol-contraction) are removed. The latter preserves complete native F/R, coverage and quotient consumers but saves only 37 executable lines; it is not material closure of the repository gap. Select a larger remaining whole-responsibility replacement, preserving required mathematical kernels and real multi-output/coverage accounting. | Complete mathematical output, adverse controls and current consumers agree. Needed older data may be converted once, preserving complete NF/NFR, proof subjects/bytes, identity scope and useful group/representation data; obsolete runtime readers/tests need not remain. Independent receiving is separate. Keep the 300-file /120,000-line ceilings without deleting mathematics, cosmetic merging or another archive/compatibility framework. |
 | 3. Retained scoped obligations and demonstrated gaps | Finish the retained construction/program, finite-enumeration, source-native comparison, reference/GAP, refinement and real-issue obligations at their existing scopes. Preserve the closed original R4 join and R3_002 public quotient. Reconcile implemented #29/#56 boundaries and actual #55 matrix consumers; only demonstrated residuals call for new implementation or a named method study. | Each retained pre-release obligation has completion evidence or an explicit approved scope change. Lower priority closes nothing. Gauging/orbifold need their selected mathematical inputs and complete operation, not menu aliases or unrelated generated-method success. Keep global/product obligations separate. |
 | 4. Joint first-release closeout | Reconcile the release capabilities below against actual scientific evidence, public entrypoints, receiving, physical/architectural P1-R and remaining task scopes. Update current documentation in place and review it again. | Every advertised profile and affected original read is qualified; no scalar report, isolated test or merge promotes its scope. Necessary evidence/source/environment remain recoverable and temporary dependencies close. Publication, product/API activation and DB release still need separate authority. |
 
-The supplied Jiaqi archives resolve the missing-program blocker. Follow the
+The supplied campaign archives resolve the missing-program blocker. Follow the
 [receiving research order](reports/theory-search-campaign-review-2026-09-22.md#disposition-and-next-research):
 the full updated-commit delta at `537ee919` has a closed material-receiving
 decision, including the nonarchive code change; selected replay and structure

@@ -1,4 +1,4 @@
-# Category method campaign: scientific and executable receiving review
+# Agentic Theory Research Campaign (2026-09): review and assimilation
 
 Scope: `jiaqis-search-sep19th` at `a0ffcb474915c9472b92adc39f8d044851169273`,
 against merged main `38cc20a6295fb9e471db0cf27d470c0517bda1f6` (PR #60).
@@ -12,6 +12,40 @@ negative witnesses and explicitly unresolved claims. This is not
 a reproduction of all 29 sessions, blanket method adoption, or a new-category
 announcement. The initial theory worktree
 was fast-forwarded to that main without rewriting either history.
+
+## Research-system milestone
+
+Recorded on 2026-09-23, **Agentic Theory Research Campaign (2026-09)** names
+this research episode in subsequent receiving/assimilation commits and PRs.
+It is a human-readable milestone, not a new artifact identifier, release or
+new-category announcement. The source branch, commit attribution and original
+campaign records above remain unchanged; a contributor's branch name is not
+the milestone's name.
+
+This is a large-scale agent-led research campaign built on the project's
+then-current theory baseline, not merely an external category collection or
+a proposed code import. It is empirical evidence about one of autoTQFT's
+[three cooperating research systems](../ARCHITECTURE.md#research-systems-and-reusable-tools):
+how an agent posed problems, developed mathematical/programmatic methods,
+used verification, interpreted failures and revised its research direction.
+Complete categories, useful negative results and methods are outputs; the
+research trajectory and the capabilities or constraints of the baseline are
+also subjects of study. Known-family outputs do not make that study redundant.
+
+The bounded scientific-results review below is complete at its stated scope;
+research-process analysis, capability assimilation and independent receiving
+are separate obligations. Study selected substantive trajectories through
+question, method, experiment, evidence, revision and reuse. Distinguish actual
+mathematical limitations from implementation cost, inaccessible existing tools
+and unsupported inference; do not infer agent decisions absent from the
+retained records. Turn supported lessons into current tools and research
+practice, not a parallel archive framework or automatic method authority.
+
+Subsequent receiving/assimilation commit and PR descriptions should name this
+milestone and explain the particular scientific result, research-system lesson
+or capability change, its evidence and remaining limits. Keep original
+contributions distinct from subsequent verification and construction. This
+designation neither certifies the whole campaign nor closes P1-A/P1-R.
 
 ## Scientific disposition
 
@@ -444,10 +478,12 @@ is made by this receiving unit.
 
 ### Disposition and next research
 
-The review has two independent questions: which methods should improve the
-project, and whether the delivery contains new categories or other scientific
-results. The latter bounded review is now complete below, with original-source
-and program-backed evidence plus primary-literature comparison. Known-family
+The review has three related questions: what scientific results the campaign
+produced, which methods should improve the project, and what its research
+trajectory teaches about the agent/tool/framework system. The bounded
+scientific-results review is now complete below, with original-source
+and program-backed evidence plus primary-literature comparison. It does not
+close the other two questions. Known-family
 membership alone does not identify a braided class, and a familiar category
 does not rule out a useful new construction, formula, algorithm or proof.
 Conversely, an unlisted object or successful new program is not a novelty
@@ -477,6 +513,9 @@ explicit unresolved questions without repeating completed audits.
    reuse the current matrix NF/NFR and report interfaces.
 3. Audit the useful generalizations of recoupling, equivariantization/zesting,
    exact ring formulas and theorem-guided reductions against current owners.
+   For selected substantive research trajectories, identify how evidence
+   changed the method, which baseline capability enabled or blocked progress,
+   and what supported lesson should change the next research iteration.
    Adopt missing mathematics where justified; use one complete positive path,
    applicable negative controls and full-path costs. Keep existing operation
    obligations explicit: a diagnostic, fixed output or checked algebra alone

@@ -113,9 +113,13 @@ perpetual runtime compatibility.
 
 The preceding main `abef1744` includes PR #61, PR #59 and the independently reviewed PR #58 baseline. PR #59 records the lattice model inventory and completed method-revision allocation. Combined `aa874b4d` independently receives theory cutoff `93f09330`: 264 Python consumer tests, five generated-method/report controls, six matrix double-braiding controls and 73 DSH tests pass. Original scalar/matrix inputs reach actual lattice workers, and the previous research episode reopens unchanged. The initial external test selector's nonexistent-module error is retained separately. [Receiving scope and evidence](docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md). Uncommitted theory work is excluded; theory publication stays separate.
 
-The [Jiaqi campaign review](docs/reports/theory-search-campaign-review-2026-09-22.md)
-separates useful constructions from unsupported classification/novelty
-exclusions. The supplied archives now match the 683 campaign files at branch
+The [Agentic Theory Research Campaign (2026-09)](docs/reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone)
+is recorded as an agent-led research-system milestone, not only a collection
+of categories or programs. Its bounded results review is complete; analysis
+of research trajectories, capability assimilation and remaining independent
+receiving are not thereby closed. The review separates useful constructions
+from unsupported classification/novelty exclusions. The supplied archives now
+match the 683 campaign files at branch
 `537ee919`: 59 original closed-object receipts reopen, including rank 22;
 34 bounded original-program calls reproduce 32 successful outputs and two
 original execution failures. Independent threshold arithmetic agrees with all

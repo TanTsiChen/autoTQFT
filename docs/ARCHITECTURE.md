@@ -5,7 +5,33 @@ implementation chronology; dated reports and ADRs retain that record.
 
 ## 1. Scientific vertical
 
-The current theory architecture is the direct image of one scientific loop:
+### Research systems and reusable tools
+
+autoTQFT comprises three cooperating research systems, not only a fixed
+pipeline of tool calls:
+
+- Category/TQFT research proposes and constructs categories, develops
+  mathematical and programmatic methods for completion and verification, and
+  studies reusable patterns and mathematical structure.
+- Lattice proposal and full-chain coordination research constructions for a
+  typed TQFT target, organize studies, and assess the returned evidence for
+  realization of intrinsic topological order.
+- Numerical research determines which accessible topological data and other
+  diagnostics can inform that assessment, chooses and develops suitable
+  methods and parameters, and returns results with precision, convergence,
+  finite-size and applicability limits.
+
+Each system needs an extensible, adaptable research framework with explicit
+roles and proposal/verification boundaries, and reusable tools so a new problem
+does not require rebuilding every calculation. Research can produce improved
+methods and programs as well as scientific results. Evidence should inform
+subsequent planning and qualified tool adoption; this is a design objective,
+not a claim of unrestricted autonomous capability. Experimental code cannot
+self-approve its results or silently change trusted acceptance. Qualified
+verifiers may evolve through separate scientific review. Existing numerical
+method, runtime information-access and blind-role boundaries still apply.
+
+The maintained theory acceptance path within that research loop is:
 
 ```text
 proposal                 untrusted, method-labelled

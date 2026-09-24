@@ -1,11 +1,12 @@
 # Maintainer handover
 
-autoTQFT is a scientific-development repository connecting complete exact
-category search to lattice proposal and verifiable numerical assessment.
-The theory loop, lattice definition and integrated proposal/numerical/feedback
-connection have qualified bounded consumers. Broader numerical coverage and
-scientifically useful size/geometry studies remain separate work.
-It is not a production database and currently makes no new-category claim.
+autoTQFT develops three cooperating research systems: category/TQFT research,
+lattice construction/full-chain coordination and numerical research. Each
+develops scientific knowledge and reusable methods/tools, not only fixed tool
+calls. Their [research-system design](ARCHITECTURE.md#research-systems-and-reusable-tools)
+has bounded implemented consumers; sustained autonomous improvement is not yet
+qualified across all three. This is not a production database or a claim of a
+new category.
 
 This handover is deliberately short. Current facts live in
 [STATUS.md](../STATUS.md), execution order in the [roadmap](ROADMAP.md), and
@@ -30,9 +31,11 @@ method-labelled untrusted proposal
   -> content-bound retained evidence
 ```
 
-Category coordinates and symmetry coordinates are search lanes. LLM, GAP,
-deterministic constructors, literature, and humans are proposal methods. A
-method never validates its own output.
+Bounded enumeration and symmetry/structured construction are search lanes.
+LLM, GAP, deterministic constructors, literature and humans supply proposal
+and research methods. Results and failures inform revision and later research;
+experimental code cannot self-certify. Trusted tools can evolve through
+separate qualification, not through their proposer declaring success.
 
 The development focus is symmetry plus LLM category proposal for nontrivial
 high-rank/multiplicity problems, including complete generators and isolated
@@ -50,9 +53,11 @@ pair and finite-partition evidence is separate from global identity. Use the
 assembly scripts; preserve original data and proof scope.
 
 Generated methods use the same complete-proof and public-read boundary.
-Experimental availability and later reuse do not grant a method theorem;
-every new output is fully verified. Newer matrix delivery still needs actual
-full-chain acceptance as recorded in status. The
+Experimental availability and later execution reuse do not grant a method
+theorem or establish cross-run method evolution. The public inspection and
+derivative-revision gap is recorded in status; every new category still needs
+full verification. Independent receiving is tracked per delivery, not inferred
+from an older matrix acceptance. The
 [first matrix research release](ROADMAP.md#first-matrix-research-release)
 requires this usable research chain and whole P1-R, not just the earlier
 scalar M3 evidence or an isolated high-rank constructor.
@@ -86,13 +91,45 @@ The [roadmap](ROADMAP.md) is the only current ordered backlog and release map;
 read it rather than reconstructing priority from dated reports or task order.
 Use the [case-study policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 to distinguish intended isolated research permissions from implemented tools
-and trusted-source adoption. Generated complete matrix intake is implemented
-through the existing worker, including scoped method reuse; identity/formal
-receiving and native-backend case-study
-execution remain unfinished, not enabled by a documentation update.
+and trusted-source adoption. Generated complete matrix intake, scoped pair
+identity, authorized Python/Julia case studies and execution reuse are
+implemented at their recorded scopes. Broader operations, cumulative method
+development and remaining receiving are not enabled by a documentation update.
 Existing long computations do not block disjoint development and must not be
 stopped or multiplied without reviewing their scientific value, terminal
 output, and resource cost.
+
+## Cross-session receiving
+
+This is a receiving brief, not acceptance on another owner's behalf. The
+[current source audit](../STATUS.md#current-code-state) records the distinct
+theory, main, full-chain and numerical revisions. Preserve unrelated work and
+running frozen-source studies when reconciling them.
+
+| Owner | Delivery or receiving obligation |
+| --- | --- |
+| Theory | Deliver the existing complete matrix/method increment and the next method-inspection/derived-revision repair separately from numerical changes. Include actual public consumers, exact scope, adverse controls and complete costs. Attribute original campaign research separately from later developer repairs/adoption. |
+| Full-chain | Receive on an explicit combined head through category input, real lattice-task preparation and worker reads. Preserve complete N/F versus N/F/R, bases/metrics, optional symmetry data and unresolved identity. Its independent audit also reports unchanged resource waits triggering repeated inference; repair that harness issue under its own ownership, without changing a running frozen episode. |
+| Numerical | Assess the ongoing general-task episode and select an actual method-development obstacle; adaptive solver choice is not generated-method capability. Numerical methods owns any confined experimental extension and measurement/precision qualification. Jointly review changed duality, orientation, metric or modular conventions only when the theory increment affects them; do not reopen the already accepted pointed handoff. |
+
+Full-chain owns research questions, permitted context, integration and
+target-aware comparison. Isolated numerical roles retain actual method/size
+choices and initial analysis. General methodological knowledge must not be
+confused with target answers in a blind evaluation, nor with measurements of
+a changed model. No new central evolution manager or default memory service
+is required to exercise a subsequent inquiry with existing research records.
+
+Each receiver reports the accepting source, consumer checks and remaining
+scope; method completion, integration and publication remain separate.
+For campaign-related work, link the named
+[research node and history correspondence](reports/theory-search-campaign-review-2026-09-22.md#commit-and-pr-history)
+in the commit/PR receiving description. Identify the original contribution,
+later adaptation and exact accepted increment; earlier PRs do not imply
+acceptance of subsequent methods or the entire campaign.
+The [documentation checkpoints](ROADMAP.md#sustained-execution-and-self-review)
+start after baseline reconciliation and recur at the next actual receiving,
+not only when all research ends. Current/design prose is reconciled; dated
+scientific evidence and merged history are not rewritten to fit today's roles.
 
 ## Claims to keep separate
 

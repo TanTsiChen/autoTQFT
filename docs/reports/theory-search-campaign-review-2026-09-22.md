@@ -47,6 +47,63 @@ or capability change, its evidence and remaining limits. Keep original
 contributions distinct from subsequent verification and construction. This
 designation neither certifies the whole campaign nor closes P1-A/P1-R.
 
+### Commit and PR history
+
+History review on 2026-09-23: the named milestone is locally committed, while
+the earlier published receiving covers selected capabilities and guidance,
+not the entire research campaign. Use this correspondence to preserve both
+the original contribution and the actual extent of subsequent assimilation.
+
+| Historical unit | Source or receiving record | Meaning and limit |
+| --- | --- | --- |
+| Original agent-led research | `a0ffcb47`, followed by the program/record delivery at [537ee919](https://github.com/TanTsiChen/autoTQFT/commit/537ee9198b1efa0360604fad43b3fe9efd937d4d) and the supplied archives | Preserve the original author, run/method records and producing baselines. A later branch comparison baseline is not necessarily the source used by every experiment. |
+| Published capability receiving | [PR #66](https://github.com/TanTsiChen/autoTQFT/pull/66), merge `778493be` | Selected complete matrix/category consumers through `da78152b`, plus the reviewed parameter/read repair; not later campaign assimilation. |
+| Published simplification decision | [PR #67](https://github.com/TanTsiChen/autoTQFT/pull/67), merge `eb8c1752` | Direction and acceptance boundaries for single-construction retention, not implementation acceptance. |
+| Published implementation retirement | [PR #68](https://github.com/TanTsiChen/autoTQFT/pull/68), merge `232dc4cf` | Selected duplicate-protocol retirement with independent mathematics retained; not whole P1-R completion or an original campaign result. |
+| Published scientific guidance | [PR #69](https://github.com/TanTsiChen/autoTQFT/pull/69), merge `bf4108d6` | Scoped interpretation guidance, not complete campaign acceptance, trusted method adoption or new-category discovery. |
+| Later bounded scientific-results review | Local `59b337d4`; [results and unresolved claims](#scientific-results-follow-through) | Fresh proofs, classification/obstruction checks and explicit unresolved questions. Distinguish reopening original evidence from new independent calculation. |
+| Later method and capability assimilation | Local `9fe90f6d`, `8e741c55`, `cd261a06` | Recoupling study/adoption, exact-field hexagon improvement and reusable method inputs. These follow-through changes have their own authorship, tests and receiving obligations. |
+| Named research-system node | Local `4bcee9ac`, `Record Agentic Theory Research Campaign (2026-09)` | Names the original research episode and its system-level significance; neither backdates later work nor declares assimilation complete. |
+
+The [roadmap](../ROADMAP.md#sustained-execution-and-self-review) owns publication
+order. The intended first receiving PR makes the named node and bounded
+scientific review visible on current main, with the above links and the
+outstanding research questions. A suitable title is **Record Agentic Theory
+Research Campaign (2026-09) and scoped scientific review**. Select the actual
+documentation/review delta; do not merge the entire development or campaign
+branch merely to preserve context. This record can publish before every
+method is adopted, without blocking independent scientific development.
+
+Subsequent commits describe one substantive verification, method adoption,
+capability repair or responsibility replacement. For campaign-related work,
+briefly identify the original question/method, what the new work changes, the
+evidence and what remains unresolved. Cite an original session/version when
+it establishes that relationship. Do not credit a later developer formula,
+proof or verifier repair to the original agent; equally, do not present an
+adapted campaign method as an unrelated new implementation. Correctly scoped
+negative results and known-family methods are contributions, not just failures
+to discover a category. The node name replaces personal branch shorthand in
+new milestone prose, not the contributor attribution or historical source names.
+
+Group these commits into coherent, reviewable theory PRs. A directly related
+replacement may accompany its scientific implementation; unrelated P1-R work
+and numerical/full-chain increments keep their existing publication boundaries.
+There is no requirement for a PR per experiment or a fixed multi-PR stack.
+Each PR summarizes the original contribution, this increment, its validation
+and remaining scope, and links this node. The receiver then records its own
+accepting source and actual consumer checks; sender tests are not receiving.
+
+Keep already merged commits and PRs intact. At the next authorized publication,
+a short dated cross-reference on the earlier receiving PRs can connect their
+narrow scopes to the named node; it must not retroactively enlarge acceptance.
+If a later publication adapts or squashes local commits, retain the relevant
+source-commit references and attribution in its final commit/PR description
+so the relationship remains discoverable from main. Do not rewrite published
+history, invent original authorship, backdate the milestone, or create new
+hash locks, manifests, checkout copies or a release tag for this purpose.
+This section is a history/publication plan, not evidence that any planned PR,
+comment, receiving or publication has occurred.
+
 ## Scientific disposition
 
 The initially reviewed commit changes 15 files, predominantly its

@@ -312,9 +312,9 @@ class _SyntheticExecution:
         record = {"body": {
             "invocation_ordinal": keywords["invocation_ordinal"],
             "producer_session": CI.loads_canonical_document(proposer.snapshot_manifest_raw, "fixture session"),
-            "request": {"body": {"input_artifacts": inputs,
+            "request": {"input_artifacts": inputs,
                 "source_mode": "source_blind_discovery",
-                "operational_controls": CORE.COMPLETION.default_operational_controls()}}}}
+                "operational_controls": CORE.COMPLETION.default_operational_controls()}}}
         if attempt.role == "braiding":
             parent = next(a for a in self.attempts.values()
                           if a.role == "fusion" and inputs[0]["artifact_id"] in a.proposal_ids)

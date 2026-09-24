@@ -192,23 +192,6 @@ def build_exact_presentation_pair(
     return validate_exact_presentation_pair(document)
 
 
-def pair_environment():
-    """Use the existing pair-kernel firewall, shared with the matrix consumer."""
-    environment = dict(os.environ)
-    relative = "prototype/theory_boundary_registry.json"
-    with open(os.path.join(_REPO, relative), "rb") as handle:
-        raw = handle.read()
-    registry = CI.loads_exact_json(raw.decode("utf-8"))
-    theory_controls = {
-        control
-        for entry in registry["entries"]
-        for control in entry["controls"]
-    }
-    for key in VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT | theory_controls:
-        environment.pop(key, None)
-    return environment
-
-
 def _runtime_reference(attestation):
     raw = CI.canonical_bytes(attestation)
     return REFERENCE.build(
@@ -562,7 +545,7 @@ def execute_exact_matrix_presentation_pair(
     candidate_raw = resolved_family.subject_bytes(ordered_ids[0])
     reference_raw = resolved_family.subject_bytes(ordered_ids[1])
 
-    scientific_environment = pair_environment() if environment is None else dict(environment)
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
     try:
         runtime_attestation = RUNTIME.observe(
             scientific_environment,

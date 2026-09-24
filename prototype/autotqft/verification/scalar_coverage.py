@@ -55,7 +55,6 @@ class _ScalarCoverage:
         'prototype/schemas/scientific_solver_request_v1_candidate.schema.json',
         'prototype/schemas/scientific_solver_proposal_bundle_v1_candidate.schema.json',
         'prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json',
-        'prototype/theory_boundary_registry.json',
         'prototype/autotqft/backends/exact_runtime.py',
         'prototype/schemas/exact_runtime_attestation_v1.schema.json',
         'prototype/schemas/spec_v3.schema.json',
@@ -627,9 +626,7 @@ class _ScalarCoverage:
 
         (implementation, implementation_raw, implementation_reference,
          component_closure, implementation_snapshot) = self._implementation_snapshot()
-        scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
-            environment, registry_raw=implementation_snapshot[
-                "prototype/theory_boundary_registry.json"])
+        scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
         try:
             runtime = RUNTIME.observe(
                 scientific_environment,

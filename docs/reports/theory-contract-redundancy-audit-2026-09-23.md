@@ -960,3 +960,79 @@ this unit does not satisfy the planned whole-gap responsibility replacement;
 the 157-file /96,033-line gap remains without a sufficient quantified plan.
 Do not count another small option/protocol cut as solving that allocation
 problem or delete unique mathematics and independent controls to meet it.
+
+## Direct environment owner
+
+Starting from `6bac3c1a`, ordinary exact object, dependent, coverage, quotient
+and pair execution no longer reads or snapshots the global boundary registry.
+The 31 candidate-search environment controls now live directly in the existing
+`verification/environment.py`, alongside the external-source and prior-product
+rules. No new owner, wrapper, schema, lock or compatibility reader is added.
+The 2,986-line registry, its 503-line source-token/CLI classification test and
+its development-gate invocation are retired together. Historical sources and
+records remain recoverable from Git; original scientific DBs are not changed.
+
+This removes a global control-registration/source-scan responsibility, not
+mathematical verification. The retired test predominantly inspected registry
+shape, source strings and exact registered option spellings. Its diagnostic
+environment check moves to the existing solver/verifier behavioral controls;
+actual truncation/refusal, independent mathematics and category-result controls
+remain with their owning implementations. Historical fixture metadata is not
+a new scientific admission test.
+
+The former pair-specific environment parser also disappears. Its explicit
+environment path previously bypassed the isolation rule; both inherited and
+explicit environments now use the same shared rule before runtime observation
+and native execution. Relative to the old default pair environment, `KB_DIR`
+is additionally removed and stderr-only `AUTOTQFT_REPLAY_DEBUG` is retained.
+Operational runtime, thread and identity-time settings are not stripped. No
+pair mathematical input, kernel, scope or proof predicate changes.
+
+A full synthetic mapping with 47 keys confirms unchanged ordinary-verifier
+filtering and exactly those two default-pair differences. Explicit/default
+filtering performs no file access and does not mutate the caller's mapping.
+Focused contract, lifecycle, 70 scientific-reference dependencies, 20 privacy
+self-tests and the changed-file scan pass. Qualification uses one frozen
+source under `WORK/theory-environment-owner.wf92PzQr`:
+
+| Affected complete path | Result / elapsed |
+| --- | --- |
+| Matrix pair, braided/dependent parents and persisted replay; explicit/inherited hostile environments | Pass /198.66 s |
+| Python/native, exact-parent, worker cleanup/control and full one-shot scalar/matrix/dependent batches | Pass before the later persistent-test failure in the 231.44 s first verifier invocation |
+| Corrected persistent C1/C4/C5, worker poisoning, complete Rep(A4) dependent positive/negative and actual public task/worker reads | Pass /50.06 s |
+| Complete F/R coverage, separate quotients and actual empty-locus chain | Pass /138.86 s; all seven full mathematical returns equal the retained baseline |
+| spec@v3 ordinary/independent C6 and public fusion identities | Pass /70.90 s |
+| Original R4 accounting and current complete category/task/worker reads | Pass /17.52 s; five accounting roots /921 files and nine category roots /65 files unchanged |
+
+The set-claim baseline is reused from
+`WORK/theory-set-claim-protocol.AUEjrJ`, not reconstructed as new research.
+Original-result reads forbid subprocess execution; the category consumers also
+forbid reconstruction. Changed accounting fields and all existing negative
+bindings remain refused. The largest reported process RSS is 2,152,169,472 B,
+with zero swaps; this is not an aggregate memory bound or a speedup claim.
+
+The first verifier invocation passes complete one-shot controls, then fails
+an obsolete persistent-worker assertion: it labels a changed Julia version
+`9.9.9` as an unobserved worker. The unchanged runtime owner and its existing
+specialized tests treat versions as observations, not repository pins. A fresh
+programmatic diagnosis confirms that owner's bytes equal baseline `6bac3c1a`,
+records the changed version, rejects null/array/incomplete observations and
+forbids any fallback probe. The persistent test now checks a genuinely missing
+thread observation instead. Production runtime checks are unchanged. The
+initial failure log is retained; only affected/unreached selectors are resumed,
+not the already passed and unchanged matrix or one-shot suites.
+
+These are passing affected selectors across two invocations, not one
+uninterrupted full verifier suite or a whole-repository gate. No new category,
+R4 search, independent owner acceptance, product action or remote publication
+is claimed. The existing receiving packet keeps its earlier cutoff; this
+later implementation needs its own affected receiving check, not an expanded
+schema or compulsory repeat of scientific construction. The single temporary
+source expansion is recoverable from baseline plus retained patches and is
+removed after its compute and observer have ended; logs, complete comparison
+records and the failed-test diagnosis remain in the work unit.
+
+The current test-inclusive contraction is **one executable file /477 lines
+net**, plus the nonexecutable registry. The resulting census is **456 files
+/215,556 lines**, leaving **156 files /95,556 lines** above the unchanged
+ceilings. This closes neither the whole-gap replacement plan nor P1-A/P1-R.

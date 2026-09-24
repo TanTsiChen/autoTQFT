@@ -56,7 +56,6 @@ _COMPONENT_FILES = (
     "prototype/autotqft/evidence/reference.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
     "prototype/autotqft/evidence/exact_json.py",
-    "prototype/theory_boundary_registry.json",
     "prototype/autotqft/backends/exact_runtime.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
@@ -612,8 +611,7 @@ def execute_closed_presentation(
     (implementation, implementation_raw, implementation_reference,
      component_closure, implementation_snapshot) = _implementation_snapshot(
          scalar_only=scalar_only, python_exact=True)
-    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
-        environment, registry_raw=implementation_snapshot["prototype/theory_boundary_registry.json"])
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
     try:
         kernel, runtime = _run_python_kernel(
             python_input, categorical_profile, environment=scientific_environment)

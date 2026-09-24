@@ -1947,6 +1947,15 @@ remain separate implementations. Runtime observations record the backend
 actually used: a selected Python path need not launch Julia. Fresh native
 execution checks its configured runtime; historical reads check their recorded
 runtime evidence, not today's pin.
+
+`verification/environment.py` owns the source-blind process environment for
+object, dependent, coverage, quotient and pair checks. Both inherited and
+explicitly supplied environments remove external-source, prior-product and
+candidate-search controls; runtime selection, operational controls and stderr
+diagnostics remain available. This is a direct execution rule, not a global
+boundary registry, source-token inventory or an admission gate. Changes to a
+kernel's actual environment inputs need affected behavioral checks.
+
 The single and persistent local-verification workers report their own native
 environment once. Python validates that observation before accepting the
 single result or submitting a campaign request, then binds the existing

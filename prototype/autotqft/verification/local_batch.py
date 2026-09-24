@@ -59,7 +59,6 @@ _COMPONENT_FILES = (
     "prototype/autotqft/backends/exact_runtime.py",
     "prototype/autotqft/backends/julia_process.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/theory_boundary_registry.json",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
     _DRIVER_RELATIVE,
@@ -212,8 +211,7 @@ def execute_braided_child_presentation(
     (implementation, implementation_raw, implementation_reference,
      component_closure, implementation_snapshot) = snapshot_implementation(
          "standalone_child", python_exact=True)
-    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
-        environment, registry_raw=implementation_snapshot["prototype/theory_boundary_registry.json"])
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
     try:
         runtime = RUNTIME.observe(
             scientific_environment,
@@ -633,8 +631,7 @@ class LocalVerificationCampaignSession:
             self._telemetry["implementation_snapshot_elapsed_ns"] = (
                 time.perf_counter_ns() - started)
             self._telemetry["implementation_snapshot_count"] = 1
-            self._environment = VERIFY_ENVIRONMENT.scrub_source_blind(
-                environment, registry_raw=self._sources["prototype/theory_boundary_registry.json"])
+            self._environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
             self._runtime_references = {}
             self._runtime_raws = {}
             self._temporary = tempfile.TemporaryDirectory(

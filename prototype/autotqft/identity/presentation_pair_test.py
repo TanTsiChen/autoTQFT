@@ -388,6 +388,27 @@ def _exercise_progress_transport():
 
 def matrix_controls():
     _exercise_progress_transport()
+
+    def execute_with_environment_controls(parents, *, inherited):
+        poisoned = dict(os.environ, KB_DIR="forbidden-prior-products",
+                        ANYONWIKI_DIR="forbidden-external-source",
+                        AUTOTQFT_C4_CANDIDATE_WINDOW="forbidden-search-window",
+                        AUTOTQFT_REPLAY_DEBUG="0")
+        original = poisoned.copy()
+        expected = EXECUTOR.VERIFY_ENVIRONMENT.scrub_source_blind(poisoned)
+        with mock.patch.dict(os.environ, poisoned, clear=True), \
+                mock.patch.object(EXECUTOR.RUNTIME, "observe", wraps=EXECUTOR.RUNTIME.observe) as observed, \
+                mock.patch.object(EXECUTOR, "_matrix_run_kernel", wraps=EXECUTOR._matrix_run_kernel) as executed:
+            result = EXECUTOR.execute_exact_matrix_presentation_pair(
+                parents, "a4-matrix-presentation-b", "a4-matrix-presentation-a",
+                "fusion_category", environment=None if inherited else poisoned)
+        assert observed.call_count == executed.call_count == 1
+        assert observed.call_args.args[0] == executed.call_args.kwargs["environment"] == expected
+        assert not {"KB_DIR", "ANYONWIKI_DIR", "AUTOTQFT_C4_CANDIDATE_WINDOW"} & expected.keys()
+        assert expected["AUTOTQFT_REPLAY_DEBUG"] == "0"
+        assert poisoned == original
+        return result
+
     fixture = os.path.join(HERE, "fixtures", "mult_control_a4.spec.json")
     classification_fixture = os.path.join(
         HERE, "fixtures", "a4_neargroup_classification_certificate.json")
@@ -403,11 +424,7 @@ def matrix_controls():
     _, resolved, parents = _family(raw_a, raw_b, "fusion-category-validity@v1",
         prefix="a4-matrix", schema="spec@v3", route="exact-matrix-closed-object@v1")
 
-    execution = EXECUTOR.execute_exact_matrix_presentation_pair(
-        resolved,
-        "a4-matrix-presentation-b",
-        "a4-matrix-presentation-a",
-        "fusion_category")
+    execution = execute_with_environment_controls(resolved, inherited=False)
     exercise_evidence_assembly(execution, resolved)
     record, artifacts = execution
     pair = EXECUTOR.loads_exact_presentation_pair(artifacts[record["pair"]["artifact_id"]])
@@ -432,11 +449,7 @@ def matrix_controls():
         twisted, sort_keys=True, separators=(",", ":")).encode("utf-8")
     _, distinct_resolved, distinct_parents = _family(raw_a, twisted_raw, "fusion-category-validity@v1",
         prefix="a4-matrix", schema="spec@v3", route="exact-matrix-closed-object@v1")
-    distinct_execution = EXECUTOR.execute_exact_matrix_presentation_pair(
-        distinct_resolved,
-        "a4-matrix-presentation-a",
-        "a4-matrix-presentation-b",
-        "fusion_category")
+    distinct_execution = execute_with_environment_controls(distinct_resolved, inherited=True)
     exercise_evidence_assembly(distinct_execution, distinct_resolved)
     distinct_record, distinct_artifacts = distinct_execution
     distinct_pair = EXECUTOR.loads_exact_presentation_pair(distinct_artifacts[distinct_record["pair"]["artifact_id"]])

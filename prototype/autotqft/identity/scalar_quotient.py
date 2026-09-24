@@ -68,7 +68,6 @@ _COMMON_COMPONENT_FILES = (
     "prototype/schemas/scientific_solver_request_v1_candidate.schema.json",
     "prototype/schemas/scientific_solver_proposal_bundle_v1_candidate.schema.json",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/theory_boundary_registry.json",
     "prototype/autotqft/backends/exact_runtime.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
@@ -521,9 +520,7 @@ def _execute_quotient(kind, presentation_raws, *, premises, subject, bindings,
     """Compute and fully replay one quotient; keep F and joint F/R premises distinct."""
     (implementation, implementation_raw, implementation_reference,
      component_closure, implementation_snapshot) = snapshot_implementation(kind)
-    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
-        environment, registry_raw=implementation_snapshot[
-            "prototype/theory_boundary_registry.json"])
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
     context = ("scalar_fusion_global_quotient_replay_process" if kind == "fusion" else
                "scalar_braiding_global_joint_quotient_replay_process")
     try:

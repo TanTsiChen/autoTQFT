@@ -1,9 +1,63 @@
 # Complete complex S and MES-overlap comparisons
 
 The existing `compare_measurements` entry now compares saved complex S
-candidates across declared size correspondences, alongside relative twists.
+candidates across declared size correspondences and matched same-geometry
+refinements, alongside relative twists.
 This is analysis of existing measurements. It adds no solver, physical action,
 controller or prescribed research schedule.
+
+## Final-observable refinement precision
+
+The subsequent focused review reproduces an actual public refusal: same-size
+refinement accepts physical-action matrices and relative twists but rejects
+complete S. The corrected route uses the same measured ED/MPS or MPS/MPS
+cross overlaps and physical-ray assignment for S. It keeps all vacuum branches,
+complex entries, finite metrics, leakage and approximation diagnostics. An
+ambiguous ray assignment remains unresolved. It adds no tool, state load,
+phase fitting or target-dependent alignment. Cut-overlap size comparison keeps
+its separately declared per-cut correspondence.
+
+The shared action-matching stage receives no S-entry or twist tolerance.
+Each final observable applies its own criterion. Algebraic controls include
+two-, three- and four-column examples with controlled external-span errors
+and internal MES-direction errors. The latter can change S/T while leaving
+both the ground-space projector and every energy unchanged. This is a
+method-precision control, not a new physical topological model. Actual small
+ED/native-MPS, compressed images, nonorthogonal candidate coordinates and
+text-only history exercise the public route. Nineteen initial controls pass;
+all 278 affected tests pass in 90.157 seconds including startup.
+
+Original Hu honeycomb data separates the error sources without another solve:
+
+| Original control | Maximum complex S-entry change | Maximum relative-T chord change | Same 1e-4 criterion |
+| --- | ---: | ---: | --- |
+| Earlier state refinement | 0.001760649 | 0.003552672 | Both fail |
+| Additional sweeps at chi512 | 0.000015370 | 0.000032417 | Both pass |
+| Matched chi512 to chi768 states | 0.003948801 | 0.005633424 | Both fail |
+| Same-state action cap 512 | 0.001004833 | 0.000086611 | S fails, relative T passes |
+| Same-state action cap 1024 | 0.000038182 | 0.000009615 | Both pass |
+
+The last two rows retain the original approximate-action status. The first
+three retain incomplete optimization, the unchanged companion and original
+leakage/coverage/interpretation limits. Passing a finite-difference criterion
+is empirical stability, not an absolute error certificate. Neither a stable
+phase ratio nor a fixed-bond plateau qualifies the entire extracted data.
+The observed state-dependent drift remains a model research question, not a
+reason to invent a new optimizer or silently repair S.
+
+The public retained-data control reopens 213 resources and checks five report
+links. Independent scalar phase equations reproduce every S difference within
+2e-14. Twenty-one original files remain unchanged. Total elapsed time including
+startup is 7.949 seconds, peak RSS about 402 MB, with zero solves and state loads.
+Evidence is in `WORK/numerical-final-modular-precision-kffk_cvq`: original public
+refusal, corrected focused/affected tests, retained-Hu receiving and source
+patch. The completed analysis retains its own inputs; duplicate task staging
+of 13,947,727 bytes is removed after byte verification. The post-cleanup reader
+still reopens all 213 resources. A report probe initially compared an unescaped
+label with Markdown-escaped output; the corrected probe verifies visible
+empirical pass/fail, measured correspondence and all links without recomputing
+the comparisons. No original MPS, expanded source copy or new autonomous
+episode is created by this control.
 
 ## Scientific scope
 

@@ -745,7 +745,7 @@ class NumericalProgramTest(unittest.TestCase):
             self.assertEqual(len(pair['vacuum_comparisons']), 2)
             np.testing.assert_allclose(obs.matrix_from_record(pair['vacuum_comparisons'][0]['reference_S']),
                                        np.array([[1., 1.], [1., -1.]])/np.sqrt(2), atol=1e-6)
-        with self.assertRaisesRegex(WorkerRefused, 'across sizes'):
+        with self.assertRaisesRegex(WorkerRefused, 'same physical instance'):
             self.call('compare_measurements', **{**options, 'quantity': 'modular_s', 'comparison': 'refinement'})
         wrong = deepcopy(options)
         wrong['samples'][1]['column_order'] = [0, 1]

@@ -1221,6 +1221,13 @@ class MPSPublicControls(unittest.TestCase):
             self.assertEqual(diagnostic['action_approximation']['permutation_max_bond'], 1)
             self.assertGreater(max(diagnostic['action_approximation']['discarded_weight_sums']), .1)
             self.assertGreater(diagnostic['coordinate_overlap_roundoff_frobenius'], 1e-12)
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No state reload for S refinement')):
+            ref = self.call('compare_measurements', samples=[{'measurement': a} for a in twist_actions],
+                            **{**twist_options, 'quantity': 'modular_s'})
+        s_comparison = json.loads(session.resources[ref['resource']])['result']
+        self.assertTrue(s_comparison['within_tolerance'])
+        self.assertEqual(s_comparison['source_diagnostics'], twists['source_diagnostics'])
+        self.assertEqual(s_comparison['frame_comparison'], twists['frame_comparison'])
         self.call('analyze', observations='Identity projections agree at the recorded finite precision.',
             limitations='No topological or ground-manifold inference.', next_questions='None for this control.')
         self.worker.checkpoint()
@@ -1315,6 +1322,11 @@ class MPSPublicControls(unittest.TestCase):
             self.assertTrue(twists['within_tolerance'])
             self.assertGreater(twists['source_diagnostics'][0]['leakage_frobenius'], 0.1)
             self.assertIsNone(twists['frame_comparison']['tolerance'])
+            s_ref = self.call('compare_measurements', samples=twist_samples,
+                overlaps=[native_overlap], **{**options, 'quantity': 'modular_s'})
+            s_comparison = json.loads(session.resources[s_ref['resource']])['result']
+            self.assertTrue(s_comparison['within_tolerance'])
+            self.assertEqual(s_comparison['source_diagnostics'], twists['source_diagnostics'])
             self.call('analyze', observations='Finite same-action comparison agrees while source leakage remains.',
                 limitations='No modular or ground-manifold inference.', next_questions='Retain physical applicability.')
             self.worker.checkpoint()
@@ -1336,6 +1348,10 @@ class MPSPublicControls(unittest.TestCase):
                 samples=[{'measurement': 'history/s0001/'+a} for a in actions[1:]],
                 overlaps=['history/s0001/'+native_overlap], **twist_options)
             self.assertEqual(json.loads(later.resources[again['resource']])['result'], twists)
+            again = self.call('compare_measurements',
+                samples=[{'measurement': 'history/s0001/'+a} for a in actions[1:]],
+                overlaps=['history/s0001/'+native_overlap], **{**options, 'quantity': 'modular_s'})
+            self.assertEqual(json.loads(later.resources[again['resource']])['result'], s_comparison)
             self.call('analyze', observations='Original saved action comparison remains readable.',
                 limitations='Historical precision unchanged.', next_questions='No repeated numerical solve.')
             self.worker.checkpoint()

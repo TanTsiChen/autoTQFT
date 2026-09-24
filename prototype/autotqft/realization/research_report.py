@@ -94,8 +94,9 @@ def numerical_report(run, *, base):
                     text(request['quantity'])+', selected samples '+text(request['samples'])+
                     ', outcome '+text(value['result']['status'])+
                     (', empirical agreement '+text(value['result']['within_tolerance'])+
-                     ', correspondence '+text(value['result']['physical_correspondence'])
-                     if request['quantity'] in {'relative_twists', 'modular_s'} and request['comparison'] == 'size' else '')+
+                     ', correspondence '+text(value['result'].get('physical_correspondence',
+                         (value['result'].get('frame_comparison') or {}).get('status', 'unavailable')))
+                     if request['quantity'] in {'relative_twists', 'modular_s'} else '')+
                     (', area-law analysis '+text(value['result']['area_law']['status'])+
                      ', fitted constant range (nats) '+text(value['result']['area_law']['constant_range_nats'])+
                      ' (empirical intercept, not established TEE)' if 'area_law' in value['result'] else '')+'.\n')

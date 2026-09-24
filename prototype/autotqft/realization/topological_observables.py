@@ -829,21 +829,25 @@ def compare_relative_twists(reference, candidate, frame_comparison=None, *, colu
     return result
 
 
-def compare_generator_s(reference, candidate, *, column_order, tolerance=None):
+def compare_generator_s(reference, candidate, frame_comparison=None, *, column_order=None, tolerance=None):
     """Compare complete complex S candidates in their saved vacuum gauges.
 
     Each decomposition already fixes the row/column phases from the declared
-    generator and its possible vacuum. Only the supplied simultaneous label
-    permutation is applied here. No phase fitting, symmetrization, polar
-    projection or state overlap between different Hilbert spaces is used.
+    generator and its possible vacuum. Only the simultaneous label permutation
+    from physical ray matching or an explicit declaration is applied here.
+    No phase fitting, symmetrization, polar projection or state overlap between
+    different Hilbert spaces is used.
     """
-    order, branches = _generator_branch_correspondence(reference, candidate, None, column_order, tolerance)
+    order, branches = _generator_branch_correspondence(reference, candidate, frame_comparison, column_order, tolerance)
     q = len(order)
     result = {'status': 'retained_modular_s_compared', 'word': reference['word'],
-        'candidate_column_order': list(order), 'physical_correspondence': 'caller_declared_not_verified',
+        'candidate_column_order': list(order), 'frame_comparison': frame_comparison,
+        'physical_correspondence': 'caller_declared_not_verified' if frame_comparison is None else 'measured_ray_overlaps',
         'vacuum_comparisons': [], 'tolerance': tolerance,
         'max_entry_error': None, 'frobenius_error': None, 'within_tolerance': None,
-        'scope': 'Empirical complex S differences of saved generator decompositions under declared column correspondence and each original vacuum gauge. Every branch and finite defect is retained. No target matching, chirality reversal, state-accuracy certificate, modular interpretation or thermodynamic extrapolation.'}
+        'scope': 'Empirical complex S differences of saved generator decompositions under the supplied column correspondence and each original vacuum gauge. Every branch and finite defect is retained. No target matching, chirality reversal, state-accuracy certificate, modular interpretation or thermodynamic extrapolation.'}
+    if frame_comparison is not None and frame_comparison['status'] != 'aligned':
+        return {**result, 'status': 'unresolved_ray_correspondence'}
     for vacuum in range(q):
         left, right = branches[0][vacuum], branches[1][order[vacuum]]
         row = {'reference_vacuum_column': vacuum, 'candidate_vacuum_column': order[vacuum],

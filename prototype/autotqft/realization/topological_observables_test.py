@@ -111,6 +111,9 @@ class ActionFrameComparisonTest(unittest.TestCase):
         self.assertFalse(alignment['within_tolerance'])
         result = topo.compare_relative_twists(records[0], changed, alignment, tolerance=1e-12)
         self.assertTrue(result['within_tolerance'])
+        complete_s = topo.compare_generator_s(records[0], changed, alignment, tolerance=1e-4)
+        self.assertFalse(complete_s['within_tolerance'])
+        self.assertGreater(complete_s['max_entry_error'], .007)
         self.assertTrue(all(row['source_statuses'][1] == 'finite_decomposition_only'
                             for row in result['vacuum_comparisons']))
 
@@ -127,6 +130,9 @@ class ActionFrameComparisonTest(unittest.TestCase):
         alignment = topo.compare_action_frames(a, b, v, v, other)
         result = topo.compare_relative_twists(*records, alignment, tolerance=1e-12)
         self.assertTrue(result['within_tolerance'])
+        complete_s = topo.compare_generator_s(*records, alignment, tolerance=1e-12)
+        self.assertTrue(complete_s['within_tolerance'])
+        self.assertEqual(complete_s['physical_correspondence'], 'measured_ray_overlaps')
         self.assertEqual([r['candidate_vacuum_column'] for r in result['vacuum_comparisons']],
                          np.argsort(order).tolist())
         changed = np.diag(np.exp(1j*np.array([0., np.pi+1e-6, -.8])))@s.conj().T
@@ -155,6 +161,54 @@ class ActionFrameComparisonTest(unittest.TestCase):
             topo.compare_relative_twists(unavailable, {'word': 'T*S'}, alignment)
         with self.assertRaisesRegex(ValueError, 'every original vacuum'):
             topo.compare_relative_twists(unavailable, {**unavailable, 'candidates': []}, alignment)
+        result = topo.compare_generator_s(unavailable, unavailable,
+            topo.compare_action_frames(a, a, a, a, cross), tolerance=1e-6)
+        self.assertEqual(result['status'], 'unresolved_ray_correspondence')
+        self.assertIsNone(result['max_entry_error'])
+        self.assertIsNone(result['within_tolerance'])
+        with self.assertRaisesRegex(ValueError, 'not both'):
+            topo.compare_generator_s(unavailable, unavailable, alignment, column_order=[0, 1])
+
+    def test_final_modular_precision_separates_span_and_mes_direction_errors(self):
+        from scipy import linalg
+        rng = np.random.default_rng(531299)
+        for q in (2, 3, 4):
+            s = np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)
+            twists = np.exp(1j*np.arange(q)**2*.7)
+            v = np.eye(2*q, dtype=np.complex128)[:, :q]
+            excited = np.eye(2*q, dtype=np.complex128)[:, q:]
+            action = linalg.block_diag(np.diag(twists) @ s.conj().T,
+                linalg.qr(rng.normal(size=(q, q))+1j*rng.normal(size=(q, q)))[0])
+            energies = np.r_[np.zeros(q), np.arange(1., q+1)]
+            original = topo.modular_generator_candidates(topo.mapping_class_matrix(v, action @ v), word='U*S^-1')
+            generator = rng.normal(size=(q, q))+1j*rng.normal(size=(q, q))
+            generator = (generator+generator.conj().T)/2
+            for mode in ('span', 'MES_direction'):
+                other = (np.sqrt(1-.01**2)*v+.01*excited if mode == 'span' else
+                         v @ linalg.expm(.01j*generator))
+                measured = topo.modular_generator_candidates(topo.mapping_class_matrix(other, action @ other), word='U*S^-1')
+                alignment = topo.compare_action_frames(v.conj().T @ action @ v, other.conj().T @ action @ other,
+                    v.conj().T @ v, other.conj().T @ other, v.conj().T @ other)
+                result = topo.compare_generator_s(original, measured, alignment, tolerance=1e-6)
+                phase = topo.compare_relative_twists(original, measured, alignment, tolerance=1e-6)
+                self.assertFalse(result['within_tolerance'])
+                self.assertGreater(phase['max_phase_chord_error'], 1e-6)
+                self.assertIsNone(alignment['tolerance'])
+                # The declared analytic model has an exactly degenerate ground
+                # span. Internal MES-direction errors cost no energy and do
+                # not change that span, but do change the extracted S/T.
+                energy = np.sum(energies[:, None]*np.abs(other)**2, axis=0)
+                if mode == 'MES_direction':
+                    np.testing.assert_allclose(energy, 0., atol=1e-15)
+                    np.testing.assert_allclose(other @ other.conj().T, v @ v.conj().T, atol=1e-14)
+                else:
+                    np.testing.assert_allclose(energy, .01**2*np.arange(1., q+1), atol=1e-15)
+                for row in result['vacuum_comparisons']:
+                    a = obs.matrix_from_record(original['candidates'][row['reference_vacuum_column']]['S'])
+                    order = alignment['candidate_column_order']
+                    b = obs.matrix_from_record(measured['candidates'][row['candidate_vacuum_column']]['S'])[np.ix_(order, order)]
+                    np.testing.assert_allclose(obs.matrix_from_record(row['difference']), b-a, atol=1e-15)
+                json.dumps(result, allow_nan=False)
 
     def test_declared_twist_correspondence_never_invents_cross_size_overlaps(self):
         rng = np.random.default_rng(9273)

@@ -2929,8 +2929,6 @@ def _action_comparison_evidence(params, known, read):
     """Resolve original MES actions or cut overlaps and their correspondence."""
     from autotqft.realization import observables as obs
     sizes = params['comparison'] == 'size' and params['quantity'] in {'relative_twists', 'modular_s'}
-    if params['quantity'] == 'modular_s' and not sizes:
-        raise ValueError('Compare saved S/cut-overlap candidates across sizes; use action_matrix for physical same-geometry refinement.')
     if sizes:
         if ('overlaps' in params or set(params['samples'][0]) != {'measurement'} or
                 any(set(s) not in ({'measurement', 'column_order'}, {'measurement', 'basis_column_orders'})
@@ -3121,14 +3119,14 @@ def _compare_actions(params, session, known, read):
             raise ValueError('Supply measured overlaps for every pair of original frame columns; missing overlaps are not zero.')
         cross = np.asarray([[entries[a, b] for b in right['keys']] for a in left['keys']], dtype=np.complex128)
         overlap = left['coefficients'].conj().T @ cross @ right['coefficients']
-        twists = params['quantity'] == 'relative_twists'
+        modular = params['quantity'] in {'relative_twists', 'modular_s'}
         result = topo.compare_action_frames(*(obs.matrix_from_record(v[k]) for k in ('matrix', 'source_gram_matrix')
-            for v in values), overlap, tolerance=None if twists else params.get('tolerance'),
+            for v in values), overlap, tolerance=None if modular else params.get('tolerance'),
             overlap_errors=[float(np.linalg.norm(coordinate_overlap_roundoff(a['coefficients'], b['coefficients']), 'fro'))
                             for a, b in ((left, left), (right, right), (left, right))])
-        if twists:
-            result = topo.compare_relative_twists(*(f['value']['result'] for f in frames), result,
-                                                 tolerance=params.get('tolerance'))
+        if modular:
+            compare = topo.compare_relative_twists if params['quantity'] == 'relative_twists' else topo.compare_generator_s
+            result = compare(*(f['value']['result'] for f in frames), result, tolerance=params.get('tolerance'))
     result.update(quantity=params['quantity'], source_diagnostics=[{k: v[k] for k in (
         'status', 'leakage_frobenius', 'leakage_central_estimate', 'leakage_squared_roundoff_allowance',
         'coordinate_overlap_roundoff_frobenius', 'unitarity_error', 'normalization_error',

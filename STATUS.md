@@ -136,7 +136,15 @@ shares one ratio function between numerical measurements and comparison.
 All 251 affected tests and 22 original Hu ED/native-MPS vacuum-branch controls
 pass. No target selects a branch, no comparison tolerance becomes an error
 bound, and no source uncertainty is manufactured. This finite increment has
-focused qualification; it is newer than the source of the running G0/G1 gate.
+focused qualification; it is newer than the passed G0/G1 source `a1b33e91`
+(1,788.738 seconds, unchanged source).
+The [final-S refinement extension](docs/reports/numerical-complex-s-size-2026-09-24.md#final-observable-refinement-precision)
+then removes a reproduced public refusal and uses existing physical ray
+correspondence for complete S, with 278 affected tests passing. Original Hu
+controls show both a fixed-bond plateau and a compression setting with stable
+relative T but failed S precision. All source limitations survive; no original
+state or model study is repeated. Final observable accuracy and whole-study
+autonomous use remain separate acceptance questions.
 The [roadmap](docs/ROADMAP.md#numerical-topological-extraction-release)
 owns the next development sequence; the
 [finite-size design](docs/design/first-round-numerical-protocol.md#finite-size-analysis-of-topological-data)

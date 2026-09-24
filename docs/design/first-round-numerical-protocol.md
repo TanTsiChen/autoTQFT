@@ -2689,13 +2689,15 @@ accuracy, spectral coverage or an anyon identification. This small-matrix
 postprocessing reuses text evidence without loading physical states or
 repeating the numerical experiment.
 
-The same entry accepts `quantity="relative_twists"` for two saved
+The same entry accepts `quantity="relative_twists"` or `quantity="modular_s"` for two saved
 `U*S^-1` decompositions of that operation. Physical ray matching determines
 the common column order; every vacuum branch is compared with its matched
-branch. The tolerance is the dimensionless complex-plane chord distance
-between relative phases. Wrapped phase differences in radians are also
-reported. Matrix-entry agreement and relative-phase agreement are distinct
-tests; neither supplies the other's tolerance. Missing anchors or ambiguous
+branch. For relative twists the tolerance is the dimensionless complex-plane
+chord distance; wrapped phase differences in radians are also reported. For
+S it is the maximum absolute complex-entry difference in each saved vacuum
+gauge. The underlying physical-action comparison receives no such tolerance:
+action-entry, S-entry and relative-phase agreement are distinct tests. No
+additional phase fit or vacuum selection aligns S. Missing anchors or ambiguous
 ray correspondence stay unresolved, and no vacuum or chirality is chosen to
 improve agreement. Original state, leakage, approximation and interpretation
 diagnostics remain attached. Stable ratios can coexist with inaccurate states

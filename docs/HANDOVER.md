@@ -55,9 +55,11 @@ assembly scripts; preserve original data and proof scope.
 Generated methods use the same complete-proof and public-read boundary.
 Experimental availability and later execution reuse do not grant a method
 theorem or establish cross-run method evolution. The public inspection and
-derivative-revision repair has focused local controls recorded in status;
-actual research continuation and receiver acceptance remain open. Every new category still needs
-full verification. Independent receiving is tracked per delivery, not inferred
+derivative-revision repair and method-input simplification have their local
+qualification scope recorded in status;
+useful scientific research and receiver acceptance remain open; a separate
+memory/continuation demonstration is not a release gate. Every new category
+still needs full verification. Independent receiving is tracked per delivery, not inferred
 from an older matrix acceptance. The
 [first matrix research release](ROADMAP.md#first-matrix-research-release)
 requires this usable research chain and whole P1-R, not just the earlier

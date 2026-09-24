@@ -17,7 +17,7 @@ matrix scope nor activate M4, publication or novelty.
 | Capability | Present evidence and remaining gap |
 | --- | --- |
 | Complete matrix construction and verification | Shared exact owners already support genuine-multiplicity N/F and N/F/R, including retained Rep(A4), affine and D(A4) controls. This is not an arbitrary-ring completion or rank-coverage claim. |
-| Generated method research | Complete scalar/matrix profiles, launch-authorized confined Python/Julia and selected source/feedback reuse share existing scientific owners. The current simplification removes method/version/experiment quotas, makes listing index-only and separates explanatory notes from execution; 12 focused controls and 28 host policy/drift checks pass, with full method regression pending. No grant/verdict is inherited. Independent receiving and useful high-multiplicity research remain open, not a compulsory memory demonstration. The rank-11/multiplicity-9 study establishes neither novelty nor overall model advantage. |
+| Generated method research | Complete scalar/matrix profiles, launch-authorized confined Python/Julia and selected source/feedback reuse share existing scientific owners. The current simplification removes method/version/experiment quotas, makes listing index-only and separates explanatory notes from execution; all 27 method tests, 28 host policy/drift checks and the selected real CLI/worker grant control pass. No grant/verdict is inherited. Independent receiving and useful high-multiplicity research remain open, not a compulsory memory demonstration. The rank-11/multiplicity-9 study establishes neither novelty nor overall model advantage. |
 | Identity and public consumers | Selected matrix witness/pair/finite-partition consumers are qualified. Full-chain independently receives complete matrix/method and basis/proof output through `93f09330` on combined `aa874b4d`, with actual public/task/worker reads. Unknown identity stays unknown; matrix physical interpretation remains separate. |
 | Mathematical performance | Complete splitting-basis proofs pass exact intake, adversarial controls, retained reads and full regression. D(A4) and rank-11/multiplicity-9 CG public costs improve at their measured scope. Generated matrix methods can explicitly supply the certificate; no automatic inference or universal fast-verifier claim. |
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
@@ -77,12 +77,15 @@ selected execution inputs. Method/version/per-version experiment quotas and
 the corresponding launch setting are removed; real run allocations, execution
 grants and explicit withdrawal remain. Listing reads one ledger per authorized
 root without source parsing or feedback processing. Selected inspection reports
-unavailable rationale without blocking execution. Twelve focused checks pass
-in 1.886 s and 28 host policy/drift controls pass; complete method regression
-and independent receiving remain pending. The preceding 25-test qualification
-at `4d93f84f` remains in `WORK/theory-main-method-receiving-OYuZn9GF` at its
-original scope. Further research is selected for scientific questions, not to
-demonstrate a common memory or continuation architecture.
+unavailable rationale without blocking execution. All 27 method tests pass on
+`5b7d981e` in 885.159 s (1,823,096,832 B maximum RSS, no swaps), alongside 28
+host policy/drift controls, the selected real CLI/worker grant control and the
+TypeScript build. The scoped evidence and receiving checks are in the
+[incremental packet](docs/reports/theory-incremental-receiving-2026-09-24.md#method-research-batch).
+Independent receiving remains open. The completed task, observer and temporary
+source copy are closed; logs and Git-recoverable source remain. Further research
+is selected for scientific questions, not to demonstrate a common memory or
+continuation architecture.
 
 The local P1-R change replaces nested, self-hashed completion requests and
 returns with plain scientific data plus the existing immutable-artifact
@@ -150,10 +153,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **458 files /216,288 lines**:
-174 live-core /73,182, 283 claim-scoped /142,989 and one historical /117.
+The current executable census, including tests, is **458 files /216,334 lines**:
+174 live-core /73,149, 283 claim-scoped /143,068 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**158 files /96,288 lines**. Necessary independent mathematics is not a deletion
+**158 files /96,334 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 

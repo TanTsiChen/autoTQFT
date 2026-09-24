@@ -1,6 +1,8 @@
 # Theory increments for full-chain review, 2026-09-24
 
-The declared sender qualification is complete. This is the theory sender's
+Sender qualification through `d6435b9d` and the subsequent method-input
+simplification at `5b7d981e` is complete at the scopes recorded below.
+This is the theory sender's
 review packet, not receiver acceptance or a request
 to merge the entire development branch. It separates scientific receiving,
 implementation integration and actual research use. The
@@ -14,7 +16,8 @@ prerequisite for receiving a qualified increment.
 - Published baseline received by theory: `bf4108d6`, integrated at `7d395817`.
 - Proposed implementation through `d6435b9d`, following plain-data `854adce9`
   and test-only correction `ca9ca4f5`, on
-  `refactor/theory-matrix-closeout-20260922`. Later prose does not change it.
+  `refactor/theory-matrix-closeout-20260922`. The later method-input delta is
+  `5b7d981e`; receive its scoped qualification below, not an implied full gate.
 - Last inspected full-chain checkout: `f41e2a21` on
   `receive/numerical-modular-20260923`, with separate uncommitted owner work.
   Recheck its actual head before integration and preserve that work.
@@ -38,7 +41,7 @@ uses separately scoped theory and full-chain/numerical heads.
 | --- | --- | --- |
 | Research node and scoped scientific review | **Agentic Theory Research Campaign (2026-09)**, named at `4bcee9ac`; bounded results review `59b337d4`, with original research `a0ffcb47` / `537ee919`. | Review the supported results, useful methods, corrected inferences and unresolved questions in the [campaign report](theory-search-campaign-review-2026-09-22.md#research-system-milestone). Record which conclusions may inform research planning. This can be received now, without importing all methods, claiming novelty or rerunning the campaign. |
 | Complete-data consumers and responsibility contraction | Single-construction replacement `80fb52ff`, broader contract/execution simplification `3a5a5a56` / `dd82f0d1`, one-current-format retirement `23584149`, scalar-return replacement `4bba4253` / `3a309d41`, and plain completion protocol `854adce9`. | Receive the affected public category, task and worker path after the selected complete-consumer qualification. Preserve complete N/F versus N/F/R, exact values, multiplicities, gauge/bases, optional construction data, actual source mode and unresolved identity. The generic multi-output/coverage path remains a theory qualification, not a new lattice input format. No implicit old-data rewriting or blanket historical reader restoration. |
-| Inspectable and reusable method research | Retained-parent/report inputs `cd261a06`; source/helper/rationale/feedback inspection and attributed derivative creation `4d93f84f`; the recorded-subject diagnosis adjustment in `854adce9`. | Review the public program, actual confined input and complete output, including fresh-run inspection and derivation with no inherited execution grant or verdict. Qualify interface integration separately from useful model-driven continuation. Reuse the preceding data/evidence dependencies instead of importing unrelated campaign experiments. |
+| Inspectable and reusable method research | Retained-parent/report inputs `cd261a06`; source/helper/rationale/feedback inspection and attributed derivative creation `4d93f84f`; diagnosis adjustment `854adce9`; method-input simplification `5b7d981e`. | Review selected inputs, complete output and the index-only directory without inherited execution grants or verdicts. The new delta removes extra lifecycle quotas and explanatory-note execution gates. Ordinary scientific usefulness is separate from interface receiving; no dedicated memory or continuation demonstration is required. Reuse the preceding data/evidence dependencies instead of importing unrelated campaign experiments. |
 | Mathematical adoption and subsequent scientific outputs | Recoupling/formula adoption `9fe90f6d`, exact joint-F/R-field hexagons `8e741c55`, and the separately attributed level-five parent/algebra/local-module follow-through. | Review each actual mathematical claim and usable result with its premises and complete-output evidence. Changes without public-field differences need affected-consumer regression, not a new interface approval process. A proposed physical interpretation requires its own theory/full-chain review and numerical convention review when affected. |
 
 Review the research node immediately. Review the data/evidence and method
@@ -167,6 +170,34 @@ changed-source derivation and a newly proved result. The predecessor remains
 unchanged. The later recorded-subject diagnosis change passes its selected
 real check on `ca9ca4f5` (unchanged implementation from `854adce9`). The 28 DSH
 policy/drift controls also pass; actual model-driven usefulness remains open.
+
+At `5b7d981e`, method/version/per-version experiment quotas and the obsolete
+version-budget setting are removed. Existing run allocations, batch bounds,
+confinement and execution grants remain. Listing reads one existing ledger per
+authorized root; source, assumptions and outcomes are obtained with the selected
+`read_method` call instead of repeated catalogue-wide source/feedback processing.
+Its `available` flag means only not explicitly withdrawn, not successful source
+inspection. Missing or unreadable rationale is reported, not an execution veto.
+Predecessor attribution no longer requires a cosmetic source/statement change.
+Explicit withdrawal, complete category verification and original evidence stay
+intact. Twelve focused tests (1.886 s), 28 host policy/drift controls and the
+TypeScript build pass. A selected real CLI/bundle/worker control also preserves
+the launch grant and method manifest (1.545 s, scripted model); seven yield-report
+controls and the theory boundary registry pass. The E2E reuse request now calls
+`read_method` before selecting an untried input; its plan loads, but no new
+model-driven E2E was run. All 27 full method tests pass on frozen `5b7d981e` in
+885.159 s (885.47 s process wall time, 1,823,096,832 B maximum RSS, no swaps).
+They include complete scalar/matrix N/F and N/F/R, native execution/revision/
+reuse, mathematical negatives, matrix comparisons and unchanged originals.
+`WORK/theory-method-simplification.NNh1cPgC/method-tests.log` records exit 0;
+the launch script remains beside it. The finished compute/observer and unused
+92 MiB source worktree are closed; restore the named source from Git if needed.
+This is not a full G0/G1 rerun, a paired speedup measurement or owner acceptance.
+
+The repository-wide minimal-chain rule applies to design and implementation,
+not just small patches. The three research systems need not share an agent
+architecture or memory layer. Receive the updated rule and actual interfaces;
+do not add a new framework or require a model-learning episode for acceptance.
 
 The actual retained-parent/algebra and public-output qualification is in
 `theory-method-inputs.gwtio9KT`; the previous parent/local-module study is not

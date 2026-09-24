@@ -197,12 +197,15 @@ and Python source as a version, `run_method` executes it inside the
 confined worker backend and writes a candidate for each complete emitted
 scalar or matrix N/F or N/F/R presentation through its typed input family; the shared
 `validate` decides it, `feedback` returns typed diagnostics with the first
-failing equation, and `revise_method`/`conclude_method` bound the loop.
-Every admitted experiment is one proposal slot. `list_methods`/`apply_method`
-select source and assumptions only from a run root named by `--method-roots`
-(never the run's own). Copy the selected source once per receiving run;
-execute under its current grant and independently validate every category
-output. There is no qualification certificate, source digest comparison or
+failing equation, and `revise_method`/`conclude_method` record a changed method
+or an explicit conclusion. Existing run allocations and execution grants bound
+research; there are no extra method/version/per-version experiment quotas.
+Every admitted experiment is one proposal slot. `list_methods` reads the index
+of each run root named by `--method-roots` (never the run's own). `read_method`
+inspects selected source, assumptions and feedback; `apply_method` copies the
+selected execution inputs once per receiving run. Missing explanatory notes
+do not block execution. Execute under the current grant and independently
+validate every category output. There is no qualification certificate, source digest comparison or
 historical-proof reopening prerequisite. Prior outcomes remain feedback;
 explicit withdrawal blocks reuse. Generated code never becomes a tool,
 program or constructor.

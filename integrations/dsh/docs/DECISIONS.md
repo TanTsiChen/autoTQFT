@@ -147,6 +147,12 @@ edited. The repository-level acceptance is
 |---|---|---|---|
 | 102 | Under the user's minimal-design mandate, retire the generated-method qualification/revocation workflow and its source/statement/kit/program fingerprints. Authorized reuse copies source, kit and assumptions once per receiving run; the current confined driver executes them and each category receives independent verification. Historical outcomes are feedback, explicit withdrawal is honored, repeated inputs and report-only research are allowed. This supersedes only the certification/digest-gate portions of 88–96; confinement, scope, negative evidence and output verification remain. Program/worker metadata no longer carry redundant source hashes; unavailable Git observations are null, not an execution failure. See the current program skill and contract-reduction report. | theory implementation of the current user directive | a second method-certification framework; ordinary source/description edits invalidating experiments; source metadata as execution authority |
 
+## 2026-09-24
+
+| # | Decision | By | Closes |
+|---|---|---|---|
+| 103 | Remove the extra method/version/per-version experiment quotas; existing run allocations, execution grants and explicit withdrawal remain. This supersedes the per-version budget in 89. List the existing run index once, inspect selected source/feedback on demand, and keep explanatory notes separate from execution inputs. Scientific reuse does not require a changed source or a dedicated memory/continuation demonstration. | theory implementation of the current user directive | cosmetic revisions to reset quotas; catalogue-wide source parsing; missing narrative as an execution veto; a compulsory common agent architecture |
+
 ## Open
 
 None.

@@ -124,13 +124,16 @@ review does not need a new solver run. Check the actual method/data code when
 receiving its earlier increments. Reconcile shared prose in place, without
 importing theory's chronology or overwriting the receiving worktree wholesale.
 
-**Not yet delivered as complete:** the all-active semantic documentation pass
-and reconciliation of five older generated views. The subsequent documentation-only
+**Not yet delivered as complete:** the all-active semantic documentation pass.
+The subsequent documentation-only
 [skill repair](active-documentation-inventory-2026-09-24.md#stale-runtime-instruction-repaired)
 removes the obsolete executable/schema guidance; it postdates this packet's
 `ba830a5c` cutoff and is not covered by an earlier acceptance. Six maintained
-generated views match their current renderer;
-the other five differ without establishing a physical defect. Current links,
+generated views match their current renderer. The later
+[five-view role review](active-documentation-inventory-2026-09-24.md#historical-generated-view-disposition)
+confirms that the candidate-format originals are historical views explicitly
+retained by the operating guide; they are not pending regeneration or a new
+physical defect. Current links,
 privacy and lifecycle checks pass at the recorded scope. Theory addresses these
 residuals in the inventory's order and returns a coherent later increment;
 unrelated residuals do not gate receiving the correction now.

@@ -12,6 +12,7 @@ import hashlib
 import inspect
 import os
 from pathlib import Path
+import re
 import shutil
 import tempfile
 import unittest
@@ -407,20 +408,14 @@ class _SyntheticExecution:
 
 class BoundedScalarTests(unittest.TestCase):
     def test_resume_compares_one_source_and_runtime_record(self):
-        with tempfile.TemporaryDirectory() as temporary, \
-             mock.patch.object(CORE.RUNTIME, "observe", return_value={"body": {"runtime": "one"}}) as observe, \
+        with mock.patch.object(CORE.RUNTIME, "observe", return_value={"body": {"runtime": "one"}}) as observe, \
              mock.patch.object(CORE.RUNTIME, "bind_observation", side_effect=AssertionError("duplicate attestation")):
-            project = Path(temporary) / "project"
-            project.mkdir()
-            files = {"Project.toml": b"[deps]\n",
-                     "Manifest.toml": b'[[deps.AbstractAlgebra]]\nversion = "0.1.0"\n'}
-            for name, raw in files.items():
-                (project / name).write_bytes(raw)
-            environment = {"JULIA_VERIFY_PROJECT": str(project)}
+            environment = {}
             first = CORE._resume_bindings(CORE.REPO, environment)
             second = CORE._resume_bindings(CORE.REPO, environment)
             self.assertEqual(first, second)
             self.assertEqual(observe.call_count, 2)
+            self.assertTrue(observe.call_args.kwargs["bind_dependencies"])
             self.assertEqual(first["runtime"], {"runtime": "one"})
             self.assertTrue(first["proposer_snapshot"] and first["verifier_snapshot"] and first["control_sources"])
             observe.return_value = {"body": {"runtime": "changed"}}
@@ -430,21 +425,6 @@ class BoundedScalarTests(unittest.TestCase):
             with mock.patch.object(CORE.LOCAL_CAMPAIGN, "snapshot_implementation",
                     return_value=(*snapshot[:2], dict(snapshot[2], sha256="0"*64), *snapshot[3:])):
                 self.assertNotEqual(first, CORE._resume_bindings(CORE.REPO, environment))
-            for name, changed in (("Project.toml", b'[compat]\nAbstractAlgebra = "0.2"\n'),
-                                  ("Manifest.toml", files["Manifest.toml"].replace(b"0.1.0", b"0.2.0"))):
-                with self.subTest(file=name):
-                    (project / name).write_bytes(changed)
-                    self.assertNotEqual(first, CORE._resume_bindings(CORE.REPO, environment))
-                    (project / name).write_bytes(files[name])
-            relocated = Path(temporary) / "relocated"
-            relocated.mkdir()
-            for name, raw in files.items():
-                (relocated / name).write_bytes(raw)
-            self.assertEqual(first, CORE._resume_bindings(CORE.REPO, {"JULIA_VERIFY_PROJECT": str(relocated)}))
-            self.assertNotIn(str(project), CI.canonical_json(first))
-            (project / "Manifest.toml").unlink()
-            with self.assertRaises(CORE.BoundedCohortUnavailable):
-                CORE._resume_bindings(CORE.REPO, environment)
         self.assertNotIn("repository_commit", first)
 
     def test_frozen_inputs(self):
@@ -523,20 +503,27 @@ class BoundedScalarTests(unittest.TestCase):
                                           for p in prior.rglob("*") if p.is_file()})
                 self.assertFalse((output / "rings" / runner.cohort_ids[1] / "unfinished.txt").exists())
 
+    @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
+                         "Selected Julia runtime is required for dependency selection.")
     def test_resume_binds_selected_dependencies_without_gating_completed_reads(self):
         runner = CORE.BoundedCohort(2)
         bind = CORE._resume_bindings
         with tempfile.TemporaryDirectory() as work, _SyntheticExecution(runner) as engine, \
-             mock.patch.object(CORE, "_resume_bindings", bind), \
-             mock.patch.object(CORE.RUNTIME, "observe", return_value={"body": {"runtime": "unchanged"}}):
+             mock.patch.object(CORE, "_resume_bindings", bind):
             root = Path(work).resolve()
             project = root / "project"
             project.mkdir()
-            (project / "Project.toml").write_bytes(b"[deps]\n")
-            manifest = project / "Manifest.toml"
-            original = b'[[deps.AbstractAlgebra]]\nversion = "0.1.0"\n'
+            source = Path(CORE.REPO, "prototype/jl")
+            original_project = (source / "Project.toml").read_bytes()
+            (project / "Project.toml").write_bytes(original_project)
+            original = (source / "Manifest.toml").read_bytes()
+            (project / "Manifest.toml").write_bytes(original)
+            environment = dict(os.environ, JULIA_VERIFY_PROJECT=str(project))
+            ordinary = bind(CORE.REPO, environment)
+            version = ordinary["runtime"]["julia_runtime"]["version"]
+            manifest = project / ("Manifest-v" + ".".join(version.split(".")[:2]) + ".toml")
             manifest.write_bytes(original)
-            environment = {"JULIA_VERIFY_PROJECT": str(project)}
+            self.assertEqual(ordinary, bind(CORE.REPO, environment))
             prior = root / "prior"
             engine.interrupt_ring = runner.cohort_ids[1]
             with self.assertRaisesRegex(RuntimeError, "interruption"):
@@ -544,7 +531,11 @@ class BoundedScalarTests(unittest.TestCase):
             prior_bytes = {p.relative_to(prior): p.read_bytes() for p in prior.rglob("*") if p.is_file()}
             engine.interrupt_ring = None
             engine.produced.clear()
-            manifest.write_bytes(original.replace(b"0.1.0", b"0.2.0"))
+            changed, count = re.subn(
+                rb'(\[\[deps.AbstractAlgebra\]\](?:(?!\[\[).)*?version = ")[^"]+("\n)',
+                rb'\g<1>0.0.0\2', original, count=1, flags=re.S)
+            self.assertEqual(count, 1)
+            manifest.write_bytes(changed)
             refused = root / "changed-dependencies"
             with self.assertRaisesRegex(CORE.BoundedCohortRejected, "resume"):
                 runner.run(output_dir=refused, prior_dir=prior, environment=environment)
@@ -553,11 +544,25 @@ class BoundedScalarTests(unittest.TestCase):
             self.assertEqual(prior_bytes, {p.relative_to(prior): p.read_bytes()
                                           for p in prior.rglob("*") if p.is_file()})
             manifest.write_bytes(original)
+            (project / "Project.toml").write_bytes(original_project + b"\n# changed dependency declaration\n")
+            with self.assertRaisesRegex(CORE.BoundedCohortRejected, "resume"):
+                runner.run(output_dir=refused, prior_dir=prior, environment=environment)
+            self.assertFalse(refused.exists())
+            self.assertEqual(engine.produced, [])
+            (project / "Project.toml").write_bytes(original_project)
+            # An unselected manifest must neither authorize nor block reuse.
+            (project / "Manifest.toml").write_bytes(b"unused invalid manifest")
+            relocated = root / "relocated"
+            shutil.copytree(project, relocated)
+            self.assertEqual(ordinary, bind(CORE.REPO, dict(environment,
+                JULIA_VERIFY_PROJECT=str(relocated))))
+            self.assertNotIn(str(project), CI.canonical_json(ordinary))
             output = root / "resumed"
             result = runner.run(output_dir=output, prior_dir=prior, environment=environment)
             self.assertEqual(engine.produced, list(runner.cohort_ids[1:]))
             self.assertEqual(len(engine.replayed), 3)
             manifest.unlink()
+            (project / "Manifest.toml").unlink()
             (project / "Project.toml").unlink()
             with mock.patch.object(CORE, "_resume_bindings", side_effect=AssertionError("current dependencies")), \
                  mock.patch.object(CORE.RUNTIME, "observe", side_effect=AssertionError("current runtime")):

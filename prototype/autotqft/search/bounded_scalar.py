@@ -1118,16 +1118,8 @@ def _resume_bindings(repo, environment):
     (_implementation, _raw, implementation, _components,
      _verifier_sources) = LOCAL_CAMPAIGN.snapshot_implementation()
     observed = RUNTIME.observe(environment, observation_context="first_positive_solver_process",
-                               operational_timeout_seconds=None, repo=repo)
-    # Runtime observations list selected package versions; attempt reuse also
-    # needs the configured environment's complete transitive dependency record.
-    project = Path(repo, environment["JULIA_VERIFY_PROJECT"].strip())
-    try:
-        dependencies = {name: _sha256((project / name).read_bytes())
-                        for name in ("Project.toml", "Manifest.toml")}
-    except OSError as exc:
-        raise BoundedCohortUnavailable(
-            "selected Julia dependency files are unavailable for attempt binding") from exc
+                               operational_timeout_seconds=None, repo=repo,
+                               bind_dependencies=True)
     # These are the current control/archive owners in addition to the native
     # proposer and verifier component closures. No repository commit or tests,
     # unrelated documentation, branch name or clean-tree condition is involved.
@@ -1143,8 +1135,7 @@ def _resume_bindings(repo, environment):
     # This one attempt-local comparison needs actual sources and dependencies,
     # not component graphs or three hashes of the same runtime observation.
     return {"proposer_snapshot": proposer_digest, "verifier_snapshot": implementation["sha256"],
-            "runtime": observed["body"], "julia_environment_files": dependencies,
-            "control_sources": controls}
+            "runtime": observed["body"], "control_sources": controls}
 
 
 

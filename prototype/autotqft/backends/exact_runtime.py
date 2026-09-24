@@ -142,7 +142,8 @@ def _validate(document, repo, expected_context, required_keys, require_live_runt
 
 
 def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
-            operational_timeout_seconds=None, python_exact=False, native_observation=_UNOBSERVED):
+            operational_timeout_seconds=None, python_exact=False, native_observation=_UNOBSERVED,
+            bind_dependencies=False):
     """Observe the selected verifier's runtime, not unused installed backends.
 
     ``python_exact`` is selected only after the complete scalar input fits the
@@ -153,6 +154,9 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
     then bind the actual executing process without a separate probe process.
     A requested wall budget includes command resolution and the probe itself;
     exhaustion raises an operational nonresult, never an attestation.
+    Only attempt resume requests ``bind_dependencies``: the same native probe
+    also hashes Julia's actual selected dependency files, without Python
+    guessing their names or adding current-environment checks to result reads.
     """
     started = time.monotonic()
     schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
@@ -162,6 +166,8 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
     controls = _resource_controls(operational_timeout_seconds)
     deadline = None if operational_timeout_seconds is None else started + operational_timeout_seconds
     if python_exact:
+        if bind_dependencies:
+            raise ValueError("Julia dependency binding requires a native runtime")
         if native_observation is not _UNOBSERVED:
             raise ValueError("Python exact observation cannot carry a native body")
         if observation_context not in PYTHON_CONTEXTS or operational_timeout_seconds is not None:
@@ -187,7 +193,9 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
             "JULIA_BIN and JULIA_VERIFY_PROJECT are required for attestation")
     observation = native_observation
     if observation is _UNOBSERVED:
-        command = PROCESS.configured_julia_command(environment, _PROBE, repo=repo, deadline=deadline)
+        arguments = ["--bind-dependencies"] if bind_dependencies else []
+        command = PROCESS.configured_julia_command(environment, _PROBE, *arguments,
+                                                   repo=repo, deadline=deadline)
         completed = PROCESS.capture_process(command, repo=repo, environment=environment,
                                             deadline=deadline, text=True)
         if completed.returncode != 0:
@@ -205,10 +213,14 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
         "resource_controls": controls,
     }
     try:
-        return validate_live(bind_observation(body, observation_context),
-                             repo=repo, expected_context=observation_context)
+        document = validate_live(bind_observation(body, observation_context),
+                                 repo=repo, expected_context=observation_context)
     except jsonschema.ValidationError as exc:
         raise ValueError("executing native runtime observation is invalid") from exc
+    if bind_dependencies and not all(name in document["body"]["oscar_environment"] for name in
+            ("project_toml_sha256", "manifest_toml_sha256")):
+        raise ValueError("selected Julia dependency binding is absent")
+    return document
 
 
 def validate_recorded(document, *, repo=REPO, expected_context=None, required_keys=REQUIRED_KEYS):

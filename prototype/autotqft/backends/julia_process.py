@@ -307,13 +307,20 @@ def isolated_julia(code: bytes, inputs: Mapping[str, bytes], outputs: list[str],
     emit("julia_start", input_bytes=sum(map(len, files.values())), seconds=seconds)
     try:
         configured = JuliaProcessRuntime.from_environment(selected)
-        probe = subprocess.run(configured.command("-e", "println(VERSION); print(joinpath(Sys.BINDIR, Base.julia_exename()))"),
+        probe = subprocess.run(configured.command("-e",
+            'using TOML; p = Base.active_project(); TOML.print(Dict('
+            '"version" => string(VERSION), '
+            '"executable" => joinpath(Sys.BINDIR, Base.julia_exename()), '
+            '"project" => p, "manifest" => Base.project_file_manifest_path(p)))'),
             env={key: selected[key] for key in ("HOME", "PATH", "JULIAUP_DEPOT_PATH", "JULIA_DEPOT_PATH") if key in selected},
             stdin=subprocess.DEVNULL, capture_output=True, timeout=10, check=True)
-        version, executable_name = os.fsdecode(probe.stdout).split("\n", 1)
-        executable = Path(executable_name).resolve(strict=True)
-        project = Path(configured.project)
-        project_files = {name: (project / name).read_bytes() for name in ("Project.toml", "Manifest.toml")}
+        observed = tomllib.loads(probe.stdout.decode())
+        version = observed["version"]
+        executable = Path(observed["executable"]).resolve(strict=True)
+        # Freeze the selected environment under the private project's ordinary
+        # filenames. Unselected host manifests never enter method execution.
+        project_files = {name: Path(observed[key]).read_bytes() for name, key in
+                         (("Project.toml", "project"), ("Manifest.toml", "manifest"))}
         if tomllib.loads(project_files["Manifest.toml"].decode()).get("julia_version") != version:
             raise ValueError("Confined Julia must match the selected manifest's runtime version.")
         depots = [Path(p).resolve(strict=True) for p in selected.get("JULIA_DEPOT_PATH", "").split(os.pathsep) if p]

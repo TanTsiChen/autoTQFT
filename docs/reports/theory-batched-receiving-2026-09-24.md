@@ -152,6 +152,36 @@ Evidence is `interfaces-focused.json`, `interfaces-boundary.json`,
 real-model campaign, ED/DMRG study, phase result, research-learning advantage
 or overall P1-A/P1-R closeout follows from these interface checks.
 
+## PR #72 selected-dependency follow-up
+
+The [independent review](https://github.com/TanTsiChen/autoTQFT/pull/72#issuecomment-5820649511)
+identified a remaining attempt-resume defect: Python hashed fixed filenames
+instead of Julia's selected dependency files. A real Julia 1.12.6 probe changed
+an unreported dependency in `Manifest-v1.12.toml` while leaving `Manifest.toml`
+unchanged; the original resume binding did not change. This tests descriptor
+selection, not execution with a second installed package build or an incorrect
+category result. The same filename assumption also made ordinary runtime
+observation and confined Julia method execution unavailable in a valid
+version-specific-only environment.
+
+The existing Julia runtime boundary now uses Julia's own project/manifest
+selection. Its ordinary observations retain package versions; the cohort's
+existing resume call additionally requests the selected file digests in that
+same probe. The separate Python dependency-file reader and duplicate resume
+record are removed. Confined methods freeze the selected bytes under their
+existing private filenames. No package manager, new schema, ordinary proof
+gate or current-environment check on completed results is added.
+
+Focused validation passes: all seven cohort controls, 64 category-input/handoff
+tests, native process/runtime controls, the TypeScript build and two real
+DSH CLI/worker compositions with scripted models. Controls cover selected and
+unselected manifests, alternate standard filenames, relocation, changed
+dependency rejection before resumed execution, actual confined output, and
+completed reads after current environment removal. The original reproduction
+now changes its binding and both previously refused native calls complete.
+The final committed tip still receives its normal native pre-push gate; these
+checks do not claim a new real-model research campaign or release qualification.
+
 ## Publication and remaining work
 
 A, B and C/D form three dependent theory-only PRs, reviewed in that order.

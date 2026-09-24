@@ -19,11 +19,11 @@ matrix scope nor activate M4, publication or novelty.
 | Complete matrix construction and verification | Shared exact owners already support genuine-multiplicity N/F and N/F/R, including retained Rep(A4), affine and D(A4) controls. This is not an arbitrary-ring completion or rank-coverage claim. |
 | Generated method research | Complete scalar/matrix profiles, launch-authorized confined Python/Julia and selected source/feedback reuse share existing scientific owners. The current simplification removes method/version/experiment quotas, makes listing index-only and separates explanatory notes from execution; all 27 method tests, 28 host policy/drift checks and the selected real CLI/worker grant control pass. No grant/verdict is inherited. Independent receiving and useful high-multiplicity research remain open, not a compulsory memory demonstration. The rank-11/multiplicity-9 study establishes neither novelty nor overall model advantage. |
 | Identity and public consumers | Selected matrix witness/pair/finite-partition consumers are qualified. Full-chain independently receives complete matrix/method and basis/proof output through `93f09330` on combined `aa874b4d`, with actual public/task/worker reads. Unknown identity stays unknown; matrix physical interpretation remains separate. |
-| Mathematical performance | Complete splitting-basis proofs pass exact intake, adversarial controls, retained reads and full regression. D(A4) and rank-11/multiplicity-9 CG public costs improve at their measured scope. Generated matrix methods can explicitly supply the certificate; no automatic inference or universal fast-verifier claim. |
+| Mathematical performance | Complete splitting-basis proofs pass exact intake, adversarial controls, retained reads and full regression. D(A4) and rank-11/multiplicity-9 CG public costs improve at their measured scope. The [S13 cyclic-sector study](docs/reports/theory-search-campaign-review-2026-09-22.md#s13-cyclic-sector-complete-proofs-and-constructor-field-reuse) proves four original rank-16 presentations and qualifies complete-field reuse: one full proof falls from 730.669 to 40.833 s, with preparation costs separately recorded. No automatic inference, reduced equation set or universal speed claim. |
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
 | Candidate-local algebra research | The [repeated-summand study](docs/reports/theory-search-campaign-review-2026-09-22.md#repeated-algebra-summands-and-exact-known-simple-splitting) qualifies exact known-simple retractions beyond multiplicity-free algebra support. The unchanged program now also constructs [electric local modules of the multiplicity-bearing D(A4) double](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double): complete rank-16 N/F/R, ordinary proof, adverse controls and actual public reads pass. An explicit finite group/quadratic-form isometry identifies the known D(C2 x C2) braided class; the runtime identity remains uncomputed. These are qualified research scopes, not an installed general operation, physical qualification or discovery. |
-| Whole-repository quality | The current tree has 456 executable sources /215,556 lines, including tests, above both approved P1-R ceilings. The [environment-owner replacement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#direct-environment-owner) retires the global boundary registry and exclusive source-scanning gate; affected verification/identity, independent C6, complete-value and original-category reads pass. The preceding [matrix-input retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#one-exact-matrix-input) is qualified; the [L0 option retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#superseded-l0-search-option) is not material code-volume reduction. Claim-scoped includes necessary mathematics and tests, not only obsolete experiments. A quantified replacement plan sufficient for the remaining whole-repository gap remains missing. |
+| Whole-repository quality | The current tree has 456 executable sources /215,598 lines, including tests, above both approved P1-R ceilings. The [environment-owner replacement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#direct-environment-owner) retires the global boundary registry and exclusive source-scanning gate; affected verification/identity, independent C6, complete-value and original-category reads pass. The preceding [matrix-input retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#one-exact-matrix-input) is qualified; the [L0 option retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#superseded-l0-search-option) is not material code-volume reduction. The S13 arithmetic repair adds 42 executable lines including controls, not P1-R savings. Claim-scoped includes necessary mathematics and tests, not only obsolete experiments. A quantified replacement plan sufficient for the remaining whole-repository gap remains missing. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -135,8 +135,10 @@ review, not wholesale trusted-code adoption or complete scientific assimilation.
   Rank 22 belongs to a known even-metaplectic family; this does not identify
   all fifteen presentations or negate the methods' research value.
 - The review checks specific nondegeneracy/noncyclotomic obstructions, 507
-  retained linear refutations and a named 39-family Witt partition. Six S13
-  and fourteen S16 proposals, particular class identities and 213 Boolean
+  retained linear refutations and a named 39-family Witt partition. The later
+  [S13 cyclic-sector proof](docs/reports/theory-search-campaign-review-2026-09-22.md#s13-cyclic-sector-complete-proofs-and-constructor-field-reuse)
+  closes four more original complete presentations and checks their complete
+  semilinear relations. Two q=0 S13 and fourteen S16 proposals, particular class identities and 213 Boolean
   census verdicts retain unresolved questions. No new braided-equivalence
   class or exhaustive campaign classification is established.
 - [Other constructions and failures](docs/reports/theory-search-campaign-review-2026-09-22.md#learning-from-other-constructions-and-failures)
@@ -162,10 +164,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **456 files /215,556 lines**:
-174 live-core /73,053, 281 claim-scoped /142,386 and one historical /117.
+The current executable census, including tests, is **456 files /215,598 lines**:
+174 live-core /73,064, 281 claim-scoped /142,417 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**156 files /95,556 lines**. Necessary independent mathematics is not a deletion
+**156 files /95,598 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 

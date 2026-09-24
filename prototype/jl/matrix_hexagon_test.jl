@@ -121,10 +121,41 @@ end
           scalar[1]
     # F is rational while R needs i: mapping only the F alphabet is invalid.
     compare_hexagon_arithmetic(lifted_path)
+    CF=Verify.CoefficientFields
+    imaginary=sqrt(Q(-1))
+    f_home=CF.relative_coefficient_home(Q.([-1,0,1]);descriptor=false)
+    full_home=CF.relative_coefficient_home([Q(-1),Q(0),Q(1),imaginary,-imaginary];descriptor=false)
+    for home in (f_home,full_home)
+        events=[]
+        @test Verify.verify_braided_v2(lifted_path;coefficient_home=home,
+            progress=e->push!(events,e))==Verify.verify_braided_v2(lifted_path)
+        @test Verify.verify_braided_v2(lifted_path;coefficient_home=home,
+            progress=_e->error("broken coordinate observer"))[1]==:PROVED
+        terminal=only(e for e in events if e.phase=="MATRIX_HEXAGON" && e.state=="RETURNED")
+        @test terminal.completed==terminal.total==16
+        # The F-only field must extend; a supplied complete field must not be
+        # rediscovered. Both use the exact image checks and full equations.
+        @test any(e->startswith(e.phase,"COEFFICIENT_HOME_"),events)==(home===f_home)
+    end
+    loaded=Verify._load_matrix_spec_envelope(lifted_path)
+    for damage in (:missing_conjugate,:wrong_image)
+        coordinates=copy(full_home.val2field)
+        damage==:missing_conjugate ? delete!(coordinates,-imaginary) :
+            (coordinates[imaginary]=full_home.field(1))
+        proposed=CF.CoefficientHome(full_home.route,full_home.field,
+            full_home.embedding_root,coordinates,full_home.descriptor)
+        if damage==:missing_conjugate
+            @test Verify.verify_braided_v2(lifted_path;coefficient_home=proposed)[1]==:PROVED
+        else
+            @test_throws ErrorException Verify._verify_braided_after_fusion_v2_loaded(
+                loaded;coefficient_home=proposed)
+        end
+    end
     wrong = deepcopy(lifted)
     wrong["R"]["s|s|1|1|1"] = Dict("rat"=>[1,1])
     wrong_path = write_document(joinpath(work,"semion-wrong-R.json"),wrong)
     @test Verify.verify_braided_v2(wrong_path)[1] == :DISPROVED
+    @test Verify.verify_braided_v2(wrong_path;coefficient_home=full_home)[1] == :DISPROVED
     compare_hexagon_arithmetic(wrong_path)
     # The discarded v1-to-v2 test driver also exercised altered/missing F.
     # Keep those scientific sentinels on the single maintained input format.

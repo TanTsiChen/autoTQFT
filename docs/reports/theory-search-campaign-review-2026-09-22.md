@@ -2762,3 +2762,136 @@ This unit removes 15 implementation lines and adds 34 control lines; its net
 19-line increase is not material P1-R contraction. The next unit is the
 external-reference responsibility retirement, with complete original-source
 comparison; do not turn these controls into another fixed-example campaign.
+
+## S13 cyclic-sector complete proofs and constructor-field reuse
+
+Follow-through on 2026-09-24 starts from `070ed6e1`. The original Agentic
+Theory Research Campaign (2026-09), session S13, supplied seven complete
+scalar presentations, but only `0001` had an original complete proof. This
+unit resolves the four **q=1** presentations `0002/0005/0006/0007`; their
+previously established cyclic fusion ring is different from the q=0 ring.
+The two remaining q=0 proposals `0003/0004` do not inherit these proofs.
+
+Each selected input has rank 16, maximum multiplicity one, 464 nonzero N
+coefficients, 22,239 nonunit F entries and 433 nonunit R entries. The existing
+scalar-to-matrix transport checks the original input and preserves every
+coordinate, adding only singleton multiplicity indices and relabelling.
+The ordinary matrix verifier checks 10,752 associator blocks, all 1,541,696
+pentagon predicates and both hexagon orientations, totaling 47,168 entries.
+This study does not enlarge multiplicity support; the arithmetic repair also
+passes the existing genuine-multiplicity controls.
+
+The unchanged verifier on `070ed6e1` proves `0002` in 730.669 s. Internal
+events localize the cost: the complete pentagons take 10.170 s and hexagons
+0.729 s; coefficient-field recognition, especially its repeated joint F/R
+construction, dominates. It is not an unresolved coherence equation or a
+rank-induced memory failure.
+
+### Complete-data semilinear relations
+
+The original S13 `twisted-double-centralizer-recoupling/v0003` program
+already constructs in Q(zeta_144), degree 48. Its unchanged exact construction
+prefix is replayed in the existing confined Python backend. Only the final
+minimal-polynomial serializer is replaced by emission of its rational
+power-basis coordinates and explicit graded representations/intertwiners.
+This is an attributed derivative of the original method, not an independent
+construction or import of its historical framework.
+
+For all four proposals, every labelled N coefficient and every F/R key is
+compared with the original ZIP member. The 484 distinct literal/coordinate
+pairs cover all 90,688 supplied F/R entries. Nemo checks each embedded image
+exactly against the original canonical algebraic value, independently of the
+original SymPy/interval serializer; an altered coordinate is rejected.
+
+The exact rational quotient calculation then checks these relations:
+
+| Source → target | Field automorphism zeta_144 → zeta_144^k | Additional checked data |
+| --- | ---: | --- |
+| `0002` → `0005` | 13 | Full object bijection, graded representation intertwiners, vertex gauge, N/F/R |
+| `0002` → `0006` | 7 | Same full checks |
+| `0002` → `0007` | 19 | Same full checks |
+
+Each substitution preserves the cyclotomic polynomial and has its explicitly
+checked inverse. The checked vertex factors g give
+`F_target = sigma(F_source) g_bc^f g_af^d / (g_ab^e g_ec^d)` and
+`R_target = sigma(R_source) g_ba^c / g_ab^c`, with normalized unit channels.
+Every original coordinate checks; deliberately altering a vertex factor
+fails. Thus these are full semilinear transports, not just matched fusion
+rules or twist orbits. Such transport preserves coherence polynomial
+identities, but it is **not** a complex-linear braided-equivalence proof.
+No distinct-class count, individual known-class identification, unitary/ribbon
+certificate, physical qualification or novelty claim is inferred.
+
+### Existing arithmetic input, complete ordinary verification
+
+The implementation now passes the existing optional coefficient-coordinate
+proposal to the matrix hexagon owner. If it covers all F/R values and their
+conjugates, the same exact image checker uses it before all ordinary equations.
+If it contains only F and omits braiding phases, the ordinary joint-field
+construction remains. Incorrect covered coordinates are execution nonresults,
+not category refutations. No new schema, cache, proof authority, hash gate,
+solver, language implementation or reduced equation set is introduced.
+
+All four inputs then receive fresh ordinary complete N/F/R `PROVED` receipts;
+the semilinear argument is not substituted for their canonical proofs.
+
+| Original proposal | Complete verification with supplied coordinates |
+| --- | ---: |
+| `0002`, j=1/p=1/q=1 | 40.833 s |
+| `0005`, j=3/p=1/q=1 | 40.920 s |
+| `0006`, j=1/p=3/q=1 | 41.064 s |
+| `0007`, j=3/p=3/q=1 | 41.540 s |
+| `0002` with one nonunit R entry replaced by 2 | `DISPROVED`, 40.633 s |
+
+The complete `0002` mathematical kernel result agrees exactly with the
+unhinted baseline. Every proof reopens with subprocess creation forbidden.
+These are single measured complete-proof runs, not search-throughput averages.
+Coordinate reconstruction for all four proposals costs 6.38 s in total;
+encoding the reusable field input, including exact image/conjugate checks,
+costs 26.14 s including Julia startup. The separate independent image audit
+takes 19.674 s after startup. None is silently included in the 40.833-s proof
+number. Peak RSS is 4,396,564,480 bytes for the baseline versus 2,796,601,344
+bytes for the sequential five-case coordinate-proof invocation; both report
+zero swaps. No general speedup or memory bound is asserted.
+
+Native focused controls pass 6,794 assertions, including F-only fields, full
+fields, missing conjugates, wrong images, wrong R, observer failure, scalar
+embeddings, complex gauges and genuine-multiplicity Rep(A4). The public matrix
+regression initially encounters a stale expectation for the removed
+`solver_invoked`/`equivalence_computed` kernel metadata. The baseline receipt
+already lacks those fields. Its control now asserts the actual fusion-only
+profile and absent braided stage; production acceptance is unchanged.
+The corrected complete public matrix invocation passes in 425.08 s, peak
+RSS 2,336,014,336 bytes with zero swaps: complete NF/NFR, arithmetic and
+splitting inputs, negative/nonresult retention, tensor/generic paths and
+actual public consumers. Expected bad-coordinate native failures are caught
+as execution nonresults, not reported as category negatives. No full G0/G1
+rerun or independent receiving is claimed.
+
+The arithmetic cut reaches the explicit public closed-object/CLI input.
+Generated-method return intake currently accepts a splitting basis but not
+coefficient coordinates; it does **not** automatically gain this performance
+benefit. A later, narrowly scoped intake change can pass the same code-free
+data through existing owners. Do not add a new arithmetic schema, method
+framework or trusted producer, or claim an LLM search-yield improvement.
+
+The retained local unit is `WORK/theory-s13-coherence.zhGlB6`: original-member
+references, derived producer, exact image and full-relation programs/results,
+complete proofs, positive/adverse logs, and recoverable actual source. Three
+early image-audit driver errors (a Julia docstring before `using`, the wrong
+cyclotomic polynomial overload, and a polynomial-coercion API assumption)
+are retained as implementation failures; they produced no scientific verdict.
+The original campaign archives and completed DBs are unchanged. Sender proof
+qualification is not independent downstream acceptance or whole P1-A/P1-R
+completion. The next allocation returns to material responsibility contraction;
+the two q=0 S13 and fourteen S16 proposals remain separate research obligations.
+At unit closeout, all owned compute/observer windows are closed. The 92-MiB
+temporary source expansion is moved to system Trash after terminal and Git/
+patch recovery checks; it is recoverable, not a claim of permanently freed
+disk space. The work unit retains 46 MiB of scientific evidence and drivers.
+All six retained executions reopen after that expansion is absent, with
+subprocess launches and current-source snapshot functions forbidden.
+The implementation adds 42 executable lines including tests and no executable
+file: current census 456 /215,598, gap 156 /95,598. This is scientific/performance
+progress, not material P1-R contraction. Lifecycle, 70 scientific-reference
+dependencies, 20 privacy controls and the scoped changed-file scan pass.

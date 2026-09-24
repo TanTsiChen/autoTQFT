@@ -1464,7 +1464,8 @@ The two block equations below reduce entry-for-entry to `verify_braided` when
 every fusion multiplicity is one.
 """
 function _verify_braided_after_fusion_v2_loaded(
-        loaded; progress = nothing)
+        loaded; progress = nothing,
+        coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome}=nothing)
     labels, unit, Nd, FM, RM = loaded.data
     # F and R need one faithful coefficient field. In particular, a real F
     # field need not contain the braiding phases. Reuse the exact image check
@@ -1472,8 +1473,17 @@ function _verify_braided_after_fusion_v2_loaded(
     # No family recognition, sampled equations or persistent proof cache.
     alphabet = unique([value for table in (FM, RM)
         for block in values(table) for value in values(block)])
+    # A caller may have supplied only F coordinates. Reuse its arithmetic
+    # proposal only when it covers the whole F/R alphabet and conjugates;
+    # otherwise retain ordinary joint-field construction. Coverage is not
+    # validity: the exact image checker below still checks every coordinate.
+    if coefficient_home !== nothing && !all(
+            value -> haskey(coefficient_home.val2field,value) || Nemo.degree(value)==1,
+            vcat(alphabet,conj.(alphabet)))
+        coefficient_home = nothing
+    end
     image = _matrix_coefficient_image(
-        Dict(:all => Dict(enumerate(alphabet))); progress=progress)
+        Dict(:all => Dict(enumerate(alphabet))); progress=progress, coefficient_home=coefficient_home)
     transport(table) = Dict(key => Dict(index => image.values[value]
         for (index,value) in block) for (key,block) in table)
     transported = merge(loaded,
@@ -1620,7 +1630,8 @@ function _verify_matrix_hexagons(loaded, coefficient_field; progress=nothing)
     (:PROVED, "both matrix hexagon equations hold on $checked path-space blocks")
 end
 
-function verify_braided_v2(path; progress = nothing)
+function verify_braided_v2(path; progress = nothing,
+        coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome}=nothing)
     loaded, input_error =
         _safe_load(
             input_path -> _load_matrix_spec_envelope(
@@ -1628,10 +1639,10 @@ function verify_braided_v2(path; progress = nothing)
             path)
     input_error === nothing || return input_error
     pentagon = _verify_fusion_category_v2_loaded(
-        loaded; progress = progress)
+        loaded; progress = progress, coefficient_home=coefficient_home)
     pentagon[1] == :PROVED || return pentagon
     _verify_braided_after_fusion_v2_loaded(
-        loaded; progress = progress)
+        loaded; progress = progress, coefficient_home=coefficient_home)
 end
 
 # ---- Exact pivotal/spherical refinement predicates (proposal implementation).

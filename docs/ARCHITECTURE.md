@@ -1030,7 +1030,10 @@ The common worker retains scalar cold specialization and single-input optional
 matrix coefficient coordinates and complete splitting-basis proposals,
 including exact input binding and retention. These share the existing staging,
 worker and proof reader; there is no new public batch-auxiliary API or category
-spec field. Native `Verify` owns the sufficient basis proof and unchanged
+spec field. Complete F/R coefficient proposals also reach the hexagon owner;
+an F-only proposal missing braiding phases retains ordinary joint-field
+construction. Every used image and every equation still checks. Native
+`Verify` owns the sufficient basis proof and unchanged
 generic fallback: full input/C1/rigidity precede it, while F invertibility and
 both requested hexagons remain mandatory. A rejected optional basis is not a
 category refutation; an unexpected backend failure is not a safe fallback.

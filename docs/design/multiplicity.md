@@ -360,6 +360,12 @@ matrix inversion with reversed arguments, not conjugation. The same equation
 function is compared with QQBar arithmetic on scalar, genuine-multiplicity,
 complex nonorthogonal-gauge and wrong-R controls. This changes arithmetic cost,
 not equation coverage, the acceptance contract or stored category data.
+An optional coefficient-coordinate proposal is reused for the hexagons when
+it supplies all F/R values and their conjugates (rational values need no
+separate coordinate). An F-only proposal missing braiding phases retains the
+ordinary joint-field route. A covered but incorrect image is an execution
+nonresult, not category refutation; no supplied arithmetic bypasses exact
+image checking or any coherence equation.
 
 ### D3.3 Solver (matrix-valued pentagon)
 

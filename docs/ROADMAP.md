@@ -939,10 +939,12 @@ target predictions are withheld by default and enter only explicitly prepared
 research packets, with their actual exposure retained.
 
 The [first theory construction-context delivery](reports/category-construction-handoff-delivery-2026-09-10.md)
-implements retained v3 construction reads and checks the V4 group-to-label map
-against complete N. Full-chain's accepting commit `fdd4760e` now qualifies
+implemented the then-current v3 construction reads and checked the V4 group-to-label map
+against complete N. Full-chain's accepting commit `fdd4760e` qualified
 automatic staging, both interpretation profiles, old proposal reads and role
-isolation, with receiving documentation in `4f8a02a4`. Preserve that reviewed
+isolation, with receiving documentation in `4f8a02a4`. The later one-current-format
+replacement has its own receiving boundary; historical acceptance does not
+require a permanent v3 reader. Preserve that reviewed
 integration in the already received combined baseline. Full-chain acceptance
 `e7b62804` separately covers the optional double-braiding view and fixed
 untwisted S3-double public entry/output. The construction-group/module delivery

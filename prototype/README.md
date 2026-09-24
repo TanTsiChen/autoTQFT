@@ -1,8 +1,9 @@
 # Theory prototype guide
 
-`prototype/` contains both the small live scientific vertical and a much larger
-claim-scoped research corpus. This distinction is essential: physical location
-under `prototype/` does not make a file part of the current architecture.
+`prototype/` contains the stage-owned scientific path and claim-specific
+mathematics, independent checks and research controls. Lifecycle describes
+integration scope, not scientific importance or a deletion list. Physical
+location alone does not establish ownership or whether a source is obsolete.
 
 Current status and priorities are owned by [STATUS.md](../STATUS.md) and the
 [roadmap](../docs/ROADMAP.md). This page owns only the source map and local
@@ -32,11 +33,15 @@ and runtime observation. These do not themselves grant scientific authority.
 | `autotqft.evidence` | canonical bytes, references, atomic retention, reopen |
 | `autotqft.backends` | shared exact arithmetic and native execution boundary |
 
-The current complete finite-symmetry entrypoint is
+The shared structured-construction entrypoint is
 `autotqft.evidence.finite_symmetry.run_real`; `reopen` validates its public
 result. A method-labelled candidate contributes only proposal provenance. The
-retained output is accepted only after complete exact `N/F/R`, qualified exact
-verification, identity computation, root-last publication, and public reopen.
+retained category requires complete exact N/F or N/F/R at its requested profile,
+qualified verification, root-last retention and public reopen. Unknown identity
+does not invalidate a complete proof, but cannot count as proved distinctness.
+The current owner supports scalar and multiplicity matrix inputs; the selected
+braided distinct-identity terminal additionally needs complete N/F/R and its
+qualified identity result.
 Its optional `verification_output_directory` retains the whole exact proof
 through the same closed-object writer, independently of later identity
 success. The worker supplies that destination by default; a saved proof alone

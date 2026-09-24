@@ -18,12 +18,15 @@ prove the whole exact scalar/matrix N/F or N/F/R presentation. A negative,
 partial or unresolved verification cannot supply a category input. No category
 name, proposal method or selected-record allowlist determines acceptance.
 
-The local single-construction candidate writes v4 and reads original v3 in the
-same evidence owner. The [retention decision](single-construction-retention-review.md)
-approves its direction; implementation acceptance by full-chain is still
-separate. New v4 results bind construction directly and record `source_mode`,
+The local single-construction implementation uses one current v4 format in
+the same evidence owner. The [retention decision](single-construction-retention-review.md)
+approves its direction; the later complete implementation still needs actual
+full-chain receiving. Results bind construction directly and record `source_mode`,
 without a generic solver request, proposal bundle or materialization origin.
-Old v3 results and prepared tasks keep their original bytes and view shape.
+Current code does not read v2/v3. Needed older data are converted once using
+the producing revision, with complete scientific-value and consumer checks.
+Original results and prepared tasks remain unchanged on their original reader;
+current tasks for converted data are prepared explicitly, never reminted on read.
 
 The call checks recorded complete-presentation and proof joins, and the scoped
 identity where the original archive contains one. It
@@ -31,12 +34,10 @@ does not execute a fresh category verifier. Missing or changed evidence
 causes the read to fail; it never produces a negative category verdict or a
 partial successful export. The original retained root is read-only; the CLI
 rejects output inside it, including through a directory symlink.
-Construction reads use recorded bytes only. Historical v2 omitted part of the
-proposal closure and is no longer accepted by current main: use its producing
-Git revision when replay is required. This storage retirement neither changes
-the original category data nor refutes it. Do not manufacture a complete v3
-archive from hashes or rerun today's constructor to fill missing old evidence.
-The original eight-slot S2 and its complete v3 reproduction remain documented
+Construction reads use recorded bytes only. Unsupported historical storage
+neither changes the original category data nor refutes it. Do not manufacture
+missing evidence from hashes or rerun today's constructor to fill a proof gap.
+The original eight-slot S2 and its then-current v3 reproduction remain documented
 in the [qualification](../reports/complete-theory-input-qualification-2026-09-10.md#historical-s2-and-current-scientific-reproduction).
 
 A complete primary proof remains useful when category identity is unresolved.
@@ -66,7 +67,7 @@ The exported JSON contains:
 | `retained_result` | The original result document or primary receipt, not a newly fabricated terminal. Identity and construction data remain present only where originally recorded. |
 | `source_candidate` | Full original candidate, preserving method labels and origin; `null` for a bare primary proof that does not retain this provenance. |
 | `source_parameter` | Full exact construction parameter; `null` when not recorded, never an inferred family name. |
-| `source_mode` | Present for v4: the recorded provenance mode, not an independent source-blindness proof. It is not inserted into old v3 views; their original request remains readable. |
+| `source_mode` | The recorded provenance mode in the current result, not an independent source-blindness proof. Conversion preserves the original mode rather than inferring it from a proposer label. |
 | `complete_presentation` | All original N/F or N/F/R data and presentation metadata, including every multiplicity index and exact algebraic-root choice. |
 | `presentation_summary` | Complete N/F versus N/F/R type, rank, ordered labels, unit and stored coordinate counts. Counts include stored coordinates, not omitted strict-unit entries. |
 | `presentation_conventions` | Meanings of the stored coordinates and their normalization; construction coordinates do not impose microscopic symmetry. |
@@ -83,14 +84,12 @@ indexed, reference-based view when an actual consumer demonstrates that need.
 
 ## Construction information through existing owners
 
-`finite_symmetry.inspect_retained_result` includes `construction_artifacts`:
-references to the recorded stratum, ruleset and construction, plus the proposal
-origin for original v3,
-plus the ruleset's implementation-component references as `provenance_only`.
-The latter are not advertised as archived executable files. Unsupported
-historical storage fails explicitly without reconstruction or migration.
-The same inspection returns `construction_data`, containing the stratum and
-construction documents already read and bound in that operation. The exporter
+`finite_symmetry.inspect_retained_result` includes `construction_artifacts`
+with the recorded construction reference and no synthetic stratum/ruleset or
+generic origin attachments. Unsupported historical storage fails explicitly
+without reconstruction or migration. The same inspection returns
+`construction_data`, containing the construction already read and bound in
+that operation. The exporter
 uses those values directly; it does not reopen the closure for metadata. They
 are detached caller data, not a cache or a new archive format. Parameter byte
 references do not rerun today's family parameter validator; complete proof,
@@ -176,11 +175,11 @@ Another optional structure has kind `finite_abelian_group`, role
 
 For a retained construction, recorded `group_decomposition` factors of the form `Z/n` and
 `label_coordinates` propose an all-label group map. The exporter does not trust
-the stratum or dispatch on a family name: it calls
+the construction's assertion or dispatch on a family name: it calls
 `verification.scalar_spec.check_finite_abelian_fusion_labels` on the complete
 presentation. Without supported recorded coordinates, rank-four V4 retains its
 presentation-order coordinate choice. A successful recorded-map entry names
-both the original presentation and stratum as sources.
+both the original presentation and construction as sources.
 The checker requires a unit-preserving bijection to the componentwise modular
 group and exactly its complete N, including omitted zeros. Sparse accounting
 examines every product without allocating a dense rank-cubed tensor. The inline
@@ -218,14 +217,13 @@ fail before the task is written.
 New v4 tasks have no `retained-solver_request.json`,
 `retained-proposal_bundle.json` or `retained-origin.json`. The retained
 construction, complete proof and optional identity remain available, including
-for matrix data with unknown identity. Original v3 tasks keep those resources;
-the reader does not regenerate or migrate them.
+for matrix data with unknown identity. Original v3 tasks keep their original
+resources on their producing reader; current code does not migrate them.
 
-Historical v2 does not receive a fabricated construction-resource index.
-Older prepared tasks still reopen through `check_category_input`: complete
+Within the supported format, prepared tasks reopen through `check_category_input`: complete
 N/F/R, retained result/source bindings, conventions and physical interpretation
 must match the freshly qualified public export, with exact JSON types.
-Tasks preceding enrichment may omit its three added annotations. Later
+Tasks preceding enrichment may omit its added annotations. Later
 construction descriptions, additional entries or a different valid coordinate
 choice do not rewrite the original task or invalidate its unchanged category.
 Present construction subjects and recorded source catalogues must still match.
@@ -259,7 +257,7 @@ assembly. The category proposer and lattice proposer remain separate roles.
 | --- | --- | --- |
 | Exact object and proof scope | The complete original presentation, its reference and verifier profile/outcome; distinguish fusion N/F from braided N/F/R. Preserve the original identity domain. | Establish which mathematical object is actually available. The full-chain task separately assigns its role as a target or construction input. |
 | Basis and arithmetic conventions | Fusion-space dimensions and ordered bases, F/R input/output ordering, unit/dual conventions, exact coefficient embedding and conjugation, and any supplied basis/gauge maps. | Assemble expressions without guessing label order, treating a nonorthonormal basis as orthonormal, or changing algebraic roots. Reuse existing presentation metadata and exact-value encodings. |
-| Construction data | Original parameters, group definitions and their mathematical roles, label maps, applicable cocycles/bicharacters/representations/gradings, and recorded source/ruleset/construction artifacts. | Expose usable algebraic structure rather than only a family name. Do not require a structure the producing route did not construct. |
+| Construction data | Original parameters, group definitions and their mathematical roles, label maps, applicable cocycles/bicharacters/representations/gradings, and recorded source/construction artifacts. | Expose usable algebraic structure rather than only a family name. Do not require a structure the producing route did not construct. |
 | Physical-structure witnesses | Available positive fusion-space metrics, compatible F/R isometry checks, supplied duality/pivotal/ribbon structure and exact mappings to this presentation. | Supply premises to the separately owned physical interpretation. A positive pentagon result does not automatically check a metric or a chosen ribbon structure. |
 | Construction relations | Existing exact data and scoped checks for a center, extension, stacking, gauging, condensation, or equivalence relation, including its actual input and output objects. | Let the lattice proposer investigate a construction with explicit premises. A source-to-N/F materialization record is not a target-to-lattice realization theorem. |
 

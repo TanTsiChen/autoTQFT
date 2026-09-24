@@ -326,8 +326,9 @@ old aggregate or fill in missing historical attachments.
 An original aggregate is complete only with root-level `OBSERVATION.json` and
 all of its publicly checked members. A partial root from a failed attempt is
 diagnostic output, not resume input.
-New single-construction results in the local candidate use
-`finite-symmetry-verified-category@v4-candidate`; original v3 remains readable.
+Single-construction results in the local implementation use
+`finite-symmetry-verified-category@v4-candidate`; v2/v3 use their producing
+reader or an explicit one-time conversion, not a current compatibility branch.
 See the [receiving boundary](design/single-construction-retention-review.md)
 before shared cutover. v4 records source mode and construction directly; it
 does not write generic request/bundle/origin files.
@@ -335,9 +336,9 @@ Keep their entire directory, including the content-addressed `.bin` files:
 reopen validates the saved proposal bytes, complete spec, receipt and identity
 without calling the constructor or native algebra. Removing a `.bin` file is
 corruption, not a request to recompute it. Historical v2 members retain their
-original constructor-dependent check and may need the exact producing checkout
-to resolve missing construction bytes. A current-code hash mismatch does not
-refute their categories. Fresh current N/F/R reproduction is a separate check;
+original constructor-dependent check on the exact producing revision.
+Missing original evidence is not filled by a packaging conversion. A change
+of current code does not refute their categories. Fresh N/F/R reproduction is a separate check;
 no in-place upgrade or completed-database rewrite occurs.
 
 At a later product/release node, configure `AUTOTQFT_AGENT_ENDPOINT`,

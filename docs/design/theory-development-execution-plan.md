@@ -158,18 +158,16 @@ probe; it does not repeat all historical benchmarks or add an audit framework.
 | External coverage / downstream boundary | Keep authenticated external inputs, exact mappings and complete-category outputs separate. Scalar/A1 proposal and closed-object execution each have one implementation; continue with actual whole-consumer retirement and operational live-to-claim dependencies after complete consumer controls. | Mathematical canonicalization can reduce comparisons only after exact equivalence and complete occurrence accounting. External reproduction and novelty remain separate from trial-search validity. |
 | Realization / product | Review the protected integration work through its complete-category input and selected realization output contract before merging. No dynamic qualification of that work is claimed here. | Known verified categories can exercise one downstream consumer now. Any symmetry/block reduction must preserve the selected Hamiltonian/observable sector; discovery and a full rank census are not prerequisites. Product activation remains a separate decision. |
 
-The first delivery is the public result read boundary, before connecting an
-expensive constructor; its [qualification](../reports/public-retained-result-closure-2026-09-07.md)
-preserved the complete scientific body and then-supported historical v2 check. This prerequisite
-adds needed storage checks and does not close a physical-contraction wave.
-The current V4 consumer checks one outer completion and two formula evaluations:
-one fresh construction and one check of the supplied construction document.
-Current v3 recorded reads do not reconstruct the category or launch a backend;
-historical v2 is now retired from current main and uses its producing Git
-revision, without changing its original data. This is not the old
-threefold outer-completion defect. Preserve arbitrary-input mathematical
-revalidation, and require an actual complete-consumer cost before selecting
-another cut here. Repeated call count alone is not a major bottleneck.
+The public read boundary preserves complete mathematical data and proof scope
+without running the constructor or native algebra. The current
+[single-construction design](single-construction-retention-review.md) uses
+one v4 format and no generic single-output request/bundle/origin wrapper.
+Necessary older data are converted once using the producing revision, with
+originals unchanged and complete values/subjects/consumers checked. Current
+code has no v2/v3 read branch. Its local qualification and actual receiver
+acceptance are separate. Preserve mathematical input checking, not historical
+packaging or repeated self-validation; measure full consumer cost before
+claiming that another read/control change improves performance.
 
 Under the current budget, retain compact Cuntz quotient reduction and exact
 field-presentation improvements. First check whether expensive products are

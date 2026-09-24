@@ -813,7 +813,7 @@ def _next_ordinal(experiments_dir):
     highest = 0
     if experiments_dir.is_dir():
         for child in experiments_dir.iterdir():
-            if re.fullmatch(r"[0-9]{4}", child.name):
+            if re.fullmatch(r"[0-9]{4,}", child.name):
                 highest = max(highest, int(child.name))
     return highest + 1
 

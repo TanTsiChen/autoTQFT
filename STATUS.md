@@ -17,12 +17,12 @@ matrix scope nor activate M4, publication or novelty.
 | Capability | Present evidence and remaining gap |
 | --- | --- |
 | Complete matrix construction and verification | Shared exact owners already support genuine-multiplicity N/F and N/F/R, including retained Rep(A4), affine and D(A4) controls. This is not an arbitrary-ring completion or rank-coverage claim. |
-| Generated method research | Complete scalar/matrix profiles, launch-authorized confined Python/Julia programs, same-run revision and fresh-run execution reuse work. Prior-source/helper/rationale/feedback inspection and explicit attributed derivation are qualified on `4d93f84f`: all 25 method tests pass, including a real category-negative feedback, fresh-context revision and newly proved output. Predecessor bytes remain unchanged and no grant/verdict is inherited. Actual model continuation and independent receiving remain pending. The rank-11/multiplicity-9 study establishes neither novelty nor overall model advantage. |
+| Generated method research | Complete scalar/matrix profiles, launch-authorized confined Python/Julia and selected source/feedback reuse share existing scientific owners. The current simplification removes method/version/experiment quotas, makes listing index-only and separates explanatory notes from execution; 12 focused controls and 28 host policy/drift checks pass, with full method regression pending. No grant/verdict is inherited. Independent receiving and useful high-multiplicity research remain open, not a compulsory memory demonstration. The rank-11/multiplicity-9 study establishes neither novelty nor overall model advantage. |
 | Identity and public consumers | Selected matrix witness/pair/finite-partition consumers are qualified. Full-chain independently receives complete matrix/method and basis/proof output through `93f09330` on combined `aa874b4d`, with actual public/task/worker reads. Unknown identity stays unknown; matrix physical interpretation remains separate. |
 | Mathematical performance | Complete splitting-basis proofs pass exact intake, adversarial controls, retained reads and full regression. D(A4) and rank-11/multiplicity-9 CG public costs improve at their measured scope. Generated matrix methods can explicitly supply the certificate; no automatic inference or universal fast-verifier claim. |
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
-| Whole-repository quality | The current tree has 458 executable sources /216,288 lines, including tests, above both approved P1-R ceilings. Claim-scoped includes necessary mathematics and tests, not only obsolete experiments. Plain completion data pass complete native/coverage/NOCAT, original-category consumers and changed method-negative tests; the subsequent search-order repair passes its actual F/R and retained-read controls. Further whole-responsibility contraction remains necessary. |
+| Whole-repository quality | The current tree has 458 executable sources /216,334 lines, including tests, above both approved P1-R ceilings. This method-input simplification removes 33 production lines but adds 79 net regression-test lines; it is not physical whole-repository contraction. Claim-scoped includes necessary mathematics and tests, not only obsolete experiments. Plain completion and the search-order repair retain their qualified scientific scopes. Further whole-responsibility contraction remains necessary. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -72,13 +72,17 @@ identity or physical interpretation is unresolved; neither is invented.
 The existing method loop provides launch-authorized confined Python/Julia,
 source revisions, bounded untrusted research reports, selected retained
 parent/report inputs and optional splitting-basis proof inputs. The new local
-`4d93f84f` repair adds prior-source/helper/rationale/recorded-feedback inspection
-and explicit attributed derivation. It does not grant shared-source writes,
-inherit execution permissions or trust previous outputs. All 25 method tests
-pass in 1,014.069 s (peak RSS 1,837,236,224 B, no swaps), separately from the
-main-integration gate. Logs remain in `WORK/theory-main-method-receiving-OYuZn9GF`;
-the completed method-source copy and its observer are closed, with source
-recoverable from Git. Real model continuation and independent receiving remain open.
+source/feedback repair is now simplified around the existing run index and
+selected execution inputs. Method/version/per-version experiment quotas and
+the corresponding launch setting are removed; real run allocations, execution
+grants and explicit withdrawal remain. Listing reads one ledger per authorized
+root without source parsing or feedback processing. Selected inspection reports
+unavailable rationale without blocking execution. Twelve focused checks pass
+in 1.886 s and 28 host policy/drift controls pass; complete method regression
+and independent receiving remain pending. The preceding 25-test qualification
+at `4d93f84f` remains in `WORK/theory-main-method-receiving-OYuZn9GF` at its
+original scope. Further research is selected for scientific questions, not to
+demonstrate a common memory or continuation architecture.
 
 The local P1-R change replaces nested, self-hashed completion requests and
 returns with plain scientific data plus the existing immutable-artifact

@@ -35,9 +35,6 @@ PROGRAM_NAME = "method-development"
 ROOT_DIRECTORY = "method-experiments"
 RULESET_GENERATED = "dsh-generated-method@v1"
 RULESET_REUSED = "dsh-reused-generated-method@v1"
-MAX_METHODS = 8
-MAX_VERSIONS_DEFAULT = 5
-MAX_EXPERIMENTS_PER_VERSION = 16
 MAX_SLOTS = 16
 MAX_SOURCE_BYTES = 65536
 MAX_TEXT_BYTES = 16384
@@ -55,7 +52,6 @@ _NAME = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 _KIT_SOURCE = (Path(__file__).with_name("kit.py")).read_text(encoding="utf-8")
 _JULIA_CODECS = ("SpecIO.jl", "Exact.jl")
 _JULIA_SOURCE = Path(__file__).resolve().parents[4] / "jl" / "src"
-_TEXT_LIMIT = "AUTOTQFT_METHOD_MAX_VERSIONS"
 _PRESENTATIONS = {"scalar-N/F/R": PRESENTED,
                   FUSION.PRESENTATION_PROFILE: FUSION,
                   BRAIDED.PRESENTATION_PROFILE: BRAIDED}
@@ -177,15 +173,6 @@ def _root(worker):
     if worker.run_root is None:
         _refuse("invalid_request", "no run root; this session cannot develop methods")
     return worker.run_root / ROOT_DIRECTORY
-
-
-def _max_versions():
-    raw = os.environ.get(_TEXT_LIMIT, "").strip()
-    if not raw:
-        return MAX_VERSIONS_DEFAULT
-    if not re.fullmatch(r"[1-9][0-9]*", raw) or int(raw) > 64:
-        _refuse("invalid_request", _TEXT_LIMIT + " must be a positive integer up to 64")
-    return int(raw)
 
 
 def _grant(worker):
@@ -422,7 +409,7 @@ def _write_version(worker, method, version, statement, source_raw, rationale, pr
     record = {
         "name": name, "version": version, "language": language,
         "predecessor": predecessor, "addresses": list(addresses),
-        "path": "%s/%s/v%04d" % (ROOT_DIRECTORY, name, version), "experiment_count": 0,
+        "path": "%s/%s/v%04d" % (ROOT_DIRECTORY, name, version),
         "created_ordinal": len(_state(worker)["versions"]) + 1,
     }
     directory.mkdir(parents=True)
@@ -437,7 +424,6 @@ def _write_version(worker, method, version, statement, source_raw, rationale, pr
     _write_json(directory / "VERSION.json", {"authority": AUTHORITY, **record})
     _state(worker)["versions"].append(record)
     method["latest_version"] = version
-    method["version_count"] = version
     method["statement"] = statement
     return record
 
@@ -464,12 +450,10 @@ def describe(params, worker, program):
         "constructor_state": m["constructor_state"], "theorem_dependencies": m["theorem_dependencies"],
         "loop": ["propose_method", "run_method (slots, parameters)", "validate (candidate_record_id)",
                  "feedback", "revise_method or conclude_method", "run_method again",
-                 "later session: list_methods, read_method; apply unchanged or propose_method with predecessor and revised source/statement; validate every category"],
+                 "later session: list_methods, read_method; apply or adapt selected source; validate every category"],
         "execution": capability,
         "execution_grant": CI.copy_exact(grant),
-        "limits": {"max_methods_per_run": MAX_METHODS, "max_versions_per_method": _max_versions(),
-                   "max_experiments_per_version": MAX_EXPERIMENTS_PER_VERSION,
-                   "max_slots_per_run_call": MAX_SLOTS, "max_seconds_per_execution": grant["seconds"],
+        "limits": {"max_slots_per_run_call": MAX_SLOTS, "max_seconds_per_execution": grant["seconds"],
                    "max_source_bytes": MAX_SOURCE_BYTES, "max_rank": "each method's declared max_rank; scalar-N/F/R <=16",
                    "output_profiles": [*_PRESENTATIONS, REPORT_PROFILE],
                    "max_input_bytes": MAX_INPUT_BYTES, "max_output_bytes": grant["output_bytes"],
@@ -521,8 +505,6 @@ def propose_method(params, worker, program):
     if name in worker.registry:
         _refuse("invalid_request", "a repository program is named %s; choose another name" % name)
     state = _state(worker)
-    if len(state["methods"]) >= MAX_METHODS:
-        _refuse("budget_exhausted", "at most %d methods per run" % MAX_METHODS)
     statement = _statement(params.get("statement"))
     language, source_raw = _source_selection(params, worker)
     rationale = _text(params, "rationale", required=True)
@@ -532,14 +514,14 @@ def propose_method(params, worker, program):
             _refuse("invalid_request", "predecessor needs method_root, name and version")
         root = _authorized_method_root(worker, predecessor)
         try:
-            previous = _read_method(root, predecessor["name"], predecessor["version"])
+            reference = "%s/%s/v%04d/VERSION.json" % (ROOT_DIRECTORY, predecessor["name"], predecessor["version"])
+            previous = _read_json(Path(CANDIDATE.resolve_file(root, reference)))
+            if previous.get("name") != predecessor["name"] or previous.get("version") != predecessor["version"]:
+                raise ValueError("predecessor record differs from the selected name/version")
         except (OSError, ValueError, TypeError, KeyError) as exc:
             _refuse("invalid_request", "predecessor input unavailable: " + type(exc).__name__)
-        if (language == previous["language"] and source_raw == previous["source_raw"]
-                and statement == previous["statement"]):
-            _refuse("invalid_request", "derivation changes neither source nor statement; use apply_method for unchanged reuse")
         predecessor = CI.copy_exact(predecessor)
-    method = {"name": name, "latest_version": 0, "version_count": 0, "statement": statement,
+    method = {"name": name, "latest_version": 0, "statement": statement,
               "origin": _origin(), "concluded": None,
               "created_ordinal": len(state["methods"]) + 1}
     state["methods"].append(method)
@@ -563,14 +545,11 @@ def propose_method(params, worker, program):
     "required": ["name", "rationale"],
 })
 def revise_method(params, worker, program):
-    """Freeze a revised version of a method with the rationale that links it to observed diagnostics; bounded by the version budget."""
+    """Retain changed source or assumptions; repeated experiments need no revision."""
     del program
     method = _method(worker, params.get("name"))
     _concluded(method)
     latest = _version_record(worker, method["name"], method["latest_version"])
-    if method["latest_version"] >= _max_versions():
-        _refuse("budget_exhausted", "method %s exhausted its %d versions; conclude it as unresolved or withdrawn"
-                % (method["name"], _max_versions()))
     rationale = _text(params, "rationale", required=True)
     directory = _version_directory(worker, latest)
     previous_language = latest.get("language", "python")
@@ -590,7 +569,7 @@ def revise_method(params, worker, program):
                             latest["version"], addresses, language)
     return {"authority": AUTHORITY, "name": method["name"], "version": record["version"],
             "predecessor": record["predecessor"], "addresses": addresses,
-            "versions_remaining": _max_versions() - record["version"], "executed": False, "validated": False}
+            "executed": False, "validated": False}
 
 
 # ---- execution ------------------------------------------------------------
@@ -1027,9 +1006,6 @@ def run_method(params, worker, program):
     version = _select_version(worker, method, params)
     slots, inputs = _inputs(params)
     seconds = _seconds(params, worker)
-    if version["experiment_count"] + slots > MAX_EXPERIMENTS_PER_VERSION:
-        _refuse("budget_exhausted", "version %d of %s has %d of its %d experiments; revise or conclude"
-                % (version["version"], method["name"], version["experiment_count"], MAX_EXPERIMENTS_PER_VERSION))
     directory = _version_directory(worker, version)
     ruleset = "%s:%s@v%d" % (RULESET_GENERATED, method["name"], version["version"])
     language = version.get("language", "python")
@@ -1039,7 +1015,6 @@ def run_method(params, worker, program):
         statement=_read_json(directory / "STATEMENT.json"), program_raw=_version_program(directory, language),
         directory=directory, inputs=inputs, seconds=seconds, ruleset=ruleset, reuse_of=None, language=language,
         input_files=params.get("input_files", {}))
-    version["experiment_count"] += len(experiments)
     return {"authority": AUTHORITY, "name": method["name"], "version": version["version"],
             "ruleset": ruleset, "slots_charged": len(experiments),
             "experiments": [_public_experiment(e) for e in experiments], "candidates": written,
@@ -1165,12 +1140,12 @@ def feedback(params, worker, program):
             _refuse("invalid_request", "method_root names an authorized method root of a reused method and needs its integer version; omit it for a method of this run")
         reuse = _reuse_row(worker, root_name, name, params["version"])
         reuse_of, version_number = reuse["reuse_of"], reuse["version"]
-        concluded, remaining = None, None
+        concluded = None
     else:
         method = _method(worker, name)
         version = _select_version(worker, method, params)
         reuse_of, version_number = None, version["version"]
-        concluded, remaining = method["concluded"], _max_versions() - method["latest_version"]
+        concluded = method["concluded"]
     grouped = _validations_by_candidate(worker.ledger["validations"])
     rows, counts = [], {}
     for record in _state(worker)["experiments"]:
@@ -1204,7 +1179,7 @@ def feedback(params, worker, program):
         except (ValueError, KeyError, TypeError, OSError) as exc:
             _refuse("invalid_request", "selected partition lacks matching complete evidence: " + type(exc).__name__)
     return {"authority": AUTHORITY, "name": name, "version": version_number, "reuse_of": reuse_of,
-            "concluded": concluded, "versions_remaining": remaining,
+            "concluded": concluded,
             "counts": counts, "experiments": rows,
             "selected_partition": partition,
             "matrix_comparisons": [pair for pair in worker.ledger.get("matrix_comparisons", [])
@@ -1275,8 +1250,8 @@ def _authorized_method_root(worker, selection):
     return roots[0]
 
 
-def _read_method(root, name, version, *, ledger=None):
-    """Read untrusted experimental inputs, not a second category proof."""
+def _read_method(root, name, version):
+    """Read selected execution inputs, without explanatory notes or history."""
     relative = "%s/%s/v%04d/" % (ROOT_DIRECTORY, name, version)
 
     def read(filename):
@@ -1291,35 +1266,11 @@ def _read_method(root, name, version, *, ledger=None):
     extension = "py" if language == "python" else "jl"
     statement = _statement(json.loads(read("STATEMENT.json")))
     source = _source(read("method." + extension + ".txt").decode("utf-8"), language)
-    rationale = read("RATIONALE.md").decode("utf-8")
     kit = read("kit.py.txt") if language == "python" else b""
     codecs = {filename: read(filename) for filename in _JULIA_CODECS} if language == "julia" else {}
-    if ledger is None:
-        ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
-    state = ledger.get("method_development") or {}
-    method = next((m for m in state.get("methods", []) if m.get("name") == name), {})
-    conclusion = method.get("concluded")
-    counts, experiments = {}, []
-    validations = _validations_by_candidate(ledger.get("validations", []))
-    for experiment in state.get("experiments", []):
-        if (experiment.get("name") != name or experiment.get("version") != version
-                or experiment.get("reuse_of") is not None):
-            continue
-        row, validation = _experiment_feedback(experiment, validations)
-        outcome = row["outcome_class"]
-        if outcome == "mathematical_counterexample":
-            diagnosis = next((d for d in state.get("diagnoses", [])
-                if d.get("name") == name and d.get("reference") == experiment["reference"]
-                and d.get("reuse_of") is None and d.get("validation_ordinal") == validation["ordinal"]
-                and d.get("verification_receipt_id") == validation["verification_receipt_id"]), None)
-            if diagnosis is not None:
-                row["diagnosis"] = diagnosis
-        experiments.append(row)
-        counts[outcome] = counts.get(outcome, 0) + 1
     return {"language": language, "statement": statement, "source_raw": source,
-            "kit_raw": kit, "codecs": codecs, "concluded": conclusion, "historical_outcomes": counts,
-            "rationale": rationale, "predecessor": record.get("predecessor"),
-            "addresses": record.get("addresses", []), "experiments": experiments}
+            "kit_raw": kit, "codecs": codecs, "predecessor": record.get("predecessor"),
+            "addresses": record.get("addresses", [])}
 
 
 @parameters({
@@ -1342,14 +1293,41 @@ def read_method(params, worker, program):
         version = _select_version(worker, method, params)["version"]
         root, ledger = worker.run_root, worker.ledger
     try:
-        method = _read_method(root, name, version, ledger=ledger)
+        method = _read_method(root, name, version)
         helpers = ({"kit.py": method["kit_raw"].decode("utf-8")} if method["language"] == "python"
                    else {key: raw.decode("utf-8") for key, raw in method["codecs"].items()})
+        if ledger is None:
+            ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
     except (OSError, ValueError, TypeError, KeyError) as exc:
         _refuse("invalid_request", "method input unavailable: " + type(exc).__name__)
+    rationale, note_error = None, None
+    try:
+        note = "%s/%s/v%04d/RATIONALE.md" % (ROOT_DIRECTORY, name, version)
+        rationale = EVIDENCE_FILES.read_regular(Path(CANDIDATE.resolve_file(root, note))).decode("utf-8")
+    except (OSError, ValueError) as exc:
+        note_error = type(exc).__name__
+    state = ledger.get("method_development") or {}
+    original = next((m for m in state.get("methods", []) if m.get("name") == name), {})
+    counts, experiments = {}, []
+    validations = _validations_by_candidate(ledger.get("validations", []))
+    for experiment in state.get("experiments", []):
+        if (experiment.get("name") != name or experiment.get("version") != version
+                or experiment.get("reuse_of") is not None):
+            continue
+        row, validation = _experiment_feedback(experiment, validations)
+        outcome = row["outcome_class"]
+        if outcome == "mathematical_counterexample":
+            diagnosis = next((d for d in state.get("diagnoses", [])
+                if d.get("name") == name and d.get("reference") == experiment["reference"]
+                and d.get("reuse_of") is None and d.get("validation_ordinal") == validation["ordinal"]
+                and d.get("verification_receipt_id") == validation["verification_receipt_id"]), None)
+            if diagnosis is not None:
+                row["diagnosis"] = diagnosis
+        experiments.append(row)
+        counts[outcome] = counts.get(outcome, 0) + 1
     report_reference = params.get("report_reference")
     if report_reference is not None:
-        record = next((row for row in method["experiments"]
+        record = next((row for row in experiments
                        if row["reference"] == report_reference and row["classification"] == "research_report"), None)
         if record is None:
             _refuse("invalid_request", "report_reference does not select a research report of this method/version")
@@ -1360,49 +1338,43 @@ def read_method(params, worker, program):
             record["report"] = {"status": "unavailable", "untrusted": True, "reason": type(exc).__name__}
     return {"authority": AUTHORITY, "untrusted": True, "name": name, "version": version,
             "method_root": params.get("method_root"),
-            **{key: method[key] for key in ("language", "statement", "rationale", "predecessor",
-                "addresses", "concluded", "historical_outcomes", "experiments")},
+            **{key: method[key] for key in ("language", "statement", "predecessor", "addresses")},
+            "rationale": rationale, "rationale_unavailable": note_error,
+            "concluded": original.get("concluded"), "historical_outcomes": counts, "experiments": experiments,
             "source": method["source_raw"].decode("utf-8"), "helpers": helpers,
             "note": "Recorded research, not rechecked proof or method certification. Missing recorded diagnostics are not recomputed. "
-                    "Use propose_method with predecessor and an explicit changed source/statement to start a local derivative; "
+                    "Use propose_method with predecessor and explicit source/statement to start a local method; "
                     "it uses the current helper kit and launch grant and inherits no outcomes or authority."}
 
 
 @parameters({"type": "object", "properties": {}})
 def list_methods(params, worker, program):
-    """List authorized untrusted methods and recorded outcomes; reopen no proofs."""
+    """List method versions from each authorized run's existing index; inspect selected source and feedback with read_method."""
     del params, program
     own = [{"name": m["name"], "latest_version": m["latest_version"],
             "concluded": m["concluded"], "subject": m["statement"]["subject"]}
            for m in _state(worker)["methods"]]
     available = []
     for root in _method_roots(worker):
-        base = root / ROOT_DIRECTORY
-        if not base.is_dir():
-            continue
-        for method_dir in sorted(base.iterdir()):
-            if not method_dir.is_dir() or not _NAME.fullmatch(method_dir.name):
-                continue
-            for version_dir in sorted(method_dir.glob("v[0-9][0-9][0-9][0-9]")):
-                number = int(version_dir.name[1:])
-                row = {"method_root": root.name, "name": method_dir.name, "version": number,
-                       "available": False}
-                try:
-                    method = _read_method(root, method_dir.name, number)
-                    row.update({k: method[k] for k in ("language", "statement", "concluded", "historical_outcomes")})
-                    row["available"] = (method["concluded"] or {}).get("outcome") != "withdrawn"
-                    if not row["available"]:
-                        row["reason"] = "method explicitly withdrawn"
-                except (OSError, ValueError, TypeError, KeyError) as exc:
-                    row["reason"] = "method input unavailable: " + type(exc).__name__
-                available.append(row)
+        try:
+            ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
+        except (OSError, ValueError) as exc:
+            _refuse("invalid_request", "method index unavailable: " + type(exc).__name__)
+        state = ledger.get("method_development") or {}
+        methods = {m["name"]: m for m in state.get("methods", [])}
+        for version in state.get("versions", []):
+            method = methods[version["name"]]
+            conclusion = method.get("concluded")
+            available.append({"method_root": root.name, "name": version["name"], "version": version["version"],
+                              "language": version["language"], "concluded": conclusion,
+                              "available": (conclusion or {}).get("outcome") != "withdrawn"})
     return {"authority": AUTHORITY, "this_run": own,
             "authorized_method_roots": [r.name for r in _method_roots(worker)],
             "excluded_method_roots": [{"method_root": name, "reason": "use run_method in its own run"}
                                      for name in _excluded_roots(worker)],
             "methods": available,
-            "note": "History is reported feedback, not rechecked proof or method certification. "
-                    "Every category output requires ordinary exact validation."}
+            "note": "Index only: available means not explicitly withdrawn, not checked source or a certified method. "
+                    "read_method inspects selected inputs and outcomes. Every category output requires ordinary exact validation."}
 
 
 @parameters({
@@ -1427,23 +1399,19 @@ def apply_method(params, worker, program):
     seconds = _seconds(params, worker)
     reuse_of = "%s:%s@v%d" % (root_name, name, version)
     state = _state(worker)
-    prior = [e for e in state["experiments"] if e.get("reuse_of") == reuse_of]
-    if len(prior) + slots > MAX_EXPERIMENTS_PER_VERSION:
-        _refuse("budget_exhausted", "method reuse exhausted its experiment budget")
     directory = _root(worker) / "reused" / root_name / name / ("v%04d" % version)
     reuse = next((r for r in state["reuses"] if r["reuse_of"] == reuse_of), None)
     # Honor explicit withdrawal even when this run already copied the source.
     try:
+        ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
+        method = next((m for m in (ledger.get("method_development") or {}).get("methods", [])
+                       if m.get("name") == name), {})
+        if (method.get("concluded") or {}).get("outcome") == "withdrawn":
+            _refuse("invalid_request", "method explicitly withdrawn")
         if reuse is None:
             method = _read_method(root, name, version)
-        else:
-            ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
-            method = next((m for m in (ledger.get("method_development") or {}).get("methods", [])
-                           if m.get("name") == name), {})
     except (OSError, ValueError, TypeError, KeyError) as exc:
         _refuse("invalid_request", "method input unavailable: " + type(exc).__name__)
-    if (method.get("concluded") or {}).get("outcome") == "withdrawn":
-        _refuse("invalid_request", "method explicitly withdrawn")
     language = method["language"] if reuse is None else reuse["language"]
     if language not in _grant(worker)["backends"]:
         _refuse("invalid_request", "The launch grants no " + language + " method execution.")

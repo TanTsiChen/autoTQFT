@@ -1403,19 +1403,25 @@ grant. Shared lattice diagnostic defaults are not changed by this setting.
 
 Full matrix proofs are retained even when identity is unsupported. Method
 reuse has no qualification, proof-reopening or source/statement hash gate.
-`list_methods` lists available names, statements and recorded outcome counts.
+`list_methods` reads each authorized run's existing index once and lists names,
+versions, languages and explicit withdrawal status, without source or feedback
+processing. Availability here is not an executable-source check.
 `read_method` selects `method_root`, `name` and `version` to return actual
 source, helper contents, rationale, lineage and detailed recorded outcomes;
 omit `method_root` for a method in this run. An optional `report_reference`
 reads one untrusted research report. Reads do not execute code or replay proofs.
-To derive a method, use `propose_method` with explicit new source, statement,
-rationale and `predecessor: {method_root, name, version}`. The source or statement
-must change; the local successor uses current helpers and its own grant and
+An unavailable rationale is reported, not an execution veto. To derive a method,
+use `propose_method` with explicit source, statement,
+rationale and `predecessor: {method_root, name, version}`. The local successor
+uses current helpers and its own grant and
 inherits no verdict. It leaves the predecessor unchanged. Withdrawn research
 can be inspected or inform a changed derivative, but cannot be applied unchanged.
 `apply_method` copies the selected source/kit/statement once into this run,
 then executes it under this run's confinement and grant. Repeated inputs are
-allowed. Original outcomes remain visible as untrusted history; an explicit
+allowed without a version change. Only the existing launch allocation and
+execution grants bound research; there are no separate method-count,
+version-count or per-version experiment quotas. Original outcomes remain
+visible as untrusted history; an explicit
 `withdrawn` conclusion blocks reuse. Every generated category still requires
 full verification. A counterexample refutes that output, not every input of
 the method, and never invalidates an earlier complete proof.

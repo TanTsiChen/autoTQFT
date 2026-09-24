@@ -21,15 +21,17 @@ pipeline of tool calls:
   methods and parameters, and returns results with precision, convergence,
   finite-size and applicability limits.
 
-Each system needs an extensible, adaptable research framework with explicit
-roles and proposal/verification boundaries, and reusable tools so a new problem
-does not require rebuilding every calculation. Research can produce improved
-methods and programs as well as scientific results. Evidence should inform
-subsequent planning and qualified tool adoption; this is a design objective,
-not a claim of unrestricted autonomous capability. Experimental code cannot
-self-approve its results or silently change trusted acceptance. Qualified
-verifiers may evolve through separate scientific review. Existing numerical
-method, runtime information-access and blind-role boundaries still apply.
+Framework and tools are responsibilities, not mandatory separate layers or
+identical agent architectures. Theory primarily accumulates qualified mathematics,
+programs and checkable results; numerics needs original measurements, convergence
+and relevant study history. Neither implies a separate memory system. The lattice
+proposer's construction experience has a different demonstrated consumer. Extend
+each existing path only for a concrete scientific or execution need, following
+the repository's [minimal implementation rule](../AGENTS.md#minimal-implementation-rule).
+Research can improve methods as well as produce results. Experimental code cannot
+self-approve results or change trusted acceptance; verifier changes need their
+own scientific qualification. Information-access and numerical-role boundaries
+still apply.
 
 The maintained theory acceptance path within that research loop is:
 

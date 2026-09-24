@@ -10,7 +10,7 @@ revision succeeds), a later pentagon counterexample of the same version,
 and the typed nonresults:
 invalid mathematical output, implementation failure, unsupported input and
 output, resource stops, unavailable execution, ingestion failures, exhausted
-revisions and experiment budgets, and attempts to alter trusted validation
+execution grants and explicit stops, and attempts to alter trusted validation
 or evidence.  Verifier and identity run for real inside the Python exact
 domain; nothing here grants validity.
 
@@ -334,8 +334,8 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             # the old scalar rank/multiplicity restriction on method research.
             statement = dict(described["statement_template"], max_rank=22)
             self.assertEqual(VERBS._statement(statement), statement)
-            self.assertEqual(described["limits"]["max_versions_per_method"], VERBS.MAX_VERSIONS_DEFAULT)
-            self.assertEqual(described["limits"]["max_experiments_per_version"], VERBS.MAX_EXPERIMENTS_PER_VERSION)
+            for retired in ("max_methods_per_run", "max_versions_per_method", "max_experiments_per_version"):
+                self.assertNotIn(retired, described["limits"])
             self.assertIn("every admitted experiment", described["limits"]["charging"])
             self.assertEqual(replies[3]["error"]["data"]["class"], "invalid_request")
         worker = WORKER.Worker("", "free-exploration")
@@ -559,7 +559,10 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                     self.assertEqual(read["historical_outcomes"], {"implementation_failure": 1})
                     self.assertEqual(read["experiments"][0]["input"], {"n": 2})
                     self.assertIn("KeyError", json.dumps(read["experiments"][0]))
-                    _refused(self, receiver, "propose_method", dict(derivative, python_source=SOURCE_RAISES), "invalid_request")
+                    unchanged = _call(receiver, "propose_method", dict(derivative,
+                        name="unchanged-report", python_source=SOURCE_RAISES))
+                    self.assertEqual(unchanged["predecessor"], selection)
+                    self.assertFalse(unchanged["validated"])
                     proposed = _call(receiver, "propose_method", derivative)
                 self.assertEqual(proposed["predecessor"], selection)
                 self.assertFalse(proposed["executed"])
@@ -1210,7 +1213,9 @@ def construct(p):
                         patch.object(subprocess, "Popen", side_effect=AssertionError("process")):
                     listed, = _call(reuser, "list_methods", {})["methods"]
                 self.assertTrue(listed["available"], listed)
-                self.assertEqual(listed["historical_outcomes"], {})
+                self.assertNotIn("historical_outcomes", listed)
+                self.assertEqual(_call(reuser, "read_method", {
+                    "method_root": "develop", "name": "cyclic-pointed", "version": 1})["historical_outcomes"], {})
                 self.assertEqual(_call(worker, "list_methods", {})["methods"], [])
                 _refused(self, worker, "apply_method", request, "invalid_request")
                 applied = _call(reuser, "apply_method", request)
@@ -1352,7 +1357,8 @@ def construct(p):
             with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": os.fspath(first)}):
                 listed, = _call(reuser, "list_methods", {})["methods"]
                 self.assertTrue(listed["available"])
-                self.assertEqual(listed["historical_outcomes"], feedback["counts"])
+                self.assertEqual(_call(reuser, "read_method", {
+                    "method_root": "develop", "name": "mixed", "version": 1})["historical_outcomes"], feedback["counts"])
             narrowed = copy.deepcopy(STATEMENT)
             narrowed["input_domain"]["parameter_schema"]["properties"]["n"]["maximum"] = 2
             revision = _call(worker, "revise_method", {"name": "mixed", "statement": narrowed,
@@ -1464,20 +1470,95 @@ def construct(p):
             experiments = sorted(p.name for p in (Path(tmp) / "controls" / "method-experiments" / "narrow" / "v0001" / "experiments").iterdir())
             self.assertEqual(experiments, ["0001", "0002", "0003"])
 
-    def test_exhausted_budgets_and_explicit_conclusions(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"AUTOTQFT_METHOD_MAX_VERSIONS": "2"}):
+    def test_research_does_not_require_artificial_method_or_version_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+            statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE,
+                input_domain={"description": "An integer arithmetic control.",
+                    "parameter_schema": {"type": "object", "required": ["n"],
+                        "properties": {"n": {"type": "integer"}}}})
+            statement.pop("max_rank")
+            source = 'def construct(p):\n    return {"value": p["n"] ** 2}\n'
+            for ordinal in range(9):
+                _propose(producer, source, name="arithmetic-%d" % ordinal, statement=statement)
+            request = {"name": "arithmetic-0", "slots": 16, "parameters": [{"n": n} for n in range(16)]}
+            first = _call(producer, "run_method", request)
+            again = _call(producer, "run_method", dict(request, slots=1, parameters=[{"n": 16}]))
+            self.assertEqual(again["version"], first["version"])
+            self.assertEqual(len(producer.ledger["method_development"]["experiments"]), 17)
+            self.assertTrue(all(e["classification"] == "research_report"
+                for e in first["experiments"] + again["experiments"]))
+            original = {p.relative_to(producer.run_root): p.read_bytes()
+                        for p in producer.run_root.rglob("*") if p.is_file()}
+            receiver = WORKER.Worker(Path(tmp) / "receiver", PROGRAM)
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}):
+                reuse = dict(request, method_root="producer", version=1)
+                _call(receiver, "apply_method", reuse)
+                more = _call(receiver, "apply_method", dict(reuse, slots=1, parameters=[{"n": 16}]))
+            self.assertEqual(more["inputs"], 17)
+            self.assertEqual(original, {p.relative_to(producer.run_root): p.read_bytes()
+                              for p in producer.run_root.rglob("*") if p.is_file()})
+            for ordinal in range(1, 7):
+                revision = _call(producer, "revise_method", {"name": request["name"],
+                    "python_source": source.replace('** 2', '** 2 + %d' % ordinal),
+                    "rationale": "Exercise a changed finite arithmetic question."})
+                self.assertEqual(revision["version"], ordinal + 1)
+            last = _call(producer, "run_method", dict(request, slots=1, parameters=[{"n": 2}]))
+            observed = _call(producer, "feedback", {"name": request["name"],
+                "report_reference": last["experiments"][0]["reference"]})
+            self.assertEqual(observed["experiments"][0]["report"]["data"], {"value": 10})
+            self.assertEqual(producer.ledger["candidates"], [])
+            self.assertEqual(receiver.ledger["validations"], [])
+
+    def test_listing_is_index_only_and_explanatory_notes_do_not_gate_execution(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+            statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+            statement.pop("max_rank")
+            source = 'def construct(p):\n    return {"value": p["n"] ** 2}\n'
+            _propose(producer, source, name="arithmetic", statement=statement)
+            _call(producer, "revise_method", {"name": "arithmetic",
+                "python_source": source.replace('** 2', '** 3'), "rationale": "Compute the cube."})
+            producer.checkpoint()
+            receiver = WORKER.Worker(Path(tmp) / "receiver", PROGRAM)
+            selection = {"method_root": "producer", "name": "arithmetic", "version": 1}
+            note = producer.run_root / "method-experiments/arithmetic/v0001/RATIONALE.md"
+            note.unlink()
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}):
+                with patch.object(VERBS, "_read_method", side_effect=AssertionError("listing read source")), \
+                        patch.object(VERBS, "_source", side_effect=AssertionError("listing parsed source")), \
+                        patch.object(VERBS, "_experiment_feedback", side_effect=AssertionError("listing read feedback")), \
+                        patch.object(VERBS, "_read_json", wraps=VERBS._read_json) as reads:
+                    listing = _call(receiver, "list_methods", {})
+                self.assertEqual(len(listing["methods"]), 2)
+                self.assertTrue(all(row["available"] for row in listing["methods"]))
+                self.assertEqual(reads.call_count, 1)
+                self.assertEqual(Path(reads.call_args.args[0]), producer.run_root / "worker/ledger.json")
+                for absent in (True, False):
+                    if not absent:
+                        note.write_bytes(b'\xff')
+                    read = _call(receiver, "read_method", selection)
+                    self.assertEqual(read["source"], source)
+                    self.assertIsNone(read["rationale"])
+                    self.assertIsNotNone(read["rationale_unavailable"])
+                    self.assertEqual(read["historical_outcomes"], {})
+                    applied = _call(receiver, "apply_method", dict(selection, slots=1, parameters=[{"n": 2}]))
+                    self.assertEqual(applied["experiments"][0]["classification"], "research_report")
+                self.assertEqual(receiver.ledger["validations"], [])
+                # Index eligibility never waives missing code, launch grants or explicit withdrawal.
+                (note.parent / "method.py.txt").unlink()
+                other = WORKER.Worker(Path(tmp) / "other", PROGRAM)
+                _refused(self, other, "apply_method", dict(selection, slots=1, parameters=[{"n": 2}]), "invalid_request")
+                _call(producer, "conclude_method", {"name": "arithmetic", "outcome": "withdrawn",
+                    "rationale": "Do not execute this approach."})
+                self.assertTrue(all(not row["available"] for row in _call(receiver, "list_methods", {})["methods"]))
+                _refused(self, receiver, "apply_method", dict(selection, slots=1, parameters=[{"n": 2}]), "invalid_request")
+
+    def test_explicit_conclusions_still_stop_execution(self):
+        with tempfile.TemporaryDirectory() as tmp:
             worker = WORKER.Worker(Path(tmp) / "budget", PROGRAM)
             _propose(worker, SOURCE_RAISES)
-            # Every admitted experiment counts toward the per-version budget, whatever its class.
-            out = _call(worker, "run_method", {"name": "cyclic-pointed", "slots": VERBS.MAX_EXPERIMENTS_PER_VERSION,
-                                               "parameters": [{"n": 9}] * VERBS.MAX_EXPERIMENTS_PER_VERSION})
-            self.assertEqual(out["slots_charged"], VERBS.MAX_EXPERIMENTS_PER_VERSION)
-            self.assertTrue(all(e["classification"] == "unsupported_input" for e in out["experiments"]))
-            reason = _refused(self, worker, "run_method", {"name": "cyclic-pointed", "slots": 1, "parameters": [{"n": 2}]}, "budget_exhausted")
-            self.assertIn("experiments", reason)
             _call(worker, "revise_method", {"name": "cyclic-pointed", "python_source": SOURCE_INCOMPLETE, "rationale": "try again"})
-            reason = _refused(self, worker, "revise_method", {"name": "cyclic-pointed", "python_source": SOURCE_OK, "rationale": "third"}, "budget_exhausted")
-            self.assertIn("conclude", reason)
             concluded = _call(worker, "conclude_method", {"name": "cyclic-pointed", "outcome": "unresolved",
                                                            "rationale": "two versions failed to execute; the question stays open"})
             self.assertEqual(concluded["outcome"], "unresolved")
@@ -1492,8 +1573,6 @@ def construct(p):
             self.assertEqual(ledger["method_development"]["conclusions"][0]["outcome"], "unresolved")
             self.assertEqual((worker.run_root / "method-experiments" / "cyclic-pointed" / "CONCLUSION.md").read_text(),
                              "two versions failed to execute; the question stays open")
-            with patch.dict(os.environ, {"AUTOTQFT_METHOD_MAX_VERSIONS": "abc"}):
-                _refused(self, worker, "describe", {}, "invalid_request")
 
 
 @unittest.skipUnless(CONFINED_AVAILABLE, "the confined execution backend is unavailable on this platform")

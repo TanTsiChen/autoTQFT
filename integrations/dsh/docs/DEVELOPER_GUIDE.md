@@ -281,11 +281,13 @@ version hash gate. Generated parsing and top-level code run only in confinement.
 `run_method` and `apply_method` return `slots_charged`
 (every admitted experiment), which the policy charges instead of the
 candidate count. `AUTOTQFT_METHOD_ROOTS` (`--method-roots`) authorizes named
-earlier roots. `list_methods` and `read_method` expose untrusted methods and
-recorded feedback without proof replay; inspection includes source, helpers,
-rationale and lineage. `apply_method` copies the selected inputs once and uses
+earlier roots. `list_methods` reads each run index once; `read_method` inspects
+selected untrusted source, helpers, recorded feedback, rationale and lineage
+without proof replay. An unavailable explanatory note does not gate execution.
+The launch allocation and execution grants bound work, without separate method,
+version or per-version experiment quotas. `apply_method` copies the selected inputs once and uses
 the destination's own execution grant. `propose_method` may name an explicit
-predecessor for a changed local source or statement, without altering the
+predecessor for explicitly supplied local source and statement, without altering the
 original or inheriting its grant or verdict. Explicit withdrawal blocks
 unchanged application, not inspection. Operational method state has one owner
 in `worker/ledger.json`; the [method guide](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research)

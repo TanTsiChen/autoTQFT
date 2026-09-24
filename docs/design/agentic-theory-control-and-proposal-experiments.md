@@ -116,7 +116,10 @@ categories, especially at high rank or multiplicity, not to enlarge a global
 ring census. Begin with a named question, permitted inputs and code area,
 available exact backends, resources and expected evidence. A candidate that
 already has a suitable affordable method needs no compulsory optimization
-study. Related candidates should reuse qualified mathematics.
+study. Related candidates should reuse qualified mathematics. A research system
+does not require a dedicated memory service or a prescribed method lifecycle.
+Use selected code and records directly when they help the actual question;
+do not require a cross-session learning demonstration before other research.
 
 Within that authorization the category research agent may read allowed theory
 source and literature, write or patch experimental construction/completion code,
@@ -218,14 +221,20 @@ diagnostic defaults. Complete matrix proofs survive unresolved identity;
 they do not count as distinct categories or prove the method's domain.
 Reuse selects untrusted source, kit and assumptions from an authorized root,
 copies them once per receiving run and uses the current small execution driver.
-The same owner exposes a selected method's source, helper contents, rationale,
+The directory reads each authorized run's existing index once, not every
+source, statement or validation history. Its availability flag means only that
+the method was not explicitly withdrawn. The same owner exposes a selected
+method's source, helper contents, rationale,
 lineage and recorded experiment/validation diagnostics through `read_method`;
 one research-report body can be selected explicitly. This read neither executes
 code nor reopens proofs or invents missing historical diagnostics. A fresh run
-may propose a changed local method with an explicit predecessor reference,
-new source/statement and rationale. It uses current helpers and its own launch
+may propose a local method with an explicit predecessor reference,
+source/statement and rationale. It uses current helpers and its own launch
 grant, inherits no prior outcomes or authority, and leaves the predecessor
-unchanged. Withdrawn methods remain inspectable research; a changed derivative
+unchanged. An unavailable explanatory note is reported, not an execution veto.
+The launch's run allocation and execution grants bound work; there are no
+additional method-count, version-count or per-version experiment quotas.
+Withdrawn methods remain inspectable research; a local derivative
 is a new experiment, not permission to execute the withdrawn version.
 History is feedback, not qualification: no version/proof/hash certificate or
 automatic revocation workflow is maintained. Every generated category is

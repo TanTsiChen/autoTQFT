@@ -52,9 +52,10 @@ gate; every generated category is independently verified. Neither receiving
 nor reuse asserts distinctness, novelty or a method theorem. The
 [method inspection and derivation entrypoints](../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research)
 expose authorized prior source, helpers, rationale and recorded feedback.
-A changed local derivative names its predecessor without inheriting its grant
-or verdict. This supports research continuation; useful actual model-driven
-continuation and independent receiving remain separately qualified claims. The
+A local derivative names its predecessor without inheriting its grant
+or verdict. Reuse is optional input access, not a required memory framework or
+separate model-continuation milestone. Scientific usefulness and independent
+receiving remain separately qualified claims. The
 [receiving report](../../docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md)
 records actual downstream checks and the remaining physical-interpretation gap.
 

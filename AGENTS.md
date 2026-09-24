@@ -197,9 +197,18 @@ consumer. Solver experiments precede canonical-verifier migration.
 
 ## Minimal implementation rule
 
-Build the smallest executable mechanism that protects the selected scientific
-proposition. Logging, resume, schemas, receipts, adapters, and orchestration are
-not independent deliverables.
+Across the repository, minimize the whole scientific logic chain and its
+implementation, not the size of the immediate patch. Add a mechanism only for
+a demonstrated scientific capability, correctness, execution or efficiency
+need that existing code and ordinary inputs cannot adequately serve. Remove
+the replaced responsibility in the same qualified change. Logging, resume,
+schemas, receipts, adapters and orchestration are not independent deliverables.
+
+The three research systems need not have the same software shape. Framework
+and tools describe responsibilities, not mandatory software layers. Reusable
+source and scientific records do not imply a separate memory system. Research
+continuation, retrieval or method management needs its own concrete consumer;
+do not make an architectural demonstration a prerequisite to useful science.
 
 Minimal does not mean opaque: a long exact call must expose meaningful internal
 progress before a real launch. Avoid framework-building until a real second use

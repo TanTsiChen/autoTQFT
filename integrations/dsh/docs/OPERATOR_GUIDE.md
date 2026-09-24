@@ -374,7 +374,7 @@ matches `e2e-reports`.
 | `AUTOTQFT_CODEX_BASE_URL`, `OPENAI_API_KEY`, `AUTOTQFT_CODEX_MODEL` | env.local | route `relay-openai` (Responses protocol at the base URL) |
 | `AUTOTQFT_DSH_ROUTE`, `AUTOTQFT_DSH_MODEL`, `AUTOTQFT_DSH_EFFORT` | operator (or launcher flags) | selected route, model, reasoning effort |
 | `AUTOTQFT_RETAINED_ROOTS` | operator (`--retained-roots`) | colon-separated directories of retained roots for stacking |
-| `AUTOTQFT_METHOD_ROOTS`, `AUTOTQFT_METHOD_MAX_VERSIONS` | operator (`--method-roots`; shell) | colon-separated earlier run roots whose untrusted method source may be reused; the per-method version budget (default 5) |
+| `AUTOTQFT_METHOD_ROOTS` | operator (`--method-roots`) | colon-separated earlier run roots whose untrusted method source may be inspected or reused; no additional method/version quota |
 | `AUTOTQFT_METHOD_EXECUTION` | category research launch owner; local environment | Optional JSON with `backends`, `seconds`, `memory_bytes`, `output_bytes`; explicit Python/Julia execution allocation. No shared diagnostic default, source-writing, network or child-process expansion. Destination reuse needs its own grant. |
 | `AUTOTQFT_IDENTITY_WALL_SECONDS` | operator (`--identity-budget`) | declared identity wall budget |
 | `AUTOTQFT_OPERATOR_ROOTS`, `AUTOTQFT_OPERATOR_BRIEFS`, `AUTOTQFT_OPERATOR_POLICIES` | operator (`--operator-roots`, `--operator-briefs`, `--operator-policies`) | colon-separated directories the operator surface scans; optional brief and numerical-policy catalogues |

@@ -67,8 +67,8 @@ validity, equivalence, novelty, a whole method domain or release.
    `unsupported_output`, `implementation_failure` (with a bounded stderr
    tail), `resource_stop`, `execution_unavailable`, `ingestion_failure`.
    None is a statement about a category. Every admitted input is one
-   proposal slot whatever its class, and each version has a bounded number
-   of experiments: choose inputs deliberately.
+   proposal slot whatever its class. The launch's total allocation and execution
+   grants bound work; repeated inputs do not require a new method or version.
    For large mathematical inputs, use `input_files` instead of embedding data in
    source or parameters: map a flat JSON name to an authorized retained
    result/receipt ID, or the `path` returned for a research-report experiment in
@@ -130,18 +130,20 @@ validity, equivalence, novelty, a whole method domain or release.
    not separate categories. Every experiment, failed slot, duplicate and pair
    cost remains in feedback; only the explicit selection is partitioned. This
    is not global identity, family coverage, novelty or a new terminal yield.
-6. Revise or stop. `autotqft_method_development_revise_method` freezes a new
+6. Continue, revise or stop as the scientific question requires.
+   `autotqft_method_development_revise_method` freezes a new
    version with the corrected source or a narrowed statement, a rationale
    naming what the diagnostics showed, and the experiment references it
-   addresses. The version budget is bounded; when it is exhausted, or when
-   the approach is abandoned, call `autotqft_method_development_conclude_method`
+   addresses. There is no method/version-count quota. To explicitly stop the
+   approach, call `autotqft_method_development_conclude_method`
    with `withdrawn` or `unresolved` and a reasoned rationale.
 ## Reuse in a later session
 
 With a launch-authorized method root, `autotqft_method_development_list_methods`
-lists untrusted source versions, their assumptions and reported historical
-outcomes. It does not reopen previous proofs or certify a method. Failed
-experiments remain visible; deliberate repetitions are allowed.
+lists recorded names, versions, languages and explicit stop status from the
+existing run index. It does not read source, notes or detailed outcomes and
+does not certify executable availability. Use this only when prior work helps
+the current question; no memory or continuation step is compulsory.
 
 Use `autotqft_method_development_read_method` with `method_root`, `name` and
 `version` to inspect the actual source, helper contents, rationale, predecessor
@@ -149,16 +151,17 @@ and recorded experiment/validation diagnostics. Omit `method_root` to inspect
 your own method, defaulting to its latest version. Optionally select one
 `report_reference` to read its untrusted report. Reads do not run code, replay
 proofs or compute missing diagnostics. They are research history, not fresh
-proof. A withdrawn approach can still be inspected and learned from.
+proof. Unavailable rationale is reported explicitly and does not block source
+inspection or execution. A withdrawn approach can still be inspected and learned from.
 
 To develop a successor, call `propose_method` with a new local name, explicit
 source and statement, a rationale addressing what was learned, and
-`predecessor: {method_root, name, version}`. Change the source or statement;
-unchanged reuse uses `apply_method`. The new method uses the current helper kit
+`predecessor: {method_root, name, version}`. For unchanged execution with the
+original helpers, use `apply_method`. The new method uses the current helper kit
 and your own launch grant; it inherits neither old experiments nor validity.
 Inspect the old helpers when adapting their use. The predecessor stays
 unchanged. Then use the ordinary run, validate, feedback and revise loop.
-This also permits a changed approach motivated by an explicitly withdrawn
+This also permits a new approach motivated by an explicitly withdrawn
 predecessor; it does not re-enable execution of that withdrawn method.
 
 `autotqft_method_development_apply_method` copies the selected source, helper

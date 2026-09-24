@@ -2464,6 +2464,63 @@ retains its program, controls, proofs, failure evidence and environment/source
 recovery instructions, not a duplicated whole checkout. All owned compute
 and observers are terminal.
 
+## Repeated algebra summands and exact known-simple splitting
+
+The 2026-09-24 follow-through addresses a different multiplicity limitation:
+the retained local-module program accepted multiplicity-bearing parent fusion
+spaces but restricted the algebra object to multiplicity-free support. This is
+a subsequent theory-side method extension, not a new original campaign result.
+
+The independent control is the literal function algebra on the twelve elements
+of A4, expressed as `1 + 1' + 1'' + 3*3` in the already qualified, nonorthogonal
+Rep(A4) fusion gauge. Exact matrix coefficients and a nonorthogonal mixing of
+the three repeated copies give all 144 multiplication and splitting
+coefficients. Ordinary vector-space unit, associativity, commutativity,
+separability, both bimodule diagrams and every group action are checked before
+translation; the reconstructed complete parent N/F/R equals the retained
+parent. Input construction takes 0.372 s. The mathematical control uses
+[EGNO sections 7.8 and 8.23](https://math.mit.edu/~etingof/egnobookfinal.pdf),
+not a new-category conjecture.
+
+Merely extending the algebra loader is insufficient: the first run checks the
+algebra but stops after 23.007 s at an unsupported algebraic spectral splitting
+of the nine-dimensional endomorphism space of the free three-dimensional
+object. Peak RSS is 1,774,698,496 B. This is a recorded implementation limit,
+not nonexistence or a completed timing baseline.
+
+The useful reduction splits off known simple modules by exact Hom pairings.
+For maps `i:S->M` and `p:M->S`, the program checks `p*i=c*id(S)` with nonzero
+`c`, then uses the idempotents `i*p/c` and its complement. Their images retain
+the full module and locality checks. Repeated known factors require no
+eigenproblem, orthogonal gauge or larger coefficient field; unknown factors
+still use the bounded spectral path and may remain unresolved.
+
+The revised program constructs complete rank-one N/F/R in 29.858 s with
+1,949,204,480 B peak RSS. All four parent free modules are accounted for, with
+local decompositions `[1]`, `[1]`, `[1]`, `[1,1,1]`. Ordinary exact category
+verification returns `PROVED` in 17.947 s. The result is the expected Vec
+control, not a novel category, generic condensation implementation or LLM
+advantage. Construction plus proof takes 47.805 s, excluding input generation;
+there is no completed old-route speedup ratio.
+
+Nineteen grouped adverse/retraction/output assertions and the direct simplicity
+and retraction checks pass, including a test that forbids spectral fallback.
+Missing zero coordinates, malformed multiplicities, changed multiplication,
+zero splitting and zero unit are rejected. An altered output R is
+`INPUT_INVALID`. The affected Fun(four points) and A2 level-five controls both
+reconstruct exactly the entire previous presentation and pass fresh ordinary
+verification (25.632 s and 26.060 s). An initial Julia test-driver scoping error
+was corrected; its failed log is retained without changing the mathematics.
+
+`WORK/theory-repeated-algebra.cSOtVF` retains the original failure, both small
+method sources, exact inputs, controls, full proof closures and
+`qualification.json` (3.4 MiB total). Only the two needed native codec sources
+and their environment were frozen from `e7c464b8`; no whole checkout was made.
+Worker and observer are closed. The program remains untrusted research code;
+no new runtime framework, trusted constructor, physical interpretation,
+independent receiving, full gate or P1-R contraction is claimed. The next
+allocation is the remaining set-claim protocol responsibility in P1-R.
+
 ## Public parent and algebra inputs for method research
 
 The former 4-KiB parameter bottleneck is removed without enlarging the

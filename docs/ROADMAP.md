@@ -286,14 +286,15 @@ questions are explicit. This is not proof of every speculative claim, universal
 classification or successful implementation of every method. The subsequent
 scalar-return contraction closes its selected consumer chain, not whole P1-R.
 Method source/feedback inspection, derivative revision and plain completion
-qualification are complete locally. Return to a retained matrix-operation or
-unresolved mathematical question in row 1, paired with a material generic
-completion/proof/coverage responsibility replacement in row 2. The next selected
-operation question is repeated simple summands in the proposed algebra object:
-the retained local-module program handles parent fusion multiplicities but its
-algebra loader still assumes multiplicity-free support. Qualify any extension
-against independent representation-theoretic controls and ordinary complete
-N/F/R verification; this is neither a new-category claim nor general gauging.
+qualification are complete locally. The subsequent
+[repeated-algebra-summand study](reports/theory-search-campaign-review-2026-09-22.md#repeated-algebra-summands-and-exact-known-simple-splitting)
+resolves its selected module-splitting obstacle with exact retractions and
+complete N/F/R verification. It is not general condensation or a discovery.
+The next allocation is the remaining set-claim candidate-envelope responsibility
+in generic coverage/quotient consumers (row 2), preserving all mathematical
+domains, ordered members, parent proofs and independent replay. Then return to
+an unresolved construction or mathematical question in row 1; do not repeat the
+closed local-module controls as a new scientific study.
 Independent receiving need not wait. Do not repeat an
 already answered example or launch another model run without an unmet claim.
 Use the [incremental receiving packet](reports/theory-incremental-receiving-2026-09-24.md)

@@ -482,6 +482,82 @@ class TopologicalObservablesTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             topo.mapping_class_matrix(np.empty((4, 0)), np.empty((4, 0)))
 
+    def test_two_cut_comparison_preserves_complex_phases_and_independent_labels(self):
+        q = 3
+        s = np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)
+        bases = [np.eye(q, dtype=np.complex128), s.conj().T]
+        cycles = [[1, 0], [0, 1]]
+        original = topo.modular_s_two_bases(bases, cycles)
+        orders = [[2, 0, 1], [1, 2, 0]]
+        changed = [b[:, order]*np.exp(1j*np.array([.3, -1.2, 2.1])*(i+1))
+                   for i, (b, order) in enumerate(zip(bases, orders))]
+        candidate = topo.modular_s_two_bases(changed, cycles)
+        mapping = [np.argsort(order).tolist() for order in orders]
+        result = topo.compare_mes_overlaps(original, candidate, basis_column_orders=mapping, tolerance=1e-12)
+        self.assertTrue(result['within_tolerance'])
+        self.assertEqual(result['compared_quantity'], 'phase_fixed_two_cut_overlap')
+        self.assertEqual(result['physical_correspondence'], 'caller_declared_not_verified')
+        self.assertIsNone(original['S'])
+        np.testing.assert_allclose(decoded(result['reference_matrix']), s, atol=1e-14)
+        # Equal magnitudes do not erase the opposite complex phase.
+        conjugate = topo.modular_s_two_bases([b.conj() for b in bases], cycles)
+        result = topo.compare_mes_overlaps(original, conjugate, basis_column_orders=[list(range(q))]*2,
+                                           tolerance=1e-12)
+        self.assertFalse(result['within_tolerance'])
+        self.assertGreater(result['max_entry_error'], .9)
+        np.testing.assert_allclose(np.abs(decoded(original['raw_overlap'])),
+                                   np.abs(decoded(conjugate['raw_overlap'])), atol=1e-14)
+
+    def test_three_cut_comparison_aligns_intermediate_anchors_before_extraction(self):
+        rng = np.random.default_rng(34112)
+        for q in (2, 3, 4):
+            s = np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)
+            t = np.diag(np.exp(1j*np.arange(q)**2*.43))
+            bases = [np.eye(q, dtype=np.complex128), s.conj().T, t @ s.conj().T @ t]
+            cycles = [[1, 0], [0, 1], [1, 1]]
+            for finite_defect in (False, True):
+                with self.subTest(q=q, finite_defect=finite_defect):
+                    physical = [b.copy() for b in bases]
+                    if finite_defect:
+                        physical[1][:, 0] += .02*physical[1][:, 1]
+                        physical[1] /= np.linalg.norm(physical[1], axis=0)
+                    reference = topo.modular_s_three_bases(physical, cycles)
+                    orders = [rng.permutation(q).tolist() for _ in physical]
+                    # A different ambient coordinate dimension supplies no
+                    # cross-size ket overlap to the comparison.
+                    changed = [np.vstack((b[:, order]*np.exp(1j*rng.normal(size=q)), np.zeros((2, q))))
+                               for b, order in zip(physical, orders)]
+                    candidate = topo.modular_s_three_bases(changed, cycles)
+                    result = topo.compare_mes_overlaps(reference, candidate,
+                        basis_column_orders=[np.argsort(order).tolist() for order in orders], tolerance=1e-12)
+                    self.assertTrue(result['within_tolerance'], result)
+                    np.testing.assert_allclose(decoded(result['reference_matrix']), decoded(reference['S']), atol=1e-13)
+                    if finite_defect:
+                        self.assertEqual(result['source_statuses'], ['finite_overlap_estimate']*2)
+                        self.assertGreater(reference['basis_orthogonality_errors'][1], .01)
+                    json.dumps(result, allow_nan=False)
+
+    def test_cut_comparison_retains_unresolved_anchors_conditioning_and_orders(self):
+        identity = np.eye(2)
+        cycles = [[1, 0], [0, 1]]
+        two = topo.modular_s_two_bases([identity]*2, cycles)
+        result = topo.compare_mes_overlaps(two, two, basis_column_orders=[[0, 1]]*2, tolerance=1e-8)
+        self.assertEqual(result['status'], 'unresolved_overlap_anchor')
+        self.assertIsNone(result['within_tolerance'])
+        almost = np.array([[1., 1.], [0., 1e-4]])
+        almost /= np.linalg.norm(almost, axis=0)
+        three = topo.modular_s_three_bases([almost]*3, cycles+[[1, 1]])
+        result = topo.compare_mes_overlaps(three, three, basis_column_orders=[[0, 1]]*3, tolerance=1e-8)
+        self.assertEqual(result['status'], 'unresolved_overlap_conditioning')
+        self.assertIsNone(result['within_tolerance'])
+        for orders in ([[0, 0], [0, 1]], [[False, 1], [0, 1]], [[0, 1]]):
+            with self.assertRaises(ValueError):
+                topo.compare_mes_overlaps(two, two, basis_column_orders=orders)
+        with self.assertRaises(ValueError):
+            topo.compare_mes_overlaps(two, three, basis_column_orders=[[0, 1]]*2)
+        with self.assertRaises(ValueError):
+            topo.compare_mes_overlaps(two, {**two, 'cycles': list(reversed(cycles))}, basis_column_orders=[[0, 1]]*2)
+
     def test_two_cut_overlaps_preserve_independent_labels_and_finite_defects(self):
         rng = np.random.default_rng(106903)
         for q in (2, 3, 4, 5):

@@ -1,4 +1,4 @@
-# Complete complex S comparisons in retained generator conventions
+# Complete complex S and MES-overlap comparisons
 
 The existing `compare_measurements` entry now compares saved complex S
 candidates across declared size correspondences, alongside relative twists.
@@ -28,10 +28,9 @@ complex entry differences and Frobenius norms retain both amplitude and phase
 errors; agreement does not establish state accuracy, ground-space coverage,
 modular applicability or a bulk limit.
 
-Independently phased two-cut overlaps and other extraction conventions are
-outside this comparison. They need a justified label/gauge correspondence,
-not automatic conversion to this generator convention. No cross-size physical
-ket overlap is constructed.
+Cut overlaps use the separate correspondence within this same comparison
+owner described below. They are not converted to the generator convention.
+No cross-size physical ket overlap is constructed.
 
 ## Qualification and observed limitations
 
@@ -72,3 +71,57 @@ After byte comparison, the three duplicate task-staging files totaling
 12,525,966 bytes are removed; the completed public study keeps its own inputs.
 This delivery qualifies a finite comparison capability, not complete
 autonomous extraction or thermodynamic modular data.
+
+## Focused extension to retained cut overlaps
+
+The quantity-level goal review identified a concrete gap: the existing public
+comparison could consume generator decompositions, but not the retained
+two-/three-cut paths used in Hu's models. This extension reuses the measurement
+reader, comparison writer and original phase/linear-solve arithmetic. Every
+later sample supplies a complete column correspondence for each cut through
+`basis_column_orders`. These maps act on the raw overlaps before phase fixing;
+permuting the final S alone does not align a changed intermediate first MES.
+
+The two-cut result remains a phase-fixed overlap with unresolved S
+identification, including in the human report. Three-cut results retain all
+original physical assumptions and finite defects. Missing anchors or
+ill-conditioned inversion produce an unresolved comparison. No automatic
+anyon matching, target fitting, orthogonalization or unitary repair is added.
+
+Qualification consists of:
+
+- Complex two-, three- and four-column covariance controls, with independent
+  phases and permutations per cut, different ambient dimensions and finite
+  Gram defects. Equal magnitudes with opposite complex phases fail agreement.
+- Actual small ED at two lengths through the public measurement/comparison
+  path, followed by analysis, reopening and text-only historical receiving.
+  Native-MPS controls exercise the same route and retain unresolved zero
+  anchors. These are interface and finite-arithmetic controls, not phase
+  benchmarks.
+- All 323 affected tests pass in 92.629 seconds. A subsequent report-label
+  correction and its affected public/history consumers pass 89 tests in
+  15.134 seconds. The earlier repository gate qualifies the preceding commit;
+  it is not reported as a gate pass for this new extension.
+- Eight original Hu 4x4 finite-ED records use the identical three MES bases
+  with different selected column orders. All seven comparisons agree after
+  raw-overlap alignment. Independent scalar phase fixing and a two-by-two
+  inverse reproduce the results. Permuting only the final saved S would give
+  differences from 0.0160 to 1.4315. All 68 checked original text files are
+  unchanged; there are zero solves and zero state loads. This is covariance
+  of the same data, not new refinement or size convergence. Original Gram
+  defects near 0.00985 and unresolved physical coverage remain.
+
+The Hu check takes 0.472 seconds. An initial receiving probe incorrectly tried
+to export the unfinished general study as completed history and was rejected
+before task creation. That failed probe is retained; it does not justify
+finishing or changing the active study. Public receiving is qualified by the
+independent completed ED/native-MPS controls above; the original Hu records
+qualify finite complex arithmetic directly.
+
+Work key `WORK/numerical-subspace-observables-ha1n7taf` retains those drivers,
+original failed and passing logs, compact measured records and the producing
+patch. It also contains the independently described
+[state-to-observable controls](numerical-sector-and-dmrg-controls-2026-09-24.md#controlled-candidate-span-error-and-measurements).
+Existing states and the qualified environment are reused without another
+checkout or state copy. Ordinary test directories are removed by the test
+owners. General-task use and physical size interpretation remain open.

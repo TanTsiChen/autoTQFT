@@ -379,6 +379,14 @@ def _rephase_overlap(matrix, tolerance):
     return np.exp(-1j*np.angle(changed[:, 0]))[:, None]*changed
 
 
+def _three_cut_matrix(raw, tolerance):
+    r21, r23, r31 = [_rephase_overlap(m, tolerance) for m in raw]
+    singular = linalg.svdvals(r21)
+    conditioning = {'minimum_singular_value': float(singular[-1]),
+                    'condition_number': float(singular[0]/singular[-1])}
+    return (None if singular[-1] <= tolerance else linalg.solve(r21, r23 @ r31)), conditioning
+
+
 def modular_s_two_bases(bases, cycles, *, tolerance=1e-7):
     """Two-cut MES overlaps with independent label and phase ambiguity.
 
@@ -425,16 +433,12 @@ def modular_s_three_bases(bases, cycles, *, tolerance=1e-7):
         raise ValueError('Use oriented primitive cycles with intersection +1 and third=first+second.')
     one, two, three = matrices
     raw = [two.conj().T @ one, two.conj().T @ three, three.conj().T @ one]
-    r21, r23, r31 = [_rephase_overlap(m, tolerance) for m in raw]
-    singular = linalg.svdvals(r21)
-    conditioning = {'minimum_singular_value': float(singular[-1]),
-                    'condition_number': float(singular[0]/singular[-1])}
-    if singular[-1] <= tolerance:
+    value, conditioning = _three_cut_matrix(raw, tolerance)
+    if value is None:
         return {'status': 'unresolved_overlap_conditioning', 'S': None,
             'overlap_solve': conditioning, 'basis_gram_matrices': [obs.matrix_record(g) for g in grams],
             'basis_orthogonality_errors': defects, 'raw_overlaps': [obs.matrix_record(m) for m in raw],
             'cycles': cycles, 'scope': 'overlap inversion is unresolved at the declared tolerance; no matrix repair'}
-    value = linalg.solve(r21, r23 @ r31)
     return {'status': 'computed_conditional' if max(defects) <= tolerance else 'finite_overlap_estimate',
         'S': obs.matrix_record(value), 'basis_gram_matrices': [obs.matrix_record(g) for g in grams],
         'basis_orthogonality_errors': defects, 'overlap_solve': conditioning,
@@ -443,6 +447,63 @@ def modular_s_three_bases(bases, cycles, *, tolerance=1e-7):
         'symmetry_error': float(np.linalg.norm(value-value.T, 'fro')),
         'assumptions': 'same complete ground span; three correctly oriented physical MES cuts; first MES in each basis Abelian',
         'scope': 'finite interferometry in the first-cut label convention; nonorthogonality retained without basis or matrix repair; no automatic phase or T determination'}
+
+
+def compare_mes_overlaps(reference, candidate, *, basis_column_orders,
+                         source_tolerances=(1e-7, 1e-7), tolerance=None):
+    """Compare retained cut overlaps under an explicit ordering for each cut.
+
+    Align the raw matrices before applying the existing algebraic phase
+    convention. Permuting only the final S cannot align a changed first MES
+    in an intermediate cut. No target, polar repair or cross-size ket overlap
+    enters this calculation. Two-cut data retains its label ambiguity.
+    """
+    number = 2 if 'raw_overlap' in reference else 3
+    if ((('raw_overlap' in candidate) != (number == 2)) or
+            reference.get('cycles') != candidate.get('cycles') or
+            len(basis_column_orders) != number or len(source_tolerances) != 2 or
+            any(not math.isfinite(t) or t <= 0 for t in source_tolerances) or
+            tolerance is not None and (not math.isfinite(tolerance) or tolerance <= 0)):
+        raise ValueError('Compare the same cut convention with one ordering per basis and positive tolerances.')
+    raw = [[obs.matrix_from_record(r['raw_overlap'])] if number == 2 else
+           [obs.matrix_from_record(m) for m in r['raw_overlaps']] for r in (reference, candidate)]
+    q = raw[0][0].shape[0]
+    if (not q or any(len(items) != (1 if number == 2 else 3) or any(
+            m.shape != (q, q) or not np.all(np.isfinite(m)) for m in items) for items in raw) or
+            any(any(type(i) is not int for i in order) or sorted(order) != list(range(q))
+                for order in basis_column_orders)):
+        raise ValueError('Retained overlaps need finite equal square matrices and complete basis permutations.')
+    pairs = [(1, 0)] if number == 2 else [(1, 0), (1, 2), (2, 0)]
+    aligned = [matrix[np.ix_(basis_column_orders[row], basis_column_orders[column])]
+               for matrix, (row, column) in zip(raw[1], pairs)]
+    answer = {'status': 'retained_mes_overlaps_compared',
+        'compared_quantity': 'phase_fixed_two_cut_overlap' if number == 2 else 'three_cut_S',
+        'basis_column_orders': basis_column_orders, 'source_statuses': [r['status'] for r in (reference, candidate)],
+        'source_tolerances': list(source_tolerances), 'tolerance': tolerance,
+        'physical_correspondence': 'caller_declared_not_verified',
+        'max_entry_error': None, 'frobenius_error': None, 'within_tolerance': None,
+        'scope': 'Finite complex cut-overlap comparison in explicitly corresponding MES labels and the reference first-MES phase convention. Original finite defects remain. No label/anchor identification, target fit, state-accuracy certificate, matrix repair or thermodynamic interpretation; two-cut phase fixing alone does not identify S.'}
+    values, conditioning = [], []
+    for items, precision in zip((raw[0], aligned), source_tolerances):
+        try:
+            value, condition = ((_rephase_overlap(items[0], precision), None) if number == 2 else
+                                _three_cut_matrix(items, precision))
+        except ValueError:
+            answer['status'] = 'unresolved_overlap_anchor'
+            return answer
+        values.append(value)
+        conditioning.append(condition)
+    answer['overlap_conditioning'] = conditioning
+    if any(value is None for value in values):
+        answer['status'] = 'unresolved_overlap_conditioning'
+        return answer
+    difference = values[1]-values[0]
+    error = float(np.max(np.abs(difference)))
+    answer.update(reference_matrix=obs.matrix_record(values[0]), candidate_matrix=obs.matrix_record(values[1]),
+        difference=obs.matrix_record(difference), max_entry_error=error,
+        frobenius_error=float(linalg.norm(difference, 'fro')),
+        within_tolerance=error <= tolerance if tolerance is not None else None)
+    return answer
 
 
 def mapping_class_matrix(states, transformed_states, *, tolerance=1e-7):

@@ -252,9 +252,10 @@ class MPSObservableControls(unittest.TestCase):
                         original = [result.state.get_B(i).to_ndarray().copy() for i in range(result.state.L)]
                         frame = ed_frame(doc, column[:, None])
                         frame.quality['tolerance'] = tolerance
-                        expected = obs.ordinary_entanglement(frame, [1], regions=[[0], [0, 2]])
+                        regions = [[0], [0, 2], [1, 3], [1, 2, 3]]
+                        expected = obs.ordinary_entanglement(frame, [1], regions=regions)
                         with patch.object(MPS, 'get_theta', bounded):
-                            actual = measured.entanglement(result, regions=[[0], [0, 2]],
+                            actual = measured.entanglement(result, regions=regions,
                                 memory_bytes=MEMORY, tolerance=tolerance)
                         parity = actual['parity']
                         self.assertEqual(parity['status'], 'resolved' if amplitude <= tolerance else 'mixed')
@@ -500,7 +501,7 @@ class MPSObservableControls(unittest.TestCase):
                 _, vectors = linalg.eigh(dense(doc))
                 result = from_columns(doc, vectors[:, :1])[0]
                 original = ket(result.state).copy()
-                regions = [[0], [0, 1], [0, 2], [1, 3], [0, 1, 3]]
+                regions = [[0], [0, 1], [0, 2], [1, 3], [0, 1, 3], [1, 2, 3], [2, 3]]
                 answer = measured.entanglement(result, regions=regions, memory_bytes=MEMORY)
                 for region, row in zip(regions, answer['regions']):
                     matrix = obs.subsystem_columns(result.model, vectors[:, :1], region)[:, :, 0]
@@ -513,6 +514,11 @@ class MPSObservableControls(unittest.TestCase):
                     np.testing.assert_allclose(np.pad(actual, (0, extent-len(actual))),
                                                np.pad(reference, (0, extent-len(reference))), atol=2e-12)
                     self.assertEqual(row['rearrangement']['discarded_weight_sum'], 0.)
+                    if region in ([1, 2, 3], [2, 3]):
+                        self.assertEqual(row['rearrangement']['adjacent_swaps'], 0)
+                        self.assertEqual(row['rearrangement']['schmidt_factor_indices'],
+                                         [i for i in range(4) if i not in region])
+                    self.assertEqual(row['factor_indices'], region)
                 np.testing.assert_array_equal(ket(result.state), original)
 
     def test_kp_lw_combinations_and_parity_scope_match_ed(self):
@@ -552,7 +558,7 @@ class MPSObservableControls(unittest.TestCase):
             columns = linalg.qr(columns, mode='economic')[0]
             columns[:, 1] = .3*columns[:, 0]+math.sqrt(1-.3**2)*columns[:, 1]
             results = from_columns(doc, columns)
-            for region in [[0, 1], [0, 2]]:
+            for region in [[0, 1], [0, 2], [1, 3], [1, 2, 3]]:
                 objective = measured.PurityFunctional(results, region, memory_bytes=MEMORY)
                 for _ in range(3):
                     coordinates = rng.normal(size=4)
@@ -983,6 +989,18 @@ class MPSMeasurementPublicControls(unittest.TestCase):
                 overlap = call('measure', **base, kind='modular_s', mes_bases=selections)
             self.assertEqual(overlap['status'], 'computed')
             self.assertEqual(overlap['resource_estimate']['retained_state_load_bytes'], 0)
+            with patch.object(mps, 'load_result', side_effect=AssertionError('Cut comparisons use retained matrices')):
+                permuted = call('measure', **base, kind='modular_s',
+                    mes_bases=[{**selection, 'column_order': [1, 0]} for selection in selections])
+                compared = call('compare_measurements', quantity='modular_s', comparison='size', tolerance=1e-8,
+                    samples=[{'measurement': overlap['resource']}, {'measurement': permuted['resource'],
+                        'basis_column_orders': [[1, 0], [1, 0]]}],
+                    correspondence='Same measured rays with explicitly reversed order in both cuts.',
+                    reason='A zero anchor remains unresolved after native-MPS retained-data comparison.')
+            comparison = json.loads(worker.numerical_session.resources[compared['resource']])['result']
+            self.assertIsNone(comparison['within_tolerance'])
+            self.assertEqual(comparison['comparisons_to_first'][0]['status'], 'unresolved_overlap_anchor')
+            self.assertEqual(len(comparison['geometry']['points']), 1)
             action = call('measure', **base, kind='mapping_class',
                 mes_bases=selections[:1],
                 action=[{'factor_permutation': [0, 1, 2, 3]}], mapping_class='identity', cycle_action=[[1, 0], [0, 1]],

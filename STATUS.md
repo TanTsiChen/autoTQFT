@@ -89,6 +89,17 @@ checkerboard task now uses that qualified source and the shared execution
 pool, without reference answers or a developer-selected scientific schedule.
 This model transfer remains an ongoing autonomy assessment.
 
+The [quantity-level goal review](docs/ROADMAP.md#quantity-level-focused-development-and-goal-correction)
+corrects an E2E-heavy execution emphasis: method accuracy and improvement remain
+active developer work for each observable. The local increment now qualifies
+retained two-/three-cut MES-overlap comparisons and controlled Hu ED/native-MPS
+span-error measurements. Current gaps include target-free derived-dimension
+uncertainty, remaining method applicability/precision questions and useful
+autonomous use.
+Other reviewed questions require focused experiments before claiming a code
+defect or adding an optimization. These tasks do not wait for either general
+study. Their eventual autonomous use remains a separate requirement.
+
 The finite-size review on `40b45fc9` passes 22 existing focused tests, including
 actual small ED, native-MPS warm starts, region/refinement comparisons and
 same-geometry MES/action comparison. These checks confirm the implemented
@@ -105,9 +116,20 @@ the original failed precision goal and one-size scope; it is not new Hu size
 evidence. The [complex-S increment](docs/reports/numerical-complex-s-size-2026-09-24.md)
 adds complete-matrix comparison in the saved generator vacuum gauges: 319
 affected tests and original Hu native-MPS receiving pass. Both original S
-discrepancies remain above their precision goal. General-task use, other
-extraction conventions and useful physical finite-size interpretation remain
-open.
+discrepancies remain above their precision goal. General-task use and
+useful physical finite-size interpretation remain
+open. The subsequent [cut-overlap extension](docs/reports/numerical-complex-s-size-2026-09-24.md#focused-extension-to-retained-cut-overlaps)
+passes 323 affected tests and 89 report-consumer controls, including original
+Hu label-covariance checks. Two-cut S identification remains unresolved. The
+[controlled-span study](docs/reports/numerical-sector-and-dmrg-controls-2026-09-24.md#controlled-candidate-span-error-and-measurements)
+separates energy, entropy and MES sensitivity with matched ED/native-MPS
+contractions. These changes have focused qualification; the previous G0/G1
+pass belongs to the preceding delivered source.
+The [native partition increment](docs/reports/numerical-sector-and-dmrg-controls-2026-09-24.md#native-schmidt-partition-reuse)
+then removes unnecessary entropy/MES site swaps by reusing the equivalent
+pure-state Schmidt side. Original Hu calculations, all seven local-space
+entropy controls and actual C consumers pass, with 306 affected tests. The
+parity-unresolved diagnostic exception is independently reproduced and retained.
 The [roadmap](docs/ROADMAP.md#numerical-topological-extraction-release)
 owns the next development sequence; the
 [finite-size design](docs/design/first-round-numerical-protocol.md#finite-size-analysis-of-topological-data)

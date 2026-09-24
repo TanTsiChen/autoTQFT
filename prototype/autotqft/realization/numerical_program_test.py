@@ -783,6 +783,73 @@ class NumericalProgramTest(unittest.TestCase):
         self.worker.checkpoint()
         reopen_numerical(self.worker.run_root, session.document)
 
+    def test_cross_size_mes_overlaps_reuse_cut_bindings_without_loading_states(self):
+        from autotqft.realization import topological_observables as topo
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        session = self.worker.numerical_session
+        measurements = {2: [], 3: []}
+        for length in (2, 3):
+            experiment = self.call('create_experiment', shape=[length, 1], periodic=[True, True])
+            self.assertEqual(self.call('run', experiment_id=experiment['experiment_id'])['status'], 'computed')
+            cuts = []
+            for region, cycle in (([0], [1, 0]), ([1], [0, 1]), ([0, 1], [1, 1])):
+                mes = self.call('measure', experiment_id=experiment['experiment_id'], kind='mes', qs=[1],
+                    regions=[region], boundary_cycle=cycle, mes_options={'starts': 2, 'seed': 49},
+                    reason='One-ray finite public-interface control, not a TQFT manifold.')
+                cuts.append({'measurement': mes['resource'], 'basis_index': 0, 'column_order': [0]})
+            for number in (2, 3):
+                measured = self.call('measure', kind='modular_s', mes_bases=cuts[:number],
+                    reason='Retain the chosen physical cut coordinates and original precision.')
+                measurements[number].append(measured['resource'])
+        requests, outputs = [], []
+        for number, sources in measurements.items():
+            options = dict(quantity='modular_s', comparison='size', tolerance=1e-8,
+                samples=[{'measurement': sources[0]}, {'measurement': sources[1],
+                    'basis_column_orders': [[0]]*number}],
+                correspondence='Declared corresponding cut columns at two lengths; no anyon identification.',
+                reason='Exercise retained overlap comparison and historical receiving.')
+            with patch.object(np, 'load', side_effect=AssertionError('No state load for retained overlaps')), \
+                 patch.object(topo, 'mes', side_effect=AssertionError('No new MES optimization')):
+                ref = self.call('compare_measurements', **options)
+            value = json.loads(session.resources[ref['resource']])
+            self.assertTrue(value['result']['within_tolerance'])
+            self.assertIsNone(value['result']['thermodynamic_S'])
+            self.assertEqual(value['result']['comparisons_to_first'][0]['compared_quantity'],
+                             'phase_fixed_two_cut_overlap' if number == 2 else 'three_cut_S')
+            self.assertEqual(len(value['source_context']['frames'][0]['mes_bases']), number)
+            self.assertEqual(len(value['result']['geometry']['points']), 2)
+            requests.append(options)
+            outputs.append(value['result'])
+        with self.assertRaisesRegex(WorkerRefused, 'column_order'):
+            self.call('compare_measurements', **{**requests[0], 'samples': [requests[0]['samples'][0],
+                {'measurement': measurements[2][1], 'column_order': [0]}]})
+        with self.assertRaisesRegex(WorkerRefused, 'directions'):
+            self.call('compare_measurements', **{**requests[0], 'samples': [requests[0]['samples'][0],
+                {'measurement': measurements[3][1], 'basis_column_orders': [[0]]*3}]})
+        self.call('analyze', observations='Finite cut-overlap comparisons retained.',
+            limitations='One-ray calculation, not intrinsic topological order.', next_questions='Physical applicability remains separate.')
+        self.worker.checkpoint()
+        with patch.object(topo, 'compare_mes_overlaps', side_effect=AssertionError('Reopening does not recompute')):
+            original = reopen_numerical(self.worker.run_root, session.document)
+        from autotqft.realization.research_report import numerical_report
+        report = numerical_report(self.worker.run_root, base=self.root)
+        self.assertIn('complex two-cut overlap (S unresolved)', report)
+        self.assertIn('conditional complex three-cut S', report)
+        numerical.prepare_task(self.source, self.root/'cut-history-input', POLICY,
+                               history=blind_history(original, session.document))
+        self.worker = Worker(self.root/'cut-history', 'numerical-study', numerical_task=self.root/'cut-history-input')
+        for request, expected in zip(requests, outputs):
+            historical = deepcopy(request)
+            for sample in historical['samples']:
+                sample['measurement'] = 'history/s0001/'+sample['measurement']
+            with patch.object(np, 'load', side_effect=AssertionError('History contains only original text')):
+                measured = self.call('compare_measurements', **historical)
+            self.assertEqual(json.loads(self.worker.numerical_session.resources[measured['resource']])['result'], expected)
+        self.call('analyze', observations='Original cut comparisons reproduced from text.',
+            limitations='Same finite scope.', next_questions='None for this interface control.')
+        self.worker.checkpoint()
+        reopen_numerical(self.worker.run_root, session.document)
+
     def test_progress_keeps_numerical_residuals_and_subspace_counts_without_private_context(self):
         event = {'phase': 'block_ritz_iteration', 'iteration': 2,
                  'relative_residuals': [1e-3, 1e-8], 'candidates': [2, 5], 'stable_candidates': [2],

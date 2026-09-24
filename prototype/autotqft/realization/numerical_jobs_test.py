@@ -865,10 +865,17 @@ class JobsTest(unittest.TestCase):
         solved = worker.dispatch('numerical-study.run', {'experiment_id': selected['experiment_id']})
         self.assertEqual(solved['status'], 'computed')
         before = numerical.file_binding(worker.numerical_session.root/solved['arrays']['resource'])
-        request = {'experiment_id': selected['experiment_id'], 'kind': 'tee', 'regions': [[0], [2], [3]],
+        request = {'experiment_id': selected['experiment_id'], 'kind': 'tee', 'regions': [[1], [2], [3]],
                    'construction': 'kitaev_preskill', 'reason': 'Exact rearrangement of the retained variational state.'}
         with patch.object(mps, 'load_result', side_effect=AssertionError('No preflight state loading')):
             estimate = worker.dispatch('numerical-study.estimate_measurement', request)
+            entropy = {k: v for k, v in request.items() if k != 'construction'}
+            prefix = worker.dispatch('numerical-study.estimate_measurement',
+                {**entropy, 'kind': 'entanglement', 'regions': [[0]]})
+            suffix = worker.dispatch('numerical-study.estimate_measurement',
+                {**entropy, 'kind': 'entanglement', 'regions': [[1, 2, 3]]})
+            for field in ('prepared_state_bytes_upper', 'workspace_bytes_upper'):
+                self.assertEqual(prefix['resource_estimate'][field], suffix['resource_estimate'][field])
             launched = worker.dispatch('numerical-study.submit', {'measurement': request})
         self.job_ids.append(launched['job'])
         prepared = self.pool.prepared(launched['job'], load_inputs=False)
@@ -881,6 +888,9 @@ class JobsTest(unittest.TestCase):
         a = json.loads(worker.numerical_session.resources[imported['measurement']['resource']])
         b = json.loads(worker.numerical_session.resources[direct['resource']])
         self.assertEqual(a['result'], b['result'])
+        union = next(row for row in a['result']['region_measurements'] if row['factor_indices'] == [1, 2, 3])
+        self.assertEqual(union['rearrangement']['schmidt_factor_indices'], [0])
+        self.assertEqual(union['rearrangement']['adjacent_swaps'], 0)
         self.assertGreaterEqual(estimate['resource_estimate']['estimated_peak_bytes'], a['result']['resource_estimate']['estimated_peak_bytes'])
         events = worker.dispatch('numerical-study.progress', {'job': launched['job']})['events']
         self.assertIn('mps_region_return', [event['phase'] for event in events])
@@ -958,7 +968,7 @@ class JobsTest(unittest.TestCase):
             experiment_id = worker.dispatch('numerical-study.create_experiment', {'method': 'dmrg', 'mps_options': OPTIONS, 'seed': seed})['experiment_id']
             self.assertEqual(worker.dispatch('numerical-study.run', {'experiment_id': experiment_id})['status'], 'computed')
             candidates.append(experiment_id)
-        request = {'kind': 'mes', 'candidate_experiment_ids': candidates, 'regions': [[0, 2]],
+        request = {'kind': 'mes', 'candidate_experiment_ids': candidates, 'regions': [[1, 3]],
                    'boundary_cycle': [1, 0], 'mes_options': {'starts': 8, 'seed': 3},
                    'reason': 'Finite candidate MES and original saved metric; no intrinsic-order inference.'}
         direct = worker.dispatch('numerical-study.measure', request)

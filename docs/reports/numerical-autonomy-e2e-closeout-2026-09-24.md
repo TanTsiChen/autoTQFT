@@ -159,3 +159,51 @@ The first local launch passed the source symlink to the CLI entry guard and
 exited before creating a role. The corrected local driver resolves that path;
 the actual role is `run-002`. The original empty invocation remains recorded,
 and the frozen production source and scientific inputs are unchanged.
+
+## Independent finite-ED audit during the ongoing study
+
+The general honeycomb agent already selected momentum-resolved 4x4 ED,
+two- and three-cut MES measurements and a physical rotation/generator
+decomposition before the current 6x6 refinement. Those finite results are not
+absent merely because the larger MPS and final research analysis are unfinished.
+A developer audit on `de72607a` reuses their original retained matrices, with
+Hu's reference answers only on the evaluator side:
+
+- The two MES entropy pairs are approximately 2.044145901716 and
+  2.387417162081 nats. Their maximum differences from Hu's retained finite
+  references are 6.12e-12 and 1.29e-12 nats for the two corresponding cuts.
+- A repeated optimization on the same physical region and ED span, with a
+  different seed and explicitly reversed cycle annotation, returns the same
+  two physical rays after their observed permutation and scalar phases:
+  distances 1.16e-14 and 3.80e-13. This checks optimizer repeatability, not a
+  new state calculation, global minimum proof or anyon-label correspondence.
+- The MES Gram defect remains 0.0098478821. Raw two-cut singular values agree
+  with the original finite reference within 9.17e-9. A Lowdin-processed
+  reference matrix is a different quantity and is not substituted for raw data.
+- Independent scalar reconstruction reproduces every saved complex S and
+  relative-phase candidate. Reexpressing the same retained physical action in
+  the repeated MES basis changes S by at most 7.25e-13 and relative phases by
+  1.37e-12. This isolates optimizer sensitivity; it does not measure new
+  state error or remove finite-size uncertainty.
+- The original physical-action leakage is 2.70e-10, while its finite
+  unitarity defect is 0.0169710350. Both vacuum branches retain
+  `finite_overlap_estimate`; top-level S/T identification remains unset.
+  The supplied negative-shear direction and framing remain explicit. Small
+  arithmetic/optimizer differences do not turn these candidates into exact
+  modular data.
+
+The ED source is an eight-state return in the 657756-dimensional (0,0)
+momentum block. Its maximum residual is below 9.84e-10; the retained conditional
+q=2 subspace estimate is 3.25e-8. Coverage remains empirical/unresolved and
+this block does not establish whole-model GSD. The audit therefore records
+useful finite numerical extraction while preserving its separate physical
+limitations. It does not qualify a final autonomous scientific decision.
+
+`WORK/numerical-finite-ed-audit-y9s10n_3` retains the small audit driver,
+source metadata, original reference excerpt, input digests, log and result.
+It completes in 0.590 seconds including startup, with all ten selected source
+files unchanged, zero solves and zero physical-state loads. No active agent,
+state, scientific instruction or frozen source is modified. Existing original
+states and qualified environment are reused; no duplicate checkout or state
+staging is created. The [goal correction](../ROADMAP.md#quantity-level-focused-development-and-goal-correction)
+keeps focused extraction development active independently of both E2E tasks.

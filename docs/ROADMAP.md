@@ -949,9 +949,9 @@ autonomous-extraction release. Next developer work proceeds in this order:
    [finite-size design](design/first-round-numerical-protocol.md#finite-size-analysis-of-topological-data):
    qualify TEE region/width and sector-entropy analysis, and cross-size S/T
    comparison with justified labels, cycles and gauge conventions. The retained
-   entropy, relative-twist and generator-gauge complex-S arithmetic is
-   implemented; other extraction conventions and useful scientific
-   interpretation remain open. Establish
+   entropy, relative-twist and generator/cut-overlap complex comparisons are
+   implemented; useful scientific interpretation and the remaining method
+   precision/applicability questions remain open. Establish
    fixed-geometry numerical uncertainty before attributing discrepancies to
    physical size. Include false fixed-bond plateaus, inadequately resolved
    manifolds, incompatible geometry families and misleading entropy constants.
@@ -1005,6 +1005,50 @@ appear finished. An individual model may remain unresolved without invalidating
 a qualified method, but an unqualified core extraction capability remains open.
 This work adds no release controller or separate scaling pipeline.
 
+#### Quantity-level focused development and goal correction
+
+The 2026-09-24 audit corrects the execution emphasis of the active numerical
+goal. Its scientific scope remains accurate finite ED/DMRG extraction and
+useful general research. The preceding sequence made general-task acceptance
+concrete while leaving individual extraction improvements too implicit.
+Waiting for a whole-study result is not the next step for every open item.
+Finite tool delivery, extraction-method qualification and autonomous use are
+three separate acceptance questions. None substitutes for the other two.
+
+This work is developer-controlled, primarily focused numerical testing. Reuse
+qualified Hu/Xiao inputs, states and measurements; use complete small ED,
+independent contractions or already qualified compositions as the reference.
+A correct finite result can disagree with the expected TQFT. The questions
+below are not established code defects unless a reproduction demonstrates one.
+They do not require a new algorithm or a modification to every owner.
+
+| Quantity or prerequisite | Implementation and evidence to reuse | Next focused work and acceptance |
+| --- | --- | --- |
+| Low-energy span, GSD and gap | Standard Hermitian solvers, adaptive windows, prefix precision, sector combinations and geometry-aware gap/splitting analysis; complete small ED and joint-sector controls. | Use matched Hu ED/DMRG evidence to separate insufficient k, incorrect returned lowest-k states, state error and incomplete sector coverage. Check how controlled candidate-span error affects downstream observables, and how uncertainty or competing q affects size analysis. Reuse passed solver tests. Agreement with the finite reference and truthful uncertainty are required; a new solver or exact global spectral certification is not. |
+| TEE and entropy-derived D | Physical-region ED/native-MPS entropies, KP/LW subtractions, state-error allowances and area-law/range comparisons. Toric positive, short-range-entangled adverse, interacting Hu refinement and controlled-span entropy-subtraction controls exist. Native complementary-partition reuse is qualified with all seven local spaces and Hu states. | Reuse the completed matched refinement, cancellation, allowance and microscopic-region controls. Further region/width and fit-range work needs a specific unresolved applicability or analysis question; do not repeat these controls or infer bulk TEE from an accurately computed finite intercept. Separate contraction error, state precision and inappropriate geometry. A new fit or contraction strategy needs a demonstrated use or bottleneck; positive bulk TEE is not required from every model. |
+| MES | Standard SciPy optimization, cached ED/native-MPS purity, independent direct contractions, physical Gram metrics, curvature checks, retained finite-overlap minima and rotated/perturbed Hu q=2/4 controls. | The matched Hu span controls pass without an optimizer change; q=4 correctly retains an incomplete basis. Focus further work on shallow/competing minima and input-span error propagated to the final S/T, reusing the qualified rotation, contraction and repeatability evidence. Review clustering and direction-precision decisions with adversarial examples before changing them. Profile preparation, native sums and optimization separately before adding optimizations. Finding q minima does not establish q ground states. |
+| Complete complex S | Two-cut overlaps, three-cut interferometry and physical-action extraction; ED/native-MPS and Hu finite references. Retained comparison now covers generator decompositions and cut overlaps, including independent per-cut labels and phases. | The comparison gap is locally qualified with actual public ED/native-MPS and original Hu controls. Next isolate final-matrix sensitivity to state/MES error where existing evidence is insufficient; preserve imaginary parts, Gram defects and conditioning. An unlabelled two-cut overlap remains an overlap. Establish state/MES precision before attributing drift to size. Reuse existing owners; not every model needs a physical generator. |
+| Relative T / spins | Qualified microscopic actions, direction/framing, leakage, all vacuum branches and relative-phase refinement/size comparisons; toric and Hu honeycomb finite ED/MPS evidence. | Isolate state/span, MES and native action-compression errors on matched inputs, measuring the final relative phases. Existing compression and fixed-bond passes do not resolve observed bond-dependent phase drift. Preserve raw/processed references and inverse-action conventions. A model without a qualified action can remain unsupported; S alone does not supply T. |
+| Individual d_a and S-derived D | Conditional measured-S ratios in target comparison, with complex and non-Abelian algebra controls. | Audit target-free availability and uncertainty of these ratios: small/uncertain vacuum denominators, complex finite defects and unresolved vacuum branches. If needed, factor existing arithmetic into its numerical owner for reuse by comparison; do not add a separate measurement pipeline. Compare independent entropy evidence where applicable without counting S-derived dimensions as independent data. |
+
+Execution order is (1) remaining shared state-to-observable precision controls;
+(2) MES and TEE focused work, with S comparison proceeding when its retained
+MES inputs are already qualified; (3) complete-complex S and relative-T
+accuracy/comparison gaps; (4) derived dimensions, size/geometry analysis and
+affected output consumers; (5) assess appropriate general-task evidence and
+deliver. Reuse passed work instead of rerunning it to follow this list. Each
+unit records its question, reference, achieved precision, actual cost,
+physical limitations and whether a code change is warranted.
+
+The two existing general studies continue independently and may expose focused
+questions before final analysis. Their source stays frozen. They do not gate
+this development or qualify capabilities absent from their source or never
+exercised. Repeat an autonomous episode for consequential planning, tool
+selection or interpretation changes, not for every contraction or arithmetic
+improvement. General studies assess selection and interpretation; focused
+studies establish methods and attainable accuracy. Neither a long E2E run nor
+a documentation closeout completes the per-quantity obligations.
+
 The [entropy analysis increment](reports/numerical-entropy-scaling-2026-09-24.md)
 delivers an optional empirical area-law intercept and range comparison through
 the existing measurement consumer. It supplies the arithmetic/retained-data
@@ -1018,9 +1062,15 @@ geometry family and original physical-action limitation. Actual ED controls,
 315 affected tests and original Hu native-MPS receiving pass. The subsequent
 [complex-S increment](reports/numerical-complex-s-size-2026-09-24.md) adds
 complete matrix comparisons in the saved generator vacuum gauges, with 319
-affected tests and original Hu receiving. Physical justification of sector
-identity, other extraction conventions, interpretation of finite discrepancies
-and useful autonomous use remain open.
+affected tests and original Hu receiving. Its cut-overlap extension passes
+323 affected tests and 89 report-consumer controls, including original Hu
+label-covariance checks. The [controlled-span measurements](reports/numerical-sector-and-dmrg-controls-2026-09-24.md#controlled-candidate-span-error-and-measurements)
+separately qualify matched ED/native-MPS entropy and MES sensitivity without
+a new optimizer. Native complementary-partition reuse also passes 306 affected
+tests and original Hu entropy/MES controls; parity-unresolved diagnostics keep
+their original partition. Physical justification of sector identity, remaining method
+accuracy/applicability, interpretation of finite discrepancies and useful
+autonomous use remain open.
 
 Earlier finite ED work retains its scoped qualification. The
 [geometry/MES](reports/numerical-ed-science-closure-2026-09-14.md),

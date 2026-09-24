@@ -1,6 +1,6 @@
 # Selected-sector coordinates and native DMRG precision controls
 
-This developer report records two finite capability controls on 2026-09-24.
+This developer report records finite state and measurement controls on 2026-09-24.
 The objective is general numerical tools and useful autonomous judgment under
 changed physical assumptions. Hu/Xiao supply reference models, experience and
 adverse cases; reproducing their summaries is not the release target.
@@ -139,6 +139,109 @@ or justified stopping. The current role/tool contract already exposes that
 distinction. Copying these model parameters into its instruction would not
 test the intended capability. Accurate TEE or S/T extraction, useful transfer
 and complete autonomous research remain separate open qualifications.
+
+## Controlled candidate-span error and measurements
+
+Focused controls on the retained Hu 3x2 honeycomb hard-core-boson model use its
+complete 220-dimensional charge-sector ED reference. No Hamiltonian is solved
+again. For the lowest q columns, a known orthogonal admixture of amplitude
+epsilon constructs an input-span error; independent complex rotations within
+the original span test coordinate invariance. ED region contractions are
+compared with native MPS representing exactly the same constructed vectors.
+This qualifies finite measurement behavior, not new DMRG optimization.
+
+For q=2, epsilon is 0, 0.001, 0.003 and 0.01. The seven-term KP subtraction
+uses three elementary regions, with all component entropies retained. These
+small regions are arithmetic controls and do not establish suitable bulk KP
+geometry. Both contractions agree to 1.78e-15 nats in the subtraction; the
+conditional state-error allowances cover every observed change. At epsilon
+0.001 the energy error is about 3.71e-7 while the largest subtraction change is
+1.04e-4 nats. At epsilon 0.01 those errors are 3.71e-5 and 1.04e-3. The
+conservative allowance is not a tight empirical uncertainty. This demonstrates
+why energy precision alone cannot qualify the intended observable.
+
+Two MES regions are tested at q=2, using 32 starts. A q=4 control uses 64
+starts on one region, including an independently rotated frame. Standard
+optimization uses tolerance 1e-9, at most 600 iterations and recorded seeds;
+these are developer controls, not an agent schedule. ED/native-MPS minimum
+entropies agree within 5.78e-15 nats, with matched physical-ray differences
+below 2.92e-11. Matching uses measured physical overlaps without a target S.
+For q=2 the two-cut raw overlap is invariant under the in-span rotation to
+2.49e-13, while the controlled epsilon=0.01 span error changes it by 3.11e-4.
+It remains a finite overlap, not identified S or T.
+
+The q=4 searches repeatedly find three isolated minima and no four-column
+basis in both representations and rotated controls. This finite search does
+not prove there are exactly three minima. It correctly leaves basis selection
+unresolved instead of manufacturing a fourth MES or inferring GSD from q.
+No optimizer defect or reason for an algorithm rewrite was established.
+Region/width applicability, shallow or competing minima and actual S/T state
+precision remain separate focused questions.
+
+The initial pilot takes 3.141 seconds including startup and peaks at
+190,922,752 resident bytes. The extended seven-control run takes 13.591
+seconds. Work key `WORK/numerical-subspace-observables-ha1n7taf` retains the
+small drivers, settings, input references, all finite measurement records and
+logs; original arrays are unchanged and no duplicate state archive is created.
+The general studies and their frozen sources are unaffected.
+
+## Native Schmidt partition reuse
+
+The follow-up audit reuses the already qualified
+[Hu entropy refinement and geometry controls](numerical-entropy-judgment-2026-09-22.md)
+instead of repeating those solves. It identifies a separate native contraction
+cost: moving a suffix to the front makes many swaps even though a canonical
+pure MPS already stores the equivalent prefix Schmidt spectrum.
+
+The existing entropy and MES owners now choose the region or complement
+requiring fewer stable adjacent swaps, preserving the original physical region,
+cycle and candidate coordinates. `schmidt_factor_indices` records the side
+actually contracted. The same helper informs pre-load memory estimates.
+Native TeNPy still owns all canonicalization, graded swaps, sums and SVDs;
+no singular-value cutoff, optimizer, scheduler or per-model rule is added.
+The swap-count criterion does not claim optimal runtime for every tensor shape.
+
+Self-review exposes and fixes an important limit before delivery: for a pure
+fermionic state with unresolved total parity, the two graded Schmidt
+diagnostics need not coincide. An initially unconditional optimization fails
+eight adverse cases, including an entropy discrepancy of 0.00939 nats.
+These are pure superpositions across parity sectors, not mixed density
+matrices. Such diagnostics now retain the original side and their existing
+unresolved physical status. Pre-load estimates include this possible route;
+they do not load states or assume parity resolution from a model label.
+MES still requires its existing resolved common parity before contraction.
+
+Actual retained Hu evidence and affected controls establish:
+
+- On the same 4x2 refined MPS, a right-half-chain request changes from 64
+  swaps to zero; another suffix changes from 60 to zero. The respective
+  observed small-control speedups are about 20 and 19. A middle interval
+  changes from 40 swaps to 20, about 1.6 times faster. Unchanged selected
+  partitions have comparable cost. These short timings are not large-bond
+  or platform speedup claims. The suffix peak requirement estimate decreases
+  from 504,598,090 to 339,379,530 bytes because the executed swaps disappear.
+- Entropy, Renyi-2 entropy and purity agree with independently contracted
+  explicit finite-state Schmidt matrices within 3.78e-15. Four KP/LW
+  checks on two region selections agree in every component within 2.00e-15
+  nats and in their combinations within 1.34e-15. The regions do not establish
+  bulk geometry or a thermodynamic constant.
+- Original 3x2 Hu ED/native-MPS MES controls on a suffix agree in physical
+  rays within 2.60e-13 and minimum entropies within 4.00e-15. No new state
+  solve is performed; the original requested cut remains unchanged.
+- All seven finite local-space entropy controls pass, including fermionic
+  complements. Complex candidate purity/gradient controls and near-parity
+  controls cover the alternative partitions. Actual C TEE and MES jobs
+  preserve pre-load estimation, measurements, collection and reopening.
+  The full affected suite passes 306 tests in 135.926 seconds.
+
+Work key `WORK/numerical-entropy-contractions-f30wx6pd` retains the prospective
+question, baseline pilot, failed parity probe, corrected Hu measurements,
+affected-test logs and recoverable producing source. The baseline pilot takes
+2.304 seconds including startup; the final Hu qualification takes 3.052
+seconds and peaks at 219,348,992 resident bytes. Existing state archives and
+runtime are reused and unchanged; only small diagnostic records are retained.
+Ordinary test owners remove their temporary states and C staging. No running
+research source or instruction is changed.
 
 ## Evidence and lifecycle
 

@@ -1924,7 +1924,12 @@ def _mps_measurement_estimate(params, session, request):
         if kind == 'tee':
             regions = [region for region, sign in topo.subtraction_regions(model, regions, params['construction'])]
         obs.selected_regions(model, regions)
-        orders = [list(region)+[i for i in range(len(dimensions)) if i not in region] for region in regions]
+        orders = [native.schmidt_partition(model, region)[0] for region in regions]
+        # Total parity is checked after loading. If unresolved, entropy keeps
+        # the requested side's Schmidt diagnostic; estimate that route too.
+        if kind != 'mes' and any(len(set(model.spaces[s].parities)) > 1 for s in model.assignment):
+            original = [native.schmidt_partition(model, region, allow_complement=False)[0] for region in regions]
+            orders.extend(order for order in original if order not in orders)
         cost = native.estimate_layouts(dimensions, bonds, retained, orders=orders, superpositions=kind == 'mes',
             sector=selected.request.get('sector'))
     # A new C process does not inherit the research worker's allocator/cache
@@ -2921,15 +2926,16 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
 
 
 def _action_comparison_evidence(params, known, read):
-    """Resolve original MES actions and the selected kind of correspondence."""
+    """Resolve original MES actions or cut overlaps and their correspondence."""
     from autotqft.realization import observables as obs
     sizes = params['comparison'] == 'size' and params['quantity'] in {'relative_twists', 'modular_s'}
     if params['quantity'] == 'modular_s' and not sizes:
-        raise ValueError('Compare saved generator S candidates across sizes; use action_matrix for physical same-geometry refinement.')
+        raise ValueError('Compare saved S/cut-overlap candidates across sizes; use action_matrix for physical same-geometry refinement.')
     if sizes:
         if ('overlaps' in params or set(params['samples'][0]) != {'measurement'} or
-                any(set(s) != {'measurement', 'column_order'} for s in params['samples'][1:])):
-            raise ValueError('Size comparisons need an explicit column_order for every later sample and no cross-size overlaps.')
+                any(set(s) not in ({'measurement', 'column_order'}, {'measurement', 'basis_column_orders'})
+                    for s in params['samples'][1:])):
+            raise ValueError('Size comparisons need explicit column orders for every later sample and no cross-size overlaps.')
     elif (params['comparison'] != 'refinement' or len(params['samples']) != 2 or
             any(set(s) != {'measurement'} for s in params['samples']) or 'sector_sequence' in params):
         raise ValueError('Compare two saved MES actions at the same physical instance.')
@@ -2949,6 +2955,27 @@ def _action_comparison_evidence(params, known, read):
     for sample in params['samples']:
         ref, value = selected(sample['measurement'])
         request = value['request']
+        if sizes and params['quantity'] == 'modular_s' and request['kind'] == 'modular_s':
+            selections = deepcopy(request['mes_bases'])
+            if len(selections) not in (2, 3):
+                raise ValueError('Select an original two- or three-cut MES measurement.')
+            for selection in selections:
+                selection['measurement'] = experiment_reference(ref['resource'], {'resource': selection['measurement']})['resource']
+            _, cycles, mes_refs, _, _ = _retained_mes_bases(selections, known, read)
+            if ([experiment_reference(ref['resource'], v) for v in value.get('source_measurements', [])] != mes_refs or
+                    value['result'].get('cycles') != cycles):
+                raise ValueError('The cut overlap lost its original MES measurement bindings.')
+            mes = read(mes_refs[0])
+            bound = measurement_sources(mes, known, read, resource=mes_refs[0]['resource'])
+            columns = _measurement_columns(mes, bound, resource=mes_refs[0]['resource'])
+            if [b['source_run'] for b in measurement_sources(value, known, read, resource=ref['resource'])] != [b['source_run'] for b in bound]:
+                raise ValueError('The cut overlaps and MES lost their common original state coordinates.')
+            documents.append(bound[0]['document'])
+            frames.append({'measurement': ref, 'value': value, 'projection': value['result'],
+                'columns': columns, 'cycle': cycles, 'document': bound[0]['document'],
+                'sectors': [b['request'].get('sector') for b in bound],
+                'mes_bases': [{**selection, 'measurement': original} for selection, original in zip(selections, mes_refs)]})
+            continue
         if request['kind'] != 'mapping_class' or len(request.get('mes_bases', [])) != 1:
             raise ValueError('Select physical-action measurements in one retained MES basis each.')
         selection = deepcopy(request['mes_bases'][0])
@@ -2970,11 +2997,17 @@ def _action_comparison_evidence(params, known, read):
             'document': bound[0]['document'],
             'sectors': [b['request'].get('sector') for b in bound],
             'mes_basis': {**selection, 'measurement': mes_refs[0]}})
-    context = {'frames': [{'measurement': f['measurement'], 'mes_basis': f['mes_basis'],
+    context = {'frames': [{'measurement': f['measurement'],
+        **({'mes_bases': f['mes_bases']} if 'mes_bases' in f else {'mes_basis': f['mes_basis']}),
         'columns': [{'source_run': run, 'column': column} for run, column in f['columns']]}
         for f in frames], 'overlaps': [],
         'scope': 'Original physical-state coordinates and MES selections; no inferred anyon labels.'}
     if sizes:
+        cuts = 'mes_bases' in frames[0]
+        field = 'basis_column_orders' if cuts else 'column_order'
+        if (any(('mes_bases' in f) != cuts for f in frames) or
+                any(set(sample) != {'measurement', field} for sample in params['samples'][1:])):
+            raise ValueError('Keep one extraction convention: column_order for generators, basis_column_orders for cut overlaps.')
         families = []
         for document in documents:
             family = deepcopy(document)
@@ -3047,14 +3080,22 @@ def _compare_actions(params, session, known, read):
     from autotqft.realization import observables as obs, topological_observables as topo
     frames, entries, context, sources = _action_comparison_evidence(params, known, read)
     values = [f['projection'] for f in frames]
-    if any(not {'matrix', 'source_gram_matrix'} <= set(v) for v in values):
+    cuts = 'mes_bases' in frames[0]
+    if not cuts and any(not {'matrix', 'source_gram_matrix'} <= set(v) for v in values):
         raise ValueError('The original actions must retain their complex matrices and physical Gram metrics.')
     if params['comparison'] == 'size':
         twists = params['quantity'] == 'relative_twists'
-        compare = topo.compare_relative_twists if twists else topo.compare_generator_s
-        comparisons = [compare(frames[0]['value']['result'], frame['value']['result'],
-            column_order=sample['column_order'], tolerance=params.get('tolerance'))
-            for frame, sample in zip(frames[1:], params['samples'][1:])]
+        if cuts:
+            comparisons = [topo.compare_mes_overlaps(values[0], value,
+                basis_column_orders=sample['basis_column_orders'], tolerance=params.get('tolerance'),
+                source_tolerances=(frames[0]['value']['request'].get('tolerance', 1e-7),
+                                   frame['value']['request'].get('tolerance', 1e-7)))
+                for value, frame, sample in zip(values[1:], frames[1:], params['samples'][1:])]
+        else:
+            compare = topo.compare_relative_twists if twists else topo.compare_generator_s
+            comparisons = [compare(frames[0]['value']['result'], frame['value']['result'],
+                column_order=sample['column_order'], tolerance=params.get('tolerance'))
+                for frame, sample in zip(frames[1:], params['samples'][1:])]
         schedule = {tuple(f['document']['instance']['shape']): {
             'instance': f['document']['instance'], 'size_role': 'measurement', 'availability': 'retained_measurement'}
             for f in frames}
@@ -3068,8 +3109,12 @@ def _compare_actions(params, session, known, read):
             'within_tolerance': (all(c['within_tolerance'] for c in comparisons)
                 if all(c['within_tolerance'] is not None for c in comparisons) else None),
             'convergence': 'not_certified', 'thermodynamic_twists' if twists else 'thermodynamic_S': None,
-            'scope': ('Finite relative-twist differences' if twists else 'Finite complex S differences in the saved generator vacuum gauges')+
-                ' across declared corresponding sectors and oriented cycles. All vacuum branches and original source limitations remain; no cross-Hilbert-space overlap, automatic label matching or thermodynamic extrapolation.'}
+            'scope': ('Finite complex MES cut-overlap differences in explicitly corresponding first-MES conventions' if cuts else
+                      'Finite relative-twist differences' if twists else 'Finite complex S differences in the saved generator vacuum gauges')+
+                ' across declared corresponding sectors and oriented cycles. '+
+                ('Original cut ambiguities and finite source defects remain; two-cut data is not an identified S. ' if cuts else
+                 'All vacuum branches and original source limitations remain. ')+
+                'No cross-Hilbert-space overlap, automatic label matching or thermodynamic extrapolation.'}
     else:
         left, right = frames
         if any((a, b) not in entries for a in left['keys'] for b in right['keys']):
@@ -3088,6 +3133,8 @@ def _compare_actions(params, session, known, read):
         'status', 'leakage_frobenius', 'leakage_central_estimate', 'leakage_squared_roundoff_allowance',
         'coordinate_overlap_roundoff_frobenius', 'unitarity_error', 'normalization_error',
         'gram_condition_number', 'tolerance', 'scope',
+        'basis_orthogonality_errors', 'orthogonality_status', 'raw_overlap_unitarity_error',
+        'symmetry_error', 'overlap_solve', 'anchor_status',
         'action_approximation', 'compressed_image_checks_status') if k in v}
         for v in values], source_interpretation_statuses=[f['value']['result']['status'] for f in frames],
         correspondence=params['correspondence'])
@@ -3103,7 +3150,10 @@ def _compare_actions(params, session, known, read):
            'properties': {'measurement': TEXT, 'state_index': POSITIVE_INT,
                           'region_index': {'type': 'integer', 'minimum': 0},
                           'column_order': {'type': 'array', 'minItems': 1, 'uniqueItems': True,
-                              'items': {'type': 'integer', 'minimum': 0}}}}},
+                              'items': {'type': 'integer', 'minimum': 0}},
+                          'basis_column_orders': {'type': 'array', 'minItems': 2, 'maxItems': 3,
+                              'items': {'type': 'array', 'minItems': 1, 'uniqueItems': True,
+                                  'items': {'type': 'integer', 'minimum': 0}}}}}},
        'quantity': {'type': 'string', 'enum': ['entropy_nats', 'gamma_estimate_nats', 'action_matrix', 'relative_twists', 'modular_s']},
        'overlaps': {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
        'comparison': {'type': 'string', 'enum': ['refinement', 'region', 'size']},
@@ -3112,7 +3162,7 @@ def _compare_actions(params, session, known, read):
        'tolerance': {'type': 'number', 'exclusiveMinimum': 0}, 'reason': TEXT},
       ('samples', 'quantity', 'comparison', 'correspondence', 'reason'))
 def compare_measurements(params, session):
-    """Compare retained EE/TEE, physical actions or generator S/relative twists.
+    """Compare retained EE/TEE, physical actions, MES overlaps or modular data.
 
     Refinement holds model, sector and regions fixed. A region contrast holds
     the actual source state fixed. A size contrast preserves geometry families
@@ -3129,7 +3179,8 @@ def compare_measurements(params, session):
         raise ValueError('Area-law analysis needs entropy_nats with a region or size comparison.')
     if params['quantity'] in {'action_matrix', 'relative_twists', 'modular_s'}:
         return _compare_actions(params, session, known, read)
-    if 'overlaps' in params or any('state_index' not in sample or 'column_order' in sample for sample in params['samples']):
+    if 'overlaps' in params or any('state_index' not in sample or {'column_order', 'basis_column_orders'} & set(sample)
+                                 for sample in params['samples']):
         raise ValueError('Entropy comparisons need selected state indices and no action-overlap inputs.')
     for sample in params['samples']:
         point, document, refs, identity = _entropy_sample(sample, params['quantity'], known, read)

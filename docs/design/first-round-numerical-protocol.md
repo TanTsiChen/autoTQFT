@@ -657,9 +657,26 @@ shapes do not become new size points. The mapping remains
 `caller_declared_not_verified`; empirical agreement does not certify state
 accuracy, modular applicability, convergence or thermodynamic modular data. No
 cross-size overlap, automatic label search or extrapolation is performed. This
-qualified correspondence is specific to the saved generator decomposition;
-independently phased two-cut MES overlaps and other extraction conventions
-need their own physical label/gauge justification and are not silently admitted.
+correspondence describes the saved generator decomposition.
+
+The same S comparison also accepts retained two- or three-cut
+`kind="modular_s"` measurements. For that route, each later sample supplies
+`basis_column_orders`, one complete permutation per original cut, instead of
+`column_order`. Entry `i` of each permutation selects the candidate column
+corresponding to reference column `i` in that cut. The source measurements
+retain the actual MES selections and physical cycles; all samples must use
+the same extraction convention. A physical justification for each cut's
+correspondence remains the caller's responsibility.
+
+Align the saved raw overlaps first, then apply the original first-row/column
+phase convention and, for three cuts, the same standard linear solve.
+Permuting only the final extracted S is insufficient when an intermediate
+cut's first MES changes. There is no fitted phase, target-dependent label
+search or matrix repair. The source Gram defects, overlap conditioning and
+unresolved anchors remain visible. A two-cut result is explicitly a
+`phase_fixed_two_cut_overlap`, with its S identification unresolved. Three-cut
+comparison retains the original interferometry assumptions; agreement does
+not verify them. Repeated measurements at one shape remain one geometry point.
 
 Select a fit only when its observable, regime and available sizes support it.
 Retain raw values and uncertainties; assess dependence on fit range, reasonable
@@ -794,7 +811,16 @@ tolerance describes empirical agreement, not a certified error, extrapolation
 or thermodynamic TEE. Fermionic chain-prefix diagnostics without a retained
 parity check remain diagnostics. Fresh prefix and explicit-region requests
 both retain the physical parity assessment, using saved Schmidt values directly
-for canonical prefixes. This analysis lives in the existing derived-evidence
+for canonical prefixes. Native entropy/TEE and MES purity calculations may use
+the complementary Schmidt side when it requires fewer adjacent swaps. The
+requested physical region and MES cycle stay unchanged; the actual side is
+recorded in `schmidt_factor_indices`. Canonical suffixes then reuse the existing
+bond spectrum too. All nonzero singular values remain retained. For fermionic
+states, complement equivalence requires resolved total parity; unresolved
+pure-state diagnostics retain the original graded partition. Pre-load estimates
+cover that possible diagnostic route before parity is known. Fewer swaps is
+the selection criterion, not a claim of globally optimal contraction cost.
+This analysis lives in the existing derived-evidence
 and history path, with no new solver, measurement kernel or workflow controller.
 
 Retained onsite moments support a separate finite correlation analysis.
@@ -2015,6 +2041,18 @@ complete-study evidence against the delivered behavior: rerun affected paths,
 and reuse unaffected evidence with the intervening changes accounted for.
 A release-node review is required; a fresh expensive campaign for every commit,
 model or previously uncomputed size is not.
+
+Keep per-quantity development active while a complete study runs. TEE region
+contractions/subtractions, MES optimization and candidate-span sensitivity,
+complex S conventions, relative-phase precision and derived dimensions each
+need their own focused scientific controls. A callable method or successful
+handoff does not close its accuracy or efficiency questions. Conversely, an
+unfinished E2E does not prevent improving a method on fixed retained inputs.
+Use the [quantity-level development sequence](../ROADMAP.md#quantity-level-focused-development-and-goal-correction)
+to identify the remaining concrete questions. A focused test may perform real
+ED/DMRG and take substantial time; it is classified by the question and
+controlled variables, not by runtime. Keep production research instructions
+general and the running source unchanged.
 
 The numerical E2E boundary is physical task input, autonomous study through real
 execution, and a scientifically assessed, reopenable result usable by the

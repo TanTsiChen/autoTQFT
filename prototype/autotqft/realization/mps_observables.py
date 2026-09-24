@@ -41,9 +41,21 @@ def _validate(results, tolerance):
     return model
 
 
-def _order(model, region):
+def schmidt_partition(model, region, *, allow_complement=True):
+    """Use the pure-state Schmidt side requiring fewer adjacent swaps.
+
+    Stable order within each side preserves the physical chain convention.
+    Entropy and purity share the nonzero Schmidt spectrum of either side;
+    this does not change a requested region, MES cut or physical action.
+    A graded state needs resolved total parity for this equivalence. Callers
+    retain the original side for parity-unresolved Schmidt diagnostics.
+    """
     obs.selected_regions(model, [region])
-    return list(region)+[i for i in range(len(model.assignment)) if i not in region]
+    complement = [i for i in range(len(model.assignment)) if i not in region]
+    swaps = sum(site-i for i, site in enumerate(region))
+    if allow_complement and len(region)*len(complement)-swaps < swaps:
+        return complement+list(region), len(complement)
+    return list(region)+complement, len(region)
 
 
 def _swap_plan(state, order, max_bond=None):
@@ -265,14 +277,17 @@ def parity(result, *, tolerance=1e-8, factor_order=None):
 
 def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None):
     model = _validate([result], tolerance)
-    orders = [_order(model, region) for region in regions]
+    partitions = [schmidt_partition(model, region) for region in regions]
+    physical_parity = parity(result, tolerance=tolerance)
+    applicable = physical_parity['status'] != 'mixed'
+    if not applicable:
+        partitions = [schmidt_partition(model, region, allow_complement=False) for region in regions]
+    orders = [order for order, _ in partitions]
     cost = _allocation([result], orders, memory_bytes)
     identity = list(range(result.state.L))
     defect = float(np.linalg.norm(result.state.norm_test())) if identity in orders else None
-    physical_parity = parity(result, tolerance=tolerance)
-    applicable = physical_parity['status'] != 'mixed'
     rows = []
-    for region, order in zip(regions, orders):
+    for region, (order, cut) in zip(regions, partitions):
         # An already canonical chain prefix needs only its saved Schmidt
         # values. Share the physical/parity semantics with general regions.
         if order == identity and defect <= tolerance:
@@ -284,7 +299,8 @@ def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None
             state, movement = _prepare(result, order, observer=observer)
         if movement['canonical_norm_defect'] > tolerance:
             raise FloatingPointError('Rearranged MPS is not canonical at the requested precision.')
-        probabilities = double_array(state.get_SR(len(region)-1), 'MPS Schmidt values', real=True)**2
+        movement['schmidt_factor_indices'] = order[:cut]
+        probabilities = double_array(state.get_SR(cut-1), 'MPS Schmidt values', real=True)**2
         data = obs.schmidt_probabilities(np.sort(probabilities)[::-1], tolerance)
         normalization = data.pop('normalization_correction')
         rows.append({'factor_indices': list(region),
@@ -442,7 +458,7 @@ class PurityFunctional(topo.PurityFunctional):
         from tenpy.networks.mps import MPSEnvironment
 
         model = _validate(results, tolerance)
-        order = _order(model, region)
+        order, cut = schmidt_partition(model, region)
         cost = _allocation(results, [order], memory_bytes, superpositions=True)
         parities = [parity(r, tolerance=tolerance) for r in results]
         if any(p['status'] == 'mixed' for p in parities) or len({p['value'] for p in parities}) != 1:
@@ -450,9 +466,11 @@ class PurityFunctional(topo.PurityFunctional):
         prepared = [_prepare(r, order, observer=observer) for r in results]
         self.states = [p[0] for p in prepared]
         self.movements = [p[1] for p in prepared]
+        for movement in self.movements:
+            movement['schmidt_factor_indices'] = order[:cut]
         if max(p['canonical_norm_defect'] for p in self.movements) > tolerance:
             raise FloatingPointError('MPS candidate canonical precision is unresolved.')
-        self.count, self.cut, self.estimated_peak_bytes = len(results), len(region), cost['estimated_peak_bytes']
+        self.count, self.cut, self.estimated_peak_bytes = len(results), cut, cost['estimated_peak_bytes']
         self.tolerance = tolerance
         q, left, right = self.count, {}, {}
         singular = [double_array(s.get_SR(self.cut-1), 'Schmidt values', real=True) for s in self.states]

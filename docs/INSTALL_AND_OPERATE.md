@@ -1939,6 +1939,10 @@ the same `measure` tool:
   general local indistinguishability or ground-space completeness.
 - `kind="entanglement"` with `regions` selects physical regions, including
   disconnected ones; omitting regions retains the chain-prefix interface.
+  Native entropy and MES contractions can use the equivalent complementary
+  Schmidt side to reduce site swaps, recording `schmidt_factor_indices` while
+  keeping the requested region/cycle. No singular-value truncation is added.
+  Fermionic parity-unresolved diagnostics keep the original partition.
 - `kind="tee"` takes three disjoint elementary `regions` and
   `construction="kitaev_preskill"` or `"levin_wen"`. It retains all entropy
   terms and a finite estimate, with explicit geometry/length-scale obligations.
@@ -1947,7 +1951,14 @@ the same `measure` tool:
   charge sector. Their actual Gram metric is retained. `boundary_cycle` is an
   optional declared torus-cut convention, needed for later MES interferometry.
 - `kind="modular_s"` reuses two or three bound `mes_bases` and the identical
-  ordered candidates. `kind="mapping_class"` accepts those candidates and an
+  ordered candidates. Retained cut measurements can be compared with
+  `compare_measurements(quantity="modular_s", comparison="size")`; each later
+  sample supplies `basis_column_orders`, one declared correspondence per cut.
+  Raw overlaps are aligned before the original phase convention is applied.
+  Two-cut data retains its unresolved S interpretation. This differs from the
+  single `column_order` used for saved physical-generator decompositions; see
+  the [comparison contract](design/first-round-numerical-protocol.md#finite-size-analysis-of-topological-data).
+  `kind="mapping_class"` accepts those candidates and an
   explicit physical circuit, plus `mapping_class`, `cycle_action` and `framing`.
   Use a retained MES basis or explicit `state_coefficients` to change the
   measurement frame. Gates currently require contiguous ordered support,

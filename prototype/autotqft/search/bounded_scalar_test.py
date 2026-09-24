@@ -407,21 +407,44 @@ class _SyntheticExecution:
 
 class BoundedScalarTests(unittest.TestCase):
     def test_resume_compares_one_source_and_runtime_record(self):
-        with mock.patch.object(CORE.RUNTIME, "observe", return_value={"body": {"runtime": "one"}}) as observe, \
+        with tempfile.TemporaryDirectory() as temporary, \
+             mock.patch.object(CORE.RUNTIME, "observe", return_value={"body": {"runtime": "one"}}) as observe, \
              mock.patch.object(CORE.RUNTIME, "bind_observation", side_effect=AssertionError("duplicate attestation")):
-            first = CORE._resume_bindings(CORE.REPO, {})
-            second = CORE._resume_bindings(CORE.REPO, {})
+            project = Path(temporary) / "project"
+            project.mkdir()
+            files = {"Project.toml": b"[deps]\n",
+                     "Manifest.toml": b'[[deps.AbstractAlgebra]]\nversion = "0.1.0"\n'}
+            for name, raw in files.items():
+                (project / name).write_bytes(raw)
+            environment = {"JULIA_VERIFY_PROJECT": str(project)}
+            first = CORE._resume_bindings(CORE.REPO, environment)
+            second = CORE._resume_bindings(CORE.REPO, environment)
             self.assertEqual(first, second)
             self.assertEqual(observe.call_count, 2)
             self.assertEqual(first["runtime"], {"runtime": "one"})
             self.assertTrue(first["proposer_snapshot"] and first["verifier_snapshot"] and first["control_sources"])
             observe.return_value = {"body": {"runtime": "changed"}}
-            self.assertNotEqual(first, CORE._resume_bindings(CORE.REPO, {}))
+            self.assertNotEqual(first, CORE._resume_bindings(CORE.REPO, environment))
             observe.return_value = {"body": {"runtime": "one"}}
             snapshot = CORE.LOCAL_CAMPAIGN.snapshot_implementation()
             with mock.patch.object(CORE.LOCAL_CAMPAIGN, "snapshot_implementation",
                     return_value=(*snapshot[:2], dict(snapshot[2], sha256="0"*64), *snapshot[3:])):
-                self.assertNotEqual(first, CORE._resume_bindings(CORE.REPO, {}))
+                self.assertNotEqual(first, CORE._resume_bindings(CORE.REPO, environment))
+            for name, changed in (("Project.toml", b'[compat]\nAbstractAlgebra = "0.2"\n'),
+                                  ("Manifest.toml", files["Manifest.toml"].replace(b"0.1.0", b"0.2.0"))):
+                with self.subTest(file=name):
+                    (project / name).write_bytes(changed)
+                    self.assertNotEqual(first, CORE._resume_bindings(CORE.REPO, environment))
+                    (project / name).write_bytes(files[name])
+            relocated = Path(temporary) / "relocated"
+            relocated.mkdir()
+            for name, raw in files.items():
+                (relocated / name).write_bytes(raw)
+            self.assertEqual(first, CORE._resume_bindings(CORE.REPO, {"JULIA_VERIFY_PROJECT": str(relocated)}))
+            self.assertNotIn(str(project), CI.canonical_json(first))
+            (project / "Manifest.toml").unlink()
+            with self.assertRaises(CORE.BoundedCohortUnavailable):
+                CORE._resume_bindings(CORE.REPO, environment)
         self.assertNotIn("repository_commit", first)
 
     def test_frozen_inputs(self):
@@ -499,6 +522,46 @@ class BoundedScalarTests(unittest.TestCase):
                 self.assertEqual(before, {p.relative_to(prior).as_posix(): p.read_bytes()
                                           for p in prior.rglob("*") if p.is_file()})
                 self.assertFalse((output / "rings" / runner.cohort_ids[1] / "unfinished.txt").exists())
+
+    def test_resume_binds_selected_dependencies_without_gating_completed_reads(self):
+        runner = CORE.BoundedCohort(2)
+        bind = CORE._resume_bindings
+        with tempfile.TemporaryDirectory() as work, _SyntheticExecution(runner) as engine, \
+             mock.patch.object(CORE, "_resume_bindings", bind), \
+             mock.patch.object(CORE.RUNTIME, "observe", return_value={"body": {"runtime": "unchanged"}}):
+            root = Path(work).resolve()
+            project = root / "project"
+            project.mkdir()
+            (project / "Project.toml").write_bytes(b"[deps]\n")
+            manifest = project / "Manifest.toml"
+            original = b'[[deps.AbstractAlgebra]]\nversion = "0.1.0"\n'
+            manifest.write_bytes(original)
+            environment = {"JULIA_VERIFY_PROJECT": str(project)}
+            prior = root / "prior"
+            engine.interrupt_ring = runner.cohort_ids[1]
+            with self.assertRaisesRegex(RuntimeError, "interruption"):
+                runner.run(output_dir=prior, environment=environment)
+            prior_bytes = {p.relative_to(prior): p.read_bytes() for p in prior.rglob("*") if p.is_file()}
+            engine.interrupt_ring = None
+            engine.produced.clear()
+            manifest.write_bytes(original.replace(b"0.1.0", b"0.2.0"))
+            refused = root / "changed-dependencies"
+            with self.assertRaisesRegex(CORE.BoundedCohortRejected, "resume"):
+                runner.run(output_dir=refused, prior_dir=prior, environment=environment)
+            self.assertFalse(refused.exists())
+            self.assertEqual(engine.produced, [])
+            self.assertEqual(prior_bytes, {p.relative_to(prior): p.read_bytes()
+                                          for p in prior.rglob("*") if p.is_file()})
+            manifest.write_bytes(original)
+            output = root / "resumed"
+            result = runner.run(output_dir=output, prior_dir=prior, environment=environment)
+            self.assertEqual(engine.produced, list(runner.cohort_ids[1:]))
+            self.assertEqual(len(engine.replayed), 3)
+            manifest.unlink()
+            (project / "Project.toml").unlink()
+            with mock.patch.object(CORE, "_resume_bindings", side_effect=AssertionError("current dependencies")), \
+                 mock.patch.object(CORE.RUNTIME, "observe", side_effect=AssertionError("current runtime")):
+                self.assertEqual(runner.validate_result(result, result_root=output), result)
 
     def test_closed_ring_corruption_and_parent_accounting(self):
         runner = CORE.BoundedCohort(2)

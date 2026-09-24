@@ -311,12 +311,13 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             self.assertEqual(program["name"], PROGRAM)
             self.assertEqual([v["name"] for v in program["verbs"]],
                              ["describe", "propose_method", "revise_method", "run_method", "validate", "compare_matrix", "feedback",
-                              "conclude_method", "list_methods", "apply_method"])
+                              "conclude_method", "list_methods", "read_method", "apply_method"])
             roles = {v["name"]: v["role"] for v in program["verbs"]}
             self.assertEqual(roles["run_method"], "propose")
             self.assertEqual(roles["apply_method"], "propose")
             self.assertEqual(roles["validate"], "validate")
             self.assertEqual(roles["compare_matrix"], "validate")
+            self.assertEqual(roles["read_method"], "knowledge")
             described = replies[2]["result"]
             self.assertIn("pentagon", described["conventions"])
             self.assertIn("hexagons", described["conventions"])
@@ -527,6 +528,85 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
     def tearDownClass(cls):
         if cls._double is not None:
             cls._double.stop()
+
+    def test_fresh_run_inspects_failure_and_derives_without_inheriting_authority(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first, second = Path(tmp) / "prior", Path(tmp) / "next"
+            producer, receiver = WORKER.Worker(first, PROGRAM), WORKER.Worker(second, PROGRAM)
+            statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+            statement.pop("max_rank")
+            _propose(producer, SOURCE_RAISES, name="report", statement=statement)
+            failed = _call(producer, "run_method", {"name": "report", "slots": 1,
+                                                    "parameters": [{"n": 2}]})
+            self.assertEqual(failed["experiments"][0]["classification"], "implementation_failure")
+            producer.checkpoint()
+            original = {p.relative_to(first): p.read_bytes() for p in first.rglob("*") if p.is_file()}
+            selection = {"method_root": "prior", "name": "report", "version": 1}
+            _refused(self, receiver, "read_method", selection, "invalid_request")
+            fixed = 'def construct(parameters):\n    return {"value": parameters["n"] ** 2}\n'
+            derivative = {"name": "revised-report", "statement": statement,
+                          "python_source": fixed, "rationale": "Replace the failing operation with the selected exact calculation.",
+                          "predecessor": selection}
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(first)}):
+                with patch("hashlib.sha256", side_effect=AssertionError("research inspection hash")), \
+                        patch.object(BRIDGE, "inspect_retained_result", side_effect=AssertionError("proof replay")), \
+                        patch.object(subprocess, "Popen", side_effect=AssertionError("inspection execution")):
+                    read = _call(receiver, "read_method", selection)
+                    self.assertTrue(read["untrusted"])
+                    self.assertEqual(read["source"], SOURCE_RAISES)
+                    self.assertEqual(read["rationale"], "a bounded cyclic pointed construction")
+                    self.assertEqual(read["helpers"]["kit.py"], VERBS._KIT_SOURCE)
+                    self.assertEqual(read["historical_outcomes"], {"implementation_failure": 1})
+                    self.assertEqual(read["experiments"][0]["input"], {"n": 2})
+                    self.assertIn("KeyError", json.dumps(read["experiments"][0]))
+                    _refused(self, receiver, "propose_method", dict(derivative, python_source=SOURCE_RAISES), "invalid_request")
+                    proposed = _call(receiver, "propose_method", derivative)
+                self.assertEqual(proposed["predecessor"], selection)
+                self.assertFalse(proposed["executed"])
+                self.assertFalse(proposed["validated"])
+                self.assertEqual(receiver.ledger["validations"], [])
+                self.assertEqual(receiver.ledger["method_development"]["experiments"], [])
+                self.assertEqual(_call(receiver, "read_method", {"name": "revised-report"})["predecessor"], selection)
+                result = _call(receiver, "run_method", {"name": "revised-report", "slots": 1,
+                                                        "parameters": [{"n": 2}]})
+                self.assertEqual(result["candidates"], [])
+                reference = result["experiments"][0]["reference"]
+                local = _call(receiver, "read_method", {"name": "revised-report", "report_reference": reference})
+                self.assertEqual(local["experiments"][0]["report"],
+                                 {"status": "available", "untrusted": True, "data": {"value": 4}})
+                _refused(self, receiver, "read_method", dict(selection, version=True), "invalid_request")
+                _refused(self, receiver, "read_method", dict(selection, name="../report"), "invalid_request")
+                _refused(self, receiver, "read_method", dict(selection, report_reference=reference), "invalid_request")
+                _refused(self, receiver, "read_method", dict(selection, version=99), "invalid_request")
+            self.assertEqual(original, {p.relative_to(first): p.read_bytes() for p in first.rglob("*") if p.is_file()})
+            # A third process context can read the selected report without applying the method.
+            receiver.checkpoint()
+            third = WORKER.Worker(Path(tmp) / "third", PROGRAM)
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(second)}), \
+                    patch.object(subprocess, "Popen", side_effect=AssertionError("read executed")):
+                read = _call(third, "read_method", {"method_root": "next", "name": "revised-report",
+                                                  "version": 1, "report_reference": reference})
+            self.assertEqual(read["experiments"][0]["report"]["data"], {"value": 4})
+
+    def test_prior_native_source_read_does_not_grant_native_execution(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first = Path(tmp) / "prior"
+            grant = {"backends": ["julia"], "seconds": 90, "memory_bytes": 3*1024**3, "output_bytes": 2*1024**2}
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_EXECUTION": json.dumps(grant)}):
+                producer = WORKER.Worker(first, PROGRAM)
+                _call(producer, "propose_method", {"name": "native", "statement": STATEMENT,
+                      "julia_source": "construct(p) = p", "rationale": "Unexecuted native control."})
+                _call(producer, "conclude_method", {"name": "native", "outcome": "withdrawn", "rationale": "Needs a different calculation."})
+            selection = {"method_root": "prior", "name": "native", "version": 1}
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(first), "AUTOTQFT_METHOD_EXECUTION": json.dumps(dict(grant, backends=["python"], seconds=2))}):
+                receiver = WORKER.Worker(Path(tmp) / "next", PROGRAM)
+                read = _call(receiver, "read_method", selection)
+                self.assertEqual(read["concluded"]["outcome"], "withdrawn")
+                self.assertEqual(set(read["helpers"]), {"SpecIO.jl", "Exact.jl"})
+                self.assertEqual(read["source"], "construct(p) = p")
+                _refused(self, receiver, "propose_method", {"name": "derived", "statement": STATEMENT,
+                         "julia_source": "construct(p) = copy(p)", "rationale": "Not granted.", "predecessor": selection}, "invalid_request")
+                self.assertEqual(receiver.ledger["method_development"]["methods"], [])
 
     def test_selected_large_parent_and_report_inputs_reach_confined_methods(self):
         statement = dict(STATEMENT, max_rank=8, input_domain={
@@ -1239,6 +1319,23 @@ def construct(p):
             # Version 1 stays readable and unchanged: history is not rewritten by the revision.
             self.assertEqual(json.loads((version_dir / "v0001" / "VERSION.json").read_text())["version"], 1)
             self.assertIn("addresses", json.loads((version_dir / "v0002" / "VERSION.json").read_text()))
+            # A fresh research context can learn from the recorded original negative
+            # without recomputing it or silently importing the old method's validity.
+            producer_root = Path(tmp) / "injected"
+            original = {p.relative_to(producer_root): p.read_bytes() for p in producer_root.rglob("*") if p.is_file()}
+            receiver = WORKER.Worker(Path(tmp) / "derived", PROGRAM)
+            predecessor = {"method_root": "injected", "name": "cyclic-pointed", "version": 1}
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer_root)}):
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("historical failure replay")):
+                    read = _call(receiver, "read_method", predecessor)
+                self.assertEqual(read["experiments"][0]["diagnosis"]["first_failure"], diagnosis["first_failure"])
+                derived = _call(receiver, "propose_method", {"name": "repaired", "statement": read["statement"],
+                    "python_source": SOURCE_OK, "rationale": "Repair the recorded hexagon counterexample.",
+                    "predecessor": predecessor})
+                self.assertFalse(derived["validated"])
+                _, new_validations = _run_and_validate(receiver, "repaired", [{"n": 2}])
+                self.assertEqual(new_validations[0]["verification_outcome"], "PROVED")
+            self.assertEqual(original, {p.relative_to(producer_root): p.read_bytes() for p in producer_root.rglob("*") if p.is_file()})
 
     def test_method_history_keeps_counterexamples_without_certifying_or_banning(self):
         with tempfile.TemporaryDirectory() as tmp:

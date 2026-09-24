@@ -18,6 +18,7 @@
   {"name": "feedback", "role": "knowledge", "firewall_class": "none", "module": "autotqft.search.programs.method_development.verbs", "function": "feedback", "output_schema": {"type": "object"}},
   {"name": "conclude_method", "role": "materialize", "firewall_class": "none", "module": "autotqft.search.programs.method_development.verbs", "function": "conclude_method", "output_schema": {"type": "object"}},
   {"name": "list_methods", "role": "knowledge", "firewall_class": "none", "module": "autotqft.search.programs.method_development.verbs", "function": "list_methods", "output_schema": {"type": "object"}},
+  {"name": "read_method", "role": "knowledge", "firewall_class": "none", "module": "autotqft.search.programs.method_development.verbs", "function": "read_method", "output_schema": {"type": "object"}},
   {"name": "apply_method", "role": "propose", "firewall_class": "source_blind", "module": "autotqft.search.programs.method_development.verbs", "function": "apply_method", "output_schema": {"type": "object"}}
  ],
  "allowed_dsh_tools": ["skill", "todo_write"],

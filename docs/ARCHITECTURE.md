@@ -1676,6 +1676,12 @@ remain. Other research consumers keep their separate diagnostic defaults.
 Generated code has copied inputs, installed mathematical libraries and a named
 output, not shared-source, DB, credential, network or child-process authority.
 Source revisions are experimental versions, not trusted installation. The
+same owner lists authorized prior methods and reads one selected source,
+helper set, rationale and recorded feedback without execution or proof replay.
+`propose_method` can record a prior-run predecessor for an explicitly changed
+local source/statement; the successor uses current helpers and its own grant,
+not inherited outcomes or authority. No method registry, compatibility layer
+or trusted-source update is involved. The
 `run_method` / `apply_method` input-file map selects complete presentations by
 ID through the existing retained-root reader, or a research report produced in
 the current run. One checked read supplies the selected bytes to all slots of

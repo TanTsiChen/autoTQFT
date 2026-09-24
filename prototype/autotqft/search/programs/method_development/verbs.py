@@ -464,7 +464,7 @@ def describe(params, worker, program):
         "constructor_state": m["constructor_state"], "theorem_dependencies": m["theorem_dependencies"],
         "loop": ["propose_method", "run_method (slots, parameters)", "validate (candidate_record_id)",
                  "feedback", "revise_method or conclude_method", "run_method again",
-                 "later session with an authorized method root: list_methods, apply_method, validate, feedback with method_root"],
+                 "later session: list_methods, read_method; apply unchanged or propose_method with predecessor and revised source/statement; validate every category"],
         "execution": capability,
         "execution_grant": CI.copy_exact(grant),
         "limits": {"max_methods_per_run": MAX_METHODS, "max_versions_per_method": _max_versions(),
@@ -503,7 +503,12 @@ def describe(params, worker, program):
         "statement": {"type": "object", "description": "The method statement (see describe): subject, assumptions, theorem_dependencies, input_domain{description, parameter_schema}, explicit complete N/F or N/F/R output_profile, intended_benefit, max_rank."},
         "python_source": {"type": "string", "description": "Python source defining construct(parameters) -> spec@v3 dict; may import autotqft_method_kit."},
         "julia_source": {"type": "string", "description": "Instead of python_source, when the launch grants julia: source defining construct(parameters) -> complete spec@v3 dict. See describe.native_source_contract."},
-        "rationale": {"type": "string", "description": "Why this method could yield distinct complete verified identities and how the assumptions justify the construction."},
+        "rationale": {"type": "string", "description": "The scientific question, how the assumptions justify the calculation, and what this method changes or learns from prior research."},
+        "predecessor": {"type": "object", "additionalProperties": False,
+            "properties": {"method_root": {"type": "string"}, "name": {"type": "string"},
+                           "version": {"type": "integer", "minimum": 1}},
+            "required": ["method_root", "name", "version"],
+            "description": "Optional authorized prior-run method inspected with read_method. Supply the new source and statement explicitly and explain the change in rationale. This records lineage, not inherited validity, outcomes, helpers or execution grants."},
     },
     "required": ["name", "statement", "rationale"],
 })
@@ -521,12 +526,26 @@ def propose_method(params, worker, program):
     statement = _statement(params.get("statement"))
     language, source_raw = _source_selection(params, worker)
     rationale = _text(params, "rationale", required=True)
+    predecessor = params.get("predecessor")
+    if predecessor is not None:
+        if type(predecessor) is not dict or set(predecessor) != {"method_root", "name", "version"}:
+            _refuse("invalid_request", "predecessor needs method_root, name and version")
+        root = _authorized_method_root(worker, predecessor)
+        try:
+            previous = _read_method(root, predecessor["name"], predecessor["version"])
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            _refuse("invalid_request", "predecessor input unavailable: " + type(exc).__name__)
+        if (language == previous["language"] and source_raw == previous["source_raw"]
+                and statement == previous["statement"]):
+            _refuse("invalid_request", "derivation changes neither source nor statement; use apply_method for unchanged reuse")
+        predecessor = CI.copy_exact(predecessor)
     method = {"name": name, "latest_version": 0, "version_count": 0, "statement": statement,
               "origin": _origin(), "concluded": None,
               "created_ordinal": len(state["methods"]) + 1}
     state["methods"].append(method)
-    record = _write_version(worker, method, 1, statement, source_raw, rationale, None, [], language)
+    record = _write_version(worker, method, 1, statement, source_raw, rationale, predecessor, [], language)
     return {"authority": AUTHORITY, "name": name, "version": 1, "path": record["path"],
+            "predecessor": predecessor,
             "origin": method["origin"], "language": language, "executed": False, "validated": False,
             "next": "run_method with slots and one parameters object per slot inside the declared input domain"}
 
@@ -759,10 +778,10 @@ def _inputs(params):
     return slots, inputs
 
 
-def _read_report(worker, record):
-    path = worker.run_root / record["path"] / "report.json"
-    if not path.resolve().is_relative_to(worker.run_root.resolve()) or path.stat().st_size > record["report_bytes"]:
-        raise ValueError("report exceeds its recorded size or is outside this run")
+def _read_report(root, record):
+    path = Path(CANDIDATE.resolve_file(root, record["path"] + "/report.json"))
+    if path.stat().st_size > record["report_bytes"]:
+        raise ValueError("report exceeds its recorded size")
     raw = EVIDENCE_FILES.read_regular(path)
     payload, problem = _decode_output(raw, record["report_bytes"])
     if problem is not None or _mentions_home(payload):
@@ -790,7 +809,7 @@ def _input_files(worker, selection):
     try:
         for name, key in selection.items():
             files[name] = (CI.canonical_bytes(parents[key]["spec"]) if key in parents
-                           else _read_report(worker, reports[key])[0])
+                           else _read_report(worker.run_root, reports[key])[0])
     except (OSError, TypeError, ValueError, RecursionError) as exc:
         _refuse("invalid_request", "selected report is unavailable: " + type(exc).__name__)
     return files
@@ -1037,6 +1056,23 @@ def _validations_by_candidate(validations):
     return grouped
 
 
+def _experiment_feedback(record, validations):
+    """One recorded outcome view, shared by current feedback and prior research reads."""
+    row = _public_experiment(record)
+    validation = None
+    if record["classification"] == "candidate_written":
+        outcome, validation = candidate_outcome(validations.get(record["candidate_record_id"], []))
+        row["outcome_class"] = outcome
+        if validation is not None:
+            row["validation"] = {key: validation.get(key) for key in (
+                "ordinal", "outcome", "stage", "reason", "verification_proved", "verification_outcome",
+                "verification_receipt_id", "complete_verification_root", "identity",
+                "identity_comparison", "retained_root", "seconds", "verifier_cpu_seconds")}
+    else:
+        row["outcome_class"] = record["classification"]
+    return row, validation
+
+
 # ---- feedback -------------------------------------------------------------
 
 def _diagnose(worker, record, validation):
@@ -1139,25 +1175,15 @@ def feedback(params, worker, program):
     for record in _state(worker)["experiments"]:
         if record["name"] != name or record["version"] != version_number or record.get("reuse_of") != reuse_of:
             continue
-        row = _public_experiment(record)
+        row, validation = _experiment_feedback(record, grouped)
         if record["classification"] == "research_report" and record["reference"] == report_reference:
             try:
-                _raw, payload = _read_report(worker, record)
+                _raw, payload = _read_report(worker.run_root, record)
                 row["report"] = {"status": "available", "untrusted": True, "data": payload}
             except (OSError, TypeError, ValueError, RecursionError) as exc:
                 row["report"] = {"status": "unavailable", "untrusted": True, "reason": type(exc).__name__}
-        if record["classification"] == "candidate_written":
-            outcome, validation = candidate_outcome(grouped.get(record["candidate_record_id"], []))
-            row["outcome_class"] = outcome
-            if validation is not None:
-                row["validation"] = {key: validation.get(key) for key in (
-                    "ordinal", "outcome", "stage", "reason", "verification_proved", "verification_outcome",
-                    "verification_receipt_id", "complete_verification_root", "identity",
-                    "identity_comparison", "retained_root", "seconds", "verifier_cpu_seconds")}
-                if outcome == "mathematical_counterexample" and diagnose:
-                    row["diagnosis"] = _diagnose(worker, record, validation)
-        else:
-            row["outcome_class"] = record["classification"]
+        if row["outcome_class"] == "mathematical_counterexample" and diagnose:
+            row["diagnosis"] = _diagnose(worker, record, validation)
         counts[row["outcome_class"]] = counts.get(row["outcome_class"], 0) + 1
         rows.append(row)
     if report_reference is not None and not any("report" in row for row in rows):
@@ -1237,7 +1263,18 @@ def _excluded_roots(worker):
             if e and own is not None and Path(e).resolve() == own]
 
 
-def _read_method(root, name, version):
+def _authorized_method_root(worker, selection):
+    root_name, name, version = (selection.get(key) for key in ("method_root", "name", "version"))
+    if (type(root_name) is not str or type(name) is not str or not _NAME.fullmatch(name)
+            or type(version) is not int or version < 1):
+        _refuse("invalid_request", "method_root, name and positive integer version are required")
+    roots = [r for r in _method_roots(worker) if r.name == root_name]
+    if len(roots) != 1:
+        _refuse("invalid_request", "method_root must name exactly one authorized different run")
+    return roots[0]
+
+
+def _read_method(root, name, version, *, ledger=None):
     """Read untrusted experimental inputs, not a second category proof."""
     relative = "%s/%s/v%04d/" % (ROOT_DIRECTORY, name, version)
 
@@ -1253,24 +1290,81 @@ def _read_method(root, name, version):
     extension = "py" if language == "python" else "jl"
     statement = _statement(json.loads(read("STATEMENT.json")))
     source = _source(read("method." + extension + ".txt").decode("utf-8"), language)
+    rationale = read("RATIONALE.md").decode("utf-8")
     kit = read("kit.py.txt") if language == "python" else b""
     codecs = {filename: read(filename) for filename in _JULIA_CODECS} if language == "julia" else {}
-    ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
+    if ledger is None:
+        ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
     state = ledger.get("method_development") or {}
     method = next((m for m in state.get("methods", []) if m.get("name") == name), {})
     conclusion = method.get("concluded")
-    counts = {}
+    counts, experiments = {}, []
     validations = _validations_by_candidate(ledger.get("validations", []))
     for experiment in state.get("experiments", []):
         if (experiment.get("name") != name or experiment.get("version") != version
                 or experiment.get("reuse_of") is not None):
             continue
-        outcome = experiment.get("classification", "unknown")
-        if outcome == "candidate_written":
-            outcome, _ = candidate_outcome(validations.get(experiment.get("candidate_record_id"), []))
+        row, validation = _experiment_feedback(experiment, validations)
+        outcome = row["outcome_class"]
+        if outcome == "mathematical_counterexample":
+            diagnosis = next((d for d in state.get("diagnoses", [])
+                if d.get("name") == name and d.get("reference") == experiment["reference"]
+                and d.get("reuse_of") is None and d.get("validation_ordinal") == validation["ordinal"]
+                and d.get("verification_receipt_id") == validation["verification_receipt_id"]), None)
+            if diagnosis is not None:
+                row["diagnosis"] = diagnosis
+        experiments.append(row)
         counts[outcome] = counts.get(outcome, 0) + 1
     return {"language": language, "statement": statement, "source_raw": source,
-            "kit_raw": kit, "codecs": codecs, "concluded": conclusion, "historical_outcomes": counts}
+            "kit_raw": kit, "codecs": codecs, "concluded": conclusion, "historical_outcomes": counts,
+            "rationale": rationale, "predecessor": record.get("predecessor"),
+            "addresses": record.get("addresses", []), "experiments": experiments}
+
+
+@parameters({
+    "type": "object", "properties": {
+        "name": {"type": "string", "description": "Method to inspect, including explicitly withdrawn research."},
+        "version": {"type": "integer", "minimum": 1, "description": "Required for a prior run; defaults to latest for this run."},
+        "method_root": {"type": "string", "description": "Authorized prior root from list_methods; omit for this run."},
+        "report_reference": {"type": "string", "description": "Optionally read one recorded research report from this version; its contents remain untrusted."}},
+    "required": ["name"],
+})
+def read_method(params, worker, program):
+    """Read one method's source, helpers, rationale, lineage and recorded outcomes without execution or proof replay."""
+    del program
+    name = params.get("name")
+    if params.get("method_root") is not None:
+        root = _authorized_method_root(worker, params)
+        version, ledger = params["version"], None
+    else:
+        method = _method(worker, name)
+        version = _select_version(worker, method, params)["version"]
+        root, ledger = worker.run_root, worker.ledger
+    try:
+        method = _read_method(root, name, version, ledger=ledger)
+        helpers = ({"kit.py": method["kit_raw"].decode("utf-8")} if method["language"] == "python"
+                   else {key: raw.decode("utf-8") for key, raw in method["codecs"].items()})
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        _refuse("invalid_request", "method input unavailable: " + type(exc).__name__)
+    report_reference = params.get("report_reference")
+    if report_reference is not None:
+        record = next((row for row in method["experiments"]
+                       if row["reference"] == report_reference and row["classification"] == "research_report"), None)
+        if record is None:
+            _refuse("invalid_request", "report_reference does not select a research report of this method/version")
+        try:
+            _raw, payload = _read_report(root, record)
+            record["report"] = {"status": "available", "untrusted": True, "data": payload}
+        except (OSError, TypeError, ValueError, RecursionError) as exc:
+            record["report"] = {"status": "unavailable", "untrusted": True, "reason": type(exc).__name__}
+    return {"authority": AUTHORITY, "untrusted": True, "name": name, "version": version,
+            "method_root": params.get("method_root"),
+            **{key: method[key] for key in ("language", "statement", "rationale", "predecessor",
+                "addresses", "concluded", "historical_outcomes", "experiments")},
+            "source": method["source_raw"].decode("utf-8"), "helpers": helpers,
+            "note": "Recorded research, not rechecked proof or method certification. Missing recorded diagnostics are not recomputed. "
+                    "Use propose_method with predecessor and an explicit changed source/statement to start a local derivative; "
+                    "it uses the current helper kit and launch grant and inherits no outcomes or authority."}
 
 
 @parameters({"type": "object", "properties": {}})
@@ -1327,12 +1421,7 @@ def apply_method(params, worker, program):
     """Copy authorized untrusted source once, then execute under this run's grant."""
     del program
     root_name, name, version = params.get("method_root"), params.get("name"), params.get("version")
-    if (type(root_name) is not str or type(name) is not str or not _NAME.fullmatch(name)
-            or type(version) is not int or version < 1):
-        _refuse("invalid_request", "method_root, name and positive integer version are required")
-    roots = [r for r in _method_roots(worker) if r.name == root_name]
-    if len(roots) != 1:
-        _refuse("invalid_request", "method_root must name exactly one authorized different run")
+    root = _authorized_method_root(worker, params)
     slots, inputs = _inputs(params)
     seconds = _seconds(params, worker)
     reuse_of = "%s:%s@v%d" % (root_name, name, version)
@@ -1345,9 +1434,9 @@ def apply_method(params, worker, program):
     # Honor explicit withdrawal even when this run already copied the source.
     try:
         if reuse is None:
-            method = _read_method(roots[0], name, version)
+            method = _read_method(root, name, version)
         else:
-            ledger = _read_json(Path(CANDIDATE.resolve_file(roots[0], "worker/ledger.json")))
+            ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
             method = next((m for m in (ledger.get("method_development") or {}).get("methods", [])
                            if m.get("name") == name), {})
     except (OSError, ValueError, TypeError, KeyError) as exc:

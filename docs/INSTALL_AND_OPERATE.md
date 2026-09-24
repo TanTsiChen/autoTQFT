@@ -1399,7 +1399,16 @@ grant. Shared lattice diagnostic defaults are not changed by this setting.
 
 Full matrix proofs are retained even when identity is unsupported. Method
 reuse has no qualification, proof-reopening or source/statement hash gate.
-`list_methods` lists the actual source and statement in the authorized roots;
+`list_methods` lists available names, statements and recorded outcome counts.
+`read_method` selects `method_root`, `name` and `version` to return actual
+source, helper contents, rationale, lineage and detailed recorded outcomes;
+omit `method_root` for a method in this run. An optional `report_reference`
+reads one untrusted research report. Reads do not execute code or replay proofs.
+To derive a method, use `propose_method` with explicit new source, statement,
+rationale and `predecessor: {method_root, name, version}`. The source or statement
+must change; the local successor uses current helpers and its own grant and
+inherits no verdict. It leaves the predecessor unchanged. Withdrawn research
+can be inspected or inform a changed derivative, but cannot be applied unchanged.
 `apply_method` copies the selected source/kit/statement once into this run,
 then executes it under this run's confinement and grant. Repeated inputs are
 allowed. Original outcomes remain visible as untrusted history; an explicit

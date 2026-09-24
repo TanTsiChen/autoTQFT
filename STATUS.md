@@ -17,12 +17,12 @@ matrix scope nor activate M4, publication or novelty.
 | Capability | Present evidence and remaining gap |
 | --- | --- |
 | Complete matrix construction and verification | Shared exact owners already support genuine-multiplicity N/F and N/F/R, including retained Rep(A4), affine and D(A4) controls. This is not an arbitrary-ring completion or rank-coverage claim. |
-| Generated method research | Complete scalar/matrix profiles, launch-authorized confined Python/Julia programs, same-run revision and fresh-run execution reuse work. Fresh-run source/rationale inspection and derivative revision do not: the public-interface audit reproduced `unknown method in this run` after successful reuse. Every fresh category still needs verification; the existing rank-11/multiplicity-9 study establishes neither novelty nor overall model advantage. |
+| Generated method research | Complete scalar/matrix profiles, launch-authorized confined Python/Julia programs, same-run revision and fresh-run execution reuse work. The reproduced fresh-run inspection/derivation gap now has a local existing-owner implementation: read source/helpers/rationale and recorded feedback, then propose a changed local successor with predecessor attribution. Ten focused controls pass, including real confined failure/repair, unchanged predecessor bytes and no inherited grant or verdict. Category-negative follow-through, actual model continuation and independent receiving remain pending. The rank-11/multiplicity-9 study establishes neither novelty nor overall model advantage. |
 | Identity and public consumers | Selected matrix witness/pair/finite-partition consumers are qualified. Full-chain independently receives complete matrix/method and basis/proof output through `93f09330` on combined `aa874b4d`, with actual public/task/worker reads. Unknown identity stays unknown; matrix physical interpretation remains separate. |
 | Mathematical performance | Complete splitting-basis proofs pass exact intake, adversarial controls, retained reads and full regression. D(A4) and rank-11/multiplicity-9 CG public costs improve at their measured scope. Generated matrix methods can explicitly supply the certificate; no automatic inference or universal fast-verifier claim. |
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
-| Whole-repository quality | The combined theory/main tree has 458 executable sources /216,172 lines, including tests, above both approved P1-R ceilings. Claim-scoped includes necessary mathematics and tests, not only obsolete experiments. Generic completion/proof/coverage still carries request/bundle identity machinery; its contraction must preserve the actual mathematical accounting. |
+| Whole-repository quality | The current tree has 458 executable sources /216,358 lines, including tests, above both approved P1-R ceilings. Claim-scoped includes necessary mathematics and tests, not only obsolete experiments. Generic completion/proof/coverage still carries request/bundle identity machinery; its contraction must preserve the actual mathematical accounting. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -47,16 +47,19 @@ general-task episode is not a terminal qualification. Their worktrees are
 unchanged. Delivery, local acceptance and publication remain distinct events.
 
 The audit's source-lifecycle check and 14 focused public-interface controls
-pass. A separate real confined report-method probe on this theory head
+pass. A separate real confined report-method probe on audit head `4bcee9ac`
 confirms that authorized reuse executes and same-run revision succeeds, but
 listing/application/feedback expose no prior source and fresh-run revision
-fails. This independently reproduces the full-chain owner's reported gap;
+fails. This independently reproduced the full-chain owner's reported gap;
 it is not a category-verifier failure. Temporary probe data were removed.
 This was a repository/owner audit with selected executable controls, not a
 full gate, new model campaign or proof of every mathematical implementation.
 The [handover](docs/HANDOVER.md#cross-session-receiving) identifies the receiving
 boundaries; the [roadmap](docs/ROADMAP.md#next-execution-sequence) owns the repair
-and documentation order.
+and documentation order. The local repair summarized above permits inspection
+and explicit attributed derivation within the existing program. Scripted
+interface controls are not evidence that a real research agent uses it well;
+that next qualification remains open.
 
 The local [contract reduction](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#implementation-follow-through)
 removes descriptive-text identities from all 21 structured routes, their

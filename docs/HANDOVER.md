@@ -107,6 +107,13 @@ This is a receiving brief, not acceptance on another owner's behalf. The
 theory, main, full-chain and numerical revisions. Preserve unrelated work and
 running frozen-source studies when reconciling them.
 
+The [current incremental review packet](reports/theory-incremental-receiving-2026-09-24.md)
+identifies the proposed source, campaign/scientific and implementation batches,
+existing evidence, affected consumers and the receiver's required response.
+It is a sender delivery, not an acceptance record. Review independent batches
+without waiting for all campaign questions or whole P1-R to finish; integrate
+their actual dependencies and keep research usefulness separate from transport.
+
 | Owner | Delivery or receiving obligation |
 | --- | --- |
 | Theory | Deliver the existing complete matrix/method increment and the next method-inspection/derived-revision repair separately from numerical changes. Include actual public consumers, exact scope, adverse controls and complete costs. Attribute original campaign research separately from later developer repairs/adoption. |

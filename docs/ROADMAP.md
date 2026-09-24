@@ -289,6 +289,10 @@ then a retained matrix-operation or unresolved mathematical question in row 1,
 paired with the generic completion/proof/coverage responsibility in row 2.
 Independent receiving need not wait. Do not repeat an
 already answered example or launch another model run without an unmet claim.
+Use the [incremental receiving packet](reports/theory-incremental-receiving-2026-09-24.md)
+to separate the named research node, complete-data contraction, inspectable
+method research and mathematical adoption. Receivers review the actual combined
+source; a batch's acceptance does not silently close the later batches.
 Potential discoveries and other new mathematical content still require their
 own evidence-producing investigation, not only method adoption or a campaign
 restart. Unproved tables remain proposals until exact validity is established.

@@ -1317,6 +1317,9 @@ tie-break at equal yield; missing measurements keep that comparison in
 calibration. `verifier_cpu_seconds` remains the child-process-only diagnostic.
 Allocation uses each candidate's final recorded disposition once, while the
 yield report counts all requests. Neither view rewrites prior retained proofs.
+
+### Generated category method research
+
 `--method-roots a:b` (or `AUTOTQFT_METHOD_ROOTS`) names earlier run roots whose
 generated methods may be applied as untrusted source. Every
 admitted method experiment charges one proposal slot, including failures;

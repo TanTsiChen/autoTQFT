@@ -75,7 +75,7 @@ stays; delete it yourself when it is no longer evidence you want.
 | `extension` | quadratic forms on `Z2 x Z4` (64 codes) | same shape, "propose one slot on Z2 x Z4" | `verifier_positive_identity_terminal` in about 80 s (rank 8) |
 | `stacking` | complete scalar/matrix Deligne products and full subcategories; default pairs remain scalar braided | "List the retained roots, select the intended parents and complete output profile, propose and validate, then report verification and identity separately." | explicit matrix or N/F parents are supported; an N/F factor gives an N/F product, while two braided factors give N/F/R. Full product/child verification is separate from unresolved identity. Review known complete-path cost before a long selection |
 | `free-exploration` | supported constructors plus method-development | "List the programs, choose a suitable constructor or propose and test an exact generated method, validate every candidate and use the feedback." | complete verified evidence with scoped identity, or a typed rejection/nonresult; no new tool installation |
-| `method-development` | a generated Python or explicitly granted Julia method in the confined backend; declared complete scalar/matrix N/F or N/F/R | "Read program-method-development and describe. Declare the complete profile, develop and run a method, validate every candidate, read feedback, revise or conclude." | Complete proof may be retained with unresolved identity. Methods remain untrusted source; `compare_matrix` checks a selected pair, not global identity or novelty. Later sessions with authorized `--method-roots` can list and apply methods; every category output needs verification. |
+| `method-development` | a generated Python or explicitly granted Julia method in the confined backend; complete scalar/matrix N/F or N/F/R, or an untrusted research report | "Read program-method-development and describe. Inspect authorized prior methods and feedback when relevant; develop a justified method or derivative, run it and verify every category output." | Complete proof may be retained with unresolved identity. `read_method` exposes source, rationale and feedback; a changed derivative names its predecessor without inheriting authority. `compare_matrix` checks a selected pair, not global identity or novelty. |
 | `rings`, `gauging`, `orbifold` | none in this version | "Read the skill, call describe, propose one slot with a short sketch, report the typed outcome verbatim." | `propose` returns the typed nonresult `unsupported`; nothing is written |
 
 For `dihedral-representation`, use `parameters: [{rotation_order: 3}]` or
@@ -234,10 +234,13 @@ an explicit question, recorded by `session.task_sha256`; the closed-S1
 `--s1-task` flag is rejected. `--allocation <file>` applies
 an `autotqft-dsh-allocation@v1` split between deterministic and
 model-selected proposals. `--method-roots a:b` names earlier run roots whose
-untrusted generated methods the `method-development` program may list and apply.
+untrusted generated methods the `method-development` program may list, inspect
+and apply, or use as explicit predecessors of changed local methods.
 A run uses `run_method` for its own methods; repeated inputs are allowed.
 Historical outcomes are feedback, not method certification; every reused category
-is validated again. Explicit withdrawal blocks reuse.
+is validated again. Explicit withdrawal blocks unchanged application, not
+inspection and reasoned derivation. See the
+[method guide](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research).
 
 Read the manifest with any JSON tool, or summarize many runs:
 

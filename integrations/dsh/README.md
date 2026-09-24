@@ -37,7 +37,7 @@ depends on a small named set of `autotqft` packages.
 | `stacking` | 6 | complete scalar/matrix Deligne products and full subcategories; default pairs remain scalar braided | `describe`, `list_retained`, `list_subcategories`, `propose`, `validate` |
 | `orbifold` | 7 | proposal-only | `describe`, `propose` (returns `unsupported`) |
 | `free-exploration` | union | category constructors and method-development under one budget | `describe`; served programs retain their own verbs |
-| `method-development` | loop | confined Python or explicitly granted Julia method; complete scalar/matrix N/F or N/F/R; proof and scoped identity separate (ADR 0057) | `describe`, `propose_method`, `run_method`, `validate`, `feedback`, `revise_method`, `conclude_method`, `list_methods`, `apply_method`, `compare_matrix` |
+| `method-development` | loop | confined Python or explicitly granted Julia method; complete scalar/matrix N/F or N/F/R; proof and scoped identity separate (ADR 0057) | `describe`, `propose_method`, `run_method`, `validate`, `feedback`, `revise_method`, `conclude_method`, `list_methods`, `read_method`, `apply_method`, `compare_matrix` |
 | `lattice-proposal` | separate role | general formula/v2 authoring and scoped research; no fixed constructor | `describe`, `read`, `write`, `check`, `propose`, `respond`, `recall`, `principle`, `search`, `fetch`, `calculate`, optional `algebra_expand` / `algebra_check` / `algebra_solve` |
 | `operator` | separate web-only role | operations helper: inventory of run roots, fixed transitions through the existing prepared-task writers, human-approved tmux dispatch; no constructor, no science | `describe`, `inventory`, `inspect`, `prepare`, `dispatch` (approval-gated), `status` |
 
@@ -50,6 +50,11 @@ category/lattice consumers when identity is unresolved. Authorized methods
 can be reused as untrusted source without a separate qualification or hash
 gate; every generated category is independently verified. Neither receiving
 nor reuse asserts distinctness, novelty or a method theorem. The
+[method inspection and derivation entrypoints](../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research)
+expose authorized prior source, helpers, rationale and recorded feedback.
+A changed local derivative names its predecessor without inheriting its grant
+or verdict. This supports research continuation; useful actual model-driven
+continuation and independent receiving remain separately qualified claims. The
 [receiving report](../../docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md)
 records actual downstream checks and the remaining physical-interpretation gap.
 

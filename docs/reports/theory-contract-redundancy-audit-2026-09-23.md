@@ -688,3 +688,100 @@ is still far above the approved whole-repository ceiling. It does not close
 P1-R. Do not respond with more small receipt cuts or repeated low-rank controls;
 alternate next with a retained matrix-operation need and select a larger
 whole-responsibility retirement with its actual consumer.
+
+## Plain completion request and return data
+
+Implementation `854adce9` replaces the request/return self-sealing layer with
+plain scientific fields and the existing immutable artifact reference. It
+removes duplicate request metadata, fixed authority flags, redundant accounting
+fields and three native schema variants. Four query quantifiers, actual source
+mode, exact domain/parent bindings, all returned occurrences, witnesses and
+the separate object/coverage/quotient proofs remain. No algebraic kernel or
+Python/native assignment changes. Completed category readers take the original
+subject from retained construction/proof evidence, not today's ID factory.
+
+Frozen full native F/R, full-atlas, main-slice with every excluded pivot-zero
+stratum, empty Vec(S3) R, C8 and quotient controls pass. All twelve complete
+mathematical returns match the earlier qualified outputs: each includes its
+exact input, full ordered N/F/R, duplicate counts, coverage and witness bytes.
+Nine original current-format categories also pass public task assembly and
+complete worker resource reads with construction, subprocesses and current
+subject generation forbidden; all 65 original files remain unchanged.
+
+Two failures are retained, not hidden by another fresh run:
+
+- The first outer comparison demanded identical chronology across different
+  complete requests. The address change reverses the order of the two Vec(Z2)
+  parents, exchanging only returns 7 and 8. One-to-one equality of the entire
+  request/return projections fixes that test assumption without changing a
+  scientific field or discarding duplicates. Controls still reject a changed
+  coefficient, lost/repeated return and reordered occurrences inside a return.
+- NOCAT follow-through stops on a test's obsolete constant-authority lookup.
+  Test-only `ca9ca4f5` removes it, preserving every actual witness/refusal check,
+  and adds reversed-parent first-positive controls. The corrected native NOCAT
+  path passes, including positive siblings and the fixed R4_010 empty witness.
+
+| Qualified scope | Measured time /maximum RSS |
+| --- | --- |
+| Initial original reads and complete native/coverage controls, before the outer comparison failure | 396.90 s /1,649,639,424 B |
+| Corrected twelve-return comparison, nine original reads and complete NOCAT | 143.26 s /1,959,493,632 B; NOCAT itself 125.858 s |
+| Actual first-positive search, complete opened batches, parent joins and retained reads | 58.32 s /1,609,187,328 B |
+| Real matrix method proof/negative feedback and fresh-context revision | 369.87 s outer /1,831,682,048 B; selected test 369.459 s |
+
+These distinct scopes are not a paired speedup comparison. The first-positive
+API promises an existence witness, not a fixed chosen category: address order
+can change the selected valid witness or time to first result. Complete cohorts
+and coverage still process every proved parent. Cost/yield comparisons must fix
+the actual mathematical selection; a changed first result is not byte-identical.
+
+Historical nested completion/C8 evidence remains readable at its producing
+revision, not through an implicit conversion or reminted receipt. The two older
+bounded cohorts reject in both the before/current consumers, while the actual
+`ad96207a2` producing reader reopens all 482 unchanged files and both nine-member
+positive result sets. This is historical readability, not current-format
+acceptance. The [receiving packet](theory-incremental-receiving-2026-09-24.md)
+states current inputs, pending checks and the selected-conversion boundary for
+any actual downstream need. Do not extend attempt-resume rules to these DBs.
+
+Evidence and both failed logs are in `WORK/theory-completion-protocol.adpprXM5`.
+Pure request/archive/attempt and first-positive controls, source lifecycle and
+28 DSH policy/drift tests pass. The changed real method-negative follow-through
+also passes and the owned runner exits zero; no full gate on this head or
+independent receiving is claimed. All measured stages report zero swaps.
+The completed worker and its sole observer are closed. Both clean 92-MiB
+source worktrees are removed after their consumers end; `7d395817`,
+`854adce9` and `ca9ca4f5` remain recoverable in Git. The evidence root is
+about 1.2 MiB, retaining necessary returned data, qualification drivers and logs.
+The net executable reduction over `137cbf95`, including the corrected controls,
+is 118 lines and no files: 458 files /216,240 lines. This is a simpler boundary,
+not material closure of the remaining 158-file/96,240-line gap. The next unit
+must return to substantive matrix/campaign research and a larger responsibility
+replacement, not repeated metadata cuts or another known-low-rank campaign.
+
+### Search order is not an artifact address
+
+The follow-through at `d6435b9d` fixes the behavioral coupling described above.
+The preceding permutation controls established that different inventory order
+could select a different positive witness; they did not remove that coupling.
+The search now uses first occurrence in the already retained solver return for
+both F parents and R children. It still verifies every member of each opened
+batch, and recorded verification ordinals refer to the unchanged archive
+inventory. Duplicate occurrences do not repeat a parent search. No new schema,
+compatibility layer, completion algorithm or trust boundary is introduced.
+
+Renaming addresses and reversing inventory order leave the selected solver
+occurrence unchanged. This control demonstrably fails on the previous function
+and passes on the replacement. Empty/all-negative returns, interruption and
+complete opened-batch controls pass; none asserts nonexistence. The real native
+F/R search, exact Python verification, parent joins and original-result
+reopening also pass on frozen `d6435b9d` in 57.51 s, with 1,615,609,856 B maximum
+RSS and no swaps. This is not a paired speedup claim or a full gate rerun.
+The old selected result is not retrospectively declared identical.
+
+`WORK/theory-completion-protocol.adpprXM5/order.sh` and `order.log` retain the
+driver and terminal evidence. The finished task and passive observer are closed;
+its clean temporary source copy is removed and recoverable from Git. Production
+and discriminating controls add 48 executable lines, bringing the current census
+to 458 files /216,288 lines. The combined plain-data and selection unit removes
+70 lines net, not a material whole-P1-R contraction. Actual downstream receiving
+and substantive matrix method research remain open.

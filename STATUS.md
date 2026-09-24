@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-23. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-24. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -22,7 +22,7 @@ matrix scope nor activate M4, publication or novelty.
 | Mathematical performance | Complete splitting-basis proofs pass exact intake, adversarial controls, retained reads and full regression. D(A4) and rank-11/multiplicity-9 CG public costs improve at their measured scope. Generated matrix methods can explicitly supply the certificate; no automatic inference or universal fast-verifier claim. |
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
-| Whole-repository quality | The current tree has 458 executable sources /216,225 lines, including tests, above both approved P1-R ceilings. Claim-scoped includes necessary mathematics and tests, not only obsolete experiments. The generic completion request/return self-sealing and repeated authority fields have a local replacement; complete native/coverage qualification is still pending. Further whole-responsibility contraction remains necessary. |
+| Whole-repository quality | The current tree has 458 executable sources /216,288 lines, including tests, above both approved P1-R ceilings. Claim-scoped includes necessary mathematics and tests, not only obsolete experiments. Plain completion data pass complete native/coverage/NOCAT, original-category consumers and changed method-negative tests; the subsequent search-order repair passes its actual F/R and retained-read controls. Further whole-responsibility contraction remains necessary. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -80,12 +80,23 @@ main-integration gate. Logs remain in `WORK/theory-main-method-receiving-OYuZn9G
 the completed method-source copy and its observer are closed, with source
 recoverable from Git. Real model continuation and independent receiving remain open.
 
-The next local P1-R change replaces nested, self-hashed completion requests and
+The local P1-R change replaces nested, self-hashed completion requests and
 returns with plain scientific data plus the existing immutable-artifact
 reference. It removes repeated authority fields and native return schema
 variants, not query quantifiers, ordered duplicates, parent proofs or C8
-mathematics. Focused Python/physical-archive controls pass; full native and
-original-category consumer checks are pending. Recorded category subjects now
+mathematics. Complete native F/R, C8/quotient and NOCAT controls pass; twelve
+complete returns preserve mathematics and nine original category/task/worker
+reads preserve all 65 files. The corrected comparison matches entire independent
+requests rather than their incidental execution chronology. Test-only
+`ca9ca4f5` repairs an obsolete NOCAT flag assertion and characterizes reordered
+first-positive selection; actual first-positive search and the real
+matrix method-negative/fresh-context follow-through also pass. The subsequent
+`d6435b9d` repair removes artifact-address priority from first-witness search:
+selection follows existing solver occurrence order, while retained verification
+summaries remain in their original inventory order. Address-renaming controls
+discriminate the old behavior; actual complete F/R and retained-read controls
+pass in 57.51 s with 1,615,609,856 B peak RSS and no swaps. This is an explicit
+behavior repair, not retrospective first-result equivalence. Recorded category subjects now
 come from their original proof/construction, not today's address generator.
 Historical intermediate completion/C8 protocols use their producing reader;
 there is no implicit migration or rewriting of completed evidence.
@@ -135,10 +146,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **458 files /216,225 lines**:
-174 live-core /73,182, 283 claim-scoped /142,926 and one historical /117.
+The current executable census, including tests, is **458 files /216,288 lines**:
+174 live-core /73,182, 283 claim-scoped /142,989 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**158 files /96,225 lines**. Necessary independent mathematics is not a deletion
+**158 files /96,288 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 
@@ -167,6 +178,9 @@ receiving. Complete matrix/method output through `93f09330` was independently
 accepted on `aa874b4d`; the selected A2, cyclic-double and tensor capabilities
 have later acceptance at `cebea87b`. These do not accept subsequent
 parent/algebra, current-format or fresh method-continuation changes implicitly.
+The [incremental receiving packet](docs/reports/theory-incremental-receiving-2026-09-24.md)
+is prepared for full-chain review, with separate scientific, data/retention,
+method-research and mathematical-adoption scopes. It is not owner acceptance.
 
 Published main through `bf4108d6` is locally integrated in `7d395817`.
 It preserves PR #60/#62 consumer repairs and PR #63's separately qualified
@@ -340,8 +354,13 @@ and [reference](docs/reports/theory-direct-reference-query-2026-09-15.md)
 reports. Tests alone do not establish whole P1-A/P1-R or release closure.
 
 Whole-ring recovery preserves all 419 original R4_001 files, eight F and eight
-R parents and 64 N/F/R presentations. All 266 low-rank and 15,974 original R4
-files and the selected ten-ring join remain readable without rewriting data.
+R parents and 64 N/F/R presentations. The 266 low-rank and 15,974 original R4
+files and selected ten-ring join retain their qualified historical readers;
+they are not a claim that current main interprets every retired experiment.
+The two later historical bounded-cohort roots additionally reopen at
+`ad96207a2`, with all 482 files unchanged. They reject at archive joins on both
+`7d395817` and the current source; needed current-format intake requires a
+selected scientific conversion, not original-data rewriting or a new resume gate.
 Completed DBs are outside same-campaign attempt-resume policy.
 No replacement heavy R4 computation is running.
 

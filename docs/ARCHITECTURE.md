@@ -901,6 +901,11 @@ coverage/emptiness data. Mathematical predicates and source modes are unchanged.
 physical publisher; there is no v2 projection, replay receipt, bridge envelope
 or selection-qualification protocol. Callers use completion, receipt and artifact-reference
 owners directly; the legacy `solver_verifier_contract.py` facade is removed.
+The unique archive inventory is address-sorted for storage, not search priority.
+`search.scalar_attempt.find_braided_positive` uses the existing solver occurrence
+order for both F-parent and R-child selection, while preserving full opened-batch
+verification and recorded inventory ordinals. No additional ordering protocol
+or old-archive conversion is needed.
 The obsolete A1 direct-return producer, wire reconstruction and verifier
 dispatch are retired. Current A1 construction and retained-result reading use
 the general quantum-group materializer and public symmetry/evidence owners.

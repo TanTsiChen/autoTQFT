@@ -11,6 +11,14 @@ Current priority is owned by [the roadmap](../ROADMAP.md). The scientific
 boundary is shared with the live symmetry vertical: only complete exact
 presentations cross verification and identity.
 
+The current L0 enumerator and generic F/R completion worker are
+multiplicity-free. `MatrixFusionScheme` constructs a complete symbolic problem
+for a supplied multiplicity-bearing ring; it is not a general matrix solver or
+an exhaustive ring generator. Complete matrix constructions and supplied data
+use the primary symmetry/method path and its qualified verifier without
+waiting for those stronger capabilities. See the
+[multiplicity dependency boundary](multiplicity.md#4-dependency-order).
+
 ## Input proposition
 
 A ring search begins with a finite manifest that fixes:

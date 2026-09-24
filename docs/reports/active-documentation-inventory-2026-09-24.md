@@ -384,3 +384,24 @@ Hamiltonian or numerical result was changed. This is a documentation-role
 decision, not new physical qualification or a requirement to preserve a
 runtime compatibility layer. Broader active-document semantic review remains
 open; do not carry these five display differences as an unresolved release gate.
+
+### Candidate-local completion dependency corrected
+
+The follow-through also reviews the implemented capability and dependency
+paragraphs in `multiplicity.md` and `ring-pipeline.md`. The former still made
+a global quotient certificate and exhaustive fallback precede matrix-solver
+research, despite the current roadmap explicitly allowing a complete positive
+witness without surrounding classification. Its dependency diagram also put
+equivalence before completion. Those requirements are now confined to their
+actual negative/coverage claims. The ordinary complete exact checker remains
+mandatory for positive candidates; unresolved identity does not imply novelty.
+
+The ring guide now distinguishes the scalar-only generic completion worker
+from the complete matrix polynomial builder and the matrix proposal/verifier
+path. The retired `spec_to_v2` regression is explicitly historical, with the
+current all-indices-one control named instead. These corrections follow the
+actual `completion.scalar`, `MatrixFusionScheme`, `verification.matrix_polynomials`
+and `independent_scalar_c6.matrix_transport` boundaries; they do not implement
+a general matrix solver, retire a retained coverage obligation, or change a
+verification predicate. Unreviewed sections and the wider active-document pass
+are not claimed complete.

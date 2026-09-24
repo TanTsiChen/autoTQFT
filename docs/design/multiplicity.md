@@ -18,6 +18,13 @@ In this document `m_max` always means the maximum fusion coefficient
 `max_{a,b,c} N^{ab}_c`; it is never an equation truncation or an operational
 budget.
 
+The current candidate-directed matrix research release does not select that
+exhaustive window. Its complete-input checker, structured construction and
+candidate-local completion may advance without a general quotient or matrix
+ring enumeration. D3.4--D3.6 retain the stronger coverage obligations only for
+claims that actually assert them; they are not predecessors of every P1-A
+construction or complete supplied-object verification.
+
 **Test vectors in hand:** the (G2)_3 Kac–Peterson determination (rank 6, `m_max = 2`,
 numerical modular data with a checked rounding margin,
 `prototype/fixtures/kac_peterson_mult.json`); the neutral
@@ -151,12 +158,13 @@ solving remains open.
 
 Validation vectors, in order (corrected per the AUD-13 corpus reality check — no
 published machine-readable matrix F/R exists in our corpora):
-(1) **the embedding regression — DONE (2026-07-24)**: every v1-verified
-categorification, lifted via `spec_to_v2` (all-indices-1), must reproduce its v1
-verdict through the matrix checker — hundreds of free test cases, zero new data, and
-it proves the matrix code path degenerates correctly (landed: the v2 checker matches
-v1 verdicts on lifted specs; a perturbed entry -> DISPROVED; a dropped entry ->
-INPUT_INCOMPLETE);
+(1) **the embedding regression — DONE (2026-07-24)**: the then-current
+`spec_to_v2` lift checked the all-indices-one specialization. That retired
+format adapter is not a current entrypoint. Current controls embed complete
+scalar `spec@v3` data with `independent_scalar_c6.matrix_transport` and compare
+the full matrix verdict; altered and missing coordinates retain their
+scientific failure semantics. The old regression remains historical evidence,
+not a requirement to restore the v2 reader;
 (2) **external N-level determinations — DONE at the exact modular-data level
 (2026-07-25)**: (G2)_3 and the neutral rank-5 factor of (A2)_4 are independently
 recomputed from Kac–Peterson S and Verlinde N at 60 decimal digits with a 1e-30
@@ -396,20 +404,22 @@ bounds.
 A general matrix solver has **not** landed. Scalar W1 experience shows that a
 blind general-purpose Gröbner call is unlikely to be a satisfactory production
 algorithm, but it does not authorize a matrix-specific cutoff or make any
-particular presolve knife mandatory. A future proposer may use exact
-elimination, component splitting, invariant coordinates, charts or another
-route only when its transformation is lossless or independently replayable,
-its miss is nonterminal, and a complete fallback preserves the original
-scheme. D3.4 must first provide a quotient certificate capable of consuming
-the complete solution locus.
+particular presolve knife mandatory. Candidate-local research may use exact
+elimination, a restricted ansatz, component splitting, invariant coordinates
+or another useful proposal method. A miss remains nonterminal; a positive
+result must supply complete exact N/F or N/F/R to the ordinary qualified
+verifier. Finding such a witness requires neither an exhaustive fallback nor
+a quotient certificate. A negative or coverage claim does require the
+complete original scheme or a sufficient checked reduction, and the relevant
+global quotient premises belong to D3.4.
 
 ### D3.4 Completeness certificates under a continuous gauge group (the research core)
 
 THE hard problem, named plainly: v1's R4 certificate counts points (vdim of the
 gauge-fixed 0-dim ideal). With ∏ GL(N) gauge freedom the solution variety is
 POSITIVE-dimensional by construction (orbits), and naive gauge fixing no longer reduces
-to isolated points (non-abelian stabilizers). Candidate routes, to be settled by a
-dedicated mini-trial before D3.3 work begins:
+to isolated points (non-abelian stabilizers). Candidate routes for a selected
+global coverage claim, not gates on candidate-local D3.3 research:
 
 1. **Slice + stabilizer accounting**: fix a partial gauge (echelon form per hom space)
    and construct an exhaustive stratum cover. Dimension equality alone does not count
@@ -559,12 +569,15 @@ separation of complete parent data, refinement evidence and identity claims.
 
 ## 4. Dependency order
 
-D3.1 typed input contract -> D3.2 checker and independent controls ->
-candidate-specific D3.4 equivalence evidence -> the claim-selected solver or
-completion route. A declared finite multiplicity census additionally requires
+D3.1 typed input contract -> D3.2 qualified checker -> structured construction
+or necessary candidate-local completion -> complete exact verification ->
+claim-selected identity/equivalence -> retained evidence. Supplied complete
+data bypass completion. Unresolved identity does not discard valid category
+evidence or count it as proved distinct. A declared finite multiplicity census additionally requires
 the general quotient/completeness route, D3.6 bounded multiplicity-ring
 enumeration, and D3.5 release/re-close. This preserves the stronger programme
 without forcing global quotient exhaustion into every supplied-object
-verification. D3.3/D3.4 computations remain bounded mini-trials by
-construction. The roadmap owns which of these dependencies is active; the
+verification. Select D3.3/D3.4 experiments for a concrete mathematical question
+and measured resources, not a compulsory preliminary trial. The roadmap owns
+which of these dependencies is active; the
 finite window decision, not this document, determines any release blocker.

@@ -138,6 +138,14 @@ privacy and lifecycle checks pass at the recorded scope. Theory addresses these
 residuals in the inventory's order and returns a coherent later increment;
 unrelated residuals do not gate receiving the correction now.
 
+A subsequent [matrix-dependency correction](active-documentation-inventory-2026-09-24.md#candidate-local-completion-dependency-corrected)
+aligns `multiplicity.md` and `ring-pipeline.md` with the existing roadmap:
+candidate-local completion and complete-data verification do not wait for
+global quotient classification. Negative/coverage claims keep their stronger
+premises, and a matrix polynomial builder is not advertised as a general
+matrix solver. This is theory design clarification, not numerical/lattice
+implementation, a new permission, or a new input contract.
+
 ## Existing evidence and concrete consumer checks
 
 ### Data and evidence batch

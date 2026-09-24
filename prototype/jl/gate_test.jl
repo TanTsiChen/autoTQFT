@@ -803,6 +803,24 @@ end
 @test_throws Solve.Verify.Exact.ExactInputError Solve.Verify.Exact.qqbar_from(
     [1, 0, 1], 3.0, 0.0)
 root_order = Solve.Verify.Exact.EXACT_ROOT_ORDER
+@testset "standard positive cyclotomic embedding" begin
+    Qb = Solve.QQBAR
+    Zx, x = Nemo.polynomial_ring(Nemo.ZZ, "x")
+    for n in [collect(3:32); 48; 60; 120; 144; 240; 256]
+        z = Solve.Verify.Exact.standard_primitive_root(n)
+        primitive = Nemo.roots(Qb, Nemo.cyclotomic(n, x))
+        upper = filter(r -> Nemo.is_less_imag(Qb(0), r), primitive)
+        # This replays the old mathematical selection without expensive
+        # materialization of each algebraic real part.
+        @test count(r -> Nemo.is_equal_real(r, z), upper) == 1
+        @test all(r -> !Nemo.is_less_real(z, r), upper)
+        @test Nemo.root_of_unity_as_args(z) == (n, 1)
+        @test conj(z) == z^(n-1)
+    end
+    for n in (true, false, -1, 0, 1, 2, big(typemax(Int))+1)
+        @test_throws Solve.Verify.Exact.ExactInputError Solve.Verify.Exact.standard_primitive_root(n)
+    end
+end
 let q = Solve.QQBAR
     i = Nemo.root_of_unity(q, 4)
     tiny = q(1) / q(2)^160

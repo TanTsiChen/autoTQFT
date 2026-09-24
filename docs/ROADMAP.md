@@ -202,9 +202,12 @@ different contributions. The completed inventory and selected result/method
 studies stay in the report, not in a growing queue of reruns. The
 [S13 q=1](reports/theory-search-campaign-review-2026-09-22.md#s13-cyclic-sector-complete-proofs-and-constructor-field-reuse)
 and [remaining q=0 proofs](reports/theory-search-campaign-review-2026-09-22.md#s13-remaining-q0-complete-proofs)
-now close their selected validity questions. Fourteen S16 presentations,
-specific identity/classification questions and 213 Boolean census verdicts
-remain separately unresolved. Semilinear transport is not complex-linear
+now close their selected validity questions. The later
+[S16 complete proofs](reports/theory-search-campaign-review-2026-09-22.md#s16-complete-proofs-and-direct-cyclotomic-embedding)
+also close validity for all fifteen original rank-22 presentations and establish
+an eight-class lower bound within the known family. Specific within-group
+identities/classification questions and 213 Boolean census verdicts remain
+separately unresolved. Semilinear transport is not complex-linear
 braided equivalence, and neither validity nor known-family membership settles
 every novelty question. No blanket campaign merge or census restart is planned.
 

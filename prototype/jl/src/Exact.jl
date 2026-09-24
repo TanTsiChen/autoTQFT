@@ -45,22 +45,10 @@ function standard_primitive_root(order::Integer)
         throw(ExactInputError("cyclotomic order must be an integer"))
     3 <= order <= typemax(Int) ||
         throw(ExactInputError("cyclotomic order is outside the supported range"))
-    selected_order = Int(order)
-    Zx, x = polynomial_ring(ZZ, "x")
-    roots_exact = roots(QQb, cyclotomic(selected_order, x))
-    upper = filter(root -> imag(root) > 0, roots_exact)
-    isempty(upper) &&
-        throw(ExactInputError(
-            "cyclotomic polynomial has no upper-half-plane root"))
-    maximum_real = maximum(real(root) for root in upper)
-    selected = filter(root -> real(root) == maximum_real, upper)
-    length(selected) == 1 ||
-        throw(ExactInputError(
-            "the standard positive cyclotomic embedding is not unique"))
-    zeta = only(selected)
-    zeta^selected_order == 1 ||
-        throw(ExactInputError("selected root has the wrong order"))
-    zeta
+    # Nemo's exact constructor already specifies exp(2*pi*i/order). Enumerating
+    # every primitive root and materializing their real parts rediscovers that
+    # embedding at substantial factorization cost for higher-degree fields.
+    Nemo.root_of_unity(QQb, Int(order))
 end
 
 function _exact_root_lt(a, b)

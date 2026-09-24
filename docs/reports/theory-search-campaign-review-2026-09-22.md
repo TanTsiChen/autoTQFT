@@ -2954,3 +2954,86 @@ braided-equivalence classes, physical refinements or novelty. Fourteen S16
 presentations and the separately named identity/census questions remain open.
 The next contraction allocation remains necessary: source is unchanged at
 456 executable files /215,690 lines; these two proofs do not reduce that gap.
+
+## S16 complete proofs and direct cyclotomic embedding
+
+The later 2026-09-24 follow-through closes the fourteen S16 validity questions
+left open above. Original `0002` through `0015` now all have ordinary complete
+`braided_fusion_category` proofs; the original `0001` proof is reopened, not
+rerun. Thus **all fifteen original S16 presentations are proved**. Each has
+rank 22, fusion multiplicity one, 932 nonzero N coefficients, 67,725 supplied
+nonunit F entries and 889 nonunit R entries. Matrix indexing does not make
+these genuine-multiplicity examples.
+
+The original Fourier-descent construction is reused only as an untrusted
+coordinate proposer. Its exact arithmetic emits coordinates in Q(zeta_240)
+instead of repeating expensive algebraic-literal serialization and its own
+diagnostic checks. Every original label, fusion coefficient, F/R key and
+coefficient image is bound to the proposal; native exact arithmetic checks
+all distinct literal/coordinate pairs and their conjugates. The ordinary
+verifier then checks every required predicate: 31,656 F-invertibility blocks,
+7,292,048 pentagon entries (including 276,319 strict-unit identities) and
+140,912 hexagon entries per presentation. There is no sampling, coherence
+inference from a family label, or new acceptance certificate.
+
+The fourteen proof/public paths take 107.731--130.255 s each, with original
+coordinate preparation separately taking 5.663--6.530 s and encoding measured
+separately in the logs. The largest observed process RSS across the two finite
+queues is 4,947,689,472 bytes, with no swaps. The old original `0001` proof
+took 54,587.759 s; it is not a matched before/after timing for these other
+presentations and supplies no speedup ratio.
+
+The study also removes an actual native inefficiency: `standard_primitive_root`
+enumerated every cyclotomic root and materialized algebraic real parts to
+rediscover the standard positive embedding. It now uses Nemo's existing exact
+[`root_of_unity`](https://nemocas.github.io/Nemo.jl/stable/algebraic/) constructor,
+with the same integer/range checks. Exact old/new values agree at 35 orders
+(3--32, 48, 60, 120, 144, 240). At order 240 that call takes 91.588752 s before
+and 0.000018375 s after. This micro-measurement is not a whole-pipeline ratio.
+For the complete original `0003` path, preparation/encoding/proof-and-read
+process totals are 213.41 s before and 123.79 s after; complete kernel results
+and coordinate inputs agree. These are one paired observation with different
+concurrent host loads. Complete A1 level 1/2/3/4/7 and fixed SO(5)_2 outputs
+also agree; 151 root-selection/adverse assertions and the complete native
+development gate pass (50.72 s, 2,091,941,888-byte maximum RSS). Full G0/G1
+and independent receiving were not rerun.
+
+The finite ring/monodromy/twist control is rechecked for all fifteen originals:
+10,648 N coefficients per case match SO(30)_2, all 932 monodromy channels are
+covered, and only the unit is transparent. With complete validity now proved,
+FPdim 120 gives the unique positive spherical structure by
+[ENO, Propositions 8.23--8.24](https://arxiv.org/pdf/math/0203060).
+The exact self-braiding trace computes its twists by
+[DGNO, Remark 2.33](https://arxiv.org/pdf/0906.0620). Their multisets distinguish
+**at least eight braided-equivalence classes** among these fifteen:
+`{0001}`, `{0002,0006}`, `{0003,0007}`, `{0004,0005}`, `{0008,0013}`,
+`{0009,0012}`, `{0010,0011,0015}`, `{0014}`. Equal multisets do not prove
+equivalence within a group. Trivial center and the complete ring match place
+them in the known even-metaplectic family, whose dimension-120 classification
+has sixteen classes by
+[Bruillard--Plavnik--Rowell, Theorem 3.8](https://arxiv.org/pdf/1609.04896v3).
+These are theorem-based deductions with mechanically checked finite premises,
+not a new runtime identity/physical-profile certificate, exact eight-class
+partition, unitarity proof or novel-category discovery.
+
+Original construction and research remain the campaign's contribution; the
+new validity proofs, class lower bound and shared exact-root optimization are
+later review/adoption. Evidence is `WORK/theory-s16-coherence.c1VcEHtr`:
+original ZIP member references, the coordinate derivative, complete proofs,
+internal progress, paired timings, controls and `summary.json`. Proof `0003`
+after the optimization is in `0003-after/proof`; other new proofs use their
+original candidate numbers. All fifteen originals reopen and every new public
+export matches its complete original input, with subprocess launches and
+current-source snapshots forbidden (46.639 s; 84 proof files unchanged).
+Git `cc36b223` plus `standard-root.patch` recovers the frozen source. After
+all consumers ended, the 15-MiB source expansion, empty scratch and approximately
+86 MiB of byte-identical staging specs moved to system Trash; retained proof
+subjects supply those inputs. All workers/observers are closed; approximately
+148 MiB of necessary evidence remains. Original ZIPs and completed DBs are
+unchanged. No model call, remote publication or receiver acceptance is claimed.
+
+This is substantive campaign assimilation and a smaller exact implementation,
+but not material whole-repository contraction: production removes twelve lines
+and focused controls add eighteen, leaving 456 executable files /215,675 lines.
+The next allocation is the missing whole-gap replacement plan and a materially
+sized P1-R unit, not another S13/S16 validity run or a broader census.

@@ -406,6 +406,27 @@ lattice implementation is included. Receiver acceptance remains independent;
 this internal optimization does not require re-solving categories or repeating
 the sender's S13 proofs.
 
+## S16 proofs and exact-root implementation
+
+The later [S16 unit](theory-search-campaign-review-2026-09-22.md#s16-complete-proofs-and-direct-cyclotomic-embedding)
+delivers fourteen complete original rank-22 N/F/R proofs, closing validity for
+all fifteen originals without changing public schemas. Evidence is
+`WORK/theory-s16-coherence.c1VcEHtr/{0002,0003-after,0004,...,0015}/proof`;
+read it in place through the existing category input. The exact eight-group
+twist separation is a braided-class lower bound, not an exact identity
+partition or physical-profile certificate. These remain multiplicity-free
+known-family results, not a genuine-multiplicity or novelty claim.
+
+The shared native `standard_primitive_root` now directly calls Nemo's exact
+standard embedding instead of enumerating all roots. The sender qualifies
+35 old/new exact values, six complete construction outputs, all S16 proofs,
+original public reads and the native development gate. A receiver integrates
+the implementation and its gate controls together; no interface migration,
+category reconstruction or numerical study is required to receive the retained
+results. Independent combined-source acceptance is still the receiver's task.
+All temporary source/staging dependencies and both observers are closed;
+Git `cc36b223` plus the retained patch recovers the exact study source.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

@@ -2895,3 +2895,62 @@ The implementation adds 42 executable lines including tests and no executable
 file: current census 456 /215,598, gap 156 /95,598. This is scientific/performance
 progress, not material P1-R contraction. Lifecycle, 70 scientific-reference
 dependencies, 20 privacy controls and the scoped changed-file scan pass.
+
+## S13 remaining q=0 complete proofs
+
+The 2026-09-24 follow-through on unchanged executable source `a298ffb9`
+closes the original S13 proposals `0003` (j=1, p=1, q=0) and `0004`
+(j=1, p=3, q=0). Their q=0 fusion ring is not covered by the preceding
+q=1 proofs. Each original presentation has rank 16, multiplicity one,
+464 N rows, 22,239 nonunit F values and 433 nonunit R values.
+
+Reuse the already inspected original recoupling prefix and its retained
+coordinate-emission derivative from `WORK/theory-s13-coherence.zhGlB6`.
+The original prefix is compared directly with the supplied v0003 source;
+only the previously qualified serialization replacement is used. Confined
+reconstruction gives matching parameters, labels, unit, N and every F/R key.
+The 157 distinct literal/coordinate pairs cover all **45,344** original F/R
+entries. Nemo checks their exact images and conjugates in Q(zeta_144).
+The existing scalar-to-matrix transport preserves the complete values;
+the constructor and its coordinates have no verification authority.
+
+Both ordinary complete N/F/R verifications return **PROVED**. Each checks
+10,752 associator blocks, all **1,541,696** pentagon and **47,168** hexagon
+entries. No predicate is sampled or inferred from the q=1 batch. The actual
+public category exporter retains every matrix coordinate, and complete
+proofs reopen without computation or comparison to current source.
+
+| Original proposal | Verification/persistence, seconds | Including reopening/public export, seconds |
+| --- | ---: | ---: |
+| S13 `0003` | 35.015 | 35.121 |
+| S13 `0004` | 35.464 | 35.583 |
+
+The confined constructions take 1.562 and 1.539 seconds. Coordinate encoding
+takes 25.09 seconds including native startup (1.525 seconds inside its exact
+encoding loop). The sequential complete public invocation takes 72.81 seconds,
+peak RSS **2,916,958,208 bytes**, zero swaps. These are complete selected-case
+measurements, not a new matched speedup claim or LLM-yield experiment.
+
+The initial local preparation driver mistakenly sent the source's diagnostic
+elapsed-time float through an exact-mathematical-JSON parser. Its completed
+`0003` proposal was retained and reused; only diagnostic parsing changed.
+All selected mathematical values still pass exact JSON and native image
+checks. The original failed driver/log remain, and no mathematical or
+production implementation was relaxed. No new repository executable code,
+model call, independent receiver acceptance or full gate run is claimed.
+
+Evidence is `WORK/theory-s13-q0.mqmxXYez`: source-member references,
+confined outputs, coordinate data, complete proofs, internal progress,
+`results.json` and `cold-reopen.json`. Both proofs reopen after removal of
+the reused 92-MiB source expansion, with process launches and current-source
+snapshot functions forbidden; all 12 retained proof files remain unchanged
+(0.254 s). The original campaign archives and completed DBs are unchanged.
+The owned compute and observer are closed. Actual source remains recoverable
+from `a298ffb9`; the earlier derivative/encoder stays at its existing evidence
+location, not in another permanent source checkout.
+
+This closes the two remaining S13 validity questions, not their individual
+braided-equivalence classes, physical refinements or novelty. Fourteen S16
+presentations and the separately named identity/census questions remain open.
+The next contraction allocation remains necessary: source is unchanged at
+456 executable files /215,690 lines; these two proofs do not reduce that gap.

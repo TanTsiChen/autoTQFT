@@ -368,6 +368,20 @@ the optional field need no migration. Record the accepting commit and affected
 consumer scope separately; pending receiving must not block independent
 theory work or cause another S13 q=1 proof run.
 
+## Additional complete S13 evidence
+
+The [q=0 follow-through](theory-search-campaign-review-2026-09-22.md#s13-remaining-q0-complete-proofs)
+adds two complete original rank-16 N/F/R proofs on unchanged executable
+source `a298ffb9`. The evidence locations are
+`WORK/theory-s13-q0.mqmxXYez/{0003,0004}-proof`; use them in place.
+Sender checks cover all original coordinates, complete coherence, the public
+category exporter and no-process/no-current-source reopening after removal
+of the temporary checkout. No schema or interface changed. An affected
+receiver can read the complete records through the existing public input;
+neither another category solve nor a numerical study is needed for intake.
+These are new validity evidence, not new-category or equivalence claims.
+Independent receiving remains the receiver's recorded decision.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

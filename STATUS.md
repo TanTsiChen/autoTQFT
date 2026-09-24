@@ -144,7 +144,9 @@ review, not wholesale trusted-code adoption or complete scientific assimilation.
   retained linear refutations and a named 39-family Witt partition. The later
   [S13 cyclic-sector proof](docs/reports/theory-search-campaign-review-2026-09-22.md#s13-cyclic-sector-complete-proofs-and-constructor-field-reuse)
   closes four more original complete presentations and checks their complete
-  semilinear relations. Two q=0 S13 and fourteen S16 proposals, particular class identities and 213 Boolean
+  semilinear relations. The [remaining two q=0 S13 proofs](docs/reports/theory-search-campaign-review-2026-09-22.md#s13-remaining-q0-complete-proofs)
+  also close, with complete public reads and no new executable code.
+  Fourteen S16 proposals, particular class identities and 213 Boolean
   census verdicts retain unresolved questions. No new braided-equivalence
   class or exhaustive campaign classification is established.
 - [Other constructions and failures](docs/reports/theory-search-campaign-review-2026-09-22.md#learning-from-other-constructions-and-failures)

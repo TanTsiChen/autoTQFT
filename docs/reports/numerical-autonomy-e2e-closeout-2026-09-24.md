@@ -1,0 +1,161 @@
+# General numerical study interruption and continuation
+
+This report records an interrupted invocation of the still-unfinished general
+numerical study. It does not close the scientific episode or qualify a release
+or phase result. Hu and Xiao evidence remains an external comparison set; the
+objective here is general research behavior and reliable retained output.
+
+## What the agent selected
+
+The task exposed only the physical Hamiltonian, its fixed filling and the
+ordinary numerical resource policy. No category, expected degeneracy, gap,
+size, S/T answer or stopping schedule was supplied.
+
+The retained plans show a sequential research loop rather than an initial
+commitment to the largest size:
+
+- Earlier ED and finite-MPS results were read first. The agent kept their
+  fixed-width and two-dimensional geometry limitations separate.
+- It then selected a 6x6 periodic torus as the first larger fixed-aspect
+  two-dimensional pilot, explicitly recording that one variational ray cannot
+  determine GSD, a gap, a MES frame or modular data.
+- The 6x6 pilot used a fresh product start, one finite-MPS state, chi=512 and
+  at most 40 sweeps. The same settings were submitted independently from a
+  second product seed to test initialization dependence.
+- A chi=768 warm continuation from the first 6x6 state was preflighted but was
+  not dispatched in parallel with the independent chi=512 request. Its reason
+  explicitly separated finite-chi refinement from an independent ground-state
+  or manifold claim.
+- The agent also selected cheaper auxiliary one-particle ED controls, an open
+  boundary diagnostic, retained-state entanglement requests, and finite-size
+  spectral/sector comparisons. These were recorded as conditional controls,
+  not as substitutes for the target many-body evidence.
+
+This is the correct qualitative size policy: inspect one size, assess its
+state and observable quality, then choose the next size or method. The plan
+records also show that a large-size request can be a preflight-only object;
+preflight does not itself commit a solve or prove that the request is useful.
+
+## What actually ran
+
+The invocation retained 20 computed experiment runs, 66 measurements, 46 C job
+records and five sector analyses. Its final session event explicitly reports
+provider usage exhaustion. It did not write a final research analysis. This
+was an inference interruption, not a numerical failure or an agent decision
+to stop. The bottom-level independent 6x6 chi=512 job for `p0019` nevertheless
+finished successfully at the execution layer.
+
+Its retained quality is:
+
+```text
+status: variational_state_returned
+native_sweep_stable: false
+canonical_norm_defect: 1.636439744128968e-14
+scope: one variational state; no certified ground energy, lowest-k spectrum,
+       GSD or gap
+```
+
+The last recorded sweeps still changed the energy and entropies beyond the
+requested native stability criteria. The result therefore supplies a finite
+variational state and diagnostics only. No TEE, MES, S or T conclusion was
+accepted from it, and no topology interpretation was inferred from its energy.
+
+The agent made 24 new invalid requests and inherited seven earlier request
+errors, including unsupported estimates, malformed fields and invalid resource
+selectors. These rejections belong to the tool-use evaluation; they do not
+explain the terminal provider error or prove a numerical result wrong. Many
+were followed by corrected requests. The earlier draft incorrectly attributed
+termination to this error history and proposed another instruction. That
+instruction has been withdrawn: no new controller or request-recovery rule is
+justified by the terminal evidence.
+
+Earlier, smaller calculations do include entropies, TEE/MES attempts and raw
+finite S/T candidates. The absence of accepted TEE/MES/S/T from `p0019` must
+not be generalized to all 66 measurements. Their individual precision,
+subspace, convention and finite-size limitations remain part of the study.
+
+## Recovery and scientific disposition
+
+The finished `p0019` producer was collected in a fresh worker using the
+original task, connection and research context. This recovery reused the
+existing output and did not submit or solve a replacement job. The recovered
+context reopens with 21 runs, 46 jobs and 66 measurements, and the original
+6x6 spectrum/state bytes and quality fields are unchanged. The original
+run-005 context remains immutable evidence; the recovery is a separate
+continuation artifact.
+
+The retained invocation is a useful autonomy diagnostic, while whole-study
+qualification remains open. It contains size and precision reasoning and
+preserves the limitations of an unconverged large MPS. A provider interruption
+cannot evaluate the agent's final scientific stopping decision. Continuation
+must inspect the existing evidence and remaining jobs before choosing further
+science; a new cold study or replacement solve is unnecessary.
+
+## Follow-up qualification
+
+The next invocation continues the same task:
+
+1. preserve the same research task and frozen C identities across a provider
+   interruption, then let a fresh agent inspect and collect terminal jobs;
+2. use the qualified host correction that retries temporary resource waits
+   without repeatedly waking the agent on unchanged PREPARED jobs; keep
+   requirement review, startup, numerical progress and terminal review;
+3. independently assess whether it performs the release-order checks—spectral
+   coverage, cross-size gap/splitting, state/observable convergence, then
+   applicable TEE/MES/modular measurements—without a model-specific recipe.
+
+Focused controls qualify the changed host behavior and real C reconnection.
+The continued general task evaluates scientific planning, extraction and
+stopping without a prescribed sequence of sizes or parameters. The provider
+failure, original numerical results and prior operational errors remain in the
+record. Whole-study qualification is pending its actual terminal analysis.
+
+## Continued invocation
+
+The continuation reopens the original 264 retained public resources and 46 C
+job identities without replacing a solve. Eleven host controls pass, including
+three actual process/disconnection/reconnection cases. It runs from base
+`7ed8ac26` with only the qualified host review-loop patch; the original
+numerical engine and scientific instructions are unchanged. The source patch,
+qualification logs, fresh invocation and passive observer are retained under
+`WORK/numerical-autonomy-continuation-czbs56dt`.
+
+The agent has collected `p0019`, reused the pending original entropy request,
+and chosen independent-state overlaps and matching-region entropy comparisons.
+It subsequently submitted the already considered compatible MPS refinement.
+That request waited for shared resources and then started normally. The warm
+6x6 chi=768 calculation has completed native sweeps with changing energy and
+entropy, so startup is established but convergence is not. Unchanged waiting
+did not trigger repeated inference. Final analysis and the scientific next
+steps remain with the agent.
+
+## Qualified-source transfer
+
+The unified numerical increment passes the ordinary G0/G1 gate in 1793.874
+seconds with its source unchanged. The fixed checkout, patch, original logs
+and terminal record are retained in
+`WORK/numerical-release-qualification-a3j9m_wn`; the TypeScript build also
+passes. This establishes the ordinary development gate, not general research
+autonomy.
+
+A separate complete general task is now launched on that same fixed source
+with Hu's checkerboard hard-core-boson Hamiltonian and one-quarter filling per
+unit cell. It receives the ordinary common role objective, no prior numerical
+history, no expected topological data, and no developer-selected size,
+bond dimension, measurement sequence or stopping schedule. The model is the
+already reviewed contributor transcription. Its earlier qualified reference
+evidence remains on the evaluator side, rather than in the agent's inputs.
+
+This transfer tests whether the agent can use the new numerical capabilities
+to produce useful reliable evidence and justified decisions on another
+interacting model. It shares the existing execution pool through its own
+connection; temporary resource occupation must cause waiting rather than a
+smaller declared physical capacity. It does not change the source or science
+of the ongoing honeycomb study. Both tasks' final analyses remain pending.
+The fresh task, launch, observer and eventual role artifacts are retained in
+`WORK/numerical-autonomy-transfer-sc9pfgfh`. Their independent outputs reuse
+the qualified source and environment; no duplicate checkout is created.
+The first local launch passed the source symlink to the CLI entry guard and
+exited before creating a role. The corrected local driver resolves that path;
+the actual role is `run-002`. The original empty invocation remains recorded,
+and the frozen production source and scientific inputs are unchanged.

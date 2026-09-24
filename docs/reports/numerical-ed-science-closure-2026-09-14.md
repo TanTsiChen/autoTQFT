@@ -133,7 +133,7 @@ per-size admission tests or a reason to replace the standard eigensolvers.
 
 ## Numerical-agent judgment and research continuation
 
-An actual numerical role uses codex-0 and the normal shared launcher on the
+An actual numerical role uses the normal shared launcher on the
 frozen combined source, with complete prior physical history and no supplied
 target answers. It freezes after 1,008.900 seconds with seven new measurements
 and no new ED run. It distinguishes finite unique ground energy, a split q=2

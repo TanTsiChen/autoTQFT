@@ -82,11 +82,18 @@ def numerical_report(run, *, base):
             value = json.loads(files[ref['resource']])
             request = value['request']
             if field == 'size_analyses' and 'samples' in request:
-                kind = {'action_matrix': 'action', 'relative_twists': 'relative twist'}.get(request['quantity'], 'entropy')
+                kind = {'action_matrix': 'action', 'relative_twists': 'relative twist',
+                        'modular_s': 'complex S'}.get(request['quantity'], 'entropy')
                 result.append('- '+link(run/'numerical'/ref['resource'], ref['resource'], base)+
                     ': retained '+kind+' comparison, '+text(request['comparison'])+', quantity '+
                     text(request['quantity'])+', selected samples '+text(request['samples'])+
-                    ', outcome '+text(value['result']['status'])+'.\n')
+                    ', outcome '+text(value['result']['status'])+
+                    (', empirical agreement '+text(value['result']['within_tolerance'])+
+                     ', correspondence '+text(value['result']['physical_correspondence'])
+                     if request['quantity'] in {'relative_twists', 'modular_s'} and request['comparison'] == 'size' else '')+
+                    (', area-law analysis '+text(value['result']['area_law']['status'])+
+                     ', fitted constant range (nats) '+text(value['result']['area_law']['constant_range_nats'])+
+                     ' (empirical intercept, not established TEE)' if 'area_law' in value['result'] else '')+'.\n')
                 continue
             if field == 'size_analyses' and 'measurement' in request:
                 measurement_path = run/'numerical'/request['measurement']

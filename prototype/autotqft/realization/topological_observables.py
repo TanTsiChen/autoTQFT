@@ -636,31 +636,45 @@ def compare_action_frames(reference, candidate, reference_gram, candidate_gram, 
     return answer
 
 
-def compare_relative_twists(reference, candidate, frame_comparison, *, tolerance=None):
-    """Compare every saved generator branch in physically matched MES rays.
-
-    Tolerance is a complex-plane chord distance between relative phases, not
-    the error in the action matrix. No vacuum, chirality or common phase is
-    fitted; agreement leaves each source's physical interpretation unchanged.
-    """
+def _generator_branch_correspondence(reference, candidate, frame_comparison, column_order, tolerance):
+    """Keep the declared generator, column labels and every vacuum branch."""
     if (reference.get('word') != 'U*S^-1' or candidate.get('word') != reference['word'] or
             tolerance is not None and (not math.isfinite(tolerance) or tolerance <= 0)):
         raise ValueError('Compare the same retained generator word with a positive tolerance.')
-    order = frame_comparison['candidate_column_order']
+    if (frame_comparison is None) == (column_order is None):
+        raise ValueError('Supply measured frame correspondence or a declared column order, not both.')
+    order = frame_comparison['candidate_column_order'] if frame_comparison is not None else column_order
     q = len(order)
-    if not q or sorted(order) != list(range(q)):
-        raise ValueError('Twist correspondence must be a complete physical column permutation.')
+    if not q or any(type(i) is not int for i in order) or sorted(order) != list(range(q)):
+        raise ValueError('Modular correspondence must be a complete column permutation.')
     branches = []
     for value in (reference, candidate):
         rows = value['candidates']
         if len(rows) != q or sorted(row['vacuum_column'] for row in rows) != list(range(q)):
             raise ValueError('Retain every original vacuum branch exactly once.')
         branches.append({row['vacuum_column']: row for row in rows})
+    return order, branches
+
+
+def compare_relative_twists(reference, candidate, frame_comparison=None, *, column_order=None, tolerance=None):
+    """Compare every saved generator branch under one column correspondence.
+
+    Tolerance is a complex-plane chord distance between relative phases, not
+    the error in the action matrix. No vacuum, chirality or common phase is
+    fitted; agreement leaves each source's physical interpretation unchanged.
+    Different Hilbert spaces require an explicitly declared column order,
+    not a fabricated physical overlap. Such correspondence stays unverified.
+    """
+    order, branches = _generator_branch_correspondence(reference, candidate, frame_comparison, column_order, tolerance)
+    q = len(order)
     result = {'status': 'retained_relative_twists_compared', 'word': reference['word'],
         'frame_comparison': frame_comparison, 'vacuum_comparisons': [],
         'tolerance': tolerance, 'max_phase_chord_error': None, 'within_tolerance': None,
         'scope': 'Empirical relative-phase differences in physically matched rays; all vacuum branches retained. Chord tolerance is dimensionless. No anyon/vacuum identification, physical modular interpretation, state-accuracy bound, bulk limit or forward/inverse twist reassignment.'}
-    if frame_comparison['status'] != 'aligned':
+    if frame_comparison is None:
+        result.update(candidate_column_order=list(order), physical_correspondence='caller_declared_not_verified',
+            scope='Empirical relative-phase differences under a caller-declared column correspondence; all vacuum branches retained. No physical overlap across Hilbert spaces, target-driven matching, anyon/vacuum identification, numerical-accuracy certification or thermodynamic extrapolation. The original operation direction and interpretation remain unchanged.')
+    elif frame_comparison['status'] != 'aligned':
         result['status'] = 'unresolved_ray_correspondence'
         return result
     for vacuum in range(q):
@@ -690,6 +704,48 @@ def compare_relative_twists(reference, candidate, frame_comparison, *, tolerance
                       within_tolerance=error <= tolerance if tolerance is not None else None)
     else:
         result['status'] = 'incomplete_relative_twist_comparison'
+    return result
+
+
+def compare_generator_s(reference, candidate, *, column_order, tolerance=None):
+    """Compare complete complex S candidates in their saved vacuum gauges.
+
+    Each decomposition already fixes the row/column phases from the declared
+    generator and its possible vacuum. Only the supplied simultaneous label
+    permutation is applied here. No phase fitting, symmetrization, polar
+    projection or state overlap between different Hilbert spaces is used.
+    """
+    order, branches = _generator_branch_correspondence(reference, candidate, None, column_order, tolerance)
+    q = len(order)
+    result = {'status': 'retained_modular_s_compared', 'word': reference['word'],
+        'candidate_column_order': list(order), 'physical_correspondence': 'caller_declared_not_verified',
+        'vacuum_comparisons': [], 'tolerance': tolerance,
+        'max_entry_error': None, 'frobenius_error': None, 'within_tolerance': None,
+        'scope': 'Empirical complex S differences of saved generator decompositions under declared column correspondence and each original vacuum gauge. Every branch and finite defect is retained. No target matching, chirality reversal, state-accuracy certificate, modular interpretation or thermodynamic extrapolation.'}
+    for vacuum in range(q):
+        left, right = branches[0][vacuum], branches[1][order[vacuum]]
+        row = {'reference_vacuum_column': vacuum, 'candidate_vacuum_column': order[vacuum],
+            'source_statuses': [left['status'], right['status']],
+            'status': 'modular_s_unavailable', 'within_tolerance': None}
+        if all('S' in v for v in (left, right)):
+            a, b = [obs.matrix_from_record(v['S']) for v in (left, right)]
+            if any(m.shape != (q, q) or not np.all(np.isfinite(m)) for m in (a, b)):
+                raise ValueError('Saved S candidates must be finite equal-size square matrices.')
+            b = b[np.ix_(order, order)]
+            difference = b-a
+            error = float(np.max(np.abs(difference)))
+            row.update(status='compared', reference_S=obs.matrix_record(a), candidate_S=obs.matrix_record(b),
+                difference=obs.matrix_record(difference), max_entry_error=error,
+                frobenius_error=float(linalg.norm(difference, 'fro')),
+                within_tolerance=error <= tolerance if tolerance is not None else None)
+        result['vacuum_comparisons'].append(row)
+    if all(row['status'] == 'compared' for row in result['vacuum_comparisons']):
+        error = max(row['max_entry_error'] for row in result['vacuum_comparisons'])
+        result.update(max_entry_error=error,
+            frobenius_error=max(row['frobenius_error'] for row in result['vacuum_comparisons']),
+            within_tolerance=error <= tolerance if tolerance is not None else None)
+    else:
+        result['status'] = 'incomplete_modular_s_comparison'
     return result
 
 

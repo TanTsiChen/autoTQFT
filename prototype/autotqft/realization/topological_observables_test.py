@@ -156,6 +156,114 @@ class ActionFrameComparisonTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'every original vacuum'):
             topo.compare_relative_twists(unavailable, {**unavailable, 'candidates': []}, alignment)
 
+    def test_declared_twist_correspondence_never_invents_cross_size_overlaps(self):
+        rng = np.random.default_rng(9273)
+        for q in (2, 3, 4):
+            with self.subTest(q=q):
+                s = np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)
+                twists = np.exp(1j*np.arange(q)*.72)
+                action = np.diag(twists) @ s.conj().T
+                order = np.roll(np.arange(q), 1)
+                phases = np.exp(1j*rng.normal(size=q))
+                other = phases.conj()[:, None]*action[np.ix_(order, order)]*phases[None, :]
+                # Actual frames in different Hilbert-space dimensions.
+                records = []
+                for size, matrix in ((q+2, action), (2*q+3, other)):
+                    basis = np.linalg.qr(rng.normal(size=(size, q))+1j*rng.normal(size=(size, q)))[0]
+                    records.append(topo.modular_generator_candidates(
+                        topo.mapping_class_matrix(basis, basis @ matrix), word='U*S^-1'))
+                mapping = np.argsort(order).tolist()
+                result = topo.compare_relative_twists(*records, column_order=mapping, tolerance=1e-12)
+                self.assertIsNone(result['frame_comparison'])
+                self.assertEqual(result['physical_correspondence'], 'caller_declared_not_verified')
+                self.assertTrue(result['within_tolerance'])
+                self.assertEqual(len(result['vacuum_comparisons']), q)
+                self.assertEqual([v['candidate_vacuum_column'] for v in result['vacuum_comparisons']], mapping)
+                # A wrong assignment is retained, not searched away by fitting.
+                wrong = topo.compare_relative_twists(*records, column_order=list(range(q)), tolerance=1e-12)
+                self.assertFalse(wrong['within_tolerance'])
+                with self.assertRaisesRegex(ValueError, 'not both'):
+                    topo.compare_relative_twists(*records, {'status': 'aligned', 'candidate_column_order': mapping},
+                                                 column_order=mapping)
+                for invalid in ([0]*q, [True]+list(range(1, q)), list(range(q+1))):
+                    with self.assertRaises(ValueError):
+                        topo.compare_relative_twists(*records, column_order=invalid)
+                json.dumps(result, allow_nan=False)
+
+    def test_declared_twist_comparison_retains_unavailable_vacua_and_source_failures(self):
+        identity = np.eye(2, dtype=np.complex128)
+        unavailable = topo.modular_generator_candidates(topo.mapping_class_matrix(identity, identity), word='U*S^-1')
+        result = topo.compare_relative_twists(unavailable, unavailable, column_order=[1, 0], tolerance=1e-6)
+        self.assertEqual(result['status'], 'incomplete_relative_twist_comparison')
+        self.assertIsNone(result['within_tolerance'])
+        self.assertEqual(len(result['vacuum_comparisons']), 2)
+        action = np.diag([1., 1j]) @ (np.array([[1., 1.], [1., -1.]])/np.sqrt(2))
+        projection = topo.mapping_class_matrix(identity, action)
+        projection['status'] = 'failed_subspace_checks'
+        record = topo.modular_generator_candidates(projection, word='U*S^-1')
+        result = topo.compare_relative_twists(record, record, column_order=[0, 1], tolerance=1e-12)
+        self.assertTrue(result['within_tolerance'])
+        self.assertTrue(all(row['source_statuses'] == ['finite_decomposition_only']*2
+                            for row in result['vacuum_comparisons']))
+
+    def test_cross_size_complex_s_preserves_phases_and_all_vacuum_branches(self):
+        rng = np.random.default_rng(6941)
+        for q in (2, 3, 4, 5):
+            with self.subTest(q=q):
+                s = np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)
+                action = np.diag(np.exp(.72j*np.arange(q))) @ s.conj().T
+                order = np.roll(np.arange(q), 1)
+                phases = np.exp(1j*rng.normal(size=q))
+                changed = np.exp(.61j)*phases.conj()[:, None]*action[np.ix_(order, order)]*phases[None, :]
+                records = []
+                for size, matrix in ((q+2, action), (2*q+3, changed)):
+                    basis = np.linalg.qr(rng.normal(size=(size, q))+1j*rng.normal(size=(size, q)))[0]
+                    records.append(topo.modular_generator_candidates(
+                        topo.mapping_class_matrix(basis, basis @ matrix), word='U*S^-1'))
+                result = topo.compare_generator_s(*records, column_order=np.argsort(order).tolist(), tolerance=1e-12)
+                self.assertTrue(result['within_tolerance'])
+                self.assertEqual(result['physical_correspondence'], 'caller_declared_not_verified')
+                self.assertEqual(len(result['vacuum_comparisons']), q)
+                row = result['vacuum_comparisons'][0]
+                np.testing.assert_allclose(obs.matrix_from_record(row['reference_S']), s, atol=2e-14)
+                np.testing.assert_allclose(obs.matrix_from_record(row['candidate_S']), s, atol=2e-14)
+                json.dumps(result, allow_nan=False)
+
+    def test_complex_s_comparison_detects_chirality_and_retains_finite_defects(self):
+        q = 3
+        s = np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)
+        def record(matrix):
+            return topo.modular_generator_candidates(topo.mapping_class_matrix(np.eye(q), matrix), word='U*S^-1')
+        a = np.diag(np.exp(.72j*np.arange(q))) @ s.conj().T
+        b = np.diag(np.exp(.72j*np.arange(q))) @ s.T
+        np.testing.assert_allclose(np.abs(a), np.abs(b), atol=1e-14)
+        result = topo.compare_generator_s(record(a), record(b), column_order=[0, 1, 2], tolerance=1e-6)
+        self.assertFalse(result['within_tolerance'])
+        row = result['vacuum_comparisons'][0]
+        np.testing.assert_allclose(obs.matrix_from_record(row['difference']), s.conj()-s, atol=2e-14)
+        self.assertAlmostEqual(row['max_entry_error'], float(np.max(np.abs(s.conj()-s))))
+        b = a.copy(); b[0, 1] *= 1.01
+        result = topo.compare_generator_s(record(a), record(b), column_order=[0, 1, 2], tolerance=1e-6)
+        self.assertFalse(result['within_tolerance'])
+        self.assertGreater(result['max_entry_error'], .005)
+        same = topo.compare_generator_s(record(b), record(b), column_order=[0, 1, 2], tolerance=1e-12)
+        self.assertTrue(same['within_tolerance'])
+        self.assertTrue(all(row['source_statuses'] == ['finite_decomposition_only']*2
+                            for row in same['vacuum_comparisons']))
+
+    def test_complex_s_comparison_never_drops_unavailable_branches(self):
+        a = np.eye(2, dtype=np.complex128)
+        record = topo.modular_generator_candidates(topo.mapping_class_matrix(a, a), word='U*S^-1')
+        result = topo.compare_generator_s(record, record, column_order=[1, 0], tolerance=1e-6)
+        self.assertEqual(result['status'], 'incomplete_modular_s_comparison')
+        self.assertIsNone(result['within_tolerance'])
+        self.assertEqual(len(result['vacuum_comparisons']), 2)
+        with self.assertRaisesRegex(ValueError, 'every original vacuum'):
+            topo.compare_generator_s(record, {**record, 'candidates': []}, column_order=[0, 1])
+        for invalid in ([0, 0], [True, 0], [0, 1, 2]):
+            with self.assertRaises(ValueError):
+                topo.compare_generator_s(record, record, column_order=invalid)
+
     def test_coordinate_roundoff_preserves_gram_checks_and_raw_differences(self):
         coefficients = np.array([[1., -1/.03], [0., np.sqrt(1+.03**2)/.03]])
         error = float(np.linalg.norm(coordinate_overlap_roundoff(coefficients, coefficients), 'fro'))

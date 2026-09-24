@@ -857,7 +857,10 @@ Release requires three kinds of actual evidence:
 1. **Correct extraction.** Cover every listed topological data family with
    successful applicable benchmarks and adverse controls. Reuse the reviewed
    Hu/Xiao models and original evidence, including interacting examples beyond
-   ideal toric code. Check ED and native-MPS routes where applicable against
+   ideal toric code. These contributions supply controls and experience, not
+   the capability ceiling or model-specific research recipes. The deliverable
+   is general numerical tools and an agent able to use and assess them under
+   changed physical assumptions. Check ED and native-MPS routes where applicable against
    full small-system ED, qualified independent references or already validated
    modules. Check states/subspaces and complete complex matrices as well as
    scalar energies. Derived quantities need not be measured twice.
@@ -889,28 +892,135 @@ Release requires three kinds of actual evidence:
    answers on the evaluator side and assess both achieved results and feasible
    opportunities missed by the agent.
 
-The [evidence audit and relative-twist precision increment](reports/numerical-topological-extraction-precision-2026-09-22.md)
-close the first demonstrated final-observable comparison gap. The
-[measured-data consumer](reports/numerical-modular-target-consumer-2026-09-23.md)
-now also closes locally, including complex/non-Abelian/adverse controls, original
-Hu evidence and actual comparison/proposer decisions. Its explicit joint labels,
-generator directions and all vacuum hypotheses preserve source uncertainty.
-The [consequential refinement control](reports/numerical-twist-refinement-2026-09-23.md)
-closes a developer-selected precision question: the role executes matched warm
-branches and detects a fixed-bond plateau that fails bond refinement. Its
-calculations and adverse precision judgment remain useful guided evidence.
-They do not qualify autonomous whole-study planning or complete the known
-benchmark reproduction. The [qualification correction](reports/numerical-autonomy-qualification-correction-2026-09-23.md)
-replaces successive prescribed follow-ups with the general numerical task.
-Next assess an actual complete study, without developer scientific steering,
-against the three release requirements above. Use any demonstrated capability
-gap to select implementation work; do not substitute another prescribed local
-exercise for that assessment. Receive and publish the coherent increment only
-at its supported scope. Reuse completed evidence; do not require
-every model, size or production job to repeat a benchmark.
-An individual model can remain unresolved without invalidating a qualified
-method, but an unqualified core extraction capability remains open. These
-criteria add no controller, schema or new release framework.
+Apply the [numerical test-selection boundary](design/first-round-numerical-protocol.md#numerical-test-selection-and-autonomous-acceptance)
+throughout development, starting complete autonomous studies when the research
+path first becomes usable. At release, review their coverage of the delivered
+behavior and repeat affected studies; focused tool/integration passes cannot
+replace the missing whole-study evidence. Reuse unaffected qualifications.
+
+The [current capability assessment](../STATUS.md#numerical-capability-and-qualification)
+separates finite ED/MPS measurement qualification from the unfinished
+autonomous-extraction release. Next developer work proceeds in this order:
+
+1. **P0: Locate the actual extraction and planning failures.** The latest
+   general-study invocation exhausted provider usage before final analysis.
+   The research episode remains unfinished. Its bottom-level
+   6x6 MPS job was recovered and collected through the original connection
+   without a replacement solve; the [E2E closeout](reports/numerical-autonomy-e2e-closeout-2026-09-24.md)
+   records the size reasoning, operational errors
+   and scientific limits. It did not reach final analysis and therefore does
+   not qualify autonomous topological extraction or a phase conclusion. Hu's
+   finite honeycomb 4x4 ED S/relative-T evidence remains a positive control;
+   larger lattices are not prerequisites for reproducing it. Xiao's honeycomb
+   S and incomplete T are different qualification claims. Compare the same
+   Hamiltonian, geometry, sectors, physical coordinates and measurement
+   conventions. Separate tool failure, inadequate state/measurement precision,
+   incomplete coverage, physical finite-size effects and missed feasible work.
+   Do not infer engine superiority from unmatched calculations. Resolve the
+   observed tool limitations through scoped controls. The full-product index
+   refusal now has a locally qualified selected-sector correction; receive
+   that increment and test its use when a fresh general study needs it. It was
+   not a memory shortage or a reason for a large-size ED campaign. The next
+   qualification continues the same general task from retained evidence in a
+   fresh invocation. Apply the qualified temporary-wait reminder correction
+   without prescribing a scientific next step. Assess final analysis and
+   stopping when the agent reaches them, and diagnose request errors on their
+   evidence rather than attributing the provider interruption to them.
+   Each follow-up must answer a named capability question.
+2. **P0: Qualify DMRG state and observable refinement.** Use matched small ED
+   and retained interacting-model controls to identify what changes the
+   accuracy of the actual TEE/MES/S/T input or result. Vary the relevant native
+   sweep, bond, local-solver, initialization or measurement approximation
+   separately when isolating a cause. Reuse compatible MPS; distinguish an
+   independent start from a continuation. Check physical energies, overlaps,
+   subspace distance and complete complex observables, retaining in-band
+   rotations and all original operation/coverage limitations. A local-observable
+   pass or native stable flag alone does not qualify the topological data.
+   Review Xiao's native parameter and contraction experience through these
+   controls instead of copying model-specific settings or deadline stops.
+   Extend the retained matched small-ED continuation control to the relevant
+   interacting-state precision question, separating initialization/compilation
+   cost and final observable precision, before deciding the
+   open `max_sweeps` policy. Native defaults and a fixed bond/sweep ladder have
+   not been adopted. Existing swap compression is already qualified in scope;
+   test replica-SWAP or another native contraction improvement only if a named
+   required measurement has a demonstrated cost or accuracy bottleneck.
+3. **P1: Complete the needed topological-data analysis in the existing owners.** Follow the
+   [finite-size design](design/first-round-numerical-protocol.md#finite-size-analysis-of-topological-data):
+   qualify TEE region/width and sector-entropy analysis, and cross-size S/T
+   comparison with justified labels, cycles and gauge conventions. The retained
+   entropy, relative-twist and generator-gauge complex-S arithmetic is
+   implemented; other extraction conventions and useful scientific
+   interpretation remain open. Establish
+   fixed-geometry numerical uncertainty before attributing discrepancies to
+   physical size. Include false fixed-bond plateaus, inadequately resolved
+   manifolds, incompatible geometry families and misleading entropy constants.
+   Reuse
+   `compare_sizes`, `compare_measurements` and their analysis owners. Add a
+   theory-justified fit only for a demonstrated consumer, using standard
+   numerical routines. Preserve raw data, numerical uncertainty, fit/range
+   dependence and unresolved correspondence. The existing inverse-power
+   interval fit remains an optional conditional method; it is not a universal
+   scaling law or a compulsory proof requirement for empirical analysis.
+4. **P1: Qualify general research decisions and transfer.** Let the
+   agent use completed smaller-size results to decide whether the next useful
+   step is precision refinement, a new size/geometry, another measurement,
+   DMRG or stopping. Converge the actual observable as well as energy, reuse
+   compatible MPS and review startup and meaningful numerical progress.
+   Qualify the revised diagnostic review policy in general use; the local
+   correction removes repeated inference for unchanged resource waits and the
+   every-page instruction. Keep the task general; do not replace scientific
+   judgment with a size/bond ladder or a new controller. Apply focused controls
+   and actual integration tests first, then complete general-task episodes for
+   consequential behavior changes. Include fresh transfer after a benchmark
+   exposed a defect; old guided episodes or the interrupted episode's older source
+   cannot qualify new behavior. Assess useful accurate extraction, finite-size
+   reasoning, missed feasible measurements and justified stopping, with
+   reference answers kept outside the role. A representative different model
+   or geometry tests transfer; every model/size need not be repeated. Small-size
+   precision checks inform size growth, without imposing a blanket prohibition
+   on an explicitly exploratory larger-size pilot.
+5. **P1: Deliver coherent increments and close the release claim.** Run
+   focused positive/adverse controls, actual affected ED/TeNPy and C consumers,
+   and the applicable repository checks on the delivered source. Qualified
+   finite tool increments can be delivered while whole-study qualification is
+   still open; the two claims must remain separate. Receive frozen results
+   through comparison and consequential proposer feedback without rerunning
+   unaffected science. Review the three release requirements above against
+   actual delivered behavior before claiming complete autonomous extraction.
+   Qualify the topological-output boundary using original Hu-model evidence:
+   reliable computation, conditional agreement with a specified TQFT, and
+   physical realization are distinct claims. Reuse the existing comparison
+   and feedback owners; one verified candidate does not require complete
+   classification. Preserve both accurate mismatches and unresolved physical
+   interpretations. The route for a concrete new category-side mathematical
+   question remains under review, rather than an automatic new pipeline.
+
+These are developer qualification tasks. The numerical research agent owns a
+model's sizes, parameters, measurements, analysis and endpoint. Developers
+provide verified tools and evaluate that ability; they do not finish the
+model's research by prescribing its next calculation. Whole-study assessment
+starts early and informs the sequence, rather than waiting for every tool to
+appear finished. An individual model may remain unresolved without invalidating
+a qualified method, but an unqualified core extraction capability remains open.
+This work adds no release controller or separate scaling pipeline.
+
+The [entropy analysis increment](reports/numerical-entropy-scaling-2026-09-24.md)
+delivers an optional empirical area-law intercept and range comparison through
+the existing measurement consumer. It supplies the arithmetic/retained-data
+part of item 3; method applicability, further demonstrated analysis gaps and
+general-task qualification remain in the sequence. It does not close TEE
+extraction or the autonomous release.
+The [relative-twist size increment](reports/numerical-twist-size-comparison-2026-09-24.md)
+delivers the next retained-data comparison in item 3. It accepts an explicit
+caller-justified column correspondence and preserves every vacuum branch,
+geometry family and original physical-action limitation. Actual ED controls,
+315 affected tests and original Hu native-MPS receiving pass. The subsequent
+[complex-S increment](reports/numerical-complex-s-size-2026-09-24.md) adds
+complete matrix comparisons in the saved generator vacuum gauges, with 319
+affected tests and original Hu receiving. Physical justification of sector
+identity, other extraction conventions, interpretation of finite discrepancies
+and useful autonomous use remain open.
 
 Earlier finite ED work retains its scoped qualification. The
 [geometry/MES](reports/numerical-ed-science-closure-2026-09-14.md),
@@ -924,8 +1034,8 @@ sibling-check logging and original numerical/theory outputs are preserved.
 The combined implementation passes affected small controls, DSH and G0/G1;
 publication is separately recorded.
 
-Next, return to lattice proposer construction research and consequential
-method reuse. A concrete candidate or unresolved physical question selects
+Full-chain work continues with lattice proposer construction research and
+consequential method reuse. A concrete candidate or unresolved physical question selects
 numerical follow-up; the numerical agent chooses applicable measurements and
 complete added cost within its existing tool boundary. Reuse qualified larger
 studies as evidence instead of repeating them for each integration revision.
@@ -1206,39 +1316,18 @@ pass. The untruncated default and source-state scientific limitations remain.
 This closes the selected developer method question; it does not establish
 autonomous parameter choice or require another model campaign.
 
-Next developer work follows the topological-extraction release criteria above:
-use existing evidence first, then address a specific accuracy, useful judgment
-or complete-cost gap in a listed quantity. The shared non-self-dual physical
-interpretation has completed theory delivery, numerical convention checks,
-full-chain receiving and publication through PR #63. Numerical tools preserve conditional
-finite actions and ambiguity without a kernel change. Further selected
-model coverage, bond or geometry studies belong to the numerical agent; developers
-qualify that capability without prescribing every research run. Publication and
-receiving remain separate from local completion. Work within this scope follows
-this method-review order when there is a demonstrated missing consumer:
-
-1. Use the retained Hu/Xiao method review and original results to select a
-   concrete missing operation or agent decision. This unit resolves the retained
-   candidate/MES/action comparison, including complex phase/label alignment.
-   Separate correct same-state contraction from state precision,
-   spectral coverage and physical applicability before proposing a change.
-2. Reuse complete small ED, original Hu states and already qualified controls
-   for matched positive and adverse transfer tests. Vary the assumptions of the
-   proposed capability, rather than merely increasing size. Exercise actual
-   measurements and, for a claimed agent capability, consequential choices on
-   changed inputs without a supplied expected answer. Existing seven-space,
-   graded-permutation and q=2,3,4 algebra controls retain their scopes; they do
-   not establish a microscopic modular operation for another model.
-3. Promote only the tested invariant operation into the existing tools and
-   make the scoped experience usable by the numerical agent. A production
-   change needs demonstrated scientific, correctness, generality or cost value.
-   Native physical-permutation compression is qualified within the scope above.
-   Xiao's replica-SWAP contraction and compression of other measurements remain
-   reviewed candidates. Assess them
-   against the existing native measurement on the same states when there is
-   a concrete benefit to test, including observable error and whole-operation
-   time/memory. No model-specific default, mandatory new solver or retrieval
-   framework follows from contributor reuse.
+Developer priorities are the ordered work units at the start of this release
+section. Contributor reuse follows review, matched testing and generalization
+of the useful operation into its existing owner. Separate contraction error,
+state precision, coverage and physical applicability. Existing seven-space,
+graded-permutation and q=2,3,4 controls remain reusable evidence; they do not
+establish another model's microscopic modular operation. Native permutation
+compression is qualified at its recorded scope. Xiao's replica-SWAP contraction
+and other compression candidates need a demonstrated accuracy or complete-cost
+benefit on matched states before adoption; they are not mandatory new work.
+No model-specific default, new solver or retrieval framework follows from
+contributor reuse. Publication and receiving remain separate from local
+completion.
 
 The earlier delivery's original
 [capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and
@@ -1291,9 +1380,11 @@ sequence for the scientific role. The selected decision-cost pilot and the
 matched cross-statistics experience question are complete: both roles reach
 scoped correct judgments, and supplied experience is used conditionally.
 Broader causal benefit, autonomous curation and lower feedback latency remain
-unproven. Further matched experiments require a new question. Model research,
-thermodynamic limits and universal ground-space coverage are not unfinished
-implementation tasks in this supported release.
+unproven. Further matched experiments require a new question. Completing a
+particular model's thermodynamic limit or guaranteeing universal ground-space
+coverage is not a developer implementation obligation. Supplying and qualifying
+the general finite-size analysis and useful autonomous judgment identified
+above remains an open obligation of the topological-extraction release.
 
 The observable increment qualifies one such missing decision: a cold Hu
 finite-MPS study without matching ED input chooses useful rank limits and
@@ -1361,7 +1452,14 @@ Previously identified ED extension limits remain:
   An exponential, logarithmic or other correction needs a justified selected
   use and qualified analysis before being added. Few sizes, incompatible
   geometries or an unknown asymptotic law can require retaining raw comparisons
-  rather than implementing another fit.
+  rather than implementing another fit. Entropy comparisons now optionally
+  include empirical area-law intercept/range analysis, with no automatic TEE
+  assignment. Full action comparisons support same-geometry refinement;
+  relative twists and generator-gauge complex S additionally support cross-size
+  comparisons under an explicit caller-justified column correspondence. Other
+  extraction conventions, physical justification of the correspondence and
+  useful autonomous selection remain open. The finite-size work above addresses
+  those specific consumer gaps.
 
 The research agent's own backlog remains separate: choose a consequential
 physical uncertainty, select discriminating experiments and applicable

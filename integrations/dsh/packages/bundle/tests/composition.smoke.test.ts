@@ -293,6 +293,80 @@ assert reopen(root/'validations/0001')['result_id']
     expect(calls.filter(([method]) => method === 'numerical-study.submit')).toHaveLength(1)
   })
 
+  it.each([
+    ['waiting_for_resources', undefined],
+    ['host_observation_unavailable', undefined],
+    ['waiting_for_resources', 'nexec-' + 'a'.repeat(32)],
+    ['host_observation_unavailable', 'nexec-' + 'a'.repeat(32)],
+  ])('polls unchanged %s for %s without inference, then reviews startup and completion', async (reason, job) => {
+    const key = job ?? 'p0001'
+    let now = 100_000
+    let collection: object | null = null
+    let submissions = 0
+    let reviews = 0
+    const waits: number[] = []
+    const pending = { job, computation_collected: false,
+      last_observation: { state: 'PREPARED', reason },
+      review: { next_review_at: 0 as number | null, interval_seconds: 300, kind: reason as string | null } }
+    await reviewNumericalJobs(async (method, params) => {
+      if (method === 'ledger') return { numerical_study: { analysis: null, jobs: { [key]: { collection } } } }
+      if (method === 'numerical-study.inspect') return { jobs: { [key]: pending } }
+      expect(method).toBe('numerical-study.submit')
+      expect(params).toEqual(job ? { job } : { experiment_id: key })
+      if (++submissions === 4) {
+        pending.last_observation.state = 'RUNNING'
+        pending.review = { next_review_at: now / 1000, interval_seconds: 300, kind: 'startup' }
+      }
+      return pending
+    }, async message => {
+      expect(submissions).toBe(4)
+      if (++reviews === 1) {
+        expect(message).toContain('startup')
+        pending.last_observation.state = 'SUCCEEDED'
+        pending.review = { next_review_at: null, interval_seconds: 300, kind: null }
+      } else {
+        expect(reviews).toBe(2)
+        expect(message).toContain('SUCCEEDED')
+        collection = {}; pending.computation_collected = true
+      }
+      return true
+    }, async ms => { waits.push(ms); now += ms }, () => now)
+    expect(waits).toEqual([30_000, 30_000, 30_000])
+    expect(submissions).toBe(4)
+    expect(reviews).toBe(2)
+  })
+
+  it('reviews requirements while another authorized request waits for temporary capacity', async () => {
+    const jobs = {
+      p0001: { computation_collected: false,
+        last_observation: { state: 'PREPARED', reason: 'waiting_for_resources' },
+        review: { next_review_at: 0, interval_seconds: 300, kind: 'waiting_for_resources' } },
+      p0002: { computation_collected: false,
+        last_observation: { state: 'PREPARED', reason: 'memory_requirements_need_review' },
+        review: { next_review_at: 0, interval_seconds: 300, kind: 'memory_requirements_need_review' } },
+    }
+    let submissions = 0
+    let reviews = 0
+    await reviewNumericalJobs(async (method, params) => {
+      if (method === 'ledger') return { numerical_study: { analysis: null, jobs: {
+        p0001: { collection: null }, p0002: { collection: null },
+      } } }
+      if (method === 'numerical-study.inspect') return { jobs }
+      expect(method).toBe('numerical-study.submit')
+      expect(params).toEqual({ experiment_id: 'p0001' })
+      submissions++
+      return jobs.p0001
+    }, async message => {
+      reviews++
+      expect(message).toContain('p0002 (memory_requirements_need_review)')
+      expect(message).not.toContain('p0001')
+      return false // An interrupted model must leave both requests unchanged.
+    }, async () => { throw new Error('A required review is already due') }, () => 100_000)
+    expect(submissions).toBe(1)
+    expect(reviews).toBe(1)
+    expect(Object.values(jobs).every(job => job.last_observation.state === 'PREPARED')).toBe(true)
+  })
+
   it('selects a persistent experiment after agent startup and continues research after reconnecting', async () => {
     const parent = process.env.AUTOTQFT_C_INTEGRATION_TEST_OUTPUT ?? tmpdir()
     const root = mkdtempSync(join(parent, 'autotqft-selected-experiment-'))

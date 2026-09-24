@@ -2921,9 +2921,16 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
 
 
 def _action_comparison_evidence(params, known, read):
-    """Resolve saved MES actions and actual cross-frame overlap measurements."""
+    """Resolve original MES actions and the selected kind of correspondence."""
     from autotqft.realization import observables as obs
-    if (params['comparison'] != 'refinement' or len(params['samples']) != 2 or
+    sizes = params['comparison'] == 'size' and params['quantity'] in {'relative_twists', 'modular_s'}
+    if params['quantity'] == 'modular_s' and not sizes:
+        raise ValueError('Compare saved generator S candidates across sizes; use action_matrix for physical same-geometry refinement.')
+    if sizes:
+        if ('overlaps' in params or set(params['samples'][0]) != {'measurement'} or
+                any(set(s) != {'measurement', 'column_order'} for s in params['samples'][1:])):
+            raise ValueError('Size comparisons need an explicit column_order for every later sample and no cross-size overlaps.')
+    elif (params['comparison'] != 'refinement' or len(params['samples']) != 2 or
             any(set(s) != {'measurement'} for s in params['samples']) or 'sector_sequence' in params):
         raise ValueError('Compare two saved MES actions at the same physical instance.')
     frames, sources, documents = [], [], []
@@ -2960,7 +2967,33 @@ def _action_comparison_evidence(params, known, read):
             'projection': value['result'].get('projection', value['result']), 'coefficients': coefficients[0],
             'columns': columns, 'keys': [column_key(*v) for v in columns],
             'metric': metrics[0], 'cycle': cycles[0], 'region': mes['result']['factor_indices'],
+            'document': bound[0]['document'],
+            'sectors': [b['request'].get('sector') for b in bound],
             'mes_basis': {**selection, 'measurement': mes_refs[0]}})
+    context = {'frames': [{'measurement': f['measurement'], 'mes_basis': f['mes_basis'],
+        'columns': [{'source_run': run, 'column': column} for run, column in f['columns']]}
+        for f in frames], 'overlaps': [],
+        'scope': 'Original physical-state coordinates and MES selections; no inferred anyon labels.'}
+    if sizes:
+        families = []
+        for document in documents:
+            family = deepcopy(document)
+            family['instance'].pop('shape')
+            families.append(family)
+        if any(f != families[0] for f in families[1:]):
+            raise ValueError('Hold the Hamiltonian, couplings and boundary family fixed across sizes.')
+        if any(f['cycle'] != frames[0]['cycle'] or
+               f['value']['request'].get('cycle_action') != frames[0]['value']['request'].get('cycle_action') or
+               f['projection'].get('action_convention') != frames[0]['projection'].get('action_convention')
+               for f in frames[1:]):
+            raise ValueError('Cross-size modular comparisons require consistent MES cycles and physical-action directions.')
+        if any(any(s is not None for s in f['sectors']) or f['value'].get('source_sector_analysis')
+               for f in frames) and not params.get('sector_sequence'):
+            raise ValueError('Declare sector_sequence, including charge/filling and sector correspondence across sizes.')
+        context.update(physical_instances=[d['instance'] for d in documents],
+                       source_sectors=[f['sectors'] for f in frames],
+                       physical_correspondence='caller_declared_not_verified')
+        return frames, {}, context, sources
     if (documents[0] != documents[1] or frames[0]['cycle'] != frames[1]['cycle'] or
             frames[0]['region'] != frames[1]['region'] or any(
             frames[0]['value']['request'].get(k) != frames[1]['value']['request'].get(k)
@@ -3005,10 +3038,7 @@ def _action_comparison_evidence(params, known, read):
                        complex(z['real'], z['imaginary']))
         else:
             raise ValueError('Use retained ED/MPS or MPS/MPS physical overlap measurements.')
-    context = {'frames': [{'measurement': f['measurement'], 'mes_basis': f['mes_basis'],
-        'columns': [{'source_run': run, 'column': column} for run, column in f['columns']]}
-        for f in frames], 'overlaps': [known[r] for r in params.get('overlaps', [])],
-        'scope': 'Original physical-state coordinates and MES selections; no inferred anyon labels.'}
+    context['overlaps'] = [known[r] for r in params.get('overlaps', [])]
     return frames, entries, context, sources
 
 
@@ -3016,22 +3046,44 @@ def _compare_actions(params, session, known, read):
     from autotqft.realization.numerical_precision import coordinate_overlap_roundoff
     from autotqft.realization import observables as obs, topological_observables as topo
     frames, entries, context, sources = _action_comparison_evidence(params, known, read)
-    left, right = frames
-    if any((a, b) not in entries for a in left['keys'] for b in right['keys']):
-        raise ValueError('Supply measured overlaps for every pair of original frame columns; missing overlaps are not zero.')
-    cross = np.asarray([[entries[a, b] for b in right['keys']] for a in left['keys']], dtype=np.complex128)
-    overlap = left['coefficients'].conj().T @ cross @ right['coefficients']
     values = [f['projection'] for f in frames]
     if any(not {'matrix', 'source_gram_matrix'} <= set(v) for v in values):
         raise ValueError('The original actions must retain their complex matrices and physical Gram metrics.')
-    twists = params['quantity'] == 'relative_twists'
-    result = topo.compare_action_frames(*(obs.matrix_from_record(v[k]) for k in ('matrix', 'source_gram_matrix')
-        for v in values), overlap, tolerance=None if twists else params.get('tolerance'),
-        overlap_errors=[float(np.linalg.norm(coordinate_overlap_roundoff(a['coefficients'], b['coefficients']), 'fro'))
-                        for a, b in ((left, left), (right, right), (left, right))])
-    if twists:
-        result = topo.compare_relative_twists(*(f['value']['result'] for f in frames), result,
-                                             tolerance=params.get('tolerance'))
+    if params['comparison'] == 'size':
+        twists = params['quantity'] == 'relative_twists'
+        compare = topo.compare_relative_twists if twists else topo.compare_generator_s
+        comparisons = [compare(frames[0]['value']['result'], frame['value']['result'],
+            column_order=sample['column_order'], tolerance=params.get('tolerance'))
+            for frame, sample in zip(frames[1:], params['samples'][1:])]
+        schedule = {tuple(f['document']['instance']['shape']): {
+            'instance': f['document']['instance'], 'size_role': 'measurement', 'availability': 'retained_measurement'}
+            for f in frames}
+        result = {'status': 'retained_relative_twist_size_comparison' if twists else 'retained_modular_s_size_comparison',
+            'comparison': 'size',
+            'comparisons_to_first': comparisons, 'reference_sample_index': 0,
+            'geometry': finite_size.geometry_comparison(frames[0]['document'], list(schedule.values()),
+                set(schedule), observation='measurement'),
+            'sector_sequence': params.get('sector_sequence'), 'physical_correspondence': 'caller_declared_not_verified',
+            'tolerance': params.get('tolerance'),
+            'within_tolerance': (all(c['within_tolerance'] for c in comparisons)
+                if all(c['within_tolerance'] is not None for c in comparisons) else None),
+            'convergence': 'not_certified', 'thermodynamic_twists' if twists else 'thermodynamic_S': None,
+            'scope': ('Finite relative-twist differences' if twists else 'Finite complex S differences in the saved generator vacuum gauges')+
+                ' across declared corresponding sectors and oriented cycles. All vacuum branches and original source limitations remain; no cross-Hilbert-space overlap, automatic label matching or thermodynamic extrapolation.'}
+    else:
+        left, right = frames
+        if any((a, b) not in entries for a in left['keys'] for b in right['keys']):
+            raise ValueError('Supply measured overlaps for every pair of original frame columns; missing overlaps are not zero.')
+        cross = np.asarray([[entries[a, b] for b in right['keys']] for a in left['keys']], dtype=np.complex128)
+        overlap = left['coefficients'].conj().T @ cross @ right['coefficients']
+        twists = params['quantity'] == 'relative_twists'
+        result = topo.compare_action_frames(*(obs.matrix_from_record(v[k]) for k in ('matrix', 'source_gram_matrix')
+            for v in values), overlap, tolerance=None if twists else params.get('tolerance'),
+            overlap_errors=[float(np.linalg.norm(coordinate_overlap_roundoff(a['coefficients'], b['coefficients']), 'fro'))
+                            for a, b in ((left, left), (right, right), (left, right))])
+        if twists:
+            result = topo.compare_relative_twists(*(f['value']['result'] for f in frames), result,
+                                                 tolerance=params.get('tolerance'))
     result.update(quantity=params['quantity'], source_diagnostics=[{k: v[k] for k in (
         'status', 'leakage_frobenius', 'leakage_central_estimate', 'leakage_squared_roundoff_allowance',
         'coordinate_overlap_roundoff_frobenius', 'unitarity_error', 'normalization_error',
@@ -3049,28 +3101,35 @@ def _compare_actions(params, session, known, read):
 @verb({'samples': {'type': 'array', 'minItems': 2, 'uniqueItems': True, 'items': {
            'type': 'object', 'additionalProperties': False, 'required': ['measurement'],
            'properties': {'measurement': TEXT, 'state_index': POSITIVE_INT,
-                          'region_index': {'type': 'integer', 'minimum': 0}}}},
-       'quantity': {'type': 'string', 'enum': ['entropy_nats', 'gamma_estimate_nats', 'action_matrix', 'relative_twists']},
+                          'region_index': {'type': 'integer', 'minimum': 0},
+                          'column_order': {'type': 'array', 'minItems': 1, 'uniqueItems': True,
+                              'items': {'type': 'integer', 'minimum': 0}}}}},
+       'quantity': {'type': 'string', 'enum': ['entropy_nats', 'gamma_estimate_nats', 'action_matrix', 'relative_twists', 'modular_s']},
        'overlaps': {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
        'comparison': {'type': 'string', 'enum': ['refinement', 'region', 'size']},
        'correspondence': TEXT, 'sector_sequence': TEXT,
+       'area_law': finite_size.AREA_LAW_SCHEMA,
        'tolerance': {'type': 'number', 'exclusiveMinimum': 0}, 'reason': TEXT},
       ('samples', 'quantity', 'comparison', 'correspondence', 'reason'))
 def compare_measurements(params, session):
-    """Compare retained EE/TEE, physical actions or their relative twists.
+    """Compare retained EE/TEE, physical actions or generator S/relative twists.
 
     Refinement holds model, sector and regions fixed. A region contrast holds
     the actual source state fixed. A size contrast preserves geometry families
-    and declared region/state/sector correspondence. No state is deserialized.
+    and declared region/state/sector correspondence. Optional area_law fits
+    entropy versus declared boundary lengths, retaining intercept/range
+    sensitivity without asserting TEE. No state is deserialized.
     """
     session.mutable()
     known = evidence_sources(session.ledger, session.history)
     known.update({r['resource']: r for r in session.ledger.get('measurements', [])})
     points, documents, sources, identities = [], [], [], []
     read = evidence_reader(session)
-    if params['quantity'] in {'action_matrix', 'relative_twists'}:
+    if 'area_law' in params and (params['quantity'] != 'entropy_nats' or params['comparison'] == 'refinement'):
+        raise ValueError('Area-law analysis needs entropy_nats with a region or size comparison.')
+    if params['quantity'] in {'action_matrix', 'relative_twists', 'modular_s'}:
         return _compare_actions(params, session, known, read)
-    if 'overlaps' in params or any('state_index' not in sample for sample in params['samples']):
+    if 'overlaps' in params or any('state_index' not in sample or 'column_order' in sample for sample in params['samples']):
         raise ValueError('Entropy comparisons need selected state indices and no action-overlap inputs.')
     for sample in params['samples']:
         point, document, refs, identity = _entropy_sample(sample, params['quantity'], known, read)
@@ -3142,6 +3201,11 @@ def compare_measurements(params, session):
         'convergence': 'not_certified',
         'thermodynamic_gamma': None, 'scaling_assessment': 'not_performed',
         'scope': 'Finite empirical differences only. Same state index is not state or anyon-sector identification; numerical agreement does not establish ground selection, region/width convergence or separation from correlation lengths.'}
+    if 'area_law' in params:
+        if len(families) != 1:
+            raise ValueError('Area-law analysis needs one boundary family; compare other boundaries separately.')
+        result['area_law'] = finite_size.entropy_area_law(points, **params['area_law'])
+        result['scaling_assessment'] = result['area_law']['status']
     output = {'request': deepcopy(params), 'sources': sources, 'result': result,
               'input_bindings': deepcopy(session.ledger['input_bindings'])}
     ref = session.store('size-analyses/f%04d.json' % (len(session.ledger.get('size_analyses', []))+1), encoded(output))
@@ -3509,7 +3573,7 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
             if field == 'size_analyses' and 'samples' in result['request']:
                 if not jsonschema.Draft202012Validator(compare_measurements.retained_parameters).is_valid(result['request']):
                     raise ValueError('Retained measurement comparison changed its declared selection.')
-                if result['request']['quantity'] in {'action_matrix', 'relative_twists'}:
+                if result['request']['quantity'] in {'action_matrix', 'relative_twists', 'modular_s'}:
                     _, _, context, expected = _action_comparison_evidence(result['request'], known, read)
                     if sources != expected or result.get('source_context') != context:
                         raise ValueError('Action comparison changed its original physical frames or overlap sources.')

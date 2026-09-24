@@ -29,6 +29,72 @@ def model(powers=(), amplitude=0, remainder=3):
 
 
 class FiniteSizeTests(unittest.TestCase):
+    def test_entropy_intercept_and_state_allowance_use_all_selected_data(self):
+        lengths = [8., 2., 6., 4., 10.]
+        points = [{'value_nats': .7*l-math.log(2), 'state_error_allowance_nats': .001*(i+1)}
+                  for i, l in enumerate(lengths)]
+        before = deepcopy(points)
+        result = fs.entropy_area_law(points, boundary_lengths=lengths,
+                                    assumptions='Analytic area-law control, one cut and fixed sector.')
+        self.assertEqual(points, before)
+        self.assertTrue(result['complete_requested_ranges'])
+        for fit in result['fits']:
+            x = np.array([lengths[i] for i in fit['point_indices']])
+            # Independent closed form for an ordinary linear-fit intercept.
+            weights = 1/len(x)-x.mean()*(x-x.mean())/np.sum((x-x.mean())**2)
+            error = sum(abs(w)*points[i]['state_error_allowance_nats']
+                        for w, i in zip(weights, fit['point_indices']))
+            self.assertAlmostEqual(fit['constant_term_nats'], -math.log(2), places=13)
+            self.assertAlmostEqual(fit['slope_nats_per_length'], .7, places=14)
+            self.assertAlmostEqual(fit['constant_state_error_allowance_nats'], error, places=14)
+        self.assertIsNone(result['thermodynamic_gamma'])
+        scaled = fs.entropy_area_law(points, boundary_lengths=[l*1e10 for l in lengths], assumptions='Changed length unit.')
+        self.assertAlmostEqual(scaled['fits'][0]['constant_term_nats'], -math.log(2), places=13)
+        json.dumps(result, allow_nan=False)
+
+    def test_entropy_range_drift_and_false_constant_are_not_tee(self):
+        x = np.arange(2., 16., 2.)
+        points = [{'value_nats': .4*l-math.log(2)+.6*np.exp(-l/3)} for l in x]
+        result = fs.entropy_area_law(points, boundary_lengths=x.tolist(),
+                                    assumptions='Known exponential correction, not fitted away.', drop_smallest=[0, 1, 2])
+        self.assertGreater(result['constant_range_spread_nats'], .02)
+        offsets = [abs(f['constant_term_nats']+math.log(2)) for f in result['fits']]
+        self.assertGreater(offsets[0], offsets[-1])
+        self.assertTrue(all(f['constant_state_error_allowance_nats'] is None for f in result['fits']))
+        wrong = fs.entropy_area_law([{'value_nats': .4*l-1.5} for l in x],
+            boundary_lengths=x.tolist(), assumptions='A perfectly linear finite control with no topological premises.')
+        self.assertLess(wrong['constant_range_spread_nats'], 1e-13)
+        self.assertIsNone(wrong['thermodynamic_gamma'])
+
+    def test_entropy_missing_values_and_short_ranges_remain_visible(self):
+        points = [{'value_nats': v} for v in [None, 1., 2., 3.]]
+        result = fs.entropy_area_law(points, boundary_lengths=[2., 4., 6., 8.], assumptions='Missing smallest sample.',
+                                    drop_smallest=[0, 1, 2, 3, 8])
+        self.assertEqual([f['status'] for f in result['fits']],
+                         ['missing_values', 'fitted', 'fitted', 'insufficient_points', 'insufficient_points'])
+        self.assertFalse(result['complete_requested_ranges'])
+        self.assertTrue(result['fits'][1]['residual_tests_model'])
+        self.assertFalse(result['fits'][2]['residual_tests_model'])
+        self.assertEqual(result['fits'][2]['residual_degrees_of_freedom'], 0)
+        self.assertEqual(result['fits'][0]['missing_point_indices'], [0])
+        points[0]['value_nats'] = 0.
+        points[0]['state_error_allowance_nats'] = 0.
+        result = fs.entropy_area_law(points, boundary_lengths=[2., 4., 6., 8.], assumptions='Partial error evidence.')
+        self.assertIsNone(result['fits'][0]['constant_state_error_allowance_nats'])
+
+    def test_entropy_rank_and_invalid_coordinates(self):
+        points = [{'value_nats': 1.}]*3
+        result = fs.entropy_area_law(points, boundary_lengths=[1., 1.+2e-16, 1.+4e-16],
+                                    assumptions='Unresolved length differences.', drop_smallest=[0])
+        self.assertEqual(result['fits'][0]['status'], 'rank_deficient')
+        for lengths in ([1, 2], [1, 2, 2], [1, 2, float('nan')], [True, 2, 3], [0, 2, 3],
+                        [1, 2, 10**400], [2**60, 2**60+1, 2**60+2]):
+            with self.subTest(lengths=lengths), self.assertRaises(ValueError):
+                fs.entropy_area_law(points, boundary_lengths=lengths, assumptions='Invalid coordinates.')
+        for drops in ([], [-1], [0, 0], [True]):
+            with self.subTest(drops=drops), self.assertRaises(ValueError):
+                fs.entropy_area_law(points, boundary_lengths=[1., 2., 3.], assumptions='Invalid range.', drop_smallest=drops)
+
     def test_absent_screen_metadata_does_not_assert_coverage_or_reject_a_prefix(self):
         screen = {'prefixes': [{'q': 1, 'splitting': 0., 'exterior_gap': .2,
                                'exterior_covered': True}]}

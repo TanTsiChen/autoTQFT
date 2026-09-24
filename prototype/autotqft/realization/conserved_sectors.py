@@ -17,6 +17,7 @@ from scipy.sparse.linalg import LinearOperator
 
 from autotqft.realization.dense_reference import ReferenceUnavailable
 from autotqft.realization.numerical_precision import double_array
+from autotqft.realization import product_indices
 
 
 # Optional estimate tightening only; exact scientific counting has no cutoff.
@@ -92,8 +93,6 @@ def select(operator, charges, label, *, memory_bytes, enumerate_indices=True):
     if not isinstance(charges, list) or not charges or len(label) != len(charges) or any(type(v) is not int for v in label):
         raise ValueError('Supply explicit charges and one exact target label per charge.')
     n, dimensions = operator.shape[0], operator.dimensions
-    if n-1 > np.iinfo(np.int64).max:
-        raise ReferenceUnavailable('Physical product indices exceed the int64 representation.')
     evidence = []
     for charge in charges:
         if not isinstance(charge, dict) or set(charge) != {'kind', 'local_values'}:
@@ -103,14 +102,16 @@ def select(operator, charges, label, *, memory_bytes, enumerate_indices=True):
     tables, estimate = _charge_tables(dimensions, charges, memory_bytes)
     label = tuple(label)
     selected = tables[0].get(label, 0)
-    estimate += 8*selected
+    estimate += product_indices.storage_bytes(n, selected)
     if not selected:
         raise ValueError('The requested charge sector is empty.')
     if not enumerate_indices:
         return {'charges': evidence, 'full_dimension': n, 'selected_dimension': selected,
                 'sector_dimensions': tables[0], 'estimated_peak_bytes': estimate,
                 'generation_method': 'exact_suffix_charge_counts'}
-    rows = np.empty(selected, np.int64)
+    if selected > np.iinfo(np.intp).max:
+        raise ReferenceUnavailable('Selected sector exceeds native array indexing.')
+    rows = np.empty(selected, product_indices.dtype(n))
     written = 0
     started = time.monotonic()
     def emit(phase):
@@ -241,7 +242,7 @@ def check_rows(operator, selection, rows):
         if bound > np.iinfo(np.int64).max:
             raise ReferenceUnavailable('Row charge validation exceeds int64 arithmetic.')
         for stride, dimension, local in zip(operator.strides, operator.dimensions, charge['local_values']):
-            contribution = np.asarray(local, np.int64)[rows//stride % dimension]
+            contribution = np.asarray(local, np.int64)[product_indices.digits(rows, stride, dimension)]
             if charge['kind'] == 'sum':
                 values += contribution
             else:
@@ -623,6 +624,8 @@ def partition(operator, charges, *, memory_bytes):
     if not isinstance(charges, list) or not charges:
         raise ValueError('Declare at least one diagonal charge.')
     n = operator.shape[0]
+    if n > np.iinfo(np.intp).max:
+        raise ReferenceUnavailable('A full partition exceeds native array indexing; select one sector directly.')
     estimate = 128*2**20+n*(64+32*len(charges))
     evidence, columns = [], []
     rows = np.arange(n, dtype=np.int64)
@@ -708,7 +711,8 @@ class SectorOperator(LinearOperator):
                                  cost.get('projection_roundoff_operator_norm_estimate', 0.))
         self.norm_bound = float(np.max(np.asarray(abs(matrix).sum(axis=1)))) + self.conversion_error
         self.local_matrix_bytes = (parent.local_matrix_bytes + matrix.data.nbytes +
-                                  matrix.indices.nbytes + matrix.indptr.nbytes + indices.nbytes)
+                                  matrix.indices.nbytes + matrix.indptr.nbytes +
+                                  product_indices.storage_bytes(parent.shape[0], len(indices)))
         self.memory_bytes, self.chunk_rows = parent.memory_bytes, min(parent.chunk_rows, len(indices))
         self.calls = self.columns = self.maximum_columns = 0
         self.action_seconds, self.assembly_cost = 0., cost
@@ -766,6 +770,8 @@ class SectorOperator(LinearOperator):
 
 def lift(states, indices, dimension):
     """Embed sector columns for existing physical measurements, without reordering."""
+    if dimension > np.iinfo(np.intp).max:
+        raise ReferenceUnavailable('A full ket exceeds native array indexing; use compressed physical measurements.')
     states = double_array(states, 'Sector states')
     indices = np.asarray(indices)
     if (indices.dtype.kind not in 'iu' or indices.ndim != 1 or

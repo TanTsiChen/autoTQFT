@@ -20,6 +20,16 @@ EXAMPLES = ROOT / "harness/contracts/examples/lattice-v2"
 POLICY = {"max_dimension": 256, "max_cells": 8, "max_runs": 3, "quality_tolerance": 1e-9}
 
 
+def bell_dimer_model():
+    doc = load(EXAMPLES/'binary-cell.json')
+    doc['local_spaces']['Q']['operators'].update({
+        'x': {'matrix': [[0, 1], [1, 0]]}, 'z': {'matrix': [[1, 0], [0, -1]]}})
+    doc['terms'] = [{'id': op, 'domain': 'cells', 'coefficient': -1,
+                    'operators': [['Q', op, 'a'], ['Q', op, 'b']]} for op in ('x', 'z')]
+    doc['instance']['parameters'] = {}
+    return doc
+
+
 class NumericalProgramTest(unittest.TestCase):
     def native_control(self, method):
         import subprocess, sys
@@ -639,6 +649,139 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['measurements']), 8)
         with np.load(session.root/computed['arrays']['resource']) as arrays:
             self.assertEqual(arrays['states'].dtype, np.dtype('float64'))
+
+    def test_cross_size_modular_data_use_declared_columns_and_reopen_without_states(self):
+        from autotqft.realization import observables as obs, topological_observables as topo
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        doc = deepcopy(self.document)
+        doc['local_spaces']['Q']['operators']['z'] = {'matrix': [[1, 0], [0, -1]]}
+        doc['domains']['links'] = {'members': ['a', 'b'], 'patterns': [{'id': 'link',
+            'members': {'a': {'basis': 'B', 'offset': [0, 0]}, 'b': {'basis': 'A', 'offset': [1, 0]}}}]}
+        doc['terms'] = [{'id': name, 'domain': name, 'coefficient': {'multiply': [-1, {'parameter': 'J'}]},
+                         'operators': [['Q', 'z', 'a'], ['Q', 'z', 'b']]} for name in ('cells', 'links')]
+        doc['instance']['parameters'] = {'J': 1}
+        self.source.write_bytes(numerical.encoded(doc))
+        policy = {**POLICY, 'max_runs': 5}
+        numerical.prepare_task(self.source, self.root/'size-input', policy)
+        self.worker = Worker(self.root/'size-run', 'numerical-study', numerical_task=self.root/'size-input')
+        session = self.worker.numerical_session
+        coupling_name = next(iter(session.document['instance']['parameters']))
+        saved_requests = []
+
+        def measurement(size, *, reverse=False, periodic=True, coupling=1):
+            count = 2*size
+            plan = self.call('create_experiment', shape=[size, 1], periodic=[periodic, True],
+                parameters={coupling_name: coupling},
+                reason='Two ferromagnetic ground states; a logical-gate integration control, not topological order.')
+            run = self.call('run', experiment_id=plan['experiment_id'])
+            self.assertEqual(run['status'], 'computed')
+            mes = self.call('measure', experiment_id=plan['experiment_id'], kind='mes', qs=[2], regions=[[0]],
+                boundary_cycle=[1, 0], mes_options={'starts': 16, 'seed': 103, 'tolerance': 1e-8},
+                memory_bytes=2**29, reason='Actual MES optimization of the two-state ferromagnetic control.')
+            value = json.loads(session.resources[mes['resource']])['result']
+            self.assertTrue(value['bases'])
+            coefficients = obs.matrix_from_record(value['bases'][0]['coefficients'])
+            with np.load(session.root/run['arrays']['resource']) as data:
+                # Independent physical Z label: first/last coordinates are
+                # the all-up/all-down product states at every size.
+                physical = data['states'][[0, -1], :2] @ coefficients
+            labels = np.argmax(np.abs(physical)**2, axis=0).tolist()
+            self.assertEqual(sorted(labels), [0, 1])
+            order = np.argsort(labels).tolist()
+            if reverse:
+                order.reverse()
+            # Literal logical action in the full Hilbert space. Its physical
+            # matrix is independent of the measured MES labels and phases.
+            gate = np.eye(2**count, dtype=np.complex128)
+            gate[np.ix_([0, 2**count-1], [0, 2**count-1])] = (
+                np.diag([1., 1j]) @ np.array([[1., 1.], [1., -1.]])/np.sqrt(2))
+            action = [{'factor_indices': list(range(count)), 'matrix': obs.matrix_record(gate)}]
+            args = dict(kind='mapping_class', mes_bases=[{'measurement': mes['resource'], 'basis_index': 0,
+                'column_order': order}], action=action, generator_product='U*S^-1', mapping_class='Logical phase times Hadamard',
+                cycle_action=[[1, -1], [1, 0]], framing='Declared algebraic control, not a physical modular realization.',
+                memory_bytes=2**29, reason='Measure the explicit full-space gate; keep physical interpretation separate.')
+            saved_requests.append(args)
+            ref = self.call('measure', **args)
+            self.assertEqual(ref['status'], 'computed', json.loads(session.resources[ref['resource']]).get('reason'))
+            return ref['resource']
+
+        measured = [measurement(2), measurement(3, reverse=True), measurement(4)]
+        samples = [{'measurement': measured[0]},
+                   {'measurement': measured[1], 'column_order': [1, 0]},
+                   {'measurement': measured[2], 'column_order': [0, 1]}]
+        options = dict(quantity='relative_twists', comparison='size', samples=samples, tolerance=1e-6,
+            sector_sequence='Full spin space at each length; columns matched by the independent local Z expectation.',
+            correspondence='Match all-up and all-down rays across lengths; identical gate word, oriented cycle and cut.',
+            reason='Developer cross-size comparison control; no TQFT interpretation.')
+        with patch.object(dense, 'solve', side_effect=AssertionError('No new solves during size analysis')), \
+             patch.object(topo, 'compare_action_frames', side_effect=AssertionError('Different Hilbert spaces have no ket overlap')):
+            ref = self.call('compare_measurements', **options)
+        result = json.loads(session.resources[ref['resource']])['result']
+        self.assertTrue(result['within_tolerance'])
+        self.assertIsNone(result['thermodynamic_twists'])
+        self.assertEqual(len(result['comparisons_to_first']), 2)
+        geometry = result['geometry']
+        self.assertEqual([p['shape'] for p in geometry['points']], [[2, 1], [3, 1], [4, 1]])
+        self.assertEqual(geometry['fixed_transverse_extent_families'][0]['fixed_extents'], [{'axis': 1, 'cells': 1}])
+        self.assertTrue(all(len(f['computed_scales']) == 1 for f in geometry['uniform_growth_families']))
+        for pair in result['comparisons_to_first']:
+            self.assertIsNone(pair['frame_comparison'])
+            self.assertEqual(len(pair['vacuum_comparisons']), 2)
+            np.testing.assert_allclose(obs.matrix_from_record(
+                pair['vacuum_comparisons'][0]['reference_relative_twists'])[:, 0], [1, 1j], atol=1e-6)
+        with patch.object(np, 'load', side_effect=AssertionError('No state load for retained complex S comparison')):
+            ref = self.call('compare_measurements', **{**options, 'quantity': 'modular_s'})
+        s_result = json.loads(session.resources[ref['resource']])['result']
+        self.assertTrue(s_result['within_tolerance'])
+        self.assertIsNone(s_result['thermodynamic_S'])
+        self.assertEqual(s_result['geometry'], geometry)
+        for pair in s_result['comparisons_to_first']:
+            self.assertEqual(len(pair['vacuum_comparisons']), 2)
+            np.testing.assert_allclose(obs.matrix_from_record(pair['vacuum_comparisons'][0]['reference_S']),
+                                       np.array([[1., 1.], [1., -1.]])/np.sqrt(2), atol=1e-6)
+        with self.assertRaisesRegex(WorkerRefused, 'across sizes'):
+            self.call('compare_measurements', **{**options, 'quantity': 'modular_s', 'comparison': 'refinement'})
+        wrong = deepcopy(options)
+        wrong['samples'][1]['column_order'] = [0, 1]
+        bad = self.call('compare_measurements', **wrong)
+        self.assertFalse(json.loads(session.resources[bad['resource']])['result']['within_tolerance'])
+        for change in ({'overlaps': [measured[0]]}, {'sector_sequence': ''},
+                       {'samples': [{'measurement': v} for v in measured]},
+                       {'samples': [samples[0], {'measurement': measured[1], 'column_order': [0]}]}):
+            with self.assertRaises(WorkerRefused):
+                self.call('compare_measurements', **{**options, **change})
+        changed = self.call('measure', **{**saved_requests[1], 'cycle_action': [[0, -1], [1, 1]]})
+        with self.assertRaisesRegex(WorkerRefused, 'directions'):
+            self.call('compare_measurements', **{**options, 'samples': [
+                samples[0], {'measurement': changed['resource'], 'column_order': [1, 0]}]})
+        with self.assertRaisesRegex(WorkerRefused, 'torus boundary cycle'):
+            measurement(2, periodic=False)
+        altered = measurement(2, coupling=2)
+        with self.assertRaisesRegex(WorkerRefused, 'boundary family'):
+            self.call('compare_measurements', **{**options, 'samples': [
+                samples[0], {'measurement': altered, 'column_order': [0, 1]}]})
+        self.call('analyze', observations='Retained positive and wrong-correspondence finite comparisons.',
+            limitations='Ferromagnetic logical control, not intrinsic order or a bulk spin determination.',
+            next_questions='Use independently justified sector correspondence in physical studies.')
+        self.worker.checkpoint()
+        with patch.object(topo, 'compare_relative_twists', side_effect=AssertionError('Reopening must not recompute')), \
+             patch.object(topo, 'compare_generator_s', side_effect=AssertionError('Reopening must not recompute S')):
+            original = reopen_numerical(self.worker.run_root, session.document)
+        numerical.prepare_task(self.source, self.root/'size-history', policy,
+            history=blind_history(original, session.document))
+        self.worker = Worker(self.root/'size-history-run', 'numerical-study', numerical_task=self.root/'size-history')
+        historical = deepcopy(options)
+        for sample in historical['samples']:
+            sample['measurement'] = 'history/s0001/'+sample['measurement']
+        with patch.object(np, 'load', side_effect=AssertionError('Text-only analysis needs no state archive')):
+            ref = self.call('compare_measurements', **historical)
+            s_ref = self.call('compare_measurements', **{**historical, 'quantity': 'modular_s'})
+        self.assertEqual(json.loads(self.worker.numerical_session.resources[ref['resource']])['result'], result)
+        self.assertEqual(json.loads(self.worker.numerical_session.resources[s_ref['resource']])['result'], s_result)
+        self.call('analyze', observations='Same comparison from original text-only history.', limitations='Same finite scope.',
+                  next_questions='No repeated numerical work.')
+        self.worker.checkpoint()
+        reopen_numerical(self.worker.run_root, session.document)
 
     def test_progress_keeps_numerical_residuals_and_subspace_counts_without_private_context(self):
         event = {'phase': 'block_ritz_iteration', 'iteration': 2,
@@ -1457,6 +1600,58 @@ class NumericalProgramTest(unittest.TestCase):
             self.call('compare_measurements', **{**options, 'comparison': 'refinement'})
         with self.assertRaises(WorkerRefused):
             self.call('compare_measurements', **{**options, 'tolerance': float('inf')})
+        with self.assertRaisesRegex(WorkerRefused, 'one boundary family'):
+            self.call('compare_measurements', **{**options, 'area_law': {
+                'boundary_lengths': [1, 2, 3, 4], 'assumptions': 'Invalid pooled torus/cylinder fit.'}})
+
+    def test_entropy_area_law_uses_real_ed_and_reopens_text_history(self):
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        # Independent Bell dimers give S(A)=number_of_cut_dimers*log(2).
+        # A reliable linear fit is useful but does not make this a topological state.
+        doc = bell_dimer_model()
+        self.source.write_bytes(numerical.encoded(doc))
+        numerical.prepare_task(self.source, self.root/'area-input', {**POLICY, 'max_runs': 5})
+        self.worker = Worker(self.root/'area-run', 'numerical-study', numerical_task=self.root/'area-input')
+        session = self.worker.numerical_session
+        samples = []
+        for length in range(1, 5):
+            p = self.call('create_experiment', shape=[length, 1], reason='Vary the number of independently cut Bell dimers.')['experiment_id']
+            self.assertEqual(self.call('run', experiment_id=p)['status'], 'computed')
+            m = self.call('measure', experiment_id=p, kind='entanglement', qs=[1],
+                regions=[list(range(0, 2*length, 2))], memory_bytes=2**28,
+                reason='Measure each actual ED ground state across the declared physical partition.')
+            samples.append({'measurement': m['resource'], 'state_index': 1, 'region_index': 0})
+        options = dict(quantity='entropy_nats', comparison='size',
+            correspondence='A factors of independent dimers, one cut bond per cell, same unique ground-state family.',
+            area_law={'boundary_lengths': [1, 2, 3, 4], 'assumptions': 'Length counts cut dimer bonds; no TEE interpretation.'},
+            reason='Check real retained entropy postprocessing against the analytic Bell-pair law.')
+        with patch.object(dense, 'solve', side_effect=AssertionError('No solve during retained analysis')):
+            ref = self.call('compare_measurements', samples=samples, **options)
+        result = json.loads(session.resources[ref['resource']])['result']
+        self.assertEqual(result['scaling_assessment'], 'empirical_area_law_fit')
+        for fit in result['area_law']['fits']:
+            self.assertAlmostEqual(fit['slope_nats_per_length'], np.log(2), places=12)
+            self.assertAlmostEqual(fit['constant_term_nats'], 0., places=12)
+        self.assertIsNone(result['thermodynamic_gamma'])
+        with self.assertRaisesRegex(WorkerRefused, 'region or size'):
+            self.call('compare_measurements', samples=samples, **{**options, 'comparison': 'refinement'})
+        with self.assertRaises(WorkerRefused):
+            self.call('compare_measurements', samples=samples, **{**options, 'area_law': {
+                **options['area_law'], 'boundary_lengths': [1, 2, 3, 3]}})
+        self.call('analyze', observations='The measured Bell-pair area law agrees with the independent analytic value.',
+            limitations='This disconnected partition is not TEE.', next_questions='Other physical claims need their own evidence.')
+        self.worker.checkpoint()
+        reopened = reopen_numerical(self.worker.run_root, session.document)
+        numerical.prepare_task(self.source, self.root/'history-input', POLICY, history=blind_history(reopened, session.document))
+        self.worker = Worker(self.root/'history-run', 'numerical-study', numerical_task=self.root/'history-input')
+        retained = self.call('compare_measurements', samples=[{**s, 'measurement': 'history/s0001/'+s['measurement']}
+                                                           for s in samples], **options)
+        later = json.loads(self.worker.numerical_session.resources[retained['resource']])['result']
+        self.assertEqual(later['area_law'], result['area_law'])
+        self.call('analyze', observations='The original entropy data retain their fitted intercept.',
+            limitations='Text-only history supplies no new state accuracy.', next_questions='No duplicate solves.')
+        self.worker.checkpoint()
+        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['size_analyses']), 1)
 
     def informed_worker(self):
         research = {"question": "Test a proposed two-state low-energy manifold; do not assume it exists.",

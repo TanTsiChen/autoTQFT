@@ -16,7 +16,7 @@ receiving is separate. This follow-up adds no production implementation.
 
 Evidence lives under work key `numerical-finite-modular-followup-f2ZOpima`.
 `criteria.json` and `preparation.json` precede the run;
-`role-codex-0` retains its actual study and transcript;
+The retained numerical run contains its actual study and transcript;
 `measurement-receiving.json` and `closeout-evidence.json` retain independent
 numerical checks and public reopening. The run uses the declared
 `gpt-6-astra` model at maximum reasoning effort.

@@ -203,8 +203,12 @@ source .autotqft/env.local
 export PYTHONPATH=prototype
 ```
 
-Run focused tests for the proposition changed. The active finite-symmetry
-vertical can be checked with:
+Run focused tests for the proposition changed. For numerical development,
+apply the [test-selection and autonomous-acceptance boundary](design/first-round-numerical-protocol.md#numerical-test-selection-and-autonomous-acceptance):
+local correctness, actual integration and independent research decisions need
+different evidence. Record why a complete autonomous episode is needed or why
+existing evidence remains applicable; elapsed time alone does not decide this.
+The active finite-symmetry vertical can be checked with:
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.julia_process_test
@@ -2270,7 +2274,7 @@ Use one explicitly configured shared local pool for this host's numerical
 jobs. Pool capacity and per-job allocations are local operating choices;
 they do not enter the lattice contract or define a production size ceiling.
 The preparer connects an ordinary numerical task to the pool. It creates
-no job until the numerical role selects and submits a plan:
+no job until the numerical role selects and submits an experiment:
 
 ```sh
 # Create this shared pool once, using locally selected positive capacities.
@@ -2307,21 +2311,29 @@ Exceeding either estimate is recorded without interrupting the calculation.
 The review interval defaults to 300 seconds and is independent of completion
 time. A startup review is due immediately after submission.
 
-For an ordinary research task, call `submit` with a selected plan and optional
-per-experiment allocation. Use `inspect`, `progress`, `control` and `collect`
-with that plan identifier; `inspect` without a plan lists the known jobs and
+For an ordinary research task, call `submit` with a selected `experiment_id`
+and optional per-experiment requirements. Use `inspect`, `progress`, `control`
+and `collect` with that identifier; `inspect` without an identifier lists the known jobs and
 resources. `guide` describes available operations without selecting research.
-The connection receipt's `threads` is the default for new jobs: an explicit
-`submit(..., threads=...)` replaces it, subject to the shared pool's capacity
-and reservations. The receipt's `memory_bytes` additionally bounds each job's
-memory request. A connection thread default is not a separate session ceiling;
-use the pool to limit the shared thread budget. Prepared job requests remain
-immutable. These settings apply to the compute child's environment.
+An explicitly supplied connection `threads` is both the default and a per-job
+ceiling: `submit(..., threads=...)` may select a smaller allocation. If omitted,
+C resolves the default from current capacity, and the connection adds no thread
+restriction. Shared pool capacity and reservations still govern admission.
+An explicitly supplied receipt `memory_bytes` declares a
+separate execution capacity restriction; it is not the numerical task's memory
+estimate. Concurrent jobs share the pool rather than a separate session total.
+Prepared scientific requests remain immutable. Numerical thread settings apply
+to the compute child's environment.
 A temporarily deferred submission stays `PREPARED` without a reservation or
-terminal result. It is not queued: end the pending session, then explicitly
-`submit` the same prepared job when resources permit. Reconnection and
-inspection alone never launch it. A request beyond the configured pool is a
-terminal `RESOURCE_REFUSED`; changing its allocation requires fresh preparation.
+terminal result. During an active numerical run, the harness observes capacity
+and retries the same authorized request without a model turn while it remains
+temporarily waiting. Changed requirements, startup and terminal transitions
+still reach the agent. Outside that run, explicitly `submit` the same prepared
+job when resources permit; reconnection and inspection alone never launch it.
+Requirements exceeding configured capacity remain `PREPARED` for review.
+Before dispatch, resubmit the same job with a revised `memory_bytes` estimate
+when justified by the actual requirement evidence; no new scientific request
+is needed and its physical settings do not change.
 A session can end while computation
 continues. Relaunch into a fresh run root with the **same task and receipt**
 and `--numerical-context "$AUTOTQFT_WORK/previous-numerical-run"` to retain
@@ -2346,8 +2358,11 @@ the actual pages inspected and any missing diagnostics. The numerical agent perf
 C's independent process sampling does not replace it. Review reminders remain
 due if no agent responds, while scientific work continues. During an active
 numerical DSH run, the existing harness prompts its idle agent at the due
-time and checks operational state at most 30 seconds apart for terminal
-transitions. It neither assesses output nor records reviews automatically.
+time and checks operational state at most 30 seconds apart while awaiting
+attention or resource availability, apart from time spent in tool/model calls.
+It neither assesses output nor records reviews automatically. Review meaningful
+startup and recent numerical diagnostics; reading every progress page is not a
+convergence criterion.
 Provider failure ends this reviewing session without cancelling its jobs;
 relaunch explicitly with the retained context when inference is available.
 `control` also supports whole-stage stop or explicit cancellation; the current
@@ -2521,7 +2536,7 @@ numerical pool; the driver calls `numerical_jobs.prepare` for each new task,
 with the policy's required `memory_bytes` and per-call thread allocation. It
 never reuses an earlier task's execution receipt or research context. The
 numerical policy remains numerical-side input.
-The driver's `--threads` supplies the connection default described above;
+The driver's `--threads` supplies the connection default and per-job ceiling described above;
 the numerical agent may explicitly allocate a different thread count to an
 individual job within the existing pool.
 

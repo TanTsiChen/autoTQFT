@@ -21,7 +21,7 @@ import numpy as np
 
 from autotqft.lattice.model import interpret
 from autotqft.realization.matrix_free import compile_local_products, ReferenceUnavailable
-from autotqft.realization import conserved_sectors
+from autotqft.realization import conserved_sectors, product_indices
 from autotqft.realization.numerical_precision import double_array, require_double_dtype
 from autotqft.realization.observables import product_document
 
@@ -976,9 +976,10 @@ def ed_overlap_estimate(result, reference, qs):
     rows = full if indices is None else len(indices)
     if not 0 < len(reference.energies) <= rows or reference.states.shape != (rows, len(reference.energies)):
         raise ValueError('ED states do not use the declared physical coordinates.')
-    if indices is not None and (indices.ndim != 1 or indices.dtype.kind not in 'iu' or
-            len(np.unique(indices)) != len(indices) or np.any(indices < 0) or np.any(indices >= full)):
-        raise ValueError('Invalid ED physical coordinates.')
+    if indices is not None:
+        indices = product_indices.array(indices, full, ordered=False)
+        if len(np.unique(indices)) != len(indices):
+            raise ValueError('Invalid ED physical coordinates.')
     # Retain only prefixes present in the original ED coordinate set. Native
     # canonicalization does not increase the source bonds; dense local arrays
     # and overlap/SVD work still need space even for charge-sparse MPS tensors.
@@ -989,11 +990,12 @@ def ed_overlap_estimate(result, reference, qs):
     item = np.dtype(np.result_type(result.state.dtype, reference.states.dtype)).itemsize
     retained = state_bytes(result.state) + reference.states.nbytes + reference.energies.nbytes
     if indices is not None:
-        retained += indices.nbytes
+        retained += product_indices.storage_bytes(full, len(indices))
     q = max(qs)
     bonds = [1]+list(map(int, result.state.chi))+[1]
     native_workspace = item*24*max(a*d*b for a, d, b in zip(bonds, dimensions, bonds[1:]))
     coordinate_bytes = 8*rows*(len(dimensions)+12)+item*(8*largest+4*rows)+native_workspace
+    coordinate_bytes += 4*product_indices.storage_bytes(full, rows)
     svd_bytes = item*(12*rows*q+8*q*q+8*rows)
     peak = RUNTIME_ALLOWANCE_BYTES + 3*retained + coordinate_bytes + svd_bytes
     headroom = (peak+3)//4
@@ -1017,7 +1019,8 @@ def _ed_coordinate_amplitudes(source, indices, rows):
     state.canonical_form_finite(renormalize=False, cutoff=0.)
     dimensions = [int(site.dim) for site in state.sites]
     order = np.arange(rows) if indices is None else np.argsort(indices)
-    values = order.astype(np.uint64) if indices is None else indices[order].astype(np.uint64)
+    values = order.astype(np.int64) if indices is None else product_indices.array(
+        indices, math.prod(dimensions), ordered=False)[order].copy()
     digits = np.empty((rows, state.L), dtype=np.int64)
     for site in range(state.L-1, -1, -1):
         digits[:, site] = values % dimensions[site]

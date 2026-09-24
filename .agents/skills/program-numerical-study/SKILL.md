@@ -252,6 +252,18 @@ restriction does not extend automatically to ordinary N, Sz or momentum labels.
 Geometry grouping does not establish fixed filling, adequate widths or
 correlation-length separation; finite TEE agreement is not thermodynamic gamma.
 
+For a justified entropy area-law question, optional `area_law` on a region or
+size comparison of `entropy_nats` accepts `boundary_lengths` in sample order
+and `assumptions` explaining the physical length, cuts, sectors and regime.
+Use one boundary family and distinct lengths. It fits `S(l)=alpha*l+constant`,
+reports residuals, state-error propagation when available, and range sensitivity
+under `drop_smallest` (default `[0,1]`). Two points determine a line but give no
+residual test of the model; missing values and insufficient ranges stay visible. This empirical intercept
+is not automatically gamma: account for the entropy definition, cut/sector
+conventions and finite-size corrections. Fit quality does not establish the
+physical premises or replace state/observable refinement. Choose whether this
+analysis is informative; it is not a mandatory measurement or scaling law.
+
 For complete complex comparisons of a physical action in two retained MES
 frames, use `compare_measurements` with `quantity: "action_matrix"`,
 `comparison: "refinement"`, and exactly two `samples: [{measurement}, ...]`
@@ -275,6 +287,26 @@ separately. Every original vacuum branch is compared using the physical ray
 correspondence. Inspect the full-action and source diagnostics as well: stable
 ratios do not certify accurate states or modular applicability. This test neither
 selects a vacuum nor changes a forward/inverse twist convention.
+
+For relative twists or saved generator S candidates across sizes, use
+`quantity: "relative_twists"` or `"modular_s"` and `comparison: "size"` with the reference
+sample first. It has only `measurement`; each later sample also supplies
+`column_order`, mapping each reference column to an original column of that
+sample. Justify this correspondence independently of agreement with a target
+or the measured twists. The tool checks the Hamiltonian/couplings, boundary
+family, MES cycle and action direction, but it cannot verify physical sector
+identity. Restricted sources also need `sector_sequence` explaining charge or
+filling and sector correspondence. Do not supply cross-size `overlaps`: these
+states occupy different Hilbert spaces. All vacuum branches, source quality
+and finite discrepancies remain; geometry grouping distinguishes fixed width
+from growth in both directions. Agreement under the declared correspondence
+does not certify convergence or bulk modular data. S comparison keeps every
+complex entry in each saved `U*S^-1` vacuum gauge and applies the same declared
+permutation to both indices; its tolerance is the maximum complex entry
+difference. It performs no additional phase fitting or matrix repair. This
+route does not align independently phased two-cut MES overlaps or select a
+vacuum. Same-geometry state/observable refinement and physical applicability
+remain separate checks.
 
 When count evidence is absent, inspect the effective `count_max_sectors` and
 the retained count attempts before choosing another solve. Zero disables the

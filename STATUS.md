@@ -1,6 +1,7 @@
 # Project status
 
-Reviewed: 2026-09-23. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-24 (numerical scope; other lanes retain their recorded reviews).
+This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -33,59 +34,133 @@ a guaranteed new discovery are not prerequisites for this research release.
 
 ## Current code state
 
-The numerical release target is
-[accurate topological extraction and autonomous judgment](docs/ROADMAP.md#numerical-topological-extraction-release)
-through ED/DMRG, with necessary spectral and local diagnostics. The scoped
-developer qualifications below remain valid evidence; they do not by themselves
-close every required extraction and agent capability. The subsequent
-[observable-precision increment](docs/reports/numerical-topological-extraction-precision-2026-09-22.md)
-closes locally on executable `27c24604`: all 329 affected tests, G0/G1,
-independent original-Hu receiving and an actual retained-evidence role pass.
-The existing comparison tool now evaluates relative twists at their own
-precision goal, preserving every vacuum branch and source limitation. The role
-correctly rejects the unchanged Hu refinement at 1e-4; this qualifies the
-comparison and guided judgment, not the requested MPS twist accuracy or the
-complete numerical release.
-Scientific correctness and accuracy precede effort optimization.
-The [combined delivery](docs/reports/numerical-permutation-twist-delivery-2026-09-23.md)
-joins these increments with merged PR #64 at `c5d035ba`: all 343 affected tests,
-40 independent coordinate controls and original Hu/agent consumers pass. Both
-compression and relative-twist comparison preserve coordinate uncertainty and
-unchanged precision requirements. Independent review is complete and
-PR #65 is merged at `6426df9b`.
+### Numerical capability and qualification
 
-The [measured-modular-data consumer](docs/reports/numerical-modular-target-consumer-2026-09-23.md)
-then closes locally on executable `d690bc82`: all 237 affected tests and G0/G1
-pass. The existing target-aware tool compares complete complex S, relative twists
-and S-derived dimensions under one explicit label/direction hypothesis, retaining
-all vacuum branches and source defects. Actual comparison and proposer roles
-consume original Hu evidence and preserve insufficient accuracy/coverage; the
-proposer requests prerequisite-focused evaluation of the unchanged Hamiltonian.
-Independent raw-entry arithmetic agrees, and 175 numerical resources, eight
-quantities and 21 report links reopen after cleanup. No new state or solve is
-needed. This qualifies comparison and feedback, not the requested MPS twist accuracy or the
-complete autonomous extraction release. A separate
-[consequential refinement control](docs/reports/numerical-twist-refinement-2026-09-23.md)
-now closes on source `6f373a2e`: an actual role executes two matched warm solves,
-nine measurements and three comparisons. Fixed-bond relative twists pass the
-unchanged 1e-4 comparison, but increasing bond from 512 to 768 changes both
-branches by about 0.005 and fails it. The role preserves state, leakage and
-interpretation limits and stops with a useful adverse result. Independent
-phase arithmetic, original-history receiving and all six C jobs pass; current
-206-resource and original 175-resource studies reopen after cleanup. No new
-production mechanism is added. The selected MPS twist precision remains unresolved, and
-publication and independent receiving of these increments remain separate.
+Numerical scope: reliable ED/DMRG evidence for **2+1D gapped intrinsic
+topological order described by TQFT**, within the
+[topological comparison boundary](docs/design/first-round-numerical-protocol.md#topological-comparison-boundary).
+The implementation supports useful finite studies. **The complete autonomous
+topological-extraction release is not yet qualified.** Scientific correctness
+and observable accuracy take precedence over effort optimization.
 
-**Autonomy qualification correction.** The preceding developer-selected
-precision, interpretation and refinement episodes qualify their tools and
-guided decisions. They do not establish autonomous end-to-end numerical
-research; that acceptance remains open. Their finite computed S/T candidates
-and failed selected precision goals do not negate Hu's existing ED benchmarks.
-The [correction and current qualification](docs/reports/numerical-autonomy-qualification-correction-2026-09-23.md)
-uses the ordinary numerical role's general objective, physical/resource inputs
-and external benchmark assessment, without prescribing the next experiment or
-stopping after a developer-selected diagnostic. Historical science remains
-unchanged.
+| Capability | Implemented and tested scope | Remaining qualification or limitation |
+| --- | --- | --- |
+| Physical representation and ED | Shared finite local spaces and physical chain ordering, fermionic signs, dense/sparse/matrix-free Hermitian ED, supported conserved sectors and joint translation blocks. Small full ED, independent package references and actual execution controls are retained. | A converged partial eigensystem still needs lowest-index coverage evidence. QuSpin remains an independent benchmark, not a production dependency. |
+| Low-energy windows, GSD and gap | Adaptive requested-state windows, competing manifold sizes, splitting/exterior-gap evidence, sector unions and geometry-aware size comparisons. Optional `finite_size.assess` fits declared inverse-power interval models with a remainder assumption. | This is not a general scaling-model selector or unconditional thermodynamic gap/GSD certification. Fixed-width growth and two-dimensional growth remain distinct. |
+| Finite DMRG | Native TeNPy MPO/MPS execution, explicit supported charges, retained-MPS warm starts, orthogonality-constrained candidates, sweep diagnostics, variance and ED comparisons. | Variational candidates do not provide a complete ordered spectrum. The API requires explicit `max_sweeps` and `chi_max`; a different sweep policy has not been decided. Warm starts reuse completed MPS, not saved DMRG environments or partial sweeps. |
+| EE, TEE and quantum dimensions | ED/native-MPS physical-region entropies, finite KP/LW subtractions, refinement/region/size comparisons; optional empirical area-law intercepts retain residuals, conditioning, state-error propagation and range sensitivity. Conditional dimensions can also be derived from measured S. | An entropy intercept is not automatically thermodynamic TEE. Region/width applicability, other justified correction models and autonomous use remain open; S-derived dimensions are dependent evidence. |
+| MES and modular data | Candidate-subspace MES, overlap and qualified physical-action routes; full complex S, conditional modular-word/relative-T extraction, same-geometry refinement and cross-size generator S/relative-twist comparisons, and a separate target-aware consumer. | Cross-size comparisons require caller-justified column correspondence, which the tool does not certify. S comparison uses the saved generator vacuum gauges; independently phased overlap conventions are outside this route. State quality, coverage, MES ambiguity, physical-action leakage and conventions remain consequential. Finite computed matrices alone do not qualify their universal limits. |
+| Scientific role and execution | One numerical research role operates ED and DMRG through existing study tools and minimal C jobs, with progress review, retained-state reuse, collection, analysis and downstream handoff. | Actual guided roles qualify scoped decisions. Complete general-task planning, useful extraction and justified stopping remain under assessment; universal abstention is insufficient. |
+
+The published numerical baseline includes PR #65 at `6426df9b`; its
+[combined delivery](docs/reports/numerical-permutation-twist-delivery-2026-09-23.md)
+qualifies coordinate uncertainty, native action compression and relative-twist
+comparison. The later
+[measured-data consumer](docs/reports/numerical-modular-target-consumer-2026-09-23.md)
+and [guided refinement control](docs/reports/numerical-twist-refinement-2026-09-23.md)
+have local evidence, separately from receiving/publication. The latter passes
+its selected fixed-bond comparison but changing bond from 512 to 768 shifts
+relative twists by about 0.005, failing the unchanged 1e-4 goal. That selected
+MPS accuracy remains unresolved; it does not invalidate Hu's finite ED results.
+
+The [autonomy qualification correction](docs/reports/numerical-autonomy-qualification-correction-2026-09-23.md)
+withdraws broader autonomy claims from developer-selected follow-ups while
+preserving their scientific results. The general-task assessment uses physical
+inputs and allowed resources, with reference answers on the evaluator side.
+The local review-loop correction now retries unchanged temporary resource
+waits without inference, while preserving requirement, startup, periodic and
+terminal review. Its prompt follows the skill's relevant-diagnostics policy.
+Focused and actual execution controls pass. The latest general-study invocation
+ended because provider usage was exhausted; the research episode is unfinished.
+Its bottom-level 6x6 job was recovered and
+collected through the original connection without a replacement solve. The
+[continuation audit](docs/reports/numerical-autonomy-e2e-closeout-2026-09-24.md)
+records the size reasoning, operational errors and scientific limitations. It
+does not qualify autonomous topological extraction or a phase conclusion.
+The same study has now resumed with the qualified host correction and original
+scientific source. Eleven host controls, including actual C disconnection,
+reconnection and collection, pass. The agent has collected the terminal MPS
+and selected further overlap and matching-region entropy comparisons without
+a developer-prescribed scientific step. Its warm chi=768 request has started
+after waiting for shared resources; native sweep output is available, with
+convergence and final analysis still pending. The unified numerical increment
+passes G0/G1 in 1793.874 seconds with unchanged source. A fresh general Hu
+checkerboard task now uses that qualified source and the shared execution
+pool, without reference answers or a developer-selected scientific schedule.
+This model transfer remains an ongoing autonomy assessment.
+
+The finite-size review on `40b45fc9` passes 22 existing focused tests, including
+actual small ED, native-MPS warm starts, region/refinement comparisons and
+same-geometry MES/action comparison. These checks confirm the implemented
+scope; they do not qualify missing extrapolation or whole-study autonomy.
+The [entropy analysis increment](docs/reports/numerical-entropy-scaling-2026-09-24.md)
+adds the first empirical area-law consumer in the existing owner. All 247
+affected tests and original Hu receiving pass. These focused and actual
+ED/native-MPS checks are distinct from the still-open autonomous
+selection and physical interpretation of this capability.
+The [relative-twist size increment](docs/reports/numerical-twist-size-comparison-2026-09-24.md)
+adds declared-correspondence comparisons through the same public owner. All 315
+affected tests and original Hu native-MPS receiving pass. The latter preserves
+the original failed precision goal and one-size scope; it is not new Hu size
+evidence. The [complex-S increment](docs/reports/numerical-complex-s-size-2026-09-24.md)
+adds complete-matrix comparison in the saved generator vacuum gauges: 319
+affected tests and original Hu native-MPS receiving pass. Both original S
+discrepancies remain above their precision goal. General-task use, other
+extraction conventions and useful physical finite-size interpretation remain
+open.
+The [roadmap](docs/ROADMAP.md#numerical-topological-extraction-release)
+owns the next development sequence; the
+[finite-size design](docs/design/first-round-numerical-protocol.md#finite-size-analysis-of-topological-data)
+owns the intended scientific analysis. Neither changes an active frozen study.
+
+The contributor/source review on 2026-09-24 keeps fixed-geometry accuracy and
+useful autonomous interpretation ahead of further analysis expansion. Hu's
+reviewed honeycomb 4x4 ED evidence already supplies finite MES, S and ambiguous
+relative-T candidates; reproducing that capability does not require a 6x6
+calculation. Its processed matrices, unresolved vacuum and finite-size scope
+must remain distinct from raw projections and bulk claims. Xiao's reviewed
+`xiao_update` at `1c09ca95` has a honeycomb S result but a null T result; the
+other two interacting-model summaries do not establish successful S/T
+extraction. Inspect the original sweeps and measurement approximations before
+treating a compact result as convergence evidence. The interrupted general
+episode also shows that improved energy and stable selected local observables
+can coexist with unresolved candidate-state/action accuracy. Its 6x6 MPS
+output remains a useful finite-size diagnostic, not an autonomous-release
+result. A fresh invocation can continue the same general task from retained
+results; final analysis and unresolved stability remain with the research agent.
+
+The useful adopted contributor ideas include physical-coordinate action
+checks, complete complex-matrix comparisons and qualified native swap
+compression. Xiao's replica-SWAP route remains a candidate for a demonstrated
+measurement bottleneck, not a required backend replacement. Next qualification
+must separate state accuracy, measurement approximation, subspace coverage and
+finite-size applicability. The local
+[selected-sector and DMRG controls](docs/reports/numerical-sector-and-dmrg-controls-2026-09-24.md)
+correct the tiny-sector refusal caused by full-product integer labels. Exact
+large physical coordinates now pass seven-space and default/robust solver
+controls, real C execution, physical measurements and retained-state reuse.
+The original 72-dimensional auxiliary request agrees with an independent
+Hamiltonian construction; this supplies no target-filling conclusion.
+Matched native DMRG controls also exhibit a false fixed-bond precision plateau
+and demonstrate retained-MPS refinement against complete small ED. Continuous
+and segmented runs reach the same finite-bond state, with repeated compilation
+cost in the segmented path. These developer results do not select a universal
+sweep policy or qualify autonomous observable refinement.
+
+Retained developer evidence includes the
+[ED/MPS closeout](docs/reports/numerical-ed-mps-developer-closeout-2026-09-22.md),
+[native variance correction](docs/reports/numerical-mps-variance-centering-2026-09-22.md),
+[Hu receiving](docs/reports/numerical-hu-benchmark-receiving-2026-09-16.md),
+[contributor action comparison](docs/reports/numerical-contributor-action-comparison-2026-09-22.md),
+[reliability transfer](docs/reports/numerical-reliability-transfer-2026-09-22.md),
+[entropy judgment](docs/reports/numerical-entropy-judgment-2026-09-22.md),
+[MES cost correction](docs/reports/numerical-mes-direct-checks-2026-09-22.md),
+[native compression](docs/reports/numerical-mps-compression-2026-09-22.md) and
+[observable precision](docs/reports/numerical-topological-extraction-precision-2026-09-22.md).
+Their exact-source results and failures retain their stated scopes; individual
+model research and implementation qualification are separate responsibilities.
+
+### Integration and other current work
 
 PR #60's [category-consumer boundary repair](docs/reports/theory-category-consumer-boundary-2026-09-22.md)
 receives the theory owner's `ccecd3b0` checked-data work and separates complete
@@ -114,94 +189,6 @@ consumers pass; historical E2E evidence remains unchanged. PR #64 passed indepen
 `8f3d98fd` is joined with that published repair in the scoped delivery above;
 theory search/refactoring remains outside this numerical increment.
 [Acceptance and source boundaries](docs/reports/fullchain-pointed-numerical-receiving-2026-09-22.md).
-
-The numerical published baseline includes PR #62 at `03681352`, following PR #61
-at `abef1744`, the PR #57 test migration and PR #58 retained-measurement
-lifecycle corrections.
-The subsequent supported ED/MPS developer increment is
-[independently closed](docs/reports/numerical-ed-mps-developer-closeout-2026-09-22.md)
-with the subsequent [native variance correction](docs/reports/numerical-mps-variance-centering-2026-09-22.md)
-qualified at `c288091c`: all 336 affected tests and G0/G1 pass; five
-original studies reopen 781 files and 35 C jobs without a solve, state loading,
-evidence changes or a current-runtime equality requirement. The increment
-includes the native measurement/diagnostic and binding corrections below, plus
-the reviewed native variance route through existing C measurement jobs.
-Sparse native MPO addition now avoids dense-grid reconstruction during
-centering. The original retained S3 variance is reproduced within 2.22e-16
-in 59.138 s, compared with its original 3,212.448 s measurement; the signed
-diagnostic and state identity are unchanged. Centering and second-moment
-timings are separately visible, without a new algorithm or resource limit.
-Numerical completion does not wait for full-chain receiving or publication.
-The subsequent [contributor-experience transfer](docs/reports/numerical-contributor-action-comparison-2026-09-22.md)
-is locally qualified on executable source `fb4ca55e`. The existing comparison
-tool compares complete complex actions using physical overlaps and original
-MES coordinates. All 366 affected tests, G0/G1 and five original-study readers
-pass. Actual checkerboard and honeycomb roles respectively accept and reject
-the selected 1e-4 finite comparison, preserving original leakage, state and
-coverage limitations; each stops with no new solve or physical measurement.
-Their 393 files and six report links reopen, including after lifecycle cleanup.
-This closes the scoped contributor-experience unit independently of full-chain receiving.
-Applicable finite TEE/MES/action evidence is supported; accurate universal T,
-global spectral coverage and arbitrary-model phase identification are not
-established by this qualification. The later complete-complex-action comparison
-is explicitly outside PR #62; publication of the earlier delivery does not
-silently include that separately qualified increment.
-
-The subsequent [reliability receiving and native-state diagnosis](docs/reports/numerical-reliability-transfer-2026-09-22.md)
-closes locally on executable `d497d1a2`: optional charge-count tightening has a
-conservative fallback, and connections preserve explicit ceilings without
-freezing temporary pool capacity. All 422 affected tests and G0/G1 pass; the
-same five original studies reopen unchanged. Matched original-state DMRG
-controls isolate one incorrect forced-Lanczos local eigenpair on a tiny
-effective problem. The existing native default selects Hermitian dense ED
-there and removes the warning; no solver or parameter default changes.
-A fresh Hu changed-boundary role chooses three complete selected-sector ED
-pilots and one adaptive 4x4 solve, then five measurements and four analyses.
-Independent returned-state, local-witness and density/Fourier receiving passes.
-The role retains unresolved 4x4 lowest-index coverage, separates geometry
-effects from bulk scaling and stops without claiming GSD, TEE or S/T. One
-earlier operational log misreading is explicitly corrected in its retained
-transcript. All four C jobs are collected; 46 public files and 13 report links
-reopen after cleanup, with 384 scientific/job files unchanged. The shared
-non-self-dual physical interpretation has theory delivery, numerical
-convention acceptance and local full-chain receiving on `5b719ff1`;
-theory publication remains separate. This numerical
-completion does not imply universal autonomy or phase discovery.
-
-The [finite-MPS entropy judgment and PR #62 review](docs/reports/numerical-entropy-judgment-2026-09-22.md)
-also close locally. On numerical source `81bfdbf8`, a fresh Hu role chooses a
-complete selected-sector ED reference and three MPS calculations with
-retained-state refinement.
-It detects entropy-error cancellation, refines the actual observable to an
-8.39e-10 nats ED discrepancy, and distinguishes microscopic region dependence
-from thermodynamic TEE. Independent original-H, Schmidt, overlap and local-witness
-receiving checks every selected measurement. G0/G1 passes; all seven C jobs are
-collected, and 42 public files/13 report links reopen after cleanup with 556
-retained files unchanged. This is one method-directed finite capability episode,
-not general phase identification. Separately, the exact PR #62 merge tree passes
-19 actual selected controls with no actionable numerical design conflict found;
-the role is not represented as an E2E on that merge.
-
-The subsequent [MES cost correction](docs/reports/numerical-mes-direct-checks-2026-09-22.md)
-closes on executable `c8b9a613`. The shared search checks gradient and isolation
-before reconstructing a full native MPS. Every eligible minimum still requires
-the original direct-purity check. On the retained Hu checkerboard workload,
-all 512 optimizer returns and four minima remain identical while the native
-measurement falls from 144.967 to 20.808 seconds; the complete driver falls
-from 146.571 to 22.409 seconds. All 67 affected controls and G0/G1 pass, and the
-original 206-file study reopens without recomputation. This improves the finite
-tool's cost, not its ground-space, optimization-completeness or phase claims.
-
-The [native physical-permutation compression](docs/reports/numerical-mps-compression-2026-09-22.md)
-increment closes locally on `93164986`. The existing MPS measurement accepts
-an explicit native SVD bond cap, preserves approximation diagnostics through
-C and complex-action comparison, and keeps the untruncated default. On the
-same Hu honeycomb states, cap 1,024 lowers native time from 122.768 to 29.374 s
-and peak RSS from 3.018 to 0.954 GB, with maximum complex-entry error 3.8004e-5.
-Leakage also changes, so this does not qualify the requested physical unitary
-or resolve S/T. All 326 affected tests and G0/G1 pass; 381 original public
-files reopen without state loading or changes. No new scientific role or
-general autonomous use of this option is claimed; receiving/publication are separate.
 
 The [post-PR #58 lattice research continuation](docs/reports/lattice-method-evolution-2026-09-21.md)
 completes on clean source `ec24a464`: two independent check roles and two
@@ -1216,8 +1203,10 @@ S/T convention; the old profile defaults and V4 outputs are unchanged.
 All 176 selected affected tests and fixed-source G0/G1 pass. The original C4
 input reaches actual task/worker reads without new backend work or changes to
 its 13 original files.
-Independent numerical/full-chain receiving and publication remain open. This
-bounded consumer capability does not close the wider P1-A/P1-R goals.
+Numerical/full-chain receiving is recorded in the
+[combined acceptance](docs/reports/fullchain-pointed-numerical-receiving-2026-09-22.md),
+and PR #63 publishes this isolated physical interpretation. This bounded
+consumer capability does not close the wider P1-A/P1-R goals.
 
 The automated loop connects lattice research, authoring, independent scoped
 checks, revision, numerical research, frozen comparison and feedback. It can

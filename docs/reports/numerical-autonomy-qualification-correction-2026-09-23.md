@@ -18,6 +18,31 @@ legitimate selected follow-ups; such runs must be assessed at that guided scope.
 No solver, measurement kernel, execution controller or new instruction layer
 is introduced.
 
+## Test-selection gap and correction
+
+The earlier actual integration and guided-role tests did exercise numerical
+programs and consumer paths. Their presence did not fill the missing acceptance
+of complete research from a general task. The development policy lacked clear
+triggers for testing that responsibility, which allowed repeated focused
+successes to stand in for whole-study evidence until late in development.
+
+The existing [numerical design owner](../design/first-round-numerical-protocol.md#numerical-test-selection-and-autonomous-acceptance)
+now specifies claim-based selection: focused numerical controls, actual
+affected integration, and complete autonomous studies for research decisions.
+It requires early complete studies once the route is usable, renewed evidence
+for consequential behavioral changes, and an evidence-applicability review at
+release. It also states the numerical/full-chain boundary, independent outcome
+assessment, transfer after fixes, interrupted-run accounting and reuse of
+unaffected evidence. A complete study need not use the largest size or extract
+every quantity, but its stopping must be scientifically justified. This
+development clarification does not change the running role, inject a benchmark
+answer, or qualify the ongoing episode in advance.
+
+This documentation increment passes the whitespace/diff check, scoped privacy
+scan, task-ledger validation and 252 relative-link checks, including the new
+section anchors. The active source snapshot remains clean and unchanged. No
+numerical rerun is needed to validate this developer-side clarification.
+
 The existing design contract and roadmap distinguish tool qualification from
 autonomous research qualification. The latter uses the same general task across
 models; the agent chooses methods, sizes, sectors, precision, measurements,
@@ -70,3 +95,31 @@ source, check the ordinary consumers and record its source, inputs, command,
 progress and output. Original scientific evidence remains unchanged. Test
 results, actual-agent outcomes and creator-owned lifecycle disposition are
 recorded below when complete; this declaration claims none of them in advance.
+
+## Interrupted invocation and retained continuation
+
+The latest invocation ended when the inference provider reported usage
+exhaustion, before the final research analysis. The scientific episode remains
+unfinished. It produced 20 runs, 66 measurements, 46 jobs, five sector analyses
+and 23 size-analysis records. The agent chose a staged sequence: small
+diagnostics, a first 6x6 torus MPS pilot, an independent 6x6 start, and a
+finite-bond continuation. The choice was reasoned from the earlier evidence
+and was not supplied as a target size or expected topological answer.
+
+The bottom-level independent 6x6 job was a successful numerical execution, but
+its native sweep-stability and state-accuracy checks remained unresolved. It
+returned one variational state only; it did not certify a ground manifold,
+gap, TEE, MES, S or T. The job was later collected through a fresh recovery
+worker using the original connection, without solving it again. That recovery
+validated continuation and evidence handling, but it cannot replace the
+missing final analysis or turn the episode into an autonomy qualification.
+
+The episode also recorded operational request errors (unknown resources,
+unsupported estimates, invalid request fields, stale dispatch and cursor
+usage). These are part of the qualification evidence and must be separated
+from scientific nonresults and from the provider interruption. Continue the
+same task from retained context, using the qualified host correction for
+unchanged temporary resource waits. No cold restart, new scientific instruction
+or replacement solve follows from this interruption. The continued study must
+exercise final analysis without a developer-prescribed size schedule. See the
+[autonomy continuation audit](numerical-autonomy-e2e-closeout-2026-09-24.md).

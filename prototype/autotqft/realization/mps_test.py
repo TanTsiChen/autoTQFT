@@ -1073,8 +1073,10 @@ class MPSControls(unittest.TestCase):
             products, native = mps.compile_mpo(doc, memory_bytes=MEMORY)
         self.assertEqual(products.model.dimension, 2**64)
         self.assertEqual(len(native.H_MPO.sites), 64)
-        with self.assertRaisesRegex(matrix_free.ReferenceUnavailable, 'addressable'):
-            matrix_free.compile_hamiltonian(doc, memory_bytes=MEMORY)
+        parent = matrix_free.compile_hamiltonian(doc, memory_bytes=MEMORY)
+        self.assertEqual(parent.shape, (2**64, 2**64))
+        with self.assertRaisesRegex(matrix_free.ReferenceUnavailable, 'native array indexing'):
+            parent.materialize()
         doc['terms'] = doc['terms'][:1]  # z field, with explicit additive charge.
         charges = [{'kind': 'sum', 'local_values': [[1, -1]]*64}]
         products, native = mps.compile_mpo(doc, memory_bytes=MEMORY, charges=charges)
@@ -1098,6 +1100,19 @@ class MPSControls(unittest.TestCase):
             reference.states = np.array([[0.], [1.]])
             measured = mps.ed_overlap(trial, reference, qs=[1], memory_bytes=1)
             self.assertEqual(measured['prefixes'][0]['projected_weight'], 1.)
+
+    def test_mps_overlap_preserves_nonzero_coordinates_beyond_uint64(self):
+        from tenpy.networks.mps import MPS
+        doc = document('spin_half', n=72)
+        doc['terms'] = doc['terms'][:1]
+        products, native = mps.compile_mpo(doc, memory_bytes=MEMORY)
+        state = MPS.from_product_state(native.H_MPO.sites, [1]+[0]*71, bc='finite', dtype=np.float64)
+        trial = mps.MPSResult(products.model, state, 0., {})
+        reference = SimpleNamespace(model=products.model, energies=np.zeros(1),
+            states=np.array([[1.], [0.]]), physical_indices=np.array([2**71, 0], dtype=object))
+        measured = mps.ed_overlap(trial, reference, qs=[1], memory_bytes=MEMORY)
+        self.assertEqual(measured['prefixes'][0]['projected_weight'], 1.)
+        self.assertEqual(measured['prefixes'][0]['distance_to_span'], 0.)
 
 
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
@@ -1502,6 +1517,49 @@ class MPSPublicControls(unittest.TestCase):
         with patch.object(mps, 'load_result', side_effect=AssertionError('No load to reopen comparison')):
             reopened = reopen_numerical(self.worker.run_root, session.document)
         self.assertEqual(len(reopened['size_analyses']), 3)
+
+    def test_saved_native_entropies_supply_area_law_analysis_without_new_states(self):
+        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.numerical_program_test import bell_dimer_model
+        from autotqft.realization.study_handoff import reopen_numerical
+        doc = bell_dimer_model()
+        self.source.write_bytes(numerical.encoded(doc))
+        numerical.prepare_task(self.source, self.root/'area-input', {**self.policy, 'max_cells': 5})
+        self.worker = Worker(self.root/'area-run', 'numerical-study', numerical_task=self.root/'area-input')
+        session = self.worker.numerical_session
+        samples = []
+        for length in range(2, 6):
+            p = self.call('create_experiment', method='dmrg', shape=[length, 1],
+                mps_options={**OPTIONS, 'trunc_params': {'chi_max': 4, 'svd_min': 1e-14}},
+                reason='Converge independent Bell dimers through native two-site DMRG.')['experiment_id']
+            self.assertEqual(self.call('run', experiment_id=p)['status'], 'computed')
+            m = self.call('measure', experiment_id=p, kind='entanglement',
+                regions=[list(range(0, 2*length, 2))], memory_bytes=MEMORY,
+                reason='Same physical partition family as the independently qualified full-ED control.')
+            samples.append({'measurement': m['resource'], 'state_index': 1, 'region_index': 0})
+        with patch.object(mps, 'solve', side_effect=AssertionError('No DMRG during analysis')), \
+             patch.object(mps, 'load_result', side_effect=AssertionError('No native load during analysis')):
+            options = dict(samples=samples, quantity='entropy_nats', comparison='size',
+                correspondence='Same unique dimer ground-state family and repeated physical cut.',
+                area_law={'boundary_lengths': [2, 3, 4, 5], 'assumptions': 'Cut-bond count, disconnected regions, no TEE claim.'},
+                reason='Fit the actual MPS entropies to the independent Bell-pair identity.')
+            ref = self.call('compare_measurements', **options)
+            result = json.loads(session.resources[ref['resource']])['result']
+            for fit in result['area_law']['fits']:
+                self.assertAlmostEqual(fit['slope_nats_per_length'], math.log(2), places=11)
+                self.assertAlmostEqual(fit['constant_term_nats'], 0., places=11)
+                self.assertIsNone(fit['constant_state_error_allowance_nats'])
+            self.assertIsNone(result['thermodynamic_gamma'])
+            self.assertTrue(all(p['state_sources'][0]['quality']['status'] == 'variational_state_returned'
+                                for p in result['families'][0]['points']))
+            with self.assertRaisesRegex(WorkerRefused, 'region or size'):
+                self.call('compare_measurements', **{**options, 'quantity': 'relative_twists'})
+            self.call('analyze', observations='Native physical entropies follow the analytic dimer law.',
+                limitations='Missing numerical error bounds remain missing; no TEE interpretation.',
+                next_questions='State quality and physical geometry need independent checks for other models.')
+            self.worker.checkpoint()
+            self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['size_analyses']), 1)
 
     def test_entropy_comparison_preserves_missing_fermion_prefix_parity_check(self):
         from autotqft.dshworker import Worker

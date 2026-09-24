@@ -87,8 +87,10 @@ runtime-independent mathematical campaign. Stable subtree IDs already bind
 rules, rank, duality and prefix. To compare a completed recorded campaign with
 another runtime or source revision, `compare-replay` reconstructs its full
 partition, checks every non-execution field, and freshly executes every
-subtree. Only source revision/components, runtime and their enclosing plan
-identity may differ. The report distinguishes complete accepted-leaf equality
+subtree. Source revision/components, runtime, historical performance/activation
+annotations and their enclosing plan identity may differ; these are execution
+metadata, not mathematical premises. New plans do not reopen or copy that old
+activation review. The report distinguishes complete accepted-leaf equality
 from counter equality and includes the new attempt's actual plan. No new
 mathematical-ID service or schema is needed. A different denominator or
 ruleset is refused rather than silently compared as the same workload.

@@ -310,6 +310,7 @@ def _campaign_controls():
         original_attempts = {}
         for profile in (RELEASE.REFERENCE, RELEASE.INCREMENTAL):
             plan, _ = RELEASE._plan(native, 3, 2, snapshot, profile)
+            assert "activation_evidence" not in plan and "incremental_associativity_activated" not in plan
             assert all(layout["subtree_count"] == len(layout["subtrees"]) for layout in plan["layouts"])
             rows = RELEASE._rows(plan)
             assert len({row["subtree_id"] for row in rows}) == len(rows)
@@ -402,7 +403,7 @@ def _campaign_controls():
                 _must_fail(lambda: RELEASE._prepare_plan(native, changed, root))
             if profile == RELEASE.INCREMENTAL:
                 changed = copy.deepcopy(plan)
-                changed["activation_evidence"]["candidate_faster_observed"] = False
+                changed["execution_profile"] = "another-algorithm"
                 _must_fail(lambda: RELEASE._prepare_plan(native, changed, root))
             original_attempts[profile] = (plan, {p.relative_to(root): p.read_bytes() for p in root.rglob("*.json")})
         assert outputs[0] == outputs[1]
@@ -494,6 +495,7 @@ def _campaign_controls():
                     lambda p: p["layouts"][0]["dual"].reverse(),
                     lambda p: p["layouts"][0]["subtrees"][0]["prefix"].__setitem__(0, 1),
                     lambda p: p.__setitem__("requested_prefix_depth", 0),
+                    lambda p: p.__setitem__("unaccounted_mathematical_domain", "extra"),
                     lambda p: p.__setitem__("enumerator_ruleset", "not-the-selected-rules")):
                 changed = copy.deepcopy(prior_plan)
                 mutate(changed)

@@ -184,6 +184,16 @@ recognition producer still uses v1. The next allocation must address a
 substantive unresolved scientific operation or a larger responsibility-level
 contraction; this finite retirement does not supply a whole-gap savings plan.
 
+The later retired-experiment schema cut and L0 activation-dependency removal
+are qualified, but save only 15 executable lines. They do not replace the
+missing whole-gap responsibility plan. Allocate the next contraction to a
+complete producer/reader/control responsibility; do not repeat these finished
+small cuts or remove unique mathematics to satisfy the census. After a material
+P1-R unit, connect the qualified coefficient-coordinate input to the actual
+generated-method consumer, without a new protocol or repeating the closed S13
+q=1 proofs. Other-owner responsibilities need their owners' implementation and
+actual receiving, not edits to numerical/lattice implementation in this session.
+
 The complete splitting-basis certificate and generated-method intake,
 bounded research-report consumer, L0 cross-attempt comparison, and complete
 polynomial/backend improvement are locally qualified. Their evidence belongs

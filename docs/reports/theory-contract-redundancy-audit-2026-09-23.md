@@ -1036,3 +1036,52 @@ The current test-inclusive contraction is **one executable file /477 lines
 net**, plus the nonexecutable registry. The resulting census is **456 files
 /215,556 lines**, leaving **156 files /95,556 lines** above the unchanged
 ceilings. This closes neither the whole-gap replacement plan nor P1-A/P1-R.
+
+## Retired experiment contracts
+
+The 2026-09-24 unit from `2b6d3f23` removes 26 schema source files belonging to
+already retired seed-calibration, CR1 overlay/bridge, A1 qualification and L0
+qualification protocols. Their 5,758 lines are **nonexecutable**, not savings
+against the P1-R source ceiling. All 456 current executable files have no
+direct filename/schema-ID references to them; none of the 731 references in
+the 78 retained schemas targets a removed file. The path-level audit and each
+recoverable Git blob are recorded under
+`WORK/theory-retired-contracts.wrdKBUhl/audit.json`. Original qualifications,
+completed databases, current schemas and independent mathematical owners are
+unchanged. Historical protocol replay uses its producing revision; no replay
+of every historical qualification is claimed here.
+
+The only runtime change removes the incremental L0 plan's hard-coded hash and
+reopening of an old performance-activation review. The selected algorithm,
+full leaf associativity, independent reference recursion and output rules stay
+unchanged. Fresh cross-attempt comparison checks the recorded plan's own
+identity and every non-execution field; historical activation annotations may
+differ like source/runtime metadata. Unknown mathematical fields still fail.
+This is not relaxed attempt resume or a current-code lock on a completed DB.
+
+| Complete affected check | Result / elapsed |
+| --- | --- |
+| Pre-cut rank-3 incremental enumeration and original canon read | Four rings /five complete subtrees; 7.31 s |
+| Post-cut enumeration, fresh comparison of the original attempt, original canon read | Every leaf/counter equal; all 115 canon rings equal; original attempt bytes unchanged; 7.34 s |
+| Public L0 campaign, conservative recovery, replay, threading, failed observer, canonical publication/read and adverse controls | Pass /114.87 s |
+| Consumed schema and complete category controls | Pass /0.53 s; 96 complete-data oracles and 115 off-contract negatives |
+| Retained complete-category evidence controls | Pass /3.41 s |
+
+The after-cut comparison explicitly forbids reading the historical activation
+record. The largest measured process RSS is 915,947,520 B, with zero swaps.
+The before/after timings include different comparison work; they are not a
+kernel speedup claim. The first baseline launch selected the generally reused
+Julia project and was refused by the existing source-adjacent L0 project rule
+before producing a plan. The corrected run selects the checked-in project and
+reuses the qualified package depot. That separate runtime restriction is not
+changed by this unit.
+
+The local evidence root retains the complete comparison, audit, bounded
+drivers, logs and source patch against `2b6d3f23` (1.5 MiB). After the compute
+ended, exact patch/reverse-recovery and no-consumer checks passed; the 93 MiB
+temporary source moved to system Trash. It remains recoverable, not permanently
+reclaimed disk space. No broad census, category proof,
+full gate, independent receiving, publication or product activation is claimed.
+The executable delta is **zero files /15 lines removed**, giving **456 files
+/215,583 lines** and a remaining gap of **156 files /95,583 lines**. This is a
+qualified small cleanup, not the missing whole-responsibility contraction plan.

@@ -1326,6 +1326,13 @@ operation-local process; it does not become a service or persistent cache.
 The Julia campaign/fixture commands and `L0Exhaustion` control owner are
 retired, not forwarded. Historical campaign replay uses its producing Git
 source; original completed ring DBs remain readable without current-code locks.
+New incremental plans do not reopen a historical performance-activation review.
+Fresh cross-attempt comparison excludes that old execution annotation while
+checking the complete mathematical workload; conservative attempt recovery
+still requires the same current producer inputs, source and runtime. Unused
+schema sources for retired experiment protocols are recovered with their
+producing Git source, not maintained as a second current contract. Original
+qualification records and completed databases are unchanged.
 The completion contract owns the fixed request fields of the seven existing
 direct routes, not a plugin registry. Their producer, individual verifier and
 normal-return reader use that definition; causal batches reuse the same freshly

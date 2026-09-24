@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
 | Candidate-local algebra research | The [repeated-summand study](docs/reports/theory-search-campaign-review-2026-09-22.md#repeated-algebra-summands-and-exact-known-simple-splitting) qualifies exact known-simple retractions beyond multiplicity-free algebra support. The unchanged program now also constructs [electric local modules of the multiplicity-bearing D(A4) double](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double): complete rank-16 N/F/R, ordinary proof, adverse controls and actual public reads pass. An explicit finite group/quadratic-form isometry identifies the known D(C2 x C2) braided class; the runtime identity remains uncomputed. These are qualified research scopes, not an installed general operation, physical qualification or discovery. |
-| Whole-repository quality | The current tree has 456 executable sources /215,598 lines, including tests, above both approved P1-R ceilings. The [environment-owner replacement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#direct-environment-owner) retires the global boundary registry and exclusive source-scanning gate; affected verification/identity, independent C6, complete-value and original-category reads pass. The preceding [matrix-input retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#one-exact-matrix-input) is qualified; the [L0 option retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#superseded-l0-search-option) is not material code-volume reduction. The S13 arithmetic repair adds 42 executable lines including controls, not P1-R savings. Claim-scoped includes necessary mathematics and tests, not only obsolete experiments. A quantified replacement plan sufficient for the remaining whole-repository gap remains missing. |
+| Whole-repository quality | The current tree has 456 executable sources /215,583 lines, including tests, above both approved P1-R ceilings. The [environment-owner replacement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#direct-environment-owner) retires the global boundary registry and exclusive source-scanning gate. The [retired-contract cut](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#retired-experiment-contracts) removes 26 unused schema sources and the L0 historical activation dependency; complete before/after output and original DB reads pass. Its 5,758 schema lines are not executable savings; executable reduction is only 15 lines. The S13 arithmetic repair adds 42 executable lines including controls. Necessary mathematics and independent tests remain. A quantified replacement plan sufficient for the whole-repository gap remains missing. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -164,10 +164,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **456 files /215,598 lines**:
-174 live-core /73,064, 281 claim-scoped /142,417 and one historical /117.
+The current executable census, including tests, is **456 files /215,583 lines**:
+174 live-core /73,064, 281 claim-scoped /142,402 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**156 files /95,598 lines**. Necessary independent mathematics is not a deletion
+**156 files /95,583 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 

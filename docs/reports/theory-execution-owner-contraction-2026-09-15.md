@@ -10982,3 +10982,12 @@ distinct responsibilities already reviewed in earlier retirements. Do not
 reopen that audit or repeat this runtime comparison merely to produce activity.
 Return to quantified whole-responsibility replacement, alternating with
 unresolved campaign/operation science; all 31 open task scopes remain.
+
+After local commit `45f4e945`, all six qualified source/test files match the
+frozen candidate. All compute stages exit zero, the passive observer is
+closed and no process holds the source tree. The sole 92-MiB expanded checkout
+is moved to Trash, not counted as permanently reclaimed disk space; actual
+source is also recoverable from `72b8f7d4`/`45f4e945` and the retained patch.
+The work root retains 236 KiB of logs, complete comparison returns and reusable
+study drivers. Original evidence, shared environments and other sessions
+are untouched; this is local closeout, not remote publication.

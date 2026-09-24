@@ -138,10 +138,12 @@ def check_finite(method, *, directory, environment, proposal_session=None):
         document["N"].append([x, x, x, 1])
     raw = CI.canonical_bytes(document)
     reference = REFERENCE.build("finite-f-domain", "complete-exact-n-presentation@v1", raw)
-    attempt = ATTEMPT.supervise_scalar_fusion(reference, raw, base_directory=directory,
-        attempt_nonce=method, invocation_ordinal=1, environment=environment,
-        source_mode="synthetic_regression", full_domain=True, coverage_method=method,
-        proposal_session=proposal_session)
+    with patch.object(ADAPTER, "complete_scalar_return", wraps=ADAPTER.complete_scalar_return) as materialize:
+        attempt = ATTEMPT.supervise_scalar_fusion(reference, raw, base_directory=directory,
+            attempt_nonce=method, invocation_ordinal=1, environment=environment,
+            source_mode="synthetic_regression", full_domain=True, coverage_method=method,
+            proposal_session=proposal_session)
+        output = copy.deepcopy(materialize.call_args.args[1])
     batch, verified, execution, kernel = _covered(attempt, C8.FUSION, 2, environment=environment)
     expected_route = "main_slice_plus_empty_pivot_strata" if main_slice else "full_ideal_child_chart_atlas"
     assert kernel["coverage_route"] == expected_route
@@ -155,9 +157,6 @@ def check_finite(method, *, directory, environment, proposal_session=None):
     # A main-slice normal return may preserve points without a closed cover.
     # The full-atlas producer has a different, complete-cover return contract.
     original = {key: batch.artifact_bytes(key) for key in batch.artifact_ids}
-    output_id, = [key for key in batch.artifact_ids if batch.artifact_reference(key)["artifact_schema"] in {
-        ADAPTER.CATEGORY_COVERAGE_OUTPUT_SCHEMA, ADAPTER.CATEGORY_ATLAS_OUTPUT_SCHEMA}]
-    output = copy.deepcopy(CI.loads_exact_json(batch.artifact_bytes(output_id).decode()))
     output["coverage_candidate_payload"] = None
     output["detail"] = "synthetic unclosed cover; every returned point remains"
     prepared = ADAPTER.prepare_scalar_fusion(reference, raw, full_domain=True, coverage_method=method,

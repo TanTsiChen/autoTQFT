@@ -1003,6 +1003,14 @@ completed evidence is not reminted to match current source.
 `verification.local_batch` is the live native execution owner for single
 primary inputs, dependent children, disposable batches and persistent consumers.
 They use one worker protocol, input staging, runtime observation and cleanup.
+Python stages only exact subjects, parents and optional mathematical inputs.
+The worker returns its actual runtime followed by one complete JSON response
+per serial JSON request; internal mathematical progress stays on stderr.
+There is no command envelope, request/result file, caller-selected output
+path or separate close handshake. EOF closes an idle worker. Truncated or
+malformed responses and interrupted requests poison the session; they cannot
+publish a successful prefix. Complete native batch counters remain in their
+results, without a second Python per-file/timer/outcome telemetry ledger.
 A disposable call sends one immutable request and closes the worker; a
 persistent consumer sends several. Selected Python inputs keep their ordinary
 exact receipts. The separate single-object and one-shot batch native launchers

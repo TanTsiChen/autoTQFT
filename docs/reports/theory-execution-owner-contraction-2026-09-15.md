@@ -10991,3 +10991,88 @@ source is also recoverable from `72b8f7d4`/`45f4e945` and the retained patch.
 The work root retains 236 KiB of logs, complete comparison returns and reusable
 study drivers. Original evidence, shared environments and other sessions
 are untouched; this is local closeout, not remote publication.
+
+## Complete-object stream transport — 2026-09-24
+
+Baseline `fcb873dd`; work `WORK/theory-stream-iYYJzD`. One read-only source
+pair and the existing qualified environment serve the complete comparison and
+affected controls. One compute window and one passive progress window run the
+stages sequentially; no model, enumeration or other-owner task is started.
+
+Python still owns source/input staging, exact runtime validation, complete
+response checking and receipt assembly. The native worker now writes its
+runtime to stdout, then consumes one JSON request and returns one complete
+JSON batch at a time. EOF closes the idle worker. This retires the extra
+command schema, request/result files, output-path capability, completion/close
+markers and their path/handshake machinery. It also retires the Python
+per-file/timer/outcome telemetry ledger, which had no maintained production
+consumer. Tests observe actual calls, process state, staging and mathematical
+results instead of a second set of self-reported counters.
+
+The mathematical worker, C1 within-batch reuse, every C4/C5 predicate, parent
+binding, native scientific counters and stderr inner-progress events remain.
+There is no generic worker framework, new receipt format, saved verifier state
+or current-code lock on completed evidence. The scalar completion worker has
+a different noisy native-progress/output workload and is not automatically
+converted merely for architectural symmetry.
+
+The complete before/after differential contains Z3 and genuine multiplicity-2
+Rep(A4). Each has a full NF parent, positive and zero-R dependent children,
+and a separate complete primary NFR proof/public read. All eight mathematical
+kernels, six native batch diagnostic documents and complete scientific public
+exports agree exactly. The two producing receipt envelopes differ in actual
+source provenance, as expected; they are not asserted byte-identical. The new
+reader also reopens both original baseline proof roots with subprocess launch
+forbidden: the **entire original public exports are byte-identical**, and
+every original proof file remains unchanged.
+
+| Complete construction/worker/retention/public-read control | Before | After |
+| --- | ---: | ---: |
+| Complete two-case path | 31.196 s | 31.600 s |
+| Warm scalar case | 5.638 s | 5.651 s |
+| Warm matrix case | 12.713 s | 12.815 s |
+| Peak process RSS | 1,797,832,704 B | 1,790,754,816 B |
+
+Both processes report zero swaps. These are single sequential observations,
+not a speedup or statistical noninferiority claim. The improvement established
+here is structural: for these six requests, twelve request/result files plus
+one runtime-observation file disappear. Complete mathematical input files and
+retained evidence remain. No category-identity algorithm is changed or timed.
+
+The full `verification.local_batch_test` passes in **252.21 s**, peak RSS
+**1,807,925,248 B**. It includes 43,008 trace combinations, typed nonresults,
+unexpected backend failure/poisoning, full scalar/matrix comparisons, no C1
+cache across batches, dependent Rep(A4) positive/zero-R/changed-F controls,
+primary public category/task/worker reads and immutable parent evidence.
+New controls refuse malformed/partial stream responses without skipping to a
+later good response and prove cleanup/nonreuse after staging failure or a
+caught interruption. A deliberately malformed native request exits with an
+error in this passing test; it is the failure-injection control, not an
+unreported failed qualification. An initial ad-hoc smoke control incorrectly
+gave parent and child the same artifact address; the existing evidence join
+correctly refused it. Correct separate addresses pass without changing that
+scientific boundary.
+
+The complete `solver_verifier_object_matrix_test.py` also passes in **421.11 s**,
+peak RSS **2,256,879,616 B**, zero swaps. It covers exact coefficient coordinates,
+complete splitting-basis evidence, complex-gauge transport, generic fallback,
+complete tensor-factor NF/NFR proofs and public retention. Six presented
+scalar/matrix consumer tests pass in 0.479 s. Source-lifecycle and scientific
+reference checks and the 20 privacy-scanner controls pass. No production code
+changed after the frozen qualification; the four source files compare exactly.
+
+Physical change: **253 net executable lines removed, zero files** across four
+sources, including controls. Census: **456 /215,452** (174 live-core /72,866;
+281 claim-scoped /142,469; one historical /117). The remaining physical gap
+is **156 /95,452**. This closes one operational responsibility, not P1-R or
+the still-missing sufficient whole-gap savings plan. The next whole unit and
+owner boundaries are in the [roadmap](../ROADMAP.md#next-execution-sequence).
+No full G0/G1, external union, new category, independent receiver acceptance
+or remote publication is claimed by these results.
+
+Both sequential qualification stages exit zero. The owned compute/progress
+session is closed. After checking exact source recovery and no open consumers,
+the two disposable source trees (about 184 MiB) are removed; baseline
+`fcb873dd` plus the retained `source.patch` recovers the tested implementation.
+The work root retains 4.6 MiB of logs, small complete control results and study
+drivers. Original DBs, shared environments and other sessions are untouched.

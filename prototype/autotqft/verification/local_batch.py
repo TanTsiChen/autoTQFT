@@ -30,9 +30,8 @@ from autotqft.verification import scalar as SCALAR
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification.closed_object import (
     CAMPAIGN_BATCH_SCHEMA, CAMPAIGN_BATCH_SCOPE,
-    CAMPAIGN_COMMAND_SCHEMA, CAMPAIGN_IMPLEMENTATION_SCHEMA,
+    CAMPAIGN_IMPLEMENTATION_SCHEMA,
     BATCH_PRIMARY_ROUTES as PRIMARY_ROUTE,
-    SCIENTIFIC_COUNTER_FIELDS,
     CAMPAIGN_BOOLEAN_DIAGNOSTICS as _CAMPAIGN_BOOLEAN_DIAGNOSTICS,
 )
 
@@ -84,47 +83,6 @@ _JULIA_SNAPSHOT_FILES = (
     "prototype/jl/src/SpecIO.jl",
     "prototype/jl/src/CoefficientFields.jl",
 )
-_TELEMETRY_INTEGER_FIELDS = {
-    "implementation_snapshot_count",
-    "implementation_snapshot_elapsed_ns",
-    "snapshot_file_write_count",
-    "snapshot_byte_count",
-    "snapshot_write_elapsed_ns",
-    "runtime_observation_count",
-    "runtime_observation_elapsed_ns",
-    "runtime_attestation_process_launch_count",
-    "runtime_attestation_file_write_count",
-    "runtime_attestation_byte_count",
-    "worker_process_launch_attempt_count",
-    "worker_process_started_count",
-    "worker_startup_elapsed_ns",
-    "worker_restart_count",
-    "batch_request_count",
-    "sealed_batch_count",
-    "last_sealed_batch_ordinal",
-    "item_request_count",
-    "primary_batch_count",
-    "braided_child_batch_count",
-    "temporary_subject_file_write_count",
-    "temporary_subject_byte_count",
-    "temporary_parent_file_write_count",
-    "temporary_parent_byte_count",
-    "temporary_request_file_write_count",
-    "temporary_request_byte_count",
-    "temporary_result_file_read_count",
-    "temporary_result_byte_count",
-    "temporary_request_directory_cleanup_count",
-    "request_transport_write_elapsed_ns",
-    "batch_roundtrip_elapsed_ns",
-    "result_transport_read_elapsed_ns",
-    "request_cleanup_elapsed_ns",
-    "explicit_fsync_count",
-    "worker_protocol_log_line_count",
-    "worker_poison_count",
-    *["scientific_" + field for field in SCIENTIFIC_COUNTER_FIELDS],
-}
-
-
 class LocalVerificationBatchRejected(ValueError):
     """The immutable batch, output accounting, or receipt binding failed."""
 
@@ -313,9 +271,9 @@ def _write_snapshot(snapshot_root, sources):
 
 
 def _write_request_files(root, mode, items, categorical_profile, *,
-                         parent_raw=None, parent_receipt_raw=None, telemetry=None,
+                         parent_raw=None, parent_receipt_raw=None,
                          coefficient_evidence=None, splitting_evidence=None):
-    """Write one complete immutable request for the canonical worker."""
+    """Stage exact inputs; return the request sent directly to the worker."""
     item_rows = []
     auxiliary_paths = {}
     for key, evidence in (("coefficient_path", coefficient_evidence), ("splitting_path", splitting_evidence)):
@@ -325,16 +283,10 @@ def _write_request_files(root, mode, items, categorical_profile, *,
         with open(path, "xb") as handle:
             handle.write(evidence[1])
         auxiliary_paths[key] = path
-        if telemetry is not None:
-            telemetry["temporary_request_file_write_count"] += 1
-            telemetry["temporary_request_byte_count"] += len(evidence[1])
     for ordinal, (reference, raw) in enumerate(items):
         path = os.path.join(root, "subject-%06d.spec.json" % ordinal)
         with open(path, "xb") as handle:
             handle.write(raw)
-        if telemetry is not None:
-            telemetry["temporary_subject_file_write_count"] += 1
-            telemetry["temporary_subject_byte_count"] += len(raw)
         row = {"item_id": reference["artifact_id"], "subject_path": path}
         if mode == "primary":
             row["categorical_profile"] = categorical_profile
@@ -348,19 +300,8 @@ def _write_request_files(root, mode, items, categorical_profile, *,
             handle.write(parent_raw)
         with open(parent_receipt_path, "xb") as handle:
             handle.write(parent_receipt_raw)
-        if telemetry is not None:
-            telemetry["temporary_parent_file_write_count"] += 2
-            telemetry["temporary_parent_byte_count"] += len(parent_raw) + len(parent_receipt_raw)
-    raw = CI.canonical_bytes({"schema": REQUEST_SCHEMA, "mode": mode,
-                              "items": item_rows, "parent_path": parent_path,
-                              "parent_receipt_path": parent_receipt_path})
-    path = os.path.join(root, "batch-request.json")
-    with open(path, "xb") as handle:
-        handle.write(raw)
-    if telemetry is not None:
-        telemetry["temporary_request_file_write_count"] += 1
-        telemetry["temporary_request_byte_count"] += len(raw)
-    return path
+    return {"schema": REQUEST_SCHEMA, "mode": mode, "items": item_rows,
+            "parent_path": parent_path, "parent_receipt_path": parent_receipt_path}
 
 
 def validate_kernel_batch(
@@ -615,22 +556,12 @@ class LocalVerificationCampaignSession:
         self._poisoned = False
         self._closed = False
         self._request_ordinal = 0
-        self._telemetry = {
-            **{field: 0 for field in _TELEMETRY_INTEGER_FIELDS},
-            "result_outcome_counts": {
-                outcome: 0 for outcome in sorted(RECEIPT.OUTCOMES)
-            },
-        }
         try:
-            started = time.perf_counter_ns()
             (
                 self._implementation, self._implementation_raw,
                 self._implementation_reference, self._component_closure,
                 self._sources,
             ) = snapshot_implementation()
-            self._telemetry["implementation_snapshot_elapsed_ns"] = (
-                time.perf_counter_ns() - started)
-            self._telemetry["implementation_snapshot_count"] = 1
             self._environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
             self._runtime_references = {}
             self._runtime_raws = {}
@@ -638,40 +569,23 @@ class LocalVerificationCampaignSession:
                 prefix="autotqft-local-verification-campaign-")
             self._root = os.path.realpath(self._temporary.name)
             snapshot_root = os.path.join(self._root, "jl")
-            started = time.perf_counter_ns()
             _write_snapshot(snapshot_root, self._sources)
-            self._telemetry["snapshot_write_elapsed_ns"] = (
-                time.perf_counter_ns() - started)
-            self._telemetry["snapshot_file_write_count"] = len(
-                _JULIA_SNAPSHOT_FILES)
-            self._telemetry["snapshot_byte_count"] = sum(
-                len(self._sources[relative])
-                for relative in _JULIA_SNAPSHOT_FILES)
             driver = os.path.join(
                 snapshot_root,
                 _DRIVER_RELATIVE.removeprefix("prototype/jl/"))
             resolved = PROCESS.resolve_configured_julia_process(
                 self._environment, repo=_REPO)
-            self._telemetry["worker_process_launch_attempt_count"] = 1
-            started = time.perf_counter_ns()
             self._process = _launch_worker(
-                resolved.command(driver, "scalar-campaign" if scalar_only else "campaign", self._root),
+                resolved.command(driver, "scalar-campaign" if scalar_only else "campaign"),
                 environment=self._environment)
-            self._telemetry["worker_process_started_count"] = 1
-            self._read_marker("AUTOTQFT_CAMPAIGN_READY canonical")
-            self._telemetry["worker_startup_elapsed_ns"] = (
-                time.perf_counter_ns() - started)
-            started = time.perf_counter_ns()
+            native_observation = self._read_response()
             observed = RUNTIME.observe(self._environment, observation_context=PRIMARY_CONTEXT,
-                repo=_REPO, native_observation=CI.loads_exact_json(
-                    (Path(self._root) / "runtime-observation.json").read_text(encoding="utf-8")))
-            self._telemetry["runtime_observation_count"] = 1
+                repo=_REPO, native_observation=native_observation)
             for runtime_mode, context in (("primary", PRIMARY_CONTEXT), ("braided_child", CHILD_CONTEXT)):
                 runtime = RUNTIME.bind_observation(observed["body"], context)
                 reference, raw = _runtime_reference(runtime)
                 self._runtime_references[runtime_mode] = reference
                 self._runtime_raws[runtime_mode] = raw
-            self._telemetry["runtime_observation_elapsed_ns"] = time.perf_counter_ns() - started
         except LocalVerificationCampaignUnavailable:
             self._abort()
             raise
@@ -690,20 +604,24 @@ class LocalVerificationCampaignSession:
     def mode(self):
         return "canonical"
 
-    @property
-    def telemetry(self):
-        return CI.copy_exact(self._telemetry)
-
-    def _read_marker(self, expected):
+    def _read_response(self):
         if self._process is None or self._process.stdout is None:
             raise LocalVerificationCampaignUnavailable(
                 "persistent exact worker has no response channel")
-        # The native driver reserves stdout for one control line per command;
-        # scientific progress belongs to stderr. A later matching line cannot
-        # repair an out-of-order, truncated or oversized response.
-        if self._process.stdout.readline(1024) != expected + "\n":
+        # Exactly one JSON response per serial request; progress stays on
+        # stderr. Do not skip noise or accept a partial result at EOF.
+        raw = self._process.stdout.readline()
+        if not raw.endswith("\n"):
             raise LocalVerificationCampaignUnavailable(
-                "persistent exact worker control response is absent, truncated, or unexpected")
+                "persistent exact worker response is absent or truncated")
+        try:
+            document = CI.loads_exact_json(raw)
+            if not isinstance(document, dict):
+                raise ValueError("worker response is not an object")
+        except ValueError as exc:
+            raise LocalVerificationCampaignUnavailable(
+                "persistent exact worker response is not one exact JSON object") from exc
+        return document
 
     def _abort(self):
         process = self._process
@@ -720,9 +638,7 @@ class LocalVerificationCampaignSession:
             self._temporary = None
 
     def _poison(self, detail, exc=None):
-        if not self._poisoned:
-            self._poisoned = True
-            self._telemetry["worker_poison_count"] += 1
+        self._poisoned = True
         self._abort()
         error = LocalVerificationCampaignUnavailable(detail)
         if exc is None:
@@ -744,59 +660,31 @@ class LocalVerificationCampaignSession:
         self._request_ordinal += 1
         request_id = "request-%06d" % self._request_ordinal
         request_directory = os.path.join(self._root, request_id)
-        transport_started = time.perf_counter_ns()
         os.mkdir(request_directory)
-        request_path = _write_request_files(
-            request_directory, mode, items, categorical_profile,
-            parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw,
-            telemetry=self._telemetry, coefficient_evidence=coefficient_evidence, splitting_evidence=splitting_evidence)
-        output_path = os.path.join(request_directory, "batch-result.json")
-        self._telemetry["request_transport_write_elapsed_ns"] += (
-            time.perf_counter_ns() - transport_started)
-        command = {
-            "schema": CAMPAIGN_COMMAND_SCHEMA,
-            "command": "verify",
-            "request_id": request_id,
-            "request_path": request_path,
-            "output_path": output_path,
-        }
-        roundtrip_started = time.perf_counter_ns()
         try:
-            self._process.stdin.write(CI.canonical_json(command) + "\n")
+            request = _write_request_files(
+                request_directory, mode, items, categorical_profile,
+                parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw,
+                coefficient_evidence=coefficient_evidence,
+                splitting_evidence=splitting_evidence)
+            raw_request = CI.canonical_json(request) + "\n"
+            self._process.stdin.write(raw_request)
             self._process.stdin.flush()
-            self._read_marker("AUTOTQFT_CAMPAIGN_RESULT " + request_id)
-            read_started = time.perf_counter_ns()
-            with open(output_path, "rb") as handle:
-                raw = handle.read()
-            self._telemetry["result_transport_read_elapsed_ns"] += (
-                time.perf_counter_ns() - read_started)
-            self._telemetry["temporary_result_file_read_count"] += 1
-            self._telemetry["temporary_result_byte_count"] += len(raw)
-            self._telemetry["batch_roundtrip_elapsed_ns"] += (
-                time.perf_counter_ns() - roundtrip_started)
+            document = self._read_response()
         except (
                 AttributeError, BrokenPipeError, OSError, ValueError,
                 LocalVerificationCampaignUnavailable) as exc:
             self._poison(
                 "persistent exact worker failed during one batch", exc)
+        except BaseException:
+            # Even if a caller catches an interruption, the pending worker
+            # response must not become the next request's apparent result.
+            self._poisoned = True
+            self._abort()
+            raise
         finally:
-            cleanup_started = time.perf_counter_ns()
             if os.path.isdir(request_directory):
                 shutil.rmtree(request_directory)
-                self._telemetry[
-                    "temporary_request_directory_cleanup_count"] += 1
-            self._telemetry["request_cleanup_elapsed_ns"] += (
-                time.perf_counter_ns() - cleanup_started)
-        try:
-            document = CI.loads_exact_json(raw.decode("utf-8"))
-        except (UnicodeDecodeError, ValueError) as exc:
-            self._poison(
-                "persistent exact worker result is not exact JSON", exc)
-        self._telemetry["batch_request_count"] += 1
-        self._telemetry["item_request_count"] += len(items)
-        self._telemetry[
-            "primary_batch_count" if mode == "primary" else
-            "braided_child_batch_count"] += 1
         return document
 
     def _state(
@@ -819,20 +707,6 @@ class LocalVerificationCampaignSession:
         batch_reference = REFERENCE.build(
             "local-verification-campaign-batch-sha256-" +
             _sha256(batch_raw), CAMPAIGN_BATCH_SCHEMA, batch_raw)
-        diagnostics = batch.get("diagnostics", {})
-        for field in SCIENTIFIC_COUNTER_FIELDS:
-            key = "scientific_" + field
-            count = diagnostics.get(field) if isinstance(diagnostics, dict) else None
-            previous = self._telemetry[key]
-            # Missing observations are unknown, not zero and not a reason to
-            # discard a separately checked complete mathematical result.
-            self._telemetry[key] = (previous + count if type(previous) is int and
-                                   type(count) is int and count >= 0 else None)
-        for row in batch["results"]:
-            self._telemetry["result_outcome_counts"][
-                row["kernel"]["outcome"]] += 1
-        self._telemetry["sealed_batch_count"] += 1
-        self._telemetry["last_sealed_batch_ordinal"] = self._request_ordinal
         return {
             "implementation": self._implementation,
             "implementation_raw": self._implementation_raw,
@@ -876,18 +750,10 @@ class LocalVerificationCampaignSession:
         if self._poisoned or self._process is None:
             self._abort()
             return
-        request_id = "close-%06d" % (self._request_ordinal + 1)
-        command = {
-            "schema": CAMPAIGN_COMMAND_SCHEMA,
-            "command": "close",
-            "request_id": request_id,
-            "request_path": None,
-            "output_path": None,
-        }
         try:
-            self._process.stdin.write(CI.canonical_json(command) + "\n")
-            self._process.stdin.flush()
-            self._read_marker("AUTOTQFT_CAMPAIGN_CLOSED " + request_id)
+            # EOF is the ordinary close of this serial stream, not a scientific
+            # result. A pending request still requires a full checked response.
+            self._process.stdin.close()
             returncode = self._process.wait()
             if returncode != 0:
                 raise LocalVerificationCampaignUnavailable(

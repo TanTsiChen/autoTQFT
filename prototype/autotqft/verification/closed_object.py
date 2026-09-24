@@ -95,10 +95,6 @@ CAMPAIGN_BOOLEAN_DIAGNOSTICS = {
 
 
 BATCH_IMPLEMENTATION_SCHEMA = "scientific-local-verification-batch-implementation@v1-candidate"
-CAMPAIGN_COMMAND_SCHEMA = (
-    "scientific-local-verification-campaign-command@v1-candidate")
-
-
 CAMPAIGN_IMPLEMENTATION_SCHEMA = (
     "scientific-local-verification-campaign-implementation@v1-candidate")
 

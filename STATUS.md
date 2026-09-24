@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
 | Candidate-local algebra research | The [repeated-summand study](docs/reports/theory-search-campaign-review-2026-09-22.md#repeated-algebra-summands-and-exact-known-simple-splitting) qualifies exact known-simple retractions beyond multiplicity-free algebra support. The unchanged program now also constructs [electric local modules of the multiplicity-bearing D(A4) double](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double): complete rank-16 N/F/R, ordinary proof, adverse controls and actual public reads pass. An explicit finite group/quadratic-form isometry identifies the known D(C2 x C2) braided class; the runtime identity remains uncomputed. These are qualified research scopes, not an installed general operation, physical qualification or discovery. |
-| Whole-repository quality | The current tree has 456 executable sources /215,705 lines, including tests, above both approved P1-R ceilings. The environment-owner, retired-contract and set-claim preflight cuts are qualified but small. The scalar v1 cutover is rejected on complete-path cost, not landed as a format migration. Generated-method coordinate intake and S16 proof/performance work are scientific improvements, not material contraction. Necessary mathematics and independent tests remain. A quantified replacement plan sufficient for the whole-repository gap remains missing. |
+| Whole-repository quality | The current tree has 456 executable sources /215,452 lines, including tests, above both approved P1-R ceilings. The complete-object worker cut removes 253 lines of command/file handshake and redundant transport telemetry; complete scalar/matrix differential and retained/public consumers pass, without a demonstrated speedup. The next whole scalar-attempt/returned-batch/summary/consumer unit is identified, but no qualified savings plan sufficient for the full gap exists yet. The rejected scalar v1 cutover is not a migration. Necessary mathematics and independent tests remain. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -183,10 +183,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **456 files /215,705 lines**:
-174 live-core /73,075, 281 claim-scoped /142,513 and one historical /117.
+The current executable census, including tests, is **456 files /215,452 lines**:
+174 live-core /72,866, 281 claim-scoped /142,469 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**156 files /95,705 lines**. Necessary independent mathematics is not a deletion
+**156 files /95,452 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 
@@ -195,6 +195,7 @@ recorded at their actual source and consumer scopes:
 
 | Work | Present boundary and evidence |
 | --- | --- |
+| Complete-object worker | [Serial stream and telemetry retirement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-object-stream-transport--2026-09-24) removes the command/file handshake and unused transport ledger. Exact Z3/Rep(A4) kernels, native work counts, public science and original-result reads agree; full batch controls retain failures, parent joins and native inner progress. Net 253 lines removed, not whole-gap closure or a performance advantage. |
 | Set-claim execution | [Actual worker runtime](docs/reports/theory-execution-owner-contraction-2026-09-15.md#set-claim-worker-runtime-observation--2026-09-24) replaces separate Julia preflight for scalar F/R coverage and global quotient. Seven complete mathematical/runtime returns, progress/failure and original R4/public reads pass; the observed control path falls from 132.61 to 106.76 seconds. Net 21-line contraction, not whole-gap closure. |
 | Structured construction and retained data | [Contract reduction and one-format retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#end-to-end-reduction-follow-through) remove descriptive parameter identities, the generic single-output wrapper, redundant source/environment locks and old v3 reads. Current construction returns mathematical data directly; retention does not embed a second spec. Needed older data convert once with complete value/proof/consumer checks; original DBs stay unchanged. Independent receiving of the full local change remains open. |
 | Generic scalar returns and references | [Scalar-return contraction](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#scalar-return-protocol-contraction) preserves all twelve fresh mathematical returns, C8 closures and coverage/quotient meaning; [reference-owner retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#reference-owner-retirement) preserves all 3,848 original source occurrences. Neither closes remaining generic completion/proof/coverage contraction. |
@@ -202,7 +203,7 @@ recorded at their actual source and consumer scopes:
 | Native ownership | [Shared exact-ideal ownership](docs/reports/theory-search-campaign-review-2026-09-22.md#native-ownership-follow-through) removes the scalar completion stack from matrix identity. A dependency reduction is not physical source retirement. No blanket Julia-to-Python rewrite is justified. |
 | Mathematical cost reductions | [Complete tensor proof](docs/reports/theory-search-campaign-review-2026-09-22.md#complete-tensor-product-fusion-proof), [fusion-tree coordinate accounting](docs/reports/theory-search-campaign-review-2026-09-22.md#exact-matrix-coordinate-accounting), [closure before intertwiners](docs/reports/theory-search-campaign-review-2026-09-22.md#closure-before-intertwiner-construction) and [splitting-basis proofs](docs/reports/splitting-basis-pentagon-study-2026-09-21.md) have selected complete-output and adverse controls. Their hypotheses, remaining predicates and full-path costs stay explicit; no universal speedup or unproved equation omission. |
 
-The [whole-gap review](docs/reports/theory-search-campaign-review-2026-09-22.md#whole-gap-responsibility-review)
+The [quantified work-package review](docs/reports/p1r-release-target-review-2026-09-21.md#concrete-replacement-work-packages--2026-09-24)
 does not yet give a qualified removal plan sufficient for the ceilings.
 Tiny helper cuts, test deletion, moving files between lifecycle classes or
 removing data bytes cannot close this executable-code obligation. Current

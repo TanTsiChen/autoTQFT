@@ -457,6 +457,31 @@ It also corrects continuous-gauge and orbit-dimension wording; it changes no
 mathematical kernel, input format, verifier predicate or release scope.
 Candidate-local witnesses do not acquire a global coverage prerequisite.
 
+## Complete-object worker transport reduction
+
+The [execution-owner unit](theory-execution-owner-contraction-2026-09-15.md#complete-object-stream-transport--2026-09-24)
+replaces the private native verifier command/request-file/result-file protocol
+with a serial JSON stream and removes its unused Python transport telemetry.
+The Python controller, native driver and corresponding controls are one
+implementation change; do not mix their old and new private protocols.
+Native mathematical predicates, full batch accounting, evidence formats and
+public category input remain unchanged. Existing frozen computations continue
+with their original sources; completed DBs require neither rewriting nor
+current-code equality. The separate scalar completion worker is not converted.
+
+Sender checks cover complete Z3 and multiplicity-2 Rep(A4) NF/NFR, wrong R,
+all kernel/diagnostic/public scientific values, byte-identical original public
+exports, whole-operation failures and actual category/task/worker consumers.
+The complete coefficient-coordinate, splitting-basis, complex-gauge,
+generic-fallback and tensor-factor controls also pass on this source.
+Runtime observation and inner mathematical progress remain; ordinary EOF is
+not a mathematical outcome. No speedup or independent receiver acceptance is
+claimed. Receiving should exercise the existing actual category-input consumer
+on the combined source, preserving the complete NF/NFR distinction and unknown
+identity/physical scope. No numerical algorithm or lattice-proposer behavior
+needs modification. Record the accepting commit separately from this sender
+qualification; publication remains separately authorized.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

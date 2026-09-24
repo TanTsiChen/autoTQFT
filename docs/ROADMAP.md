@@ -198,6 +198,41 @@ with necessary science or ownership, identify the concrete decision and
 evidence; do not silently relax the target or repeatedly substitute small
 cleanup trials for that missing plan.
 
+The next contraction units have these concrete boundaries; they do not
+declare all source in a region redundant:
+
+1. The native complete-object worker replacement is qualified, including
+   matrix/auxiliary-input and original-read controls. Its command/request-file/
+   result-file handshake and self-reported transport ledger are retired;
+   exact kernels, runtime observation and inner progress remain. This removes
+   253 executable lines, not the missing whole-gap savings plan. Do not repeat
+   its completed qualification as the next contraction unit.
+2. Take the **whole scalar attempt -> returned batch -> verification summary ->
+   bounded consumer** responsibility, not another transport micro-cut. Its
+   nine named producer/reader/control sources are 6,254 lines at this boundary
+   (see the [allocation review](reports/p1r-release-target-review-2026-09-21.md#concrete-replacement-work-packages--2026-09-24)).
+   Test whether the returned batch plus actual receipt evidence can replace
+   repeated attempt/selection/summary state. Preserve prelaunch input/parent
+   binding, full-return denominators, failure semantics, whole-ring resume,
+   original completed reads and all distinct coverage/identity claims. Remove
+   a predecessor only with that complete consumer qualified.
+3. Review native completion/coverage and identity by mathematical responsibility,
+   then source-native external intake by complete claim. Retire superseded
+   experiment/protocol branches only after identifying their surviving theorem,
+   witness or decoder; do not remove an independent algorithm merely because
+   its output agrees. Compare complete outputs and total cost before a language
+   cutover. The rejected scalar-format migration is not rescheduled.
+4. Give the full-chain/numerical owners the measured shared-consumer boundary,
+   not an unapproved deletion quota. Their implementation and acceptance stay
+   with them. Resolve the remaining whole-repository savings budget explicitly;
+   a list covering every region is not evidence that the ceilings are achievable
+   with the proposed replacements.
+
+Alternate completed whole-responsibility units with the unresolved high-rank/
+genuine-multiplicity scientific work above. Closed S13/S16 validity and toy
+constructor demonstrations are not substitutes. Neither a smaller worker nor
+this work-package order closes the unallocated physical gap.
+
 The [Agentic Theory Research Campaign (2026-09)](reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone)
 remains part of P1-A in two tracks: investigate its scientific results and
 assimilate useful mathematics/methods or corrected lessons. Material receiving,

@@ -155,3 +155,54 @@ future evidence. Those are not added to the numerical release requirements:
 Hall/thermal-response development, general transport and microscopic F/R remain
 outside the declared scope. No scientific result is silently upgraded or deleted
 to simplify the record.
+
+## Target-free measured dimensions
+
+The quantity-level review on 2026-09-24 found that the existing ratio
+calculation was available through target comparison but absent from blind
+measurement output. The numerical owner now provides `dimensions_from_s`,
+shared by that comparison and the existing three-cut/generator measurements.
+Three-cut output retains every vacuum-column hypothesis; generator output
+uses each already-retained branch. Unresolved two-cut overlaps still supply
+no S-derived dimensions. No target, new measurement request, controller or
+physical action is introduced.
+
+The function preserves the complex ratios, denominator magnitude and vacuum
+row diagnostics. Its optional absolute S-entry error assumption gives
+conditional complex-disk bounds, including the correlated vacuum ratio of
+one. A denominator compatible with zero has no finite bound. Automatic
+measurement output leaves this error unknown: numerical/extraction/comparison
+tolerances are not used as S-accuracy estimates. Small finite denominators and
+overflow remain explicit. The [numerical contract](../design/first-round-numerical-protocol.md#topological-comparison-boundary)
+states the formulas and their limits.
+
+Qualification on local source over `a1b33e91` includes:
+
+- Abelian, Fibonacci, Ising and complex five-column algebra controls, moved
+  vacuum labels, nonreal finite defects, small/zero denominators and explicit
+  perturbations. The exact rational reference evaluates ratios of the
+  retained binary64 inputs independently of NumPy complex division.
+- Actual small ED/native-MPS measurements, target-free reads, historical
+  measurement reuse, comparison and feedback. All 251 affected tests pass in
+  48.201 seconds including startup. The initial 39-test run exposed rejection
+  of a NumPy binary64 error scalar; accepting that double-precision scalar
+  fixes the numerical function while lower precision remains rejected.
+- Eleven original Hu ED/native-MPS measurement files, with 22 vacuum
+  branches. Maximum ratio error against exact rational arithmetic is
+  `2.22153e-16`. The control takes 0.532 seconds including startup, with about
+  126 MB peak RSS; no state load, solve or source-file change occurs. Original
+  S, relative twists, finite defects and interpretation statuses are unchanged.
+
+For example, the original finite Hu ED generator branch gives a nonvacuum
+ratio about `0.980261` and total ratio `1.396849`; the other vacuum hypothesis
+differs. These remain finite conditional ratios, without clamping to expected
+dimensions, selecting a vacuum or claiming bulk topological data. Algebraic
+agreement does not settle the input S uncertainty.
+
+`WORK/numerical-measured-dimensions-lwgzb7y1` retains the initial failure,
+corrected test logs, original-data probe and results, and recoverable source
+patch. The existing runtime and original states are reused; ordinary test
+outputs are cleaned by their fixtures. No duplicate states, expanded checkout
+or new autonomous episode is created. The ordinary gate already running on
+`a1b33e91` does not qualify this later source change. Focused precision and
+applicability work, general-task acceptance and final delivery remain separate.

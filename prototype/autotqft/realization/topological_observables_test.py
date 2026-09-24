@@ -388,6 +388,86 @@ def decoded(record):
     return np.asarray(record['real'], np.float64)+1j*np.asarray(record['imaginary'], np.float64)
 
 
+class MeasuredDimensionsTest(unittest.TestCase):
+    def test_abelian_nonabelian_and_reordered_vacuum_without_target(self):
+        phi = (1+np.sqrt(5.))/2
+        controls = [
+            (np.array([[1., 1.], [1., -1.]])/np.sqrt(2.), [1., 1.]),
+            (np.array([[1., phi], [phi, -1.]])/np.sqrt(1+phi**2), [1., phi]),
+            (np.array([[1., np.sqrt(2.), 1.], [np.sqrt(2.), 0., -np.sqrt(2.)],
+                       [1., -np.sqrt(2.), 1.]])/2, [1., np.sqrt(2.), 1.]),
+            (np.exp(2j*np.pi*np.outer(np.arange(5), np.arange(5))/5)/np.sqrt(5.), [1.]*5)]
+        for s, dimensions in controls:
+            order = np.roll(np.arange(len(s)), 1)
+            v = int(np.flatnonzero(order == 0)[0])
+            before = s.copy()
+            result = topo.dimensions_from_s(s[np.ix_(order, order)], vacuum_column=v)
+            np.testing.assert_allclose(decoded(result['quantum_dimensions'])[:, 0], np.asarray(dimensions)[order], atol=2e-15)
+            np.testing.assert_allclose(decoded(result['total_quantum_dimension']), [[np.linalg.norm(dimensions)]], atol=2e-15)
+            self.assertEqual(result['error_status'], 'not_estimated')
+            self.assertIsNone(result['absolute_error_bounds'])
+            self.assertFalse(result['floating_point_certified'])
+            np.testing.assert_array_equal(s, before)
+            json.dumps(result, allow_nan=False)
+
+    def test_complex_disk_bounds_cover_perturbations_without_erasing_defects(self):
+        rng = np.random.default_rng(438511)
+        for q, v, scale in ((2, 1, 1.), (3, 0, .2), (5, 3, 1e-7)):
+            s = rng.normal(size=(q, q))+1j*rng.normal(size=(q, q))
+            s[v, v] = scale*np.exp(.73j)
+            for relative in (.0, .001, .2, .99):
+                epsilon = relative*abs(s[v, v])
+                result = topo.dimensions_from_s(s, vacuum_column=v, entry_error_bound=epsilon)
+                self.assertEqual(result['error_status'], 'conditional_entry_error_propagation')
+                a = decoded(result['quantum_dimensions'])[:, 0]
+                total = decoded(result['total_quantum_dimension'])[0, 0]
+                self.assertGreater(np.max(np.abs(a.imag)), .1)
+                bounds = result['absolute_error_bounds']
+                self.assertEqual(bounds['quantum_dimensions'][v], 0.)
+                for _ in range(40):
+                    perturbed = s+epsilon*np.exp(1j*rng.uniform(-np.pi, np.pi, (q, q)))
+                    # Independent scalar complex division; the nominal ratios
+                    # and their perturbed vacuum share the same entry.
+                    actual = np.array([complex(x)/complex(perturbed[v, v]) for x in perturbed[v]])
+                    actual_total = 1/complex(perturbed[v, v])
+                    self.assertTrue(np.all(np.abs(actual-a) <= np.asarray(bounds['quantum_dimensions'])+1e-14*np.maximum(1., np.abs(a))))
+                    self.assertLessEqual(abs(actual_total-total), bounds['total_quantum_dimension']+1e-14*max(1., abs(total)))
+                json.dumps(result, allow_nan=False)
+
+    def test_small_or_unresolved_denominator_never_inherits_an_accuracy_claim(self):
+        s = np.array([[1e-9+.0j, .7+.04j], [.7, -.2]])
+        result = topo.dimensions_from_s(s, vacuum_column=0, entry_error_bound=1e-10)
+        self.assertGreater(result['absolute_error_bounds']['total_quantum_dimension'], 1e8)
+        self.assertGreater(result['absolute_error_bounds']['quantum_dimensions'][1], 1e7)
+        for epsilon in (1e-9, 2e-9):
+            result = topo.dimensions_from_s(s, vacuum_column=0, entry_error_bound=epsilon)
+            self.assertEqual(result['error_status'], 'denominator_not_resolved')
+            self.assertIsNone(result['absolute_error_bounds'])
+            self.assertEqual(result['status'], 'conditional_S_ratios')
+            self.assertGreater(decoded(result['quantum_dimensions'])[1, 0].imag, 1e7)
+        for value, status in ((0., 'vacuum_or_nonzero_denominator_unavailable'),
+                              (np.nextafter(0., 1.), 'finite_ratio_unavailable')):
+            s[0, 0] = value
+            result = topo.dimensions_from_s(s, vacuum_column=0)
+            self.assertEqual(result['status'], status)
+            self.assertNotIn('quantum_dimensions', result)
+            json.dumps(result, allow_nan=False)
+
+    def test_invalid_inputs_and_lower_precision_are_rejected(self):
+        from autotqft.realization.numerical_precision import PrecisionError
+        for s in (np.zeros((0, 0)), np.ones((2, 3)), np.array([[np.nan]])):
+            with self.assertRaises(ValueError):
+                topo.dimensions_from_s(s, vacuum_column=0)
+        for v in (True, -1, 2, 0.):
+            with self.assertRaises(ValueError):
+                topo.dimensions_from_s(np.eye(2), vacuum_column=v)
+        for epsilon in (True, -1., np.nan, np.inf, np.float32(.01)):
+            with self.assertRaises(ValueError):
+                topo.dimensions_from_s(np.eye(2), vacuum_column=0, entry_error_bound=epsilon)
+        with self.assertRaises(PrecisionError):
+            topo.dimensions_from_s(np.eye(2, dtype=np.float32), vacuum_column=0)
+
+
 class TopologicalObservablesTest(unittest.TestCase):
     def test_generator_candidates_recover_twists_with_unknown_phases_and_labels(self):
         rng = np.random.default_rng(91406)
@@ -416,6 +496,9 @@ class TopologicalObservablesTest(unittest.TestCase):
                 candidate = result['candidates'][int(np.flatnonzero(order == 0)[0])]
                 self.assertEqual(candidate['status'], 'computed_conditional')
                 np.testing.assert_allclose(decoded(candidate['S']), s[np.ix_(order, order)], atol=8e-14)
+                np.testing.assert_allclose(decoded(candidate['dimensions']['quantum_dimensions'])[:, 0],
+                                           s[0, order]/s[0, 0], atol=8e-14)
+                self.assertEqual(candidate['dimensions']['error_status'], 'not_estimated')
                 np.testing.assert_allclose(decoded(candidate['relative_twist']), np.diag(twists[order]), atol=8e-14)
                 np.testing.assert_allclose(decoded(candidate['U']), np.diag(common_phase*twists[order]), atol=8e-14)
                 np.testing.assert_allclose(decoded(result['projection']['matrix']), v.conj().T @ action @ v, atol=8e-14)

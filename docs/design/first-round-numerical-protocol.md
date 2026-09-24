@@ -417,6 +417,24 @@ checks on those measured inputs, not independent extraction successes or an
 absolute-central-charge measurement. S/T agreement alone need not identify a
 category uniquely.
 
+Measured-S dimensions are available without a target: three-cut results retain
+`dimension_candidates` for every possible vacuum column, and each generator
+candidate retains its `dimensions`. The existing comparison owner uses the
+same `dimensions_from_s` arithmetic. Neither owner chooses a vacuum by target
+agreement or replaces complex finite ratios with positive real values. A
+two-cut overlap with unresolved S supplies no such dimension estimate.
+
+The ratio output records the denominator magnitude and leaves its error
+`not_estimated` unless a separately justified absolute S-entry error assumption
+is supplied to the numerical function. An extraction or comparison tolerance
+does not supply that assumption. For denominator magnitude `b` and uniform
+entry error `e < b`, the conditional absolute errors are at most
+`e*(1+abs(d_a))/(b-e)` and `e/(b*(b-e))`; the vacuum ratio is identically one.
+If `e >= b`, the ratio has no finite bound under that assumption. These are
+perturbation estimates in a fixed convention, not floating-point certificates,
+state-accuracy findings or finite-size corrections. Automatic measurement
+outputs currently leave this error unknown; the function does not invent it.
+
 Numerical qualification asks whether the given Hamiltonian's states and the
 applicable finite observables are accurately computed at the stated precision.
 Agreement with an expected phase is a separate question, not the benchmark's

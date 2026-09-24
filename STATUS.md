@@ -93,9 +93,10 @@ The [quantity-level goal review](docs/ROADMAP.md#quantity-level-focused-developm
 corrects an E2E-heavy execution emphasis: method accuracy and improvement remain
 active developer work for each observable. The local increment now qualifies
 retained two-/three-cut MES-overlap comparisons and controlled Hu ED/native-MPS
-span-error measurements. Current gaps include target-free derived-dimension
-uncertainty, remaining method applicability/precision questions and useful
-autonomous use.
+span-error measurements. Target-free derived dimensions and conditional
+denominator-error propagation are now locally qualified in the existing
+measurement/comparison owners. Actual S uncertainty, remaining method
+applicability/precision questions and useful autonomous use remain open.
 Other reviewed questions require focused experiments before claiming a code
 defect or adding an optimization. These tasks do not wait for either general
 study. Their eventual autonomous use remains a separate requirement.
@@ -130,6 +131,12 @@ then removes unnecessary entropy/MES site swaps by reusing the equivalent
 pure-state Schmidt side. Original Hu calculations, all seven local-space
 entropy controls and actual C consumers pass, with 306 affected tests. The
 parity-unresolved diagnostic exception is independently reproduced and retained.
+The [target-free dimension increment](docs/reports/numerical-modular-target-consumer-2026-09-23.md#target-free-measured-dimensions)
+shares one ratio function between numerical measurements and comparison.
+All 251 affected tests and 22 original Hu ED/native-MPS vacuum-branch controls
+pass. No target selects a branch, no comparison tolerance becomes an error
+bound, and no source uncertainty is manufactured. This finite increment has
+focused qualification; it is newer than the source of the running G0/G1 gate.
 The [roadmap](docs/ROADMAP.md#numerical-topological-extraction-release)
 owns the next development sequence; the
 [finite-size design](docs/design/first-round-numerical-protocol.md#finite-size-analysis-of-topological-data)

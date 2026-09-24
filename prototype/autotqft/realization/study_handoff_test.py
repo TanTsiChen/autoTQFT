@@ -148,6 +148,12 @@ class ModularQuantityTest(unittest.TestCase):
                 self.assertEqual(row['status'], 'compared_conditionally')
                 for name in ('S', 'relative_twist', 'quantum_dimensions', 'total_quantum_dimension'):
                     self.assertTrue(row[name]['within_comparison_tolerance'], (name, row))
+                self.assertEqual(row['dimension_diagnostics']['error_status'], 'not_estimated')
+                self.assertIsNone(row['dimension_diagnostics']['entry_error_bound'])
+                # The numerical result exists before a target is available;
+                # comparison adds the prediction, not another extraction.
+                for name in ('quantum_dimensions', 'total_quantum_dimension'):
+                    self.assertEqual(row[name]['observed'], record['result']['candidates'][v]['dimensions'][name])
                 for i, other in enumerate(answer['branches']):
                     if i != v and other['source_status'] != 'unresolved_vacuum_anchor':
                         self.assertEqual(other['status'], 'vacuum_correspondence_conflict')
@@ -334,6 +340,13 @@ class StudyHandoffTest(unittest.TestCase):
             action=[{'factor_indices': [0], 'matrix': obs.matrix_record(-np.eye(2))}], mapping_class='U*S^-1',
             cycle_action=[[1, -1], [1, 0]], framing='Only a finite scalar action control; no topological qualification.',
             memory_bytes=policy['memory_bytes'], reason='Check common-phase removal and the complete consumer.'))
+        for measurement in measurements:
+            value = json.loads(numerical.numerical_session.resources[measurement['resource']])['result']
+            ratios = (value['candidates'][0]['dimensions'] if 'candidates' in value
+                      else value['dimension_candidates'][0])
+            np.testing.assert_allclose(obs.matrix_from_record(ratios['total_quantum_dimension']), [[1.]], atol=1e-10)
+            self.assertEqual(ratios['error_status'], 'not_estimated')
+            self.assertIsNone(ratios['entry_error_bound'])
         analysis = {'observations': 'Finite one-column overlaps and action.', 'limitations': 'No bulk or topological claim.',
                     'next_questions': 'Test retained-data comparison and feedback.'}
         call('analyze', **analysis); numerical.checkpoint()

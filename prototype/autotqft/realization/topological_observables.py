@@ -387,6 +387,66 @@ def _three_cut_matrix(raw, tolerance):
     return (None if singular[-1] <= tolerance else linalg.solve(r21, r23 @ r31)), conditioning
 
 
+def dimensions_from_s(matrix, *, vacuum_column, entry_error_bound=None):
+    """Conditional complex S ratios, without a target or a vacuum selection.
+
+    An optional absolute entry-error assumption propagates through the same
+    denominator, using complex-disk bounds. It is not inferred from a solver,
+    overlap or comparison tolerance. These are analytic perturbation estimates,
+    not floating-point certificates or estimates of finite-size corrections.
+    """
+    s = double_array(matrix, 'Measured S')
+    if (s.ndim != 2 or s.shape[0] != s.shape[1] or not len(s) or
+            not np.all(np.isfinite(s))):
+        raise ValueError('Use a finite nonempty square measured S.')
+    if type(vacuum_column) is not int or not 0 <= vacuum_column < len(s):
+        raise ValueError('Identify one retained column as a conditional vacuum.')
+    if entry_error_bound is not None and (type(entry_error_bound) not in (int, float, np.float64) or
+            not math.isfinite(entry_error_bound) or entry_error_bound < 0):
+        raise ValueError('Use a finite nonnegative absolute S-entry error assumption, or omit it.')
+    entry_error_bound = None if entry_error_bound is None else float(entry_error_bound)
+    v = vacuum_column
+    denominator = np.complex128(s[v, v])
+    with np.errstate(over='ignore', invalid='ignore', divide='ignore'):
+        magnitude = float(np.abs(denominator))
+    result = {'vacuum_column': v, 'status': 'vacuum_or_nonzero_denominator_unavailable',
+        'denominator_magnitude': magnitude if math.isfinite(magnitude) else None,
+        'vacuum_row_imaginary_max': float(np.max(np.abs(s[v].imag))),
+        'vacuum_row_min_real': float(np.min(s[v].real)),
+        'entry_error_bound': entry_error_bound, 'error_status': 'not_estimated',
+        'absolute_error_bounds': None, 'floating_point_certified': False,
+        'scope': 'd_a=S_va/S_vv and D=1/S_vv, conditional on this vacuum and the normalized bosonic modular S convention. Derived from the same S, not independent evidence; complex finite defects and vacuum ambiguity remain.',
+        'error_scope': 'Optional uniform absolute entry-error assumption in this fixed S convention; not a comparison tolerance, an inferred state-error bound, or a finite-size estimate.'}
+    if denominator == 0:
+        return result
+    with np.errstate(over='ignore', invalid='ignore', divide='ignore'):
+        dimensions = np.asarray(s[v], dtype=np.complex128)/denominator
+        total = np.asarray([[1/denominator]], dtype=np.complex128)
+    if not np.all(np.isfinite(dimensions)) or not np.all(np.isfinite(total)):
+        return {**result, 'status': 'finite_ratio_unavailable'}
+    result.update(status='conditional_S_ratios',
+        quantum_dimensions=obs.matrix_record(dimensions[:, None]),
+        total_quantum_dimension=obs.matrix_record(total))
+    if entry_error_bound is None:
+        return result
+    if not math.isfinite(magnitude):
+        return {**result, 'error_status': 'finite_bound_unavailable'}
+    lower = magnitude-entry_error_bound
+    if lower <= 0:
+        return {**result, 'error_status': 'denominator_not_resolved'}
+    with np.errstate(over='ignore', invalid='ignore', divide='ignore'):
+        bounds = (entry_error_bound/lower)*(1+np.abs(dimensions))
+        # The vacuum ratio has the same numerator and denominator, not two
+        # independently perturbed entries.
+        bounds[v] = 0.
+        total_bound = float((entry_error_bound/magnitude)/lower)
+    if not np.all(np.isfinite(bounds)) or not math.isfinite(total_bound):
+        return {**result, 'error_status': 'finite_bound_unavailable'}
+    return {**result, 'error_status': 'conditional_entry_error_propagation',
+        'absolute_error_bounds': {'quantum_dimensions': bounds.tolist(),
+                                  'total_quantum_dimension': total_bound}}
+
+
 def modular_s_two_bases(bases, cycles, *, tolerance=1e-7):
     """Two-cut MES overlaps with independent label and phase ambiguity.
 
@@ -441,6 +501,7 @@ def modular_s_three_bases(bases, cycles, *, tolerance=1e-7):
             'cycles': cycles, 'scope': 'overlap inversion is unresolved at the declared tolerance; no matrix repair'}
     return {'status': 'computed_conditional' if max(defects) <= tolerance else 'finite_overlap_estimate',
         'S': obs.matrix_record(value), 'basis_gram_matrices': [obs.matrix_record(g) for g in grams],
+        'dimension_candidates': [dimensions_from_s(value, vacuum_column=v) for v in range(q)],
         'basis_orthogonality_errors': defects, 'overlap_solve': conditioning,
         'raw_overlaps': [obs.matrix_record(m) for m in raw], 'cycles': cycles,
         'unitarity_error': float(np.linalg.norm(value.conj().T @ value-np.eye(q), 'fro')),
@@ -866,6 +927,7 @@ def modular_generator_candidates(projection, *, word, tolerance=1e-7):
                        'finite_overlap_estimate' if finite_projection else 'finite_decomposition_only'),
             'basis_phases': obs.matrix_record(gauge[:, None]),
             'S': obs.matrix_record(s), 'U': obs.matrix_record(np.diag(u)),
+            'dimensions': dimensions_from_s(s, vacuum_column=vacuum),
             'relative_twist': obs.matrix_record(np.diag(theta)),
             'errors': errors})
     count = sum(c.get('status') == 'computed_conditional' for c in candidates)

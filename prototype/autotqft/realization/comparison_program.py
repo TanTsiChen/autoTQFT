@@ -233,6 +233,7 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
     """
     import numpy as np
     from autotqft.realization.observables import matrix_from_record, matrix_record
+    from autotqft.realization.topological_observables import dimensions_from_s
 
     if correspondence is not None:
         error = next(jsonschema.Draft202012Validator(MODULAR_CORRESPONDENCE).iter_errors(correspondence), None)
@@ -307,7 +308,7 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
         v = branch.get('vacuum_column') if generator else target_vacuum_column
         row = {'vacuum_column': v, 'source_status': branch.get('status'),
                'source_diagnostics': {k: deepcopy(value) for k, value in branch.items()
-                                      if k not in {'S', 'U', 'relative_twist', 'vacuum_column', 'status'}}}
+                                      if k not in {'S', 'U', 'relative_twist', 'vacuum_column', 'status', 'dimensions'}}}
         rows.append(row)
         if branch.get('S') is None:
             row['status'] = 'observation_unavailable'
@@ -335,19 +336,20 @@ def modular_quantity_comparison(prediction, observation, *, correspondence=None,
                 expected = expected_t if correspondence['twist_direction'] == 'forward' else expected_t.conj()
                 expected = np.diag(expected[order])
             row['relative_twist'] = difference(t, expected)
-        if v is None or s[v, v] == 0:
+        if v is None:
             row['dimension_status'] = 'vacuum_or_nonzero_denominator_unavailable'
             continue
-        with np.errstate(over='ignore', invalid='ignore', divide='ignore'):
-            dimensions, total = s[v]/s[v, v], np.asarray([[1/s[v, v]]], dtype=np.complex128)
-        if not np.all(np.isfinite(dimensions)) or not np.all(np.isfinite(total)):
-            row['dimension_status'] = 'finite_ratio_unavailable'
+        ratios = dimensions_from_s(s, vacuum_column=v)
+        row['dimension_status'] = ratios['status']
+        row['dimension_diagnostics'] = {k: value for k, value in ratios.items()
+            if k not in {'status', 'quantum_dimensions', 'total_quantum_dimension'}}
+        if ratios['status'] != 'conditional_S_ratios':
             continue
-        row.update(dimension_status='conditional_S_ratios',
-            vacuum_row_imaginary_max=float(np.max(np.abs(s[v].imag))),
-            vacuum_row_min_real=float(np.min(s[v].real)),
-            quantum_dimensions=difference(dimensions[:, None], expected_d[order, None] if matched else None),
-            total_quantum_dimension=difference(total, np.asarray([[expected_total]], dtype=np.complex128) if matched else None))
+        row.update(vacuum_row_imaginary_max=ratios['vacuum_row_imaginary_max'],
+            vacuum_row_min_real=ratios['vacuum_row_min_real'],
+            quantum_dimensions=difference(matrix_from_record(ratios['quantum_dimensions']), expected_d[order, None] if matched else None),
+            total_quantum_dimension=difference(matrix_from_record(ratios['total_quantum_dimension']),
+                np.asarray([[expected_total]], dtype=np.complex128) if matched else None))
     return {**result, 'status': 'compared' if any(row['status'] == 'compared_conditionally' for row in rows)
             else 'unresolved', 'branches': rows,
             'limitation': 'Every retained vacuum branch survives. Correspondence and directions are supplied hypotheses, not physical findings. Original state precision, manifold coverage, leakage, finite overlap and finite-size obligations remain; neither a small discrepancy nor a derived dimension settles them.'}

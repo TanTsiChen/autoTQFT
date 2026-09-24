@@ -613,6 +613,10 @@ class NumericalProgramTest(unittest.TestCase):
             payload = json.loads(session.resources[measured['resource']])
             self.assertEqual(len(payload['source_measurements']), 3)
             np.testing.assert_allclose(obs.matrix_from_record(payload['result']['S']), [[1.]], atol=1e-12)
+            dimensions = payload['result']['dimension_candidates'][0]
+            np.testing.assert_allclose(obs.matrix_from_record(dimensions['quantum_dimensions']), [[1.]], atol=1e-12)
+            self.assertEqual(dimensions['error_status'], 'not_estimated')
+            self.assertIsNone(dimensions['absolute_error_bounds'])
             mapping = self.call('measure', experiment_id=planned['experiment_id'], kind='mapping_class', qs=[1],
                 action=[{'factor_indices': [0], 'matrix': obs.matrix_record(-np.eye(2))}],
                 mapping_class='T', cycle_action=[[1, 1], [0, 1]], framing='Supplied phase only; no physical Dehn-twist qualification.',
@@ -626,6 +630,7 @@ class NumericalProgramTest(unittest.TestCase):
             payload = json.loads(session.resources[two['resource']])
             self.assertEqual(len(payload['source_measurements']), 2)
             self.assertIsNone(payload['result']['S'])
+            self.assertNotIn('dimension_candidates', payload['result'])
             np.testing.assert_allclose(obs.matrix_from_record(payload['result']['raw_overlap']), [[1.]], atol=1e-12)
             composite = self.call('measure', experiment_id=planned['experiment_id'], kind='mapping_class', qs=[1],
                 action=[{'factor_permutation': [1, 0]}], mapping_class='T S^-1',
@@ -641,6 +646,7 @@ class NumericalProgramTest(unittest.TestCase):
             self.assertEqual(value['source_measurements'][0]['resource'], references[0]['measurement'])
             self.assertIsNone(value['result']['T'])
             self.assertEqual(value['result']['conditional_candidate_count'], 1)
+            self.assertEqual(value['result']['candidates'][0]['dimensions']['status'], 'conditional_S_ratios')
             np.testing.assert_allclose(obs.matrix_from_record(value['result']['candidates'][0]['U']), [[-1.]], atol=1e-12)
             np.testing.assert_allclose(obs.matrix_from_record(value['result']['candidates'][0]['relative_twist']), [[1.]], atol=1e-12)
         self.call('analyze', observations='Measurement dependencies and phases retained.',
@@ -2963,6 +2969,10 @@ class HistoricalFrameTest(unittest.TestCase):
                                  [r['measurement'] for r in references[:count]])
                 self.assertEqual(payload['source_run']['resource'],
                                  'history/s0001/runs/p0001/record.json')
+                if count == 3:
+                    self.assertEqual(payload['result']['dimension_candidates'][0]['status'], 'conditional_S_ratios')
+                else:
+                    self.assertNotIn('dimension_candidates', payload['result'])
             composite = self.measure(later, kind='mapping_class', regions=None,
                 mes_bases=references[:1], generator_product='U*S^-1',
                 action=[{'factor_permutation': [1, 0]}], mapping_class='T S^-1',

@@ -5,6 +5,8 @@ Reviewed: 2026-09-23. This file owns current facts, not experiment chronology.
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
 
+The [Agentic Theory Research Campaign (2026-09)](docs/reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone) has a scoped receiving record: original agent-led research, selected later verification and unresolved claims remain separately attributed. The [batched receiving report](docs/reports/theory-batched-receiving-2026-09-24.md) distinguishes this scientific/documentation scope from implementation integration and publication.
+
 autoTQFT is in scientific development, not production. The next theory target
 is the [first matrix research release](docs/ROADMAP.md#first-matrix-research-release):
 complete high-rank/multiplicity-bearing research capability together with

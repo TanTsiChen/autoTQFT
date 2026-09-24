@@ -407,10 +407,21 @@ the [lifecycle review](docs/reports/numerical-lifecycle-audit-2026-09-21.md)
 records corrected transport/retry boundaries. These are not new category,
 solver, physical-phase or theory-receiving claims.
 
-The combined source census is **458 executable files /215,009 lines**:
-174 live-core /72,855, 283 claim-scoped /142,037 and one historical /117.
+The combined source census is **458 executable files /214,972 lines**:
+174 live-core /72,740, 283 claim-scoped /142,115 and one historical /117.
 The approved P1-R ceilings remain **300 files /120,000 lines**; the gap is
-**158 files /95,009 lines**. The exact-field matrix-hexagon follow-through
+**158 files /94,972 lines**. The
+[scalar-return contraction](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#scalar-return-protocol-contraction)
+removes separate origin artifacts and repeated complete specs. Its retained
+reader checks recorded data without today's producer/candidate factories;
+the R-coverage consumer uses the recorded occurrence order. Twelve selected
+conversions preserve all complete values and proof bytes, and five original
+C8 proof closures reopen with 173 objects unchanged. Retained artifacts drop
+94 to 64, but executable contraction is only 37 lines net, with no file removed.
+The complete native F/R, coverage and quotient chain passes in 402.01 s
+(before 399.44 s); the affected NOCAT controls pass in 125.38 s. All twelve
+fresh mathematical returns agree. There is no general CAS speedup claim.
+This is not whole P1-R closeout. The exact-field matrix-hexagon follow-through
 adds 44 executable lines including its arithmetic/adverse regressions; this
 directly addresses a measured review bottleneck, not P1-R contraction. The
 [reference-owner retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#reference-owner-retirement)

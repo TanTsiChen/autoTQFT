@@ -613,3 +613,78 @@ and 673 lines net, including the retained controls. The resulting census is
 458 files /214,965 lines; whole P1-A/P1-R and independent downstream receiving
 remain open. The next material cut must again remove a complete redundant
 responsibility, not discard independent mathematics or accumulate tiny cuts.
+
+## Scalar-return protocol contraction
+
+`4bba4253` removes the separate origin-document producer and the producer-output
+artifact that embedded every complete spec a second time. One current bundle
+records ordered occurrences, including duplicates, and the complete witness
+inventory; each complete spec is stored once. The same request retains its
+quantifier, source mode, exact parent and mathematical domain. The R-coverage
+consumer reads that order directly. Python owns this data/evidence change;
+there is no mathematical-kernel or native-backend replacement.
+
+The retained reader checks the recorded data directly. It no longer calls
+today's completion assembler, proposal-ID factory or coverage-candidate builder.
+The process-local byte handle does not repeat the owning boundary's validation.
+This removes a current-implementation dependency from result reading, not the
+complete parent, witness, raw-disposition, duplicate or certificate checks.
+Coverage, validity and equivalence still require their separate exact proofs.
+
+The before-source is `59b337d4`. A one-time driver converts twelve actual
+returns, including duplicate proposals, ordinary F/R, full-atlas and main-slice
+families, an unclosed cover and an actual empty R return. Complete specs,
+proposal subjects, original raw origin/order, counts, parent receipts and
+certificate/witness bytes agree. Original files remain unchanged. This driver
+stays outside production; it is not a legacy-reader or migration service.
+The original five completed C8 proof closures also reopen through the current
+consumer with subprocess creation forbidden; all 173 original objects
+(3,023,209 bytes) remain unchanged. A proof's recorded old bundle is not an
+attempt-resume or current-format scalar-archive requirement.
+
+| Same twelve retained returns | Before | After |
+| --- | --- | --- |
+| Retained artifacts, summed per return | 94 | 64 |
+| Archive bytes, including reference roots | 190,482 | 136,119 |
+| Public-read median range, three trials per return | 3.42--7.57 ms | 1.18--4.88 ms |
+| Sum of the twelve read medians | 65.86 ms | 29.18 ms |
+
+These small, warm local reads measure this storage/assembly path, not general
+category search or CAS performance. The complete old native consumer passes in
+399.44 s, with 1,961,263,104 bytes maximum resident size reported by the runner.
+The first new run passes ordinary/full-domain F/R and the first F coverage and
+quotient, then stops at an obsolete test that expects the deleted duplicate
+producer artifact. `3a309d41` captures the actual native return directly in that
+control; it does not restore a production compatibility path. The failed log
+is retained. The corrected complete native chain passes in 402.01 s: ordinary
+and full-domain F/R, full-atlas coverage and joint quotient, main-slice coverage
+including every omitted pivot-zero stratum, and the actual Vec(S3) empty R
+return with its negative controls. All twelve fresh complete mathematical
+returns agree with the original-data conversions. The whole-chain time is
+essentially unchanged; this is not a CAS speedup. The affected native NOCAT
+control also passes in 125.38 s, including all siblings, both request kinds,
+the fixed R4_010 global-empty witness closure and nonterminal refusals. It
+does not restart rank-four enumeration. The combined final runner takes
+527.71 s and reports 1,965,113,344 bytes maximum resident size, with no swaps.
+
+Focused request/quantifier, parent/order, duplicate, corruption, interruption,
+collision and Python F/R attempt controls pass. The new native controls reject
+hash-consistent candidate changes to the request, domain, route, proposition,
+ID and schema. Two additional controls on an actual full-atlas return reject
+an internally well-formed wrong witness byte count and reordered solver
+members. Current lifecycle and scientific-reference checks, the lifecycle
+regressions, twenty privacy self-controls and the changed-file scan pass. No
+whole-repository gate, independent full-chain receiving or remote publication
+is claimed. Evidence is in `WORK/theory-scalar-return.mul6bHpz`.
+All three owned source snapshots are removed after their consumers end
+(about 92 MiB each, recoverable from Git), together with empty staging and
+redundant test-return copies. Necessary originals, conversion/comparison data,
+drivers and the failed log remain. The worker and its sole observer are closed.
+
+Self-review: this removes a whole redundant return protocol and reduces actual
+retained data, but executable contraction is only 37 lines net, including the
+new controls, with no file removed. The resulting 458-file /214,972-line census
+is still far above the approved whole-repository ceiling. It does not close
+P1-R. Do not respond with more small receipt cuts or repeated low-rank controls;
+alternate next with a retained matrix-operation need and select a larger
+whole-responsibility retirement with its actual consumer.

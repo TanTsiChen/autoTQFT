@@ -1510,6 +1510,36 @@ def construct(p):
             self.assertEqual(producer.ledger["candidates"], [])
             self.assertEqual(receiver.ledger["validations"], [])
 
+    def test_experiment_numbers_expand_for_local_and_reused_methods(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+            receiver = WORKER.Worker(Path(tmp) / "receiver", PROGRAM)
+            statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+            statement.pop("max_rank")
+            _propose(producer, 'def construct(p):\n    return {"value": p["n"] ** 2}\n',
+                     name="arithmetic", statement=statement)
+            selection = {"name": "arithmetic", "version": 1}
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}):
+                for worker, verb, selected in (
+                    (producer, "run_method", selection),
+                    (receiver, "apply_method", dict(selection, method_root="producer")),
+                ):
+                    with self.subTest(verb=verb):
+                        request = dict(selected, slots=1, parameters=[{"n": 2}])
+                        first = _call(worker, verb, request)
+                        original = worker.run_root / first["experiments"][0]["path"] / "result.json"
+                        original_bytes = original.read_bytes()
+                        # Reserve a boundary ordinal without running thousands of experiments.
+                        (original.parent.parent / "9998").mkdir()
+                        batch = _call(worker, verb, dict(request, slots=2, parameters=[{"n": 2}, {"n": 3}]))
+                        following = _call(worker, verb, request)
+                        self.assertEqual([e["reference"] for e in batch["experiments"] + following["experiments"]],
+                                         ["v0001/9999", "v0001/10000", "v0001/10001"])
+                        feedback = _call(worker, "feedback", dict(selected, report_reference="v0001/10001"))
+                        report = next(e["report"] for e in feedback["experiments"] if e["reference"] == "v0001/10001")
+                        self.assertEqual(report["data"], {"value": 4})
+                        self.assertEqual(original.read_bytes(), original_bytes)
+
     def test_listing_is_index_only_and_explanatory_notes_do_not_gate_execution(self):
         with tempfile.TemporaryDirectory() as tmp:
             producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)

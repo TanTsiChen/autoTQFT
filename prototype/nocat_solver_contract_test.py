@@ -85,7 +85,13 @@ def main():
     rank_one.update(ring="R1_NOCAT_CONTRACT", labels=["1"], N=[["1", "1", "1", 1]])
     for spec, count in ((_vec_z2(), 2), (rank_one, 1)):
         print("NOCAT_POSITIVE_START", spec["ring"], flush=True)
-        batch = _run_query(spec, environment)
+        returned, native_query = [], ADAPTERS.run_category_driver
+        def observe_query(*args, **kwargs):
+            output = native_query(*args, **kwargs)
+            returned.append(output)
+            return output
+        with patch.object(ADAPTERS, "run_category_driver", side_effect=observe_query):
+            batch = _run_query(spec, environment)
         body = batch.bundle["body"]
         assert batch.request["body"]["query_kind"] == "find_one_presentation"
         assert len(batch.proposal_ids) == count
@@ -100,9 +106,7 @@ def main():
         assert body["certificate_candidates"] == []
         if count == 1:
             continue
-        output = canonical.loads_exact_json(next(
-            batch.artifact_bytes(key).decode() for key in batch.artifact_ids
-            if key.startswith("category-producer-output-sha256-")))
+        output = returned[0]
         def reject(changed):
             with patch.object(ADAPTERS, "run_category_driver", return_value=changed):
                 try:

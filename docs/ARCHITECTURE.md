@@ -857,8 +857,10 @@ matrix GL equivalence, and a public theory read is not automatic lattice
 acceptance.
 
 `completion.contract` owns the four request quantifiers, v1 proposal bundles,
-complete materialization and all raw-candidate origins. Each materialized batch
-retains the original typed references alongside its exact bytes.
+complete materialization and all raw-candidate occurrences. Each complete spec
+is retained once; the bundle records its ordered occurrences, including byte
+duplicates, and the complete certificate/witness inventory. Separate per-origin
+artifacts and a producer-output artifact repeating every spec are retired.
 `evidence.scalar_batch` persists that complete batch through the existing
 physical publisher; there is no v2 projection, replay receipt, bridge envelope
 or selection-qualification protocol. Callers use completion, receipt and artifact-reference
@@ -1272,10 +1274,12 @@ still limits its own supported routes.
 One scalar-return assembler retains ordinary F/R, full-atlas and global F-empty
 outputs with their distinct premises and complete witness/accounting closure.
 The causal executor uses that checked result before archive publication;
-historical readers independently reconstruct their recorded bytes. Shared
+retained readers independently check their recorded bytes. Shared
 assembly neither widens causal resume to F-empty queries nor merges quantifiers.
-Normal-return reading reconstructs one complete materialized batch from
-the original producer bytes, including counts, certificates and every origin.
+Normal-return reading checks the recorded request, complete specs, ordered
+materializations and witness closure directly. It does not call today's return
+assembler or recreate its coverage candidate. The process-local batch handle
+stores those checked bytes, without another validation/reminting boundary.
 The scalar-batch publisher stores every original artifact before a root-last
 canonical list of their references. The original completion-bundle identity
 locates that list; there is no second batch identity, graph or profile registry.
@@ -1286,7 +1290,7 @@ before dispatch; the existing complete-batch archive is the sole return root.
 Separate intent/terminal graphs and saved producer-source copies are retired.
 The producer remains untrusted; recorded context does not establish process or
 scientific authority. Selection is the original proposal row, not another proof
-document. The R-count consumer recovers solver order from the retained origins.
+document. The R-count consumer reads solver order from the bundle's occurrences.
 Every public attempt use freshly reads its request record and the whole batch,
 including unselected siblings, and binds the original request and parent.
 Readers never compare this recorded context with current source. Failure before
@@ -1314,6 +1318,10 @@ and exclusive schemas/tests are retired. This scalar layout does not replace
 historical CR-1 graph semantics or acquire scientific authority. Prior graph
 archives remain unchanged and use their producing/qualified Git reader;
 current main does not migrate or permanently interpret every old experiment.
+Specifically needed older scalar-return packaging is converted once outside the
+runtime, checking complete values, order, counts, proofs and consumer joins.
+The original completed C8/quotient evidence keeps its recorded request/bundle;
+reading that proof does not require rematerializing a current scalar archive.
 `identity.domains` owns the one read-only indexed domain table for N/F/R,
 scalar identities and refinement artifacts. The generic mutable Python
 registry API, separate SP2 lookup and unconsumed metadata interface are

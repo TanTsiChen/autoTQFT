@@ -1055,10 +1055,7 @@ def propose_archived_scalar_braiding_coverage_candidate(
             "R verifier parent differs from the archived producer request") from exc
 
     batch = state["batch_state"]["batch"]
-    replay_rows = sorted((CI.loads_canonical_document(batch.artifact_bytes(origin_id),
-                          "retained scalar origin")["body"]
-                          for row in batch.bundle["body"]["proposals"]
-                          for origin_id in row["origin_ids"]), key=lambda row: row["solver_index"])
+    replay_rows = batch.materializations
     proposal_references = [
         CI.copy_exact(row["proposal_artifact"]) for row in replay_rows]
     if len({row["artifact_id"] for row in proposal_references}) != len(

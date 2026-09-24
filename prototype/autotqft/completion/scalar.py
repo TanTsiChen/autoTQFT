@@ -43,7 +43,6 @@ CATEGORY_ATLAS_OUTPUT_SCHEMA = (
 CATEGORY_COVERAGE_OUTPUT_SCHEMA = (
     "scientific-scalar-fusion-coverage-proposal-output@v1-candidate")
 COVERAGE_MODES = {"fusion_atlas", "fusion_main_slice"}
-ORIGIN_SCHEMA = "scientific-proposal-origin@v1-candidate"
 FUSION_PRESENTATION_PROFILE = "complete-exact-nf-presentation@v1"
 BRAIDED_PRESENTATION_PROFILE = "complete-exact-nfr-presentation@v1"
 
@@ -96,8 +95,26 @@ def category_driver_command(environment, *arguments):
             "JULIA_BIN and JULIA_VERIFY_PROJECT are required") from exc
 
 
+def validate_presentation(spec, mode, parent):
+    """A returned spec preserves its exact N and, for braiding, its F parent."""
+    try:
+        db_schema.validate_spec_v3(spec)
+    except (TypeError, ValueError, jsonschema.ValidationError) as exc:
+        raise ProposalAdapterRejected("scalar proposal is not exact spec@v3") from exc
+    if (spec["indexing"] != "scalar@v1" or spec["unrecognised"] or
+            spec["multiplicity_free"] is not True or
+            any(spec[key] != parent[key] for key in ("ring", "cat", "labels", "unit", "N"))):
+        raise ProposalAdapterRejected("scalar proposal changed its exact N parent")
+    if mode == "braiding":
+        if spec["F"] != parent["F"]:
+            raise ProposalAdapterRejected("braiding proposal changed its exact F parent")
+    elif spec["R"]:
+        raise ProposalAdapterRejected("fusion proposal unexpectedly selected R coordinates")
+    return spec
+
+
 def validate_category_output(output, mode, input_document):
-    """One exact scalar return contract for producers and archive replay."""
+    """Check one fresh native return before materializing its complete data."""
     if mode not in {"fusion", "braiding", "fusion_empty"} | COVERAGE_MODES:
         raise ProposalAdapterRejected("unknown scalar producer mode")
     family = mode in COVERAGE_MODES
@@ -148,31 +165,7 @@ def validate_category_output(output, mode, input_document):
                 not isinstance(row["origin_id"], str) or not row["origin_id"]):
             raise ProposalAdapterRejected(
                 "category-coordinate proposal row is malformed")
-        try:
-            db_schema.validate_spec_v3(row["spec"])
-        except (TypeError, ValueError, jsonschema.ValidationError) as exc:
-            raise ProposalAdapterRejected(
-                "category-coordinate proposal is not exact spec@v3") from exc
-        spec = row["spec"]
-        if (
-                spec["schema"] != "spec@v3" or
-                spec["indexing"] != "scalar@v1" or
-                spec["ring"] != input_document["ring"] or
-                spec["cat"] != input_document["cat"] or
-                spec["labels"] != input_document["labels"] or
-                spec["unit"] != input_document["unit"] or
-                spec["N"] != input_document["N"] or
-                spec["unrecognised"] != [] or
-                spec["multiplicity_free"] is not True):
-            raise ProposalAdapterRejected(
-                "category-coordinate proposal changed its exact N parent")
-        if mode != "braiding":
-            if spec["R"]:
-                raise ProposalAdapterRejected(
-                    "fusion proposal unexpectedly selected R coordinates")
-        elif spec["F"] != input_document["F"]:
-            raise ProposalAdapterRejected(
-                "braiding proposal changed its exact F parent")
+        validate_presentation(row["spec"], mode, input_document)
         origin_ids.append(row["origin_id"])
     if len(origin_ids) != len(set(origin_ids)):
         raise ProposalAdapterRejected(
@@ -186,15 +179,21 @@ def validate_category_output(output, mode, input_document):
 
 def validate_family_output(mode, output, input_document, witness_bytes):
     validate_category_output(output, mode, input_document)
-    if output["execution_outcome"] != "COMPLETED":
-        if output["coverage_candidate_payload"] is not None or witness_bytes:
+    validate_family_witnesses(mode, output["coverage_candidate_payload"], witness_bytes,
+                             completed=output["execution_outcome"] == "COMPLETED")
+    return output
+
+
+def validate_family_witnesses(mode, coverage, witness_bytes, *, completed=True):
+    """Check the whole returned finite-domain payload without making a proof."""
+    if not completed:
+        if coverage is not None or witness_bytes:
             raise ProposalAdapterRejected(
                 "noncompleted finite-domain return retained set evidence")
-        return output
-    coverage = output["coverage_candidate_payload"]
+        return
     if mode == "fusion_main_slice" and coverage is None and not witness_bytes:
         # A normal return still retains every proposal when coverage is open.
-        return output
+        return
     if not isinstance(coverage, dict):
         raise ProposalAdapterRejected(
             "completed finite-domain return omitted its required coverage payload")
@@ -213,7 +212,6 @@ def validate_family_output(mode, output, input_document, witness_bytes):
         if _sha256(raw) != digest:
             raise ProposalAdapterRejected(
                 "finite-domain witness bytes differ from their exact digest")
-    return output
 
 
 def run_category_driver(mode, input_raw, environment, *, launch_observer=None):
@@ -324,7 +322,6 @@ def complete_scalar_return(prepared, output, witness_bytes=None):
         raise ProposalAdapterRejected(
             "prepared scalar category invocation changed shape")
     mode, request = prepared["mode"], prepared["request"]
-    body = request["body"]
     certificates, retained_certificates, auxiliary = [], [], []
     if (witness_bytes is not None or mode in COVERAGE_MODES | {"fusion_empty"}) and (
             not isinstance(witness_bytes, dict) or any(
@@ -379,31 +376,19 @@ def complete_scalar_return(prepared, output, witness_bytes=None):
                 auxiliary.append((reference, raw))
         elif witness_bytes:
             raise ProposalAdapterRejected("ordinary scalar return has undeclared witness bytes")
-    output_raw = CI.canonical_bytes(output)
-    output_reference = REFERENCE.build(
-        ("category-atlas-producer-output-sha256-" if mode == "fusion_atlas" else
-         "category-producer-output-sha256-") + _sha256(output_raw),
-        CATEGORY_ATLAS_OUTPUT_SCHEMA if mode == "fusion_atlas" else
-        CATEGORY_COVERAGE_OUTPUT_SCHEMA if mode == "fusion_main_slice" else CATEGORY_OUTPUT_SCHEMA,
-        output_raw)
     return COMPLETION.materialize_batch(
         prepared["request"], output["complete_presentations"],
         output["execution_outcome"], output["raw_engine_candidates_seen"],
-        output["detail"], lane="category_coordinates", route=body["solver_route_profile"],
-        source_mode=body["source_mode"],
-        presentation_profile=body["presentation_profile"],
-        input_artifacts=body["input_artifacts"],
+        output["detail"],
         retained_input_bytes=prepared["retained_input_bytes"],
-        producer_artifacts=[output_reference],
-        retained_producer_bytes=[(output_reference, output_raw)],
         certificate_candidates=certificates, retained_certificate_bytes=retained_certificates,
-        retained_auxiliary_bytes=auxiliary)
+        retained_auxiliary_bytes=auxiliary, coverage=output.get("coverage_candidate_payload"))
 
 
 def family_evidence(mode, request, output, input_document, witness_bytes):
     """Project the whole returned finite domain without a coverage verdict.
 
-    Fresh materialization and archived-return reading share this operation.
+    This is fresh materialization, never a recorded-return reconstruction.
     It neither runs algebra nor validates the truth of a candidate certificate.
     """
     validate_family_output(mode, output, input_document, witness_bytes)

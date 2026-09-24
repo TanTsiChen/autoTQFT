@@ -35,8 +35,8 @@ def category_output(mode, rows, detail="focused direct return"):
 
 
 def build_batch():
-    # Same complete raw return as the pre-cut archive control, including its
-    # duplicate occurrence. The original request/bundle/origin bytes must match.
+    # The complete scientific values and duplicate occurrences stay unchanged;
+    # one ordered record replaces separate origin and repeated-output artifacts.
     parent = {
         "schema": "spec@v3", "indexing": "scalar@v1",
         "ring": "NORMAL_RETURN_BATCH_ARCHIVE_VEC_Z2", "cat": "normal-return-batch-archive-parent",
@@ -69,7 +69,11 @@ def same_batch(first, second):
 def retained(batch):
     with tempfile.TemporaryDirectory() as directory, patch.object(
             SCALAR, "run_category_driver", side_effect=AssertionError("read launched producer")), \
-            patch.object(VERIFY, "execute_primary_batch", side_effect=AssertionError("read ran verifier")):
+            patch.object(VERIFY, "execute_primary_batch", side_effect=AssertionError("read ran verifier")), \
+            patch.object(SCALAR, "complete_scalar_return", side_effect=AssertionError("read rematerialized return")), \
+            patch.object(COMPLETION, "build_bundle", side_effect=AssertionError("read reminted bundle")), \
+            patch.object(COMPLETION, "presentation_reference", side_effect=AssertionError("read reminted proposal")), \
+            patch.object(ARCHIVE.FUSION, "build_candidate", side_effect=AssertionError("read rebuilt coverage")):
         state = ARCHIVE.archive_batch(batch, directory)
         same_batch(batch, state["batch"])
         reopened = ARCHIVE.load_archive_state(directory, state["manifest_id"])
@@ -309,6 +313,12 @@ def controls():
     returned = retained(batch)
     assert sorted(len(row["origin_ids"]) for row in ARCHIVE.select(returned)) == [1, 2]
     assert returned.bundle["body"]["materialization_accounting"]["byte_duplicate_materializations"] == 1
+    assert [row["origin_id"] for row in returned.materializations] == ["archive/o1", "archive/o2", "archive/o3"]
+    assert returned.materializations[0]["proposal_artifact"] == returned.materializations[1]["proposal_artifact"]
+    assert len(returned.artifact_ids) == 5  # request, bundle, N parent, two complete NF
+    for key in returned.proposal_ids:
+        raw = returned.proposal(key)[1]
+        assert sum(data == raw for _, data in assignments(returned)) == 1
     for chosen in ([], [batch.proposal_ids[0]], list(reversed(batch.proposal_ids))):
         assert [row["proposal_artifact"]["artifact_id"] for row in ARCHIVE.select(batch, chosen)] == sorted(chosen)
     for chosen in ("not-a-list", ["outside"], [batch.proposal_ids[0]] * 2, [None]):
@@ -326,7 +336,7 @@ def controls():
         reject(lambda: ARCHIVE.reconstruct(changed))
         reject(lambda: ARCHIVE.reconstruct(original + [(alias, raw)]))
     reject(lambda: ARCHIVE.reconstruct(original + original[:1]))
-    for change in ("owners", "raw_count", "disposition", "verdict"):
+    for change in ("owners", "raw_count", "disposition", "verdict", "order_owner", "missing_origin", "extra_artifact", "resume"):
         body = copy.deepcopy(batch.bundle["body"])
         if change == "owners":
             first, second = body["proposals"]
@@ -337,6 +347,14 @@ def controls():
             body["materialization_accounting"]["raw_engine_candidates_seen"] += 1
         elif change == "disposition":
             body["materialization_accounting"]["all_raw_candidate_dispositions_accounted"] = False
+        elif change == "order_owner":
+            body["materializations"][0]["proposal_artifact"] = body["materializations"][-1]["proposal_artifact"]
+        elif change == "missing_origin":
+            body["materializations"].pop()
+        elif change == "extra_artifact":
+            body["auxiliary_artifacts"].append(REFERENCE.build("undeclared", "exact-polynomial-witness@v1", b"{}"))
+        elif change == "resume":
+            body["resume_frontiers"].append(batch.request["body"]["input_artifacts"][0])
         else:
             body["scientific_verdict"] = "PROVED"
         document = mint_document_body(COMPLETION.BUNDLE_SCHEMA, body)
@@ -375,6 +393,33 @@ def native_controls():
         assert len(fusion.bundle["body"]["certificate_candidates"]) == int(full_domain)
         query = "enumerate_declared_finite_solution_domain" if full_domain else "find_one_presentation"
         assert fusion.request["body"]["query_kind"] == query
+        if full_domain:
+            # A well-formed candidate cannot silently change the original
+            # request, scope or identity while retaining valid archive hashes.
+            from autotqft.verification.scalar_coverage_test import _remint
+            ref = fusion.bundle["body"]["certificate_candidates"][0]["artifact"]
+            candidate = ARCHIVE.FUSION.loads_candidate(fusion.artifact_bytes(ref["artifact_id"]))
+            for field in ("solver_route_profile", "member_proposition_profile",
+                          "exact_coordinate_domain", "solver_request", "artifact_id", "artifact_schema"):
+                changed = copy.deepcopy(candidate)
+                if field in ("solver_route_profile", "member_proposition_profile"):
+                    changed = _remint(ARCHIVE.FUSION, changed, **{field: "different-scope@v1"})
+                elif field in ("exact_coordinate_domain", "solver_request"):
+                    value = dict(changed["body"][field], artifact_id="different-parent")
+                    changed = _remint(ARCHIVE.FUSION, changed, **{field: value})
+                raw = CI.canonical_bytes(changed)
+                replacement = REFERENCE.build(
+                    "different-candidate" if field == "artifact_id" else changed["candidate_id"],
+                    "different-schema@v1" if field == "artifact_schema" else ref["artifact_schema"], raw)
+                body = fusion.bundle["body"]
+                body["certificate_candidates"][0]["artifact"] = replacement
+                bundle = mint_document_body(COMPLETION.BUNDLE_SCHEMA, body)
+                bundle_raw = CI.canonical_bytes(bundle)
+                altered = [(r, data) for r, data in assignments(fusion)
+                           if r["artifact_id"] not in (ref["artifact_id"], fusion.bundle["bundle_id"])]
+                altered.extend([(replacement, raw),
+                    (REFERENCE.build(bundle["bundle_id"], COMPLETION.BUNDLE_SCHEMA, bundle_raw), bundle_raw)])
+                reject(lambda: ARCHIVE.reconstruct(altered))
         verified = VERIFY.verify_one_proposal(fusion, fusion.proposal_ids[0])
         assert verified.receipt["body"]["outcome"] == "PROVED"
         braiding = retained(SCALAR.propose_scalar_braiding(

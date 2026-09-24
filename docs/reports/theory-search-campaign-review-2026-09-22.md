@@ -2521,6 +2521,88 @@ no new runtime framework, trusted constructor, physical interpretation,
 independent receiving, full gate or P1-R contraction is claimed. The next
 allocation is the remaining set-claim protocol responsibility in P1-R.
 
+## Electric local modules of the multiplicity-bearing double
+
+This subsequent theory-side study asks a new operation question on the complete
+rank-14, maximum-multiplicity-two D(A4) parent. It is not another Rep(A4)-to-Vec
+control or a result attributed retroactively to the original campaign. The
+parent is the retained `a4_control` in `WORK/theory-current-storage.osMhZNP0`,
+with 497 nonzero N rows, 62,317 stored F coordinates and 539 R coordinates.
+Its original complete proof is read, not recomputed. The derived study is
+explicitly disclosed-parent `external_validation_no_ingest`, not source-blind.
+
+The selected electric algebra is `0:1 + 0:1p + 0:1pp`. Its nine multiplication
+coefficients are one and nine separability-splitting coefficients are `1/3`
+in the retained gauge. The unchanged repeated-summand research program checks
+all algebra diagrams, constructs every one of the fourteen free modules,
+solves the exact locality/Hom equations, splits their local parts and descends
+the relative tensor products, associators and braidings. No predicted child
+table, global ring enumeration or nonlinear pentagon solve supplies the answer.
+
+Six free modules, labelled `1:0,1:1,1:2,2:0,2:1,2:2`, have no local part and
+fail the direct locality check. The three electric invertibles each yield the
+unit local module. Each of `0:3,3:0,3:1,3:2,3:3` yields three distinct simples.
+The result has **sixteen** invertible simple local modules, all 256 N products,
+4,096 F coordinates and 256 R coordinates, including strict-unit coordinates.
+The construction checks simple endomorphism spaces, distinctness and the full
+free-module decompositions, not just the expected dimension ratio.
+
+| Complete operation | Wall seconds | Observed peak memory |
+| --- | ---: | ---: |
+| Input proof read, exact electric-sector check and full preflight | 2.589 | not separately measured |
+| Complete local-module construction, startup and serialization | 13.49 | 1,161,871,360 B RSS |
+| Ordinary candidate completion, verification, retention and reopen | 30.627 | included in qualification peak below |
+| Wrong F /wrong R ordinary verification | 19.308 /30.369 | included in qualification peak below |
+| Actual public export, task preparation and worker read | 0.494 | included in qualification peak below |
+| Complete positive/adverse/consumer qualification process | 81.24 | 2,267,021,312 B child RSS |
+| New algebra and nonlocal-summand controls | 6.05 | 652,525,568 B RSS |
+
+The full ordinary verifier proves all 65,536 pentagon entries and both hexagons
+on all 4,096 path-space blocks. The altered F and altered R each return
+`DISPROVED`. Eleven new-input algebra/locality assertions pass, including
+changed multiplication, zero splitting and a missing coefficient. The earlier
+unchanged method's qualification is reused. No generic-solver timing comparison,
+universal acceleration or Python/Julia language advantage is claimed; the
+parent construction cost is not included in these incremental times.
+
+A separate exact Python check reconstructs the fusion group as `C2^4`, checks
+all 256 products, 4,096 associative triples, 256 polarization equations and
+4,096 bicharacter equations, and constructs an explicit bijective isometry to
+`q(x)=(-1)^(x0*x1+x2*x3)`. Every quadratic value is compared, rather than only
+the histogram. Damaged bijection and quadratic form are rejected. The monodromy
+radical is the unit alone. A separate dimension check gives parent dimension
+144, algebra dimension 3 and sixteen local dimensions one. This check takes
+0.033 s; its initial metadata-field typo is retained as a test-driver failure.
+
+With complete braided coherence, the explicit isometry and
+[EGNO Theorems 8.4.9/8.4.12 and Example 8.5.4](https://math.mit.edu/~etingof/egnobookfinal.pdf)
+identify the **known** pointed braided class of D(C2 x C2). This is a
+theorem-supported classification, not a computed gauge functor or a new runtime
+identity receipt. The retained result remains
+`COMPLETE_VERIFIED_IDENTITY_UNRESOLVED`; no record is rewritten to elevate that
+claim. Unitary/ribbon certification, physical realization and novelty are not
+supplied. Local-module construction is not finite-symmetry gauging or orbifold.
+
+`WORK/theory-electric-local.0SHQj8Yi` retains the selected algebra, complete
+construction/module evidence, positive and negative proof closures, exact
+classification witness, drivers and logs (3.7 MiB). Ordinary proof/consumer
+source is `a11d4e64`; the unchanged small method and its `e7c464b8` codec source
+are reused from `WORK/theory-repeated-algebra.cSOtVF`. No checkout, environment
+or depot was copied. The deliverable is `delivery/category`. Actual sender-side
+task/worker checks preserve all seven parent files and all seven child files,
+including algebra/parent lineage, with reconstruction and subprocess execution
+forbidden. Temporary task material is removed and all owned workers/observers
+are closed. Independent receiving is still a separate event; this does not
+widen the existing receiving packet's cutoff.
+
+Self-review: a further complete operation on a non-symmetric,
+multiplicity-bearing parent now works through the existing mathematics and
+consumers. No new production wrapper, acceptance rule or source file is needed.
+The preceding static responsibility review found no sufficient whole-gap
+replacement plan; it is not P1-R progress. The executable census remains
+457 files /216,034 lines. The next P1-R work must replace a material existing
+responsibility, not repeat this control, the inventory or another hash cleanup.
+
 ## Public parent and algebra inputs for method research
 
 The former 4-KiB parameter bottleneck is removed without enlarging the

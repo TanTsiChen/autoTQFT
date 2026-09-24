@@ -1,6 +1,7 @@
 path,lifecycle
 .github/workflows/ci.yml,live-core
 integrations/dsh/e2e/dsh_e2e.py,claim-scoped
+integrations/dsh/e2e/dsh_e2e_test.py,claim-scoped
 integrations/dsh/packages/bundle/src/accounting.ts,live-core
 integrations/dsh/packages/bundle/src/codex-home-auth.ts,live-core
 integrations/dsh/packages/bundle/src/index.ts,live-core

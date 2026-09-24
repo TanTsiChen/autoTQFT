@@ -182,6 +182,43 @@ now changes its binding and both previously refused native calls complete.
 The final committed tip still receives its normal native pre-push gate; these
 checks do not claim a new real-model research campaign or release qualification.
 
+## PR #72 browser and native-control follow-up
+
+Two later independent findings reproduce on `7aa0ffd6`. The standalone browser
+driver imports the repository's shared method classifier at startup, although
+the documented browser interpreter needs only Playwright. Removing its
+repository path fails before argument parsing; supplying that path still
+requires repository dependencies. Separately, the native persistent-worker
+test expects a well-formed changed version to be rejected, contrary to the
+current observational runtime contract. This assertion prevents the remaining
+native controls from running. Neither finding demonstrates an incorrect
+mathematical result.
+
+The browser now uses its declared repository interpreter for the existing
+shared classifier, just as it already does for retained-evidence reads. Both
+operations share the same small subprocess call. All selected candidates are
+classified together; ordinary non-method polling needs no classifier process.
+No second classifier, import-path mutation, new service or acceptance rule is
+introduced. The native rejection fixture supplies a malformed version instead;
+existing runtime controls continue to accept and record valid version changes.
+
+Related-path review covers classifier consumers in method feedback, validation
+and yield reporting, plus runtime-observation and native-worker tests. The
+other consumers already use repository interpreters. Separately qualified
+method-execution requirements are not ordinary mathematical acceptance rules.
+No additional confirmed defect was identified in these paths.
+
+Validation passes: six isolated browser-interpreter controls, seven yield
+report tests, the shared-classifier control, the complete native local-batch
+suite (258.622 s), and runtime attestation controls (66.515 s). Native checks
+include all 43,008 kernel traces, one-shot/persistent differentials, invalid
+observation cleanup, complete Rep(A4) parent/child proofs, and public
+category/task/worker reads. Browser controls use real repository subprocesses
+and scripted ledgers; they cover counterexamples, revision/reuse, normal
+polling, timeout reads and unavailable interpreter selection. They do not
+launch Playwright or a real model. The normal gate and remote checks still
+qualify the final committed publication head separately.
+
 ## Publication and remaining work
 
 A, B and C/D form three dependent theory-only PRs, reviewed in that order.

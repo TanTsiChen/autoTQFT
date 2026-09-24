@@ -45,8 +45,6 @@ import subprocess
 import sys
 import time
 
-from autotqft.search.programs.method_development import candidate_outcome
-
 REPO = Path(__file__).resolve().parents[3]
 INTEGRATION = REPO / "integrations" / "dsh"
 E2E_TMUX_PREFIX = "autotqft-dsh-e2e-"
@@ -106,6 +104,12 @@ for _entry in PLAN:
 
 def sh(command, **kw):
     return subprocess.run(command, check=False, text=True, capture_output=True, **kw)
+
+
+def repository_python(python, code, *arguments, **kw):
+    """Keep repository dependencies in the explicitly selected interpreter."""
+    return sh([python, "-B", "-c", code, *arguments],
+              cwd=os.fspath(REPO), env={**os.environ, "PYTHONPATH": os.fspath(REPO / "prototype")}, **kw)
 
 
 class Server:
@@ -274,7 +278,7 @@ def read_json(path):
         return None
 
 
-def summarize(ledger, expect):
+def summarize(ledger, expect, *, python):
     validations = ledger.get("validations", [])
     errors = ledger.get("errors", [])
     positive = [v for v in validations if v.get("outcome") == "verifier_positive_identity_terminal"]
@@ -293,12 +297,24 @@ def summarize(ledger, expect):
     }
     method = ledger.get("method_development") or {}
     experiments = method.get("experiments", [])
-    by_candidate = {}
-    for row in validations:
-        by_candidate.setdefault(row.get("candidate_record_id"), []).append(row)
-    outcomes = {key: candidate_outcome(rows)[0] for key, rows in by_candidate.items()}
-    rejected_ids = {key for key, outcome in outcomes.items() if outcome == "mathematical_counterexample"}
-    positive_ids = {key for key, outcome in outcomes.items() if outcome == "terminal_complete_verified_identity"}
+    if expect.startswith("method_"):
+        by_candidate = {}
+        for row in validations:
+            by_candidate.setdefault(row.get("candidate_record_id"), []).append(row)
+        outcomes = {}
+        if by_candidate:
+            # One batch through the shared classifier; the browser interpreter
+            # neither imports repository packages nor owns another classifier.
+            code = (
+                "import json,sys\n"
+                "from autotqft.search.programs.method_development import candidate_outcome\n"
+                "print(json.dumps([candidate_outcome(rows)[0] for rows in json.load(sys.stdin)]))\n")
+            result = repository_python(python, code, input=json.dumps(list(by_candidate.values())))
+            if result.returncode != 0:
+                raise RuntimeError("repository interpreter could not classify recorded method outcomes")
+            outcomes = dict(zip(by_candidate, json.loads(result.stdout)))
+        rejected_ids = {key for key, outcome in outcomes.items() if outcome == "mathematical_counterexample"}
+        positive_ids = {key for key, outcome in outcomes.items() if outcome == "terminal_complete_verified_identity"}
     state["method"] = {
         "methods": [m.get("name") for m in method.get("methods", [])],
         "versions": len(method.get("versions", [])),
@@ -361,7 +377,7 @@ def summarize(ledger, expect):
     return state
 
 
-def wait_outcome(operator, run_root, expect, timeout, idle_grace, on_progress):
+def wait_outcome(operator, run_root, expect, timeout, idle_grace, on_progress, *, python):
     """Approve validations as asked; return once the ledger holds the expected outcome and the model stopped, or fail fast when the model stops without it."""
     deadline = time.time() + timeout
     approvals = 0
@@ -371,7 +387,7 @@ def wait_outcome(operator, run_root, expect, timeout, idle_grace, on_progress):
         if operator.approve_if_asked():
             approvals += 1
             last_change = time.time()
-        state = summarize(read_json(Path(run_root) / "worker" / "ledger.json") or {}, expect)
+        state = summarize(read_json(Path(run_root) / "worker" / "ledger.json") or {}, expect, python=python)
         line = json.dumps(state)
         if line != last:
             on_progress(line)
@@ -384,7 +400,7 @@ def wait_outcome(operator, run_root, expect, timeout, idle_grace, on_progress):
         if not generating and not state["in_flight"] and time.time() - last_change > idle_grace:
             return state, approvals, "model_idle_without_outcome"
         time.sleep(2)
-    return summarize(read_json(Path(run_root) / "worker" / "ledger.json") or {}, expect), approvals, "timeout"
+    return summarize(read_json(Path(run_root) / "worker" / "ledger.json") or {}, expect, python=python), approvals, "timeout"
 
 
 def reopen_retained(python, run_root, retained_root):
@@ -392,8 +408,7 @@ def reopen_retained(python, run_root, retained_root):
     code = (
         "import json,sys\nfrom autotqft.evidence import finite_symmetry as B\n"
         "print(json.dumps(B.reopen(sys.argv[1])))\n")
-    result = sh([python, "-B", "-c", code, os.fspath(Path(run_root) / retained_root)],
-                cwd=os.fspath(REPO), env={**os.environ, "PYTHONPATH": os.fspath(REPO / "prototype")})
+    result = repository_python(python, code, os.fspath(Path(run_root) / retained_root))
     if result.returncode != 0:
         return {"reopened": False, "stderr_tail": result.stderr[-400:]}
     try:
@@ -436,7 +451,8 @@ def run_program(entry, index, args, report_root, retained_dirs, method_roots):
         result["steps"].append("ui shows scratch workspace, autotqft preset, model %s" % labels["model_button"])
         operator.ask(entry["request"])
         result["steps"].append("operator sent the request")
-        state, approvals, why = wait_outcome(operator, run_root, entry["expect"], args.timeout, args.idle_grace, lambda line: print("  ", program, line, flush=True))
+        state, approvals, why = wait_outcome(operator, run_root, entry["expect"], args.timeout, args.idle_grace,
+                                            lambda line: print("  ", program, line, flush=True), python=args.python)
         result["approvals"] = approvals
         result["worker_state"] = state
         result["wait_end"] = why
@@ -536,7 +552,7 @@ def main(argv=None):
     parser.add_argument("--effort", help="override the shared launcher reasoning effort")
     parser.add_argument("--work-root", default=os.path.join(os.environ.get("AUTOTQFT_WORK", "/tmp"), "dsh-runs"))
     parser.add_argument("--report-root", default=None, help="where screenshots, ledgers, retained copies, and e2e-report.json go (default: <work-root>/e2e-reports/<timestamp>)")
-    parser.add_argument("--python", default=os.environ.get("AUTOTQFT_PYTHON", sys.executable), help="the repository interpreter used to reopen retained roots")
+    parser.add_argument("--python", default=os.environ.get("AUTOTQFT_PYTHON", sys.executable), help="the repository interpreter used to classify outcomes and reopen retained roots")
     parser.add_argument("--port-base", type=int, default=3090)
     parser.add_argument("--timeout", type=int, default=1200, help="seconds to wait per program for the expected outcome")
     parser.add_argument("--idle-grace", type=int, default=90, help="seconds of model idleness without the outcome before failing fast")

@@ -1179,9 +1179,10 @@ def check_persistent():
               if key not in {"python_runtime", "resource_controls"}}
     malformed = copy.deepcopy(native)
     malformed["julia_runtime"] = "malformed"
-    incompatible = copy.deepcopy(native)
-    incompatible["julia_runtime"]["version"] = "9.9.9"
-    for raw in (None, b"{", b"null", b"[]", CI.canonical_bytes(malformed), CI.canonical_bytes(incompatible)):
+    invalid_version = copy.deepcopy(native)
+    invalid_version["julia_runtime"]["version"] = "not-a-version"
+    # A valid version change is an observation, not a package-acceptance gate.
+    for raw in (None, b"{", b"null", b"[]", CI.canonical_bytes(malformed), CI.canonical_bytes(invalid_version)):
         with subprocess.Popen(
                 [sys.executable, "-c", "import time; print('AUTOTQFT_CAMPAIGN_READY canonical', flush=True); time.sleep(10)"],
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as failed:

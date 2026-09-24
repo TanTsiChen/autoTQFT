@@ -6,6 +6,7 @@ from pathlib import Path
 import pickle
 import subprocess
 import tempfile
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from solver_verifier_contract_test import changed_kernel_evidence, _remint as remint_document
@@ -344,7 +345,9 @@ def check(kind):
             {subject["artifact_id"]: object_receipt}, {subject["artifact_id"]: raw}, domain_bytes, origin)
     inputs = inputs_for(candidate)
     _premise_controls(coverage, inputs)
-    execution = coverage.execute_family_coverage(**inputs, witness_bytes_by_logical_name={})
+    with patch.object(COVERAGE.RUNTIME, "observe", wraps=COVERAGE.RUNTIME.observe) as observed:
+        execution = coverage.execute_family_coverage(**inputs, witness_bytes_by_logical_name={})
+    assert observed.call_count == 1 and "native_observation" in observed.call_args.kwargs
     _retained_controls(coverage, execution, inputs)
     if braided:
         changed = inputs_for(_remint(coverage, candidate, solver_route_profile="another-exact-hexagon-route@v1"))
@@ -381,8 +384,10 @@ def check(kind):
             ((key, object_execution.artifact_bytes(key)) for key in object_execution.artifact_ids))
         rejects(lambda: coverage.read_covered_family(primary),
                 "primary object evidence substituted for family coverage")
-    proof = (QUOTIENT.execute_scalar_braiding_global_quotient(family, groups) if braided else
-             QUOTIENT.execute_scalar_fusion_global_quotient(execution))
+    with patch.object(QUOTIENT.RUNTIME, "observe", wraps=QUOTIENT.RUNTIME.observe) as observed:
+        proof = (QUOTIENT.execute_scalar_braiding_global_quotient(family, groups) if braided else
+                 QUOTIENT.execute_scalar_fusion_global_quotient(execution))
+    assert observed.call_count == 1 and "native_observation" in observed.call_args.kwargs
     candidate_id, = [key for key in proof.artifact_ids
                     if key.startswith("scalar-" + kind + "-quotient-candidate-sha256-")]
     _archive_quotient(QUOTIENT.loads_candidate(kind, proof.artifact_bytes(candidate_id)), kind)
@@ -399,8 +404,7 @@ def check(kind):
         incomplete = dict(kernel, outcome=outcome, quotient=None,
             checks={"complete_membership_relation_replayed": False},
             exact_equivalence_relation_replayed=False, global_quotient_replayed=False)
-        with patch.object(QUOTIENT, "_run_kernel", return_value=incomplete), \
-                patch.object(QUOTIENT.RUNTIME, "observe", return_value=runtime), \
+        with patch.object(QUOTIENT, "_run_kernel", return_value=(incomplete, runtime)), \
                 patch("subprocess.Popen", side_effect=AssertionError("failure control launched algebra")):
             try:
                 if braided:
@@ -411,6 +415,32 @@ def check(kind):
                 assert outcome in str(exc)
             else:
                 raise AssertionError("unclosed quotient manufactured a proof")
+    # A successful process/positive kernel cannot replace its own missing or
+    # malformed runtime observation. No preliminary probe may mask this failure.
+    configured = SimpleNamespace(command=lambda *arguments: list(arguments))
+    for observation in (None, b'{', b'{}'):
+        def fake_process(arguments, **kwargs):
+            if observation is not None:
+                Path(arguments[-2]).write_bytes(observation)
+            Path(arguments[-1]).write_bytes(CI.canonical_bytes(kernel))
+            return SimpleNamespace(returncode=0)
+        with patch.object(COVERAGE.BACKEND.JuliaProcessRuntime, "from_environment", return_value=configured), \
+                patch.object(QUOTIENT.PROCESS, "resolve_configured_julia_process", return_value=configured), \
+                patch("subprocess.run", side_effect=fake_process), \
+                patch.object(COVERAGE.RUNTIME.PROCESS, "capture_process", side_effect=AssertionError("probe launched")):
+            for action, error in (
+                    (lambda: coverage._run_kernel(parent_raw, CI.canonical_bytes(candidate), [], {},
+                        implementation_snapshot=coverage._implementation_snapshot()[-1], environment=dict(os.environ)),
+                     COVERAGE.ScalarCoverageUnavailable),
+                    (lambda: QUOTIENT._run_kernel(kind, [], domain_raw=parent_raw,
+                        implementation_snapshot=QUOTIENT.snapshot_implementation(kind)[-1], environment=dict(os.environ)),
+                     QUOTIENT.ScalarQuotientUnavailable)):
+                try:
+                    action()
+                except error:
+                    pass
+                else:
+                    raise AssertionError("set claim retained a proof without the executing runtime")
     assert originals == {key: execution.artifact_bytes(key) for key in execution.artifact_ids}
     if braided:
         assert all(kernel[key] is False for key in (

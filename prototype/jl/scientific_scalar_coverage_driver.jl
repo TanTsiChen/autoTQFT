@@ -16,7 +16,7 @@ The native side owns exact coordinate interpretation and mathematical replay.
 const KIND = length(ARGS) == 7 && ARGS[1] in ("fusion", "braiding") ?
     ARGS[1] : error(
         "usage: scientific_scalar_coverage_driver.jl " *
-        "fusion|braiding DOMAIN_OR_PARENT CANDIDATE PROPOSALS WITNESSES RUNTIME OUTPUT")
+        "fusion|braiding DOMAIN_OR_PARENT CANDIDATE PROPOSALS WITNESSES RUNTIME_OUTPUT OUTPUT")
 const IS_FUSION = KIND == "fusion"
 
 include(joinpath(@__DIR__, "src", "Solve.jl"))
@@ -70,28 +70,6 @@ function _result(
         result["braided_child_validity_recomputed"] = false
     end
     result
-end
-
-function _validate_runtime_request(path)
-    runtime = JSON.parsefile(path)
-    Set(keys(runtime)) == Set([
-        "schema", "attestation_id", "observation_context", "body"]) ||
-        error("coverage runtime request fields changed")
-    runtime["schema"] == "exact-runtime-attestation@v1" ||
-        error("unsupported coverage runtime request")
-    runtime["observation_context"] ==
-        "scalar_$(KIND)_solution_family_coverage_replay_process" ||
-        error("coverage runtime context changed")
-    body = runtime["body"]
-    body isa AbstractDict || error("coverage runtime body is absent")
-    observed = ExactRuntimeProbe.observe_julia_runtime()
-    for key in (
-            "julia_runtime", "oscar_environment", "singular_runtime",
-            "platform", "thread_environment")
-        get(body, key, nothing) == observed[key] ||
-            error("coverage scientific runtime changed at $key")
-    end
-    runtime
 end
 
 _plain(value::AbstractDict) = Dict{String,Any}(
@@ -546,8 +524,10 @@ end
 function main()
     domain_path, candidate_path, proposal_root, witness_root,
         runtime_path, output_path = ARGS[2:end]
+    open(runtime_path, "w") do handle
+        JSON.print(handle, ExactRuntimeProbe.observe_julia_runtime())
+    end
     result = try
-        _validate_runtime_request(runtime_path)
         replay = IS_FUSION ? replay_fusion_coverage : replay_braiding_coverage
         replay(
             domain_path, candidate_path, proposal_root, witness_root)

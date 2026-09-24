@@ -128,11 +128,6 @@ function check_quotient(kind)
         @test full_family["quotient"]["orbits"] == [[1], [2]]
         runtime_path, output_path, log_path = (joinpath(root, name) for name in (
             "runtime.json", "kernel.json", "progress.log"))
-        runtime = Dict("schema" => "exact-runtime-attestation@v1",
-            "attestation_id" => "focused-quotient-test",
-            "observation_context" => profile.runtime_context,
-            "body" => ExactRuntimeProbe.observe_julia_runtime())
-        open(io -> JSON.print(io, runtime), runtime_path, "w")
         args = vcat([kind], joint ? String[] : [domain_path],
                     [member_root, "2", runtime_path, output_path])
         open(log_path, "w") do io
@@ -141,6 +136,7 @@ function check_quotient(kind)
             end
         end
         @test JSON.parsefile(output_path) == full_family
+        @test JSON.parsefile(runtime_path) == ExactRuntimeProbe.observe_julia_runtime()
         logged = [JSON.parse(line[length("AUTOTQFT_PROGRESS ")+1:end])
             for line in eachline(log_path) if startswith(line, "AUTOTQFT_PROGRESS ")]
         @test any(row["phase"] == phase * "_ORBIT_MEMBERSHIP" for row in logged)

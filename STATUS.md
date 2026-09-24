@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
 | Candidate-local algebra research | The [repeated-summand study](docs/reports/theory-search-campaign-review-2026-09-22.md#repeated-algebra-summands-and-exact-known-simple-splitting) qualifies exact known-simple retractions beyond multiplicity-free algebra support. The unchanged program now also constructs [electric local modules of the multiplicity-bearing D(A4) double](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double): complete rank-16 N/F/R, ordinary proof, adverse controls and actual public reads pass. An explicit finite group/quadratic-form isometry identifies the known D(C2 x C2) braided class; the runtime identity remains uncomputed. These are qualified research scopes, not an installed general operation, physical qualification or discovery. |
-| Whole-repository quality | The current tree has 456 executable sources /215,690 lines, including tests, above both approved P1-R ceilings. The environment-owner and retired-contract cuts are qualified but small. The later scalar v1 cutover is rejected on complete-path cost, not landed as a format migration. Generated-method coordinate intake adds 23 production lines and 84 control lines; it is a scientific consumer repair, not contraction. Necessary mathematics and independent tests remain. A quantified replacement plan sufficient for the whole-repository gap remains missing. |
+| Whole-repository quality | The current tree has 456 executable sources /215,669 lines, including tests, above both approved P1-R ceilings. The environment-owner, retired-contract and set-claim preflight cuts are qualified but small. The scalar v1 cutover is rejected on complete-path cost, not landed as a format migration. Generated-method coordinate intake is a scientific consumer repair, not contraction. Necessary mathematics and independent tests remain. A quantified replacement plan sufficient for the whole-repository gap remains missing. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -172,10 +172,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **456 files /215,690 lines**:
-174 live-core /73,087, 281 claim-scoped /142,486 and one historical /117.
+The current executable census, including tests, is **456 files /215,669 lines**:
+174 live-core /73,087, 281 claim-scoped /142,465 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**156 files /95,690 lines**. Necessary independent mathematics is not a deletion
+**156 files /95,669 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 
@@ -184,6 +184,7 @@ recorded at their actual source and consumer scopes:
 
 | Work | Present boundary and evidence |
 | --- | --- |
+| Set-claim execution | [Actual worker runtime](docs/reports/theory-execution-owner-contraction-2026-09-15.md#set-claim-worker-runtime-observation--2026-09-24) replaces separate Julia preflight for scalar F/R coverage and global quotient. Seven complete mathematical/runtime returns, progress/failure and original R4/public reads pass; the observed control path falls from 132.61 to 106.76 seconds. Net 21-line contraction, not whole-gap closure. |
 | Structured construction and retained data | [Contract reduction and one-format retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#end-to-end-reduction-follow-through) remove descriptive parameter identities, the generic single-output wrapper, redundant source/environment locks and old v3 reads. Current construction returns mathematical data directly; retention does not embed a second spec. Needed older data convert once with complete value/proof/consumer checks; original DBs stay unchanged. Independent receiving of the full local change remains open. |
 | Generic scalar returns and references | [Scalar-return contraction](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#scalar-return-protocol-contraction) preserves all twelve fresh mathematical returns, C8 closures and coverage/quotient meaning; [reference-owner retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#reference-owner-retirement) preserves all 3,848 original source occurrences. Neither closes remaining generic completion/proof/coverage contraction. |
 | Independent identity and refinement | [F/R coordinate-protocol retirement](docs/reports/theory-search-campaign-review-2026-09-22.md#fr-coordinate-protocol-retirement), [scalar-refinement replacement](docs/reports/theory-search-campaign-review-2026-09-22.md#scalar-refinement-protocol-retirement) and [identity-facade retirement](docs/reports/theory-search-campaign-review-2026-09-22.md#legacy-identity-facade-retirement) remove duplicate protocols while preserving complete inputs, independent checks and scoped canonical identities. |

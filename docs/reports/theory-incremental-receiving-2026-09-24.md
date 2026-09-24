@@ -382,6 +382,19 @@ neither another category solve nor a numerical study is needed for intake.
 These are new validity evidence, not new-category or equivalence claims.
 Independent receiving remains the receiver's recorded decision.
 
+## Set-claim execution follow-through
+
+The [runtime simplification](theory-execution-owner-contraction-2026-09-15.md#set-claim-worker-runtime-observation--2026-09-24)
+after `72b8f7d4` affects scalar F/R coverage and global-quotient execution only.
+Their private drivers emit the actual worker observation instead of consuming
+a separate probe's attestation. The Python consumers and drivers must be
+received together. Public categories, mathematical results and retained runtime
+records keep their existing formats; original R4 accounting and nine public
+category/task/worker reads pass without rewriting evidence. No numerical or
+lattice implementation is included. Receiver acceptance remains independent;
+this internal optimization does not require re-solving categories or repeating
+the sender's S13 proofs.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

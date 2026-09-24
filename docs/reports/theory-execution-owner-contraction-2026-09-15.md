@@ -10941,3 +10941,44 @@ files matched the committed files, no untracked/ignored file or open consumer
 remained, and the base was still reachable. The 108 MiB expanded worktree was
 removed through Git; 148 KiB of logs and experiment scripts remain. Source
 is recoverable from Git; shared environments and completed data are untouched.
+
+## Set-claim worker runtime observation — 2026-09-24
+
+Baseline `72b8f7d4`; evidence `WORK/theory-set-runtime.mibupBbu`.
+Scalar F/R coverage and global-quotient consumers no longer start a separate
+Julia runtime probe and feed its observation back to the actual worker for
+another comparison. The worker writes its own observation; the existing
+Python runtime owner checks it and constructs the unchanged scoped evidence.
+The private runtime path is now an output. No new schema, cache, framework,
+mathematical implementation or permanent compatibility route is introduced.
+Missing/malformed actual observations are operational nonresults. A worker
+failure after a valid observation retains the existing failure semantics.
+
+The seven complete controls preserve all domains, proposals, witnesses,
+mathematical kernel returns and runtime records exactly. They cover F/R
+coverage, both quotients and three complete empty-R controls. The observed
+before/after full path takes **132.611/106.759 seconds**, process wall
+**133.07/107.05 seconds**, with RSS **1,453,129,728/1,456,685,056 B** and zero
+swaps. Seven preliminary Julia launches disappear. This is one sequential
+pair, not a statistical or universal speedup claim; the candidate also adds
+missing/malformed/empty worker-observation controls. These mocked adverse
+observation attempts in the diagnostic trace are not additional native runs.
+
+Native F and joint-F/R progress, complete two-orbit outputs, failed input and
+failed-observer controls pass in **36.33 seconds**, including 40/38 progress
+events. Five original R4 accounting roots retain all **921 files** with
+subprocesses forbidden. Nine original public category/task/worker reads retain
+another **65 files**; combined original-read controls take **17.61 seconds**.
+No R4 enumeration, category reconstruction, S13 proof, full G0/G1 or independent
+receiver acceptance is claimed. Mathematical kernels and completed DBs are
+unchanged. Lifecycle, ledger and scoped diff/privacy checks accompany the unit.
+
+Self-review: **21 net executable lines removed, zero files**, current census
+**456/215669**. This is a useful execution-path replacement, but not the
+material whole-gap contraction plan: **156 files/95669 lines** remain above
+the unchanged ceilings. The initial SAT/LRAT candidate was not cut: complete
+minimality, all-minimizer normalization and independent context checks retain
+distinct responsibilities already reviewed in earlier retirements. Do not
+reopen that audit or repeat this runtime comparison merely to produce activity.
+Return to quantified whole-responsibility replacement, alternating with
+unresolved campaign/operation science; all 31 open task scopes remain.

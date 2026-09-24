@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
 | Candidate-local algebra research | The [repeated-summand study](docs/reports/theory-search-campaign-review-2026-09-22.md#repeated-algebra-summands-and-exact-known-simple-splitting) qualifies exact known-simple retractions beyond multiplicity-free algebra support. The unchanged program now also constructs [electric local modules of the multiplicity-bearing D(A4) double](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double): complete rank-16 N/F/R, ordinary proof, adverse controls and actual public reads pass. An explicit finite group/quadratic-form isometry identifies the known D(C2 x C2) braided class; the runtime identity remains uncomputed. These are qualified research scopes, not an installed general operation, physical qualification or discovery. |
-| Whole-repository quality | The current tree has 456 executable sources /215,675 lines, including tests, above both approved P1-R ceilings. The environment-owner, retired-contract and set-claim preflight cuts are qualified but small. The scalar v1 cutover is rejected on complete-path cost, not landed as a format migration. Generated-method coordinate intake and S16 proof/performance work are scientific improvements, not material contraction. Necessary mathematics and independent tests remain. A quantified replacement plan sufficient for the whole-repository gap remains missing. |
+| Whole-repository quality | The current tree has 456 executable sources /215,705 lines, including tests, above both approved P1-R ceilings. The environment-owner, retired-contract and set-claim preflight cuts are qualified but small. The scalar v1 cutover is rejected on complete-path cost, not landed as a format migration. Generated-method coordinate intake and S16 proof/performance work are scientific improvements, not material contraction. Necessary mathematics and independent tests remain. A quantified replacement plan sufficient for the whole-repository gap remains missing. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -93,6 +93,13 @@ Independent receiving remains open. The completed task, observer and temporary
 source copy are closed; logs and Git-recoverable source remain. Further research
 is selected for scientific questions, not to demonstrate a common memory or
 continuation architecture.
+
+The full-chain ordinal repair from PR #72 (`5795a7c3`) is received locally as
+`624970f4`. Three focused combined-source controls pass, including
+`9999 -> 10000 -> 10001` for local and reused methods, feedback and unchanged
+original results. The [receiving record](docs/reports/theory-incremental-receiving-2026-09-24.md#full-chain-ordinal-repair-received-by-theory)
+separates this fix from later theory deliveries and the earlier full method
+qualification; no new full gate or remote publication is claimed.
 
 The local P1-R change replaces nested, self-hashed completion requests and
 returns with plain scientific data plus the existing immutable-artifact
@@ -176,10 +183,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **456 files /215,675 lines**:
-174 live-core /73,075, 281 claim-scoped /142,483 and one historical /117.
+The current executable census, including tests, is **456 files /215,705 lines**:
+174 live-core /73,075, 281 claim-scoped /142,513 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**156 files /95,675 lines**. Necessary independent mathematics is not a deletion
+**156 files /95,705 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 

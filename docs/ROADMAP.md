@@ -67,6 +67,10 @@ Do not restart closed R4 work or expand a census merely to fill compute capacity
 Candidate-local solving remains available without requiring all roots, all
 gauge classes or a surrounding rank window. An existence witness does not
 establish generic enumeration closure.
+The [fixed-N decidability boundary](design/multiplicity.md#mathematical-decidability-and-executable-capability)
+separates mathematical decidability, equation generation and practical
+completion. A universal efficient solver is neither assumed available nor
+required before a candidate-directed research delivery.
 
 ## Priority order
 

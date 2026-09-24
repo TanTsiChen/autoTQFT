@@ -427,6 +427,36 @@ results. Independent combined-source acceptance is still the receiver's task.
 All temporary source/staging dependencies and both observers are closed;
 Git `cc36b223` plus the retained patch recovers the exact study source.
 
+## Full-chain ordinal repair received by theory
+
+The full-chain repair at `5795a7c3`, published to
+[PR #72](https://github.com/TanTsiChen/autoTQFT/pull/72), is received without
+conflict on theory `dc3a3299` as `624970f4`, retaining its original commit
+attribution. Only the existing ordinal matcher and its 30-line boundary
+regression enter this receiving unit; later theory coordinate-intake changes
+are preserved. A fresh fetch still places published main at `bf4108d6`,
+already an ancestor of the theory source, so no unrelated baseline merge is
+needed for this repair.
+
+Three focused `MethodDevelopmentLoopTest` controls pass on the combined source
+in 0.685 s: `test_experiment_numbers_expand_for_local_and_reused_methods`,
+`test_listing_is_index_only_and_explanatory_notes_do_not_gate_execution`, and
+`test_fresh_run_inspects_failure_and_derives_without_inheriting_authority`.
+They exercise `9999 -> 10000 -> 10001` through both local execution and
+authorized reuse, read the last feedback result, preserve the original result
+bytes, and retain grant/inspection boundaries. This is local receiving of the
+full-chain fix, not another theory implementation or acceptance of every
+later theory increment. The full method suite and G0/G1 were not rerun.
+Tests used disposable directories which clean on exit; no source snapshot,
+category copy, long worker or observer was added.
+
+The accompanying design correction distinguishes fixed-N mathematical
+decidability, complete equation generation and practical solving in the
+[owning design](../design/multiplicity.md#mathematical-decidability-and-executable-capability).
+It also corrects continuous-gauge and orbit-dimension wording; it changes no
+mathematical kernel, input format, verifier predicate or release scope.
+Candidate-local witnesses do not acquire a global coverage prerequisite.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

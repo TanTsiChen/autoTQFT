@@ -18,6 +18,10 @@ an exhaustive ring generator. Complete matrix constructions and supplied data
 use the primary symmetry/method path and its qualified verifier without
 waiting for those stronger capabilities. See the
 [multiplicity dependency boundary](multiplicity.md#4-dependency-order).
+For fixed finite N over C, complete polynomial existence is decidable in
+principle; this does not qualify an executable completion method or give a
+practical complexity bound. See the
+[decidability and capability distinction](multiplicity.md#mathematical-decidability-and-executable-capability).
 
 ## Input proposition
 
@@ -68,8 +72,10 @@ completion problem must not be widened into a global family theorem.
 
 Construct every required `F` coordinate and every pentagon equation for the
 declared fusion multiplicities. Include strict-unit, invertibility, rigidity,
-and localization data explicitly. A gauge slice or reduced system must carry a
-proved equivalence back to the asserted presentation domain.
+and localization data explicitly. A reduction used for nonexistence or coverage
+must justify its implication for the full asserted domain. A discovery-only
+slice or ansatz may be restricted: a complete witness still receives ordinary
+verification, while a miss proves nothing about the omitted domain.
 
 ### Solver and certificate boundary
 
@@ -123,9 +129,11 @@ call. Failed observation cannot change the scientific output.
 ### Identity/equivalence
 
 Separate based-ring isomorphism, `F` gauge, joint `F/R` gauge, and category
-identity. Positive-dimensional quotient problems remain unresolved unless a
-complete exact quotient theorem covers them. Sampling representatives is not
-an exact partition.
+identity. A candidate-local exact gauge witness can establish equivalence
+without constructing a global quotient. Unrestricted matrix orbit
+classification remains an implementation/research gap; finite categorification
+theorems do not supply the missing computed coverage. Sampling representatives
+is not an exact partition or a proof of inequivalence.
 
 A completed occurrence reader must join its recorded logical N/F/R to the
 actual presentation bytes selected by its original F and dependent-R archives.

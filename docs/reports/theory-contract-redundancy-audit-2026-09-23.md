@@ -785,3 +785,59 @@ and discriminating controls add 48 executable lines, bringing the current census
 to 458 files /216,288 lines. The combined plain-data and selection unit removes
 70 lines net, not a material whole-P1-R contraction. Actual downstream receiving
 and substantive matrix method research remain open.
+
+## Plain coverage and quotient candidates
+
+The scalar F/R coverage and F/joint-FR quotient owners now consume plain
+mathematical candidate fields. Their producer, native consumer, archive reader
+and controls no longer carry an inner self-hashed ID, nested body, repeated
+canonicalizer or constant authority/verdict flags. The existing artifact
+reference binds retained bytes; its address is not a mathematical identity.
+Exact domains, ordered members, parent proofs, coverage routes, quotient claims
+and witness bytes are unchanged. All four schemas preserve every remaining
+mathematical property constraint. No new protocol version or compatibility
+layer is introduced.
+
+The complete fourteen-operation comparison covers native F/R, full-atlas and
+main-slice coverage, empty loci and separate quotients. Every complete domain,
+presentation, witness and mathematical kernel return agrees with the baseline.
+Baseline `d7e5853f` takes 369.957 s at 1,971,388,416 B peak child RSS; the first
+successful changed run takes 390.974 s at 1,958,920,192 B. This is not a speedup.
+The first changed run stopped on a test-only assumption that every R bundle
+embeds its coverage candidate; independent attached candidates are also valid.
+
+Final review found the empty-domain reader still reminted the preferred
+candidate address. A real renamed-address empty proof then exposed the same
+coupling in downstream terminal accounting. Both readers now preserve the
+actual original reference and check its data and complete evidence joins.
+The final affected seven native operations match the baseline, and real
+full/main-slice F/R archive, corruption, crash, collision, quantifier and
+missing-premise controls pass: 203.686 s, 1,872,150,528 B peak child RSS, zero
+swaps. The failed intermediate run remains evidence, not a mathematical
+negative or a completed performance baseline.
+
+Five original R4 accounting roots reopen without algebra or today's candidate
+producer: their six scientific accounting fields agree, all forty altered or
+missing-field/scope controls reject, and 921 original files remain unchanged.
+Nine complete current-format categories pass actual public task/worker reads
+with constructors, subprocesses and current address factories forbidden; all
+65 files remain unchanged. These reads take 17.846 s together. This checks
+recorded accounting and current category consumers, not a new R4 algebra
+proof, all historical-format compatibility or independent owner acceptance.
+Old nested C8/quotient candidates remain readable with their producing source.
+
+Evidence and recovery patches remain in
+`WORK/theory-set-claim-protocol.AUEjrJ` (964 KiB). The finished task and its one
+observer are closed. The 15-MiB expanded source copy was compared with the
+qualified working source and removed after consumers ended; Git plus the
+checked reverse-applicable patch recovers it. Original DBs, shared environments
+and other-owner worktrees are unchanged. Boundary, reference, lifecycle and
+focused privacy/diff checks pass; the full gate is not rerun.
+
+This removes 50 production lines and adds ten net control lines: **40 executable
+lines net, no files**. The census is 458 files /216,294 lines, still 158 files
+/96,294 lines over the agreed ceilings. This closes a real redundant protocol,
+not material whole-repository contraction. Self-review requires the next P1-R
+allocation to produce a quantified responsibility-level replacement plan, not
+another small metadata cut. Continue substantive high-rank/multiplicity
+research and independent receiving without repeating these qualified controls.

@@ -1099,10 +1099,14 @@ request and complete proposal bundle, exact domain, every positive object
 receipt and an embedded or separate untrusted candidate. A negative or
 nonterminal object cannot fill the exact positive root count; missing members,
 byte-identical aliases and changed parent/profile bindings are refused before
-algebra. F and R candidates share one byte-contract validator and assembler;
-their full-atlas/main-slice and fixed-parent hexagon proof requirements remain
-distinct. The existing schemas, candidate bytes and empty-result protocols do
-not change. The complete-chain qualification has one production-path owner in
+algebra. F and R candidates carry plain scientific fields: the selected domain,
+ordered members, parent references and complete witnesses. There is no inner
+candidate ID, self-seal or constant authority declaration. The retained-artifact
+reference binds bytes; its storage address is not a mathematical identity or
+search priority. Their full-atlas/main-slice and fixed-parent hexagon proof
+requirements remain distinct. Quotient candidates likewise record premises and
+the exact claim; only actual replay supplies the scoped verdict.
+The complete-chain qualification has one production-path owner in
 `verification.scalar_coverage_integration_test`: atlas, main slice and empty R
 use the actual causal proposal/archive boundary. The separate flat drivers and
 Julia-only empty fixture are retired; Python supplies the untrusted strict
@@ -1364,8 +1368,10 @@ current main does not migrate or permanently interpret every old experiment.
 Specifically needed older scalar-return packaging is converted once outside the
 runtime, checking complete values, order, counts, proofs and consumer joins.
 Completed C8/quotient evidence keeps its recorded request/bundle and producing
-reader; the old nested completion protocol uses `7d395817`. It is not implicitly
-rewritten into the current flat request/return shape. A fresh current finite-domain
+reader; the old nested completion protocol uses `7d395817`, and the subsequent
+self-sealed coverage/quotient candidates use their producing reader through
+`4800f3aa`. They are not implicitly rewritten into the current plain data.
+A fresh current finite-domain
 proof follows the ordinary complete C8/quotient path. The change does not impose
 current address generation on completed N/F(/R) category data: their readers
 check the original recorded subjects and bytes, without rematerialization.

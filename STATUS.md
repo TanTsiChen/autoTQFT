@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
 | Candidate-local algebra research | The [repeated-summand study](docs/reports/theory-search-campaign-review-2026-09-22.md#repeated-algebra-summands-and-exact-known-simple-splitting) extends the untrusted local-module program beyond multiplicity-free algebra support. Exact known-simple retractions resolve the observed spectral obstacle; complete N/F/R passes ordinary verification, and two affected old presentations remain exactly equal. This is a qualified finite method control, not an installed general operation or discovery. |
-| Whole-repository quality | The current tree has 458 executable sources /216,334 lines, including tests, above both approved P1-R ceilings. This method-input simplification removes 33 production lines but adds 79 net regression-test lines; it is not physical whole-repository contraction. Claim-scoped includes necessary mathematics and tests, not only obsolete experiments. Plain completion and the search-order repair retain their qualified scientific scopes. Further whole-responsibility contraction remains necessary. |
+| Whole-repository quality | The current tree has 458 executable sources /216,294 lines, including tests, above both approved P1-R ceilings. The latest coverage/quotient protocol retirement removes 40 executable lines net and no files; this is not material whole-repository contraction. Claim-scoped includes necessary mathematics and tests, not only obsolete experiments. A quantified whole-responsibility replacement plan remains missing and is the next P1-R priority. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -109,6 +109,14 @@ come from their original proof/construction, not today's address generator.
 Historical intermediate completion/C8 protocols use their producing reader;
 there is no implicit migration or rewriting of completed evidence.
 
+The subsequent [coverage/quotient retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#plain-coverage-and-quotient-candidates)
+removes the remaining candidate self-seals and repeated authority metadata.
+Fourteen complete mathematical returns match the baseline; final address-binding
+and native archive controls also pass. Original R4 accounting and nine category
+consumer reads preserve all 986 files. This is neither a CAS speedup nor a new
+R4 proof. The task, observer and recoverable 15-MiB temporary source copy are
+closed; independent receiving and the whole P1-R gap remain open.
+
 ### Agentic Theory Research Campaign (2026-09)
 
 The [named node](docs/reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone)
@@ -154,10 +162,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **458 files /216,334 lines**:
-174 live-core /73,149, 283 claim-scoped /143,068 and one historical /117.
+The current executable census, including tests, is **458 files /216,294 lines**:
+174 live-core /73,149, 283 claim-scoped /143,028 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**158 files /96,334 lines**. Necessary independent mathematics is not a deletion
+**158 files /96,294 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 

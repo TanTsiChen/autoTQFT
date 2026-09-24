@@ -290,11 +290,16 @@ qualification are complete locally. The subsequent
 [repeated-algebra-summand study](reports/theory-search-campaign-review-2026-09-22.md#repeated-algebra-summands-and-exact-known-simple-splitting)
 resolves its selected module-splitting obstacle with exact retractions and
 complete N/F/R verification. It is not general condensation or a discovery.
-The next allocation is the remaining set-claim candidate-envelope responsibility
-in generic coverage/quotient consumers (row 2), preserving all mathematical
-domains, ordered members, parent proofs and independent replay. Then return to
-an unresolved construction or mathematical question in row 1; do not repeat the
-closed local-module controls as a new scientific study.
+The [set-claim candidate-envelope retirement](reports/theory-contract-redundancy-audit-2026-09-23.md#plain-coverage-and-quotient-candidates)
+is now locally qualified across generic coverage, quotient and archive consumers.
+It preserves complete mathematical returns and original evidence, but removes
+only 40 executable lines net and no files. The next P1-R allocation must quantify
+whole producer/consumer/control replacements against the remaining 158-file
+/96,294-line gap, with actual owners and sufficient successor checks; another
+metadata micro-cut is not an adequate contraction plan. Continue row 1 with an
+unresolved construction or mathematical question, not a repeat of the closed
+local-module or coverage controls. No numerical/lattice implementation moves
+into this session's scope.
 Independent receiving need not wait. Do not repeat an
 already answered example or launch another model run without an unmet claim.
 Use the [incremental receiving packet](reports/theory-incremental-receiving-2026-09-24.md)

@@ -1333,15 +1333,19 @@ The statement may select `complete-exact-nf-presentation@v1` or
 The existing `scalar-N/F/R` profile keeps its scalar/rank-16 scope; the general
 profiles use the method's explicit `max_rank` and existing output/literal limits.
 Emit matrix dicts directly; the bundled coordinate kit remains scalar.
-For a matrix method with complete binary splittings, `construct(parameters)`
-may instead return `{"spec": <complete spec>, "splitting_basis": <basis object>}`.
-Both fields share the existing output byte grant and privacy/literal bounds;
-the basis uses the [closed verifier layout](design/multiplicity.md#complete-splitting-basis-certificates).
-The exact proposed auxiliary data are retained and bound to the actual proof.
-False premises fall back to full pentagons, not a category rejection. This is
-an explicit method choice, not automatic certificate inference or permission
-to omit F/R. No additional output file, backend or verification authority is
-granted.
+For a matrix method, `construct(parameters)` may instead return an object with
+`spec` and optional `splitting_basis` and/or `coefficient_coordinates` objects.
+They share the existing combined output-byte grant and privacy/literal bounds.
+The basis uses the [closed verifier layout](design/multiplicity.md#complete-splitting-basis-certificates);
+false premises fall back to full pentagons, not a category rejection.
+Coefficient coordinates use the same exact `fields`/`values` document as
+`--coefficient-coordinates` above; `method-development.describe` explains its
+power-basis format. Fields, embeddings and original value images are checked,
+then all category predicates; malformed coordinates yield a nonresult, not a
+category refutation. Both auxiliary inputs are retained and bound to the
+actual proof. This is an explicit method choice, not automatic inference or
+permission to omit F/R. No additional output file, backend or verification
+authority is granted. Scalar inputs cannot carry these matrix-only options.
 For a case-study calculation that returns analysis rather than complete
 category data, set the method statement's `output_profile` to
 `untrusted-research-report` and omit `max_rank`. The same `construct(parameters)`

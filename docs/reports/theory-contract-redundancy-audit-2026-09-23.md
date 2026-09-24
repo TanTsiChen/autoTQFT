@@ -1085,3 +1085,36 @@ full gate, independent receiving, publication or product activation is claimed.
 The executable delta is **zero files /15 lines removed**, giving **456 files
 /215,583 lines** and a remaining gap of **156 files /95,583 lines**. This is a
 qualified small cleanup, not the missing whole-responsibility contraction plan.
+
+## Scalar input retirement rejected on complete-path cost
+
+A bounded follow-up from `6b9dea61` tested retiring the remaining scalar v1
+producer/reader. The experimental numerical recognizer emitted exact indexed
+roots in current spec@v3; the native canonical writer converted four original
+regression fixtures. Four complete N/F and five selected AnyonWiki N/F/R
+inputs agreed in every exact N/F/R value, non-format metadata and full verifier
+outcome. Native gate, refinement, schema, recognition, number-field and nine
+original category/proof/task/worker reads passed. All 65 original retained
+files stayed unchanged, with subprocess and reconstruction forbidden on read.
+This finite comparison is not external-union closure or a source-blind search.
+
+The cutover is **not adopted**. Matched cold export plus full verification took
+0.53 + 7.91 s before, versus 3.37 + 9.09 s after. Profiling identified excess
+root-refinement precision in the Python recognizer; reducing that precision
+gave byte-identical exported inputs in 1.50 s, still about 10.6 s including
+verification versus the original 8.4 s. These single matched observations are
+not a universal performance theorem, but do not justify moving the default
+producer. Only 41 executable lines would have disappeared. The separate
+complete-value comparison has different work and is not a speedup baseline.
+
+All experimental main changes and fixture bytes were restored. Current v1
+support remains; no source contraction, DB migration or downstream acceptance
+is claimed. `WORK/theory-scalar-input.Le17Lssv` retains original/converted inputs,
+full comparisons, costs, failure logs and reversible patches against
+`6b9dea61`. The first comparison-driver serialization failure is retained
+separately; its exact mathematics had passed and the corrected driver reran.
+The frozen checkout is reused only after its consumers ended, for the next
+generated-method coordinate-intake qualification; actual source for each
+phase remains recoverable. The whole-gap P1-R plan is still missing: an
+unsuccessful candidate must not become an artificial barrier to implementing
+a concrete, already-qualified scientific consumer improvement.

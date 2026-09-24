@@ -41,6 +41,7 @@ from autotqft.evidence import exact_json as CI
 from autotqft.evidence import finite_symmetry as BRIDGE
 from autotqft.identity import presentation_pair as PAIR
 from autotqft.backends import confined as CONFINED
+from autotqft.backends.julia_process import JuliaProcessRuntime
 from autotqft.realization import category_input, category_handoff, lattice_task, operator_program
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.programs import validate as VALIDATE
@@ -257,6 +258,16 @@ def _statement_with_schema(schema):
 
 
 class MethodDevelopmentAdvertisementTest(unittest.TestCase):
+    def test_coordinate_input_literal_limits(self):
+        spec = {"labels": ["1"], "F": {}, "R": {}}
+        self.assertIsNone(VERBS._literal_bounds(spec, coefficient_coordinates={"fields": [], "values": []}))
+        for coordinates in ({"fields": [{"polynomial": ["0/1"] * 66}]},
+                            {"values": [[{"rat": [1, 1]}, str(1 << 257) + "/1"]]},
+                            {"values": [[{"rat": [1, 1]}, "1/" + "1" * 600]]},
+                            {"fields": [{"root": {"coeffs": [1 << 257, 0, 1]}}]}):
+            with self.subTest(coordinates=coordinates):
+                self.assertIn("coefficient_coordinates", VERBS._literal_bounds(spec, coefficient_coordinates=coordinates))
+
     def test_incomplete_feedback_does_not_call_explicit_units_unexpected(self):
         from autotqft.search.programs.method_development import verbs
         from autotqft.search.deligne_test import _z2
@@ -322,6 +333,7 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             self.assertIn("pentagon", described["conventions"])
             self.assertIn("hexagons", described["conventions"])
             self.assertIn("splitting_basis", described["conventions"])
+            self.assertIn("coefficient_coordinates", described["conventions"])
             self.assertIn("research_scope", described["conventions"])
             self.assertIn("specified generator", described["conventions"]["research_scope"])
             self.assertIn("presentation(labels, unit, fusion, F, R", described["conventions"]["source_contract"])
@@ -778,6 +790,24 @@ def construct(p):
         splitting_basis = {"simple_modules": [{"label":r["label"], "vector_space_dimension":r["vector_space_dimension"]}
                                                for r in construction["simple_modules"]],
                            "fusion_basis": construction["fusion_basis"]}
+        # Prepare ordinary untrusted inputs through the existing native codec;
+        # the independent closed verifier must still check the images and all
+        # equations. This is not another coordinate implementation or proof.
+        with tempfile.TemporaryDirectory() as temporary:
+            inputs, output = Path(temporary) / "inputs.json", Path(temporary) / "coordinates.json"
+            inputs.write_text(json.dumps([nf, nfr, split_spec]))
+            subprocess.run(JuliaProcessRuntime.from_environment(os.environ).command("-e", '''
+include(joinpath(ARGS[1],"src","Verify.jl")); using JSON
+CF=Verify.CoefficientFields
+documents=map(JSON.parsefile(ARGS[2])) do spec
+    inputs=unique([Verify.SpecIO.rebuild_exact(v) for name in ("F","R") for v in values(spec[name])])
+    append!(inputs,conj.(inputs)); unique!(inputs)
+    home=CF.relative_coefficient_home(inputs;reduced=true,descriptor=false,keep_relative=true)
+    CF.coefficient_home_coordinates(home;encode_scalar=Verify.Exact.serialize_qqbar)
+end
+open(io->JSON.print(io,documents),ARGS[3],"w")
+''', str(fixture.parents[1] / "jl"), str(inputs), str(output)), check=True, capture_output=True)
+            nf_coordinates, nfr_coordinates, split_coordinates = json.loads(output.read_text())
         broken_nf, broken_nfr = CI.copy_exact(nf), CI.copy_exact(nfr)
         broken_nf["F"] = {key: {"rat": [0, 1]} for key in nf["F"]}
         broken_nfr["R"] = {key: {"rat": [0, 1]} for key in nfr["R"]}
@@ -802,6 +832,13 @@ def construct(p):
                 if "splitting" in name:
                     proposed_basis = splitting_basis if name == "splitting" else {}
                     source = source.replace("    return spec", "    return {'spec': spec, 'splitting_basis': " + repr(proposed_basis) + "}")
+                coordinates = (nf_coordinates if name == "fusion" else nfr_coordinates if name == "braided"
+                               else split_coordinates if "splitting" in name else None)
+                if coordinates is not None:
+                    if "splitting" in name:
+                        source = source.replace("'splitting_basis': ", "'coefficient_coordinates': " + repr(coordinates) + ", 'splitting_basis': ")
+                    else:
+                        source = source.replace("    return spec", "    return {'spec': spec, 'coefficient_coordinates': " + repr(coordinates) + "}")
                 _propose(worker, source,
                          name=name, statement=statement)
                 run, validations = _run_and_validate(worker, name, [{"n": 2}])
@@ -828,6 +865,17 @@ def construct(p):
                 self.assertEqual(body["proposition_profile"],
                                  "braided-fusion-category-validity@v1" if constructor.braided else "fusion-category-validity@v1")
                 self.assertEqual(execution.artifact_bytes(body["subject"]["artifact_id"]), CI.canonical_bytes(spec))
+                if coordinates is not None:
+                    kernel = RECEIPT.recorded_kernel(execution.receipt, execution.artifact_bytes, schema=CLOSED.KERNEL_SCHEMA)
+                    coordinate_ref, = [ref for ref in RECEIPT.artifact_references(execution.receipt).values()
+                                       if ref["artifact_schema"] == CLOSED.COEFFICIENT_COORDINATES_SCHEMA]
+                    self.assertEqual(execution.artifact_bytes(coordinate_ref["artifact_id"]), CI.canonical_bytes(coordinates))
+                    for other_coordinates in (None, {"fields": [], "values": []}):
+                        with self.assertRaisesRegex(ValueError, "different coefficient-home"):
+                            BRIDGE._proved_proof(body["subject"], CI.canonical_bytes(execution.receipt),
+                                CI.canonical_bytes(kernel), categorical_profile="braided_fusion_category" if constructor.braided else "fusion_category",
+                                scalar_only=False, splitting_basis=proposed_basis if "splitting" in name else None,
+                                coefficient_coordinates=other_coordinates)
                 if "splitting" in name:
                     kernel = RECEIPT.recorded_kernel(execution.receipt, execution.artifact_bytes, schema=CLOSED.KERNEL_SCHEMA)
                     self.assertEqual("complete splitting basis" in kernel["fusion"]["detail"], name == "splitting")
@@ -838,7 +886,7 @@ def construct(p):
                         with self.assertRaisesRegex(ValueError, "different splitting-basis"):
                             BRIDGE._proved_proof(body["subject"], CI.canonical_bytes(execution.receipt),
                                 CI.canonical_bytes(kernel), categorical_profile="braided_fusion_category",
-                                scalar_only=False, splitting_basis=other_basis)
+                                scalar_only=False, splitting_basis=other_basis, coefficient_coordinates=coordinates)
                 row, = feedback["experiments"]
                 self.assertEqual(row["validation"]["verification_outcome"], verdict)
                 if verdict == "DISPROVED":
@@ -929,12 +977,14 @@ def construct(p):
                     payload = candidate["body"]["payload"]
                     parameter_path = Path(tmp) / "candidates" / payload["file"]
                     parameter_raw, record_id = parameter_path.read_bytes(), proposed["candidate_record_id"]
-                    for change in ("spec", "profile"):
+                    for change in ("spec", "profile", *(("coordinates",) if coordinates is not None else ())):
                         altered = json.loads(parameter_raw)
                         if change == "spec":
                             altered["body"]["spec"]["cat"] += "-other-presentation"
-                        else:
+                        elif change == "profile":
                             altered["body"]["requested_output"] = "wrong-profile"
+                        else:
+                            altered["body"].pop("coefficient_coordinates")
                         parameter_path.write_bytes(CI.canonical_bytes(altered))
                         origin = candidate["body"]["origin"]
                         changed = CANDIDATE.build_parameter_candidate(
@@ -974,6 +1024,28 @@ def construct(p):
                         self.assertEqual(rejected[0]["verification_outcome"], "DISPROVED")
                         self.assertTrue(_call(reuser, "list_methods", {})["methods"][0]["available"])
                     self.assertEqual({p.name: p.read_bytes() for p in proof_root.iterdir() if p.is_file()}, original)
+
+    @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
+                         "exact native verifier is required; no scientific verdict")
+    def test_wrong_coordinate_image_is_a_nonresult_not_a_category_refutation(self):
+        source = SOURCE_OK.replace("    return presentation(", "    spec = presentation(") + '''
+    spec['indexing'] = 'multiplicity@v2'
+    spec['F'] = {key + '|1|1|1|1': value for key, value in spec['F'].items()}
+    spec['R'] = {key + '|1|1': value for key, value in spec['R'].items()}
+    return {'spec': spec, 'coefficient_coordinates': {'fields': [], 'values': [[{'rat': [1, 1]}, '0/1']]}}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = WORKER.Worker(tmp, PROGRAM)
+            _propose(worker, source, name="wrong-coordinates",
+                     statement=dict(STATEMENT, output_profile=VERBS.BRAIDED.PRESENTATION_PROFILE))
+            run, validations = _run_and_validate(worker, "wrong-coordinates", [{"n": 2}])
+            self.assertEqual(run["experiments"][0]["classification"], "candidate_written", run["experiments"])
+            validation, = validations
+            self.assertEqual(validation["verification_outcome"], "IMPLEMENTATION_FAILURE")
+            self.assertEqual(validation["outcome"], "unresolved")
+            self.assertFalse(validation["verification_proved"])
+            self.assertIsNone(validation["retained_root"])
+            self.assertEqual(category_handoff.inspect_category_run(tmp)["complete_category_input_ordinals"], [])
 
     @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
                          "exact native C7 and verifier are required; no scientific verdict")

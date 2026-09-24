@@ -614,7 +614,8 @@ def inspect_retained_result(output_directory, reopened=None):
         proof = _proved_proof(
             resolved["proposal_reference"], receipt_raw,
             verifier_kernel_raw, categorical_profile="braided_fusion_category" if braided else "fusion_category",
-            scalar_only=scalar_only, splitting_basis=source["parameter"]["body"].get("splitting_basis"))
+            scalar_only=scalar_only, splitting_basis=source["parameter"]["body"].get("splitting_basis"),
+            coefficient_coordinates=source["parameter"]["body"].get("coefficient_coordinates"))
     except (KeyError, TypeError, ValueError) as exc:
         raise FiniteSymmetryVerifiedCategoryRejected(
             "stored finite-symmetry verification proof is invalid") from exc
@@ -731,7 +732,7 @@ def _fresh_target(path, repo):
 
 
 def _proved_proof(reference, receipt_raw, kernel_raw, *, categorical_profile="braided_fusion_category", scalar_only=True,
-                  splitting_basis=None):
+                  splitting_basis=None, coefficient_coordinates=None):
     """Require the complete generic proof for this exact presentation/profile."""
     try:
         proof = CLOSED.validate_proof(
@@ -741,13 +742,14 @@ def _proved_proof(reference, receipt_raw, kernel_raw, *, categorical_profile="br
     body = proof["receipt"]["body"]
     if body["subject"] != reference:
         _reject("complete verification proof binds a different subject")
-    basis_refs = [ref for ref in body["execution_trace"][0]["evidence_artifacts"]
-                  if ref["artifact_schema"] == CLOSED.SPLITTING_BASIS_SCHEMA]
-    basis_raw = None if splitting_basis is None else CI.canonical_bytes(splitting_basis)
-    expected_basis = [] if basis_raw is None else [REFERENCE.build(
-        "splitting-basis-sha256-" + _sha256(basis_raw), CLOSED.SPLITTING_BASIS_SCHEMA, basis_raw)]
-    if basis_refs != expected_basis:
-        _reject("complete verification proof binds a different splitting-basis proposal")
+    for proposal, schema, prefix in (
+            (splitting_basis, CLOSED.SPLITTING_BASIS_SCHEMA, "splitting-basis"),
+            (coefficient_coordinates, CLOSED.COEFFICIENT_COORDINATES_SCHEMA, "coefficient-home")):
+        refs = [ref for ref in body["execution_trace"][0]["evidence_artifacts"] if ref["artifact_schema"] == schema]
+        raw = None if proposal is None else CI.canonical_bytes(proposal)
+        expected = [] if raw is None else [REFERENCE.build(prefix + "-sha256-" + _sha256(raw), schema, raw)]
+        if refs != expected:
+            _reject("complete verification proof binds a different %s proposal" % prefix)
     if body["outcome"] != "PROVED":
         failure = FiniteSymmetryVerifiedCategoryRejected(
             "complete presentation was not exactly proved (receipt outcome %s)" % body["outcome"])
@@ -763,7 +765,10 @@ def _production_verify(source, resolved, environment):
     categorical_profile = "braided_fusion_category" if braided else "fusion_category"
     scalar_only = braided and resolved["spec"]["indexing"] == "scalar@v1"
     splitting_basis = source["parameter"]["body"].get("splitting_basis")
+    coefficient_coordinates = source["parameter"]["body"].get("coefficient_coordinates")
     auxiliary = {} if splitting_basis is None else {"splitting_basis_raw": CI.canonical_bytes(splitting_basis)}
+    if coefficient_coordinates is not None:
+        auxiliary["coefficient_home_raw"] = CI.canonical_bytes(coefficient_coordinates)
     execution = CLOSED.execute_closed_presentation(
         reference, raw, categorical_profile, environment=environment, scalar_only=scalar_only, **auxiliary)
     if not isinstance(execution, CLOSED.ClosedObjectExecution):
@@ -773,7 +778,7 @@ def _production_verify(source, resolved, environment):
     try:
         proof = _proved_proof(reference, CI.canonical_bytes(receipt), CI.canonical_bytes(kernel),
                               categorical_profile=categorical_profile, scalar_only=scalar_only,
-                              splitting_basis=splitting_basis)
+                              splitting_basis=splitting_basis, coefficient_coordinates=coefficient_coordinates)
     except FiniteSymmetryVerifiedCategoryRejected as exc:
         if exc.receipt_outcome is not None:
             exc.execution = execution

@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
 | Candidate-local algebra research | The [repeated-summand study](docs/reports/theory-search-campaign-review-2026-09-22.md#repeated-algebra-summands-and-exact-known-simple-splitting) qualifies exact known-simple retractions beyond multiplicity-free algebra support. The unchanged program now also constructs [electric local modules of the multiplicity-bearing D(A4) double](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double): complete rank-16 N/F/R, ordinary proof, adverse controls and actual public reads pass. An explicit finite group/quadratic-form isometry identifies the known D(C2 x C2) braided class; the runtime identity remains uncomputed. These are qualified research scopes, not an installed general operation, physical qualification or discovery. |
-| Whole-repository quality | The current tree has 456 executable sources /215,583 lines, including tests, above both approved P1-R ceilings. The [environment-owner replacement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#direct-environment-owner) retires the global boundary registry and exclusive source-scanning gate. The [retired-contract cut](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#retired-experiment-contracts) removes 26 unused schema sources and the L0 historical activation dependency; complete before/after output and original DB reads pass. Its 5,758 schema lines are not executable savings; executable reduction is only 15 lines. The S13 arithmetic repair adds 42 executable lines including controls. Necessary mathematics and independent tests remain. A quantified replacement plan sufficient for the whole-repository gap remains missing. |
+| Whole-repository quality | The current tree has 456 executable sources /215,690 lines, including tests, above both approved P1-R ceilings. The environment-owner and retired-contract cuts are qualified but small. The later scalar v1 cutover is rejected on complete-path cost, not landed as a format migration. Generated-method coordinate intake adds 23 production lines and 84 control lines; it is a scientific consumer repair, not contraction. Necessary mathematics and independent tests remain. A quantified replacement plan sufficient for the whole-repository gap remains missing. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -72,7 +72,13 @@ identity or physical interpretation is unresolved; neither is invented.
 
 The existing method loop provides launch-authorized confined Python/Julia,
 source revisions, bounded untrusted research reports, selected retained
-parent/report inputs and optional splitting-basis proof inputs. The new local
+parent/report inputs and optional splitting-basis and coefficient-coordinate
+inputs. The [coordinate-intake follow-through](docs/reports/theory-incremental-receiving-2026-09-24.md#generated-method-coefficient-coordinate-follow-through)
+is locally qualified: complete matrix N/F and N/F/R, simultaneous basis use,
+wrong-coordinate nonresults, retained input binding and original public reads
+pass. Field/image checks and full category predicates remain with the existing
+verifier. This is not another S13 proof campaign or independent acceptance.
+The new local
 source/feedback repair is now simplified around the existing run index and
 selected execution inputs. Method/version/per-version experiment quotas and
 the corresponding launch setting are removed; real run allocations, execution
@@ -164,10 +170,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **456 files /215,583 lines**:
-174 live-core /73,064, 281 claim-scoped /142,402 and one historical /117.
+The current executable census, including tests, is **456 files /215,690 lines**:
+174 live-core /73,087, 281 claim-scoped /142,486 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**156 files /95,583 lines**. Necessary independent mathematics is not a deletion
+**156 files /95,690 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 

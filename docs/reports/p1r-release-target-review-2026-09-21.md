@@ -259,14 +259,16 @@ model, enumeration or integration studies merely to reconsider this policy.
 
 ## Follow-through allocation review — 2026-09-24
 
-After the S13 complete-field repair and the retired experiment-contract cut,
-the unchanged test-inclusive census is **456 files /215,583 lines**, leaving
-**156 files /95,583 lines** above the ceilings. The following physical regions
+After the S13 complete-field repair, retired experiment-contract cut and
+generated-method coordinate intake, the test-inclusive census is **456 files
+/215,690 lines**, leaving **156 files /95,690 lines** above the unchanged
+ceilings. The scalar v1 cutover experiment is rejected on complete-path cost;
+its possible savings are not counted. The following physical regions
 locate work; they are not a promised removal budget or a deletion list.
 
 | Physical region, including controls | Files | Lines |
 | --- | ---: | ---: |
-| Theory package and worker | 110 | 49,723 |
+| Theory package and worker | 110 | 49,830 |
 | Native mathematical owners | 39 | 38,260 |
 | Native drivers and controls | 64 | 23,696 |
 | Flat scientific/reference sources | 85 | 32,179 |

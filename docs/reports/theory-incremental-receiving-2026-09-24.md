@@ -313,6 +313,61 @@ episode is required solely to accept an unchanged data field. A claimed
 improvement in research usefulness, however, needs an actual observation, not
 just successful transport.
 
+## Generated-method coefficient-coordinate follow-through
+
+The local follow-through from `6b9dea61` connects the already-qualified exact
+coefficient-coordinate input to the actual generated-method consumer. It
+changes the existing presented parameter, bounded method intake and complete
+evidence bridge. A method may return `spec` with `coefficient_coordinates`,
+`splitting_basis`, or both; no new schema, backend, verifier, saved state or
+scientific authority is introduced. Coordinates remain separate from the
+complete N/F/R subject. The existing native owner checks the field, embedding
+and all used images/conjugates before the ordinary predicates.
+
+Sender qualification uses the existing complete genuine-multiplicity matrix
+vertical: N/F and N/F/R, correct and false splitting premises with coordinates,
+zero-associator/braiding counterexamples, method reuse, feedback, full public
+category export and actual task/worker reads. Removing or changing coordinates
+from the candidate cannot silently reuse a differently bound receipt. The
+coordinate format and resource bounds are exposed by the existing `describe`
+operation. These scripted controls are not evidence of model discovery,
+novelty, new identity or a new universal performance gain.
+
+The first 19-check run took 350.184 s (2,149,056,512 B maximum process RSS, zero
+swaps): 18 passed, including the complete matrix vertical. The new wrong-image
+control omitted the required `multiplicity_free` field and therefore stopped
+before its intended verification. After correcting only that test, its real
+generated-method execution passes in 17.221 s: the exact owner rejects the
+wrong image as `IMPLEMENTATION_FAILURE`, and the worker reports `unresolved`
+with no positive category or mathematical refutation. The entire successful
+long vertical was not repeated. Existing complete evidence controls pass in
+3.46 s. Nine original category/proof/task/worker reads pass in 17.13 s, with
+all 65 original files unchanged and reconstruction/subprocess creation
+forbidden. Lifecycle, 70 registered references and 20 privacy mutation
+controls pass; a mistaken unittest invocation of the script-based reference
+control is retained, followed by its successful direct invocation.
+
+`WORK/theory-scalar-input.Le17Lssv/coordinates` retains logs, including failures.
+The rejected scalar-format experiment in the same work unit remains distinct;
+its source was restored before reuse. Git `6b9dea61` plus
+`coordinate-intake.patch` recovers the original frozen qualification source;
+`coordinate-intake-final.patch` includes the test correction. Production
+implementation is identical in both. No full gate, receiving commit, remote
+publication or P1-R contraction is claimed. The executable change is +107
+lines, of which 84 are controls, with no new executable file.
+After both phases and their consumers ended, patch recovery and unchanged
+production-source checks passed. The reused 93 MiB source expansion moved to
+system Trash after removing its read-only working permissions; it is
+recoverable, not permanently reclaimed space. The work root retains 2.2 MiB
+of necessary evidence and drivers. No live source dependency remains.
+
+Receiver action: on the actual combined source, use this existing vertical
+and retained-reader checks to confirm the optional input is preserved and
+never treated as a proof or physical interpretation. Older records lacking
+the optional field need no migration. Record the accepting commit and affected
+consumer scope separately; pending receiving must not block independent
+theory work or cause another S13 q=1 proof run.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

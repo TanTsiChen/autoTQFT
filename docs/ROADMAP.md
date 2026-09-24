@@ -188,11 +188,18 @@ The later retired-experiment schema cut and L0 activation-dependency removal
 are qualified, but save only 15 executable lines. They do not replace the
 missing whole-gap responsibility plan. Allocate the next contraction to a
 complete producer/reader/control responsibility; do not repeat these finished
-small cuts or remove unique mathematics to satisfy the census. After a material
-P1-R unit, connect the qualified coefficient-coordinate input to the actual
-generated-method consumer, without a new protocol or repeating the closed S13
-q=1 proofs. Other-owner responsibilities need their owners' implementation and
-actual receiving, not edits to numerical/lattice implementation in this session.
+small cuts or remove unique mathematics to satisfy the census. The subsequent
+[scalar-input cutover experiment](reports/theory-contract-redundancy-audit-2026-09-23.md#scalar-input-retirement-rejected-on-complete-path-cost)
+is rejected: full values agree, but the complete cold path becomes slower for
+only 41 lines of possible reduction. Keep that existing producer/reader and
+its tests. This failed candidate does not justify blocking the real scientific
+consumer gap. The generated-method coordinate intake and retained proof
+binding are now locally qualified, without a new protocol or repeating the
+closed S13 q=1 proofs; independent receiving remains open. Return next to
+whole-responsibility contraction and the remaining scientific operations,
+not another intake demonstration. Other-owner responsibilities need their
+owners' implementation and actual receiving, not edits to numerical/lattice
+implementation in this session.
 
 The complete splitting-basis certificate and generated-method intake,
 bounded research-report consumer, L0 cross-attempt comparison, and complete

@@ -33,12 +33,13 @@ class _Presented:
             "scope": "one complete presented category; no method correctness, coverage or novelty claim",
         }}
 
-    def build_parameter(self, method, input_parameters, spec, *, splitting_basis=None):
+    def build_parameter(self, method, input_parameters, spec, *, splitting_basis=None, coefficient_coordinates=None):
         document = {"schema": self.PARAMETER_SCHEMA, "body": {
             "family": self.FAMILY, "method": CI.copy_exact(method),
             "input_parameters": CI.copy_exact(input_parameters), "spec": CI.copy_exact(spec),
             "requested_output": self.PRESENTATION_PROFILE,
             **({"splitting_basis": CI.copy_exact(splitting_basis)} if splitting_basis is not None else {}),
+            **({"coefficient_coordinates": CI.copy_exact(coefficient_coordinates)} if coefficient_coordinates is not None else {}),
         }}
         return self.validate_parameter(document)
 
@@ -61,9 +62,10 @@ class _Presented:
                 CONTRACT.validate_complete_spec_v3(spec, braided=self.braided)
             except (ValueError, jsonschema.ValidationError) as exc:
                 raise ValueError("presentation is not one complete canonical spec@v3: " + str(exc)) from exc
-            basis = body.get("splitting_basis")
-            if basis is not None and (not isinstance(basis, dict) or spec["indexing"] != "multiplicity@v2"):
-                raise ValueError("a splitting-basis proposal requires a matrix presentation and a JSON object")
+            for name in ("splitting_basis", "coefficient_coordinates"):
+                auxiliary = body.get(name)
+                if auxiliary is not None and (not isinstance(auxiliary, dict) or spec["indexing"] != "multiplicity@v2"):
+                    raise ValueError("%s requires a matrix presentation and a JSON object" % name)
         except (KeyError, TypeError) as exc:
             raise ValueError("invalid presented parameter") from exc
         return document

@@ -109,16 +109,17 @@ This is a receiving brief, not acceptance on another owner's behalf. The
 theory, main, full-chain and numerical revisions. Preserve unrelated work and
 running frozen-source studies when reconciling them.
 
-The [current incremental review packet](reports/theory-incremental-receiving-2026-09-24.md)
-identifies the proposed source, campaign/scientific and implementation batches,
-existing evidence, affected consumers and the receiver's required response.
+Start with the [incremental packet's receiver guide](reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start).
+It identifies the proposed source, campaign/scientific and implementation
+batches, the latest minimality/documentation correction, existing evidence,
+affected consumers and the receiver's required response.
 It is a sender delivery, not an acceptance record. Review independent batches
 without waiting for all campaign questions or whole P1-R to finish; integrate
 their actual dependencies and keep research usefulness separate from transport.
 
 | Owner | Delivery or receiving obligation |
 | --- | --- |
-| Theory | Deliver the existing complete matrix/method increment and the next method-inspection/derived-revision repair separately from numerical changes. Include actual public consumers, exact scope, adverse controls and complete costs. Attribute original campaign research separately from later developer repairs/adoption. |
+| Theory | Deliver qualified complete-data/method increments and the current minimality correction separately from numerical changes. Include actual consumers, exact scope, adverse controls and complete costs. Own the all-active documentation inventory and coordinated update; attribute original campaign research separately from later repairs/adoption. |
 | Full-chain | Receive on an explicit combined head through category input, real lattice-task preparation and worker reads. Preserve complete N/F versus N/F/R, bases/metrics, optional symmetry data and unresolved identity. Its independent audit also reports unchanged resource waits triggering repeated inference; repair that harness issue under its own ownership, without changing a running frozen episode. |
 | Numerical | Assess the ongoing general-task episode and select an actual method-development obstacle; adaptive solver choice is not generated-method capability. Numerical methods owns any confined experimental extension and measurement/precision qualification. Jointly review changed duality, orientation, metric or modular conventions only when the theory increment affects them; do not reopen the already accepted pointed handoff. |
 
@@ -138,8 +139,11 @@ later adaptation and exact accepted increment; earlier PRs do not imply
 acceptance of subsequent methods or the entire campaign.
 The [documentation checkpoints](ROADMAP.md#sustained-execution-and-self-review)
 start after baseline reconciliation and recur at the next actual receiving,
-not only when all research ends. Current/design prose is reconciled; dated
-scientific evidence and merged history are not rewritten to fit today's roles.
+not only when all research ends. The [inventory](reports/active-documentation-inventory-2026-09-24.md)
+covers all active prose; full semantic reconciliation remains open and owned
+by theory. Other owners co-review their affected meanings without taking over
+the inventory. Dated scientific evidence and merged history are not rewritten
+to fit today's roles.
 
 ## Claims to keep separate
 

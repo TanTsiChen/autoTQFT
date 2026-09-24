@@ -1,15 +1,43 @@
 # Theory increments for full-chain review, 2026-09-24
 
-Sender qualification through `d6435b9d` and the subsequent method-input
-simplification at `5b7d981e` is complete at the scopes recorded below.
-This is the theory sender's
-review packet, not receiver acceptance or a request
-to merge the entire development branch. It separates scientific receiving,
-implementation integration and actual research use. The
+The delivery cutoff is `ba830a5c`: implementation through `5b7d981e`, its
+qualification recorded at `cef0267c`, and the subsequent active-document
+inventory/current-guide correction. This is the theory sender's review packet,
+not receiver acceptance or a request to merge the entire development branch.
+It separates scientific receiving, implementation integration and actual
+research use. The
 [roadmap](../ROADMAP.md#next-execution-sequence) owns priority; the
 [session agreement](../FULLCHAIN_PARALLEL_WORK.md#starting-and-closing-work)
 owns acceptance. Neither complete campaign assimilation nor whole P1-R is a
 prerequisite for receiving a qualified increment.
+
+## Receiver quick start
+
+**Requested action:** full-chain reviews and receives the qualified correction
+now, at the bounded scopes below. It need not wait for all P1-A/P1-R work or
+the remaining whole-repository documentation updates. No acceptance of these
+new increments is recorded on the receiver's behalf.
+
+1. Read the [minimal implementation rule](../../AGENTS.md#minimal-implementation-rule)
+   and [documentation correction below](#documentation-and-design-correction).
+   Accept or identify a concrete conflict in those shared meanings before
+   carrying older agent/memory requirements into integration.
+2. Establish the actual receiving head and preserve its owned changes. Review
+   the [data/evidence dependencies](#data-and-evidence-batch), then the
+   [method interface](#method-research-batch); independent review can proceed
+   concurrently, but execution needs its actual prerequisites. This packet
+   does not authorize a whole-branch merge or copying task history verbatim.
+3. Check the affected category input, task preparation, worker and method
+   boundaries on that combined source. Reuse original scientific inputs and
+   existing tests; do not reconstruct categories just to read them, repeat an
+   unaffected numerical solve, or require a new model-learning demonstration.
+4. Return the accepted scope, receiving commit and checks using the
+   [return record](#return-record-and-final-closeout). Keep remaining research,
+   whole-document reconciliation and publication separate.
+
+Theory remains responsible for the full active-document inventory and its
+coordinated update. Full-chain/numerical co-review their affected meanings and
+consumers; this handoff does not transfer the inventory task to them.
 
 ## Sources and scope
 
@@ -17,10 +45,18 @@ prerequisite for receiving a qualified increment.
 - Proposed implementation through `d6435b9d`, following plain-data `854adce9`
   and test-only correction `ca9ca4f5`, on
   `refactor/theory-matrix-closeout-20260922`. The later method-input delta is
-  `5b7d981e`; receive its scoped qualification below, not an implied full gate.
-- Last inspected full-chain checkout: `f41e2a21` on
-  `receive/numerical-modular-20260923`, with separate uncommitted owner work.
-  Recheck its actual head before integration and preserve that work.
+  `5b7d981e`; its full method qualification is recorded at `cef0267c`, not a
+  full G0/G1 result for this later source. That record also changes the E2E
+  reuse prompt to inspect the selected method; no new model-driven E2E ran.
+- Documentation-only correction and inventory: `ba830a5c`, based on
+  `cef0267c`. Its seven Markdown paths are listed below; its two task-file
+  changes are sender coordination, not replacement receiver history.
+- Full-chain destination rechecked while preparing this packet: `f41e2a21`
+  on `receive/numerical-modular-20260923`. It has owned changes in `AGENTS.md`,
+  `docs/FULLCHAIN_PARALLEL_WORK.md`, `docs/ROADMAP.md`, both task files, and an
+  untracked three-session review. Preserve them and reconcile meanings with
+  this delivery. A later receiver head must be recorded afresh. No remote
+  freshness, fetch, merge or publication is implied by this local inspection.
 - Previously accepted theory capability: `da78152b` at `cebea87b`, including
   complete-input profiles, selected cyclic constructions and matrix reductions.
   [The receiving report](theory-capabilities-receiving-2026-09-23.md) also
@@ -39,6 +75,7 @@ uses separately scoped theory and full-chain/numerical heads.
 
 | Batch | Delivery and source | Receiver action and closure |
 | --- | --- | --- |
+| Minimality and current-document correction | Shared rule and method boundary at `5b7d981e` / `cef0267c`; inventory and guide correction at `ba830a5c`. | Review now. Do not require matching memory architectures, artificial method quotas, a certified-method layer or a continuation demonstration. Receive the actual scientific/grant boundary; leave whole-document completion with theory and preserve the receiver's owned edits. This is not P1-A/P1-R closure. |
 | Research node and scoped scientific review | **Agentic Theory Research Campaign (2026-09)**, named at `4bcee9ac`; bounded results review `59b337d4`, with original research `a0ffcb47` / `537ee919`. | Review the supported results, useful methods, corrected inferences and unresolved questions in the [campaign report](theory-search-campaign-review-2026-09-22.md#research-system-milestone). Record which conclusions may inform research planning. This can be received now, without importing all methods, claiming novelty or rerunning the campaign. |
 | Complete-data consumers and responsibility contraction | Single-construction replacement `80fb52ff`, broader contract/execution simplification `3a5a5a56` / `dd82f0d1`, one-current-format retirement `23584149`, scalar-return replacement `4bba4253` / `3a309d41`, and plain completion protocol `854adce9`. | Receive the affected public category, task and worker path after the selected complete-consumer qualification. Preserve complete N/F versus N/F/R, exact values, multiplicities, gauge/bases, optional construction data, actual source mode and unresolved identity. The generic multi-output/coverage path remains a theory qualification, not a new lattice input format. No implicit old-data rewriting or blanket historical reader restoration. |
 | Inspectable and reusable method research | Retained-parent/report inputs `cd261a06`; source/helper/rationale/feedback inspection and attributed derivative creation `4d93f84f`; diagnosis adjustment `854adce9`; method-input simplification `5b7d981e`. | Review selected inputs, complete output and the index-only directory without inherited execution grants or verdicts. The new delta removes extra lifecycle quotas and explanatory-note execution gates. Ordinary scientific usefulness is separate from interface receiving; no dedicated memory or continuation demonstration is required. Reuse the preceding data/evidence dependencies instead of importing unrelated campaign experiments. |
@@ -52,6 +89,48 @@ fixed PR stack. The next authorized publication should expose the named node
 before or with the next assimilation delivery, with
 [original research, later review and adoption separately attributed](theory-search-campaign-review-2026-09-22.md#commit-and-pr-history).
 Do not rewrite merged history.
+
+## Documentation and design correction
+
+The [active-document inventory](active-documentation-inventory-2026-09-24.md)
+covers 120 current Markdown files at `cef0267c`, with 608 historical/retired
+exclusions. It is a scope/disposition record, not evidence that all 120 have
+completed semantic review. `ba830a5c` changes these documents only, apart from
+the sender's task records:
+
+- `docs/DOCUMENTATION.md`: review all maintained prose, including skills and
+  generated examples; classify by purpose, not filename or directory.
+- `docs/SYSTEM_OVERVIEW.md`: remove the retired method-qualification gate and
+  duplicate pilot chronology; untrusted reuse never certifies a new output.
+- `docs/design/agent-harness.md`: describe actual scalar/matrix and isolated
+  method research, distinct blind roles and explicit execution grants.
+- `docs/RISK_REGISTER.md`: remove the competing stale task-status column,
+  not the risks, exact evidence requirements or remaining scientific work.
+- `docs/README.md`: correct NF/NFR and campaign routing and link the inventory.
+- `docs/ROADMAP.md`: theory owns the complete active-document reconciliation;
+  other owners co-review shared semantics and independently receive code.
+- `docs/reports/active-documentation-inventory-2026-09-24.md`: all selected
+  paths, confirmed findings, dispositions, checks and update order.
+
+The correction means smallest **whole** scientific logic and implementation,
+not the smallest patch. Each of the three research systems may have a different
+software shape. Existing source and records can support useful reuse without
+a separate memory service. Removing redundant gates does not remove complete
+category verification, real launch/resource grants, confinement, explicit
+withdrawal, necessary scientific evidence or blind information boundaries.
+
+No category field or numerical physics changes in `ba830a5c`; documentation
+review does not need a new solver run. Check the actual method/data code when
+receiving its earlier increments. Reconcile shared prose in place, without
+importing theory's chronology or overwriting the receiving worktree wholesale.
+
+**Not yet delivered as complete:** the all-active semantic documentation pass,
+the stale `refutation-dossier` skill repair, and reconciliation of five older
+generated views. Six maintained generated views match their current renderer;
+the other five differ without establishing a physical defect. Current links,
+privacy and lifecycle checks pass at the recorded scope. Theory addresses these
+residuals in the inventory's order and returns a coherent later increment;
+unrelated residuals do not gate receiving the correction now.
 
 ## Existing evidence and concrete consumer checks
 
@@ -79,7 +158,8 @@ a fresh-context changed-method follow-through (369.459 s; 1,831,682,048 B
 maximum RSS). The owned runner terminates successfully. Complete costs and
 the failures are recorded in the [qualification report](theory-contract-redundancy-audit-2026-09-23.md#plain-completion-request-and-return-data).
 
-Reusable inputs and evidence, relative to the existing shared `WORK` root:
+Reusable inputs and evidence, relative to the existing shared
+`AUTOTQFT_WORK` root (called `WORK` in prior records):
 
 - `theory-current-storage.osMhZNP0/migration.json` selects the nine current
   records and records their one-time packaging conversion. Original completed
@@ -190,14 +270,27 @@ model-driven E2E was run. All 27 full method tests pass on frozen `5b7d981e` in
 They include complete scalar/matrix N/F and N/F/R, native execution/revision/
 reuse, mathematical negatives, matrix comparisons and unchanged originals.
 `WORK/theory-method-simplification.NNh1cPgC/method-tests.log` records exit 0;
-the launch script remains beside it. The finished compute/observer and unused
-92 MiB source worktree are closed; restore the named source from Git if needed.
+the launch script `qualify.sh` remains beside it. The finished compute/observer
+and unused 92 MiB source worktree are closed; restore the named source from Git
+if needed.
 This is not a full G0/G1 rerun, a paired speedup measurement or owner acceptance.
 
 The repository-wide minimal-chain rule applies to design and implementation,
 not just small patches. The three research systems need not share an agent
 architecture or memory layer. Receive the updated rule and actual interfaces;
 do not add a new framework or require a model-learning episode for acceptance.
+
+For the receiving source, select affected controls from the existing
+[method tests](../../prototype/autotqft/search/programs/method_development_test.py)
+and host tests. Cover index-only listing, selected inspection, missing rationale
+without an execution veto, reuse/revision without cosmetic changes, explicit
+withdrawal, and launch-owned grants with no inherited native authority. Retain
+complete positive scalar/matrix and mathematical-negative checks where the
+joined data/evidence path changed. A report or operational failure supplies no
+mathematical acceptance/refutation. A completely verified category with
+unresolved identity retains its declared validity, but does not count as proved
+distinctness or novelty. Sender test counts are evidence to inspect, not a
+mandatory duplicate suite for every document edit.
 
 The actual retained-parent/algebra and public-output qualification is in
 `theory-method-inputs.gwtio9KT`; the previous parent/local-module study is not
@@ -219,10 +312,20 @@ just successful transport.
 
 ## Return record and final closeout
 
-For each received batch, return the reviewed theory cutoff, actual combined
-head, accepting commit/branch, consumer checks, accepted scope and residual
-issues. Record delivery, integration and publication separately in the existing
-status/task/report records. The sender's tests do not fill this response in.
+Use one short entry per received batch in the receiver's existing report or
+task record; no new schema is needed:
+
+```text
+Reviewed theory cutoff / actual receiving baseline:
+Accepted scope, or concrete deferred/rejected part and reason:
+Combined source / accepting commit / receiving branch:
+Consumer checks, outcomes, limitations and evidence locations:
+Remaining owner actions or live path dependencies:
+Publication state (separate from local acceptance):
+```
+
+The sender leaves those receiver outcomes open. Record delivery, integration
+and publication separately; passing sender tests do not fill this response in.
 Numerical co-review is needed when physical conventions change, not for every
 theory refactor; the previously accepted non-self-dual pointed handoff stays closed.
 
@@ -231,6 +334,14 @@ commits; no permanent checkout or transfer copy is needed just to preserve
 history. Any receiver that needs a live source path declares that dependency;
 the creator retires staging/snapshots when the consumer finishes, retaining
 necessary scientific evidence, drivers and environment information.
+
+The seven named handoff files (method log/launch script, selected-category
+migration index, consumer driver/result, historical-read result and search-order
+log) were rechecked as readable while preparing this packet. This is an
+availability check, not a new mathematical replay. The delivered theory units
+declare no remaining live worker or temporary-source dependency; other
+sessions' work is outside that statement. Use those inputs in place and fresh
+receiver outputs, not another full checkout or category-data transfer copy.
 
 After each accepted increment, update the affected current documents in place.
 Before joint release, reconcile all retained P1-A/P1-R obligations, advertised

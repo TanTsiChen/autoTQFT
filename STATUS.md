@@ -103,7 +103,11 @@ study. Their eventual autonomous use remains a separate requirement.
 The [actual shallow-MES controls](docs/reports/numerical-sector-and-dmrg-controls-2026-09-24.md#actual-shallow-mes-direction-controls)
 also confirm that accurate entropy can coexist with unresolved state directions
 in both ED and native MPS; the current optimizer does not promote this scatter
-to a complete MES basis. This focused audit warrants no algorithm change.
+to a complete MES basis. A subsequent
+[standard-library refinement experiment](docs/reports/numerical-sector-and-dmrg-controls-2026-09-24.md#focused-mes-stationarity-refinement-experiment)
+improves some shallow directions but also returns saddles and adds unnecessary
+native contractions on the already resolved Hu control. Selective refinement
+remains a focused development question; production BFGS is unchanged.
 
 The finite-size review on `40b45fc9` passes 22 existing focused tests, including
 actual small ED, native-MPS warm starts, region/refinement comparisons and

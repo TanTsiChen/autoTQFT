@@ -289,6 +289,60 @@ not new finite-size evidence or autonomous-use qualification. A different
 fit, optimizer or geometry policy still needs a demonstrated scientific
 question, rather than being introduced merely to fill a roadmap row.
 
+## Focused MES stationarity refinement experiment
+
+A subsequent developer experiment tests whether a standard-library call can
+resolve the shallow directions that BFGS leaves uncertain. It reuses retained
+BFGS endpoints and applies SciPy 1.18.0 `optimize.root(method="lm")` to the
+objective gradient. The installed implementation delegates to MINPACK through
+`leastsq`; the [SciPy documentation](https://docs.scipy.org/doc/scipy/reference/optimize.root-lm.html)
+defines its `maxiter` in function calls, not BFGS iterations. This is an
+experimental comparison, not a new production optimizer or a proposed shared
+iteration contract. The existing normalized-gradient, tangent-curvature,
+independent direct-purity and basis-independence checks remain unchanged.
+Native success alone is never acceptance evidence.
+
+The corrected comparison includes three analytic spans in both ED and native
+MPS, one flat-entropy adverse control, and the four original Hu checkerboard
+4x4, N=4 candidate MPS. It makes no Hamiltonian solve. Native coefficients are
+mapped from the objective's whitened frame to the original physical columns
+before comparison to the analytic rays.
+
+- At angle 0.0005, both representations recover two accurate directions from
+  the retained uncertain endpoints: largest ray error 8.99e-10, compared with
+  errors of order 1e-3 before refinement. Their measured finite overlap remains;
+  neither the input ground-space coverage nor global MES completeness follows.
+- At angle 0.0025, ED recovers both directions within 2.14e-11, while native
+  MPS finds only one distinct direction within 1.61e-10 in these twelve starts.
+  The latter remains unresolved. A stationary-point solver can also return a
+  saddle; the existing curvature checks reject those returns. The flat-entropy
+  control produces no qualified basis with either route.
+- On the original Hu span, BFGS already supplies four minima and one basis.
+  Refinement changes the measured rays by at most 1.30e-11. It increases direct
+  native checks from five to 32 and adds 9.402 seconds after the 1.636-second
+  baseline search, with common preparation measured separately at 1.367 seconds.
+  This is additional cost, not a speedup. The corrected eight comparisons take
+  13.669 seconds in total and peak at 319,275,008 resident bytes. These are short
+  finite-control timings, not a large-bond or platform performance claim.
+
+The evidence supports further focused investigation of selective refinement
+when the requested direction precision is unresolved. It does not justify
+unconditional polishing, replacing BFGS, or treating an LM return as a minimum.
+A production change would need demonstrated recovery without losing valid
+minima, honest separate work accounting, and unchanged accuracy/cost for cases
+already resolved. No production code or general research instruction changes
+in this work unit, and no complete E2E is needed for this experimental question.
+
+`WORK/numerical-mes-stationarity-xjhwfth_` retains the 96-endpoint pilot,
+installed implementation excerpt, and the original and corrected comparisons.
+The first comparison driver omitted the native whitening map in its analytic
+ray audit and mislabelled the Hu region metadata; its affected audit values are
+invalid and explicitly superseded by the corrected independent run. The
+optimization functional itself used the intended region. Original files are
+retained unchanged, as are all four original Hu state archives. The experiments
+reuse the qualified runtime, create no expanded checkout or state copy, and
+leave no compute process running.
+
 ## Evidence and lifecycle
 
 Work key `numerical-selected-coordinates-soqtvr0r` retains the original refusal,

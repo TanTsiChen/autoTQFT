@@ -6,8 +6,11 @@ The initial review below is supplemented by the
 [supplied-archive audit](#supplied-campaign-archives-and-first-bounded-audit)
 at branch `537ee9198b1efa0360604fad43b3fe9efd937d4d`, including the
 [complete commit delta and final receiving disposition](#updated-branch-and-final-receiving-disposition).
-This remains a receiving review, not a reproduction of all 29 reported sessions, an adoption of
-generated methods, or a new category result. The initial theory worktree
+The [scientific-results follow-through](#scientific-results-follow-through)
+closes the bounded results review with additional exact proofs, classifications,
+negative witnesses and explicitly unresolved claims. This is not
+a reproduction of all 29 sessions, blanket method adoption, or a new-category
+announcement. The initial theory worktree
 was fast-forwarded to that main without rewriting either history.
 
 ## Scientific disposition
@@ -272,8 +275,10 @@ No new counterexample was found in this selected session-29 review. Named
 nonpointed algebras and crossed extensions were literature-backed mathematical
 inputs at this audit stage. The selected level-five follow-through below now
 supplies one multiplication/splitting witness, not general local-module/gauging
-data. The entire 39-member modular/Galois partition and all historical
-exclusion claims are not independently certified by these selected checks.
+data. These selected checks did not certify the entire 39-member modular/Galois
+partition or all historical exclusions. The later
+[results review](#scientific-results-follow-through) separately qualifies the
+named-family Witt partition; it does not certify all modular/Galois identities.
 
 ### Next matrix question and complete preflight
 
@@ -420,7 +425,7 @@ Two additional finite checks use `closeout-checks.py` and
 | Symmetric/modular/family/novelty conclusions (sessions 8--18) | Correct the transparency/Tannakian, generator/family, solvability/classification and invariant/identity inferences. The selected rank-ten Tannakian claim has additional finite evidence; generic full transparency does not suffice. Nonmodularity alone does not exclude every TQFT construction: the chosen interpretation needs its own spherical/ribbon/unitary premises. |
 | Graph/ring censuses and resumptions (sessions 19--25 and 27) | Held as conditional research, not admitted live exhaustiveness or novelty filters. The bounded-generator domains, reciprocity, spectral assumptions, incomplete branches and stopping conditions need claim-specific qualification before adoption. Tensor generation does not imply cyclicity of the unit vector under one fusion matrix. A method registration, resumed prefix or exhausted budget is not completed coverage. |
 | Physical organizing calculations (session 26) | The six selected replays match their outputs; exact selected fusion arithmetic is independently checked. A useful diagnostic, known control or proposed recipe is not general gauging, orbifold, condensation or new complete category construction. The separate A2 studies above state their complete-data and algebra scope. |
-| Modular/Witt/isotropic organization (sessions 28--29) | Accept the recorded selected finite quadratic checks and explicitly discharged theorem premises only. The whole 39-member partition, equivalences and asserted exclusions remain uncertified, not refuted wholesale. Use the current untrusted-report channel, not a dummy category or authoritative obstruction carrier. |
+| Modular/Witt/isotropic organization (sessions 28--29) | The later [results review](#scientific-results-follow-through) qualifies the 39-member named-family Witt partition using exact finite premises and primary theorems. This is not all modular/Galois identities or a generic Witt solver. Retain other claims at their actual scopes; use the current untrusted-report channel, not a dummy category or authoritative obstruction carrier. |
 | Archived adapters, environment overrides and lifecycle registrations | No wholesale merge into active execution. Current generated-method/report, exact verification and execution-grant owners remain authoritative. The old records stay recoverable from Git and the supplied archives without 683 new active-tree files or 36 archived executables in the live census. |
 | Privacy-scanner delta | Not accepted unchanged: the finite false-negative example above is a regression. Its desired matrix-syntax improvement is independent of scientific receiving and needs a separately qualified implementation if adopted. |
 
@@ -439,35 +444,46 @@ is made by this receiving unit.
 
 ### Disposition and next research
 
+The review has two independent questions: which methods should improve the
+project, and whether the delivery contains new categories or other scientific
+results. The latter bounded review is now complete below, with original-source
+and program-backed evidence plus primary-literature comparison. Known-family
+membership alone does not identify a braided class, and a familiar category
+does not rule out a useful new construction, formula, algorithm or proof.
+Conversely, an unlisted object or successful new program is not a novelty
+certificate. Keep Jiaqi's original contributions separate from later theory-side
+verification, correction and construction. The existing inventory below owns
+coverage; do not add a second review framework or repeat every old experiment.
+
 The missing-program blocker and bounded updated-branch receiving review are
 resolved. Selected replay, exact/structure audits and the complete level-five
 parent/algebra study are finished. Whole-campaign theorem qualification is
 not claimed. The earlier instruction to return to contraction and revisit
 other material only on demand left scientific assimilation without concrete
-exit conditions. Correct that allocation; do not repeat completed audits.
+exit conditions. The results review corrects that allocation; retain its
+explicit unresolved questions without repeating completed audits.
 
-1. Receive each substantive delivery as a mathematical result, reusable
-   method, corrected inference or explicit unresolved question. The table
-   below inventories all sessions and all 69 method versions; it does not
-   mean every method has been understood or adopted. Read original programs,
-   premises and failures before judging their contribution. Rank-22 is one
-   case, not the campaign's value criterion or a prerequisite to the others.
-   The broader method study below includes unsuccessful and known-family
-   outputs; particular-class identity remains a separate question.
-2. Finish the public large-parent/algebra input path for the already executed
-   local-module program, through the existing read-only evidence and confined
-   execution owners. Preserve input exposure and actual consumer receiving;
-   neither embedding a megabyte parent in source nor simply lifting every
-   input limit is a solution. Reuse the qualified matrix NF/NFR and report
-   interfaces instead of rebuilding a matrix verifier.
+1. The delivery now has a scientific disposition across all sessions and 69
+   method versions: mathematical result, reusable method, corrected inference
+   or explicit unresolved question. This does not mean every method is adopted.
+   Rank-22 is one case, not the campaign's value criterion or a prerequisite
+   to the others. Further research selects one actual unresolved claim from
+   the results review; no repeated inventory or automatic all-proposal rerun.
+2. Independently receive the locally qualified public large-parent/algebra
+   inputs, complete output and current-format consumer changes. The existing
+   read-only evidence and confined execution owners now carry the actual
+   parent/algebra study without embedding its megabyte input in source or
+   lifting every input limit. Preserve exposure and actual consumer checks;
+   reuse the current matrix NF/NFR and report interfaces.
 3. Audit the useful generalizations of recoupling, equivariantization/zesting,
    exact ring formulas and theorem-guided reductions against current owners.
    Adopt missing mathematics where justified; use one complete positive path,
    applicable negative controls and full-path costs. Keep existing operation
    obligations explicit: a diagnostic, fixed output or checked algebra alone
    is not general gauging, orbifold or condensation.
-4. Alternate these scientific units with material P1-R responsibility
-   replacement and receiving. Scope-check every proposed census/partition
+4. Next return to material P1-R responsibility replacement in generic
+   completion/proof/coverage, then alternate with the scientific units above.
+   Scope-check every proposed census/partition
    theorem before using it to prune research, without making all-session
    replay a release gate. Request missing original identity evidence only for
    the particular claim being received. Do not import old qualification,
@@ -475,15 +491,266 @@ exit conditions. Correct that allocation; do not repeat completed audits.
 
 | Sessions / method versions | Scientific assimilation and remaining obligation |
 | --- | --- |
-| 1--4 / 10 | The [recoupling/zesting study](#recoupling-zesting-and-formula-adoption) reads S01 TL, S02 cyclic-lift and S03 diagonal-fermion sources and replays their seven original calls. Complete gauge comparison and formula adoption are qualified; the unproved large outputs remain proposals. Other double/sign-zesting methods still need selective study, not a blanket rerun. |
+| 1--4 / 10 | The [recoupling/zesting study](#recoupling-zesting-and-formula-adoption) qualifies complete TL gauge comparison and formula adoption. The [results follow-through](#scientific-results-follow-through) newly proves the recovered S02 rank-16 and S03 rank-15 outputs and checks the actual classification questions. Sign-zesting hexagon failures concern the specified ansatz, not every braiding on the ring. |
 | 5--7 / 16 | The S05 reflection ansatz has an exact local-invertibility versus pentagon-failure study below. The later source comparison distinguishes S05's transport ansatz/finite backtracking from S07's full-coordinate rank-three control and postfiltered Gröbner solve. Current Presolve/Toric/Solve already own reversible reduction and nonzero/zero-stratum handling. This source review is not a fresh replay or qualification of every elimination/obstruction claim. No broad rerun is scheduled. |
 | 8 / 2 | The rank-ten complete category, added Tannakian argument and symmetric non-Tannakian control are checked. Keep the corrected premise in research guidance; group identification is not supplied. |
-| 9--15 / 14 | Recoupling, twisted-centralizer and orbit-lift programs remain research sources. The branching-generator exclusion is already refuted. Session 15 supplies no new method version; missing terminal evidence is not success. Review useful source-level reductions before live adoption. |
-| 16 / 2 | The selected original rank-22 complete proof is received. The full ring/monodromy check below closes known-family membership using stated theorems, not the identity of all fifteen proposals. Constructor reuse and class-specific identity require their own scope. |
-| 17--18 / 3 | Quadratic/cyclotomic screening is a source of conditional constraints, not an accepted universal novelty filter. Retain useful exact reductions only with their theorem hypotheses and a control outside an overbroad exclusion. |
-| 19--25 and 27 / 11 | Graph/census results retain their finite domains, incomplete branches and tensor-generation versus cyclic-vector distinction. S25's original reciprocity diagnosis is replayed and independently checked on C4 and noncommutative S3 below; it is useful premise checking, not a failed category search. Session 23 has no registered method. No high-rank census restart or blanket exhaustiveness claim. |
-| 26 / 6 | All six programs' sources/statements are now read and the 16 calls in the original S26 run replayed. Selected character-ring, pointed-quotient and branching checks below supplement the earlier independent A2 neutral N checks at levels 4/5/7/10. Our later level-4/5 complete matrix and local-module results are separate follow-through. Replays do not qualify every theorem, complete F/R, or general operation. Finish reusable parent/algebra inputs and receiving; preserve explicit inverse-construction choices and fixed-point splitting. |
-| 28--29 / 5 | Selected exact quadratic/isotropic and structural checks are accepted; the complete Witt partition is not. Report transport is now repaired, but exporting a report is not proving its claims. Adopt only useful premise-checked calculations. |
+| 9--15 / 14 | Recoupling, twisted-centralizer and orbit-lift programs remain research sources. S13 has two distinct based-ring types, not seven instances automatically covered by the cyclic metaplectic theorem. The branching-generator exclusion is refuted; ordinary and fermion-zested A1 rings also differ. Session 15 supplies no method version; missing terminal evidence is not success. |
+| 16 / 2 | Original candidate 0001 has complete proof. All fifteen full rings match SO(30)_2, but their exact positive-spherical twist multisets split into eight groups. Known-family membership, individual identity, and verification of every proposal remain separate. |
+| 17--18 / 3 | The fifteen retained S17 rings have independently checked nondegeneracy obstructions, not fusion nonexistence proofs. S18's finite construction screens retain their actual hypotheses, including possible multiplicity-bearing permutation gauging and nontrivial tensorators on an object-fixing action. No universal novelty filter is admitted. |
+| 19--25 and 27 / 11 | Exact checks qualify 507 retained S21 linear refutations, four S20 nondegeneracy obstructions and ten S24 noncyclotomic-dimension obstructions. These do not prove every graph/Boolean census exhaustive. S25's corrected reciprocity is independently checked below. Session 23 has no registered method. No high-rank census restart. |
+| 26 / 6 | All six programs' sources/statements are read and the 16 calls in the original S26 run replayed. Selected character-ring, pointed-quotient and branching checks supplement the independent A2 neutral N checks at levels 4/5/7/10. Our later level-4/5 complete matrix/local-module results and qualified public parent/algebra inputs are separate follow-through; independent receiving remains open. Replays do not qualify every theorem, full F/R or general operation. Preserve inverse-construction choices and fixed-point splitting. |
+| 28--29 / 5 | The results follow-through checks the arithmetic premises and primary theorems for the stated 39-member unitary-family Witt partition. This is a scoped mathematical review, not an arbitrary-category Witt algorithm, independent verification of all 39 F/R tables, or evidence of a new category/invariant. |
+
+#### Scientific-results follow-through
+
+The first-priority study uses the unchanged branch `537ee919`, both supplied
+archives, and frozen verifier sources `c23866b4` and `8e741c55`. Original construction,
+original proof, fresh checking, and later theory-side construction are attributed
+separately. The evidence is in the existing
+`WORK/jiaqi-campaign-review.OqvPwupW` root; no archive framework is installed.
+
+**Complete categories and classification.** The ordinary scalar-to-matrix
+transport only relabels objects and adds singleton multiplicity indices. The
+driver compares every transported N/F/R entry and uses the ordinary complete
+matrix verifier, not a campaign-specific acceptance rule. The original S03
+rank-seven positive control freshly passes in 31.44 s. The recovered S02
+rank-16 cyclic-lift output freshly passes in 83.01 s, including 1,541,696
+pentagon and 47,168 two-orientation hexagon predicates. Its earlier missing
+output/proof is no longer a reason to leave this particular category unverified.
+The S03 rank-15 output is now also **PROVED**, with all 18,948,608 matrix
+pentagon predicates, 17,025 invertible F blocks and 193,664 two-orientation
+hexagon predicates checked. Fresh complete verification takes 549.50 s at
+`8e741c55`; its subject is unchanged. Predicate counts differ between scalar and matrix path
+formulations and are not directly comparable speedup factors.
+
+The rank-15 run exposed an arithmetic implementation gap: matrix pentagons
+already used a faithful common number field, but hexagon contraction still
+used QQBar for every operation. `8e741c55` reuses the existing exact field
+builder on the **joint F/R alphabet**, verifies every coefficient image in
+the original embedding, and evaluates the same complete equations there.
+This is not sampling, a constructor-specific certificate or numerical
+acceptance. The pure-real-F /complex-R case and nonorthogonal matrix gauges
+are included in the focused controls.
+
+| Complete input | Previous full verification | Exact-field full verification |
+| --- | --- | --- |
+| S03 rank 7 | 31.44 s, PROVED | 35.07 s, PROVED |
+| S02 rank 16 | 83.01 s, PROVED | 43.09 s, PROVED |
+| S03 rank 15 | Cancelled after 1,939.54 s once the new complete proof succeeded | 549.50 s, PROVED |
+
+For rank 15, the new pentagons take 146.50 s, field-coordinate recognition
+359.91 s, and complete hexagon contraction 2.36 s. Sampled child RSS was
+about 2.9 GiB, not a measured peak. The old path's last internal hexagon event
+was 19,660/193,664 predicates at 900.91 s; it was still CPU-active at cancellation.
+Its process-interruption receipt says `IMPLEMENTATION_FAILURE`; this is an
+intentional superseded experiment, not a mathematical counterexample or an
+uncaught failure in the completed new path. The partial old run supplies no
+complete-baseline speedup ratio. These are single paired trials, and the small
+control is slightly slower. No universal performance claim follows.
+
+Matrix-hexagon controls pass 6,779 assertions and scalar/progress controls pass
+42,873, retaining wrong-R, missing-channel, unit and observer-failure cases.
+Five completed old/new proof closures reopen with subprocess creation forbidden
+and exact agreement with the transported input subjects. No full repository
+gate is claimed. The change adds 44 executable lines including tests and no
+file; it addresses observed scientific execution, not P1-R contraction.
+
+`results-rings.py` independently compares complete based rings, positive
+dimension products, all monodromy channels and exact canonical twist traces
+for 23 presentations, with a changed-unit negative control (1.31 s):
+
+| Original outputs | Exact result | Scientific interpretation |
+| --- | --- | --- |
+| S13 0002/0005/0006/0007 (`q=1`) | All 4,096 N coefficients match the cyclic SO(18)_2 reference; only the unit is transparent. | If complete coherence holds, these belong to the classified even-metaplectic family. These four do not inherit the original proof of candidate 0001. |
+| S13 0001/0003/0004 (`q=0`), and newly proved S02 rank 16 | The full ring instead has the analogous C3 x C3 inversion-orbit sector; no cyclic C9 reference isomorphism exists in the exhaustive generator/orbit comparison. Dimension pattern is still 1^4, 2^8, 3^4 and total dimension 72. | Candidate 0001 has an original complete proof; S02 now has a fresh one. Applying the SO(18)_2 classification to this different ring would be an error. Equal rank/dimensions do not settle identity or novelty. |
+| All fifteen S16 rank-22 presentations | All 10,648 N coefficients match SO(30)_2; exact monodromy has only the unit transparent. | The proved 0001 sample is in a known classified family. The other fourteen remain proposals unless separately verified or related by a checked full-data witness. |
+
+The S13 source group is C3 semidirect C4 with inversion action, not the
+ordinary order-twelve dihedral group. Its `q` parameter changes the orbit
+sector above; this distinction comes from complete coefficients, not names.
+All seven S13 twist multisets differ. S02 and S13 0001 have equal twist
+multisets; that fact alone is not an equivalence proof. The subsequent
+condensation/action/classification argument below supplies additional evidence.
+
+S16's fifteen twist multisets split into eight groups:
+`{0001}`, `{0002,0006}`, `{0003,0007}`, `{0004,0005}`,
+`{0008,0013}`, `{0009,0012}`, `{0010,0011,0015}`, `{0014}`.
+Unequal canonical positive-spherical twists obstruct braided equivalence of
+valid weakly integral categories; equality does not establish it. The original
+one-Galois-orbit inference must not collapse these into one category.
+[Bruillard--Plavnik--Rowell, Section 3 and Theorem 3.8](https://arxiv.org/pdf/1609.04896v3)
+classifies the cyclic SO(2N)_2 fusion types: eight classes for N=9 and sixteen
+for N=15. It does not classify the noncyclic rank-16 ring just by dimension.
+The canonical positive-spherical premise follows from weak integrality for
+proved categories, as in the preceding rank-22 audit; no unitary certificate
+is added to the stored result.
+
+The noncyclic case needs a different classification argument:
+[Galindo--Lentner--Moeller, Theorem 5.12 and Sections 3.3/5.3](https://arxiv.org/html/2411.12251v2)
+construct inversion gaugings of arbitrary even metric groups. Remark 5.13
+explicitly distinguishes the categorical action from its permutation of
+simple objects. Comparing only the latter or the resulting dimensions would
+not identify this output. A concrete follow-through reuses the qualified exact
+local-module program on the **proved S02 parent**, with algebra `1 + o1`,
+multiplication one and separability coefficients one-half. Algebra, local
+actions, splitting, complete fusion decompositions and descent all check.
+Complete rank-18 N/F/R (5,832 F /324 R) takes 13.18 s including startup and
+1,179,828,224 bytes peak child RSS; ordinary verification then proves it in
+25.15 s. No new condensation implementation is introduced.
+
+`rank16-pointed-check.py` identifies the entire metric group as C2 x C3 x C3,
+with quadratic exponent `i^2/4 + j*k/3 (mod 1)`. Every product, quadratic
+value and nondegeneracy check is exact. Free-module branching gives precisely
+inversion orbits. `rank16-action.jl` then twists the actual module actions by
+the algebra automorphism that negates the boson. Exact quotient intertwiners
+give square identification `eta=1` and Semion tensorator `j=-1`; their product
+is invariant under three tested rescalings. The truly trivial-action control
+has product +1. Thus this is the nontrivial categorical action on the Semion
+factor, not just an object permutation.
+
+For inversion on Gamma=C2 x C3 x C3, the finite calculation
+`H^2(C2,Gamma)=Gamma[2]/(1+t)Gamma=C2` has representatives zero and the
+Semion element; restriction to that factor distinguishes them. Applying
+[ENO, Corollary 7.9 and Theorem 7.12](https://arxiv.org/pdf/0909.3140),
+the computed action is the one in GLM Theorem 5.12. GLM Theorem 3.11 leaves
+the two H^3(C2,C*) extension choices, both constructed there.
+
+The same unchanged local-module program also runs on the original proved
+S13 0001 parent: construction finishes in 11.81 s excluding startup, and
+ordinary output verification in 34.53 s. Its complete metric group and
+categorical-action test agree with S02. `rank16-gauging.py` checks explicit
+GLM input cochains, all 324 pair /5,832 triple /104,976 quadruple premises,
+and the exact partial Gauss sum in Q(zeta_24). With the declared square-root
+exponent `i^2/8+2*j*k/3` and delta `(1,0,0)`, the sum has phase `7/8`.
+Both parents' dimension-three twist squares have phase `1/8`, so GLM
+Proposition 5.18 selects `epsilon=+1`; the other extension has a different
+twist square. Thus the two **proved** rank-16 outputs identify the same
+known GLM gauging class by this theorem-based argument. This is stronger than
+matching modular invariants alone because the metric category and categorical
+action have been determined first. No full-table gauge witness is emitted,
+and the runtime identity status is not silently promoted. It does not prove
+the other six S13 proposals or identify them all with this class.
+
+The rank-18 outputs are later review constructions, not original archive
+outputs. Likewise, the S03 A1 construction should be compared
+with the specified fermionic zesting data in
+[Galindo--Mora--Rowell, Example 5.7](https://arxiv.org/html/2311.17255v2),
+not identified with ordinary A1 merely because the rank agrees. The complete
+N comparison above already shows that S03 and ordinary A1 have different
+duality and fusion.
+
+**Other constructions and genuine negative results.** The whole-session
+inventory above remains the coverage index. The following refinements keep
+the original mathematical scope rather than converting every failure into a
+category exclusion:
+
+| Delivery | Program/theorem-backed disposition |
+| --- | --- |
+| S01--04 recoupling, boson/fermion and double zesting | Original positives, the full TL gauge comparison and fresh S02/S03 proofs are useful exact-data results. The S04 incompatible sign constraints refute its chosen sign-zesting ansatz, not every F/R presentation on that ring. Construction-family recognition is not class-specific equivalence. |
+| S05--07 completion attempts | The reflection ansatz's 823 involutive blocks still fail a pentagon. Phase locking passes pentagons but fails a hexagon. Full-coordinate rank-three controls do not make the larger transport ansatz a complete gauge atlas. Their scoped negative witnesses and reduction lessons are retained. |
+| S05/S11 TY subring exclusions | A genuinely closed TY subring with a non-elementary-two-group of invertibles cannot inherit a braiding; Siehler's theorem below applies to this fusion rule. It does not exclude the underlying unbraided fusion category or a different non-TY ring. |
+| S08 symmetric/premodular outputs | The rank-ten original is valid and Tannakian with the additional self-braiding argument already checked; identifying its group is separate. Degeneracy of another valid braided output is not invalidity as a fusion category. |
+| S09--14 familiar-family and orbit-lift work | Retain the exact constructions and source-level lessons. The branching-degree family exclusion is refuted; a different A1 zesting ring is not ordinary A1. Pointed cocycles, adjoint quantum-group examples and the cyclic metaplectic family are known mathematical constructions, without automatic equivalence of all parameter choices. |
+| S17 quadratic rings | Fifteen distinct retained complete rings pass based-ring axioms. Independently computed adjoint closures/universal gradings have fewer grading components than invertible objects, contradicting the nondegenerate braided premise. This does not prove no fusion categorification. |
+| S18 structural screens | Permutation gauging with multiplicity two is outside the old scalar consumer, not outside the project's scientific scope. Object-fixing actions may have nontrivial tensorators. Ordinary equivariantization, defect gauging, and a center of a specifically modular seed have different hypotheses. The eight finite screens do not exclude all constructions or establish no novelty. |
+| S20 four C4 rings | Complete rank-17/19/21/23 based rings pass; invertibles form C4 but the universal grading is C2. Nondegenerate braided categorification is excluded. Fusion/symmetric categorifiability is not settled by this test or by two-prime solvability. |
+| S21 thin-slab census | All 507 retained exact linear refutations check: 196 Krylov-unit relations fail as matrix relations and 311 uniquely forced coefficients are not 0/1. The 213 Boolean no-solution strings are not proof traces; graph-generation/exhaustive Boolean coverage is not independently certified. The claim remains restricted to the stated finite domain. |
+| S22/S24 large spectral rings | Ten distinct retained rank-17/20 complete rings pass based-ring axioms, but exact positive FP characters have noncyclotomic quintic dimensions. These specific rings cannot categorify over C; this is a genuine negative result, not a new category or a completed all-rank census. |
+| S25/S26 formulas and operations | Correct reciprocity, all A4-double coefficients including multiplicity two, neutral A2 fusion, pointed quotients and split fixed-point branching have the separate checks below. Original scalar controls do not supply full crossed F/R or general condensation. Our subsequent full A2/local-module outputs are attributed to the follow-through, not silently to the original archive. |
+| S19/S27 graph and noncommutative screens | Keep the specified spectral/rank bounds, graph-generation premises and unexecuted branches. Connectivity/tensor generation does not imply a cyclic vector. The delivered finite tables are not a theorem that all high-rank or noncommutative possibilities are absent. |
+
+The TY braiding restriction is
+[Siehler, Theorem 1.2](https://arxiv.org/pdf/math/0011037), specifically the
+case with no noninvertible summand in its square. The nondegeneracy test uses
+the modular identification of universal grading with characters of the
+invertible group; the test checks its finite ring premises, not an assumed
+modular category. `results-obstructions.py` covers the 29 complete rings in
+0.45 s, including altered-unit adverse controls. `results-census.py` checks
+the 507 linear witnesses across 255 retained graphs/720 roots in 1.41 s.
+Neither launches another high-rank search.
+
+For S24, the two irreducible FP polynomials, in ascending coefficient order,
+are `[-2,10,5,-7,-1,1]` and `[-4,7,5,-6,-1,1]`. Exact isolating intervals,
+positivity of every simple dimension, every dimension-product equation and
+the global-dimension polynomial check. The Galois group calculation gives
+S5; an independently checkable obstruction is the unramified factor degrees
+2+3 modulo 13 and 7 respectively. An irreducible quintic in a cyclotomic
+field would have an abelian transitive Galois group and cannot have that
+factorization pattern. Thus
+[ENO, Corollary 8.54](https://arxiv.org/pdf/math/0203060)
+applies. This confirms Jiaqi's stated obstruction for the supplied rings,
+without claiming the fusion rings or the obstruction theorem are new.
+
+**The 39-member Witt report.** `results-witt.py` checks the exact charge
+arithmetic and exceptional equal-charge comparisons (0.06 s). Together with
+the known-family theorems, the stated partition into 32 Witt classes is
+supported for those particular unitary families; it is no longer merely an
+unchecked string. The six-element trivial class uses centers and the stated
+M8 x Semion condensation; A1 is Semion and M8 is Witt-equivalent to
+anti-Semion. An explicit Lagrangian subgroup generated by `(2,1)` in the
+intermediate C8 x C2 metric group checks exactly, including its orthogonal.
+
+Central charge distinguishes all remaining pairs except `F/M5`, `SS/A4`
+and `A10/SI`. Their completely anisotropic representatives have unequal
+ranks: respectively three-fermion versus the appropriate C5 metric category,
+two Semions versus C3, and the appropriate Ising category versus
+Semion x Ising. Exact twists show no nonunit twist-one object in these six
+representatives. This uses the positive-spherical algebra premise in
+[Schopieray, Lemma 2.2.4](https://arxiv.org/pdf/1706.02265),
+uniqueness of anisotropic representatives and local-module Witt invariance in
+[DMNO, Theorem 5.13, Proposition 5.4 and Section 6.4](https://arxiv.org/pdf/1009.2117v2),
+and the metaplectic condensations in
+[Gustafson--Rowell--Ruan, Section 3.3](https://arxiv.org/pdf/1808.00698).
+These are primary mathematical arguments with mechanically checked finite
+premises, not a machine proof of those papers or fresh N/F/R verification of
+all 39 rows.
+
+S28's isotropic/orthogonal deck is a useful exact organization of metric-group
+data. It is determined by that quadratic form; no demonstrated distinction
+beyond the complete pointed modular data is supplied. In a nonpointed
+category, the invertible sector alone misses noninvertible algebra objects.
+The reviewed finite Witt organization is useful, but neither it nor the deck
+is accepted as a new general invariant/classifier or a new-category result.
+
+The original scientific contribution is therefore broader than rank 22:
+complete high-rank presentations, useful exact construction/reduction ideas,
+specific negative results, and finite structural calculations. **No new
+braided-equivalence class is established by this review so far.** This is not
+a proof that none is present. The noncyclic rank-16 pair has the classification
+argument above; the rank-15 validity question is closed, but a full-data
+identification with a particular known fermionic zesting is not emitted.
+Particular metaplectic class assignment, full-data relations between proposals,
+and uncertified census branches remain explicitly scoped research questions,
+not automatic all-version replay gates.
+
+This **bounded scientific-results review is complete**: every substantive
+delivered claim has a disposition in the whole-session index and the checks
+above. This does not mean every proposal is proved or every mathematical
+question solved. In particular, six S13 and fourteen S16 presentations do not
+acquire coherence proofs from their invariants; 213 Boolean census verdicts
+have no independently checked proof trace; family recognition is not all
+class-specific identities. New work must name one of those actual questions
+or a useful operation gap, rather than repeat the inventory. Method adoption,
+independent downstream receiving and whole P1-A/P1-R closure remain separate.
+
+At this checkpoint, scientific work produced two new complete validity proofs,
+the noncyclic classification argument, scoped negative/Witt results and a
+measured exact-arithmetic repair. It did not contract the repository. The next
+development unit returns to a whole-responsibility P1-R replacement in the
+generic completion/proof/coverage chain, with actual receiving of the already
+qualified input/output changes proceeding independently. Subsequent P1-A work
+must advance a retained operation or one concrete unresolved scientific claim.
+The existing 31 open task obligations and release scope are not reduced by
+calling this review complete.
+
+All owned computations and their two passive observers are closed. After
+clean-source and no-open-consumer checks, the two approximately 92 MiB frozen
+worktrees were removed; `c23866b4` and `8e741c55` remain Git-recoverable.
+Original archives, new complete proof closures, case drivers, exact finite
+checks and the cancelled comparison's diagnostic evidence remain in the
+existing work root. No original DB or other session's source/environment was
+removed. Ledger, lifecycle, 70-reference and scoped privacy checks pass;
+this is local closeout, not remote publication or independent receiving.
 
 #### Learning from other constructions and failures
 
@@ -2197,10 +2464,12 @@ ordinary A1 output `c` by `k-c`. Complete coefficient checks cover 343/1,331/
 3,375 entries at levels 6/10/14; 16/64/160 differ from ordinary A1. There are
 2/4/6 non-self-dual labels. The argument uses a specified boson, half-braiding,
 free action and transported channel bases; a generic scalar cocycle twist is
-not a replacement. The rank-15 output and the S02 rank-16 output have no
-matching complete proof among the supplied receipts and remain unverified
-proposals. No new category, general condensation operation, novelty or UMTC
-claim is admitted from their generation, shape or monodromy diagnostic.
+not a replacement. At this earlier study neither the rank-15 output nor the
+S02 rank-16 output had a matching complete proof among the supplied receipts.
+The subsequent [scientific-results follow-through](#scientific-results-follow-through)
+freshly verifies both S02 and rank 15. No novelty, general
+condensation operation or UMTC claim follows from generation, shape or a
+monodromy diagnostic alone.
 
 The phase-lock attempt is informative negative evidence. Fresh ordinary exact
 verification passes all 89 pentagons, then disproves `hexR(x,x,x,x,1,1)`.
@@ -2251,7 +2520,8 @@ unchanged original methods and compared positive data remain in the supplied
 ZIP. At paired-unit closeout, seven duplicate replay specs, four equal benchmark
 outputs and the reference unit's full temporary comparison copy are removed:
 12 files /18,994,983 bytes. The local README and cleanup summary give recovery
-sources; the newly captured unverified S02 output and negative proof remain.
+sources; the newly captured S02 output and negative proof remain. S02's later
+complete positive proof is recorded in the results follow-through above.
 No model call, full gate, large coherence rerun or source checkout is created.
 This unit removes 15 implementation lines and adds 34 control lines; its net
 19-line increase is not material P1-R contraction. The next unit is the

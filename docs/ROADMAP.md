@@ -230,6 +230,7 @@ contraction or general matrix physical interpretation.
 
 | Order | Concrete work and existing owners | Exit evidence and dependency |
 | --- | --- | --- |
+| Completed prerequisite: Jiaqi scientific-results review | The [bounded results review](reports/theory-search-campaign-review-2026-09-22.md#scientific-results-follow-through) now covers the substantive delivery: fresh rank-15/16 complete proofs, the noncyclic rank-16 classification, rank-22 family and invariant distinctions, specific negative witnesses and the named-family Witt partition. | Validity, identity, novelty and method usefulness remain separate. Six S13 /fourteen S16 presentations, specific class identities and 213 Boolean census verdicts retain explicit unresolved questions; no all-version replay or discovery claim. The next development unit is the material P1-R responsibility replacement in row 2, not another inventory. |
 | 1. P1-A scientific assimilation and reusable matrix research | Follow the [whole-campaign disposition](reports/theory-search-campaign-review-2026-09-22.md#disposition-and-next-research), not a rank-22-only agenda. The paired elimination review, [public parent/algebra input](reports/theory-search-campaign-review-2026-09-22.md#public-parent-and-algebra-inputs-for-method-research) and selected [recoupling/zesting study](reports/theory-search-campaign-review-2026-09-22.md#recoupling-zesting-and-formula-adoption) are locally complete at their stated scopes. Receive the actual input/complete-output consumer; meanwhile select the next demonstrated mathematical method need from the remaining contributions and operation gaps. Reuse existing character-first, matrix/report and local-module owners, retaining split fixed points and extra inverse-construction inputs. | Record the actual method, premises, useful result or failure lesson before judging each contribution. Adopted mathematics needs complete output, relevant negatives, full-cost evidence and actual receiving. Do not repeat the now-qualified large-input example or treat its success as general condensation/gauging. No all-version replay gate, duplicate archive framework or novelty from invariant agreement. Preserve all other pre-release obligations. |
 | 2. Whole-repository P1-R responsibility replacements, alternating with 1 | Hand off the qualified [end-to-end contract reduction](reports/theory-contract-redundancy-audit-2026-09-23.md#end-to-end-reduction-follow-through) and [current-format retirement](reports/theory-contract-redundancy-audit-2026-09-23.md#one-current-storage-format). The [reference-policy owner](reports/theory-contract-redundancy-audit-2026-09-23.md#reference-owner-retirement) is now also retired with complete original-source comparisons. Review the generic completion/proof/coverage consumer chain for the next whole responsibility replacement; retain real multi-output/coverage accounting and measure selected native startup/assembly overhead before changing it. | Complete mathematical output, adverse controls and current consumers agree. Needed older data may be converted once, preserving complete NF/NFR, proof subjects/bytes, identity scope and useful group/representation data; obsolete runtime readers/tests need not remain. Independent receiving is separate. Keep the 300-file /120,000-line ceilings without deleting mathematics, cosmetic merging or another archive/compatibility framework. |
 | 3. Retained scoped obligations and demonstrated gaps | Finish the retained construction/program, finite-enumeration, source-native comparison, reference/GAP, refinement and real-issue obligations at their existing scopes. Preserve the closed original R4 join and R3_002 public quotient. Reconcile implemented #29/#56 boundaries and actual #55 matrix consumers; only demonstrated residuals call for new implementation or a named method study. | Each retained pre-release obligation has completion evidence or an explicit approved scope change. Lower priority closes nothing. Gauging/orbifold need their selected mathematical inputs and complete operation, not menu aliases or unrelated generated-method success. Keep global/product obligations separate. |
@@ -243,8 +244,10 @@ audits are complete. Scientific assimilation remains active. The complete
 rank-22 fusion-ring/nondegeneracy check supports known-family membership using
 the cited theorems, not identity of all fifteen presentations or blanket
 classification of campaign output. The branching-generator family exclusion is refuted and
-the scanner patch is not accepted unchanged. Conditional census/Witt claims
-and missing historical identity evidence remain unadmitted, not a mandatory
+the scanner patch is not accepted unchanged. The subsequent results review
+qualifies the specified 39-family Witt partition and 507 retained linear census
+refutations, not all modular/Galois identities, the 213 Boolean verdicts or graph
+exhaustiveness. Missing historical identity evidence is not a mandatory
 all-session gate. No corpus import or blanket branch merge is planned. The original
 rank-ten Tannakian result now has a valid additional argument and an exact
 non-Tannakian control. The selected level-five neutral SU(3) parent now has
@@ -259,10 +262,18 @@ Explicit read-only parent/algebra method inputs are now implemented and locally
 qualified; receive their shared consumer change without repeating the study.
 The [recoupling/zesting follow-through](reports/theory-search-campaign-review-2026-09-22.md#recoupling-zesting-and-formula-adoption)
 also supplies complete gauge comparison, a real hexagon negative and an
-equal-output q-6j reduction. Next complete the external-reference ownership
-retirement and actual receiving, then select the unmet operation or method
-claim from the remaining campaign contributions. The unproved large zesting
-tables remain proposals, not a reason for a blind broad verification campaign.
+equal-output q-6j reduction. The external-reference ownership retirement is
+locally qualified. The first-priority scientific-results review is now complete
+at its stated scope: rank-15/16 validity and the noncyclic rank-16 known-class
+question have new evidence, while all remaining proposal/identity/census
+questions are explicit. This is not proof of every speculative claim, universal
+classification or successful implementation of every method. Return next to
+the whole-responsibility P1-R unit in row 2; independent receiving need not wait.
+The following P1-A unit must target a retained operation gap or one actual
+unresolved mathematical question, not repeat an already answered example.
+Potential discoveries and other new mathematical content still require their
+own evidence-producing investigation, not only method adoption or a campaign
+restart. Unproved tables remain proposals until exact validity is established.
 Do not rerun the completed local-module example
 without a changed mathematical or consumer claim. Do not
 repeat closed checks, import hundreds

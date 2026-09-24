@@ -143,8 +143,32 @@ Known outputs and failed attempts retain methodological value; rank-22 is
 not the sole research target. The subsequent
 [recoupling/zesting study](docs/reports/theory-search-campaign-review-2026-09-22.md#recoupling-zesting-and-formula-adoption)
 adds eight original calls, exact complete TL gauge comparisons and fresh
-phase-lock hexagon rejection. Five matching original positive proofs reopen;
-two large zesting outputs remain unverified. The existing A1 constructor now
+phase-lock hexagon rejection. Five matching original positive proofs reopen.
+The [scientific-results review](docs/reports/theory-search-campaign-review-2026-09-22.md#scientific-results-follow-through)
+freshly proves the recovered S02 rank-16 and S03 rank-15 outputs. Rank 15
+checks all 18,948,608 pentagon and 193,664 hexagon predicates in 549.50 s.
+Seven S13 proposals split into two
+full fusion-ring types; fifteen S16 proposals have eight exact twist
+multisets, not one established equivalence class. The noncyclic rank-16 case
+has constructed and completely verified rank-18 local-module categories
+with metric group C2 x C3 x C3. Exact categorical-action and Gauss-sum checks,
+together with ENO/GLM classification, identify the proved S02/S13 pair with
+the same known gauging class; no runtime gauge witness is emitted.
+The review qualifies specific nondegeneracy/noncyclotomic obstructions,
+507 retained linear census refutations, and the named 39-family Witt partition
+using checked premises and primary theorems. No new braided-equivalence class
+or exhaustive campaign census is established. The bounded scientific-results
+review is complete, with six S13 /fourteen S16 proposals, particular identities
+and 213 Boolean census verdicts explicitly unresolved rather than promoted.
+All owned computations are terminal. The old rank-15 arithmetic comparison was
+cancelled only after the new complete proof passed; its interrupted receipt is
+not a mathematical negative. Commit `8e741c55` reuses faithful exact-field
+arithmetic for the same complete matrix hexagons; 6,779 matrix and 42,873
+scalar/progress assertions pass. Rank-15 hexagon contraction takes 2.36 s,
+but field conversion is included in the full 549.50 s, not hidden. No full
+gate or universal speedup is claimed. The change adds 44 executable lines;
+the next development unit must return to material P1-R contraction in the
+generic completion/proof/coverage chain. The existing A1 constructor now
 shares mathematically identical q-6j evaluations without changing complete
 output. Level-eight construction/serialization median falls from 5.26 to
 3.01 s; all four public A1 formula/verification/identity controls pass.
@@ -160,7 +184,7 @@ monodromy channels, finding only the unit transparent. Together with the
 original complete proof and the cited positive-spherical/classification
 theorems, this establishes known even-metaplectic family membership for that
 sample. Particular-class identity and the other fourteen proposals are not
-settled; useful construction methods still need scoped adoption. No long
+settled; useful construction methods still need scoped adoption. No rank-22
 coherence rerun, archive import, new live executable or branch merge occurred.
 See the
 [archive audit](docs/reports/theory-search-campaign-review-2026-09-22.md#supplied-campaign-archives-and-first-bounded-audit).
@@ -383,10 +407,12 @@ the [lifecycle review](docs/reports/numerical-lifecycle-audit-2026-09-21.md)
 records corrected transport/retry boundaries. These are not new category,
 solver, physical-phase or theory-receiving claims.
 
-The combined source census is **458 executable files /214,965 lines**:
-174 live-core /72,838, 283 claim-scoped /142,010 and one historical /117.
+The combined source census is **458 executable files /215,009 lines**:
+174 live-core /72,855, 283 claim-scoped /142,037 and one historical /117.
 The approved P1-R ceilings remain **300 files /120,000 lines**; the gap is
-**158 files /94,965 lines**. The
+**158 files /95,009 lines**. The exact-field matrix-hexagon follow-through
+adds 44 executable lines including its arithmetic/adverse regressions; this
+directly addresses a measured review bottleneck, not P1-R contraction. The
 [reference-owner retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#reference-owner-retirement)
 removes two executable files and 673 lines net, including retained controls.
 All 3,848 original occurrences, nine rank routes and 28 complete N fibres agree;

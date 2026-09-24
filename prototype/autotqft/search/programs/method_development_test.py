@@ -676,6 +676,44 @@ def construct(p):
                 _refused(self, consumer, 'apply_method', dict(reuse, input_files=selected), 'invalid_request')
             self.assertEqual(originals, {p.name:p.read_bytes() for p in parent_root.iterdir()})
 
+    def test_refused_first_reuse_can_retry_without_phantom_execution(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+            consumer = WORKER.Worker(Path(tmp) / "consumer", PROGRAM)
+            statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+            statement.pop("max_rank")
+            _propose(producer, 'import json\ndef construct(p):\n    with open("report.json") as f: return json.load(f)\n',
+                     name="read-report", statement=statement)
+            producer.checkpoint()
+            request = {"method_root": "producer", "name": "read-report", "version": 1,
+                       "slots": 1, "parameters": [{"n": 2}], "input_files": {"report.json": "missing-result"}}
+            directory = consumer.run_root / "method-experiments/reused/producer/read-report/v0001"
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root), "AUTOTQFT_RETAINED_ROOTS": ""}):
+                with patch.object(CONFINED, "isolated_python", side_effect=AssertionError("refused input executed")):
+                    _refused(self, consumer, "apply_method", request, "invalid_request")
+                self.assertEqual(consumer.ledger["method_development"]["reuses"], [])
+                self.assertEqual(consumer.ledger["method_development"]["experiments"], [])
+                self.assertFalse(directory.exists())
+                _propose(consumer, 'def construct(p):\n    return {"value": 4}\n',
+                         name="make-report", statement=statement)
+                report = _call(consumer, "run_method", {"name": "make-report", "slots": 1,
+                                                       "parameters": [{"n": 2}]})["experiments"][0]
+                request["input_files"] = {"report.json": report["path"]}
+                report_file = consumer.run_root / report["path"] / "report.json"
+                original = report_file.read_bytes()
+                report_file.unlink()
+                _refused(self, consumer, "apply_method", request, "invalid_request")
+                self.assertEqual(consumer.ledger["method_development"]["reuses"], [])
+                self.assertFalse(directory.exists())
+                report_file.write_bytes(original)
+                result = _call(consumer, "apply_method", request)
+                self.assertEqual(result["inputs"], 1)
+                self.assertEqual(result["experiments"][0]["reference"], "v0001/0001")
+                feedback = _call(consumer, "feedback", {"method_root": "producer", "name": "read-report",
+                    "version": 1, "report_reference": "v0001/0001"})
+                self.assertEqual(feedback["experiments"][0]["report"]["data"], {"value": 4})
+                self.assertEqual(consumer.ledger["candidates"], [])
+
     def test_bounded_research_report_without_category_carrier(self):
         """A real high-multiplicity cost calculation returns analysis, not a proof."""
         n = 10  # Rep(Aff1(F11)): ten invertibles and one dimension-ten object.

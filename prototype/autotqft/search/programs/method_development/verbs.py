@@ -890,13 +890,12 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
 
 
 def _execute(worker, *, name, version, provenance, statement, program_raw, directory, inputs, seconds,
-             ruleset, reuse_of, language, input_files):
+             ruleset, reuse_of, language, input_files, copied_inputs):
     """Run one frozen version's exact program bytes on each input; retain every attempt with one class."""
     state = _state(worker)
     grant = _grant(worker)
     if language not in grant["backends"]:
         _refuse("invalid_request", "The launch grants no " + language + " method execution.")
-    copied_inputs = _input_files(worker, input_files)
     if language == "julia":
         copied_inputs.update({filename: (directory / filename).read_bytes() for filename in _JULIA_CODECS})
     if input_files:
@@ -1009,12 +1008,14 @@ def run_method(params, worker, program):
     directory = _version_directory(worker, version)
     ruleset = "%s:%s@v%d" % (RULESET_GENERATED, method["name"], version["version"])
     language = version.get("language", "python")
+    input_files = params.get("input_files", {})
+    copied_inputs = _input_files(worker, input_files)
     experiments, written = _execute(
         worker, name=method["name"], version=version["version"],
         provenance=_method_provenance(method["name"], version["version"], "generated-method"),
         statement=_read_json(directory / "STATEMENT.json"), program_raw=_version_program(directory, language),
         directory=directory, inputs=inputs, seconds=seconds, ruleset=ruleset, reuse_of=None, language=language,
-        input_files=params.get("input_files", {}))
+        input_files=input_files, copied_inputs=copied_inputs)
     return {"authority": AUTHORITY, "name": method["name"], "version": version["version"],
             "ruleset": ruleset, "slots_charged": len(experiments),
             "experiments": [_public_experiment(e) for e in experiments], "candidates": written,
@@ -1415,6 +1416,8 @@ def apply_method(params, worker, program):
     language = method["language"] if reuse is None else reuse["language"]
     if language not in _grant(worker)["backends"]:
         _refuse("invalid_request", "The launch grants no " + language + " method execution.")
+    input_files = params.get("input_files", {})
+    copied_inputs = _input_files(worker, input_files)
     if reuse is None:
         directory.mkdir(parents=True)
         extension = "py" if language == "python" else "jl"
@@ -1434,7 +1437,7 @@ def apply_method(params, worker, program):
         statement=_read_json(directory / "STATEMENT.json"),
         program_raw=_version_program(directory, language), directory=directory, inputs=inputs,
         seconds=seconds, ruleset=ruleset, reuse_of=reuse_of, language=language,
-        input_files=params.get("input_files", {}))
+        input_files=input_files, copied_inputs=copied_inputs)
     reuse["inputs"] += len(experiments)
     worker.checkpoint()
     return {"authority": AUTHORITY, **reuse, "ruleset": ruleset,

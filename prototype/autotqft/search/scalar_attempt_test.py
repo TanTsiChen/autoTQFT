@@ -225,8 +225,8 @@ def check_braided_search():
 
         # Control-only doubles: no mathematical result is qualified here.
         negative = SimpleNamespace(receipt={"body": {"outcome": "DISPROVED"}})
-        parents = [SimpleNamespace(receipt={"body": {"outcome": "PROVED"}})
-                   for _ in range(3)]
+        parents = [SimpleNamespace(proposal_id="parent-%s" % i,
+                   receipt={"body": {"outcome": "PROVED"}}) for i in range(3)]
         positive = SimpleNamespace(receipt={"body": {"outcome": "PROVED"}})
         fusion = SimpleNamespace(verify_many=Mock(return_value=(negative, *parents)))
         children = [SimpleNamespace(verify_many=Mock(return_value=rows))
@@ -245,6 +245,22 @@ def check_braided_search():
                 assert not forbidden.intersection(call.kwargs['environment'])
             assert proposer.return_value.__exit__.call_count == 1
             verifier.assert_not_called()
+            # Existence search accepts the first proved child, not a stable
+            # mathematical priority derived from opaque artifact IDs. Every
+            # opened return is still verified in full before that selection.
+            for ordinal, order in enumerate((parents, parents[::-1])):
+                fusion.verify_many.return_value = tuple(order)
+                complete_children = SimpleNamespace(
+                    verify_many=Mock(return_value=(negative, positive, negative)))
+                r.reset_mock()
+                r.side_effect = [complete_children]
+                reordered = search("permuted-%s" % ordinal)
+                assert reordered["fusion_verifications"] == tuple(order)
+                assert reordered["selected"] == (order[0], positive)
+                assert reordered["braiding_attempts"][0]["verifications"] == (
+                    negative, positive, negative)
+                assert r.call_args.args[0] is order[0] and r.call_count == 1
+                complete_children.verify_many.assert_called_once()
             # No returned F witnesses is not an empty-locus theorem.
             fusion.verify_many.return_value = ()
             r.reset_mock()
@@ -256,7 +272,7 @@ def check_braided_search():
             reject(lambda: search('nonterminal'), 'interruption as a search result',
                    (ATTEMPT.ScalarAttemptNonterminal,))
             assert failure.scientific_verdict is None
-            assert proposer.return_value.__exit__.call_count == 3
+            assert proposer.return_value.__exit__.call_count == 5
             verifier.assert_not_called()
 
         if not (os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT')):

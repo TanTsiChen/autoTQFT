@@ -101,8 +101,7 @@ def main():
         # producer batch still contains every sibling and no coverage claim.
         checked = LOCAL.verify_one_proposal(batch, batch.proposal_ids[0], environment=environment)
         assert checked.receipt["body"]["outcome"] == "PROVED"
-        assert "scientific_verdict" not in body
-        assert body["search_exhaustion_authority"] is False
+        assert not {"scientific_verdict", "search_exhaustion_authority"} & body.keys()
         assert body["certificate_candidates"] == []
         if count == 1:
             continue

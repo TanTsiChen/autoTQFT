@@ -75,7 +75,7 @@ URLs, or scientific content.
    retaining the precise external-error proposition and independent-evidence
    requirements. Do not restore deleted implementations merely to satisfy prose.
    Its explicitly historical emitter references are not themselves this defect.
-   This inventory does not yet change that skill.
+   The later documentation-only follow-through below repairs that instruction.
 
 5. **Role, directory and filename are not equivalent.**
    `single-construction-retention-review.md` is a current receiving design;
@@ -345,5 +345,20 @@ audit assumption, not repository code.
 No source, scientific database, proof, historical record or other session's
 worktree is changed by this unit. The immediate edits are prose only; there is
 no new model run, full qualification claim, remote publication or receiver
-acceptance. The stale skill, differing example views and full semantic review
-remain explicit work, not passes inferred from the link check.
+acceptance. The differing example views and full semantic review remain explicit
+work, not passes inferred from the link check.
+
+### Stale runtime instruction repaired
+
+The existing `refutation-dossier` skill now routes to the current source-universe,
+source-native interpretation/replay and exact scientific proof owners. It no
+longer prescribes missing executables, a retired v2 dossier schema, automatic
+historical migration or exhaustive audits before recording an unresolved
+finding. Precise source applicability, our-side controls, independent exact
+contradiction and separate authorized release review remain necessary. No new
+admission consumer, framework or mathematical verdict is introduced.
+
+The skill validator, current local links and named API/CLI existence checks pass.
+The validator uses an isolated tool dependency because the scientific environment
+does not contain PyYAML; that environment and repository dependencies are
+unchanged. This closes finding 4 only, not the broader semantic pass.

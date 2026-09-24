@@ -176,6 +176,14 @@ precedence. Actual downstream receiving and other-owner contraction may run
 in parallel with independent theory work; neither authorizes unsolicited
 subagents, changes to another worktree or automatic publication.
 
+The [matrix-input cutover](reports/theory-contract-redundancy-audit-2026-09-23.md#one-exact-matrix-input)
+is locally qualified. Do not restore an old-format matrix verifier or repeat
+its conversion controls as a new research task. Further format retirement
+requires an actual producer/consumer replacement: the external scalar
+recognition producer still uses v1. The next allocation must address a
+substantive unresolved scientific operation or a larger responsibility-level
+contraction; this finite retirement does not supply a whole-gap savings plan.
+
 The complete splitting-basis certificate and generated-method intake,
 bounded research-report consumer, L0 cross-attempt comparison, and complete
 polynomial/backend improvement are locally qualified. Their evidence belongs

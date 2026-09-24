@@ -401,7 +401,7 @@ def matrix_controls():
     raw_b = json.dumps(
         second, sort_keys=True, separators=(",", ":")).encode("utf-8")
     _, resolved, parents = _family(raw_a, raw_b, "fusion-category-validity@v1",
-        prefix="a4-matrix", schema="spec@v2", route="exact-matrix-closed-object@v1")
+        prefix="a4-matrix", schema="spec@v3", route="exact-matrix-closed-object@v1")
 
     execution = EXECUTOR.execute_exact_matrix_presentation_pair(
         resolved,
@@ -431,7 +431,7 @@ def matrix_controls():
     twisted_raw = json.dumps(
         twisted, sort_keys=True, separators=(",", ":")).encode("utf-8")
     _, distinct_resolved, distinct_parents = _family(raw_a, twisted_raw, "fusion-category-validity@v1",
-        prefix="a4-matrix", schema="spec@v2", route="exact-matrix-closed-object@v1")
+        prefix="a4-matrix", schema="spec@v3", route="exact-matrix-closed-object@v1")
     distinct_execution = EXECUTOR.execute_exact_matrix_presentation_pair(
         distinct_resolved,
         "a4-matrix-presentation-a",
@@ -528,7 +528,7 @@ def matrix_controls():
         "an unregistered coefficient-home experiment")
 
     _, fusion_resolved, _ = _family(raw_a, raw_b, "fusion-category-validity@v1",
-        prefix="a4-matrix", schema="spec@v2", route="exact-matrix-closed-object@v1")
+        prefix="a4-matrix", schema="spec@v3", route="exact-matrix-closed-object@v1")
     rejects(
         lambda: EXECUTOR.execute_exact_matrix_presentation_pair(
             fusion_resolved,

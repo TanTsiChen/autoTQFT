@@ -82,7 +82,8 @@ println("overflow gate   -> ", r)
 overflow_spec_path = joinpath(mktempdir(), "overflow_assoc_bad.json")
 open(overflow_spec_path, "w") do stream
     JSON.print(stream, Dict{String,Any}(
-        "schema" => "spec@v2",
+        "schema" => "spec@v3",
+        "indexing" => "multiplicity@v2",
         "ring" => "machine-wraparound-adversarial",
         "cat" => "not-a-category",
         "labels" => ["1", "a", "b"],
@@ -450,7 +451,7 @@ wrong_lane["multiplicity_free"] = false
     write_json_fixture(wrong_lane, "wrong_lane.json"))[1] == :INPUT_INVALID
 
 bad_v2_index = deepcopy(base_doc)
-bad_v2_index["schema"] = "spec@v2"
+bad_v2_index["indexing"] = "multiplicity@v2"
 bad_v2_index["F"] = Dict(k * "|01|1|1|1" => v for (k, v) in bad_v2_index["F"])
 bad_v2_index["R"] = Dict(k * "|1|1" => v for (k, v) in bad_v2_index["R"])
 @assert Solve.Verify.verify_fusion_category_v2(

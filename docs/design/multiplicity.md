@@ -65,12 +65,17 @@ index α ∈ {1..N^{ab}_c}:
 
 ## 2. The five stations
 
-### D3.1 Contracts (spec@v2 landed; equivalence@v2 open)
+### D3.1 Contracts (exact matrix input; unrestricted equivalence open)
 
-- `spec@v2`: N carried as now (integers, already exact); F/R entries gain multiplicity
-  index tuples. Representation: sparse map key = (a,b,c,d,e,f,α,β,γ,δ) → algnum (same
-  exact-value encoding as v1; the v1 reader embeds as the all-indices-=1 slice, so v1
-  specs REMAIN VALID v2 specs — no migration of existing artifacts).
+- Current matrix input is `spec@v3`, `indexing=multiplicity@v2`: exact integer
+  N and F/R maps with explicit multiplicity indices. The F key is
+  `(a,b,c,d,e,f,α,β,γ,δ)`; coefficients use canonical rational pairs or exact
+  algebraic root indices. The `v2` indexing convention is not the retired
+  `spec@v2` envelope. Scalar data embed mathematically as the all-indices-one
+  slice, not through a permanent old-format reader. The current Rep(A4)
+  fixture has undergone a one-time complete exact-value conversion; historical
+  bytes and their producing readers remain recoverable in Git. Legacy scalar
+  `spec@v1` still serves external numerical recognition, not matrix acceptance.
 - `equivalence@v2` (ADR 0016 D6): the catalogue key must decide orbits under
   `prod GL(N^{ab}_c)` together with `Aut(N)`. This is not implemented. In
   particular, an `R^{ab}_c` block for `a != b` maps between two separately
@@ -162,11 +167,12 @@ validation or any stronger exact category mapping required by the selected claim
 (3) **a self-built small matrix example — DONE (2026-07-24)**: Rep(A4), rank 4 with the
 genuine N^{33}_3 = 2 channel (the current exact constructor is
 `prototype/autotqft/completion/representations.py::alternating_four`; the retained
-legacy fixture is `prototype/fixtures/mult_control_a4.spec.json`): 123 exact F entries and 15 exact
+fixture is `prototype/fixtures/mult_control_a4.spec.json`): 123 exact F entries and 15 exact
 R entries constructed from explicit representation matrices, intertwiners, and
 the symmetric flip; matrix pentagon and both matrix hexagons are PROVED. The
-control passes as legacy v2 and exact-root v3, and after a non-diagonal `GL(2)`
-joint F/R gauge change. The control surfaced two CONTRACT clauses now normative for every spec@v2
+control uses exact-root v3, preserving all values of its original v2 form, and
+passes after a non-diagonal `GL(2)` joint F/R gauge change. The control surfaced
+two CONTRACT clauses normative for every matrix
 producer: (i) every in-box entry is EXPLICIT, exact zeros included — absence means
 "not computed", never "zero"; (ii) the unit-slot intertwiner gauge is FIXED at the
 canonical scale-1 identity (the checker's unit-identity convention; normalizing unit
@@ -543,7 +549,7 @@ larger multiplicities.
 Verdict discipline (TIMEOUT/UNRESOLVED stay operational); the classifier frame (ADR
 0011 — non-unitary mult objects are classified, never rejected); the two human gates
 (D3 rule releases pass gate 1; nothing else new); the honest-lane machinery; the
-KB/event-sourcing model (spec@v2 entries are ordinary entries under the re-key).
+separation of complete parent data, refinement evidence and identity claims.
 
 ## 4. Dependency order
 

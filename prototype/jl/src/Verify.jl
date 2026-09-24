@@ -212,12 +212,12 @@ end
 # must never be evaluated modulo the machine word size.
 
 
-# ---- spec@v2 multiplicity lane: the matrix-valued pentagon rung (D3.2, docs/design/
-# multiplicity.md).  Index convention IS the spec@v2 contract's (db_schema.validate_spec_v2
-# is the authoritative bounds judge): F key a|b|c|d|e|f|al|be|ga|de addresses
+# ---- Matrix-valued pentagon rung (D3.2, docs/design/multiplicity.md).
+# The spec@v3 multiplicity@v2 index convention is:
+# F key a|b|c|d|e|f|al|be|ga|de addresses
 # [F^{abc}_d]_{(e,al,be),(f,ga,de)} with al<=N^{ab}_e, be<=N^{ec}_d, ga<=N^{bc}_f,
 # de<=N^{af}_d.  At all-indices-1 every formula below degenerates EXACTLY to the scalar
-# checker (the embedding regression in jl/v2_checker_test.jl locks this).
+# checker (the complete scalar embedding controls exercise both checkers).
 
 function load_spec_v2(path)
     _load_matrix_spec_envelope(path).data
@@ -233,53 +233,7 @@ function _canonical_index(s, key)
     v
 end
 
-function _load_spec_v2_envelope(path; document = nothing)
-    j, labels, unit, Nd, unrecognised, multiplicity_free =
-        _load_common(
-            path, "spec@v2";
-            document = document)
-    Nv(a, b, c) = get(Nd, (a, b, c), 0)
-    FM = Dict{NTuple{6,String},Dict{NTuple{4,Int},QQBarFieldElem}}()
-    for (k, x) in j["F"]
-        p = split(k, "|")
-        length(p) == 10 || throw(SpecificationInputError("F-symbol key $k does not have 10 segments"))
-        all(a -> a in labels, p[1:6]) ||
-            throw(SpecificationInputError("F-symbol key $k contains a label outside the basis"))
-        a, b, c, d, e, f = p[1:6]
-        idx = NTuple{4,Int}(_canonical_index(s, k) for s in p[7:10])
-        al, be, ga, de = idx
-        (al <= Nv(a, b, e) && be <= Nv(e, c, d) &&
-         ga <= Nv(b, c, f) && de <= Nv(a, f, d)) ||
-            throw(SpecificationInputError("F-symbol key $k has an out-of-range multiplicity index"))
-        block = get!(FM, NTuple{6,String}(p[1:6]),
-                     Dict{NTuple{4,Int},QQBarFieldElem}())
-        haskey(block, idx) && throw(SpecificationInputError("duplicate logical F-symbol key $k"))
-        block[idx] = rebuild(x)
-    end
-    RM = Dict{NTuple{3,String},Dict{NTuple{2,Int},QQBarFieldElem}}()
-    for (k, x) in j["R"]
-        p = split(k, "|")
-        length(p) == 5 || throw(SpecificationInputError("R-symbol key $k does not have 5 segments"))
-        all(a -> a in labels, p[1:3]) ||
-            throw(SpecificationInputError("R-symbol key $k contains a label outside the basis"))
-        a, b, c = p[1:3]
-        idx = NTuple{2,Int}(_canonical_index(s, k) for s in p[4:5])
-        row, col = idx
-        (row <= Nv(a, b, c) && col <= Nv(b, a, c)) ||
-            throw(SpecificationInputError(
-                "R-symbol key $k has an out-of-range source-row or target-column index"))
-        block = get!(RM, NTuple{3,String}(p[1:3]),
-                     Dict{NTuple{2,Int},QQBarFieldElem}())
-        haskey(block, idx) && throw(SpecificationInputError("duplicate logical R-symbol key $k"))
-        block[idx] = rebuild(x)
-    end
-    return (data = (labels, unit, Nd, FM, RM),
-            unrecognised = unrecognised,
-            multiplicity_free = multiplicity_free)
-end
-
-function _load_spec_v3_matrix_envelope(
-        path; document = nothing, progress = nothing)
+function _load_matrix_spec_envelope(path; document = nothing, progress = nothing)
     j, labels, unit, Nd, unrecognised, multiplicity_free =
         _load_common(
             path, "spec@v3";
@@ -366,20 +320,6 @@ function _load_spec_v3_matrix_envelope(
         unrecognised = unrecognised,
         multiplicity_free = multiplicity_free)
 end
-
-function _load_matrix_spec_envelope(path; progress = nothing)
-    document = load_spec_document(path)
-    schema = _spec_schema(document)
-    schema == "spec@v2" &&
-        return _load_spec_v2_envelope(
-            path; document = document)
-    schema == "spec@v3" &&
-        return _load_spec_v3_matrix_envelope(
-            path; document = document, progress = progress)
-    throw(SpecificationInputError(
-        "matrix checker supports spec@v2 and multiplicity spec@v3"))
-end
-
 
 """Process-local proof state for one exact, basis-labelled N domain.
 
@@ -1505,7 +1445,7 @@ verify_braided(path; progress = nothing) =
     _prepare_scalar_braided_object(
         path; progress = progress).verdict
 
-"""Exact matrix hexagon checker for `spec@v2` and multiplicity `spec@v3`.
+"""Exact matrix hexagon checker for multiplicity `spec@v3`.
 
 The F convention is
 
@@ -3076,7 +3016,7 @@ end
 # a SUPPLIED witness; failure rejects only that witness and is never a proof
 # that no compatible unitary structure exists.
 #
-# The spec@v2 convention writes F rows in the left-associated tree basis and
+# The multiplicity@v2 convention writes F rows in the left-associated tree basis and
 # columns in the right-associated tree basis, so F maps right coordinates to
 # left coordinates.  With
 #

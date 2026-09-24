@@ -841,3 +841,85 @@ not material whole-repository contraction. Self-review requires the next P1-R
 allocation to produce a quantified responsibility-level replacement plan, not
 another small metadata cut. Continue substantive high-rank/multiplicity
 research and independent receiving without repeating these qualified controls.
+
+## One exact matrix input
+
+The next whole-input replacement starts from `8852e428`. Current matrix
+construction already emits exact-root `spec@v3`; only the old Rep(A4) fixture
+and test producers still exercised the separate `spec@v2` acceptance chain.
+Remove that matrix schema, Python validator and scalar-to-v2 lift, duplicate
+native decimal-selector matrix decoder, version selector and exclusive
+`v2_checker_test.jl` driver. The ordinary pair and local-batch consumers now
+call the same exact matrix loader directly. The `multiplicity@v2` coordinate
+convention and its mathematical bounds do not change.
+
+This is not a blanket version purge. The scalar v1 producer is still the
+actual external numerical-recognition bridge and needs a separate complete
+producer/consumer and cost qualification. Raw recorded matrix-parent reads
+also remain distinct from fresh acceptance: reading old evidence does not
+execute an old verifier or prove a new claim. Fresh old-format input is refused
+as input, not refuted as a mathematical category. Original completed DBs and
+proof subjects are unchanged; full old-format replay uses its producing source.
+
+The Rep(A4) test fixture is converted once by the already committed
+`SpecIO.emit_matrix_spec`, not manually re-encoded. The producing native reader
+compares every original label, unit, fusion coefficient and F/R coordinate
+with the converted exact values: all 123 F and 15 R entries agree, including
+zeros and multiplicity indices. Both original and converted complete N/F/R
+prove. The selected eight complete/adverse cases retain their outcomes:
+complete, wrong F, missing F, missing R, unresolved coefficient, out-of-range
+index, incorrect strict-unit coordinate and a forbidden decimal selector.
+The final shared-loader run takes 21.81 s including startup, with
+1,503,281,152 B maximum RSS; the before run takes 20.11 s and
+1,502,199,808 B. Neither is a speedup claim. The workload includes exact
+conversion/equality and both original/converted verification, not just a
+parser microbenchmark.
+
+The first one-off negative test accidentally assigned the existing coefficient
+and was corrected to a genuinely different exact value. A later source copy
+omitted the existing rank-one-through-four ring fixtures needed by the symbolic
+equation-generation control; after that worker stopped, those unchanged inputs
+were supplied. This control does not solve or enumerate new R4 categories.
+Finally the real matrix-pair suite exposed two hard-coded complete-result SHA
+snapshots. They coupled the accepted mathematics to the retired input encoding.
+They are removed, not updated to new magic values. Full result equality with
+working/broken observation, exact input-byte binding, positive gauge-witness
+replay and all-isomorphism unit-ideal certificate replay remain the controls.
+
+All affected focused qualifications pass:
+
+| Complete qualification | Elapsed seconds |
+| --- | ---: |
+| Final exact-value/complete-verdict differential, all eight complete returns identical | 21.81 |
+| Nine native suites: matrix hexagon, independent F/R, full fusion scheme, pair decision, parent-receipt use, persisted replay, refinement checking/solving and unitary witness | 508.05 total |
+| Independent Python root selection, exact constructor reproduction, both Rep(A4) classes, ordinary complete N/F and N/F/R, actual matrix pair consumers and unchanged fixture reads | 154.82 |
+| Complete tensor-proof and fallback controls through the final shared loader | 86.32 |
+
+The last group has the largest reported RSS, 2,375,958,528 B. All terminal
+stages report zero swaps. Schema controls retain 96 independent complete-domain
+oracles and 115 malformed-input refusals. Boundary (69 entries), scientific
+reference (70 dependencies), lifecycle, privacy self-test (20 cases) and scoped
+diff/privacy checks pass. The fixed-result hashes are not replaced by weaker
+expected verdicts: the full independent gauge/cofactor replays remain. The
+only post-launch native-source difference is an explanatory `Exact.jl` comment;
+the qualified source patch retains the actual executed bytes.
+
+Qualification is retained in `WORK/theory-matrix-input.89Xcg1`: baseline
+`8852e428`, the exact source patch, one-time writer and value-comparison drivers,
+intermediate failures and terminal native/public logs. No whole-repository gate
+or independent receiver acceptance is claimed. The historical raw-parent
+reader is also checked separately; no original completed result is reminted.
+The completed worker and its sole observer are closed. Both approximately
+15 MiB expanded source copies are removed after reverse-patch recovery and
+no-consumer checks; about 1 MiB of necessary evidence remains. Baseline Git
+source plus the retained patch recovers the exact qualified implementation.
+
+This removes one executable file and **260 executable lines net**, plus the
+old matrix schema. The current census is **457 files /216,034 lines**, leaving
+157 files /96,034 lines above the unchanged ceilings. This input-chain
+retirement is a real reduction but does not establish enough
+savings for the whole-repository ceiling. The remaining physical gap still
+requires larger whole-responsibility replacements and other owners' work;
+independent proof mathematics is not redundant merely because another exact
+method exists. Do not restart the completed campaign/control studies to fill
+that planning gap or infer P1-A/P1-R completion from this unit.

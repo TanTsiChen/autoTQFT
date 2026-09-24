@@ -324,8 +324,9 @@ refinement completeness.
   populate current children until the new checker and key validate them.
 
 The input schema, refinement equivalence, child key, and completeness witness need one
-versioned release. Existing `spec@v1` and `spec@v2` are embedded only as parent data; they
-are not reinterpreted as carrying an omitted refinement.
+versioned release. Complete `spec@v3` presentations supply parent data, not an
+omitted refinement. Historical parent envelopes likewise carry no implicit
+pivotal, balanced or unitary structure; their evidence remains unchanged.
 
 Refinement identity is not a hash of the parent followed by an unrelated hash of the
 new scalars. For each parent orbit, the exact parent stabilizer acts on the complete

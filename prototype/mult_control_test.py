@@ -6,7 +6,6 @@ obstructs all U(1)-valued coboundaries, not just a finite cochain search.
 The optional native driver retains the independent exact matrix and pivotal
 checks alongside full legacy Rep(A4) reproduction and the S4 controls.
 """
-from decimal import Decimal
 from itertools import permutations, product
 from pathlib import Path
 import argparse
@@ -177,22 +176,6 @@ def _run_twisted_julia(generated):
             FIXTURE.parents[1]/"jl"/"a4_neargroup_classification_test.jl",
             Path(root)/"a4-twisted.json", Path(root)/"a4-twisted-tampered.json"),
             cwd=FIXTURE.parents[2],check=True)
-
-
-def legacy_exact(value):
-    """Independently select the unique nearest root for this frozen fixture."""
-    if "rat" in value:
-        return value
-    x = S.Symbol("x")
-    polynomial = S.Poly.from_list(list(reversed(value["coeffs"])), x, domain="ZZ")
-    roots = ALGEBRAIC.canonical_exact_roots(polynomial)
-    re, im = (S.Rational(str(value[part])) for part in ("re","im"))
-    distances = [S.simplify((S.re(root)-re)**2+(S.im(root)-im)**2) for root in roots]
-    selected = [root for i,root in enumerate(roots) if all(
-        S.simplify(distance-distances[i]).is_positive is True
-        for j,distance in enumerate(distances) if j != i)]
-    assert len(selected) == 1
-    return ALGEBRAIC.serialize(selected[0])
 
 
 def cyclic_evaluation_controls():
@@ -500,16 +483,7 @@ def main(*, julia=False):
     cyclic_evaluation_controls()
     group_controls()
     raw = FIXTURE.read_bytes()
-    committed = json.loads(raw, parse_float=Decimal)
-    exact = dict(committed, schema="spec@v3", indexing="multiplicity@v2")
-    cache = {}
-    for part in ("F","R"):
-        exact[part] = {}
-        for coordinate,value in committed[part].items():
-            key = repr(value)
-            if key not in cache:
-                cache[key] = legacy_exact(value)
-            exact[part][coordinate] = cache[key]
+    exact = db_schema.loads_spec_document(raw)
     events = []
     generated = db_schema.validate_spec_v3(REP.alternating_four(
         stage_observer=lambda *event: events.append(event)))

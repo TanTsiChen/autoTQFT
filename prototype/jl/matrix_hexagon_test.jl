@@ -82,7 +82,8 @@ end
 @testset "scalar embedding agrees with the scalar hexagon" begin
     work = mktempdir()
     scalar_doc = Dict{String,Any}(
-        "schema" => "spec@v1",
+        "schema" => "spec@v3",
+        "indexing" => "scalar@v1",
         "ring" => "SEMION_MATRIX_EMBEDDING",
         "cat" => "control",
         "labels" => ["1", "s"],
@@ -98,16 +99,16 @@ end
         "R" => Dict(
             "s|s|1" => Dict(
                 "coeffs" => Any[1, 0, 1],
-                "re" => 0.0,
-                "im" => 1.0)),
+                "root_order" => Verify.Exact.EXACT_ROOT_ORDER,
+                "root_index" => 2)),
         "unrecognised" => Any[],
         "multiplicity_free" => true)
     scalar_path = write_document(
-        joinpath(work, "semion-v1.json"), scalar_doc)
+        joinpath(work, "semion-scalar.json"), scalar_doc)
     scalar = Verify.verify_braided(scalar_path)
     @test scalar[1] == :PROVED
     lifted = deepcopy(scalar_doc)
-    lifted["schema"] = "spec@v2"
+    lifted["indexing"] = "multiplicity@v2"
     lifted["F"] = Dict(
         key * "|1|1|1|1" => value
         for (key, value) in lifted["F"])
@@ -115,7 +116,7 @@ end
         key * "|1|1" => value
         for (key, value) in lifted["R"])
     lifted_path = write_document(
-        joinpath(work, "semion-v2.json"), lifted)
+        joinpath(work, "semion-matrix.json"), lifted)
     @test Verify.verify_braided_v2(lifted_path)[1] ==
           scalar[1]
     # F is rational while R needs i: mapping only the F alphabet is invalid.
@@ -125,6 +126,25 @@ end
     wrong_path = write_document(joinpath(work,"semion-wrong-R.json"),wrong)
     @test Verify.verify_braided_v2(wrong_path)[1] == :DISPROVED
     compare_hexagon_arithmetic(wrong_path)
+    # The discarded v1-to-v2 test driver also exercised altered/missing F.
+    # Keep those scientific sentinels on the single maintained input format.
+    for (name, value, expected) in (
+            ("altered-F", Dict("rat"=>[3,1]), :DISPROVED),
+            ("missing-F", nothing, :INPUT_INCOMPLETE))
+        changed = deepcopy(lifted)
+        key = only(keys(changed["F"]))
+        value === nothing ? delete!(changed["F"],key) : (changed["F"][key]=value)
+        path = write_document(joinpath(work,name*".json"),changed)
+        @test first(Verify.verify_fusion_category_v2(path)) == expected
+    end
+    duplicate = joinpath(work,"duplicate-member.json")
+    write(duplicate,"{\"schema\":\"spec@v3\","*read(lifted_path,String)[2:end])
+    @test first(Verify.verify_fusion_category_v2(duplicate)) == :INPUT_INVALID
+    retired = deepcopy(lifted)
+    retired["schema"] = "spec@v2"
+    delete!(retired,"indexing")
+    @test first(Verify.verify_fusion_category_v2(
+        write_document(joinpath(work,"retired-v2.json"),retired))) == :INPUT_INVALID
 end
 
 @testset "order-three pullback direction" begin

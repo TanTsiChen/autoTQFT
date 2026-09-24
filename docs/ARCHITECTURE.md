@@ -209,6 +209,16 @@ still receives complete shape and semantic validation, with the library's
 draft and error selection preserved. Neither input validity nor mathematical
 proofs are cached; recorded artifacts and contracts are unchanged.
 
+Matrix acceptance has one exact input format: `spec@v3` with
+`multiplicity@v2` coordinates. The old matrix schema, decimal-selector loader,
+scalar-to-old-matrix lift and exclusive version-comparison driver are retired.
+The Rep(A4) fixture is converted once through the existing exact writer with
+every mathematical value checked; current constructors and independent proof
+controls consume it directly. The scalar external-recognition bridge still
+uses its own v1 input until a separately qualified producer cutover. A raw
+historical parent read does not execute an old matrix verifier or confer a new
+verdict. Completed databases and historical proof subjects are not rewritten.
+
 `verification.coordinates` owns dense/sparse N decoding, explicit dual data
 and two based-ring checks. The retired F/R coordinate-blob schemas, adapters
 and dual-replay launchers are not another current category representation.

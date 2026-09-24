@@ -17,8 +17,11 @@ topological order described by a low-energy TQFT**. Scientific progress must
 increase evidence about two-dimensional candidates: candidate ground manifolds,
 bulk-gap and splitting trends, local indistinguishability, robustness, topology
 and geometry dependence, and applicable entanglement or modular measurements.
-The immediate delivery is an autonomous, reliable ED research capability for
-accessible finite systems. Here small sizes are relative to DMRG, tensor-network
+The numerical delivery is autonomous, reliable ED/DMRG extraction of the
+[declared TQFT comparison data](docs/design/first-round-numerical-protocol.md#topological-comparison-boundary),
+with the necessary low-energy and physical diagnostics. Qualify accurate
+observables and useful agent judgment; a larger tool catalogue is not the
+release target. Here small ED sizes are relative to DMRG, tensor-network
 and VMC methods; they are not a fixed 3x3 limit. Prioritize the existing research
 cycle's correctness and scientific usefulness, with size growth chosen to
 resolve its physical questions. The largest reachable dimension alone is not
@@ -180,6 +183,27 @@ Repeat only the checks needed to resolve a gap or mismatch. A summary without
 replayable states can still inform a question but does not establish a newly
 verified computation. Benchmark expectations remain evaluator-side for blind
 research roles and do not prescribe constructions to the lattice proposer.
+
+Promote contributed experience to a general capability only after qualification.
+First reproduce the selected physical operation with its actual assumptions
+and conventions, using retained evidence where suitable. Compare with an
+independent reference, such as complete small ED or a previously qualified
+composition. Then vary the assumptions relevant to the proposed scope: local
+space, charge/parity, geometry, candidate count, phases, or state precision.
+Include cases where the method should fail or leave the interpretation
+unresolved. Static checks alone do not qualify a numerical method. Select
+representative tests for those claims; no all-model/all-size Cartesian campaign
+or repeated external-package benchmark is required.
+
+Generalize the supported operation through the existing owner after these
+experiments. Keep model-specific physical actions, target values, state counts
+and parameter schedules outside shared defaults. Approximation requires its
+own observable-error and complete-operation cost evidence. A reviewed idea,
+one reproduced model and a qualified general capability are different stages.
+The numerical agent should use tested experience conditionally and recognize
+when its assumptions fail; more prompt instructions do not demonstrate that
+ability. Record transfer and judgment results in the existing experiment
+reports rather than adding an adoption framework.
 
 Selecting a benchmark model does not make every published lattice size a
 release requirement. Choose affordable representative instances for the

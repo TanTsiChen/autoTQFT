@@ -414,6 +414,14 @@ reuse under the priorities below. PR #39's original author history is preserved.
 retires its dedicated fixed-field producer and receives optional mathematical
 research through the existing lattice research and check interfaces.
 
+The [PR #64 precision receiving](reports/numerical-coordinate-roundoff-receiving-2026-09-23.md)
+closes reproduced coordinate-conditioning failures in the existing numerical
+consumers. Publish and independently review that repair before the next
+consequential lattice research allocation. Newer native-permutation and
+relative-twist capabilities remain a separate numerical delivery; preserve this
+shared precision correction when receiving them. Do not enlarge the repair
+into another framework or repeat already answered physical controls.
+
 The current deliverable is an executable research loop: LLM-guided
 symmetry/structured category proposal, necessary completion and strict
 verification, lattice proposal, staged numerical assessment and feedback.
@@ -712,12 +720,14 @@ qualified study representations, sizes and measurements. The theory-co-reviewed
 now supplies conditional predictions for the unchanged negative-indicator
 presentation through existing consumers. Select it explicitly for fresh
 research inputs; preserve the positive-cup default and historical comparisons.
-The separate pointed-profile branch above qualifies non-self-dual pointed
-inputs but is not yet imported here or independently received. Weighted metrics,
-nonpointed non-self-duals and broader physical profiles remain separate needs
-when an actual input requires them. Their absence neither invalidates the
-category nor blocks construction research. Reuse the existing interpretation
-and research-input boundaries.
+The [general pointed profile](reports/pointed-interpretation-handoff-2026-09-22.md)
+handles non-self-dual pointed inputs; its numerical and full-chain receiving
+are complete and its scoped implementation is published in PR #63.
+Weighted metrics, nonpointed non-self-duals
+and broader physical profiles remain separate needs when an actual input
+requires them. Their absence neither invalidates the category nor blocks
+construction research. Reuse the existing interpretation and research-input
+boundaries.
 The separately received [fixed S3 fusion-basis normalization](reports/s3-normalized-fusion-receiving-2026-09-16.md)
 makes fresh public output usable by the existing positive-cup interpretation.
 Its receiving is closed; historical S3 research retains its original inputs.
@@ -749,12 +759,12 @@ and a favorable candidate remain optional outcomes.
 | P1-2: consequential method evolution | Retain, revise, combine or reject methods based on feedback; observe their use or reasoned rejection in a fresh relevant inquiry. | Useful changed construction steps or avoided errors. More notes, retrievals or tool calls alone are not improvement. A maintained tool requires a useful further application and independent qualification of its asserted domain. |
 | P1-3: independent evidence and consequential feedback | Independently check selected construction claims. For a selected candidate, receive the numerical role's original observations before target/alternative comparison and execute the lattice proposer's justified next action. | Traceable effects on the model, physical hypothesis or next experiment; retain target failure, alternative phases, conventional/coexisting order and unresolved outcomes. The runtime numerical role selects sizes, methods and analyses through numerical-owner tools. |
 | P1-4: review at complete boundaries | Assess microscopic progress, declared inputs, method use, failures and whole cost. Use matched controls when making a causal improvement claim. | A scoped keep/change/retire decision; distinguish supplied/recalled constructions, known-model reproduction, generalization and new frameworks. Test affected interfaces and reopen original evidence. |
-| Parallel P1: receive coherent public capabilities | Numerical capabilities through PR #58 are received. Receive subsequent complete useful numerical changes when research requires them, including their direct consumers. Theory's complete matrix/generated-method and basis/proof output through `93f09330` is independently qualified on combined `aa874b4d`; later deltas need their own scoped receiving. | Full-chain owns shared joins and consequential feedback; numerical methods owns numerical semantics, direct consumers, convergence and cost. Theory owns complete-category mathematics and co-reviews interpretation changes. Keep theory and numerical/full-chain publication heads separate. Complete ground-manifold discovery, thermodynamic identification and general causal learning remain open. C stays minimal. |
+| Parallel P1: receive coherent public capabilities | Numerical capabilities through PR #62 and retained-MES delivery `37e1ef56` are received. The latter and isolated theory `c563bf30` pass local [combined receiving](reports/fullchain-pointed-numerical-receiving-2026-09-22.md) on `5b719ff1`; publication heads remain separate. Receive later coherent useful changes at their actual consumers. Theory's complete matrix/generated-method and basis/proof output through `93f09330` is independently qualified on combined `aa874b4d`; later deltas need their own scoped receiving. | Full-chain owns shared joins and consequential feedback; numerical methods owns numerical semantics, direct consumers, convergence and cost. Theory owns complete-category mathematics and co-reviews interpretation changes. Keep theory and numerical/full-chain publication heads separate. Complete ground-manifold discovery, thermodynamic identification and general causal learning remain open. C stays minimal. |
 | Parallel F: useful physical evidence | Let numerical research select justified retained-state or size/geometry studies that discriminate remaining physical explanations. | Useful finite evidence with honest assessment of coverage, geometry, convergence and scaling adequacy. A physical research question is not automatically a numerical release obligation. |
 | P2-1: measured maintenance | [Parent-CPU accounting is corrected](reports/fullchain-cost-accounting-2026-09-16.md). Fix further observed input/navigation costs when they matter to a scientific consumer. | Original request totals and method costs agree without double counting; historical child-only fields remain readable. No additional profiler or scheduler. |
 | P2-2: broader scientific outputs | Exercise existing research/evidence indexes and add justified dynamics or platform-specific observables through their owners. Preserve coupled-wire, continuum/FQHE and effective-action routes. | Explicit physical mapping, applicability and provenance. Materials, analog and digital simulators remain distinct; material DFT and production DB activation stay later scope. |
 
-On published main `38cc20a6`, including PR #60 and PR #61, full-chain continues
+On published main `03681352`, including PR #60, PR #61 and PR #62, full-chain continues
 **P1-1 -> P1-2 -> P1-3**, with P1-4 at complete boundaries and a bounded
 receiving step for a coherent useful delivery. The
 [post-PR #58 continuation](reports/lattice-method-evolution-2026-09-21.md)
@@ -780,14 +790,30 @@ then exposed optional-planning and capacity/scope-ordering defects. The
 [joined repair on ad9f7c27](reports/pr62-numerical-review-repair-2026-09-22.md) passes
 396 affected controls and unchanged original-evidence receiving. Follow-up
 `8347d084` corrects the omitted partial-study test expectations, with all 34
-selected controls passing and no production-code change. PR #62 is merged at
-`03681352`; select the next substantive inquiry from both retained research
-archives without reopening that completed review. Broader microscopic correspondence, mathematical method
+selected controls passing and no production-code change. PR #62 is merged
+after independent review. Subsequent numerical MES work and isolated theory
+interpretation have separate receiving/publication records in the linked
+reports. Select the next substantive inquiry from both retained research
+archives without reopening that completed review. Broader microscopic
+correspondence, mathematical method
 qualification and useful two-dimensional evidence remain open. Repeating the
 answered finite fixtures or polishing constants does not close the capability
 objective; tools follow a demonstrated consumer need.
 
 The representative scientific E2E remains part of P1-3 and its P1-4 review.
+After receiving the current theory/numerical deliveries, test consequential
+parameter-region research within that loop. A Hamiltonian family, an evaluated
+parameter point and a supported phase region are different scientific subjects.
+The lattice proposer may use numerical feedback to change couplings, investigate
+another region or revise the mechanism; the numerical role owns sampling,
+size/method choices and initial analysis within the declared family. Existing
+parameter and revision interfaces permit this, but source-coefficient repairs
+and isolated parameter controls do not establish autonomous phase-region search.
+Do not require a scan, prescribe its route or promise a favorable phase. First
+observe actual research and fix demonstrated capability barriers through existing
+owners. Preserve unsuccessful points and assess promising choices with further
+physical evidence, without changing the interpretation rules to favor the target.
+
 Use a scientific question about the candidate's low-energy order, rather than
 selecting observables to exercise a repaired tool. The numerical role chooses
 applicable topological diagnostics and useful size/method refinement from the
@@ -1001,8 +1027,59 @@ plan continues to its declared stopping conditions. Target-aware comparison
 still waits for frozen blind results. DMRG examples inform these interfaces
 without bringing DMRG implementation ahead of ED.
 
-The numerical release boundary is a reusable finite ED capability with
-checked results and useful, qualified scientific analysis. The
+### Numerical topological-extraction release
+
+The numerical release target is accurate, reusable ED/DMRG extraction of the
+[declared topological data](design/first-round-numerical-protocol.md#topological-comparison-boundary):
+topology-conditioned GSD, TEE/total quantum dimension, individual quantum
+dimensions, S and topological spins/relative T. Gap, splitting, cross-size and
+geometry analysis and necessary local diagnostics establish the physical
+premises. MES and physical actions are extraction methods. Derived fusion and
+c_minus modulo 8 remain dependent consistency checks. Do not expand this target
+into general physical response or adiabatic-transport development.
+
+Release requires three kinds of actual evidence:
+
+1. **Correct extraction.** Cover every listed topological data family with
+   successful applicable benchmarks and adverse controls. Reuse the reviewed
+   Hu/Xiao models and original evidence, including interacting examples beyond
+   ideal toric code. Check ED and native-MPS routes where applicable against
+   full small-system ED, qualified independent references or already validated
+   modules. Check states/subspaces and complete complex matrices as well as
+   scalar energies. Derived quantities need not be measured twice.
+2. **Observable accuracy and applicability.** State the justified precision
+   goal for the actual quantity and demonstrate refinement or independent
+   agreement at that precision. Separate contraction/solver error, state error,
+   manifold coverage, physical-operation validity and finite-size effects.
+   Accurate finite arithmetic alone does not qualify bulk GSD, a gap, TEE or
+   modular data. Preserve conventions, ambiguity and adverse outcomes.
+3. **Useful autonomous judgment.** Actual numerical-agent runs choose and
+   manage ED/DMRG, sizes/geometries, sectors, state counts, bond/sweep refinement
+   and applicable measurements; then cross-check frozen evidence through the
+   target-aware consumer or stop with justified uncertainty. Assess both useful
+   positive extraction and recognition of insufficient/adverse evidence.
+   Universal abstention, callable interfaces and scripted success alone do not
+   qualify this capability. Target answers must not select the measured result.
+   Choose bond dimension, truncation error, sweep count and size for the accuracy
+   needed by the physical question; refine the actual observable and reuse
+   available states. Scientific correctness and accuracy take precedence over
+   effort optimization. Avoid indefinite expansion when another calculation
+   cannot resolve the consequential uncertainty; a scoped unresolved conclusion
+   is preferable to relaxing its required precision. Memory estimates remain
+   requirements for concurrency planning, not scientific effort limits.
+
+The [evidence audit and relative-twist precision increment](reports/numerical-topological-extraction-precision-2026-09-22.md)
+close the first demonstrated final-observable comparison gap. Next review the
+measured S/spin/dimension-to-target consumer with explicit conventions and
+unresolved branches, then qualify the remaining consequential accuracy,
+refinement and stopping decisions before closing the supported version and
+its consumers. Reuse completed evidence; do not require every model, size or
+production job to repeat a benchmark.
+An individual model can remain unresolved without invalidating a qualified
+method, but an unqualified core extraction capability remains open. These
+criteria add no controller, schema or new release framework.
+
+Earlier finite ED work retains its scoped qualification. The
 [geometry/MES](reports/numerical-ed-science-closure-2026-09-14.md),
 [periodic ED](reports/numerical-periodic-ed-qualification-2026-09-14.md),
 [cross-size](reports/numerical-cross-size-p0-closure-2026-09-15.md) and
@@ -1026,12 +1103,12 @@ selected from evidence. Preserve every prefix and coverage limitation and
 review interpretation at consequential decisions. The partial 4x4 record and
 prepared all-momentum request remain available; another large run is not a
 release requirement. There is no mandatory TEE/MES/S/T bundle, per-size
-certification or new agent-management framework. A generic microscopic F/R
-numerical extractor is not a committed requirement for the current ED release. Charge
-Chern response is optional when physical charge/flux data make it a useful
-discriminator. Berry transport remains available for qualified physical paths,
-including modular operations; its existence does not create a measurement
-requirement. An unknown thermodynamic limit is a scientific question.
+certification or new agent-management framework. This per-study flexibility does
+not remove the extraction-capability requirements above. Generic microscopic
+F/R, new charge/Berry/Chern studies and general transport development are outside
+the current numerical release. Existing optional tools retain their qualified
+domains; only a specific missing route to the listed topological data justifies
+method work here. An unknown thermodynamic limit is a scientific question.
 
 Keep numerical development qualification separate from those research tasks.
 The [autonomy qualification](reports/numerical-autonomy-qualification-2026-09-15.md)
@@ -1174,9 +1251,12 @@ The subsequent [autonomous measurement follow-up](reports/numerical-finite-follo
 qualifies one real MES/physical-action/local-transition decision sequence on
 retained checkerboard states, including refinement and a justified stop.
 The [non-self-dual interpretation handoff](reports/numerical-non-self-dual-interpretation-handoff-2026-09-21.md)
-now gives the exact original consumer and convention controls for theory
-co-review. Receive a qualified general pointed physical profile before exposing
-its predictions; do not remove the self-duality check in isolation. Numerical
+is qualified through the [pointed profile](reports/pointed-interpretation-handoff-2026-09-22.md),
+published by PR #63 at `21eef64c`, and
+[numerical direction receiving](reports/numerical-pointed-receiving-2026-09-22.md).
+Full-chain receiving is complete on local combined `5b719ff1`; the numerical
+publication now receives the published theory baseline. Keep nonpointed and
+matrix interpretation outside this profile's declared scope. Numerical
 agents own further coverage, local-indistinguishability, geometry and method
 choices. Developers extend a tool for a demonstrated missing capability, without
 turning completion of either model's research into a release condition. A new
@@ -1235,7 +1315,7 @@ including the reviewed native variance route through existing C jobs.
 Numerical completion, full-chain receiving and publication retain their own
 scopes. Further bond, geometry, coverage and precision questions belong to the
 numerical agent's research decisions. Complete complex checkerboard alignment
-remains an optional retained-data consumer; it needs no new solve.
+is now qualified by the contributor-experience unit below, without a new solve.
 The observed variance preparation cost is now
 [corrected and qualified](reports/numerical-mps-variance-centering-2026-09-22.md):
 native sparse MPO addition preserves the same signed measurement and removes
@@ -1245,6 +1325,87 @@ comparison. No new model study or further variance optimization is a completion
 prerequisite. Extend tools only for a demonstrated unsupported physical
 operation or correctness/cost defect. Reviewed contributor recipes remain
 scoped physical inputs, not model-specific production defaults.
+
+The [contributor-experience unit](reports/numerical-contributor-action-comparison-2026-09-22.md)
+is locally complete on executable source `fb4ca55e`: complete complex-action
+comparison, positive/adverse transfer, existing-owner generalization, two actual
+role judgments and cumulative/lifecycle closeout all pass at their finite scope.
+Checkerboard meets the selected 1e-4 comparison and honeycomb does not; neither
+result upgrades original spectral or modular interpretation. The supported
+developer version above remains closed.
+
+The next [reliability unit](reports/numerical-reliability-transfer-2026-09-22.md)
+is also locally complete: joined optional-estimate receiving, matched native
+DMRG diagnosis, one fresh physical-input decision episode and evidence/lifecycle
+closeout. All 422 affected tests and G0/G1 pass on executable `d497d1a2`.
+The installed native default avoids the reproduced tiny forced-Lanczos failure;
+only public option wording is clarified afterward. The fresh role selects
+boundary/width comparisons and local physical discrimination without a supplied
+target count, retaining unresolved lowest-index coverage and the absence of a
+two-direction scaling limit. This qualifies that decision episode, not a
+mandatory experiment sequence or general autonomous improvement.
+
+The subsequent [finite-MPS entropy judgment](reports/numerical-entropy-judgment-2026-09-22.md)
+closes on executable `81bfdbf8`: the role chooses its own ED reference and
+physical regions, detects cancellation in a seemingly accurate subtraction,
+and refines actual component and combined entropies. Independent receiving
+confirms every selected measurement and the supported finite accuracy; the
+role retains the absence of thermodynamic TEE evidence. G0/G1 and post-cleanup
+receiving pass. Separately, merged PR #62 passes 19 selected actual consumers
+with no numerical design conflict found. Complete complex-action comparison
+remains a later separately qualified increment, outside that PR.
+
+The measured [MES direct-check cost](reports/numerical-mes-direct-checks-2026-09-22.md)
+is corrected on executable `c8b9a613`. Already unqualified optimization attempts
+no longer reconstruct a full MPS; all eligible minima retain direct verification.
+The actual Hu workload preserves all 512 optimizer returns and its original
+finite MES data, with a 6.54-fold complete-driver speedup. All 67 affected
+controls, G0/G1 and original-study receiving pass. This closes the observed
+cost issue without a new solver or an additional model/size research requirement.
+
+The [native physical-permutation compression](reports/numerical-mps-compression-2026-09-22.md)
+unit subsequently qualifies an explicit standard SVD bond cap through the
+existing measurement, planning, C and comparison owners. Same-state Hu tests
+show a useful cost/observable tradeoff while also exposing changes in leakage;
+compressed images therefore retain their approximation scope. Seven-space
+full-vector controls, all 326 affected tests, G0/G1 and original-study receiving
+pass. The untruncated default and source-state scientific limitations remain.
+This closes the selected developer method question; it does not establish
+autonomous parameter choice or require another model campaign.
+
+Next developer work follows the topological-extraction release criteria above:
+use existing evidence first, then address a specific accuracy, useful judgment
+or complete-cost gap in a listed quantity. The shared non-self-dual physical
+interpretation has completed theory delivery, numerical convention checks,
+full-chain receiving and publication through PR #63. Numerical tools preserve conditional
+finite actions and ambiguity without a kernel change. Further selected
+model coverage, bond or geometry studies belong to the numerical agent; developers
+qualify that capability without prescribing every research run. Publication and
+receiving remain separate from local completion. Work within this scope follows
+this method-review order when there is a demonstrated missing consumer:
+
+1. Use the retained Hu/Xiao method review and original results to select a
+   concrete missing operation or agent decision. This unit resolves the retained
+   candidate/MES/action comparison, including complex phase/label alignment.
+   Separate correct same-state contraction from state precision,
+   spectral coverage and physical applicability before proposing a change.
+2. Reuse complete small ED, original Hu states and already qualified controls
+   for matched positive and adverse transfer tests. Vary the assumptions of the
+   proposed capability, rather than merely increasing size. Exercise actual
+   measurements and, for a claimed agent capability, consequential choices on
+   changed inputs without a supplied expected answer. Existing seven-space,
+   graded-permutation and q=2,3,4 algebra controls retain their scopes; they do
+   not establish a microscopic modular operation for another model.
+3. Promote only the tested invariant operation into the existing tools and
+   make the scoped experience usable by the numerical agent. A production
+   change needs demonstrated scientific, correctness, generality or cost value.
+   Native physical-permutation compression is qualified within the scope above.
+   Xiao's replica-SWAP contraction and compression of other measurements remain
+   reviewed candidates. Assess them
+   against the existing native measurement on the same states when there is
+   a concrete benefit to test, including observable error and whole-operation
+   time/memory. No model-specific default, mandatory new solver or retrieval
+   framework follows from contributor reuse.
 
 The earlier delivery's original
 [capability report](reports/numerical-p1-judgment-closeout-2026-09-20.md) and
@@ -1283,10 +1444,9 @@ separate from the lifecycle qualification:
    passes direct physical-coordinate receiving. Full-chain owner acceptance
    and remote publication are complete through PR #58; the original producing
    experiments retain their separate scopes.
-5. **P2: extend methods or experience use only for a demonstrated missing
-   consumer.** Candidates include controlled MPS measurement compression,
-   justified physical/adiabatic transport, compressed-frame gate/sector joins,
-   a necessary scaling law, or disk-assisted sweeps. A further experience
+5. **P2: improve the accuracy and useful autonomous extraction of the listed
+   topological data.** Select a demonstrated missing consumer within the release
+   scope, not an open-ended method or observable catalogue. A further experience
    experiment needs a new matched question about the accuracy/usefulness of
    scientific decisions; mandatory retrieval or more instructions is not
    self-improvement. Generic microscopic F/R, mandatory Berry/Chern, loop
@@ -1334,14 +1494,13 @@ and independent receiving evidence in its report. No unchanged model cohort,
 native dependency build or larger lattice is required merely to accompany
 the receiving commit.
 
-P2 extensions remain demand-driven: controlled measurement compression,
-broader gate/sector and adiabatic transport, justified additional scaling laws,
-and native disk/cache support. Current HDF5 persistence is not disk-backed
-sweeping. Such work moves forward when an evaluated capability is actually
-blocked, and needs its own accuracy qualification. No new eigensolver,
-management layer, mandatory paper-size reproduction or cluster adapter is
-part of this local stable-release increment. A correctness defect invalidating
-supported evidence takes precedence at every step.
+Further method or cost work must resolve a measured obstacle to the listed
+topological extraction or its necessary diagnostics. General transport,
+additional response observables and disk-backed sweeping are not independent
+development targets. Current HDF5 persistence is not disk-backed sweeping.
+No new eigensolver, management layer, mandatory paper-size reproduction or
+cluster adapter is part of this numerical release. A correctness defect
+invalidating supported evidence takes precedence at every step.
 
 The observed full-chain MPO compilation refusal is handled by the
 [general compiler repair](reports/numerical-mpo-compilation-2026-09-17.md):

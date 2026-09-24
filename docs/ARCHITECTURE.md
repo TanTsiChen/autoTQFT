@@ -330,7 +330,12 @@ Its [development input](design/category-proposal-input.md)
 does not infer a physical TQFT, implement a solver or create a new admission
 boundary. `realization.tqft_interpretation` separately checks selected pointed-V4
 positive-ribbon profiles: historical strict sign data, or exact fourth-root
-F/R including nontrivial associators. Its self-dual scalar positive-cup profile
+F/R including nontrivial associators. Its opt-in general pointed profile also
+accepts non-self-dual finite abelian fusion with exact unit-modulus F/R and
+explicit conjugate-monodromy S / positive-twist T conventions. These pointed
+domains use one implementation; exact field/encoding operations are shared
+with the self-dual path, not another interpretation framework.
+Its self-dual scalar positive-cup profile
 also derives dimensions, modular data and conditional genus, TEE and central
 charge predictions with exact unitary/ribbon checks. Unsupported gauges or
 scalar domains remain explicit nonpredictions. It derives conditional physical data

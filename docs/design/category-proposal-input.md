@@ -462,8 +462,35 @@ phase. Surface counts do not assert exact finite-lattice degeneracy, and the
 entropy constant retains state, region and scale requirements. None of these
 data chooses a microscopic Hamiltonian or a numerical state-count allocation.
 
-The extended profile preserves imaginary phases as the original exact indexed
-roots of x²+1. Other coefficient gauges/profiles return `unsupported`; this
+The opt-in `pointed-unitary-positive-ribbon@v1` profile uses the same owner for
+general finite abelian pointed fusion, including non-self-dual objects. It
+infers the group and duals from complete N, requires identity-metric unitary
+F/R in the supplied exact scalar gauge, and uses the canonical positive
+ribbon structure. It does not search for a different metric or complete missing
+data. Nonpointed and matrix presentations remain outside this profile.
+
+With `B(a,b)=R(a,b)R(b,a)`, it declares `S=conjugate(B)/sqrt(rank)` and
+`T=diag(theta)`, where `theta(a)=R(a,a)`. Exact checks include
+`theta(dual(a))=theta(a)` (not its complex conjugate), balancing, nondegeneracy,
+unitarity, `S^2=C` and `(ST)^3=xi*C`. Bicharacter multiplication and S unitarity
+prove every complex Verlinde coefficient through character orthogonality;
+the complete check is cubic rather than a quartic direct contraction. Tests
+compare the latter independently on finite controls. Nontrivial F still needs
+associator-compatible rigidity, not all-one cups/caps. See
+[EGNO, Sections 8.4 and 8.13--8.16](https://math.mit.edu/~etingof/egnobookfinal.pdf)
+and [Galindo, Remark 2.2 and Theorem 3.5](https://arxiv.org/abs/1209.2022v3).
+
+Its outputs use the existing canonical exact scalar encoding. Unlike the V4
+profiles it makes no Lagrangian-subgroup classification. The old defaults and
+archived interpretations retain their domains and output conventions. Numerical
+cycle/action orientation must be stated independently of the target; do not
+conjugate or invert observed matrices merely to improve a match. All vacuum
+candidates and finite numerical uncertainty remain visible. The
+[pointed receiving report](../reports/pointed-interpretation-handoff-2026-09-22.md)
+records local qualification and the separate receiving-owner boundary.
+
+The fourth-root V4 profile preserves imaginary phases as the original exact
+indexed roots of x²+1. Gauges outside that profile return `unsupported`; this
 does not test whether a suitable equivalent unitary gauge exists. Failure of a checked
 modularity premise returns `inapplicable`. Neither changes retained category
 validity or proves that no realization exists. The selected category program

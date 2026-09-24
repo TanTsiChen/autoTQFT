@@ -1487,6 +1487,12 @@ a separately checked interpretation and the original category-run feedback.
 For a compatible complete V4 input with nontrivial associator or imaginary
 braiding phases, select `--profile pointed-v4-fourth-root-positive-ribbon@v1`.
 The strict profile and its historical interpretation remain available.
+For general finite abelian pointed input, including non-self-dual objects, use
+`--profile pointed-unitary-positive-ribbon@v1`. This requires complete scalar
+N/F/R and checks unit-modulus coordinates in the supplied identity metric.
+The [profile contract](design/category-proposal-input.md#category-evidence-is-not-yet-a-physical-target)
+declares its paired S/T convention and nonclaims; it does not search for a new
+gauge, select a numerical plan or disclose a target to blind analysis.
 The developmental `--profile self-dual-scalar-positive-cups@v1` selects the
 bounded self-dual scalar interpretation. It requires the supplied positive-cup
 gauge and checked unitary vertex metrics; review its
@@ -2020,12 +2026,21 @@ the same `measure` tool:
   unitarity, even parity and preservation of the native charge. Nonlocal gates
   need explicitly supplied physical rearrangements. A declared generator word
   can use the existing conditional decomposition; no S/T label is inferred.
+  An explicit `permutation_max_bond` limits native SVD ranks after swaps in
+  this measurement. Omit it for untruncated actions. When weight is discarded,
+  `approximate_physical_projection` keeps the matrix, image leakage and
+  truncation diagnostics; compare observables under refinement rather than
+  treating normalization as an accuracy check. This option does not change
+  DMRG parameters, local gates, TEE or MES search. The
+  [matched qualification](reports/numerical-mps-compression-2026-09-22.md)
+  records the measured tradeoff and actual C/history controls.
 
-All requests retain `memory_bytes` and a scientific `reason`. MPS candidate
+All requests retain a scientific `reason`; `memory_bytes` is an optional
+requirement estimate. MPS candidate
 counts use `candidate_experiment_ids`, never ED `qs`. Method functions are available in
 `autotqft.realization.mps_observables`. Their planning counts all intermediate
-bond growth. The initial path retains all nonzero singular values and does not
-silently compress a state. No full ket is needed. Ordinary MPS overlap and
+bond growth and the full workspace before a selected SVD truncation. The default
+retains all nonzero singular values. No full ket is needed. Ordinary MPS overlap and
 prefix measurements remain cheaper when they answer the question. See the
 [separate route qualification](reports/numerical-mps-topological-measurements-2026-09-16.md).
 

@@ -562,6 +562,39 @@ class CategoryInputTest(unittest.TestCase):
             self.assertEqual(absent['status'], 'observation_unavailable')
         self.assertEqual({p.name: p.read_bytes() for p in case['root'].iterdir()}, case['files'])
 
+    def test_general_pointed_profile_reaches_actual_worker_from_complete_proofs(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization.comparison_program import finite_quantity_comparison
+
+        case = self.cases['z2_z4']
+        brief = self.parent / 'pointed-brief.md'
+        brief.write_text('Read conditional pointed predictions, without a numerical allocation.\n')
+        for name, root in (('retained', case['root']), ('primary', case['proof_root'])):
+            task = self.parent / ('pointed-' + name)
+            with patch.object(subprocess, 'Popen', side_effect=AssertionError('Read started a backend')):
+                lattice_task.prepare_lattice_task(task, category_root=root, brief=brief,
+                    interpretation_profile=tqft_interpretation.POINTED_PROFILE)
+                files = lattice_task.read_task(task)[1]
+                category = json.loads(files['category.json'])
+                target = json.loads(files['interpretation.json'])
+                self.assertEqual(target['status'], 'interpreted', target)
+                self.assertEqual(category['complete_presentation'], case['spec'])
+                self.assertEqual(target['complete_presentation_reference'], category['construction_context']['subject'])
+                worker = Worker(self.parent / ('pointed-worker-' + name), 'lattice-proposal', task)
+                for field in ('duals', 'normalized_S', 'twists', 'charge_conjugation'):
+                    # Read finite rows explicitly; a paginated text page is not
+                    # a complete JSON document for a larger exact matrix.
+                    for i, expected in enumerate(target['derived_data'][field]):
+                        answer = worker.dispatch('lattice-proposal.read', {
+                            'resource': 'inputs/interpretation.json', 'json_path': ['derived_data', field, i]})
+                        self.assertEqual(json.loads(answer['text']), expected)
+                worker.checkpoint()
+                compared = finite_quantity_comparison('closed_surface_dimension', target,
+                    {'prefixes': []}, {'instance': {'shape': [3, 3], 'periodic': [True, True]}})
+                self.assertEqual(compared['predicted_dimension'], 8)
+                self.assertIsNone(compared['ground_state_degeneracy'])
+        self.assertEqual({p.name: p.read_bytes() for p in case['root'].iterdir()}, case['files'])
+
     def test_normal_research_entry_keeps_valid_uninterpreted_nonpointed_category(self):
         from autotqft.dshworker import Worker
         calls = []

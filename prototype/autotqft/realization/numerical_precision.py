@@ -49,3 +49,18 @@ def double_action(operator, vectors):
     result = operator @ vectors
     require_double_dtype(result.dtype, 'Operator output')
     return result
+
+
+def coordinate_overlap_roundoff(left, right):
+    """Floating overlap allowance in normalized candidate coordinates.
+
+    For C* G D, entry errors in G and cancellation in the two products scale
+    with the coefficient magnitudes, not the final nearly unit Gram matrix.
+    Entry estimates use column one-norms and a binary64 contraction/multiply margin.
+    It is not a certified tensor-contraction or physical-state error bound.
+    """
+    left, right = [double_array(v, 'Candidate coefficients') for v in (left, right)]
+    if any(v.ndim != 2 or not all(v.shape) or not np.all(np.isfinite(v)) for v in (left, right)):
+        raise ValueError('Use finite nonempty candidate-coordinate matrices.')
+    scale = np.outer(np.abs(left).sum(axis=0), np.abs(right).sum(axis=0))
+    return 32*np.finfo(np.float64).eps*max(len(left), len(right))*scale

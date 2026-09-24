@@ -83,6 +83,12 @@ class PresentedScalarTest(unittest.TestCase):
         altered = CI.loads_canonical_document(CI.canonical_bytes(parameter))
         altered["body"]["input_parameters"]["n"] = 3
         self.assertEqual(PRESENTED.validate_parameter(altered), altered)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            envelope = write_candidate(root, "bound", parameter)
+            (root / "bound-parameter.json").write_bytes(CI.canonical_bytes(altered))
+            with self.assertRaisesRegex(ValueError, "bytes changed"):
+                CANDIDATE.load_parameter_candidate(envelope, root=root)
 
     def test_refusals_precede_any_candidate(self):
         with self.assertRaisesRegex(ValueError, "not one complete canonical spec@v3"):
@@ -236,6 +242,9 @@ class StructuredBoundaryTest(unittest.TestCase):
                      patch("hashlib.sha256", side_effect=AssertionError("parameter hashing")):
                     self.assertEqual(c.validate_parameter(p), p)
                     self.assertEqual(c.validate_parameter(old), old)
+                if c in (PRESENTED, FUSION, BRAIDED):
+                    self.assertEqual(COMPLETION.complete_parameter(old)["body"]["spec"],
+                                     p["body"]["spec"])
                 wrong = CI.copy_exact(p)
                 wrong["body"]["requested_output"] = "partial"
                 with self.assertRaises(ValueError):
@@ -253,10 +262,20 @@ class StructuredBoundaryTest(unittest.TestCase):
             output = root / "category"
             result = RESULT.run_real(name, source_root=root, output_directory=output,
                                      environment=dict(os.environ, AUTOTQFT_DISPLAY_NOTE="unused"))
+            child = c.construct(parameter)["body"]["spec"]
             with patch.object(c, "validate_parameter", side_effect=AssertionError("current validator")), \
                  patch.object(c, "construct", side_effect=AssertionError("current constructor")), \
                  patch("subprocess.Popen", side_effect=AssertionError("read launched a backend")):
                 self.assertEqual(RESULT.reopen(output), result)
+                c.check_presentation(parameter, child)
+                wrong = CI.copy_exact(child)
+                wrong["F"][next(iter(wrong["F"]))] = {"rat": [-1, 1]}
+                with self.assertRaises(ValueError):
+                    c.check_presentation(parameter, wrong)
+                reordered = CI.copy_exact(parameter)
+                reordered["body"]["simple_labels"].reverse()
+                with self.assertRaises(ValueError):
+                    c.check_presentation(reordered, child)
             stored = CI.loads_canonical_document((output / "CONSTRUCTION.json").read_bytes())
             self.assertNotIn("spec", stored["body"])
             self.assertNotIn("stratum", stored["body"])

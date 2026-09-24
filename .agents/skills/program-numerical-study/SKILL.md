@@ -240,6 +240,30 @@ restriction does not extend automatically to ordinary N, Sz or momentum labels.
 Geometry grouping does not establish fixed filling, adequate widths or
 correlation-length separation; finite TEE agreement is not thermodynamic gamma.
 
+For complete complex comparisons of a physical action in two retained MES
+frames, use `compare_measurements` with `quantity: "action_matrix"`,
+`comparison: "refinement"`, and exactly two `samples: [{measurement}, ...]`
+(reference first). Both measurements must use the same physical Hamiltonian,
+geometry, cut, oriented cycle and ket action. Supply `overlaps` with saved
+`ed_overlap` or `mps_comparison` measurements covering the original frame
+columns; candidate Gram matrices supply overlaps already measured within a
+frame. Missing overlaps are not assumed zero. This postprocessing loads no
+states and requests no solve. It derives a column permutation and individual
+phases from actual physical overlaps, then compares the original complex
+matrices and Gram metrics. No target matrix, arbitrary basis mixing or
+orthogonalization is used. Read the matching ambiguity, ray distances and
+original leakage/status alongside the optional empirical `tolerance` result.
+Agreement does not resolve ground selection, spectral coverage, physical
+modular applicability, vacuum labels or common framing phases.
+
+For final relative-phase refinement of two saved `U*S^-1` decompositions, the
+same entry accepts `quantity: "relative_twists"`. Its tolerance is complex-plane
+chord distance between unit phases; wrapped angular differences are reported
+separately. Every original vacuum branch is compared using the physical ray
+correspondence. Inspect the full-action and source diagnostics as well: stable
+ratios do not certify accurate states or modular applicability. This test neither
+selects a vacuum nor changes a forward/inverse twist convention.
+
 When count evidence is absent, inspect the effective `count_max_sectors` and
 the retained count attempts before choosing another solve. Zero disables the
 check; an enabled but inapplicable or unresolved check is a different outcome.

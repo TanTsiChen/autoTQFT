@@ -941,6 +941,33 @@ class JobsTest(unittest.TestCase):
                          json.loads(worker.numerical_session.resources[original['resource']])['result'])
         self.assertEqual(len(self.finish(worker)['runs']), 2)
 
+    def test_native_compressed_action_job_retains_scope_and_reconnects(self):
+        import importlib.util
+        if importlib.util.find_spec('tenpy') is None:
+            self.skipTest('optional requirements-mps.txt')
+        from autotqft.realization.mps_test import document, OPTIONS
+        self.source.write_bytes(numerical.encoded(document('spin_half', complex_action=True, n=6, shape=[3, 2])))
+        task, receipt = self.root/'compressed-task', self.root/'compressed-execution.json'
+        numerical.prepare_task(self.source, task, {**POLICY, 'max_dimension': 64, 'max_cells': 6, 'max_runs': 1})
+        jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
+        worker = self.worker('compressed', task, receipt)
+        key = worker.dispatch('numerical-study.create_experiment', {'method': 'dmrg', 'mps_options': OPTIONS})['experiment_id']
+        self.assertEqual(worker.dispatch('numerical-study.run', {'experiment_id': key})['status'], 'computed')
+        request = {'kind': 'mapping_class', 'experiment_id': key, 'permutation_max_bond': 1,
+            'action': [{'factor_permutation': [4, 2, 0, 5, 3, 1]}], 'mapping_class': 'physical control',
+            'cycle_action': [[1, 0], [0, 1]], 'framing': 'No modular identification',
+            'reason': 'Keep approximate image diagnostics through actual execution and collection.'}
+        direct = worker.dispatch('numerical-study.measure', request)
+        submitted = self.launch_measurement(worker, request)
+        resumed = self.branch('compressed-resumed', task, receipt, worker)
+        collected = self.checkpoint_call(resumed, 'collect', job=submitted['job'])
+        actual = self.measured(resumed, collected['measurement'])
+        self.assertEqual(actual['result'], self.measured(worker, direct)['result'])
+        self.assertEqual(actual['result']['status'], 'approximate_physical_projection')
+        self.assertGreater(actual['result']['action_approximation']['discarded_weight_sums'][0], 0)
+        self.assertEqual(actual['request']['permutation_max_bond'], 1)
+        self.assertEqual(len(self.finish(resumed)['runs']), 1)
+
     def test_sector_union_measurement_preserves_columns_and_cancelled_nonresult(self):
         task, receipt = self.root/'union-task', self.root/'union-execution.json'
         numerical.prepare_task(self.source, task, POLICY)

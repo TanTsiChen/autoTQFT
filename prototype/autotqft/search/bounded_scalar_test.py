@@ -386,7 +386,6 @@ class _SyntheticExecution:
         self.stack = ExitStack()
         for target, name, replacement in (
             (CORE, "_resume_bindings", lambda *_: {"synthetic_control_sources": "unchanged"}),
-            (CORE.BoundedCohort, "_require_julia_project", lambda *_: None),
             (CORE.PROPOSAL_ADAPTER, "CausalProposalCampaignSession", _Proposer),
             (CORE.LOCAL_CAMPAIGN, "LocalVerificationCampaignSession", _Verifier),
             (CORE.ATTEMPT, "supervise_scalar_fusion", self.fusion),
@@ -407,28 +406,22 @@ class _SyntheticExecution:
 
 
 class BoundedScalarTests(unittest.TestCase):
-    def test_production_resume_bindings_preserve_runtime_identities(self):
-        observed = []
-        def observe(_environment, **kwargs):
-            observed.append(kwargs)
-            return {"body": {"synthetic_runtime_observation": True}}
-        def bind(body, context):
-            self.assertEqual(body, {"synthetic_runtime_observation": True})
-            return {"schema": CORE.RUNTIME.SCHEMA, "attestation_id": "test-" + context,
-                    "body": {"context": context}}
-        with mock.patch.object(CORE.RUNTIME, "observe", observe), \
-             mock.patch.object(CORE.RUNTIME, "bind_observation", bind):
+    def test_resume_compares_one_source_and_runtime_record(self):
+        with mock.patch.object(CORE.RUNTIME, "observe", return_value={"body": {"runtime": "one"}}) as observe, \
+             mock.patch.object(CORE.RUNTIME, "bind_observation", side_effect=AssertionError("duplicate attestation")):
             first = CORE._resume_bindings(CORE.REPO, {})
             second = CORE._resume_bindings(CORE.REPO, {})
-        self.assertEqual(first, second)
-        self.assertEqual(len(observed), 2)  # One observation per prepared run, not three.
-        contexts = ("first_positive_solver_process", CORE.LOCAL_CAMPAIGN.PRIMARY_CONTEXT,
-                    CORE.LOCAL_CAMPAIGN.CHILD_CONTEXT)
-        for reference, context in zip(first["runtime_contracts"], contexts):
-            document = bind({"synthetic_runtime_observation": True}, context)
-            self.assertEqual(reference, REFERENCE.build(document["attestation_id"],
-                CORE.RUNTIME.SCHEMA, CI.canonical_bytes(document)))
-        self.assertTrue(first["proposer_components"] and first["verifier_components"])
+            self.assertEqual(first, second)
+            self.assertEqual(observe.call_count, 2)
+            self.assertEqual(first["runtime"], {"runtime": "one"})
+            self.assertTrue(first["proposer_snapshot"] and first["verifier_snapshot"] and first["control_sources"])
+            observe.return_value = {"body": {"runtime": "changed"}}
+            self.assertNotEqual(first, CORE._resume_bindings(CORE.REPO, {}))
+            observe.return_value = {"body": {"runtime": "one"}}
+            snapshot = CORE.LOCAL_CAMPAIGN.snapshot_implementation()
+            with mock.patch.object(CORE.LOCAL_CAMPAIGN, "snapshot_implementation",
+                    return_value=(*snapshot[:2], dict(snapshot[2], sha256="0"*64), *snapshot[3:])):
+                self.assertNotEqual(first, CORE._resume_bindings(CORE.REPO, {}))
         self.assertNotIn("repository_commit", first)
 
     def test_frozen_inputs(self):

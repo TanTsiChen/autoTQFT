@@ -20,6 +20,11 @@ It is not a second status page.
 If two current-facing pages disagree, the owner in this table wins. Fix the
 other page by linking to the owner; do not add another override block.
 
+The [active-document inventory](reports/active-documentation-inventory-2026-09-24.md)
+records the whole-repository review scope and update batches at its named
+baseline. Inclusion is not semantic approval; current review policy remains in
+[Documentation](DOCUMENTATION.md#whole-repository-review-scope).
+
 ## Scientific contracts
 
 - [Core model](CORE_MODEL.md): mathematical object model and canonical data.
@@ -46,7 +51,7 @@ or execution history.
   human and AI proposal-to-numerics handoff, useful theory information,
   cost-staged ED requirements, and concrete choices to confirm incrementally.
 - [Category input for realization proposals](design/category-proposal-input.md):
-  reusable public-reader export of full N/F/R, parameters, origin and scoped
+  reusable public-reader export of complete N/F or N/F/R, parameters, origin and scoped
   evidence, with matching JSON/Markdown views and a separate physical interpretation.
 - [Category-program handoff qualification](reports/category-program-proposal-handoff-2026-09-08.md):
   actual category-agent feedback, retained-source joins and a qualified pointed
@@ -233,14 +238,16 @@ a substitute for the roadmap or status page.
 - [Complete category consumer boundary](reports/theory-category-consumer-boundary-2026-09-22.md):
   explicit unit coordinates, optional diagnostics/metadata, historical proposal
   integrity and one-read task assembly, with public-path counterexamples and controls.
+- [Category method campaign receiving review](reports/theory-search-campaign-review-2026-09-22.md):
+  the Agentic Theory Research Campaign (2026-09), scoped findings, unresolved
+  evidence, mathematical adoption and attribution; review is not blanket
+  method acceptance or a novelty claim.
 - [Target, model and observable boundaries](reports/lattice-target-observable-boundaries-2026-09-07.md):
   target-derived TEE, a separate conditional entropy request, and the next-stage
   ED/DMRG/dynamics method review; the physical model contract remains unchanged.
 - [Numerical observable capability audit](reports/numerical-observable-capability-audit-2026-09-07.md):
   actual hu/xiao outputs, TeNPy/QuSpin primitives, isolated convention controls,
   and the state/measurement inputs required beyond a complete physical model.
-- `docs/superpowers/` contains dated implementation plans/specifications;
-  these are historical execution aids, not current architecture or priority.
 - Git history preserves earlier versions of current-facing documents.
 - [Early lattice-verifiable data inventory](design/lattice-verifiables.md)
   preserves superseded numerical design proposals for historical review.

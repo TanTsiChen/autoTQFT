@@ -239,7 +239,7 @@ class _ScalarCoverage:
                 REFERENCE.validate(reference)
             except (TypeError, ValueError, KeyError) as exc:
                 raise ScalarCoverageRejected("coverage proposal reference is invalid") from exc
-        request_body = request["body"]
+        request_body = request
         body = {
             "authority": self.CANDIDATE_AUTHORITY,
             "solver_request": COMPLETION.document_reference(request),
@@ -270,30 +270,12 @@ class _ScalarCoverage:
             candidate_id=self._candidate_id(body), body=body))
 
     def _implementation_snapshot(self):
-        raw_by_file = {}
-        rows = []
-        for relative in self._COMPONENT_FILES:
-            raw = open(os.path.join(_REPO, relative), "rb").read()
-            raw_by_file[relative] = raw
-            rows.append({
-                "logical_name": relative,
-                "artifact": REFERENCE.source_component_reference(
-                    relative, raw, profile=self._slug),
-            })
-        rows.sort(key=lambda row: row["logical_name"])
+        raw_by_file = {relative: Path(_REPO, relative).read_bytes()
+                       for relative in self._COMPONENT_FILES}
         body = {
-            "authority": self.IMPLEMENTATION_AUTHORITY,
-            **self._implementation_facts,
-            "components": rows,
-            "unknown_coordinates_selected": False,
-            "solver_invoked": False,
-            "solution_family_coverage_authority": True,
-            "exact_equivalence_authority": False,
-            "global_quotient_authority": False,
-            "category_identity_authority": False,
-            "admission_authority": False,
-            "writer_authority": False,
-            "product_authority": False,
+            "implementation_profile": self._implementation_profile,
+            "components": [],
+            "sources": {name: raw.decode("utf-8") for name, raw in raw_by_file.items()},
         }
         implementation_id = (
             self._slug + "-implementation-sha256-" +
@@ -309,10 +291,7 @@ class _ScalarCoverage:
         raw = CI.canonical_bytes(document)
         reference = REFERENCE.build(
             implementation_id, self.IMPLEMENTATION_SCHEMA, raw)
-        closure = sorted(
-            [row["artifact"] for row in rows],
-            key=lambda reference: reference["artifact_id"])
-        return document, raw, reference, closure, raw_by_file
+        return document, raw, reference, [], raw_by_file
 
     def _implementation_failure(self, detail):
         return {
@@ -484,7 +463,7 @@ class _ScalarCoverage:
             candidate_reference = self.candidate_reference(candidate)
         except (TypeError, ValueError, KeyError) as exc:
             raise ScalarCoverageRejected("C8 request, bundle or candidate is invalid") from exc
-        request_body, bundle_body, body = request["body"], bundle["body"], candidate["body"]
+        request_body, bundle_body, body = request, bundle, candidate["body"]
         if (request_body["query_kind"] != "enumerate_declared_finite_solution_domain" or
                 bundle_body["execution_outcome"] != "COMPLETED" or
                 bundle_body["materialization_accounting"][
@@ -609,7 +588,7 @@ class _ScalarCoverage:
         candidate = self.loads_candidate(read(candidates[0]["artifact_id"]))
         request = COMPLETION.loads_exact_document(read(candidate["body"]["solver_request"]["artifact_id"]))
         bundle = COMPLETION.loads_exact_document(read(body["subject"]["artifact_id"]), request=request)
-        proposal_refs = [row["proposal_artifact"] for row in bundle["body"]["proposals"]]
+        proposal_refs = [row["proposal_artifact"] for row in bundle["proposals"]]
         receipts = {}
         for ref in binding_refs.values():
             if (ref["artifact_schema"] != RECEIPT.SCHEMA or
@@ -628,7 +607,7 @@ class _ScalarCoverage:
             disposition_receipts_by_proposal_id=receipts,
             request_domain_bytes_by_id={
                 ref["artifact_id"]: read(ref["artifact_id"]) for ref in [
-                    *request["body"]["input_artifacts"], request["body"]["exact_coordinate_domain"]]})
+                    *request["input_artifacts"], request["exact_coordinate_domain"]]})
         if (body["subject"] != COMPLETION.bundle_reference(bundle, request) or
                 parents != body["parent_receipt_ids"] or
                 any(binding_refs.get(ref["artifact_id"]) != ref for ref in expected)):
@@ -729,9 +708,7 @@ class _ScalarCoverage:
             receipt, artifacts, witness_bytes_by_id.items(),
             [(runtime_reference["artifact_id"], runtime_raw),
              (implementation_reference["artifact_id"], implementation_raw),
-             (kernel_reference["artifact_id"], kernel_raw)],
-            ((row["artifact"]["artifact_id"], implementation_snapshot[row["logical_name"]])
-             for row in implementation["body"]["components"]))
+             (kernel_reference["artifact_id"], kernel_raw)])
 
 
 class _FusionCoverage(_ScalarCoverage):
@@ -744,11 +721,7 @@ class _FusionCoverage(_ScalarCoverage):
     _domain_name = "coordinate-domain.spec.json"
     _process_label = "scalar coverage"
     _validity_fields = ("object_validity_recomputed",)
-    _implementation_facts = {
-        "implementation_profile": "fresh-sparsepolys-scalar-pentagon-family-cover@v1",
-        "parent_object_receipts_consumed": True,
-        "object_validity_recomputed": False,
-    }
+    _implementation_profile = "fresh-sparsepolys-scalar-pentagon-family-cover@v1"
     CANDIDATE_SCHEMA = (
         "scientific-scalar-fusion-coverage-candidate@v1-candidate")
     CANDIDATE_AUTHORITY = (
@@ -761,8 +734,6 @@ class _FusionCoverage(_ScalarCoverage):
         "declared_scalar_fusion_solution_family_coverage_only_no_quotient_no_writer")
     IMPLEMENTATION_SCHEMA = (
         "scientific-scalar-fusion-coverage-implementation@v1-candidate")
-    IMPLEMENTATION_AUTHORITY = (
-        "candidate_exact_scalar_fusion_c8_no_quotient_no_admission_no_writer")
     PROPOSITION_PROFILE = (
         "exact-scalar-fusion-solution-family-coverage@v1")
     VERIFICATION_ROUTE_PROFILE = (
@@ -840,7 +811,7 @@ class _FusionCoverage(_ScalarCoverage):
             COMPLETION.validate_request(request)
         except (TypeError, ValueError) as exc:
             raise ScalarCoverageRejected("coverage candidate requires a valid solver request") from exc
-        if request["body"]["query_kind"] != "enumerate_declared_finite_solution_domain":
+        if request["query_kind"] != "enumerate_declared_finite_solution_domain":
             raise ScalarCoverageRejected("coverage candidate belongs to a different solver quantifier")
         if (not isinstance(proposal_references_in_solver_order, (list, tuple)) or
                 not proposal_references_in_solver_order):
@@ -861,13 +832,7 @@ class _BraidingCoverage(_ScalarCoverage):
     _process_label = "scalar braiding C8"
     _validity_fields = (
         "fusion_validity_recomputed", "braided_child_validity_recomputed")
-    _implementation_facts = {
-        "implementation_profile": "fresh-exact-per-f-scalar-hexagon-domain-cover-or-empty@v1",
-        "fusion_parent_receipt_consumed": True,
-        "braided_child_receipts_consumed_when_nonempty": True,
-        "fusion_validity_recomputed": False,
-        "braided_child_validity_recomputed": False,
-    }
+    _implementation_profile = "fresh-exact-per-f-scalar-hexagon-domain-cover-or-empty@v1"
     CANDIDATE_SCHEMA = (
         "scientific-scalar-braiding-coverage-candidate@v1-candidate")
     CANDIDATE_AUTHORITY = (
@@ -879,8 +844,6 @@ class _BraidingCoverage(_ScalarCoverage):
         "declared_scalar_r_solution_domain_over_one_f_parent_only_no_joint_quotient")
     IMPLEMENTATION_SCHEMA = (
         "scientific-scalar-braiding-coverage-implementation@v1-candidate")
-    IMPLEMENTATION_AUTHORITY = (
-        "candidate_exact_scalar_r_family_c8_no_joint_quotient_no_writer")
     PROPOSITION_PROFILE = (
         "exact-scalar-braiding-solution-family-over-one-f-parent-coverage@v1")
     EMPTY_PROPOSITION_PROFILE = (
@@ -1004,7 +967,7 @@ class _BraidingCoverage(_ScalarCoverage):
         except (TypeError, ValueError, KeyError) as exc:
             raise ScalarCoverageRejected(
                 "braiding coverage requires exact request and parent bindings") from exc
-        request_body = request["body"]
+        request_body = request
         parent_body = fusion_parent_receipt["body"]
         parent_receipt_reference = RECEIPT.document_reference(
             fusion_parent_receipt, primary_only=False)
@@ -1136,11 +1099,10 @@ class _BraidingCoverage(_ScalarCoverage):
                           "scalar-hexagon-enumeration-normal-return-batch@v1")
         request_reference = COMPLETION.document_reference(request)
         bundle_reference = COMPLETION.bundle_reference(bundle, request)
-        bundle_body, candidate_body = bundle["body"], candidate["body"]
+        bundle_body, candidate_body = bundle, candidate["body"]
         accounting = bundle_body["materialization_accounting"]
         certificates = ([{
             "certificate_kind": "empty_locus", "artifact": candidate_reference,
-            "scientific_authority": False,
         }] if embedded else [])
         if (
                 request_body["solver_route_profile"] != expected_route or
@@ -1150,7 +1112,7 @@ class _BraidingCoverage(_ScalarCoverage):
                 bundle_body["proposals"] or
                 any(accounting[key] != 0 for key in (
                     "raw_engine_candidates_seen", "complete_presentations_materialized",
-                    "distinct_complete_presentations", "emitted_distinct_proposals")) or
+                    "distinct_complete_presentations")) or
                 accounting["all_raw_candidate_dispositions_accounted"] is not True or
                 bundle_body["certificate_candidates"] != certificates or
                 candidate_body["solver_request"] != request_reference or

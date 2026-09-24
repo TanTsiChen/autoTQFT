@@ -66,6 +66,7 @@ describe('autotqft-run composition smoke (real dsh, real bundle, real worker, sc
     const grant = { backends: ['python', 'julia'], seconds: 120, memory_bytes: 4 * 1024 ** 3, output_bytes: 8 * 1024 ** 2 }
     const run = launch('method-grant', 'mock-llm.patch.yml', [], undefined, false, {
       AUTOTQFT_PROGRAM: 'method-development', AUTOTQFT_METHOD_EXECUTION: JSON.stringify(grant),
+      AUTOTQFT_MOCK_METHOD_PROPOSE: '1',
     })
     try {
       expect(run.status, run.stderr).toBe(0)
@@ -74,6 +75,18 @@ describe('autotqft-run composition smoke (real dsh, real bundle, real worker, sc
       expect(worker.method_development.execution_grant).toEqual(grant)
       expect(worker.candidates).toEqual([])
       expect(worker.validations).toEqual([])
+      expect(worker.method_development.versions).toHaveLength(1)
+      expect(worker.method_development.versions[0]).not.toHaveProperty('source_sha256')
+      const method = run.manifest!.body.method_development
+      expect(method.version_count).toBe(1)
+      expect(method.versions).toEqual([{
+        name: 'scripted-research', version: 1, ruleset: 'dsh-generated-method@v1:scripted-research@v1',
+        experiment_classes: {}, candidates: 0,
+      }])
+      expect(method).not.toHaveProperty('qualified')
+      expect(method).not.toHaveProperty('revoked')
+      expect(run.manifest!.body.program).not.toHaveProperty('digest')
+      expect(run.manifest!.body.dsh.worker).not.toHaveProperty('module_sha256')
     } finally { cleanup(run.runRoot) }
   }, SMOKE_TIMEOUT_MS)
 
@@ -876,8 +889,7 @@ print(json_text(result))
       expect(body).toBeDefined()
       const checkout = resolve(ROOT, '../..')
       const branch = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: checkout, encoding: 'utf8' })
-      expect(branch.status).toBe(0)
-      const expectedKind = branch.stdout.trim() === 'HEAD' ? 'detached-worktree'
+      const expectedKind = branch.status !== 0 ? null : branch.stdout.trim() === 'HEAD' ? 'detached-worktree'
         : branch.stdout.trim() === 'main' ? 'main-worktree' : 'branch-worktree'
       expect(body!.source.checkout_kind).toBe(expectedKind)
       expect(body!.source.snapshot_root).toBeNull()

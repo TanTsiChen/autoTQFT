@@ -288,22 +288,6 @@ def _document_digest(body):
     ])).hexdigest()
 
 
-def reuse_key(body):
-    payload = {
-        key: body[key]
-        for key in (
-            "subject", "proposition_profile", "verification_route_profile",
-            "runtime_contract", "implementation", "component_closure",
-            "verifier_role", "verification_scope", "parent_receipt_ids",
-            "parent_implementation_ids", "predicate_plan",
-            "reuse_collision_policy", "fresh_process",
-            "independent_from_parent")
-    }
-    return "verification-reuse-sha256-" + hashlib.sha256(
-        CI.canonical_bytes([
-            "autotqft-verification-reuse-key@v1", payload])).hexdigest()
-
-
 def _artifact_ids(references, label):
     ids = [reference["artifact_id"] for reference in references]
     if len(set(ids)) != len(ids):
@@ -412,9 +396,6 @@ def validate_scoped(document):
     _validate_plan(body["predicate_plan"], scope)
     _validate_trace(
         body["predicate_plan"], body["execution_trace"], body["outcome"])
-    if body["reuse_key"] != reuse_key(body):
-        raise ReceiptRejected(
-            "verification reuse key omits or changes a complete binding")
     return document
 
 
@@ -456,9 +437,6 @@ def _build(
         "predicate_plan": CI.copy_exact(predicate_plan),
         "execution_trace": CI.copy_exact(execution_trace),
         "outcome": outcome,
-        "reuse_key": "",
-        "reuse_collision_policy": (
-            "sha256_address_hit_requires_exact_artifact_byte_comparison"),
         "fresh_process": fresh_process,
         "independent_from_parent": False,
         "repeated_same_implementation_counts_as_independent": False,
@@ -470,7 +448,6 @@ def _build(
         "writer_authority": False,
         "product_authority": False,
     }
-    body["reuse_key"] = reuse_key(body)
     document = {
         "schema": SCHEMA, "canonicalizer": _CANONICALIZER,
         "digest_algorithm": _DIGEST_ALGORITHM,

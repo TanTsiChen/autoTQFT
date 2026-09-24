@@ -1,32 +1,13 @@
-"""Worker verbs for the method-development program.
+"""Untrusted method research: source -> confined experiment -> exact validation.
 
-The loop this program hosts:
-
-    propose_method (statement + assumptions + authorized Python/Julia source)
-      -> run_method: confined, budgeted execution on declared inputs
-      -> validate (the shared verb): completion, qualified exact verifier,
-         identity disposition, retained evidence through complete presented profiles
-      -> feedback: typed diagnostics per experiment and candidate
-      -> revise_method / conclude_method: reasoned revision, retry or stop
-      -> qualify_method: the worker checks the rule for a declared domain
-      -> list_methods / apply_method in a later session: scoped reuse from
-         an explicitly authorized method root on fresh inputs.
-
-Every artifact lives under ``<run root>/method-experiments``.  Generated code
-runs only inside the confined execution backend with copied inputs and one
-declared output file; it cannot reach the checkout, retained roots, the
-network or child processes.  Nothing here grants validity: a method's output
-is an ordinary untrusted candidate and only the unchanged exact owners decide
-it.  Qualification is an operational availability record for an experimental
-scope, computed from retained evidence by this worker, never from a claim of
-the proposer, and withdrawn again when a later in-domain experiment of the
-same exact version blocks the rule.
+Versions retain source, helper inputs, assumptions and experiment history.
+An authorized later run can copy a method and experiment again; no method
+qualification or source fingerprint substitutes for verifying each category.
 """
 
 from __future__ import annotations
 
 import ast
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -38,13 +19,13 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import files as EVIDENCE_FILES
-from autotqft.evidence import finite_symmetry as BRIDGE
 from autotqft.completion import contract as COMPLETION
 from autotqft.backends import confined as CONFINED
 from autotqft.backends import julia_process as JULIA
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.presented import SCALAR as PRESENTED, FUSION, BRAIDED
 from autotqft.search.programs import AUTHORITY, parameters
+from autotqft.search.programs.retained import retained_roots
 from autotqft.search.programs import validate as VALIDATE
 from autotqft.search.programs.method_development import candidate_outcome
 from autotqft.verification import closed_object as CLOSED
@@ -54,10 +35,6 @@ PROGRAM_NAME = "method-development"
 ROOT_DIRECTORY = "method-experiments"
 RULESET_GENERATED = "dsh-generated-method@v1"
 RULESET_REUSED = "dsh-reused-generated-method@v1"
-QUALIFICATION_SCHEMA = "autotqft-method-qualification@v1"
-MAX_METHODS = 8
-MAX_VERSIONS_DEFAULT = 5
-MAX_EXPERIMENTS_PER_VERSION = 16
 MAX_SLOTS = 16
 MAX_SOURCE_BYTES = 65536
 MAX_TEXT_BYTES = 16384
@@ -73,18 +50,22 @@ STDERR_TAIL = 2000
 STREAM_TAIL = 65536
 _NAME = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 _KIT_SOURCE = (Path(__file__).with_name("kit.py")).read_text(encoding="utf-8")
-_KIT_SHA256 = hashlib.sha256(_KIT_SOURCE.encode("utf-8")).hexdigest()
-_TEXT_LIMIT = "AUTOTQFT_METHOD_MAX_VERSIONS"
+_JULIA_CODECS = ("SpecIO.jl", "Exact.jl")
+_JULIA_SOURCE = Path(__file__).resolve().parents[4] / "jl" / "src"
 _PRESENTATIONS = {"scalar-N/F/R": PRESENTED,
                   FUSION.PRESENTATION_PROFILE: FUSION,
                   BRAIDED.PRESENTATION_PROFILE: BRAIDED}
 REPORT_PROFILE = "untrusted-research-report"
+_INPUT_FILES_SCHEMA = {
+    "type": "object", "additionalProperties": {"type": "string"},
+    "description": "Optional flat JSON filename -> retained result/receipt ID or the path returned for a research-report experiment of this run. Selected complete presentations and untrusted reports are copied read-only into confinement; no arbitrary host path is accepted. Shared by every slot of this call.",
+}
 
 # Experiment classifications written by run_method / apply_method. Only
 # `candidate_written` produces a candidate; the others are typed nonresults of
 # the experiment and never statements about a category. `ingestion_failure`
 # is the worker's own failure to read an output; it is retained like any other
-# attempt and blocks qualification of the version like an invalid output.
+# attempt; neither failure nor success certifies an entire method.
 EXPERIMENT_CLASSES = ("candidate_written", "research_report", "unsupported_input", "execution_unavailable", "resource_stop",
                       "implementation_failure", "invalid_output", "unsupported_output", "ingestion_failure")
 # Outcome classes feedback derives for a candidate from the shared validation
@@ -94,10 +75,6 @@ EXPERIMENT_CLASSES = ("candidate_written", "research_report", "unsupported_input
 OUTCOME_CLASSES = ("terminal_complete_verified_identity", "complete_verified_identity_unresolved",
                    "mathematical_counterexample", "contract_rejection",
                    "unsupported", "unresolved", "not_validated")
-_BLOCKING_EXPERIMENTS = ("implementation_failure", "invalid_output", "unsupported_output", "ingestion_failure")
-_LIMITING_EXPERIMENTS = ("research_report", "unsupported_input", "resource_stop", "execution_unavailable")
-_BLOCKING_OUTCOMES = ("mathematical_counterexample", "contract_rejection")
-
 # The bounded JSON Schema subset a statement may use for its input domain:
 # no references, no regular expressions, no composition, bounded depth and
 # size, so evaluating an input against it costs nothing that the confined
@@ -132,19 +109,21 @@ STATEMENT_SCHEMA = {
 }
 
 CONVENTIONS = {
+    "input_files": "Keep parameters small. run_method/apply_method input_files maps names such as parent.json and algebra.json to a retained result/receipt ID from the authorized canon, or the path returned for this run's research-report experiment. Read those JSON files inside construct(parameters). The worker reopens a selected parent's complete proof, but an algebra/report remains untrusted and its mathematical premises must be checked by the method. IDs and report selections are recorded with each experiment and candidate; they are not source fingerprints or method certification. Files are scoped copies, not host filesystem permission. No source-blind run may be supplied externally informed research through this interface.",
     "research_scope": (
         "Separate a search restriction from a theorem excluding categories. "
         "Solvable or weakly group-theoretical does not itself mean completely classified or previously identified. "
         "A family match/miss, matching modular data or a Galois orbit of twists does not prove category equivalence or novelty. "
+        "A fusion graph belongs to a specified generator: even an A1 category can have a tensor-generating simple with a branching graph. "
         "Full transparency means symmetric, not necessarily Tannakian. "
         "Complete N/F or N/F/R validity does not alone supply the spherical, ribbon or unitary structure needed by a selected physical interpretation. "
         "Numerical recognition proposes exact coordinates; the ordinary exact verifier must still check the complete presentation. "
         "Failure of one presentation is not nonexistence for its ring; a known construction remains useful evidence, not a new discovery. "
         "State theorem hypotheses and the exact scope of every asserted obstruction. "
         "See docs/design/agentic-theory-control-and-proposal-experiments.md for the scientific boundary."),
-    "research_report": "Declare output_profile=untrusted-research-report and omit max_rank for a calculation returning a diagnostic JSON object, not a category. Use the same construct(parameters) function and confined execution grant. Finite JSON numbers are allowed; all assertions, errors, timings and conclusions remain untrusted. No candidate, category verdict, distinctness or experimental category-method qualification is granted. run_method returns report metadata; feedback with report_reference=<experiment reference> reads one bounded report. Revision and further in-run calculations use the existing verbs. Do not fabricate a category to carry analysis.",
+    "research_report": "Declare output_profile=untrusted-research-report and omit max_rank for a calculation returning a diagnostic JSON object, not a category. Use the same construct(parameters) function and confined execution grant. Finite JSON numbers are allowed; all assertions, errors, timings and conclusions remain untrusted. No candidate, category verdict, distinctness or experimental category-method certification is granted. run_method returns report metadata; feedback with report_reference=<experiment reference> reads one bounded report. Revision and further in-run calculations use the existing verbs. Do not fabricate a category to carry analysis.",
     "splitting_basis": "For a complete matrix N/F or N/F/R, construct(parameters) may return {spec: <the unchanged complete spec@v3>, splitting_basis: <an untrusted JSON object>} instead of the spec alone. This is still one output under the same combined byte grant. The basis object supplies simple_modules rows (label, positive integer vector_space_dimension) and fusion_basis (indexing=multiplicity@v2, channels with labels=[a,b,c] and injections, one (d_a*d_b)-by-d_c exact matrix per multiplicity). Tensor rows have left index first/right index fastest, with J_ab^c: V_c -> V_a tensor V_b and left_tree_i=sum_j right_tree_j*F[i,j]. The verifier checks every binary basis and triple equality; false/missing premises use generic pentagons. Full input, rigidity, F invertibility and both requested hexagons remain. This neither proves module/metric/UMTC claims nor supplies missing F or R. A scalar presentation cannot use this optional input.",
-    "presentation": "Complete spec@v3 with scalar@v1 or multiplicity@v2 indexing: labels (distinct strings without '|'), unit, N as rows [a,b,c,n] for every nonzero fusion multiplicity, F and R tables, ring and cat strings, unrecognised []. Declare complete-exact-nf-presentation@v1 (R empty, no braiding claim) or complete-exact-nfr-presentation@v1. The retained scalar-N/F/R profile still requires scalar@v1, multiplicity_free true and rank <=16. A complete matrix proof with unsupported identity can support experimental method availability after the worker checks the qualification rule; it is not a distinct search terminal or a theorem about the method.",
+    "presentation": "Complete spec@v3 with scalar@v1 or multiplicity@v2 indexing: labels (distinct strings without '|'), unit, N as rows [a,b,c,n] for every nonzero fusion multiplicity, F and R tables, ring and cat strings, unrecognised []. Declare complete-exact-nf-presentation@v1 (R empty, no braiding claim) or complete-exact-nfr-presentation@v1. The retained scalar-N/F/R profile still requires scalar@v1, multiplicity_free true and rank <=16. A complete matrix proof with unsupported identity is usable category evidence, not a distinct search terminal or a theorem about the method.",
     "F_key": "a|b|c|d|e|f is the scalar F^{abc}_d from ((a b) c) with the intermediate e in a*b to (a (b c)) with the intermediate f in b*c; d must lie in e*c and in a*f. Coordinates with the unit in position a, b or c are implicit (Kronecker gauge, value 1) and must not be listed; every other allowed coordinate must be listed.",
     "R_key": "a|b|c is the eigenvalue of the braiding a*b -> b*a in the channel c for nonunit a and b; unit legs are implicit 1 and must not be listed.",
     "matrix_keys": "F: a|b|c|d|e|f|alpha|beta|gamma|delta, source row (e,alpha,beta) and target column (f,gamma,delta), bounded by N_ab^e,N_ec^d,N_bc^f,N_af^d. R: a|b|c|alpha|beta, source row alpha<=N_ab^c, target column beta<=N_ba^c. Indices are canonical 1-based positive decimal integers; include zero entries. Unit F/R blocks are implicit Kronecker identities, not all-ones blocks. Omit them. Matrix pentagons/hexagons contract every intermediate object and multiplicity index; the scalar equations below are not matrix formulas. Return the exact dict directly; kit presentation/fkey/rkey remain scalar helpers.",
@@ -159,10 +138,6 @@ CONVENTIONS = {
 def _refuse(cls, reason):
     from autotqft.dshworker import WorkerRefused
     raise WorkerRefused(cls, reason)
-
-
-def _sha256(raw):
-    return hashlib.sha256(raw).hexdigest()
 
 
 def _write_json(path, document):
@@ -191,22 +166,13 @@ def _scrub(value):
 def _state(worker):
     return worker.ledger.setdefault("method_development", {
         "methods": [], "versions": [], "experiments": [], "diagnoses": [],
-        "qualifications": [], "revocations": [], "conclusions": [], "reuses": []})
+        "conclusions": [], "reuses": []})
 
 
 def _root(worker):
     if worker.run_root is None:
         _refuse("invalid_request", "no run root; this session cannot develop methods")
     return worker.run_root / ROOT_DIRECTORY
-
-
-def _max_versions():
-    raw = os.environ.get(_TEXT_LIMIT, "").strip()
-    if not raw:
-        return MAX_VERSIONS_DEFAULT
-    if not re.fullmatch(r"[1-9][0-9]*", raw) or int(raw) > 64:
-        _refuse("invalid_request", _TEXT_LIMIT + " must be a positive integer up to 64")
-    return int(raw)
 
 
 def _grant(worker):
@@ -237,7 +203,8 @@ def _origin():
         "proposer_kind": "untrusted_worker", "proposal_method": "model", "firewall_class": "source_blind",
         "allowed_information": [
             "the program-method-development skill", "this program's describe output",
-            "worker tool results returned in this session", "the proposer's own prior knowledge"],
+            "worker tool results returned in this session", "the proposer's own prior knowledge",
+            "explicitly selected allowed retained presentations and this run's untrusted research reports"],
         "external_records_supplied": False,
         "route": os.environ.get("AUTOTQFT_DSH_ROUTE"), "model": os.environ.get("AUTOTQFT_DSH_MODEL"),
         "reasoning_effort": os.environ.get("AUTOTQFT_DSH_EFFORT"),
@@ -351,7 +318,7 @@ def _statement(statement):
         _refuse("invalid_request", "input_domain.parameter_schema is not an admitted bounded JSON Schema: " + str(exc)[:300])
     if len(CI.canonical_bytes(statement)) > MAX_TEXT_BYTES:
         _refuse("invalid_request", "statement exceeds %d bytes" % MAX_TEXT_BYTES)
-    return CI.loads_canonical_document(CI.canonical_bytes(statement))
+    return CI.copy_exact(statement)
 
 
 def _source(text, language="python"):
@@ -432,43 +399,31 @@ def _program_text(source_raw, kit_source=_KIT_SOURCE, language="python"):
     return driver.encode("utf-8")
 
 
-def _version_id(name, version, statement, source_raw, kit_sha256, program_sha256, language="python"):
-    # Bind the actual frozen executable, not whichever driver is current when
-    # a later session reopens the qualified evidence. No current-code lookup.
-    material = [name, version, statement, _sha256(source_raw), kit_sha256, program_sha256, language]
-    return "method-version-sha256-" + _sha256(CI.canonical_bytes(material))
-
-
 def _write_version(worker, method, version, statement, source_raw, rationale, predecessor, addresses, language):
     name = method["name"]
     directory = _root(worker) / name / ("v%04d" % version)
     if directory.exists():
         _refuse("invalid_request", "version directory already exists: %s" % directory.name)
-    program_raw = _program_text(source_raw, language=language)
     extension = "py" if language == "python" else "jl"
     kit_raw = _KIT_SOURCE.encode() if language == "python" else b""
-    kit_sha256 = _sha256(kit_raw)
-    program_sha256 = _sha256(program_raw)
     record = {
         "name": name, "version": version, "language": language,
-        "version_id": _version_id(name, version, statement, source_raw, kit_sha256, program_sha256, language),
-        "source_sha256": _sha256(source_raw), "statement_sha256": _sha256(CI.canonical_bytes(statement)),
-        "kit_sha256": kit_sha256, "program_sha256": program_sha256,
         "predecessor": predecessor, "addresses": list(addresses),
-        "path": "%s/%s/v%04d" % (ROOT_DIRECTORY, name, version), "experiment_count": 0,
-        "qualified": False, "revoked": False, "created_ordinal": len(_state(worker)["versions"]) + 1,
+        "path": "%s/%s/v%04d" % (ROOT_DIRECTORY, name, version),
+        "created_ordinal": len(_state(worker)["versions"]) + 1,
     }
     directory.mkdir(parents=True)
     (directory / ("method." + extension + ".txt")).write_bytes(source_raw)
     if language == "python":
         (directory / "kit.py.txt").write_bytes(kit_raw)
-    (directory / ("program." + extension + ".txt")).write_bytes(program_raw)
+    else:
+        for filename in _JULIA_CODECS:
+            (directory / filename).write_bytes((_JULIA_SOURCE / filename).read_bytes())
     (directory / "RATIONALE.md").write_text(rationale, encoding="utf-8")
     _write_json(directory / "STATEMENT.json", statement)
     _write_json(directory / "VERSION.json", {"authority": AUTHORITY, **record})
     _state(worker)["versions"].append(record)
     method["latest_version"] = version
-    method["version_count"] = version
     method["statement"] = statement
     return record
 
@@ -481,21 +436,9 @@ def _concluded(method):
 
 # ---- describe -------------------------------------------------------------
 
-QUALIFICATION_RULE = ("The worker qualifies one exact version for experimental availability in its declared domain when "
-                      "at least one candidate of that version has a complete positive N/F or N/F/R proof in this run, "
-                      "reopened by the evidence owner and bound to this exact version, input and declared output profile. "
-                      "Identity may remain unresolved; this grants no distinct-category or method-theorem claim. "
-                      "No in-domain experiment of that version may have "
-                      "ended as a mathematical counterexample, contract rejection, invalid output, unsupported output, "
-                      "implementation failure or ingestion failure. Resource stops, unavailable execution, "
-                      "unsupported inputs and unresolved validations are recorded as limitations. A later in-domain "
-                      "experiment of the same version that blocks the rule revokes the qualification. A category proposer's own "
-                      "claim never qualifies a method.")
-
-
 @parameters({"type": "object", "properties": {}})
 def describe(params, worker, program):
-    """Describe the method-development loop: statement, confined execution, shared validation, typed feedback, revision, qualification and scoped reuse."""
+    """Describe the method-development loop: statement, confined execution, exact validation, feedback, revision and authorized reuse."""
     del params
     m = program.manifest
     grant = _grant(worker)
@@ -506,34 +449,32 @@ def describe(params, worker, program):
         "denominator": m["denominator"], "output_profile": m["output_profile"],
         "constructor_state": m["constructor_state"], "theorem_dependencies": m["theorem_dependencies"],
         "loop": ["propose_method", "run_method (slots, parameters)", "validate (candidate_record_id)",
-                 "feedback", "revise_method or conclude_method", "run_method again", "qualify_method",
-                 "later session with an authorized method root: list_methods, apply_method, validate, feedback with method_root"],
+                 "feedback", "revise_method or conclude_method", "run_method again",
+                 "later session: list_methods, read_method; apply or adapt selected source; validate every category"],
         "execution": capability,
         "execution_grant": CI.copy_exact(grant),
-        "limits": {"max_methods_per_run": MAX_METHODS, "max_versions_per_method": _max_versions(),
-                   "max_experiments_per_version": MAX_EXPERIMENTS_PER_VERSION,
-                   "max_slots_per_run_call": MAX_SLOTS, "max_seconds_per_execution": grant["seconds"],
+        "limits": {"max_slots_per_run_call": MAX_SLOTS, "max_seconds_per_execution": grant["seconds"],
                    "max_source_bytes": MAX_SOURCE_BYTES, "max_rank": "each method's declared max_rank; scalar-N/F/R <=16",
                    "output_profiles": [*_PRESENTATIONS, REPORT_PROFILE],
                    "max_input_bytes": MAX_INPUT_BYTES, "max_output_bytes": grant["output_bytes"],
                    "max_literal_degree": MAX_LITERAL_DEGREE, "max_literal_bits": MAX_LITERAL_BITS,
                    "charging": "every admitted experiment (each parameters object of run_method or apply_method, whatever its class) is one proposal slot of this run"},
         "conventions": CONVENTIONS,
-        "native_source_contract": "When the launch explicitly grants julia, supply julia_source instead of python_source. Define construct(parameters) returning the declared JSON output: complete category data or an untrusted research report. JSON and installed packages in the selected exact environment are readable, with no host checkout, credentials, package installation, child process or network access. There is no Julia helper kit. Generated parsing and top-level code run only in confinement. Backend absence is not permission to execute elsewhere. Emit JSON lines on stderr for meaningful internal phases; observations have no scientific authority.",
+        "native_source_contract": "When the launch explicitly grants julia, supply julia_source instead of python_source. Define construct(parameters) returning the declared JSON output: complete category data or an untrusted research report. JSON and installed packages in the selected exact environment are readable, with no host checkout, credentials, package installation, child process or network access. include(\"SpecIO.jl\") loads the existing exact JSON codec and its Exact.jl dependency, copied with the method version; it provides arithmetic/IO, not a verifier or validity authority. Generated parsing and top-level code run only in confinement. Backend absence is not permission to execute elsewhere. Emit JSON lines on stderr for meaningful internal phases; observations have no scientific authority.",
         "statement_template": {
             "subject": "the mathematical object the method constructs",
             "assumptions": ["each mathematical assumption the implementation relies on"],
             "theorem_dependencies": ["the theorem or classification each construction step depends on"],
             "input_domain": {"description": "which inputs the method claims to handle",
                              "parameter_schema": {"type": "object", "properties": {}, "required": []}},
-            "output_profile": "scalar-N/F/R", "intended_benefit": "why this could yield distinct complete verified identities",
+            "output_profile": BRAIDED.PRESENTATION_PROFILE,
+            "intended_benefit": "the scientific construction or proof question this method addresses; known controls and unresolved identity remain useful",
             "max_rank": 8,
         },
-        "qualification_rule": QUALIFICATION_RULE,
         "selected_equivalence": "compare_matrix selects two complete positive matrix candidates from this program/run, an explicit categorical_profile (fusion_category for NF or braided_fusion_category for NFR), and a total seconds budget. It reuses original proofs, decides one C7 pair and checks its certificate. Optional supplied_witness names target_candidate_record_id, a complete target_to_source_labels bijection and every invertible target_basis_gauge block including unit channels, with exact literals. This route checks all F/R equations without map enumeration or gauge solving; a failed witness is unresolved, never DISTINCT. Without a witness the existing bounded exact search applies. EQUIVALENT/DISTINCT concerns only the selected profile and pair, not permanent category identity, global partition or novelty. Every attempt and total cost stays in matrix_comparisons and method feedback.",
         "selected_partition": "feedback optionally accepts selected_partition with distinct candidate_record_ids from the reported method/version and an explicit categorical_profile. It reads every selected original complete matrix proof and terminal scoped comparison, then returns COMPLETE or PAIR_REQUIRED with next_pair. Equivalence paths and identical complete presentations avoid unnecessary pair solves. Only the explicit finite selection is partitioned; all experiment outcomes and pair costs remain visible. No global identity, family coverage or novelty follows.",
         "authorized_method_roots": [r.name for r in _method_roots(worker)],
-        "how": "Read the skill. Propose one method with a complete statement and source, run it on in-domain inputs, validate every written candidate, read feedback, revise with a reasoned rationale or conclude, and request experimental qualification only after a bound complete positive proof. Unresolved identity stays explicit. Never self-approve validity, novelty or release.",
+        "how": "Read the skill. Propose one method with a complete statement and source, run it on in-domain inputs, validate every written candidate, read feedback, revise with a reasoned rationale or conclude, or reuse an authorized method as untrusted source. Verify each category output; historical outcomes are feedback, not method certification. Unresolved identity stays explicit. Never self-approve validity, novelty or release.",
     }
 
 
@@ -546,7 +487,12 @@ def describe(params, worker, program):
         "statement": {"type": "object", "description": "The method statement (see describe): subject, assumptions, theorem_dependencies, input_domain{description, parameter_schema}, explicit complete N/F or N/F/R output_profile, intended_benefit, max_rank."},
         "python_source": {"type": "string", "description": "Python source defining construct(parameters) -> spec@v3 dict; may import autotqft_method_kit."},
         "julia_source": {"type": "string", "description": "Instead of python_source, when the launch grants julia: source defining construct(parameters) -> complete spec@v3 dict. See describe.native_source_contract."},
-        "rationale": {"type": "string", "description": "Why this method could yield distinct complete verified identities and how the assumptions justify the construction."},
+        "rationale": {"type": "string", "description": "The scientific question, how the assumptions justify the calculation, and what this method changes or learns from prior research."},
+        "predecessor": {"type": "object", "additionalProperties": False,
+            "properties": {"method_root": {"type": "string"}, "name": {"type": "string"},
+                           "version": {"type": "integer", "minimum": 1}},
+            "required": ["method_root", "name", "version"],
+            "description": "Optional authorized prior-run method inspected with read_method. Supply the new source and statement explicitly and explain the change in rationale. This records lineage, not inherited validity, outcomes, helpers or execution grants."},
     },
     "required": ["name", "statement", "rationale"],
 })
@@ -559,18 +505,29 @@ def propose_method(params, worker, program):
     if name in worker.registry:
         _refuse("invalid_request", "a repository program is named %s; choose another name" % name)
     state = _state(worker)
-    if len(state["methods"]) >= MAX_METHODS:
-        _refuse("budget_exhausted", "at most %d methods per run" % MAX_METHODS)
     statement = _statement(params.get("statement"))
     language, source_raw = _source_selection(params, worker)
     rationale = _text(params, "rationale", required=True)
-    method = {"name": name, "latest_version": 0, "version_count": 0, "statement": statement,
-              "origin": _origin(), "concluded": None, "qualified_versions": [], "revoked_versions": [],
+    predecessor = params.get("predecessor")
+    if predecessor is not None:
+        if type(predecessor) is not dict or set(predecessor) != {"method_root", "name", "version"}:
+            _refuse("invalid_request", "predecessor needs method_root, name and version")
+        root = _authorized_method_root(worker, predecessor)
+        try:
+            reference = "%s/%s/v%04d/VERSION.json" % (ROOT_DIRECTORY, predecessor["name"], predecessor["version"])
+            previous = _read_json(Path(CANDIDATE.resolve_file(root, reference)))
+            if previous.get("name") != predecessor["name"] or previous.get("version") != predecessor["version"]:
+                raise ValueError("predecessor record differs from the selected name/version")
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            _refuse("invalid_request", "predecessor input unavailable: " + type(exc).__name__)
+        predecessor = CI.copy_exact(predecessor)
+    method = {"name": name, "latest_version": 0, "statement": statement,
+              "origin": _origin(), "concluded": None,
               "created_ordinal": len(state["methods"]) + 1}
     state["methods"].append(method)
-    record = _write_version(worker, method, 1, statement, source_raw, rationale, None, [], language)
-    return {"authority": AUTHORITY, "name": name, "version": 1, "version_id": record["version_id"],
-            "source_sha256": record["source_sha256"], "program_sha256": record["program_sha256"], "path": record["path"],
+    record = _write_version(worker, method, 1, statement, source_raw, rationale, predecessor, [], language)
+    return {"authority": AUTHORITY, "name": name, "version": 1, "path": record["path"],
+            "predecessor": predecessor,
             "origin": method["origin"], "language": language, "executed": False, "validated": False,
             "next": "run_method with slots and one parameters object per slot inside the declared input domain"}
 
@@ -588,14 +545,11 @@ def propose_method(params, worker, program):
     "required": ["name", "rationale"],
 })
 def revise_method(params, worker, program):
-    """Freeze a revised version of a method with the rationale that links it to observed diagnostics; bounded by the version budget."""
+    """Retain changed source or assumptions; repeated experiments need no revision."""
     del program
     method = _method(worker, params.get("name"))
     _concluded(method)
     latest = _version_record(worker, method["name"], method["latest_version"])
-    if method["latest_version"] >= _max_versions():
-        _refuse("budget_exhausted", "method %s exhausted its %d versions; conclude it as unresolved or withdrawn"
-                % (method["name"], _max_versions()))
     rationale = _text(params, "rationale", required=True)
     directory = _version_directory(worker, latest)
     previous_language = latest.get("language", "python")
@@ -604,7 +558,8 @@ def revise_method(params, worker, program):
         (previous_language, (directory / ("method." + extension + ".txt")).read_bytes()))
     statement = (_statement(params["statement"]) if params.get("statement") is not None
                  else method["statement"])
-    if language == previous_language and _sha256(source_raw) == latest["source_sha256"] and CI.canonical_bytes(statement) == CI.canonical_bytes(method["statement"]):
+    if (language == previous_language and source_raw == (directory / ("method." + extension + ".txt")).read_bytes()
+            and statement == method["statement"]):
         _refuse("invalid_request", "revision changes neither the source nor the statement")
     addresses = params.get("addresses", [])
     known = {e["reference"] for e in _state(worker)["experiments"] if e["name"] == method["name"] and e.get("reuse_of") is None}
@@ -613,10 +568,8 @@ def revise_method(params, worker, program):
     record = _write_version(worker, method, method["latest_version"] + 1, statement, source_raw, rationale,
                             latest["version"], addresses, language)
     return {"authority": AUTHORITY, "name": method["name"], "version": record["version"],
-            "version_id": record["version_id"], "source_sha256": record["source_sha256"],
-            "program_sha256": record["program_sha256"],
             "predecessor": record["predecessor"], "addresses": addresses,
-            "versions_remaining": _max_versions() - record["version"], "executed": False, "validated": False}
+            "executed": False, "validated": False}
 
 
 # ---- execution ------------------------------------------------------------
@@ -778,7 +731,7 @@ def _scalar_diagnostics(spec):
 
 
 def _seconds(params, worker):
-    if set(params) - {"name", "version", "slots", "parameters", "seconds", "method_root"}:
+    if set(params) - {"name", "version", "slots", "parameters", "seconds", "method_root", "input_files"}:
         _refuse("invalid_request", "Execution takes declared inputs and seconds only; resource/backend grants are launch-owned.")
     maximum = _grant(worker)["seconds"]
     seconds = params.get("seconds", min(DEFAULT_SECONDS, maximum))
@@ -804,6 +757,43 @@ def _inputs(params):
     return slots, inputs
 
 
+def _read_report(root, record):
+    path = Path(CANDIDATE.resolve_file(root, record["path"] + "/report.json"))
+    if path.stat().st_size > record["report_bytes"]:
+        raise ValueError("report exceeds its recorded size")
+    raw = EVIDENCE_FILES.read_regular(path)
+    payload, problem = _decode_output(raw, record["report_bytes"])
+    if problem is not None or _mentions_home(payload):
+        raise ValueError("report is unreadable or carries private data")
+    json.dumps(payload, allow_nan=False)
+    return raw, payload
+
+
+def _input_files(worker, selection):
+    """Resolve explicit data selections through existing owners, never host paths."""
+    if (type(selection) is not dict or any(
+            type(name) is not str or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*\.json", name) or
+            name.casefold() == "parameters.json" or type(key) is not str or not key
+            for name, key in selection.items())):
+        _refuse("invalid_request", "input_files must map nonreserved flat JSON names to retained IDs or this run's report selections")
+    if len({name.casefold() for name in selection}) != len(selection):
+        _refuse("invalid_request", "input_files names must be distinct on case-insensitive filesystems")
+    reports = {row["path"]: row for row in _state(worker)["experiments"]
+               if row["classification"] == "research_report"}
+    result_ids = set(selection.values()) - reports.keys()
+    parents = {row["result_id"]: row for row in retained_roots(worker, result_ids=result_ids)} if result_ids else {}
+    if result_ids - parents.keys():
+        _refuse("invalid_request", "input_files selects unavailable complete evidence or a report not produced in this run")
+    files = {}
+    try:
+        for name, key in selection.items():
+            files[name] = (CI.canonical_bytes(parents[key]["spec"]) if key in parents
+                           else _read_report(worker.run_root, reports[key])[0])
+    except (OSError, TypeError, ValueError, RecursionError) as exc:
+        _refuse("invalid_request", "selected report is unavailable: " + type(exc).__name__)
+    return files
+
+
 def _next_ordinal(experiments_dir):
     """Experiment identifiers come from the directory, never from the count of appended records."""
     highest = 0
@@ -814,9 +804,18 @@ def _next_ordinal(experiments_dir):
     return highest + 1
 
 
-def _method_provenance(name, version_id, source_sha256, statement_sha256, origin):
-    return {"method_id": name, "version_id": version_id, "source_sha256": source_sha256,
-            "statement_sha256": statement_sha256, "origin": origin}
+def _method_provenance(name, version, origin, method_root=None):
+    result = {"method_id": name, "version": version, "origin": origin}
+    if method_root is not None:
+        result["method_root"] = method_root
+    return result
+
+
+def _version_program(directory, language):
+    extension = "py" if language == "python" else "jl"
+    source = (directory / ("method." + extension + ".txt")).read_bytes()
+    kit = (directory / "kit.py.txt").read_text(encoding="utf-8") if language == "python" else ""
+    return _program_text(source, kit_source=kit, language=language)
 
 
 def _ingest(worker, record, files, statement, provenance, ruleset, candidates_root, experiment_dir, written):
@@ -837,7 +836,7 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
             record.update(classification="invalid_output", reason="a research report must contain finite JSON numbers")
             return
         (experiment_dir / "report.json").write_bytes(files["output-spec.json"])
-        record.update(classification="research_report", reason="Untrusted analysis, not a category proof or method qualification.",
+        record.update(classification="research_report", reason="Untrusted analysis, not a category proof or method certification.",
                       report_bytes=len(files["output-spec.json"]))
         return
     splitting_basis = None
@@ -891,12 +890,17 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
 
 
 def _execute(worker, *, name, version, provenance, statement, program_raw, directory, inputs, seconds,
-             ruleset, reuse_of, language):
+             ruleset, reuse_of, language, input_files):
     """Run one frozen version's exact program bytes on each input; retain every attempt with one class."""
     state = _state(worker)
     grant = _grant(worker)
     if language not in grant["backends"]:
         _refuse("invalid_request", "The launch grants no " + language + " method execution.")
+    copied_inputs = _input_files(worker, input_files)
+    if language == "julia":
+        copied_inputs.update({filename: (directory / filename).read_bytes() for filename in _JULIA_CODECS})
+    if input_files:
+        provenance = {**provenance, "input_files": CI.copy_exact(input_files)}
     candidates_root = worker.run_root / "candidates"
     candidates_root.mkdir(parents=True, exist_ok=True)
     experiments, written = [], []
@@ -910,6 +914,8 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
                   "classification": None, "reason": None, "seconds": 0.0, "exit_code": None,
                   "peak_sampled_rss": None, "candidate_record_id": None, "artifact": None,
                   "path": os.fspath(experiment_dir.relative_to(worker.run_root)), "reuse_of": reuse_of}
+        if input_files:
+            record["input_files"] = CI.copy_exact(input_files)
         _write_json(experiment_dir / "input.json", record["input"])
         try:
             problem = _in_domain(statement, parameters_)
@@ -928,7 +934,7 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
                 if language == "python":
                     options["max_seconds"] = grant["seconds"]
                 result, files = executor(program_raw,
-                    {"parameters.json": CI.canonical_bytes(record["input"])}, ["spec.json"], **options)
+                    {**copied_inputs, "parameters.json": CI.canonical_bytes(record["input"])}, ["spec.json"], **options)
                 record["seconds"] = round(time.monotonic() - started, 3)
                 # One diagnostic boundary feeds persistence and every public
                 # view. Keep the backend's original result and science bytes intact.
@@ -976,7 +982,7 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
 
 def _public_experiment(record):
     keys = ("reference", "input", "classification", "reason", "seconds", "exit_code", "peak_sampled_rss",
-            "execution_status", "execution", "language", "candidate_record_id", "artifact", "rank", "coordinate_diagnostics", "reuse_of", "path", "report_bytes")
+            "execution_status", "execution", "language", "candidate_record_id", "artifact", "rank", "coordinate_diagnostics", "reuse_of", "path", "report_bytes", "input_files")
     return {key: record[key] for key in keys if key in record}
 
 
@@ -987,6 +993,7 @@ def _public_experiment(record):
         "version": {"type": "integer", "minimum": 1, "description": "Version to execute; default the latest."},
         "slots": {"type": "integer", "minimum": 1, "maximum": MAX_SLOTS, "description": "How many inputs to run; every admitted input is one proposal slot whatever its outcome."},
         "parameters": {"type": "array", "items": {"type": "object"}, "description": "One input object per slot, inside the method's declared input domain."},
+        "input_files": _INPUT_FILES_SCHEMA,
         "seconds": {"type": "integer", "minimum": 1, "description": "Wall-clock limit per execution within describe.execution_grant (default min(30, grant))."},
     },
     "required": ["name", "slots", "parameters"],
@@ -999,29 +1006,23 @@ def run_method(params, worker, program):
     version = _select_version(worker, method, params)
     slots, inputs = _inputs(params)
     seconds = _seconds(params, worker)
-    if version["experiment_count"] + slots > MAX_EXPERIMENTS_PER_VERSION:
-        _refuse("budget_exhausted", "version %d of %s has %d of its %d experiments; revise or conclude"
-                % (version["version"], method["name"], version["experiment_count"], MAX_EXPERIMENTS_PER_VERSION))
     directory = _version_directory(worker, version)
     ruleset = "%s:%s@v%d" % (RULESET_GENERATED, method["name"], version["version"])
     language = version.get("language", "python")
-    extension = "py" if language == "python" else "jl"
     experiments, written = _execute(
         worker, name=method["name"], version=version["version"],
-        provenance=_method_provenance(method["name"], version["version_id"], version["source_sha256"],
-                                      version["statement_sha256"], "generated-method"),
-        statement=_read_json(directory / "STATEMENT.json"), program_raw=(directory / ("program." + extension + ".txt")).read_bytes(),
-        directory=directory, inputs=inputs, seconds=seconds, ruleset=ruleset, reuse_of=None, language=language)
-    version["experiment_count"] += len(experiments)
-    revoked = _reconcile(worker)
+        provenance=_method_provenance(method["name"], version["version"], "generated-method"),
+        statement=_read_json(directory / "STATEMENT.json"), program_raw=_version_program(directory, language),
+        directory=directory, inputs=inputs, seconds=seconds, ruleset=ruleset, reuse_of=None, language=language,
+        input_files=params.get("input_files", {}))
     return {"authority": AUTHORITY, "name": method["name"], "version": version["version"],
             "ruleset": ruleset, "slots_charged": len(experiments),
             "experiments": [_public_experiment(e) for e in experiments], "candidates": written,
-            "validated": False, "revoked_qualifications": revoked,
+            "validated": False,
             "next": "read a research report with feedback.report_reference; validate each actual candidate_record_id before claiming complete validity, separately from identity and experimental method availability"}
 
 
-# ---- outcome classes and the qualification rule ---------------------------
+# ---- outcome classes -----------------------------------------------------
 
 def _validations_by_candidate(validations):
     grouped = {}
@@ -1030,132 +1031,21 @@ def _validations_by_candidate(validations):
     return grouped
 
 
-def _reopen_bound(run_root, record, validation, expected_method, constructor):
-    """Bind original complete evidence to this experiment, version and profile."""
-    ordinal = validation.get("ordinal")
-    if (type(ordinal) is not int or ordinal < 1 or
-            validation.get("candidate_record_id") != record.get("candidate_record_id")):
-        raise ValueError("validation does not bind this experiment's candidate and ordinal")
-    relative = "validations/%04d" % ordinal
-    if validation.get("retained_root") != relative:
-        raise ValueError("retained root does not bind the validation ordinal")
-    CANDIDATE.resolve_file(run_root, relative + "/RESULT.json")
-    inspected = BRIDGE.inspect_retained_result(run_root / relative)
-    result = inspected["result"]
-    result_id, expected_id = result["result_id"], validation.get("retained_root_reference")
-    candidate = CI.loads_canonical_document(inspected["source_candidate_raw"], "retained source candidate")
-    parameter = CI.loads_canonical_document(inspected["source_parameter_raw"], "retained source parameter")
-    identity = result["body"]["braided_category_identity"]
-    if (result_id != expected_id or candidate["candidate_record_id"] != record["candidate_record_id"] or
-            result["body"]["artifacts"]["verification_receipt"]["artifact_id"] != validation.get("verification_receipt_id") or
-            bool(identity) != (validation["outcome"] == "verifier_positive_identity_terminal")):
-        raise ValueError("retained evidence differs from the recorded candidate or receipt")
-    body = parameter["body"]
-    if (parameter.get("schema") != constructor.PARAMETER_SCHEMA or
-            body.get("requested_output") != constructor.PRESENTATION_PROFILE or
-            body.get("method") != expected_method or
-            CI.canonical_bytes(body.get("input_parameters")) != CI.canonical_bytes(record["input"])):
-        raise ValueError("retained evidence binds a different method version, input or output profile")
-    return {"retained_root": relative, "result_id": result_id, "identity_id": identity["id"] if identity else None}
-
-
-def _rule(experiments, validations_by_candidate, reopen):
-    """The qualification rule over the experiments of one exact version (own experiments only).
-
-    ``reopen(experiment, validation)`` returns the reopened summary or
-    raises.  Returns (qualified inputs, limitations, blockers).
-    """
-    qualified_inputs, limitations, blockers = [], [], []
-    for record in experiments:
-        cls = record.get("classification")
-        if cls in _LIMITING_EXPERIMENTS:
-            limitations.append({"experiment": record["reference"], "class": cls, "reason": record.get("reason")})
-        elif cls in _BLOCKING_EXPERIMENTS:
-            blockers.append("%s ended as %s on an in-domain input" % (record["reference"], cls))
-        elif cls == "candidate_written":
-            outcome, validation = candidate_outcome(validations_by_candidate.get(record.get("candidate_record_id"), []))
-            if outcome in {"terminal_complete_verified_identity", "complete_verified_identity_unresolved"}:
-                try:
-                    reopened = reopen(record, validation)
-                except Exception as exc:  # unreadable evidence blocks; it is never a verdict
-                    blockers.append("%s retained root could not be reopened as bound evidence (%s)"
-                                    % (record["reference"], type(exc).__name__))
-                    continue
-                qualified_inputs.append({
-                    "experiment": record["reference"], "input": record["input"],
-                    "candidate_record_id": record["candidate_record_id"], "validation_ordinal": validation.get("ordinal"),
-                    **reopened})
-                if outcome == "complete_verified_identity_unresolved":
-                    limitations.append({"experiment": record["reference"], "class": outcome,
-                                        "reason": "Complete validity is proved; identity and distinctness remain unresolved."})
-            elif outcome in _BLOCKING_OUTCOMES:
-                blockers.append("%s is a %s on an in-domain input" % (record["reference"], outcome.replace("_", " ")))
-            else:
-                limitations.append({"experiment": record["reference"], "class": outcome,
-                                    "reason": validation.get("reason") if validation else "candidate was not validated"})
-        else:
-            blockers.append("%s has no typed class" % record.get("reference"))
-    if not qualified_inputs:
-        blockers.append("no candidate of this version has a bound complete positive proof in this run")
-    return qualified_inputs, limitations, blockers
-
-
-def _own_experiments(state, name, version):
-    return [e for e in state["experiments"] if e["name"] == name and e["version"] == version and e.get("reuse_of") is None]
-
-
-def _qualification_rule(worker, method, version):
-    expected_method = _method_provenance(method["name"], version["version_id"], version["source_sha256"],
-                                         version["statement_sha256"], "generated-method")
-
-    statement = _read_json(_version_directory(worker, version) / "STATEMENT.json")
-
-    def reopen(record, validation):
-        return _reopen_bound(worker.run_root, record, validation, expected_method,
-                             _PRESENTATIONS[statement["output_profile"]])
-
-    return _rule(_own_experiments(_state(worker), method["name"], version["version"]),
-                 _validations_by_candidate(worker.ledger["validations"]), reopen)
-
-
-def _reconcile(worker):
-    """Withdraw every qualification whose version now has a blocking in-run experiment or validation."""
-    state = _state(worker)
-    revoked = []
-    for version in state["versions"]:
-        if not version["qualified"]:
-            continue
-        method = _method(worker, version["name"])
-        _qualified, _limitations, blockers = _qualification_rule(worker, method, version)
-        if not blockers:
-            continue
-        directory = _version_directory(worker, version)
-        record = _read_json(directory / "QUALIFICATION.json")
-        revocation = {"name": version["name"], "version": version["version"], "version_id": version["version_id"],
-                      "blockers": blockers, "revocation_ordinal": len(state["revocations"]) + 1}
-        record["revoked"] = {"blockers": blockers, "revocation_ordinal": revocation["revocation_ordinal"],
-                             "note": "a later in-domain experiment or validation of this exact version blocked the rule; the qualification record is history"}
-        _write_json(directory / "QUALIFICATION.json", record)
-        version["qualified"] = False
-        version["revoked"] = True
-        if version["version"] in method["qualified_versions"]:
-            method["qualified_versions"].remove(version["version"])
-        method["revoked_versions"].append(version["version"])
-        state["revocations"].append(revocation)
-        revoked.append(revocation)
-    if revoked:
-        worker.checkpoint()
-    return revoked
-
-
-# ---- validation (the shared verb, then reconciliation) --------------------
-
-@parameters(VALIDATE.validate_candidate.parameters)
-def validate(params, worker, program):
-    """Run completion, qualified exact verification, identity and retention for one candidate (the shared verb) and report only the typed outcome; a blocking outcome revokes an affected qualification at once."""
-    result = VALIDATE.validate_candidate(params, worker, program)
-    revoked = _reconcile(worker)
-    return {**result, "revoked_qualifications": revoked} if revoked else result
+def _experiment_feedback(record, validations):
+    """One recorded outcome view, shared by current feedback and prior research reads."""
+    row = _public_experiment(record)
+    validation = None
+    if record["classification"] == "candidate_written":
+        outcome, validation = candidate_outcome(validations.get(record["candidate_record_id"], []))
+        row["outcome_class"] = outcome
+        if validation is not None:
+            row["validation"] = {key: validation.get(key) for key in (
+                "ordinal", "outcome", "stage", "reason", "verification_proved", "verification_outcome",
+                "verification_receipt_id", "complete_verification_root", "identity",
+                "identity_comparison", "retained_root", "seconds", "verifier_cpu_seconds")}
+    else:
+        row["outcome_class"] = record["classification"]
+    return row, validation
 
 
 # ---- feedback -------------------------------------------------------------
@@ -1185,8 +1075,9 @@ def _diagnose(worker, record, validation):
         body = receipt["body"]
         profile = {CLOSED.PROPOSITION_PROFILES["fusion_category"]: FUSION.PRESENTATION_PROFILE,
                    CLOSED.PROPOSITION_PROFILES["braided_fusion_category"]: BRAIDED.PRESENTATION_PROFILE}.get(body["proposition_profile"])
-        reference = COMPLETION.presentation_reference(raw, profile)
-        if (receipt["receipt_id"] != row["verification_receipt_id"] or body["subject"] != reference or
+        reference = body["subject"]
+        COMPLETION.validate_artifact_bytes(reference, raw, "negative method presentation")
+        if (receipt["receipt_id"] != row["verification_receipt_id"] or reference["artifact_schema"] != profile or
                 profile not in (FUSION.PRESENTATION_PROFILE, BRAIDED.PRESENTATION_PROFILE) or
                 body["outcome"] != "DISPROVED"):
             raise ValueError("original negative evidence differs from this candidate")
@@ -1248,45 +1139,27 @@ def feedback(params, worker, program):
         if type(root_name) is not str or type(params.get("version")) is not int:
             _refuse("invalid_request", "method_root names an authorized method root of a reused method and needs its integer version; omit it for a method of this run")
         reuse = _reuse_row(worker, root_name, name, params["version"])
-        reuse_of, version_number, version_id = reuse["reuse_of"], reuse["version"], reuse["version_id"]
-        qualified, concluded, remaining = None, None, None
+        reuse_of, version_number = reuse["reuse_of"], reuse["version"]
+        concluded = None
     else:
         method = _method(worker, name)
         version = _select_version(worker, method, params)
-        _reconcile(worker)
-        reuse_of, version_number, version_id = None, version["version"], version["version_id"]
-        qualified = version["qualified"]
-        concluded, remaining = method["concluded"], _max_versions() - method["latest_version"]
+        reuse_of, version_number = None, version["version"]
+        concluded = method["concluded"]
     grouped = _validations_by_candidate(worker.ledger["validations"])
     rows, counts = [], {}
     for record in _state(worker)["experiments"]:
         if record["name"] != name or record["version"] != version_number or record.get("reuse_of") != reuse_of:
             continue
-        row = _public_experiment(record)
+        row, validation = _experiment_feedback(record, grouped)
         if record["classification"] == "research_report" and record["reference"] == report_reference:
             try:
-                path = worker.run_root / record["path"] / "report.json"
-                if not path.resolve().is_relative_to(worker.run_root.resolve()) or path.stat().st_size > record["report_bytes"]:
-                    raise ValueError("report exceeds its recorded size or is not a regular retained file")
-                payload, problem = _decode_output(EVIDENCE_FILES.read_regular(path), record["report_bytes"])
-                if problem is not None or _mentions_home(payload):
-                    raise ValueError("report is unreadable or carries private data")
-                json.dumps(payload, allow_nan=False)
+                _raw, payload = _read_report(worker.run_root, record)
                 row["report"] = {"status": "available", "untrusted": True, "data": payload}
             except (OSError, TypeError, ValueError, RecursionError) as exc:
                 row["report"] = {"status": "unavailable", "untrusted": True, "reason": type(exc).__name__}
-        if record["classification"] == "candidate_written":
-            outcome, validation = candidate_outcome(grouped.get(record["candidate_record_id"], []))
-            row["outcome_class"] = outcome
-            if validation is not None:
-                row["validation"] = {key: validation.get(key) for key in (
-                    "ordinal", "outcome", "stage", "reason", "verification_proved", "verification_outcome",
-                    "verification_receipt_id", "complete_verification_root", "identity",
-                    "identity_comparison", "retained_root", "seconds", "verifier_cpu_seconds")}
-                if outcome == "mathematical_counterexample" and diagnose:
-                    row["diagnosis"] = _diagnose(worker, record, validation)
-        else:
-            row["outcome_class"] = record["classification"]
+        if row["outcome_class"] == "mathematical_counterexample" and diagnose:
+            row["diagnosis"] = _diagnose(worker, record, validation)
         counts[row["outcome_class"]] = counts.get(row["outcome_class"], 0) + 1
         rows.append(row)
     if report_reference is not None and not any("report" in row for row in rows):
@@ -1305,10 +1178,8 @@ def feedback(params, worker, program):
             partition = VALIDATE.read_matrix_partition(worker.run_root, **selection)
         except (ValueError, KeyError, TypeError, OSError) as exc:
             _refuse("invalid_request", "selected partition lacks matching complete evidence: " + type(exc).__name__)
-    return {"authority": AUTHORITY, "name": name, "version": version_number, "version_id": version_id,
-            "reuse_of": reuse_of, "qualified": qualified,
-            "revoked": (None if reuse_of else version["revoked"]),
-            "concluded": concluded, "versions_remaining": remaining,
+    return {"authority": AUTHORITY, "name": name, "version": version_number, "reuse_of": reuse_of,
+            "concluded": concluded,
             "counts": counts, "experiments": rows,
             "selected_partition": partition,
             "matrix_comparisons": [pair for pair in worker.ledger.get("matrix_comparisons", [])
@@ -1318,57 +1189,7 @@ def feedback(params, worker, program):
             "note": "mathematical_counterexample means the qualified exact verifier's receipt says DISPROVED for the emitted presentation on that input; contract_rejection, unsupported, unresolved, resource_stop, implementation_failure, invalid_output and ingestion_failure are typed nonresults, not statements about any category"}
 
 
-# ---- qualification and conclusion ----------------------------------------
-
-@parameters({
-    "type": "object",
-    "properties": {
-        "name": {"type": "string", "description": "A method of this run."},
-        "version": {"type": "integer", "minimum": 1, "description": "Version to qualify; default the latest."},
-    },
-    "required": ["name"],
-})
-def qualify_method(params, worker, program):
-    """Ask the worker to evaluate the qualification rule for one exact version and, if it holds, record experimental availability for the declared domain."""
-    del program
-    method = _method(worker, params.get("name"))
-    _concluded(method)
-    version = _select_version(worker, method, params)
-    _reconcile(worker)
-    if version["qualified"]:
-        _refuse("invalid_request", "version %d of %s is already qualified" % (version["version"], method["name"]))
-    if version["revoked"]:
-        _refuse("invalid_request", "version %d of %s was qualified and then revoked by a later blocking experiment; revise to a new version"
-                % (version["version"], method["name"]))
-    qualified_inputs, limitations, blockers = _qualification_rule(worker, method, version)
-    if blockers:
-        _refuse("invalid_request", "qualification rule not met: " + "; ".join(blockers)[:600])
-    directory = _version_directory(worker, version)
-    statement = _read_json(directory / "STATEMENT.json")
-    record = {
-        "schema": QUALIFICATION_SCHEMA, "scope": "experimental",
-        "name": method["name"], "version": version["version"], "version_id": version["version_id"],
-        "language": version.get("language", "python"),
-        "source_sha256": version["source_sha256"], "statement_sha256": version["statement_sha256"],
-        "kit_sha256": version["kit_sha256"], "program_sha256": version["program_sha256"],
-        "domain": {"description": statement["input_domain"]["description"],
-                   "parameter_schema": statement["input_domain"]["parameter_schema"],
-                   "max_rank": statement["max_rank"], "output_profile": statement["output_profile"]},
-        "qualified_inputs": qualified_inputs, "limitations": limitations,
-        "experiments_at_qualification": version["experiment_count"],
-        "rule": QUALIFICATION_RULE,
-        "availability": "automatic only in a later session launched with this run root named in AUTOTQFT_METHOD_ROOTS (--method-roots); the reader recomputes the rule from this root's worker ledger and reopens the bound evidence; every output of a reused method is validated again",
-        "not_claimed": ["method correctness beyond the qualified inputs", "family coverage", "novelty",
-                        "trusted repository installation", "publication, database release or writer activation"],
-        "origin": method["origin"], "qualified_ordinal": len(_state(worker)["qualifications"]) + 1,
-    }
-    _write_json(directory / "QUALIFICATION.json", {"authority": AUTHORITY, **record})
-    version["qualified"] = True
-    method["qualified_versions"].append(version["version"])
-    _state(worker)["qualifications"].append(record)
-    worker.checkpoint()
-    return {"authority": AUTHORITY, **record}
-
+# ---- explicit conclusion -------------------------------------------------
 
 @parameters({
     "type": "object",
@@ -1388,10 +1209,7 @@ def conclude_method(params, worker, program):
     if outcome not in ("withdrawn", "unresolved"):
         _refuse("invalid_request", "outcome must be withdrawn or unresolved")
     rationale = _text(params, "rationale", required=True)
-    _reconcile(worker)
-    record = {"name": method["name"], "outcome": outcome, "at_version": method["latest_version"],
-              "qualified_versions": list(method["qualified_versions"]),
-              "revoked_versions": list(method["revoked_versions"])}
+    record = {"name": method["name"], "outcome": outcome, "at_version": method["latest_version"]}
     method["concluded"] = record
     (_root(worker) / method["name"] / "CONCLUSION.md").write_text(rationale, encoding="utf-8")
     _state(worker)["conclusions"].append(record)
@@ -1421,223 +1239,206 @@ def _excluded_roots(worker):
             if e and own is not None and Path(e).resolve() == own]
 
 
-def _check_root_version(root, method_dir, version_dir):
-    """Every check one qualified version must pass before it is listed as available; raises ValueError."""
-    qualification_raw = (version_dir / "QUALIFICATION.json").read_bytes()
-    record = json.loads(qualification_raw.decode("utf-8"))
-    version = _read_json(version_dir / "VERSION.json")
-    language = version.get("language", "python")
-    if language not in ("python", "julia") or record.get("language", "python") != language:
-        raise ValueError("qualified language differs from the frozen version")
+def _authorized_method_root(worker, selection):
+    root_name, name, version = (selection.get(key) for key in ("method_root", "name", "version"))
+    if (type(root_name) is not str or type(name) is not str or not _NAME.fullmatch(name)
+            or type(version) is not int or version < 1):
+        _refuse("invalid_request", "method_root, name and positive integer version are required")
+    roots = [r for r in _method_roots(worker) if r.name == root_name]
+    if len(roots) != 1:
+        _refuse("invalid_request", "method_root must name exactly one authorized different run")
+    return roots[0]
+
+
+def _read_method(root, name, version):
+    """Read selected execution inputs, without explanatory notes or history."""
+    relative = "%s/%s/v%04d/" % (ROOT_DIRECTORY, name, version)
+
+    def read(filename):
+        return EVIDENCE_FILES.read_regular(Path(CANDIDATE.resolve_file(root, relative + filename)))
+
+    record = json.loads(read("VERSION.json"))
+    if record.get("name") != name or record.get("version") != version:
+        raise ValueError("method record differs from the selected name/version")
+    language = record.get("language", "python")
+    if language not in ("python", "julia"):
+        raise ValueError("unsupported method language")
     extension = "py" if language == "python" else "jl"
-    source_raw = (version_dir / ("method." + extension + ".txt")).read_bytes()
-    kit_raw = (version_dir / "kit.py.txt").read_bytes() if language == "python" else b""
-    program_raw = (version_dir / ("program." + extension + ".txt")).read_bytes()
-    statement = _read_json(version_dir / "STATEMENT.json")
-    if record.get("schema") != QUALIFICATION_SCHEMA or record.get("scope") != "experimental":
-        raise ValueError("not an experimental qualification record")
-    # Source, kit and actual program bytes are all bound by the version in the
-    # retained candidate evidence; never reconstruct with today's driver.
-    if _sha256(kit_raw) != record.get("kit_sha256"):
-        raise ValueError("the frozen kit bytes disagree with the qualified kit digest")
-    if "revoked" in record:
-        raise ValueError("the qualification was revoked: " + "; ".join(record["revoked"].get("blockers", []))[:300])
-    number = record.get("version")
-    if (record.get("name") != method_dir.name or type(number) is not int or version_dir.name != "v%04d" % number or
-            version.get("version_id") != record.get("version_id") or version.get("kit_sha256") != record.get("kit_sha256") or
-            _sha256(source_raw) != record.get("source_sha256") or _sha256(program_raw) != record.get("program_sha256") or
-            version.get("program_sha256") != record.get("program_sha256") or
-            _sha256(CI.canonical_bytes(statement)) != record.get("statement_sha256")):
-        raise ValueError("qualification record, version record, source, program or statement bytes disagree")
-    if _version_id(record["name"], number, statement, source_raw, record["kit_sha256"],
-                   record["program_sha256"], language) != record["version_id"]:
-        raise ValueError("the frozen program is not bound by the qualified version; obsolete experimental availability needs current qualification, not an in-place upgrade")
-    expected_domain = {"description": statement["input_domain"]["description"],
-                       "parameter_schema": statement["input_domain"]["parameter_schema"],
-                       "max_rank": statement["max_rank"], "output_profile": statement["output_profile"]}
-    if CI.canonical_bytes(record.get("domain")) != CI.canonical_bytes(expected_domain):
-        raise ValueError("the qualified domain differs from the frozen statement")
-    if not record.get("qualified_inputs"):
-        raise ValueError("qualification lists no qualified input")
-    # The rule is recomputed from the root's worker ledger, so an experiment or
-    # validation recorded after the qualification counts too.
-    ledger = _read_json(root / "worker" / "ledger.json")
+    statement = _statement(json.loads(read("STATEMENT.json")))
+    source = _source(read("method." + extension + ".txt").decode("utf-8"), language)
+    kit = read("kit.py.txt") if language == "python" else b""
+    codecs = {filename: read(filename) for filename in _JULIA_CODECS} if language == "julia" else {}
+    return {"language": language, "statement": statement, "source_raw": source,
+            "kit_raw": kit, "codecs": codecs, "predecessor": record.get("predecessor"),
+            "addresses": record.get("addresses", [])}
+
+
+@parameters({
+    "type": "object", "properties": {
+        "name": {"type": "string", "description": "Method to inspect, including explicitly withdrawn research."},
+        "version": {"type": "integer", "minimum": 1, "description": "Required for a prior run; defaults to latest for this run."},
+        "method_root": {"type": "string", "description": "Authorized prior root from list_methods; omit for this run."},
+        "report_reference": {"type": "string", "description": "Optionally read one recorded research report from this version; its contents remain untrusted."}},
+    "required": ["name"],
+})
+def read_method(params, worker, program):
+    """Read one method's source, helpers, rationale, lineage and recorded outcomes without execution or proof replay."""
+    del program
+    name = params.get("name")
+    if params.get("method_root") is not None:
+        root = _authorized_method_root(worker, params)
+        version, ledger = params["version"], None
+    else:
+        method = _method(worker, name)
+        version = _select_version(worker, method, params)["version"]
+        root, ledger = worker.run_root, worker.ledger
+    try:
+        method = _read_method(root, name, version)
+        helpers = ({"kit.py": method["kit_raw"].decode("utf-8")} if method["language"] == "python"
+                   else {key: raw.decode("utf-8") for key, raw in method["codecs"].items()})
+        if ledger is None:
+            ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        _refuse("invalid_request", "method input unavailable: " + type(exc).__name__)
+    rationale, note_error = None, None
+    try:
+        note = "%s/%s/v%04d/RATIONALE.md" % (ROOT_DIRECTORY, name, version)
+        rationale = EVIDENCE_FILES.read_regular(Path(CANDIDATE.resolve_file(root, note))).decode("utf-8")
+    except (OSError, ValueError) as exc:
+        note_error = type(exc).__name__
     state = ledger.get("method_development") or {}
-    if not any(q.get("version_id") == record["version_id"] and "revoked" not in q for q in state.get("qualifications", [])):
-        raise ValueError("the worker ledger records no qualification of this version")
-    if any(r.get("version_id") == record["version_id"] for r in state.get("revocations", [])):
-        raise ValueError("the worker ledger records a revocation of this version")
-    expected_method = _method_provenance(record["name"], record["version_id"], record["source_sha256"],
-                                         record["statement_sha256"], "generated-method")
-
-    def reopen(experiment, validation):
-        return _reopen_bound(root, experiment, validation, expected_method,
-                             _PRESENTATIONS[statement["output_profile"]])
-
-    experiments = [e for e in state.get("experiments", [])
-                   if e.get("name") == record["name"] and e.get("version") == number and e.get("reuse_of") is None]
-    qualified_inputs, limitations, blockers = _rule(
-        experiments, _validations_by_candidate(ledger.get("validations", [])), reopen)
-    if blockers:
-        raise ValueError("the recorded experiments no longer satisfy the rule: " + "; ".join(blockers)[:400])
-    recomputed = {(q["experiment"], q["result_id"], q["identity_id"], q["retained_root"]) for q in qualified_inputs}
-    for qualified in record["qualified_inputs"]:
-        key = (qualified.get("experiment"), qualified.get("result_id"), qualified.get("identity_id"), qualified.get("retained_root"))
-        if key not in recomputed:
-            raise ValueError("a recorded qualified input is not among the bound complete proofs")
-    return {"record": record, "statement": statement, "source_raw": source_raw, "program_raw": program_raw,
-            "language": language,
-            "qualified_inputs": qualified_inputs, "limitations": limitations,
-            "qualification_sha256": _sha256(qualification_raw)}
-
-
-def _qualified_in_root(root, *, name=None, version=None):
-    """Read selected versions completely; listing selects all, applying selects one."""
-    rows = []
-    base = root / ROOT_DIRECTORY
-    if not base.is_dir():
-        return rows
-    for method_dir in sorted(base.iterdir()):
-        if not method_dir.is_dir() or not _NAME.match(method_dir.name):
+    original = next((m for m in state.get("methods", []) if m.get("name") == name), {})
+    counts, experiments = {}, []
+    validations = _validations_by_candidate(ledger.get("validations", []))
+    for experiment in state.get("experiments", []):
+        if (experiment.get("name") != name or experiment.get("version") != version
+                or experiment.get("reuse_of") is not None):
             continue
-        if name is not None and method_dir.name != name:
-            continue
-        for version_dir in sorted(method_dir.glob("v[0-9][0-9][0-9][0-9]")):
-            if version is not None and int(version_dir.name[1:]) != version:
-                continue
-            if not (version_dir / "QUALIFICATION.json").is_file():
-                continue
-            row = {"method_root": root.name, "name": method_dir.name, "version": int(version_dir.name[1:]), "available": False}
-            try:
-                checked = _check_root_version(root, method_dir, version_dir)
-            except Exception as exc:  # a failed read makes the version unavailable, never a verdict
-                row["reason"] = "evidence or record check failed: %s: %s" % (type(exc).__name__, _scrub(str(exc))[:500])
-                rows.append(row)
-                continue
-            record = checked["record"]
-            row.update(available=True, version_id=record["version_id"], source_sha256=record["source_sha256"],
-                       program_sha256=record["program_sha256"], domain=record["domain"], statement=checked["statement"],
-                       qualified_inputs=[q["input"] for q in checked["qualified_inputs"]],
-                       limitations=checked["limitations"], origin=record.get("origin"),
-                       evidence_reopened_by_evidence_owner=True, _checked=checked)
-            rows.append(row)
-    return rows
-
-
-def _public_rows(rows):
-    return [{key: value for key, value in row.items() if not key.startswith("_")} for row in rows]
+        row, validation = _experiment_feedback(experiment, validations)
+        outcome = row["outcome_class"]
+        if outcome == "mathematical_counterexample":
+            diagnosis = next((d for d in state.get("diagnoses", [])
+                if d.get("name") == name and d.get("reference") == experiment["reference"]
+                and d.get("reuse_of") is None and d.get("validation_ordinal") == validation["ordinal"]
+                and d.get("verification_receipt_id") == validation["verification_receipt_id"]), None)
+            if diagnosis is not None:
+                row["diagnosis"] = diagnosis
+        experiments.append(row)
+        counts[outcome] = counts.get(outcome, 0) + 1
+    report_reference = params.get("report_reference")
+    if report_reference is not None:
+        record = next((row for row in experiments
+                       if row["reference"] == report_reference and row["classification"] == "research_report"), None)
+        if record is None:
+            _refuse("invalid_request", "report_reference does not select a research report of this method/version")
+        try:
+            _raw, payload = _read_report(root, record)
+            record["report"] = {"status": "available", "untrusted": True, "data": payload}
+        except (OSError, TypeError, ValueError, RecursionError) as exc:
+            record["report"] = {"status": "unavailable", "untrusted": True, "reason": type(exc).__name__}
+    return {"authority": AUTHORITY, "untrusted": True, "name": name, "version": version,
+            "method_root": params.get("method_root"),
+            **{key: method[key] for key in ("language", "statement", "predecessor", "addresses")},
+            "rationale": rationale, "rationale_unavailable": note_error,
+            "concluded": original.get("concluded"), "historical_outcomes": counts, "experiments": experiments,
+            "source": method["source_raw"].decode("utf-8"), "helpers": helpers,
+            "note": "Recorded research, not rechecked proof or method certification. Missing recorded diagnostics are not recomputed. "
+                    "Use propose_method with predecessor and explicit source/statement to start a local method; "
+                    "it uses the current helper kit and launch grant and inherits no outcomes or authority."}
 
 
 @parameters({"type": "object", "properties": {}})
 def list_methods(params, worker, program):
-    """List this run's methods and every qualified method version available from the authorized method roots, each re-checked against its retained evidence."""
+    """List method versions from each authorized run's existing index; inspect selected source and feedback with read_method."""
     del params, program
-    _reconcile(worker)
-    state = _state(worker)
-    own = [{"name": m["name"], "latest_version": m["latest_version"], "qualified_versions": m["qualified_versions"],
-            "revoked_versions": m["revoked_versions"], "concluded": m["concluded"], "subject": m["statement"]["subject"]}
-           for m in state["methods"]]
+    own = [{"name": m["name"], "latest_version": m["latest_version"],
+            "concluded": m["concluded"], "subject": m["statement"]["subject"]}
+           for m in _state(worker)["methods"]]
     available = []
     for root in _method_roots(worker):
-        available.extend(_qualified_in_root(root))
-    return {"authority": AUTHORITY, "this_run": own, "authorized_method_roots": [r.name for r in _method_roots(worker)],
-            "excluded_method_roots": [{"method_root": name, "reason": "a run never reuses its own root"} for name in _excluded_roots(worker)],
-            "qualified_methods": _public_rows(available),
-            "note": "availability is an operational record for the declared experimental domain; every output of a reused method is validated again and nothing here is a validity, novelty or release claim"}
-
-
-def _reuse_blocked(worker, reuse_of):
-    """A reused version that produced a blocking outcome in this session is not applied again here."""
-    grouped = _validations_by_candidate(worker.ledger["validations"])
-    for record in _state(worker)["experiments"]:
-        if record.get("reuse_of") != reuse_of:
-            continue
-        if record["classification"] in _BLOCKING_EXPERIMENTS:
-            return "%s ended as %s in this session" % (record["reference"], record["classification"])
-        if record["classification"] == "candidate_written":
-            outcome, _validation = candidate_outcome(grouped.get(record["candidate_record_id"], []))
-            if outcome in _BLOCKING_OUTCOMES:
-                return "%s is a %s in this session" % (record["reference"], outcome.replace("_", " "))
-    return None
+        try:
+            ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
+        except (OSError, ValueError) as exc:
+            _refuse("invalid_request", "method index unavailable: " + type(exc).__name__)
+        state = ledger.get("method_development") or {}
+        methods = {m["name"]: m for m in state.get("methods", [])}
+        for version in state.get("versions", []):
+            method = methods[version["name"]]
+            conclusion = method.get("concluded")
+            available.append({"method_root": root.name, "name": version["name"], "version": version["version"],
+                              "language": version["language"], "concluded": conclusion,
+                              "available": (conclusion or {}).get("outcome") != "withdrawn"})
+    return {"authority": AUTHORITY, "this_run": own,
+            "authorized_method_roots": [r.name for r in _method_roots(worker)],
+            "excluded_method_roots": [{"method_root": name, "reason": "use run_method in its own run"}
+                                     for name in _excluded_roots(worker)],
+            "methods": available,
+            "note": "Index only: available means not explicitly withdrawn, not checked source or a certified method. "
+                    "read_method inspects selected inputs and outcomes. Every category output requires ordinary exact validation."}
 
 
 @parameters({
     "type": "object",
     "properties": {
         "method_root": {"type": "string", "description": "The authorized method root name from list_methods."},
-        "name": {"type": "string", "description": "The qualified method name."},
-        "version": {"type": "integer", "minimum": 1, "description": "The qualified version."},
-        "slots": {"type": "integer", "minimum": 1, "maximum": MAX_SLOTS, "description": "How many fresh inputs to run; every admitted input is one proposal slot whatever its outcome."},
-        "parameters": {"type": "array", "items": {"type": "object"}, "description": "One fresh input object per slot, inside the qualified domain and different from every qualified input."},
+        "name": {"type": "string", "description": "The untrusted method name."},
+        "version": {"type": "integer", "minimum": 1, "description": "The recorded version."},
+        "slots": {"type": "integer", "minimum": 1, "maximum": MAX_SLOTS, "description": "How many inputs to run, including deliberate repetitions; every input uses one proposal slot."},
+        "parameters": {"type": "array", "items": {"type": "object"}, "description": "One input object per slot, inside the declared domain."},
+        "input_files": _INPUT_FILES_SCHEMA,
         "seconds": {"type": "integer", "minimum": 1, "description": "Wall-clock limit per execution within this launch's grant, not inherited from the earlier method root."},
     },
     "required": ["method_root", "name", "version", "slots", "parameters"],
 })
 def apply_method(params, worker, program):
-    """Execute a qualified method version from an authorized method root on fresh inputs, unchanged bytes only; each emitted presentation becomes an untrusted candidate to validate."""
+    """Copy authorized untrusted source once, then execute under this run's grant."""
     del program
     root_name, name, version = params.get("method_root"), params.get("name"), params.get("version")
-    if type(root_name) is not str or type(name) is not str or not _NAME.match(name or "") or type(version) is not int:
-        _refuse("invalid_request", "method_root, name and integer version are required")
-    if root_name in _excluded_roots(worker):
-        _refuse("invalid_request", "a run never reuses its own root; qualified methods are available only to a later session")
-    roots = [r for r in _method_roots(worker) if r.name == root_name]
-    if len(roots) != 1:
-        _refuse("invalid_request", "method_root must name exactly one authorized method root")
-    rows = _qualified_in_root(roots[0], name=name, version=version)
-    if not rows:
-        _refuse("invalid_request", "no qualification record for %s v%d in %s" % (name, version, root_name))
-    row = rows[0]
-    if not row["available"]:
-        _refuse("invalid_request", "%s v%d is not available: %s" % (name, version, row.get("reason")))
+    root = _authorized_method_root(worker, params)
     slots, inputs = _inputs(params)
     seconds = _seconds(params, worker)
     reuse_of = "%s:%s@v%d" % (root_name, name, version)
-    blocked = _reuse_blocked(worker, reuse_of)
-    if blocked is not None:
-        _refuse("invalid_request", "%s is not applied again in this session: %s" % (reuse_of, blocked))
     state = _state(worker)
-    prior = [e for e in state["experiments"] if e.get("reuse_of") == reuse_of]
-    if len(prior) + slots > MAX_EXPERIMENTS_PER_VERSION:
-        _refuse("budget_exhausted", "%s has %d of its %d experiments in this session" % (reuse_of, len(prior), MAX_EXPERIMENTS_PER_VERSION))
-    seen = {CI.canonical_bytes(q) for q in row["qualified_inputs"]} | {CI.canonical_bytes(e["input"]) for e in prior}
-    for index, item in enumerate(inputs, 1):
-        raw = CI.canonical_bytes(item)
-        if raw in seen:
-            _refuse("invalid_request", "input %d is not fresh: it equals a qualified input of %s or an input already applied in this session" % (index, reuse_of))
-        seen.add(raw)
-    checked = row["_checked"]
-    language = checked["language"]
+    directory = _root(worker) / "reused" / root_name / name / ("v%04d" % version)
+    reuse = next((r for r in state["reuses"] if r["reuse_of"] == reuse_of), None)
+    # Honor explicit withdrawal even when this run already copied the source.
+    try:
+        ledger = _read_json(Path(CANDIDATE.resolve_file(root, "worker/ledger.json")))
+        method = next((m for m in (ledger.get("method_development") or {}).get("methods", [])
+                       if m.get("name") == name), {})
+        if (method.get("concluded") or {}).get("outcome") == "withdrawn":
+            _refuse("invalid_request", "method explicitly withdrawn")
+        if reuse is None:
+            method = _read_method(root, name, version)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        _refuse("invalid_request", "method input unavailable: " + type(exc).__name__)
+    language = method["language"] if reuse is None else reuse["language"]
     if language not in _grant(worker)["backends"]:
         _refuse("invalid_request", "The launch grants no " + language + " method execution.")
-    extension = "py" if language == "python" else "jl"
-    directory = _root(worker) / "reused" / root_name / name / ("v%04d" % version)
-    directory.mkdir(parents=True, exist_ok=True)
-    if not (directory / "REUSE.json").is_file():
-        _write_json(directory / "REUSE.json", {
-            "authority": AUTHORITY, "method_root": root_name, "qualification_sha256": checked["qualification_sha256"],
-            "name": name, "version": version, "version_id": row["version_id"], "source_sha256": row["source_sha256"],
-            "program_sha256": row["program_sha256"], "qualified_inputs": row["qualified_inputs"], "domain": row["domain"]})
-        (directory / ("method." + extension + ".txt")).write_bytes(checked["source_raw"])
-        (directory / ("program." + extension + ".txt")).write_bytes(checked["program_raw"])
-        _write_json(directory / "STATEMENT.json", checked["statement"])
-    reuse = next((r for r in state["reuses"] if r["reuse_of"] == reuse_of), None)
     if reuse is None:
-        reuse = {"reuse_of": reuse_of, "method_root": root_name, "qualification_sha256": checked["qualification_sha256"],
-                 "name": name, "version": version, "version_id": row["version_id"],
-                 "source_sha256": row["source_sha256"], "inputs": 0}
+        directory.mkdir(parents=True)
+        extension = "py" if language == "python" else "jl"
+        (directory / ("method." + extension + ".txt")).write_bytes(method["source_raw"])
+        if language == "python":
+            (directory / "kit.py.txt").write_bytes(method["kit_raw"])
+        for filename, raw in method["codecs"].items():
+            (directory / filename).write_bytes(raw)
+        _write_json(directory / "STATEMENT.json", method["statement"])
+        reuse = {"reuse_of": reuse_of, "method_root": root_name, "name": name,
+                 "version": version, "language": language, "inputs": 0}
         state["reuses"].append(reuse)
     ruleset = "%s:%s@v%d" % (RULESET_REUSED, name, version)
     experiments, written = _execute(
         worker, name=name, version=version,
-        provenance=_method_provenance(name, row["version_id"], row["source_sha256"],
-                                      checked["record"]["statement_sha256"], "reused-generated-method"),
-        statement=checked["statement"], program_raw=checked["program_raw"], directory=directory, inputs=inputs,
-        seconds=seconds, ruleset=ruleset, reuse_of=reuse_of, language=language)
+        provenance=_method_provenance(name, version, "reused-generated-method", root_name),
+        statement=_read_json(directory / "STATEMENT.json"),
+        program_raw=_version_program(directory, language), directory=directory, inputs=inputs,
+        seconds=seconds, ruleset=ruleset, reuse_of=reuse_of, language=language,
+        input_files=params.get("input_files", {}))
     reuse["inputs"] += len(experiments)
     worker.checkpoint()
-    return {"authority": AUTHORITY, **{k: v for k, v in reuse.items() if k != "reuse_of"}, "reuse_of": reuse_of,
-            "ruleset": ruleset, "slots_charged": len(experiments),
+    return {"authority": AUTHORITY, **reuse, "ruleset": ruleset,
+            "slots_charged": len(experiments),
             "experiments": [_public_experiment(e) for e in experiments], "candidates": written,
-            "fresh_inputs": len(experiments), "validated": False,
-            "next": "validate each candidate_record_id, then feedback with method_root; reuse grants no validity, the exact owners decide every output again"}
+            "validated": False,
+            "next": "validate each candidate_record_id; feedback with method_root reports this run's outcomes"}

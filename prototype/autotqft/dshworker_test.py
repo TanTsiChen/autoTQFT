@@ -61,9 +61,14 @@ class DshWorkerTest(unittest.TestCase):
                     self.assertEqual(hello["checkout_kind"], kind)
                     self.assertEqual(hello["dirty_tree"], bool(status))
         with patch.object(WORKER.subprocess, "run", side_effect=OSError("git unavailable")):
-            with self.assertRaises(WORKER.WorkerRefused) as failure:
-                WORKER.Worker(None, "finite-symmetry").hello({})
-            self.assertEqual(failure.exception.cls, "implementation_failure")
+            worker = WORKER.Worker(None, "finite-symmetry")
+            hello = worker.hello({})
+            self.assertIsNone(hello["checkout_commit"])
+            self.assertIsNone(hello["checkout_kind"])
+            self.assertIsNone(hello["dirty_tree"])
+            self.assertTrue(hello["programs"])
+            self.assertNotIn("module_sha256", hello)
+            self.assertNotIn("manifest_sha256", hello["programs"][0])
 
     def test_operator_is_served_alone_and_confines_paths(self):
         with tempfile.TemporaryDirectory() as root:
@@ -414,39 +419,19 @@ class DshWorkerTest(unittest.TestCase):
                     worker.dispatch("finite-symmetry.propose", {"slots": 1, **params})
             self.assertEqual(worker.ledger["validations"], [])
 
-    def test_fresh_family_documents_and_untrusted_read_boundary(self):
+    def test_fresh_family_catalogues_and_mathematical_inputs(self):
         import copy
-        from autotqft.evidence import exact_json as CI
         from autotqft.search.programs.finite_symmetry import verbs as FINITE
         for constructor in FINITE.FAMILIES.values():
-            if isinstance(constructor, (FINITE.QUANTUM_GROUP.QuantumGroupConstructor,
-                                        FINITE.RepresentationConstructor)):
-                continue  # This owner already builds directly.
-            for kind in ("stratum", "ruleset"):
-                build = getattr(constructor, kind + "_document")
-                document = build()
-                original = copy.deepcopy(document)
-                self.assertEqual(document["body"]["scientific_verdict"], "NONE")
-                self.assertTrue(all(value is False for value in document["body"]["authorities"].values()))
-                document["body"]["scientific_verdict"] = "PROVED"
-                document["body"]["authorities"]["writer_authority"] = True
-                self.assertEqual(build(), original)
-            # The actual untrusted boundary reads parameters, not arbitrary
-            # current-source stratum/ruleset documents. A reminted digest
-            # cannot grant the parameter a mathematical or writer verdict.
+            document = constructor.stratum_document()
+            original = copy.deepcopy(document)
+            document["body"]["parameter_points"].clear()
+            self.assertEqual(constructor.stratum_document(), original)
             parameter = constructor.all_parameters()[0]
-            self.assertEqual(constructor.parameter_reference(parameter)[1], CI.canonical_bytes(parameter))
-            prefix = (constructor._profile.parameter_prefix if hasattr(constructor, "_profile")
-                      else constructor._parameter_prefix)
-            for field in ("scientific_verdict", "writer_authority"):
-                changed = copy.deepcopy(parameter)
-                if field == "scientific_verdict":
-                    changed["body"][field] = "PROVED"
-                else:
-                    changed["body"]["authorities"][field] = True
-                changed["parameter_id"] = constructor._content_id(prefix, "PARAMETER", changed["body"])
-                with self.assertRaises(ValueError):
-                    constructor.parameter_reference(changed)
+            self.assertEqual(constructor.validate_parameter(parameter), parameter)
+            parameter["body"]["requested_output"] = "partial"
+            with self.assertRaises(ValueError):
+                constructor.validate_parameter(parameter)
 
     def test_dihedral_window_is_explicit_and_proposal_does_not_construct(self):
         from autotqft.search.representation import DIHEDRAL
@@ -461,8 +446,10 @@ class DshWorkerTest(unittest.TestCase):
         for n in DIHEDRAL.ROTATION_ORDERS:
             parameter = DIHEDRAL.build_parameter(n)
             self.assertEqual(parameter["body"]["point_ordinal"], n - 2)
+            annotated = {**parameter, "note": "untrusted explanatory metadata"}
+            self.assertEqual(DIHEDRAL.validate_parameter(annotated), annotated)
             with self.assertRaises(ValueError):
-                DIHEDRAL.validate_parameter({**parameter, "unexpected": False})
+                DIHEDRAL.validate_parameter({**parameter, "body": {**parameter["body"], "rotation_order": 13}})
         with tempfile.TemporaryDirectory() as root:
             worker = WORKER.Worker(root, "free-exploration")
             with patch.object(REP, "dihedral", side_effect=AssertionError("construction during proposal")):
@@ -495,8 +482,10 @@ class DshWorkerTest(unittest.TestCase):
                         constructor.build_parameter(argument)
                 parameter = constructor.build_parameter()
                 self.assertEqual(constructor.validate_parameter(parameter), parameter)
+                annotated = {**parameter, "note": "untrusted explanatory metadata"}
+                self.assertEqual(constructor.validate_parameter(annotated), annotated)
                 with self.assertRaises(ValueError):
-                    constructor.validate_parameter({**parameter, "unexpected": False})
+                    constructor.validate_parameter({**parameter, "body": {**parameter["body"], "requested_output": "partial"}})
                 with patch.object(REP, "quantum_double", side_effect=AssertionError("construction during proposal")):
                     for selection in ({}, {"point_ordinals": [1]}, {"parameters": [{}]}):
                         record = worker.dispatch("finite-symmetry.propose", {
@@ -877,7 +866,7 @@ class DshWorkerTest(unittest.TestCase):
                             F={key + "|1|1|1|1": value for key, value in scalar["F"].items()},
                             R={key + "|1|1": value for key, value in scalar["R"].items()})
                 raw = CI.canonical_bytes(spec)
-                subject = CONTRACT.presentation_reference(raw, "complete-exact-nfr-presentation@v1")
+                subject = CONTRACT.artifact_reference(raw, "complete-exact-nfr-presentation@v1")
                 execution = CLOSED.execute_closed_presentation(subject, raw, "braided_fusion_category")
                 self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
                 parent_root = proofs / str(ordinal)
@@ -947,7 +936,7 @@ class DshWorkerTest(unittest.TestCase):
                 source = spec if braided else dict(spec, R={})
                 profile = "complete-exact-nfr-presentation@v1" if braided else "complete-exact-nf-presentation@v1"
                 raw = CI.canonical_bytes(source)
-                subject = CONTRACT.presentation_reference(raw, profile)
+                subject = CONTRACT.artifact_reference(raw, profile)
                 execution = CLOSED.execute_closed_presentation(subject, raw,
                     "braided_fusion_category" if braided else "fusion_category")
                 self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
@@ -1052,7 +1041,7 @@ class DshWorkerTest(unittest.TestCase):
             for name, spec, braided in (("nf", dict(source, R={}), False),
                                         ("nfr", source, True), ("z2", _z2(), True)):
                 raw = CI.canonical_bytes(spec)
-                subject = CONTRACT.presentation_reference(raw,
+                subject = CONTRACT.artifact_reference(raw,
                     "complete-exact-nfr-presentation@v1" if braided else "complete-exact-nf-presentation@v1")
                 execution = CLOSED.execute_closed_presentation(subject, raw,
                     "braided_fusion_category" if braided else "fusion_category")
@@ -1191,7 +1180,7 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual([v["name"] for v in programs["free-exploration"]["verbs"]], ["describe"])
             method_verbs = {v["name"] for v in programs["method-development"]["verbs"]}
             self.assertTrue({"propose_method", "run_method", "validate", "feedback", "revise_method",
-                             "qualify_method", "apply_method", "compare_matrix"} <= method_verbs)
+                             "list_methods", "apply_method", "compare_matrix"} <= method_verbs)
             self.assertEqual(replies[2]["result"]["constructor_backed_programs_in_this_session"],
                              ["extension", "finite-symmetry", "method-development", "stacking", "symmetry"])
             self.assertEqual(replies[3]["result"]["candidates"][0]["outcome"], "proposed")

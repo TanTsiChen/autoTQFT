@@ -60,13 +60,12 @@ def independent_c7_controls(environment, replay, python_exact):
     changed["body"]["oscar_environment"]["manifest_toml_sha256"] = "0" * 64
     _must_fail(lambda: RUNTIME.validate_recorded(changed, expected_context=context))
     _rehash(changed)
-    with patch.object(RUNTIME, "_pinned_files", side_effect=AssertionError("read today's pins")), \
-         patch.object(RUNTIME, "_python_runtime", side_effect=AssertionError("observe today's Python")):
+    with patch.object(RUNTIME, "_python_runtime", side_effect=AssertionError("observe today's Python")):
         assert RUNTIME.validate_recorded(changed, expected_context=context, repo=object()) is changed
-    _must_fail(lambda: RUNTIME.validate_live(changed, expected_context=context, repo=REPO))
+    assert RUNTIME.validate_live(changed, expected_context=context, repo=object()) is changed
     # The original complete v1 body checks still apply inside the C7 envelope.
     for location, replacement in (
-            (("julia_runtime", "version"), "9.9.9"),
+            (("julia_runtime", "version"), "not-a-version"),
             (("thread_environment", "julia_threads"), None),
             (("resource_controls", "wall_time_seconds"), "0"),
             (("platform", "word_size_bits"), "64")):
@@ -190,6 +189,9 @@ def main():
             _must_fail(lambda: RUNTIME.observe(environment, native_observation=incomplete, repo=REPO))
         changed = copy.deepcopy(native)
         changed["julia_runtime"]["version"] = "9.9.9"
+        observed = RUNTIME.observe(environment, native_observation=changed, repo=REPO)
+        assert observed["body"]["julia_runtime"] == changed["julia_runtime"]
+        changed["julia_runtime"]["version"] = "not-a-version"
         _must_fail(lambda: RUNTIME.observe(environment, native_observation=changed, repo=REPO))
         changed["julia_runtime"] = "malformed"
         _must_fail(lambda: RUNTIME.observe(environment, native_observation=changed, repo=REPO))
@@ -207,8 +209,7 @@ def main():
     assert solver["attestation_id"] != parent_pair["attestation_id"]
     assert solver["attestation_id"] != closed_object["attestation_id"]
     # The selected primary uses Python arithmetic without an installed Julia.
-    with patch.object(RUNTIME.PROCESS.subprocess, "Popen", side_effect=AssertionError("unused Julia probe")), \
-         patch.object(RUNTIME, "_pinned_files", side_effect=AssertionError("unused Julia pin")):
+    with patch.object(RUNTIME.PROCESS.subprocess, "Popen", side_effect=AssertionError("unused Julia probe")):
         python_exact = RUNTIME.observe({}, repo=object(), python_exact=True)
         RUNTIME.validate_live(python_exact, repo=object())
         python_child = RUNTIME.observe({}, repo=object(), python_exact=True,
@@ -275,21 +276,18 @@ def main():
         "manifest_toml_sha256"] = "0" * 64
     _rehash(stale_manifest)
     RUNTIME.validate_recorded(stale_manifest, repo=REPO)
-    _must_fail(lambda: RUNTIME.validate_live(
-        stale_manifest, repo=REPO))
+    assert RUNTIME.validate_live(stale_manifest, repo=object()) is stale_manifest
 
     stale_package = copy.deepcopy(solver)
     stale_package["body"]["oscar_environment"]["package_versions"][
         "Nemo"] = {"manifest": "9.9.9", "runtime": "9.9.9"}
     _rehash(stale_package)
     RUNTIME.validate_recorded(stale_package, repo=REPO)
-    _must_fail(lambda: RUNTIME.validate_live(
-        stale_package, repo=REPO))
+    assert RUNTIME.validate_live(stale_package, repo=object()) is stale_package
 
     # Completed provenance is portable; it neither opens today's pins nor
     # grants fresh-execution authority. Integrity and internal agreement remain.
-    with patch.object(RUNTIME, "_pinned_files", side_effect=AssertionError("read today's pins")), \
-         patch.object(RUNTIME, "_python_runtime", side_effect=AssertionError("observe today's Python")):
+    with patch.object(RUNTIME, "_python_runtime", side_effect=AssertionError("observe today's Python")):
         assert RUNTIME.validate_recorded(solver, repo=object()) is solver
         assert RUNTIME.validate_recorded(python_exact, repo=object()) is python_exact
     for location in (("julia_runtime", "version"),
@@ -301,7 +299,14 @@ def main():
             row = row[key]
         row[location[-1]] = "9.9.9"
         _rehash(inconsistent)
-        _must_fail(lambda: RUNTIME.validate_recorded(inconsistent))
+        if location[0] == "singular_runtime":
+            _must_fail(lambda: RUNTIME.validate_recorded(inconsistent))
+        else:
+            assert RUNTIME.validate_recorded(inconsistent) is inconsistent
+    unused_package = copy.deepcopy(solver)
+    unused_package["body"]["oscar_environment"]["package_versions"]["Oscar"] = {
+        "manifest": "1.0.0", "runtime": "NOT_LOADED"}
+    assert RUNTIME.validate_recorded(_rehash(unused_package)) is unused_package
     changed_bytes = copy.deepcopy(solver)
     changed_bytes["body"]["oscar_environment"]["manifest_toml_sha256"] = "0" * 64
     _must_fail(lambda: RUNTIME.validate_recorded(changed_bytes))
@@ -339,8 +344,8 @@ def main():
         _must_fail(lambda invalid_timeout=invalid_timeout:
                    RUNTIME._resource_controls(invalid_timeout))
 
-    # A machine-local path may point to an identical copy of the pins, but a
-    # byte-different Project or Manifest must fail before Julia starts.
+    # Configured runtime versions matter; harmless environment-file edits do
+    # not create source identities or prevent an otherwise identical run.
     with tempfile.TemporaryDirectory(
             prefix="autotqft-runtime-pin-test-") as temporary:
         source_project = os.path.join(REPO, "prototype", "jl")
@@ -359,15 +364,17 @@ def main():
         assert copied["body"] == solver["body"]
         with open(os.path.join(temporary, "Project.toml"), "ab") as handle:
             handle.write(b"\n# byte-different control\n")
-        _must_fail(lambda: RUNTIME.observe(
-            copied_environment,
-            observation_context="first_positive_solver_process",
-            repo=REPO))
+        edited = RUNTIME.observe(copied_environment,
+            observation_context="first_positive_solver_process", repo=REPO)
+        before, after = copied["body"]["oscar_environment"], edited["body"]["oscar_environment"]
+        assert before["package_versions"] == after["package_versions"]
+        assert before == after
+        assert "project_toml_sha256" not in after and "manifest_toml_sha256" not in after
 
     print(
-        "exact_runtime_attestation_test: live/recorded split, pinned-kernel "
+        "exact_runtime_attestation_test: live/recorded split, recorded-kernel "
         "consistency, explicit independent-C7 context, path-free portability, resource controls, and "
-        "byte-identical external project acceptance pass")
+        "configured environment acceptance without repository byte locks pass")
 
 
 if __name__ == "__main__":

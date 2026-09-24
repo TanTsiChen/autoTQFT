@@ -62,33 +62,20 @@ Generated-method execution accepts explicit complete scalar/matrix N/F or
 N/F/R and remains confined. Public complete-proof reads and local lattice
 consumers preserve unresolved identity and physical nonpredictions. They do not
 supply category identity or formal full-chain acceptance. Experimental
-matrix-method availability separately checks a complete positive proof bound
-to the exact method version, input and output profile; later counterexamples
-withdraw availability without invalidating prior correct category proofs.
-Fresh-session outputs require full verification again. Selected identity,
-formal receiving and native-backend research remain open.
+method reuse selects untrusted source, assumptions and recorded feedback;
+availability means only not explicitly withdrawn. There is no separate method
+qualification certificate. Every new complete output crosses ordinary exact
+verification, regardless of its source's prior outcomes. Explicit withdrawal
+prevents unchanged reuse without invalidating prior correct category proofs.
 Bounded enumeration supplies controls and explicit finite questions. Both
 coordinates enter the same verification and identity owners.
 
-Constructor availability and campaign activation are separate. In
-particular, the current pointed `Z/2 x Z/4` constructor has one complete
-development control, one verified orbit-mate sample, and a 30-orbit parameter
-audit. Its first held-out S2 plan freezes the complete 64-point denominator,
-reserves the observed four-point orbit, and assigns four model plus four
-deterministic proposal slots. The minimum response consumer exists, but no
-full-family SP2 partition or method verdict exists. One real zero-tool response
-is frozen for the bounded trial, and its terminal consumer is a thin aggregate
-over the existing retained-category bridge. The matched eight-slot trial is
-terminal: every complete category passed exact verification, SP2 identity,
-retention, and reopen; each arm yielded four distinct identities with two
-shared. External novelty remains uncomputed.
-
-The non-pointed reference surface now includes fixed braided-TY E3 and
-odd-metaplectic `so(5)_2` members. Both produce complete exact `N/F/R` and
-cross the same verifier, SP2, retention, and reopen boundary. E3 remains a
-stress/control family after its cheap-invariant floor made a four-slot LLM
-identity-yield comparison uninformative. The metaplectic member is a fixed
-published-formula feasibility control, not a generic family or campaign.
+Constructor availability, campaign activation, useful method improvement and
+novelty are separate claims. The [proposal design](design/agentic-theory-control-and-proposal-experiments.md)
+owns their experiment boundaries; [Status](../STATUS.md) owns qualified
+families, actual trials and remaining gaps. A low-rank calibration does not
+define the scientific ceiling of candidate-directed high-rank/multiplicity
+research.
 
 Operational queues and proposal archives preserve all attempts and failure
 classes. They are not scientific catalogs.
@@ -238,3 +225,8 @@ New code should attach to the existing stage that owns its proposition. Add a
 new component only when a distinct scientific boundary requires it. Reuse
 existing schemas and exact references; do not recreate a parallel framework
 for one family, backend, or proposal method.
+
+The [repository minimality rule](../AGENTS.md#minimal-implementation-rule)
+applies to the whole logic chain. The three research systems need not share a
+memory architecture or identical software layers; use existing code and
+scientific records when a concrete inquiry benefits from them.

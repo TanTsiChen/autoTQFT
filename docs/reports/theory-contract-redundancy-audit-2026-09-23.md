@@ -739,7 +739,7 @@ revision, not through an implicit conversion or reminted receipt. The two older
 bounded cohorts reject in both the before/current consumers, while the actual
 `ad96207a2` producing reader reopens all 482 unchanged files and both nine-member
 positive result sets. This is historical readability, not current-format
-acceptance. The receiving packet (`theory-incremental-receiving-2026-09-24.md`)
+acceptance. The [receiving packet](theory-incremental-receiving-2026-09-24.md)
 states current inputs, pending checks and the selected-conversion boundary for
 any actual downstream need. Do not extend attempt-resume rules to these DBs.
 

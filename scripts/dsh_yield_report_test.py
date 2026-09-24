@@ -85,6 +85,15 @@ class DshYieldReportTest(unittest.TestCase):
 
     def test_groups_by_program_and_method_label_and_counts(self):
         module = _load_module()
+        sample = _manifest("finite-symmetry", "gpt-x", "high", [], [], 0.0)["body"]
+        label = sample["program"]["method_label"]
+        label["configured_tools"] = ["validate", "propose"]
+        original_key = module.group_key(sample)
+        label["configured_tools"].reverse()
+        self.assertEqual(module.group_key(sample), original_key)
+        self.assertEqual(original_key[-1], ("propose", "validate"))
+        label["configured_tools"].append("feedback")
+        self.assertNotEqual(module.group_key(sample), original_key)
         with tempfile.TemporaryDirectory() as root:
             runs = Path(root) / "runs"
             positive = "verifier_positive_identity_terminal"
@@ -165,10 +174,10 @@ class DshYieldReportTest(unittest.TestCase):
                     {"candidate_record_id": cid(3), "outcome": positive, "identity": {"id": "SP2-a"}, "cpu_seconds": 3.0, "verifier_cpu_seconds": 0.0},
                     {"candidate_record_id": cid(4), "outcome": positive, "identity": {"id": "SP2-a"}, "verifier_cpu_seconds": 1.0}],
                 "method_development": {
-                    "versions": [{"name": "m", "version": 1, "version_id": "method-version-sha256-" + "a" * 64},
-                                 {"name": "m", "version": 2, "version_id": "method-version-sha256-" + "b" * 64}],
-                    "reuses": [{"reuse_of": "other:m@v2", "name": "m", "version": 2, "version_id": "method-version-sha256-" + "b" * 64, "method_root": "other", "inputs": 1},
-                               {"reuse_of": "third:m@v2", "name": "m", "version": 2, "version_id": "method-version-sha256-" + "e" * 64, "method_root": "third", "inputs": 1}],
+                    "versions": [{"name": "m", "version": 1},
+                                 {"name": "m", "version": 2}],
+                    "reuses": [{"reuse_of": "other:m@v2", "name": "m", "version": 2, "method_root": "other", "inputs": 1},
+                               {"reuse_of": "third:m@v2", "name": "m", "version": 2, "method_root": "third", "inputs": 1}],
                     "experiments": [
                         {"name": "m", "version": 1, "reference": "v0001/0001", "classification": "candidate_written", "candidate_record_id": cid(1), "reuse_of": None},
                         {"name": "m", "version": 1, "reference": "v0001/0002", "classification": "candidate_written", "candidate_record_id": cid(2), "reuse_of": None},
@@ -178,8 +187,6 @@ class DshYieldReportTest(unittest.TestCase):
                         {"name": "m", "version": 2, "reference": "v0002/0001", "classification": "candidate_written", "candidate_record_id": cid(4), "reuse_of": "other:m@v2"},
                         {"name": "m", "version": 2, "reference": "v0002/0001", "classification": "resource_stop", "candidate_record_id": None, "reuse_of": "third:m@v2"}],
                     "diagnoses": [{"name": "m", "reference": "v0001/0001", "reuse_of": None, "cpu_seconds": 0.25}],
-                    "qualifications": [{"name": "m", "version": 1, "version_id": "x"}, {"name": "m", "version": 2, "version_id": "y"}],
-                    "revocations": [{"name": "m", "version": 1, "version_id": "x"}],
                 },
             }
             (run / "worker" / "ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
@@ -232,7 +239,7 @@ class DshYieldReportTest(unittest.TestCase):
                         (run / "worker" / "ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
                         checked = module.method_report([run / module.MANIFEST])
                         ruleset = "dsh-generated-method@v1:m@v1" if field == "diagnostic_cpu_seconds" else "dsh-reused-generated-method@v1:m@v2"
-                        row = next(r for r in checked if r["ruleset"] == ruleset and r["version_id"][-8:] != "e" * 8)
+                        row = next(r for r in checked if r["ruleset"] == ruleset and r["source"] != "third:m@v2")
                         self.assertIsNone(row["diagnostic_cpu_seconds" if field == "diagnostic_cpu_seconds" else "validation_cpu_seconds"])
                         if field == "verifier_cpu_seconds":
                             self.assertIsNone(row["verifier_cpu_seconds"])
@@ -245,10 +252,10 @@ class DshYieldReportTest(unittest.TestCase):
             self.assertEqual((analysed["experiments"], analysed["research_reports"],
                               analysed["failed_executions"], analysed["candidates"]), (3,1,1,1))
             self.assertEqual((run / "worker" / "ledger.json").read_bytes(), raw)
-        by_ruleset = {(r["ruleset"], r["version_id"][-8:]): r for r in rows}
-        self.assertEqual(set(by_ruleset), {("dsh-generated-method@v1:m@v1", "a" * 8), ("dsh-generated-method@v1:m@v2", "b" * 8),
-                                           ("dsh-reused-generated-method@v1:m@v2", "b" * 8), ("dsh-reused-generated-method@v1:m@v2", "e" * 8)})
-        by_ruleset = {key[0]: row for key, row in by_ruleset.items() if key[1] != "e" * 8}
+        by_ruleset = {(r["ruleset"], r["source"]): r for r in rows}
+        self.assertEqual(set(by_ruleset), {("dsh-generated-method@v1:m@v1", "own"), ("dsh-generated-method@v1:m@v2", "own"),
+                                           ("dsh-reused-generated-method@v1:m@v2", "other:m@v2"), ("dsh-reused-generated-method@v1:m@v2", "third:m@v2")})
+        by_ruleset = {key[0]: row for key, row in by_ruleset.items() if key[1] != "third:m@v2"}
         self.assertEqual(module.candidate_outcome([{"outcome": positive}, {"outcome": "verifier_rejection", "stage": "completion", "reason": "x"}])[0], "contract_rejection")
         v1 = by_ruleset["dsh-generated-method@v1:m@v1"]
         self.assertEqual((v1["experiments"], v1["failed_executions"], v1["candidates"]), (3, 1, 2))
@@ -257,8 +264,8 @@ class DshYieldReportTest(unittest.TestCase):
         self.assertEqual(v1["diagnostic_cpu_seconds"], 0.25)
         self.assertEqual(v1["validation_cpu_seconds"], 2.5)
         self.assertEqual(v1["verifier_cpu_seconds"], 0.5)
-        self.assertEqual((v1["qualified_runs"], v1["revoked_runs"]), (0, 1))
-        self.assertEqual(v1["version_id"], "method-version-sha256-" + "a" * 64)
+        self.assertNotIn("qualified_runs", v1)
+        self.assertNotIn("version_id", v1)
         v2 = by_ruleset["dsh-generated-method@v1:m@v2"]
         self.assertEqual(v2["validation_cpu_seconds"], 3.0)
         self.assertEqual(v2["verifier_cpu_seconds"], 0.0)
@@ -267,26 +274,25 @@ class DshYieldReportTest(unittest.TestCase):
         self.assertEqual(reused["verifier_cpu_seconds"], 1.0)
         self.assertIn("validation_cpu_seconds", module.render_methods(rows))
         self.assertEqual((v2["terminal_positive"], v2["distinct_identities"], v2["failed_executions"], v2["verifier_cpu_seconds"]), (1, 1, 1, 0.0))
-        self.assertEqual((v2["qualified_runs"], v2["revoked_runs"]), (1, 0))
         reused = by_ruleset["dsh-reused-generated-method@v1:m@v2"]
         self.assertEqual((reused["terminal_positive"], reused["distinct_identities"], reused["runs"]), (1, 1, 1))
-        self.assertEqual(reused["version_id"], v2["version_id"])
+        self.assertEqual((reused["source"], v2["source"]), ("other:m@v2", "own"))
         table = module.render_methods(rows)
-        self.assertIn("| dsh-generated-method@v1:m@v1 | aaaaaaaa | 1 | 3 | 1 | 0 | 2 | 0 | 0 | 1 | 1 |", table)
+        self.assertIn("| dsh-generated-method@v1:m@v1 | run | own | 1 | 3 | 1 | 0 | 2 | 0 | 0 | 1 | 1 |", table)
         # A second run with a different implementation under the same name and number stays a separate row.
         with tempfile.TemporaryDirectory() as root:
-            for run_name, version_id in (("one", "c" * 64), ("two", "d" * 64)):
+            for run_name in ("one", "two"):
                 run = Path(root) / run_name
                 (run / "worker").mkdir(parents=True)
                 (run / module.MANIFEST).write_text(json.dumps(_manifest("method-development", "gpt-x", "high", [], [], 0.0)), encoding="utf-8")
                 ledger = {"candidates": [], "validations": [],
-                          "method_development": {"versions": [{"name": "m", "version": 1, "version_id": "method-version-sha256-" + version_id}],
+                          "method_development": {"versions": [{"name": "m", "version": 1}],
                                                  "experiments": [{"name": "m", "version": 1, "reference": "v0001/0001", "classification": "resource_stop", "candidate_record_id": None, "reuse_of": None}],
-                                                 "qualifications": [], "revocations": []}}
+}}
                 (run / "worker" / "ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
             rows = module.method_report(list(module.find_manifests([root])))
             self.assertEqual(len(rows), 2)
-            self.assertEqual({r["version_id"][-8:] for r in rows}, {"c" * 8, "d" * 8})
+            self.assertEqual({r["run"] for r in rows}, {"one", "two"})
 
     def test_example_manifest_is_a_valid_input(self):
         module = _load_module()

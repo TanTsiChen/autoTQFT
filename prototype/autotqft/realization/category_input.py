@@ -71,14 +71,13 @@ def read_category_input(retained_root):
     data, sources = None, [subject]
     construction = inspected["construction_artifacts"]
     representation_data = None
-    if construction["availability"] == "retained_v3":
-        stratum = construction["references"]["stratum"]
+    if "construction_data" in inspected:
         construction_reference = construction["references"]["construction"]
-        body = inspected["construction_data"]["stratum"]["body"]
+        recorded_body = inspected["construction_data"]["construction"]["body"]
         # Recorded coordinates are a proposed group map, not proof or a
         # family-name dispatch. The complete N predicate below must pass.
         try:
-            factors, coordinates = body["group_decomposition"], body["label_coordinates"]
+            factors, coordinates = recorded_body["group_decomposition"], recorded_body["label_coordinates"]
             if (type(factors) is list and factors and
                     all(type(x) is str and re.fullmatch(r"Z/[1-9][0-9]*", x) for x in factors) and
                     type(coordinates) is list):
@@ -86,10 +85,9 @@ def read_category_input(retained_root):
                 if len(mapping) == len(coordinates):
                     data = {"cyclic_orders": [int(x[2:]) for x in factors],
                             "label_coordinates": mapping}
-                    sources.append(stratum)
+                    sources.append(construction_reference)
         except (KeyError, TypeError, ValueError):
             pass  # No supported source coordinates; not a category verdict.
-        recorded_body = inspected["construction_data"]["construction"]["body"]
         representation_data = recorded_body.get("representation_data")
         if (type(representation_data) is not dict or
                 type(representation_data.get("group")) is not dict or
@@ -212,6 +210,8 @@ def read_category_input(retained_root):
             "No construction provenance, metric, categorical action, identity or physical symmetry is inferred.")
     elif inspected["result"]["body"]["braided_category_identity"] is None:
         document["identity_status"] = "not_computed"
+    if not proof_only:
+        document["source_mode"] = inspected["source_mode"]
     if spec["indexing"] == "multiplicity@v2":
         document["presentation_conventions"].update(
             F="Keys a|b|c|d|e|f|alpha|beta|gamma|delta; source-row (e,alpha,beta), target-column (f,gamma,delta), with bounds N_ab^e,N_ec^d,N_bc^f,N_af^d. All entries including zeros preserve the recorded gauge.",
@@ -222,7 +222,7 @@ def read_category_input(retained_root):
         document["physical_interpretation"]["scope"] = (
             "Complete fusion N/F is a construction input, not a braided target or an identification of its center. "
             "Unitary/pivotal structure and a relation to any physical target require separate qualification.")
-    if construction["availability"] == "retained_v3" and representation_data is None:
+    if "construction_data" in inspected and representation_data is None:
         document["construction_context"]["scope"] += (
             " No supported group/module metadata view is supplied; original construction bytes remain readable.")
     if spec["indexing"] == "scalar@v1" and any(

@@ -10,6 +10,7 @@ import tempfile
 import sympy
 
 from autotqft.evidence import exact_json as CI
+from autotqft.evidence import finite_symmetry as EVIDENCE
 from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.completion import tambara_yamagami as TY_FUSION
 from autotqft.search import candidate as CANDIDATE
@@ -119,20 +120,9 @@ def _exercise_parameter_and_construction_contracts():
         row["matrix_code"] for row in body["parameter_points"]
     }) == ["0110", "0111", "1001", "1110"]
 
-    ruleset = TY.ruleset_document()
-    assert ruleset["body"]["normal_form_parameter_count"] == 64
-    assert len(ruleset["body"]["components"]) == len(
-        TY._implementation_files)
-    assert {
-        row["reference_id"] for row in ruleset["body"]["scientific_sources"]
-    } == {
-        "Turaev_Vainerman_TY_associator@arxiv_1009_1798v2",
-        "Siehler_braided_neargroup_formulas@arxiv_math_0011037v1",
-    }
-
     parameters = TY.all_parameters()
     assert len(parameters) == 64
-    assert len({row["parameter_id"] for row in parameters}) == 64
+    assert len({row["body"]["point_ordinal"] for row in parameters}) == 64
     constructions = []
     for parameter in parameters:
         assert TY.validate_parameter(parameter) == parameter
@@ -150,11 +140,8 @@ def _exercise_parameter_and_construction_contracts():
         assert checks["reduced_hexagon_checks"] == 32
         assert checks["quadratic_gauss_sum_magnitude_squared"] == 4
         assert checks["ordinary_category_verifier_invoked"] is False
-        assert all(
-            value is False
-            for value in construction["body"]["authorities"].values())
         constructions.append(construction)
-    assert len({row["construction_id"] for row in constructions}) == 64
+    assert len({CI.canonical_bytes(row["body"]["spec"]) for row in constructions}) == 64
     assert sorted({
         row["body"]["structural_checks"]["nonrational_coordinate_count"]
         for row in constructions
@@ -180,16 +167,12 @@ def _exercise_parameter_and_construction_contracts():
 
     bad_ordinal = copy.deepcopy(parameters[0])
     bad_ordinal["body"]["point_ordinal"] = True
-    bad_ordinal["parameter_id"] = TY._content_id(
-        TY._parameter_prefix, "PARAMETER", bad_ordinal["body"])
     rejects(
         lambda: TY.validate_parameter(bad_ordinal),
         "a Boolean parameter ordinal")
 
     bad_matrix = copy.deepcopy(parameters[0])
     bad_matrix["body"]["matrix"][0][0] ^= 1
-    bad_matrix["parameter_id"] = TY._content_id(
-        TY._parameter_prefix, "PARAMETER", bad_matrix["body"])
     rejects(
         lambda: TY.validate_parameter(bad_matrix),
         "a self-hashed parameter outside its frozen point")
@@ -271,7 +254,7 @@ def _exercise_parameter_automorphism_quotient(parameters, constructions):
         (0, 0): "0", (1, 0): "e1", (0, 1): "e2", (1, 1): "e12"}
     bits_by_label = {label: bits for bits, label in labels_by_bits.items()}
     ordinal_by_id = {
-        parameter["parameter_id"]: parameter["body"]["point_ordinal"]
+        CI.canonical_bytes(parameter["body"]): parameter["body"]["point_ordinal"]
         for parameter in parameters}
     automorphisms = _gl2_automorphisms()
 
@@ -282,7 +265,7 @@ def _exercise_parameter_automorphism_quotient(parameters, constructions):
         images = set()
         for automorphism in automorphisms:
             pulled = _pullback_parameter(parameter, automorphism)
-            pulled_ordinal = ordinal_by_id[pulled["parameter_id"]]
+            pulled_ordinal = ordinal_by_id[CI.canonical_bytes(pulled["body"])]
             images.add(pulled_ordinal)
             new_spec = constructions[pulled_ordinal - 1]["body"]["spec"]
             relabel = {
@@ -343,54 +326,29 @@ def _exercise_adapter_contract():
         guided_envelope, guided_raw = _write_candidate(
             temporary, "guided", parameter, "main_agent",
             "braided-ty-v4-structural-selection@v1")
-        control_batch = COMPLETION.complete_candidate(
-            control_raw, root=temporary, source_mode="synthetic_regression")
-        guided_batch = COMPLETION.complete_candidate(
-            guided_raw, root=temporary, source_mode="synthetic_regression")
+        control_batch = COMPLETION.complete_parameter(
+            EVIDENCE._parse_source(control_raw, root=temporary)["parameter"])
+        guided_batch = COMPLETION.complete_parameter(
+            EVIDENCE._parse_source(guided_raw, root=temporary)["parameter"])
 
-        control_reference, control_spec_raw = control_batch.proposal(
-            control_batch.proposal_ids[0])
-        guided_reference, guided_spec_raw = guided_batch.proposal(
-            guided_batch.proposal_ids[0])
-        assert control_spec_raw == guided_spec_raw
-        assert control_reference == guided_reference
-        assert control_batch.request["body"]["solver_route_profile"] == (
-            TY.CONSTRUCTOR_ROUTE)
-        assert guided_batch.request["body"]["solver_route_profile"] == (
-            TY.CONSTRUCTOR_ROUTE)
-        assert control_batch.request["body"]["input_artifacts"][0] != (
-            guided_batch.request["body"]["input_artifacts"][0])
-        assert control_envelope["body"]["origin"]["producer_kind"] != (
-            guided_envelope["body"]["origin"]["producer_kind"])
-        assert control_batch.bundle["body"]["materialization_accounting"] == {
-            "raw_engine_candidates_seen": 1,
-            "complete_presentations_materialized": 1,
-            "distinct_complete_presentations": 1,
-            "byte_duplicate_materializations": 0,
-            "emitted_distinct_proposals": 1,
-            "all_materialized_complete_presentations_accounted": True,
-            "all_raw_candidate_dispositions_accounted": True,
-        }
-        assert len(control_batch.request["body"]["input_artifacts"]) == 4
-        assert len(control_batch.bundle["body"]["proposals"]) == 1
-        assert control_batch.bundle["body"]["scientific_verdict"] == "NONE"
-        assert all(
-            row["verification_state"] == "NOT_YET_VERIFIED"
-            for row in control_batch.bundle["body"]["proposals"])
+        assert control_batch == guided_batch
+        assert control_envelope["body"]["origin"] != guided_envelope["body"]["origin"]
+        construction = control_batch["body"]
+        assert construction["constructor_route"] == TY.CONSTRUCTOR_ROUTE
+        assert set(control_batch) == {"schema", "body"}
+        DBS.validate_spec_v3(construction["spec"])
 
         rejects(
-            lambda: COMPLETION.complete_candidate(
-                control_raw + b"\n", root=temporary,
-                source_mode="synthetic_regression"),
+            lambda: EVIDENCE._parse_source(
+                control_raw + b"\n", root=temporary),
             "a noncanonical proposal envelope")
         wrong_lane = CANDIDATE.build_parameter_candidate(
             temporary, "control-parameter.json", TY.PARAMETER_SCHEMA,
             "category_coordinate", "deterministic_enumerator",
             "braided-ty-v4-wrong-lane@v1")
         rejects(
-            lambda: COMPLETION.complete_candidate(
-                CI.canonical_bytes(wrong_lane), root=temporary,
-                source_mode="synthetic_regression"),
+            lambda: EVIDENCE._parse_source(
+                CI.canonical_bytes(wrong_lane), root=temporary),
             "a category-coordinate TY parameter")
 
 
@@ -415,12 +373,10 @@ def _exercise_real_verifier_gate():
         _envelope, candidate_raw = _write_candidate(
             temporary, "positive", parameter, "deterministic_enumerator",
             "braided-ty-v4-focused-real-gate@v1")
-        batch = COMPLETION.complete_candidate(
-            candidate_raw, root=temporary,
-            source_mode="synthetic_regression")
-    proposal_id = batch.proposal_ids[0]
-    reference, raw = batch.proposal(proposal_id)
-    spec = CI.loads_exact_json(raw.decode("utf-8"))
+        batch = COMPLETION.complete_parameter(
+            EVIDENCE._parse_source(candidate_raw, root=temporary)["parameter"])
+    spec = batch["body"]["spec"]
+    reference, raw = _subject(spec, "braided-ty-v4-positive")
     execution = CLOSED.execute_closed_presentation(
         reference, raw, "braided_fusion_category", scalar_only=True)
     RECEIPT.validate_scoped(execution.receipt)
@@ -449,7 +405,7 @@ def main():
     print(
         "autotqft.search.braided_ty_v4_test: exact 64-point "
         "normal-form denominator, complete 28/106/19 N/F/R materialization, "
-        "strict source/ruleset/parameter bindings, exact 6-element GL(2,2) "
+        "mathematical parameter checks, exact 6-element GL(2,2) "
         "pullback with 20 parameter orbits, " + c4_status + ", and " + exact_status + " passed")
 
 

@@ -7,7 +7,6 @@ reads manifests, binds verbs, and advertises them; it owns no science.
 
 from __future__ import annotations
 
-import hashlib
 import importlib
 import json
 from pathlib import Path
@@ -51,7 +50,6 @@ class Program:
         if errors:
             # An invalid manifest is never served: the worker fails loud at hello.
             raise ValueError("program manifest %s does not satisfy autotqft-program@v1: %s" % (directory.name, "; ".join(errors[:3])))
-        self.manifest_sha256 = hashlib.sha256(raw).hexdigest()
         self._verbs = {v["name"]: v for v in self.manifest["verbs"]}
 
     def advertise(self):
@@ -74,7 +72,6 @@ class Program:
             "firewall_class": self.manifest["firewall_class"],
             "constructor_state": self.manifest["constructor_state"],
             "heavy": self.manifest["heavy"],
-            "manifest_sha256": self.manifest_sha256,
             "allowed_dsh_tools": list(self.manifest["allowed_dsh_tools"]),
             "verbs": verbs,
         }

@@ -94,6 +94,14 @@ symmetry, not necessarily a Tannakian category: the elementary counterexample
 is sVec, with C2 fusion, trivial F and R(a,b)=(-1)^(ab). Its double braiding
 is trivial while the odd object's self-braiding is -1.
 
+Fusion graphs depend on the chosen generator. Existence of a self-dual,
+tensor-generating simple with a branching graph does not exclude the A1 family:
+in the received SU(2) level-six example, label 3 generates all seven simples
+and `3*3=0+2+4+6`, whereas label 1 gives the usual path. The
+[finite archive check](../reports/theory-search-campaign-review-2026-09-22.md#updated-branch-and-final-receiving-disposition)
+checks every fusion coefficient and generator closure. A restriction on one
+distinguished generator is not a category-wide family exclusion.
+
 Exact-looking coordinates obtained by numerical recognition remain proposals
 until complete exact verification. Complete N/F or N/F/R validity is separate
 from physical applicability: for example, the ordinary oriented Turaev--Viro
@@ -108,7 +116,10 @@ categories, especially at high rank or multiplicity, not to enlarge a global
 ring census. Begin with a named question, permitted inputs and code area,
 available exact backends, resources and expected evidence. A candidate that
 already has a suitable affordable method needs no compulsory optimization
-study. Related candidates should reuse qualified mathematics.
+study. Related candidates should reuse qualified mathematics. A research system
+does not require a dedicated memory service or a prescribed method lifecycle.
+Use selected code and records directly when they help the actual question;
+do not require a cross-session learning demonstration before other research.
 
 Within that authorization the category research agent may read allowed theory
 source and literature, write or patch experimental construction/completion code,
@@ -187,9 +198,15 @@ or bypass confinement to write an undeclared file. Mathematical assertions
 in the report need their own evidence. The existing method loop now supports
 the explicit `untrusted-research-report` output profile: one bounded JSON
 object, no category carrier, candidate or qualification. Feedback reads one
-selected report on request; failures remain typed nonresults. This is a
+selected report on request; the same run may explicitly select that report as
+a read-only file for a later method. Complete parent inputs are selected by
+ID through the existing authorized retained-root reader. Algebra coefficients
+and reports remain untrusted even when the parent's full N/F/R is proved;
+the method must check their compatibility with that exact parent and gauge.
+Files are not arbitrary host paths, and new output still crosses ordinary
+verification. Failures remain typed nonresults. This is a
 diagnostic data channel, not a modular/Witt/condensation classifier or a
-general report-based method theorem. Current qualification is recorded in
+general report-based method theorem. Current validation evidence is recorded in
 status and the method-loop report.
 
 The ADR 0057 path now accepts generated complete scalar/matrix N/F or N/F/R
@@ -200,18 +217,33 @@ descriptions stay within the existing method record; no child process, host
 checkout, DB or network access is added. The launch fixes backend/time/memory/
 output bounds; tools cannot increase them, and a later method-reuse session
 needs its own grant. The shared process owner preserves ordinary lattice
-diagnostic defaults. Complete matrix proofs survive
-unresolved identity and can support experimental method availability when the
-worker binds the exact candidate, version, input and declared output profile.
-They do not count as distinct categories or prove the method's domain. Authorized
-later sessions verify every new output completely; later counterexamples or
-contract failures revoke availability while prior valid proofs remain intact.
-The version/proof join binds the full frozen executable, not today's driver.
-Ordinary refactoring does not invalidate a bound program. Older experimental
-availability lacking this binding is not silently upgraded: a new reuse needs
-ordinary current qualification, while its original complete category evidence
-remains readable without recomputation or rewritten provenance.
-Local public/lattice consumption is qualified, not formal full-chain acceptance.
+diagnostic defaults. Complete matrix proofs survive unresolved identity;
+they do not count as distinct categories or prove the method's domain.
+Reuse selects untrusted source, kit and assumptions from an authorized root,
+copies them once per receiving run and uses the current small execution driver.
+The directory reads each authorized run's existing index once, not every
+source, statement or validation history. Its availability flag means only that
+the method was not explicitly withdrawn. The same owner exposes a selected
+method's source, helper contents, rationale,
+lineage and recorded experiment/validation diagnostics through `read_method`;
+one research-report body can be selected explicitly. This read neither executes
+code nor reopens proofs or invents missing historical diagnostics. A fresh run
+may propose a local method with an explicit predecessor reference,
+source/statement and rationale. It uses current helpers and its own launch
+grant, inherits no prior outcomes or authority, and leaves the predecessor
+unchanged. An unavailable explanatory note is reported, not an execution veto.
+The launch's run allocation and execution grants bound work; there are no
+additional method-count, version-count or per-version experiment quotas.
+Withdrawn methods remain inspectable research; a local derivative
+is a new experiment, not permission to execute the withdrawn version.
+History is feedback, not qualification: no version/proof/hash certificate or
+automatic revocation workflow is maintained. Every generated category is
+verified independently; explicit withdrawal blocks reuse. Old experimental
+workflow versions remain recoverable in Git, while original complete category
+evidence stays readable without recomputation or rewritten provenance.
+Actual scalar/matrix public/task/worker receiving is recorded in
+[status](../../STATUS.md#category-to-lattice-delivery); it does not supply
+additional physical interpretation or unrestricted equivalence.
 The worker can select two complete matrix candidates for a budgeted C7
 comparison with certificate replay and an explicit N/F or N/F/R profile. A
 supplied full exact label/basis witness checks all required F/R equations
@@ -228,8 +260,8 @@ avoid unnecessary solves. Failed comparisons provide no distinctness; all
 experiments, duplicates, failures and pair costs remain visible. The selected
 denominator is not the whole method domain, global identity or novelty.
 Native source revision, failed execution, complete matrix proof and fresh
-reuse pass focused controls. Broader matrix identity, formal receiving and
-scientific usefulness remain unfinished. Access to further theory source or
+reuse pass focused controls. Broader matrix identity and scientific usefulness
+remain unfinished. Access to further theory source or
 literature is not implied by a native grant; declare that study exposure
 separately. This policy alone changes no execution permissions, verifier or
 recorded result.

@@ -95,8 +95,6 @@
           "type": ["object", "null"],
           "required": [
             "project_identity",
-            "project_toml_sha256",
-            "manifest_toml_sha256",
             "manifest_julia_version",
             "package_versions"
           ],
@@ -279,6 +277,15 @@
       "oneOf": [
         {
           "$ref": "#/$defs/presentPackage"
+        },
+        {
+          "type": "object",
+          "required": ["manifest", "runtime"],
+          "properties": {
+            "manifest": {"$ref": "#/$defs/version"},
+            "runtime": {"const": "NOT_LOADED"}
+          },
+          "additionalProperties": false
         },
         {
           "type": "object",

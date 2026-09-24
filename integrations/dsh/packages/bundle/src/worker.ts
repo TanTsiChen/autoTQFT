@@ -132,7 +132,6 @@ export default class AutotqftWorker extends Service {
       ...process.env.AUTOTQFT_IDENTITY_WALL_SECONDS === undefined ? {} : { AUTOTQFT_IDENTITY_WALL_SECONDS: process.env.AUTOTQFT_IDENTITY_WALL_SECONDS },
       ...process.env.AUTOTQFT_RETAINED_ROOTS === undefined ? {} : { AUTOTQFT_RETAINED_ROOTS: process.env.AUTOTQFT_RETAINED_ROOTS },
       ...process.env.AUTOTQFT_METHOD_ROOTS === undefined ? {} : { AUTOTQFT_METHOD_ROOTS: process.env.AUTOTQFT_METHOD_ROOTS },
-      ...process.env.AUTOTQFT_METHOD_MAX_VERSIONS === undefined ? {} : { AUTOTQFT_METHOD_MAX_VERSIONS: process.env.AUTOTQFT_METHOD_MAX_VERSIONS },
       // This launch-owned grant applies only to category method research. The
       // generated process receives neither it nor these host configuration paths.
       ...!['method-development', 'free-exploration'].includes(this.config.program) ? {} : Object.fromEntries(

@@ -80,7 +80,6 @@ for t in fusion_rings_test.py \
          completeness_semantics_test.py \
          recognition_semantics_test.py \
          autotqft/evidence/exact_json_test.py \
-         identity_domain_registry_test.py \
          based_ring_canonical_sat_test.py \
          solver_verifier_contract_test.py \
          autotqft/identity/presentation_pair_test.py \

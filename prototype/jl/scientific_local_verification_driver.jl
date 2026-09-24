@@ -73,22 +73,12 @@ function _object_result(
         "fusion" => fusion,
         "braided" => braided,
         "outcome" => outcome,
-        "detail" => detail,
-        "unknown_coordinates_selected" => false,
-        "solver_invoked" => false,
-        "heuristic_pruning_used" => false,
-        "solution_family_exhaustion_computed" => false,
-        "equivalence_computed" => false,
-        "global_quotient_computed" => false,
-        "category_identity_computed" => false,
-        "writer_invoked" => false)
+        "detail" => detail)
 end
 
 function _child_result(
         outcome, indexing, detail;
-        contract, parent_binding = nothing, braided = nothing,
-        parent_receipt_consumed = false,
-        braided_child_predicate_evaluated = false)
+        contract, parent_binding = nothing, braided = nothing)
     Dict{String,Any}(
         "schema" => CHILD_SCHEMA,
         "scope" => CHILD_SCOPE,
@@ -97,19 +87,7 @@ function _child_result(
         "parent_binding" => parent_binding,
         "braided" => braided,
         "outcome" => outcome,
-        "detail" => detail,
-        "parent_fusion_receipt_consumed" => parent_receipt_consumed,
-        "fusion_validity_recomputed" => false,
-        "braided_child_predicate_evaluated" =>
-            braided_child_predicate_evaluated,
-        "unknown_coordinates_selected" => false,
-        "solver_invoked" => false,
-        "heuristic_pruning_used" => false,
-        "solution_family_exhaustion_computed" => false,
-        "equivalence_computed" => false,
-        "global_quotient_computed" => false,
-        "category_identity_computed" => false,
-        "writer_invoked" => false)
+        "detail" => detail)
 end
 
 function _item_failure(mode, profile, error)
@@ -346,8 +324,7 @@ function _verify_braided_child_loaded(
         return _child_result(
             String(metadata_error[1]), indexing, String(metadata_error[2]);
             contract = contract,
-            parent_binding = _stage(metadata_error),
-            parent_receipt_consumed = true)
+            parent_binding = _stage(metadata_error))
     _same_fusion_parent(parent, child) ||
         return _child_result(
             "INPUT_INVALID", indexing,
@@ -355,8 +332,7 @@ function _verify_braided_child_loaded(
             contract = contract,
             parent_binding = _stage(
                 :INPUT_INVALID,
-                "child labels, unit, N, or complete F data differ from the parent"),
-            parent_receipt_consumed = true)
+                "child labels, unit, N, or complete F data differ from the parent"))
 
     binding = _stage(
         :PROVED,
@@ -378,9 +354,7 @@ function _verify_braided_child_loaded(
         String(braided_verdict[1]), indexing, String(braided_verdict[2]);
         contract = contract,
         parent_binding = binding,
-        braided = braided,
-        parent_receipt_consumed = true,
-        braided_child_predicate_evaluated = true)
+        braided = braided)
 end
 
 function _child_item(
@@ -402,8 +376,7 @@ function _child_item(
                 contract = contract,
                 parent_binding = _stage(
                     :INPUT_INVALID,
-                    "parent and child indexing do not match"),
-                parent_receipt_consumed = true)
+                    "parent and child indexing do not match"))
         _, child = _load_v3(
             path; document = child_document,
             progress = progress)
@@ -573,14 +546,7 @@ function verify_batch(
             "shared_process_campaign_worker" => true,
             "fresh_process_per_batch" => false,
             "independent_replay_shared" => false,
-            "validated_campaign_result_completed" => true),
-        "unknown_coordinates_selected" => false,
-        "solver_invoked" => false,
-        "heuristic_pruning_used" => false,
-        "solution_family_exhaustion_computed" => false,
-        "equivalence_computed" => false,
-        "category_identity_computed" => false,
-        "writer_invoked" => false)
+            "validated_campaign_result_completed" => true))
 end
 
 const CAMPAIGN_COMMAND_SCHEMA =

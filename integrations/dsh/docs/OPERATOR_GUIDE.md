@@ -75,7 +75,7 @@ stays; delete it yourself when it is no longer evidence you want.
 | `extension` | quadratic forms on `Z2 x Z4` (64 codes) | same shape, "propose one slot on Z2 x Z4" | `verifier_positive_identity_terminal` in about 80 s (rank 8) |
 | `stacking` | complete scalar/matrix Deligne products and full subcategories; default pairs remain scalar braided | "List the retained roots, select the intended parents and complete output profile, propose and validate, then report verification and identity separately." | explicit matrix or N/F parents are supported; an N/F factor gives an N/F product, while two braided factors give N/F/R. Full product/child verification is separate from unresolved identity. Review known complete-path cost before a long selection |
 | `free-exploration` | supported constructors plus method-development | "List the programs, choose a suitable constructor or propose and test an exact generated method, validate every candidate and use the feedback." | complete verified evidence with scoped identity, or a typed rejection/nonresult; no new tool installation |
-| `method-development` | a generated Python or explicitly granted Julia method in the confined backend; declared complete scalar/matrix N/F or N/F/R | "Read program-method-development and describe. Declare the complete profile, develop and run a method, validate every candidate, read feedback, revise or conclude, and request scoped qualification." | Complete proof may be retained with unresolved identity. Qualification/reuse is experimental and domain-scoped; `compare_matrix` checks a selected pair, not global identity or novelty. Later sessions with authorized `--method-roots` can list and apply methods. |
+| `method-development` | a generated Python or explicitly granted Julia method in the confined backend; complete scalar/matrix N/F or N/F/R, or an untrusted research report | "Read program-method-development and describe. Inspect authorized prior methods and feedback when relevant; develop a justified method or derivative, run it and verify every category output." | Complete proof may be retained with unresolved identity. `read_method` exposes source, rationale and feedback; a changed derivative names its predecessor without inheriting authority. `compare_matrix` checks a selected pair, not global identity or novelty. |
 | `rings`, `gauging`, `orbifold` | none in this version | "Read the skill, call describe, propose one slot with a short sketch, report the typed outcome verbatim." | `propose` returns the typed nonresult `unsupported`; nothing is written |
 
 For `dihedral-representation`, use `parameters: [{rotation_order: 3}]` or
@@ -234,9 +234,13 @@ an explicit question, recorded by `session.task_sha256`; the closed-S1
 `--s1-task` flag is rejected. `--allocation <file>` applies
 an `autotqft-dsh-allocation@v1` split between deterministic and
 model-selected proposals. `--method-roots a:b` names earlier run roots whose
-worker-qualified generated methods the `method-development` program may list
-and apply on fresh inputs (a run never reuses its own root; an input equal to
-a qualified input is refused); every reused output is validated again.
+untrusted generated methods the `method-development` program may list, inspect
+and apply, or use as explicit predecessors of changed local methods.
+A run uses `run_method` for its own methods; repeated inputs are allowed.
+Historical outcomes are feedback, not method certification; every reused category
+is validated again. Explicit withdrawal blocks unchanged application, not
+inspection and reasoned derivation. See the
+[method guide](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research).
 
 Read the manifest with any JSON tool, or summarize many runs:
 
@@ -305,7 +309,7 @@ validation CPU, not model/provider cost or whole research latency.
   session/session.jsonl       the dsh session log (accounted runs); session/tool-ledger.json
   autotqft-dsh-run.json       the run manifest, written last (accounted runs only)
   web.json                    workspace registration (browser surface only)
-  method-experiments/         frozen <name>/v000k/{VERSION.json, STATEMENT.json, method.py.txt, kit.py.txt, program.py.txt, RATIONALE.md, experiments/NNNN/, QUALIFICATION.json (with `revoked` once withdrawn)}, <name>/CONCLUSION.md, reused/<root>/<name>/v000k/
+  method-experiments/         <name>/v000k/{VERSION.json, STATEMENT.json, method.py.txt or method.jl.txt, kit.py.txt (Python), RATIONALE.md, experiments/NNNN/}, <name>/CONCLUSION.md, reused/<root>/<name>/v000k/
   workspace/                  the empty scratch workspace
   dsh-home/                   the per-run harness home (browser surface; accounted runs delete it unless --keep-home)
 ```
@@ -314,8 +318,8 @@ validation CPU, not model/provider cost or whole research latency.
 with their outcomes, validations with stage, seconds, verifier CPU, and
 identity id, program proposals, and typed errors. It also owns method/version
 operational state and conclusions; no separate mutable method/index mirrors
-are written. Frozen sources, experiment evidence and qualification records
-remain under `method-experiments/`; historical mirror files are not rewritten.
+are written. Sources, statements and experiment evidence remain under
+`method-experiments/`; no qualification or source-hash lifecycle is produced.
 
 ## 5. The interactive end-to-end test
 
@@ -370,7 +374,7 @@ matches `e2e-reports`.
 | `AUTOTQFT_CODEX_BASE_URL`, `OPENAI_API_KEY`, `AUTOTQFT_CODEX_MODEL` | env.local | route `relay-openai` (Responses protocol at the base URL) |
 | `AUTOTQFT_DSH_ROUTE`, `AUTOTQFT_DSH_MODEL`, `AUTOTQFT_DSH_EFFORT` | operator (or launcher flags) | selected route, model, reasoning effort |
 | `AUTOTQFT_RETAINED_ROOTS` | operator (`--retained-roots`) | colon-separated directories of retained roots for stacking |
-| `AUTOTQFT_METHOD_ROOTS`, `AUTOTQFT_METHOD_MAX_VERSIONS` | operator (`--method-roots`; shell) | colon-separated earlier run roots whose qualified generated methods may be reused; the per-method version budget (default 5) |
+| `AUTOTQFT_METHOD_ROOTS` | operator (`--method-roots`) | colon-separated earlier run roots whose untrusted method source may be inspected or reused; no additional method/version quota |
 | `AUTOTQFT_METHOD_EXECUTION` | category research launch owner; local environment | Optional JSON with `backends`, `seconds`, `memory_bytes`, `output_bytes`; explicit Python/Julia execution allocation. No shared diagnostic default, source-writing, network or child-process expansion. Destination reuse needs its own grant. |
 | `AUTOTQFT_IDENTITY_WALL_SECONDS` | operator (`--identity-budget`) | declared identity wall budget |
 | `AUTOTQFT_OPERATOR_ROOTS`, `AUTOTQFT_OPERATOR_BRIEFS`, `AUTOTQFT_OPERATOR_POLICIES` | operator (`--operator-roots`, `--operator-briefs`, `--operator-policies`) | colon-separated directories the operator surface scans; optional brief and numerical-policy catalogues |

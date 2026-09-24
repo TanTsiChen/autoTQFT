@@ -30,8 +30,6 @@ def _product_parameter(left, right, simple_pairs=None):
     construction certificate. Their origin is deterministic, not an LLM method.
     The old scalar parameter contract and default pair selection stay intact.
     """
-    import hashlib
-    from pathlib import Path
     braided = all(row.get("categorical_profile", "braided-fusion-category-validity@v1") ==
                   "braided-fusion-category-validity@v1" for row in (left, right))
     if braided and all(row["spec"]["indexing"] == "scalar@v1" for row in (left, right)):
@@ -39,13 +37,7 @@ def _product_parameter(left, right, simple_pairs=None):
             left["result_id"], left["spec"], right["result_id"], right["spec"], simple_pairs=simple_pairs)
     spec = CONSTRUCTOR.product_spec(left["spec"], right["spec"],
                                     simple_pairs=simple_pairs, braided=braided)
-    source_digest = hashlib.sha256(Path(CONSTRUCTOR.__file__).read_bytes()).hexdigest()
-    statement = ("Materialize the complete selected Deligne product in the lexicographic tensor "
-                 "basis. Full verification is separate; no factor equivalence, global identity or novelty claim.")
     method = {"method_id": "deterministic-deligne-product@v1",
-              "version_id": source_digest,
-              "source_sha256": source_digest,
-              "statement_sha256": hashlib.sha256(statement.encode()).hexdigest(),
               "origin": "deterministic-construction"}
     parameters = {"left_id": left["result_id"], "right_id": right["result_id"]}
     if simple_pairs is not None:

@@ -2,8 +2,8 @@
 
 This record separates the scientific campaign, mathematical kernels, theory
 interfaces and remaining documentation correction. The source cutoff is
-`e7c464b8`, based on published main `bf4108d6`. Subsequent uncommitted theory
-planning is outside this delivery. Numerical/full-chain implementation changes
+`e7c464b8`, based on published main `bf4108d6`. Subsequent theory commits and uncommitted
+work are outside this delivery. Numerical/full-chain implementation changes
 and the receiver's existing dirty work are not part of these publication heads.
 
 The sender packet, `theory-incremental-receiving-2026-09-24.md`, is a bounded
@@ -18,8 +18,8 @@ in PR #66; its entire source branch was not thereby accepted.
 | --- | --- | --- |
 | A | Agentic Theory Research Campaign (2026-09), scoped results review and minimal research-system responsibilities | Scientific/documentation receiving; no implementation cutover. |
 | B | Exact recoupling arithmetic and joint-field matrix hexagons | Received on the campaign branch through the selected mathematical patch; complete positive/adverse controls pass. |
-| C | Complete category/evidence/completion simplification and matched method/DSH consumers | Receive the connected producer/consumer replacement together; preserve distinct source commits and tests for data, verification, search order and method research. |
-| D | Active-document inventory and remaining current-guide correction | Prose-only receiving; full semantic review of 120 active documents remains open. |
+| C | Complete category/evidence/completion simplification and matched method/DSH consumers | Independently received together on the mathematical batch; the actual public, native proof/coverage and host/worker boundaries pass. |
+| D | Active-document inventory and remaining current-guide correction | The inventory and affected current-guide reconciliation travel with C so its advertised interfaces match implementation. Full semantic review of 120 active documents remains open. |
 
 These are theory publication units. A dependent PR names its predecessor;
 none implies merge permission, overall research release or numerical acceptance.
@@ -88,3 +88,92 @@ The fixed source patch is unchanged during both tests. Evidence is
 `kernels-focused-source.patch`, `kernels-focused.json` and the terminal log in
 the shared receiving work root named above. The native pre-push gate qualifies
 the final committed publication head separately.
+
+## C/D: complete data and reusable research interfaces
+
+This publication applies the declared tree delta through `e7c464b8` on kernel
+receiving `51ce81fe`, excluding the sender's ledger/checkpoint and all later
+work. Source commits retain the distinctions between single-construction
+storage, verification/identity responsibility replacement, plain scalar
+completion (`854adce9`, `ca9ca4f5`), occurrence-order selection (`d6435b9d`),
+retained parent/report inputs (`cd261a06`), source/feedback inspection and
+attributed revision (`4d93f84f`), and the method simplification (`5b7d981e`,
+qualified by `cef0267c`). The packet and active-document inventory are from
+`e7c464b8`/`ba830a5c`. The implementation PR includes affected current prose;
+it does not make unfinished unrelated documentation a science prerequisite.
+
+The resulting chain is complete construction or genuine multi-output solving,
+complete exact verification, scoped identity, retained evidence and the actual
+category/task/worker consumer. Single constructions no longer pretend to be
+solver batches or embed a second complete presentation. Genuine multi-output
+returns retain their quantifier, complete accounting, ordered occurrences,
+parent proofs and C8/quotient checks. Historical completion protocols use their
+producing reader; current-format conversion preserves the scientific bytes
+and never rewrites original evidence.
+
+Method research stays an untrusted source/experiment/feedback loop. Selected
+retained parents, algebra reports, previous source/helpers and feedback are
+readable through the existing program; an explicit derivative starts a new
+experiment. Reuse carries neither an execution grant nor a category verdict.
+A missing rationale or an arbitrary method/version count does not veto useful
+execution. Real execution grants and explicit withdrawal still apply. Every
+new category goes through the ordinary complete proof and scoped identity
+owners; unknown identity remains usable evidence, not novelty.
+
+The receiving tests use the actual pending code on `51ce81fe`, restored from
+`e7c464b8` and recorded in `interfaces-focused-source.patch`. The initial
+external helper's file-manifest check accidentally inspected packet metadata
+keys; that check is not source evidence. The corrected complete comparison in
+`interfaces-received-source.json` matches all 130 selected source paths and
+deletions, apart from four explicitly recorded post-test guide corrections.
+No scientific implementation changed during or after the tests. The diagnostic
+and correction remain in `source-binding-correction.txt`; the final clean
+commit is separately qualified by the native pre-push gate.
+
+| Receiving check | Result |
+| --- | --- |
+| Category input, handoff and physical interpretation | All 94 tests pass, 85.133 s including the test driver. |
+| Existing category -> real lattice-task preparation -> lattice proposer worker | All nine current-format records pass, 16.960 s; all 65 files stay unchanged. Constructor calls, new address generation and subprocess creation are forbidden during these reads. |
+| Original-versus-current retained science | All 47 candidate/parameter/presentation/proof/identity files across the nine records are byte-identical; original proof-subject references and scoped identities match. This checks the already qualified conversion, not a fresh proof or a new conversion. |
+| Method interface | All 12 selected controls pass, including fresh-run inspection/derivation, execution authority, index-only listing, optional rationale and explicit conclusions. |
+| DSH build and host/worker | TypeScript build, all 28 policy/drift tests, the real CLI method-grant control and three additional complete-category/symmetry/lattice composition controls pass. Models are scripted; native workers and evidence paths are real. |
+| Native F/R -> complete verification -> C8/quotient | Atlas, main-slice and actual empty-R chains pass, 329.335 s. Unproved or mismatched parents and incomplete evidence retain their adverse controls. |
+| First-positive search | The real chain and address/order controls pass, 60.298 s. Solver occurrence order selects the witness; archive verification ordinals keep their original meaning. |
+| Runtime, source-universe and object-executor boundaries | All three suites pass: 49.792 s, 0.812 s and 112.663 s. |
+| Independent theory E2E and NOCAT accounting | Both native chains pass: independent complete Ising/F/identity controls in 72.854 s and NOCAT request/witness/nonterminal accounting in 129.894 s. |
+
+The nine current-format inputs cover pointed Z2 x Z4, A2 level four, one S3
+and two A4 cyclic presentations, rank-32 matrix N/F/R and rank-16 matrix N/F
+tensor results, an A4 control and the selected local-module result. The
+read tests preserve full data and optional context; they do not supply a
+missing unitary/ribbon structure or equate an N/F input with a braided target.
+Evidence is `interfaces-focused.json`, `interfaces-boundary.json`,
+`retained-science.json` and their named logs in the work root above. No new
+real-model campaign, ED/DMRG study, phase result, research-learning advantage
+or overall P1-A/P1-R closeout follows from these interface checks.
+
+## Publication and remaining work
+
+A, B and C/D form three dependent theory-only PRs, reviewed in that order.
+Each receives its own exact clean-head native G0/G1 gate and remote-head
+check. Their original source commits, scientific attribution and distinct
+checks stay visible even where a connected consumer replacement needs one PR.
+The published main ledger prefix is preserved; receiving events are appended
+through its writer instead of replacing it with the sender's longer history.
+Neither another owner's dirty worktree nor its checkpoint is overwritten.
+
+The final focused hygiene checks pass: lifecycle inventory, 921 local Markdown
+links, privacy over all 118 present receiving paths and ledger validation.
+
+The inventory covers 120 active documents, not their complete semantic
+reconciliation. Its unrelated stale refutation skill and five differing
+example views retain the documented follow-up. Current receiving status and
+method instructions are reconciled in this publication; broader documentation
+work and whole-repository contraction remain with their existing owners.
+
+After this cutoff, `d7e5853f` clarified the parallel scientific/documentation
+work order and `4800f3aa` recorded qualification of repeated algebra summands.
+The former's nonblocking documentation meaning is reflected in the current
+roadmap; the latter is a subsequent scientific receiving node. The theory
+owner's in-progress completion/coverage edits are excluded. Review these next
+at a committed, qualified boundary; they do not hold up the fixed stack here.

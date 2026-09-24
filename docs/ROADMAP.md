@@ -142,7 +142,7 @@ ledger retain the current work unit, not a second planning framework.
 | Order | Delivery | Acceptance |
 | --- | --- | --- |
 | P0 | Receive the accepted shared baseline without losing theory changes | Preserve the qualified theory checkpoint and upstream history; resolve code and document conflicts by scientific semantics; qualify combined public consumers and the ordinary gate. Replay incoming task states through the existing writer. |
-| P0, documentation checkpoint | Start a whole-repository current/design documentation review on the reconciled baseline, before the next long research launch | Align research roles, actual runtime tools, release requirements and owner boundaries. Shorten current chronology instead of adding successor blocks. Historical reports/ADRs remain dated evidence; demonstrated repairs need not wait for every document. |
+| P0, documentation checkpoint | Theory leads the whole-repository active-document review and reconciliation before the next long research launch | Include all maintained guides, contracts, skills and examples, not just recently changed theory files. Correct scientific/authority drift first, then actual interfaces and remaining designs; review the combined result again. Historical records remain unchanged; qualified repairs need not wait for unrelated prose. |
 | P1-A, matrix path | Connect complete supplied/generated matrix N/F and N/F/R through existing scientific owners | Preserve multiplicity indices, exact fields and basis conventions. Use complete known high-multiplicity controls without another saturated model contest. Keep validity evidence when identity is unresolved, without asserting distinctness. |
 | P1-A, method research | Resolve an actual construction or verification obstacle with existing tools and necessary experimental code | Reuse selected source and feedback when the scientific question needs them, without a compulsory continuation study or memory layer. Every new category uses ordinary exact acceptance. Separate experimental execution from trusted-source adoption under the [research policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research). |
 | P1-A, scientific question | Investigate a named nontrivial high-rank/multiplicity problem using structured proposals and a strong mathematical baseline | Distinguish repository data gaps from open mathematics. Compare full exact witnesses, complete formulas/programs and completion-assisted methods as applicable. Record failures, duplicates, unresolved outputs and total costs; no promised model advantage. |
@@ -387,14 +387,17 @@ passive watcher per worker. Keep main available, do not hot-patch running
 source, and close temporary storage when its dependencies end.
 
 The documentation pass has two receiving checkpoints, not a new release
-framework. After baseline reconciliation, review all current owners, entrypoint
-guides, runtime role instructions and affected stable designs; remove repeated
-chronology and distinguish installed tools from agent-reachable capabilities.
-The audit found readable current local links but oversized current documents,
-so another link-only pass is insufficient. Historical evidence is not rewritten
-to today's design. After the next complete scientific/refactoring unit and
-actual downstream intake, review the documentation again against the combined
-implementation before publication. Use the existing
+framework. Theory owns the all-active inventory and coordinated revision,
+including non-theory guides, runtime instructions, stable/future designs and
+maintained/generated examples. The [inventory](reports/active-documentation-inventory-2026-09-24.md)
+records path coverage, confirmed drift and ordered review focuses, not a
+completed semantic pass. Follow the [scope policy](DOCUMENTATION.md#whole-repository-review-scope),
+remove repeated chronology and distinguish installed tools from agent-reachable
+capabilities. Full-chain/numerical owners co-review shared scientific meanings
+without handing the inventory away or overwriting their worktrees. Historical
+evidence is not rewritten to today's design. After the next complete
+scientific/refactoring unit and actual downstream intake, review the active
+documents again against the combined implementation before publication. Use the existing
 [handover](HANDOVER.md#cross-session-receiving); each owner records its own
 accepting source and scope. This does not wait for all P1-A/P1-R research or
 enumeration to finish.

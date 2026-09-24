@@ -5,9 +5,10 @@ the external DeepSeek Harness is the proposal host; no scheduler, subagent,
 or vendor surface is load-bearing for validity.
 
 Bounded callers may produce typed proposal or realization artifacts.
-Correctness remains in deterministic contracts, verifiers, and gates; no
-general ledger scheduler, sandbox runtime, retry loop, or autonomous commit
-path is part of the current architecture. Model proposal policy is in
+Scientific authority remains with the applicable exact checks or empirical
+evidence, not the caller. Existing confined research execution and numerical
+job control serve their specific consumers; they are not a common agent
+scheduler or an autonomous trusted-code adoption path. Model proposal policy is in
 [LLM proposal experiments](agentic-theory-control-and-proposal-experiments.md).
 
 ## Cross-domain interface
@@ -22,15 +23,18 @@ when modular data are not a complete invariant.
 
 | Surface | Permitted role | Authority |
 |---|---|---|
-| theory proposal | nominate parameters, ansätze, or heuristics | untrusted proposal only |
-| numerical analysis | propose a pre-registered plan or interpretation | scoped empirical proposal |
+| theory research | propose parameters, complete data, exact generators or candidate-specific experimental methods | untrusted inputs; independent complete verification |
+| numerical research | select sizes, methods and analysis from permitted physical inputs and blind history | scoped empirical evidence, not exact category validity |
 | lattice search | propose Hamiltonian families and falsifiers | untrusted proposal only |
 | main workflow | select tasks and integrate reviewed code | no mathematical verdict by role |
 
 No persistent subagent or vendor surface is load-bearing. A real model result
 requires a configured real endpoint; a fake backend is transport evidence.
+Development-session context is not an input to a blind runtime role. The
+[session agreement](../FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation)
+separates implementation ownership from scientific information access.
 
-## Three layers
+## Existing interface responsibilities
 
 1. **Contracts:** typed proposal, lattice-model, analysis, extraction, and
    correspondence artifacts.
@@ -62,23 +66,39 @@ name or opaque selector is automatically upgraded to a physical definition.
 ## Nomination versus confirmation
 
 An executor may nominate a symmetry, conversion, convergence rule, or physical
-mechanism. A separate deterministic confirmer must check it:
+mechanism. A nomination has no verdict authority; the relevant consumer checks
+the stated proposition:
 
 - symmetry: explicit commutator/action predicate;
 - lossless conversion: round-trip equality;
-- convergence: pre-registered scaling analysis;
+- convergence: reported accuracy, coverage and justified refinement/scaling analysis;
 - category proposal: complete exact construction and verification; and
 - correspondence: declared observable/error-model comparison.
 
-Failure, timeout, or malformed output remains operational/nonterminal. No
-proposal caller may edit a verifier, write product state, or promote its own
-proposal.
+An empirical convergence or correspondence assessment remains scoped evidence,
+not an exact proof of a thermodynamic phase.
+
+Failure, timeout, or malformed output remains operational/nonterminal. Research
+callers may develop isolated experimental code within explicit execution grants;
+they may not change trusted acceptance, shared source, completed databases or
+permissions, or promote their own proposals.
 
 ## Current theory boundary
 
-The bounded pointed-V4 calibration uses one direct one-request runner. Its
-model response and portable manifest are untrusted proposal provenance and
-then enter the normal deterministic completion/verifier/identity chain. The
-direct runner is not a reusable agent framework, search authority, verifier,
-resume system, or release gate. Current execution state belongs in
-[Status](../../STATUS.md).
+The existing programs expose selected symmetry constructions, retained-parent
+operations and confined method development. A method may emit complete scalar
+or matrix N/F or N/F/R, or an explicitly untrusted research report. Complete
+outputs enter the ordinary verifier; reports do not acquire category validity.
+Exact identity and physical interpretation remain separately scoped.
+
+Authorized reuse selects source, assumptions and recorded feedback without
+inheriting execution grants or mathematical verdicts. Every newly produced
+category is verified. The [case-study policy](agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
+and [live owners](../ARCHITECTURE.md) define the actual interface. Earlier
+pointed calibrations remain evidence at their original scopes, not the current
+capability ceiling. Current execution state belongs in [Status](../../STATUS.md).
+
+Apply the [minimal implementation rule](../../AGENTS.md#minimal-implementation-rule):
+scientific frameworks and tools describe responsibilities, not mandatory
+matching software layers. Do not require a common memory system or a separate
+continuation demonstration before useful research or interface receiving.

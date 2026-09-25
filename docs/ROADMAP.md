@@ -916,7 +916,11 @@ their final analyses are not prerequisites for items 1--3.
    Review Xiao's native parameter and contraction experience through these
    controls instead of copying model-specific settings or deadline stops.
    Reuse the completed matched small-ED continuation, controlled-span and
-   final-observable controls. Further work needs a named uncovered precision
+   final-observable controls. The [native contraction review](reports/numerical-native-contraction-2026-09-24.md)
+   also qualifies a finite complete-call cost improvement and an additional
+   invariant-subspace initialization negative control through existing ED and
+   variational comparisons; it changes no default or research instruction.
+   Further work needs a named uncovered precision
    question, with initialization/compilation cost separated from final accuracy.
    Keep insufficient requested k, incorrect returned lowest-k states, state
    precision and incomplete sector coverage distinct. The `max_sweeps` policy

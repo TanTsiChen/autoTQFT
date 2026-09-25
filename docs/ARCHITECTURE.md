@@ -1565,20 +1565,24 @@ unchanged. Current source-blind retained selection belongs to
 complete proof/identity joins, not the old catalog's classifications. Neither
 inventory nor scoped identity equality establishes novelty or global coverage.
 
-The AnyonWiki source interpreter returns process-local values: the original
-record and snapshot, parsed projection, raw field bytes and typed scientific
-assertions/non-assertions. There is no candidate serialization, per-field
-artifact-ID graph, parse-envelope artifact or closed-map reassembly. The
-55-line shared vocabulary only arranges fields; it validates no science.
+The AnyonWiki source interpreter returns the original record and snapshot plus
+one process-local projection containing its original raw bytes and parsed
+values. Ring/property fields use `source_assertion`: True is a source claim,
+False is an explicit source nonexistence claim, and None is absence. Neither
+Boolean proves the source correct. There is no second field/item graph, shared
+item vocabulary, candidate serialization or per-field artifact envelope.
 The primary and independent source projections remain distinct;
 primary exact multiplication-table parsing has one owner in `db_anyonwiki`.
 Source-only intake preserves integer N and raw tokens without float conversion,
 duality inference or rational recognition. Numeric candidate construction is a
 separate option; source interpretation does not assert mathematical validity.
 Each interpreter validates its source universe and semantic/history inputs
-once. Independent reconstruction compares the complete returned value,
+once. Source bytes enter its private operation-local cache only after their
+original binding passes; each use still checks record/item attachment. Failed
+validation is not cached. Independent reconstruction compares the complete returned value,
 including raw binary bytes and exact scalar types; Boolean/integer coercion
-does not pass. No mutable primary cache escapes through the returned value.
+does not pass, then returns the checked source record ID rather than another
+summary envelope. No mutable primary cache escapes through the returned value.
 Producer source is not copied into every record or checked against today's
 checkout. Historical native-profile and `anyonwiki-source-record@v1` experiments
 use their producing revision, including `38cc20a6` for the latter;

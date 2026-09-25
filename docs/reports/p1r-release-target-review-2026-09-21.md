@@ -440,3 +440,25 @@ mathematics, affected original-result checks and credible net budgets. Any
 remaining conflict between required capability and the ceilings needs an
 explicit decision. The ceilings remain unchanged; neither this review nor
 sender-side science/reader gains close P1-R or authorize other-owner edits.
+
+### Qualified source-native responsibility replacement
+
+The subsequent [single-projection replacement](theory-search-campaign-review-2026-09-22.md#single-source-projection-with-independent-replay)
+retires the complete duplicate raw-field/item/assertion layer and its shared
+vocabulary. The two independent source interpreters and their actual complete
+and focused consumers survive; no category or source-history mathematics is
+deleted. All 2,745 records have identical normalized scientific values and
+original bytes before/after. This removes one executable file and 1,110 net
+physical lines, including the changed controls; the whole tree is now
+**455 files /213,928 lines**.
+
+The ordinary complete consumer improves from 43.966 to 33.621 seconds in one
+paired measurement, with both RSS peaks below 0.5 GB; this is not a solver
+speedup or lower-memory claim. Source authentication is done once per immutable
+operation-local byte cache, not bypassed. The replacement has actual primary,
+independent and complete-accounting consumers, not a proposed deletion budget.
+
+The remaining **155-file /93,928-line** gap still has no sufficient qualified
+whole-owner replacement plan. This unit does not close P1-R, relax the
+300/120,000 ceilings, make relabelling count as shrinkage, or authorize changes
+to the numerical/full-chain implementations.

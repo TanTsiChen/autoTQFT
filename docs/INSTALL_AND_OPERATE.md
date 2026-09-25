@@ -497,10 +497,12 @@ root. Scope external-source environment variables to those commands; ordinary
 source-blind category/identity checks must not inherit them. A shallow source
 capture can provide current table bytes but lack the history needed to
 establish their meaning; this is operational unavailability,
-not a source refutation. Current adapters exchange process-local dictionaries
-with original raw bytes and inline field/assertion values, not a serialized
-candidate or artifact closure. Independent reconstruction checks the entire
-value and its exact types. These are not verified categories. Historical
+not a source refutation. Current adapters exchange the original record and
+snapshot plus a single projection with raw bytes and parsed values, not a
+second raw-field/item graph. Its `source_assertion` is True, False or None:
+positive source claim, explicit source nonexistence claim, or absence.
+Independent reconstruction checks the entire value and its exact types, then
+returns the record ID. These are not verified categories. Historical
 `anyonwiki-source-record@v1` records use source `38cc20a6` or their producing
 revision; older generic native-profile records use `2e9fbf26` or their producing
 revision. Do not rewrite them or remint their IDs against current code. Source-only

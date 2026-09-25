@@ -1374,6 +1374,52 @@ validation responsibility, with a named and qualified successor before any
 retirement, not a series of reference-helper edits. Separate A2 receiving-owner
 acceptance remains pending; it does not block that work.
 
+## Single source projection with independent replay
+
+The next complete source-consumer replacement, based on `090c1d89), removes
+the remaining duplicated raw-field/item/assertion graph. Each reader now
+owns one scientific projection, with original bytes beside parsed values;
+the independent reader returns the checked record ID. Ring/property fields
+explicitly distinguish True, False and None. Aggregate decimals remain finite
+source tokens, multiplicity-free support remains integer N, nested ZIPs remain
+metadata, and modular rows remain associated with a ring, not a category.
+The shared item-vocabulary module and exclusive envelope controls are retired.
+Both independent scientific parsers, semantic/history checks, original
+source bindings and operational failure meanings survive.
+
+The actual all-record consumer qualifies this replacement:
+
+- All 5,393 source items and 2,745 occurrences pass both independent readers:
+  353 rings, 989 listed categories, 993 aggregate occurrences and 410 modular
+  rows. A temporary normalizer compares **159,769,374 bytes** of complete
+  scientific values/context/raw bytes before and after, with no differences.
+  The 11,367 assertions, 2,470 absences and 993 metadata occurrences agree.
+- The focused suite passes 1,096 individual actual-value mutations plus
+  source-history, exact-type, malformed/missing, scientific-scope, cache-isolation
+  and operational controls. The former larger mutation count included the
+  deleted duplicate envelopes; no independent scientific parser is removed.
+- Source bytes are bound before entering a private per-operation cache, then
+  reused without hashing the same large ZIP for every record. Each use still
+  checks mutual record/item membership. Both implementations have controls for
+  one read/hash per immutable source, alien-record rejection, and successful
+  retry after a failed source read is repaired. No persistent proof cache or
+  current-code lock is added.
+- Fresh ordinary full-consumer processes take **43.966 s before /33.621 s
+  after**, with aggregate interpretation **16.365 /6.336 s**. Peak RSS is
+  **400,048,128 /446,939,136 bytes**, both zero swaps. The after run precedes
+  the before run on the same source slot/environment. This is one complete
+  pair, not a universal speedup or lower-memory claim. The separate comparison
+  runs include unequal compression/read work and are not the timing baseline.
+- Both source-universe focused suites and lifecycle inventory pass. The five
+  affected executable sources contract by **1,110 net physical lines and one
+  file**; independent readers and both complete/focused consumers remain.
+
+`WORK/theory-source-projection.lzMNzf` retains logs, the one-time comparison
+driver and the recovery patch. The initial missing-source-environment failure
+is retained as operational evidence. Original external data is reused read-only.
+No current category, full-chain or numerical consumer changes; no completed
+DB is rewritten. Source-only qualification is not category verification.
+
 ## Direct source interpretation without a candidate protocol
 
 The selected source-occurrence responsibility review found no current consumer

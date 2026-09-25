@@ -268,7 +268,6 @@ prototype/db_schema_test.py,claim-scoped
 prototype/enum_reconcile.py,claim-scoped
 prototype/exact_runtime_attestation_test.py,claim-scoped
 prototype/export_spec.py,claim-scoped
-prototype/external_record_native_claim_profile.py,claim-scoped
 prototype/external_record_native_claim_profile_anyonwiki.py,claim-scoped
 prototype/external_record_native_claim_profile_anyonwiki_full_integration_test.py,claim-scoped
 prototype/external_record_native_claim_profile_anyonwiki_independent.py,claim-scoped

@@ -383,13 +383,15 @@ Use the existing launch-specific method grant if a roughly 73-MB spec is needed,
 not its 1-MiB lightweight default or a blanket global-limit increase. Other
 gauging actions, orbifolds and global coverage are not supplied by this study.
 
-Alongside that science, qualify whole source-native claim consumers: separate
-shared source authentication/provenance from independent mathematical decoding,
-name the replaced producer/reader/protocol and exclusive controls, and remove
-only responsibilities whose scientific consumers survive. Preserve independent
-T/F source-history meaning, source occurrence and exact/decimal distinctions.
-Allocate credible net replacements across owners for the full P1-R gap; these
-review regions and the completed 252-line consolidation are not that budget.
+Alongside that science, continue whole-responsibility P1-R replacements.
+The [source-native item layer](reports/theory-search-campaign-review-2026-09-22.md#single-source-projection-with-independent-replay)
+is now retired: both independent readers and all 2,745 source occurrences
+pass complete before/after scientific-value checks, with 1,110 net executable
+lines and one file removed. Do not repeat that closed packaging work.
+Preserve independent T/F source-history meaning, source occurrence and
+exact/decimal distinctions in the remaining source/provenance consumers.
+Allocate credible replacements across owners for the full 155-file /93,928-line
+gap; completed regional cuts are not a sufficient whole-gap budget.
 
 The [Agentic Theory Research Campaign (2026-09)](reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone)
 remains part of P1-A in two tracks: investigate its scientific results and

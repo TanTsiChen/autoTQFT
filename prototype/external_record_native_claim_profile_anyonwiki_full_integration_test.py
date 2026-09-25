@@ -69,12 +69,6 @@ _EXPECTED_SEMANTIC_SCOPE = {
         "listed_category_existence_and_positive_properties_only"),
     "modular_data": "fusion_ring_associated_s_t_row_only",
 }
-_EXPECTED_NATIVE_ITEM_COUNT = {
-    "aggregate_category": 6,
-    "based_ring": 6,
-    "listed_category": 6,
-    "modular_data": 2,
-}
 
 
 def _source_record_channel(record):
@@ -139,127 +133,90 @@ def _assert_adapter_scope(supported_ids, channel_by_record_id):
     return counts, unsupported_counts
 
 
-def _assert_unique_raw_terminal_partition(profile):
-    body = profile
-    raw_ids = [row["source_field_occurrence_key"] for row in body["raw_fields"]]
-    assert len(raw_ids) == len(set(raw_ids))
-    references = Counter(
-        raw_id
-        for item in body["items"]
-        for raw_id in item["raw_field_keys"]
-    )
-    assert references == Counter({raw_id: 1 for raw_id in raw_ids})
-
-
-def _assert_authority_boundaries(profile, replay_summary):
-    assert profile["authority"] == PRIMARY.NATIVE.AUTHORITY
-    for key in (
-            "category_reference_role_granted",
-            "novelty_role_granted",
-            "writer_authority_granted",
-            "product_authority_granted"):
-        assert replay_summary[key] is False
-
-
 def _empty_census():
-    return {
-        "semantic_scope": Counter(),
-        "item_kind": Counter(),
-        "assertion_profile": Counter(),
-        "assertion_comparison_mode": Counter(),
-        "non_assertion_detail": Counter(),
-        "raw_fields_per_profile": Counter(),
-    }
+    return {key: Counter() for key in (
+        "semantic_scope", "ring_status", "listed_property", "numeric_payload",
+        "assertion", "absence", "metadata")}
 
 
-def _accumulate_census(census, profile, replay_summary):
-    body = profile
-    census["semantic_scope"][replay_summary["semantic_scope"]] += 1
-    census["raw_fields_per_profile"][str(len(body["raw_fields"]))] += 1
-    for item in body["items"]:
-        census["item_kind"][item["item_kind"]] += 1
-        if item["item_kind"] == "SCIENTIFIC_ASSERTION":
-            assertion = item["assertion"]
-            census["assertion_profile"][
-                assertion["assertion_profile"]
-            ] += 1
-            census["assertion_comparison_mode"][
-                assertion["comparison_mode"]
-            ] += 1
-        else:
-            census["non_assertion_detail"][
-                item["non_assertion"]["detail_profile"]
-            ] += 1
+def _accumulate_census(census, profile, lane):
+    p = profile["projection"]
+    census["semantic_scope"][p["semantic_scope"]] += 1
+    if lane == "based_ring":
+        census["assertion"]["exact_integer_N"] += 1
+        for field in p["fields"]:
+            token, column = field["token"], field["column"]
+            assert field["source_assertion"] is {"T": True, "F": False, "": None}[token]
+            census["ring_status"][column + "=" + token] += 1
+            if token:
+                census["assertion"]["existence" if token == "T" else "nonexistence"] += 1
+            else:
+                census["absence"]["ring_status"] += 1
+    elif lane == "listed_category":
+        census["assertion"]["listed_occurrence"] += 1
+        for field in p["fields"]:
+            assert field["source_assertion"] is (True if field["present"] else None)
+            census["listed_property"][field["property"] + ("=present" if field["present"] else "=absent")] += 1
+            census["assertion" if field["present"] else "absence"]["listed_property"] += 1
+    elif lane == "aggregate_category":
+        census["assertion"]["aggregate_occurrence"] += 1
+        census["assertion"]["multiplicity_free_integer_support"] += 1
+        for name, key in (("F", "pentsol_raw"), ("pivotal", "pivsol_raw"), ("R", "hexsol_raw")):
+            if p[key] is None:
+                assert name == "R" and p["r_summary"] is None
+                census["absence"]["R"] += 1
+            else:
+                assert type(p[key]) is bytes
+                census["numeric_payload"][name] += 1
+                census["assertion"]["finite_decimal_symbols"] += 1
+        assert type(p["individual_zip_raw"]) is bytes
+        census["metadata"]["packaged_copy"] += 1
+    else:
+        assert lane == "modular_data"
+        assert type(p["s_raw"]) is bytes and type(p["twist_row_raw"]) is bytes
+        census["assertion"]["ring_associated_S_T"] += 2
 
 
 def _serializable_census(census):
-    return {
-        key: dict(sorted(counter.items()))
-        for key, counter in sorted(census.items())
-    }
+    return {key: dict(sorted(counter.items())) for key, counter in sorted(census.items())}
 
 
-def _assert_aggregate_census(census):
-    assert census["semantic_scope"] == Counter({
-        "aggregate_category_numeric_solution_occurrence": 993,
-    })
-    assert census["raw_fields_per_profile"] == Counter({
-        "6": 755,
-        "5": 238,
-    })
-    assert census["item_kind"] == Counter({
-        "SCIENTIFIC_ASSERTION": 4727,
-        "SOURCE_METADATA_NONASSERTION": 993,
-        "SOURCE_FIELD_ABSENT": 238,
-    })
-    assert census["assertion_profile"] == Counter({
-        "aggregate-fusion-category-numeric-solution-occurrence-assertion@v1-candidate": 993,
-        "aggregate-fusion-ring-nonzero-structure-support-assertion@v1-candidate": 993,
-        "aggregate-fusion-category-f-symbol-numeric-token-assertion@v1-candidate": 993,
-        "aggregate-fusion-category-pivotal-symbol-numeric-token-assertion@v1-candidate": 993,
-        "aggregate-fusion-category-r-symbol-numeric-token-assertion@v1-candidate": 755,
-    })
-    assert census["assertion_comparison_mode"] == Counter({
-        "PRECISION_CERTIFIED_AGREEMENT_REQUIRED": 2741,
-        "EXACT_EQUALITY_REQUIRED": 1986,
-    })
-    assert census["non_assertion_detail"] == Counter({
-        (
-            "anyonwiki-aggregate-individual-zip-packaged-copy-metadata-"
-            "not-scientific-assertion@v1-candidate"): 993,
-        (
-            "anyonwiki-aggregate-optional-r-source-field-absent-not-false-"
-            "not-nonexistence@v1-candidate"): 238,
-    })
+def _assert_source_census(censuses):
+    aggregate = censuses["aggregate_category"]
+    assert aggregate["numeric_payload"] == Counter({"F": 993, "pivotal": 993, "R": 755})
+    assert aggregate["absence"] == Counter({"R": 238})
+    assert aggregate["metadata"] == Counter({"packaged_copy": 993})
+    ring = censuses["based_ring"]
+    assert ring["ring_status"] == Counter({
+        "FC=T": 110, "FC=F": 161, "FC=": 82,
+        "PFC=T": 107, "PFC=F": 162, "PFC=": 84,
+        "UFC=T": 107, "UFC=F": 161, "UFC=": 85,
+        "BFC=T": 84, "BFC=F": 184, "BFC=": 85,
+        "MFC=T": 49, "MFC=F": 304})
+    listed = censuses["listed_category"]
+    assert listed["listed_property"] == Counter({
+        "braided=present": 755, "braided=absent": 234,
+        "unitary=present": 381, "unitary=absent": 608,
+        "spherical=present": 887, "spherical=absent": 102,
+        "ribbon=present": 688, "ribbon=absent": 301,
+        "modular=present": 338, "modular=absent": 651})
+    assert sum(censuses["overall"]["assertion"].values()) == 11367
+    assert sum(censuses["overall"]["absence"].values()) == 2470
 
 
 def _consume_candidate(
         *, record_id, lane, profile,
         replay_summary, lane_census, overall_census,
         seen_source_occurrence_ids):
-    body = profile
-    assert body["source_id"] == "anyonwiki"
-    assert body["record"]["record_id"] == record_id
-    assert replay_summary["source_id"] == "anyonwiki"
-    assert replay_summary["source_local_occurrence_id"] == record_id
-    assert replay_summary["semantic_scope"] == (
-        _EXPECTED_SEMANTIC_SCOPE[lane])
-
-    source_occurrence_id = body["record"]["record_id"]
-    assert source_occurrence_id not in seen_source_occurrence_ids
-    seen_source_occurrence_ids.add(source_occurrence_id)
-
-    _assert_unique_raw_terminal_partition(profile)
-    _assert_authority_boundaries(profile, replay_summary)
-    assert len(body["items"]) == _EXPECTED_NATIVE_ITEM_COUNT[lane]
-    assert replay_summary["assertion_item_count"] == (
-        sum(item["item_kind"] == "SCIENTIFIC_ASSERTION" for item in body["items"]))
-    assert replay_summary["non_assertion_item_count"] == (
-        sum(item["item_kind"] != "SCIENTIFIC_ASSERTION" for item in body["items"]))
-    assert replay_summary["raw_field_count"] == len(body["raw_fields"])
-
-    _accumulate_census(lane_census, profile, replay_summary)
-    _accumulate_census(overall_census, profile, replay_summary)
+    assert set(profile) == {"source_id", "record", "snapshot", "authority", "projection"}
+    assert profile["source_id"] == "anyonwiki"
+    assert profile["record"]["record_id"] == replay_summary == record_id
+    assert profile["authority"] == PRIMARY.AUTHORITY
+    assert profile["projection"]["semantic_scope"] == _EXPECTED_SEMANTIC_SCOPE[lane]
+    assert record_id not in seen_source_occurrence_ids
+    seen_source_occurrence_ids.add(record_id)
+    _accumulate_census(lane_census, profile, lane)
+    _accumulate_census(overall_census, profile, lane)
 
 
 def _load_root_and_registry():
@@ -353,7 +310,7 @@ def main():
             wall_time[lane + "_seconds"] = (
                 time.perf_counter() - lane_started)
 
-        _assert_aggregate_census(censuses["aggregate_category"])
+        _assert_source_census(censuses)
         assert len(seen_source_occurrence_ids) == TOTAL_ADAPTER_PROFILE_COUNT
         del independent, primary, universe
 

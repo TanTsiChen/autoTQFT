@@ -975,7 +975,6 @@ def _execute(worker, *, name, version, provenance, statement, program_raw, direc
         _write_json(experiment_dir / "result.json", {"authority": AUTHORITY, **record})
         state["experiments"].append(record)
         experiments.append(record)
-    worker.checkpoint()
     return experiments, written
 
 
@@ -1016,6 +1015,7 @@ def run_method(params, worker, program):
         statement=_read_json(directory / "STATEMENT.json"), program_raw=_version_program(directory, language),
         directory=directory, inputs=inputs, seconds=seconds, ruleset=ruleset, reuse_of=None, language=language,
         input_files=input_files, copied_inputs=copied_inputs)
+    worker.checkpoint()
     return {"authority": AUTHORITY, "name": method["name"], "version": version["version"],
             "ruleset": ruleset, "slots_charged": len(experiments),
             "experiments": [_public_experiment(e) for e in experiments], "candidates": written,

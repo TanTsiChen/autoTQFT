@@ -125,6 +125,64 @@ class BrowserDriverTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "selected interpreter unavailable")
 
+    def test_kept_and_transferred_method_roots_remain_readable(self):
+        import runpy
+        import tempfile
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        from autotqft import dshworker as WORKER
+        from autotqft.search.programs.method_development_test import STATEMENT
+
+        driver = runpy.run_path(str(DRIVER))
+        run_program = driver["run_program"]
+        entry = next(e for e in driver["PLAN"] if e["key"] == "method-development-natural")
+        for keep in (True, False):
+            with self.subTest(keep=keep), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                report = root / "report"
+                report.mkdir()
+                args = SimpleNamespace(work_root=str(root / "runs"), keep=keep,
+                    port_base=3000, model="scripted", route="scripted", effort="max",
+                    headed=False, slow_ms=0, timeout=30, idle_grace=5, python=PYTHON)
+                original = {}
+
+                def server(_program, _port, run_root, *_args, **_kwargs):
+                    def start():
+                        producer = WORKER.Worker(run_root, "method-development")
+                        producer.dispatch("method-development.propose_method", {
+                            "name": "example", "statement": STATEMENT,
+                            "python_source": "def construct(p): return p",
+                            "rationale": "Lifecycle control, not category evidence."})
+                        producer.checkpoint()
+                        original.update({p.relative_to(run_root): p.read_bytes()
+                                         for p in run_root.rglob("*") if p.is_file()})
+                        return "scripted-browser"
+                    return Mock(session="scripted", start=Mock(side_effect=start))
+
+                operator = Mock()
+                operator.labels.return_value = {"workspace": True, "preset": True, "model_button": "scripted"}
+                operator.transcript.return_value = "verifier_positive_identity_terminal"
+                roots = []
+                with patch.dict(run_program.__globals__, {
+                        "Server": server, "Operator": Mock(return_value=operator),
+                        "wait_outcome": Mock(return_value=({"satisfied": True, "method": {}}, 0, "satisfied"))}):
+                    result = run_program(entry, 0, args, report, [], roots)
+                self.assertEqual(result["status"], "passed", result)
+                self.assertEqual(len(roots), 1)
+                kept_root = Path(roots[0])
+                original_root = Path(result["run_root"])
+                self.assertEqual(original_root.exists(), keep)
+                self.assertEqual(kept_root, original_root if keep else report / "method-roots" / entry["key"])
+                self.assertEqual(original, {p.relative_to(kept_root): p.read_bytes()
+                                            for p in kept_root.rglob("*") if p.is_file()})
+                consumer = WORKER.Worker(root / "consumer", "method-development")
+                with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(kept_root)}):
+                    listing = consumer.dispatch("method-development.list_methods", {})
+                    self.assertEqual(listing["methods"][0]["name"], "example")
+                    selected = consumer.dispatch("method-development.read_method", {
+                        "method_root": kept_root.name, "name": "example", "version": 1})
+                    self.assertEqual(selected["source"], "def construct(p): return p")
+
 
 if __name__ == "__main__":
     unittest.main()

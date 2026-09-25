@@ -523,14 +523,15 @@ def run_program(entry, index, args, report_root, retained_dirs, method_roots):
             (report_root / "ledgers").mkdir(parents=True, exist_ok=True)
             (report_root / "ledgers" / (entry["key"] + ".json")).write_text(json.dumps(worker_ledger, indent=1) + "\n", encoding="utf-8")
         if result["status"] == "passed" and entry.get("keep_method_root"):
-            # Transfer only after the writer stops. Reuse needs source and
-            # history, not a second copy of complete category/proof directories.
-            keep = report_root / "method-roots" / entry["key"]
+            # A kept run is already the reusable root. Only transfer inputs
+            # when deleting that run, after its writer has stopped.
+            keep = run_root if args.keep else report_root / "method-roots" / entry["key"]
             try:
-                keep.mkdir(parents=True)
-                for name in ("method-experiments", "worker"):
-                    if (run_root / name).exists():
-                        shutil.move(run_root / name, keep / name)
+                if not args.keep:
+                    keep.mkdir(parents=True)
+                    for name in ("method-experiments", "worker"):
+                        if (run_root / name).exists():
+                            shutil.move(run_root / name, keep / name)
                 method_roots.append(os.fspath(keep))
                 result["steps"].append("method root kept for reuse: %s" % keep)
             except OSError as exc:

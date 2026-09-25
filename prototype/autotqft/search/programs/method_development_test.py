@@ -714,6 +714,38 @@ def construct(p):
                 self.assertEqual(feedback["experiments"][0]["report"]["data"], {"value": 4})
                 self.assertEqual(consumer.ledger["candidates"], [])
 
+    def test_reuse_checkpoints_follow_complete_accounting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+            consumer = WORKER.Worker(Path(tmp) / "consumer", PROGRAM)
+            statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+            statement.pop("max_rank")
+            _propose(producer, 'def construct(p):\n    return {"value": 4}\n',
+                     name="report", statement=statement)
+            producer.checkpoint()
+            request = {"method_root": "producer", "name": "report", "version": 1,
+                       "slots": 2, "parameters": [{"n": 2}, {"n": 3}]}
+            checkpoints = []
+            checkpoint = consumer.checkpoint
+
+            def observe_checkpoint():
+                checkpoint()
+                checkpoints.append(json.loads((consumer.run_root / "worker/ledger.json").read_text()))
+
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
+                 patch.object(consumer, "checkpoint", side_effect=observe_checkpoint), \
+                 patch.object(CONFINED, "isolated_python", return_value=(
+                     {"status": "completed", "exit_code": 0}, {"output-spec.json": b'{"value":4}'})):
+                for count in (2, 4):
+                    self.assertEqual(_call(consumer, "apply_method", request)["inputs"], count)
+            self.assertTrue(checkpoints)
+            for ledger in checkpoints:
+                state = ledger["method_development"]
+                for reuse in state["reuses"]:
+                    completed = sum(e["reuse_of"] == reuse["reuse_of"] for e in state["experiments"])
+                    self.assertGreater(reuse["inputs"], 0)
+                    self.assertEqual(reuse["inputs"], completed)
+
     def test_unreadable_reuse_inputs_leave_no_copy_and_can_retry(self):
         with tempfile.TemporaryDirectory() as tmp:
             producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)

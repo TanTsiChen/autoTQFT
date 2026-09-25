@@ -321,8 +321,8 @@ def isolated_julia(code: bytes, inputs: Mapping[str, bytes], outputs: list[str],
         # filenames. Unselected host manifests never enter method execution.
         project_files = {name: Path(observed[key]).read_bytes() for name, key in
                          (("Project.toml", "project"), ("Manifest.toml", "manifest"))}
-        if tomllib.loads(project_files["Manifest.toml"].decode()).get("julia_version") != version:
-            raise ValueError("Confined Julia must match the selected manifest's runtime version.")
+        # A manifest's generating Julia version is provenance, not a runtime
+        # lock. Actual load/execution failures remain typed confined nonresults.
         depots = [Path(p).resolve(strict=True) for p in selected.get("JULIA_DEPOT_PATH", "").split(os.pathsep) if p]
         if not depots:
             raise ValueError("Explicit JULIA_DEPOT_PATH is required for confined loading.")

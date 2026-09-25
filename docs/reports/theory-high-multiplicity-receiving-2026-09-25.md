@@ -160,3 +160,14 @@ normalization correction. The intended actual research question is R completion
 over a fixed, verified rank-4/max-multiplicity-2 N/F input. Its withheld R is an
 examiner control, not model input. That model study has no result at this
 implementation commit and will be recorded separately after execution.
+
+The actual study exposed a small interoperability cost: SymPy matrix callbacks
+provide exact integer objects, while coordinate keys required native Python
+integers. The agent corrected its own call. The helper now uses Python's exact
+integer-index protocol, retaining refusal of booleans, floats, fractions and
+nonpositive indices. Six focused controls pass in 1.482 seconds. Executing the
+original, unchanged model program through the actual confined worker now emits
+exactly the independently proved presentation in 0.512 seconds. No mathematical
+solver or acceptance predicate changes; original experiment records remain
+unchanged. Evidence is `E-index-focused.json`, its log and
+`E-index-actual-worker.log` in the same work directory.

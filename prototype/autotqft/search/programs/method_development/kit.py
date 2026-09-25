@@ -10,6 +10,7 @@ convenience check, not a coherence proof or a solution to missing data.
 
 import math
 from itertools import product
+from operator import index
 
 ROOT_ORDER = "real_imag_lex_exact@v1"
 
@@ -61,7 +62,13 @@ def root_of_unity(order, exponent):
 
 
 def _key(labels, indices, arity):
-    if indices and (len(indices) != arity or any(type(i) is not int or i < 1 for i in indices)):
+    if indices and (len(indices) != arity or any(isinstance(i, bool) for i in indices)):
+        raise ValueError("matrix coordinates require %d positive integer indices" % arity)
+    try:
+        indices = tuple(index(i) for i in indices)
+    except TypeError:
+        raise ValueError("matrix coordinates require %d positive integer indices" % arity) from None
+    if any(i < 1 for i in indices):
         raise ValueError("matrix coordinates require %d positive integer indices" % arity)
     return "|".join((*labels, *map(str, indices)))
 

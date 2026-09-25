@@ -258,6 +258,18 @@ def _statement_with_schema(schema):
 
 
 class MethodCoordinateKitTest(unittest.TestCase):
+    def test_exact_integer_indices_from_symbolic_matrix_callbacks(self):
+        import sympy
+        values = {"x|x|x|1|1": 0, "x|x|x|1|2": 1,
+                  "x|x|x|2|1": 1, "x|x|x|2|2": 0}
+        matrix = sympy.Matrix(2, 2, lambda i, j: values[KIT.rkey("x", "x", "x", i + 1, j + 1)])
+        self.assertEqual(matrix, sympy.Matrix([[0, 1], [1, 0]]))
+        self.assertEqual(KIT.fkey(*(["x"] * 6), *(sympy.Integer(i) for i in (1, 2, 1, 2))),
+                         "x|x|x|x|x|x|1|2|1|2")
+        for invalid in (True, 0, -1, 1.0, sympy.Rational(3, 2), "1"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                KIT.rkey("x", "x", "x", invalid, 1)
+
     def test_existing_integer_label_convenience_through_the_worker(self):
         source = SOURCE_OK.replace("labels = [str(i) for i in range(n)]", "labels = list(range(n))").replace(
             "[str(a), str(b), str((a + b) % n), 1]", "[a, b, (a + b) % n, 1]")

@@ -1207,8 +1207,11 @@ only new pair artifacts are retained. `read_matrix_comparison` rejoins them
 through the same original proof and pair readers. An optional complete exact
 label/basis witness uses the existing dual-basis checker for all F/R equations;
 it bypasses exhaustive map enumeration and gauge solving, not any equation or
-invertibility premise. Failure is nonterminal; all-map negative evidence is
-unchanged. Python owns selection/evidence and Julia owns the existing exact
+invertibility premise. After all vertex gauges pass their GL checks, the native
+witness owner compares cross-multiplied F/R equations. The path gauges inherit
+invertibility by direct sums and tensor products; neither their inverses nor a
+second witness checker are needed. Failure is nonterminal; all-map negative
+evidence is unchanged. Python owns selection/evidence and Julia owns the existing exact
 matrix check. Selected pair facts remain separate from global category
 identities, terminal category yield and novelty.
 The same worker evidence owner implements `read_matrix_partition`, exposed by

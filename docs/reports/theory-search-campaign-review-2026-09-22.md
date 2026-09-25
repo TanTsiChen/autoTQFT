@@ -3120,3 +3120,77 @@ does not count as P1-R contraction: the physical census remains 457 files /
 216,182 lines. Whole P1-A/P1-R, retained operation obligations and the unallocated
 repository contraction gap remain open. Further method changes require a named
 unresolved scientific input, not a repeat of this now-affordable closed case.
+
+## S16 supplied equivalence and inverse-free gauge checking
+
+The 2026-09-25 follow-through resolves the original `0004`/`0005` same-twist
+question with a complete exact braided gauge witness, not by twist equality.
+Both original complete positive parents are consumed without replaying their
+pentagons or hexagons. The original Fourier-descent program's exact cyclotomic
+arithmetic proposes scalar gauges in the 240th roots; proposed object maps
+must preserve every N coefficient, including zeros. All 67,725 F and 889 R
+coordinates supply the fixed-map congruences, with zero support retained.
+Sparse modular unit elimination solves 63,142 distinct equations using 868
+pivots and 21 free variables; the residual 200 rows are consistent with no
+remaining columns. The optional residual Smith-decomposition branch was not
+needed and is not qualified by this result. Proposal takes 4.18 s internally,
+4.61 s for the process, with approximately 330 MB peak RSS.
+
+The 932-block candidate, including unit gauges, is checked through the existing
+public matrix-pair owner against both actual positive receipts. It returns
+`EQUIVALENT / EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH`, using the supplied-witness
+route rather than map enumeration or a global gauge solve. Actual persisted
+replay also passes. Replacing one nonunit gauge with the invertible scalar 2
+returns `INDETERMINATE / WITNESS_REPLAY_FAILED`, never `DISTINCT`. Recorded
+evidence reopens with subprocess creation forbidden; all twelve original proof
+files remain byte-identical. This is separate-from-proposal acceptance, not an
+implementation-independent replayer or a new runtime-agent experiment.
+
+The measured checker was repeatedly forming matrix inverses after checking
+every supplied vertex matrix was invertible. `GaugeClasses` now compares
+`U_left F_source = F_target U_right` and `U_ab R_source = R_target U_ba`.
+The path gauges are direct sums of tensor products of the checked invertible
+blocks, so these are equivalent equations. Complete gauge inventory, exactness,
+shape, GL, unit, N and all F/R checks remain; singular gauges are rejected before
+cross-multiplication. No special scalar acceptance branch or new protocol is
+introduced.
+
+| Complete `0004`/`0005` operation | Before (s) | After (s) |
+| --- | ---: | ---: |
+| Public positive C7 | 61.972 | 54.587 |
+| Actual persisted witness replay | 51.090 | 42.693 |
+| Wrong-gauge public control | 30.607 | 30.916 |
+| Whole driver process, including original and recorded reads | 144.73 | 129.22 |
+
+The complete positive and negative kernel bytes agree before/after. Peak child
+RSS is 2,181,709,824 /2,041,413,632 bytes, with no swaps. These are one paired
+observation with concurrent host work, not a universal speedup. The first
+driver's mathematical and read-only assertions all passed before its ordinary
+cost-summary writer incorrectly attempted exact-JSON float encoding. Only that
+summary was recovered from saved proof/logs and another subprocess-free read;
+no native calculation or scientific data was regenerated.
+
+Existing native qualification passes: 6,794 matrix-hexagon assertions (35.09 s)
+and 151 parent-receipt assertions (82.96 s). They include genuine Rep(A4)
+multiplicity two, independently generated nonorthogonal/complex gauge transforms,
+every-coordinate perturbations, singular/missing/unit-changing witnesses,
+both NF/NFR profiles, saved replay and unchanged all-map negative controls.
+The independent dense test transform still uses inverses. No full repository
+gate, actual downstream receiving or remote publication is claimed.
+
+Evidence and reusable untrusted scripts are in
+`WORK/theory-s16-witness.Pvkh16gg`; `optimized.rZ3ffT1I` contains the changed
+checker controls. The frozen source is `823db122` plus the GaugeClasses change
+in this section's commit; the existing environment and source slot are reused.
+No parent archive or new checkout is copied. Both completed compute/observer
+pairs are closed. Original construction remains the campaign's contribution;
+this exact identity and checker reduction are later scientific follow-through.
+The remaining six within-twist-group connecting pairs are separate pending
+questions. In particular, this one witness neither proves exactly eight classes
+among all fifteen nor identifies a novel category or a physical/unitary profile.
+
+Focus review: this resolves an actual high-rank identity question and improves
+its complete cost, complementing the preceding genuine-multiplicity operation.
+It is not whole P1-R contraction: the code adds one net comment-inclusive line
+and no file, leaving 457 /216,148 and the full 157 /96,148 gap. All retained
+operation, enumeration, external, receiving and release obligations remain.

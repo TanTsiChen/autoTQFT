@@ -1032,6 +1032,45 @@ or novelty is delivered. Record the receiver's accepting commit and consumer
 checks separately. Sender tests and this packet do not close independent
 receiving or whole P1-A/P1-R.
 
+## Complete noncyclic source follow-through
+
+The subsequent theory increment provides two complete noncyclic
+Z4 x Z4 +16 fusion categories, each rank 17, maximum multiplicity 16,
+305 N and 94,370 F coordinates. Their canonical source-theorem proofs,
+retained N/F and construction-group coordinates use existing contracts;
+there is no numerical/lattice implementation or new physical profile.
+See the [complete scientific and cost study](source-question-admission-audit-2026-09-11.md#complete-noncyclic-z4-x-z4-source-representatives).
+
+Read the original roots in `WORK/theory-noncyclic-source.E3m3og4W`:
+
+- `complete-0-1-1-1/category/verification`
+- `complete-2-1-2-1/category/verification`
+
+The parent `category` directories are accepted by the theory construction
+reader; the `verification` children are public category-exporter inputs.
+Check both through the actual task/worker consumer on the receiving source:
+complete values, multiplicity indices, the complete labelled invertible-group
+table, N/F rather than N/F/R, unknown saved identity and no physical interpretation.
+The theory construction reader additionally supplies explicit `[4,4]` label
+coordinates. The generic proof exporter supplies the N-derived multiplication
+table/inverses, not that named construction-coordinate field; the sender checks
+all 256 products against those coordinates. Do not claim that the public
+consumer already forwards a field it does not export.
+No constructor or verifier should run on reopening, and the original 22
+retained files must remain unchanged. Use these paths in place, not another
+category-data transfer copy. The source/coordinates and study programs remain
+with the scientific results; no frozen checkout is a receiving prerequisite.
+
+The mixed-associator study distinguishes these two particular categories,
+including up to Galois conjugation, without a general gauge solve. That study
+does not retroactively alter their saved public identity or supply a runtime
+classification contract. Wider novelty and the separate printed-formula
+diagnostic are not receiving claims. The existing family command now supplies
+its exact source to the canonical verifier and uses checked common-field
+arithmetic; a complete-output comparison measures 379.88 ->68.73 s on one
+unchanged input, not a universal bound. Sender qualification and any receiver
+accepting commit remain distinct; this packet does not claim acceptance.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

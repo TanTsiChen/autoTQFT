@@ -1715,6 +1715,146 @@ their exact test trees from reachable base `9741be5c`; the final implementation
 and late test corrections are committed. Original scientific inputs, shared
 environments and other sessions are untouched.
 
+### Complete noncyclic Z4 x Z4 source representatives
+
+The retained quartic branches from the earlier finite-base audit now have
+complete positive outputs. This follow-through uses production `51768343`
+and `WORK/theory-noncyclic-source.E3m3og4W`; it does not rerun the 24-branch
+census or claim its unresolved negative branches. The original reduction
+driver remains attributed to `WORK/theory-1ab-llxhgJon`.
+
+Materialization uses the two existing four-dimensional quotients, replays all
+700 original/conjugate/norm-multiplier inputs in each, and obtains four real
+roots per branch. Each of the eight complete exact source tuples passes all
+305 source equations plus the base premises. The 64-assertion run takes
+30.58 s, peak RSS 2,139,881,472 bytes, zero swaps. Finite exact relabelling
+under all 96 automorphisms groups the tuples into two source orbits of four;
+this grouping alone is not a category-identity proof.
+
+One representative per orbit goes through existing construction, canonical
+source-assisted verification, retained source/proof joining and public export:
+
+| Source representative | Complete output | Whole process | Peak RSS, bytes |
+| --- | --- | ---: | ---: |
+| `0-1-1-1` | rank 17, maximum multiplicity 16; 305 N /94,370 F /0 R; PROVED | 48.87 s, including late summary failure | 2,365,767,680 |
+| `2-1-2-1` | same complete coordinate counts; PROVED | 47.33 s | 2,437,726,208 |
+
+The first run completed construction, proof, retention and all read checks,
+then incorrectly used the exact scientific JSON encoder for floating-point
+operational timings. Its summary failed, not its scientific checks. Stage
+times are unavailable and are not reconstructed. The corrected driver runs
+only the second representative. Its measured stages are 11.736 s construction,
+32.938 s verification/persistence, 1.131 s retention and 1.148 s final checks,
+46.954 s inside the Python driver. Both processes have zero swaps.
+
+The final current-source read reopens both complete categories with subprocess
+launch forbidden, preserving all 22 retained files. Full public N/F agrees
+exactly. The theory reader's explicit invertible-object coordinates `[4,4]`
+agree with all 256 products in the public N-derived group table; the generic
+exporter does not itself expose that named coordinate field. Runtime identity remains
+`not_computed`; R, compatible physical structures, novelty, full source-family
+coverage and independent downstream receiving are not claimed.
+
+Use `complete-0-1-1-1/category` and `complete-2-1-2-1/category` for the existing
+theory construction reader, and each `category/verification` for the public
+category exporter. `complete-summary.json` joins the completed results and
+records the first run's late operational failure. The source tuples,
+coefficient coordinates, materialization driver and successful/failed logs
+remain available; the complete originals are never rewritten.
+
+An independent local transcription of [Yu--Zhang, Theorem 2.1](https://arxiv.org/html/2412.20763v2#S2.SS2)
+checks all 305 source equations and the pairing/quadratic premises for both
+representatives. It shares Nemo and exact scalar decoding, but not the source
+checker, quotient reducer, constructor or orbit implementation. The first
+representative finishes in `independent.log`; redundant checks of the other
+roots in that same orbit were then stopped. `independent-2.log` completes the
+other representative, all 96 exact group automorphisms and full source-tuple
+maps for all eight roots, with 225 assertions passing in 422.43 s,
+734,429,184-byte peak RSS and zero swaps. An altered b coordinate produces
+290 failed equations. This is independent source-equation assurance, not an
+independent full-F constructor or formalized proof of the reconstruction theorem.
+
+The selected **two complete categories are inequivalent**, with a stronger
+small invariant than source-orbit labels. For the unique noninvertible rho,
+the block `F(g,rho,h;rho)` is one-dimensional. Its general gauge factor is
+`u(g,rho;rho) u(rho,h;rho) / [u(rho,h;rho) u(g,rho;rho)] = 1`.
+All four channel spaces are checked from the complete N tensor. A fusion-ring
+map fixes rho and permutes the invertibles. Consequently the multiset of
+orders of `F(g,rho,g;rho)` is invariant under arbitrary fusion-basis changes
+and relabelling; Galois automorphisms also preserve those root orders.
+
+`mixed_associator.jl` reads the actual complete F data, checks 225 stored plus
+31 contract-fixed unit blocks per parent, and joins every mixed coefficient
+to its source pairing. It obtains `{1:8,4:8}` for `0-1-1-1` and
+`{1:4,2:12}` for `2-1-2-1`. All 2,153 assertions pass in 6.31 s,
+930,250,752-byte peak RSS, zero swaps. Thus these two selected categories are
+not fusion equivalent, even after Galois conjugation. This is a scoped
+mathematical study with exact program checks; the public identity protocol
+has not been extended and its saved `not_computed` values are not rewritten.
+
+The latter invariant also differs from the bicharacter specified in
+[Yu--Zhang equation (13)](https://arxiv.org/html/2412.20763v2#S3.SS1.SSS1),
+whose diagonal orders are `{1:8,4:8}`. This is not a global novelty conclusion.
+The first source has four exact pairing/quadratic relabellings into that
+paper's coordinates; their phase values agree with its Table 1 to the printed
+precision, which is diagnostic rather than exact equivalence evidence.
+
+The printed equation (14) needs a separate source/convention review. Both
+the HTML and a rendered original PDF page were checked against the local
+transcription. With principal real radicals its principal complex branches
+give 286 exact nonzero source residuals. Testing all 8 by 4 choices of the
+printed complex radicals still fails the x=0 Fourier equation in every case.
+The 161-assertion branch/relabel study takes 21.55 s /746,045,440 bytes RSS,
+zero swaps. Its `paper-branches.json` preserves the exact branch denominator
+and the separate decimal Table-1 comparison. Neither the paper's full
+construction nor its existence theorem is refuted by this local formula
+diagnostic; no external-error disposition or new-category claim is admitted.
+
+The family entrypoint review also identifies two avoidable costs.
+`evidence.cyclic_near_group.run` had the complete source but selected generic
+pentagons. It now passes that source to the already-qualified canonical
+verifier. The source theorem's equation checks use the same checked faithful
+common-field arithmetic as construction, including when coordinates are not
+supplied; every exact image and conjugate still must agree. No new verifier,
+schema, cache or source-trust shortcut is introduced.
+
+The complete ordinary family command on the unchanged `0-1-1-1` source, with
+no supplied field coordinates, takes **379.88 -> 68.73 s**; peak RSS changes
+from 2,342,584,320 to 2,532,196,352 bytes, with zero swaps. These are single
+whole-process measurements, not averaged benchmarks. `compare_paths.py`
+checks both outputs against the earlier explicitly coordinated complete run:
+source, generation and full N/F bytes are identical, all three proofs are
+PROVED, and public complete values agree without launching algebra. All 31
+original files remain unchanged. This supports a 5.53-fold measured complete
+path improvement for this input, not a universal speed claim.
+
+The changed native suite passes **512 assertions in 797.83 s**, peak RSS
+7,541,997,568 bytes, zero swaps. All maintained public-consumer controls pass
+across a 464.08-second prefix and a 226.39-second continuation, with maximum
+RSS 2,469,216,256 bytes and zero swaps. The prefix's source snapshot omitted
+a required DSH contract schema and stopped before the method controls. An
+already quiescent matching snapshot was completed with those schemas and
+continued at the maintained `source_method_controls` statement, including
+all subsequent R, completeness, source-parent, retention/failure and noncyclic
+assertions. It did not copy or weaken the assertions or re-run completed
+scientific construction. The incomplete and continued logs remain separate;
+this is not a single uninterrupted-suite timing.
+
+Seven focused Python tests, source lifecycle/test, scientific references,
+relative document targets, privacy self-test/scan and diff checks also pass.
+The production delta is 14 net executable lines in four existing files, not
+physical P1-R contraction. The current census is 457 /213,350; its unallocated
+157-file /93,350-line gap remains. No full G0/G1 gate, independent receiving
+or release is claimed.
+
+All owned compute and observer sessions have ended. The four duplicate
+construction/proof staging directories match the canonical retained bytes;
+they, two ended source copies and ordinary test staging are moved to trash
+(about 47 MiB, recoverable). Complete scientific outputs, source coordinates,
+drivers, logs and Git/source-patch recovery remain. The post-cleanup read
+preserves all 22 original files without launching algebra. One quiescent
+source/test copy is retained for the next bounded identity-consumer study.
+
 ## Target-specific near-group braiding obstruction
 
 Work theory-neargroup-braiding-HrwrMTJR qualifies the selected criterion in

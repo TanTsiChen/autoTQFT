@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
 | Candidate-local algebra research | Exact known-simple retractions support repeated algebra summands. The earlier [electric D(A4) study](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double) has a pointed rank-16 child. The new [affine local-module study](docs/reports/theory-search-campaign-review-2026-09-22.md#nonpointed-local-modules-of-the-affine-category) instead yields complete nonpointed rank-7/max-multiplicity-3 N/F/R from the original model-generated rank-11/max-9 parent. Its independent full fusion baseline, ordinary proof, wrong-F/R controls and actual public reads pass. One existing confined method directly emits the same complete category and rejects the supplied wrong algebra operationally. Runtime identity remains uncomputed; no general operation, physical qualification or discovery is claimed. |
-| Whole-repository quality | The current tree has 457 executable sources /213,336 lines, including tests, above both approved P1-R ceilings. The [complete near-group constructor replacement](docs/reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement) removes 3,206 net lines of literal operator/path construction and its exclusive controls; the subsequent public theorem consumer and controls add 394 lines in existing files. Neither supplies the still-missing savings plan for the full 157-file /93,336-line gap. Necessary mathematics and independent tests remain; supporting contraction does not precede high-rank/multiplicity science by default. |
+| Whole-repository quality | The current tree has 457 executable sources /213,350 lines, including tests, above both approved P1-R ceilings. The [complete near-group constructor replacement](docs/reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement) removes 3,206 net lines of literal operator/path construction and its exclusive controls; subsequent public theorem work adds 408 lines in existing files. Neither supplies the still-missing savings plan for the full 157-file /93,350-line gap. Necessary mathematics and independent tests remain; supporting contraction does not precede high-rank/multiplicity science by default. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -48,12 +48,20 @@ family-wide classification, identity, physical qualification, novelty or a
 real LLM-yield study. [Actual independent receiving](docs/reports/theory-incremental-receiving-2026-09-24.md#complete-public-near-group-source-proof)
 remains open.
 
-The next named scientific question is the retained noncyclic Z4 x Z4
-source-root proposals (rank 17, multiplicity 16): turn the two surviving
-quartic branches into complete exact source inputs and check their actual
-construction, proof and literature/identity scope. Their root counts alone
-do not establish categories or novelty. This is not another broad census or
-a rerun of the now-closed original Z17 proof.
+The [noncyclic Z4 x Z4 follow-through](docs/reports/source-question-admission-audit-2026-09-11.md#complete-noncyclic-z4-x-z4-source-representatives)
+now has **two complete rank-17/max-multiplicity-16 N/F categories**, each
+305 N /94,370 F, with canonical positive proof and process-free public reads.
+Independent source-equation checks pass. Their directly checked mixed-F
+invariants distinguish the selected categories even up to Galois conjugation;
+the second also differs from the published equation-(13) bicharacter type.
+This does not establish global novelty, a braided/physical profile or source
+family exhaustion. Saved public identity remains `not_computed`.
+The ordinary family command now uses its supplied source and checked common
+field: complete-path cost on one unchanged input is 379.88 ->68.73 s with
+identical complete output. All 512 native assertions and the maintained
+public controls pass; the latter required continuation after a source-copy
+packaging error. A discrepancy in the printed external formula remains a separate
+source/convention diagnostic, not an admitted external-error claim.
 
 The [normal-gauge constructor replacement](docs/reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement)
 and its complete-output/public-consumer studies stay closed. Ordinary public
@@ -259,10 +267,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **457 files /212,942 lines**:
-174 live-core /71,074, 282 claim-scoped /141,751 and one historical /117.
+The current executable census, including tests, is **457 files /213,350 lines**:
+174 live-core /71,216, 282 claim-scoped /142,017 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**157 files /92,942 lines**. Necessary independent mathematics is not a deletion
+**157 files /93,350 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 

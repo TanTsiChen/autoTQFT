@@ -242,15 +242,20 @@ all refactoring until research ends. Closed S13/S16 validity and toy constructor
 demonstrations are not substitutes. Neither a smaller worker nor this P1-R
 queue closes the unallocated physical gap or outranks the scientific objective.
 
-The next selected P1-A unit is materializing and checking the retained
-noncyclic Z4 x Z4 quartic source branches, not restarting a root census. First
-recover their exact source values and discharge every source premise; only
-then construct/prove complete N/F and investigate actual identity/literature
-scope. Reuse the qualified source theorem and public consumer. A real model
-run needs a remaining mathematical question, not a closed witness to rediscover.
-Alongside that unit, P1-R must allocate the full measured gap to named
-responsibility replacements and their owners; repeated small helper cuts are
-not an adequate substitute for that plan.
+The retained noncyclic Z4 x Z4 quartics now yield two complete positive
+rank-17/max-16 categories, independently checked source equations and a direct
+mixed-F invariant distinguishing the pair. Close the affected common-field
+and family-entrypoint qualification; do not restart the root census or ask a
+model to rediscover those witnesses. Then qualify the actual selected-source
+identity consumer against these complete parents. Review whether their
+canonical source-theorem proofs can replace the older separate fresh
+Cuntz/F/identity-metric replay and its exclusive protocol/controls. Preserve
+every theorem premise, arbitrary-gauge boundary and original evidence; merely
+relaxing the cyclic-domain guard is not a qualification. Keep the printed
+literature-formula discrepancy and broader novelty review separate from that
+public capability. Alongside this scientific consumer, P1-R must still allocate
+the full measured gap to named responsibility replacements and owners; this
+one bounded consolidation cannot supply that missing whole-gap plan.
 
 The [Agentic Theory Research Campaign (2026-09)](reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone)
 remains part of P1-A in two tracks: investigate its scientific results and
@@ -307,17 +312,15 @@ The [source-theorem qualification](reports/source-question-admission-audit-2026-
 now closes the mathematical source/intertwiner/full-F bridge for the selected
 normal-gauge scope, including one original rank-18/max-17 complete input.
 Its full research process is 1,037.44 s; it is not a canonical public receipt.
-The next unit integrates this qualified implication into existing verification
-and evidence owners: accept the actual untrusted source only with all premises
-and complete supplied-F binding, retain the exact proof inputs, preserve
-unit/rigidity and nonresult semantics, and test the complete public consumer.
-An invalid auxiliary source or a different valid gauge is not category
-refutation and must not silently restart the large generic pentagon run.
-Do not bootstrap from a missing positive parent, infer applicability from
-rank/family labels, add a parallel proof framework or restore word algebra.
-Measure the actual retained/read consumer before adoption and handoff. The
-closed qualification, constructor and dense-gauge comparisons are not rerun
-without a changed dependency. Whole P1-A/P1-R and all retained obligations
+The [public/generated-method integration](reports/source-question-admission-audit-2026-09-11.md#public-source-theorem-proof-and-generated-method-consumer)
+is now locally qualified, including the original complete Z17 input and
+typed auxiliary-source failures. Independent receiving remains separate.
+An invalid source or a different valid gauge is not category refutation and
+must not silently restart generic pentagons. Preserve this proved boundary;
+do not bootstrap from a missing parent, infer applicability from family names,
+add a parallel proof framework or restore word algebra. The closed source,
+constructor and dense-gauge comparisons are not rerun without a changed
+dependency. Whole P1-A/P1-R and all retained obligations
 remain open.
 
 Retained operation work needs an explicit mathematical input and complete

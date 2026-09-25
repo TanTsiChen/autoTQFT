@@ -21,6 +21,7 @@ function check_source_proof(loaded, source)
         loaded, source; progress=e -> push!(events,e))
     @test result[1] == :PROVED
     @test occursin("source theorem", result[2])
+    @test any(e -> e.phase == "CYCLIC_SOURCE_FIELD_REPLAY" && e.state == "RETURNED", events)
     @test count(e -> e.phase == "NEAR_GROUP_COMPLETE_F_BINDING" &&
         e.state == "RETURNED" && e.completed == e.total > 0, events) == 1
     @test !any(e -> e.phase == "MATRIX_PENTAGON", events)

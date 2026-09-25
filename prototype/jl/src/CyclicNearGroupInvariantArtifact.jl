@@ -616,6 +616,8 @@ are their basis changes, so full binding discharges invertibility and every
 pentagon. See the source-theorem coherence qualification in the source-question
 report. Source generation alone is not this check: the original supplied N/F,
 unit coordinates, rigidity, all source equations and every F entry must agree.
+Source equations use the existing faithful common-field arithmetic, whether
+coordinates are supplied or constructed; their exact embedding is always checked.
 
 A bad auxiliary source or different gauge is UNRESOLVED, not refutation of
 the supplied category. There is no implicit generic fallback. Arithmetic or
@@ -629,7 +631,7 @@ function verify_category_from_exact_invariant_artifact(
     expected = try
         construct_category_from_exact_invariant_artifact(path;
             progress=progress,
-            coefficient_arithmetic=proposed_coefficient_home === nothing ? :qqbar : :relative_field,
+            coefficient_arithmetic=:relative_field,
             proposed_coefficient_home=proposed_coefficient_home).category
     catch error
         error isa InvariantArtifactRejected || rethrow()

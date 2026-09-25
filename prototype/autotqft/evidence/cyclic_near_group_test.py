@@ -535,13 +535,13 @@ A.write_exact_invariant_artifact(joinpath(output,"source.json"),document)
     assert result["source_orbit"]["automorphism_denominator"] == 6
     assert result["construction"]["artifact_schema"] == COMPLETION.ABELIAN_GENERATION_SCHEMA
     assert read["construction_context"]["structures"][0]["data"]["cyclic_orders"] == [2, 2]
-    proof = EVIDENCE.CLOSED.execute_closed_presentation(read["complete_presentation_reference"],
-        read["complete_spec_raw"], "fusion_category", environment=environment,
-        near_group_source_raw=read["source_raw"])
+    proof = EVIDENCE.CLOSED.reopen_closed_execution(root / "result" / "verification")
     assert proof.receipt["body"]["outcome"] == "PROVED"
-    EVIDENCE.CLOSED.persist_closed_execution(proof, root / "theorem-proof")
+    source_ref, = [ref for ref in proof.receipt["body"]["execution_trace"][0]["evidence_artifacts"]
+                   if ref["artifact_schema"] == COMPLETION.ABELIAN_SOURCE_SCHEMA]
+    assert proof.artifact_bytes(source_ref["artifact_id"]) == read["source_raw"]
     with patch("subprocess.Popen", side_effect=AssertionError("recorded theorem read")):
-        assert EVIDENCE.CLOSED.reopen_closed_execution(root / "theorem-proof").receipt == proof.receipt
+        assert EVIDENCE.CLOSED.reopen_closed_execution(root / "result" / "verification").receipt == proof.receipt
     generation = CI.loads_canonical_document(read["generation_raw"])
     for mutation in (dict(schema=COMPLETION.GENERATION_SCHEMA), dict(complete_F_coordinate_emission=False),
                      dict(F_coordinate_count=1), dict(exact_invariant_artifact_id="wrong-source")):
@@ -679,6 +679,11 @@ def main():
                           for p in (root / name).rglob("*") if p.is_file()}
         execution = EVIDENCE.CLOSED.reopen_closed_execution(root / name / "verification")
         source_raw = (root / name / "source.json").read_bytes()
+        # The ordinary family entrypoint must retain the exact source as a
+        # verifier input; construction success alone cannot prove its output.
+        source_ref, = [ref for ref in execution.receipt["body"]["execution_trace"][0]["evidence_artifacts"]
+                       if ref["artifact_schema"] == COMPLETION.SOURCE_SCHEMA]
+        assert execution.artifact_bytes(source_ref["artifact_id"]) == source_raw
         with patch.object(EVIDENCE.CLOSED, "execute_closed_presentation",
                           side_effect=AssertionError("repeated parent algebra")):
             qualified = SOURCE_PARENT.replay_source_parent(source_raw, execution, environment=env)

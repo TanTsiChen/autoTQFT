@@ -230,7 +230,12 @@ def retain_completed(construction_root, verification_root, output_root):
 
 
 def run(source_path, output_root, *, coefficient_arithmetic="relative_field", environment=None):
-    """Accept only a complete positive endpoint; retain failures as incomplete roots."""
+    """Construct and prove through the qualified complete source/F theorem.
+
+    Construction remains untrusted. The canonical verifier separately checks
+    every source premise and the entire emitted presentation; a failed binding
+    stays unresolved instead of falling back to a large generic pentagon solve.
+    """
     source_raw = FILES.read_regular(Path(source_path))
     # Refuse malformed/noncanonical sources before creating an output directory.
     source = CI.loads_exact_json(source_raw.decode("utf-8"))
@@ -248,7 +253,8 @@ def run(source_path, output_root, *, coefficient_arithmetic="relative_field", en
     subject = REFERENCE.build("closed-presentation-sha256-" + hashlib.sha256(spec_raw).hexdigest(),
         "spec@v3", spec_raw)
     execution = CLOSED.persist_closed_execution(CLOSED.execute_closed_presentation(
-        subject, spec_raw, "fusion_category", environment=environment), root / "verification")
+        subject, spec_raw, "fusion_category", environment=environment,
+        near_group_source_raw=source_raw), root / "verification")
     identity = _identity(source_raw, spec_raw, generation, execution)
     return _publish_identity(root, identity)
 

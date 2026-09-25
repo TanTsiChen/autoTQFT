@@ -670,6 +670,21 @@ requested R proof still needs its ordinary complete arithmetic inputs and
 checks. No R, identity, physical interpretation or novelty follows from N/F.
 See the [mathematical scope](design/multiplicity.md#complete-near-group-source-proof).
 
+For a supplied source without a complete presentation yet, the existing family
+entrypoint constructs full N/F and passes the same source to this canonical
+proof route:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
+  run EXACT-SOURCE.json FRESH-CATEGORY-ROOT
+```
+
+Construction success is not acceptance. Only a complete positive proof permits
+the final retained result. The name also accepts the explicit finite-abelian
+source contract; it does not reinterpret a noncyclic group as cyclic. Reopen
+with the same module's `inspect`/`reopen` command; the public category exporter
+consumes `FRESH-CATEGORY-ROOT/verification`.
+
 Run heavy cases from a qualified frozen safe copy in tmux under a declared
 whole-process budget. The Python verifier launches a native child: a bounded
 launcher must account for the whole process group, not leave an orphan after

@@ -63,8 +63,15 @@ rank-6 ambient N/F (63 N /1,431 F) now passes the existing public verifier,
 adverse controls and process-free retained read. Original-gauge splitting
 maps and the rank-12 center's full coherence remain missing. This is neither
 a tensor-functor proof nor a measured speedup.
-A justified proof reduction still precedes any heavy launch; only seven small
-center F blocks were read, not the full 1.67-GB tree. No new discovery, compulsory
+The [candidate-algebra follow-through](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#candidate-algebra-complete-equations-before-solving)
+reduces its 63 multiplication coefficients to 33 affine parameters, then
+forms all 1,431 associativity equations from 3,213 F coordinates and checks an
+equivalent 223-row polynomial system. All intermediate channels remain;
+square-zero and nonsingular-pairing controls show why neither associativity
+alone nor a pairing test supplies the required separable algebra. That
+algebra, original-gauge maps and full center proof remain unresolved.
+A justified proof reduction still precedes any heavy launch; 64 center F
+blocks are retained, not the full 1.67-GB tree. No new discovery, compulsory
 release case, external-DB target or framework is implied.
 
 The selected [matrix-centralizer study](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)

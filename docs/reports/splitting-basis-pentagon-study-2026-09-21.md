@@ -598,3 +598,73 @@ rank-12 center's tensor functor/F/R are not established**. The remaining
 mathematical question is the complete original-gauge binary maps and their
 field binding. Do not repeat this parent proof or build a general ambient
 certificate solely on the successful ring-level map.
+
+### Candidate algebra: complete equations before solving
+
+The necessary branching's unit column suggests the object
+`A = 1 + object 2 + 2*object 3` in the original center CSV labels. It is only
+an object proposal, not a supplied algebra or tensor functor. The mathematical
+motivation is the right-adjoint/connected-etale-algebra correspondence in
+[DMNO, Sections 3.2 and 4](https://arxiv.org/html/1009.2117). Its center
+reconstruction theorem assumes an actual nondegenerate braided fusion category
+and a connected etale algebra. Neither assumption may be inferred from this
+partial intake or used circularly to validate the original center.
+
+The complete multiplication domain has 63 coefficients over the original
+degree-48 field. All 11 unit equations and 63 braided-commutativity equations,
+using the already checked R packing, have rank 30 and leave 33 affine
+parameters. The exact origin and every nullspace vector replay all original
+equations. Wrong unit, wrong braiding and contradictory-unit controls fail.
+This takes 0.34 s process time, peak RSS 78,282,752 bytes; it is not a solution
+of associativity or separability.
+
+Only 61 complete F blocks are needed to formulate this object's associativity:
+3,213 original coordinates /3,043,204 source bytes, including zero/unit
+coordinates. Four were already present, so 57 new blocks were downloaded;
+the retained center intake now has 64 blocks overall, not the full F tree.
+Using `alpha*left_i = sum_j right_j*F[i,j]`, the equations compare
+`m*(m tensor id)` with `m*(id tensor m)*alpha` in every full source basis.
+Intermediate channels are **not** restricted to summands of A. This gives
+1,431 scalar equations, of which 1,246 are nonzero quadratics in the 33
+parameters, using 380 monomials. Of those nonzero equations, 729 have a left
+intermediate outside A; omitting them would change the scientific problem.
+
+Three exact specializations independently replay every generated equation
+through the original F contractions. The square-zero multiplication on the
+nonunit summands satisfies all equations but has a singular multiplication-
+to-unit pairing; it is not the desired separable algebra. A unital,
+braided-commutative candidate with nonsingular pairing still fails 146
+associativity equations, including 81 outside-A channels. The third candidate
+fails 1,242 equations. These controls distinguish unit/commutativity,
+associativity and the necessary pairing condition; no one substitutes for
+the others. Full formation and replay initially take 2.33 s process time, peak
+RSS 153,337,856 bytes. The final compressed-output rerun passes in 2.65 s /
+137,297,920 bytes, zero swaps; it also reruns the selected F/R convention controls.
+
+Exact field row operations further reduce the polynomial equation space to
+223 independent rows, with no nonzero linear polynomial in their field-linear
+row space; nonlinear elimination has not been attempted.
+Every original equation reduces to zero against that basis; the inconsistent
+constant does not. Since each basis row is constructed from the originals by
+invertible field row operations, the polynomial ideals and solution sets
+agree. This is a checked linear dependency removal, **not** a Groebner basis
+or a solved nondegenerate algebra. The reduction and complete reverse replay
+take 1.83 s process time /151,896,064 bytes peak RSS in the final rerun.
+A 120-second diagnostic cap was
+not reached and has no mathematical nonexistence meaning.
+
+The existing `WORK/theory-haagerup-intake.2hGrqhmC` retains `algebra_linear.py`,
+the bounded fetcher, `algebra_associativity.py`, `algebra_rowspace.py`, original
+source blocks, compressed derived equations and readable logs/summaries.
+The compressed intake is about 7 MiB; no package, checkout, full category DB,
+trusted production owner or new worker/observer is added. Original ambient
+and center input data are unchanged. This candidate-local study does not
+change the executable-source census or qualify a runtime speedup.
+
+The next useful question is a nondegenerate associative solution with a
+checked separability witness, or an explicitly supplied original-gauge
+construction. Even such a solution would be an untrusted proposal for the
+missing binary maps: complete ambient/field premises, invertibility and every
+target F/R binding remain necessary. Do not launch a larger opaque solve,
+call the center verified, or turn this optional lead into a new release gate
+on the strength of these smaller equation counts.

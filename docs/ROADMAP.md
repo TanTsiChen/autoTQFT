@@ -373,8 +373,15 @@ passes all 144 ring products and sizes a possible complete tree check at
 58,192,425 scalar equations. The supplied complete rank-6 ambient N/F now
 passes the existing public verifier and retained reader, with adverse controls.
 Reuse that proof; determine availability/cost of original-gauge binary maps
-and their exact field binding before implementing the new route. The ring
-map and standalone ambient proof are not a tensor-functor certificate. The generic
+and their exact field binding before implementing the new route. The bounded
+[candidate-algebra study](reports/splitting-basis-pentagon-study-2026-09-21.md#candidate-algebra-complete-equations-before-solving)
+now preserves the full 1,431-equation associativity domain and reduces it to
+223 equivalent polynomial rows in 33 affine parameters. Its square-zero
+control rules out treating any associative solution as the required separable
+algebra. Next investigate a nondegenerate solution with checked separability
+or supplied original-gauge maps; avoid an opaque large solve or a new runtime
+certificate based only on counts. The ring map, standalone ambient proof and
+unsolved algebra equations are not a tensor-functor certificate. The generic
 denominator exceeds two billion pentagon predicates, and the current integer-
 dimensional splitting certificate does not apply. This is supplied-candidate
 method research, not source-blind discovery, a new compulsory database or a

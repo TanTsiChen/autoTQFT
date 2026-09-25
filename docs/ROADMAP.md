@@ -340,6 +340,12 @@ also closes the selected nontrivial-associator construction bottleneck: full
 outputs agree and complete validation drops from 586 to 363 seconds without
 changing the verifier. Reuse that qualified method and original DB; another
 timing of the same closed case is not the next scientific question.
+The [exact self-braiding obstruction](reports/fusion-closure-and-single-construction-2026-09-13.md#exact-self-braiding-obstruction-for-the-two-quotient-outputs)
+also settles braided inequivalence of the two complete zero/power-one outputs
+through the existing pair/replay owner, without gauge solving or another
+category database. Receive that scoped proof-kind increment with its native
+and Python consumers; keep global identity and novelty unresolved. Do not
+repeat this closed comparison or turn a necessary invariant into a classifier.
 A standalone complete category does not by itself
 close that parent-bound operation or independent receiving. No larger generic
 pentagon run or duplicate solver is justified by a missing proof adapter.

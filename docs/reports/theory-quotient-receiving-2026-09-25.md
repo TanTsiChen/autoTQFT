@@ -125,3 +125,36 @@ place with process creation, reconstruction and current-source requirements
 forbidden. Sender measurements of the actual large construction are retained
 with their original source and cost; independent receiving does not rerun
 that closed construction as a benchmark or claim a new speed measurement.
+
+## C: exact self-braiding exclusion
+
+Source `cd58e0a0` adds one necessary braided invariant to the existing pair
+engine. For every nonzero self-fusion channel, `R_aa^c` transforms by
+conjugation under an arbitrary invertible gauge. The exact multiset of
+`(N_aa^c, trace(R_aa^c))` is therefore unchanged by both gauge and relabelling.
+A count mismatch excludes every complex-linear braided equivalence; equal
+counts remain inconclusive and follow the existing routes. Neither
+fusion-only equivalence, Galois transport nor reversed braiding is decided.
+
+The proof stores one exact mismatch. Replay recomputes the complete counts
+from the proved parents; the label-map count is null because no maps were
+searched. The invariant implementation is shared, and process separation
+is not implementation-independent assurance. No ribbon structure, extra
+category fingerprint, database or general identity computation is introduced.
+
+Independent checks pass: the whole Python pair consumer (212.630 s), native
+parent-receipt controls (91.325 s, including 22 self-braiding/full-gauge
+assertions), and persisted replay controls (273.058 s). These cover complex
+nonunitary gauges, relabelling, equal-trace collisions, changed evidence and
+fusion-only refusal. The ordinary searched and supplied-witness paths remain
+covered.
+
+The original pair in `WORK/theory-self-braiding.fgTwDgs1` reopens through the
+current public pair reader, using the original zero/power-one parent proofs
+and no new process or construction. All 139 self-fusion channels and 147
+diagonal coordinates per parent remain the denominator. Independent literal
+counting of canonical multiplicity-one exact scalars reproduces the recorded
+zero-versus-one witness. All 26 original parent/result files are unchanged;
+whole receiving takes 31.928 s. Both original global identity fields remain
+`not_computed`; this is a selected pair conclusion, not novelty or a physical
+TQFT result.

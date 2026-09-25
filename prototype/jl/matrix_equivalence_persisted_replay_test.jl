@@ -463,10 +463,8 @@ end
         semion_path, antisemion_path, "braided_fusion_category")
     @test braided_pair["outcome"] == "DISTINCT"
     @test braided_pair["proof_kind"] ==
-          "EXACT_ALL_ISOMORPHISM_UNIT_IDEAL_ORBIT_EXCLUSION"
-    @test all(certificate["profile_braided"] === true
-              for certificate in braided_pair["evidence"][
-                  "unit_ideal_certificates"])
+          "EXACT_SELF_BRAIDING_TRACE_EXCLUSION"
+    @test !haskey(braided_pair["evidence"],"unit_ideal_certificates")
     braided_pair_path = write_document(
         joinpath(work, "braided-distinct-result.json"), braided_pair)
     braided_receipt = replay_cli(
@@ -476,7 +474,33 @@ end
     @test braided_receipt["replay_state"] ==
           "EXACT_TERMINAL_REPLAY_VALID"
 
-    cross_profile = deepcopy(braided_pair)
+    # The fast trace route must not erase coverage of the retained full
+    # braided polynomial certificate. Build it with the existing owners,
+    # without adding a production bypass or a second solver.
+    a, b = ME._load_proved_side(semion_path), ME._load_proved_side(antisemion_path)
+    sigma = only(ME.based_ring_isomorphisms(a, b))
+    home = ME.CoefficientFields.coefficient_home(ME._pair_values(a, b, true))
+    system = ME._gauge_layout(a, home; strict_unit_slice=false)
+    generators = ME._pair_generators(a, b, sigma, system, home;
+        braided=true, include_unit_blocks=true)
+    ring, _ = ME._singular_ring(system; ordering=:degrevlex)
+    ideal = ME.Singular.Ideal(ring, [ME._singular_poly(ring, p) for p in generators])
+    @test ME._is_unit_ideal(ME.Singular.std(ideal))
+    certificate = ME._unit_ideal_certificate(a, b, sigma, system, generators, ring, ideal, home, true)
+    @test certificate["profile_braided"] === true
+    braided_certificate = deepcopy(braided_pair)
+    braided_certificate["proof_kind"] = "EXACT_ALL_ISOMORPHISM_UNIT_IDEAL_ORBIT_EXCLUSION"
+    braided_certificate["detail"] = "complete braided gauge ideal excluded for the only based-ring map"
+    braided_certificate["evidence"] = Dict{String,Any}(
+        "equivalence_ruleset"=>ME.PAIR_RULESET, "based_ring_isomorphism_count"=>1,
+        "based_ring_isomorphism_search_exhausted"=>true,
+        "unit_ideal_certificates"=>Any[certificate],
+        "arithmetic"=>"EXACT_QQ_GROEBNER_WITH_ENGINE_FREE_REPLAY")
+    certificate_path = write_document(joinpath(work, "braided-unit-ideal.json"), braided_certificate)
+    @test replay_cli(semion_path, antisemion_path, "braided_fusion_category",
+        certificate_path, joinpath(work, "braided-unit-ideal-replay.json"))["replay_state"] == "EXACT_TERMINAL_REPLAY_VALID"
+
+    cross_profile = deepcopy(braided_certificate)
     cross_profile["categorical_profile"] = "fusion_category"
     cross_profile_path = write_document(
         joinpath(work, "braided-certificate-as-fusion-result.json"),

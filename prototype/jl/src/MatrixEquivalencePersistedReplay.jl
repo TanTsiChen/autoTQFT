@@ -6,8 +6,9 @@ receipt. This kernel reconstructs the two exact presentations once and checks
 the complete C7 certificate. It does not mint a receipt or reprove C1--C5.
 
 Positive witnesses retain the full dual-label gauge check; searched results
-retain their declared route and map accounting. Negatives independently exhaust
-the complete unit-fixing based-ring maps and replay every required exact
+retain their declared route and map accounting. Self-braiding exclusions
+recompute the exact trace-count obstruction across all self channels; other
+negatives independently exhaust the complete unit-fixing based-ring maps and replay every required exact
 unit-ideal certificate. Parent reconstruction and the polynomial compiler are
 shared with the producer; process separation is not algorithmic independence.
 
@@ -460,10 +461,27 @@ function _replay_terminal_loaded(
         return (false, Dict{String,Any}(),
                 "serialized result is not terminal")
     evidence = result["evidence"]
+    if outcome=="DISTINCT" && proof_kind=="EXACT_SELF_BRAIDING_TRACE_EXCLUSION"
+        profile=="braided_fusion_category" ||
+            return (false,Dict{String,Any}(),"self-braiding is not a fusion-profile invariant")
+        MatrixEquivalence._emit_progress(progress,"PERSISTED_SELF_BRAIDING_TRACE","PAIR",
+            "candidate-reference",1,1,"STARTED")
+        obstruction=MatrixEquivalence._self_braiding_trace_obstruction(candidate,reference)
+        valid=obstruction!==nothing && MatrixEquivalence.canonical_json(evidence)==MatrixEquivalence.canonical_json(Dict{String,Any}(
+            "equivalence_ruleset"=>MatrixEquivalence.PAIR_RULESET,
+            "self_braiding_trace_obstruction"=>obstruction))
+        MatrixEquivalence._emit_progress(progress,"PERSISTED_SELF_BRAIDING_TRACE","PAIR",
+            "candidate-reference",1,1,"RETURNED";message="valid=$valid")
+        valid || return (false,Dict{String,Any}(),"self-braiding trace obstruction did not replay")
+        return (true,Dict{String,Any}(
+            "proof_replay_kind"=>"FRESH_EXACT_SELF_BRAIDING_TRACE_EXCLUSION",
+            "unit_fixing_based_ring_isomorphism_count_recomputed"=>nothing,
+            "implementation_independent"=>false),"")
+    end
     if outcome == "EQUIVALENT" && proof_kind == "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH" &&
             get(evidence, "witness_search_route", nothing) == "SUPPLIED_EXACT_WITNESS_REPLAY"
         # One checked bijection and all F/R gauge equations suffice for a
-        # positive witness. Exhaustive map search remains mandatory below for negatives.
+        # positive witness. Negatives without a global obstruction exhaust maps below.
         return _replay_equivalent(candidate, reference, evidence, profile, nothing;
                                   progress = progress)
     end

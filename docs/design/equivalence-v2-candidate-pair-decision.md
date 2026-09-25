@@ -46,10 +46,11 @@ profile and exact byte bindings, reconstructs the complete matrix
 presentations, and then executes C7 only. In particular, it does not replay
 either endpoint's C1--C5 based-ring, coordinate-completeness, pentagon or
 hexagon validity predicates. This is reuse of proved dependencies, not a
-weaker pair proposition: C7 still exhausts every unit-fixing based-ring map
-and constructs the full determinant-inverted gauge system for each map, and a
-terminal branch still requires an exactly replayed gauge witness or the
-required exhaustive unit-ideal evidence. The historical standalone route,
+weaker pair proposition: a terminal branch needs a checked global necessary
+invariant exclusion, an exactly replayed gauge witness, or the required
+exhaustive unit-ideal evidence. When no earlier proof applies, C7 exhausts
+every unit-fixing based-ring map and constructs its full determinant-inverted
+gauge system. The historical standalone route,
 which verifies both endpoints before the same pair engine, remains the
 differential/full-verification oracle.
 
@@ -165,7 +166,23 @@ QQBar arithmetic; `based_ring_isomorphism_count` is null (not zero or one).
 Persisted replay records `supplied_witness_only: true` and a null recomputed
 map count. A malformed or failed witness stays nonterminal and does not start
 a fallback search. It cannot refute equivalence or either complete parent.
-All negative branches below retain their complete map/certificate denominator.
+
+**Global self-braiding obstruction.** At the braided profile, first count the
+multiset `(N_aa^c, tr(R_aa^c))` over every nonzero self-fusion channel, including
+the implicit unit channel. The displayed full gauge law makes each such R a
+conjugate matrix, so its trace is unchanged for arbitrary complex GL bases;
+object relabelling merely permutes the multiset. Different exact counts prove
+complex-linear braided inequivalence without enumerating any label maps.
+The evidence stores one count mismatch and its exact algebraic trace; replay
+recomputes the complete multisets. It uses the existing result/replay contracts,
+not a hash fingerprint, ribbon-structure claim or classification engine. Map count
+is null, not zero. Arithmetic/replay share their implementation and do not claim
+independent assurance. Equal multisets prove nothing and continue to the
+existing routes. In particular, `tr(R_ab^c)` for `a != b` is not used, and this
+branch is forbidden at the fusion-only profile. Neither semilinear/Galois
+equivalence nor equivalence after reversing the braiding is decided by it.
+
+Other negative branches below retain their complete map/certificate denominator.
 
 Per `sigma`, the ideal `I_sigma` is consistent over `QQbar` iff a gauge
 exists for that relabelling (Hilbert Nullstellensatz over the rational
@@ -206,7 +223,9 @@ Galois action permutes embeddings without changing consistency).
   deterministic first direct hit and pair-wide structured proposal order, and
   rejects a valid witness paired with a route that the producer could not have
   emitted for those exact inputs.
-- **DISTINCT** — terminal only when EVERY `sigma` produces the unit ideal,
+- **DISTINCT** — terminal through a complete necessary-invariant exclusion
+  (self-braiding at the braided profile, or nonisomorphic based rings), or
+  when EVERY remaining `sigma` produces the unit ideal,
   each certified by an exact cofactor identity `1 = sum c_i f_i`
   (a sparse tracked standard basis is computed only after the ordinary basis
   has established the unit ideal) and replayed without the Gröbner engine by
@@ -226,9 +245,10 @@ Galois action permutes embeddings without changing consistency).
 These terminal semantics are identical on the standalone and proved-parent
 decision entry points. A frozen parent receipt never substitutes for any C7 evidence:
 an exhaustive enumeration with no completed based-ring map gives an exact
-necessary-invariant exclusion; otherwise `EQUIVALENT` requires a replayed
-exact witness, while `DISTINCT` requires a replayed unit-ideal certificate for
-every exhausted map. Any remaining map with neither proof keeps the pair
+necessary-invariant exclusion; unequal self-braiding trace multisets similarly
+exclude every map without enumerating it. Otherwise `EQUIVALENT` requires a
+replayed exact witness, while `DISTINCT` requires a replayed unit-ideal certificate
+for every exhausted map. Any remaining map with neither proof keeps the pair
 nonterminal.
 
 The proved-parent persisted entry is deliberately narrower than resume.  Its
@@ -237,8 +257,9 @@ presentations and requested profile; both presentations are still fully parsed
 and exact values reconstructed.  Only the already proved object predicates
 C1--C5 are skipped. A supplied positive witness receives the full exact
 check above, without unrelated exhaustive search. Search-generated results
-retain their existing route and map accounting; every negative still receives
-fresh exhaustive map and certificate replay. A historical terminal pair or database is not eligible merely
+retain their existing route and map accounting; self-braiding exclusions receive
+fresh exact multiset reconstruction, and other negatives receive exhaustive
+map and certificate replay. A historical terminal pair or database is not eligible merely
 because it contains the same presentation values.
 
 A multiplicity-free pair is decided by the same code path; the released
@@ -273,7 +294,7 @@ argument for each verdict, is
   entry point. It consumes the frozen no-verdict pair dependency, checks its
   exact input/profile bindings, performs the complete duplicate-key, schema,
   index and exact-root reconstruction needed to interpret the coordinates,
-  and calls the unchanged exhaustive pair engine without invoking endpoint
+  and calls the exact pair engine without invoking endpoint
   C1--C5 validity. Reconstruction failure is nonterminal and cannot refute
   either proved parent or the pair proposition.
 - `prototype/jl/matrix_equivalence_parent_receipt_driver.jl` — dedicated
@@ -297,10 +318,12 @@ argument for each verdict, is
   saved-evidence reader. Both exact presentations are reconstructed once;
   the complete positive dual-label witness, independent searched ring-map
   enumeration and every required engine-free unit-ideal identity remain.
-  Supplied witnesses alone skip map enumeration. The kernel returns only its
+  Supplied witnesses and global self-braiding obstructions skip map enumeration.
+  The latter recomputes complete trace counts; no serialized count is trusted.
+  The kernel returns only its
   replay state, diagnostic and complete C7 proof facts. It neither re-proves
   C1--C5 nor constructs a retained receipt. Verdict-inert stderr progress covers
-  coordinate loading, map enumeration, gauge checks and each negative
+  coordinate loading, self-braiding traces, map enumeration, gauge checks and each negative
   certificate. The polynomial compiler and parent loader remain shared, so
   the negative compiler is not implementation-independent.
 - `replay_proved_pair` in the existing matrix executor — takes exact pair,

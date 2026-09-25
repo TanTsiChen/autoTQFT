@@ -6216,3 +6216,116 @@ this is **not P1-R contraction**. The test-inclusive census is **456 /214,675**,
 still **156 /94,675** above the unchanged ceilings. All 31 open obligations
 remain; subsequent work must address an unmet mathematical capability or a
 whole-responsibility replacement, not repeat this qualified timing run.
+
+## Exact self-braiding obstruction for the two quotient outputs
+
+This unit over `334751e9` asks whether the two already completely proved
+rank-21/max-multiplicity-2 zero/power-one quotient outputs are braided
+equivalent. It neither reconstructs those categories nor starts a generic
+gauge-polynomial experiment. The existing native pair owner now checks a
+necessary invariant before ring-map enumeration and coefficient-field work;
+the existing persisted replayer recomputes it from the original proved parents.
+
+For `a=b`, the complete gauge law is conjugation,
+`R'_aa^c = U_aa^c R_aa^c (U_aa^c)^-1`. Thus the multiset of
+`(N_aa^c, tr(R_aa^c))` over **all** positive self-fusion channels, including the
+implicit unit channel, is unchanged by every invertible multiplicity gauge
+and simple-label bijection. This follows directly from the simultaneous F/R
+action in [Davidovich--Hagge--Wang, section 4.1, equation (57)](https://arxiv.org/pdf/1305.2229v1).
+For distinct objects the two gauges are independent, so `tr(R_ab^c)` is **not**
+used. No pivotal/ribbon assumption or common coefficient field is necessary.
+Equality of these multisets proves nothing and continues the original routes.
+Inequality excludes complex-linear braided equivalence, not fusion-only,
+semilinear/Galois or reverse-braiding equivalence.
+
+Both original public outputs have 1,731 N /705,920 F /1,810 R and full canonical
+N/F/R proofs. Each has **139** positive self-fusion channels, containing **147**
+diagonal coordinates. The retained obstruction has multiplicity one and exact
+trace `coeffs=[1,0,-1,0,1], root_index=1, root_order=real_imag_lex_exact@v1`:
+its counts in the canonical candidate/reference order are **0 /1**. A separate
+Python/SymPy check examines every one-dimensional self channel, proves every
+encountered algebraic polynomial primitive and irreducible, checks exact root
+ordering and rational normalization, and reproduces these counts without the
+native histogram implementation. This independent concrete arithmetic check
+does not make the general shared implementation an independent verifier.
+
+The public decision returns `DISTINCT /EXACT_SELF_BRAIDING_TRACE_EXCLUSION`
+in **56.500 s**. Its native trace phase takes about 0.146 s; complete parent
+loading and execution account for most of the time. Persisted replay also
+passes, with about 0.199 s in its trace phase. Neither phase invokes ring-map
+enumeration, a common-field constructor or the gauge solver. The original
+labelled N tables differ; no based-ring isomorphism is computed or claimed.
+The replay's map-count field is therefore null, not zero. One small count
+witness suffices; no new fingerprint, category registry or storage format is
+introduced, and the complete parent verifier is unchanged.
+
+Evidence is `WORK/theory-self-braiding.fgTwDgs1`: original-parent references,
+`comparison.json`, five small `pair/` execution/proof artifacts, `pair.json`,
+`science.json`, drivers and logs. Original DBs stay in
+`WORK/theory-gauging-intake.9AFCqmR2/run` and
+`WORK/theory-nonzero-gauging.tAow6fs5/run`. All **26** original verification and
+public-result files remain unchanged under process-free pair/category reads.
+Those reads plus the independent arithmetic check take **29.210 s**; process
+31.93 s, maximum RSS 2,723,741,696 bytes, zero swaps. Global identity remains
+`not_computed`; this pair establishes two selected braided classes, not a
+canonical identity, family denominator, new discovery or physical qualification.
+
+Three complete affected native suites pass: parent-receipt pair controls
+**89.255 s** (including 22 new invariant/adverse assertions), original pair
+controls **47.789 s**, and persisted certificate replay **243.677 s**. The
+new controls use a complex full GL(2) change and label permutation on complete
+Rep(A4), demonstrate non-invariance of nonself R traces, leave equal traces
+inconclusive, and reject changed counts/trace/profile/equal-parent certificates.
+Complete C2/sVec parents prove braided distinction while remaining fusion
+equivalent. Existing native negative certificates and witness routes still pass.
+
+Two study-caller mistakes are retained honestly. The first complete control
+process (667.58 s) passes all old Python controls and the new pair/replay, then
+incorrectly sends braided parents to the fusion-only partition entry. The
+actual high-rank process likewise finishes and saves its pair/replay before
+that caller error (105.20 s, RSS 4,805,591,040 bytes, zero swaps). A subsequent
+read-only assertion also incorrectly compares runtime-augmented kernel
+metadata with its intentionally projected scientific result (23.82 s). These
+are failed end-to-end drivers, not mathematical negatives. Correcting only
+the callers reuses the completed pair evidence; it does not expand the
+fusion-only API, change a proof or rerun high-rank algebra.
+
+The corrected public continuation passes in **83.744 s**. The existing actual
+method-worker comparison test then passes both N/F and N/F/R paths in
+**538.420 s**: complete generated parents, changed-basis equivalence, negative
+pair/replay, supplied full witnesses, original reads and selected feedback.
+Malformed requests, stalled attestation, failed replay and singular witnesses
+retain their proper nonresults and complete accounting. The combined process
+takes 622.57 s, RSS 2,374,500,352 bytes, zero swaps. This is a scripted consumer
+control, not a model-search experiment or LLM advantage.
+
+Self-review identifies the new standalone C2/sVec public control as duplicating
+the existing complete braided-parent control. Its new proof-kind, null-count,
+adverse-join and original-byte assertions are merged into that existing control;
+the redundant function is removed before commit. This avoids permanently
+adding the extra 83-second constructor/pair path to ordinary regression. The
+production mathematics and high-rank pair evidence are unchanged.
+That final consolidated control passes in **114.910 s** (process 115.27 s,
+RSS 2,110,734,336 bytes, zero swaps), retaining complete dependent-R parents,
+positive and negative pairs, both replays and the semantic adverse joins.
+
+The fast negative also makes semion/anti-semion bypass the older braided
+unit-ideal producer. Keep that mathematical control: the existing compiler,
+field and cofactor owners generate its full braided ideal certificate directly,
+then the fresh-process replayer checks it and rejects its use as a fusion-only
+negative. No production bypass, solver or historical compatibility branch is
+added merely to test the still-supported proof route.
+The entire final persisted-replay suite passes **93 assertions in 268.881 s**
+(process 268.92 s, RSS 2,145,927,168 bytes, zero swaps), including that older
+braided certificate, both negative routes and all original adverse controls.
+
+Self-review: the scientific gain is an exact high-rank discrimination route,
+not another constructor demonstration. The three existing production owners
+gain **75** lines and controls gain **104**, with no new executable file;
+this is **not P1-R contraction**. The whole census is **456 /214,854**, still
+**156 /94,854** above the unchanged ceilings. Independent receiving, all 31
+open obligations and whole P1-A/P1-R remain open. No full G0/G1 suite or remote
+publication is claimed. Retain the new small pair proof and original DBs;
+expanded execution source is temporary once committed source is recoverable
+and all consumers have ended.
+The compute worker and its sole passive observer have ended.

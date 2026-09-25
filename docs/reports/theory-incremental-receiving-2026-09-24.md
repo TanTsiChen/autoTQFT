@@ -1397,6 +1397,30 @@ The receiving owner should:
   receiving report. This is independent receiving, not a numerical solve or
   evidence that lattice construction quality improved.
 
+## Exact self-braiding pair receiving
+
+The [zero/power-one rank-21 comparison](fusion-closure-and-single-construction-2026-09-13.md#exact-self-braiding-obstruction-for-the-two-quotient-outputs)
+over `334751e9` adds a scoped negative route in the existing matrix pair and
+persisted-replay owners. Receive the Python reader together with both native
+owners: `EXACT_SELF_BRAIDING_TRACE_EXCLUSION` replays as
+`FRESH_EXACT_SELF_BRAIDING_TRACE_EXCLUSION`, at the braided profile only.
+Its map count is null because the complete self-trace multiset excludes every
+map without enumerating them. Equal multisets are inconclusive; this is not
+a fusion-only exclusion or a new global identity rule.
+
+Use the two original public DBs named above and the small retained pair at
+`WORK/theory-self-braiding.fgTwDgs1/pair.json` with `pair/`. No copied category
+DB, constructor rerun, new partition API or physical metadata is needed.
+The actual public comparison and native replay pass; the separate literal
+check confirms the witness's zero/one counts, and process-free original reads
+preserve all 26 files. Receiver checks should preserve both complete validity
+and unknown global identity while allowing this selected braided distinction.
+The existing actual method-worker N/F and N/F/R comparison/feedback regression
+also passes, including supplied witnesses and operational nonresults; that is
+sender qualification, not receiver acceptance or a new model study.
+Record actual consumer acceptance separately; **independent receiving remains
+pending**. Neither this handoff nor known-family distinction establishes novelty.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

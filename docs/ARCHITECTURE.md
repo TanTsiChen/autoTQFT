@@ -1198,7 +1198,13 @@ required; a positive parent label alone is insufficient.
 The same Python owner handles saved C7 input bindings and receipt assembly.
 `MatrixEquivalencePersistedReplay` retains only exact coordinate reconstruction,
 complete witness checking, independent map enumeration and full negative
-certificate replay. Its conditional kernel does not prove parents or produce a
+certificate replay. The existing pair engine first compares exact self-braiding
+trace multisets at the braided profile: a count mismatch excludes all gauges
+and relabellings, whereas equality leaves the other routes unchanged. Replay
+reconstructs that complete necessary invariant without map enumeration or a
+new receipt/identity protocol. It needs no ribbon structure and cannot exclude
+fusion-only equivalence.
+Its conditional kernel does not prove parents or produce a
 retained receipt. The existing recorded receipt format and readers remain;
 the retired second native receipt protocol uses producing revision `25d79599`.
 The method-development `compare_matrix` verb in `search.programs.validate`

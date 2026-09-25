@@ -6,8 +6,9 @@ for each exhaustively enumerated unit-fixing based-ring isomorphism, the full
 polynomial system for the gauge matrices with every determinant inverted is
 consistent iff a gauge exists.  A nonempty system becomes `EQUIVALENT` only
 through an extracted exact witness replayed by the separate dual-label-basis
-adapter and the landed same-basis matrix-gauge checker; an empty system becomes `DISTINCT` only
-through an exact unit-ideal cofactor identity replayed without the Gröbner
+adapter and the landed same-basis matrix-gauge checker. A complete self-braiding
+trace obstruction can exclude all braided gauges without ring-map search.
+Otherwise an empty system becomes `DISTINCT` only through an exact unit-ideal cofactor identity replayed without the Gröbner
 engine against generators freshly rebuilt from the frozen inputs by the same
 audited proposition compiler.  That replay is engine-independent but not
 implementation-independent.  Everything else is nonterminal.
@@ -321,6 +322,40 @@ function _load_proved_side(
 end
 
 _nv(side::PairSide, a, b, c) = get(side.fusion, (a, b, c), 0)
+
+"""A label-free necessary braided invariant, not an equivalence classifier.
+
+The full gauge law R'_ab = U_ab R_ab U_ba^-1 is conjugation only when
+a=b. Thus (multiplicity, trace(R_aa^c)), counted over ALL such channels,
+is unchanged under arbitrary invertible gauges and object relabelling.
+No pivotal/ribbon structure, common coefficient field or ring-map search
+is needed. Equal multisets prove nothing; unequal ones exclude every map.
+"""
+function _self_braiding_traces(side::PairSide)
+    counts=Dict{Tuple{Int,Nemo.QQBarFieldElem},Int}()
+    for ((a,b,c),n) in side.fusion
+        a==b && n>0 || continue
+        value=a==side.unit ? QQBAR(n) :
+            sum((side.RM[(a,a,c)][(i,i)] for i in 1:n);init=QQBAR(0))
+        key=(n,value)
+        counts[key]=get(counts,key,0)+1
+    end
+    counts
+end
+
+function _self_braiding_trace_obstruction(A::PairSide,B::PairSide)
+    left,right=_self_braiding_traces(A),_self_braiding_traces(B)
+    left==right && return nothing
+    # Retain one exact count mismatch, not another category fingerprint or
+    # duplicate database. Canonical ordering only selects a readable witness.
+    witnesses=[Dict{String,Any}("multiplicity"=>n,
+        "trace"=>Verify.Exact.serialize_qqbar(value),
+        "candidate_count"=>get(left,(n,value),0),
+        "reference_count"=>get(right,(n,value),0))
+        for (n,value) in union(keys(left),keys(right))
+        if get(left,(n,value),0)!=get(right,(n,value),0)]
+    first(sort!(witnesses;by=canonical_json))
+end
 
 # ---------------------------------------------------------------------------
 # based-ring isomorphism exhaustion (unit-fixing; colours prune only, every
@@ -1781,6 +1816,20 @@ function _decide_loaded(
     supplied_witness === nothing || return _supplied_witness_result(
         A, B, profile, supplied_witness; progress = progress)
     braided = profile == "braided_fusion_category"
+
+    if braided
+        _emit_progress(progress,"SELF_BRAIDING_TRACE","PAIR",
+            "candidate-reference",1,1,"STARTED")
+        obstruction=_self_braiding_trace_obstruction(A,B)
+        _emit_progress(progress,"SELF_BRAIDING_TRACE","PAIR",
+            "candidate-reference",1,1,"RETURNED";
+            message="distinct=$(obstruction!==nothing)")
+        obstruction===nothing || return _result("DISTINCT",profile,
+            "EXACT_SELF_BRAIDING_TRACE_EXCLUSION",
+            "the complete multisets of self-braiding traces differ; every label map and full gauge is excluded";
+            evidence=Dict{String,Any}("equivalence_ruleset"=>PAIR_RULESET,
+                "self_braiding_trace_obstruction"=>obstruction))
+    end
 
     _emit_progress(
         progress, "BASED_RING_ISOMORPHISM_SEARCH", "PAIR",

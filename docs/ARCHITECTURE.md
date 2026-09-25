@@ -187,7 +187,7 @@ they do not encode and parse a transient whole document. Distinct deep-copy
 semantics remain separate. There is no parsed-proof cache or new schema.
 
 Structured parameters are ordinary mathematical inputs, not content-addressed
-stratum/ruleset documents. All 21 construction routes check the selected family,
+stratum/ruleset documents. The construction routes check the selected family,
 profile and coordinates without rebuilding a catalogue or hashing descriptive
 text. Completion returns one construction. At retention, the writer stores its
 output in `SPEC.json` and references it from construction metadata; it does not
@@ -1733,7 +1733,8 @@ The public program bindings share mathematical owners:
 | `stacking` | Verified retained parents, complete products and embedded subcategories |
 | `method-development` | Confined execution and scoped reuse of untrusted generated methods; every complete scalar/matrix N/F or N/F/R output crosses ordinary validation |
 | `free-exploration` | Registry-owned view of supported constructors and method-development under one budget; no separate program-draft store |
-| `rings`, `gauging`, `orbifold` | Unsupported public execution; no fabricated completion |
+| `gauging` | Parent-bound untwisted A4-in-S4 split C2 relative-center/equivariantization; complete matrix N/F/R, not arbitrary gauging |
+| `rings`, `orbifold` | Unsupported public execution; no fabricated completion |
 
 The optional web `operator` is a separate human operations role, not part of
 category exploration. It inventories run roots, prepares tasks with existing
@@ -1862,9 +1863,11 @@ Q(zeta_(p-1)); they intentionally have a new fusion gauge. Other retained
 generator gauges and complete outputs are unchanged. No new public family
 window, historical-data rewrite or second affine constructor is introduced.
 For its projection route, the same owner proves a cyclic covector from exact
-generator actions and evaluates each complete tree on that row. Full tensor
-decomposition and intertwining premises remain checked; other construction
-routes retain full tree matrices. Nonsingularity uses exact sparse rank rather
+generator actions and evaluates each complete tree on that row. Untwisted
+graded-double injections use the dual, checked cyclic-vector evaluation;
+both share the same tree owner. Full tensor decomposition and intertwining
+premises remain checked; twisted associators retain full tree matrices.
+Nonsingularity uses exact sparse rank rather
 than an unused determinant value. Python owns this qualified exact
 construction arithmetic; the independent native category verifier is unchanged.
 The [local injectivity argument](design/symmetry-native-proposal-lane.md#finite-group-route)
@@ -1879,12 +1882,34 @@ remain at their mathematical owners. This is distinct from the generator
 route's later tree-evaluation reduction. Full before/after data and independent
 matrix-averaging controls qualify the shared Python implementation. The shared
 `quantum_double` constructor now uses the same full-multiplicity induction,
-Reynolds, F/R and metric owners for the selected S3 and A4 groups. The old
+Reynolds, F/R and metric owners for the selected S3, A4 and S4 groups. The old
 S3-only constructor is retired, preserving its complete raw/normalized data.
 The public A4 entry is fixed rank fourteen/multiplicity two, not arbitrary-group
 classification. Independent full Hom and F/R reconstruction, ordinary exact
 verification and actual local receiving qualify its own scope. No native
 verifier shortcut or current-source DB lock is introduced.
+
+The low-level S4 constructor additionally needs a matrix centralizer irrep:
+its D8 induction replaces the former scalar-only assumption. S4 irreps are
+shared with the existing representation path; every caller checks its own
+complete module collection once. Its rank-21/multiplicity-two N/F/R and
+measured vector-evaluation reduction have a complete public proof at the
+[recorded scope](reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline).
+No fixed S4 family-menu alias is added. The `gauging` program instead binds
+the original complete D(A4) parent and a transposition section. Its parameter
+owner is `search.representation`; `completion.representations` checks the
+parent coordinates, split action, crossed-module formulas and equivariant
+restrictions before the same recoupling owner produces complete N/F/R.
+Group/module and lineage data remain construction inputs, not independent
+identity, physical or novelty certificates. Independent receiving is separate.
+
+The evidence bridge supplies an available complete matrix splitting basis
+from construction data to the existing qualified verifier, without copying
+it into the parameter or a second construction envelope. Every basis/F
+premise is checked; bad auxiliary premises retain the verifier's ordinary
+fallback and never refute a category by themselves. On reopening, the recorded
+proof selects whether such auxiliary data was used. Older ordinary proofs
+remain ordinary; readers do not reconstruct, reverify or compare source versions.
 
 Its optional `cyclic_cocycle` parameter inflates the stated cyclic cocycle along
 S3 -> C2 or A4 -> C3; C2/C3 are small convention controls. One shared path checks

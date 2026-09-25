@@ -244,6 +244,10 @@ class StructuredBoundaryTest(unittest.TestCase):
                 args = ("parent", spec, spec["labels"])
             elif c is COMPLETION.STACKED_SCALAR:
                 args = ("left", spec, "right", spec)
+            elif c is COMPLETION.A4_QUOTIENT_GAUGING:
+                # This only checks the parameter boundary. The constructor
+                # separately checks the actual A4 parent and its full gauge.
+                args = ("parent", spec, [1, 0, 2, 3])
             else:
                 row = c.stratum_document()["body"]["parameter_points"][0]
                 keys = (c.INPUT_KEYS if hasattr(c, "INPUT_KEYS") else
@@ -252,11 +256,11 @@ class StructuredBoundaryTest(unittest.TestCase):
                         ("matrix",) if c is COMPLETION.POINTED_BICHARACTER else
                         ("p_parameters", "q01_parameter"))
                 args, kwargs = (), {key: row[key] for key in keys}
-            with patch.object(c, "stratum_document", side_effect=AssertionError("builder loads catalogue")), \
+            with patch.object(c, "stratum_document", create=True, side_effect=AssertionError("builder loads catalogue")), \
                  patch("hashlib.sha256", side_effect=AssertionError("builder hashes input")):
                 p = c.build_parameter(*args, **kwargs)
             parameters.append((c, p))
-        self.assertEqual(len(parameters), 21)
+        self.assertEqual(len(parameters), 22)
         for c, p in parameters:
             with self.subTest(schema=p["schema"]):
                 self.assertNotIn("parameter_id", p)
@@ -264,10 +268,13 @@ class StructuredBoundaryTest(unittest.TestCase):
                 old = CI.copy_exact(p)
                 old["parameter_id"] = "previous-experiment"
                 old["body"]["stratum_id"] = "previous-description"
-                with patch.object(c, "stratum_document", side_effect=AssertionError("catalogue admission")), \
+                with patch.object(c, "stratum_document", create=True, side_effect=AssertionError("catalogue admission")), \
                      patch("hashlib.sha256", side_effect=AssertionError("parameter hashing")):
                     self.assertEqual(c.validate_parameter(p), p)
-                    self.assertEqual(c.validate_parameter(old), old)
+                    # Parent-bound gauging never had these historical fields;
+                    # do not invent a legacy contract for the new operation.
+                    if c is not COMPLETION.A4_QUOTIENT_GAUGING:
+                        self.assertEqual(c.validate_parameter(old), old)
                 if c in (PRESENTED, FUSION, BRAIDED):
                     self.assertEqual(COMPLETION.complete_parameter(old)["body"]["spec"],
                                      p["body"]["spec"])

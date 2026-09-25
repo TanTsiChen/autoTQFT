@@ -71,6 +71,7 @@
             "symmetry-s3-cyclic-twisted-double-parameter@v1-candidate",
             "symmetry-a4-cyclic-twisted-double-parameter@v1-candidate",
             "symmetry-s4-tensor-constructions-parameter@v1-candidate",
+            "symmetry-a4-quotient-gauging-parameter@v1-candidate",
             "symmetry-pointed-quadratic-form-z3-z3-parameter@v1-candidate",
             "symmetry-a1-wzw-parameter@v1-candidate",
             "symmetry-odd-metaplectic-so5-parameter@v1-candidate",

@@ -195,6 +195,8 @@ def cyclic_evaluation_controls():
         assert all(action*t == t*REP.DM.from_Matrix(target).convert_to(field).to_sparse() for t in maps)
         # Every full intertwiner remains distinguishable after row evaluation.
         assert REP.DM.vstack(*(t.extract([0], list(range(4))) for t in maps)).rank() == len(maps)
+        # The same statement dualizes to first-column evaluation of injections.
+        assert REP.DM.hstack(*(t.transpose().extract(list(range(4)), [0]) for t in maps)).rank() == len(maps)
         for noncyclic in (matrix([[1, 0], [0, 1]]), action.transpose()):
             try:
                 REP._assert_cyclic_covector([noncyclic])
@@ -214,7 +216,7 @@ def cyclic_evaluation_controls():
             rank_checks.append(matrix.shape[0])
         return value
     def full_matrix(*args, **kwargs):
-        kwargs["cyclic_projection"] = False
+        kwargs["cyclic_evaluation"] = False
         return complete(*args, **kwargs)
     for kind, parameter in (("dihedral", 3), ("dihedral", 4), ("dicyclic", 2),
                             ("dicyclic", 3), ("a4", None), ("affine", 3),
@@ -226,12 +228,75 @@ def cyclic_evaluation_controls():
             with patch.object(REP, "_complete", full_matrix):
                 expected = REP.group_representation(kind, parameter, stage_observer=lambda *row: full_observed.append(row))
         assert reduced == expected and observed == full_observed
+    for group in ("C2","C3","S3","A4"):
+        reduced = REP.quantum_double(group=group,with_construction_data=True)
+        with patch.object(REP, "_complete", full_matrix):
+            assert REP.quantum_double(group=group,with_construction_data=True) == reduced
     for field in (S.QQ, S.QQ.algebraic_field(S.I)):
         for rows in ([[0, 0], [0, 0]], [[1, 2], [2, 4]], [[0, 1], [-1, 0]]):
             checked_rank(REP._dm([[field(value) for value in row] for row in rows], field))
     assert rank_checks
     print("CYCLIC_EVALUATION_CONTROLS_PASS complete coefficients, cyclic/intertwining premises and",
           len(rank_checks), "exact rank/determinant comparisons", flush=True)
+
+
+def matrix_centralizer_controls():
+    """Complete rank-21 fusion and matrix-centralizer premise checks."""
+    group,field,modules,dimensions = source = REP._double_modules("S4")
+    assert len(group) == 24 and len(modules) == 21
+    assert sorted(dimensions.values()) == [1,1,2,3,3,3,3,3,3]+[6]*9+[8]*3
+    fusion = REP._double_fusion(*source,lambda *_: None)
+    assert max(fusion.values()) == 2 and sum(n>0 for n in fusion.values()) == 1731
+    for a,b,c,d in product(modules,repeat=4):
+        assert sum(fusion[a,b,e]*fusion[e,c,d] for e in modules) == sum(fusion[b,c,e]*fusion[a,e,d] for e in modules)
+    # Independently solve every grade-preserving commutant. In particular the
+    # dimension-six double-transposition module needs the D8 matrix irrep;
+    # scalar centralizer characters alone miss one simple and global dimension.
+    conjugates={v:field.from_sympy(S.conjugate(field.to_sympy(v)))
+                for module in modules.values() for m in module["actions"].values() for v in m.to_dok().values()}
+    for name,module in modules.items():
+        size = dimensions[name]
+        metric = (REP._dm([[field(1+int(i==j)) for j in range(size)] for i in range(size)],field)
+                  if name in ("0:C","0:D","0:E") else REP._eye(size,field))
+        for action in module["actions"].values():
+            adjoint=REP.DM.from_dok({(j,i):conjugates[v] for (i,j),v in action.to_dok().items()},action.shape,field)
+            assert adjoint*metric*action == metric
+        positions = [(i,j) for i,j in product(range(size),repeat=2)
+                     if module["grades"][i] == module["grades"][j]]
+        equations = []
+        for action in module["actions"].values():
+            values = action.to_list()
+            for i,j in product(range(size),repeat=2):
+                row = [(values[i][u] if v == j else field.zero)-
+                       (values[v][j] if u == i else field.zero) for u,v in positions]
+                if any(row): equations.append(row)
+        assert not equations or len(positions)-REP._dm(equations,field).rank() == 1
+        assert equations or len(positions) == 1
+        REP._assert_cyclic_covector([m.transpose() for m in module["actions"].values()])
+    assert dimensions["3:4"] == 6 and len(set(modules["3:4"]["grades"])) == 3
+    representative = modules["3:4"]["grades"][0]
+    for matrix in (REP.DM.zeros((2,2),field), REP.DM.zeros((2,1),field)):
+        try:
+            REP._induced_graded_module(group,field,representative,lambda _:matrix)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("invalid centralizer representation admitted")
+    bad = dict(modules)
+    bad["3:4"] = bad["3:0"]
+    try:
+        REP._double_fusion(group,field,bad,{a:len(m["grades"]) for a,m in bad.items()},lambda *_:None)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("duplicated centralizer simple admitted")
+    try:
+        REP._cyclic_double_twist(source,"S4",1,lambda *_:None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("unqualified twisted S4 was admitted")
+    print("MATRIX_CENTRALIZER_CONTROLS_PASS 21 exact graded commutants, complete fusion and adverse premises",flush=True)
 
 
 def reynolds_controls():
@@ -476,7 +541,80 @@ def group_controls():
     assert REP.group_representation("dicyclic",2,stage_observer=broken)==spec
 
 
+def quotient_gauging_controls():
+    """All split sections, complete relative fusion and adverse module premises."""
+    H,K,parent,dimensions = parent_source = REP._double_modules("A4")
+    E,L,output,output_dimensions = output_source = REP._double_modules("S4")
+    sections = [list(g) for g in E if sum(i != x for i,x in enumerate(g)) == 2]
+    assert len(sections) == 6
+    for section in sections:
+        lineage = REP._a4_quotient_lineage(parent_source,output_source,section,lambda *_:None)
+        labels = tuple(lineage["relative_simple_dimensions"])
+        fusion = {(a,b,c):n for a,b,c,n in lineage["relative_N"]}
+        assert len(labels) == 18 and len(fusion) == 965 and max(fusion.values()) == 2
+        assert all(sum(fusion.get((a,b,e),0)*fusion.get((e,c,d),0) for e in labels) ==
+                   sum(fusion.get((b,c,e),0)*fusion.get((a,e,d),0) for e in labels)
+                   for a,b,c,d in product(labels,repeat=4))
+        assert {a for a in labels if lineage["relative_degrees"][a] == 0} == set(parent)
+        assert len(lineage["equivariant_restriction"]) == 21
+    for section in (None, [], [0,1,2,3], [1,2,3,0], [1,0,3,2], [True,0,2,3]):
+        try:
+            REP.a4_quotient_action(section)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unsupported quotient section accepted")
+    section = sections[0]
+    # Keep exact dimensions, but damage an actual nonidentity H action or the
+    # quotient action on an output. Neither may survive as lineage evidence.
+    for which,source in ((0,parent_source),(1,output_source)):
+        group,field,modules,dims = source
+        broken = copy.deepcopy(modules)
+        a = next(iter(modules))
+        g = group[1] if which == 0 else tuple(section)
+        broken[a]["actions"][g] = broken[a]["actions"][g]*field(2)
+        sources = [parent_source,output_source]
+        sources[which] = (group,field,broken,dims)
+        try:
+            REP._a4_quotient_lineage(*sources,section,lambda *_:None)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("damaged module action accepted")
+    with patch.object(REP,"a4_quotient_action",return_value={h:h for h in H}):
+        try:
+            REP._a4_quotient_lineage(parent_source,output_source,section,lambda *_:None)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("wrong quotient action accepted")
+    parent_spec = REP.quantum_double(group="A4")
+    saved = copy.deepcopy(parent_spec)
+    class ReachedLineage(Exception):
+        pass
+    renamed = dict(parent_spec,ring="descriptive rename",cat="another note",N=list(reversed(parent_spec["N"])))
+    with patch.object(REP,"_a4_quotient_lineage",side_effect=ReachedLineage):
+        try:
+            REP.a4_quotient_gauging(renamed,section)
+        except ReachedLineage:
+            pass
+        else:
+            raise AssertionError("gauging did not bind the same complete parent")
+        bad = copy.deepcopy(parent_spec)
+        bad["F"][next(iter(bad["F"]))] = {"rat":[17,1]}
+        try:
+            REP.a4_quotient_gauging(bad,section)
+        except ValueError as exc:
+            assert "unsupported" in str(exc)
+        else:
+            raise AssertionError("a different parent reached the quotient operation")
+    assert parent_spec == saved
+    print("QUOTIENT_GAUGING_PASS all six sections, full relative fusion, adverse actions",flush=True)
+
+
 def main(*, julia=False):
+    quotient_gauging_controls()
+    matrix_centralizer_controls()
     _check_cocycle()
     reynolds_controls()
     cyclic_double_controls()

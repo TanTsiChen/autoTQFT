@@ -926,6 +926,11 @@ their final analyses are not prerequisites for items 1--3.
    precision and incomplete sector coverage distinct. The `max_sweeps` policy
    remains open; neither native defaults nor a fixed bond/sweep ladder has
    been adopted.
+   A completed general-task request also exposed weaker-than-available
+   complementary-probe reuse. The [focused correction](reports/numerical-retained-probe-2026-09-25.md)
+   now retains all existing degrees and excludes invalid or contradictory
+   positive evidence, with actual metadata and small full-ED controls. Its
+   ordinary gate remains pending; no new probe or eigensolver is required.
 2. **P0: Qualify each extraction method through focused tests.** Use the
    [quantity-level work below](#quantity-level-focused-development-and-goal-correction)
    for TEE, MES, complete complex S, relative T and derived dimensions. Review

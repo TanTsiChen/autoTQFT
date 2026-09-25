@@ -1602,6 +1602,15 @@ thresholds. If the largest eligible prefix is inconclusive, the policy can
 reuse its retained observations at a smaller eligible boundary. This adds no
 random draw or independent-start credit. The reader binds the reassessment
 to that original probe; numerical-failure observations cannot qualify it.
+Reassessment uses the entire already retained degree history. The gap estimate
+uses the strongest lower estimate after its degree-dependent allowance, among
+observations passing the orthogonality check; the last degree need not be the
+strongest. Any valid observed low direction prevents a positive reassessment,
+even when another degree appears positive. Original first-decision archives
+remain readable at their retained weaker scope, provided their selected
+prefix is bound to the original probe and hides no contrary observation.
+This scalar reuse changes neither the native stopping rule nor the conditional,
+uncertified meaning of the probe.
 At the allocation limit, the policy first tries this reassessment on any
 usable retained probe of the same unchanged frame, checking all original
 prefix requirements again. If none succeeds, a new final check uses a separate

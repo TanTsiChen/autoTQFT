@@ -70,6 +70,11 @@ comparison-to-feedback controls pass without new solves or changed evidence.
 The ordinary G0/G1 also passes on `5bce90a7` in 1939.00 seconds, including
 the historical-prefix entropy and stop-discovery corrections. Tracked source
 is unchanged, and actual C collection confirms the terminal output.
+The subsequent [retained-probe reassessment](docs/reports/numerical-retained-probe-2026-09-25.md)
+uses all valid existing degree observations, preserves contrary evidence and
+keeps historical prefixes readable. Its 159 affected tests and actual 4x5
+metadata control pass; the tighter q=1 estimate still fails the requested
+state precision. This increment awaits its ordinary gate.
 Autonomous-extraction qualification and remote publication remain open.
 
 The [autonomy qualification correction](docs/reports/numerical-autonomy-qualification-correction-2026-09-23.md)

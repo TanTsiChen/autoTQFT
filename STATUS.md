@@ -46,16 +46,21 @@ implementation and generated-output failures remain operational nonresults.
 Scoped publication commit `cde45c12` passes all 112 related controls, alongside
 real multiplicity-two N/F and N/F/R proof/public-read controls. The normal
 pre-push gate and fast-forward PR 72 push completed in 1,974.44 s, with
-2,814,607,360 bytes maximum RSS and zero swaps. Remote head is confirmed and
-both remote privacy checks pass; independent receiving and merge remain open.
+2,814,607,360 bytes maximum RSS and zero swaps. The subsequent independent
+review passes 190 focused tests and native/contract controls with no actionable
+findings. PRs #70, #71 and #72 are now merged, in dependency order, into main
+`a7005ea1`; its tree equals the reviewed and gated `cde45c12`, and all three
+post-merge repository checks pass. The [publication closeout](docs/reports/theory-incremental-receiving-2026-09-24.md#pr-70-72-main-closeout)
+closes this bounded P0 batch. Later local theory science and refactors remain
+outside the published scope and retain their own receiving obligations.
 The earlier `f31d870f` gate was
 interrupted before publication when the third issue was found; its partial
 log is not a qualification result. Completed original data stay unchanged;
 no hash lock, compatibility dispatcher or new mathematical acceptance rule
 is introduced.
-This is bounded P0 correctness work; high-rank/genuine-multiplicity scientific
-research remains the next substantive priority, with all P1-A/P1-R obligations
-retained.
+This is P0 correctness and publication closeout, not whole P1-A/P1-R or scientific
+release completion. High-rank/genuine-multiplicity research is the next
+substantive priority, with all remaining obligations retained.
 
 The research-system audit inspected theory `4bcee9ac`, published main
 `bf4108d6`, full-chain receiving `f41e2a21` and numerical `40b45fc9`.

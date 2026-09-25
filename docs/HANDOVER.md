@@ -113,9 +113,12 @@ Start with the [incremental packet's receiver guide](reports/theory-incremental-
 It identifies the proposed source, campaign/scientific and implementation
 batches, the latest minimality/documentation correction, existing evidence,
 affected consumers and the receiver's required response.
-It is a sender delivery, not an acceptance record. Review independent batches
-without waiting for all campaign questions or whole P1-R to finish; integrate
-their actual dependencies and keep research usefulness separate from transport.
+The [PR 70--72 closeout](reports/theory-incremental-receiving-2026-09-24.md#pr-70-72-main-closeout)
+records the published cutoff and its verification. Later increments in the
+packet remain sender deliveries, not acceptance records. Review independent
+batches without waiting for all campaign questions or whole P1-R to finish;
+integrate their actual dependencies and keep research usefulness separate
+from transport.
 
 | Owner | Delivery or receiving obligation |
 | --- | --- |

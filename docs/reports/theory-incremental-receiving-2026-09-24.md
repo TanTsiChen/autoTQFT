@@ -833,6 +833,41 @@ and operational-failure/repaired-retry slots on its combined head, then record
 the accepting commit. Scientific method and
 matrix-coordinate increments outside this repair still have their own handoff.
 
+## PR 70-72 main closeout
+
+On 2026-09-25, the authorized publication merged the reviewed stack in
+dependency order, retaining the original commits and research attribution:
+
+| Publication | Reviewed source | Main merge |
+| --- | --- | --- |
+| [PR #70](https://github.com/TanTsiChen/autoTQFT/pull/70): named campaign and scoped receiving | `9e348f0d` | `fdd03008` |
+| [PR #71](https://github.com/TanTsiChen/autoTQFT/pull/71): exact recoupling and matrix hexagons | `51ce81fe` | `4866a484` |
+| [PR #72](https://github.com/TanTsiChen/autoTQFT/pull/72): complete-category interfaces and method reuse | `cde45c12` | `a7005ea1` |
+
+Each merge tree equals its reviewed source. In particular, final main
+`a7005ea1` contains exactly the `cde45c12` tree qualified above; no new code
+was introduced during merging. The [independent final review](https://github.com/TanTsiChen/autoTQFT/pull/72#issuecomment-5827141724)
+reports 190 focused tests, native/contract controls and 43,008 kernel-trace
+combinations passing with no actionable findings. Its limited review scope
+does not replace the separately completed native G0/G1 gate. The repository
+checks on all three main merge commits also pass. An unchanged-tree merge
+does not require another scientific run to claim those existing results.
+
+This closes the published stack's P0 correctness, review and merge work.
+Previously recorded consumer acceptance keeps its exact scope; publication
+does not establish acceptance of later unpublished theory increments. The
+primary theory tree already carries the PR 72 repairs, while later matrix,
+campaign and contraction changes remain isolated. Its local Git history has
+not been remerged with this selectively extracted public stack. No other
+owner's worktree, original DB, branch or published history was rewritten.
+
+No active computation or temporary-source dependency is needed for this
+closeout. Existing evidence and the reusable publication checkout remain at
+the location above. Whole P1-A/P1-R and the expanded scientific release stay
+open. Next substantive work is unresolved high-rank/genuine-multiplicity
+science, with mathematical/performance work and supporting contraction;
+the remaining obligations retain the order in the roadmap.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

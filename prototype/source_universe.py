@@ -189,32 +189,46 @@ def _portable_relative(path, label):
     return path
 
 
-def read_bound_artifact(root, binding, label):
-    """Read the exact retained comparison bytes; do not grant mapping authority."""
-    relative = _portable_relative(binding["file"], label + " file")
+def _read_artifact(root, relative):
+    relative = _portable_relative(relative, "comparison artifact file")
     root_real = os.path.realpath(root)
     direct = os.path.abspath(os.path.join(root_real, relative))
     resolved = os.path.realpath(direct)
     if (
             os.path.commonpath([root_real, resolved]) != root_real or
             direct != resolved or not os.path.isfile(resolved)):
-        raise ValueError("%s is absent or escapes its artifact root" % label)
-    raw = open(resolved, "rb").read()
-    expected = {
+        raise ValueError("comparison artifact is absent or escapes its root")
+    return open(resolved, "rb").read()
+
+
+def comparison_artifact(relative, document, artifacts):
+    """Encode one derived value in memory using the retained byte contract."""
+    _portable_relative(relative, "comparison artifact file")
+    raw = (json.dumps(document, indent=1, sort_keys=True) + "\n").encode("utf-8")
+    if relative in artifacts:
+        raise ValueError("duplicate comparison artifact path")
+    artifacts[relative] = raw
+    return {
         "file": relative,
         "byte_length": len(raw),
         "sha256": hashlib.sha256(raw).hexdigest(),
-        "schema": binding["schema"],
-        "artifact_layer": binding["artifact_layer"],
+        "schema": document["schema"],
+        "artifact_layer": "validation_derived",
         "source_assertion": False,
     }
-    if binding != expected:
-        raise ValueError("%s binding is stale" % label)
-    document = CI.loads_source_json(
-        raw, label, allow_float=False)
-    if document.get("schema") != binding["schema"]:
-        raise ValueError("%s schema binding is stale" % label)
-    return document
+
+
+def save_source_universe(path, document, artifacts, *, artifact_root):
+    """Persist checked generate() outputs explicitly, without overwriting data."""
+    outputs = [(os.path.join(artifact_root, _portable_relative(
+                    relative, "comparison artifact file")), raw)
+               for relative, raw in artifacts.items()]
+    encoded = (json.dumps(document, indent=1, sort_keys=True) + "\n").encode("utf-8")
+    outputs.append((path, encoded))
+    for output, raw in outputs:
+        direct, _resolved = FILES.resolve_output_path(output, REPO, "source extraction")
+        os.makedirs(os.path.dirname(direct), exist_ok=True)
+        FILES.write_bytes_new(direct, raw)
 
 
 def source_snapshot_from_registry(source_id, source_registry):
@@ -267,17 +281,11 @@ def _assert_acyclic(records):
         visit(record_id)
 
 
-def validate_source_universe(
-        document, *, artifact_root, source_registry=None):
-    """Return the checked envelope and its decoded artifacts by mapping ID.
+def validate_source_inventory(document, *, source_registry=None):
+    """Check occurrence accounting without consuming derived comparisons.
 
-    Raw external bytes are deliberately *not* resolved below ``artifact_root``.
-    They are bound by snapshot-relative paths and hashes and must be replayed by
-    the registered source adapter against the pinned local snapshot.  Only our
-    validation-derived comparison artifacts resolve below ``artifact_root``.
-    These operation-local values do not authenticate source extraction or
-    establish the envelope's completeness assertion. Consumers use them directly;
-    there is no persistent cache or second read of the same artifact.
+    This checks the declared envelope, not the truth of source extraction.
+    Source-only adapters independently bind their selected raw occurrences.
     """
     CI.reject_floats(document)
     jsonschema.Draft202012Validator(
@@ -344,7 +352,7 @@ def validate_source_universe(
     if enumeration["unresolved_source_record_count"] != unresolved_records:
         raise ValueError("unresolved source-record count is stale")
 
-    mapping_ids, comparisons = [], {}
+    mapping_ids = []
     reverse = {item_id: [] for item_id in item_by_id}
     for record in records:
         record_id = record["record_id"]
@@ -418,25 +426,12 @@ def validate_source_universe(
                 "validation_derived")
             if artifact["artifact_layer"] != expected_layer:
                 raise ValueError("comparison mapping changed provenance layer")
-            comparison = read_bound_artifact(
-                artifact_root, artifact, "source comparison mapping")
+            _portable_relative(artifact["file"], "comparison artifact file")
             if mapping["mapping_kind"] == "exact_presentation":
                 if artifact["schema"] != "spec@v3":
                     raise ValueError("exact presentation mapping is not spec@v3")
-                DBS.validate_spec_v3(comparison)
-            else:
-                if artifact["schema"] != INVARIANT_SCHEMA:
-                    raise ValueError(
-                        "necessary-invariant mapping has the wrong schema")
-                validate_exact_reference_invariants(comparison)
-                invariant_body = comparison["body"]
-                if (
-                        invariant_body["source_id"] != source_id or
-                        invariant_body["source_record_id"] != record_id or
-                        invariant_body["mapping_id"] != mapping["mapping_id"]):
-                    raise ValueError(
-                        "necessary-invariant mapping is bound to another record")
-            comparisons[mapping["mapping_id"]] = comparison
+            elif artifact["schema"] != INVARIANT_SCHEMA:
+                raise ValueError("necessary-invariant mapping has the wrong schema")
 
     if len(mapping_ids) != len(set(mapping_ids)):
         raise ValueError("mapping IDs are not source-universe unique")
@@ -445,14 +440,48 @@ def validate_source_universe(
             raise ValueError(
                 "source item and source record membership disagree")
     _assert_acyclic(records)
-    return document, comparisons
+    return document
 
 
-def seal_source_universe(body, *, artifact_root, source_registry=None):
+def _comparison_values(document, read_bytes):
+    comparisons = {}
+    for record in document["body"]["records"]:
+        for mapping in record["comparison_mappings"]:
+            if mapping["state"] != "AVAILABLE":
+                continue
+            binding = mapping["artifact"]
+            raw = read_bytes(binding["file"])
+            if (len(raw) != binding["byte_length"] or
+                    hashlib.sha256(raw).hexdigest() != binding["sha256"]):
+                raise ValueError("source comparison mapping binding is stale")
+            comparison = CI.loads_source_json(
+                raw, "source comparison mapping", allow_float=False)
+            if comparison.get("schema") != binding["schema"]:
+                raise ValueError("source comparison mapping schema binding is stale")
+            if mapping["mapping_kind"] == "exact_presentation":
+                DBS.validate_spec_v3(comparison)
+            else:
+                validate_exact_reference_invariants(comparison)
+                body = comparison["body"]
+                if (body["source_id"] != document["body"]["source_id"] or
+                        body["source_record_id"] != record["record_id"] or
+                        body["mapping_id"] != mapping["mapping_id"]):
+                    raise ValueError("necessary-invariant mapping is bound to another record")
+            comparisons[mapping["mapping_id"]] = comparison
+    return comparisons
+
+
+def validate_source_universe(document, *, artifact_root, source_registry=None):
+    """Check the envelope and decode each required comparison exactly once."""
+    validate_source_inventory(document, source_registry=source_registry)
+    return document, _comparison_values(
+        document, lambda relative: _read_artifact(artifact_root, relative))
+
+
+def seal_source_universe(body, *, artifacts, source_registry=None):
     document = _seal(UNIVERSE_SCHEMA, body)
-    validate_source_universe(
-        document, artifact_root=artifact_root,
-        source_registry=source_registry)
+    validate_source_inventory(document, source_registry=source_registry)
+    _comparison_values(document, artifacts.__getitem__)
     return document
 
 

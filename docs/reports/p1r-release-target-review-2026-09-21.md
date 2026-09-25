@@ -458,7 +458,14 @@ speedup or lower-memory claim. Source authentication is done once per immutable
 operation-local byte cache, not bypassed. The replacement has actual primary,
 independent and complete-accounting consumers, not a proposed deletion budget.
 
-The remaining **155-file /93,928-line** gap still has no sufficient qualified
+The subsequent [source-extraction replacement](theory-search-campaign-review-2026-09-22.md#source-extraction-without-temporary-replay-artifacts)
+retires all three temporary producer self-replays, consolidates persistence and
+removes derived-file dependencies from source-only interpretation. Complete
+three-source bytes and independent scientific values agree; the net reduction
+including new adverse controls is 68 lines, not a large structural contraction.
+The current census is **455 files /213,860 lines**.
+
+The remaining **155-file /93,860-line** gap still has no sufficient qualified
 whole-owner replacement plan. This unit does not close P1-R, relax the
 300/120,000 ceilings, make relabelling count as shrinkage, or authorize changes
 to the numerical/full-chain implementations.

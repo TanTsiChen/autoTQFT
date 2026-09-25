@@ -982,20 +982,19 @@ class AnyonWikiNativeClaimSession:
         "_archive_cache")
 
     def __init__(
-            self, universe, *, root, artifact_root, source_registry,
+            self, universe, *, root, source_registry,
             semantic_profile_path=DEFAULT_SEMANTIC_PROFILE_PATH):
         root = _resolve_root(root)
         exact_universe = CI.loads_exact_json(CI.canonical_json(universe))
-        SOURCE.validate_source_universe(
-            exact_universe, artifact_root=artifact_root,
-            source_registry=source_registry)
+        SOURCE.validate_source_inventory(exact_universe, source_registry=source_registry)
         if exact_universe["body"]["source_id"] != "anyonwiki":
             raise AnyonWikiNativeClaimRejected(
                 "the candidate adapter received another source universe")
         semantic, _semantic_raw, source_bytes = load_semantic_profile(
             root, semantic_profile_path)
         records_by_id = {
-            row["record_id"]: row
+            row["record_id"]: {key: value for key, value in row.items()
+                               if key != "comparison_mappings"}
             for row in exact_universe["body"]["records"]}
         items_by_path = _item_by_path(exact_universe)
         if (
@@ -1066,11 +1065,11 @@ class AnyonWikiNativeClaimSession:
 
 
 def build_record_profile(
-        universe, record_id, *, root, artifact_root, source_registry,
+        universe, record_id, *, root, source_registry,
         semantic_profile_path=DEFAULT_SEMANTIC_PROFILE_PATH):
     """Standalone one-record oracle; validates the whole input every call."""
     session = AnyonWikiNativeClaimSession(
-        universe, root=root, artifact_root=artifact_root,
+        universe, root=root,
         source_registry=source_registry,
         semantic_profile_path=semantic_profile_path)
     return session.build(record_id)

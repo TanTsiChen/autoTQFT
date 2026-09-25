@@ -450,6 +450,18 @@ and exercises the current complete query and invalid-source controls. It
 creates only disposable mapping artifacts, not a new selection envelope or
 category verdict. External captures are not required by ordinary G0/G1.
 
+For new source extraction, the three generator modules return
+`(document, artifact_bytes_by_relative_path)` without writing files. Their CLI
+entry points explicitly save once to the supplied output/artifact root, refusing
+to overwrite existing files. The redundant producer `--replay` option is
+retired; use `source_universe_anyonwiki_independent.py`,
+`source_universe_ghy_independent.py` or `source_universe_kac_independent.py`
+for independent source replay. Existing source-universe files, derived bytes
+and registry pins remain unchanged. Native source-claim readers take the source
+root and qualified inventory, not an artifact root; only consumers requiring
+derived comparisons open those artifacts. Ordinary shape validation is not
+independent source authentication.
+
 The pre-genesis own-reference catalog is historical. Its four exclusive
 producer/replay/release/test modules and two protocol schemas use qualified Git
 revision `d7de406f`, not current main. Reuse that frozen source and the existing

@@ -1424,6 +1424,61 @@ observer are closed; the 92-MiB frozen checkout and 21-MiB temporary comparison
 dump are removed. The remaining evidence is below 0.2 MiB and includes recovery
 from Git base `090c1d89` plus the exact tested patch. No original science is deleted.
 
+## Source extraction without temporary replay artifacts
+
+The next complete source-processing unit, based on `d59944b3`, removes the
+three producer self-replay paths and duplicated JSON writers/binding readers.
+Generation returns the checked universe and encoded comparisons in memory;
+explicit persistence uses the existing new-file writer. The three independent
+scientific replayers remain, consuming each checked derived file once. No
+independent parser, scientific predicate or original data format is retired.
+
+The same boundary review reproduced two source-only defects: native
+interpreters required derived files, and their returned record included
+`comparison_mappings`. Both are removed from the native interpretation path.
+The inventory envelope still receives structural/accounting validation;
+complete intake still independently replays the actual pinned source.
+Inventory validation alone is not snapshot authentication. Mathematical
+comparison consumers continue to reject missing/stale required artifacts.
+
+Qualification covers the complete available scope:
+
+- All **3,848 records** and **3,826 derived artifacts /16,370,966 bytes** agree
+  exactly with the predecessor, including the original universe identities.
+  The comparison checks bytes, not just their digests. Generation passes with
+  file writes and directory creation prohibited.
+- All **2,745 AnyonWiki native records** agree with the predecessor after
+  removing only the derived mapping descriptor. Original values, raw bytes,
+  semantic scope, T/F/absence, decimal-versus-exact meaning and independent
+  reconstruction agree. No source-only evidence is promoted to a category.
+- The three-source independent replays and complete current query pass in
+  **72.365 s**, peak RSS **614,662,144 bytes**, zero swaps. Every derived file
+  is opened once per independent replay. All 22 unresolved GHY records remain
+  in the denominator; the Kac full-N/metadata-only split remains 130/296.
+- All five focused suites pass, including **891 actual source-value mutations**,
+  source-history, exact-type and operational controls. Changed, validly resealed
+  derived values and missing derived files leave the five native projections
+  unchanged, while comparison consumers fail as required. The lower mutation
+  count excludes the deleted derived descriptors, not source science.
+- New-file persistence, unchanged original reads, overwrite refusal, path
+  rejection and lifecycle checks pass. This is not a new full G0/G1 gate.
+- The complete AnyonWiki consumer takes **28.635 s before /23.447 s after**
+  in fresh processes; RSS is **475,856,896 /499,679,232 bytes**, both zero
+  swaps. Primary/independent setup changes from 4.286/4.224 s to 1.500/1.548 s.
+  This is one scoped complete pair, not a general speedup or lower-memory claim.
+
+The one-time comparison driver and logs are retained at
+`WORK/theory-source-replay.HWfwWSAI`; its predecessor is recoverable from Git.
+All generated comparison directories are automatically cleaned. No frozen
+checkout, duplicate category DB, registry remint or other-session edit is added.
+The initial missing local source configuration was corrected without changing
+pins; the new derived-mutation control first failed on the leaked descriptor
+and passes only after that descriptor is removed.
+The physical net change is **68 fewer executable lines /zero files**, including
+the new regression controls. This closes the temporary self-replay responsibility
+and repairs its source/derived boundary; it is not a credible whole-gap P1-R
+replacement budget or a high-rank solver performance result.
+
 ## Direct source interpretation without a candidate protocol
 
 The selected source-occurrence responsibility review found no current consumer

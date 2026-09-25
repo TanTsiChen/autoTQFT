@@ -226,13 +226,6 @@ def _load_root_and_registry():
     return configured_root, registry
 
 
-def _write_universe(artifact_root, universe):
-    path = os.path.join(artifact_root, "source_universe.json")
-    with open(path, "xb") as stream:
-        stream.write(CI.canonical_bytes(universe))
-    return path
-
-
 def main():
     total_started = time.perf_counter()
     configured_root, registry = _load_root_and_registry()
@@ -243,8 +236,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as artifact_root:
         universe_started = time.perf_counter()
-        universe = UNIVERSE.generate(
-            configured_root, artifact_root, registry)
+        universe, artifacts = UNIVERSE.generate(configured_root, registry)
         wall_time["source_universe_seconds"] = (
             time.perf_counter() - universe_started)
         channel_by_record_id, source_counts = (
@@ -253,8 +245,11 @@ def main():
             "source_universe_replay"]["universe_id"]
 
         independent_universe_started = time.perf_counter()
+        universe_path = os.path.join(artifact_root, "source_universe.json")
+        UNIVERSE.SOURCE.save_source_universe(
+            universe_path, universe, artifacts, artifact_root=artifact_root)
         independent_universe_summary = UNIVERSE_INDEPENDENT.replay(
-            _write_universe(artifact_root, universe), root=configured_root,
+            universe_path, root=configured_root,
             artifact_root=artifact_root, source_registry=registry)
         assert independent_universe_summary == (
             PINNED_INDEPENDENT_UNIVERSE_SUMMARY)
@@ -263,14 +258,14 @@ def main():
 
         primary_setup_started = time.perf_counter()
         primary = PRIMARY.AnyonWikiNativeClaimSession(
-            universe, root=configured_root, artifact_root=artifact_root,
+            universe, root=configured_root,
             source_registry=registry)
         wall_time["primary_session_setup_seconds"] = (
             time.perf_counter() - primary_setup_started)
 
         independent_setup_started = time.perf_counter()
         independent = INDEPENDENT.AnyonWikiNativeClaimReplaySession(
-            universe, root=configured_root, artifact_root=artifact_root,
+            universe, root=configured_root,
             source_registry=registry)
         wall_time["independent_session_setup_seconds"] = (
             time.perf_counter() - independent_setup_started)

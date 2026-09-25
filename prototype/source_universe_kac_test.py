@@ -115,14 +115,10 @@ def main():
         }
         artifact_root = os.path.join(root, "artifacts")
         os.makedirs(artifact_root)
-        universe = KAC_UNIVERSE.generate(
-            capture_path, derived_path, artifact_root, registry)
+        universe, artifacts = KAC_UNIVERSE.generate(capture_path, derived_path, registry)
         universe_path = os.path.join(artifact_root, "source_universe.json")
-        _write(universe_path, universe)
-        assert KAC_UNIVERSE.replay(
-            universe, capture_path=capture_path,
-            validation_path=derived_path, artifact_root=artifact_root,
-            source_registry=registry)
+        KAC_UNIVERSE.SOURCE.save_source_universe(
+            universe_path, universe, artifacts, artifact_root=artifact_root)
         result = INDEPENDENT.replay(
             universe_path, capture_path=capture_path,
             artifact_root=artifact_root, source_registry=registry,
@@ -168,8 +164,7 @@ def main():
         stale_registry["sources"]["kac"]["source_capture_snapshot"][
             "sha256"] = _sha(stale_path)
         _must_fail(lambda: KAC_UNIVERSE.generate(
-            stale_path, derived_path, os.path.join(root, "stale-artifacts"),
-            stale_registry))
+            stale_path, derived_path, stale_registry))
 
     print(
         "source_universe_kac_test=PASS exact query records, transcript and "

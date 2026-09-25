@@ -1547,7 +1547,16 @@ historical evidence, not an import or current-code lock. The shared universe
 boundary returns its checked document and decoded artifacts by mapping ID;
 both reference preparation and rank-window queries consume those values in
 the same operation, without another file read or a persistent cache.
-Primary source construction and the three independent source replayers remain.
+Source generation returns the checked document and encoded comparison bytes in
+memory. Only explicit `save_source_universe` persists that extraction; the three
+producer self-replay/temp-directory paths are retired. The three independent
+source replayers remain and consume the once-decoded comparison values.
+`validate_source_inventory` checks the declared occurrence structure without
+opening derived artifacts; it does not authenticate extraction. Source-native
+interpretation excludes `comparison_mappings` from its returned record and has
+no derived-file resolver. Complete source qualification still includes the
+source-specific independent replay and original snapshot/semantic evidence;
+an envelope check alone is not that qualification.
 Unknown ranks, missing N, ambiguity, incomplete mappings and unfavorable
 dispositions remain in the denominator. Per-object FP evidence has an
 independent native check; complete input is derived once per owning operation,

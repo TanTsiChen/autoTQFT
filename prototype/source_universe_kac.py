@@ -17,7 +17,6 @@ import argparse
 import hashlib
 import json
 import os
-import tempfile
 
 import gen_kac_reference as KAC_REFERENCE
 import source_universe as SOURCE
@@ -57,25 +56,6 @@ def _fraction_mod(value, modulus):
 def _mapping_filename(record_id):
     return "mappings/kac/%s.invariants.json" % _sha256(
         record_id.encode("utf-8"))
-
-
-def _write_json(path, document):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as handle:
-        json.dump(document, handle, indent=1, sort_keys=True)
-        handle.write("\n")
-
-
-def _artifact_binding(artifact_root, relative):
-    raw = open(os.path.join(artifact_root, relative), "rb").read()
-    return {
-        "file": relative,
-        "byte_length": len(raw),
-        "sha256": _sha256(raw),
-        "schema": SOURCE.INVARIANT_SCHEMA,
-        "artifact_layer": "validation_derived",
-        "source_assertion": False,
-    }
 
 
 def _fusion_tensor(source_record):
@@ -166,8 +146,9 @@ def _record_assertions(source_record, raw_item_id, expected_binary_sha):
     ]
 
 
-def generate(capture_path, validation_path, artifact_root, source_registry):
+def generate(capture_path, validation_path, source_registry):
     """Generate one typed Kac universe from pinned source/derived artifacts."""
+    artifacts = {}
     capture, capture_raw = _load(capture_path, "Kac source capture")
     derived, derived_raw = _load(
         validation_path, "Kac validation-derived artifact")
@@ -227,12 +208,11 @@ def generate(capture_path, validation_path, artifact_root, source_registry):
                     "equivalence"),
             })
             relative = _mapping_filename(record_id)
-            _write_json(os.path.join(artifact_root, relative), profile)
             invariant_mapping = {
                 "mapping_id": invariant_id,
                 "mapping_kind": "exact_necessary_invariants",
                 "state": "AVAILABLE",
-                "artifact": _artifact_binding(artifact_root, relative),
+                "artifact": SOURCE.comparison_artifact(relative, profile, artifacts),
             }
             parse_state = "SOURCE_PRESENT_PARSED"
         else:
@@ -301,19 +281,7 @@ def generate(capture_path, validation_path, artifact_root, source_registry):
         "records": records,
     }
     return SOURCE.seal_source_universe(
-        body, artifact_root=artifact_root, source_registry=source_registry)
-
-
-def replay(
-        document, *, capture_path, validation_path, artifact_root,
-        source_registry):
-    SOURCE.validate_source_universe(
-        document, artifact_root=artifact_root,
-        source_registry=source_registry)
-    with tempfile.TemporaryDirectory() as fresh_root:
-        reconstructed = generate(
-            capture_path, validation_path, fresh_root, source_registry)
-    return reconstructed == document
+        body, artifacts=artifacts, source_registry=source_registry), artifacts
 
 
 def _main():
@@ -324,25 +292,13 @@ def _main():
     parser.add_argument("--output", required=True)
     parser.add_argument(
         "--source-registry", default=SOURCE.SOURCE_REGISTRY_PATH)
-    parser.add_argument("--replay", action="store_true")
     args = parser.parse_args()
     source_registry = json.load(open(
         args.source_registry, encoding="utf-8"))
-    if args.replay:
-        document, _comparisons = SOURCE.load_source_universe(
-            args.output, artifact_root=args.artifact_root,
-            source_registry=source_registry)
-        if not replay(
-                document, capture_path=args.capture,
-                validation_path=args.validation_derived,
-                artifact_root=args.artifact_root,
-                source_registry=source_registry):
-            raise SystemExit("source_universe_kac=FAIL replay mismatch")
-    else:
-        document = generate(
-            args.capture, args.validation_derived,
-            args.artifact_root, source_registry)
-        _write_json(args.output, document)
+    document, artifacts = generate(
+        args.capture, args.validation_derived, source_registry)
+    SOURCE.save_source_universe(
+        args.output, document, artifacts, artifact_root=args.artifact_root)
     print("source_universe_kac=PASS records=%d unresolved=%d" % (
         len(document["body"]["records"]),
         document["body"]["enumeration"]["unresolved_source_record_count"]))

@@ -262,7 +262,10 @@ def _environment(base, *, ring_tokens=None, category_cells=None):
     registry = FIXTURE._registry(root)
     artifact_root = os.path.join(base, "artifacts")
     os.makedirs(artifact_root)
-    universe = ANYONWIKI.generate(root, artifact_root, registry)
+    universe, artifacts = ANYONWIKI.generate(root, registry)
+    ANYONWIKI.SOURCE.save_source_universe(
+        os.path.join(artifact_root, "universe.json"), universe, artifacts,
+        artifact_root=artifact_root)
     return root, semantic_path, registry, artifact_root, universe
 
 
@@ -283,9 +286,9 @@ def _must_raise(exception_type, action):
         "AnyonWiki native-claim projection raised no expected exception")
 
 
-def _independent(candidate, universe, root, artifact_root, registry, semantic):
+def _independent(candidate, universe, root, registry, semantic):
     return REPLAY.replay(
-        candidate, universe=universe, root=root, artifact_root=artifact_root,
+        candidate, universe=universe, root=root,
         source_registry=registry, semantic_profile_path=semantic)
 
 
@@ -303,7 +306,7 @@ def main():
     with tempfile.TemporaryDirectory() as base:
         root, semantic, registry, artifact_root, universe = _environment(base)
         session = PRIMARY.AnyonWikiNativeClaimSession(
-            universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
             source_registry=registry, semantic_profile_path=semantic)
         assert session.supported_record_ids() == (
             AGGREGATE_ID, AGGREGATE_NO_R_ID, RING_ID, CATEGORY_ID, MODULAR_ID)
@@ -322,13 +325,43 @@ def main():
             return read_source(path)
         with patch.object(REPLAY, "_read", side_effect=without_current_producer):
             replay_session = REPLAY.AnyonWikiNativeClaimReplaySession(
-                universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
                 source_registry=registry, semantic_profile_path=semantic)
 
         standalone = PRIMARY.build_record_profile(
-            universe, RING_ID, root=root, artifact_root=artifact_root,
+            universe, RING_ID, root=root,
             source_registry=registry, semantic_profile_path=semantic)
         assert standalone == ring
+
+        # Source-only statements have no derived-file dependency. Change a
+        # valid derived value, then remove the files; neither changes any of
+        # the five native projections or independent reconstructions.
+        source = ANYONWIKI.SOURCE
+        changed = deepcopy(universe)
+        mapping = next(row for row in changed["body"]["records"][0]["comparison_mappings"]
+                       if row["state"] == "AVAILABLE")
+        profile = json.load(open(os.path.join(artifact_root, mapping["artifact"]["file"])))
+        profile["body"]["invariants"]["fusion_tensor"]["coefficients"][-1][-1] += 1
+        profile = source.seal_exact_reference_invariants(profile["body"])
+        mapping["artifact"] = source.comparison_artifact(mapping["artifact"]["file"], profile, {})
+        changed = source._seal(source.UNIVERSE_SCHEMA, changed["body"])
+        _must_fail(lambda: source.validate_source_universe(
+            changed, artifact_root=artifact_root, source_registry=registry))
+        os.rename(os.path.join(artifact_root, "mappings"), os.path.join(base, "held-mappings"))
+        try:
+            for document in (universe, changed):
+                with patch.object(source, "_read_artifact", side_effect=AssertionError("derived read in source-only path")):
+                    reconstructed = PRIMARY.AnyonWikiNativeClaimSession(
+                        document, root=root, source_registry=registry, semantic_profile_path=semantic)
+                    independent = REPLAY.AnyonWikiNativeClaimReplaySession(
+                        document, root=root, source_registry=registry, semantic_profile_path=semantic)
+                    assert reconstructed.build_many(bulk) == bulk
+                    for record_id, candidate in bulk.items():
+                        assert independent.replay(candidate) == record_id
+            _must_fail(lambda: source.validate_source_universe(
+                universe, artifact_root=artifact_root, source_registry=registry))
+        finally:
+            os.rename(os.path.join(base, "held-mappings"), os.path.join(artifact_root, "mappings"))
 
         # The two readers separately bind each immutable cached source once.
         # A failed first read is not cached; restored inputs can be retried.
@@ -361,7 +394,7 @@ def main():
                 FIXTURE._write(filename, original_raw)
             assert read_bound(record)[1] == original_raw
 
-        assert _independent(ring, universe, root, artifact_root, registry, semantic) == RING_ID
+        assert _independent(ring, universe, root, registry, semantic) == RING_ID
         ring_projection = ring["projection"]
         assert ring_projection["semantic_scope"] == (
             "ring_status_and_exact_fusion_tensor_detail_science_pending")
@@ -438,7 +471,7 @@ def main():
         # Current producer source is not an input or a read-time version lock.
         with patch.object(PRIMARY, "_read", side_effect=without_current_producer):
             rebuilt = PRIMARY.build_record_profile(
-                universe, MODULAR_ID, root=root, artifact_root=artifact_root,
+                universe, MODULAR_ID, root=root,
                 source_registry=registry, semantic_profile_path=semantic)
         assert rebuilt == modular
         assert replay_session.replay(rebuilt) == MODULAR_ID
@@ -508,7 +541,7 @@ def main():
         original_concept = open(concept_path, "rb").read()
         FIXTURE._write(concept_path, original_concept + b"changed\n")
         _must_fail(lambda: PRIMARY.build_record_profile(
-            universe, RING_ID, root=root, artifact_root=artifact_root,
+            universe, RING_ID, root=root,
             source_registry=registry, semantic_profile_path=semantic))
         FIXTURE._write(concept_path, original_concept)
 
@@ -533,12 +566,12 @@ def main():
         _must_raise(
             PRIMARY.AnyonWikiNativeClaimOperationalUnavailable,
             lambda: PRIMARY.AnyonWikiNativeClaimSession(
-            universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
             source_registry=registry, semantic_profile_path=missing_path))
         _must_raise(
             REPLAY.AnyonWikiNativeClaimIndependentOperationalUnavailable,
             lambda: REPLAY.AnyonWikiNativeClaimReplaySession(
-            universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
             source_registry=registry, semantic_profile_path=missing_path))
 
         forged_hash = json.loads(json.dumps(semantic_document))
@@ -547,10 +580,10 @@ def main():
         forged_hash_path = os.path.join(base, "forged-history-hash.json")
         FIXTURE._save(forged_hash_path, forged_hash)
         _must_fail(lambda: PRIMARY.AnyonWikiNativeClaimSession(
-            universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
             source_registry=registry, semantic_profile_path=forged_hash_path))
         _must_fail(lambda: REPLAY.AnyonWikiNativeClaimReplaySession(
-            universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
             source_registry=registry,
             semantic_profile_path=forged_hash_path))
 
@@ -561,11 +594,11 @@ def main():
             base, "forged-history-transition.json")
         FIXTURE._save(forged_transition_path, forged_transition)
         _must_fail(lambda: PRIMARY.AnyonWikiNativeClaimSession(
-            universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
             source_registry=registry,
             semantic_profile_path=forged_transition_path))
         _must_fail(lambda: REPLAY.AnyonWikiNativeClaimReplaySession(
-            universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
             source_registry=registry,
             semantic_profile_path=forged_transition_path))
 
@@ -576,7 +609,7 @@ def main():
                 _icon("Unknown"), "", _icon("Spherical"), "",
                 _icon("Modular")])
         invalid = PRIMARY.AnyonWikiNativeClaimSession(
-            universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
             source_registry=registry, semantic_profile_path=semantic)
         _must_fail(lambda: invalid.build(RING_ID))
         _must_fail(lambda: invalid.build(CATEGORY_ID))

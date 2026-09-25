@@ -418,7 +418,10 @@ pass complete before/after scientific-value checks, with 1,110 net executable
 lines and one file removed. Do not repeat that closed packaging work.
 Preserve independent T/F source-history meaning, source occurrence and
 exact/decimal distinctions in the remaining source/provenance consumers.
-Allocate credible replacements across owners for the full 155-file /93,928-line
+The [source-extraction replacement](reports/theory-search-campaign-review-2026-09-22.md#source-extraction-without-temporary-replay-artifacts)
+also closes temporary producer self-replays and the source/derived-file coupling;
+do not extend that small completed unit into a new source framework.
+Allocate credible replacements across owners for the full 155-file /93,860-line
 gap; completed regional cuts are not a sufficient whole-gap budget.
 
 The [Agentic Theory Research Campaign (2026-09)](reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone)

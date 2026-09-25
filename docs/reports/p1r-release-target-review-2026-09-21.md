@@ -353,3 +353,23 @@ compression. The [roadmap](../ROADMAP.md#next-execution-sequence) owns execution
 order, alternating whole-responsibility replacement with meaningful unresolved
 high-rank/multiplicity research. No new model run, broad R4 search, other-owner
 edit or target relaxation follows from this accounting.
+
+## Scalar record replacement outcome — 2026-09-25
+
+The [scalar record/consumer qualification](theory-contract-redundancy-audit-2026-09-23.md#scalar-verification-record-and-bounded-consumer)
+removes duplicated summaries through their producer and actual bounded reader,
+including the now-unused archive-bypass branch. Complete fresh, converted and
+whole-ring recovered science is preserved. It saves **35 executable lines,
+zero executable files**, not the 6,254-line reviewed region. One orphaned
+196-line schema also retires, outside the executable census.
+
+Current census is **457 /216,147** against **300 /120,000**: the outstanding
+**157-file /96,147-line** gap still has no sufficient qualified replacement
+budget. This result does not justify successive field-level cuts as the main
+allocation. The current roadmap prioritizes unresolved high-rank/multiplicity
+science, with substantive whole-responsibility replacement alongside it; the
+earlier alternating-order wording above is a historical planning statement,
+not the current execution rule. Native solving/coverage and independent
+mathematics must be reviewed as complete claims, not treated as removable
+blocks merely to make the arithmetic fit. Other owners retain their code and
+acceptance responsibilities.

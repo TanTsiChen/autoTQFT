@@ -1118,3 +1118,73 @@ generated-method coordinate-intake qualification; actual source for each
 phase remains recoverable. The whole-gap P1-R plan is still missing: an
 unsuccessful candidate must not become an artificial barrier to implementing
 a concrete, already-qualified scientific consumer improvement.
+
+## Scalar verification record and bounded consumer
+
+The 2026-09-25 unit against `d33c830c` replaces duplicated serialized state
+across the scalar attempt producer, recorded reader and bounded cohort. One
+verification record now contains the original prelaunch-record reference,
+complete-batch reference and ordered exact receipts. Proposal IDs, selections,
+role tags and an all-verified Boolean no longer repeat those owners. Dependent
+R rows retain only request/parent ordinals and their verification record;
+original requests and positive receipts own the actual parent binding. The
+unused no-archive-reopen branch is removed rather than preserved as a bypass.
+
+The full batch still supplies every raw occurrence and the complete distinct
+proposal inventory. Empty returns, duplicate raw materializations, omitted or
+reordered receipts, wrong roles, original-parent substitutions and archive
+corruption remain checked. Exact solver/verifier/identity mathematics is
+unchanged. Complete DB formats are unchanged; old intermediate cohort
+packaging uses its producing source or a scoped one-time conversion. No legacy
+dispatcher, replacement envelope or new hash lock is introduced.
+
+| Complete affected check | Result / elapsed |
+| --- | --- |
+| Real rank-1/2 cohort before /after | 72.186 /68.512 s; all complete F/R presentations, original requests, materialization accounting, receipt predicates/outcomes, nine positive-occurrence identity kernels and invocation counts equal |
+| One-time old-cohort packaging conversion | Eight attempt records; all mathematical receipts, parent relationships, identities and non-packaging result fields preserved; completed read passes with subprocesses forbidden |
+| Real interrupted-cohort recovery | Pass /68.500 s; the completed R1 ring is reverified, the incomplete R2 ring is recomputed, and complete scientific output equals the fresh run |
+| Seven bounded-cohort controls | Pass /57.283 s; includes full synthetic rank-3/4 denominators, corruption, conservative recovery and current-source-independent completed reads; not a new R4 computation |
+| Complete scalar attempt and original-parent controls | Pass /102.12 s |
+| Persistent producer/prelaunch/archive controls | Pass /69.43 s |
+| Native complete-archive identity occurrence controls | Pass /52.93 s; three occurrences, two original archives, no repeated category proof during identity |
+| Actual two-F Vec(Z2) source-blind positive chain | Pass /30.53 s |
+| Python scalar/matrix batch and F/R type controls | Pass /0.84 s |
+
+Before/after cohort peaks are 1,980,858,368 /1,959,051,264 B of child RSS,
+with zero swaps; each leaves its 72 original files unchanged after reopening.
+These single observations under concurrent host work do not establish a
+speedup. Serialized verification records shrink from 96,257 to 81,137 bytes
+for the eight attempts; this is packaging reduction, not mathematical work
+saved. The one-time conversion writes a fresh derivative and never rewrites
+the original result. Its result differs only in the references to changed
+packaging.
+The recovery control preserves all 72 files of its original fresh result,
+imports no partial-state file and removes its disposable interrupted-input
+staging. Its new 70-file result reopens unchanged; peak child RSS is
+1,952,235,520 B, with zero swaps. Different file counts reflect reused versus
+new producer-session records, not a changed mathematical denominator.
+
+The orphaned `causal_discovery_positive_result_v1_candidate.schema.json`
+still described an already retired positive-result envelope and repeated
+verification rows. No current source, current document or other schema names
+it. It is removed with this consumer review, recoverable at `d33c830c`; its
+196 nonexecutable lines are not counted as P1-R executable savings. No original
+scientific result is removed.
+
+The six implementation/control files have **35 net executable lines removed,
+zero files removed**: current census **457 /216,147**, still **157 /96,147**
+above the agreed ceilings. This closes one redundant record responsibility,
+not all nine reviewed sources and not the missing whole-gap replacement plan.
+Scientific priority remains unresolved high-rank/genuine-multiplicity work.
+Evidence is `WORK/theory-scalar-consumer.xjsEMWyJ`: complete before/after values,
+costs, adverse/native logs, packaging conversion and bounded drivers. The
+existing theory publication checkout is reused as `d33c830c` plus the exact
+six-file patch, without a new full source copy or other-owner edits. Full
+G0/G1, independent receiving, publication and whole P1-A/P1-R completion are
+not claimed.
+After all consumers ended, the own compute/observer session closed and the
+1.3-MiB converted/recovered duplicate cohort staging was removed. Original
+before/after evidence, full recovered scientific values, reports, costs and
+reproduction drivers remain (about 2.3 MiB); the removed derivatives can be
+regenerated. Schema controls (96 coordinate oracles /115 adverse inputs),
+70 scientific-reference checks, lifecycle, ledger and privacy checks pass.

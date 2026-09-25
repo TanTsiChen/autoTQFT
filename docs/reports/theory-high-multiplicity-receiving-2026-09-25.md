@@ -29,3 +29,22 @@ Evidence is retained under `WORK/matrix-research-receiving-ui7r2d4v` as
 Original science remains at `WORK/theory-affine-local.4LAXD3az/delivery/category`.
 No new model run, lattice result, general condensation capability or whole
 P1-A/P1-R closure is claimed.
+
+## B: scalar verification records
+
+The theory delivery is `823db122`. The scalar summary now stores the original
+attempt reference, proposal-batch reference and ordered receipt references.
+Membership, denominator and parent-child causality come from those original
+records; repeated IDs, copied selections and derived validity flags are removed.
+The bounded consumer follows the same records. No solver, verifier or identity
+mathematics changes. The deleted schema had no live consumer.
+
+Independent receiving runs seven bounded-cohort tests (58.706 seconds), the
+scalar-attempt integration controls (100.112 seconds), and the actual native
+source-blind causal-positive check (30.606 seconds). All pass, including complete
+batch ordering, original positive-parent bindings, nonterminal outcomes,
+interruption/resume and read-only reopening. The two completed Vec(Z2) fusion
+presentations are controls, not a new discovery or a braided classification.
+Source stayed unchanged throughout these checks. Evidence is `B-results.json`,
+`B-source.patch` and the three command logs in the receiving work directory.
+The accepting commit is the commit containing this section.

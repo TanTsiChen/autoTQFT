@@ -100,8 +100,13 @@ index α ∈ {1..N^{ab}_c}:
   membership claim: a unit-fixing fusion-ring automorphism pulls back the
   source parent, one complete invertible matrix is supplied on every nonzero
   fusion space, unit-adjacent matrices are fixed to the identity, and every
-  transformed F and R block is compared exactly. The Rep(A4) control exercises
-  both its nontrivial `1p <-> 1pp` ring automorphism and a non-diagonal
+  transformed F and R block is compared exactly. After checking all vertex
+  matrices are invertible, the checker uses `U_left F_source = F_target U_right`
+  and `U_ab R_source = R_target U_ba`. Path gauges are direct sums of tensor
+  products of those invertible matrices, so cross-multiplication removes exact
+  inverses without weakening the witness predicate. A singular proposed gauge
+  is still rejected before these equations are considered. The Rep(A4) control
+  exercises both its nontrivial `1p <-> 1pp` ring automorphism and a non-diagonal
   `GL(2)` change on `Hom(3 tensor 3,3)`. A separate exact bridge checks the
   common unit scalar of a full gauge and removes it by a scalar coboundary,
   proving that the strict-unit witness convention does not discard such

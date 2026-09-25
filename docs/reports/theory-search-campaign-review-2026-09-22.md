@@ -3120,3 +3120,130 @@ does not count as P1-R contraction: the physical census remains 457 files /
 216,182 lines. Whole P1-A/P1-R, retained operation obligations and the unallocated
 repository contraction gap remain open. Further method changes require a named
 unresolved scientific input, not a repeat of this now-affordable closed case.
+
+## S16 supplied equivalence and inverse-free gauge checking
+
+The 2026-09-25 follow-through resolves the original `0004`/`0005` same-twist
+question with a complete exact braided gauge witness, not by twist equality.
+Both original complete positive parents are consumed without replaying their
+pentagons or hexagons. The original Fourier-descent program's exact cyclotomic
+arithmetic proposes scalar gauges in the 240th roots; proposed object maps
+must preserve every N coefficient, including zeros. All 67,725 F and 889 R
+coordinates supply the fixed-map congruences, with zero support retained.
+Sparse modular unit elimination solves 63,142 distinct equations using 868
+pivots and 21 free variables; the residual 200 rows are consistent with no
+remaining columns. The optional residual Smith-decomposition branch was not
+needed and is not qualified by this result. Proposal takes 4.18 s internally,
+4.61 s for the process, with approximately 330 MB peak RSS.
+
+The 932-block candidate, including unit gauges, is checked through the existing
+public matrix-pair owner against both actual positive receipts. It returns
+`EQUIVALENT / EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH`, using the supplied-witness
+route rather than map enumeration or a global gauge solve. Actual persisted
+replay also passes. Replacing one nonunit gauge with the invertible scalar 2
+returns `INDETERMINATE / WITNESS_REPLAY_FAILED`, never `DISTINCT`. Recorded
+evidence reopens with subprocess creation forbidden; all twelve original proof
+files remain byte-identical. This is separate-from-proposal acceptance, not an
+implementation-independent replayer or a new runtime-agent experiment.
+
+The measured checker was repeatedly forming matrix inverses after checking
+every supplied vertex matrix was invertible. `GaugeClasses` now compares
+`U_left F_source = F_target U_right` and `U_ab R_source = R_target U_ba`.
+The path gauges are direct sums of tensor products of the checked invertible
+blocks, so these are equivalent equations. Complete gauge inventory, exactness,
+shape, GL, unit, N and all F/R checks remain; singular gauges are rejected before
+cross-multiplication. No special scalar acceptance branch or new protocol is
+introduced.
+
+| Complete `0004`/`0005` operation | Before (s) | After (s) |
+| --- | ---: | ---: |
+| Public positive C7 | 61.972 | 54.587 |
+| Actual persisted witness replay | 51.090 | 42.693 |
+| Wrong-gauge public control | 30.607 | 30.916 |
+| Whole driver process, including original and recorded reads | 144.73 | 129.22 |
+
+The complete positive and negative kernel bytes agree before/after. Peak child
+RSS is 2,181,709,824 /2,041,413,632 bytes, with no swaps. These are one paired
+observation with concurrent host work, not a universal speedup. The first
+driver's mathematical and read-only assertions all passed before its ordinary
+cost-summary writer incorrectly attempted exact-JSON float encoding. Only that
+summary was recovered from saved proof/logs and another subprocess-free read;
+no native calculation or scientific data was regenerated.
+
+Existing native qualification passes: 6,794 matrix-hexagon assertions (35.09 s)
+and 151 parent-receipt assertions (82.96 s). They include genuine Rep(A4)
+multiplicity two, independently generated nonorthogonal/complex gauge transforms,
+every-coordinate perturbations, singular/missing/unit-changing witnesses,
+both NF/NFR profiles, saved replay and unchanged all-map negative controls.
+The independent dense test transform still uses inverses. No full repository
+gate, actual downstream receiving or remote publication is claimed.
+
+Evidence and reusable untrusted scripts are in
+`WORK/theory-s16-witness.Pvkh16gg`; `optimized.rZ3ffT1I` contains the changed
+checker controls. The frozen source is `823db122` plus the GaugeClasses change
+in this section's commit; the existing environment and source slot are reused.
+No parent archive or new checkout is copied. Both completed compute/observer
+pairs are closed. Original construction remains the campaign's contribution;
+this exact identity and checker reduction are later scientific follow-through.
+The remaining six within-twist-group connecting pairs are separate pending
+questions. In particular, this one witness neither proves exactly eight classes
+among all fifteen nor identifies a novel category or a physical/unitary profile.
+
+Focus review: this resolves an actual high-rank identity question and improves
+its complete cost, complementing the preceding genuine-multiplicity operation.
+It is not whole P1-R contraction: the code adds one net comment-inclusive line
+and no file, leaving 457 /216,148 and the full 157 /96,148 gap. All retained
+operation, enumeration, external, receiving and release obligations remain.
+
+## S16 finite braided partition
+
+The remaining six connecting pairs close on source `2f7d5581` on 2026-09-25.
+Each uses the same untrusted phase proposal and complete public C7 checker,
+actual persisted replay, wrong invertible gauge and subprocess-free recorded
+read. All return positive equivalence; every altered witness remains
+`INDETERMINATE / WITNESS_REPLAY_FAILED`, not inequivalence. No category
+pentagon or hexagon calculation is repeated.
+
+Together with `0004`--`0005`, the seven checked edges give these components:
+
+```text
+{0001}             {0002,0006}      {0003,0007}      {0004,0005}
+{0008,0013}        {0009,0012}      {0010,0011,0015} {0014}
+```
+
+This gives an upper bound of eight. The independently qualified exact twist
+multisets give the matching lower bound: all fifteen are complete proved
+braided categories with FPdim 120; [ENO, Propositions 8.23--8.24](https://arxiv.org/pdf/math/0203060)
+give the unique positive spherical structure and [DGNO, Remark 2.33](https://arxiv.org/pdf/0906.0620)
+identifies the self-braiding trace used to compute its twist. Thus there are
+**exactly eight braided-equivalence classes among these fifteen original
+presentations**. Equality of twists alone was never used as an equivalence
+proof. This is a theorem-based finite deduction with checked finite premises,
+not a newly emitted runtime selected-partition certificate: the current
+runtime's pairwise `DISTINCT` certificate routes do not encode this obstruction.
+
+The six proposals take 4.05--4.63 s each. Their complete public positives total
+269.677 s, persisted replays 201.115 s and adverse checks 176.114 s; the six
+whole driver bodies total 650.444 s, excluding their separate proposal
+processes. Largest child RSS is 2,143,059,968 bytes, with zero swaps.
+`partition.py` reopens all fifteen original proofs and seven retained pair
+proofs with process creation and current-source requests forbidden, checks the
+actual endpoints and connected components against every exact twist multiset,
+and preserves all 119 examined original proof/pair files. This final join takes
+1.725 s internally /1.99 s process time; it does not redo algebra.
+
+Evidence is `WORK/theory-s16-witness.Pvkh16gg/finite-partition.json`, the six
+`remaining/` pair directories (4.3 MiB) and the preceding first-pair evidence.
+Parents and original archive remain in place. The completed pair worker and
+its sole observer are closed. The same clean source slot remains in use by
+the separately scoped Cuntz experiment; no source copy is added or cleaned
+while that consumer lives. This adds no production executable code.
+
+Original construction and parameter selection remain the Agentic Theory
+Research Campaign's contribution; complete validity and this finite identity
+resolution are subsequent review. This does not identify canonical literature
+class names, cover the whole known family, establish novelty, certify unitarity
+or address genuine multiplicity. The next scientific unit returns to that
+unresolved multiplicity bottleneck; neither another rank-22 census nor a new
+identity framework is justified. P1-R's whole physical gap and actual downstream
+receiving remain open.

@@ -479,6 +479,9 @@ supplied complete matrices then act by
 
 Both parents must already have passed their independent category checkers.
 Unit-adjacent gauge matrices are required explicitly and fixed to the identity.
+After all gauge blocks pass the GL check, compare the cross-multiplied
+equations. The induced path gauges are direct sums of tensor products of
+invertible blocks, so no inverse needs to be formed during either comparison.
 """
 function verify_matrix_parent_gauge_witness(
         labels, unit, Nd,
@@ -661,8 +664,7 @@ function verify_matrix_parent_gauge_witness(
                 "matrix gauge witness encountered an incomplete F block ($a,$b,$c;$d)")
         Uleft = left_path_gauge(rows, a, b, c, d)
         Uright = right_path_gauge(cols, a, b, c, d)
-        transformed = Uleft * source * inv(Uright)
-        transformed == target ||
+        Uleft * source == target * Uright ||
             return (
                 :DISPROVED,
                 "matrix gauge witness F equation failed on ($a,$b,$c;$d)")
@@ -702,8 +704,7 @@ function verify_matrix_parent_gauge_witness(
                 QQBAR,
                 [target_raw[(row, col)]
                  for row in 1:n, col in 1:n])
-            U(a, b, c) * source * inv(U(b, a, c)) ==
-                target ||
+            U(a, b, c) * source == target * U(b, a, c) ||
                 return (
                     :DISPROVED,
                     "matrix gauge witness R equation failed on ($a,$b,$c)")

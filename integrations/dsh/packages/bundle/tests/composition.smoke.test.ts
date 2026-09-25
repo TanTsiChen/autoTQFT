@@ -12,7 +12,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { setImmediate } from 'node:timers/promises'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { reviewNumericalJobs } from '../src/run-surface.js'
@@ -88,6 +88,44 @@ describe('autotqft-run composition smoke (real dsh, real bundle, real worker, sc
       expect(run.manifest!.body.program).not.toHaveProperty('digest')
       expect(run.manifest!.body.dsh.worker).not.toHaveProperty('module_sha256')
     } finally { cleanup(run.runRoot) }
+  }, SMOKE_TIMEOUT_MS)
+
+  it.each(['missing report', 'unreadable helper'])('completes a run after refused first method reuse without phantom accounting (%s)', (failure) => {
+    const producer = launch('method-reuse-source', 'mock-llm.patch.yml', [], undefined, false, {
+      AUTOTQFT_PROGRAM: 'method-development', AUTOTQFT_MOCK_METHOD_PROPOSE: '1',
+    })
+    let consumer: ReturnType<typeof launch> | undefined
+    try {
+      expect(producer.status, producer.stderr).toBe(0)
+      if (failure === 'unreadable helper') {
+        writeFileSync(join(producer.runRoot, 'method-experiments/scripted-research/v0001/kit.py.txt'), Buffer.from([0xff]))
+      }
+      consumer = launch('method-reuse-refused', 'mock-llm.patch.yml', [], undefined, false, {
+        AUTOTQFT_PROGRAM: 'method-development', AUTOTQFT_METHOD_ROOTS: producer.runRoot,
+        AUTOTQFT_MOCK_METHOD_REUSE: JSON.stringify({
+          method_root: basename(producer.runRoot), name: 'scripted-research', version: 1,
+          slots: 1, parameters: [{}],
+          ...failure === 'missing report' ? { input_files: { 'report.json': 'missing-result' } } : {},
+        }),
+      })
+      expect(consumer.status, consumer.stderr).toBe(0)
+      expect(consumer.workerAlive).toBe('')
+      expect(consumer.manifest!.body.terminal.state).toBe('completed')
+      expect(consumer.manifest!.body.method_development.reuses).toEqual([])
+      expect(consumer.manifest!.body.method_development.experiment_count).toBe(0)
+      expect(consumer.manifest!.body.budget.proposal_slots_used).toBe(0)
+      expect(existsSync(join(consumer.runRoot, 'method-experiments', 'reused'))).toBe(false)
+      const worker = JSON.parse(readFileSync(join(consumer.runRoot, 'worker/ledger.json'), 'utf8'))
+      expect(worker.errors).toEqual([{
+        method: 'method-development.apply_method', class: 'invalid_request',
+        reason: failure === 'missing report'
+          ? 'input_files selects unavailable complete evidence or a report not produced in this run'
+          : 'method input unavailable: UnicodeDecodeError',
+      }])
+    } finally {
+      if (consumer !== undefined) cleanup(consumer.runRoot)
+      cleanup(producer.runRoot)
+    }
   }, SMOKE_TIMEOUT_MS)
 
   it.each(['inline', 'job'])('measures frozen historical states in a fresh blind role with no new ED allocation (%s)', (mode) => {

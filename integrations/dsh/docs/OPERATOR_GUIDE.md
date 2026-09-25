@@ -329,6 +329,11 @@ conda activate instrMCPdev        # or any interpreter with playwright + Chromiu
 python integrations/dsh/e2e/dsh_e2e.py --model <model-id> --route relay-openai --effort high
 ```
 
+The browser interpreter needs Playwright and Chromium. Repository outcome
+classification and retained-evidence reads use `--python` (default:
+`AUTOTQFT_PYTHON`), with the repository import path supplied by the driver.
+The browser interpreter does not need the repository's Python dependencies.
+
 For each program in order (`finite-symmetry`, `extension`, `stacking`,
 `free-exploration`, `rings`, `symmetry`, `gauging`, `orbifold`) the driver
 starts a web surface in tmux session `autotqft-dsh-e2e-<program>`, opens the

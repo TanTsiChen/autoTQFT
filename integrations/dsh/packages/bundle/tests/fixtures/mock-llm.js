@@ -49,6 +49,10 @@ class AutotqftMockAdapter extends LlmAdapter {
     const text = results.map(block => block.content.filter(b => b.type === 'text').map(b => b.text).join('')).join('\n')
     if (process.env.AUTOTQFT_PROGRAM === 'method-development') {
       if (results.length === 0) yield* callBlocks([toolCall('method-description', 'autotqft_method_development_describe', {})], 0)
+      else if (results.length === 1 && process.env.AUTOTQFT_MOCK_METHOD_REUSE) {
+        yield* callBlocks([toolCall('method-reuse', 'autotqft_method_development_apply_method',
+          JSON.parse(process.env.AUTOTQFT_MOCK_METHOD_REUSE))], 0)
+      }
       else if (results.length === 1 && process.env.AUTOTQFT_MOCK_METHOD_PROPOSE === '1') {
         yield* callBlocks([toolCall('method-proposal', 'autotqft_method_development_propose_method', {
           name: 'scripted-research',

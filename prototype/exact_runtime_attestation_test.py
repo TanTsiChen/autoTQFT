@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -245,6 +246,7 @@ def main():
     _must_fail(lambda: RUNTIME.observe({}, python_exact=True,
         observation_context="first_positive_solver_process"))
     _must_fail(lambda: RUNTIME.observe({}, python_exact=True, operational_timeout_seconds=1))
+    _must_fail(lambda: RUNTIME.observe({}, python_exact=True, bind_dependencies=True))
     unsupported = copy.deepcopy(python_exact)
     unsupported["body"]["resource_controls"]["wall_time_seconds"] = "1"
     _must_fail(lambda: RUNTIME.validate_recorded(_rehash(unsupported)))
@@ -370,6 +372,55 @@ def main():
         assert before["package_versions"] == after["package_versions"]
         assert before == after
         assert "project_toml_sha256" not in after and "manifest_toml_sha256" not in after
+        bound = RUNTIME.observe(copied_environment, bind_dependencies=True, repo=REPO)
+        with open(os.path.join(temporary, "Project.toml"), "rb") as handle:
+            project_raw = handle.read()
+        with open(os.path.join(temporary, "Manifest.toml"), "rb") as handle:
+            manifest_raw = handle.read()
+        bound_environment = bound["body"]["oscar_environment"]
+        assert bound_environment["project_toml_sha256"] == hashlib.sha256(project_raw).hexdigest()
+        assert bound_environment["manifest_toml_sha256"] == hashlib.sha256(manifest_raw).hexdigest()
+        # Julia owns filename selection. The ordinary observation must describe
+        # the same selected file as the opt-in attempt-resume digest.
+        version = bound["body"]["julia_runtime"]["version"]
+        manifest_name = "Manifest-v" + ".".join(version.split(".")[:2]) + ".toml"
+        selected_manifest = os.path.join(temporary, manifest_name)
+        selected_raw, count = re.subn(
+            rb'(\[\[deps.Nemo\]\](?:(?!\[\[).)*?version = ")[^"]+("\n)',
+            rb'\g<1>0.0.0\2', manifest_raw, count=1, flags=re.S)
+        assert count == 1
+        with open(selected_manifest, "wb") as handle:
+            handle.write(selected_raw)
+        selected = RUNTIME.observe(copied_environment, bind_dependencies=True, repo=REPO)
+        assert selected["body"]["oscar_environment"]["manifest_toml_sha256"] == hashlib.sha256(selected_raw).hexdigest()
+        packages = selected["body"]["oscar_environment"]["package_versions"]
+        assert packages["Nemo"]["manifest"] == "0.0.0"
+        assert packages["Nemo"]["runtime"] == before["package_versions"]["Nemo"]["runtime"]
+        os.remove(os.path.join(temporary, "Manifest.toml"))
+        observed = RUNTIME.observe(copied_environment, repo=REPO)
+        assert observed["body"]["oscar_environment"]["package_versions"] == packages
+        assert "manifest_toml_sha256" not in observed["body"]["oscar_environment"]
+        # Julia's alternate standard project/manifest names are selected by the
+        # same runtime rule, with no Python filename or version dispatch.
+        os.rename(os.path.join(temporary, "Project.toml"), os.path.join(temporary, "JuliaProject.toml"))
+        os.rename(selected_manifest, os.path.join(temporary, "Julia" + manifest_name))
+        assert RUNTIME.observe(copied_environment, bind_dependencies=True, repo=REPO) == selected
+        if sys.platform == "darwin" and os.path.isfile("/usr/bin/sandbox-exec"):
+            code = (b'using TOML; m = TOML.parsefile(Base.project_file_manifest_path(Base.active_project())); '
+                    b'open(joinpath(ENV["RESEARCH_OUTPUT"], "value.txt"), "w") do io; '
+                    b'print(io, m["deps"]["Nemo"][1]["version"]); end')
+            result, files = RUNTIME.PROCESS.isolated_julia(code, {}, ["value.txt"],
+                environment=copied_environment, seconds=30)
+            assert result["status"] == "completed", result
+            assert files["output-value.txt"] == b"0.0.0"
+            assert files["Project.toml"] == project_raw
+            assert files["Manifest.toml"] == selected_raw
+        for filename in os.listdir(temporary):
+            os.remove(os.path.join(temporary, filename))
+        with patch.object(RUNTIME.PROCESS, "configured_julia_command", side_effect=AssertionError("completed read launched Julia")):
+            assert RUNTIME.validate_recorded(selected, repo=object()) is selected
+            _must_fail(lambda: RUNTIME.observe(copied_environment, native_observation=native,
+                                             bind_dependencies=True, repo=object()))
 
     print(
         "exact_runtime_attestation_test: live/recorded split, recorded-kernel "

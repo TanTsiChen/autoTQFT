@@ -482,6 +482,143 @@ identity/physical scope. No numerical algorithm or lattice-proposer behavior
 needs modification. Record the accepting commit separately from this sender
 qualification; publication remains separately authorized.
 
+## PR 72 chain-boundary audit
+
+This theory-side review covers all 14 review submissions, 15 inline comments
+and replies, and 14 conversation comments available on
+[PR 72](https://github.com/TanTsiChen/autoTQFT/pull/72) at `a359cf44`.
+Repeated confirmations are not additional defects; a passing focused review
+does not negate a reproduced failure outside its test selection. The ten
+distinct posted findings have these dispositions on that head:
+
+| Finding | Disposition at `a359cf44` |
+| --- | --- |
+| Four-digit experiment allocator | Fixed by `5795a7c3`; already received in theory. |
+| Refused selected input creates zero-input reuse | Fixed by `1916fd7c`; resolve before registration. |
+| Bounded-cohort fixture uses retired nested request | Fixed by `ae24bbd5`; current fixture, no old reader. |
+| macOS path aliases break an assertion | Fixed by `348bfd5c`; compare file identity. |
+| Resume misses transitive dependencies | Fixed at the attempt boundary by `33bc3be6`, refined below. |
+| Resume binds an unselected manifest | Fixed by `7aa0ffd6`; Julia selects its own dependencies. |
+| Standalone browser imports repository dependencies | Fixed by `4cd9323f`; repository work uses its selected interpreter. |
+| Native rejection fixture expects a retired version lock | Fixed by `4cd9323f`; malformed observations remain rejected. |
+| Unreadable helper poisons reuse before execution | Fixed by `a359cf44`; assemble selected inputs before retaining them. |
+| Browser `--keep` moves inputs out of the reported root | Still present; independently reproduced and repaired locally. |
+
+The corresponding repair differences are received into theory `1042a2d2`
+without replacing later coefficient-coordinate intake or the serial native
+verifier. Its existing malformed/incomplete-worker controls already replace
+the old version-mismatch fixture and remain intact. This is local source
+integration, not a merge or push of PR 72.
+
+### Resulting research chain and additional findings
+
+The scientific chain remains one shared path; generated-method execution is
+optional, not a prerequisite for an already complete proposal:
+
+```text
+symmetry / LLM / supplied mathematical data
+  -> candidate-local completion only where data are missing
+  -> complete N/F or N/F/R -> qualified exact verification
+  -> verified output: scoped identity (possibly unresolved) and retained evidence
+  -> public category/task consumers
+
+optional authorized method + selected inputs
+  -> prepare inputs -> execute and finish attempt accounting
+  -> untrusted research report OR candidate entering the same scientific path
+```
+
+Verification distinguishes proof, a mathematical counterexample and an
+operational nonresult. A runtime failure is not a category refutation; a report
+is not complete category data; unresolved identity is not failed coherence.
+Existing source, inputs and outcome records support inspection, revision and
+explicitly authorized reuse in a subsequent attempt. No separate memory or
+method-certification framework is needed for that feedback loop.
+
+Two additional same-class defects were reproduced against the unchanged PR
+production modules, not inferred from an architectural preference:
+
+- `_execute` checkpointed completed experiments before `apply_method` updated
+  the reuse count. A successful call briefly persisted zero/stale input counts;
+  interruption could leave that inconsistent ledger as the manifest's fallback.
+  The local repair moves the checkpoint to the public execution boundary after
+  accounting, retaining the already-correct reuse checkpoint. No counter,
+  rollback mechanism or schema relaxation is added.
+- Confined Julia rejected an otherwise executable method when the selected
+  manifest recorded a different generating patch version. Actual Julia 1.12.6
+  with a manifest marked 1.12.5 reproduced the refusal. Remove this metadata
+  equality gate: retain the selected dependency bytes and actual runtime, and
+  let confined execution report real loading/execution failures. This enables
+  an untrusted experiment, not a category acceptance or verifier qualification.
+
+For the posted retention defect, keep mode now reuses the original complete
+run root; only disposable runs transfer the source and ledger after the writer
+stops. Both paths are checked through actual `list_methods`/`read_method`
+consumers with original bytes preserved. Browser/server behavior is scripted;
+this is not a real-browser or model experiment.
+
+The related-path inspection follows local proposal/revision, first and repeated
+reuse, selected parent/report inputs, worker checkpoints and manifest assembly;
+single and multi-output completion; ordinary and persistent verification;
+matrix comparison; runtime observations and cohort reuse; retained publication
+and public category/task reads. Valid unresolved validation/comparison records
+remain observable before long calls. They are not malformed zero-input reuse
+records. Recorded evidence references, full NF/NFR accounting and parent-proof
+joins remain necessary; ordinary completed reads still do not consult current
+code or dependency files. No generic transaction, compatibility or hash layer
+is introduced. No additional confirmed same-class defect was found in those
+inspected paths; this is not a proof that every implementation is bug-free.
+
+The received dependency binding is deliberately narrower than a version lock:
+only reuse of an unfinished cohort compares the actual selected dependency
+files. Ordinary method execution records its environment; completed category
+reads use their original evidence. Neither operation requires equality with
+today's source, dependency files or manifest-generating interpreter version.
+
+### Validation and receiving boundary
+
+The three new controls fail before their respective fixes. The initial 12
+focused browser/method tests and native process controls pass after repair.
+The combined 102 consumer/method controls pass in 464.294 s, including complete
+matrix proofs, negative feedback and coordinate-image nonresults (maximum RSS
+1,813,217,280 B; no swaps). The TypeScript build and two real CLI/bundle/worker
+controls pass: missing selected report and unreadable helper are refused,
+then repaired inputs can retry without phantom accounting. Those two use a
+scripted model, not an LLM trial. On the fixed source snapshot, the complete
+native-verifier suite passes in 247.33 s (maximum RSS 1,797,308,416 B; no swaps):
+43,008 result/index/route combinations, one-shot/persistent scalar and matrix
+controls, and complete Rep(A4) positive/changed-F/zero-R/parent/public-consumer
+checks. Actual runtime/dependency-selection controls pass in 62.47 s (maximum
+RSS 737,443,840 B; no swaps). Process/confinement controls also pass, including
+actual successful execution with a different manifest-generating patch version
+and a real failing Julia program remaining a nonresult. The final test-only
+version-string portability adjustment is rerun on the owned source and passes.
+Bounded-cohort producer/verifier runs are synthetic accounting controls with
+real selected-dependency observations, not a restarted R4 enumeration.
+
+The source-lifecycle inventory requires Git metadata: invoking it inside the
+plain source snapshot fails at `git ls-files`, after all scientific checks
+above complete. The same check passes on the actual owned Git worktree; do not
+turn that test-placement mistake into another production fallback. The
+70-dependency scientific-reference check, scoped privacy scan and diff checks
+pass. The full release gate, actual browser and real-model research are not
+rerun. No new speedup claim follows from these regression timings.
+
+Evidence is retained at `WORK/theory-pr72-chain-audit-Hcwa5Z` (about 1 MiB):
+the reviewed comments, three before-fix reproductions, check logs and the
+combined recovery patch against `1042a2d2`. The patch includes the new browser
+control and passes a reverse-apply check against the owned source. The single
+tmux task has ended; its roughly 92 MiB temporary checkout and empty test
+staging directories are removed. Source is recoverable from Git plus that
+patch; no completed category DB or other session's material is removed.
+
+Full-chain receiving should take the independently attributed PR fixes plus
+the three scoped local repairs, check actual method roots/checkpoints and the
+browser consumer, and record its accepting commit. Do not replace the later
+theory matrix/coordinate implementation with older whole files. Numerical
+algorithms, lattice-proposer behavior, scientific predicates and completed DBs
+are unchanged. No publication, new-category result, real-LLM advantage or
+whole-repository P1-A/P1-R closeout follows from this work.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

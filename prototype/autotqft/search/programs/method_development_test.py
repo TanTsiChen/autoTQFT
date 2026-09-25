@@ -688,6 +688,125 @@ def construct(p):
                 _refused(self, consumer, 'apply_method', dict(reuse, input_files=selected), 'invalid_request')
             self.assertEqual(originals, {p.name:p.read_bytes() for p in parent_root.iterdir()})
 
+    def test_refused_first_reuse_can_retry_without_phantom_execution(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+            consumer = WORKER.Worker(Path(tmp) / "consumer", PROGRAM)
+            statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+            statement.pop("max_rank")
+            _propose(producer, 'import json\ndef construct(p):\n    with open("report.json") as f: return json.load(f)\n',
+                     name="read-report", statement=statement)
+            producer.checkpoint()
+            request = {"method_root": "producer", "name": "read-report", "version": 1,
+                       "slots": 1, "parameters": [{"n": 2}], "input_files": {"report.json": "missing-result"}}
+            directory = consumer.run_root / "method-experiments/reused/producer/read-report/v0001"
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root), "AUTOTQFT_RETAINED_ROOTS": ""}):
+                with patch.object(CONFINED, "isolated_python", side_effect=AssertionError("refused input executed")):
+                    _refused(self, consumer, "apply_method", request, "invalid_request")
+                self.assertEqual(consumer.ledger["method_development"]["reuses"], [])
+                self.assertEqual(consumer.ledger["method_development"]["experiments"], [])
+                self.assertFalse(directory.exists())
+                _propose(consumer, 'def construct(p):\n    return {"value": 4}\n',
+                         name="make-report", statement=statement)
+                report = _call(consumer, "run_method", {"name": "make-report", "slots": 1,
+                                                       "parameters": [{"n": 2}]})["experiments"][0]
+                request["input_files"] = {"report.json": report["path"]}
+                report_file = consumer.run_root / report["path"] / "report.json"
+                original = report_file.read_bytes()
+                report_file.unlink()
+                _refused(self, consumer, "apply_method", request, "invalid_request")
+                self.assertEqual(consumer.ledger["method_development"]["reuses"], [])
+                self.assertFalse(directory.exists())
+                report_file.write_bytes(original)
+                result = _call(consumer, "apply_method", request)
+                self.assertEqual(result["inputs"], 1)
+                self.assertEqual(result["experiments"][0]["reference"], "v0001/0001")
+                feedback = _call(consumer, "feedback", {"method_root": "producer", "name": "read-report",
+                    "version": 1, "report_reference": "v0001/0001"})
+                self.assertEqual(feedback["experiments"][0]["report"]["data"], {"value": 4})
+                self.assertEqual(consumer.ledger["candidates"], [])
+
+    def test_reuse_checkpoints_follow_complete_accounting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+            consumer = WORKER.Worker(Path(tmp) / "consumer", PROGRAM)
+            statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+            statement.pop("max_rank")
+            _propose(producer, 'def construct(p):\n    return {"value": 4}\n',
+                     name="report", statement=statement)
+            producer.checkpoint()
+            request = {"method_root": "producer", "name": "report", "version": 1,
+                       "slots": 2, "parameters": [{"n": 2}, {"n": 3}]}
+            checkpoints = []
+            checkpoint = consumer.checkpoint
+
+            def observe_checkpoint():
+                checkpoint()
+                checkpoints.append(json.loads((consumer.run_root / "worker/ledger.json").read_text()))
+
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
+                 patch.object(consumer, "checkpoint", side_effect=observe_checkpoint), \
+                 patch.object(CONFINED, "isolated_python", return_value=(
+                     {"status": "completed", "exit_code": 0}, {"output-spec.json": b'{"value":4}'})):
+                for count in (2, 4):
+                    self.assertEqual(_call(consumer, "apply_method", request)["inputs"], count)
+            self.assertTrue(checkpoints)
+            for ledger in checkpoints:
+                state = ledger["method_development"]
+                for reuse in state["reuses"]:
+                    completed = sum(e["reuse_of"] == reuse["reuse_of"] for e in state["experiments"])
+                    self.assertGreater(reuse["inputs"], 0)
+                    self.assertEqual(reuse["inputs"], completed)
+
+    def test_unreadable_reuse_inputs_leave_no_copy_and_can_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            producer = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+            statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+            statement.pop("max_rank")
+            _propose(producer, 'def construct(p):\n    return {"value": p["n"] ** 2}\n',
+                     name="report", statement=statement)
+            producer.checkpoint()
+            source = producer.run_root / "method-experiments/report/v0001"
+            request = {"method_root": "producer", "name": "report", "version": 1,
+                       "slots": 1, "parameters": [{"n": 2}]}
+            failures = [("kit.py.txt", b"\xff"), ("method.py.txt", b"\xff"),
+                        ("STATEMENT.json", b"{"), ("kit.py.txt", None)]
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}):
+                for index, (filename, damaged) in enumerate(failures):
+                    with self.subTest(filename=filename, damaged=damaged):
+                        consumer = WORKER.Worker(Path(tmp) / ("consumer%d" % index), PROGRAM)
+                        path = source / filename
+                        original = path.read_bytes()
+                        if damaged is None:
+                            path.unlink()
+                        else:
+                            path.write_bytes(damaged)
+                        try:
+                            with patch.object(CONFINED, "isolated_python", side_effect=AssertionError("unreadable input executed")):
+                                _refused(self, consumer, "apply_method", request, "invalid_request")
+                            consumer.checkpoint()
+                            retained = json.loads((consumer.run_root / "worker/ledger.json").read_text())
+                            self.assertEqual(retained["method_development"]["reuses"], [])
+                            self.assertEqual(retained["method_development"]["experiments"], [])
+                            self.assertFalse((consumer.run_root / "method-experiments/reused").exists())
+                        finally:
+                            path.write_bytes(original)
+                        result = _call(consumer, "apply_method", request)
+                        self.assertEqual(result["inputs"], 1)
+                        self.assertEqual(result["experiments"][0]["classification"], "research_report")
+                        self.assertEqual(result["experiments"][0]["reference"], "v0001/0001")
+                        self.assertEqual(consumer.ledger["validations"], [])
+                        # Successful reuse freezes this run's helper as well as its method.
+                        helper = source / "kit.py.txt"
+                        helper_raw = helper.read_bytes()
+                        helper.write_bytes(b"\xff")
+                        try:
+                            repeated = _call(consumer, "apply_method", request)
+                        finally:
+                            helper.write_bytes(helper_raw)
+                        self.assertEqual(repeated["inputs"], 2)
+                        self.assertEqual(repeated["experiments"][0]["classification"], "research_report")
+
     def test_bounded_research_report_without_category_carrier(self):
         """A real high-multiplicity cost calculation returns analysis, not a proof."""
         n = 10  # Rep(Aff1(F11)): ten invertibles and one dimension-ten object.
@@ -1635,7 +1754,7 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                 self.assertEqual(len(listing["methods"]), 2)
                 self.assertTrue(all(row["available"] for row in listing["methods"]))
                 self.assertEqual(reads.call_count, 1)
-                self.assertEqual(Path(reads.call_args.args[0]), producer.run_root / "worker/ledger.json")
+                self.assertTrue(Path(reads.call_args.args[0]).samefile(producer.run_root / "worker/ledger.json"))
                 for absent in (True, False):
                     if not absent:
                         note.write_bytes(b'\xff')

@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
 | Candidate-local algebra research | The [repeated-summand study](docs/reports/theory-search-campaign-review-2026-09-22.md#repeated-algebra-summands-and-exact-known-simple-splitting) qualifies exact known-simple retractions beyond multiplicity-free algebra support. The unchanged program now also constructs [electric local modules of the multiplicity-bearing D(A4) double](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double): complete rank-16 N/F/R, ordinary proof, adverse controls and actual public reads pass. An explicit finite group/quadratic-form isometry identifies the known D(C2 x C2) braided class; the runtime identity remains uncomputed. These are qualified research scopes, not an installed general operation, physical qualification or discovery. |
-| Whole-repository quality | The current tree has 456 executable sources /215,452 lines, including tests, above both approved P1-R ceilings. The complete-object worker cut removes 253 lines of command/file handshake and redundant transport telemetry; complete scalar/matrix differential and retained/public consumers pass, without a demonstrated speedup. The whole scalar-attempt/returned-batch/summary/consumer unit is identified in the supporting P1-R queue, not as a prerequisite to the next high-rank/multiplicity scientific unit. No qualified savings plan sufficient for the full gap exists yet. The rejected scalar v1 cutover is not a migration. Necessary mathematics and independent tests remain. |
+| Whole-repository quality | The current tree has 457 executable sources /215,993 lines, including tests, above both approved P1-R ceilings. Receiving the PR 72 repairs and their regression controls adds one test source; it is not a contraction result. The complete-object worker cut removes 253 lines of command/file handshake and redundant transport telemetry; complete scalar/matrix differential and retained/public consumers pass, without a demonstrated speedup. The whole scalar-attempt/returned-batch/summary/consumer unit is identified in the supporting P1-R queue, not as a prerequisite to the next high-rank/multiplicity scientific unit. No qualified savings plan sufficient for the full gap exists yet. The rejected scalar v1 cutover is not a migration. Necessary mathematics and independent tests remain. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -33,6 +33,15 @@ acceptance, shared source or completed data. External-database exhaustion and
 a guaranteed new discovery are not prerequisites for this research release.
 
 ## Current code state
+
+The [PR 72 chain-boundary audit](docs/reports/theory-incremental-receiving-2026-09-24.md#pr-72-chain-boundary-audit)
+receives the reviewed repair delta from `a359cf44` into theory `1042a2d2`,
+preserving later matrix-coordinate and serial-verifier work. It also repairs
+the browser's kept research root, premature reuse-accounting checkpoints and
+an unnecessary confined-Julia generating-version lock. The report separates
+completed checks, remaining receiving and publication. This is bounded P0
+execution repair; high-rank/genuine-multiplicity scientific research remains
+the next substantive priority, with all P1-A/P1-R obligations retained.
 
 The research-system audit inspected theory `4bcee9ac`, published main
 `bf4108d6`, full-chain receiving `f41e2a21` and numerical `40b45fc9`.

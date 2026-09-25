@@ -1118,7 +1118,8 @@ def _resume_bindings(repo, environment):
     (_implementation, _raw, implementation, _components,
      _verifier_sources) = LOCAL_CAMPAIGN.snapshot_implementation()
     observed = RUNTIME.observe(environment, observation_context="first_positive_solver_process",
-                               operational_timeout_seconds=None, repo=repo)
+                               operational_timeout_seconds=None, repo=repo,
+                               bind_dependencies=True)
     # These are the current control/archive owners in addition to the native
     # proposer and verifier component closures. No repository commit or tests,
     # unrelated documentation, branch name or clean-tree condition is involved.

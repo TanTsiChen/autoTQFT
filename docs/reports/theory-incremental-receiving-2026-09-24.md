@@ -1115,6 +1115,29 @@ numerical implementation or new model trial is requested. Original evidence
 stays in the same work root; the receiver needs no copied DB or permanent
 source checkout. There is still no receiving commit for this increment.
 
+The next [complete field-binding increment](source-question-admission-audit-2026-09-11.md#complete-normal-gauge-field-image-binding)
+is the implementation commit containing this paragraph over `84b02f80`.
+Its single native formula stream serves construction and verification;
+checked source-field images replace building the entire expected QQBar F
+table. No public fields, proof scope or result format change. All supplied
+coordinates, zeros, field/conjugate premises and wrong-input behavior remain
+qualified. The same rank-18/max-17 kernel is PROVED in 695.98 rather than
+1,034.33 seconds in one complete pair. All 536 native regression assertions,
+four complete constructor differentials and public braided/wrong-R controls
+pass; this is not a full gate or a receiving result.
+
+Receive it with the source-proof changes above. The original complete evidence
+is `WORK/theory-normal-field.xj0mYuIv/normal-high-proof`; full-chain can check
+its actual category/task/worker consumers without reconstruction or a new
+model run. Keep complete N/F distinct from N/F/R, unknown identity unchanged,
+and damaged-evidence rejection intact. The same delivery reconciles the
+current candidate/symmetry/execution design guides with the already qualified
+source-theorem and selected-comparison boundaries; it does not request new
+numerical behavior, physical interpretation or adoption of every theory edit.
+Evidence and actual source are recoverable; no live checkout dependency or
+extra DB copy is needed. An accepting source and consumer result are still
+required from the receiver.
+
 ## Whole-repository contraction coordination
 
 The [whole-owner budget review](p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25)

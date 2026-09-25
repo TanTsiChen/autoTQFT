@@ -19,6 +19,7 @@ using Nemo
 
 export validate_cyclic_near_group_base,
        visit_cyclic_near_group_b_residuals,
+       visit_normal_gauge_F,
        cyclic_near_group_b_equation_residuals,
        validate_cyclic_near_group_invariants,
        construct_cyclic_near_group_category,
@@ -531,10 +532,14 @@ function construct_cyclic_near_group_category(
         invariants; ring=ring, category=category, progress=progress)
 end
 
-"""Emit the complete normal-gauge F table after same-process source validation.
+"""Visit every normal-gauge F coordinate as two exact multiplicative factors.
 
 Use the public constructor unless the strict artifact reader has just checked
-every source equation. The binary inclusions are 1, U_g, S_g and T_x; left
+every source equation. The callback receives (key, indices, amplitude, phase),
+including zeros. Construction multiplies the factors; complete-input proof
+may instead check their exact image in its already validated source field.
+This algebraic stream grants no category verdict and saves no partial table.
+The binary inclusions are 1, U_g, S_g and T_x; left
 paths are J_ab^e J_ec^d and right paths are a(J_bc^f) J_af^d. Each entry below
 is the coefficient in left = F * right, not the inverse convention.
 
@@ -545,27 +550,26 @@ rho(U_g)S_h = S_(h-g). This identity follows from the checked source Fourier
 and autocorrelation equations and delta^2 = n*delta+n. The four rho^3
 subblocks are read directly from rho(S_g) and rho(T_x).
 """
-function _construct_validated_cyclic_near_group_category(
-        invariants; ring=nothing, category=nothing, progress=nothing)
+function visit_normal_gauge_F(visit, invariants;
+        progress=nothing, phase="CUNTZ_F_COMPILER")
     n = invariants.order
-    D = invariants.delta
-    D == (Q(n) + sqrt(Q(n^2 + 4n))) / 2 ||
+    invariants.delta == (Q(n) + sqrt(Q(n^2 + 4n))) / 2 ||
         reject("normal-gauge construction requires the positive dimension root")
+    D = invariants.delta
+    pairing, bar_pairing = invariants.pairing, conj.(invariants.pairing)
+    av, bar_a = invariants.a, conj.(invariants.a)
+    bar_b = conj.(invariants.b)
+    cv, bar_c = invariants.c, conj(invariants.c)
     group = _group(invariants)
     plus(a, b) = _group_add(group, a, b)
     minus(a, b) = _group_sub(group, a, b)
     neg(a) = _group_neg(group, a)
-    chi(a, b) = invariants.pairing[a + 1, b + 1]
+    chi(a, b) = pairing[a + 1, b + 1]
+    bar_chi(a, b) = bar_pairing[a + 1, b + 1]
     sqrt_D, sqrt_n = sqrt(D), sqrt(Q(n))
     objects = 0:n
     rho = n
     labels = [a < n ? "g$a" : "rho" for a in objects]
-    group_name = _group_orders(invariants) === nothing ? "Z$(n)" :
-        (isempty(invariants.group_orders) ? "Z1" : join(("Z$q" for q in invariants.group_orders), "x"))
-    ring_name = ring === nothing ? "$(group_name)+$(n)-near-group-ring" : String(ring)
-    category_name = category === nothing ? "$(group_name)+$(n)-Cuntz-exact-gauge" : String(category)
-    isempty(ring_name) && reject("ring label must be nonempty")
-    isempty(category_name) && reject("category label must be nonempty")
     fusion = Dict{NTuple{3,String},Int}()
     for a in objects, b in objects
         if a < n && b < n
@@ -580,13 +584,9 @@ function _construct_validated_cyclic_near_group_category(
     end
     N(a,b,c) = get(fusion, (labels[a+1],labels[b+1],labels[c+1]), 0)
 
-    # Combine the low-degree unitary phases before multiplying a high-degree
-    # amplitude. Equal monomials occur throughout the full F table; evaluate
-    # each once in this construction, without persisting any arithmetic state.
-    products = Dict{Tuple{Exact,Exact},Exact}()
-    phase_product(value, phase) = get!(products, (value,phase)) do
-        value * phase
-    end
+    # Keep the high-degree amplitude separate from the low-degree unitary
+    # phase. The consumer chooses exact multiplication or exact image proof.
+    one_value, zero_value = Q(1), Q(0)
     inverse_D = (D - n) / n
     inverse_sqrt_D = sqrt_D * inverse_D
     inverse_sqrt_n = sqrt_n / n
@@ -594,39 +594,38 @@ function _construct_validated_cyclic_near_group_category(
 
     function entry(a,b,c,d,e,f,alpha,beta,gamma,delta)
         if a < rho
-            b < rho && return Q(1)
-            c < rho && return chi(a,c)
-            d < rho && return Q(1)
-            return beta == gamma ? conj(chi(beta-1,a)) : Q(0)
+            b < rho && return (one_value, one_value)
+            c < rho && return (one_value, chi(a,c))
+            d < rho && return (one_value, one_value)
+            return (one_value, beta == gamma ? bar_chi(beta-1,a) : zero_value)
         elseif b < rho
-            c < rho && return Q(1)
-            d < rho && return chi(b,d)
-            return delta-1 == minus(beta-1,b) ? Q(1) : Q(0)
+            c < rho && return (one_value, one_value)
+            d < rho && return (one_value, chi(b,d))
+            return (one_value, delta-1 == minus(beta-1,b) ? one_value : zero_value)
         elseif c < rho
-            d < rho && return Q(1)
-            return alpha-1 == plus(delta-1,c) ?
-                conj(invariants.a[c+1]) * chi(c,delta-1) : Q(0)
+            d < rho && return (one_value, one_value)
+            return (one_value, alpha-1 == plus(delta-1,c) ?
+                bar_a[c+1] * chi(c,delta-1) : zero_value)
         elseif d < rho
-            return phase_product(inverse_sqrt_n, invariants.a[gamma] * invariants.c *
-                conj(chi(alpha-1,plus(d,gamma-1))))
+            return (inverse_sqrt_n, av[gamma] * cv *
+                bar_chi(alpha-1,plus(d,gamma-1)))
         elseif e < rho
-            f < rho && return phase_product(inverse_D, conj(chi(f,e)))
-            return phase_product(inverse_joint, conj(invariants.c) *
-                conj(chi(gamma-1,delta-1)) * chi(delta-1,e))
+            f < rho && return (inverse_D, bar_chi(f,e))
+            return (inverse_joint, bar_c *
+                bar_chi(gamma-1,delta-1) * chi(delta-1,e))
         elseif f < rho
             return f == neg(plus(alpha-1,beta-1)) ?
-                phase_product(inverse_sqrt_D, conj(invariants.a[beta])) : Q(0)
+                (inverse_sqrt_D, bar_a[beta]) : (one_value, zero_value)
         end
         delta-1 == plus(alpha-1,beta-1) ?
-            conj(phase_product(invariants.b[minus(gamma-1,beta-1)+1],
-                invariants.a[beta] * chi(gamma-1,delta-1))) : Q(0)
+            (bar_b[minus(gamma-1,beta-1)+1],
+                bar_a[beta] * bar_chi(gamma-1,delta-1)) : (one_value, zero_value)
     end
 
     # Count the entire N-determined domain before evaluation, not just nonzeros.
     total = sum(sum(N(a,b,e) * N(e,c,d) for e in objects)^2
         for a in 1:n, b in 1:n, c in 1:n, d in objects)
-    F = Dict{NTuple{6,String},Dict{NTuple{4,Int},Exact}}()
-    _run_counted_progress_stage(progress, "CUNTZ_F_COMPILER", total) do advance
+    _run_counted_progress_stage(progress, phase, total) do advance
         for a in 1:n, b in 1:n, c in 1:n, d in objects
             left = [(e,al,be) for e in objects for al in 1:N(a,b,e) for be in 1:N(e,c,d)]
             right = [(f,ga,de) for f in objects for ga in 1:N(b,c,f) for de in 1:N(a,f,d)]
@@ -634,15 +633,34 @@ function _construct_validated_cyclic_near_group_category(
             length(left) > 1 && advance((a,b,c,d,"F_BLOCK",length(left)); observe_only=true)
             for (e,al,be) in left, (f,ga,de) in right
                 key = Tuple(labels[x+1] for x in (a,b,c,d,e,f))
-                block = get!(F, key) do
-                    Dict{NTuple{4,Int},Exact}()
-                end
-                block[(al,be,ga,de)] = entry(a,b,c,d,e,f,al,be,ga,de)
+                visit(key, (al,be,ga,de), entry(a,b,c,d,e,f,al,be,ga,de)...)
                 advance((a,b,c,d,e,f,al,be,ga,de))
             end
         end
     end
-    (labels=labels, unit="g0", fusion=fusion, F=F,
+    (labels=labels, unit="g0", fusion=fusion, maximum_multiplicity=n)
+end
+
+function _construct_validated_cyclic_near_group_category(
+        invariants; ring=nothing, category=nothing, progress=nothing)
+    n = invariants.order
+    group_name = _group_orders(invariants) === nothing ? "Z$(n)" :
+        (isempty(invariants.group_orders) ? "Z1" : join(("Z$q" for q in invariants.group_orders), "x"))
+    ring_name = ring === nothing ? "$(group_name)+$(n)-near-group-ring" : String(ring)
+    category_name = category === nothing ? "$(group_name)+$(n)-Cuntz-exact-gauge" : String(category)
+    isempty(ring_name) && reject("ring label must be nonempty")
+    isempty(category_name) && reject("category label must be nonempty")
+    F = Dict{NTuple{6,String},Dict{NTuple{4,Int},Exact}}()
+    products = Dict{Tuple{Exact,Exact},Exact}()
+    domain = visit_normal_gauge_F(invariants; progress=progress) do key, indices, amplitude, phase
+        block = get!(F, key) do
+            Dict{NTuple{4,Int},Exact}()
+        end
+        block[indices] = get!(products, (amplitude, phase)) do
+            amplitude * phase
+        end
+    end
+    (labels=domain.labels, unit=domain.unit, fusion=domain.fusion, F=F,
      R=Dict{NTuple{3,String},Dict{NTuple{2,Int},Exact}}(),
      ring=ring_name, category=category_name, maximum_multiplicity=n,
      categorical_profile="fusion_category", source_branch=invariants.source_branch)

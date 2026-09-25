@@ -591,7 +591,11 @@ The `CUNTZ_F_COMPILER` progress denominator is now every emitted nonunit F
 coordinate, including zeros. It is derived from N before evaluation; block
 observations show the active associator and its dimension. Source residuals,
 F generation and serialization have separate complete denominators. None is
-an overall category percentage or a proof shortcut. Older frozen workers keep
+an overall category percentage or a proof shortcut. Complete source-theorem
+verification instead reports `NEAR_GROUP_COMPLETE_F_BINDING` over the same
+full domain. It shares the formulas and checked source-field arithmetic,
+without a second expected F table or compiler phase; missing field factors
+keep exact QQBar equality, not omitted checks. Older frozen workers keep
 their literal operator-replay counts; do not reinterpret their observations
 or hot-patch them. Complete qualified category verification remains mandatory.
 

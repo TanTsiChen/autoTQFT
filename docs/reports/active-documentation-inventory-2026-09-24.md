@@ -405,3 +405,26 @@ and `independent_scalar_c6.matrix_transport` boundaries; they do not implement
 a general matrix solver, retire a retained coverage obligation, or change a
 verification predicate. Unreviewed sections and the wider active-document pass
 are not claimed complete.
+
+### Current theory execution boundaries reconciled
+
+A complete-file read of `CANDIDATE_SEARCH_DESIGN.md`,
+`design/theory-development-execution-plan.md` and
+`design/symmetry-native-proposal-lane.md` against `84b02f80` found execution
+instructions lagging behind the already qualified source-proof and partition
+consumers. They still prescribed fresh F/metric replay for recorded parents,
+described public source proof as pending, or made a known scalar reference
+path appear to be the current matrix capability ceiling. Those statements
+now route to the actual complete canonical proof and explicitly scoped
+identity consumers. Literal Cuntz expansion is not restored as a requirement.
+
+The search guide also separates complete positive N/F from N/F/R and unknown
+identity. Authenticated external data may support a narrower N/field/modular
+comparison without first solving general category equivalence; source-blind
+proposal boundaries and stronger equivalence/novelty evidence remain intact.
+Closed selected R4/Z14 controls no longer read as automatic new assignments.
+Finite manifests constrain coverage, not every exploratory construction.
+No new mathematical theorem, execution grant, receiving verdict or blanket
+120-document pass follows. This review does not independently reprove every
+historical measurement cited by those guides. Broader semantic reconciliation
+and review on the actual receiving head remain open.

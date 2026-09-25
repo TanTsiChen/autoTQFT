@@ -239,6 +239,7 @@ function _derived_invariants(body; progress=nothing, coefficient_arithmetic=:qqb
     )
     abelian && (invariants = merge(invariants, (group_orders=group_orders,)))
     coefficient_home = nothing
+    coefficient_replay = nothing
     try
         if coefficient_arithmetic == :qqbar
             CyclicNearGroupCuntzCategory.validate_cyclic_near_group_invariants(
@@ -247,6 +248,7 @@ function _derived_invariants(body; progress=nothing, coefficient_arithmetic=:qqb
             parameters = _source_field_parameters(invariants, progress;
                 proposed_coefficient_home=proposed_coefficient_home)
             coefficient_home = parameters.home
+            coefficient_replay = parameters.replay
             CyclicNearGroupCuntzCategory.visit_cyclic_near_group_b_residuals(
                     order, parameters.delta, parameters.pairing, parameters.a,
                     parameters.b, parameters.c, parameters.sqrt_order,
@@ -262,7 +264,7 @@ function _derived_invariants(body; progress=nothing, coefficient_arithmetic=:qqb
         end
         rethrow(error)
     end
-    (invariants=invariants, coefficient_home=coefficient_home)
+    (invariants=invariants, coefficient_home=coefficient_home, coefficient_replay=coefficient_replay)
 end
 
 """Validate one parsed artifact and return its exact compiler input.
@@ -324,7 +326,8 @@ function validate_exact_invariant_artifact(
 
     result = (document=document, invariants=derived.invariants)
     coefficient_arithmetic == :qqbar ? result :
-        merge(result, (coefficient_home=derived.coefficient_home,))
+        merge(result, (coefficient_home=derived.coefficient_home,
+            coefficient_replay=derived.coefficient_replay))
 end
 
 """Encode exact proposal values without proving their source equations.
@@ -522,7 +525,7 @@ function _checked_field_coordinates(home, sources, progress;
             advance(("BASE_COEFFICIENT", ordinal))
         end
     end
-    coordinates
+    (coordinates=coordinates, image_equals=image_equals)
 end
 
 function _source_field_parameters(invariants, progress; proposed_coefficient_home=nothing)
@@ -565,10 +568,11 @@ function _source_field_parameters(invariants, progress; proposed_coefficient_hom
                 supplied.polynomial, supplied.root, supplied.coordinates;
                 progress=native_progress, descriptor=false, keep_relative=n==15)
     end
-    coordinates = _checked_field_coordinates(home, sources, progress;
+    replay = _checked_field_coordinates(home, sources, progress;
         phase="CYCLIC_SOURCE_FIELD_REPLAY")
+    coordinates = replay.coordinates
     mapped(values) = map(value -> coordinates[value], values)
-    (home=home, delta=coordinates[invariants.delta], sqrt_order=coordinates[sqrt_order],
+    (home=home, replay=replay, delta=coordinates[invariants.delta], sqrt_order=coordinates[sqrt_order],
         pairing=mapped(invariants.pairing), a=mapped(invariants.a),
         b=mapped(invariants.b), c=coordinates[invariants.c],
         conjugate_pairing=mapped(conjugate_pairing), conjugate_b=mapped(conjugate_b))
@@ -628,33 +632,47 @@ function verify_category_from_exact_invariant_artifact(
         proposed_coefficient_home=nothing)
     domain = Verify.check_matrix_fusion_domain(loaded, based_ring; progress=progress)
     domain === nothing || return domain
-    expected = try
-        construct_category_from_exact_invariant_artifact(path;
-            progress=progress,
-            coefficient_arithmetic=:relative_field,
-            proposed_coefficient_home=proposed_coefficient_home).category
+    validated = try
+        CyclicNearGroupCuntzCategory._run_progress_stage(
+                progress, "CUNTZ_INVARIANT_REPLAY", 1) do
+            load_exact_invariant_artifact(path; progress=progress,
+                coefficient_arithmetic=:relative_field,
+                proposed_coefficient_home=proposed_coefficient_home)
+        end
     catch error
         error isa InvariantArtifactRejected || rethrow()
         return (:UNRESOLVED, "near-group source theorem premises did not bind; no generic fallback")
     end
     labels, unit, N, F, _ = loaded.data
-    (labels == expected.labels && unit == expected.unit && N == expected.fusion) ||
-        return (:UNRESOLVED, "near-group source and supplied N/labels differ; no generic fallback")
-    total = sum(length, values(expected.F))
-    matched = CyclicNearGroupCuntzCategory._run_counted_progress_stage(
-            progress, "NEAR_GROUP_COMPLETE_F_BINDING", total) do advance
-        equal = true
-        for (key, block) in expected.F
-            supplied = get(F, key, nothing)
-            # Complete domain and all explicit unit entries were checked above.
-            # The constructed nonunit table includes zero-valued coordinates.
-            for (indices, value) in block
-                equal &= supplied !== nothing && get(supplied, indices, nothing) == value
-                advance((key..., indices...))
+    replay = validated.coefficient_replay
+    # Only coefficients actually checked above may use the source field, not
+    # unchecked extra entries of an untrusted proposed coefficient home.
+    coordinates = replay.coordinates
+    checked = Dict{NTuple{3,CyclicNearGroupCuntzCategory.Exact},Bool}()
+    total, matched = 0, true
+    expected = visit_normal_gauge_F(validated.invariants;
+            progress=progress, phase="NEAR_GROUP_COMPLETE_F_BINDING") do key, indices, amplitude, phase
+        supplied = get(F, key, nothing)
+        value = supplied === nothing ? nothing : get(supplied, indices, nothing)
+        total += 1
+        if value === nothing
+            matched = false
+        else
+            # The supplied value is part of the key: a later changed channel
+            # cannot inherit the result of another equal expected monomial.
+            matched &= get!(checked, (amplitude, phase, value)) do
+                if haskey(coordinates, amplitude) && haskey(coordinates, phase)
+                    replay.image_equals(coordinates[amplitude] * coordinates[phase], value)
+                else
+                    # Radicals/combined phases absent from the checked source
+                    # keep the original exact arithmetic, never a missing check.
+                    amplitude * phase == value
+                end
             end
         end
-        equal
     end
+    (labels == expected.labels && unit == expected.unit && N == expected.fusion) ||
+        return (:UNRESOLVED, "near-group source and supplied N/labels differ; no generic fallback")
     matched || return (:UNRESOLVED,
         "supplied F is not the complete source normal gauge; no generic fallback")
     (:PROVED, "complete N/F binds the qualified finite-abelian positive-source theorem; " *

@@ -261,20 +261,25 @@ observed timing difference. The same unit removes a duplicate retained-input
 schema traversal; the actual high-multiplicity worker read falls from 12.49
 to 3.97 s with unchanged complete evidence.
 
-The next bounded scientific/performance question is **complete normal-gauge
-F binding in a faithful coefficient field**. The measured public proof still
-spends about 420 s constructing the expected QQBar F table and 235 s checking
-the source embedding. Investigate whether the existing formula owner and
-exact image checker can bind every supplied F coordinate directly, without a
-second complete expected presentation or a parallel formula implementation.
-First discharge the complete field, actual-conjugate and radical-image
-premises on positive and wrong-input controls; then compare the original
-complete high proof and total conversion/read costs. A cheaper inner formula,
-unverified proposed field or omitted coordinate is insufficient. Do not assume
-this approach will win, broaden execution grants or start another model trial
-merely to rediscover a closed witness. A future LLM method study must have its
-own unmet question, strong baseline and declared information access. Keep
-printed-literature conventions and wider novelty review separate.
+The [complete field-image binding](reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-field-image-binding)
+now shares the one formula owner and qualified exact image checker. All
+118,101 supplied F coordinates bind without a second expected F table;
+the full original public proof falls from 1,034.33 to 695.98 s in one pair,
+with complete positive/adverse and ordinary-proof controls. Do not repeat
+this closed qualification or turn its timing into a universal bound.
+
+The next bounded full-cost question is **one owner for same-operation field
+faithfulness**: coordinate decoding and source verification currently prove
+the same supplied field separately. Determine whether the already checked
+embedding can flow directly to its mathematical consumer, preserving all
+actual images, conjugates, changed-field rejection and optional splitting-basis
+behavior. No serialized trust flag, persistent proof cache or unchecked bypass
+is acceptable. Review both callers and their complete adverse/public paths
+before changing that boundary, then compare the original high proof and total
+cost. In parallel select the next genuinely unresolved candidate/operation
+question from retained P1-A work. A future LLM method study needs that question,
+a strong baseline and declared information access, not closed-witness
+rediscovery. Keep printed-literature conventions and wider novelty separate.
 Alongside science, allocate the full P1-R gap to named responsibility
 replacements and owners; the completed 252-line consolidation is not that plan.
 

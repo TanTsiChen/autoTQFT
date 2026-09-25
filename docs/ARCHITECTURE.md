@@ -2106,7 +2106,12 @@ The existing closed-object verifier accepts the exact source as an explicit
 optional input. It shares complete matrix domain/unit/rigidity checks with the
 direct route, checks every source premise, and binds all supplied normal-gauge
 F coordinates. Complete binary-basis coherence then proves invertibility and
-all pentagons. Actual source bytes and the complete subject use the ordinary
+all pentagons. Construction and complete-input proof share one exact
+normal-gauge formula stream. The proof uses its checked source coordinates
+and existing local embedding checker, retaining exact QQBar multiplication
+for factors absent from that checked set; it no longer materializes a second
+expected F table. Every actual supplied value is still compared. Actual source
+bytes and the complete subject use the ordinary
 receipt and retained reader, not another proof protocol. Invalid source or a
 different gauge returns a nonresult without a generic fallback. Requested R
 keeps its ordinary complete checks; no identity or physical claim follows.

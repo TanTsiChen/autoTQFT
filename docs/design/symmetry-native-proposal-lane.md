@@ -72,7 +72,8 @@ not automatic adoption of a constructor or verifier into trusted source.
 
 For each selected point, the constructor must:
 
-1. validate the point against the frozen manifest;
+1. validate the selected inputs and construction premises, including the
+   frozen manifest when making a finite coverage claim;
 2. derive the complete simple-object and fusion domain;
 3. materialize every required exact coordinate for its complete `N/F` or `N/F/R` profile;
 4. bind conventions, roots/fields, gauges, and source/theorem inputs;
@@ -86,14 +87,16 @@ complete coverage and checker are qualified; sampling is not a replacement.
 
 ## Maintained finite-symmetry reference path
 
-The live implementation under `prototype/autotqft/` supports small
-finite-symmetry scalar families, pointed and elementary-2 braided
-Tambara--Yamagami families, and selected quantum-group constructions:
+The live implementation under `prototype/autotqft/` accepts structured
+parameters and complete supplied/generated scalar or matrix presentations.
+Pointed, braided Tambara--Yamagami and selected quantum-group families remain
+controls on this same path, not its high-rank/multiplicity capability ceiling:
 
-- `search` validates parameters and constructs exact family data;
-- `completion` accounts for the complete presentation;
-- `verification` invokes the qualified exact scalar checker;
-- `identity` computes exact SP2 identity; and
+- `search` supplies untrusted parameters, complete data or finite programs;
+- `completion` materializes and accounts for the complete presentation;
+- `verification` invokes the qualified exact scalar/matrix checker;
+- `identity` uses SP2 for its scalar domain and qualified pair/source methods
+  at their declared scopes; unsupported identity remains unresolved; and
 - `evidence` retains and publicly reopens the result.
 
 These known examples qualify the common path. Campaign activation remains a
@@ -139,10 +142,15 @@ The same complete compiler accepts a supplied noncyclic finite-abelian
 `G+|G|` source. Its separate explicit input has canonical invariant factors
 `q1 | q2 | ...`, each at least two, the whole bicharacter and exact `a,b,c`.
 Coordinates use mixed-radix order with the first factor varying fastest.
-The old cyclic schema is unchanged. Source equations, all Cuntz relations,
-every F coordinate and complete general verification remain mandatory.
-The group reduction proves the rho-unitary identity for every factor generator
-and every phase recurrence; checking only the first generator is insufficient.
+The old cyclic schema is unchanged. All source equations, the positive-dimension
+premise, every F coordinate and complete exact verification remain mandatory.
+The current normal-gauge formula owner replaces literal Cuntz operator/path
+expansion. Its qualified source-theorem proof checks every actual premise and
+binds the supplied complete N/F; it discharges all pentagons by binary-basis
+coherence rather than requiring both literal replay and direct contraction.
+That qualification includes the full finite-abelian group law and bicharacter,
+not just the first factor generator. An unrelated gauge or bad auxiliary source
+is unresolved under this sufficient proof, not a negative category verdict.
 This forward construction does not claim exhaustive category classification,
 braiding or a physical TQFT. Non-blind sources retain their actual exposure;
 constructor availability does not admit a model experiment automatically.
@@ -228,8 +236,8 @@ construction provenance as proof.
 ## Closure operations
 
 Extensions, equivariantization, de-equivariantization, condensation, centers,
-cosets, and gauging can generate new proposals. Each operation needs a
-versioned construction contract that states:
+cosets, and gauging can generate new proposals. Each operation needs declared
+mathematical inputs and outputs that state:
 
 - exact premises and input profiles;
 - generated complete output data;

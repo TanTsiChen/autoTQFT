@@ -24,6 +24,10 @@ function check_source_proof(loaded, source)
     @test any(e -> e.phase == "CYCLIC_SOURCE_FIELD_REPLAY" && e.state == "RETURNED", events)
     @test count(e -> e.phase == "NEAR_GROUP_COMPLETE_F_BINDING" &&
         e.state == "RETURNED" && e.completed == e.total > 0, events) == 1
+    binding = only(filter(e -> e.phase == "NEAR_GROUP_COMPLETE_F_BINDING" && e.state == "RETURNED", events))
+    @test binding.total == sum(length, values(loaded.data[4]))
+    @test count(e -> e.phase == "CYCLIC_SOURCE_FIELD_REPLAY_EMBEDDING" && e.state == "STARTED", events) == 1
+    @test !any(e -> e.phase == "CUNTZ_F_COMPILER", events)
     @test !any(e -> e.phase == "MATRIX_PENTAGON", events)
     @test verify_category_from_exact_invariant_artifact(
         loaded, source; progress=_ -> error("observer unavailable")) == result
@@ -41,6 +45,42 @@ function check_source_proof(loaded, source)
     changed[pair[1]][pair[2]] += 1
     @test verify_category_from_exact_invariant_artifact(
         merge(loaded,(data=(labels,unit,N,changed,R),)),source)[1] == :UNRESOLVED
+    if length(labels) > 2
+        # A later channel with the same expected factors must check its own
+        # supplied value, rather than reuse a prior successful equality.
+        invariants = load_exact_invariant_artifact(source).invariants
+        seen, repeated = Set{Tuple{Cuntz.Exact,Cuntz.Exact}}(), nothing
+        visit_normal_gauge_F(invariants) do key, indices, amplitude, phase
+            if amplitude != 1 && phase != 0 && (amplitude,phase) in seen
+                repeated = (key,indices)
+            end
+            push!(seen,(amplitude,phase))
+        end
+        @test repeated !== nothing
+        changed = deepcopy(F); changed[repeated[1]][repeated[2]] += 1
+        @test verify_category_from_exact_invariant_artifact(
+            merge(loaded,(data=(labels,unit,N,changed,R),)),source)[1] == :UNRESOLVED
+    else
+        # Source validation must not confer trust on unrelated proposed field
+        # coordinates. This radical is absent from the actual checked source.
+        validated = load_exact_invariant_artifact(source; coefficient_arithmetic=:relative_field)
+        home = validated.coefficient_home
+        radical = inv(sqrt(validated.invariants.delta))
+        @test !haskey(validated.coefficient_replay.coordinates,radical)
+        wrong = copy(home.val2field); wrong[radical] = zero(home.field)
+        proposal = Artifact.CoefficientFields.CoefficientHome(
+            home.route,home.field,home.embedding_root,wrong,nothing)
+        @test verify_category_from_exact_invariant_artifact(
+            loaded,source; proposed_coefficient_home=proposal) == result
+        changed = deepcopy(F)
+        for block in values(changed), (indices,value) in block
+            value == radical && (block[indices] = Cuntz.Q(0))
+        end
+        @test changed != F
+        @test verify_category_from_exact_invariant_artifact(
+            merge(loaded,(data=(labels,unit,N,changed,R),)),source;
+            proposed_coefficient_home=proposal)[1] == :UNRESOLVED
+    end
     units = deepcopy(F)
     units[(unit,unit,unit,unit,unit,unit)] = Dict((1,1,1,1)=>Cuntz.Q(2))
     @test verify_category_from_exact_invariant_artifact(

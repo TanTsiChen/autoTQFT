@@ -2071,6 +2071,75 @@ proofs and category data remain in place. Source changes and
 reader integration have separate qualification scopes; no independent
 receiving, LLM study, novelty or whole P1-A/P1-R closeout is implied.
 
+### Complete normal-gauge field-image binding
+
+The next complete unit over `84b02f80` removes the expected QQBar F table
+from the source-theorem verifier. One normal-gauge formula visitor emits
+every N-determined coordinate as an exact amplitude and phase, including
+zeros. The constructor multiplies those factors; the verifier binds the
+actual supplied value through its already qualified source-field image
+checker when both factors have checked coordinates. Otherwise it retains
+the original exact QQBar multiplication/equality. There is no second formula
+implementation, partial table, persistent cache or new proof protocol.
+
+All source equations, field faithfulness, actual conjugates, complete domain,
+unit entries and rigidity remain checked. Only the coordinates actually
+replayed against the source may use the field route; unrelated entries in an
+untrusted proposed coordinate map gain no authority. Same-call equality reuse
+is keyed by both factors **and the actual supplied value**, so a later changed
+channel cannot inherit an earlier successful comparison. A different source
+or gauge remains UNRESOLVED; operational failures propagate. Requested R
+retains its complete ordinary checks.
+
+The unchanged complete source-polynomial/constructor controls pass **135
+assertions in 38.87 s**, RSS **2,001,534,976 bytes**. A differential against
+the original formula owner compares all N/F and metadata for n=1, the two
+selected Z3 sources and V4; ordinary complete proofs and source-proof adverse
+controls pass **88 assertions in 67.29 s**, RSS **2,496,987,136 bytes**.
+The full maintained artifact suite passes **536 assertions in 758.82 s**,
+RSS **6,071,468,032 bytes**, including complete Z13/Z15 and V4, bad embeddings,
+changed repeated channels, unchecked extra coordinates, wrong/missing F,
+changed gauges and broken observers. The public complete braided positive
+and wrong-R controls pass in **70.98 s**, RSS **2,320,859,136 bytes**; the
+wrong R is still DISPROVED while its complete fusion data are PROVED.
+All these processes report zero swaps.
+
+The original rank-18/max-multiplicity-17 input again returns canonical
+**PROVED** with an identical whole mathematical kernel: all 341 source
+equations, 341 N /118,101 F /0 R. Whole-process cost is **1,034.33 ->695.98 s**
+in this pair, peak RSS **15,800,549,376 ->11,718,918,144 bytes**, zero swaps.
+The new verification is 693.000213 s, persistence 0.097852 s, and old/new
+reads plus original-byte checks 2.333027 s. The 118,101 bindings now take
+**46.609435 s**, replacing the 420.390282-second F construction and
+0.195944-second comparison. Other costs have not disappeared: source-field
+embedding takes 235.245934 ->248.713788 s, the 53 source images
+5.227719 ->5.413477 s, and the 341 residuals 1.290120 ->1.214772 s.
+This is a complete observed reduction, not a universal or statistically
+established speedup. No direct pentagons are omitted without proof: their
+sufficiency remains the previously qualified full source/basis theorem.
+
+Seven new and seven baseline proof files plus all three original inputs
+remain unchanged; ordinary public reopening launches no algebra and preserves
+complete values and unknown identity. Eight affected Python tests, lifecycle,
+scientific-reference and scoped privacy checks pass. No full G0/G1,
+independent receiving, new category, braiding, physical or novelty claim is
+made. The implementation/controls add **76 executable lines**, no files;
+the smaller computational responsibility is not physical whole-gap P1-R
+contraction.
+
+Evidence is in `WORK/theory-normal-field.xj0mYuIv`: `normal-high.json`,
+`normal-high-proof`, public controls, complete logs, drivers, source patches
+and the recovery note. The first differential driver lacked its `rebind!`
+helper and failed after 18 assertions; that failure remains recorded. After
+the corrected native differential passed, editing its still-running outer
+shell runner caused a failed shell tail. This operational mistake did not
+change native source or results; later runners and source stayed frozen.
+Neither failed invocation is labelled a clean whole-process pass. All owned
+workers and observers have ended. The byte-checked expanded source has no
+remaining consumer and is recoverable from the baseline plus patches and
+this implementation commit; it is retired at work-unit closeout. Original
+scientific inputs and complete proofs are retained in place.
+
 ## Target-specific near-group braiding obstruction
 
 Work theory-neargroup-braiding-HrwrMTJR qualifies the selected criterion in

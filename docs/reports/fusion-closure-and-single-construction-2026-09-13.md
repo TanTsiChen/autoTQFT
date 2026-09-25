@@ -5730,3 +5730,61 @@ replacement plan exists. Next investigate a genuinely unresolved cocycle
 extension question and replace whole source-native claim responsibilities in
 safe intervals; do not repeat these complete controls or launch a model only
 to reproduce the known untwisted witness.
+
+## Nonzero quotient cocycles: exact construction premises
+
+2026-09-25, using `98191d6b` and the small retained study in
+`WORK/theory-twisted-quotient.g75sPyUA`. This answers the next finite extension
+question, **not** complete twisted-category output or public gauging support.
+The original A4 character fixes its C3 charge convention. S4 acts on the three
+partitions of four vertices into pairs, giving a checked surjection to S3
+with V4 kernel; its restriction agrees with that original charge.
+
+Normalized C3-inflation cocycles of powers one and two both extend. Solve the
+power-one finite cocycle equations over GF(3) on S3, then inflate through the
+checked quotient. This reduces normalized unknowns from 23^3 = 12,167 on S4
+to 5^3 = 125. The exact linear system has rank 107; its 18 free coordinates
+are **not** 18 inequivalent categories or cohomology classes. Direct integer
+checks cover all 1,296 quotient cocycle quartets, normalization, 576 quotient
+homomorphism pairs and every one of the 1,728 original parent triples for each
+power. The finite solve/check takes about 0.14 s. No surrounding census runs.
+
+The [DPR transgressions and quasi-Hopf identities](https://arxiv.org/pdf/math/0002246v1)
+are taken from Mason--Ng, Section 2, equations (4)--(12). All three identities
+(9)--(11) are checked on every quotient quadruple. A compatible projective
+action lift uses mu9 phases; actual S4 matrices use Q(zeta36), retaining both
+the old fourth roots and these ninth roots. For power one, all 21 modules
+satisfy all **12,096** projective-action equations. Exact graded character
+orthogonality, all 441 tensor products and all 194,481 fusion-associativity
+quartets pass. The complete fusion ring has rank 21, maximum multiplicity two,
+global dimension 576 and 1,731 nonzero N entries. Eighteen dense N coordinates
+differ from the untwisted presentation **in this labelling**; this is not a
+ring nonequivalence, category identity or novelty proof. The whole study
+takes 6.32 s, peak RSS 99,254,272 bytes, zero swaps.
+
+The failed first action ansatz matters scientifically: requiring every C3
+flux to keep the same ordinary character label is inconsistent. Fixing the
+chosen representative and retaining the computed transport gives a character
+shift of one on the inverse-flux sector. The full projective equations then
+pass. That failed ansatz is not an obstruction to gauging; the positive cocycle
+and module witnesses show why the label transport cannot be omitted. Two
+experimental implementation mistakes were also corrected before the passing
+run: the sign in the coproduct compatibility identity and a field lacking the
+original fourth roots. Neither is a mathematical negative.
+
+**Remaining dependency:** current double recoupling assumes a cyclic
+abelianization, hence scalar phases on each simple. This example needs
+grade-dependent transgressions and exact parent label/basis transport.
+Its nontrivial ambient associator also prevents use of the existing strict
+vector-space splitting certificate unchanged. Reuse the recoupling and
+canonical proof owners, adding only their demonstrated mathematical premises;
+do not create a second solver or certify projective modules as ordinary group
+representations. Complete F/R, independent positive/adverse verification and
+the actual public chain remain to be qualified. No large construction, generic
+pentagon run, model episode or new production parameter was launched here.
+
+The study retains `cocycle.py`, `projective.py`, `fusion.py`, their exact output
+tables and whole-process log; it creates no checkout, environment or completed
+category DB. The independent current-format gauging handoff remains untwisted.
+This is a substantive finite mathematical result with a precise implementation
+gap, not P1-A/P1-R closure or executable contraction.

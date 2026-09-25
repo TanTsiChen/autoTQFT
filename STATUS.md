@@ -49,6 +49,14 @@ unchanged on process-free public/worker reads. Independent receiving and the
 obsolete browser gauging fixture remain open. Arbitrary gauging, standalone
 G-crossed tensor certification, LLM advantage and novelty are not claimed.
 
+The subsequent [nonzero cocycle study](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#nonzero-quotient-cocycles-exact-construction-premises)
+finds exact extensions for both selected twisted A4 powers through S4/V4 = S3.
+For power one, all 21 projective modules and the complete rank-21/multiplicity-two
+fusion ring pass finite checks in a 6.32-second process. A necessary character
+label shift is retained, not treated as an obstruction. Complete F/R,
+grade-dependent recoupling and a qualified nontrivial-associator proof remain
+open; this is not a newly verified category or a new public operation.
+
 The [public source-theorem consumer](docs/reports/source-question-admission-audit-2026-09-11.md#public-source-theorem-proof-and-generated-method-consumer)
 now returns a canonical complete N/F proof for **one original
 rank-18/max-multiplicity-17 input**: all 341 source equations, 341 N /118,101 F,

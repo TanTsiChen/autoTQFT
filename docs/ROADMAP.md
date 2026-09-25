@@ -286,15 +286,21 @@ is introduced. Do not repeat its closed baseline/qualification or call it
 arbitrary gauging. Deliver the increment with the obsolete browser fixture
 called out for its owner; independent receiving remains open.
 
-The next scientific question is whether the existing **nonzero C3-inflation
-cocycles on A4** extend through this quotient action, with explicit exact
-coherence/obstruction evidence before any large twisted construction. Reduce
-the selected finite-group problem mathematically, preserve the original parent
-cocycle/gauge and distinguish failure of one ansatz from nonexistence. This is
-a candidate-local follow-through, not a new universal release gate or a larger
+The [nonzero cocycle extension question](reports/fusion-closure-and-single-construction-2026-09-13.md#nonzero-quotient-cocycles-exact-construction-premises)
+now has finite positive witnesses through S4/V4 = S3. The selected power-one
+projective modules and whole fusion ring pass, including the necessary
+character-label transport; no complete F/R or category verdict is delivered.
+Next replace the cyclic-only recoupling phase assumption with the checked
+grade-dependent transgressions and preserve the original parent gauge through
+an explicit transport. Qualify the nontrivial ambient associator before using
+a sufficient splitting proof; the current strict certificate cannot simply
+be reused. Keep this mathematics in the existing constructor/verifier owners,
+with complete old/new output, adverse and full-cost checks. No larger generic
+pentagon run or duplicate solver is justified by a missing proof adapter.
+This is a candidate-local follow-through, not a new universal release gate or
 census. An LLM study needs an unmet method question and a strong checked
-baseline, not rediscovery of the untwisted witness. Any later positive category
-still requires complete exact N/F/R and ordinary qualified verification.
+baseline. Any positive category still needs complete exact N/F/R and qualified
+verification; a failed label/gauge ansatz is not nonexistence.
 Use the existing launch-specific method grant if a roughly 60-MB spec is needed,
 not its 1-MiB lightweight default or a blanket global-limit increase. Other
 gauging actions, orbifolds and global coverage are not supplied by this study.

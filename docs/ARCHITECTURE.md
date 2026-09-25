@@ -1011,6 +1011,14 @@ completed evidence is not reminted to match current source.
 `verification.local_batch` is the live native execution owner for single
 primary inputs, dependent children, disposable batches and persistent consumers.
 They use one worker protocol, input staging, runtime observation and cleanup.
+Python stages only exact subjects, parents and optional mathematical inputs.
+The worker returns its actual runtime followed by one complete JSON response
+per serial JSON request; internal mathematical progress stays on stderr.
+There is no command envelope, request/result file, caller-selected output
+path or separate close handshake. EOF closes an idle worker. Truncated or
+malformed responses and interrupted requests poison the session; they cannot
+publish a successful prefix. Complete native batch counters remain in their
+results, without a second Python per-file/timer/outcome telemetry ledger.
 A disposable call sends one immutable request and closes the worker; a
 persistent consumer sends several. Selected Python inputs keep their ordinary
 exact receipts. The separate single-object and one-shot batch native launchers
@@ -1038,7 +1046,15 @@ The common worker retains scalar cold specialization and single-input optional
 matrix coefficient coordinates and complete splitting-basis proposals,
 including exact input binding and retention. These share the existing staging,
 worker and proof reader; there is no new public batch-auxiliary API or category
-spec field. Native `Verify` owns the sufficient basis proof and unchanged
+spec field. Generated methods pass the same optional coordinate object through their
+ordinary parameter and retained-proof path, independently of a splitting
+basis. Intake checks operational bounds; the existing native owner alone
+checks field/embedding/image mathematics. No second coordinate decoder or
+verifier is introduced. An invalid arithmetic proposal is a nonresult.
+Complete F/R coefficient proposals also reach the hexagon owner; an F-only
+proposal missing braiding phases retains ordinary joint-field
+construction. Every used image and every equation still checks. Native
+`Verify` owns the sufficient basis proof and unchanged
 generic fallback: full input/C1/rigidity precede it, while F invertibility and
 both requested hexagons remain mandatory. A rejected optional basis is not a
 category refutation; an unexpected backend failure is not a safe fallback.
@@ -1962,13 +1978,23 @@ remain separate implementations. Runtime observations record the backend
 actually used: a selected Python path need not launch Julia. Fresh native
 execution checks its configured runtime; historical reads check their recorded
 runtime evidence, not today's pin.
-The single and persistent local-verification workers report their own native
-environment once. Python validates that observation before accepting the
-single result or submitting a campaign request, then binds the existing
-primary/dependent records. These paths need no separate preflight Julia probe
-or round trip of two runtime input files. Missing or inconsistent observations
-are execution nonresults, never category refutations; historical readers and
-the independent scopes' runtime observations retain their original contracts.
+
+`verification/environment.py` owns the source-blind process environment for
+object, dependent, coverage, quotient and pair checks. Both inherited and
+explicitly supplied environments remove external-source, prior-product and
+candidate-search controls; runtime selection, operational controls and stderr
+diagnostics remain available. This is a direct execution rule, not a global
+boundary registry, source-token inventory or an admission gate. Changes to a
+kernel's actual environment inputs need affected behavioral checks.
+
+The single/persistent local-verification, scalar F/R coverage and scalar
+global-quotient workers report their own native environment once. Python
+validates that observation before accepting a result or submitting a campaign
+request, then binds the existing scoped runtime record. These paths need no
+separate preflight Julia probe or runtime-input round trip. Missing or
+inconsistent observations are execution nonresults, never category refutations;
+historical readers and the independent scopes' runtime observations retain
+their original contracts.
 The canonical matrix hexagon contracts supported channel indices directly,
 without constructing dense block-diagonal braiding maps. Both orientations use
 one formula, with reversed arguments for inverse braiding. A right-hand row

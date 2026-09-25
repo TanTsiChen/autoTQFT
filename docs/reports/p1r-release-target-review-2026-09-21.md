@@ -259,14 +259,16 @@ model, enumeration or integration studies merely to reconsider this policy.
 
 ## Follow-through allocation review — 2026-09-24
 
-After the S13 complete-field repair and the retired experiment-contract cut,
-the unchanged test-inclusive census is **456 files /215,583 lines**, leaving
-**156 files /95,583 lines** above the ceilings. The following physical regions
+After the S13 complete-field repair, retired experiment-contract cut and
+generated-method coordinate intake, the test-inclusive census is **456 files
+/215,690 lines**, leaving **156 files /95,690 lines** above the unchanged
+ceilings. The scalar v1 cutover experiment is rejected on complete-path cost;
+its possible savings are not counted. The following physical regions
 locate work; they are not a promised removal budget or a deletion list.
 
 | Physical region, including controls | Files | Lines |
 | --- | ---: | ---: |
-| Theory package and worker | 110 | 49,723 |
+| Theory package and worker | 110 | 49,830 |
 | Native mathematical owners | 39 | 38,260 |
 | Native drivers and controls | 64 | 23,696 |
 | Flat scientific/reference sources | 85 | 32,179 |
@@ -289,3 +291,65 @@ and implementation. Do not invent untested line-saving estimates, relax the
 ceiling, weaken scientific scope or modify another owner's worktree to make
 the table fit. Actual material replacements, not this allocation review, must
 justify progress toward whole-repository closeout.
+
+## Concrete replacement work packages — 2026-09-24
+
+The receiving baseline `fcb873dd` contains 456 executable sources /215,705
+lines. A further literal-function review finds no large straightforward copy
+block. This does not establish semantic uniqueness or justify preserving every
+current layer. The first replacement instead removes a complete operational
+protocol: the complete-object worker's command/file handshake and redundant
+transport telemetry. Its four implementation/control sources shrink from
+4,108 to 3,855 lines, without deleting a mathematical predicate or changing
+the retained proof format. Qualification is recorded in the
+[execution-owner report](theory-execution-owner-contraction-2026-09-15.md#complete-object-stream-transport--2026-09-24).
+
+The next whole scalar-attempt unit consists of these existing sources, not a
+new registry or runner:
+
+| Existing responsibility and sources | Executable lines before replacement |
+| --- | ---: |
+| Request/bundle contract: `completion/contract.py` | 494 |
+| Complete batch archive: `evidence/scalar_batch.py` and its control | 743 |
+| Prelaunch attempt, archived selection and verification summary: `search/scalar_attempt.py` and both controls | 2,473 |
+| Bounded cohort, whole-ring reuse and completed reader: `search/bounded_scalar.py` and its control | 1,873 |
+| Cross-contract scientific controls: `prototype/solver_verifier_contract_test.py` | 671 |
+| Total, nine sources | 6,254 |
+
+Package paths above are under `prototype/autotqft/` unless explicitly prefixed.
+The proposed replacement is one complete returned batch plus actual receipt
+evidence, retaining the necessary prelaunch request and exact parent. It must
+first demonstrate that any removed attempt/selection/summary representation
+does not erase invocation provenance, complete denominators, adverse outcomes,
+read-only original results or the narrow resume boundary. Independent native
+mathematics and coverage/identity consumers are dependencies to qualify, not
+part of a presumed deletion budget. No line saving for this unimplemented
+package is booked.
+
+The complete regional accounting after the worker cut is:
+
+| Physical region, controls included | Files /lines | Replacement/ownership question |
+| --- | ---: | --- |
+| Python theory/shared package outside realization | 122 /52,172 | Complete producer/reader chains, starting with the nine-source unit; lattice/shared consumers retain their owners. |
+| Native sources, drivers and controls | 103 /61,843 | Preserve exact and independent kernels; review obsolete experiment routes and repeated control/representation machinery with complete mathematical comparisons. |
+| Flat scientific/reference corpus | 85 /32,179 | Collapse duplicated provenance/orchestration only where complete source-native decoding and independent scientific checks survive. |
+| Full-chain/numerical realization | 96 /57,202 | Owner-led replacements and actual public-consumer acceptance; no theory-side implementation changes. |
+| Shared harness/integration | 21 /4,360 | Coordinate shared consumers; no parallel theory orchestration framework. |
+| Operations | 29 /7,696 | Retire tools only with their real users/obligations closed; do not add another audit/gate system. |
+| Total | 456 /215,452 | Remaining gap: 156 files /95,452 lines. |
+
+These regions partition the census; the named work packages are subsets, not
+additional source. Leaving the last three regions unchanged would leave only
+154 files /50,742 lines for the first three regions, presently 310 /146,194.
+Thus this theory-dominated part alone would need a further 156-file /95,452-line
+reduction. That arithmetic is a feasibility question, not permission to delete
+necessary mathematics, discard tests or silently enlarge the ceilings.
+
+**The work is now ordered and its first replacement is concrete, but a
+scientifically qualified savings plan sufficient for the entire gap is still
+not established.** The 253-line cut must not be described as that missing plan.
+Track actual net removals, not source touched, nominal region size or hypothetical
+compression. The [roadmap](../ROADMAP.md#next-execution-sequence) owns execution
+order, alternating whole-responsibility replacement with meaningful unresolved
+high-rank/multiplicity research. No new model run, broad R4 search, other-owner
+edit or target relaxation follows from this accounting.

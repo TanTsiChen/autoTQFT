@@ -55,7 +55,6 @@ class _ScalarCoverage:
         'prototype/schemas/scientific_solver_request_v1_candidate.schema.json',
         'prototype/schemas/scientific_solver_proposal_bundle_v1_candidate.schema.json',
         'prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json',
-        'prototype/theory_boundary_registry.json',
         'prototype/autotqft/backends/exact_runtime.py',
         'prototype/schemas/exact_runtime_attestation_v1.schema.json',
         'prototype/schemas/spec_v3.schema.json',
@@ -298,20 +297,19 @@ class _ScalarCoverage:
 
     def _run_kernel(self,
             domain_raw, candidate_raw, proposal_raw_in_order,
-            witness_bytes_by_logical_name, runtime_attestation, *,
+            witness_bytes_by_logical_name, *,
             implementation_snapshot, environment):
         # The public endpoint has already bound the portable candidate, complete
         # manifest and exact bytes. This private native bridge interprets those
         # coordinates and replays the mathematics; it is not a second admission API.
         try:
             runtime = BACKEND.JuliaProcessRuntime.from_environment(environment)
-        except BACKEND.ExactBackendProcessConfigurationError:
-            return self._implementation_failure(
-                "the pinned exact " + self._process_label + " runtime is unavailable")
+        except BACKEND.ExactBackendProcessConfigurationError as exc:
+            raise ScalarCoverageUnavailable(
+                "the configured exact " + self._process_label + " runtime is unavailable") from exc
         files = {
             self._domain_name: domain_raw,
             "coverage-candidate.json": candidate_raw,
-            "runtime-attestation.json": CI.canonical_bytes(runtime_attestation),
             **{"proposals/proposal-%06d.json" % i: raw
                for i, raw in enumerate(proposal_raw_in_order, 1)},
             **{"witnesses/" + name: raw
@@ -325,7 +323,7 @@ class _ScalarCoverage:
              proposal_root, witness_root, driver) = [
                 os.path.join(temporary, name) for name in (
                     self._domain_name, "coverage-candidate.json",
-                    "runtime-attestation.json", "coverage-kernel.json",
+                    "runtime-observation.json", "coverage-kernel.json",
                     "proposals", "witnesses", "jl/scientific_scalar_coverage_driver.jl")]
             for directory in (proposal_root, witness_root):
                 os.makedirs(directory, exist_ok=True)
@@ -335,18 +333,26 @@ class _ScalarCoverage:
                         proposal_root, witness_root, runtime_path, output_path),
                     cwd=_REPO, env=environment, check=False,
                     stdout=subprocess.DEVNULL, stderr=None)
-            except OSError:
-                return self._implementation_failure(
-                    "the exact " + self._process_label + " process could not start")
+            except OSError as exc:
+                raise ScalarCoverageUnavailable(
+                    "the exact " + self._process_label + " process could not start") from exc
+            try:
+                observation = CI.loads_exact_json(Path(runtime_path).read_text(encoding="utf-8"))
+                attestation = RUNTIME.observe(environment, repo=_REPO,
+                    observation_context=f"scalar_{self._kind}_solution_family_coverage_replay_process",
+                    native_observation=observation)
+            except (OSError, ValueError) as exc:
+                raise ScalarCoverageUnavailable(
+                    "the executing scalar C8 runtime could not be observed") from exc
             if completed.returncode != 0 or not os.path.isfile(output_path):
                 return self._implementation_failure(
-                    "the exact " + self._process_label + " process did not emit a result")
+                    "the exact " + self._process_label + " process did not emit a result"), attestation
             raw = open(output_path, "rb").read()
             try:
-                return CI.loads_exact_json(raw.decode("utf-8"))
+                return CI.loads_exact_json(raw.decode("utf-8")), attestation
             except (UnicodeDecodeError, ValueError):
                 return self._implementation_failure(
-                    "the exact " + self._process_label + " result was not exact JSON")
+                    "the exact " + self._process_label + " result was not exact JSON"), attestation
 
     def _validate_stage(self, stage, label):
         if not isinstance(stage, dict) or set(stage) != {"outcome", "detail"}:
@@ -627,23 +633,13 @@ class _ScalarCoverage:
 
         (implementation, implementation_raw, implementation_reference,
          component_closure, implementation_snapshot) = self._implementation_snapshot()
-        scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
-            environment, registry_raw=implementation_snapshot[
-                "prototype/theory_boundary_registry.json"])
-        try:
-            runtime = RUNTIME.observe(
-                scientific_environment,
-                observation_context=f"scalar_{self._kind}_solution_family_coverage_replay_process",
-                operational_timeout_seconds=None, repo=_REPO)
-        except (OSError, ValueError) as exc:
-            raise ScalarCoverageUnavailable(
-                "the exact scalar C8 runtime could not be attested") from exc
-        runtime_reference, runtime_raw = _runtime_reference(runtime)
-        kernel = self._run_kernel(
+        scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
+        kernel, runtime = self._run_kernel(
             domain_raw, CI.canonical_bytes(candidate), proposal_raws,
-            witness_bytes_by_logical_name, runtime,
+            witness_bytes_by_logical_name,
             implementation_snapshot=implementation_snapshot,
             environment=scientific_environment)
+        runtime_reference, runtime_raw = _runtime_reference(runtime)
         self.validate_kernel(kernel, candidate["coverage_route"])
         kernel_reference, kernel_raw = self._kernel_reference(kernel)
 

@@ -56,10 +56,12 @@ Generated methods use the same complete-proof and public-read boundary.
 Experimental availability and later execution reuse do not grant a method
 theorem or establish cross-run method evolution. The public inspection and
 derivative-revision repair and method-input simplification have their local
-qualification scope recorded in status and independent receiving in the
-[batch report](reports/theory-batched-receiving-2026-09-24.md). Useful scientific
-research remains open; a separate memory/continuation demonstration is not a
-release gate. Every new category
+qualification and independent #70--#72 receiving recorded in the
+[batch report](reports/theory-batched-receiving-2026-09-24.md). Optional exact
+coordinate intake is received in the
+[next batch report](reports/theory-post72-receiving-2026-09-25.md). Useful
+scientific research remains open; a separate memory/continuation demonstration
+is not a release gate. Every new category
 still needs full verification. Independent receiving is tracked per delivery, not inferred
 from an older matrix acceptance. The
 [first matrix research release](ROADMAP.md#first-matrix-research-release)
@@ -114,10 +116,14 @@ Start with the [incremental packet's receiver guide](reports/theory-incremental-
 It identifies the proposed source, campaign/scientific and implementation
 batches, the latest minimality/documentation correction, existing evidence,
 affected consumers and the receiver's required response.
-It is a sender delivery; the [batch report](reports/theory-batched-receiving-2026-09-24.md)
-records the subsequent independent acceptance through `e7c464b8`. Review later independent batches
-without waiting for all campaign questions or whole P1-R to finish; integrate
-their actual dependencies and keep research usefulness separate from transport.
+The [PR 70--72 closeout](reports/theory-incremental-receiving-2026-09-24.md#pr-70-72-main-closeout)
+records the published cutoff and its verification. The
+[post72 receiving report](reports/theory-post72-receiving-2026-09-25.md) separately
+records acceptance through `dd6f96bb`; subsequent owner work remains a later
+delivery. The packet records sender qualification, not inferred acceptance.
+Review independent batches without waiting for all campaign questions or whole P1-R to finish;
+integrate their actual dependencies and keep research usefulness separate
+from transport.
 
 | Owner | Delivery or receiving obligation |
 | --- | --- |

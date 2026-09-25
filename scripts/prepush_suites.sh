@@ -84,7 +84,6 @@ for t in fusion_rings_test.py \
          solver_verifier_contract_test.py \
          autotqft/identity/presentation_pair_test.py \
          autotqft/evidence/scalar_batch_test.py \
-         theory_boundary_registry_test.py \
          numberfield_test.py \
          autotqft/evidence/finite_symmetry_test.py \
          autotqft/identity/spine_canonical_layout_test.py \

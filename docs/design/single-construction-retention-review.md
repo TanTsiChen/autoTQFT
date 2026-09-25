@@ -4,12 +4,11 @@ This is the current design and receiving brief for one P1-R responsibility
 replacement. It is not an archive framework, release gate or claim that
 whole-repository P1-R is complete.
 
-**Receiving status:** PR #67 accepted the direction. The connected
-implementation through `e7c464b8`, including descriptive stratum/ruleset
-retirement and the current-format reader, now passes independent joined-source
-category/task/worker and method checks in the
-[batch report](../reports/theory-batched-receiving-2026-09-24.md). Theory delivery,
-receiver acceptance, publication review and overall P1-R remain separate.
+**Receiving status:** full-chain accepted the single-construction direction in
+PR #67, not the later complete implementation. The current local candidate also
+removes descriptive stratum/ruleset machinery and the old-format reader. Those
+changes require actual joined-source consumer acceptance. Theory delivery,
+receiver acceptance and publication remain separate.
 
 The [original decision](https://github.com/TanTsiChen/autoTQFT/pull/67),
 [first implementation qualification](../reports/theory-search-campaign-review-2026-09-22.md#single-construction-replacement-and-formula-qualification)

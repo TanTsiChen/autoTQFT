@@ -8,7 +8,7 @@ import sys
 import tempfile
 from io import StringIO
 from itertools import product
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 from pathlib import Path
 
 from autotqft.evidence import exact_json as CI
@@ -340,9 +340,9 @@ def _instrumented(action):
 
     def launch(arguments, *, environment):
         counts["kernel_launch"] += 1
-        assert arguments[-2] == "campaign"
+        assert arguments[-1] == "campaign"
         assert arguments == BATCH.PROCESS.configured_julia_command(
-            environment, *arguments[-3:], repo=BATCH._REPO)
+            environment, *arguments[-2:], repo=BATCH._REPO)
         return originals["launch"](arguments, environment=environment)
 
     BATCH.snapshot_implementation = implementation
@@ -719,19 +719,44 @@ def check_worker_cleanup():
 
 
 def check_worker_control():
-    expected = "AUTOTQFT_CAMPAIGN_RESULT request-000001"
-    for invalid in ("", expected, "unexpected\n", "x" * 4096 + "\n",
-                    "AUTOTQFT_CAMPAIGN_RESULT request-000002\n"):
+    expected = CI.canonical_json({"items": list(range(3000)), "label": "one\ntwo"})
+    for invalid in ("", expected, "unexpected\n", "null\n", "[]\n",
+                    '{"key":1,"key":2}\n', '{}{}\n', '{"value":0.5}\n'):
         stream = StringIO(invalid + ("" if invalid in ("", expected) else expected + "\n"))
         session = object.__new__(BATCH.LocalVerificationCampaignSession)
         session._process = Mock(stdout=stream)
-        _rejects(lambda: session._read_marker(expected), BATCH.LocalVerificationCampaignUnavailable,
-                 "an invalid control prefix followed by a matching response")
-        assert stream.tell() <= 1024
+        _rejects(session._read_response, BATCH.LocalVerificationCampaignUnavailable,
+                 "an invalid or partial response followed by a complete response")
+        assert stream.tell() == len(invalid)
     stream = StringIO(expected + "\n" + "next response\n")
     session._process = Mock(stdout=stream)
-    session._read_marker(expected)
+    assert session._read_response() == CI.loads_exact_json(expected)
     assert stream.read() == "next response\n"
+
+    # Staging failure and a caught interruption must both reap the worker,
+    # remove partial inputs and forbid reuse; neither yields a batch prefix.
+    for failure in (OSError("staging failed"), KeyboardInterrupt()):
+        session = object.__new__(BATCH.LocalVerificationCampaignSession)
+        session._temporary = tempfile.TemporaryDirectory()
+        root = Path(session._temporary.name)
+        session._root = str(root)
+        session._closed = session._poisoned = False
+        session._request_ordinal = 0
+        session._process = process = MagicMock()
+        process.poll.return_value = None
+        target = "_write_request_files" if isinstance(failure, OSError) else None
+        raw = CI.canonical_bytes(_rank_one("stream-failure"))
+        items = [(_reference("stream-failure", "complete-exact-nf-presentation@v1", raw), raw)]
+        manager = (patch.object(BATCH, target, side_effect=failure) if target else
+                   patch.object(session, "_read_response", side_effect=failure))
+        with manager:
+            _rejects(lambda: session._write_request("primary", items, "fusion_category"),
+                     BATCH.LocalVerificationCampaignUnavailable if target else KeyboardInterrupt,
+                     "a worker request failure")
+        assert session._poisoned and session._process is None and not root.exists()
+        process.kill.assert_called_once()
+        _rejects(session._require_live, BATCH.LocalVerificationCampaignUnavailable,
+                 "reuse after a caught request failure")
 
 
 def check_one_shot():
@@ -1086,52 +1111,6 @@ def _instrumented_session():
     return _instrumented(BATCH.LocalVerificationCampaignSession)
 
 
-def _assert_telemetry(telemetry, *, batch_count, primary_count, child_count):
-    assert set(telemetry) == {
-        *BATCH._TELEMETRY_INTEGER_FIELDS, "result_outcome_counts"}
-    assert all(
-        type(telemetry[field]) is int and telemetry[field] >= 0
-        for field in BATCH._TELEMETRY_INTEGER_FIELDS)
-    assert set(telemetry["result_outcome_counts"]) == (
-        RECEIPT.OUTCOMES)
-    assert all(
-        type(value) is int and value >= 0
-        for value in telemetry["result_outcome_counts"].values())
-    assert telemetry["implementation_snapshot_count"] == 1
-    assert telemetry["runtime_observation_count"] == 1
-    assert telemetry["runtime_attestation_process_launch_count"] == 0
-    assert telemetry["runtime_attestation_file_write_count"] == 0
-    assert telemetry["runtime_attestation_byte_count"] == 0
-    assert telemetry["worker_process_launch_attempt_count"] == 1
-    assert telemetry["worker_process_started_count"] == 1
-    assert telemetry["worker_restart_count"] == 0
-    assert telemetry["batch_request_count"] == batch_count
-    assert telemetry["sealed_batch_count"] == batch_count
-    assert telemetry["last_sealed_batch_ordinal"] == batch_count
-    assert telemetry["item_request_count"] == batch_count
-    assert telemetry["primary_batch_count"] == primary_count
-    assert telemetry["braided_child_batch_count"] == child_count
-    assert telemetry["temporary_subject_file_write_count"] == batch_count
-    assert telemetry["temporary_parent_file_write_count"] == 2 * child_count
-    assert telemetry["temporary_request_file_write_count"] == batch_count
-    assert telemetry["temporary_result_file_read_count"] == batch_count
-    assert telemetry["temporary_request_directory_cleanup_count"] == batch_count
-    assert telemetry["explicit_fsync_count"] == 0
-    for field in (
-            "implementation_snapshot_elapsed_ns",
-            "snapshot_write_elapsed_ns", "runtime_observation_elapsed_ns",
-            "worker_startup_elapsed_ns", "request_transport_write_elapsed_ns",
-            "batch_roundtrip_elapsed_ns", "result_transport_read_elapsed_ns",
-            "request_cleanup_elapsed_ns", "snapshot_byte_count",
-            "temporary_subject_byte_count",
-            "temporary_request_byte_count", "temporary_result_byte_count"):
-        assert telemetry[field] > 0
-    if child_count:
-        assert telemetry["temporary_parent_byte_count"] > 0
-    else:
-        assert telemetry["temporary_parent_byte_count"] == 0
-
-
 def check_persistent():
     if not (
             os.environ.get("JULIA_BIN") and
@@ -1167,6 +1146,9 @@ def check_persistent():
     # contexts. The batches do not share a C1 verdict: each
     # accounts for its own complete N and F proof.
     session = _instrumented_session()
+    worker = session._process
+    session_root = Path(session._root)
+    assert not (session_root / "runtime-observation.json").exists()
     runtime_rows = {mode: CI.loads_exact_json(raw.decode("utf-8"))
                     for mode, raw in session._runtime_raws.items()}
     assert runtime_rows["primary"]["body"] == runtime_rows["braided_child"]["body"]
@@ -1179,19 +1161,18 @@ def check_persistent():
               if key not in {"python_runtime", "resource_controls"}}
     malformed = copy.deepcopy(native)
     malformed["julia_runtime"] = "malformed"
-    invalid_version = copy.deepcopy(native)
-    invalid_version["julia_runtime"]["version"] = "not-a-version"
-    # A valid version change is an observation, not a package-acceptance gate.
-    for raw in (None, b"{", b"null", b"[]", CI.canonical_bytes(malformed), CI.canonical_bytes(invalid_version)):
+    incomplete = copy.deepcopy(native)
+    del incomplete["thread_environment"]
+    for raw in (None, b"{", b"null", b"[]", CI.canonical_bytes(malformed), CI.canonical_bytes(incomplete)):
         with subprocess.Popen(
-                [sys.executable, "-c", "import time; print('AUTOTQFT_CAMPAIGN_READY canonical', flush=True); time.sleep(10)"],
+                [sys.executable, "-c", "import sys,time; sys.stdout.write(sys.argv[1]); "
+                 "sys.stdout.flush(); time.sleep(10) if sys.argv[1] else None",
+                 "" if raw is None else raw.decode("utf-8") + "\n"],
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as failed:
             roots = []
             def unobserved(arguments, *, environment):
-                root = Path(arguments[-1])
+                root = Path(arguments[-2]).parents[1]
                 roots.append(root)
-                if raw is not None:
-                    (root / "runtime-observation.json").write_bytes(raw)
                 return failed
             with patch.object(BATCH, "_launch_worker", side_effect=unobserved):
                 _rejects(BATCH.LocalVerificationCampaignSession,
@@ -1249,16 +1230,8 @@ def check_persistent():
         primary_fusion[0].receipt["body"]["runtime_contract"] ==
         primary_rank_one[0].receipt["body"]["runtime_contract"])
     _public_roundtrip((*primary_fusion, *primary_rank_one))
-    _assert_telemetry(
-        session.telemetry, batch_count=2, primary_count=2, child_count=0)
-    assert session.telemetry["result_outcome_counts"]["PROVED"] == 2
-    assert session.telemetry["scientific_exact_n_domain_count"] == 2
-    assert session.telemetry["scientific_based_ring_evaluation_count"] == 2
-    assert session.telemetry[
-        "scientific_fusion_presentation_evaluation_count"] == 2
-    assert session.telemetry[
-        "scientific_braided_presentation_evaluation_count"] == 0
-    assert session.telemetry["scientific_parent_load_count"] == 0
+    assert session._process is worker and worker.poll() is None
+    assert not list(session_root.glob("request-*"))
 
     # The ordinary selected Python batch is a distinct exact mathematical
     # differential; no independent-algorithm claim follows from worker reuse.
@@ -1320,20 +1293,8 @@ def check_persistent():
             assert child_batch["diagnostics"]["parent_load_count"] == 1
             assert execution.receipt["body"]["parent_receipt_ids"] == [
                 primary_fusion[0].receipt["receipt_id"]]
-        _assert_telemetry(
-            session.telemetry, batch_count=4,
-            primary_count=2, child_count=2)
-        assert session.telemetry["result_outcome_counts"]["PROVED"] == 3
-        assert session.telemetry["result_outcome_counts"]["DISPROVED"] == 1
-        assert sum(session.telemetry["result_outcome_counts"].values()) == 4
-        assert session.telemetry["scientific_exact_n_domain_count"] == 2
-        assert session.telemetry[
-            "scientific_based_ring_evaluation_count"] == 2
-        assert session.telemetry[
-            "scientific_fusion_presentation_evaluation_count"] == 2
-        assert session.telemetry[
-            "scientific_braided_presentation_evaluation_count"] == 2
-        assert session.telemetry["scientific_parent_load_count"] == 2
+        assert session._process is worker and worker.poll() is None
+        assert not list(session_root.glob("request-*"))
         one_shot_children = BATCH.execute_braided_child_batch(
             primary_fusion[0], [braided_item, bad_braided_item])
         assert [
@@ -1364,27 +1325,21 @@ def check_persistent():
         session.__reduce__, TypeError,
         "serialization of process-local worker state")
 
-    # A command that attempts to escape the isolated session root terminates
-    # the exact worker.  The public session then poisons itself; no later
-    # candidate can inherit backend state or receive a verdict.
+    # There is no caller-selected output path in the stream protocol. A
+    # malformed request terminates the worker without writing a destination;
+    # no later candidate can inherit backend state or receive a verdict.
     outside = os.path.join(
         os.path.dirname(session._root), "campaign-path-escape-control")
-    malformed_command = {
-        "schema": BATCH.CAMPAIGN_COMMAND_SCHEMA,
-        "command": "verify",
-        "request_id": "path-escape-control",
-        "request_path": outside,
-        "output_path": outside + "-output",
-    }
+    malformed_command = {"schema": BATCH.REQUEST_SCHEMA, "output_path": outside}
     session._process.stdin.write(CI.canonical_json(malformed_command) + "\n")
     session._process.stdin.flush()
     session._process.wait()
+    assert not os.path.exists(outside)
     _rejects(
         lambda: session.execute_primary_batch([rank_one_item]),
         BATCH.LocalVerificationCampaignUnavailable,
         "reuse after unexpected worker death")
-    assert session.telemetry["worker_poison_count"] == 1
-    assert session.telemetry["batch_request_count"] == 4
+    assert session._poisoned and session._process is None and not session_root.exists()
     session.close()
 
     print(
@@ -1417,12 +1372,12 @@ def check_matrix_child():
         before = {key: parent.artifact_bytes(key) for key in parent.artifact_ids}
         children = session.execute_braided_child_batch(parent, items)
         assert [row.receipt["body"]["outcome"] for row in children] == ["PROVED", "DISPROVED", "INPUT_INVALID"]
-        assert session.telemetry["batch_request_count"] == 2
+        assert session._request_ordinal == 2
         # Public category roots consume a complete primary proof, not a child
         # receipt on its own. Qualify that distinct contract in the same worker.
         primary, = session.execute_primary_batch([items[0]], "braided_fusion_category")
         assert primary.receipt["body"]["outcome"] == "PROVED"
-        assert session.telemetry["batch_request_count"] == 3
+        assert session._request_ordinal == 3
     for child in children:
         _assert_dependent_evidence(parent, child)
     diagnostics = _batch_document(children[0])["diagnostics"]

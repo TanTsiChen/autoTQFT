@@ -124,13 +124,27 @@ review does not need a new solver run. Check the actual method/data code when
 receiving its earlier increments. Reconcile shared prose in place, without
 importing theory's chronology or overwriting the receiving worktree wholesale.
 
-**Not yet delivered as complete:** the all-active semantic documentation pass,
-the stale `refutation-dossier` skill repair, and reconciliation of five older
-generated views. Six maintained generated views match their current renderer;
-the other five differ without establishing a physical defect. Current links,
+**Not yet delivered as complete:** the all-active semantic documentation pass.
+The subsequent documentation-only
+[skill repair](active-documentation-inventory-2026-09-24.md#stale-runtime-instruction-repaired)
+removes the obsolete executable/schema guidance; it postdates this packet's
+`ba830a5c` cutoff and is not covered by an earlier acceptance. Six maintained
+generated views match their current renderer. The later
+[five-view role review](active-documentation-inventory-2026-09-24.md#historical-generated-view-disposition)
+confirms that the candidate-format originals are historical views explicitly
+retained by the operating guide; they are not pending regeneration or a new
+physical defect. Current links,
 privacy and lifecycle checks pass at the recorded scope. Theory addresses these
 residuals in the inventory's order and returns a coherent later increment;
 unrelated residuals do not gate receiving the correction now.
+
+A subsequent [matrix-dependency correction](active-documentation-inventory-2026-09-24.md#candidate-local-completion-dependency-corrected)
+aligns `multiplicity.md` and `ring-pipeline.md` with the existing roadmap:
+candidate-local completion and complete-data verification do not wait for
+global quotient classification. Negative/coverage claims keep their stronger
+premises, and a matrix polynomial builder is not advertised as a general
+matrix solver. This is theory design clarification, not numerical/lattice
+implementation, a new permission, or a new input contract.
 
 ## Existing evidence and concrete consumer checks
 
@@ -310,6 +324,164 @@ episode is required solely to accept an unchanged data field. A claimed
 improvement in research usefulness, however, needs an actual observation, not
 just successful transport.
 
+## Generated-method coefficient-coordinate follow-through
+
+The local follow-through from `6b9dea61` connects the already-qualified exact
+coefficient-coordinate input to the actual generated-method consumer. It
+changes the existing presented parameter, bounded method intake and complete
+evidence bridge. A method may return `spec` with `coefficient_coordinates`,
+`splitting_basis`, or both; no new schema, backend, verifier, saved state or
+scientific authority is introduced. Coordinates remain separate from the
+complete N/F/R subject. The existing native owner checks the field, embedding
+and all used images/conjugates before the ordinary predicates.
+
+Sender qualification uses the existing complete genuine-multiplicity matrix
+vertical: N/F and N/F/R, correct and false splitting premises with coordinates,
+zero-associator/braiding counterexamples, method reuse, feedback, full public
+category export and actual task/worker reads. Removing or changing coordinates
+from the candidate cannot silently reuse a differently bound receipt. The
+coordinate format and resource bounds are exposed by the existing `describe`
+operation. These scripted controls are not evidence of model discovery,
+novelty, new identity or a new universal performance gain.
+
+The first 19-check run took 350.184 s (2,149,056,512 B maximum process RSS, zero
+swaps): 18 passed, including the complete matrix vertical. The new wrong-image
+control omitted the required `multiplicity_free` field and therefore stopped
+before its intended verification. After correcting only that test, its real
+generated-method execution passes in 17.221 s: the exact owner rejects the
+wrong image as `IMPLEMENTATION_FAILURE`, and the worker reports `unresolved`
+with no positive category or mathematical refutation. The entire successful
+long vertical was not repeated. Existing complete evidence controls pass in
+3.46 s. Nine original category/proof/task/worker reads pass in 17.13 s, with
+all 65 original files unchanged and reconstruction/subprocess creation
+forbidden. Lifecycle, 70 registered references and 20 privacy mutation
+controls pass; a mistaken unittest invocation of the script-based reference
+control is retained, followed by its successful direct invocation.
+
+`WORK/theory-scalar-input.Le17Lssv/coordinates` retains logs, including failures.
+The rejected scalar-format experiment in the same work unit remains distinct;
+its source was restored before reuse. Git `6b9dea61` plus
+`coordinate-intake.patch` recovers the original frozen qualification source;
+`coordinate-intake-final.patch` includes the test correction. Production
+implementation is identical in both. No full gate, receiving commit, remote
+publication or P1-R contraction is claimed. The executable change is +107
+lines, of which 84 are controls, with no new executable file.
+After both phases and their consumers ended, patch recovery and unchanged
+production-source checks passed. The reused 93 MiB source expansion moved to
+system Trash after removing its read-only working permissions; it is
+recoverable, not permanently reclaimed space. The work root retains 2.2 MiB
+of necessary evidence and drivers. No live source dependency remains.
+
+Receiver action: on the actual combined source, use this existing vertical
+and retained-reader checks to confirm the optional input is preserved and
+never treated as a proof or physical interpretation. Older records lacking
+the optional field need no migration. Record the accepting commit and affected
+consumer scope separately; pending receiving must not block independent
+theory work or cause another S13 q=1 proof run.
+
+## Additional complete S13 evidence
+
+The [q=0 follow-through](theory-search-campaign-review-2026-09-22.md#s13-remaining-q0-complete-proofs)
+adds two complete original rank-16 N/F/R proofs on unchanged executable
+source `a298ffb9`. The evidence locations are
+`WORK/theory-s13-q0.mqmxXYez/{0003,0004}-proof`; use them in place.
+Sender checks cover all original coordinates, complete coherence, the public
+category exporter and no-process/no-current-source reopening after removal
+of the temporary checkout. No schema or interface changed. An affected
+receiver can read the complete records through the existing public input;
+neither another category solve nor a numerical study is needed for intake.
+These are new validity evidence, not new-category or equivalence claims.
+Independent receiving remains the receiver's recorded decision.
+
+## Set-claim execution follow-through
+
+The [runtime simplification](theory-execution-owner-contraction-2026-09-15.md#set-claim-worker-runtime-observation--2026-09-24)
+after `72b8f7d4` affects scalar F/R coverage and global-quotient execution only.
+Their private drivers emit the actual worker observation instead of consuming
+a separate probe's attestation. The Python consumers and drivers must be
+received together. Public categories, mathematical results and retained runtime
+records keep their existing formats; original R4 accounting and nine public
+category/task/worker reads pass without rewriting evidence. No numerical or
+lattice implementation is included. Receiver acceptance remains independent;
+this internal optimization does not require re-solving categories or repeating
+the sender's S13 proofs.
+
+## S16 proofs and exact-root implementation
+
+The later [S16 unit](theory-search-campaign-review-2026-09-22.md#s16-complete-proofs-and-direct-cyclotomic-embedding)
+delivers fourteen complete original rank-22 N/F/R proofs, closing validity for
+all fifteen originals without changing public schemas. Evidence is
+`WORK/theory-s16-coherence.c1VcEHtr/{0002,0003-after,0004,...,0015}/proof`;
+read it in place through the existing category input. The exact eight-group
+twist separation is a braided-class lower bound, not an exact identity
+partition or physical-profile certificate. These remain multiplicity-free
+known-family results, not a genuine-multiplicity or novelty claim.
+
+The shared native `standard_primitive_root` now directly calls Nemo's exact
+standard embedding instead of enumerating all roots. The sender qualifies
+35 old/new exact values, six complete construction outputs, all S16 proofs,
+original public reads and the native development gate. A receiver integrates
+the implementation and its gate controls together; no interface migration,
+category reconstruction or numerical study is required to receive the retained
+results. Independent combined-source acceptance is still the receiver's task.
+All temporary source/staging dependencies and both observers are closed;
+Git `cc36b223` plus the retained patch recovers the exact study source.
+
+## Full-chain ordinal repair received by theory
+
+The full-chain repair at `5795a7c3`, published to
+[PR #72](https://github.com/TanTsiChen/autoTQFT/pull/72), is received without
+conflict on theory `dc3a3299` as `624970f4`, retaining its original commit
+attribution. Only the existing ordinal matcher and its 30-line boundary
+regression enter this receiving unit; later theory coordinate-intake changes
+are preserved. A fresh fetch still places published main at `bf4108d6`,
+already an ancestor of the theory source, so no unrelated baseline merge is
+needed for this repair.
+
+Three focused `MethodDevelopmentLoopTest` controls pass on the combined source
+in 0.685 s: `test_experiment_numbers_expand_for_local_and_reused_methods`,
+`test_listing_is_index_only_and_explanatory_notes_do_not_gate_execution`, and
+`test_fresh_run_inspects_failure_and_derives_without_inheriting_authority`.
+They exercise `9999 -> 10000 -> 10001` through both local execution and
+authorized reuse, read the last feedback result, preserve the original result
+bytes, and retain grant/inspection boundaries. This is local receiving of the
+full-chain fix, not another theory implementation or acceptance of every
+later theory increment. The full method suite and G0/G1 were not rerun.
+Tests used disposable directories which clean on exit; no source snapshot,
+category copy, long worker or observer was added.
+
+The accompanying design correction distinguishes fixed-N mathematical
+decidability, complete equation generation and practical solving in the
+[owning design](../design/multiplicity.md#mathematical-decidability-and-executable-capability).
+It also corrects continuous-gauge and orbit-dimension wording; it changes no
+mathematical kernel, input format, verifier predicate or release scope.
+Candidate-local witnesses do not acquire a global coverage prerequisite.
+
+## Complete-object worker transport reduction
+
+The [execution-owner unit](theory-execution-owner-contraction-2026-09-15.md#complete-object-stream-transport--2026-09-24)
+replaces the private native verifier command/request-file/result-file protocol
+with a serial JSON stream and removes its unused Python transport telemetry.
+The Python controller, native driver and corresponding controls are one
+implementation change; do not mix their old and new private protocols.
+Native mathematical predicates, full batch accounting, evidence formats and
+public category input remain unchanged. Existing frozen computations continue
+with their original sources; completed DBs require neither rewriting nor
+current-code equality. The separate scalar completion worker is not converted.
+
+Sender checks cover complete Z3 and multiplicity-2 Rep(A4) NF/NFR, wrong R,
+all kernel/diagnostic/public scientific values, byte-identical original public
+exports, whole-operation failures and actual category/task/worker consumers.
+The complete coefficient-coordinate, splitting-basis, complex-gauge,
+generic-fallback and tensor-factor controls also pass on this source.
+Runtime observation and inner mathematical progress remain; ordinary EOF is
+not a mathematical outcome. No speedup or independent receiver acceptance is
+claimed. Receiving should exercise the existing actual category-input consumer
+on the combined source, preserving the complete NF/NFR distinction and unknown
+identity/physical scope. No numerical algorithm or lattice-proposer behavior
+needs modification. Record the accepting commit separately from this sender
+qualification; publication remains separately authorized.
+
 ## PR 72 chain-boundary audit
 
 This theory-side review covers all 14 review submissions, 15 inline comments
@@ -447,22 +619,254 @@ algorithms, lattice-proposer behavior, scientific predicates and completed DBs
 are unchanged. No publication, new-category result, real-LLM advantage or
 whole-repository P1-A/P1-R closeout follows from this work.
 
-### Scoped correction for the existing PR
+## PR 72 native-failure classification follow-through
 
-The correction based on PR head `a359cf44` carries only the three repairs
-above and their six implementation/test files. The already published fixes
-remain attributed to their original commits. Later theory coordinate intake,
-serial-verifier work, campaign results and other unpublished increments are
-not part of this publication delta.
+The refreshed review cutoff is PR head `3e99db5a`, against stacked base
+`51ce81fe`, through 2026-09-25 02:29:38 UTC: 15 submitted reviews, 16 inline
+comments/replies and 19 conversation comments. The
+[P2 review](https://github.com/TanTsiChen/autoTQFT/pull/72#pullrequestreview-5312077850)
+is reproducible. Three subsequent independent reviews
+([first](https://github.com/TanTsiChen/autoTQFT/pull/72#issuecomment-5825598079),
+[second](https://github.com/TanTsiChen/autoTQFT/pull/72#issuecomment-5825658174),
+[third](https://github.com/TanTsiChen/autoTQFT/pull/72#issuecomment-5825696948))
+confirm the same unchanged-head defect, not three new defects or a failure
+of the unpublished local repair. No-finding reviews cover useful controls
+but do not negate that reproduction. Earlier findings retain their recorded
+dispositions; no additional independent actionable finding was established.
 
-On this actual PR-based source, all ten selected browser/method controls pass
-in 1.334 s; real confined-Julia and process controls also pass. The broader
-102-test/native/runtime results above belong to the separately identified
-theory integration, not this differently assembled head. The ordinary G0/G1
-gate runs through the native Git pre-push hook on the clean final publication
-tip; its output is retained with the existing audit evidence. A development
-push does not claim a real-browser/model trial, scientific discovery, main
-merge, full-chain acceptance or whole P1-A/P1-R completion.
+The previous three repairs were published at `3e99db5a` under the user's
+one-time permission to run the gate after publication. That exact head's
+development G0/G1 gate subsequently passed: 2,027.54 s, maximum RSS
+2,722,889,728 B, no swaps, exit 0. This permission is consumed. The gate is
+evidence for that published head, not for the subsequent local repair below
+or a scientific release; a green gate did not cover the new counterexample.
+
+### Reproduced cause and bounded correction
+
+A valid A1 level-one parameter with an empty Julia dependency project is
+reported as `verifier_rejection`, although no verifier has run. Both the
+unchanged published production modules and the owned theory baseline
+`9df05087` reproduce seven failed assertions: one actual missing-dependency
+case and six malformed-output exceptions across the A1 and SO(5) routes.
+No false `DISPROVED` receipt or completed category was produced. The wrong
+operational row nevertheless feeds a sticky `contract_rejection` to method
+research, so this is a real search-feedback defect, not merely wording.
+
+The root cause is the completion router treating every constructor
+`ValueError`/`TypeError`/`KeyError` as bad input. The same conversion covers
+pointed, TY, representation, Deligne, subcategory and supplied-presentation
+routes. The local correction moves the single typed input refusal to the
+existing parameter owner (`candidate.ParameterRejected`) and removes the
+old whole-constructor rejection class. Each constructor keeps its existing
+mathematical checks. All other construction failures become the existing
+completion nonresult; the native subprocess also raises `RuntimeError` on
+nonzero exit. Classification checks the actual input exception type, not a
+class-name string. No extra parameter pass, backend-message allowlist, schema,
+hash/version check, retry manager or compatibility layer is added.
+
+The chain review follows input, construction, exact verification, identity,
+retention, worker accounting and method feedback. Its required distinctions
+are:
+
+| Event | Research meaning |
+| --- | --- |
+| Original parameter fails its declared input checks | Typed input/contract rejection; not a mathematical counterexample. |
+| Runtime, dependency, generated-output or implementation failure | `unresolved`; no proof, identity or negative mathematical conclusion follows. |
+| Qualified complete verifier returns a bound `DISPROVED` receipt | Counterexample for that exact presentation and profile only. |
+| Complete proof exists but identity does not finish | Preserve the proof and its scope; identity remains unresolved. |
+
+The existing scalar field-failure path, native verification transport,
+bound-receipt checks, identity nonresults, retained-data checks and bounded
+cohort accounting do not promote those operational exceptions to a category
+counterexample. They retain their existing owners and predicates. Generated
+method source remains untrusted; repair/reuse cannot inherit validity.
+Already written evidence and completed databases are not rewritten. An old
+misclassified attempt is not silently converted into a proof or repaired
+historical row; a corrected run should record fresh validation evidence.
+
+### Qualification and receiving
+
+The first six focused controls pass after the correction. Expanded tests on
+`9df05087` plus `constructor-fix.patch` then pass, with no skipped unittest
+controls:
+
+| Fixed-source checks | Result |
+| --- | --- |
+| Actual worker, dependency failure/repair, matrix products/subcategories and exception classification | 42 tests; 438.724 s. |
+| Presented/Deligne data, every served parameter schema, malformed native payloads and injected construction faults | 44 tests; 60.423 s. |
+| Method advertisement and execution/feedback loop, including complete matrix positives, F/R negatives, comparison/replay and wrong coordinate-image nonresults | 28 tests; 830.866 s. |
+| Public category input/handoff and bounded-cohort boundaries | 71 tests; 116.777 s. |
+| Actual A1/SO(5) construction, complete verification/identity, missing-F and negative-R controls | Command suite passes; process 178.14 s. |
+| Local pointed controls, native TY positive/negative controls, and finite-symmetry retention/reader controls | All three command suites pass. |
+
+That is 185 unittest tests plus four command suites. The real empty-project
+failure leaves no category/proof; restoring the environment lets the same
+input reach a complete verified terminal, and feedback no longer inherits an
+input rejection. The 21 served schemas still reject malformed parameters.
+The deliberate native coefficient-image failure is a passing nonresult
+control, not a failed suite. Across the five timed phases, maximum RSS is
+1,817,247,744 B with no swaps. No speedup is claimed.
+
+Lifecycle inventory and its controls, the privacy self-test/scoped scan,
+ledger validation and diff checks pass. Final diff review restores the existing
+incomplete-input diagnostic detail instead of abbreviating it; 12 selected
+presented-data, method-feedback and classification controls pass again on the
+owned source in 0.485 s. All other changed production/test files match the
+fixed snapshot; `constructor-final.patch` records this diagnostic-only delta
+and the closing documentation. The new repair has not run the full G0/G1
+gate, real browser or real-model research; the earlier gate pass belongs only
+to `3e99db5a`.
+
+The refreshed audit follows the same chain through supplied/generated data,
+native construction, bound verifier receipts, identity, retained results,
+worker validations and method/browser/yield feedback. No surviving runtime
+consumer catches the retired whole-constructor rejection type. Its two old
+fixture strings are inert diagnostic text, not runtime compatibility paths.
+The existing feedback owner already distinguishes input refusal from a
+receipt-backed mathematical counterexample; it needs no replacement layer.
+After correcting one indentation-only line in the Deligne parameter check,
+38 focused controls pass on the final owned source with no skips:
+
+- 11 constructor/input, classification, positive/negative and original-read
+  controls pass in 5.800 s. The real missing-dependency process fails, then
+  restoring the environment lets the same candidate complete successfully.
+- 27 method-feedback, refused/unreadable reuse, checkpoint, expanded ordinal,
+  path-alias, yield-report and browser-driver controls pass in 2.030 s.
+  These browser controls use the actual selected repository interpreter,
+  not a real browser/model campaign.
+
+This targeted rerun overlaps the earlier qualification; it is not 38 newly
+added tests or another full-suite pass. It creates no source snapshot or
+retained scientific DB, and its disposable test roots close on exit. The
+refresh adds no production logic or executable file. Publication and actual
+receiver acceptance remain outstanding; do not declare the remote P2 fixed
+until the scoped repair reaches the PR head.
+
+Evidence belongs to the existing `WORK/theory-pr72-chain-audit-Hcwa5Z` unit,
+with separate before/after logs, driver and recoverable source patches. Both
+the completed publication checkout and this test snapshot (about 92 MiB each)
+are removed after clean/source-recovery and no-live-consumer checks. The
+owned worker/watcher is closed and empty test staging is removed. Git commits
+`3e99db5a` / `9df05087` and the patches recover the actual sources; original
+DBs, environments and other owners' worktrees are unchanged. Production loses
+one line, regressions add 92, and no executable source file is added: a bounded
+correctness repair, not a whole-repository contraction result.
+
+These changes are local, not a push, merge or receiver acceptance. Full-chain should receive
+the scoped input/error boundary on its actual combined head, exercise the real
+worker failure/repair and method feedback, and record its acceptance commit.
+No numerical implementation or lattice-physical contract changes are needed.
+This is bounded P0 correctness work: high-rank/genuine-multiplicity research
+remains the next substantive priority, and whole P1-A/P1-R remains open.
+
+## PR 72 selection and recorded-address follow-through
+
+The constructor-failure repair above is published as `04267f38` from theory
+`9b2c0b68`. Its post-push G0/G1 passes in 2,019.42 s, maximum RSS
+2,754,494,464 bytes, zero swaps. The independent review confirms that runtime
+failures stay unresolved and a repaired backend can retry the same input.
+
+The subsequent whole-chain review first confirms two additional P2 defects on that
+head: directly supplied unordered subcategory selections pass full proof but
+fail retained membership, and an ignored old `parameter_id` can still collide
+with the internal construction artifact name. Neither produces a false proof.
+Scoped publication `f31d870f` fixes both without adding a framework or hash:
+existing validation returns parent-ordered selected labels without mutating
+the original proposal; retention uses the same selection meaning. Fresh input
+references reuse the already checked byte address. Completed readers use the
+recorded address, checking original bytes/schema and proof/construction joins.
+Complete presentation order, multiplicity indices and exact coordinates remain
+strict. Original DBs are not converted or rewritten for this repair.
+
+All 15 focused controls pass on the actual publication patch in 5.591 s and
+on the theory tree in 5.608 s. New regressions distinguish `04267f38` from
+the repair. All 82 Deligne/category-input controls and 16 handoff controls
+pass; a misspelled test-module invocation was corrected, not source behavior.
+Actual multiplicity-two Rep(A4) N/F and N/F/R paths with both defects injected
+reach full positive verification and public reads in 19.780 and 30.623 s.
+The combined driver takes 50.87 s, maximum RSS 2,139,668,480 bytes, zero swaps;
+identity remains uncomputed. Optional modules/bases and original parameter
+bytes stay intact. This is a regression qualification, not new category search.
+
+The proposal-entry review then finds a third P2 defect: direct matrix
+`stacking.propose` materializes before the common completion router, so damaged
+generated output could still become `malformed_or_off_stratum`. The existing
+product owner now validates inputs/selection first, then uses one operational
+failure boundary for materialization. It replaces the separate arithmetic and
+output catches without changing formulas, basis order or verification predicates.
+Invalid inputs still fail before arithmetic; failed arithmetic, implementation
+errors and malformed generated values remain unresolved and can retry after
+repair. No worker wrapper or new exception type is added.
+
+The final combined publication patch `cde45c12` passes all 112 selected complete
+input, Deligne, public-category, handoff and worker controls in 128.336 s
+(128.77 s driver wall, maximum RSS 1,968,996,352 bytes, zero swaps). The old
+product owner fails the new operational/nonresult control as expected. Three
+corresponding theory-tree controls also pass, in addition to the 15 above.
+The review covers all 21 structured parameter routes, complete-data input,
+selected tensor products, optional construction data, artifact maps, proof and
+identity joins, public reading and direct proposal materialization. No additional
+same-class defect is confirmed within this inspected scope. Together the
+repairs add two production lines and 96 regression lines, with no new executable
+file. Whole P1-R remains open at 457 files /216,182 lines.
+The unchanged scientific priority after this bounded P0 unit is high-rank and
+genuine-multiplicity research, not another general audit or saturated pilot.
+
+The `f31d870f` push gate was interrupted before publication when the third issue
+was confirmed; its partial log is not a gate result. The normal pre-push hook
+then passes on the complete `cde45c12`, including all 42 worker controls,
+13 complete-input controls, 31 method controls and the native scientific kernel.
+The fast-forward PR 72 push completes on that same unchanged head; gate plus
+push takes 1,974.44 s, maximum RSS 2,814,607,360 bytes, zero swaps. Remote head
+is confirmed and both remote privacy checks pass. No second bypass, merge or
+independent receiving is claimed.
+
+All logs and bounded reproductions stay in
+`WORK/theory-pr72-chain-audit-Hcwa5Z`, including `boundaries-push.log` and its
+zero terminal status. The existing publication checkout was reused and frozen
+through qualification; it remains the single reusable PR checkout. The observer
+and empty disposable roots are closed. Nine staged source copies left by the
+interrupted gate were checked against `f31d870f` and removed; they are fully
+Git-recoverable. Original DBs, environments and other owners' tasks are unchanged.
+The receiver should exercise direct selected inputs, original/public reads
+and operational-failure/repaired-retry slots on its combined head, then record
+the accepting commit. Scientific method and
+matrix-coordinate increments outside this repair still have their own handoff.
+
+## PR 70-72 main closeout
+
+On 2026-09-25, the authorized publication merged the reviewed stack in
+dependency order, retaining the original commits and research attribution:
+
+| Publication | Reviewed source | Main merge |
+| --- | --- | --- |
+| [PR #70](https://github.com/TanTsiChen/autoTQFT/pull/70): named campaign and scoped receiving | `9e348f0d` | `fdd03008` |
+| [PR #71](https://github.com/TanTsiChen/autoTQFT/pull/71): exact recoupling and matrix hexagons | `51ce81fe` | `4866a484` |
+| [PR #72](https://github.com/TanTsiChen/autoTQFT/pull/72): complete-category interfaces and method reuse | `cde45c12` | `a7005ea1` |
+
+Each merge tree equals its reviewed source. In particular, final main
+`a7005ea1` contains exactly the `cde45c12` tree qualified above; no new code
+was introduced during merging. The [independent final review](https://github.com/TanTsiChen/autoTQFT/pull/72#issuecomment-5827141724)
+reports 190 focused tests, native/contract controls and 43,008 kernel-trace
+combinations passing with no actionable findings. Its limited review scope
+does not replace the separately completed native G0/G1 gate. The repository
+checks on all three main merge commits also pass. An unchanged-tree merge
+does not require another scientific run to claim those existing results.
+
+This closes the published stack's P0 correctness, review and merge work.
+Previously recorded consumer acceptance keeps its exact scope; publication
+does not establish acceptance of later unpublished theory increments. The
+primary theory tree already carries the PR 72 repairs, while later matrix,
+campaign and contraction changes remain isolated. Its local Git history has
+not been remerged with this selectively extracted public stack. No other
+owner's worktree, original DB, branch or published history was rewritten.
+
+No active computation or temporary-source dependency is needed for this
+closeout. Existing evidence and the reusable publication checkout remain at
+the location above. Whole P1-A/P1-R and the expanded scientific release stay
+open. Next substantive work is unresolved high-rank/genuine-multiplicity
+science, with mathematical/performance work and supporting contraction;
+the remaining obligations retain the order in the roadmap.
 
 ## Return record and final closeout
 

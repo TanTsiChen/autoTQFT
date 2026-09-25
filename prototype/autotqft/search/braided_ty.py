@@ -23,7 +23,7 @@ import jsonschema
 
 from autotqft.completion import tambara_yamagami as TY_FUSION
 from autotqft.evidence import exact_json as CI
-from autotqft.search.candidate import parameter_body
+from autotqft.search.candidate import ParameterRejected, parameter_body
 from autotqft.identity.spine import abelian_automorphisms
 from autotqft.verification import scalar_spec as SPEC
 
@@ -654,8 +654,8 @@ class _Elementary2TYContract:
                                             body["generator_delta_signs"], body["epsilon_sign"])["body"]
             if any(type(body.get(k)) is not type(v) or body[k] != v for k, v in expected.items()):
                 _reject("braided TY parameter differs from its mathematical coordinates")
-        except (KeyError, TypeError) as exc:
-            raise BraidedTYRejected("invalid braided TY parameter") from exc
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ParameterRejected("invalid braided TY parameter") from exc
         return document
 
     def _construction_document(self, parameter):

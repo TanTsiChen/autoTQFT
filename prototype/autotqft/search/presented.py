@@ -10,7 +10,7 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import category_contract as CONTRACT
-from autotqft.search.candidate import parameter_body
+from autotqft.search.candidate import ParameterRejected, parameter_body
 
 _ORIGINS = ("generated-method", "reused-generated-method", "deterministic-construction")
 
@@ -64,8 +64,8 @@ class _Presented:
             basis = body.get("splitting_basis")
             if basis is not None and (not isinstance(basis, dict) or spec["indexing"] != "multiplicity@v2"):
                 raise ValueError("a splitting-basis proposal requires a matrix presentation and a JSON object")
-        except (KeyError, TypeError) as exc:
-            raise ValueError("invalid presented parameter") from exc
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ParameterRejected("invalid presented parameter: " + str(exc)) from exc
         return document
 
     def construct(self, parameter):

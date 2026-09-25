@@ -254,6 +254,54 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(worker.ledger["validations"], [])
         self.assertEqual(outputs["symmetry"], outputs["finite-symmetry"])
 
+    def test_native_constructor_failures_remain_operational(self):
+        from autotqft.completion import quantum_group as MATERIALIZER
+        from autotqft.search.programs.method_development import candidate_outcome
+        for family in ("a1-wzw", "odd-metaplectic-so5"):
+            for failure in (ValueError("constructor output is malformed"),
+                            KeyError("missing generated coordinate"),
+                            TypeError("invalid generated value")):
+                with self.subTest(family=family, failure=type(failure).__name__), \
+                        tempfile.TemporaryDirectory() as root:
+                    worker = WORKER.Worker(root, "symmetry")
+                    row = worker.dispatch("symmetry.propose", {
+                        "family": family, "slots": 1, "point_ordinals": [1]})["candidates"][0]
+                    with patch.object(MATERIALIZER, "_native_primary", side_effect=failure):
+                        result = worker.dispatch("symmetry.validate", {
+                            "candidate_record_id": row["candidate_record_id"]})
+                    self.assertEqual(result["outcome"], "unresolved", result)
+                    self.assertEqual(result["stage_reached"], "completion")
+                    self.assertFalse(result["verification_proved"])
+                    self.assertEqual(candidate_outcome(worker.ledger["validations"])[0], "unresolved")
+                    self.assertFalse(list(Path(root).rglob("RESULT.json")))
+
+    @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
+                         "requires the configured Julia verifier environment")
+    def test_missing_native_dependency_is_not_a_proposal_rejection(self):
+        from autotqft.search.programs.method_development import candidate_outcome
+        with tempfile.TemporaryDirectory() as root:
+            project = Path(root) / "empty-project"
+            project.mkdir()
+            (project / "Project.toml").write_text("[deps]\n", encoding="utf-8")
+            worker = WORKER.Worker(Path(root) / "run", "symmetry")
+            row = worker.dispatch("symmetry.propose", {
+                "family": "a1-wzw", "slots": 1, "point_ordinals": [1]})["candidates"][0]
+            with patch.dict(os.environ, {"JULIA_VERIFY_PROJECT": str(project), "JULIA_SYSIMAGE": "",
+                                         "JULIA_LOAD_PATH": "@:@stdlib"}):
+                result = worker.dispatch("symmetry.validate", {"candidate_record_id": row["candidate_record_id"]})
+            self.assertEqual(result["outcome"], "unresolved", result)
+            self.assertEqual(result["stage_reached"], "completion")
+            self.assertFalse(result["verification_proved"])
+            self.assertFalse(list(Path(root).rglob("RESULT.json")))
+            self.assertEqual(candidate_outcome(worker.ledger["validations"])[0], "unresolved")
+            # Restoring the real environment permits the same input to reach
+            # a complete verified result; the earlier failure is not sticky.
+            retry = worker.dispatch("symmetry.validate", {"candidate_record_id": row["candidate_record_id"]})
+            self.assertEqual(retry["outcome"], "verifier_positive_identity_terminal", retry)
+            self.assertTrue(retry["verification_proved"])
+            self.assertEqual(candidate_outcome(worker.ledger["validations"])[0],
+                             "terminal_complete_verified_identity")
+
     def test_proposal_only_programs_refuse_as_unsupported(self):
         for program in ("rings", "gauging", "orbifold"):
             with tempfile.TemporaryDirectory() as root:
@@ -1322,7 +1370,7 @@ class DshWorkerTest(unittest.TestCase):
         from autotqft.evidence import finite_symmetry as BRIDGE
         from autotqft.verification import closed_object as CLOSED
         from autotqft.identity import complete_scalar as IDENTITY
-        from autotqft.completion import finite_symmetry as COMPLETION
+        from autotqft.search.candidate import ParameterRejected
         from autotqft.evidence import finite_symmetry_test as FIXTURE
         from autotqft.verification import receipt as RECEIPT
 
@@ -1373,7 +1421,8 @@ class DshWorkerTest(unittest.TestCase):
             (receipt_failure("DISPROVED"), "verifier_rejection"),
             # An untyped failure is a nonresult, never a verdict on the candidate (decision 69).
             (chained(rejected(), ValueError("finite-symmetry constructor emitted invalid exact N/F/R")), "unresolved"),
-            (chained(rejected(), COMPLETION.FiniteSymmetryCompletionRejected("finite-symmetry parameter is outside the frozen stratum")), "verifier_rejection"),
+            (chained(rejected(), ParameterRejected("finite-symmetry parameter is outside the declared domain")), "verifier_rejection"),
+            (chained(rejected(), type("ParameterRejected", (ValueError,), {})("untyped backend error")), "unresolved"),
             (receipt_failure("INPUT_INVALID"), "verifier_rejection"),
             (chained(rejected(), KeyError("spec")), "unresolved"),
             (rejected(), "unresolved"),

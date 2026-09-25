@@ -258,6 +258,42 @@ control fails on the preceding implementation. These use scripted models;
 they do not establish autonomous research yield. The final committed head
 receives the normal native push gate and remote checks separately.
 
+## PR #72 constructor-failure classification
+
+The [independent finding](https://github.com/TanTsiChen/autoTQFT/pull/72#discussion_r4100029632)
+is reproducible on `3e99db5a`: a valid A1 parameter with missing native
+dependencies is marked as input rejection before any verifier executes.
+Three later reviews reproduce the same issue. No false mathematical receipt
+was produced, but the erroneous rejection persists in method feedback and
+can override a successful retry.
+
+This scoped repair comes from theory `9b2c0b68`. Existing parameter checks
+alone emit `ParameterRejected`; the completion router keeps constructor,
+dependency, decoding and generated-output failures unresolved. The native
+process raises a runtime error on failed execution. Classification uses the
+actual input type instead of a class-name string. The former whole-constructor
+rejection type is removed. No extra validation pass, schema, hash lock,
+compatibility adapter or retry framework is introduced. The same boundary
+covers all 21 registered parameter schemas, including representation, tensor,
+subcategory and supplied complete scalar/matrix presentations. A mathematical
+counterexample still requires an input-bound complete verifier receipt.
+
+On the actual publication tree, 37 focused controls pass in 7.115 s, with no
+skips: original input refusals, injected constructor failures, actual Julia
+dependency failure and same-candidate recovery, exact positive/negative
+classification, method feedback, reuse accounting, experiment ordinals,
+path identity, yield reporting and browser-driver consumers. Browser tests
+use the selected repository interpreter; no real browser/model campaign is
+claimed. The broader theory-side qualification is separate and does not
+qualify this differently assembled publication head implicitly.
+
+The local source's later coefficient-coordinate intake, serial-verifier
+change, task history and unrelated scientific work are excluded. This
+publication uses the explicitly authorized post-push G0/G1 sequence; that
+gate and the subsequent full PR review are pending at this commit. Passing
+focused checks is not a claim that the full gate, independent receiving,
+scientific release or P1-A/P1-R closeout has completed.
+
 ## Publication and remaining work
 
 A, B and C/D form three dependent theory-only PRs, reviewed in that order.

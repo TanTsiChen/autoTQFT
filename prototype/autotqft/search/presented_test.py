@@ -245,10 +245,52 @@ class StructuredBoundaryTest(unittest.TestCase):
                 if c in (PRESENTED, FUSION, BRAIDED):
                     self.assertEqual(COMPLETION.complete_parameter(old)["body"]["spec"],
                                      p["body"]["spec"])
-                wrong = CI.copy_exact(p)
-                wrong["body"]["requested_output"] = "partial"
-                with self.assertRaises(ValueError):
-                    c.validate_parameter(wrong)
+                for malformed in (dict(p["body"], requested_output="partial"),
+                                  {key: p["body"][key] for key in ("family", "requested_output")}):
+                    wrong = dict(p, body=malformed)
+                    with self.assertRaises(CANDIDATE.ParameterRejected) as caught:
+                        COMPLETION.complete_parameter(wrong)
+                    self.assertEqual(VALIDATE.classify(caught.exception)[0], "verifier_rejection")
+                    self.assertEqual(VALIDATE.stage_of(caught.exception), "completion")
+
+    def test_internal_constructor_errors_are_not_input_refutations(self):
+        from autotqft.search import representation as REP
+
+        pointed = COMPLETION.POINTED_QUADRATIC.V4
+        ty = COMPLETION.BRAIDED_TY.V4
+        child = COMPLETION.SUBCATEGORY.SCALAR
+        stacked = COMPLETION.STACKED_SCALAR
+        # Faults occur after the real parameter checks, including inside the
+        # matrix-capable representation path; no costly double is constructed.
+        cases = (
+            (pointed.build_parameter([0, 0], 0), pointed, "_f_value"),
+            (ty.all_parameters()[0], COMPLETION.BRAIDED_TY, "_constructed_spec_for"),
+            (REP.DIHEDRAL.build_parameter(3), REP.REP, "dihedral"),
+            (REP.A4_DOUBLE.build_parameter(), REP.REP, "quantum_double"),
+            (child.build_parameter("parent", z2(), ["1", "x"]),
+             COMPLETION.SUBCATEGORY, "_restrict_complete_spec"),
+            (stacked.build_parameter("left", z2(), "right", z2()), stacked, "_product_complete_specs"),
+        )
+        for parameter, owner, operation in cases:
+            for error in (ValueError, KeyError, TypeError):
+                failure = error("generated data is malformed")
+                with self.subTest(schema=parameter["schema"], error=error.__name__):
+                    with patch.object(owner, operation, side_effect=failure), \
+                            self.assertRaises(COMPLETION.FiniteSymmetryCompletionUnavailable) as caught:
+                        COMPLETION.complete_parameter(parameter)
+                    self.assertEqual(VALIDATE.classify(caught.exception)[0], "unresolved")
+                    self.assertEqual(VALIDATE.stage_of(caught.exception), "completion")
+                    self.assertIs(caught.exception.__cause__, failure)
+
+    def test_malformed_native_payload_is_not_parameter_input(self):
+        quantum = COMPLETION.QUANTUM_GROUP
+        for parameter in (quantum.A1.build_parameter(level=1), quantum.SO5.build_parameter()):
+            with self.subTest(schema=parameter["schema"]):
+                with patch.object(quantum.MATERIALIZER, "_native_primary", return_value={}), \
+                        self.assertRaises(COMPLETION.FiniteSymmetryCompletionUnavailable) as caught:
+                    COMPLETION.complete_parameter(parameter)
+                self.assertEqual(VALIDATE.classify(caught.exception)[0], "unresolved")
+                self.assertFalse(isinstance(caught.exception.__cause__, CANDIDATE.ParameterRejected))
 
     def test_subcategory_read_is_independent_of_current_proposal_code(self):
         c = COMPLETION.SUBCATEGORY.SCALAR

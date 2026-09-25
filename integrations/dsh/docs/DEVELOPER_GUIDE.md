@@ -412,10 +412,19 @@ from the exception chain:
 | chain contains | outcome | stage |
 |---|---|---|
 | a domain refusal ("wrong finite-symmetry verifier binding", "family is unsupported") | `unsupported` | verification |
-| any `RuntimeError`/`OSError`/`MemoryError`/`TimeoutError`, or a receipt outcome `UNRESOLVED`/`IMPLEMENTATION_FAILURE`/`UNSUPPORTED`/`INPUT_INCOMPLETE` | `unresolved` | from the innermost owner exception (`CompleteScalarIdentity*` -> identity, `FiniteSymmetryVerification*`/`ClosedScalar*` -> verification, `FiniteSymmetryCompletion*` -> completion, result-root messages -> retention) |
-| a typed exact rejection: `FiniteSymmetryCompletionRejected`, or a verifier receipt outcome `DISPROVED` or `INPUT_INVALID` | `verifier_rejection` | as above |
+| any `RuntimeError`/`OSError`/`MemoryError`/`TimeoutError`, or a receipt outcome `UNRESOLVED`/`IMPLEMENTATION_FAILURE`/`UNSUPPORTED`/`INPUT_INCOMPLETE` | `unresolved` | the recorded bridge stage, otherwise the innermost owner exception (`CompleteScalarIdentity*` -> identity, `ClosedObject*`/`ClosedScalar*` -> verification, `FiniteSymmetryCompletion*`/`ParameterRejected` -> completion) |
+| an input owner's `ParameterRejected`, or a bound verifier receipt outcome `DISPROVED` or `INPUT_INVALID` | `verifier_rejection` | as above |
 | anything else (an untyped or contract failure) | `unresolved` | as above |
-| no exception | `verifier_positive_identity_terminal` | retention |
+| no exception, with complete proof and computed identity | `verifier_positive_identity_terminal` | retention |
+| no exception, with complete proof but identity not computed | `unresolved` (complete result retained) | identity |
+
+The existing parameter checks alone raise `ParameterRejected`; the completion
+router does not rerun them. Failures while constructing or decoding generated
+data, including `ValueError`, `TypeError` and `KeyError`, are operational
+nonresults, not evidence against a valid input. Method feedback calls a typed
+input refusal `contract_rejection`, not `mathematical_counterexample`; only a
+bound complete `DISPROVED` receipt supports the latter. After fixing the
+runtime, the same input can be tried again without inheriting a refutation.
 
 On a failed terminal, `verification_proved` is established by independently
 reopening this attempt's newly written complete proof, not by its stage name

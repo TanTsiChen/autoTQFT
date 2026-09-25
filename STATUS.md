@@ -74,7 +74,14 @@ The subsequent [retained-probe reassessment](docs/reports/numerical-retained-pro
 uses all valid existing degree observations, preserves contrary evidence and
 keeps historical prefixes readable. Its 159 affected tests and actual 4x5
 metadata control pass; the tighter q=1 estimate still fails the requested
-state precision. This increment awaits its ordinary gate.
+state precision. Its G0/G1 passes on `101be6b0` in 1977.91 seconds and actual
+C collection confirms the unchanged source and terminal result.
+The same report records a subsequent momentum-projection allowance correction:
+actual row addends and compiled factor depth replace global term/site counts,
+with cancellation-safe norm scale and orbit amplification retained. All 264
+affected controls pass across the recorded run and corrected-fixture retry;
+the original large block reopens in 11.77 seconds without a solve or changed
+scientific labels. This accounting increment awaits its ordinary gate.
 Autonomous-extraction qualification and remote publication remain open.
 
 The [autonomy qualification correction](docs/reports/numerical-autonomy-qualification-correction-2026-09-23.md)

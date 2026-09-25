@@ -1,4 +1,4 @@
-# Retained complementary-probe reassessment
+# Retained low-energy evidence and projection precision
 
 A completed checkerboard 4x5, five-particle momentum-sector request exposed
 an avoidable loss of already computed spectral evidence. Reassessment at a
@@ -56,8 +56,57 @@ qualification, retained-run and finite-size tests pass in 125.40 seconds with
 two configured library threads. They include actual physical probe actions,
 small complete-spectrum references, native standard solver calls, unchanged
 historical-prefix reading, rejection of hidden contrary evidence, and adverse
-orthogonality/roundoff cases. This increment still requires the ordinary
-repository gate; the preceding `5bce90a7` gate does not cover it.
+orthogonality/roundoff cases. The ordinary G0/G1 passes on `101be6b0` in
+1977.91 seconds with tracked source unchanged. Actual C collection confirms
+the terminal artifact and stopped processes; sampled peak RSS is 3.785 GB.
+
+## Momentum projection accounting
+
+The same request exposed a separate precision-estimation issue. Its momentum
+assembly allowance used all 560 compiled terms and all 40 sites, although
+each represented row receives at most 60 contributions and each compiled
+product contains at most two local factors. Conversely, dense local matrices
+can produce several contributions from a single term, which a term count
+alone does not describe.
+
+Assembly now counts actual nonzero contributions per represented row and
+uses the longest compiled factor product. This changes the estimate, not the
+matrix arithmetic, Hermitian correction, eigensolver or requested tolerance.
+The existing factor 128, absolute local-product norm scale and maximum orbit
+amplification remain. Cancellation in the final matrix cannot reduce that
+scale. The parent coefficient-conversion estimate also receives the additional
+possible amplification from representative-row projection.
+
+Writing the exact representation as `A = D R H Q`, the disjoint normalized
+orbit columns give `||D R |H| |Q||| <= sqrt(max_orbit_size) * parent.norm_bound`
+when `|H|` denotes the sum of absolute local-product contributions. A row's
+addend count bounds every entry's accumulation length. The
+[summation reference](../SCIENTIFIC_REFERENCES.md#higham_floating_summation1993)
+supports using actual addends and their magnitudes; it does not supply the
+project's factor 128 or certify its complex phases. This remains an approximate
+floating sensitivity estimate, not a certified enclosure or coverage proof.
+
+Qualification includes 58 isolated momentum blocks across all seven finite
+local-space families, real/complex hopping, dense rotated local operators and
+large cancelling charge terms. All compare against complete physical-matrix
+actions; assembled matrices and represented coordinates are unchanged.
+Dense local controls can increase the estimate, so this is not an unconditional
+reduction to make a precision check pass.
+
+The maintained 264-test affected run initially passes 263 tests. One old
+sector-union synthetic fixture lacks constraint-overlap and tolerance fields
+that the real retained producer has supplied since its introduction. Completing
+that fixture makes all 27 sector tests pass in 5.14 seconds, including the
+failed case; no production validation is weakened. The original run and retry
+are retained separately.
+
+The actual public retained-run reader then revalidates all eight returned
+pairs in 11.77 seconds at 1.579 GB peak RSS. The complete operator conversion
+estimate changes from `3.00633606e-8` to `3.15142561e-9`. Original summary,
+manifest and quality labels remain unchanged; coverage stays unresolved.
+This explicit receiving check creates no replacement scientific archive and
+performs no new eigensolve. The production accounting increment still requires
+its own ordinary gate; the `101be6b0` pass covers the preceding reassessment.
 
 ## Evidence and lifecycle
 
@@ -67,6 +116,14 @@ existing qualified environment and numerical development checkout were reused;
 no scientific states or environment were copied. All controls finish and their
 temporary test directories are cleaned. Original scientific evidence remains
 readable, and both general research episodes keep their frozen source.
+
+The collected `101be6b0` gate is retained at
+`WORK/numerical-retained-probe-gate-ntilmpq2`. Projection derivation, isolated
+controls, actual production receiving and focused logs are at
+`WORK/numerical-momentum-roundoff-9rbil3xq`. The existing source and environment
+are reused; no states are copied. Failed development launch/fixture probes
+remain labelled as such. Their processes have exited. The small experimental
+module is recoverable from the recorded base and patch.
 
 This closes a concrete evidence-reuse improvement observed during general
 research. Autonomous final judgment, consequential use of current capabilities

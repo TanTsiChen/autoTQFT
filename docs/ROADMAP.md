@@ -930,7 +930,11 @@ their final analyses are not prerequisites for items 1--3.
    complementary-probe reuse. The [focused correction](reports/numerical-retained-probe-2026-09-25.md)
    now retains all existing degrees and excludes invalid or contradictory
    positive evidence, with actual metadata and small full-ED controls. Its
-   ordinary gate remains pending; no new probe or eigensolver is required.
+   ordinary gate passes on `101be6b0`. A subsequent projection-accounting
+   correction uses actual sparse row contributions and compiled factor depth,
+   retaining cancellation and orbit amplification. Small complete references
+   and the original large retained block pass; this increment's gate remains
+   pending. Neither correction requires a new probe or eigensolver.
 2. **P0: Qualify each extraction method through focused tests.** Use the
    [quantity-level work below](#quantity-level-focused-development-and-goal-correction)
    for TEE, MES, complete complex S, relative T and derived dimensions. Review

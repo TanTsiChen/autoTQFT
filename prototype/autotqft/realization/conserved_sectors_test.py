@@ -232,7 +232,9 @@ class PartialSectorSpectrumTest(unittest.TestCase):
                 'checked_prefix_count': 3, 'complement_search': {
                     'method': spectral_window.POLYNOMIAL_METHOD,
                     'status': 'checked_no_missing_state_observed',
-                    'history': [{'lower_estimate': 3., 'uncertainty_margin': 1e-10}]}}
+                    'parameters': {'tolerance': 1e-8},
+                    'history': [{'lower_estimate': 3., 'uncertainty_margin': 1e-10,
+                                 'constraint_overlap': 0.}]}}
         result = self.combined(entries, (3, 4))
         self.assertEqual(result['status'], 'empirical_lowest_prefix')
         self.assertFalse(result['lowest_indices_checked'])

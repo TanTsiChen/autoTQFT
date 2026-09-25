@@ -344,7 +344,12 @@ Input restrictions precede product materialization; arithmetic, implementation
 and generated-output failures are operational nonresults, not input rejections.
 `evidence.finite_symmetry.inspect_retained_result` checks the complete recorded
 proof and identity in one fresh transaction. Its optional prior summary is a
-comparison hint. Public retained-root selection reports unreadable evidence
+comparison hint. The original positive contract/coherence proof binds the
+complete presentation; reopening checks its bytes and construction joins,
+not today's complete-presentation schema a second time. Fresh completion and
+verification still own their full input checks. Claimed subcategory relations
+and scalar identity keep their separate mathematical checks.
+Public retained-root selection reports unreadable evidence
 separately from absent categories; programming and resource failures propagate.
 Its [development input](design/category-proposal-input.md)
 does not infer a physical TQFT, implement a solver or create a new admission

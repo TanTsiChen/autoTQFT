@@ -209,6 +209,58 @@ last(counted_failure_progress).state == "FAILED" &&
     error("counted progress failure location changed")
 
 
+@testset "complete source residuals over independent polynomial inputs" begin
+    for orders in ((1,), (3,), (2, 2), (2, 4), (4, 4))
+        n = prod(orders)
+        P, variables = polynomial_ring(QQ, ["b$j" for j in 1:2n])
+        b, bar = variables[1:n], variables[n+1:2n]
+        # Independent coordinates and arbitrary asymmetric pairing. Neither
+        # actual conjugacy nor a source equation may be assumed in this test.
+        points = vec(collect(Iterators.product((0:q-1 for q in orders)...)))
+        index = Dict(point => j for (j, point) in enumerate(points))
+        add(i, j) = index[Tuple(mod(points[i][k] + points[j][k], orders[k]) for k in eachindex(orders))]
+        neg(i) = index[Tuple(mod(-points[i][k], orders[k]) for k in eachindex(orders))]
+        pairing = [QQ(x + 2y, 7) for x in 1:n, y in 1:n]
+        a, delta, sqrt_order, c = [QQ(j, 5) for j in 1:n], QQ(2), QQ(3), QQ(5)
+        before = deepcopy((b, bar, pairing, a))
+        expected = [(equation="B_ZERO", x=0, y=-1, residual=b[1]+inv(delta))]
+        for x in 1:n
+            append!(expected, [
+                (equation="FOURIER", x=x-1, y=-1,
+                 residual=sum(pairing[x,y]*b[y] for y in 1:n)-sqrt_order*c*bar[x]),
+                (equation="CONJUGATION", x=x-1, y=-1, residual=a[x]*b[neg(x)]-bar[x]),
+                (equation="AUTOCORRELATION", x=x-1, y=-1,
+                 residual=sum(b[add(t,x)]*bar[t] for t in 1:n)-QQ(x==1)+inv(delta))])
+            append!(expected, [(equation="CUBIC", x=x-1, y=y-1,
+                residual=sum(b[add(t,x)]*b[add(t,y)]*bar[t] for t in 1:n)-
+                    pairing[x,y]*b[x]*b[y]+c/(delta*sqrt_order)) for y in 1:n])
+        end
+        events, actual = Any[], Any[]
+        Cuntz.visit_cyclic_near_group_b_residuals(row -> push!(actual,row),
+            n, delta, pairing, a, b, c, sqrt_order, pairing, bar;
+            group_orders=(n==1 ? nothing : orders), progress=e -> push!(events,e))
+        @test actual == expected
+        @test length(actual) == n^2 + 3n + 1
+        @test (b, bar, pairing, a) == before
+        @test last(events).state == "RETURNED" && last(events).completed == length(actual)
+        paired = only(filter(e -> e.phase=="NEAR_GROUP_B_PAIR_PRODUCTS" && e.state=="RETURNED",events))
+        @test paired.completed == paired.total == div(n*(n+1),2)
+        broken = Any[]
+        Cuntz.visit_cyclic_near_group_b_residuals(row -> push!(broken,row),
+            n, delta, pairing, a, b, c, sqrt_order, pairing, bar;
+            group_orders=(n==1 ? nothing : orders), progress=_ -> error("broken observer"))
+        @test broken == expected
+        for stop in ("B_ZERO", "FOURIER", "CONJUGATION", "AUTOCORRELATION")
+            failed = Any[]
+            @test_throws ErrorException Cuntz.visit_cyclic_near_group_b_residuals(
+                row -> row.equation == stop && error("consumer stopped"),
+                n, delta, pairing, a, b, c, sqrt_order, pairing, bar;
+                group_orders=(n==1 ? nothing : orders), progress=e -> push!(failed,e))
+            @test !any(e -> e.phase == "NEAR_GROUP_B_PAIR_PRODUCTS", failed)
+        end
+    end
+end
+
 @testset "complete normal-gauge construction and ordinary matrix proof" begin
     Q = Cuntz.Q
     D = (Q(1) + sqrt(Q(5))) / 2

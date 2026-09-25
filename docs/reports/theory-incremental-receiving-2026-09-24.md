@@ -1099,6 +1099,57 @@ without another native proof or model run. Keep source recovery and these
 qualification outputs until receiving ends; no permanent checkout or transfer
 copy is required. No accepting commit is recorded on the receiver's behalf.
 
+The later [source-residual and recorded-reader qualification](source-question-admission-audit-2026-09-11.md#complete-source-residual-sharing-and-recorded-feedback-cost)
+is the implementation commit containing this paragraph over `d2cd1389`.
+It changes no public fields or scientific predicates: native source residuals
+share exact commutative products, and retained reads consume their original
+complete positive proof instead of replaying today's generic presentation
+schema. Original proof, subject, construction and identity joins remain;
+fresh inputs retain full validation. The complete original rank-18/max-17
+kernel is unchanged; the actual three-parent worker partition reads in
+3.97 rather than 12.49 seconds with all 45 original files unchanged. Final
+native/reader controls pass, not a new full gate or independent receiving.
+Check affected original category/task/worker reads on the combined receiving
+source, including damaged-proof rejection. No category reconstruction,
+numerical implementation or new model trial is requested. Original evidence
+stays in the same work root; the receiver needs no copied DB or permanent
+source checkout. There is still no receiving commit for this increment.
+
+## Whole-repository contraction coordination
+
+The [whole-owner budget review](p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25)
+separates theory's mathematical obligations from realization, lattice,
+integration and shared operations. That latter region currently contains
+159 executable files /71,968 physical lines, including controls. This is an
+ownership boundary, not an assigned deletion quota. Theory must not implement
+those owners' replacements or remove necessary independent mathematics to
+compensate for their retained code.
+
+The next joint P1-R planning response should name concrete whole-responsibility
+replacements, not merely acknowledge the census:
+
+- Theory: completion/coverage and identity, then source-native external
+  intake; preserve independent witness replay, zero-stratum premises and
+  necessary decoders. No whole-region deletion saving is established.
+- Full-chain: its proposal/workflow/public-consumer and shared integration
+  responsibilities, with the numerical owner for shared execution consumers.
+- Numerical: its owned execution/method/measurement responsibilities;
+  theory reviews affected category semantics only.
+
+For each actual replacement, identify the retired producer, reader, protocol
+and exclusive controls; the surviving scientific consumer; expected net
+file/line savings; and complete-output, failure and original-read checks.
+Use the existing owners' work records and return a combined quantified plan.
+Do not count touched lines, dependency-only cuts, all files in a region or
+unimplemented proposals as savings. If the combined plan cannot meet the
+unchanged 300-file /120,000-line ceilings while retaining required science,
+bring that concrete gap for an explicit scope decision. Neither sender-side
+qualification nor this request relaxes the ceilings or closes P1-R.
+
+This coordination does not block an independent scientific work unit and
+does not request a numerical solve, new execution framework or whole-branch
+merge. No owner response or receiving commit is inferred.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

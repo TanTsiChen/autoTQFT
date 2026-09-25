@@ -34,7 +34,7 @@ import jsonschema
 from autotqft.evidence import exact_json as CI
 from autotqft.completion import contract as COMPLETION_CONTRACT
 from autotqft.completion import finite_symmetry as COMPLETION
-from autotqft.evidence import files as EVIDENCE_FILES, category_contract as SPEC_CONTRACT
+from autotqft.evidence import files as EVIDENCE_FILES
 from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.search import candidate as CANDIDATE
@@ -350,11 +350,13 @@ def _resolve(source, source_mode):
             "finite-symmetry proposal did not materialize exactly") from exc
 
 
-def _closed_construction(source, producer, spec_raw, read_artifact, source_mode):
+def _closed_construction(source, producer, spec, spec_raw, read_artifact, source_mode):
     """Bind original construction inputs to the complete proof subject.
 
     The constructor is untrusted; recorded joins do not substitute for complete
-    exact verification. Reopening does not execute the constructor.
+    exact verification. The enclosing reader checks the original positive
+    contract/coherence proof against these bytes; it does not revalidate that
+    completed presentation against today's schema or execute the constructor.
     """
     try:
         artifacts = {}
@@ -369,15 +371,9 @@ def _closed_construction(source, producer, spec_raw, read_artifact, source_mode)
             _reject("unsupported finite-symmetry source mode")
         constructor = source["family"]["constructor"]
         presentation_profile = getattr(constructor, "PRESENTATION_PROFILE", COMPLETION.BRAIDED_PRESENTATION_PROFILE)
-        braided = presentation_profile == COMPLETION.BRAIDED_PRESENTATION_PROFILE
         candidate_reference = _reference(
             source["candidate"]["candidate_record_id"], CANDIDATE.SCHEMA,
             source["candidate_raw"])
-        spec = CI.loads_canonical_document(spec_raw, "complete construction presentation")
-        if spec.get("indexing") == "multiplicity@v2" or not braided:
-            SPEC_CONTRACT.validate_complete_spec_v3(spec, braided=braided)
-        else:
-            SPEC.validate_complete(spec)
         if constructor in (COMPLETION.PRESENTED_SCALAR, COMPLETION.PRESENTED_FUSION, COMPLETION.PRESENTED_BRAIDED):
             if spec != source["parameter"]["body"]["spec"]:
                 _reject("presented parameter and complete construction differ")
@@ -602,7 +598,7 @@ def inspect_retained_result(output_directory, reopened=None):
                 "retained artifact")
         return core[artifact_id]
 
-    resolved = _closed_construction(source, references["construction"], spec_raw,
+    resolved = _closed_construction(source, references["construction"], spec, spec_raw,
                                     read_artifact, result["body"]["source_mode"])
     receipt_raw = _read_regular(
         output / _RECEIPT_FILE, "stored verification receipt")

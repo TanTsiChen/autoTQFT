@@ -332,7 +332,7 @@ function _visit_cyclic_near_group_b_equations(
         conj.(pairing), conj.(b); progress=progress, group_orders=group_orders)
 end
 
-"""Visit the complete common equations in one exact coefficient algebra.
+"""Visit the complete common equations in one exact commutative coefficient algebra.
 
 This is an algebra-only stream, not a validator. Callers must establish the
 base premises and, when transporting coefficients, an injective embedding
@@ -354,6 +354,7 @@ function visit_cyclic_near_group_b_residuals(
             (delta - n) / n : inv(delta)
         cubic_constant = !iszero(n) && sqrt_order^2 == n ?
             c * inverse_delta * sqrt_order / n : c * inverse_delta / sqrt_order
+        local products, cubics
         record = function(row)
             coordinate = (row.equation, row.x, row.y)
             advance(coordinate)
@@ -385,15 +386,29 @@ function visit_cyclic_near_group_b_residuals(
                     b[_group_add(group, t, x) + 1] * conjugate_b[t + 1]
                     for t in 0:(n - 1)), zero_value) -
                     (x == 0 ? one_value : zero_value) + inverse_delta))
+            if x == 0
+                # Keep the first cheap rejection points before cubic setup.
+                # Share products/sums, not full residuals: a diagnostic
+                # pairing need not be symmetric or a valid character.
+                products, cubics = Matrix{Any}(undef, n, n), Matrix{Any}(undef, n, n)
+                _run_counted_progress_stage(progress, "NEAR_GROUP_B_PAIR_PRODUCTS", div(n * (n + 1), 2)) do paired
+                    for i in 1:n, j in i:n
+                        paired(("PAIR_PRODUCT", i, j); observe_only=true, periodic_only=true)
+                        products[i, j] = products[j, i] = b[i] * b[j]
+                        paired((i, j))
+                    end
+                end
+            end
             for y in 0:(n - 1)
+                if x <= y
+                    cubics[x + 1, y + 1] = cubics[y + 1, x + 1] = _sum_exact((
+                        products[_group_add(group, t, x) + 1, _group_add(group, t, y) + 1] *
+                        conjugate_b[t + 1] for t in 0:(n - 1)), zero_value)
+                end
                 record((
                     equation = "CUBIC", x = x, y = y,
-                    residual = _sum_exact((
-                        b[_group_add(group, t, x) + 1] *
-                        b[_group_add(group, t, y) + 1] * conjugate_b[t + 1]
-                        for t in 0:(n - 1)), zero_value) -
-                        conjugate_pairing[x + 1, y + 1] *
-                        b[x + 1] * b[y + 1] +
+                    residual = cubics[x + 1, y + 1] -
+                        conjugate_pairing[x + 1, y + 1] * products[x + 1, y + 1] +
                         cubic_constant))
             end
         end

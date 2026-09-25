@@ -488,12 +488,17 @@ end
         raw = write_exact_invariant_artifact(
             path, first_artifact;
             progress=event -> push!(write_progress, event))
-        @test count(event -> event.state == "STARTED", write_progress) == 1
         @test read(path) == raw
         load_progress = Any[]
         @test load_exact_invariant_artifact(
             path; progress=event -> push!(load_progress, event)).invariants == n1
-        @test count(event -> event.state == "STARTED", load_progress) == 1
+        for events in (write_progress, load_progress)
+            @test count(e -> e.phase == "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS" &&
+                e.state == "STARTED", events) == 1
+            paired = only(filter(e -> e.phase == "NEAR_GROUP_B_PAIR_PRODUCTS" &&
+                e.state == "RETURNED", events))
+            @test paired.completed == paired.total == 1
+        end
 
         field_path = joinpath(directory, "field-written.json")
         supplied_home = Artifact._source_field_parameters(n1,nothing).home

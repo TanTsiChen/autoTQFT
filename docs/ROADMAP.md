@@ -253,16 +253,28 @@ source-theorem facts, preserving scope, nonresults, all original C7 relations
 and the whole experimental denominator. This receiving increment needs no
 second registry or automatic method selector.
 
-The next bounded mathematical/performance question is the complete source
-predicate path: can commutative pair products and symmetric cubic sums remove
-repeated exact arithmetic while returning every original residual, including
-wrong-source and arbitrary diagnostic inputs? Qualify the full cyclic and
-noncyclic residual vectors first, then measure the original high-multiplicity
-public proof path under the time-first budget. No equation may disappear, and
-an inner-loop improvement alone is insufficient. This is not a model trial;
-an unmet proposal/method question with a strong baseline still needs selection
-before another LLM study. Keep printed-literature conventions and wider novelty
-review separate.
+The [complete source-residual sharing study](reports/source-question-admission-audit-2026-09-11.md#complete-source-residual-sharing-and-recorded-feedback-cost)
+now preserves every cyclic/noncyclic and diagnostic residual, early rejection
+and the full original rank-18/max-17 public proof. Do not repeat its completed
+qualification or interpret the roughly one-second residual gain as the whole
+observed timing difference. The same unit removes a duplicate retained-input
+schema traversal; the actual high-multiplicity worker read falls from 12.49
+to 3.97 s with unchanged complete evidence.
+
+The next bounded scientific/performance question is **complete normal-gauge
+F binding in a faithful coefficient field**. The measured public proof still
+spends about 420 s constructing the expected QQBar F table and 235 s checking
+the source embedding. Investigate whether the existing formula owner and
+exact image checker can bind every supplied F coordinate directly, without a
+second complete expected presentation or a parallel formula implementation.
+First discharge the complete field, actual-conjugate and radical-image
+premises on positive and wrong-input controls; then compare the original
+complete high proof and total conversion/read costs. A cheaper inner formula,
+unverified proposed field or omitted coordinate is insufficient. Do not assume
+this approach will win, broaden execution grants or start another model trial
+merely to rediscover a closed witness. A future LLM method study must have its
+own unmet question, strong baseline and declared information access. Keep
+printed-literature conventions and wider novelty review separate.
 Alongside science, allocate the full P1-R gap to named responsibility
 replacements and owners; the completed 252-line consolidation is not that plan.
 

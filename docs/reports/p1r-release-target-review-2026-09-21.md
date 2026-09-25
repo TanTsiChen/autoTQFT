@@ -393,3 +393,50 @@ ceilings nor permits removal of necessary independent mathematics or another
 owner's implementation. Further replacements proceed alongside the highest-
 priority high-rank/genuine-multiplicity research, not as repeated small helper
 cuts or a new default prerequisite to science.
+
+## Whole-owner budget boundary — 2026-09-25
+
+The current candidate over `d2cd1389`, including the complete source-residual
+and retained-reader controls, has **456 executable files /213,233 physical
+lines**. This is a physical newline count, including tests, not a dependency
+closure or a lifecycle relabelling. Separating lattice from theory corrects
+the earlier broad Python-region grouping:
+
+| Responsibility region | Files /physical lines | Necessary retained work |
+| --- | ---: | --- |
+| Theory/shared Python | 110 /50,231 | Proposal/completion, proof and identity consumers, retained reads and their independent/adverse controls |
+| Native theory | 102 /58,806 | Exact verification/fields, constructions, generic completion/coverage, polynomial witnesses and qualified independent mathematics |
+| Flat scientific/reference tools | 85 /32,228 | Source-native decoding/comparison, finite-ring methods and independent source/claim checks |
+| Realization, lattice, integration and shared operations | 159 /71,968 | Their owning sessions' implementations and shared-consumer qualification; not a theory deletion allocation |
+
+If the last region stayed unchanged, theory's three regions would have to
+fall from **297 /141,265** to at most **141 /48,032**. Even deleting *every*
+native and flat source would not satisfy the line ceiling without further
+Python cuts. That is arithmetic demonstrating the scale and need for joint
+responsibility planning, not permission to delete those scientific tools or
+a proof that the agreed target is impossible.
+
+The source inspection distinguishes three important replacement boundaries:
+
+- `Solve`/`Witness`/coverage contain both untrusted proposal algorithms and
+  necessary independent polynomial replay, zero-stratum and quotient proofs.
+  A proposed portfolio/transport retirement must name surviving current
+  consumers and qualify complete positive/empty/operational outcomes; source
+  size and agreement with the proposer do not make the replayer redundant.
+- Source-universe/native-claim/comparison tools distinguish authenticated
+  source occurrence, exact decoding and scientific interpretation. Shared
+  filesystem/provenance machinery may contract, but independently decoded
+  mathematical assertions cannot silently collapse to one implementation.
+- Completed matrix feedback previously repeated the entire presentation schema
+  after its original positive contract/coherence proof. A measured retained
+  read replacement removes that responsibility while keeping exact original
+  bindings. Its small net source change is not a solution to the whole gap.
+
+These are reviewed boundaries, **not a qualified 93,233-line savings budget**.
+The existing scalar nine-source region and these region totals must not be
+booked as deletions. The next whole P1-R planning delivery must identify
+actual replaceable responsibilities across the owning sessions, their retained
+mathematics, affected original-result checks and credible net budgets. Any
+remaining conflict between required capability and the ceilings needs an
+explicit decision. The ceilings remain unchanged; neither this review nor
+sender-side science/reader gains close P1-R or authorize other-owner edits.

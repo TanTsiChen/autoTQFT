@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
 | Candidate-local algebra research | Exact known-simple retractions support repeated algebra summands. The earlier [electric D(A4) study](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double) has a pointed rank-16 child. The new [affine local-module study](docs/reports/theory-search-campaign-review-2026-09-22.md#nonpointed-local-modules-of-the-affine-category) instead yields complete nonpointed rank-7/max-multiplicity-3 N/F/R from the original model-generated rank-11/max-9 parent. Its independent full fusion baseline, ordinary proof, wrong-F/R controls and actual public reads pass. One existing confined method directly emits the same complete category and rejects the supplied wrong algebra operationally. Runtime identity remains uncomputed; no general operation, physical qualification or discovery is claimed. |
-| Whole-repository quality | The current tree has 456 executable sources /213,162 lines, including tests, above both approved P1-R ceilings. The [complete near-group constructor replacement](docs/reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement) removes 3,206 net lines; public theorem work adds 408, the [duplicate source-parent replay retirement](docs/reports/source-question-admission-audit-2026-09-11.md#canonical-source-proof-partition-consumer) removes one file /252 lines, and actual worker integration adds 64 lines in three existing files. These do not supply a sufficient savings plan for the full 156-file /93,162-line gap. Necessary mathematics and independent tests remain; supporting contraction does not precede high-rank/multiplicity science by default. |
+| Whole-repository quality | The current tree has 456 executable sources /213,233 lines, including tests, above both approved P1-R ceilings. The [whole-owner review](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25) separates necessary mathematics, controls and other-owner responsibilities; qualified cuts and mathematical additions do not yet supply a sufficient savings plan for the 156-file /93,233-line gap. Supporting contraction accompanies high-rank/multiplicity science. Whole P1-R needs actual responsibility replacements and coordinated owner acceptance, not small cuts or relabelling. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -76,6 +76,18 @@ their worker feedback produces the same two classes in 11.652 s. Default
 feedback still uses recorded comparisons only. Original category bytes,
 unknown global identity and all experiment outcomes remain unchanged; this is
 not automatic theorem selection, an LLM-yield study or independent receiving.
+
+The [source-residual and retained-feedback unit](docs/reports/source-question-admission-audit-2026-09-11.md#complete-source-residual-sharing-and-recorded-feedback-cost)
+preserves the whole original rank-18/max-17 proof and every source residual.
+The complete public process now measures 1,034.33 s /15.80 GB RSS, zero swaps;
+the source-residual stage itself is only 1.29 s. Unchanged stages also ran
+faster, so the full timing difference is not attributed to that small kernel
+change. Final 135 native controls and complete retained-reader regression
+pass. Removing repeated completed-presentation schema validation cuts the
+actual three-parent rank-17/max-16 worker read from 12.49 to 3.97 s; full
+output and all 45 original files agree. Original positive proof/byte joins,
+fresh verification and unresolved identity remain mandatory. This unit adds
+71 executable lines including controls, not whole P1-R contraction.
 
 The [normal-gauge constructor replacement](docs/reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement)
 and its complete-output/public-consumer studies stay closed. Ordinary public
@@ -281,10 +293,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **456 files /213,162 lines**:
-173 live-core /71,068, 282 claim-scoped /141,977 and one historical /117.
+The current executable census, including tests, is **456 files /213,233 lines**:
+173 live-core /71,079, 282 claim-scoped /142,037 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**156 files /93,162 lines**. Necessary independent mathematics is not a deletion
+**156 files /93,233 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 
@@ -771,81 +783,40 @@ missing source-coverage certificates remain missing.
 
 One original selected source has complete **341 N /118,101 F /no R**. Its
 original literal construction took 57,927.91 seconds, peak RSS 34,110,963,712
-bytes, zero swaps; that constructor has since been replaced. The new
-[source-theorem qualification](docs/reports/source-question-admission-audit-2026-09-11.md#source-theorem-coherence-qualification)
-checks the complete original source and F binding and establishes this
-normal-gauge input's N/F coherence in a 1,037.44-s process. The ordinary public
-theorem route and canonical receipt are not yet implemented. No other Z17
-source, R data, family coverage, identity or novelty is thereby decided.
+bytes, zero swaps; that constructor has since been replaced. The
+[public source-theorem route](docs/reports/source-question-admission-audit-2026-09-11.md#public-source-theorem-proof-and-generated-method-consumer)
+is implemented and returns a canonical positive N/F receipt for this
+rank-18/max-17 input. It discharges the complete source premises, faithful
+coefficient embedding and all F bindings; this is not a sampled pentagon
+proof. Its first complete public process took 1,131.25 s, including retention
+and no-algebra original-result reads. Other Z17 sources, R data, family
+coverage, identity, novelty and physical interpretation remain separate.
 
-The complete original coefficient transport checks 367 F values / 401 with
-conjugates, the codec and every ordinary matrix image in 5,058.78 seconds.
-Fixed-basis preconditioning completes the same output in 1,654.83 seconds,
-with byte-identical canonical coordinates and four unchanged original inputs.
-Native integration retains original relation-search fallback and exact image
-checks. Its whole path passes in 3,113.21 seconds with identical complete
-coordinate bytes. Trying the full preconditioned ladder before the full
-original ladder then completes the same bytes in 1,830.04 seconds, peak RSS
-12,795,461,632 bytes, zero swaps. Neither the precision budget nor exact
-acceptance changes. All 1,128 controls and G0/G1 pass, including a forced
-positive original fallback. These arithmetic workers/watchers have ended.
-Neither a bounded recognition miss nor a lower-dimensional proposal span
-proves nonmembership. **No automatic full Z17 verifier is launched.**
-The [full arithmetic audit](docs/reports/source-question-admission-audit-2026-09-11.md#fixed-basis-integer-relation-preconditioning)
-retains unsuccessful drivers, complete denominators and costs.
+The ordinary direct-pentagon path has **39,078,002 predicates**, of which
+31,742,893 have four external rho objects. Its four measured rows cover only
+16,779 predicates, not the full denominator. Complete coefficient transport,
+all 6,716 associator invertibility checks and those selected rows are
+qualified, but the interrupted full direct path is not a completed baseline
+and is not restarted. The sufficient source-theorem proof above closes the
+selected N/F validity question without pretending that this separate direct
+experiment finished.
 
-The original F values provably generate degree 256 in this fixed gauge:
-an integer functional annihilates all 128 powers of one actual degree-128
-F value but not another actual F value. This is not a gauge-invariant lower
-bound. A complete finite parity check then finds the simple proposal of
-rescaling the 17 rho-rho-to-invertible fusion bases by sqrt(delta); every
-original F entry lands in the degree-128 base field. The full transport now
-checks all 402 value/power combinations, all 118,101 indexed gauge relations,
-the 358-value codec and ordinary matrix image, and emits complete N/F.
-It takes 1,090.73 seconds, peak RSS 24,055,431,168 bytes, zero swaps; original
-inputs are unchanged and the worker/watcher ended. It does not prove category
-validity or preserve the displayed orthonormal basis automatically.
-All 16,779 selected full-row predicates now pass on both original and
-transformed inputs, with the exact tree-basis factor retained. Arithmetic
-costs are 1,928.60 / 1,692.87 seconds; this is not a whole-verifier speedup.
-The original full 306-by-306 Gram check passes in 2,094.84 seconds; its
-descended weighted counterpart passes in 1,484.82 seconds. Both check all
-46,971 row pairs. The canonical original-field product-reuse implementation
-passes the same full block in 266.27 seconds, with 1,790 focused controls,
-all 94 A4 blocks, eight full category consumer comparisons and G0/G1.
-The local table's 32,768-product capacity falls back to uncached evaluation;
-it never limits equations or changes failed-isometry determinant fallback.
-No full Z17 verifier is started and this representation is not yet adopted.
-The complete original associator-invertibility stage also passes: all 6,716
-blocks, comprising 6,647 scalar nonzero checks and 69 exact isometries
-(68 dimension-17 and one dimension-306 block). Arithmetic takes 306.08 seconds;
-the whole process takes 759.03 seconds, peak RSS 10,249,568,256 bytes, zero
-swaps. The original 341 N / 118,101 F inputs and gauge are unchanged. All
-94 A4, nonorthonormal, singular, missing-entry and failed-observer controls
-pass; exact determinant fallback remains. This is complete nondegeneracy,
-not pentagon or complete-category verification. Its worker/watcher ended.
-The fixed-workload row-local product experiment now closes all 16,779
-predicates in the four previously selected complete rows, with both exact
-sides identical. Their combined arithmetic takes 1,890.22 / 888.80 s; the full
-paired process takes 3,242.12 s, RSS 10,049,863,680 B, zero swaps. Original
-inputs are unchanged and the worker/watcher ended. Thirteen complete small
-inputs, four coefficient fields, capacity fallback, invalid inputs and failed
-observers pass. Main's helper body is identical to the measured experiment;
-only its three product calls and row-local table enter the pentagon loop.
-Integration qualification passes all 26,918 predicates of thirteen complete
-arbitrary/original inputs, eight complete N/F and N/F/R consumers, and G0/G1
-(245.07 s, RSS 2,832,302,080 B, zero swaps). The worker and watcher have ended.
-The Gram method is unchanged; this is not a whole
-Z17 verifier result or a whole-verifier speedup claim.
-The whole original fusion-path count is now independently joined:
-39,078,002 pentagon predicates, including 31,742,893 with four external rho
-objects. The four measured rows cover 16,779 predicates, not this denominator.
-A full literal-term census finds no repeated bilinear terms and only 168
-repeated RHS terms before field-zero checks; a new literal-aggregation layer
-is not justified. Signed/algebraic reductions remain distinct questions.
-The full support preflight checks all 6,716 associator matrices in 1.92 seconds.
-The largest 306-by-306 block stays connected, so support permutation alone
-does not reduce that bottleneck. Original and transformed supports agree.
+The original fixed gauge generates a degree-256 field; a fully checked basis
+rescaling places all 118,101 F entries in degree 128. This is not a
+gauge-invariant degree bound, a preserved orthonormal basis or an adopted
+whole-verifier speedup. Faithful coefficient transport retains its original
+relation-search fallback; a bounded recognition miss proves no nonmembership.
+The [arithmetic audit](docs/reports/source-question-admission-audit-2026-09-11.md#fixed-basis-integer-relation-preconditioning)
+retains complete costs, successful and failed trials, controls and original
+inputs rather than duplicating their chronology here.
+
+Qualified ordinary-kernel improvements include exact Gram product reuse and
+row-local pentagon reuse, with full small-category, wrong-input and original-
+read controls. Their finite storage capacities fall back to uncached work,
+never fewer equations, and failed-isometry determinant fallback remains.
+Support permutation does not split the connected 306-by-306 largest block;
+the literal-term census does not justify another aggregation layer. Partial
+ordinary-kernel speedups do not predict the cost of the separate theorem route.
 
 Qualified reductions also include source quotient/basis recovery, exact
 word-span/isometry checks, generator-derived covariance with full premises,

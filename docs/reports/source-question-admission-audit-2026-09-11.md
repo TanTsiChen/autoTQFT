@@ -1977,6 +1977,100 @@ remains unallocated. No full G0/G1, independent receiving, global novelty,
 physical qualification or release is claimed. The next math experiment must
 retain all original source predicates and measure the complete public path.
 
+### Complete source-residual sharing and recorded feedback cost
+
+The bounded experiment over `d2cd1389` shares the commutative products
+`b(x)b(y)` and the symmetric cubic sums, not whole cubic residuals. Arbitrary
+diagnostic pairings need not be symmetric; their ordered pairing term is
+still evaluated separately. The visitor retains the exact original order,
+all `1+3n+n^2` residuals and the supplied independent conjugate coordinates.
+For order 17, 153 shared pair products and 153 cubic sums replace repeated
+products and 289 sums; every one of the 341 source equations still returns.
+This is exact commutative-algebra reuse, not omitted equations, conjugates
+deduced from the equation being tested, approximate arithmetic or a new cache
+protocol. The temporary tables live only in the one invocation.
+
+Independent literal polynomial equations cover cyclic orders 1/3 and groups
+Z2 x Z2, Z2 x Z4 and Z4 x Z4, with unrelated b/conjugate variables and an
+asymmetric pairing. All 30 comparisons, complete denominators, original
+inputs and failed-observer controls pass. The 65 existing full-construction
+and ordinary matrix-proof checks also pass: **37.77 s**, peak RSS
+**2,002,649,088 bytes**, zero swaps. The full existing source/artifact suite
+then passes **514 assertions in 723.00 s**, peak RSS **7,096,729,600 bytes**,
+zero swaps, versus its earlier 797.83-second qualified run. This includes
+complete cyclic/noncyclic sources, faithful fields, adverse coordinates and
+the ordinary complete V4 matrix proof. Two initially overbroad progress tests
+counted every STARTED event rather than their named stage; the first
+85.20-second failure and the corrected full run remain separate.
+
+The full original rank-18/max-17 public proof returns **PROVED**, with its
+entire mathematical kernel equal to the baseline: 341 N /118,101 F /0 R and
+all 341 source equations. Verification takes 1,031.433635 s; persistence
+0.158015 s; old/new reads and unchanged-input checks 2.244369 s. Whole-process
+cost is **1,034.33 s**, peak RSS **15,800,549,376 bytes**, zero swaps, versus
+the historical 1,131.25 s /17,540,956,160 bytes. Seven original and seven new
+retained files plus all three original inputs remain unchanged; reopening
+launches no algebra. No direct pentagons run: their full sufficiency still
+comes from the qualified source/basis theorem, not sampling.
+
+This is **not an isolated whole-path speedup measurement**. The baseline
+predates other source changes, and unchanged expensive stages also run faster.
+Source residuals take 2.313105 ->1.290120 s; the unchanged faithful embedding
+takes 260.931823 ->235.245934 s and F construction 462.529057 ->420.390282 s.
+The roughly 97-second whole-process difference cannot be attributed to a
+roughly one-second residual improvement. The latter remains a qualified
+algebraic work reduction, but the dominant costs are elsewhere. Do not keep
+micro-optimizing this now-cheap stage instead of addressing those costs.
+
+After that worker ended, the final placement refinement deferred pair-table
+setup until after B_ZERO and the first Fourier/conjugation/autocorrelation
+residuals. All four early-stop controls across the five groups pass, bringing
+the polynomial testset to **70**, alongside the **65** existing constructor/
+ordinary-proof tests: **38.09 s**, RSS **1,883,799,552 bytes**, zero swaps.
+The final placement is not relabelled as the producing source of the earlier
+high cost trial; it preserves the same arithmetic and has these explicit
+positive/adverse qualifications.
+
+In the parallel P1-R consumer review, profiling the actual three-parent
+rank-17/max-16 worker partition finds 154 million calls /33.606 instrumented
+seconds, including 23.284 seconds in complete-presentation validation. The
+retained-result reader was replaying today's whole presentation schema and
+parsing the already loaded spec again, although its original positive proof
+already binds the complete contract/coherence predicates to those exact bytes.
+The replacement keeps proof, kernel, source, construction, identity and byte
+joins. Fresh construction/verification checks remain; subcategory relations
+and scalar identity retain their own mathematical checks. No new input format,
+proof token, cache, schema or compatibility path is introduced.
+
+The matched complete worker partition is **12.49 ->3.97 s** whole-process,
+**12.171612 ->3.663792 s** in the consumer, peak RSS
+**371,884,032 ->328,269,824 bytes**, zero swaps. All original 45 files and the
+entire two-class selected view agree. A second read forbids processes,
+current-source lookup and fresh presentation validation and passes in
+3.680126 s. The first comparison confused in-memory tuples with their JSON
+arrays; full canonical-value comparison corrects only that driver. Seven
+source tests and the receipt/kernel adverse joins pass. The complete maintained
+reader regression also passes in **3.12 s**, RSS **103,448,576 bytes**, zero
+swaps, including three real scalar/composition production consumers, malformed
+joins, damaged storage and read-after-repair. Their selected rational/phase
+proofs run in Python; this is not three new native matrix proofs. The actual
+three-parent matrix read above supplies the high-multiplicity consumer check.
+
+The implementation and maintained controls add **71 executable lines**, with
+no new executable file, schema or protocol. The small reader replacement is
+not a material whole-gap P1-R saving. Lifecycle, registered scientific
+references, scoped privacy and changed-file checks pass; no full G0/G1 is
+claimed.
+
+All work reuses `WORK/theory-source-entrypoint.asBNCsQk`; exact candidate
+patches, drivers, cost outputs and terminal logs are recorded in its recovery
+note. Both sequential workers and their passive observers have ended.
+The 7.9-MiB expanded source has no remaining consumer and is retired; its
+actual bytes recover from Git plus the recorded small patches. Original
+proofs and category data remain in place. Source changes and
+reader integration have separate qualification scopes; no independent
+receiving, LLM study, novelty or whole P1-A/P1-R closeout is implied.
+
 ## Target-specific near-group braiding obstruction
 
 Work theory-neargroup-braiding-HrwrMTJR qualifies the selected criterion in

@@ -274,6 +274,64 @@ assert reopen(root/'validations/0001')['result_id']
     } finally { cleanup(result.runRoot) }
   }, SMOKE_TIMEOUT_MS)
 
+  it.each([false, true])('retains a complete matrix category when identity is uncomputed (braided=%s)', (braided) => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-matrix-manifest-'))
+    const python = (source: string, ...args: string[]) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root, ...args],
+      { env: process.env, encoding: 'utf8' })
+    let run: ReturnType<typeof launch> | undefined
+    try {
+      const prepared = python(`
+from pathlib import Path
+import json,sys
+from autotqft.dshworker import Worker
+from autotqft.completion.representations import alternating_four
+r=Path(sys.argv[1]); spec=alternating_four()
+if sys.argv[2]=='false': spec['R']={}
+profile='complete-exact-nfr-presentation@v1' if sys.argv[2]=='true' else 'complete-exact-nf-presentation@v1'
+worker=Worker(r/'source','method-development')
+worker.dispatch('method-development.propose_method',dict(name='matrix-control',statement=dict(
+    subject='Disclosed matrix manifest control',assumptions=['Known complete presentation'],theorem_dependencies=[],
+    input_domain=dict(description='No parameters',parameter_schema={'type':'object'}),
+    output_profile=profile,intended_benefit='Check retention independently of identity',max_rank=4),
+    python_source='import json\\ndef construct(p): return json.loads('+repr(json.dumps(spec))+')\\n',
+    rationale='Scripted integration control, not model-generated science.'))
+worker.checkpoint()
+`, String(braided))
+      expect(prepared.status, prepared.stderr).toBe(0)
+      run = launch('matrix-uncomputed-identity', 'mock-llm.patch.yml', [], undefined, false, {
+        AUTOTQFT_PROGRAM: 'method-development', AUTOTQFT_METHOD_ROOTS: join(root, 'source'),
+        AUTOTQFT_MOCK_VALIDATE: '1', AUTOTQFT_MOCK_METHOD_REUSE: JSON.stringify({
+          method_root: 'source', name: 'matrix-control', version: 1, slots: 1, parameters: [{}],
+        }),
+      })
+      expect(run.status, run.stderr).toBe(0)
+      expect(run.workerAlive).toBe('')
+      const body = run.manifest!.body
+      expect(body.terminal.state).toBe('completed')
+      expect(body.candidates, readFileSync(join(run.runRoot, 'worker/ledger.json'), 'utf8')).toHaveLength(1)
+      expect(body.candidates[0].identity.status).toBe('not_computed')
+      expect(body.candidates[0].identity.retained_root_reference).toBeTypeOf('string')
+      expect(body.validation_requests[0]).toMatchObject({ outcome: 'unresolved', verification_proved: true })
+      const reopened = python(`
+from pathlib import Path
+import copy,json,sys
+from autotqft.realization.category_handoff import inspect_category_run
+from autotqft.search.programs import contract_errors,RUN_SCHEMA
+r=Path(sys.argv[2]); result=inspect_category_run(r)
+assert result['complete_category_input_ordinals']==[1]
+assert result['positive_validation_ordinals']==[]
+document=json.loads((r/'autotqft-dsh-run.json').read_text())
+assert not contract_errors(document,RUN_SCHEMA)
+document['body']['candidates'][0]['identity']['status']='distinct'
+assert contract_errors(document,RUN_SCHEMA), 'unresolved identity promoted to distinct'
+`, run.runRoot)
+      expect(reopened.status, reopened.stderr).toBe(0)
+    } finally {
+      if (run !== undefined) cleanup(run.runRoot)
+      cleanup(root)
+    }
+  }, SMOKE_TIMEOUT_MS)
+
   it('wakes the numerical agent for startup, changed review intervals and terminal output without controlling jobs', async () => {
     let now = 100_000
     let collection: object | null = null

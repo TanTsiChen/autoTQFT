@@ -171,3 +171,50 @@ exactly the independently proved presentation in 0.512 seconds. No mathematical
 solver or acceptance predicate changes; original experiment records remain
 unchanged. Evidence is `E-index-focused.json`, its log and
 `E-index-actual-worker.log` in the same work directory.
+
+## F: actual completion research and independent run accounting
+
+The first actual study uses `gpt-6-astra` / `max` at clean `1d42c738`, with
+one independently proved rank-4/max-multiplicity-2 N/F input and no supplied R,
+constructor, previous method or external record. The question asks for one
+compatible R while preserving labels, unit, ordered N and every F literal.
+The agent chooses a symmetric ansatz, writes a multiplicity-aware hexagon
+calculation, obtains two restricted algebraic solutions and selects one.
+It uses four of twelve execution slots: two untrusted reports, one index-type
+implementation failure and one corrected candidate. The agent makes the
+correction itself; no developer supplies an R table or edits its method.
+
+Ordinary independent verification returns PROVED in 32.689 seconds for the
+complete N/F/R (123 F, 15 R). Read-only receiving confirms the original N/F,
+unknown identity and all output coordinates, including both required zero R
+entries. The primary proof and retained category feed the actual lattice task
+and worker: eight resources /17 pages match, with 67 original study/input files
+unchanged and process creation/current-source requests forbidden. The emitted
+coordinates also agree with the withheld known control; that comparison was
+performed only after the run and supplies no model context or novelty claim.
+
+The research answer is correct, but the first CLI closes as
+`accounting_mismatch`: the run schema incorrectly requires a null retained
+result whenever identity is uncomputed. Accordingly, whole-run handoff refuses
+that original failed manifest even though its independent category proof is
+readable. The original run is retained unchanged, including this failure.
+
+The correction removes that false implication from the existing run schema.
+It retains the unknown identity status, the evidence reference and the positive
+identity requirements; no new schema, controller, scientific verdict or proof
+authority is introduced. The existing report/allocation consumers already
+select actual identity outcomes, so they require no change. Six actual CLI
+controls pass in 66.863 seconds, covering both matrix N/F and N/F/R with unknown
+identity, the existing positive identity path, execution grants and refused
+reuse. The two matrix controls independently reopen the proof through the
+whole-run handoff and refuse unsupported promotion to a distinct identity.
+All 24 yield/allocation tests pass; TypeScript build and direct adverse schema
+checks pass. An initial fixture omitted its explicit worker checkpoint and
+therefore made no candidate; the corrected fixture preserves the original
+assertions. The final implementation is frozen for a fresh real-agent run.
+
+Evidence is `completion-agent-01`, its manifest/driver/receiving records and
+`F2-results.json` in the same work directory. This demonstrates one candidate-local
+completion, actual implementation-feedback repair and independent verification;
+it is not arbitrary-N completion, ansatz exhaustiveness, cross-inquiry transfer,
+category identity, unitarity, modularity or a lattice/TQFT result.

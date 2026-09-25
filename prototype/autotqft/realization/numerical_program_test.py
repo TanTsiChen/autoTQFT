@@ -883,7 +883,11 @@ class NumericalProgramTest(unittest.TestCase):
                   {'phase': 'mpo_graph_return', 'maximum_bond': 4, 'grid_entries': 16,
                    'estimated_peak_bytes': 1048576, 'allocation_bytes': 2097152},
                   {'phase': 'mpo_build_start', 'maximum_bond': 4},
-                  {'phase': 'mpo_build_return', 'maximum_bond': 4, 'elapsed_seconds': .25}]
+                  {'phase': 'mpo_build_return', 'maximum_bond': 4, 'elapsed_seconds': .25},
+                  {'phase': 'mes_refinement_start', 'completed': 0, 'total': 2},
+                  {'phase': 'mes_refinement_progress', 'function_evaluations': 7, 'gradient_norm': 1e-9},
+                  {'phase': 'mes_refinement_failure', 'function_evaluations': 8},
+                  {'phase': 'mes_refinement_return', 'function_evaluations': 8, 'passed': False}]
         with patch('sys.stdout', stream):
             for event in events:
                 numerical.numerical_progress('p0001', {**event, 'path': 'PRIVATE_NATIVE_PATH'})

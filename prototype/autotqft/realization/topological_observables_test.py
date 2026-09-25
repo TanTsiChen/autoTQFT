@@ -838,6 +838,75 @@ class TopologicalObservablesTest(unittest.TestCase):
             self.assertAlmostEqual(obs.schmidt_data(column.reshape(2, 2), tolerance=1e-8)['renyi2_nats'], 0., places=10)
         self.assertTrue(all('coefficients' in row for row in output['attempts']))
 
+    def test_shallow_mes_directions_recover_from_retained_standard_solver_endpoints(self):
+        theta = .0005
+        local = np.array([np.cos(theta), np.sin(theta)], np.float64)
+        products = np.column_stack((np.eye(4)[:, 0], np.kron(local, local)))
+        rng = np.random.default_rng(914829)
+        rotation = np.linalg.qr(rng.normal(size=(2, 2))+1j*rng.normal(size=(2, 2)))[0]
+        physical = frame(np.linalg.qr(products)[0] @ rotation, 2)
+        with patch.object(topo.optimize, 'minimize', wraps=topo.optimize.minimize) as native:
+            output = topo.mes(physical, 2, region=[0], starts=12, seed=9315,
+                              max_iterations=600, memory_bytes=2**29)
+        self.assertEqual(native.call_count, 12)  # Recovery must not repeat the BFGS search.
+        self.assertEqual(output['status'], 'finite_overlap_bases_found', output)
+        self.assertEqual(len(output['minima']), 2)
+        recovered = physical.states @ decoded(output['bases'][0]['coefficients'])
+        for column in recovered.T:
+            self.assertLess(min(np.linalg.norm(column-p*np.vdot(p, column)) for p in products.T), 2e-8)
+        self.assertTrue(any(a.get('refinement', {}).get('selected') == 'refined' for a in output['attempts']))
+        json.dumps(output, allow_nan=False)
+
+    def test_resolved_mes_basis_does_not_run_stationarity_refinement(self):
+        physical = frame(np.eye(4)[:, [0, 3]], 2)
+        with patch.object(topo.optimize, 'root', side_effect=AssertionError('Already resolved.')):
+            result = topo.mes(physical, 2, region=[0], starts=12, seed=9315, memory_bytes=2**29)
+        self.assertTrue(result['bases'])
+        self.assertFalse(any('refinement' in a for a in result['attempts']))
+
+    def test_mes_refinement_keeps_resolved_rays_and_rechecks_native_returns(self):
+        theta = .0025
+        local = np.array([np.cos(theta), np.sin(theta)], np.float64)
+        products = np.column_stack((np.eye(4)[:, 0], np.kron(local, local)))
+        physical = frame(np.linalg.qr(products)[0], 2)
+        exact = physical.states.T @ products
+        uncertain = np.array([np.cos(5e-5), np.sin(5e-5)])
+        saddle = exact[:, 0]+exact[:, 1]
+        saddle /= np.linalg.norm(saddle)
+        for outcome in ('accurate', 'saddle', 'zero', 'direct_disagreement'):
+            with self.subTest(outcome=outcome):
+                native = [SimpleNamespace(x=np.r_[c, np.zeros(2)], nit=1, success=True)
+                          for c in (exact[:, 0], uncertain)]
+                proposed = saddle if outcome == 'saddle' else np.zeros(2) if outcome == 'zero' else exact[:, 1]
+                events = []
+                def root(function, initial, **options):
+                    function(initial)
+                    # Independent physical checks, not native status, decide.
+                    return SimpleNamespace(x=np.r_[proposed, np.zeros(2)], success=outcome != 'accurate')
+                direct_values = [1., 1., .75 if outcome == 'direct_disagreement' else 1.]
+                with patch.object(topo.optimize, 'minimize', side_effect=native), \
+                        patch.object(topo.optimize, 'root', side_effect=root) as refined, \
+                        patch.object(topo.PurityFunctional, 'direct', side_effect=direct_values):
+                    result = topo.mes(physical, 2, region=[0], starts=2, seed=9315,
+                                      observer=events.append, memory_bytes=2**29)
+                self.assertEqual(refined.call_count, 1)
+                self.assertNotIn('refinement', result['attempts'][0])
+                np.testing.assert_allclose(decoded(result['attempts'][0]['coefficients']), exact[:, 0], atol=1e-15)
+                self.assertEqual(bool(result['bases']), outcome == 'accurate')
+                detail = result['attempts'][1]['refinement']
+                self.assertEqual(detail['selected'], 'refined' if outcome == 'accurate' else 'original')
+                self.assertEqual(detail['function_evaluations'], 1)
+                if outcome == 'saddle':
+                    self.assertLess(detail['candidate_tangent_curvature'], 0.)
+                if outcome == 'direct_disagreement':
+                    self.assertGreater(detail['candidate_direct_purity_difference'], .2)
+                phases = [e['phase'] for e in events]
+                self.assertIn('mes_refinement_start', phases)
+                self.assertIn('mes_refinement_progress', phases)
+                self.assertEqual(phases[-1], 'mes_refinement_return')
+                self.assertEqual('mes_refinement_failure' in phases, outcome == 'zero')
+                json.dumps(result, allow_nan=False)
+
     def test_finite_tee_estimate_is_not_a_phase_classifier(self):
         product = frame(np.eye(16)[:, :1], 4)
         for construction in ['kitaev_preskill', 'levin_wen']:
@@ -879,7 +948,8 @@ class TopologicalObservablesTest(unittest.TestCase):
         physical = frame(np.linalg.qr(products)[0], 2)
         coefficients = [np.array([np.cos(delta), np.sin(delta)]) for delta in [-5e-5, 5e-5]]
         native = [SimpleNamespace(x=np.r_[c, np.zeros(2)], nit=1, success=True) for c in coefficients]
-        with patch.object(topo.optimize, 'minimize', side_effect=native):
+        with patch.object(topo.optimize, 'minimize', side_effect=native), \
+                patch.object(topo.optimize, 'root', side_effect=RuntimeError('Controlled refinement failure.')):
             output = topo.mes(physical, 2, region=[0], starts=2, seed=9315, memory_bytes=2**29)
         self.assertTrue(all(a['status'] == 'isolated_stationary_minimum' for a in output['attempts']))
         self.assertEqual(len(output['minima']), 2)
@@ -887,6 +957,8 @@ class TopologicalObservablesTest(unittest.TestCase):
         self.assertEqual(output['status'], 'unresolved_basis_direction_precision')
         self.assertEqual(output['rejected_basis_counts']['unresolved_direction_precision'], 1)
         self.assertTrue(output['global_independence_check']['all_combinations_unresolved'])
+        self.assertTrue(all(a['refinement']['selected'] == 'original' for a in output['attempts']))
+        self.assertTrue(all('Controlled refinement failure' in a['refinement']['failure'] for a in output['attempts']))
         self.assertGreater(np.linalg.svd(np.column_stack(coefficients), compute_uv=False)[-1], 1e-8)
 
         # Actual nearby nonorthogonal minima remain eligible when localized.

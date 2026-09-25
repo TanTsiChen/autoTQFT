@@ -2806,6 +2806,23 @@ global optimization or ground-space completeness. A numerical agent can
 distinguish a need for tighter optimization from a need for more independent
 starts using the retained direction and discovery evidence.
 
+When all BFGS starts leave no qualified basis, the same measurement may refine
+an early-stopped candidate with standard SciPy LM applied to its gradient.
+Only positive-curvature endpoints without failed direct-purity checks are
+eligible; directions already resolved at the existing ray-clustering scale
+are preserved. An exhausted BFGS iteration allocation is not restarted.
+The retained endpoint is reused. A native LM success flag cannot qualify a
+minimum: the normalized gradient, projective curvature, independent direct
+purity and basis-independence checks apply again. A rejected or less accurate
+return leaves the original candidate and explicit refinement diagnostics.
+`max_iterations` limits BFGS iterations and configures the separate LM function
+call allowance with the same numerical value. They are different native units:
+`iterations` and `native_success` retain their BFGS meanings, while `refinement`
+records the configured LM option, actual function evaluations, physical checks
+and selected result. This fallback does not establish global MES completeness
+or improve the supplied many-body states. A request already yielding a usable
+basis makes no LM call.
+
 Every prospective isolated stationary minimum still requires agreement with
 direct physical-state purity before acceptance. Attempts already failing the
 gradient or isolation check retain their coefficients and diagnostics, with

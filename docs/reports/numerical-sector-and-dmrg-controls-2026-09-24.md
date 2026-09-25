@@ -343,6 +343,58 @@ retained unchanged, as are all four original Hu state archives. The experiments
 reuse the qualified runtime, create no expanded checkout or state copy, and
 leave no compute process running.
 
+## Selective MES refinement qualification
+
+The subsequent implementation reuses the existing measurement owner and its
+physical checks. BFGS remains the default. If its complete set of starts gives
+no usable basis, an eligible unresolved direction can undergo one standard LM
+call from its retained endpoint. Already resolved directions, failed direct
+contractions and exhausted BFGS calls are not restarted. A saddle, invalid
+coordinate, failed independent contraction or less accurate return cannot
+replace the original candidate. Native status is evidence about the call,
+not a scientific acceptance condition. The contract records the distinct
+BFGS-iteration and LM-function-call units and the extra work explicitly.
+
+Six actual production controls use the same three analytic spans as above in
+ED and native MPS. At angle 0.0005, both recover a two-ray basis, with largest
+physical-ray error 8.99e-10. Search and preparation together take 0.134 seconds
+for ED and 0.194 seconds for native MPS in this small control. At angle 0.0025,
+ED retains two accurate rays and an uncertain old candidate; only the accurate
+pair enters its qualified basis. The native search still finds only one
+distinct ray and correctly returns no basis. At angle 0.1, the original usable
+bases trigger no extra LM call. All six controls take 1.119 seconds and peak
+at 180,895,744 resident bytes; they are finite precision controls, not
+topological models or global-minimum proofs.
+
+The original Hu checkerboard MPS control returns the same four minima, one
+basis and five independent direct checks. Every scientific output field is
+exactly equal to the pre-change measurement; only the storage estimate grows
+to include possible refinement records. There are no LM calls, new solves or
+copied state archives. Search takes 1.772 seconds and common preparation 1.822
+seconds, with a 314,441,728-byte peak. The unconditional-refinement cost from
+the preceding experiment is avoided without weakening acceptance.
+
+All 317 affected tests pass in 143.814 seconds. They include native ED/MPS,
+preservation of an already resolved ray, successful and failed refinement,
+saddles, invalid coordinates, direct-purity disagreement, actual C execution,
+progress pagination, collection, reopening and retained comparison consumers.
+The actual C control constructs an independent two-spin projector Hamiltonian,
+solves it through the public ED path and compares the measured physical rays
+with its analytic product rays within 2e-8. This tests the selected finite
+integration proposition; it is not an autonomous research episode.
+
+`WORK/numerical-mes-refinement-_08503f0` retains baseline failures, actual
+measurements, attained-error records and test logs. The first new test had a
+missing reference import; the first refactor used a matrix-only decoder for
+vector coefficients; the first C assertion read only one progress page; and
+one broader invocation named a nonexistent test module. These development
+failures are retained separately from the corrected passing run. Ordinary
+test roots and their small synthetic states are cleaned by their existing
+owners. Original Hu archives and running research sources remain unchanged.
+No new schema, agent instruction, optimizer algorithm or physical observable
+is introduced. Later-source ordinary repository checks and general research
+acceptance remain separate from this focused increment.
+
 ## Evidence and lifecycle
 
 Work key `numerical-selected-coordinates-soqtvr0r` retains the original refusal,

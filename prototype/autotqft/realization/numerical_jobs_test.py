@@ -952,6 +952,62 @@ class JobsTest(unittest.TestCase):
         self.assertEqual(len(self.finish(historical)['runs']), 0)
         self.assertEqual(numerical.file_binding(state_path), before)
 
+    def test_shallow_mes_refinement_survives_actual_execution_and_reopening(self):
+        import itertools
+        import numpy as np
+        from autotqft.realization.ed_qualification import _document
+        from autotqft.realization import observables as obs
+
+        theta = .0005
+        local = np.array([np.cos(theta), np.sin(theta)], np.float64)
+        products = np.column_stack((np.eye(4)[:, 0], np.kron(local, local)))
+        span = np.linalg.qr(products)[0]
+        hamiltonian = np.eye(4)-span @ span.T
+        paulis = {'I': np.eye(2), 'X': np.array([[0, 1], [1, 0]]),
+                  'Y': np.array([[0, -1j], [1j, 0]]), 'Z': np.diag([1., -1.])}
+        terms = []
+        for axes in itertools.product(paulis, repeat=2):
+            coefficient = float(np.trace(np.kron(paulis[axes[0]], paulis[axes[1]]) @ hamiltonian).real/4)
+            if coefficient != 0 and axes != ('I', 'I'):
+                a, b = coefficient.as_integer_ratio()
+                terms.append((a, b, [(i, axis) for i, axis in enumerate(axes) if axis != 'I']))
+        self.source.write_bytes(numerical.encoded(_document(2, terms)))
+        task, receipt = self.root/'shallow-task', self.root/'shallow-execution.json'
+        numerical.prepare_task(self.source, task, POLICY)
+        jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
+        worker = self.worker('shallow-selection', task, receipt)
+        chosen = self.checkpoint_call(worker, 'create_experiment')
+        key = chosen['experiment_id']
+        solved = self.checkpoint_call(worker, 'run', experiment_id=key)
+        self.assertEqual(solved['status'], 'computed')
+        request = {'experiment_id': key, 'kind': 'mes', 'qs': [2], 'regions': [[0]],
+                   'mes_options': {'starts': 12, 'seed': 9315, 'max_iterations': 600},
+                   'reason': 'Finite shallow-minimum control, without a topological interpretation.'}
+        direct = self.checkpoint_call(worker, 'measure', **request)
+        launched = self.launch_measurement(worker, request)
+        imported = self.checkpoint_call(worker, 'collect', job=launched['job'])
+        actual = self.measured(worker, imported['measurement'])['result']
+        expected = json.loads(worker.numerical_session.resources[direct['resource']])['result']
+        for value in (actual, expected):
+            value.pop('elapsed_seconds', None)
+        self.assertEqual(actual, expected)
+        self.assertTrue(any(a.get('refinement', {}).get('selected') == 'refined' for a in actual['attempts']))
+        with np.load(worker.numerical_session.root/solved['arrays']['resource']) as data:
+            rays = data['states'][:, :2] @ obs.matrix_from_record(actual['bases'][0]['coefficients'])
+        for ray in rays.T:
+            self.assertLess(min(np.linalg.norm(ray-p*np.vdot(p, ray)) for p in products.T), 2e-8)
+        events, offset = [], 0
+        while True:
+            page = worker.dispatch('numerical-study.progress', {'job': launched['job'], 'offset': offset})
+            events.extend(page['events'])
+            if page['at_eof']:
+                break
+            self.assertGreater(page['next_offset'], offset)
+            offset = page['next_offset']
+        self.assertTrue(any(e['phase'] == 'mes_refinement_return' for e in events))
+        self.assert_reopen(worker)
+        self.finish(worker)
+
     def test_native_candidate_mes_and_saved_basis_action_jobs(self):
         from autotqft.realization.mps_test import document, OPTIONS, add
         doc = document('spin_half', shape=[2, 2])

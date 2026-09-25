@@ -298,6 +298,7 @@ def progress_event(event):
               "translation_matrix_start", "translation_matrix_rows", "translation_matrix_return", "translation_preparation_failure",
               "mes_contraction_start", "mes_contraction_progress", "mes_contraction_return", "mes_contraction_failure",
               "mes_search_start", "mes_search_progress", "mes_search_return", "mes_search_failure",
+              "mes_refinement_start", "mes_refinement_progress", "mes_refinement_return", "mes_refinement_failure",
               "transport_frame_start", "transport_frame_return", "transport_frame_failure",
               "transport_link_start", "transport_link_return", "transport_link_failure",
               "chern_link_start", "chern_link_return", "chern_link_failure",
@@ -330,7 +331,7 @@ def progress_event(event):
                  "native_converged", "block_actions", "residual_prefix_count", "transition_entries",
                  'sweep', 'N_updates', 'max_chi', 'time', 'native_ram_estimate_MB', 'estimated_peak_bytes',
                  'byte_count', 'maximum_bond', 'tensor_terms', 'local_operators', 'grid_entries',
-                 'occupied_grid_entries', 'allocation_bytes', 'warning_count')
+                 'occupied_grid_entries', 'allocation_bytes', 'warning_count', 'function_evaluations')
     for name in counters:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
@@ -1804,7 +1805,7 @@ def _measure(params, session, *, estimate_only=False, read=None):
         coordinate_count=coordinate_count,
         sector=summary.get('basis', {}).get('sector', {}).get('selection'), memory_bytes=memory_hint, **options)
     if kind == 'mes':
-        estimate['estimated_peak_bytes'] += params['mes_options']['starts']*(2048+512*qs[0])
+        estimate['estimated_peak_bytes'] += params['mes_options']['starts']*(3072+512*qs[0])
     if 'generator_product' in params:
         # Every possible vacuum retains several q-by-q arrays and JSON values.
         estimate['estimated_peak_bytes'] += 2048*qs[0]**3
@@ -1939,7 +1940,7 @@ def _mps_measurement_estimate(params, session, request):
     cost.update(retained_load_bytes=3*retained, resident_overhead_bytes=overhead,
                 initial_estimate_bytes=params.get('memory_bytes'))
     if kind == 'mes':
-        cost['estimated_peak_bytes'] += params['mes_options']['starts']*(2048+512*len(keys))
+        cost['estimated_peak_bytes'] += params['mes_options']['starts']*(3072+512*len(keys))
     if 'generator_product' in params:
         cost['estimated_peak_bytes'] += 2048*len(keys)**3
     return {'request': request, 'source_plans': keys, 'resource_estimate': cost}

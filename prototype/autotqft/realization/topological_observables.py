@@ -17,6 +17,9 @@ from autotqft.realization.dense_reference import ReferenceUnavailable
 from autotqft.realization.numerical_precision import double_array
 
 
+_MES_RAY_TOLERANCE = 1e-5
+
+
 def _observe(observer, phase, **values):
     if observer is not None:
         try:
@@ -194,19 +197,60 @@ class PurityFunctional:
 def mes(result, count, *, region, starts, seed, memory_bytes, tolerance=1e-8, max_iterations=400, observer=None):
     """Independent multi-start stationary minima, retaining all found bases.
 
-    Searches use standard SciPy BFGS. Later columns are not forced into the
-    orthogonal complement of earlier minima. Every linearly independent set of
+    Searches use standard SciPy BFGS, with checked LM stationarity refinement
+    of unresolved directions if no usable basis was obtained. Later columns are
+    not forced into the orthogonal complement of earlier minima. Every linearly independent set of
     isolated stationary minima is checked for independence against its local
     direction-error estimate and retained with its Gram matrix and repeat
     discovery evidence. Finite-size overlap is not optimizer failure, and is
     never removed by orthogonalizing the measured minima. This is finite search
     evidence, not a global-optimization or direction-error certificate.
     """
-    search_storage = starts*(2048+256*count) + 256*count*count
     objective = PurityFunctional(result, count, region,
         memory_bytes=memory_bytes, observer=observer)
     return mes_search(objective, region=region, starts=starts, seed=seed, memory_bytes=memory_bytes,
                       tolerance=tolerance, max_iterations=max_iterations, observer=observer)
+
+
+def _mes_candidate(objective, coordinates, tolerance):
+    """Check a normalized physical ray independently of native optimizer status."""
+    count = objective.count
+    raw = double_array(coordinates, 'MES coordinates', real=True)
+    if raw.shape != (2*count,) or not np.all(np.isfinite(raw)) or np.linalg.norm(raw) == 0:
+        raise ValueError('MES coordinates must be finite and nonzero.')
+    c = raw[:count]+1j*raw[count:]
+    c /= np.linalg.norm(c)
+    x = np.r_[c.real, c.imag]
+    entropy, gradient = objective.value_gradient(x)
+    # Check the Hessian on the complex projective tangent; phase/radial
+    # zero modes should not disguise a saddle or a continuous minimum.
+    complement = linalg.null_space(c.conj()[None, :])
+    tangent = np.block([[complement.real, -complement.imag], [complement.imag, complement.real]])
+    step = 1e-4
+    hessian = np.empty((tangent.shape[1], tangent.shape[1]), np.float64)
+    for i, direction in enumerate(tangent.T):
+        change = (objective.value_gradient(x+step*direction)[1]-objective.value_gradient(x-step*direction)[1])/(2*step)
+        hessian[:, i] = tangent.T @ change
+    curvature = float(np.min(linalg.eigvalsh((hessian+hessian.T)/2))) if count > 1 else None
+    gradient_norm = float(np.linalg.norm(gradient))
+    stationary = gradient_norm <= tolerance
+    isolated = count == 1 or curvature > 1e-7
+    # Native direct checks can reconstruct and canonicalize a complete MPS.
+    # Only prospective minima need this additional acceptance check; keep
+    # already rejected attempts explicitly unmeasured rather than rebuilding
+    # their states or weakening any condition for an accepted minimum.
+    agreement = abs(objective.direct(c)-math.exp(-entropy)) if stationary and isolated else None
+    accepted = agreement is not None and agreement <= 32*tolerance
+    # A small objective gradient alone does not localize a shallow minimum.
+    # This local residual/curvature estimate is conditional on the measured
+    # Hessian describing the nearby basin; it is not a global error bound.
+    direction_error = (max(gradient_norm, 64*np.finfo(np.float64).eps*(1+abs(entropy)))/curvature
+                       if accepted and count > 1 else 0. if accepted else None)
+    return {'gradient_norm': gradient_norm, 'minimum_tangent_curvature': curvature,
+        'direction_error_estimate': direction_error, 'renyi2_nats': entropy,
+        'direct_purity_difference': agreement,
+        'status': 'isolated_stationary_minimum' if accepted else 'unresolved_or_nonisolated',
+        'coefficients': obs.matrix_record(c)}
 
 
 def mes_search(objective, *, region, starts, seed, memory_bytes, tolerance=1e-8, max_iterations=400, observer=None):
@@ -214,14 +258,15 @@ def mes_search(objective, *, region, starts, seed, memory_bytes, tolerance=1e-8,
 
     Representation owners provide the cached tensor and an independent direct
     contraction. This routine never decides whether the input is a ground span.
+    max_iterations limits each BFGS call and configures the function-call limit
+    of each eligible LM call separately; actual work is reported in native units.
     """
     count = objective.count
     if (type(starts) is not int or starts < 2 or type(seed) is not int or seed < 0 or
             type(max_iterations) is not int or max_iterations < 1 or not 0 < tolerance < 1):
         raise ValueError('Declare positive optimizer work and a numerical tolerance.')
-    search_storage = starts*(2048+256*count) + 256*count*count
     rng = np.random.default_rng(seed)
-    minima, attempts = [], []
+    attempts = []
     for number in range(starts):
         started = time.monotonic()
         _observe(observer, 'mes_search_start', completed=number, total=starts)
@@ -243,48 +288,76 @@ def mes_search(objective, *, region, starts, seed, memory_bytes, tolerance=1e-8,
             _observe(observer, 'mes_search_failure', completed=number, total=starts,
                      elapsed_seconds=time.monotonic()-started)
             raise
-        c = solved.x[:count]+1j*solved.x[count:]
-        c /= np.linalg.norm(c)
-        x = np.r_[c.real, c.imag]
-        entropy, gradient = objective.value_gradient(x)
-        # Check the Hessian on the complex projective tangent; phase/radial
-        # zero modes should not disguise a saddle or a continuous minimum.
-        complement = linalg.null_space(c.conj()[None, :])
-        tangent = np.block([[complement.real, -complement.imag], [complement.imag, complement.real]])
-        step = 1e-4
-        hessian = np.empty((tangent.shape[1], tangent.shape[1]), np.float64)
-        for i, direction in enumerate(tangent.T):
-            change = (objective.value_gradient(x+step*direction)[1]-objective.value_gradient(x-step*direction)[1])/(2*step)
-            hessian[:, i] = tangent.T @ change
-        curvature = float(np.min(linalg.eigvalsh((hessian+hessian.T)/2))) if count > 1 else None
-        gradient_norm = float(np.linalg.norm(gradient))
-        stationary = gradient_norm <= tolerance
-        isolated = count == 1 or curvature > 1e-7
-        # Native direct checks can reconstruct and canonicalize a complete MPS.
-        # Only prospective minima need this additional acceptance check; keep
-        # already rejected attempts explicitly unmeasured rather than rebuilding
-        # their states or weakening any condition for an accepted minimum.
-        agreement = abs(objective.direct(c)-math.exp(-entropy)) if stationary and isolated else None
-        accepted = agreement is not None and agreement <= 32*tolerance
-        # A small objective gradient alone does not localize a shallow minimum.
-        # This local residual/curvature estimate is conditional on the measured
-        # Hessian describing the nearby basin; it is not a global error bound.
-        direction_error = (max(gradient_norm, 64*np.finfo(np.float64).eps*(1+abs(entropy)))/curvature
-                           if accepted and count > 1 else 0. if accepted else None)
         record = {'start': number, 'iterations': int(solved.nit), 'native_success': bool(solved.success),
-            'gradient_norm': gradient_norm, 'minimum_tangent_curvature': curvature,
-            'direction_error_estimate': direction_error,
-            'renyi2_nats': entropy, 'direct_purity_difference': agreement,
-            'status': 'isolated_stationary_minimum' if accepted else 'unresolved_or_nonisolated',
-            'coefficients': obs.matrix_record(c)}
+                  **_mes_candidate(objective, solved.x, tolerance)}
         attempts.append(record)
         _observe(observer, 'mes_search_return', completed=number+1, total=starts,
-                 iteration=int(solved.nit), renyi2_nats=entropy, gradient_norm=record['gradient_norm'],
-                 passed=bool(accepted), elapsed_seconds=time.monotonic()-started)
-        if not accepted:
+                 iteration=int(solved.nit), renyi2_nats=record['renyi2_nats'], gradient_norm=record['gradient_norm'],
+                 passed=record['status'] == 'isolated_stationary_minimum', elapsed_seconds=time.monotonic()-started)
+    result = _mes_bases(objective, attempts, region, starts, seed, tolerance)
+    if result['bases'] or count == 1:
+        return result
+    # Preserve resolved minima and avoid native MPS reconstruction when there is
+    # already a usable basis. A stopped BFGS call can leave a shallow direction
+    # unresolved even with an accurate entropy and a small objective gradient.
+    changed = False
+    for record in attempts:
+        error = record['direction_error_estimate']
+        if (record['iterations'] >= max_iterations or record['minimum_tangent_curvature'] <= 1e-7 or
+                (error is not None and error <= _MES_RAY_TOLERANCE) or
+                (record['direct_purity_difference'] is not None and record['direct_purity_difference'] > 32*tolerance)):
             continue
+        c = np.asarray(record['coefficients']['real'], np.float64)+1j*np.asarray(record['coefficients']['imaginary'], np.float64)
+        x = np.r_[c.real, c.imag]
+        details = {'method': 'scipy_root_lm', 'configured_maxiter': max_iterations,
+                   'function_evaluations': 0, 'selected': 'original',
+                   'initial_gradient_norm': record['gradient_norm'],
+                   'initial_direction_error_estimate': error}
+        started = time.monotonic()
+        _observe(observer, 'mes_refinement_start', completed=record['start'], total=starts)
+        def gradient(coordinates):
+            details['function_evaluations'] += 1
+            value, derivative = objective.value_gradient(coordinates)
+            _observe(observer, 'mes_refinement_progress', completed=record['start'], total=starts,
+                     function_evaluations=details['function_evaluations'], renyi2_nats=value,
+                     gradient_norm=float(np.linalg.norm(derivative)), elapsed_seconds=time.monotonic()-started)
+            return derivative
+        try:
+            refined = optimize.root(gradient, x, method='lm', options={
+                'ftol': tolerance/10, 'xtol': tolerance/10, 'gtol': tolerance/10, 'maxiter': max_iterations})
+            candidate = _mes_candidate(objective, refined.x, tolerance)
+            details.update(native_success=bool(refined.success), candidate_status=candidate['status'],
+                candidate_gradient_norm=candidate['gradient_norm'],
+                candidate_tangent_curvature=candidate['minimum_tangent_curvature'],
+                candidate_direct_purity_difference=candidate['direct_purity_difference'])
+            improved = candidate['direction_error_estimate']
+            if improved is not None and (error is None or improved < error):
+                record.update(candidate)
+                details['selected'] = 'refined'
+                changed = True
+        except (ValueError, FloatingPointError, RuntimeError) as failure:
+            details['failure'] = type(failure).__name__+': '+str(failure)
+            _observe(observer, 'mes_refinement_failure', completed=record['start'], total=starts,
+                     function_evaluations=details['function_evaluations'], elapsed_seconds=time.monotonic()-started)
+        record['refinement'] = details
+        _observe(observer, 'mes_refinement_return', completed=record['start']+1, total=starts,
+                 function_evaluations=details['function_evaluations'], passed=details['selected'] == 'refined',
+                 elapsed_seconds=time.monotonic()-started)
+    return _mes_bases(objective, attempts, region, starts, seed, tolerance) if changed else result
+
+
+def _mes_bases(objective, attempts, region, starts, seed, tolerance):
+    """Assemble checked minima without repairing overlap or dropping uncertainty."""
+    count = objective.count
+    search_storage = starts*(3072+256*count) + 256*count*count
+    minima = []
+    for record in attempts:
+        if record['status'] != 'isolated_stationary_minimum':
+            continue
+        c = np.asarray(record['coefficients']['real'], np.float64)+1j*np.asarray(record['coefficients']['imaginary'], np.float64)
+        entropy, direction_error = record['renyi2_nats'], record['direction_error_estimate']
         c *= np.exp(-1j*np.angle(c[np.argmax(np.abs(c))]))
-        found = next((item for item in minima if np.linalg.norm(c-item['vector']*np.vdot(item['vector'], c)) <= 1e-5), None)
+        found = next((item for item in minima if np.linalg.norm(c-item['vector']*np.vdot(item['vector'], c)) <= _MES_RAY_TOLERANCE), None)
         if found is not None:
             found['repetitions'] += 1
             if direction_error < found['direction_error_estimate']:

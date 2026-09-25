@@ -591,6 +591,23 @@ class MPSObservableControls(unittest.TestCase):
             self.assertLess(obs.schmidt_data(obs.subsystem_columns(results[0].model, actual[:, None], [0, 2])[:, :, 0], tolerance=1e-9)['entropy_nats'], 1e-10)
         self.assertGreater(abs(obs.matrix_from_record(answer['candidate_gram_matrix'])[0, 1]), .29)
 
+    def test_shallow_mes_refinement_preserves_native_physical_coordinates(self):
+        theta = .0005
+        local = np.array([np.cos(theta), np.sin(theta)], np.float64)
+        products = np.column_stack((np.eye(16)[:, 0], np.kron(np.kron(local, local), np.eye(4)[:, 0])))
+        rng = np.random.default_rng(914829)
+        rotation = linalg.qr(rng.normal(size=(2, 2))+1j*rng.normal(size=(2, 2)))[0]
+        columns = linalg.qr(products, mode='economic')[0] @ rotation
+        result = measured.mes(from_columns(document('spin_half'), columns), region=[0],
+                              starts=12, seed=9315, max_iterations=600, memory_bytes=MEMORY)
+        self.assertEqual(result['status'], 'finite_overlap_bases_found', result)
+        self.assertEqual(len(result['minima']), 2)
+        recovered = columns @ obs.matrix_from_record(result['bases'][0]['coefficients'])
+        for ray in recovered.T:
+            self.assertLess(min(linalg.norm(ray-p*np.vdot(p, ray)) for p in products.T), 2e-8)
+        self.assertTrue(any(a.get('refinement', {}).get('selected') == 'refined' for a in result['attempts']))
+        self.assertGreater(result['bases'][0]['orthogonality_error'], 1.)
+
     def test_physical_permutations_match_ed_and_retain_leakage_and_finite_overlap(self):
         rng = np.random.default_rng(390)
         for family in ['spin_half', 'spinless_fermion']:

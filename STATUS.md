@@ -106,8 +106,13 @@ in both ED and native MPS; the current optimizer does not promote this scatter
 to a complete MES basis. A subsequent
 [standard-library refinement experiment](docs/reports/numerical-sector-and-dmrg-controls-2026-09-24.md#focused-mes-stationarity-refinement-experiment)
 improves some shallow directions but also returns saddles and adds unnecessary
-native contractions on the already resolved Hu control. Selective refinement
-remains a focused development question; production BFGS is unchanged.
+native contractions when applied to the already resolved Hu control. The
+[selective refinement increment](docs/reports/numerical-sector-and-dmrg-controls-2026-09-24.md#selective-mes-refinement-qualification)
+now reuses unresolved BFGS endpoints only when no qualified basis was found,
+preserving accurate rays and repeating the physical checks. Actual ED/native
+controls, original Hu output and C collection/reopening pass. A remaining
+incomplete native basis stays unresolved; this is focused method qualification,
+not whole-study or global-optimization acceptance.
 
 The finite-size review on `40b45fc9` passes 22 existing focused tests, including
 actual small ED, native-MPS warm starts, region/refinement comparisons and

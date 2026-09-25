@@ -366,9 +366,15 @@ remove redundant proof work on the already supplied rank-21 input. Do not
 repeat that closed timing. The next selected lead is the authors' rank-12,
 multiplicity-two Haagerup center: its full fusion table and exact nonintegral
 dimension character pass bounded checks, as do the complete R domain,
-invertibility and units; F and hexagons are not yet verified.
-Resolve complete coefficient/embedding and basis conventions, then select a
-mathematical proof reduction or existing backend before a full run. The generic
+invertibility and units. Selected exact F/hexagon blocks settle the observed
+CSV packing and embedding conventions, not full coherence. The
+[rank-6 ambient branching](reports/splitting-basis-pentagon-study-2026-09-21.md#nonintegral-ambient-branching-necessary-checks-and-full-size)
+passes all 144 ring products and sizes a possible complete tree check at
+58,192,425 scalar equations. The supplied complete rank-6 ambient N/F now
+passes the existing public verifier and retained reader, with adverse controls.
+Reuse that proof; determine availability/cost of original-gauge binary maps
+and their exact field binding before implementing the new route. The ring
+map and standalone ambient proof are not a tensor-functor certificate. The generic
 denominator exceeds two billion pentagon predicates, and the current integer-
 dimensional splitting certificate does not apply. This is supplied-candidate
 method research, not source-blind discovery, a new compulsory database or a

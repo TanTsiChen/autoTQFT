@@ -1419,6 +1419,10 @@ driver and the recovery patch. The initial missing-source-environment failure
 is retained as operational evidence. Original external data is reused read-only.
 No current category, full-chain or numerical consumer changes; no completed
 DB is rewritten. Source-only qualification is not category verification.
+The qualified code is committed at `c0a1bab6`. Both terminal worker and sole
+observer are closed; the 92-MiB frozen checkout and 21-MiB temporary comparison
+dump are removed. The remaining evidence is below 0.2 MiB and includes recovery
+from Git base `090c1d89` plus the exact tested patch. No original science is deleted.
 
 ## Direct source interpretation without a candidate protocol
 

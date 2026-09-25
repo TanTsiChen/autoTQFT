@@ -500,3 +500,101 @@ checked smaller ambient-category proof. The existing integer-vector-space
 certificate cannot simply be relabelled for nonintegral dimensions. Any new
 sufficient route needs complete premise and original-F binding checks before
 it can replace generic pentagons; otherwise the full verifier stays the owner.
+
+### Nonintegral ambient branching: necessary checks and full size
+
+A bounded executable check now tests that lead at the ring level. The ambient
+H3 multiplication is taken from [Table 1](https://arxiv.org/html/2601.20012v1)
+and independently passes the existing based-ring checker, as does the complete
+author center table. In ambient order
+`1, alpha, alpha^2, rho, alpha*rho, alpha^2*rho`, the proposed images of the
+CSV objects are:
+
+| Center labels | Ambient multiplicities |
+| --- | --- |
+| 1 | (1,0,0,0,0,0) |
+| 2 | (1,0,0,1,1,1) |
+| 3 | (2,0,0,1,1,1) |
+| 4--6 | (0,1,1,1,1,1) |
+| 7--12 | (0,0,0,1,1,1) |
+
+All 144 ordered products preserve this map, including unit/nonzero images.
+A dimension-preserving wrong image for object 4 fails 121 product checks.
+This establishes a necessary based-ring map, **not** a tensor functor,
+splitting basis, category proof or source-gauge identification.
+
+The script counts every coordinate, including units. If complete binary
+splitting maps in this nonintegral ambient category can be supplied, their
+component matrices have 45,684 entries in 809 nonempty blocks, largest
+dimension 13. All triple-tree comparison matrices contain **58,192,425**
+scalar equalities, versus **2,078,909,772** generic target pentagon equalities.
+The ambient category itself has 1,431 F entries and 46,494 generic pentagon
+equalities. The target still has all 1,630,329 F entries; none may be dropped
+from the final complete presentation or its binding.
+
+These are exact structural counts, not an operation-count or runtime speedup.
+The triple count is checked both as complete target-channel columns and as
+the sum of squared ambient-component sizes. A sufficient F proof would still
+need a fully verified ambient associator, complete invertible binary maps,
+unit/coherence checks and all original target-F bindings. A braided proof also
+needs the corresponding R/half-braiding evidence; an unbraided ambient category
+does not supply it merely through the ring map.
+
+The author CSV repository at `80dcdbed` has no executable or extra serialized
+construction objects beyond CSV data, README, citation and license; its full
+tree is not truncated. TensorCategories at `5e55c0cf` has a center serializer
+for objects/half-braidings, but that does not establish that the chosen
+original-gauge maps were published. Its separately referenced center archive is
+550,213,494 bytes according to the LFS pointer at database `82dfd401`; it was
+not downloaded or mistaken for a proved source of the required maps.
+No center/F reconstruction or massive generic verification is started.
+
+`WORK/theory-haagerup-intake.2hGrqhmC/ambient_branching.py` and
+`ambient-branching.json` reproduce this 0.272-second check using the existing
+Python environment and original multiplication table. This is a candidate-local
+research result, not new trusted runtime machinery or an added release gate.
+The next decision is whether complete original-gauge maps are available or
+cheaply reconstructible before implementing any new certificate.
+
+### Complete supplied ambient N/F qualification
+
+The smaller ambient premise now has an actual complete control, not only a
+ring count. The 76,322-byte author file
+`AnyonWiki/algebraic_F_symbols/cat_6_1_2_8_1_0_1.jl` at database `82dfd401`
+contains all 1,431 F entries. Field metadata at TensorCategories `5e55c0cf`
+specifies the irreducible polynomial `x^4-x^3-x^2-x+1` and its real root near
+1.72208; exact root isolation selects the root in (17/10,18/10). This is that
+supplied presentation, not a substitution of the center CSV's degree-48 field.
+
+The bounded study parses only complete lists of integers/rationals; it never
+executes the downloaded Julia. Exact original-field coordinates pass through
+the existing canonical scalar encoder into one complete matrix-indexed
+`spec@v3`: 63 positive N entries, all 1,431 F coordinates including units,
+242 distinct supplied coefficients and no R. The complete source coordinate
+domain is checked before verification.
+
+At frozen `c0a1bab6`, the existing public closed-presentation verifier reports
+**N/F PROVED**, including all 46,494 pentagon predicates, 594 associator
+invertibility blocks and rigidity. Its internal progress accounts for 5,369
+strict-unit identities within that complete denominator. Wrong nonunit F is
+DISPROVED; a missing allowed coordinate is INPUT_INCOMPLETE. The ordinary
+committed writer retains the positive proof, and reopening succeeds with
+process creation disabled.
+
+Canonical preparation takes 3.923 seconds, complete positive verification
+46.331 seconds (pentagon stage 23.954 seconds), and the two adverse calls
+22.107 and 21.943 seconds. Complete qualification/persistence/reopening takes
+94.346 seconds internally /94.71 seconds process time, reported peak RSS
+1,792,393,216 bytes and zero swaps. This is one qualification, not a timing
+comparison or extrapolation to the degree-48 center.
+
+`WORK/theory-haagerup-ambient.yVFyXV3n` retains the two original source files,
+bounded decoder/driver, stage log, summary and `proved-ambient/` proof; no
+new trusted implementation or package is installed. Retained evidence is
+about 1.0 MiB. The completed worker/observer and 15-MiB temporary prototype
+subtree are retired; source recovery uses Git. The supplied N/F control
+is complete; **its identity with a named reference, unitarity and the original
+rank-12 center's tensor functor/F/R are not established**. The remaining
+mathematical question is the complete original-gauge binary maps and their
+field binding. Do not repeat this parent proof or build a general ambient
+certificate solely on the successful ring-level map.

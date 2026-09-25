@@ -57,8 +57,14 @@ hexagon blocks (1,160 equalities), checks three unit blocks, and identifies the
 CSV coefficient embedding using selected F and all R numerical source values.
 Incorrect direct F-key mapping and untransposed R both fail the control.
 This is not complete F/coherence verification or a universal import convention.
+A necessary rank-6 ambient ring map now passes all 144 products; complete
+tree checks would have 58,192,425 scalar equations. The supplied complete
+rank-6 ambient N/F (63 N /1,431 F) now passes the existing public verifier,
+adverse controls and process-free retained read. Original-gauge splitting
+maps and the rank-12 center's full coherence remain missing. This is neither
+a tensor-functor proof nor a measured speedup.
 A justified proof reduction still precedes any heavy launch; only seven small
-F blocks were read, not the full 1.67-GB tree. No new discovery, compulsory
+center F blocks were read, not the full 1.67-GB tree. No new discovery, compulsory
 release case, external-DB target or framework is implied.
 
 The selected [matrix-centralizer study](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)

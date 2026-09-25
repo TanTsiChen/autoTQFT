@@ -38,9 +38,14 @@ edits remain local and outside this reconciliation.
 
 Local evidence is under `WORK/numerical-published-main-1psc4dxe`: preparation,
 focused and receiving logs/results, existing-control reuse driver and ledger
-reconciliation. Temporary receiving directories have been removed. The one
-persistent integration checkout reuses the qualified runtime and supplied
-the combined ordinary gate; no environment or scientific-state copy was made.
+reconciliation. Temporary receiving directories have been removed. The
+integration checkout reused the qualified runtime and supplied the combined
+ordinary gate; no environment or scientific-state copy was made. After
+collection and a process/dependency check, its clean expanded source was
+removed (86,062,609 regular-file bytes). The tested `b731b331` remains
+Git-recoverable and all original evidence is retained. The later numerical
+checkout and shared runtime dependencies remain available; the gate's
+`lifecycle.json` records this boundary.
 Existing background research continues on its original frozen source.
 
 The ordinary G0/G1 gate passes on frozen `b731b331` in 2115.86 seconds, with

@@ -1046,12 +1046,13 @@ def progress(params, session):
     return execution_job(session, params.get("plan"), params.get('job')).progress(stage=params.get("stage", 0), offset=params.get("offset", 0))
 
 
-@verb({"plan": TEXT, "job": TEXT, "action": {"type": "string", "enum": ["stop", "cancel", "review"]},
+@verb({"plan": TEXT, "job": TEXT, "action": {"type": "string", "enum": ["stop", "cancel", "review"],
+       "description": "review records observations and schedules the next review without changing computation. stop requests a safe return: a cooperating finite-DMRG worker returns its current MPS after the next completed native sweep check and ordinary cleanup; other workers finish their stage. Collect and inspect termination_reason and state quality before a warm start. cancel terminates the owned process group without promising a recoverable current MPS. Neither action establishes convergence or partial-iteration resume."},
        "observed_at": {"type": "number"},
        "review_notes": TEXT,
        "review_after_seconds": {"type": "number", "exclusiveMinimum": 0}}, ("action", "observed_at"))
 def control(params, session):
-    """Record a review or request an explicit stop/cancel, bound to the observation.
+    """Review, stop safely (DMRG can retain its current MPS), or cancel; bind observed_at.
 
     Repeating the same action and observed_at reconciles the same intervention.
     A review records output/log references, observations and the reason to
@@ -1060,7 +1061,12 @@ def control(params, session):
     process launch alone does not establish successful numerical initialization.
     Exceeding memory/time estimates does not itself justify stop/cancel. Assess
     actual numerical progress and configuration; elapsed time is not convergence.
-    No control claims convergence or solver checkpoint support.
+    Stop lets a cooperating finite-DMRG worker finish the next native sweep
+    check, perform ordinary cleanup and retain its current MPS; other workers
+    finish their current stage. Inspect the producer's termination_reason and
+    collected state before requesting a warm-start experiment. Cancel terminates
+    the owned process group and does not promise a recoverable current MPS.
+    No control establishes convergence or supports partial-iteration resume.
     """
     return execution_job(session, params.get("plan"), params.get('job')).control(params["action"], params["observed_at"],
                                           params.get("review_after_seconds"), params.get("review_notes"))

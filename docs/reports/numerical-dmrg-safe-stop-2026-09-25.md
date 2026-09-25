@@ -29,6 +29,24 @@ This capability does not choose when a scientific calculation should stop.
 It does not certify a ground state, ordered spectrum, accurate observable or
 topological phase, and does not change the unresolved `max_sweeps` policy.
 
+The later tool-discovery audit found that `control` still did not advertise
+native MPS retention. Program discovery exposes only the first docstring line,
+so explanatory paragraphs alone do not reach the agent. Its advertised summary
+and existing `action` parameter description now state the completed-sweep
+return, ordinary cleanup, collection/quality check and possible warm start,
+alongside the different cancellation guarantee. The action names, arguments,
+algorithms and parameter defaults are unchanged; no model-specific research
+instruction or registry-wide documentation expansion is introduced.
+
+The actual `Worker.hello` advertisement passes a bounded discovery probe.
+Three existing execution controls also pass in 9.05 seconds: native stopping
+with collection/reconnection/warm continuation, optional cooperative retention
+without estimate-triggered stopping, and ordinary final-stage completion.
+These checks establish discoverability and implementation semantics, not
+autonomous use. Evidence is retained under
+`WORK/numerical-prefix-history-i_kdbvci/control-discovery`; temporary worker
+staging is removed, and the initial probe's logging-field error is preserved.
+
 ## Matched native and exact-state controls
 
 The original Hu-model 4x2-cell hard-core-boson, N=4 study supplies its existing

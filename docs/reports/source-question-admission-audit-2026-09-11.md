@@ -1135,6 +1135,107 @@ valid differently gauged inputs, original-result reads and operational failure
 semantics. A failed sufficient-proof hint cannot become category refutation;
 an incomplete source-to-F argument cannot bypass ordinary verification.
 
+### Complete F binding and the source-theorem boundary
+
+Work `WORK/theory-cuntz-f-binding.b90Iwn2N` reads the original n=1/n=3
+presentations from the earlier fusion-relation study and frozen `2f7d5581`.
+Its checker does not call the category constructor or accept a saved positive
+verdict as the F-binding test. It builds the binary Cuntz families, checks their
+entire Gram matrices and range sums, and reconstructs each complete left path
+from the **supplied** F coefficients and right paths. The test includes
+convention-fixed unit paths, every explicit zero and every rigidity bubble.
+
+| Complete input | Binary Gram /range predicates | Supplied F /unit coordinates | Reconstructed rows /nonempty blocks | Individually changed F rejected |
+| --- | ---: | ---: | ---: | ---: |
+| Positive n=1 | 7 /4 | 5 /10 | 13 /12 | 5 |
+| Primary n=3 | 51 /16 | 263 /70 | 129 /94 | 263 |
+
+The complete check also passes after a complex unitary n=1 gauge and a
+non-diagonal rational orthogonal n=3 gauge. Missing F, an incorrect supplied
+unit entry and correctly gauged F paired with the wrong bases all fail their
+specified correspondence checks. A nonorthonormal invertible gauge fails the
+orthonormal-family premise but its resulting category still passes the full
+ordinary verifier. This control distinguishes an inapplicable sufficient hint
+from an invalid category. It does not add a new public rejection rule.
+
+The n=1 pilot takes 27.45 s /1,910,800,384 bytes maximum RSS. The entire n=3
+driver takes 323.54 s /1,958,903,808 bytes, both with zero swaps. The original
+n=3 binding, including all 263 single-coordinate perturbations, takes 9.820 s;
+the correctly gauged binding takes 8.231 s. Separate ordinary positive checks
+take 270.341 s for the dense unitary gauge and 8.457 s for the diagonal
+nonorthonormal gauge. These are different complete presentations of one
+category, not different category ranks or multiplicities. The ordinary checks
+retain every pentagon; neither binding time includes the missing large-n
+source/intertwiner qualification or represents a whole-verifier speedup.
+
+The paper's original [v1 TeX source](https://arxiv.org/src/1208.1500v1)
+resolves conjugation marks lost in plain PDF extraction. Static review matches
+the implemented alpha, U and rho formulas to equations (2.4)--(2.6) with the
+Corollary-5 coefficient substitution. A separate literal-formula program
+checks all 22 rho images, 11 U elements and 70 alpha/generator actions for
+positive n=1, both n=3 source solutions and a noncyclic V4 indexing control.
+The V4 tuple is deliberately **not** a source solution or category. Every
+altered image is distinguished. This check takes 6.62 s process time /
+696,582,144 bytes maximum RSS, zero swaps; it is formula qualification, not an
+independent Cuntz arithmetic implementation or a general computer-checked
+proof of the paper.
+
+The relevant sufficiency direction is Proposition 1 /Corollary 5, with the
+**positive** dimension defined in equation (2.3), nondegenerate symmetric
+pairing and all source equations. The negative quadratic root is not that
+C*-construction hypothesis. The extra cohomology condition in Theorem 4(b)
+concerns the reverse classification direction, not a new restriction on the
+forward construction. No literature label alone binds serialized F.
+
+The remaining sufficient-proof argument can be stated without a new runtime
+framework. For actual unital star-endomorphisms, require every binary
+inclusion to intertwine its stated source/target, and every binary family to
+be complete and orthonormal. Require the full supplied-F expansion for each
+triple. Composed inclusions then give orthonormal path families for each
+labelled binary tree. Intertwining permits the same checked local expansion
+inside a larger tree. Both four-object reassociation paths are thus the same
+map between endpoint path families; multiplying by the endpoint adjoints
+isolates every pentagon coefficient. This is an inference from checked
+premises, not an appeal to coherence for an already assumed fusion category.
+Unit, rigidity, full input accounting and faithful exact arithmetic retain
+their existing obligations.
+
+The small-instance tests above and the previous complete rho-squared tests
+support qualification of that route. They do **not** establish its general
+implementation, integrate a trusted certificate, or close Z17. Adoption still
+requires a complete theorem-to-implementation review, explicit positive-source
+scope, all supplied-data binding and failure controls, and whole-path cost.
+The current parent-metric reader cannot supply its own missing positive parent.
+No production source, completed DB, public contract or other-owner worktree is
+changed by this unit; it creates no downstream acceptance obligation.
+
+The measured dense-gauge cost also motivates one complete arithmetic
+comparison, reusing the existing `relative_coefficient_home` rather than
+adding a kernel. `field.buLVDw2b/run-02.log` checks all **301 coefficient and
+conjugate images**, associator invertibility and **5,346 /5,346 pentagon
+predicates** on the unchanged dense input. Field construction takes 28.056 s
+and the remaining full verifier 4.495 s; the entire fresh process, including
+startup and parsing, takes **49.52 s /3,404,906,496 bytes RSS**, zero swaps.
+The default verifier call alone took 270.341 s. This supports explicit use of
+the existing exact arithmetic route for this candidate, not a universal
+selection heuristic or a whole public-pipeline speedup ratio. The greater
+memory use remains well within the time-first development policy.
+
+The first local field call supplied F values but omitted their required
+conjugates. The existing image checker correctly stopped with an operational
+error before the pentagon pass; it produced no negative or positive category
+result. The corrected experiment supplies the complete actual image domain;
+the failed log remains. The n=1 field/progress pilot also passes. Both binding
+and field workers/observers are closed. The approximately 3.3-MiB study retains
+small drivers, complete results, necessary logs and the 118-KiB original paper
+source, not a checkout or copied DB. All original presentations remain unchanged.
+
+Next, qualify any useful arithmetic delivery through the existing complete
+coefficient-input consumer, not a new dispatcher. The theorem-assisted Cuntz
+route remains a separate scientific-adoption question requiring its complete
+scope and cost. Neither result justifies another cache variant, an automatic
+Z17 full run, or counting these external studies as executable P1-R savings.
+
 ## Target-specific near-group braiding obstruction
 
 Work theory-neargroup-braiding-HrwrMTJR qualifies the selected criterion in

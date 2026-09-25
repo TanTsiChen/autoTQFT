@@ -280,11 +280,16 @@ add a larger eigensolver without an actual unresolved input that needs it.
 The [complete Cuntz premise comparison](reports/source-question-admission-audit-2026-09-11.md#complete-right-action-comparison)
 now closes its n=1/n=3 evaluation-direction, range-contraction and coefficient-
 grouping trials. Do not launch another variant or scale to Z17 from partial
-timings. The next relevant structural-proof question is whether the actual
-source/action conventions yield the required intertwiners and a complete
-binding of supplied F to fusion-path basis changes, including unit and
-rigidity premises. A faster checked prerequisite is not a category proof;
-the current parent-based replay cannot supply its own missing positive parent.
+timings. The subsequent [source/formula and complete-F study](reports/source-question-admission-audit-2026-09-11.md#complete-f-binding-and-the-source-theorem-boundary)
+closes the selected n=1/n=3 binary-family, supplied-F, unit, rigidity and
+changed-gauge controls. It also measures a useful existing-field route for
+the complete dense-gauge input. Next qualify useful arithmetic through the
+existing coefficient-input consumer and assess a theorem-assisted Cuntz proof
+at its explicit positive-source scope, with every F coordinate bound and
+complete cost measured. Do not introduce a parallel proof framework or an
+automatic rank-only routing change. The general trusted theorem route is not
+yet implemented; the current parent-based replay cannot supply its own
+missing positive parent. A faster checked prerequisite is not a category proof.
 
 Retained operation work needs an explicit mathematical input and complete
 output. A fixed cyclic double, local-module example or generic generated

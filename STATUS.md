@@ -38,10 +38,18 @@ source. Existing exact range contraction reduces the measured premise
 evaluation from 521.917 s for literal expansion to 316.317 s; coefficient
 grouping gives no measured complete-driver improvement. All altered-relation
 controls pass. This is a bounded construction-premise result, not a Z17 proof
-or a trusted category-verifier shortcut. Source-to-intertwiner reasoning and
-complete supplied-F binding remain necessary before structural certification.
-The three experiments are closed; no large-n run or production change follows
-automatically.
+or a trusted category-verifier shortcut. The subsequent
+[complete supplied-F binding study](docs/reports/source-question-admission-audit-2026-09-11.md#complete-f-binding-and-the-source-theorem-boundary)
+checks all 263 original F entries, 70 unit coordinates, 129 full path rows,
+binary completeness and rigidity for the selected multiplicity-3 input, with
+per-coordinate mutations and valid changed-gauge controls. Literal paper-formula
+controls also pass. On the same dense-gauge input, existing exact-field
+arithmetic completes all 5,346 pentagons in a 49.52-s fresh process; the default
+verifier call alone took 270.341 s. These are candidate-specific research
+results, not an integrated theorem shortcut or a universal routing policy.
+All experimental workers are closed. General theorem-to-code qualification,
+actual affected consumers and complete cost remain before adoption; no Z17
+proof or production change follows automatically.
 
 ## Current code state
 

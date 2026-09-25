@@ -1257,7 +1257,7 @@ end
         println("V4_COMPLETE_VERIFIER ", verdict)
         # A supplied deeper field is valid arithmetic, not a different
         # category. Implicit unit blocks must not rely on field-object hashes.
-        loaded = Verify._load_spec_v3_matrix_envelope(spec)
+        loaded = Verify._load_matrix_spec_envelope(spec)
         base_image = Verify._matrix_coefficient_image(loaded.data[4])
         field, embedding = base_image.field, base_image.embedding_root
         for prime in (101, 103)

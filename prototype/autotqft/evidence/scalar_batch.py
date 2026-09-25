@@ -128,9 +128,8 @@ def reconstruct(assignments):
                     raise ScalarBatchRejected("scalar return omitted its coverage candidate")
                 ref = certificates[0]["artifact"]
                 candidate = FUSION.loads_candidate(raw_by_id[ref["artifact_id"]])
-                claim = candidate["body"]
+                claim = candidate
                 if (ref["artifact_schema"] != FUSION.CANDIDATE_SCHEMA or
-                        ref["artifact_id"] != candidate["candidate_id"] or
                         claim["coverage"] != coverage or
                         claim["solver_request"] != request_reference or
                         claim["presentation_profile"] != body["presentation_profile"] or

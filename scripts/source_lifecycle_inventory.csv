@@ -382,7 +382,6 @@ prototype/jl/src/Witness.jl,claim-scoped
 prototype/jl/sysimage_runtime_fingerprint.jl,claim-scoped
 prototype/jl/test_support/MatrixPresentationFixtures.jl,claim-scoped
 prototype/jl/unitary_witness_test.jl,claim-scoped
-prototype/jl/v2_checker_test.jl,claim-scoped
 prototype/jl/verify_batch.jl,claim-scoped
 prototype/jl/verify_scalar_progress_test.jl,claim-scoped
 prototype/jl/witness_replay.jl,claim-scoped

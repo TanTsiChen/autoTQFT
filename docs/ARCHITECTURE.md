@@ -212,6 +212,16 @@ still receives complete shape and semantic validation, with the library's
 draft and error selection preserved. Neither input validity nor mathematical
 proofs are cached; recorded artifacts and contracts are unchanged.
 
+Matrix acceptance has one exact input format: `spec@v3` with
+`multiplicity@v2` coordinates. The old matrix schema, decimal-selector loader,
+scalar-to-old-matrix lift and exclusive version-comparison driver are retired.
+The Rep(A4) fixture is converted once through the existing exact writer with
+every mathematical value checked; current constructors and independent proof
+controls consume it directly. The scalar external-recognition bridge still
+uses its own v1 input until a separately qualified producer cutover. A raw
+historical parent read does not execute an old matrix verifier or confer a new
+verdict. Completed databases and historical proof subjects are not rewritten.
+
 `verification.coordinates` owns dense/sparse N decoding, explicit dual data
 and two based-ring checks. The retired F/R coordinate-blob schemas, adapters
 and dual-replay launchers are not another current category representation.
@@ -1107,10 +1117,14 @@ request and complete proposal bundle, exact domain, every positive object
 receipt and an embedded or separate untrusted candidate. A negative or
 nonterminal object cannot fill the exact positive root count; missing members,
 byte-identical aliases and changed parent/profile bindings are refused before
-algebra. F and R candidates share one byte-contract validator and assembler;
-their full-atlas/main-slice and fixed-parent hexagon proof requirements remain
-distinct. The existing schemas, candidate bytes and empty-result protocols do
-not change. The complete-chain qualification has one production-path owner in
+algebra. F and R candidates carry plain scientific fields: the selected domain,
+ordered members, parent references and complete witnesses. There is no inner
+candidate ID, self-seal or constant authority declaration. The retained-artifact
+reference binds bytes; its storage address is not a mathematical identity or
+search priority. Their full-atlas/main-slice and fixed-parent hexagon proof
+requirements remain distinct. Quotient candidates likewise record premises and
+the exact claim; only actual replay supplies the scoped verdict.
+The complete-chain qualification has one production-path owner in
 `verification.scalar_coverage_integration_test`: atlas, main slice and empty R
 use the actual causal proposal/archive boundary. The separate flat drivers and
 Julia-only empty fixture are retired; Python supplies the untrusted strict
@@ -1306,9 +1320,10 @@ evidence to today's implementation. No selected-rank shortcut is introduced.
 The same Python owner now holds finite plans, complete-subtree persistence,
 conservative attempt recovery, replay assembly and the public command.
 `RingSearch` is a process-local native partition/subtree worker. The independent
-`Enumerate` reference recursion remains; `PrunedRingSearch` shares traversal,
-leaf checks and progress between partial-canonical search with full checks and
-its orbit-affected incremental-associativity strategy.
+`Enumerate` reference recursion remains; `PrunedRingSearch` owns partial-canonical
+search with orbit-affected incremental associativity and full leaf checks. The
+superseded partial-canonical/full-scan execution option is retired, with no
+alias or current-main compatibility path for its historical attempts.
 It retains greedy native threading and ordinary native based-ring checking;
 Python independently checks complete leaves and identities. Native workers do
 not own files or release decisions. Fresh multi-rank release replay reuses one
@@ -1316,6 +1331,13 @@ operation-local process; it does not become a service or persistent cache.
 The Julia campaign/fixture commands and `L0Exhaustion` control owner are
 retired, not forwarded. Historical campaign replay uses its producing Git
 source; original completed ring DBs remain readable without current-code locks.
+New incremental plans do not reopen a historical performance-activation review.
+Fresh cross-attempt comparison excludes that old execution annotation while
+checking the complete mathematical workload; conservative attempt recovery
+still requires the same current producer inputs, source and runtime. Unused
+schema sources for retired experiment protocols are recovered with their
+producing Git source, not maintained as a second current contract. Original
+qualification records and completed databases are unchanged.
 The completion contract owns the fixed request fields of the seven existing
 direct routes, not a plugin registry. Their producer, individual verifier and
 normal-return reader use that definition; causal batches reuse the same freshly
@@ -1372,8 +1394,10 @@ current main does not migrate or permanently interpret every old experiment.
 Specifically needed older scalar-return packaging is converted once outside the
 runtime, checking complete values, order, counts, proofs and consumer joins.
 Completed C8/quotient evidence keeps its recorded request/bundle and producing
-reader; the old nested completion protocol uses `7d395817`. It is not implicitly
-rewritten into the current flat request/return shape. A fresh current finite-domain
+reader; the old nested completion protocol uses `7d395817`, and the subsequent
+self-sealed coverage/quotient candidates use their producing reader through
+`4800f3aa`. They are not implicitly rewritten into the current plain data.
+A fresh current finite-domain
 proof follows the ordinary complete C8/quotient path. The change does not impose
 current address generation on completed N/F(/R) category data: their readers
 check the original recorded subjects and bytes, without rematerialization.

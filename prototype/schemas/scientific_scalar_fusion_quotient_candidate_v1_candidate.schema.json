@@ -4,58 +4,38 @@
   "title": "Untrusted exact scalar-F global presentation quotient candidate",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "schema", "canonicalizer", "digest_algorithm", "candidate_id", "body"
-  ],
+  "required": ["schema","solver_proposal_bundle","coverage_receipt","presentation_profile","member_proposition_profile","equivalence_profile","quotient_ruleset","proposal_bindings","quotient_claim"],
   "properties": {
     "schema": {
       "const": "scientific-scalar-fusion-quotient-candidate@v1-candidate"
     },
-    "canonicalizer": {"const": "autotqft-exact-json@v1"},
-    "digest_algorithm": {"const": "sha256"},
-    "candidate_id": {
-      "type": "string",
-      "pattern": "^scalar-fusion-quotient-candidate-sha256-[0-9a-f]{64}$"
+    "solver_proposal_bundle": {
+      "$ref": "#/$defs/artifactReference"
     },
-    "body": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "authority", "solver_proposal_bundle", "coverage_receipt",
-        "presentation_profile", "member_proposition_profile",
-        "equivalence_profile", "quotient_ruleset", "proposal_bindings",
-        "quotient_claim", "scientific_verdict",
-        "solution_family_exhaustion_authority",
-        "exact_equivalence_authority", "global_quotient_authority",
-        "category_identity_authority", "admission_authority",
-        "writer_authority", "product_authority"
-      ],
-      "properties": {
-        "authority": {
-          "const": "untrusted_scalar_fusion_global_quotient_candidate_no_verdict_no_identity_no_writer"
-        },
-        "solver_proposal_bundle": {"$ref": "#/$defs/artifactReference"},
-        "coverage_receipt": {"$ref": "#/$defs/artifactReference"},
-        "presentation_profile": {"$ref": "#/$defs/profile"},
-        "member_proposition_profile": {"$ref": "#/$defs/profile"},
-        "equivalence_profile": {"const": "fusion-equivalence@v1"},
-        "quotient_ruleset": {
-          "const": "equivalence@v1:Aut(N)_semidirect_Gauge"
-        },
-        "proposal_bindings": {
-          "type": "array", "minItems": 1,
-          "items": {"$ref": "#/$defs/proposalBinding"}
-        },
-        "quotient_claim": {"$ref": "#/$defs/quotientClaim"},
-        "scientific_verdict": {"const": "NONE"},
-        "solution_family_exhaustion_authority": {"const": false},
-        "exact_equivalence_authority": {"const": false},
-        "global_quotient_authority": {"const": false},
-        "category_identity_authority": {"const": false},
-        "admission_authority": {"const": false},
-        "writer_authority": {"const": false},
-        "product_authority": {"const": false}
+    "coverage_receipt": {
+      "$ref": "#/$defs/artifactReference"
+    },
+    "presentation_profile": {
+      "$ref": "#/$defs/profile"
+    },
+    "member_proposition_profile": {
+      "$ref": "#/$defs/profile"
+    },
+    "equivalence_profile": {
+      "const": "fusion-equivalence@v1"
+    },
+    "quotient_ruleset": {
+      "const": "equivalence@v1:Aut(N)_semidirect_Gauge"
+    },
+    "proposal_bindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/proposalBinding"
       }
+    },
+    "quotient_claim": {
+      "$ref": "#/$defs/quotientClaim"
     }
   },
   "$defs": {

@@ -3,7 +3,7 @@
 Algebraic numbers are carried as Nemo `QQBar` (Calcium's qqbar = the field of algebraic numbers):
 exact +,-,*,/,==,iszero over Q-bar with no primitive-element construction. New `spec@v3`
 artifacts identify a root by a canonical irreducible polynomial and an exact root-order index.
-Legacy `spec@v1/v2` recognition inputs retain their finite-decimal selector for compatibility:
+External scalar recognition inputs retain their finite-decimal selector:
 the selector is accepted only when it lies in a fixed small ball containing exactly one exact
 root; ambiguous or distant selectors are rejected rather than guessed. All subsequent arithmetic
 and verdicts use the selected QQBar value."""

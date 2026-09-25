@@ -256,3 +256,36 @@ The proposed gate relaxation is withdrawn, not accepted. Existing ceilings,
 P1-A scientific scope and retained pre-release obligations remain effective;
 no tighter core number has been justified or adopted yet. Do not restart closed
 model, enumeration or integration studies merely to reconsider this policy.
+
+## Follow-through allocation review — 2026-09-24
+
+After the S13 complete-field repair and the retired experiment-contract cut,
+the unchanged test-inclusive census is **456 files /215,583 lines**, leaving
+**156 files /95,583 lines** above the ceilings. The following physical regions
+locate work; they are not a promised removal budget or a deletion list.
+
+| Physical region, including controls | Files | Lines |
+| --- | ---: | ---: |
+| Theory package and worker | 110 | 49,723 |
+| Native mathematical owners | 39 | 38,260 |
+| Native drivers and controls | 64 | 23,696 |
+| Flat scientific/reference sources | 85 | 32,179 |
+| Full-chain/numerical realization | 96 | 57,202 |
+| Lattice package | 12 | 2,467 |
+| Integration | 21 | 4,360 |
+| Repository operations | 29 | 7,696 |
+
+The source inspection has **not** established enough qualified replacements
+to close this gap. In particular, full-ideal solving, zero strata, witnesses,
+coverage and independent external interpreters are real mathematical
+responsibilities, not dead code inferred from a lifecycle label. Removing 26
+old schema sources saves no executable files and only the associated runtime
+cleanup saves 15 executable lines. Repeated small cuts are insufficient.
+
+Next qualify whole producer/consumer/control replacements, with complete
+outputs, failures and original-result checks. Theory owns its replacements;
+realization/lattice and affected shared integration need their owners' review
+and implementation. Do not invent untested line-saving estimates, relax the
+ceiling, weaken scientific scope or modify another owner's worktree to make
+the table fit. Actual material replacements, not this allocation review, must
+justify progress toward whole-repository closeout.

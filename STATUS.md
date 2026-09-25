@@ -22,7 +22,7 @@ matrix scope nor activate M4, publication or novelty.
 | Mathematical performance | Complete splitting-basis proofs pass exact intake, adversarial controls, retained reads and full regression. D(A4) and rank-11/multiplicity-9 CG public costs improve at their measured scope. Generated matrix methods can explicitly supply the certificate; no automatic inference or universal fast-verifier claim. |
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
-| Whole-repository quality | The received tree has 459 executable sources / 217,270 lines, including tests, above both approved P1-R ceilings. The arithmetic/input batch adds checked capability and regression coverage; whole-responsibility contraction is handled separately. Claim-scoped includes necessary mathematics and tests, not only obsolete experiments. Further substantive contraction remains necessary. |
+| Whole-repository quality | The received tree has 458 executable sources / 216,934 lines, including tests, above both approved P1-R ceilings. Current-input retirement removes duplicate representation and historical control paths; mathematical kernels and independent controls remain. This is a scoped contraction, not whole P1-A/P1-R closure. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -50,8 +50,19 @@ focused input/real-worker controls, native matrix controls, 94 public consumer
 tests and 31 original category/task/worker reads pass. The S13/S16 and local
 module results retain their stated proof, identity and known-family limits;
 they do not establish novel categories, physical realizations or a general
-condensation implementation. Current-input and execution-owner receiving
-remain pending in the later batches.
+condensation implementation. Current-input receiving is now independently qualified below; execution-owner
+receiving remains the separate final batch.
+
+The current-input batch retains complete exact matrix `spec@v3`, flattens
+scalar coverage/quotient candidate data and retires the legacy matrix envelope,
+26 unconsumed experiment schemas and obsolete L0 activation plumbing. All eight
+affected test programs pass, including complete positive/empty coverage,
+independent reference/incremental L0 controls, full matrix verification and 31
+original public category reads. Five original R4 accounting archives also pass
+read and adverse controls without algebra or rewriting. Mathematical schema
+fields, parent bindings and recorded evidence remain intact; historical
+experimental protocols retain their producing revisions. See
+[batch B](docs/reports/theory-post72-receiving-2026-09-25.md#b-current-mathematical-inputs-and-retained-evidence).
 
 The actual receiving implementation passes 94 category/handoff/physical
 interpretation tests and nine original complete-category reads through task

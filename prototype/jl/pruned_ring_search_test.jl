@@ -95,21 +95,15 @@ function main()
             @test all(issorted, watch.watched_by_orbit)
             independently_check_watch_support(rank, layout, watch)
             for (subtree_index, prefix) in enumerate(partition.prefixes)
-                baseline = enumerate_subtree(layout, prefix; incremental=false)
                 reference = Enumerate.enumerate_subtree(
                     rank, dual, prefix; prefix_depth=partition.prefix_depth)
-                @test ring_key.(baseline.state.rings) == ring_key.(reference.rings)
                 events = Any[]
                 candidate = enumerate_subtree(
                     layout, prefix;
                     progress_callback = event -> push!(events, event))
-                @test candidate.state.nodes == baseline.state.nodes
-                @test candidate.state.prunes == baseline.state.prunes
-                @test candidate.state.leaves == baseline.state.leaves
-                @test candidate.state.accepts == baseline.state.accepts
-                @test candidate.canonical_prunes == baseline.canonical_prunes
+                @test candidate.state.accepts == reference.accepts
                 @test ring_key.(candidate.state.rings) ==
-                    ring_key.(baseline.state.rings)
+                    ring_key.(reference.rings)
                 @test first(events).state == "STARTED"
                 @test last(events).state == "RETURNED"
                 @test all(
@@ -139,20 +133,19 @@ function main()
     dual = only(Enumerate.duality_layouts(2))
     layout = prepare_layout(2, dual)
     prefix = first(layout.prefixes)
-    for incremental in (false, true)
-        broken_calls = Ref(0)
-        ordinary = enumerate_subtree(layout, prefix; incremental)
-        broken = enumerate_subtree(layout, prefix; incremental,
-            progress_callback = _event -> begin
-                broken_calls[] += 1
-                error("focused operational callback failure")
-            end)
-        @test broken_calls[] == 1
-        @test ring_key.(broken.state.rings) == ring_key.(ordinary.state.rings)
-        @test broken.state.nodes == ordinary.state.nodes
-        @test_throws ErrorException enumerate_subtree(layout, Int8[2]; incremental)
-        @test_throws ErrorException enumerate_subtree(layout, Int8[]; incremental)
-    end
+    broken_calls = Ref(0)
+    ordinary = enumerate_subtree(layout, prefix)
+    broken = enumerate_subtree(layout, prefix,
+        progress_callback = _event -> begin
+            broken_calls[] += 1
+            error("focused operational callback failure")
+        end)
+    @test broken_calls[] == 1
+    @test ring_key.(broken.state.rings) == ring_key.(ordinary.state.rings)
+    @test broken.state.nodes == ordinary.state.nodes
+    @test_throws ErrorException enumerate_subtree(layout, Int8[2])
+    @test_throws ErrorException enumerate_subtree(layout, Int8[])
+    @test_throws MethodError enumerate_subtree(layout, prefix; incremental=false)
 
     # Pure first-difference control, not a proposed based ring: an unknown
     # earlier entry defeats pruning even if a later fixed entry is larger.

@@ -28,6 +28,15 @@ useful interacting two-dimensional evidence remains a separate next boundary.
 It consumes suitable fixed theory inputs without changing the theory work order
 below.
 
+The post-PR72 receiving stack is tracked in the
+[three-batch report](reports/theory-post72-receiving-2026-09-25.md).
+Its current-input batch preserves complete matrix checking and the scalar
+coverage/quotient mathematics while retiring obsolete format and activation
+plumbing. This does not complete the whole P1-R contraction plan or require
+exhaustive ring enumeration before candidate-directed research. Runtime-owner
+receiving and reconciliation of the current execution sequence follow as a
+separate batch. Existing scientific and other-session obligations stay open.
+
 ## Governing scientific loop
 
 ```text

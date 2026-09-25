@@ -1,8 +1,8 @@
 """Exact category input, verifier-output and empty-domain proposal contracts.
 
 Python validates scalar/multiplicity coordinates and exact-root syntax before
-native verification. Legacy spec@v1/v2 remains an actual external-input
-contract; new exact evidence uses spec@v3. Verifier rows are validated when
+native verification. Legacy scalar spec@v1 remains an external recognition
+input; all matrix inputs and new exact evidence use spec@v3. Verifier rows are validated when
 consumed. Shape and accounting checks never replace exact mathematics.
 
 The obsolete whole ring-result and compact KB-grade protocols are recoverable
@@ -23,7 +23,6 @@ from autotqft.backends import exact_algebraic as EXACT
 _HERE = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 SPEC_V1 = "spec@v1"
-SPEC_V2 = "spec@v2"
 SPEC_V3 = "spec@v3"
 VERDICTS_V1 = "verdicts@v1"
 FUSION_CATEGORY_REALIZATION_V1 = "fusion-category-realization@v1"
@@ -107,7 +106,7 @@ def validate_fusion_realization(doc):
 
 
 def _multiplicity_index_bounds(doc, schema_name):
-    """The AUTHORITATIVE half of the spec@v2 contract the JSON schema cannot express:
+    """The multiplicity-coordinate bounds the JSON schema cannot express:
     multiplicity-index bounds against N, under THE index convention (D3.1,
     docs/design/multiplicity.md): F key a|b|c|d|e|f|alpha|beta|gamma|delta addresses
     [F^{abc}_d]_{(e,alpha,beta),(f,gamma,delta)} with alpha<=N^{ab}_e, beta<=N^{ec}_d,
@@ -212,14 +211,6 @@ def _validate_spec_common(doc, f_segments, r_segments, exact_roots=False):
     return doc
 
 
-def validate_spec_v2(doc):
-    """Validate a spec@v2 document (schema shape + the code-authoritative multiplicity
-    index bounds); raise jsonschema.ValidationError on violation.  Returns the doc."""
-    _validate_schema(doc, "spec_v2.schema.json")
-    _validate_spec_common(doc, f_segments=10, r_segments=5)
-    return _multiplicity_index_bounds(doc, SPEC_V2)
-
-
 def validate_spec_v3(doc):
     """Validate the exact-root successor contract.
 
@@ -310,8 +301,6 @@ def validate_spec_document(doc):
     version = doc.get("schema") if isinstance(doc, dict) else None
     if version == SPEC_V1:
         return validate_spec(doc)
-    if version == SPEC_V2:
-        return validate_spec_v2(doc)
     if version == SPEC_V3:
         return validate_spec_v3(doc)
     raise jsonschema.ValidationError(
@@ -323,7 +312,7 @@ def validate_scalar_spec(doc):
 
     Legacy ``spec@v1`` remains readable. New production data must use
     ``spec@v3`` with the explicit ``scalar@v1`` indexing declaration.
-    Matrix-valued v2/v3 data belongs to the multiplicity checker and is not
+    Matrix-valued data belongs to the multiplicity checker and is not
     silently projected onto this lane.
     """
     version = doc.get("schema") if isinstance(doc, dict) else None
@@ -384,19 +373,6 @@ def load_spec_document(path):
 def load_scalar_spec(path):
     """Read one scalar-checker input through the strict byte boundary."""
     return validate_scalar_spec(load_spec_document(path))
-
-
-def spec_to_v2(doc):
-    """Embed: a spec@v1 document becomes the all-indices-1 slice of spec@v2 (no artifact
-    migration -- v1 stays valid v1; this reader lifts on demand).  v2 passes through."""
-    if doc.get("schema") == SPEC_V2:
-        return validate_spec_v2(doc)
-    validate_spec(doc)
-    out = dict(doc)
-    out["schema"] = SPEC_V2
-    out["F"] = {k + "|1|1|1|1": v for k, v in doc["F"].items()}
-    out["R"] = {k + "|1|1": v for k, v in doc["R"].items()}
-    return validate_spec_v2(out)
 
 
 def validate_verdicts(doc):

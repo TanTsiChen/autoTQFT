@@ -3037,3 +3037,86 @@ but not material whole-repository contraction: production removes twelve lines
 and focused controls add eighteen, leaving 456 executable files /215,675 lines.
 The next allocation is the missing whole-gap replacement plan and a materially
 sized P1-R unit, not another S13/S16 validity run or a broader census.
+
+## Nonpointed local modules of the affine category
+
+The 2026-09-25 follow-through asks a different operation question from the
+earlier pointed local-module outputs: construct the complete local modules of
+the algebra `x0 + x5` in the retained model-generated `Rep(Aff1(F11))` parent
+(rank 11, maximum fusion multiplicity 9). This parent is from the later affine
+method study, not one of the original campaign's 93 scalar presentations.
+The original model construction, later deterministic algebra selection and
+present qualification remain separately attributed. There is no new model run.
+
+The algebra has all four multiplication coordinates equal to one and the
+separability split equal to one half. The existing exact program checks the
+complete algebra, local modules, relative products and descended F/R, following
+the constructions in [EGNO, sections 7.8 and 8.23](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+All eleven free modules, 49 binary products and 343 associators finish. Known
+simple retractions and the existing exact splitting suffice: the suspected
+larger algebraic eigensolver gap does not arise, so no replacement algorithm
+or new production code is justified for this input.
+
+The output is nonpointed rank 7, maximum fusion multiplicity 3, with 63 nonzero
+N coefficients, 3,367 F and 97 R coordinates. Independently of the constructed
+child, additive-charge orbit convolution for `C11 semidirect C5` gives five
+one-dimensional and two five-dimensional simples (FP dimension 55). Every one
+of the 343 fusion positions, including zeroes, agrees under eight explicitly
+checked based-ring maps. This is a full N comparison, not a computed braided
+equivalence, novel-category result or physical TQFT certificate.
+
+The ordinary complete matrix verifier proves N/F/R, including all 169,537
+pentagon entries (12,913 strict-unit identities) and 6,734 hexagon entries.
+Separate altered F and R inputs both return `DISPROVED`. The actual public
+category export, lattice-task preparation and worker's paged input read preserve
+the complete presentation and algebra lineage; identity remains `not_computed`.
+These reads launch neither a process nor a constructor. All 28 original parent
+proof files, its original spec and the seven new retained result files remain
+unchanged. Sender-side consumer checks are not independent receiver acceptance.
+
+| Complete measured operation | Seconds |
+| --- | ---: |
+| Original-parent read, algebra and independent baseline preparation | 0.161 |
+| Unchanged direct local-module construction, process included | 12.609 |
+| Complete candidate materialization, exact proof and retention | 32.370 |
+| Wrong-F /wrong-R ordinary proof | 20.625 /32.449 |
+| Actual public task and worker read | 0.424 |
+
+Direct construction peaks at 1,062,387,712 bytes RSS. The subsequent adverse
+proof/read driver records 2,078,457,856 bytes maximum child RSS; no swaps are
+observed. The first qualification driver incorrectly looked for `body` in the
+successful summary and exited **after** the positive proof was retained. The
+corrected continuation reopens that completed result and preserves its original
+cost; it does not repeat the proof or recover partial verifier state. Its
+failure and continuation remain in the log.
+
+The same mathematical program then runs through the existing confined Julia
+method interface. Only IO/progress bindings change: the selected parent is a
+read-only retained input, the small algebra is the method parameter, and the
+method directly returns complete N/F/R. No report-to-category adapter, extra
+method or new public protocol is needed. All emitted values equal the direct
+result. The public method call takes 32.455 s, including confinement and its
+runtime probe; ordinary validation takes 32.639 s and returns `PROVED`. A
+supplied wrong multiplication returns `implementation_failure` with no candidate
+in 27.843 s, not a category nonexistence theorem. Feedback preserves both
+outcomes and the sole validation. This is scripted useful-method qualification,
+not autonomous model learning or a model-advantage comparison. Its selected
+120-second/6-GiB execution grant is not a general algorithm bound or a change
+to the approximately 32-GB development policy.
+
+Evidence is `WORK/theory-affine-local.4LAXD3az`: complete construction, independent
+baseline, positive/adverse proofs, `qualification.json`, `method-result.json`,
+the actual method source and phase logs. The original affine parent and the
+unchanged `theory-repeated-algebra.cSOtVF/local_modules_reduced.jl` plus retained
+codecs are read in place. Public verification/method execution uses the existing
+clean `cde45c12` checkout, whose tree is published as `a7005ea1`; no whole checkout
+or parent archive is copied. The roughly 5.1-MiB study is retained for receiving;
+temporary consumer tasks are removed and its computation/observer are closed.
+No completed DB, other session, environment or remote state changes.
+
+Focus review: this qualifies a genuine-multiplicity **output** of an operation,
+not another parent constructor demo. It adds no tracked executable source and
+does not count as P1-R contraction: the physical census remains 457 files /
+216,182 lines. Whole P1-A/P1-R, retained operation obligations and the unallocated
+repository contraction gap remain open. Further method changes require a named
+unresolved scientific input, not a repeat of this now-affordable closed case.

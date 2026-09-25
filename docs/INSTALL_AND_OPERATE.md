@@ -626,6 +626,12 @@ saved solver state or validity assertion.
 
 This optional route avoids rediscovering a supplied field and its coordinates;
 it does not skip field/embedding, coefficient/conjugate or category checks.
+`COEFFICIENT_HOME_EMBEDDING_REPLAY` reports the existing home constructor's
+field check, with start/return/failure observations. Its exact local image map
+is reused by consumers of that unchanged field; it is not a persisted proof
+cache or a JSON field. A changed matrix presentation reports its own
+`MATRIX_COEFFICIENT_FIELD_EMBEDDING` check. Original image and equation counts
+remain separate from these field stages.
 The verifier's existing receipt stores and binds the original coordinate bytes.
 Bad arithmetic proposals remain operational nonresults. Reopen uses those retained
 bytes without algebra or today's source, as before. Exporting coordinates or

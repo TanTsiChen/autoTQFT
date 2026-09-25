@@ -2050,10 +2050,14 @@ The sparse exact equation count is computed once and reused for progress;
 one million predicates is a cost-selection heuristic, not an admissibility,
 verification or resource cutoff. Faithful embeddings, every original value
 and required conjugate are checked before field arithmetic decides equations.
-The matrix image owner proves its unchanged embedding once through the shared
-local batch checker, then checks every actual image. It does not repeat tower
-irreducibility for each coefficient, retain a cross-operation proof cache or
-accept a serialized validation flag.
+The shared `CoefficientHome` constructor checks its field embedding and carries
+the exact local image map, not a validity flag. Coordinates remain untrusted.
+Decoding checks each field before constructing its successor; source and
+matrix consumers use the unchanged home map to check every actual image.
+A matrix-side change of field presentation requires a new embedding proof.
+No tower proof repeats merely because the same home reaches another consumer;
+the map is not serialized or accepted from a proposal. Fresh encoded inputs
+still construct and check their own home.
 The same complete equation loops run in QQBar or the checked field; isometry
 certificates retain exact determinant fallback. This covers many small F
 blocks as well as a single large block, without another producer-specific

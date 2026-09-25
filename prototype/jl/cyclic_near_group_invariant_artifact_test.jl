@@ -26,7 +26,7 @@ function check_source_proof(loaded, source)
         e.state == "RETURNED" && e.completed == e.total > 0, events) == 1
     binding = only(filter(e -> e.phase == "NEAR_GROUP_COMPLETE_F_BINDING" && e.state == "RETURNED", events))
     @test binding.total == sum(length, values(loaded.data[4]))
-    @test count(e -> e.phase == "CYCLIC_SOURCE_FIELD_REPLAY_EMBEDDING" && e.state == "STARTED", events) == 1
+    @test count(e -> e.phase == "COEFFICIENT_HOME_EMBEDDING_REPLAY" && e.state == "STARTED", events) == 1
     @test !any(e -> e.phase == "CUNTZ_F_COMPILER", events)
     @test !any(e -> e.phase == "MATRIX_PENTAGON", events)
     @test verify_category_from_exact_invariant_artifact(
@@ -359,28 +359,31 @@ end
     for proposal in (Artifact.CoefficientFields.CoefficientHome(
                 home.route,home.field,home.embedding_root,changed,nothing),
             Artifact.CoefficientFields.CoefficientHome(
-                home.route,home.field,home.embedding_root+1,home.val2field,nothing),
-            Artifact.CoefficientFields.CoefficientHome(
                 home.route,home.field,other_root,home.val2field,nothing))
         @test_throws ErrorException validate_exact_invariant_artifact(document;
             coefficient_arithmetic=:relative_field,proposed_coefficient_home=proposal)
     end
+    @test_throws ErrorException Artifact.CoefficientFields.CoefficientHome(
+        home.route,home.field,home.embedding_root+1,home.val2field,nothing)
+    @test parameters.replay.image_equals === home.image_equals
     @test_throws ErrorException Artifact._checked_field_coordinates(
-        (field=home.field, embedding_root=home.embedding_root, val2field=changed),
+        Artifact.CoefficientFields.CoefficientHome(home.route,home.field,
+            home.embedding_root,changed,nothing),
         [value], nothing)
     @test_throws ErrorException Artifact._checked_field_coordinates(
-        (field=home.field, embedding_root=home.embedding_root + 1,
-            val2field=home.val2field), [value], nothing)
+        Artifact.CoefficientFields.CoefficientHome(home.route,home.field,
+            home.embedding_root+1,home.val2field,nothing), [value], nothing)
     # A root of a reducible defining polynomial need not give an injective
     # map. Matching only its rational input coordinates would miss this.
     polynomial_ring, t = Artifact.Nemo.polynomial_ring(Artifact.Nemo.QQ, "t")
     foreign, _ = Artifact.Nemo.number_field(t^2 - 2, "foreign"; cached=false)
     @test_throws ErrorException Artifact._checked_field_coordinates(
-        (field=home.field, embedding_root=home.embedding_root,
-            val2field=Dict(Cuntz.Q(1) => foreign(1))), [Cuntz.Q(1)], nothing)
+        Artifact.CoefficientFields.CoefficientHome(home.route,home.field,
+            home.embedding_root,Dict(Cuntz.Q(1) => foreign(1)),nothing), [Cuntz.Q(1)], nothing)
     quotient, _ = Artifact.Nemo.number_field((t^2 - 5) * (t - 1), "bad"; check=false)
     @test_throws ErrorException Artifact._checked_field_coordinates(
-        (field=quotient, embedding_root=sqrt(Cuntz.Q(5)), val2field=Dict()),
+        Artifact.CoefficientFields.CoefficientHome("bad",quotient,
+            sqrt(Cuntz.Q(5)),Dict(),nothing),
         [Cuntz.Q(1)], nothing)
 end
 
@@ -614,11 +617,8 @@ end
                 @test construct_category_from_exact_invariant_artifact(selected;
                     coefficient_arithmetic=:relative_field,
                     proposed_coefficient_home=reopened).category == ordinary
-                wrong_root = CF.CoefficientHome("untrusted-tower", tower,
+                @test_throws ErrorException CF.CoefficientHome("untrusted-tower", tower,
                     (base=root.base, generator=Cuntz.Q(1)), tower_home.val2field, nothing)
-                @test_throws ErrorException load_exact_invariant_artifact(selected;
-                    coefficient_arithmetic=:relative_field,
-                    proposed_coefficient_home=wrong_root)
                 wrong_coordinates = copy(tower_home.val2field)
                 wrong_coordinates[inv.delta] += one(tower)
                 wrong_home = CF.CoefficientHome("untrusted-tower", tower, root,
@@ -749,11 +749,13 @@ end
             values = collect(keys(home.val2field))
             poisoned = copy(home.val2field);poisoned[home.embedding_root]+=1
             @test_throws ErrorException Artifact._checked_field_coordinates(
-                (field=home.field,embedding_root=home.embedding_root,val2field=poisoned),values,nothing)
+                Artifact.CoefficientFields.CoefficientHome(home.route,home.field,
+                    home.embedding_root,poisoned,nothing),values,nothing)
             wrong_root = conj(home.embedding_root)
             @test wrong_root!=home.embedding_root && iszero(evaluate(defining_polynomial(home.field),wrong_root))
             @test_throws ErrorException Artifact._checked_field_coordinates(
-                (field=home.field,embedding_root=wrong_root,val2field=home.val2field),values,nothing)
+                Artifact.CoefficientFields.CoefficientHome(home.route,home.field,
+                    wrong_root,home.val2field,nothing),values,nothing)
             changed = copy(b);changed[3]+=1
             invalid = encode_exact_invariant_artifact(merge(invariants,(b=changed,));
                 pairing_parameter=1,ansatz_key="invalid-z13-source",

@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
 | Candidate-local algebra research | Exact known-simple retractions support repeated algebra summands. The earlier [electric D(A4) study](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double) has a pointed rank-16 child. The new [affine local-module study](docs/reports/theory-search-campaign-review-2026-09-22.md#nonpointed-local-modules-of-the-affine-category) instead yields complete nonpointed rank-7/max-multiplicity-3 N/F/R from the original model-generated rank-11/max-9 parent. Its independent full fusion baseline, ordinary proof, wrong-F/R controls and actual public reads pass. One existing confined method directly emits the same complete category and rejects the supplied wrong algebra operationally. Runtime identity remains uncomputed; no general operation, physical qualification or discovery is claimed. |
-| Whole-repository quality | The current tree has 456 executable sources /213,309 lines, including tests, above both approved P1-R ceilings. The [whole-owner review](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25) separates necessary mathematics, controls and other-owner responsibilities; qualified cuts and mathematical additions do not yet supply a sufficient savings plan for the 156-file /93,309-line gap. Supporting contraction accompanies high-rank/multiplicity science. Whole P1-R needs actual responsibility replacements and coordinated owner acceptance, not small cuts or relabelling. |
+| Whole-repository quality | The current tree has 456 executable sources /213,363 lines, including tests, above both approved P1-R ceilings. The [whole-owner review](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25) separates necessary mathematics, controls and other-owner responsibilities; qualified cuts and mathematical additions do not yet supply a sufficient savings plan for the 156-file /93,363-line gap. Supporting contraction accompanies high-rank/multiplicity science. Whole P1-R needs actual responsibility replacements and coordinated owner acceptance, not small cuts or relabelling. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -38,12 +38,16 @@ rank-18/max-multiplicity-17 input**: all 341 source equations, 341 N /118,101 F,
 unit/domain accounting and 17 rigidity bubbles check. The previously qualified
 sufficient reconstruction theorem and complete normal-gauge F binding cover
 all pentagons without evaluating their 39,078,002 entries separately. The
-latest [complete field-image binding](docs/reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-field-image-binding)
-removes construction of a second expected F table: the complete public process
-takes 695.98 s versus the preceding 1,034.33 s, peak RSS
-11,718,918,144 versus 15,800,549,376 bytes, zero swaps. All 118,101 F bindings
-take 46.61 s; field faithfulness and every actual value remain checked.
-This single complete pair is not a universal speedup. Its seven proof files
+qualified [field-image binding](docs/reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-field-image-binding)
+removes construction of a second expected F table. The subsequent
+[single local embedding owner](docs/reports/source-question-admission-audit-2026-09-11.md#one-local-field-embedding-owner)
+removes the repeated same-field proof: the complete public process now takes
+433.11 versus 695.98 s. Peak RSS rises from 11,718,918,144 to 18,334,547,968
+bytes, zero swaps, within the approximately 32-GB time-first policy. All
+118,101 F bindings take 46.39 s; every field level and actual value remain
+checked, and a changed matrix field needs its own proof. Complete native,
+public and malformed-field/splitting controls pass. This single complete pair
+is not a universal speedup or a memory improvement. Its seven proof files
 and three original inputs remain unchanged on
 public reopening; category export executes no algebra. The same optional
 source reaches generated-method validation, retained reads and typed feedback.
@@ -298,10 +302,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **456 files /213,309 lines**:
-173 live-core /71,115, 282 claim-scoped /142,077 and one historical /117.
+The current executable census, including tests, is **456 files /213,363 lines**:
+173 live-core /71,124, 282 claim-scoped /142,122 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**156 files /93,309 lines**. Necessary independent mathematics is not a deletion
+**156 files /93,363 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 

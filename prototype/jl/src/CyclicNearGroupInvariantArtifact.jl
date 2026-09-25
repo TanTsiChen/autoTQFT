@@ -497,17 +497,12 @@ function load_exact_invariant_artifact(
         proposed_coefficient_home=proposed_coefficient_home)
 end
 
-function _checked_field_coordinates(home, sources, progress;
+function _checked_field_coordinates(home::CoefficientFields.CoefficientHome, sources, progress;
         phase="CUNTZ_BASE_COEFFICIENT_REPLAY")
     Cuntz = CyclicNearGroupCuntzCategory
     home.field === nothing && error("cyclic dimension requires a nonrational field")
     base = home.field
-    image_equals = Cuntz._run_counted_progress_stage(
-            progress, phase * "_EMBEDDING", 1) do advance
-        checked = CoefficientFields.embedded_value_checker(base, home.embedding_root)
-        advance(("FIELD_EMBEDDING", 1))
-        checked
-    end
+    image_equals = home.image_equals
     polynomial_ring, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
     coordinates = Dict{Cuntz.Exact,Any}()
     Cuntz._run_counted_progress_stage(progress, phase, length(sources)) do advance
@@ -554,10 +549,11 @@ function _source_field_parameters(invariants, progress; proposed_coefficient_hom
         proposed_coefficient_home
     elseif rational !== nothing
         field,_ = Nemo.number_field(rational.polynomial,"source";cached=false,check=false)
-        # A proposal only. The common checker below must prove injectivity
-        # and every actual coordinate before any source equation is used.
+        # The home checks the field; every actual source coordinate below
+        # still needs its exact image before any source equation is used.
         CoefficientFields.CoefficientHome("embedded_primitive@v1",field,rational.root,
-            Dict(value=>field(p) for (value,p) in rational.coordinates),nothing)
+            Dict(value=>field(p) for (value,p) in rational.coordinates),nothing;
+            progress=native_progress)
     else
         supplied = group_orders !== nothing ? nothing : n==15 ?
             CyclicNearGroupInvariantTarget.z15_source_field_coordinates(invariants;progress=progress) :

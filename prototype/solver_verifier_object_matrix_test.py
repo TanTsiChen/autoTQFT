@@ -254,6 +254,15 @@ println("COMPLETE_SPLITTING_NATIVE_PASS coordinates=123 complex_gauge=true input
         certificate_ref, = [ref for ref in refs.values() if ref["artifact_schema"] == EXECUTOR.SPLITTING_BASIS_SCHEMA]
         assert execution.artifact_bytes(certificate_ref["artifact_id"]) == basis_raw
         _exercise_retention(execution)
+        # A valid splitting proof can bypass the proposed coordinate map,
+        # but never makes a malformed supplied field an acceptable input.
+        for polynomial in (["-1/1", "0/1", "1/1"], ["-2/1", "0/1", "1/1"]):
+            coordinates = CI.canonical_bytes({"fields": [{"polynomial": polynomial,
+                "root": {"rat": [1, 1]}}], "values": []})
+            rejected = EXECUTOR.execute_closed_presentation(subject, raw, "braided_fusion_category",
+                splitting_basis_raw=basis_raw, coefficient_home_raw=coordinates)
+            assert rejected.receipt["body"]["outcome"] == "IMPLEMENTATION_FAILURE"
+            _exercise_retention(rejected)
         with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("retained category ran a process")), \
                 mock.patch.object(BATCH, "snapshot_implementation", side_effect=AssertionError("current-source lock")):
             assert category_input.export_category_input(destination)["complete_presentation"] == spec

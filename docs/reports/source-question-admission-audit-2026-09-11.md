@@ -2140,6 +2140,74 @@ remaining consumer and is recoverable from the baseline plus patches and
 this implementation commit; it is retired at work-unit closeout. Original
 scientific inputs and complete proofs are retained in place.
 
+### One local field-embedding owner
+
+The complete unit over `6219e21f` removes the second proof of the same
+unchanged coefficient field between coordinate decoding and source/matrix
+verification. The existing `CoefficientHome` constructor now checks its
+embedding and carries the qualified exact image function. The selected roots
+are copied; no serialized flag, saved verifier state, persistent cache or
+new mathematical implementation is added. Each proposed field level is
+checked before it becomes the next level's base. Coordinates remain proposals:
+all actual values, conjugates, source equations and category predicates still
+need their own checks. A matrix-side change of field presentation constructs
+a fresh checker rather than using the old field's map.
+
+The intake check is necessary even when another sufficient proof is supplied.
+A valid splitting-basis proof can bypass proposed coordinates, but cannot
+make a supplied reducible field or wrong root valid. Two new complete public
+controls retain IMPLEMENTATION_FAILURE for those inputs, not acceptance or
+category refutation. STARTED/RETURNED/FAILED observations move to the single
+field owner; a broken observer leaves scientific results unchanged.
+
+| Complete qualification | Assertions /scope | Process seconds | Peak RSS, bytes |
+| --- | --- | ---: | ---: |
+| Native progress and matrix arithmetic | 42,898, including wrong/changed fields and unchanged-map reuse | 52.50 | 1,907,179,520 |
+| Source-polynomial and constructor controls | 135 | 38.55 | 2,001,715,200 |
+| Full source-artifact regression | 537, including Z13, Z15 and noncyclic V4 | 744.09 | 6,754,320,384 |
+| Complete public matrix path | Genuine-multiplicity N/F and N/F/R, 83 tensor/native controls, splitting premises, adverse inputs and retained reads | 511.55 | 2,735,456,256 |
+| Full matrix hexagon controls | 6,794, including F-only field extension for R, complex gauges and wrong images | 34.86 | 1,897,545,728 |
+
+All report zero swaps. The matrix run has two additional native cases; its
+time is not a matched comparison with the earlier narrower suite. No full
+G0/G1 or new independent mathematical qualification is claimed.
+
+The original rank-18/max-17 input returns canonical **PROVED** with the entire
+mathematical kernel equal to the previous result: 341 source equations,
+341 N /118,101 F /0 R. Whole-process cost is **695.98 ->433.11 s** in this
+complete pair. Peak RSS rises **11,718,918,144 ->18,334,547,968 bytes**, with
+zero swaps. This is a useful time-first trade within the approximately 32-GB
+policy, not a memory improvement or universal performance bound. Verification
+is 430.215179 s, persistence 0.090977 s, and old/new reads plus original-byte
+checks 2.297975 s. The complete F binding remains 46.388998 s; the 53 actual
+source images remain checked in 5.193091 s. The former extra 248.713788-second
+source embedding proof is absent, but decoding still proves all three field
+levels. Complete input reconstruction and the unchanged sufficient coherence
+theorem remain part of the calculation; no direct pentagon restart is needed.
+
+Seven new and seven baseline proof files and all three original input files
+remain unchanged. Public reopening runs no algebra and retains unknown
+identity. Lifecycle, all 70 scientific-reference bindings, the scoped privacy
+scan and 20 privacy self-tests pass. The six executable changes add **54
+physical lines** (9 implementation, 45 controls), no files: the census is
+**456 /213,363**, not physical P1-R contraction. No braiding, compatible
+unitarity, novelty, independent receiving, publication or joint-goal closure
+is inferred from this N/F proof.
+
+Evidence is `WORK/theory-field-owner.Jm359uAl`: `owner-high.json`,
+`owner-high-proof/`, five complete run logs, frozen drivers, source patches
+and `RECOVERY.md`. It reused the completed preceding study's source expansion
+and qualified environment; no original DB was copied. All owned workers and
+observers ended. The byte-checked source is recoverable from `6219e21f` plus
+the patches and this implementation commit; the expansion retires when its
+last consumer ends. Original proof data stay in place for receiving.
+
+Focus review: the named full-cost gap is closed. Do not schedule another
+unchanged Z17 timing or exposed model comparison. The next retained operation
+question and whole-responsibility contraction remain in the roadmap; this
+local map simplification neither finishes those obligations nor supplies a
+whole-gap savings plan.
+
 ## Target-specific near-group braiding obstruction
 
 Work theory-neargroup-braiding-HrwrMTJR qualifies the selected criterion in

@@ -286,7 +286,20 @@ end
                 CF.embedded_value_equals(field,embedding,coordinate,expected)
         end
         @test_throws ErrorException compare(Verify.Nemo.QQ(1),Verify.QQb(1))
+        owner_events=Any[]
+        observe_home(args...;kwargs...)=push!(owner_events,(args,kwargs))
+        local_home=CF.CoefficientHome("control",field,embedding,
+            Dict{Verify.QQBarFieldElem,Any}(),nothing;progress=observe_home)
+        @test [e[1][6] for e in owner_events]==["STARTED","RETURNED"]
+        @test local_home.image_equals(field(1),Verify.QQb(1))
+        @test !local_home.image_equals(field(1),Verify.QQb(0))
+        @test_throws ErrorException local_home.image_equals(Verify.Nemo.QQ(1),Verify.QQb(1))
     end
+    failed_owner=Any[]
+    @test_throws ErrorException CF.CoefficientHome("wrong-root",embedded,sqrt(Verify.QQb(3)),
+        Dict{Verify.QQBarFieldElem,Any}(),nothing;
+        progress=(args...;kwargs...)->push!(failed_owner,args))
+    @test [e[6] for e in failed_owner]==["STARTED","FAILED"]
     @test_throws ErrorException CF.embedded_value_checker(embedded,sqrt(Verify.QQb(3)))
     @test_throws ErrorException CF.embedded_value_checker(relative,
         merge(relative_embedding,(generator=sqrt(Verify.QQb(5)),)))
@@ -496,7 +509,11 @@ end
             Verify.SpecIO.parse_exact_json(JSON.json(encoded));
             decode_scalar=Verify.SpecIO.rebuild_exact,progress=observer)
         @test CF.coefficient_home_coordinates(decoded;encode_scalar=Verify.Exact.serialize_qqbar)==encoded
-        transported=Verify._matrix_coefficient_image(complex_F;coefficient_home=decoded)
+        unchanged_events=Any[]
+        transported=Verify._matrix_coefficient_image(complex_F;coefficient_home=decoded,
+            progress=e->push!(unchanged_events,e))
+        @test !any(e.phase in ("COEFFICIENT_HOME_EMBEDDING_REPLAY",
+            "MATRIX_COEFFICIENT_FIELD_EMBEDDING") for e in unchanged_events)
         @test Set(keys(transported.values))==Set(keys(image.values))
         @test all(CF.embedded_value_equals(transported.field,transported.embedding_root,
             coordinate,value) for (value,coordinate) in transported.values)
@@ -535,8 +552,10 @@ end
             damage==:wrong_embedding && (root=merge(root,(generator=sqrt(Verify.QQb(3)),)))
             damage==:not_a_field && ((field,root)=(split_relative,
                 (base=sqrt(Verify.QQb(2)),generator=sqrt(Verify.QQb(2)))))
-            bad=CF.CoefficientHome(proposed.route,field,root,coordinates,nothing)
-            @test_throws ErrorException Verify._matrix_coefficient_image(complex_F;coefficient_home=bad)
+            @test_throws ErrorException begin
+                bad=CF.CoefficientHome(proposed.route,field,root,coordinates,nothing)
+                Verify._matrix_coefficient_image(complex_F;coefficient_home=bad)
+            end
         end
     end
     reduced_events=Any[]
@@ -582,7 +601,7 @@ end
         end
     end
     @test exact_values == original_exact_values
-    for phase in ("MATRIX_COEFFICIENT_FIELD_EMBEDDING", "MATRIX_COEFFICIENT_IMAGE_REPLAY")
+    for phase in ("COEFFICIENT_HOME_EMBEDDING_REPLAY", "MATRIX_COEFFICIENT_IMAGE_REPLAY")
         @test any(event.phase==phase && event.state=="STARTED" for event in image_events)
         @test any(event.phase==phase && event.state=="RETURNED" for event in image_events)
     end
@@ -608,10 +627,25 @@ end
         @test map(Verify.Hecke.get_verbosity_level,scopes)==original_levels
     end
     @test scaled_values==original_scaled
-    for phase in ("COEFFICIENT_HOME_BASE_REDUCTION","MATRIX_COEFFICIENT_FIELD_EMBEDDING")
+    for phase in ("COEFFICIENT_HOME_BASE_REDUCTION","COEFFICIENT_HOME_EMBEDDING_REPLAY")
         @test any(event.phase==phase && event.state=="STARTED" for event in reduction_events)
         @test any(event.phase==phase && event.state=="RETURNED" for event in reduction_events)
     end
+    # A supplied nonintegral home really reaches the matrix-side change of
+    # field, unlike the already reduced default proposal above. Its old image
+    # closure must not be reused for the different field parent.
+    supplied=CF.primitive_coefficient_home(collect(values(scaled_values[:control])))
+    @test !Verify.Hecke.is_defining_polynomial_nice(supplied.field)
+    changed_events=Any[]
+    changed_image=Verify._matrix_coefficient_image(scaled_values;coefficient_home=supplied,
+        progress=e->push!(changed_events,e))
+    @test changed_image.field !== supplied.field
+    @test any(e.phase=="MATRIX_COEFFICIENT_FIELD_EMBEDDING" && e.state=="RETURNED"
+        for e in changed_events)
+    @test all(CF.embedded_value(changed_image.field,changed_image.embedding_root,c)==v
+        for (v,c) in changed_image.values)
+    @test_throws ErrorException supplied.image_equals(
+        changed_image.values[nonreal/7],nonreal/7)
     # Two independent quadratic extensions do not fit the proposed sector.
     # The general construction and its nonintegral-field reduction remain
     # executable; neither a recognition miss nor observation is a verdict.

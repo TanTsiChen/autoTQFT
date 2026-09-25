@@ -268,20 +268,37 @@ the full original public proof falls from 1,034.33 to 695.98 s in one pair,
 with complete positive/adverse and ordinary-proof controls. Do not repeat
 this closed qualification or turn its timing into a universal bound.
 
-The next bounded full-cost question is **one owner for same-operation field
-faithfulness**: coordinate decoding and source verification currently prove
-the same supplied field separately. Determine whether the already checked
-embedding can flow directly to its mathematical consumer, preserving all
-actual images, conjugates, changed-field rejection and optional splitting-basis
-behavior. No serialized trust flag, persistent proof cache or unchecked bypass
-is acceptable. Review both callers and their complete adverse/public paths
-before changing that boundary, then compare the original high proof and total
-cost. In parallel select the next genuinely unresolved candidate/operation
-question from retained P1-A work. A future LLM method study needs that question,
-a strong baseline and declared information access, not closed-witness
-rediscovery. Keep printed-literature conventions and wider novelty separate.
-Alongside science, allocate the full P1-R gap to named responsibility
-replacements and owners; the completed 252-line consolidation is not that plan.
+The [single local embedding owner](reports/source-question-admission-audit-2026-09-11.md#one-local-field-embedding-owner)
+now closes the same-operation field-faithfulness question. Complete source,
+matrix and optional splitting-basis controls preserve every actual image,
+conjugate and changed-field check. The original complete high proof takes
+433.11 rather than 695.98 s, with a higher 18.33-GB peak within the time-first
+budget. No serialized trust flag or persistent proof cache is introduced.
+Do not repeat the closed Z17 comparison as the next scientific allocation.
+
+Next specify and qualify the retained **quotient-induced gauging** question:
+an explicit untwisted finite-group extension, initially A4 normal in S4 with
+quotient C2, should connect the existing D(A4) parent to a complete braided
+output through the relative-center construction. First check the full group
+extension/action, parent convention and operation lineage against
+[Gelaki--Naidu--Nikshych, Theorems 3.3/3.5 and Section 3.4](https://arxiv.org/pdf/0905.3117v1).
+This is a selected implementation question, not a new mathematical existence
+claim or an implemented gauging capability. The baseline uses existing graded
+modules, exact representation/splitting methods and ordinary verification.
+Qualify the actual crossed-extension/equivariantization meaning and complete
+N/F/R, adverse premises, retained parent/output and total cost before exposing
+an operation. A fixed double constructor alias alone cannot close it; arbitrary
+actions, cocycles, orbifolds and global coverage remain outside this study.
+An LLM trial needs a remaining construction/method question after this baseline,
+not rediscovery of its known witness. Add no closure framework or new executor.
+
+Alongside that science, qualify whole source-native claim consumers: separate
+shared source authentication/provenance from independent mathematical decoding,
+name the replaced producer/reader/protocol and exclusive controls, and remove
+only responsibilities whose scientific consumers survive. Preserve independent
+T/F source-history meaning, source occurrence and exact/decimal distinctions.
+Allocate credible net replacements across owners for the full P1-R gap; these
+review regions and the completed 252-line consolidation are not that budget.
 
 The [Agentic Theory Research Campaign (2026-09)](reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone)
 remains part of P1-A in two tracks: investigate its scientific results and

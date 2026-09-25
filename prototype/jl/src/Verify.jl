@@ -914,12 +914,12 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
     (image=image,triple_blocks=blocks,scalar_equalities=equations,channels=length(channels))
 end
 
-"""Re-establish a faithful exact image of every supplied coefficient and conjugate.
+"""Establish the exact image of every supplied coefficient and conjugate.
 
-The shared constructor proposes coordinates. Irreducibility, the exact
-primitive-root equation and every original QQBar image are checked here before
-number-field zero tests may decide any matrix equation. A supplied process-local
-CoefficientHome is equally untrusted; it bypasses only field rediscovery.
+CoefficientHome has checked the local field embedding, not its proposed
+coordinates. Every original QQBar image is checked here before number-field
+zero tests may decide a matrix equation. A changed field presentation needs
+its own checked embedding; no coordinate or category verdict is inherited.
 """
 function _matrix_coefficient_image(FM; progress=nothing,
         coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome}=nothing)
@@ -973,16 +973,13 @@ function _matrix_coefficient_image(FM; progress=nothing,
                 to_original(Nemo.gen(field)))
         end
     end
-    image_equals = if home.field !== nothing
+    image_equals = if to_original !== nothing
         _observed_exact_operation(progress, "MATRIX_COEFFICIENT_FIELD_EMBEDDING") do
-            # Prove the unchanged field once for this complete local image.
-            # The checker still proves every actual value and conjugate;
-            # calling the standalone relative equality routine per value
-            # would repeat the same tower irreducibility/embedding proof.
+            # The presentation changed; the home map cannot check this field.
             CoefficientFields.embedded_value_checker(field,embedding_root)
         end
     else
-        (coordinate,value) -> QQb(coordinate) == value
+        home.image_equals
     end
     polynomial_ring,_ = Nemo.polynomial_ring(Nemo.QQ,"t")
     mapped = Dict{QQBarFieldElem,typeof(field(0))}()

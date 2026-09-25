@@ -1138,6 +1138,25 @@ Evidence and actual source are recoverable; no live checkout dependency or
 extra DB copy is needed. An accepting source and consumer result are still
 required from the receiver.
 
+The subsequent [one-owner embedding increment](source-question-admission-audit-2026-09-11.md#one-local-field-embedding-owner)
+is the implementation commit containing this paragraph over `6219e21f`.
+The existing native coefficient home checks its field once and carries a local
+exact image function. Actual coordinates/conjugates remain untrusted; a changed
+field is checked afresh. No public field, proof schema or reader format changes.
+The complete original rank-18/max-17 proof agrees with its entire baseline
+kernel in 433.11 rather than 695.98 s; peak RSS rises from 11.72 to 18.33 GB,
+within the time-first policy. Complete native/source/hexagon and public matrix
+controls pass, including valid splitting proofs with invalid proposed fields.
+This is not a full gate, physical qualification or downstream acceptance.
+
+The original new proof is `WORK/theory-field-owner.Jm359uAl/owner-high-proof`;
+the preceding proof and inputs stay in their original locations. Receive the
+native change with its source-proof dependencies, then check actual original
+category/task/worker reads and damaged-evidence behavior on the combined head.
+No reconstruction, numerical run, model trial, DB copy or new receiving
+framework is needed. All workers ended; actual source is Git/patch-recoverable.
+There is no accepting commit for this later increment yet.
+
 ## Whole-repository contraction coordination
 
 The [whole-owner budget review](p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25)

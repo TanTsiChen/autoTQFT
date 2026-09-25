@@ -107,6 +107,14 @@ Independent receiving on the combined source passes:
 | Five original category/task/lattice-worker inputs | Pass, 35 unchanged original files | 7.995 |
 | Original three-input/two-class method partition | Pass, 45 unchanged original files | 4.262 |
 
+The first full publication gate caught an omitted elapsed-time message on
+the new shared embedding constructor's return event. The constructor now
+records actual elapsed time on return and failure, preserving the existing
+embedding checks and verdict-inert observer. Focused exact rational controls
+pass in 1.870 seconds, including a failed constructor and a failing observer.
+The existing complete primitive-field progress regression remains required;
+its assertion is unchanged.
+
 The original-input controls include the earlier and latest rank-18/max-17
 proofs (118,101 F each), two rank-17/max-16 proofs (94,370 F each), and the
 rank-7/max-3 affine N/F/R. All paged resources match their complete original

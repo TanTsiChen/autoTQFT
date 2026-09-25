@@ -1618,6 +1618,103 @@ from `5d33792f`, and the matrix candidate from the implementation commit
 containing this report. Their scoped cleanup must not touch the original
 scientific inputs or the shared older literal-reference worktree.
 
+### Public source-theorem proof and generated-method consumer
+
+This follow-through integrates the qualified implication above into the
+existing closed-object verifier. Its explicit optional `near_group_source_raw`
+input uses the existing cyclic/abelian source contracts. The native source
+reader and normal-gauge constructor check every theorem premise and construct
+the complete expected F; one shared matrix-domain owner checks all supplied
+indices, normalized units, completeness and rigidity. Full exact F binding,
+including zero entries, establishes the qualified basis-change implication.
+No family label, rank selector or previous positive parent grants acceptance.
+
+The source stays in the ordinary receipt alongside the actual complete
+subject. Public reopening and category export use the existing readers without
+algebra. Generated methods return the same optional source and coordinates
+inside their ordinary bounded output; presented intake, validation, retention
+and feedback keep the complete input and typed outcome. No new source file,
+receipt schema, proof registry, permission mechanism or model campaign is added.
+The native dependency list is shared rather than maintained twice.
+
+The negative boundary is deliberately asymmetric. Missing F and contradictory
+unit input retain INPUT_INCOMPLETE/INPUT_INVALID. An altered non-bubble F that
+does not bind this source, an invalid source or a valid different gauge yields
+UNRESOLVED, not category refutation; there is no implicit generic fallback.
+Arithmetic/backend failures keep the existing operational outcome. A source
+theorem and a splitting-basis witness cannot compete in one request. Requested
+R still crosses the ordinary full braiding checks.
+
+Qualification uses frozen base `9741be5c` with the explicit candidate changes
+recoverable in this unit's implementation commit. Evidence and fixed drivers
+are under `WORK/theory-public-source-proof.8qx8yfFt`:
+
+- 502 native source/artifact assertions pass in 801.71 s, peak RSS
+  7,580,303,360 bytes. The 42,873 ordinary verifier/progress controls pass in
+  55.93 s, peak RSS 2,017,918,976 bytes. Both have zero process swaps.
+- The full cyclic/noncyclic public consumer passes in 655.11 s, peak RSS
+  2,393,227,264 bytes, zero swaps. It includes complete ordinary proofs, finite
+  source partition, exact coordinate transport, source/F/metric controls and
+  immutable original reads. New actual theorem-route controls cover a complete
+  n=3 input, wrong F, missing F, wrong unit, false source and V4 with 698 F.
+- A real confined scripted method returns complete n=3 data plus source and
+  coordinates. Its positive proof reaches retained/category reads with unknown
+  identity. A false source reaches unresolved feedback, not a counterexample
+  or retained category. Changed/omitted source joins fail, and proof/category
+  files remain unchanged during process-forbidden reads. This qualifies the
+  tool consumer, not a real LLM's research yield or a new category.
+- A nontrivial sign-gauge change remains PROVED by all ordinary equations but
+  UNRESOLVED by the fixed-source route; the focused control passes in 28.13 s.
+  Complete Fibonacci N/F/R passes, while invertible but wrong R fails a
+  hexagon despite the same positive N/F theorem proof. Those two actual public
+  R controls and their retained reads pass in 80.80 s.
+- The complete one-shot/persistent native transport and dependent matrix
+  consumers pass in 340.08 s, peak RSS 2,262,908,928 bytes, zero swaps. This
+  includes 43,008 complete outcome/index/route combinations, ordinary scalar
+  and matrix proofs, exact parent/R joins, worker-poison failures, and actual
+  public category/task/worker reads without repeated algebra.
+- The original rank-18/max-multiplicity-17 input now returns canonical PROVED
+  through that same public owner: all 341 source equations, 53 source images,
+  341 N and 118,101 F, with complete domain/unit/rigidity and exact F binding.
+  Verification takes 1,129.507 s, persistence 0.108 s, and complete public read
+  plus unchanged-original checks 1.088 s. The whole process takes 1,131.25 s,
+  peak RSS 17,540,956,160 bytes, zero swaps. The source compiler finishes in
+  462.529 s and all-F binding in 0.221 s; its nonlinear coordinate progress is
+  not a proportional estimate of remaining wall time. `high.json`, `high.log`
+  and `high-proof/RECEIPT.json` retain the full result. All seven proof files
+  and three original inputs are unchanged; process-forbidden public reopening
+  preserves the complete presentation and uncomputed identity. No direct
+  pentagon entries are evaluated. This is a completed public cost measurement,
+  not a speedup ratio against the never-completed direct 39,078,002-entry run.
+- The first method test incorrectly included the mutable worker ledger in its
+  immutable-science comparison. A later R test required the word `hexagon`
+  although the actual failure names `hexR`. Both test-boundary errors are
+  retained in the failed logs and corrected without changing acceptance.
+
+The 22 presented-input/method-description controls and source lifecycle,
+scientific-reference and ledger checks also pass. This is focused qualification,
+not the full development gate or actual independent receiving. The source
+theorem proves only its complete N/F proposition: R, equivalence, physical
+refinements, source-family coverage and novelty remain distinct.
+
+Whole-unit review: the missing public/generated-method capability is now
+locally qualified, not merely another source constructor demonstration.
+No new executable file or proof framework is introduced; tests and the public
+chain add 394 net executable lines, taking the census to 457 /213,336. Thus
+this scientific delivery does not close P1-R's 157-file /93,336-line gap or
+the missing sufficient whole-responsibility replacement plan. The next
+scientific unit uses retained noncyclic source-root proposals, while actual
+receiver acceptance and all 31 retained obligations remain open.
+
+After terminal results and a final current-source read of the original high
+proof, all owned workers/observers ended. The two 92-MiB expanded source trees,
+52-KiB late-test copy and three temporary Git indices were moved to Trash after
+no-consumer checks. Necessary proofs, drivers, successful/failed logs and two
+source-recovery patches remain in the 82-MiB work root. Both patches reproduce
+their exact test trees from reachable base `9741be5c`; the final implementation
+and late test corrections are committed. Original scientific inputs, shared
+environments and other sessions are untouched.
+
 ## Target-specific near-group braiding obstruction
 
 Work theory-neargroup-braiding-HrwrMTJR qualifies the selected criterion in

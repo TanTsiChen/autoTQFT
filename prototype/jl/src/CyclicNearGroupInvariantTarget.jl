@@ -8,8 +8,8 @@ left for a proposal/search method.
 
 Every branch exposes the same exact `1 + 3n + n^2` residual denominator from
 `CyclicNearGroupCuntzCategory`. A zero residual vector is still only a complete
-low-dimensional compiler input; complete F compilation and the independent
-general matrix pentagon verifier remain mandatory.
+low-dimensional compiler input; complete F and qualified direct or
+source-theorem verification remain mandatory.
 
 scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1
 """

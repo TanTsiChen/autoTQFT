@@ -2082,10 +2082,18 @@ isometry input retains the exact fallback, not acceptance. The cyclic
 Corollary-5 source-orbit theorem is not general matrix GL or physical TQFT
 equivalence. Z13/Z14/Z15 source reductions retain complete certificates;
 a reduction alone is not a complete category. The selected Z17 input now has
-a [qualified complete source-theorem N/F proof](reports/source-question-admission-audit-2026-09-11.md#source-theorem-coherence-qualification),
-but not an integrated canonical public theorem receipt. The retained
-construction/verification/evidence owners should supply that consumer; no
-automatic generic pentagon restart or rank-only acceptance follows.
+a [qualified complete source-theorem N/F proof](reports/source-question-admission-audit-2026-09-11.md#source-theorem-coherence-qualification).
+The existing closed-object verifier accepts the exact source as an explicit
+optional input. It shares complete matrix domain/unit/rigidity checks with the
+direct route, checks every source premise, and binds all supplied normal-gauge
+F coordinates. Complete binary-basis coherence then proves invertibility and
+all pentagons. Actual source bytes and the complete subject use the ordinary
+receipt and retained reader, not another proof protocol. Invalid source or a
+different gauge returns a nonresult without a generic fallback. Requested R
+keeps its ordinary complete checks; no identity or physical claim follows.
+Generated methods pass the same optional source through presented intake,
+validation, retention and feedback under their existing execution grants.
+Formal independent receiving remains separate from sender qualification.
 
 Ordinary/twisted representation constructors and independent classification
 replays remain mathematical capabilities; retired fixed A4/GAP/finite trial

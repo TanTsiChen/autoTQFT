@@ -3,9 +3,9 @@
 Complete source equations are checked before the eight tensor-word formulas
 emit every associator coordinate, including zeros. These formulas are the
 Cuntz fusion-path basis change of Evans--Gannon, Corollary 5, at the positive
-dimension root. The result is an untrusted proposal: the independent general
-matrix verifier must still prove every pentagon. No theorem-verifier shortcut
-or classification is implemented here.
+dimension root. The result is an untrusted proposal. Acceptance requires the
+ordinary matrix verifier or the qualified source-theorem entrypoint, which
+also binds the actual complete supplied N/F. No classification follows.
 
 Historical cyclic entrypoints use the cyclic group law. Explicit group_orders
 gives cyclic factors with the first coordinate varying fastest. The same

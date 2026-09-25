@@ -290,6 +290,29 @@ construction or transport, all binary and triple checks, the remaining
 verification and affected consumers against the current qualified route.
 An improvement on one structured input is not a universal fast verifier.
 
+#### Complete near-group source proof
+
+The qualified Evans--Gannon sufficient reconstruction applies to finite abelian
+`G`, multiplicity `|G|`, the positive dimension root, a nondegenerate symmetric
+unitary bicharacter and all exact source equations. Complete orthonormal binary
+inclusions in its strict endomorphism category give the normal-gauge F tables.
+Binding every actual supplied coordinate to those basis changes proves both
+invertibility and every pentagon. The [qualification](../reports/source-question-admission-audit-2026-09-11.md#source-theorem-coherence-qualification)
+states the forward theorem premises and the full coefficient-convention bridge;
+finite controls check the transcription, not a universal claim by sampling.
+
+`check_matrix_fusion_domain` owns the complete N/F, normalized-unit and rigidity
+checks shared by direct and source-theorem verification. The existing strict
+source reader checks all source premises; its explicit verification entrypoint
+then binds the full normal-gauge table, including zeros and multiplicity
+indices. Labels and gauge must match; no equivalence is inferred. A constructor
+output, source origin, family tag or saved Boolean is never sufficient.
+An unbound auxiliary source returns a nonresult without starting the generic
+pentagons. The generic verifier and its independent controls remain available.
+The existing public closed-object proof retains the actual source bytes and
+complete subject. There is no new receipt schema, proof registry or positive
+parent requirement. R and physical refinements have separate predicates.
+
 #### Complete matrix coordinate accounting
 
 The native fusion verifier first checks every supplied F key, multiplicity

@@ -15,6 +15,64 @@ using .CyclicNearGroupInvariantArtifact
 const Cuntz = CyclicNearGroupCuntzCategory
 const Artifact = CyclicNearGroupInvariantArtifact
 
+function check_source_proof(loaded, source)
+    events = Any[]
+    result = verify_category_from_exact_invariant_artifact(
+        loaded, source; progress=e -> push!(events,e))
+    @test result[1] == :PROVED
+    @test occursin("source theorem", result[2])
+    @test count(e -> e.phase == "NEAR_GROUP_COMPLETE_F_BINDING" &&
+        e.state == "RETURNED" && e.completed == e.total > 0, events) == 1
+    @test !any(e -> e.phase == "MATRIX_PENTAGON", events)
+    @test verify_category_from_exact_invariant_artifact(
+        loaded, source; progress=_ -> error("observer unavailable")) == result
+    labels, unit, N, F, R = loaded.data
+    # The same full input-domain owner is used by direct and theorem proofs.
+    key = first(keys(F)); index = first(keys(F[key]))
+    missing = deepcopy(F); delete!(missing[key],index)
+    @test verify_category_from_exact_invariant_artifact(
+        merge(loaded,(data=(labels,unit,N,missing,R),)),source)[1] == :INPUT_INCOMPLETE
+    changed = deepcopy(F)
+    # Keep all rigidity bubbles intact: this is an unbound sufficient witness,
+    # not a claim that the changed category cannot satisfy the direct equations.
+    pair = first((k,i) for (k,b) in F for i in keys(b)
+        if !(k[5] == unit && k[6] == unit && i == (1,1,1,1)))
+    changed[pair[1]][pair[2]] += 1
+    @test verify_category_from_exact_invariant_artifact(
+        merge(loaded,(data=(labels,unit,N,changed,R),)),source)[1] == :UNRESOLVED
+    units = deepcopy(F)
+    units[(unit,unit,unit,unit,unit,unit)] = Dict((1,1,1,1)=>Cuntz.Q(2))
+    @test verify_category_from_exact_invariant_artifact(
+        merge(loaded,(data=(labels,unit,N,units,R),)),source)[1] == :INPUT_INVALID
+    if length(labels) == 4
+        # A genuine basis change preserves category validity, but does not bind
+        # this fixed-gauge sufficient witness. No generic fallback is implicit.
+        rho = only(a for a in labels if get(N,(a,a,a),0) == 3)
+        sign(a,b,c,i) = a == b == c == rho && i == 1 ? -1 : 1
+        gauged = deepcopy(F)
+        for ((a,b,c,d,e,f), block) in gauged, ((i,j,k,l), value) in block
+            block[(i,j,k,l)] = value * sign(a,b,e,i) * sign(e,c,d,j) *
+                sign(b,c,f,k) * sign(a,f,d,l)
+        end
+        @test gauged != F
+        other_gauge = merge(loaded,(data=(labels,unit,N,gauged,R),))
+        @test Verify._verify_fusion_category_v2_loaded(other_gauge)[1] == :PROVED
+        @test verify_category_from_exact_invariant_artifact(other_gauge,source)[1] == :UNRESOLVED
+    end
+    mktempdir() do directory
+        wrong = joinpath(directory,"wrong-source.json")
+        document = JSON.parsefile(source)
+        document["body"]["b"][1] = Dict("rat"=>[0,1])
+        rebind!(document)
+        write(wrong,Artifact._canonical_json_bytes(document))
+        @test verify_category_from_exact_invariant_artifact(loaded,wrong)[1] == :UNRESOLVED
+        write(wrong,"{")
+        @test verify_category_from_exact_invariant_artifact(loaded,wrong)[1] == :UNRESOLVED
+        @test_throws SystemError verify_category_from_exact_invariant_artifact(
+            loaded,joinpath(directory,"absent.json"))
+    end
+end
+
 @testset "explicit relative coefficient coordinates remain untrusted" begin
     CF = Artifact.CoefficientFields
     K,z = Artifact.cyclotomic_field(4)
@@ -542,6 +600,10 @@ end
             @test construct_category_from_exact_invariant_artifact(
                 selected; coefficient_arithmetic=:relative_field,
                 progress=_ -> error("failed observer")).category == ordinary
+            complete = joinpath(directory, name * ".nf.json")
+            Verify.SpecIO.emit_matrix_spec(ordinary.labels, ordinary.unit, ordinary.fusion,
+                ordinary.F, complete; rblocks=ordinary.R, ring=ordinary.ring, cat=ordinary.category)
+            check_source_proof(Verify._load_matrix_spec_envelope(complete), selected)
         end
         unsupported_progress = Any[]
         @test_throws ErrorException construct_category_from_exact_invariant_artifact(
@@ -804,6 +866,7 @@ end
         # A supplied deeper field is valid arithmetic, not a different
         # category. Implicit unit blocks must not rely on field-object hashes.
         loaded = Verify._load_matrix_spec_envelope(spec)
+        check_source_proof(loaded, source)
         base_image = Verify._matrix_coefficient_image(loaded.data[4])
         field, embedding = base_image.field, base_image.embedding_root
         for prime in (101, 103)

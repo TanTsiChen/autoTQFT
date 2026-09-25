@@ -22,6 +22,7 @@ using .Exact, Nemo
 import JSON
 import Hecke
 export verify_based_ring, verify_fusion_category, verify_braided,
+       check_matrix_fusion_domain,
        verify_braided_v2,
        verify_modular, verify_modular_children, verify_modular_batch,
        verify_closed_scalar_object,
@@ -527,11 +528,15 @@ function _matrix_f_coordinate_count(labels, unit, Nd; progress=nothing)
     total
 end
 
-function _verify_fusion_category_v2_loaded(
+"""Check complete N/F, normalized units and rigidity before a coherence proof.
+
+Return the first non-proof, or nothing. Both direct equations and a qualified
+source theorem must consume these same actual input checks.
+"""
+function check_matrix_fusion_domain(
         loaded,
         based_ring::Union{Nothing,_VerifiedBasedRingDomain} = nothing;
-        progress = nothing, coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome} = nothing,
-        splitting_basis = nothing)
+        progress = nothing)
     isempty(loaded.unrecognised) ||
         return (:INPUT_INCOMPLETE,
                 "exact specification has $(length(loaded.unrecognised)) unrecognised symbols")
@@ -599,6 +604,18 @@ function _verify_fusion_category_v2_loaded(
         iszero(FMel(a, da, a, a, unit, unit, 1, 1, 1, 1)) &&
             return (:DISPROVED, "rigidity: zero F-bubble for $a")
     end
+    nothing
+end
+
+function _verify_fusion_category_v2_loaded(
+        loaded,
+        based_ring::Union{Nothing,_VerifiedBasedRingDomain} = nothing;
+        progress = nothing, coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome} = nothing,
+        splitting_basis = nothing)
+    domain = check_matrix_fusion_domain(loaded, based_ring; progress=progress)
+    domain === nothing || return domain
+    labels, unit, Nd, FM, _ = loaded.data
+    Nv(a,b,c) = get(Nd,(a,b,c),0)
     # Honour explicitly supplied arithmetic/basis routes, including their
     # existing input-image checks. Tensor inference needs no auxiliary data.
     tensor = coefficient_home===nothing && splitting_basis===nothing ?

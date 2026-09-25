@@ -15,8 +15,10 @@ command envelopes, request/result files or worker-selected output paths.
 The driver is an execution-topology adapter around ``Verify.jl``.  It does
 not change any equation or terminal outcome.  In primary mode it interns only
 the positive/negative based-ring result under the complete exact N-domain key;
-every surviving presentation still runs its own coordinate-completeness,
-rigidity, full-block determinant, and complete pentagon checks.  In dependent
+every surviving presentation still runs its own coordinate-completeness and
+rigidity checks, followed by full coherence equations or an explicitly supplied
+qualified sufficient witness. An unbound near-group source never triggers an
+automatic generic fallback. In dependent
 mode one already proved F parent is loaded and bound once, while every child
 still runs its own complete R/nondegeneracy and both-hexagon checks.
 
@@ -30,6 +32,9 @@ converted into mathematical refutations.
 """
 
 include(joinpath(@__DIR__, "src", "Verify.jl"))
+include(joinpath(@__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
+include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantTarget.jl"))
+include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantArtifact.jl"))
 include(joinpath(@__DIR__, "exact_runtime_probe.jl"))
 include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .Verify
@@ -154,7 +159,7 @@ end
 
 function verify_closed_object(
         path, profile; progress = nothing, coefficient_home = nothing,
-        splitting_basis = nothing,
+        splitting_basis = nothing, near_group_source_path = nothing,
         based_ring_cache, counters,
         scalar_only::Val{SCALAR_ONLY} = Val(false)) where {SCALAR_ONLY}
     (SCALAR_ONLY ? profile == "braided_fusion_category" :
@@ -176,6 +181,10 @@ function verify_closed_object(
         error("coefficient coordinates are supported only for the matrix arithmetic route")
     splitting_basis === nothing || indexing == "multiplicity@v2" ||
         error("splitting certificates are supported only for the matrix arithmetic route")
+    near_group_source_path === nothing || indexing == "multiplicity@v2" ||
+        error("near-group source proof requires matrix indexing")
+    near_group_source_path === nothing || splitting_basis === nothing ||
+        error("select one complete coherence witness, not two competing routes")
     loaded = if SCALAR_ONLY
         Verify._load_spec_v3_scalar_envelope(path; document = document, progress = progress)
     else
@@ -198,6 +207,10 @@ function verify_closed_object(
                 certified.verdict
             else
                 counters["fusion_presentation_evaluation_count"] += 1
+                near_group_source_path !== nothing ?
+                    CyclicNearGroupInvariantArtifact.verify_category_from_exact_invariant_artifact(
+                        loaded, near_group_source_path; based_ring=certified.domain,
+                        progress=progress, proposed_coefficient_home=coefficient_home) :
                 SCALAR_ONLY || indexing == "scalar@v1" ?
                     Verify._verify_fusion_category_loaded(
                         loaded, certified.domain; progress = progress) :
@@ -234,7 +247,8 @@ end
 
 function _primary_item(
         path, profile, based_ring_cache, counters; progress = nothing,
-        coefficient_path = nothing, splitting_path = nothing, scalar_only = Val(false))
+        coefficient_path = nothing, splitting_path = nothing,
+        near_group_source_path = nothing, scalar_only = Val(false))
     try
         profile in ("fusion_category", "braided_fusion_category") ||
             throw(Verify.SpecificationInputError(
@@ -274,7 +288,8 @@ function _primary_item(
         verify_closed_object(
             path, profile; based_ring_cache = based_ring_cache,
             counters = counters, progress = progress, coefficient_home = home,
-            splitting_basis = splittings, scalar_only = scalar_only)
+            splitting_basis = splittings, near_group_source_path = near_group_source_path,
+            scalar_only = scalar_only)
     catch error
         _item_failure("primary", profile, error)
     end
@@ -405,7 +420,7 @@ function _checked_request(request)
     expected_fields = mode == "primary" ?
         Set(["item_id", "subject_path", "categorical_profile"]) :
         Set(["item_id", "subject_path"])
-    optional_paths = Set(["coefficient_path","splitting_path"])
+    optional_paths = Set(["coefficient_path","splitting_path","near_group_source_path"])
     all(row -> row isa AbstractDict && issubset(expected_fields,Set(keys(row))) &&
                (isempty(setdiff(Set(keys(row)),expected_fields)) ||
                 (mode == "primary" && issubset(setdiff(Set(keys(row)),expected_fields),optional_paths) &&
@@ -477,10 +492,11 @@ function verify_batch(
                 "primary-item-$(item_ordinal)")
             arithmetic = haskey(row, "coefficient_path") ? (; coefficient_path = row["coefficient_path"]) : (;)
             certificate = haskey(row, "splitting_path") ? (; splitting_path = row["splitting_path"]) : (;)
+            source = haskey(row, "near_group_source_path") ? (; near_group_source_path = row["near_group_source_path"]) : (;)
             domain = SCALAR_ONLY ? (; scalar_only = scalar_only) : (;)
             kernel = primary_evaluator(
                 row["subject_path"], row["categorical_profile"],
-                cache, counters; progress = progress, arithmetic..., certificate..., domain...)
+                cache, counters; progress = progress, arithmetic..., certificate..., source..., domain...)
             push!(results, Dict{String,Any}(
                 "item_id" => row["item_id"],
                 "subject_sha256" => _sha256_file(row["subject_path"]),
@@ -491,6 +507,9 @@ function verify_batch(
             end
             if haskey(row, "splitting_path")
                 results[end]["splitting_basis_sha256"] = _sha256_file(row["splitting_path"])
+            end
+            if haskey(row, "near_group_source_path")
+                results[end]["near_group_source_sha256"] = _sha256_file(row["near_group_source_path"])
             end
         end
         exact_n_domain_count = length(cache)

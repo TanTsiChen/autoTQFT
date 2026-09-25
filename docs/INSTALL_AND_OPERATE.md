@@ -593,7 +593,7 @@ observations show the active associator and its dimension. Source residuals,
 F generation and serialization have separate complete denominators. None is
 an overall category percentage or a proof shortcut. Older frozen workers keep
 their literal operator-replay counts; do not reinterpret their observations
-or hot-patch them. The ordinary complete matrix verifier remains mandatory.
+or hot-patch them. Complete qualified category verification remains mandatory.
 
 The general closed-object Python owner can then verify and retain exactly
 those complete bytes. Use a fresh external root; retain stderr outside it:
@@ -642,6 +642,33 @@ read-only reopening path. This is an explicit method selection, not automatic
 construction of a fiber realization or a universal performance guarantee.
 See the [mathematical conditions](design/multiplicity.md#complete-splitting-basis-certificates)
 and [qualification state](reports/splitting-basis-pentagon-study-2026-09-21.md).
+
+For complete finite-abelian near-group N/F in the qualified positive-source
+normal gauge, select the existing source theorem explicitly:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.verification.closed_object \
+  verify COMPLETE-NF.json FRESH-VERIFICATION-ROOT --profile fusion_category \
+  --near-group-source EXACT-SOURCE.json
+```
+
+The Python argument is `near_group_source_raw`. Supply the existing cyclic or
+finite-abelian exact-invariant artifact, not a family label or prior verdict.
+All source equations, complete input-domain/unit/rigidity checks and every
+normal-gauge F coordinate must agree. Invertibility and all pentagons then
+follow from the qualified complete-basis theorem. This route does not run the
+direct pentagon loop. It retains the actual source in the ordinary proof;
+reopening uses the existing reader without executing algebra.
+An invalid source or a different valid gauge gives an unbound sufficient proof
+(`UNRESOLVED`), not a negative category claim and not an automatic generic
+fallback. Malformed JSON or an unknown source contract is refused at intake
+without a category verdict. Actual category input defects retain their usual outcomes; backend
+failures remain nonresults. Do not combine this source with `--splitting-basis`.
+Optional coefficient coordinates here must cover the source values and required
+conjugates; the exact supplied F values are bound directly. A separately
+requested R proof still needs its ordinary complete arithmetic inputs and
+checks. No R, identity, physical interpretation or novelty follows from N/F.
+See the [mathematical scope](design/multiplicity.md#complete-near-group-source-proof).
 
 Run heavy cases from a qualified frozen safe copy in tmux under a declared
 whole-process budget. The Python verifier launches a native child: a bounded
@@ -1334,15 +1361,19 @@ The existing `scalar-N/F/R` profile keeps its scalar/rank-16 scope; the general
 profiles use the method's explicit `max_rank` and existing output/literal limits.
 Emit matrix dicts directly; the bundled coordinate kit remains scalar.
 For a matrix method, `construct(parameters)` may instead return an object with
-`spec` and optional `splitting_basis` and/or `coefficient_coordinates` objects.
+`spec` and optional `splitting_basis`, `coefficient_coordinates` or
+`near_group_source` objects. A source theorem and a splitting basis are mutually
+exclusive coherence witnesses; coefficient coordinates can accompany either.
 They share the existing combined output-byte grant and privacy/literal bounds.
 The basis uses the [closed verifier layout](design/multiplicity.md#complete-splitting-basis-certificates);
 false premises fall back to full pentagons, not a category rejection.
 Coefficient coordinates use the same exact `fields`/`values` document as
 `--coefficient-coordinates` above; `method-development.describe` explains its
 power-basis format. Fields, embeddings and original value images are checked,
-then all category predicates; malformed coordinates yield a nonresult, not a
-category refutation. Both auxiliary inputs are retained and bound to the
+then the selected complete proof predicates; malformed coordinates yield a
+nonresult, not a category refutation. `near_group_source` uses the explicit
+finite-abelian source theorem described above, including complete source/F
+checks and no generic fallback. Every auxiliary input is retained and bound to the
 actual proof. This is an explicit method choice, not automatic inference or
 permission to omit F/R. No additional output file, backend or verification
 authority is granted. Scalar inputs cannot carry these matrix-only options.

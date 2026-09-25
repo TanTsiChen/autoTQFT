@@ -242,6 +242,16 @@ all refactoring until research ends. Closed S13/S16 validity and toy constructor
 demonstrations are not substitutes. Neither a smaller worker nor this P1-R
 queue closes the unallocated physical gap or outranks the scientific objective.
 
+The next selected P1-A unit is materializing and checking the retained
+noncyclic Z4 x Z4 quartic source branches, not restarting a root census. First
+recover their exact source values and discharge every source premise; only
+then construct/prove complete N/F and investigate actual identity/literature
+scope. Reuse the qualified source theorem and public consumer. A real model
+run needs a remaining mathematical question, not a closed witness to rediscover.
+Alongside that unit, P1-R must allocate the full measured gap to named
+responsibility replacements and their owners; repeated small helper cuts are
+not an adequate substitute for that plan.
+
 The [Agentic Theory Research Campaign (2026-09)](reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone)
 remains part of P1-A in two tracks: investigate its scientific results and
 assimilate useful mathematics/methods or corrected lessons. Material receiving,

@@ -30,7 +30,8 @@ export SCHEMA,
        validate_exact_invariant_artifact,
        write_exact_invariant_artifact,
        load_exact_invariant_artifact,
-       construct_category_from_exact_invariant_artifact
+       construct_category_from_exact_invariant_artifact,
+       verify_category_from_exact_invariant_artifact
 
 const SCHEMA = "cyclic-near-group-exact-invariants@v1-candidate"
 const ID_PREFIX = "cyclic-near-group-exact-invariants-sha256-"
@@ -578,7 +579,8 @@ end
 The persisted bytes cross the complete exact invariant checker exactly once
 in this process.  Construction then uses only the immediately returned exact
 tuple; it does not turn the artifact or this bridge into a category verdict.
-The independent general matrix-pentagon verifier remains mandatory.
+Acceptance still requires direct verification or the separate complete-input
+source-theorem entrypoint below.
 The opt-in `:relative_field` arithmetic checks all source equations in one
 exact field; `:qqbar` remains the default. Complete F coordinates then use the
 same closed normal-gauge formulas. There is no Cuntz operator expansion or
@@ -604,6 +606,57 @@ function construct_category_from_exact_invariant_artifact(
         invariants=validated.invariants,
         category=compiled,
     )
+end
+
+"""Prove the supplied complete normal-gauge N/F by sufficient reconstruction.
+
+Evans--Gannon Corollary 5 (converse) supplies complete orthonormal binary
+inclusions in a strict endomorphism category. The qualified eight-word formulas
+are their basis changes, so full binding discharges invertibility and every
+pentagon. See the source-theorem coherence qualification in the source-question
+report. Source generation alone is not this check: the original supplied N/F,
+unit coordinates, rigidity, all source equations and every F entry must agree.
+
+A bad auxiliary source or different gauge is UNRESOLVED, not refutation of
+the supplied category. There is no implicit generic fallback. Arithmetic or
+implementation failures propagate; no R, identity or novelty is proved here.
+"""
+function verify_category_from_exact_invariant_artifact(
+        loaded, path; based_ring=nothing, progress=nothing,
+        proposed_coefficient_home=nothing)
+    domain = Verify.check_matrix_fusion_domain(loaded, based_ring; progress=progress)
+    domain === nothing || return domain
+    expected = try
+        construct_category_from_exact_invariant_artifact(path;
+            progress=progress,
+            coefficient_arithmetic=proposed_coefficient_home === nothing ? :qqbar : :relative_field,
+            proposed_coefficient_home=proposed_coefficient_home).category
+    catch error
+        error isa InvariantArtifactRejected || rethrow()
+        return (:UNRESOLVED, "near-group source theorem premises did not bind; no generic fallback")
+    end
+    labels, unit, N, F, _ = loaded.data
+    (labels == expected.labels && unit == expected.unit && N == expected.fusion) ||
+        return (:UNRESOLVED, "near-group source and supplied N/labels differ; no generic fallback")
+    total = sum(length, values(expected.F))
+    matched = CyclicNearGroupCuntzCategory._run_counted_progress_stage(
+            progress, "NEAR_GROUP_COMPLETE_F_BINDING", total) do advance
+        equal = true
+        for (key, block) in expected.F
+            supplied = get(F, key, nothing)
+            # Complete domain and all explicit unit entries were checked above.
+            # The constructed nonunit table includes zero-valued coordinates.
+            for (indices, value) in block
+                equal &= supplied !== nothing && get(supplied, indices, nothing) == value
+                advance((key..., indices...))
+            end
+        end
+        equal
+    end
+    matched || return (:UNRESOLVED,
+        "supplied F is not the complete source normal gauge; no generic fallback")
+    (:PROVED, "complete N/F binds the qualified finite-abelian positive-source theorem; " *
+        "$total F entries; all pentagons follow by complete basis coherence")
 end
 
 end

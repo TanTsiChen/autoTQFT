@@ -122,6 +122,7 @@ CONVENTIONS = {
         "State theorem hypotheses and the exact scope of every asserted obstruction. "
         "See docs/design/agentic-theory-control-and-proposal-experiments.md for the scientific boundary."),
     "research_report": "Declare output_profile=untrusted-research-report and omit max_rank for a calculation returning a diagnostic JSON object, not a category. Use the same construct(parameters) function and confined execution grant. Finite JSON numbers are allowed; all assertions, errors, timings and conclusions remain untrusted. No candidate, category verdict, distinctness or experimental category-method certification is granted. run_method returns report metadata; feedback with report_reference=<experiment reference> reads one bounded report. Revision and further in-run calculations use the existing verbs. Do not fabricate a category to carry analysis.",
+    "near_group_source": "A complete matrix proposal may also return near_group_source: an existing cyclic-near-group-exact-invariants@v1-candidate or abelian-near-group-exact-invariants@v1-candidate object. This explicitly selects the qualified finite-abelian positive-source theorem, with multiplicity equal to group order. Every source equation, complete N/F domain, normalized unit, rigidity and normal-gauge F coordinate is checked; complete binary-basis coherence then proves all pentagons. Different labels/gauge or invalid source give a nonresult, never refutation or automatic generic fallback. Do not combine with splitting_basis. Optional coefficient_coordinates must cover source values/conjugates; separately requested R uses ordinary full checks. Keep complete N/F or N/F/R in spec; the source is not a category by itself. Byte/literal grants apply to the combined output. No identity, novelty or physical claim follows.",
     "splitting_basis": "For a complete matrix N/F or N/F/R, construct(parameters) may return {spec: <the unchanged complete spec@v3>, splitting_basis: <an untrusted JSON object>} instead of the spec alone. This is still one output under the same combined byte grant. The basis object supplies simple_modules rows (label, positive integer vector_space_dimension) and fusion_basis (indexing=multiplicity@v2, channels with labels=[a,b,c] and injections, one (d_a*d_b)-by-d_c exact matrix per multiplicity). Tensor rows have left index first/right index fastest, with J_ab^c: V_c -> V_a tensor V_b and left_tree_i=sum_j right_tree_j*F[i,j]. The verifier checks every binary basis and triple equality; false/missing premises use generic pentagons. Full input, rigidity, F invertibility and both requested hexagons remain. This neither proves module/metric/UMTC claims nor supplies missing F or R. A scalar presentation cannot use this optional input.",
     "presentation": "Complete spec@v3 with scalar@v1 or multiplicity@v2 indexing: labels (distinct strings without '|'), unit, N as rows [a,b,c,n] for every nonzero fusion multiplicity, F and R tables, ring and cat strings, unrecognised []. Declare complete-exact-nf-presentation@v1 (R empty, no braiding claim) or complete-exact-nfr-presentation@v1. The retained scalar-N/F/R profile still requires scalar@v1, multiplicity_free true and rank <=16. A complete matrix proof with unsupported identity is usable category evidence, not a distinct search terminal or a theorem about the method.",
     "F_key": "a|b|c|d|e|f is the scalar F^{abc}_d from ((a b) c) with the intermediate e in a*b to (a (b c)) with the intermediate f in b*c; d must lie in e*c and in a*f. Coordinates with the unit in position a, b or c are implicit (Kronecker gauge, value 1) and must not be listed; every other allowed coordinate must be listed.",
@@ -130,8 +131,8 @@ CONVENTIONS = {
     "pentagon": "for all a,b,c,d,e; f in a*b; g in f*c with N(g,d,e); k with N(a,k,e); l in c*d with N(b,l,k): F(f,c,d,e,g,l)*F(a,b,l,e,f,k) = sum over h in b*c with N(a,h,g) and N(h,d,k) of F(a,b,c,g,f,h)*F(a,h,d,e,g,k)*F(b,c,d,k,h,l).",
     "hexagons": "for all a,b,c,d; e in c*a with N(e,b,d); g in c*b with N(a,g,d): R(c,a,e)*F(a,c,b,d,e,g)*R(c,b,g) = sum over f in a*b of F(c,a,b,d,e,f)*F(a,b,c,d,f,g)*R(c,f,d), and the same equation with every R replaced by its inverse and the braiding arguments swapped (R(a,c,e), R(b,c,g), R(f,c,d)).",
     "exact_literals": "{\"rat\": [p, q]} with q > 0 and gcd(p, q) = 1, or {\"coeffs\": [c0, ..., cn], \"root_order\": \"real_imag_lex_exact@v1\", \"root_index\": k} for an irreducible primitive integer polynomial with positive leading coefficient (ascending coefficients, degree >= 2) and the 1-based index of the selected root in the order of increasing real part then increasing imaginary part. autotqft_method_kit.root_of_unity(order, exponent) and rational(p, q) produce these. Bounds: polynomial degree at most %d, every integer at most %d bits; labels at most %d characters, ring and cat at most %d." % (MAX_LITERAL_DEGREE, MAX_LITERAL_BITS, MAX_LABEL_CHARS, MAX_NAME_CHARS),
-    "coefficient_coordinates": "For a complete matrix N/F or N/F/R, the same output object may contain spec and optional coefficient_coordinates, independently of splitting_basis. Coordinates are untrusted arithmetic inputs, not a proof or saved verifier state. The object has fields and values arrays. Each field, base-first, has root (an exact literal) and polynomial (ascending, monic coefficients in the preceding field). Each values entry is [exact_literal, coordinate]. Coordinates use complete power-basis arrays recursively through the field tower, ending in canonical p/q strings over Q. Supply all nonrational F/R values and their conjugates; rational values need no separate coordinates and are embedded canonically. The verifier checks fields, embeddings and every actual value image, then every ordinary predicate; missing/incorrect coordinates cannot refute a category. The same combined byte and exact-literal limits apply, including each field polynomial. Scalar presentations cannot use this input.",
-    "source_contract": "The Python source must define construct(parameters) returning the declared complete spec@v3, a spec object with optional splitting_basis/coefficient_coordinates objects, or untrusted research-report JSON object. It is compiled as its own module (so a leading from __future__ import is allowed) and runs under python -I in a confined process with copied inputs, the interpreter's installed packages (sympy, numpy) readable, no network, no child processes, a wall-clock limit and a memory ceiling. It may import autotqft_method_kit: rational(p, q=1), integer(n), root_of_unity(order, exponent), fkey(a, b, c, d, e, f), rkey(a, b, c), coordinate_universe(labels, unit, fusion), presentation(labels, unit, fusion, F, R, ring='generated', cat='generated') where fusion lists [a, b, c, 1] rows and F, R map keys to exact literals.",
+    "coefficient_coordinates": "For a complete matrix N/F or N/F/R, the same output object may contain spec and optional coefficient_coordinates, independently of splitting_basis. Coordinates are untrusted arithmetic inputs, not a proof or saved verifier state. The object has fields and values arrays. Each field, base-first, has root (an exact literal) and polynomial (ascending, monic coefficients in the preceding field). Each values entry is [exact_literal, coordinate]. Coordinates use complete power-basis arrays recursively through the field tower, ending in canonical p/q strings over Q. Ordinary verification needs all nonrational F/R values and their conjugates; near_group_source fusion proof instead needs source values/conjugates, while any requested R still uses ordinary F/R arithmetic. Rational values need no separate coordinates and are embedded canonically. The verifier checks fields, embeddings and every actual value image, then the selected complete proof predicates; missing/incorrect coordinates cannot refute a category. The same combined byte and exact-literal limits apply, including each field polynomial. Scalar presentations cannot use this input.",
+    "source_contract": "The Python source must define construct(parameters) returning the declared complete spec@v3, a spec object with optional splitting_basis/coefficient_coordinates/near_group_source objects, or untrusted research-report JSON object. It is compiled as its own module (so a leading from __future__ import is allowed) and runs under python -I in a confined process with copied inputs, the interpreter's installed packages (sympy, numpy) readable, no network, no child processes, a wall-clock limit and a memory ceiling. It may import autotqft_method_kit: rational(p, q=1), integer(n), root_of_unity(order, exponent), fkey(a, b, c, d, e, f), rkey(a, b, c), coordinate_universe(labels, unit, fusion), presentation(labels, unit, fusion, F, R, ring='generated', cat='generated') where fusion lists [a, b, c, 1] rows and F, R map keys to exact literals.",
     "input_schema": "input_domain.parameter_schema is a bounded JSON Schema subset: keywords type, properties, required, additionalProperties (boolean), enum, const, minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, items, minItems, maxItems, minLength, maxLength, description, title; root type object; at most %d nodes and depth %d; no $ref, $defs, pattern or composition keywords." % (_SCHEMA_MAX_NODES, _SCHEMA_MAX_DEPTH),
 }
 
@@ -630,7 +631,7 @@ def _bounded_int(value):
     return type(value) is int and value.bit_length() <= MAX_LITERAL_BITS
 
 
-def _literal_bounds(spec, splitting_basis=None, coefficient_coordinates=None):
+def _literal_bounds(spec, splitting_basis=None, coefficient_coordinates=None, near_group_source=None):
     """The first exact literal, label or name outside the declared bounds, or None.
 
     A literal inside the bounds costs the verifier's exact-literal validation
@@ -668,7 +669,8 @@ def _literal_bounds(spec, splitting_basis=None, coefficient_coordinates=None):
             problem = literal_problem(literal, "%s[%s]" % (table, key))
             if problem is not None:
                 return problem
-    pending = [(splitting_basis, "splitting_basis"), (coefficient_coordinates, "coefficient_coordinates")]
+    pending = [(splitting_basis, "splitting_basis"), (coefficient_coordinates, "coefficient_coordinates"),
+               (near_group_source, "near_group_source")]
     while pending:
         value, where = pending.pop()
         problem = literal_problem(value, where)
@@ -694,7 +696,7 @@ def _literal_bounds(spec, splitting_basis=None, coefficient_coordinates=None):
     return None
 
 
-def _output_bounds(spec, statement, splitting_basis=None, coefficient_coordinates=None):
+def _output_bounds(spec, statement, splitting_basis=None, coefficient_coordinates=None, near_group_source=None):
     """Cheap declared resource and privacy bounds before complete validation.
 
     Cheap bounds (rank, table sizes, literal sizes, no local paths) come first
@@ -719,7 +721,7 @@ def _output_bounds(spec, statement, splitting_basis=None, coefficient_coordinate
         size = len(table) if isinstance(table, (list, dict)) else 0
         if size > bound:
             return "invalid_output", "%s has %d entries; a rank-%d presentation has at most %d" % (name, size, rank, bound), None
-    exceeded = _literal_bounds(spec, splitting_basis, coefficient_coordinates)
+    exceeded = _literal_bounds(spec, splitting_basis, coefficient_coordinates, near_group_source)
     if exceeded is not None:
         return "invalid_output", "presentation exceeds the exact-literal bounds: " + exceeded, None
     if _mentions_home(spec):
@@ -857,11 +859,11 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
     if "spec" in spec:
         auxiliary = {key: value for key, value in spec.items() if key != "spec"}
         spec = spec["spec"]
-        if (set(auxiliary) - {"splitting_basis", "coefficient_coordinates"} or
+        if (set(auxiliary) - {"splitting_basis", "coefficient_coordinates", "near_group_source"} or
                 type(spec) is not dict or any(type(value) is not dict for value in auxiliary.values())):
-            record.update(classification="invalid_output", reason="a matrix proposal needs spec and optional splitting_basis/coefficient_coordinates objects")
+            record.update(classification="invalid_output", reason="a matrix proposal needs spec and optional splitting_basis/coefficient_coordinates/near_group_source objects")
             return
-        # The same bounded output contains both inputs. Preserve their exact
+        # The same bounded output contains all inputs. Preserve their exact
         # values in the existing spec/parameter records; no second collector.
         output_raw = CI.canonical_bytes(spec)
     else:

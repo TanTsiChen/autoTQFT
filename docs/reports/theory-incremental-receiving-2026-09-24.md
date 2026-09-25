@@ -989,6 +989,49 @@ do not reconstruct high-rank categories for a reader check. Record the
 accepting commit separately. This sender section is not receiving, publication
 or whole P1-A/P1-R completion.
 
+## Complete public near-group source proof
+
+The [public integration study](source-question-admission-audit-2026-09-11.md#public-source-theorem-proof-and-generated-method-consumer)
+supplies the canonical consumer missing from the prior source-theorem study.
+Receive the native domain/source checker, the existing closed-object transport
+and evidence owner, and presented/generated-method intake together. It is one
+optional proof input, not another acceptance framework. Ordinary inputs keep
+their direct route and completed original results are not rewritten.
+
+`near_group_source_raw` (CLI `--near-group-source`) selects the qualified
+finite-abelian positive-source theorem. All source equations, complete N/F,
+unit/rigidity checks and exact normal-gauge F binding remain mandatory. An
+unbound source or different gauge yields UNRESOLVED without an expensive
+generic fallback. A supplied splitting basis is an alternative, not a second
+simultaneous coherence witness. R retains its ordinary full checks. Generated
+methods carry the source in the same output and execution grant as the complete
+specification and optional coefficient coordinates.
+
+For actual receiving, check the following on the combined source:
+
+1. The small positive and false-source method controls retain their respective
+   complete-positive/identity-unknown and unresolved feedback, without granting
+   a method verdict or running missing-data completion.
+2. Original theorem-proof and generated-category roots reopen through the
+   public category exporter and actual task/worker input. Complete N/F(/R),
+   multiplicity indices, exact values and unknown identity remain intact.
+   Reading must not reconstruct, verify or modify those originals.
+3. A different valid gauge stays a sufficient-witness nonresult; wrong R does
+   not inherit N/F acceptance. Ordinary scalar/matrix and dependent-worker
+   consumers retain their existing semantics.
+
+Use original evidence under `WORK/theory-public-source-proof.8qx8yfFt` in place;
+`high-proof` is the new complete rank-18/max-multiplicity-17 N/F proof;
+`method-retry` retains the positive and false-source generated-method controls;
+`source-braided-positive` and `source-braided-wrong-R` retain the separate R
+controls. `high.json` and the study record the complete public 1,131.25-second,
+17,540,956,160-byte peak-RSS measurement, exact output counts and unchanged
+originals. Do not rerun that large proof merely to test a reader. No numerical/lattice implementation,
+physical interpretation, unrestricted identity, source-family classification
+or novelty is delivered. Record the receiver's accepting commit and consumer
+checks separately. Sender tests and this packet do not close independent
+receiving or whole P1-A/P1-R.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

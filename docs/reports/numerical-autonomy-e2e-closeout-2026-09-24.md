@@ -355,6 +355,25 @@ This evidence review keeps the existing release requirements; it adds no
 model campaign or measurement stage. Focused qualification and unfinished
 general studies have different scopes:
 
+The source-difference review compares the checkerboard study's `de72607a` with
+current executable `237de269`. The running study's role instruction and three
+selected numerical modules still match its frozen baseline. The remaining
+general-use questions concern Renyi-2 comparisons, complete complex-S/cut
+refinement, measured S-derived dimensions, and native DMRG stop semantics.
+They need appropriate opportunities for autonomous selection and interpretation,
+not a prescribed sequence or a requirement to use an inapplicable operation.
+Changed MES, prefix-entropy and spectral-quality results also require review
+of their consequences for actual decisions. Original saved quality is not
+upgraded by this source comparison.
+
+Canonical-preparation reuse, equivalent Schmidt partitions and refactoring
+with preserved scientific behavior retain their qualified focused evidence.
+They do not require a new whole study merely because source changed.
+One suitable general episode may
+qualify a coherent set of behavior changes. The evaluator-only record is
+`WORK/numerical-autonomy-transfer-sc9pfgfh/evaluation/capability-delta-review.json`;
+this audit performs no solve or state load and changes neither active study.
+
 | Requirement | Retained evidence | Remaining acceptance |
 | --- | --- | --- |
 | Reliable states and low-energy evidence | Small ED references, native-MPS comparisons above, and [retained-probe/projection controls](numerical-retained-probe-2026-09-25.md) | Apply appropriate accuracy and coverage evidence in the final research judgment; old saved quality is unchanged. |

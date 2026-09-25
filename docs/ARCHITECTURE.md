@@ -330,6 +330,8 @@ The product owner follows the same local boundary: parameter construction
 checks each whole factor once, and construction checks both whole factors and
 the whole output. Direct `product_spec` remains a checked public entry; selected
 simple pairs never excuse incomplete coordinates outside that selection.
+Input restrictions precede product materialization; arithmetic, implementation
+and generated-output failures are operational nonresults, not input rejections.
 `evidence.finite_symmetry.inspect_retained_result` checks the complete recorded
 proof and identity in one fresh transaction. Its optional prior summary is a
 comparison hint. Public retained-root selection reports unreadable evidence

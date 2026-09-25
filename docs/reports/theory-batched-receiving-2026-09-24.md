@@ -327,7 +327,7 @@ complete presentations, selected tensor products, optional representation
 data, completion artifact maps, proof/identity joins and public category reads.
 Tensor selection already uses set semantics consistently; supplied complete
 presentations remain exact ordered data. No additional same-class defect was
-confirmed in those inspected paths.
+confirmed in those inspected selection/address paths.
 
 Validation on the actual publication patch:
 
@@ -350,6 +350,41 @@ Temporary test categories are removed after validation. The normal native
 pre-push hook qualifies the final committed head separately; no renewed
 push-before-gate exception is used. Later unreceived theory science and other
 owners' work remain outside this repair.
+
+## PR #72 direct matrix-product failure boundary
+
+A further proposal-entry review found a third boundary defect already present
+before `f31d870f`. General matrix products materialize during `stacking.propose`,
+not inside the common completion router. Damaged arithmetic output therefore
+escaped that router's operational-failure correction: with structurally complete
+factor inputs, an invalid generated coefficient was recorded as
+`malformed_or_off_stratum`. The worker control reproduces this before the fix;
+neither that label nor the failed construction is a mathematical refutation.
+
+The existing product owner now checks inputs and selection first, then uses
+one operational-error boundary for materialization. It replaces the separate
+arithmetic/output catches without changing the product formulas, basis ordering,
+coordinate denominator or acceptance predicates. Both direct matrix proposal
+and scalar completion share this owner. No worker wrapper or new exception
+type is added. Incomplete factors and unclosed selections still fail before
+arithmetic; implementation errors, missing outputs and malformed generated
+values remain unresolved, with a successful retry after repair.
+
+The final combined patch passes all 112 selected complete-data, Deligne,
+category-input, handoff and worker controls in 128.336 s (128.77 s driver wall
+time, maximum RSS 1,968,996,352 bytes, zero swaps). The targeted old-head
+counterexample fails as expected; three corresponding theory-tree controls
+pass. Review of the other proposal entrances found no additional instance of
+this direct-materialization bypass. Generated-method execution already reports
+its failures as experiment nonresults; finite-family proposal constructs only
+parameters and uses the common completion path for category data.
+
+The earlier `f31d870f` push gate was deliberately interrupted before publication
+when this issue was confirmed; its partial log is not a gate result. Remote
+PR 72 remained at `04267f38`. The final combined head requires a new successful
+normal pre-push gate, with no bypass or mutation of the source while it runs.
+Together these repairs add two production lines and 96 regression lines,
+without adding an executable file or framework.
 
 ## Publication and remaining work
 

@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
 | Candidate-local algebra research | Exact known-simple retractions support repeated algebra summands. The earlier [electric D(A4) study](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double) has a pointed rank-16 child. The new [affine local-module study](docs/reports/theory-search-campaign-review-2026-09-22.md#nonpointed-local-modules-of-the-affine-category) instead yields complete nonpointed rank-7/max-multiplicity-3 N/F/R from the original model-generated rank-11/max-9 parent. Its independent full fusion baseline, ordinary proof, wrong-F/R controls and actual public reads pass. One existing confined method directly emits the same complete category and rejects the supplied wrong algebra operationally. Independent [full-chain receiving](docs/reports/theory-high-multiplicity-receiving-2026-09-25.md#a-nonpointed-affine-construction) preserves the complete input through the actual lattice worker. Runtime identity remains uncomputed; no general operation, physical qualification or discovery is claimed. |
-| Whole-repository quality | The current tree has 457 executable sources /216,147 lines, including tests, above both approved P1-R ceilings. The complete-object worker cut removes 253 lines; the subsequent [scalar verification-record/consumer cut](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#scalar-verification-record-and-bounded-consumer) removes another 35 net lines, with complete before/after scientific outputs preserved. Neither establishes a speedup or supplies the still-missing savings plan for the full 157-file /96,147-line gap. Necessary mathematics and independent tests remain; supporting contraction does not precede high-rank/multiplicity science by default. |
+| Whole-repository quality | The current tree has 457 executable sources /216,148 lines, including tests, above both approved P1-R ceilings. The complete-object worker cut removes 253 lines; the subsequent [scalar verification-record/consumer cut](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#scalar-verification-record-and-bounded-consumer) removes another 35 net lines, with complete before/after scientific outputs preserved. The gauge-check reduction adds one net comment-inclusive line. These changes do not supply the still-missing savings plan for the full 157-file /96,148-line gap. Necessary mathematics and independent tests remain; supporting contraction does not precede high-rank/multiplicity science by default. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -205,9 +205,18 @@ review, not wholesale trusted-code adoption or complete scientific assimilation.
   also close, with complete public reads and no new executable code.
   The [S16 follow-through](docs/reports/theory-search-campaign-review-2026-09-22.md#s16-complete-proofs-and-direct-cyclotomic-embedding)
   closes the other fourteen complete proofs: all fifteen original S16
-  presentations are valid, with exact twist multisets distinguishing at least
-  eight braided classes in the known even-metaplectic family. Within-group
-  equivalence, particular class identities and 213 Boolean census verdicts
+  presentations are valid. The subsequent
+  [complete supplied-witness study](docs/reports/theory-search-campaign-review-2026-09-22.md#s16-supplied-equivalence-and-inverse-free-gauge-checking)
+  and [finite partition](docs/reports/theory-search-campaign-review-2026-09-22.md#s16-finite-braided-partition)
+  establish exactly eight braided classes **among these fifteen presentations**:
+  seven complete gauge witnesses give the upper bound, and unequal exact
+  canonical twist multisets give the matching lower bound. This is a
+  theorem-based finite deduction, not a new runtime partition certificate.
+  The first pair also qualifies inverse-free
+  gauge checking with unchanged complete kernels and genuine-multiplicity
+  adverse controls; one measured public/replay/control path takes 129.22 s
+  instead of 144.73 s. Identification with particular literature classes,
+  wider family coverage and 213 Boolean census verdicts
   retain unresolved questions. No novel braided class or exhaustive campaign
   classification is established.
 - [Other constructions and failures](docs/reports/theory-search-campaign-review-2026-09-22.md#learning-from-other-constructions-and-failures)
@@ -233,10 +242,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **457 files /216,182 lines**:
-174 live-core /72,902, 282 claim-scoped /143,163 and one historical /117.
+The current executable census, including tests, is **457 files /216,148 lines**:
+174 live-core /72,902, 282 claim-scoped /143,129 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**157 files /96,182 lines**. Necessary independent mathematics is not a deletion
+**157 files /96,148 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 

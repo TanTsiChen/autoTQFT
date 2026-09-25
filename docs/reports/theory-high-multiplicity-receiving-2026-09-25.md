@@ -48,3 +48,29 @@ presentations are controls, not a new discovery or a braided classification.
 Source stayed unchanged throughout these checks. Evidence is `B-results.json`,
 `B-source.patch` and the three command logs in the receiving work directory.
 The accepting commit is the commit containing this section.
+
+## C: complete matrix equivalence and the selected S16 set
+
+The theory deliveries are `2f7d5581` and `a644a159`. Gauge checking first
+establishes that every vertex matrix is invertible, then checks
+`U_left F_source = F_target U_right` and the corresponding complete R equation.
+This is the same equivalence predicate without constructing the inverse of
+each induced path matrix. Singular gauges and failed witnesses remain
+nonresults; they do not establish inequivalence.
+
+Independent native receiving passes the 6,794 matrix-hexagon assertions
+(34.990 seconds) and 151 parent-receipt/equivalence assertions (84.130 seconds),
+including genuine multiplicities, wrong witnesses and singular blocks. A
+read-only join reopens all 15 original S16 category proofs and seven retained
+pair witnesses in 2.120 seconds of process time, with all 119 examined original
+files unchanged and process launch/current-source requests forbidden.
+
+The seven edges give eight components, matching the sender's independently
+qualified canonical-twist lower bound. This accepts eight classes among that
+explicit set of fifteen, not a classification of the family. It preserves
+the original agent campaign's construction credit and separates later proof
+and equivalence work. It neither creates a runtime DISTINCT certificate from
+twist data nor establishes novelty, unitarity or a lattice realization.
+Evidence is `C-results.json`, `C-finite-partition.json`, `C-source.patch` and
+its command logs in the receiving work directory. The accepting commit is
+the commit containing this section.

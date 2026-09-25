@@ -914,6 +914,34 @@ affected regression on the combined source, not another numerical study or
 recomputation of completed categories. Receive this theory implementation
 separately from the affine scientific output and other owners' code.
 
+## S16 exact pair and inverse-free witness checker
+
+The [supplied-witness study](theory-search-campaign-review-2026-09-22.md#s16-supplied-equivalence-and-inverse-free-gauge-checking)
+adds an exact braided equivalence between original campaign `0004` and `0005`,
+not new category data, novelty or a physical profile. Existing complete parents
+and public pair/result/replay formats are unchanged. The qualified native
+checker replaces exact inverses by cross-multiplied equations only after every
+gauge block passes the same invertibility checks. Actual complete public,
+persisted, malformed-witness and genuine-multiplicity controls pass; the scoped
+full-path observation improves from 144.73 to 129.22 seconds.
+
+Receive the checker through affected matrix identity regressions on the actual
+combined source, and reopen the original parents/pair without reconstruction.
+No lattice or numerical implementation change, repeated category proof, new
+contract or production DB rewrite is required. The local result and source
+are retained under `WORK/theory-s16-witness.Pvkh16gg`; this packet records sender
+qualification, not a receiver's accepting commit or publication.
+
+The later [finite S16 partition](theory-search-campaign-review-2026-09-22.md#s16-finite-braided-partition)
+adds six more complete positive pair proofs on `2f7d5581`. The seven edges and
+qualified canonical-twist lower bound establish eight classes among the fifteen
+original presentations. `finite-partition.json` and `partition.py` in the same
+work root retain the finite deduction and subprocess-free original/pair join.
+This is research evidence, not a new runtime partition contract or a family-wide
+classification. Receiving should preserve that distinction and the original
+campaign attribution; no new lattice/numerical implementation is needed.
+The pair worker is closed; actual owner acceptance remains unrecorded.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

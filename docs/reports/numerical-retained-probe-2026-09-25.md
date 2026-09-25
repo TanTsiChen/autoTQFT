@@ -105,8 +105,16 @@ pairs in 11.77 seconds at 1.579 GB peak RSS. The complete operator conversion
 estimate changes from `3.00633606e-8` to `3.15142561e-9`. Original summary,
 manifest and quality labels remain unchanged; coverage stays unresolved.
 This explicit receiving check creates no replacement scientific archive and
-performs no new eigensolve. The production accounting increment still requires
-its own ordinary gate; the `101be6b0` pass covers the preceding reassessment.
+performs no new eigensolve. The production accounting increment passes its
+ordinary G0/G1 on `237de269` in 1765.02 seconds, with tracked source unchanged.
+Actual C collection confirms the terminal artifact and stopped processes;
+sampled peak RSS is 3.722 GB with two configured library threads.
+
+The first gate attempt stopped before scientific tests because three unspaced
+matrix-multiplication expressions were misidentified as email addresses by
+privacy lint. Adding operator spaces preserves the Python syntax tree; the
+corrected gate passes without changing the lint rules. The failed attempt
+and its collected result remain available.
 
 ## Evidence and lifecycle
 
@@ -124,7 +132,13 @@ controls, actual production receiving and focused logs are at
 are reused; no states are copied. Failed development launch/fixture probes
 remain labelled as such. Their processes have exited. The small experimental
 module is recoverable from the recorded base and patch.
+The collected accounting gate is at `WORK/numerical-projection-gate-eenr5wjm`;
+the preceding lint failure is retained separately at
+`WORK/numerical-projection-gate-g7hkx739`. All gate and focused-test processes
+have exited. The reused current source remains needed for subsequent
+autonomous-capability qualification; no expanded checkout, environment or
+scientific-state copy was added by these gates.
 
-This closes a concrete evidence-reuse improvement observed during general
+These close two finite precision improvements observed during general
 research. Autonomous final judgment, consequential use of current capabilities
 and the complete topological-extraction release remain separate open tasks.

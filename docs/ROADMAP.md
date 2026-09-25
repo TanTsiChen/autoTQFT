@@ -933,8 +933,8 @@ their final analyses are not prerequisites for items 1--3.
    ordinary gate passes on `101be6b0`. A subsequent projection-accounting
    correction uses actual sparse row contributions and compiled factor depth,
    retaining cancellation and orbit amplification. Small complete references
-   and the original large retained block pass; this increment's gate remains
-   pending. Neither correction requires a new probe or eigensolver.
+   and the original large retained block pass; its ordinary gate passes on
+   `237de269`. Neither correction requires a new probe or eigensolver.
 2. **P0: Qualify each extraction method through focused tests.** Use the
    [quantity-level work below](#quantity-level-focused-development-and-goal-correction)
    for TEE, MES, complete complex S, relative T and derived dimensions. Review

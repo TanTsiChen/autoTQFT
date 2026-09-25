@@ -81,7 +81,8 @@ actual row addends and compiled factor depth replace global term/site counts,
 with cancellation-safe norm scale and orbit amplification retained. All 264
 affected controls pass across the recorded run and corrected-fixture retry;
 the original large block reopens in 11.77 seconds without a solve or changed
-scientific labels. This accounting increment awaits its ordinary gate.
+scientific labels. Its G0/G1 passes on `237de269` in 1765.02 seconds; actual
+C collection confirms the result, stopped processes and unchanged source.
 Autonomous-extraction qualification and remote publication remain open.
 
 The [autonomy qualification correction](docs/reports/numerical-autonomy-qualification-correction-2026-09-23.md)

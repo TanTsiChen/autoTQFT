@@ -1423,6 +1423,21 @@ pending**. Neither this handoff nor known-family distinction establishes novelty
 
 ## Return record and final closeout
 
+### Local verifier simplification after the published receiving baseline
+
+Theory `43ebae84` qualifies the
+[complete splitting sufficiency change](splitting-basis-pentagon-study-2026-09-21.md#complete-splitting-proof-without-duplicate-associator-work).
+It removes only associator work implied by an already checked complete
+certificate; missing/broken certificates still take the full generic path.
+The complete rank-21 original proof gives identical kernel bytes and lower
+full-call cost, with all tree equalities and both hexagons retained. This
+changes no input/output schema, category gauge, DB or process-free reader.
+Receive it with the existing native matrix owner and its positive/adverse
+controls, not an independent category-data copy or another performance run.
+The later S4/gauging/self-braiding receiving boundaries above still apply.
+Neither these sender results nor the new Haagerup input diagnosis supply
+independent acceptance, physical qualification or a new complete category.
+
 ### Published receiving return — PRs 76–81
 
 On 2026-09-25, the independently reviewed affine, scalar-record, matrix/S16,
@@ -1440,8 +1455,39 @@ matrix/NF helper and run-accounting fix, and preserves elapsed-time reporting
 in the shared coefficient embedding. Incoming task notes use the existing
 writer; all 31 open tasks remain. Fifteen focused controls and lifecycle/task
 checks pass, as do the full finite-symmetry evidence controls, privacy self-test
-and TypeScript build; full combined qualification remains pending at this checkpoint.
-This is a receiving unit, not a new scientific result or whole P1-A/P1-R closure.
+and TypeScript build. The bounded combined receiving qualification is now
+complete, with these explicit source/test boundaries:
+
+- The full initial run at `f620214b` passes the hygiene/scientific prefix and
+  42 of 43 worker controls. Its sole failure assumes gauging is still absent
+  from the executable method roster. Test-only `cf4358ad` repairs the roster
+  and negative-intake control; both pass in 0.293 s on the reused frozen source.
+- The continuation exposes a second old fixture: every constructor is assumed
+  to have a finite stratum catalogue. Parent-bound gauging has none. Test-only
+  `4ebc48fd` uses its actual parameter boundary, still prohibits parameter
+  hashing/catalogue admission, and adds no production compatibility or dummy
+  stratum. All 13 presented-parameter tests pass in 0.738 s.
+- The remaining frozen `cf4358ad` checks pass: all 38 method-loop tests
+  (1,034.567 s), the native development scientific kernel, TypeScript build
+  and six actual scripted-model CLI composition controls (11.82 s). The other
+  19 composition tests were not selected; this is not whole browser E2E or a
+  real-model usefulness study.
+
+The one-shot continuation shell did not stop at the second fixture error;
+its final gate banner alone is **not** evidence that every preceding command
+passed. The explicit repaired-suite result and the separate remaining results
+close the receiving checks. This is segmented qualification, not one
+uninterrupted full-gate pass on the later mathematical head. `43ebae84` has
+its separate complete affected-science qualification above; a future push
+still uses the ordinary final-head publication gate.
+
+`WORK/theory-main-receiving.lSCUMtXv` retains the compressed original failure,
+continuation and repaired-suite logs, commands and local environment reference
+(104 KB). The worker and sole observer ended; the 92-MB frozen source was
+removed and remains recoverable from Git at the named commits. No category DB
+was copied or removed. This closes the bounded return, not independent
+receiving of the later S4/gauging/trace/splitting increment, whole P1-A/P1-R,
+publication of the new local changes or a new scientific result.
 
 Use one short entry per received batch in the receiver's existing report or
 task record; no new schema is needed:

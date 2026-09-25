@@ -353,7 +353,8 @@ The [complete-splitting simplification and next non-group intake](reports/splitt
 remove redundant proof work on the already supplied rank-21 input. Do not
 repeat that closed timing. The next selected lead is the authors' rank-12,
 multiplicity-two Haagerup center: its full fusion table and exact nonintegral
-dimension character pass bounded checks, but its F/R are not yet verified.
+dimension character pass bounded checks, as do the complete R domain,
+invertibility and units; F and hexagons are not yet verified.
 Resolve complete coefficient/embedding and basis conventions, then select a
 mathematical proof reduction or existing backend before a full run. The generic
 denominator exceeds two billion pentagon predicates, and the current integer-

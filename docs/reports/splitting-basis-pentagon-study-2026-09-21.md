@@ -389,12 +389,14 @@ second category DB. This is not independent verification, discovery,
 downstream receiving or whole P1-A/P1-R closure.
 
 `WORK/theory-splitting-sufficiency.jujLGgxb` retains the small driver/patch,
-complete qualification and paired logs, and two cost summaries. The before
+compressed complete qualification and paired logs, and two cost summaries. The before
 run reuses the receiving source/environment; the after run uses one slim
 snapshot with exactly the tested executable changes. The original proof stays
-at `WORK/theory-nonzero-gauging.tAow6fs5/run/verification/0001`. Expanded source
-is disposable once its producing revision is recoverable; no new permanent
-source or environment copy is needed.
+at `WORK/theory-nonzero-gauging.tAow6fs5/run/verification/0001`. The qualified
+implementation is committed at `43ebae84`; its 15-MB temporary source was
+retired after both workers finished. The retained study is 672 KB, with source
+recoverable from Git and the patch. No new permanent source/environment or
+category copy remains.
 
 ## Next non-group candidate: bounded Haagerup-center intake
 
@@ -428,9 +430,26 @@ complete input decoding and actual cost. Then select a candidate-specific
 mathematical reduction or qualified existing backend before a full run. The
 current positive-integer vector-space splitting certificate is inapplicable
 to this nonintegral case; this is a mathematical boundary, not a rank cap.
-No new framework, compulsory
-external-DB target or language migration follows from this lead.
-`WORK/theory-haagerup-intake.2hGrqhmC` retains only the small source table,
-bounded diagnostic and result. An API directory listing was capped at 1,000
-entries and a recursive-tree request failed; neither is used as evidence of
-complete F-file coverage or total download size.
+No new framework, compulsory external-DB target or language migration follows
+from this lead. `WORK/theory-haagerup-intake.2hGrqhmC` retains the small source
+tables, bounded diagnostics and results.
+
+A successful complete recursive-tree read supersedes the first capped listing
+and failed request: the algebraic F directory has **19,696 files /1,668,455,789
+bytes**, versus 2,267,090,869 bytes for its numerical duplicate. Neither F tree
+was downloaded. The 868,072-byte exact R table is enough for a bounded next
+check: all **1,401** declared coordinates are present exactly once, all **1,281**
+blocks are invertible in the declared degree-48 field (1,241 scalar and 40
+two-dimensional), and all 23 unit blocks are identity. Exact polynomial
+factorization checks irreducibility; the complete small check takes 0.075 s.
+It neither selects a complex embedding nor verifies F or the hexagons, and is
+not a complete braided-category proof. The first local parser attempt failed
+on the README's LaTeX exponents before any algebra; the corrected parser uses
+only explicitly checked polynomial/rational syntax, not arbitrary evaluation.
+
+The next intake must settle the full coefficient embedding and F-index/unit
+conventions, then establish whether the supplied construction exposes a
+checked smaller ambient-category proof. The existing integer-vector-space
+certificate cannot simply be relabelled for nonintegral dimensions. Any new
+sufficient route needs complete premise and original-F binding checks before
+it can replace generic pentagons; otherwise the full verifier stays the owner.

@@ -230,3 +230,47 @@ or scientific instruction changes. This is current-tool receiving, not a new
 autonomous episode. The original failure remains evidence about its producing
 version. Auxiliary N=1 multiplicity and band energies do not establish the
 target-filling many-body GSD, gap or TQFT data.
+
+## General transfer: finite MES and physical rotation
+
+The general checkerboard role independently selected MES searches on its
+3x4 and 4x4 finite q=4 candidates, retained two-cut complex overlaps, and
+constructed the square torus's physical quarter-turn from the supplied
+Hamiltonian and two-site geometry. It measured the rotation first in the
+energy frame and then in the selected MES frame. No developer supplied this
+sequence, site permutation, reference matrix or anyon labels. The role keeps
+the finite MES Gram defect and unresolved lowest-index coverage explicit.
+
+An evaluator-only audit on `fa59082e` checks the actual 4x4, N=4 result using
+its saved 35960-coordinate ED frame. Resolving a clockwise Cartesian rotation
+about (1/2,1/2) back into the Bravais cell reproduces the agent's permutation
+and cycle action. The complete finite local-operator dictionary is unchanged
+under this rotation. Independent bit-coordinate permutation and double-
+precision contractions reproduce every complex matrix element within
+3.29e-14. Direct charge-block SVD of each MES ket reproduces the four retained
+Renyi-2 entropies within 4.67e-15 nats; no MES objective cache or production
+mapping-action routine supplies these independent contractions.
+
+The energy-frame rotation has leakage 5.78e-10 and raw unitarity defect
+1.39e-14. The MES frame retains Gram defect 0.0509648, leakage 5.79e-10 and
+raw unitarity defect 0.0852331. These finite deviations are not repaired or
+attributed to optimizer error merely because the entropy computation is
+accurate. A reversed rotation passes a magnitude-only comparison to 2.60e-14
+but differs by 2 in a complex entry. A cell-only rotation that ignores the
+intra-cell basis fails the Hamiltonian coefficient comparison by 8 energy
+units. The actual role-selected orientation and basis action pass both checks.
+
+The two audits take 1.73 seconds including process startup, with a maximum
+process peak of 174.15 MB and two configured library threads. They perform
+no eigensolve, preserve all seven selected original files, and create no
+state copy or new environment. Small replay drivers, results and logs remain
+at `WORK/numerical-autonomy-transfer-sc9pfgfh/evaluation`, outside the role's
+registered inputs. Both running scientific sources and instructions are
+unchanged.
+
+This qualifies actual autonomous selection and accurate finite evaluation of
+these MES and physical-action quantities. It does not identify a universal S,
+infer T from a quarter-turn, establish whole-model GSD, or accept the unfinished
+study's final reasoning. Its complete momentum-sector survey, cross-size
+assessment and final judgment remain with the role. Later unexercised
+capabilities still require their consequential autonomous qualification.

@@ -91,13 +91,22 @@ The same study has now resumed with the qualified host correction and original
 scientific source. Eleven host controls, including actual C disconnection,
 reconnection and collection, pass. The agent has collected the terminal MPS
 and selected further overlap and matching-region entropy comparisons without
-a developer-prescribed scientific step. Its warm chi=768 request has started
-after waiting for shared resources; native sweep output is available, with
-convergence and final analysis still pending. The unified numerical increment
+a developer-prescribed scientific step. Its warm chi=768 request returned
+after 41 native sweeps without meeting the native stability test. Measured
+local-observable and half-torus entropy changes also exceed the role's
+unchanged tolerances. The agent selected a same-size, same-bond warm
+continuation to separate sweep and bond sensitivity; that request waits for
+shared resources. Final analysis remains pending. The unified numerical increment
 passes G0/G1 in 1793.874 seconds with unchanged source. A fresh general Hu
 checkerboard task now uses that qualified source and the shared execution
 pool, without reference answers or a developer-selected scientific schedule.
-This model transfer remains an ongoing autonomy assessment.
+This model transfer remains an ongoing autonomy assessment. It has already
+selected finite MES searches and a physical quarter-turn without supplied
+topological answers. An [independent saved-state audit](docs/reports/numerical-autonomy-e2e-closeout-2026-09-24.md#general-transfer-finite-mes-and-physical-rotation)
+reproduces the complete complex action and MES entropies within 3.29e-14 and
+4.67e-15 nats respectively, including adverse direction/basis controls. Its
+finite nonorthogonality, spectral-coverage question and final interpretation
+remain unresolved; this is useful partial autonomy evidence, not release acceptance.
 
 The [quantity-level goal review](docs/ROADMAP.md#quantity-level-focused-development-and-goal-correction)
 corrects an E2E-heavy execution emphasis: method accuracy and improvement remain

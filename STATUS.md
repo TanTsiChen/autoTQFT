@@ -18,10 +18,10 @@ matrix scope nor activate M4, publication or novelty.
 | --- | --- |
 | Complete matrix construction and verification | Shared exact owners already support genuine-multiplicity N/F and N/F/R, including retained Rep(A4), affine and D(A4) controls. This is not an arbitrary-ring completion or rank-coverage claim. |
 | Generated method research | Complete scalar/matrix profiles, confined Python/Julia, selected input/source reuse and readable research reports share existing scientific owners. PRs #76--#81 now publish the received near-group/matrix consumers, optional full matrix/NF coordinate kit and complete-result retention with unknown identity. The real fixed-N/F braiding-completion control passed; it is a known-case method result, not general completion, model advantage or novelty. |
-| Identity and public consumers | The independently received affine/scalar-record/S16/near-group scopes and matrix-method consumer fixes are published on main `254cad54`. Local exact self-braiding counts distinguish the two complete rank-21/multiplicity-two quotient outputs without gauge solving; that later increment still needs independent receiving. Selected comparisons and finite partitions do not supply global identity or physical interpretation. |
+| Identity and public consumers | The independently received affine/scalar-record/S16/near-group scopes and matrix-method consumer fixes are published on main `254cad54`. Exact self-braiding counts distinguish the two complete rank-21/multiplicity-two quotient outputs without gauge solving; this later increment is independently received at `326ed354`, with publication separate. Selected comparisons and finite partitions do not supply global identity or physical interpretation. |
 | Mathematical performance | Complete splitting-basis proofs pass exact intake, adversarial controls, retained reads and full regression. D(A4) and rank-11/multiplicity-9 CG public costs improve at their measured scope. [S13 field reuse](docs/reports/theory-search-campaign-review-2026-09-22.md#s13-cyclic-sector-complete-proofs-and-constructor-field-reuse) and [S16 direct cyclotomic embedding](docs/reports/theory-search-campaign-review-2026-09-22.md#s16-complete-proofs-and-direct-cyclotomic-embedding) preserve complete predicates and original data; the latter closes fourteen original rank-22 proofs, each in 108--130 s with preparation/encoding separately measured. No automatic inference, reduced equation set or universal speed claim. |
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
-| Retained construction-program work | Parent-bound A4-in-S4 quotient gauging for original cyclic cocycle powers zero and one now constructs and proves complete rank-21/multiplicity-two N/F/R through the public worker. It requires the complete original parent gauge and an explicit transposition section; other gauging inputs remain unsupported. Power one supplies projective graded splitting evidence, not ordinary representation metadata. Orbifold is still unsupported; extension only covers its pointed Z2 x Z4 stratum. Independent receiving and the browser fixture update remain open; this does not close all of `T-DSH-P3`. |
+| Retained construction-program work | Parent-bound A4-in-S4 quotient gauging for original cyclic cocycle powers zero and one constructs and proves complete rank-21/multiplicity-two N/F/R through the public worker. It requires the complete original parent gauge and an explicit transposition section; other gauging inputs remain unsupported. Power one supplies projective graded splitting evidence, not ordinary representation metadata. Independent receiving is recorded at `58d6a885` /`2e9e1a27`; browser/composition consumer work remains separate. Orbifold is unsupported and extension only covers its pointed Z2 x Z4 stratum; `T-DSH-P3` is not closed. |
 | Candidate-local algebra research | Exact known-simple retractions support repeated algebra summands. The nonpointed affine local-module study yields complete rank-7/max-multiplicity-3 N/F/R from the original model-generated rank-11/max-9 parent. Independent fusion and adverse F/R checks, confined execution and actual public reads pass. Its independent receiving is published in PR #76; identity remains uncomputed. No general condensation, physical qualification or discovery is claimed. |
 | Whole-repository quality | The current tree has 455 executable sources /213,928 lines, including tests, above both approved P1-R ceilings. The qualified source-native item-layer retirement removes one file /1,110 net executable lines with complete independent source-value checks. The [whole-owner review](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25) still lacks sufficient qualified replacements for the 155-file /93,928-line gap. Supporting contraction accompanies high-rank/multiplicity science. Whole P1-R needs actual responsibility replacements and coordinated owner acceptance, not small cuts or relabelling. |
 
@@ -35,8 +35,11 @@ a guaranteed new discovery are not prerequisites for this research release.
 The [local return of published PRs 76–81](docs/reports/theory-incremental-receiving-2026-09-24.md#published-receiving-return--prs-7681)
 is closed after receiving main at `f620214b` and repairing two stale gauging
 test fixtures. The report records passing segmented receiving checks, not an
-uninterrupted gate on the later scientific head. Later independent receiving
-and a future final-head publication gate remain separate.
+uninterrupted gate on the later scientific head. The later quotient/projective/
+self-braiding batches now have [actual independent receiving](docs/reports/theory-incremental-receiving-2026-09-24.md#quotient-and-comparison-receiving-acknowledged-by-theory).
+The subsequent splitting-sufficiency change, browser/composition consumers
+and later research/refactoring are outside that receiving acknowledgement.
+Each publication boundary retains its own final-head gate and review.
 
 The next [complete splitting-proof simplification](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-splitting-proof-without-duplicate-associator-work)
 is qualified locally at `43ebae84`: the checked complete basis/tree equations
@@ -87,8 +90,9 @@ equivariant-module lineage. Actual worker validation takes 254.94 s and returns
 canonical N/F/R PROVED; identity remains uncomputed. Final spec bytes equal the
 earlier complete baseline. The full qualification process takes 327.95 s,
 peak RSS 7,665,664,000 bytes, zero swaps; original and new results remain
-unchanged on process-free public/worker reads. Independent receiving and the
-obsolete browser gauging fixture remain open. Arbitrary gauging, standalone
+unchanged on process-free public/worker reads. Scoped independent receiving
+is complete; the browser/composition consumer delivery remains separate.
+Arbitrary gauging, standalone
 G-crossed tensor certification, LLM advantage and novelty are not claimed.
 
 The subsequent [nonzero cocycle study](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#nonzero-quotient-cocycles-exact-construction-premises)
@@ -139,7 +143,8 @@ proposal through the stricter final reads takes 407.35 s, peak RSS
 reconstructed as benchmarks. The compute worker and sole observer have ended;
 the prior complete DB serves receiving without another performance-test copy.
 This selected parent equivalence does not compute the rank-21 output's
-identity. Independent receiving, novelty and physical qualification stay open.
+identity. Scoped independent receiving is complete; novelty and physical
+qualification remain unestablished.
 
 The subsequent [self-braiding comparison](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#exact-self-braiding-obstruction-for-the-two-quotient-outputs)
 now proves the complete zero/power-one outputs **braided inequivalent**. It

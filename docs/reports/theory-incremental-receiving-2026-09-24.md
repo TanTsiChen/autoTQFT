@@ -1525,3 +1525,47 @@ Before joint release, reconcile all retained P1-A/P1-R obligations, advertised
 profiles, actual consumers and whole-repository contraction on the final
 combined head, then review/refine the repository documentation again. A
 received batch, campaign review or successful E2E alone cannot close that goal.
+
+## Quotient and comparison receiving acknowledged by theory
+
+The receiver's `docs/reports/theory-quotient-receiving-2026-09-25.md`, read at
+`326ed354`, supplies the actual independent outcomes for the next three
+batches. Their baseline is published main `254cad54`; the stated theory
+cutoff is `93bac6dc`. The accepting sources are:
+
+| Batch | Accepted scope | Receiving commit |
+| --- | --- | --- |
+| A | Matrix-centralizer construction and original-parent-bound untwisted A4-in-S4 gauging | `58d6a885` |
+| B | Complete graded splitting premises, projective recoupling, exact scalar codec and selected nonzero original-parent operation | `2e9e1a27` |
+| C | Exact self-braiding exclusion, ordinary pair consumers and persisted replay | `326ed354` |
+
+The receiver runs the complete affected constructor, scalar, matrix-verifier,
+pair and replay controls, not just sender smoke tests. Four original complete
+rank-21/multiplicity-two primary/public records reach category export, actual
+task preparation and every paginated lattice-proposal worker resource, with
+process creation and reconstruction forbidden. Their N/F/R denominators are
+1,731 /705,920 /1,810 per record. The two untwisted records take 36.991 s, the
+two twisted records 38.015 s; 13 original files in each pair remain unchanged.
+The original zero/power-one comparison and its 139 self-fusion channels /
+147 diagonal entries per parent reopen in 31.928 s; 26 original files remain
+unchanged. Independent literal one-dimensional counting confirms its witness.
+
+This closes those three scoped receiving responses; do not schedule sender
+reconstruction, copy the DBs or keep their answered receiving question open.
+Original global identities remain `not_computed`. Projective graded inputs
+do not become ordinary representations, and neither a selected pair exclusion
+nor actual worker consumption establishes novelty or physical realization.
+
+The receiver's `WORK/theory-gauging-receiving-y7cfw_q6/publication/A/result.json`
+records the normal final-head gate PASS and ordinary push of `58d6a885`;
+[PR #82](https://github.com/TanTsiChen/autoTQFT/pull/82) is the A review boundary.
+B/C publication workers were still running when acknowledged; their local
+acceptance is not a claim of publication, review or merge. Theory did not
+launch, modify or stop those peer-owned workers, or perform a remote action.
+
+The receiving plan separately assigns D to the `43ebae84` complete-splitting
+sufficiency change and E to full-chain operator/composition consumers. Their
+completion is **not** established by the A--C report. The later Haagerup
+research and source-native item-layer contraction are also outside this
+receiving cutoff. Whole P1-A/P1-R, broader composition obligations and joint
+release remain open; no task state is closed merely by this acknowledgement.

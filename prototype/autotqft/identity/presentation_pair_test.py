@@ -599,10 +599,17 @@ def braided_parent_controls():
         keys = [row["subject"]["artifact_id"] for row in pair["body"]["members"]]
         parents = {key: proof.artifact_bytes(key) for proof in (parent, *children)
                    for key in proof.artifact_ids}
+        if outcome == "DISTINCT":
+            assert kernel["proof_kind"] == "EXACT_SELF_BRAIDING_TRACE_EXCLUSION"
+            execution_input_controls(execution, parents)
         retained, evidence = EXECUTOR.replay_matrix_pair_execution(execution, parents,
             julia_bin=os.environ["JULIA_BIN"], julia_project=os.environ["JULIA_VERIFY_PROJECT"])
         with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("retained pair ran a process")):
             opened = EXECUTOR.read_matrix_pair_evidence(retained, evidence)
+            if outcome == "DISTINCT":
+                assert opened["replay"]["proof_replay"]["unit_fixing_based_ring_isomorphism_count_recomputed"] is None
+                assert recorded_matrix_controls(retained, evidence) == 15
+        assert {key:evidence[key] for key in parents} == parents
         assert opened["result"]["outcome"] == opened["replay"]["replayed_pair_outcome"] == outcome
     print("BRAIDED_DEPENDENT_PAIR_PASS complete_fusion=1 positive_children=3 disproved_children=1 "
           "equivalent_pairs=1 distinct_pairs=1 persisted_replays=2", flush=True)

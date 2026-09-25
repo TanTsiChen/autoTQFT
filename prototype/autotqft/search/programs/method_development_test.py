@@ -1266,6 +1266,7 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                 self.assertIn(opened["evidence"]["witness_search_route"],
                               {"DIRECT_EXACT_WITNESS_REPLAY", "STRUCTURED_PERMUTATION_THEN_EXACT_WITNESS_REPLAY"})
                 self.assertEqual(VALIDATE.read_matrix_comparison(tmp, distinct)["proof_kind"],
+                                 "EXACT_SELF_BRAIDING_TRACE_EXCLUSION" if braided else
                                  "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION")
                 same = _call(worker, "compare_matrix", dict(request, candidate_record_ids=[keys[0]]*2))
                 self.assertEqual(VALIDATE.read_matrix_comparison(tmp, same)["proof_kind"], "IDENTICAL_COMPLETE_PRESENTATION")

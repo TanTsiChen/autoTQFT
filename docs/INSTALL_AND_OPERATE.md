@@ -760,6 +760,13 @@ home or solve for a witness already supplied. Failure is nonterminal, never
 `DISTINCT`, and does not silently fall back to search. The retained positive
 result records no exhaustive map count; its exact witness is replayed normally.
 
+Without a supplied witness, a braided pair first checks the complete exact
+self-braiding trace multiset. A mismatch returns
+`DISTINCT /EXACT_SELF_BRAIDING_TRACE_EXCLUSION`; persisted replay recomputes
+the count witness, with a null map count because no maps were enumerated.
+Matching traces are inconclusive. This route neither discards R to decide
+fusion-only equivalence nor computes global identity or novelty.
+
 The method-development worker exposes this existing owner as `compare_matrix`:
 select two `candidate_record_ids` already carrying complete positive matrix
 proofs in this program/run, an explicit `categorical_profile`

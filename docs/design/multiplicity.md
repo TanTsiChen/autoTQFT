@@ -96,6 +96,14 @@ index α ∈ {1..N^{ab}_c}:
   mechanically checked compatibility map; equality of displayed hash strings
   is not assumed.
 
+  The current pair engine uses only **self**-braiding traces as a cheap
+  necessary braided invariant: the complete multiset of `(N_aa^c, tr(R_aa^c))`
+  survives arbitrary GL gauges and object relabelling. A mismatch can prove
+  braided inequivalence before constructing a full gauge system; equality
+  cannot prove equivalence. The existing persisted replayer recomputes it.
+  It needs no pivotal/ribbon qualification and is not used at the fusion-only
+  profile; it does not settle semilinear/Galois equivalence or global identity.
+
   A proposal-only supplied-witness replayer now checks one exact positive
   membership claim: a unit-fixing fusion-ring automorphism pulls back the
   source parent, one complete invertible matrix is supplied on every nonzero

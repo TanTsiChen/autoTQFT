@@ -1280,6 +1280,31 @@ No numerical/lattice implementation or physical convention changes are part
 of this increment. Full browser/model E2E and whole G0/G1 were not run by the
 sender. The earlier `bbad8b71` receiving return does not cover this later code.
 
+## Graded splitting and projective recoupling receiving
+
+The [graded associator increment](fusion-closure-and-single-construction-2026-09-13.md#graded-ambient-splitting-proof-and-projective-recoupling)
+extends the existing optional `splitting_basis` input, not the retained category
+format or representation-data contract. Missing `graded_associator` keeps the
+ordinary proof. When supplied, every finite group, cocycle, vector grade and
+complete splitting premise is checked; requested R remains an ordinary full
+verification obligation. The method description exposes the same input.
+
+At receiving, check the actual combined verifier/method auxiliary consumer and
+original proof reopening; an older result must not acquire a new certificate
+or require reconstruction. Reuse the sender's complete matrix, adverse and
+original-read evidence rather than restarting S4. The generalized constructor
+preserves complete old cyclic outputs; it does not yet add a public nonzero
+A4-in-S4 gauging parameter. No physical interpretation or numerical/lattice
+implementation change is requested. Record the accepting source and actual
+consumer scope separately. **Independent receiving remains pending.**
+
+The sender's `WORK/theory-graded-splitting.PwVb0YTJ` holds bounded controls,
+drivers and source recovery information, not a new persistent category DB.
+The earlier local full-chain matrix/NF kit and unknown-identity retention
+increments (`1d42c7382`, `86ec4f22c`, `3c399c24b`) need a separate scoped theory
+receiving check before use; inspecting their changes does not merge or
+independently qualify them here.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

@@ -667,6 +667,13 @@ premises fall back to all generic pentagons; a backend failure remains a
 nonresult. The original auxiliary bytes stay in the same ordinary proof and
 read-only reopening path. This is an explicit method selection, not automatic
 construction of a fiber realization or a universal performance guarantee.
+For a finite-group graded realization, the same auxiliary object may also
+carry `graded_associator`: the multiplication table, zero-based unit and vector
+grades, and all exact ambient associator values. These values multiply the
+left splitting tree. The verifier additionally checks every group/cocycle
+predicate and every nonzero injection's grade, with `GRADING_GROUP` and
+`AMBIENT_COCYCLE` progress stages. Do not export projective modules as ordinary
+group representations or silently apply the strict-vector-space proof.
 See the [mathematical conditions](design/multiplicity.md#complete-splitting-basis-certificates)
 and [qualification state](reports/splitting-basis-pentagon-study-2026-09-21.md).
 

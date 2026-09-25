@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | Parent-bound untwisted A4-in-S4 quotient gauging now constructs and proves complete rank-21/multiplicity-two N/F/R through the public worker. It requires the original complete D(A4) gauge and an explicit transposition section; other gauging inputs remain unsupported. Orbifold is still unsupported; extension only covers its pointed Z2 x Z4 stratum. The scoped gauging increment needs independent receiving and the browser fixture update; it does not close all of `T-DSH-P3`. |
 | Candidate-local algebra research | Exact known-simple retractions support repeated algebra summands. The earlier [electric D(A4) study](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double) has a pointed rank-16 child. The new [affine local-module study](docs/reports/theory-search-campaign-review-2026-09-22.md#nonpointed-local-modules-of-the-affine-category) instead yields complete nonpointed rank-7/max-multiplicity-3 N/F/R from the original model-generated rank-11/max-9 parent. Its independent full fusion baseline, ordinary proof, wrong-F/R controls and actual public reads pass. One existing confined method directly emits the same complete category and rejects the supplied wrong algebra operationally. Runtime identity remains uncomputed; no general operation, physical qualification or discovery is claimed. |
-| Whole-repository quality | The current tree has 456 executable sources /213,950 lines, including tests, above both approved P1-R ceilings. The [whole-owner review](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25) separates necessary mathematics, controls and other-owner responsibilities; qualified cuts and mathematical additions do not yet supply a sufficient savings plan for the 156-file /93,950-line gap. Supporting contraction accompanies high-rank/multiplicity science. Whole P1-R needs actual responsibility replacements and coordinated owner acceptance, not small cuts or relabelling. |
+| Whole-repository quality | The current tree has 456 executable sources /214,220 lines, including tests, above both approved P1-R ceilings. The [whole-owner review](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25) separates necessary mathematics, controls and other-owner responsibilities; qualified cuts and mathematical additions do not yet supply a sufficient savings plan for the 156-file /94,220-line gap. Supporting contraction accompanies high-rank/multiplicity science. Whole P1-R needs actual responsibility replacements and coordinated owner acceptance, not small cuts or relabelling. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -53,9 +53,15 @@ The subsequent [nonzero cocycle study](docs/reports/fusion-closure-and-single-co
 finds exact extensions for both selected twisted A4 powers through S4/V4 = S3.
 For power one, all 21 projective modules and the complete rank-21/multiplicity-two
 fusion ring pass finite checks in a 6.32-second process. A necessary character
-label shift is retained, not treated as an obstruction. Complete F/R,
-grade-dependent recoupling and a qualified nontrivial-associator proof remain
-open; this is not a newly verified category or a new public operation.
+label shift is retained, not treated as an obstruction. The subsequent
+[graded proof and recoupling increment](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#graded-ambient-splitting-proof-and-projective-recoupling)
+adds a fully checked nontrivial ambient associator to the existing splitting
+certificate and vector-grade-dependent DPR phases to the existing constructor.
+Full native matrix/public controls pass in 567.06 s, peak RSS 2.74 GB;
+complete C2/C3/S3/A4 old/new outputs are byte-identical, and a mixed-grade S3
+case passes ordinary complete pentagons and hexagons. The actual twisted
+rank-21 F/R, parent-gauge transport and public operation remain open; these
+supporting capabilities are not a newly verified rank-21 category.
 
 The [public source-theorem consumer](docs/reports/source-question-admission-audit-2026-09-11.md#public-source-theorem-proof-and-generated-method-consumer)
 now returns a canonical complete N/F proof for **one original

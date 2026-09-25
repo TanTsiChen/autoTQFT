@@ -290,12 +290,15 @@ The [nonzero cocycle extension question](reports/fusion-closure-and-single-const
 now has finite positive witnesses through S4/V4 = S3. The selected power-one
 projective modules and whole fusion ring pass, including the necessary
 character-label transport; no complete F/R or category verdict is delivered.
-Next replace the cyclic-only recoupling phase assumption with the checked
-grade-dependent transgressions and preserve the original parent gauge through
-an explicit transport. Qualify the nontrivial ambient associator before using
-a sufficient splitting proof; the current strict certificate cannot simply
-be reused. Keep this mathematics in the existing constructor/verifier owners,
-with complete old/new output, adverse and full-cost checks. No larger generic
+The [graded proof and recoupling increment](reports/fusion-closure-and-single-construction-2026-09-13.md#graded-ambient-splitting-proof-and-projective-recoupling)
+now supplies the missing mathematical interfaces in the existing owners:
+checked finite-group ambient associators, grade-preserving complete bases,
+and vector-grade-dependent DPR phases. Full old/new differential, affected
+producer regressions and scoped positive/adverse checks pass. Next compute
+the actual rank-21 complete F/R, prove it through
+the qualified route and preserve the original parent gauge through explicit
+label/basis transport. A standalone complete category does not by itself
+close that parent-bound operation or independent receiving. No larger generic
 pentagon run or duplicate solver is justified by a missing proof adapter.
 This is a candidate-local follow-through, not a new universal release gate or
 census. An LLM study needs an unmet method question and a strong checked

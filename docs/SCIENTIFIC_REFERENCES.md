@@ -14,8 +14,8 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** Geoffrey Mason and Siu-Hung Ng, [*Group Cohomology and Gauge Equivalence of some Twisted Quantum Doubles*](https://arxiv.org/pdf/math/0002246v1).
 - **Pin:** arXiv:math/0002246v1, inspected 2026-09-22.
 - **Locator:** Section 2, equations (4)--(12), PDF pages 6--7: multiplication and tensor-action transgressions, inverse-cocycle associator and universal R.
-- **Repository role:** `completion.representations` constructs selected cyclic-quotient twists of graded modules. The quotient homomorphism and normalized cyclic 3-cocycle are checked exactly. Projective inverse actions, tensor actions, associator and braiding all enter complete N/F/R materialization; the ordinary verifier remains independent of these formulas.
-- **Applicability:** the implemented cyclic inflation is not all cohomology classes, general symmetry gauging or an arbitrary G-crossed extension algorithm. Projective graded modules must not be exported as ordinary group representations or used with their old splitting certificate. A completed presentation does not establish identity, novelty, compatible unitarity or a physical realization.
+- **Repository role:** `completion.representations` constructs selected cyclic-quotient twists and recouples supplied checked projective graded modules. Tensor phases act on output grades, inverse phases on input grades, and the actual associator is the inverse cocycle. Complete N/F/R materialization and the S3 coboundary control use these conventions; the ordinary verifier remains independent of these construction formulas.
+- **Applicability:** the public cyclic inflation is not all cohomology classes, general symmetry gauging or an arbitrary G-crossed extension algorithm. Projective graded modules must not be exported as ordinary group representations or used with a strict splitting certificate. A sufficient graded certificate instead checks its complete ambient cocycle and splitting premises independently. A completed presentation does not establish identity, novelty, compatible unitarity or a physical realization.
 
 ### `SLEPc_Hermitian_block_methods@3.25.1`
 
@@ -299,6 +299,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Examples 8.5.4 and 8.5.6, printed pages 207--208; equation (8.17).
 - **Repository role:** selected untwisted finite-group double constructions use conjugation-equivariant graded modules, conjugacy-class/centralizer representations, and braiding sending a homogeneous tensor to the grade action followed by exchange.
 - **Applicability:** explicit S3/A4 inputs over characteristic zero. Full group laws, grade covariance, character orthogonality, dimension sums, tensor splitting and all F/R coordinates are checked locally. The ordinary complete verifier remains mandatory. Construction lineage does not prove identity, novelty, a physical symmetry or a ribbon/TQFT interpretation. Matrix fusion metrics use the separately derived local inverse-transpose Gram identity, not a convention inferred from this source.
+
+### `EGNO_graded_associator@tensor_categories_2015_example_2_3_8`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych and Victor Ostrik, [*Tensor Categories*, author-final edition](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Pin:** AMS first edition (2015), DOI [10.1090/surv/205](https://doi.org/10.1090/surv/205); inspected 2026-09-25.
+- **Locator:** Example 2.3.8 and Exercise 2.3.9, printed page 28, equations (2.18)--(2.21).
+- **Repository role:** the optional graded splitting-basis proof realizes complete F in finite-group graded vector spaces with the supplied ambient associator. The exact group laws, complete normalized nonzero 3-cocycle, grade-preserving binary splittings and every triple-tree equality are checked, not inherited from a constructor or a family name.
+- **Applicability:** values describe the actual left-to-right ambient associator, not its inverse. The local injective-tree argument transfers its checked pentagon to all category coefficients; original complete-input, rigidity, F invertibility and requested R checks remain mandatory. This sufficient certificate supplies no representation, identity, unitarity, physical interpretation or novelty claim.
 
 ### `EGNO_based_ring_adjoint_universal_grading@tensor_categories_2015_section_3_6`
 

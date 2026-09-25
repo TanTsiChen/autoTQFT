@@ -5788,3 +5788,85 @@ tables and whole-process log; it creates no checkout, environment or completed
 category DB. The independent current-format gauging handoff remains untwisted.
 This is a substantive finite mathematical result with a precise implementation
 gap, not P1-A/P1-R closure or executable contraction.
+
+## Graded ambient splitting proof and projective recoupling
+
+2026-09-25, following the finite nonzero-quotient study above. The existing
+`Verify` splitting-basis owner now accepts a finite-group graded ambient
+associator. It checks all group laws, every normalized nonzero cocycle value,
+all cocycle quadruples, all injection grades, every complete binary splitting
+and the full associator-weighted triple-tree equalities. The checked ambient
+pentagon transfers to all category pentagon coordinates by the same injective
+tree argument; it is not an ordinary-vector-space certificate applied to a
+twisted input. The [mathematical contract](../design/multiplicity.md#complete-splitting-basis-certificates)
+states the exact premises and actual-associator convention.
+
+This is an optional member of the existing auxiliary input, not a new category
+schema, proof framework, source lock or ordinary representation export.
+Complete original N/F accounting, rigidity, F invertibility and requested
+braiding checks remain. False auxiliary premises select generic pentagons;
+operational failures remain nonresults. Existing method descriptions and
+operator guidance expose the same input, with no change to execution grants.
+
+Positive controls include nontrivial C2/C3 associators (order three exposes
+inverse-convention errors), a complete rank-8/multiplicity-two product, and
+mixed vector grades over noncommutative S3 with a non-conjugacy-invariant
+coboundary. The latter changes every relevant splitting row, not just a
+single phase per simple. Adverse controls cover malformed/false groups,
+nonassociative multiplication with valid unit/inverses, grade errors, zero or
+unnormalized/noncocycle values, inverse convention, wrong F, incomplete input
+and wrong R. Observer failure changes no result. Original auxiliary evidence
+and complete category export reopen without executing algebra.
+
+The selected control passes in **70.10 s**, RSS **2,317,287,424 bytes**. The
+full matrix-object/ordinary splitting/graded/tensor control passes in
+**567.06 s**, RSS **2,738,946,048 bytes**, zero swaps. This includes 65 graded
+and 83 tensor native assertions, the earlier full 123-coordinate splitting
+mutations, public N/F and N/F/R and all affected evidence/nonresult controls.
+Nine method-description/literal-bound controls pass in 0.141 s. Lifecycle
+and scientific-reference checks pass; no full G0/G1, real model study or
+independent downstream acceptance is claimed.
+
+Evidence is `WORK/theory-graded-splitting.PwVb0YTJ`: `graded.log`, `full.log`,
+the exact run commands and `RECOVERY.md`. It reuses the completed gauging
+study's slim source and qualified environment. Each worker has a fresh log,
+temporary output root and one passive observer; old observers close after
+their workers. The preceding representation implementation is recoverable
+at `4581922a`. No original category store is copied or rewritten.
+
+The existing producer now evaluates DPR tensor phases by **output vector
+grade** and projective inverse phases by **input vector grade**, rather than
+one scalar per simple. It passes actual inverse actions to the same Reynolds
+owner, keeps complete intertwining/basis checks and uses the same F/R
+recoupling. Inverse factors are computed once per group/grade pair, not once
+per matrix entry. Cyclic twists use their finite exact phase table. No new
+solver, mathematical acceptance path or public noncyclic parameter is added.
+
+Every complete output byte agrees with the preceding implementation for C2
+power one, C3 powers one/two, S3 power one and A4 power one. The last includes
+all 497 N /62,317 F /539 R entries and 5,045,043 canonical bytes; complete
+construction/encoding measures 15.53 ->15.32 s in this single differential.
+This supports no material general speedup claim. An S3 coboundary whose phases
+vary within a simple passes every projective-action equation, complete
+recoupling and an independent ordinary scalar pentagon/hexagon check; false
+theta/gamma/associator variants are refused or produce verifier-negative
+presentations. The differential plus new control takes **36.84 s**, peak RSS
+**169,263,104 bytes**. Evidence is `recoupling.py` and `recoupling.log` in the
+same work unit. Full affected `mult_control_test` and `fusion_realization_test`
+controls also pass, in **143.47 s**, peak RSS **206,307,328 bytes**, zero swaps.
+They include independent full-matrix Reynolds averaging, complete old/new
+cyclic controls, genuine multiplicities, all six untwisted quotient sections,
+matrix centralizers, ordinary construction metrics and adverse/observer checks.
+The Python constructor is the changed producer; there is no new native
+constructor or language-duplicated implementation. The preceding native
+matrix qualification used the old representation implementation, now joined
+to these complete byte differentials and full affected producer regressions.
+
+The full twisted rank-21 F/R and original-parent transport are not yet
+delivered. These are supporting mathematics for that unresolved candidate,
+not a universal fast verifier, a novel category claim or physical contraction.
+This unit adds **270 executable lines, zero files**. The census is
+456/214,220, still 156/94,220 above the unchanged P1-R ceilings. It replaces
+the cyclic-only phase handling in place and reuses the verifier owner, but
+does not remove a whole repository responsibility or supply the missing
+whole-gap replacement budget. All 31 open obligations remain.

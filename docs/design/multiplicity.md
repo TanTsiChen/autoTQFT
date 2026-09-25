@@ -266,6 +266,39 @@ The verifier integration retains the existing canonical checks of those
 obligations, including associator invertibility. It grants no TQFT,
 equivalence, novelty, unitarity or representation-theoretic claim.
 
+The same proof can use a nontrivial **graded ambient associator**. The optional
+`graded_associator` object in the existing auxiliary input supplies a finite
+`multiplication_table`, zero-based `unit`, complete `object_grades` (one group
+index for each vector coordinate of every simple), and a full cubic `values`
+table. These are the actual associator coefficients `alpha(g,h,k)`; a DPR
+constructor using an inverse-cocycle convention must supply that inverse.
+There is no implicit inversion or assumption that one simple has only one grade.
+
+Check the group unit, inverses and every associativity triple; every alpha must
+be nonzero and equal one whenever a grade is the unit. Check the entire cocycle
+equation, for all group quadruples, in the same independently checked exact
+field as F and the splitting maps:
+
+```text
+alpha(gh,k,l) alpha(g,h,kl)
+  = alpha(g,h,k) alpha(g,hk,l) alpha(h,k,l).
+```
+
+Every nonzero `J_ab^c[(i,j),k]` must preserve the ordered grade product.
+The complete triple-tree equation above then has its left side multiplied
+coordinatewise by `alpha(grade_a[i],grade_b[j],grade_c[k])`. All other
+binary/triple premises stay unchanged. Grade preservation makes these maps
+morphisms in the ambient graded category; the full cocycle check supplies
+its pentagon. Tensoring the checked triple equalities therefore again gives
+equal injective endpoint realizations of both category pentagon paths.
+This is the same local transfer argument, now with the explicitly checked
+ambient associator, not a strict-vector-space proof applied to twisted data.
+See [EGNO, Example 2.3.8 and Exercise 2.3.9](https://math.mit.edu/~etingof/egnobookfinal.pdf),
+printed page 28. It does not require or certify ordinary group representations.
+A quotient grading is sufficient when every map preserves it and the supplied
+ambient associator has the stated values; the full original group need not be
+copied into the certificate merely to increase the finite denominator.
+
 The existing closed-object interface accepts optional frozen
 `splitting_basis_raw` bytes. They contain `simple_modules` with labels and
 positive integer `vector_space_dimension`, and the existing `fusion_basis`

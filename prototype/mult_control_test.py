@@ -304,7 +304,7 @@ def reynolds_controls():
     # reconstruction. Both gauges must select the same ordered seeds, including
     # noncyclic modules and complex nonunitary coordinates.
     def full_basis(target, source, inverses, dimension, *, projections, inner=None, seeds=None,
-                   inverse_weights=None):
+                   inverse_actions=None):
         field, rows, columns = target[0].domain, target[0].shape[0], source[0].shape[0]
         # Invert the actual matrices independently of either the group's
         # inverse index or the proposed projective inverse weights.
@@ -432,6 +432,58 @@ def cyclic_double_controls():
         else:
             raise AssertionError("projective modules mislabelled as ordinary representations")
     print("CYCLIC_DOUBLE_CONTROLS_PASS complete scalar pentagon/hexagon, convention and refusals",flush=True)
+
+
+def graded_double_controls():
+    """A non-conjugacy-invariant S3 coboundary exercises true vector-grade phases."""
+    from autotqft.verification import scalar as SCALAR
+    from autotqft.evidence import exact_json as CI
+    group,field,original,dimensions = REP._double_modules("S3")
+    mul,inv = REP._compose,REP._inverse
+    neutral = tuple(range(3))
+    positions = {g:i for i,g in enumerate(group)}
+    phase = field.from_sympy((-1+S.sqrt(-3))/2)
+    def cochain(g,h):
+        i,j = positions[g],positions[h]
+        return field.one if neutral in (g,h) else phase**((i+2*j+i*j*j)%3)
+    def omega(g,h,k):
+        return cochain(h,k)*cochain(g,mul(h,k))/(cochain(mul(g,h),k)*cochain(g,h))
+    def theta(g,x,y):
+        xy=mul(x,y)
+        return omega(g,x,y)*omega(x,y,mul(inv(xy),mul(g,xy)))/omega(x,mul(inv(x),mul(g,x)),y)
+    def gamma(x,g,h):
+        return omega(g,h,x)*omega(x,mul(inv(x),mul(g,x)),mul(inv(x),mul(h,x)))/omega(g,x,mul(inv(x),mul(h,x)))
+    # scientific-ref: Mason_Ng_twisted_double@arxiv_math_0002246v1_eq4_12
+    assert all(omega(g,h,k)*omega(g,mul(h,k),l)*omega(h,k,l) ==
+               omega(mul(g,h),k,l)*omega(g,h,mul(k,l)) for g,h,k,l in product(group,repeat=4))
+    modules = {}
+    for a,module in original.items():
+        grades=module["grades"]
+        actions={x:REP.DM.from_dok({(i,j):v*cochain(x,mul(inv(x),mul(grades[i],x)))/cochain(grades[i],x)
+            for (i,j),v in m.to_dok().items()},m.shape,field) for x,m in module["actions"].items()}
+        assert all(actions[x]*actions[y] == REP.DM.diag([theta(g,x,y) for g in grades],field)*actions[mul(x,y)]
+                   for x,y in product(group,repeat=2))
+        modules[a] = {"grades":grades,"actions":actions}
+    assert any(len({theta(g,x,inv(x)) for g in module["grades"]}) > 1
+               for module in modules.values() for x in group)
+    twist=dict(name="S3-coboundary-control", theta=theta, gamma=gamma,
+               associator=lambda g,h,k: field.one/omega(g,h,k))
+    spec=REP._complete_double((group,field,modules,dimensions),"S3",lambda *_:None,twist=twist)
+    fusion={(a,b,c):n for a,b,c,n in spec["N"]}
+    assert fusion == {(a,b,c):n for a,b,c,n in REP.quantum_double()["N"]}
+    selected=SCALAR.selected_presentation(CI.canonical_bytes(spec))
+    assert selected is not None
+    assert SCALAR.check_braided(selected)["outcome"] == "PROVED"
+    for operation in ("theta","gamma","associator"):
+        bad=dict(twist, **{operation:lambda *_:field.one})
+        try:
+            wrong=REP._complete_double((group,field,modules,dimensions),"S3",lambda *_:None,twist=bad)
+        except AssertionError:
+            pass
+        else:
+            supplied=SCALAR.selected_presentation(CI.canonical_bytes(wrong))
+            assert supplied is not None and SCALAR.check_braided(supplied)["outcome"] == "DISPROVED", operation
+    print("GRADED_DOUBLE_PASS full_projective_action=true mixed_grade_recoupling=true complete_NFR=true",flush=True)
 
 
 def group_controls():
@@ -618,6 +670,7 @@ def main(*, julia=False):
     _check_cocycle()
     reynolds_controls()
     cyclic_double_controls()
+    graded_double_controls()
     cyclic_evaluation_controls()
     group_controls()
     raw = FIXTURE.read_bytes()

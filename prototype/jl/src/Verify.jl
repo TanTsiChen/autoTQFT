@@ -768,8 +768,9 @@ end
 """Check a sufficient pentagon certificate, not a family or unitarity claim.
 
 Every binary splitting is a basis, and every supplied F is its exact triple
-change of basis. Both four-leaf pentagon paths then express the same basis
-change in ordinary vector spaces. Missing/false auxiliary premises select the
+change of basis. The ambient category is ordinary vector spaces, or graded
+vector spaces with a fully checked finite-group associator. Both four-leaf
+pentagon paths then express the same basis change. False auxiliary premises select the
 generic route; they do not refute the category. The caller checks the original
 input, C1 and rigidity first, and still checks F invertibility and all R below.
 See docs/design/multiplicity.md#complete-splitting-basis-certificates.
@@ -820,6 +821,52 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
     convention="J_ab^c: V_c -> V_a tensor V_b; stored left tree i = sum_j right tree j * F[i,j]"
     require(get(basis,"injection_convention",convention)==convention,"injection convention")
     decoder = _ExactSpecValueDecoder()
+    multiplication=nothing; grades=Dict{String,Vector{Int}}(); ambient=nothing
+    if haskey(data,"graded_associator")
+        # scientific-ref:EGNO_graded_associator@tensor_categories_2015_example_2_3_8
+        # Values are the actual ambient associator, not its inverse. No group
+        # representation or source theorem is assumed by this certificate.
+        graded=data["graded_associator"]
+        require(graded isa AbstractDict,"graded associator object")
+        table=get(graded,"multiplication_table",nothing)
+        require(table isa AbstractVector && !isempty(table),"finite grading group")
+        order=length(table)
+        index(x)=x isa Integer && !(x isa Bool) && 0<=x<order
+        require(all(row isa AbstractVector && length(row)==order && all(index,row) for row in table),
+            "group table indices")
+        neutral=get(graded,"unit",nothing)
+        require(index(neutral),"group unit index")
+        neutral=Int(neutral)+1
+        multiplication=[Int(table[g][h])+1 for g in 1:order,h in 1:order]
+        require(all(multiplication[neutral,g]==multiplication[g,neutral]==g &&
+            any(multiplication[g,h]==multiplication[h,g]==neutral for h in 1:order)
+            for g in 1:order),"group unit and inverses")
+        tracker=start_progress(progress,"GRADING_GROUP",()->big(order)^3)
+        for g in 1:order,h in 1:order,k in 1:order
+            require(multiplication[multiplication[g,h],k]==multiplication[g,multiplication[h,k]],
+                "group associativity")
+            advance_progress!(tracker,(g,h,k))
+        end
+        finish_progress!(tracker)
+        raw_grades=get(graded,"object_grades",nothing)
+        require(raw_grades isa AbstractDict && Set(keys(raw_grades))==Set(labels),"object grade domain")
+        for a in labels
+            row=raw_grades[a]
+            require(row isa AbstractVector && length(row)==dims[a] && all(index,row),"object grade indices")
+            grades[a]=Int.(row).+1
+        end
+        require(grades[unit]==[neutral],"unit object grade")
+        raw=get(graded,"values",nothing)
+        require(raw isa AbstractVector && length(raw)==order &&
+            all(plane isa AbstractVector && length(plane)==order &&
+                all(row isa AbstractVector && length(row)==order for row in plane) for plane in raw),
+            "complete ambient associator")
+        ambient=[first(_decode_exact_spec_value_and_token!(decoder,raw[g][h][k]))
+            for g in 1:order,h in 1:order,k in 1:order]
+        require(all(!iszero,ambient),"invertible ambient associator")
+        require(all(ambient[neutral,g,h]==ambient[g,neutral,h]==ambient[g,h,neutral]==1
+            for g in 1:order,h in 1:order),"normalized ambient associator")
+    end
     decoded = Dict{Tuple{String,String,String},Any}()
     for ((a,b,c),row) in channels
         maps = basis["indexing"]=="scalar@v1" ? [get(row,"injection",nothing)] : get(row,"injections",nothing)
@@ -831,16 +878,33 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
             entries=Dict{Tuple{Int,Int},QQBarFieldElem}()
             for i in eachindex(raw), j in eachindex(raw[i])
                 v=first(_decode_exact_spec_value_and_token!(decoder,raw[i][j]))
-                iszero(v) || (entries[(i,j)]=v)
+                iszero(v) && continue
+                if ambient!==nothing
+                    require(multiplication[grades[a][div(i-1,dims[b])+1],grades[b][mod(i-1,dims[b])+1]]==grades[c][j],
+                        "grade-preserving splitting")
+                end
+                entries[(i,j)]=v
             end
             push!(converted,entries)
         end
         decoded[(a,b,c)]=converted
     end
     alphabet = vcat([v for block in values(F) for v in values(block)],
-        [v for channel in values(decoded) for m in channel for v in values(m)])
+        [v for channel in values(decoded) for m in channel for v in values(m)],
+        ambient===nothing ? QQBarFieldElem[] : vec(ambient))
     image = _matrix_coefficient_image(Dict("all"=>Dict(enumerate(alphabet)));progress=progress)
     K=image.field; Z=K(0); O=K(1)
+    if ambient!==nothing
+        ambient=map(v->image.values[v],ambient)
+        order=size(ambient,1)
+        tracker=start_progress(progress,"AMBIENT_COCYCLE",()->big(order)^4)
+        for g in 1:order,h in 1:order,k in 1:order,l in 1:order
+            require(ambient[multiplication[g,h],k,l]*ambient[g,h,multiplication[k,l]]==
+                ambient[g,h,k]*ambient[g,multiplication[h,k],l]*ambient[h,k,l],"ambient pentagon")
+            advance_progress!(tracker,(g,h,k,l))
+        end
+        finish_progress!(tracker)
+    end
     maps=Dict(key=>[Dict(ij=>image.values[v] for (ij,v) in m) for m in channel]
         for (key,channel) in decoded)
     tracker=start_progress(progress,"BINARY_SPLITTINGS",()->length(labels)^2)
@@ -881,6 +945,12 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
             end
         end
         filter!(p->!iszero(last(p)),out)
+        if left && ambient!==nothing
+            for ((i,j,k,l),v) in out
+                out[(i,j,k,l)]=v*ambient[grades[a][i],grades[b][j],grades[c][k]]
+            end
+        end
+        out
     end
     blocks=0; equations=big(0)
     tracker=start_progress(progress,"TRIPLE_TREE_EQUALITIES",()->length(labels)^4)
@@ -911,7 +981,8 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
         advance_progress!(tracker,(a,b,c,d))
     end
     finish_progress!(tracker)
-    (image=image,triple_blocks=blocks,scalar_equalities=equations,channels=length(channels))
+    (image=image,triple_blocks=blocks,scalar_equalities=equations,channels=length(channels),
+        associator_group_order=ambient===nothing ? 0 : size(ambient,1))
 end
 
 """Establish the exact image of every supplied coefficient and conjugate.
@@ -1195,8 +1266,10 @@ function _verify_matrix_equations(
     end
     finish_progress!(associator_progress;stats()...)
     if splitting_certificate !== nothing
+        ambient=splitting_certificate.associator_group_order==0 ? "" :
+            ", checked graded associator on $(splitting_certificate.associator_group_order) group elements"
         return (:PROVED,"all pentagon equations hold (multiplicity lane; complete splitting basis, " *
-            "$(splitting_certificate.triple_blocks) triple blocks, $(splitting_certificate.scalar_equalities) scalar equalities)")
+            "$(splitting_certificate.triple_blocks) triple blocks, $(splitting_certificate.scalar_equalities) scalar equalities$ambient)")
     end
     # pentagon with multiplicity contractions: for every block (a,b,c,d,e,f|g,k,l) and
     # every external index tuple (m1,m2,m3; n1,r1,r2),

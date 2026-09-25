@@ -311,12 +311,55 @@ that adaptation. The installed native implementation confirms this
 interpretation. The corrected continuation removes the reported Krylov norm
 warning but does not resolve state accuracy. This comparison includes more
 optimization and is not an isolated causal test of that parameter. The role
-then selects bond 256, warm-starting the latest state and preserving the
+then selected bond 256, warm-starting the latest state and preserving the
 other corrected controls; this exceeds the exact charge-compatible maximum
-Schmidt rank 154 at this finite instance. Cutoffs, optimization and measured
-accuracy still require checking. The developer supplied none of these steps.
+Schmidt rank 154 at this finite instance. That rank comparison alone does not
+qualify cutoffs, optimization or measured accuracy. The developer supplied
+none of these steps.
 
-These are partial observed planning and diagnostic-review capabilities.
-Higher-bond precision, final finite-size interpretation, justified stopping
-and consequential use of later capabilities remain to be assessed. No
-active scientific source, instruction or original result was changed.
+That warm bond-256 calculation has now returned (`p0029`). Its actual maximum
+bond is 154; native stability is reached at sweep 45. The energy is
+-8.164374757758555, within 1.93e-12 of the retained ED ground energy. The
+ED-overlap measurement `m0019` gives distance 8.35398e-6 to the
+ground ray and 1.26388e-6 to the four-state span. This is a successful finite
+state-accuracy comparison, not evidence that all observables have the same
+error or that this accuracy transfers to a larger system.
+
+The role's subsequent 6x6, N=9 bond-128 pilot (`p0030`) does not reach requested
+native sweep stability after 101 recorded sweeps. Its energy is
+-18.1715711847192; measured energy variance is 0.3392184, corresponding to
+residual norm 0.5824246. The variance
+record separately retains a heuristic roundoff indicator of 0.0121027; it is
+not a certified error bound. The role inspects densities and matched strip
+entropies, then plans both a retained-state continuation at bond 256 and an
+independent product start. These address state precision and initialization
+dependence separately. Neither planned experiment has yet supplied a result.
+Different variational states alone would not establish GSD or broken symmetry.
+
+At 4x5 the original momentum survey remains coverage-unresolved. The role
+independently selects a fixed-charge ED control without translation projection
+and leaves it waiting for shared resources. Its scoped reasoning, source
+bindings and the input audit are retained in
+`WORK/numerical-autonomy-transfer-sc9pfgfh/evaluation/precision-decision-review.json`.
+The physical filling matches the reviewed contributor input; the initial
+general task contains no size/bond ladder or expected topological answer.
+
+These are observed parameter-selection, diagnostic-review and finite-accuracy
+capabilities. Final finite-size interpretation, justified stopping and
+consequential use of later capabilities remain to be assessed. No active
+scientific source, instruction or original result was changed.
+
+## Remaining release acceptance
+
+This evidence review keeps the existing release requirements; it adds no
+model campaign or measurement stage. Focused qualification and unfinished
+general studies have different scopes:
+
+| Requirement | Retained evidence | Remaining acceptance |
+| --- | --- | --- |
+| Reliable states and low-energy evidence | Small ED references, native-MPS comparisons above, and [retained-probe/projection controls](numerical-retained-probe-2026-09-25.md) | Apply appropriate accuracy and coverage evidence in the final research judgment; old saved quality is unchanged. |
+| GSD/gap and finite geometry | Complete finite 4x4 sector spectrum above and existing size-analysis consumers | Interpret compatible covered spectra across sizes/geometries; the unresolved 4x5 survey does not yet qualify bulk GSD or gap. |
+| TEE and size/geometry interpretation | [Entropy-scaling controls](numerical-entropy-scaling-2026-09-24.md), including unknown state errors and inadequate length scales | Useful autonomous region/geometry and finite-size interpretation; a finite subtraction alone is not bulk TEE. |
+| Complex S, relative T and derived dimensions | [Complex-S comparison](numerical-complex-s-size-2026-09-24.md), [relative-T size comparison](numerical-twist-size-comparison-2026-09-24.md), finite physical-action audits above and [target-aware receiving](numerical-modular-target-consumer-2026-09-23.md) | Consequential use at justified precision, preserving physical-action, label and framing ambiguity; guided receiving does not qualify autonomous extraction. |
+| General scientific planning and stopping | Two general tasks, including a fresh checkerboard transfer and the decisions above | Both final analyses and actual follow-through for consequential capabilities added after their frozen sources. No duplicate campaign while these episodes are still active. |
+| Coherent implementation and delivery | Executable `237de269` passes affected checks, original-evidence receiving and ordinary G0/G1; its completed execution is collected | Whole-extraction acceptance remains open. Local method qualification is separate from remote publication. |

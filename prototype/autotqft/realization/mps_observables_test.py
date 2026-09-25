@@ -521,6 +521,43 @@ class MPSObservableControls(unittest.TestCase):
                     self.assertEqual(row['factor_indices'], region)
                 np.testing.assert_array_equal(ket(result.state), original)
 
+    def test_multi_region_entropies_restore_one_noncanonical_source_without_mutation(self):
+        rng = np.random.default_rng(61284)
+        regions = [[0], [0, 1], [1, 3], [0, 1, 2]]
+        for family in ('spin_half', 'spinful_fermion'):
+            with self.subTest(family=family):
+                doc = document(family)
+                model = interpret(doc)
+                vector = rng.normal(size=model.dimension)+1j*rng.normal(size=model.dimension)
+                dimensions = [model.spaces[s].dimension for s in model.assignment]
+                digits = np.array(np.unravel_index(np.arange(model.dimension), dimensions)).T
+                parity = np.ones(model.dimension, np.int64)
+                for i, space in enumerate(model.assignment):
+                    parity *= np.asarray(model.spaces[space].parities)[digits[:, i]]
+                vector[parity < 0] = 0
+                vector /= linalg.norm(vector)
+                result = from_columns(doc, vector[:, None])[0]
+                # Change only the internal gauge, leaving the physical ket
+                # fixed. Saved Schmidt values cannot be used before repair.
+                result.state.set_B(0, result.state.get_B(0, form='B')*2., form='B')
+                result.state.set_B(1, result.state.get_B(1, form='B')*.5, form='B')
+                before = [result.state.get_B(i, form=None).to_ndarray().copy() for i in range(result.state.L)]
+                defect = result.state.norm_test().copy()
+                self.assertGreater(linalg.norm(defect), .1)
+                np.testing.assert_allclose(ket(result.state), vector, atol=1e-12)
+                answer = measured.entanglement(result, regions=regions, memory_bytes=MEMORY)
+                for region, row in zip(regions, answer['regions']):
+                    reference = obs.schmidt_data(obs.subsystem_columns(model, vector[:, None], region)[:, :, 0],
+                                                 tolerance=1e-10)
+                    for key in ('entropy_nats', 'renyi2_nats', 'purity'):
+                        self.assertAlmostEqual(row[key], reference[key], places=11)
+                    side = row['rearrangement']['schmidt_factor_indices']
+                    self.assertIn(side, [region, [i for i in range(result.state.L) if i not in region]])
+                    self.assertEqual(row['rearrangement']['discarded_weight_sum'], 0.)
+                for i, tensor in enumerate(before):
+                    np.testing.assert_array_equal(result.state.get_B(i, form=None).to_ndarray(), tensor)
+                np.testing.assert_array_equal(result.state.norm_test(), defect)
+
     def test_kp_lw_combinations_and_parity_scope_match_ed(self):
         rng = np.random.default_rng(281)
         for family in ['spin_half', 'spinless_fermion']:

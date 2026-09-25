@@ -135,6 +135,15 @@ reopen and reach reports without solving or loading states. Renyi-2 state-error
 allowances remain unknown. This is focused finite consumer qualification;
 region/width applicability, useful autonomous selection and the complete
 extraction release retain their separate status.
+The next [native preparation increment](docs/reports/numerical-entropy-scaling-2026-09-24.md#shared-native-preparation-for-region-entropies)
+shares canonicalization across physical regions of one MPS while retaining
+the graded Schmidt method. Original Hu whole-call comparisons preserve every
+tested scalar exactly and improve elapsed time by 1.26--2.30 times. All 374
+affected tests pass, including noncanonical-source, fermion and actual C
+controls. A standard ungraded regional-density-matrix shortcut was tested
+and not adopted: it does not implement the disconnected fermion convention.
+This closes the measured contraction-cost question without changing scientific
+interpretation or the active studies' frozen source.
 
 The finite-size review on `40b45fc9` passes 22 existing focused tests, including
 actual small ED, native-MPS warm starts, region/refinement comparisons and

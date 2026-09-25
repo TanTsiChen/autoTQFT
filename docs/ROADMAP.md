@@ -1040,6 +1040,9 @@ next development sequence is:
    missing-value/parity controls and original Hu receiving. Finish its coherent
    delivery and applicable checks. This closes a finite analysis capability,
    not region/width applicability or TEE extraction.
+   The subsequent shared native canonical preparation also has matched Hu
+   accuracy/cost and affected-consumer qualification; reuse that completed
+   measurement increment instead of repeating its method experiment.
 2. **Review TEE applicability and MES precision against the existing focused
    evidence.** For TEE, identify whether changing region extent, separation or
    physical width tests a different assumption from changing state accuracy;

@@ -172,7 +172,8 @@ def _allocation(results, orders, memory_bytes, *, superpositions=False):
     return cost
 
 
-def _prepare(result, order, *, observer=None, state=None, max_bond=None):
+def _prepare(result, order, *, observer=None, state=None, max_bond=None, canonical_input=False):
+    """Copy and rearrange, optionally reusing this call's canonical source."""
     from tenpy.linalg import np_conserved as npc
 
     started = time.monotonic()
@@ -185,7 +186,8 @@ def _prepare(result, order, *, observer=None, state=None, max_bond=None):
     try:
         state = source.copy()
         # The original remains immutable, including its gauge and norm.
-        state.canonical_form_finite(renormalize=False, cutoff=0.)
+        if not canonical_input:
+            state.canonical_form_finite(renormalize=False, cutoff=0.)
         if normalize_input:
             state.norm = 1.
         current = list(range(state.L))
@@ -286,6 +288,12 @@ def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None
     cost = _allocation([result], orders, memory_bytes)
     identity = list(range(result.state.L))
     defect = float(np.linalg.norm(result.state.norm_test())) if identity in orders else None
+    # Several regions of one state share its initial canonicalization. Keep
+    # each graded rearrangement independent, with no density-matrix shortcut.
+    repeated_preparation = sum(order != identity or defect > tolerance for order in orders) > 1
+    canonical = canonical_movement = None
+    if repeated_preparation:
+        canonical, canonical_movement = _prepare(result, identity, observer=observer)
     rows = []
     for region, (order, cut) in zip(regions, partitions):
         # An already canonical chain prefix needs only its saved Schmidt
@@ -295,6 +303,10 @@ def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None
             movement = {'factor_order': order, 'adjacent_swaps': 0,
                 'maximum_bond': int(max(state.chi)), 'discarded_weight_sum': 0.,
                 'canonical_norm_defect': defect, 'truncation': 'all nonzero singular values retained'}
+        elif canonical is not None and order == identity:
+            state, movement = canonical, dict(canonical_movement)
+        elif canonical is not None:
+            state, movement = _prepare(result, order, observer=observer, state=canonical, canonical_input=True)
         else:
             state, movement = _prepare(result, order, observer=observer)
         if movement['canonical_norm_defect'] > tolerance:
@@ -309,6 +321,9 @@ def entanglement(result, *, regions, memory_bytes, tolerance=1e-8, observer=None
                      **({} if applicable else {'schmidt_diagnostic': data}),
                      'normalization_correction': normalization, 'rearrangement': movement,
                      'spectrum_scope': 'native Schmidt values; omitted ambient eigenvalues are zero'})
+        # The next permutation needs only the shared canonical source. Keep
+        # at most that copy and one rearranged state, as estimated above.
+        del state
     return {'status': 'computed', 'regions': rows, 'resource_estimate': cost,
             'parity': physical_parity,
             'parity_criterion': 'minority-sector amplitude <= state tolerance; no source projection',

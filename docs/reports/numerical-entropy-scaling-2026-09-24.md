@@ -114,6 +114,66 @@ original study and its actual position in the exported history; no production
 history or scientific source is changed. Temporary receiving staging is removed
 on exit; original states, compact evidence and recoverable source remain.
 
+## Shared native preparation for region entropies
+
+The next focused question concerns the complete cost of multiple physical
+regions in one MPS measurement. Inspection of the installed standard native
+implementation and an actual comparison show why replacing the current method
+with a superficially faster API is insufficient. TeNPy's ordinary regional
+density-matrix entropy agrees with the Hu boson controls, but direct use on
+disconnected parity-resolved spinless/spinful fermion regions differs from the
+qualified graded Schmidt convention by up to 0.0577/0.1231 nats. This is a
+contract difference in the attempted substitution, not a TeNPy defect or a
+failure in the current production implementation. Canonical preparation also
+removes much of the apparent speed advantage for larger bonds.
+
+The implemented improvement therefore retains the existing graded swaps,
+native SVD and every nonzero singular value. When several regions need
+rearrangement or gauge repair, `entanglement` prepares one canonical copy and
+reuses it within that call. Each region still receives its own copy and
+independent permutation. A single preparation and already canonical chain
+prefixes retain their existing paths. The original MPS, including its gauge,
+remains unchanged. Releasing the preceding region before preparing the next
+keeps the shared source plus one rearranged copy within the existing
+two-copy estimate. No physical decision, resource threshold, public argument
+or new measurement method is added.
+
+Matched whole-call timings reuse original Hu states and alternate the old and
+new implementations, with three repetitions per route and four configured
+numerical threads. Values below are medians in seconds:
+
+| Original input and measurement | Previous | Shared preparation |
+| --- | ---: | ---: |
+| Honeycomb 4x2, bond 32, seven-term KP | 0.19970 | 0.13158 |
+| Honeycomb 4x2, bond 32, four-term LW | 0.07929 | 0.05707 |
+| Honeycomb 4x2, bond 46, seven-term KP | 0.20240 | 0.13449 |
+| Honeycomb 4x2, bond 46, four-term LW | 0.07966 | 0.05929 |
+| Honeycomb 4x4, bond 512, three regions | 1.44372 | 0.62746 |
+| Checkerboard 4x4, final bond 154, three regions | 0.19147 | 0.15137 |
+
+Every compared entropy, purity and finite TEE scalar is exactly equal in these
+controls; complete Schmidt probabilities also agree, and source tensors and
+archives remain unchanged. The comparison process takes 11.594 seconds and
+peaks at 611,254,272 resident bytes, including both implementations and test
+copies. It performs no new solve or model-size study. A separate adverse
+control changes only the internal MPS gauge, then checks physical entropies
+against full-coordinate Schmidt decomposition while retaining the original
+noncanonical tensors. Existing seven-local-space and parity controls exercise
+the shared preparation as well.
+All 374 affected tests pass in 188.175 seconds, with unchanged implementation
+and test source. They cover native region/TEE/MES/actions, public retained
+measurements, actual C jobs, collection and reopened handoff. The current
+ordinary repository gate remains a separate pending qualification.
+
+Evidence resides in `WORK/numerical-native-region-method-wrmd6uqr`: native API
+and complete-cost experiments, the original-source comparison, matched output,
+focused tests and recoverable source. The first exploratory driver used a
+four-site reference helper on a sixteen-site control; the corrected driver
+explicitly constructs only that affordable finite reference. No production
+domain restriction or large-state expansion follows from the test helper.
+This is a measured general contraction improvement, not new TEE applicability,
+state convergence or autonomous-research evidence.
+
 ## Review-loop correction from actual E2E
 
 The ongoing general-task episode exposed repeated model reminders for an

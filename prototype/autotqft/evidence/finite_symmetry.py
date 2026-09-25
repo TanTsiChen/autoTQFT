@@ -736,7 +736,10 @@ def _constructed_splitting_basis(resolved):
     """Reuse supplied matrix construction coordinates, never infer their validity."""
     if resolved["spec"]["indexing"] != "multiplicity@v2":
         return None
-    data = resolved["construction_data"]["construction"]["body"].get("representation_data")
+    body = resolved["construction_data"]["construction"]["body"]
+    if "splitting_basis" in body:
+        return body["splitting_basis"]
+    data = body.get("representation_data")
     if data is None or "fusion_basis" not in data:
         return None
     return {"simple_modules": [{"label": row["label"], "vector_space_dimension": row["vector_space_dimension"]}

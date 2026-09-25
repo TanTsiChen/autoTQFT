@@ -86,8 +86,63 @@ def compositum_controls():
         print("EXACT_FIELD_PASS", name, degree, perf_counter()-started, flush=True)
 
 
+def cyclotomic_coordinate_controls():
+    from flint import ctx
+    for order in (5, 8, 9, 12, 16, 18):
+        field = sympy.QQ.algebraic_field(sympy.exp(2*sympy.I*sympy.pi/order))
+        z = field.unit
+        for value in (field.zero, field.one, -field.one, z, -z, z**2, z/field(3), z+1):
+            expected = NF.serialize(field.to_sympy(value))
+            assert NF.serialize(value, field=field) == expected
+    assert NF.serialize(sympy.QQ(2,3), field=sympy.QQ) == {"rat":[2,3]}
+    field = sympy.QQ.algebraic_field(sympy.exp(sympy.I*sympy.pi/18))
+    z = field.unit
+    for inexact in (True,0.5,1j,sympy.Float("0.5")+sympy.I):
+        try:
+            NF.serialize(inexact,field=field)
+        except NF.ProductExactAlgebraicRejected:
+            pass
+        else:
+            raise AssertionError("field conversion silently repaired an inexact input")
+    actual = (-z**10+z**3+z**4)/field(3)
+    expected = dict(coeffs=[1,-18,270,378,1944,7290,-2916,-39366,39366,-39366,-177147,0,531441],
+                    root_order=NF.ROOT_ORDER,root_index=12)
+    with patch.object(NF, "canonical_exact_roots", side_effect=AssertionError("discarded field coordinates")):
+        assert NF.serialize(actual, field=field) == expected
+    polynomial = NF._primitive_minpoly(field.to_alg_num(actual))
+    try:
+        NF._cyclotomic_field_root_index(field, actual, polynomial+1)
+    except NF.ProductExactAlgebraicOperationalUnavailable:
+        pass
+    else:
+        raise AssertionError("unverified conjugates acquired an index")
+    # Four real parts +/-sqrt(2) +/-q*sqrt(3), each with imaginary parts
+    # +/-1/7. q lies strictly below sqrt(2/3); the middle pair is closer than
+    # 10^-100, but its order is exact. No tolerance may merge it or tie it.
+    from math import isqrt
+    field = sympy.QQ.algebraic_field(sympy.exp(sympy.I*sympy.pi/12))
+    z = field.unit
+    denominator = 10**110
+    q = sympy.Rational(isqrt(2*denominator**2//3),denominator)
+    assert q*q < sympy.Rational(2,3) < (q+sympy.Rational(1,denominator))**2
+    close = (z**3+z**-3) - field.convert(q)*(z**2+z**-2) + z**6/field(7)
+    precision = ctx.prec
+    assert NF.serialize(close, field=field)["root_index"] == 6
+    assert ctx.prec == precision
+    for failure in (ValueError("backend failure"),NotImplementedError("backend absent")):
+        with patch.object(NF,"_cyclotomic_field_root_index",side_effect=failure):
+            try:
+                NF.serialize(actual,field=sympy.QQ.algebraic_field(sympy.exp(sympy.I*sympy.pi/18)))
+            except NF.ProductExactAlgebraicOperationalUnavailable:
+                pass
+            else:
+                raise AssertionError("backend failure acquired a scalar")
+    print("CYCLOTOMIC_COORDINATES_PASS complete_conjugates=true exact_ties=true adaptive_precision=true")
+
+
 def main():
     literal_controls()
+    cyclotomic_coordinate_controls()
     values = [sympy.Rational(a, 3) + sympy.Rational(b, 2)*sympy.sqrt(3)*sympy.I
               for a in (-2, 0, 3) for b in (-3, 0, 2)]
     literals = [NF.serialize(value) for value in values]

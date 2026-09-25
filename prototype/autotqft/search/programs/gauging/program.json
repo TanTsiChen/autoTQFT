@@ -7,7 +7,7 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": true,
  "lifecycle": "live-core",
- "description": "Program 4, scoped quotient-induced gauging: a complete original-gauge untwisted D(A4) parent and transposition section in S4 determine a split C2 action. Exact H-equivariant E-graded modules construct the crossed relative center and its equivariantization, then the common constructor and verifier handle complete rank-21/multiplicity-two N/F/R. Other parents, gauges, actions, cocycles and general gauging are unsupported; no physical symmetry or novelty is inferred.",
+ "description": "Program 4, scoped quotient-induced gauging: a complete original-gauge D(A4) parent (untwisted or the selected cyclic power-one twist) and transposition section in S4 determine a split C2 tensor action. Exact projective H-equivariant E-graded modules, checked tensorator/crossed phases and original-parent transport give the relative-center/equivariantization lineage; the common constructor and verifier handle complete rank-21/multiplicity-two N/F/R. Other parents, gauges, actions, cocycles and general gauging are unsupported; no physical symmetry or novelty is inferred.",
  "verbs": [
   {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs.gauging", "function": "describe", "output_schema": {"type": "object"}},
   {"name": "list_retained", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.stacking.verbs", "function": "list_retained", "output_schema": {"type": "object"}},
@@ -19,6 +19,6 @@
  "backends": ["julia_process"],
  "denominator": {"kind": "budget"},
  "output_profile": "matrix-N/F/R",
- "theorem_dependencies": ["Gelaki-Naidu-Nikshych, arXiv:0905.3117v1, Definition 2.10 and Theorems 3.3/3.5; only the checked untwisted split A4-in-S4 relative-center construction is bound"],
+ "theorem_dependencies": ["Gelaki-Naidu-Nikshych, arXiv:0905.3117v1, Definition 2.10 and Theorems 3.3/3.5; only the checked split A4-in-S4 relative-center constructions at zero and selected power-one cocycle are bound", "Mason-Ng, arXiv:math/0002246v1, equations 4-12; the selected nonzero S3-quotient cocycle, DPR transgressions, original-parent transport and crossed/tensorator identities are checked on their complete finite domains"],
  "constructor_state": "exists"
 }

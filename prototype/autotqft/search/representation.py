@@ -175,17 +175,22 @@ class _A4QuotientGauging:
     CONSTRUCTOR_ROUTE = "exact-a4-quotient-gauging-constructor@v1"
     PRESENTATION_PROFILE = "complete-exact-nfr-presentation@v1"
 
-    def build_parameter(self, parent_id, parent, section):
+    def build_parameter(self, parent_id, parent, section, *, cyclic_cocycle=0):
         document = {"schema": self.PARAMETER_SCHEMA, "body": {
             "family": self.FAMILY, "requested_output": self.PRESENTATION_PROFILE,
-            "parent": {"retained_root_id": parent_id, "spec": parent}, "section": section}}
+            "parent": {"retained_root_id": parent_id, "spec": parent}, "section": section,
+            **({"cyclic_cocycle":cyclic_cocycle} if cyclic_cocycle != 0 or type(cyclic_cocycle) is not int else {})}}
         return CI.copy_exact(self.validate_parameter(document))
 
     def validate_parameter(self, document):
         body = parameter_body(document,self.PARAMETER_SCHEMA,self.FAMILY)
         try:
-            if set(body) != {"family","requested_output","parent","section"}:
+            required = {"family","requested_output","parent","section"}
+            if not required <= set(body) <= required | {"cyclic_cocycle"}:
                 raise ValueError("this operation derives its action; arbitrary actions or cocycles are unsupported")
+            power = body.get("cyclic_cocycle",0)
+            if type(power) is not int or power not in (0,1):
+                raise ValueError("select the untwisted or qualified power-one parent operation")
             parent = body["parent"]
             if (type(parent) is not dict or set(parent) != {"retained_root_id","spec"} or
                     type(parent["retained_root_id"]) is not str or not parent["retained_root_id"]):
@@ -200,10 +205,12 @@ class _A4QuotientGauging:
         body = self.validate_parameter(parameter)["body"]
         spec,data,lineage = REP.a4_quotient_gauging(
             body["parent"]["spec"],body["section"],
+            cyclic_cocycle=body.get("cyclic_cocycle",0),
             stage_observer=lambda phase,done,total: print("gauging",phase,done,total,file=sys.stderr,flush=True))
         return {"schema": self.CONSTRUCTION_SCHEMA, "body": {
             "constructor_route": self.CONSTRUCTOR_ROUTE, "spec": spec,
-            "representation_data": data, "structural_checks": lineage,
+            ("splitting_basis" if body.get("cyclic_cocycle",0) else "representation_data"): data,
+            "structural_checks": lineage,
             "scientific_verdict": "NONE"}}
 
 

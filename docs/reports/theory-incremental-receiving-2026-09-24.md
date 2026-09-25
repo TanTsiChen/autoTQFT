@@ -1280,6 +1280,123 @@ No numerical/lattice implementation or physical convention changes are part
 of this increment. Full browser/model E2E and whole G0/G1 were not run by the
 sender. The earlier `bbad8b71` receiving return does not cover this later code.
 
+## Graded splitting and projective recoupling receiving
+
+The [graded associator increment](fusion-closure-and-single-construction-2026-09-13.md#graded-ambient-splitting-proof-and-projective-recoupling)
+extends the existing optional `splitting_basis` input, not the retained category
+format or representation-data contract. Missing `graded_associator` keeps the
+ordinary proof. When supplied, every finite group, cocycle, vector grade and
+complete splitting premise is checked; requested R remains an ordinary full
+verification obligation. The method description exposes the same input.
+
+At receiving, check the actual combined verifier/method auxiliary consumer and
+original proof reopening; an older result must not acquire a new certificate
+or require reconstruction. Reuse the sender's complete matrix, adverse and
+original-read evidence rather than restarting S4. The generalized constructor
+preserves complete old cyclic outputs; it does not yet add a public nonzero
+A4-in-S4 gauging parameter. No physical interpretation or numerical/lattice
+implementation change is requested. Record the accepting source and actual
+consumer scope separately. **Independent receiving remains pending.**
+
+The sender's `WORK/theory-graded-splitting.PwVb0YTJ` holds bounded controls,
+drivers and source recovery information, not a new persistent category DB.
+The earlier local full-chain matrix/NF kit and unknown-identity retention
+increments (`1d42c7382`, `86ec4f22c`, `3c399c24b`) need a separate scoped theory
+receiving check before use; inspecting their changes does not merge or
+independently qualify them here.
+
+The subsequent [fixed-field scalar codec](fusion-closure-and-single-construction-2026-09-13.md#fixed-field-scalar-encoding-for-the-twisted-candidate)
+is an implementation-only increment: complete old construction bytes and
+264 actual scalar inputs agree with their respective old/independent checks.
+Full affected producer tests pass. It adds no category input field, native
+process, physical meaning or stored-data migration. Receiving should check
+the actual combined constructor/import boundary and original result reads;
+do not restart unchanged S4/category proofs merely for this codec change.
+The [new complete twisted candidate](fusion-closure-and-single-construction-2026-09-13.md#complete-nonzero-twisted-s4-category)
+now has canonical complete rank-21/max-multiplicity-2 N/F/R proof on `121b2cb1`.
+Use its original `WORK/theory-twisted-qualified.gNpodKhw/proof` in place for
+the combined category-input/task/worker read. Its identity is uncomputed;
+receiving must not infer physical qualification, novelty or a completed
+parent-bound nonzero gauging operation. Sender export is process-free and
+preserves all six proof files; its full construction/proof/read cost is
+526.15 s, peak RSS 8.07 GB. No repeat construction or copy of the roughly
+73-MB spec is required merely for receiving. **Independent receiving remains
+pending.** Sender source is Git-recoverable. The single slim source also
+served the now-completed parent-transport study and is reserved only for the
+immediate nonzero-operation cutover, not indefinitely for these completed
+categories. Those standalone-category and parent-transport workers ended;
+the subsequent public-operation qualification below has its own scoped run.
+
+The sender additionally closes the
+[neutral-parent gauge transport](fusion-closure-and-single-construction-2026-09-13.md#exact-original-parent-gauge-transport):
+two complete rank-14 proofs and all 497 binary gauges pass the existing native
+braided-equivalence and persisted-reader path. Evidence lives in
+`WORK/theory-twisted-parent.nJvcCLV4`; the two parent records are distinct
+complete presentations, not redundant copies. The receiving owner may read
+their complete pair certificate in place. No new input format, physical
+meaning or published nonzero-gauging parameter is introduced by this study.
+Retain this distinction when receiving the standalone rank-21 category.
+
+## Selected nonzero quotient operation receiving
+
+This local increment over `c335cf78` extends the existing `gauging` operation,
+not the finite-family catalogue or a second method framework. The complete
+original cyclic A4 power-one parent is selected through `list_retained` and
+its receipt/result ID; `propose` accepts the existing explicit transposition
+`section` and `cyclic_cocycle=1`. Omission or zero preserves the untwisted
+operation. Power two, other gauges and arbitrary action/cocycle inputs remain
+unsupported, not mathematically refuted.
+
+The changed scientific owners are `completion/representations.py`, the
+existing representation proposal binding and the finite-symmetry proof-input
+reader. The program description and skill advertise only this scope. The
+constructor checks the finite quotient cochain, complete crossed/tensorator
+phase and actual group-word identities, exact neutral-to-original-parent
+module maps and the complete equivariant restrictions. It then uses the same
+full recoupling and canonical verifier. Its projective `splitting_basis`
+contains the complete six-element ambient associator; it is an untrusted
+proof input, **not** the ordinary `representation_data`/metric contract.
+Original construction bytes also retain the finite lineage and parent maps.
+
+The whole affected producer controls, all six sections and phase/module
+adverse cases pass. The actual [public worker qualification](fusion-closure-and-single-construction-2026-09-13.md#nonzero-public-operation-qualification)
+also passes in `WORK/theory-nonzero-gauging.tAow6fs5`, reading the original
+parent from `WORK/theory-twisted-parent.nJvcCLV4/original`. Its result at
+`run/validations/0001` has full rank-21/multiplicity-2 canonical PROVED N/F/R,
+identical complete baseline bytes, six unchanged parent and seven unchanged
+result files under process-free export/handoff/reopen. Proposal through all
+final reads takes 616.06 s; the full controls-plus-public process takes
+871.21 s, peak RSS 7.42 GB, zero swaps. Identity remains not_computed.
+Both worker and observer ended. **Independent receiving remains pending**;
+no receiving commit or publication is inferred.
+
+The subsequent [projective cyclic-vector performance increment](fusion-closure-and-single-construction-2026-09-13.md#cyclic-evaluation-with-projective-graded-associators)
+over `25d446e4` changes only the shared constructor and its controls, not the
+input/output contract or canonical verifier. Complete validation falls from
+586.07 to 363.02 seconds; all seven newly returned result files are byte-equal
+to the original result named above, with guarded original/current reads. Use
+that original DB for receiving. The performance test's duplicate run and
+temporary source need no receiver dependency or permanent retention. Its
+qualified source, full comparison driver, cost summary and logs remain
+recoverable. This sender result does not fill in independent acceptance.
+
+The receiving owner should:
+
+- Check the combined parameter/tool description and unchanged zero-cocycle
+  route; bad power/section/parent and backend failure keep their distinct
+  nonresults. Replace the obsolete browser expectation that every gauging
+  request is unsupported; this remains the full-chain owner's implementation.
+- Read the retained complete N/F/R and its original proof through actual
+  category-input/task/worker consumers, preserving the exact gauge,
+  multiplicities, unknown identity and all original files. Reuse originals
+  in place; neither another full construction nor a transferred DB copy is
+  required merely to receive this increment.
+- Keep optional projective construction information separate from ordinary
+  representations, physical symmetry, ribbon/unitarity/modularity and novelty.
+  Record the actual accepting source and consumer checks in the existing
+  receiving report. This is independent receiving, not a numerical solve or
+  evidence that lattice construction quality improved.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

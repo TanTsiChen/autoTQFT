@@ -9,13 +9,21 @@ This is a dependency index, not a literature search corpus or a claim of
 bibliographic completeness. Its use and review rules are owned by the
 [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
+### `Python_FLINT_certified_balls@0.9.0`
+
+- **Source:** python-flint developers, [Arb ball arithmetic](https://python-flint.readthedocs.io/en/latest/arb.html), [Acb rectangular enclosures and `exp_pi_i`](https://python-flint.readthedocs.io/en/latest/acb.html#flint.acb.exp_pi_i), and [versioned Arb comparison implementation](https://github.com/flintlib/python-flint/blob/0.9.0/src/flint/types/arb.pyx).
+- **Pin:** python-flint 0.9.0, the declared project dependency; documentation and installed implementation inspected 2026-09-25.
+- **Locator:** `acb` enclosure definition, `acb.exp_pi_i`, exact rational construction, precision contexts, and `arb.__richcmp__`/FLINT strict interval comparisons.
+- **Repository role:** the exact scalar codec evaluates rational polynomials of a specified cyclotomic generator in certified balls. Only a strictly signed enclosure of an already algebraically nonzero real or imaginary component decides its sign. Precision increases without a fixed cutoff.
+- **Applicability:** a local finite argument, not the ball library, establishes the complete distinct root set, every minimal-polynomial equality, and exact real-part ties. Field coordinates and the generator's cyclotomic polynomial must match. This is exact scalar ordering, not approximate physical numerics, a numerical root selector, category validity or identity. Other fields retain the existing generic exact codec.
+
 ### `Mason_Ng_twisted_double@arxiv_math_0002246v1_eq4_12`
 
 - **Source:** Geoffrey Mason and Siu-Hung Ng, [*Group Cohomology and Gauge Equivalence of some Twisted Quantum Doubles*](https://arxiv.org/pdf/math/0002246v1).
 - **Pin:** arXiv:math/0002246v1, inspected 2026-09-22.
 - **Locator:** Section 2, equations (4)--(12), PDF pages 6--7: multiplication and tensor-action transgressions, inverse-cocycle associator and universal R.
-- **Repository role:** `completion.representations` constructs selected cyclic-quotient twists of graded modules. The quotient homomorphism and normalized cyclic 3-cocycle are checked exactly. Projective inverse actions, tensor actions, associator and braiding all enter complete N/F/R materialization; the ordinary verifier remains independent of these formulas.
-- **Applicability:** the implemented cyclic inflation is not all cohomology classes, general symmetry gauging or an arbitrary G-crossed extension algorithm. Projective graded modules must not be exported as ordinary group representations or used with their old splitting certificate. A completed presentation does not establish identity, novelty, compatible unitarity or a physical realization.
+- **Repository role:** `completion.representations` constructs selected cyclic-quotient twists and recouples supplied checked projective graded modules. Tensor phases act on output grades, inverse phases on input grades, and the actual associator is the inverse cocycle. Complete N/F/R materialization and the S3 coboundary control use these conventions; the ordinary verifier remains independent of these construction formulas.
+- **Applicability:** the public cyclic inflation is not all cohomology classes, general symmetry gauging or an arbitrary G-crossed extension algorithm. Projective graded modules must not be exported as ordinary group representations or used with a strict splitting certificate. A sufficient graded certificate instead checks its complete ambient cocycle and splitting premises independently. A completed presentation does not establish identity, novelty, compatible unitarity or a physical realization.
 
 ### `SLEPc_Hermitian_block_methods@3.25.1`
 
@@ -300,6 +308,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** selected untwisted finite-group double constructions use conjugation-equivariant graded modules, conjugacy-class/centralizer representations, and braiding sending a homogeneous tensor to the grade action followed by exchange.
 - **Applicability:** selected finite-group inputs over characteristic zero, including S4. Full group laws, grade covariance, character orthogonality, dimension sums, tensor splitting and all F/R coordinates are checked locally. The ordinary complete verifier remains mandatory. Construction lineage does not prove identity, novelty, a physical symmetry or a ribbon/TQFT interpretation. Matrix fusion metrics use the separately derived local inverse-transpose Gram identity, not a convention inferred from this source.
 
+### `EGNO_graded_associator@tensor_categories_2015_example_2_3_8`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych and Victor Ostrik, [*Tensor Categories*, author-final edition](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Pin:** AMS first edition (2015), DOI [10.1090/surv/205](https://doi.org/10.1090/surv/205); inspected 2026-09-25.
+- **Locator:** Example 2.3.8 and Exercise 2.3.9, printed page 28, equations (2.18)--(2.21).
+- **Repository role:** the optional graded splitting-basis proof realizes complete F in finite-group graded vector spaces with the supplied ambient associator. The exact group laws, complete normalized nonzero 3-cocycle, grade-preserving binary splittings and every triple-tree equality are checked, not inherited from a constructor or a family name.
+- **Applicability:** values describe the actual left-to-right ambient associator, not its inverse. The local injective-tree argument transfers its checked pentagon to all category coefficients; original complete-input, rigidity, F invertibility and requested R checks remain mandatory. This sufficient certificate supplies no representation, identity, unitarity, physical interpretation or novelty claim.
+
 ### `EGNO_based_ring_adjoint_universal_grading@tensor_categories_2015_section_3_6`
 
 - **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015), MR3242743.
@@ -569,8 +585,8 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** Shlomo Gelaki, Deepak Naidu and Dmitri Nikshych, [*Centers of graded fusion categories*](https://arxiv.org/pdf/0905.3117v1).
 - **Pin:** arXiv:0905.3117v1, 19 May 2009.
 - **Locator:** Definition 2.10, equation (13), Theorems 3.3 and 3.5, Section 3.4.
-- **Repository role:** supplies the relative-center crossed extension and its equivariantization. The implemented case uses Vec(S4) graded by parity, with neutral Vec(A4), not arbitrary symmetry gauging.
-- **Applicability:** the local exact module construction checks the split section, induced conjugation action, relative fusion, crossed group identities and all output equivariant structures. It binds the supplied original-gauge D(A4) tables; final complete N/F/R needs ordinary exact verification. The citation grants no identity, novelty, physical qualification or blanket obstruction-vanishing claim for other inputs.
+- **Repository role:** supplies the relative-center crossed extension and its equivariantization. The implemented case uses Vec(S4) graded by parity, with neutral Vec(A4), at zero or the selected power-one cocycle inflated through S4/V4=S3; not arbitrary symmetry gauging. Definition 2.10 diagrams (10)--(12) fix the crossed-braiding convention; the code uses the inverse tensor structure J:T(XY)->T(X)T(Y).
+- **Applicability:** the local exact module construction checks the split section, relative fusion, conjugation tensorator, crossed phase and actual group-word identities, and all output equivariant structures. The nonzero neutral component binds the original cyclic D(A4) gauge through complete module intertwiners; its full F/R gauge transport is separately qualified. The associator is the inverse DPR cocycle. Final complete N/F/R still needs canonical exact verification; the theorem does not certify a supplied cochain, standalone crossed tensor artifact, identity, novelty, physical qualification or obstruction-vanishing for other inputs.
 
 ### `CruzFilipe_Heule_Hunt_Kaufmann_SchneiderKamp_LRAT@arxiv_1612_02353v1`
 

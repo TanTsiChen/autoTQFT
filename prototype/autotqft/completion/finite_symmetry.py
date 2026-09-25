@@ -51,7 +51,7 @@ FAMILIES = MappingProxyType({
         (S3_TWISTED_DOUBLE, "cyclic-inflation twisted S3 double"),
         (A4_TWISTED_DOUBLE, "cyclic-inflation twisted A4 double"),
         (S4, "S4-ring tensor construction"),
-        (A4_QUOTIENT_GAUGING, "parent-bound untwisted A4-in-S4 quotient gauging"),
+        (A4_QUOTIENT_GAUGING, "parent-bound selected A4-in-S4 quotient gauging"),
         (POINTED_QUADRATIC.Z3_Z3, "pointed quadratic-form Z3 x Z3"),
         (QUANTUM_GROUP.A1, "A1/WZW"), (QUANTUM_GROUP.SO5, "odd metaplectic SO(5)"),
         (PRESENTED_SCALAR, "presented scalar"),

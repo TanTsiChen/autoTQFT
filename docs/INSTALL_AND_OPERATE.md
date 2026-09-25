@@ -207,11 +207,16 @@ before actual receiving. Reuse their recorded qualification; new scientific
 work uses a fixed source, fresh output and meaningful internal progress.
 
 The scoped `gauging` program is a different, parent-bound operation. Use its
-`list_retained` verb to select a complete original-gauge untwisted D(A4), then:
+`list_retained` verb to select a complete original-gauge D(A4) with cyclic
+cocycle power zero (untwisted) or the selected power one, then:
 
 ```json
 {"parent_id":"<retained result or receipt id>","section":[0,1,3,2]}
 ```
+
+For the original power-one parent, add `"cyclic_cocycle":1`; omission selects
+power zero. The parameter must match the complete retained parent tables, not
+only its fusion rules or display name. Other powers are not supported.
 
 Pass that object to `gauging.propose` and the returned `candidate_record_id`
 to `gauging.validate`. Optional `slots` is exactly 1. The section must be a
@@ -221,7 +226,11 @@ parent coordinate, constructs crossed/equivariant module lineage and complete
 rank-21/multiplicity-two N/F/R, then uses the ordinary exact proof/retention
 path. It is known-long work: use frozen source and a fresh durable run root.
 The existing matrix splitting basis supplies a checked mathematical reduction,
-not verifier authority. A complete result may remain identity-uncomputed.
+not verifier authority. Power one uses projective graded modules and an
+explicit associator; its graded splitting basis is not ordinary group
+representation metadata. Its qualified public path took about 616 seconds,
+including exact proof and final retained-result checks. A complete result may
+remain identity-uncomputed.
 
 ## Ordinary development
 
@@ -667,6 +676,13 @@ premises fall back to all generic pentagons; a backend failure remains a
 nonresult. The original auxiliary bytes stay in the same ordinary proof and
 read-only reopening path. This is an explicit method selection, not automatic
 construction of a fiber realization or a universal performance guarantee.
+For a finite-group graded realization, the same auxiliary object may also
+carry `graded_associator`: the multiplication table, zero-based unit and vector
+grades, and all exact ambient associator values. These values multiply the
+left splitting tree. The verifier additionally checks every group/cocycle
+predicate and every nonzero injection's grade, with `GRADING_GROUP` and
+`AMBIENT_COCYCLE` progress stages. Do not export projective modules as ordinary
+group representations or silently apply the strict-vector-space proof.
 See the [mathematical conditions](design/multiplicity.md#complete-splitting-basis-certificates)
 and [qualification state](reports/splitting-basis-pentagon-study-2026-09-21.md).
 

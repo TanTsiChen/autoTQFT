@@ -45,7 +45,7 @@ from autotqft.backends.julia_process import JuliaProcessRuntime
 from autotqft.realization import category_input, category_handoff, lattice_task, operator_program
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.programs import validate as VALIDATE
-from autotqft.search.programs.method_development import verbs as VERBS
+from autotqft.search.programs.method_development import verbs as VERBS, kit as KIT
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import receipt as RECEIPT
 
@@ -255,6 +255,66 @@ def _statement_with_schema(schema):
     statement = json.loads(json.dumps(STATEMENT))
     statement["input_domain"]["parameter_schema"] = schema
     return statement
+
+
+class MethodCoordinateKitTest(unittest.TestCase):
+    def test_exact_integer_indices_from_symbolic_matrix_callbacks(self):
+        import sympy
+        values = {"x|x|x|1|1": 0, "x|x|x|1|2": 1,
+                  "x|x|x|2|1": 1, "x|x|x|2|2": 0}
+        matrix = sympy.Matrix(2, 2, lambda i, j: values[KIT.rkey("x", "x", "x", i + 1, j + 1)])
+        self.assertEqual(matrix, sympy.Matrix([[0, 1], [1, 0]]))
+        self.assertEqual(KIT.fkey(*(["x"] * 6), *(sympy.Integer(i) for i in (1, 2, 1, 2))),
+                         "x|x|x|x|x|x|1|2|1|2")
+        for invalid in (True, 0, -1, 1.0, sympy.Rational(3, 2), "1"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                KIT.rkey("x", "x", "x", invalid, 1)
+
+    def test_existing_integer_label_convenience_through_the_worker(self):
+        source = SOURCE_OK.replace("labels = [str(i) for i in range(n)]", "labels = list(range(n))").replace(
+            "[str(a), str(b), str((a + b) % n), 1]", "[a, b, (a + b) % n, 1]")
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = WORKER.Worker(tmp, PROGRAM)
+            _propose(worker, source, name="integer-labels")
+            run, validations = _run_and_validate(worker, "integer-labels", [{"n": 2}])
+            self.assertEqual(run["experiments"][0]["classification"], "candidate_written")
+            self.assertTrue(validations[0]["verification_proved"])
+            self.assertEqual(validations[0]["verification_outcome"], "PROVED")
+
+    def test_complete_matrix_coordinates_match_independent_constructions(self):
+        from autotqft.evidence import category_contract
+        for twisted in (False, True):
+            spec = REPRESENTATIONS.alternating_four(twisted=twisted)
+            supplied = copy.deepcopy(spec)
+            actual = KIT.presentation(spec["labels"], spec["unit"], spec["N"], spec["F"],
+                spec["R"] if not twisted else None, ring=spec["ring"], cat=spec["cat"], indexing=spec["indexing"])
+            self.assertEqual(actual, supplied)
+            self.assertEqual(spec, supplied)
+            category_contract.validate_complete_spec_v3(actual, braided=not twisted)
+            self.assertTrue(any(value == {"rat": [0, 1]} for value in actual["F"].values()))
+            incomplete = dict(spec["F"])
+            incomplete.pop(next(k for k, v in incomplete.items() if v == {"rat": [0, 1]}))
+            with self.assertRaisesRegex(ValueError, "F missing"):
+                KIT.presentation(spec["labels"], spec["unit"], spec["N"], incomplete,
+                    spec["R"] if not twisted else None, indexing=spec["indexing"])
+        with self.assertRaisesRegex(ValueError, "scalar indexing"):
+            KIT.coordinate_universe(spec["labels"], spec["unit"], spec["N"])
+
+    def test_fusion_only_coordinates_do_not_require_commutative_N(self):
+        from itertools import permutations
+        from autotqft.evidence import category_contract
+        group = list(permutations(range(3)))
+        labels = [str(i) for i in range(len(group))]
+        N = [[str(i), str(j), str(group.index(tuple(g[h[k]] for k in range(3)))), 1]
+             for i, g in enumerate(group) for j, h in enumerate(group)]
+        products = {(a, b): c for a, b, c, _ in N}
+        self.assertTrue(any(c != products[b, a] for (a, b), c in products.items()))
+        for indexing in ("scalar@v1", "multiplicity@v2"):
+            keys = KIT.coordinate_universe(labels, "0", N, indexing=indexing, braided=False)
+            self.assertEqual(len(keys["F"]), 5**3)
+            self.assertEqual(keys["R"], [])
+            spec = KIT.presentation(labels, "0", N, dict.fromkeys(keys["F"], {"rat": [1, 1]}), indexing=indexing)
+            category_contract.validate_complete_spec_v3(spec, braided=False)
 
 
 class MethodDevelopmentAdvertisementTest(unittest.TestCase):
@@ -958,6 +1018,11 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                 source = ("def construct(parameters):\n    spec = " + repr(spec) +
                           "\n    if parameters.get('k') == -1:\n        spec['%s'] = {key: {'rat': [0, 1]} for key in spec['%s']}"
                           "\n    return spec" % (field, field))
+                source = "from autotqft_method_kit import presentation\n" + source
+                source = source.replace("\n    if parameters", "\n    spec = presentation("
+                    "spec['labels'], spec['unit'], spec['N'], spec['F'], "
+                    + ("spec['R']" if constructor.braided else "None")
+                    + ", ring=spec['ring'], cat=spec['cat'], indexing=spec['indexing'])\n    if parameters")
                 if "splitting" in name:
                     proposed_basis = splitting_basis if name == "splitting" else {}
                     source = source.replace("    return spec", "    return {'spec': spec, 'splitting_basis': " + repr(proposed_basis) + "}")

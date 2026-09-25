@@ -28,6 +28,22 @@ useful interacting two-dimensional evidence remains a separate next boundary.
 It consumes suitable fixed theory inputs without changing the theory work order
 below.
 
+The [post72 receiving report](reports/theory-post72-receiving-2026-09-25.md)
+records the independently checked arithmetic/research, current-input and
+execution-owner batches through `dd6f96bb`, following merged #70--#72.
+Those delivered scopes are received. Subsequent affine science, scalar record
+contraction, selected matrix identity and near-group/source consumers through
+`6103c182` are independently received in [four separate batches](reports/theory-high-multiplicity-receiving-2026-09-25.md).
+The optional matrix-coordinate kit and the actual fixed-N/F braiding study are
+also qualified in that report. A complete N/F/R proof with unknown identity now
+closes through the actual agent/CLI and category-to-lattice handoff. This is one
+candidate-local capability control, not arbitrary-ring completion or general
+method transfer. Continue useful candidate-directed research through the existing
+tools; a universal completion solver is not a preceding gate. Theory
+`3880553d` through `4581922a` and ongoing owner work need a subsequent cutoff.
+This bounded receiving does not close the broader scientific,
+physical-interpretation or whole P1-R obligations below.
+
 ## Governing scientific loop
 
 ```text

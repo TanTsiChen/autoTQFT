@@ -1423,6 +1423,26 @@ pending**. Neither this handoff nor known-family distinction establishes novelty
 
 ## Return record and final closeout
 
+### Published receiving return — PRs 76–81
+
+On 2026-09-25, the independently reviewed affine, scalar-record, matrix/S16,
+near-group, matrix/NF kit and unknown-identity run-accounting batches merged in
+dependency order on main `254cad54`. Their respective merge commits are
+`07868b6d`, `13c9c171`, `3aa2fd47`, `795fdc32`, `a414393a` and `254cad54`.
+Each resulting tree equals its reviewed/gated head; all six post-merge repository
+checks pass. The receiver's [original scope and evidence](theory-high-multiplicity-receiving-2026-09-25.md)
+remain the acceptance record. Later S4/gauging/self-braiding deliveries remain
+outside this return. No original category proof is rebuilt or rewritten.
+
+The theory worktree combines that main with its local `cd58e0a0` science.
+It retains the graded splitting and original-parent gauging path, adopts the
+matrix/NF helper and run-accounting fix, and preserves elapsed-time reporting
+in the shared coefficient embedding. Incoming task notes use the existing
+writer; all 31 open tasks remain. Fifteen focused controls and lifecycle/task
+checks pass, as do the full finite-symmetry evidence controls, privacy self-test
+and TypeScript build; full combined qualification remains pending at this checkpoint.
+This is a receiving unit, not a new scientific result or whole P1-A/P1-R closure.
+
 Use one short entry per received batch in the receiver's existing report or
 task record; no new schema is needed:
 

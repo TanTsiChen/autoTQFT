@@ -1451,7 +1451,12 @@ The statement may select `complete-exact-nf-presentation@v1` or
 `complete-exact-nfr-presentation@v1` for scalar or matrix `spec@v3` output.
 The existing `scalar-N/F/R` profile keeps its scalar/rank-16 scope; the general
 profiles use the method's explicit `max_rank` and existing output/literal limits.
-Emit matrix dicts directly; the bundled coordinate kit remains scalar.
+Matrix methods can return dicts directly or use the same bundled kit with
+`indexing="multiplicity@v2"`. Supply four multiplicity indices to `fkey` and two
+to `rkey`. `coordinate_universe(..., braided=False)` enumerates N/F keys only;
+`presentation(..., R=None)` assembles N/F without asserting a braiding. Matrix
+zero entries remain explicit. The helpers use implicit unit blocks and perform
+no solving or scientific verification.
 For a matrix method, `construct(parameters)` may instead return an object with
 `spec` and optional `splitting_basis`, `coefficient_coordinates` or
 `near_group_source` objects. A source theorem and a splitting basis are mutually

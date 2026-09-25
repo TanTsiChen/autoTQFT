@@ -36,15 +36,18 @@ struct CoefficientHome
             progress=nothing)
         selected = deepcopy(root)
         phase = "COEFFICIENT_HOME_EMBEDDING_REPLAY"
+        started = time_ns()
         _coefficient_home_progress(progress, phase, "FIELD", "embedding", 1, 1, "STARTED")
         image_equals = try
             field === nothing ? ((coordinate, value) -> QQBAR(coordinate) == value) :
                 embedded_value_checker(field, selected)
         catch error
-            _coefficient_home_progress(progress, phase, "FIELD", "embedding", 1, 1, "FAILED")
+            _coefficient_home_progress(progress, phase, "FIELD", "embedding", 1, 1, "FAILED";
+                message="elapsed_ns=$(time_ns() - started)")
             rethrow(error)
         end
-        _coefficient_home_progress(progress, phase, "FIELD", "embedding", 1, 1, "RETURNED")
+        _coefficient_home_progress(progress, phase, "FIELD", "embedding", 1, 1, "RETURNED";
+            message="elapsed_ns=$(time_ns() - started)")
         new(route, field, selected, coordinates, descriptor, image_equals)
     end
 end

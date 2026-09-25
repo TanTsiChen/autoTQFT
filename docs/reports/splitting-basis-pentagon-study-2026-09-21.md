@@ -668,3 +668,80 @@ missing binary maps: complete ambient/field premises, invertibility and every
 target F/R binding remain necessary. Do not launch a larger opaque solve,
 call the center verified, or turn this optional lead into a new release gate
 on the strength of these smaller equation counts.
+
+### Explicit multiplication without a large algebra solve
+
+The separate author archive was inspected completely before attempting to
+reconstruct missing data. At database `82dfd401`, a streaming pass reads all
+550,213,494 compressed bytes /1,697,164,583 declared uncompressed bytes. Its
+19,700 entries are 19,696 F blocks, one directory and three P/R/metadata files:
+there are no half-braidings or binary splitting maps. The transfer takes
+12.25 s /59,146,240 bytes peak RSS, retaining only a compressed inventory and
+the small non-F files, not another full archive or extracted DB. The canonical
+repository owner is now `TensorCategories`; an initial old media URL returned
+404 and is not evidence that the source is absent.
+
+Strict numeric parsing, without executing downloaded Julia, establishes that
+the archive's defining polynomial and all 1,401 raw R coordinates equal the
+CSV values. The F tables were not compared. In particular, equal field/R
+coordinates do not settle the constructor embedding hint or full category
+identity. This narrows the missing-material question; another full transfer
+or blind package reconstruction is not the next step.
+
+The complete 223-row equation system has 441 distinct coefficients. Exact
+power-span arithmetic finds a degree-12 subfield of the original degree-48
+field containing all of them. The defining polynomial is irreducible; its
+generator image and every coefficient are checked back in the original field.
+Wrong field-relation input fails. This does not establish that the new power
+basis minimizes coefficient height, or promise a fourfold speedup. The complete
+field conversion takes 1.32 s /94,912,512 bytes peak RSS. An initial 1.21-second
+driver failure used a nonexistent optional irreducibility convenience method;
+the final driver instead checks the actual factorization. It is an operational
+failure, not a mathematical result.
+
+A positive-witness ansatz fixes the four unit-pairing parameters to the scalar
+1 and the two-copy identity matrix. It makes no exhaustive gauge claim over
+the original field. Linear elimination initially leaves 15 variables. Exact
+polynomial consequences reduce that further without invoking a Groebner engine:
+for a row `f=z^2+c`, multiply an existing row `g` by z and reduce z-squared terms
+by f, retaining a linear result h only with the checked identity
+`h + q*f - z*g = 0`. Fifteen such identities, complete field row-space replay
+and substitution into **all** original 223 rows leave six variables and ten
+quadratics. The normalized reduction takes about 0.12 s /42 MB, without dropping
+a zero branch or an intermediate channel. Its normalization remains an ansatz;
+only the subsequent in-ansatz eliminations preserve that entire solution set.
+
+Those ten equations admit an explicit radical formula. In the retained
+parameter labels, let `u=x1`, `v=x7`, `w=x21`, with exact nonzero radicands
+`u^2=A`, `v^2=B`, `w^2=C` determined by the equations. A fourth exact constant D
+gives `x22=0`, `x23=D/w`, `x24=u*v/(2*w)`. All ten equations vanish identically
+in the coefficient algebra
+`K[u,v,w]/(u^2-A,v^2-B,w^2-C)`, where K is the original degree-48 field.
+It has an eight-element basis; no claim of a minimal field or a selected
+numerical root is made. Nonzero radicands make every complex specialization
+legitimate. This coefficient algebra's etaleness is **not** a separability
+proof for the proposed algebra object.
+
+The formula lifts to all 63 original multiplication coefficients. A separate
+direct contraction with the original source F/R, not only the reduced
+polynomials, passes all **11 unit, 63 braided-commutativity and 1,431
+associativity equations**. The unit-pairing coefficient blocks are 1 and I2.
+A changed nonunit coefficient fails original associativity at `(2,2,2)->3`;
+a missing coefficient fails domain checking before replay. A changed reduced
+radical point also fails. The final complete witness/replay/adverse process
+takes **1.84 s /93,208,576 bytes**, zero swaps, and retains a 2.4-KiB compressed
+multiplication formula. No source category assertion was trusted by this check.
+
+The existing intake retains the field map, exact polynomial identities,
+formula, scripts and complete/failure logs in about 8 MiB overall. The archive
+worker ended and its sole observer was closed; no runtime package, production
+framework or new category DB was added. The source census is unchanged.
+
+This resolves the search for a nonsingular-pairing multiplication satisfying
+the supplied identities, **not** separability of that multiplication,
+the module category, original-gauge splitting maps or complete center
+coherence. Next check an explicit bimodule section and complete remaining
+construction premises. A successful formula is useful proposal material;
+neither it nor the center-reconstruction theorem may bypass the independent
+ambient proof and full target-F/R binding. The case remains optional method
+research within the existing finite release scope.

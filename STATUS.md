@@ -69,10 +69,14 @@ a tensor-functor proof nor a measured speedup.
 The [candidate-algebra follow-through](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#candidate-algebra-complete-equations-before-solving)
 reduces its 63 multiplication coefficients to 33 affine parameters, then
 forms all 1,431 associativity equations from 3,213 F coordinates and checks an
-equivalent 223-row polynomial system. All intermediate channels remain;
-square-zero and nonsingular-pairing controls show why neither associativity
-alone nor a pairing test supplies the required separable algebra. That
-algebra, original-gauge maps and full center proof remain unresolved.
+equivalent 223-row polynomial system. All intermediate channels remain.
+The [explicit multiplication follow-through](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#explicit-multiplication-without-a-large-algebra-solve)
+finds a degree-12 coefficient subfield, reduces a declared nonsingular-pairing
+ansatz to six variables and constructs a radical formula. All original unit,
+commutativity and 1,431 associativity equations pass; changed/missing
+multiplication controls fail. This does not establish separability, module/
+splitting maps or the full center. The author's complete archive inventory
+contains only F/R/P/metadata, not the missing construction maps.
 A justified proof reduction still precedes any heavy launch; 64 center F
 blocks are retained, not the full 1.67-GB tree. No new discovery, compulsory
 release case, external-DB target or framework is implied.

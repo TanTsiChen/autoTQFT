@@ -382,10 +382,14 @@ and their exact field binding before implementing the new route. The bounded
 now preserves the full 1,431-equation associativity domain and reduces it to
 223 equivalent polynomial rows in 33 affine parameters. Its square-zero
 control rules out treating any associative solution as the required separable
-algebra. Next investigate a nondegenerate solution with checked separability
-or supplied original-gauge maps; avoid an opaque large solve or a new runtime
-certificate based only on counts. The ring map, standalone ambient proof and
-unsolved algebra equations are not a tensor-functor certificate. The generic
+algebra. The [explicit multiplication study](reports/splitting-basis-pentagon-study-2026-09-21.md#explicit-multiplication-without-a-large-algebra-solve)
+now has an exact radical formula that passes every original multiplication
+identity and has nonsingular unit-pairing coefficients. Reuse its checked
+field map and polynomial reductions; do not rerun the closed search or full
+archive transfer. Next check an explicit bimodule section and the remaining
+module/field/splitting premises before implementing an ambient certificate.
+The supplied archive has no construction maps. The ring map, standalone
+ambient proof and multiplication formula are not a tensor-functor certificate. The generic
 denominator exceeds two billion pentagon predicates, and the current integer-
 dimensional splitting certificate does not apply. This is supplied-candidate
 method research, not source-blind discovery, a new compulsory database or a

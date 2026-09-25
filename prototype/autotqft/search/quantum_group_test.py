@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+from collections import Counter
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
@@ -20,6 +21,37 @@ from . import quantum_group as QUANTUM_GROUP
 
 METAPLECTIC = QUANTUM_GROUP.SO5
 
+
+def _racah_index_controls():
+    """Check the exact factorial rearrangement, including every allowed zero.
+
+    This integer check is independent of the producer's algebraic arithmetic;
+    the original formula replay below checks actual values and coherence.
+    """
+    coordinates, keys = 0, set()
+    for level in range(1, 13):
+        outputs = {(a, b): range(abs(a-b), min(a+b, 2*level-a-b)+1, 2)
+                   for a in range(level+1) for b in range(level+1)}
+        for a in range(1, level+1):
+            for b in range(1, level+1):
+                for c in range(1, level+1):
+                    for e in outputs[a, b]:
+                        for d in outputs[e, c]:
+                            for f in outputs[b, c]:
+                                if d not in outputs[a, f]:
+                                    continue
+                                triangles = ((a,b,e), (a,d,f), (b,c,f), (e,c,d))
+                                alpha = sorted(sum(t)//2 for t in triangles)
+                                beta = sorted(((a+b+c+d)//2, (a+e+c+f)//2,
+                                               (b+e+d+f)//2))
+                                numerator = [sum(t)//2-x for t in triangles for x in t]
+                                assert Counter(numerator) == Counter(y-x for x in alpha for y in beta)
+                                assert min(numerator) >= 0 and max(alpha)+1 <= level+1
+                                keys.add((level, tuple(alpha), tuple(beta)))
+                                coordinates += 1
+    assert len(keys) < coordinates
+    print("A1_RACAH_REARRANGEMENT PASS coordinates=%d keys=%d" %
+          (coordinates, len(keys)), flush=True)
 
 
 
@@ -46,6 +78,8 @@ def _write_source(root, parameter):
 def _a1_controls():
     """Preserve whole mathematics and original reads, not old S1 wrappers."""
     from autotqft.search import rings as RELEASE
+
+    _racah_index_controls()
 
     repo = Path(__file__).resolve().parents[3]
     release = repo / "symmetry/a1_s1_levels_1_4_release_v1"
@@ -173,10 +207,6 @@ def main():
             for name in ("p", "r", "kappa", "lambda")} == {
                 "p": 2, "r": 1, "kappa": 1, "lambda": 1}
     assert METAPLECTIC.stratum_document()["body"]["parameter_count"] == 1
-    ruleset = METAPLECTIC.ruleset_document()
-    assert ruleset["body"]["formula_source"] == (
-        "Ardonne_Finch_Titsworth_metaplectic_FR@arxiv_1608_03762v2")
-    assert "components" not in ruleset["body"]
     for level in range(1, 5):
         selected = QUANTUM_GROUP.A1.build_parameter(level=level)
         assert QUANTUM_GROUP.A1.validate_parameter(selected) == selected
@@ -202,7 +232,6 @@ def main():
     _a1_controls()
     primary = MATERIALIZER.metaplectic_primary()
     construction = METAPLECTIC.construct_from_primary(parameter, primary)
-    assert construction["body"]["scientific_verdict"] == "NONE"
     spec = construction["body"]["spec"]
     assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (58, 725, 47)
     assert spec["F"]["phi1|phi1|phi1|phi1|1|1"] == {"rat": [1, 2]}

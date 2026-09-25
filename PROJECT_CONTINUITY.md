@@ -107,6 +107,23 @@ pre-release obligations need completion evidence or an explicit user-approved
 scope change; a closed method comparison does not close unfinished capability,
 refactoring, finite coverage, external-validation or receiving obligations.
 
+Ground scientific reviews in reproducible program checks where practical,
+including the complete relevant denominator and known/adverse controls for a
+new checker. Distinguish checked data from implications of cited theorems and
+from unresolved hypotheses; the reviewing agent's own derivation is not the
+sole evidence. Mechanization should serve the scientific claim, not require
+formalizing every argument or create another assurance framework.
+
+Study contributed methods before judging their value. A known-family output,
+failed ansatz or incorrect conclusion can still teach a construction, useful
+reduction, counterexample or implementation gap. Read the relevant original
+program, assumptions and failure evidence; separate understanding from replay,
+verification and adoption. A complete inventory is not complete assimilation,
+and the largest-rank or most promising novelty candidate must not eclipse the
+other contributions. Record useful lessons and remaining questions in the
+existing research report; do not create another review framework or require
+every archived computation to finish again before development can continue.
+
 Check whether each scientific unit advances the matrix proposal/research path
 or an actual hard candidate, and whether a whole-repository responsibility was
 retired or an owner acceptance progressed. Keep code-research permission,
@@ -484,12 +501,18 @@ protocol. Historical replay can use the producing revision. Git preserves code,
 not missing data or runtimes, so do not claim an untested replay succeeded.
 
 Completed databases and retained scientific evidence are not rewritten or deleted
-by protocol retirement. A needed original-result reader may remain small and
-read-only at the current scientific owner without retaining its producer. The
-cyclic compiler retirement preserves all ten actual source/F byte joins, complete
-verification and adverse controls this way. Routine qualified retirements within
-this boundary do not need repeated approval; a concrete unresolved consumer or
-scientific compatibility loss needs a scoped decision, not a blanket blocker.
+by protocol retirement. Maintain one current format. For needed old scientific
+data, prefer a one-time mechanical conversion over another live compatibility
+reader. Compare the complete mathematical values, source mode, proof subject,
+identity scope and affected consumers; retain unchanged original scientific
+bytes wherever packaging alone changes. A conversion may change storage IDs,
+but cannot fabricate missing evidence, reinterpret a gauge or promote a claim.
+The producing revision can perform the conversion; no generic migration service,
+version matrix or permanent old-format test suite is required. Keep the originals
+and a concise mapping until receiving dependencies close. Routine qualified
+retirements within this boundary do not need repeated approval; a concrete
+unresolved consumer or scientific loss needs a scoped decision, not a blanket
+blocker.
 
 An aggregate positive inventory is not the complete trial history: retain
 failed slots, repeated exact sources and their original denominator when

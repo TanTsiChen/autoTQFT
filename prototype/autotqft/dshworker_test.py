@@ -61,9 +61,14 @@ class DshWorkerTest(unittest.TestCase):
                     self.assertEqual(hello["checkout_kind"], kind)
                     self.assertEqual(hello["dirty_tree"], bool(status))
         with patch.object(WORKER.subprocess, "run", side_effect=OSError("git unavailable")):
-            with self.assertRaises(WORKER.WorkerRefused) as failure:
-                WORKER.Worker(None, "finite-symmetry").hello({})
-            self.assertEqual(failure.exception.cls, "implementation_failure")
+            worker = WORKER.Worker(None, "finite-symmetry")
+            hello = worker.hello({})
+            self.assertIsNone(hello["checkout_commit"])
+            self.assertIsNone(hello["checkout_kind"])
+            self.assertIsNone(hello["dirty_tree"])
+            self.assertTrue(hello["programs"])
+            self.assertNotIn("module_sha256", hello)
+            self.assertNotIn("manifest_sha256", hello["programs"][0])
 
     def test_operator_is_served_alone_and_confines_paths(self):
         with tempfile.TemporaryDirectory() as root:
@@ -249,6 +254,54 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(worker.ledger["validations"], [])
         self.assertEqual(outputs["symmetry"], outputs["finite-symmetry"])
 
+    def test_native_constructor_failures_remain_operational(self):
+        from autotqft.completion import quantum_group as MATERIALIZER
+        from autotqft.search.programs.method_development import candidate_outcome
+        for family in ("a1-wzw", "odd-metaplectic-so5"):
+            for failure in (ValueError("constructor output is malformed"),
+                            KeyError("missing generated coordinate"),
+                            TypeError("invalid generated value")):
+                with self.subTest(family=family, failure=type(failure).__name__), \
+                        tempfile.TemporaryDirectory() as root:
+                    worker = WORKER.Worker(root, "symmetry")
+                    row = worker.dispatch("symmetry.propose", {
+                        "family": family, "slots": 1, "point_ordinals": [1]})["candidates"][0]
+                    with patch.object(MATERIALIZER, "_native_primary", side_effect=failure):
+                        result = worker.dispatch("symmetry.validate", {
+                            "candidate_record_id": row["candidate_record_id"]})
+                    self.assertEqual(result["outcome"], "unresolved", result)
+                    self.assertEqual(result["stage_reached"], "completion")
+                    self.assertFalse(result["verification_proved"])
+                    self.assertEqual(candidate_outcome(worker.ledger["validations"])[0], "unresolved")
+                    self.assertFalse(list(Path(root).rglob("RESULT.json")))
+
+    @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
+                         "requires the configured Julia verifier environment")
+    def test_missing_native_dependency_is_not_a_proposal_rejection(self):
+        from autotqft.search.programs.method_development import candidate_outcome
+        with tempfile.TemporaryDirectory() as root:
+            project = Path(root) / "empty-project"
+            project.mkdir()
+            (project / "Project.toml").write_text("[deps]\n", encoding="utf-8")
+            worker = WORKER.Worker(Path(root) / "run", "symmetry")
+            row = worker.dispatch("symmetry.propose", {
+                "family": "a1-wzw", "slots": 1, "point_ordinals": [1]})["candidates"][0]
+            with patch.dict(os.environ, {"JULIA_VERIFY_PROJECT": str(project), "JULIA_SYSIMAGE": "",
+                                         "JULIA_LOAD_PATH": "@:@stdlib"}):
+                result = worker.dispatch("symmetry.validate", {"candidate_record_id": row["candidate_record_id"]})
+            self.assertEqual(result["outcome"], "unresolved", result)
+            self.assertEqual(result["stage_reached"], "completion")
+            self.assertFalse(result["verification_proved"])
+            self.assertFalse(list(Path(root).rglob("RESULT.json")))
+            self.assertEqual(candidate_outcome(worker.ledger["validations"])[0], "unresolved")
+            # Restoring the real environment permits the same input to reach
+            # a complete verified result; the earlier failure is not sticky.
+            retry = worker.dispatch("symmetry.validate", {"candidate_record_id": row["candidate_record_id"]})
+            self.assertEqual(retry["outcome"], "verifier_positive_identity_terminal", retry)
+            self.assertTrue(retry["verification_proved"])
+            self.assertEqual(candidate_outcome(worker.ledger["validations"])[0],
+                             "terminal_complete_verified_identity")
+
     def test_proposal_only_programs_refuse_as_unsupported(self):
         for program in ("rings", "gauging", "orbifold"):
             with tempfile.TemporaryDirectory() as root:
@@ -414,39 +467,19 @@ class DshWorkerTest(unittest.TestCase):
                     worker.dispatch("finite-symmetry.propose", {"slots": 1, **params})
             self.assertEqual(worker.ledger["validations"], [])
 
-    def test_fresh_family_documents_and_untrusted_read_boundary(self):
+    def test_fresh_family_catalogues_and_mathematical_inputs(self):
         import copy
-        from autotqft.evidence import exact_json as CI
         from autotqft.search.programs.finite_symmetry import verbs as FINITE
         for constructor in FINITE.FAMILIES.values():
-            if isinstance(constructor, (FINITE.QUANTUM_GROUP.QuantumGroupConstructor,
-                                        FINITE.RepresentationConstructor)):
-                continue  # This owner already builds directly.
-            for kind in ("stratum", "ruleset"):
-                build = getattr(constructor, kind + "_document")
-                document = build()
-                original = copy.deepcopy(document)
-                self.assertEqual(document["body"]["scientific_verdict"], "NONE")
-                self.assertTrue(all(value is False for value in document["body"]["authorities"].values()))
-                document["body"]["scientific_verdict"] = "PROVED"
-                document["body"]["authorities"]["writer_authority"] = True
-                self.assertEqual(build(), original)
-            # The actual untrusted boundary reads parameters, not arbitrary
-            # current-source stratum/ruleset documents. A reminted digest
-            # cannot grant the parameter a mathematical or writer verdict.
+            document = constructor.stratum_document()
+            original = copy.deepcopy(document)
+            document["body"]["parameter_points"].clear()
+            self.assertEqual(constructor.stratum_document(), original)
             parameter = constructor.all_parameters()[0]
-            self.assertEqual(constructor.parameter_reference(parameter)[1], CI.canonical_bytes(parameter))
-            prefix = (constructor._profile.parameter_prefix if hasattr(constructor, "_profile")
-                      else constructor._parameter_prefix)
-            for field in ("scientific_verdict", "writer_authority"):
-                changed = copy.deepcopy(parameter)
-                if field == "scientific_verdict":
-                    changed["body"][field] = "PROVED"
-                else:
-                    changed["body"]["authorities"][field] = True
-                changed["parameter_id"] = constructor._content_id(prefix, "PARAMETER", changed["body"])
-                with self.assertRaises(ValueError):
-                    constructor.parameter_reference(changed)
+            self.assertEqual(constructor.validate_parameter(parameter), parameter)
+            parameter["body"]["requested_output"] = "partial"
+            with self.assertRaises(ValueError):
+                constructor.validate_parameter(parameter)
 
     def test_dihedral_window_is_explicit_and_proposal_does_not_construct(self):
         from autotqft.search.representation import DIHEDRAL
@@ -461,8 +494,10 @@ class DshWorkerTest(unittest.TestCase):
         for n in DIHEDRAL.ROTATION_ORDERS:
             parameter = DIHEDRAL.build_parameter(n)
             self.assertEqual(parameter["body"]["point_ordinal"], n - 2)
+            annotated = {**parameter, "note": "untrusted explanatory metadata"}
+            self.assertEqual(DIHEDRAL.validate_parameter(annotated), annotated)
             with self.assertRaises(ValueError):
-                DIHEDRAL.validate_parameter({**parameter, "unexpected": False})
+                DIHEDRAL.validate_parameter({**parameter, "body": {**parameter["body"], "rotation_order": 13}})
         with tempfile.TemporaryDirectory() as root:
             worker = WORKER.Worker(root, "free-exploration")
             with patch.object(REP, "dihedral", side_effect=AssertionError("construction during proposal")):
@@ -495,8 +530,10 @@ class DshWorkerTest(unittest.TestCase):
                         constructor.build_parameter(argument)
                 parameter = constructor.build_parameter()
                 self.assertEqual(constructor.validate_parameter(parameter), parameter)
+                annotated = {**parameter, "note": "untrusted explanatory metadata"}
+                self.assertEqual(constructor.validate_parameter(annotated), annotated)
                 with self.assertRaises(ValueError):
-                    constructor.validate_parameter({**parameter, "unexpected": False})
+                    constructor.validate_parameter({**parameter, "body": {**parameter["body"], "requested_output": "partial"}})
                 with patch.object(REP, "quantum_double", side_effect=AssertionError("construction during proposal")):
                     for selection in ({}, {"point_ordinals": [1]}, {"parameters": [{}]}):
                         record = worker.dispatch("finite-symmetry.propose", {
@@ -877,7 +914,7 @@ class DshWorkerTest(unittest.TestCase):
                             F={key + "|1|1|1|1": value for key, value in scalar["F"].items()},
                             R={key + "|1|1": value for key, value in scalar["R"].items()})
                 raw = CI.canonical_bytes(spec)
-                subject = CONTRACT.presentation_reference(raw, "complete-exact-nfr-presentation@v1")
+                subject = CONTRACT.artifact_reference(raw, "complete-exact-nfr-presentation@v1")
                 execution = CLOSED.execute_closed_presentation(subject, raw, "braided_fusion_category")
                 self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
                 parent_root = proofs / str(ordinal)
@@ -947,7 +984,7 @@ class DshWorkerTest(unittest.TestCase):
                 source = spec if braided else dict(spec, R={})
                 profile = "complete-exact-nfr-presentation@v1" if braided else "complete-exact-nf-presentation@v1"
                 raw = CI.canonical_bytes(source)
-                subject = CONTRACT.presentation_reference(raw, profile)
+                subject = CONTRACT.artifact_reference(raw, profile)
                 execution = CLOSED.execute_closed_presentation(subject, raw,
                     "braided_fusion_category" if braided else "fusion_category")
                 self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
@@ -1052,7 +1089,7 @@ class DshWorkerTest(unittest.TestCase):
             for name, spec, braided in (("nf", dict(source, R={}), False),
                                         ("nfr", source, True), ("z2", _z2(), True)):
                 raw = CI.canonical_bytes(spec)
-                subject = CONTRACT.presentation_reference(raw,
+                subject = CONTRACT.artifact_reference(raw,
                     "complete-exact-nfr-presentation@v1" if braided else "complete-exact-nf-presentation@v1")
                 execution = CLOSED.execute_closed_presentation(subject, raw,
                     "braided_fusion_category" if braided else "fusion_category")
@@ -1112,8 +1149,15 @@ class DshWorkerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root, patch.object(RETAINED, "retained_roots", return_value=rows):
             worker = WORKER.Worker(root, "stacking")
             for failure in (ValueError("coefficient calculation failed"), MemoryError("allocation failed"),
-                            OSError("runtime unavailable")):
+                            OSError("runtime unavailable"), TypeError("backend output type"),
+                            KeyError("backend output field")):
                 with patch.object(PRODUCTS, "multiply", side_effect=failure):
+                    result = worker.dispatch("stacking.propose", {"slots": 1, "pairs": [["matrix", "scalar"]]})
+                self.assertEqual(result["candidates"][0]["outcome"], "unresolved")
+                self.assertNotIn("candidate_record_id", result["candidates"][0])
+            for arithmetic in (lambda pairs: [], lambda pairs: [None for _ in pairs],
+                               lambda pairs: [{"rat": [1, 0]} for _ in pairs]):
+                with patch.object(PRODUCTS, "multiply", side_effect=arithmetic):
                     result = worker.dispatch("stacking.propose", {"slots": 1, "pairs": [["matrix", "scalar"]]})
                 self.assertEqual(result["candidates"][0]["outcome"], "unresolved")
                 self.assertNotIn("candidate_record_id", result["candidates"][0])
@@ -1122,9 +1166,13 @@ class DshWorkerTest(unittest.TestCase):
             rows[0]["spec"] = broken
             result = worker.dispatch("stacking.propose", {"slots": 1, "pairs": [["matrix", "scalar"]]})
             self.assertEqual(result["candidates"][0]["outcome"], "malformed_or_off_stratum")
-            self.assertEqual(len(worker.ledger["candidates"]), 4)
+            self.assertEqual(len(worker.ledger["candidates"]), 9)
             self.assertFalse(list((Path(root) / "candidates").iterdir()))
             self.assertEqual(worker.ledger["validations"], [])
+            rows[0]["spec"] = matrix
+            retry = worker.dispatch("stacking.propose", {"slots": 1, "pairs": [["matrix", "scalar"]]})
+            self.assertEqual(retry["candidates"][0]["outcome"], "proposed")
+            self.assertIn("candidate_record_id", retry["candidates"][0])
 
     def test_unreadable_retained_inputs_remain_operational(self):
         from autotqft.search.programs import retained as RETAINED
@@ -1191,7 +1239,7 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual([v["name"] for v in programs["free-exploration"]["verbs"]], ["describe"])
             method_verbs = {v["name"] for v in programs["method-development"]["verbs"]}
             self.assertTrue({"propose_method", "run_method", "validate", "feedback", "revise_method",
-                             "qualify_method", "apply_method", "compare_matrix"} <= method_verbs)
+                             "list_methods", "apply_method", "compare_matrix"} <= method_verbs)
             self.assertEqual(replies[2]["result"]["constructor_backed_programs_in_this_session"],
                              ["extension", "finite-symmetry", "method-development", "stacking", "symmetry"])
             self.assertEqual(replies[3]["result"]["candidates"][0]["outcome"], "proposed")
@@ -1333,7 +1381,7 @@ class DshWorkerTest(unittest.TestCase):
         from autotqft.evidence import finite_symmetry as BRIDGE
         from autotqft.verification import closed_object as CLOSED
         from autotqft.identity import complete_scalar as IDENTITY
-        from autotqft.completion import finite_symmetry as COMPLETION
+        from autotqft.search.candidate import ParameterRejected
         from autotqft.evidence import finite_symmetry_test as FIXTURE
         from autotqft.verification import receipt as RECEIPT
 
@@ -1384,7 +1432,8 @@ class DshWorkerTest(unittest.TestCase):
             (receipt_failure("DISPROVED"), "verifier_rejection"),
             # An untyped failure is a nonresult, never a verdict on the candidate (decision 69).
             (chained(rejected(), ValueError("finite-symmetry constructor emitted invalid exact N/F/R")), "unresolved"),
-            (chained(rejected(), COMPLETION.FiniteSymmetryCompletionRejected("finite-symmetry parameter is outside the frozen stratum")), "verifier_rejection"),
+            (chained(rejected(), ParameterRejected("finite-symmetry parameter is outside the declared domain")), "verifier_rejection"),
+            (chained(rejected(), type("ParameterRejected", (ValueError,), {})("untyped backend error")), "unresolved"),
             (receipt_failure("INPUT_INVALID"), "verifier_rejection"),
             (chained(rejected(), KeyError("spec")), "unresolved"),
             (rejected(), "unresolved"),

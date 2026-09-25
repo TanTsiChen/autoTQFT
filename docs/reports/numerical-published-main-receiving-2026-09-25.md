@@ -1,9 +1,72 @@
 # Numerical receiving of published main
 
-The numerical increment through `b514f831` receives published main
-`bf4108d6` (PRs #66–#69). The changed theory and shared consumers preserve
-the tested category-to-numerical-comparison handoff. No numerical algorithm
-or research instruction changes in this integration.
+The numerical increment through executable `237de269` now locally receives
+published main `a7005ea1` (PRs #70–#72), in addition to the earlier receiving
+below. The tested category-to-numerical-comparison handoff and shared DSH
+consumers pass. This integration changes no numerical solver, measurement
+algorithm or research instruction. Its combined ordinary gate remains pending.
+
+## Receiving PRs #70–#72
+
+The incoming changes replace retired theory-construction packaging and simplify
+shared execution metadata. They affect the category-input and lattice-task
+consumers and DSH composition; the qualified ED/DMRG implementation is unchanged.
+The combined candidate tree is `5f2bc982415edf389219b4bdeb3407bf78f93e29`, before
+these receiving-record updates. Seven published theory ledger notes are replayed
+through the existing writer while preserving the numerical lane's history.
+
+The current public reader deliberately rejects the older category container
+used by both original receiving controls. A one-time conversion reuses the
+original producing writer at `a635a89b`; it does not add runtime compatibility.
+The complete presentation, candidate, parameter, kernel evidence, receipt and
+identity bytes are unchanged. Old and current public scientific views agree;
+all physical predictions and the complete-presentation reference agree, while
+the enclosing result-packaging reference changes. Original evidence is untouched.
+Conversion and current interpretation take 0.040 s and 0.081 s respectively,
+with a 92 MB process peak and no construction or verifier launch.
+
+Actual qualification on the unchanged combined source gives:
+
+| Consumer | Result |
+| --- | --- |
+| Category input, category/study handoff and selected worker contracts | All 157 tests pass in 82.94 s, including the current native theory consumers. |
+| Original finite entropy comparison and feedback | The 42 protected resources are unchanged. All original terms and size analyses reach feedback; the MPS–ED difference remains `8.3892e-10` nats and the partition change remains `0.0039878` nats. |
+| Original modular comparison and feedback | Four conditional comparisons preserve complex S, relative twists, dimensions and unresolved interpretation; 27 original measurement/consumer files are unchanged. The later twist discrepancies remain `0.0046422` and `1.9997267`. |
+| TypeScript and actual DSH composition | Compilation and eight selected controls pass, including numerical sector unions, startup/review, reconnection, independently surviving complete/partial compute, input isolation and the selected-checkout manifest. |
+
+Original entropy/modular receiving takes 6.305 s with a 302 MB process peak,
+zero solves and zero state loads. DSH qualification takes 24.43 s after a
+0.81 s build. These are focused implementation/consumer controls, not a new
+autonomous model study or thermodynamic identification.
+
+Two private validation-launch defects were corrected without product changes.
+The first C stage lacked the qualified Python/package paths; no product
+assertions ran. After fixing its bootstrap, Python and retained receiving
+passed, but `pnpm exec` attempted to repair a reused dependency directory and
+refused its noninteractive removal. The remaining build/smoke stages then used
+the installed executables directly; passing scientific controls were not rerun.
+All failed and successful C attempts were actually collected and retained.
+
+The initial 1 GB concurrency estimates were low: sampled aggregate peaks were
+2.156 GB for the public/native group and 1.457 GB for DSH composition. Neither
+overrun terminated a computation or changed a scientific conclusion. Future
+equivalent groups should reserve 3 GB and 2 GB respectively; the broader
+ordinary gate has its own estimate. This is an estimate correction, not a new
+scientific budget or runtime limit.
+
+Evidence is under `WORK/numerical-published-main-vzi8vbl8`, including conversion,
+original/current public views, corrected bootstrap checks, both receiving
+results, actual collection and `combined-validation.json`. Temporary receiving
+staging and the 85 MB producing-source expansion are removed; the producing
+commit remains reachable on its retained branch. Existing source/environment
+and scientific states are reused. Both general research episodes keep their
+original frozen sources. Local integration, ordinary-gate acceptance, whole
+autonomous-extraction qualification and remote publication remain distinct.
+
+## Earlier receiving of PRs #66–#69
+
+The numerical increment through `b514f831` received published main `bf4108d6`.
+The following evidence retains that earlier integration's exact scope.
 
 ## Scope and evidence
 

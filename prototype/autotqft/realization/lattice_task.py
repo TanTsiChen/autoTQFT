@@ -269,7 +269,7 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     selected = [(name, "reference", _REPO / path) for name, path in REFERENCES.items()]
     context = category.get("construction_context")
     references = {}
-    if context and context["recorded_construction"]["availability"] == "retained_v3":
+    if context and "construction" in context["recorded_construction"]["references"]:
         references = {**category["retained_result"]["body"]["artifacts"],
                       **context["recorded_construction"]["references"],
                       "result": category["retained_result_reference"]}

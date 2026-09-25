@@ -88,15 +88,15 @@ PLAN = [
     # session is an operator-labelled controlled failure injection that qualifies
     # the feedback and revision mechanism and is reported separately; the reuse
     # session runs over the natural session's kept run root as its method root.
-    {"key": "method-development-natural", "program": "method-development", "expect": "method_qualified", "retains": False,
+    {"key": "method-development-natural", "program": "method-development", "expect": "method_verified", "retains": False,
      "keep_method_root": True, "slots": 6,
-     "request": "Please read the program-method-development skill and call describe. Develop one new construction method: the complete pointed braided N/F/R presentation of a cyclic group Z_n equipped with a quadratic form, for n from 2 to 4, with the form parametrized by an integer k of your choice. Derive the associator and braiding yourself from the quadratic form. Propose the method with a complete statement, run it on n=2 and n=3, validate every written candidate, read feedback, revise if any diagnostic requires it, and ask for qualification once a version has a terminal complete verified identity. Report every typed outcome verbatim, including any counterexample."},
+     "request": "Please read the program-method-development skill and call describe. Develop one new construction method: the complete pointed braided N/F/R presentation of a cyclic group Z_n equipped with a quadratic form, for n from 2 to 4, with the form parametrized by an integer k of your choice. Derive the associator and braiding yourself from the quadratic form. Propose the method with a complete statement, run it on n=2 and n=3, validate every written candidate, read feedback, revise if any diagnostic requires it, and report which individual outputs have complete verification and terminal identity. Report every typed outcome verbatim, including any counterexample."},
     {"key": "method-development-injected", "program": "method-development", "expect": "method_revised_after_rejection", "retains": False,
      "labelled": "controlled_failure_injection", "slots": 6,
-     "request": "This session is an operator-labelled controlled failure injection, not natural research evidence. Please read the program-method-development skill and call describe. Propose a method for the complete pointed braided N/F/R presentation of Z_2 with the quadratic form whose value at the generator is a primitive fourth root of unity, but deliberately set every associator coordinate to 1 in version 1 and state that as an explicit assumption. Run it on n=2, validate the candidate, then read feedback. When the verifier rejects it, use the reported first failing equation to revise the associator in a new version, run and validate again, and ask for qualification. Report every typed outcome verbatim."},
+     "request": "This session is an operator-labelled controlled failure injection, not natural research evidence. Please read the program-method-development skill and call describe. Propose a method for the complete pointed braided N/F/R presentation of Z_2 with the quadratic form whose value at the generator is a primitive fourth root of unity, but deliberately set every associator coordinate to 1 in version 1 and state that as an explicit assumption. Run it on n=2, validate the candidate, then read feedback. When the verifier rejects it, use the reported first failing equation to revise the associator in a new version, run and validate again. Report every typed outcome verbatim."},
     {"key": "method-development-reuse", "program": "method-development", "expect": "method_reused", "retains": False,
      "needs_method_root": True, "slots": 4,
-     "request": "Please read the program-method-development skill. This session has an authorized method root. Call list_methods, then apply the available qualified method to one fresh input that is not among its qualified inputs (for example n=4, or a different k), and validate the written candidate. Do not propose a new method. Report every typed outcome verbatim, including a counterexample if the verifier rejects the reused output."},
+     "request": "Please read the program-method-development skill. This session has an authorized method root. Call list_methods, inspect the selected method and its previous experiments with read_method, then apply it to one input not among those experiments (for example n=4, or a different k), and validate the written candidate. Do not propose a new method. Report every typed outcome verbatim, including a counterexample if the verifier rejects the reused output."},
 ]
 for _entry in PLAN:
     _entry.setdefault("key", _entry["program"])
@@ -104,6 +104,12 @@ for _entry in PLAN:
 
 def sh(command, **kw):
     return subprocess.run(command, check=False, text=True, capture_output=True, **kw)
+
+
+def repository_python(python, code, *arguments, **kw):
+    """Keep repository dependencies in the explicitly selected interpreter."""
+    return sh([python, "-B", "-c", code, *arguments],
+              cwd=os.fspath(REPO), env={**os.environ, "PYTHONPATH": os.fspath(REPO / "prototype")}, **kw)
 
 
 class Server:
@@ -272,7 +278,7 @@ def read_json(path):
         return None
 
 
-def summarize(ledger, expect):
+def summarize(ledger, expect, *, python):
     validations = ledger.get("validations", [])
     errors = ledger.get("errors", [])
     positive = [v for v in validations if v.get("outcome") == "verifier_positive_identity_terminal"]
@@ -291,33 +297,43 @@ def summarize(ledger, expect):
     }
     method = ledger.get("method_development") or {}
     experiments = method.get("experiments", [])
-    rejected_ids = {v.get("candidate_record_id") for v in validations if v.get("outcome") == "verifier_rejection"}
-    positive_ids = {v.get("candidate_record_id") for v in positive}
+    if expect.startswith("method_"):
+        by_candidate = {}
+        for row in validations:
+            by_candidate.setdefault(row.get("candidate_record_id"), []).append(row)
+        outcomes = {}
+        if by_candidate:
+            # One batch through the shared classifier; the browser interpreter
+            # neither imports repository packages nor owns another classifier.
+            code = (
+                "import json,sys\n"
+                "from autotqft.search.programs.method_development import candidate_outcome\n"
+                "print(json.dumps([candidate_outcome(rows)[0] for rows in json.load(sys.stdin)]))\n")
+            result = repository_python(python, code, input=json.dumps(list(by_candidate.values())))
+            if result.returncode != 0:
+                raise RuntimeError("repository interpreter could not classify recorded method outcomes")
+            outcomes = dict(zip(by_candidate, json.loads(result.stdout)))
+        rejected_ids = {key for key, outcome in outcomes.items() if outcome == "mathematical_counterexample"}
+        positive_ids = {key for key, outcome in outcomes.items() if outcome == "terminal_complete_verified_identity"}
     state["method"] = {
         "methods": [m.get("name") for m in method.get("methods", [])],
         "versions": len(method.get("versions", [])),
         "experiments": [(e.get("reference"), e.get("classification")) for e in experiments],
-        "qualified": [(q.get("name"), q.get("version")) for q in method.get("qualifications", [])],
         "reuses": [(r.get("method_root"), r.get("name"), r.get("version")) for r in method.get("reuses", [])],
         "diagnoses": len(method.get("diagnoses", [])),
         "concluded": [(c.get("name"), c.get("outcome")) for c in method.get("conclusions", [])],
     }
     if expect == "verifier":
         state["satisfied"] = state["positive"] >= 1
-    elif expect == "method_qualified":
-        # A version with a terminal identity holds an active (not revoked)
-        # worker qualification.
-        revoked = {(r.get("name"), r.get("version")) for r in method.get("revocations", [])}
-        positive_versions = {(e.get("name"), e.get("version")) for e in experiments
-                             if e.get("reuse_of") is None and e.get("candidate_record_id") in positive_ids}
-        active = [q for q in state["method"]["qualified"] if q not in revoked and q in positive_versions]
-        state["method"]["active_qualifications"] = active
-        state["satisfied"] = state["positive"] >= 1 and bool(active)
+    elif expect == "method_verified":
+        # Judge the actual generated objects, never a certificate for the method.
+        state["satisfied"] = any(e.get("reuse_of") is None and e.get("candidate_record_id") in positive_ids
+                                 for e in experiments)
     elif expect == "method_revised_after_rejection":
         # One method lineage: a version's candidate was rejected by the verifier,
         # that exact experiment was diagnosed, a later version of the same method
         # (linked by predecessor records to the rejected version) reached a
-        # terminal identity and was qualified, and nothing was revoked.
+        # terminal identity.
         own = [e for e in experiments if e.get("reuse_of") is None]
         rejected = [e for e in own if e.get("candidate_record_id") in rejected_ids]
         lineage = {e.get("name") for e in rejected}
@@ -338,20 +354,16 @@ def summarize(ledger, expect):
         rejected_versions = {e.get("version") for e in rejected}
         later = [e for e in own if e.get("candidate_record_id") in positive_ids and e.get("name") in lineage
                  and any(descends(e.get("name"), e.get("version"), r) for r in rejected_versions) and e.get("version") not in rejected_versions]
-        qualified_later = [(n, v) for n, v in state["method"]["qualified"] if n in lineage and v not in rejected_versions
-                           and any(descends(n, v, r) for r in rejected_versions)]
         state["method"]["lineage"] = sorted(lineage)
         state["satisfied"] = (len(lineage) == 1 and all((e.get("name"), e.get("reference")) in diagnosed for e in rejected)
-                              and bool(later) and bool(qualified_later) and not method.get("revocations"))
+                              and bool(later))
     elif expect == "method_reused":
-        # A qualified method from an authorized root other than this run ran on
-        # inputs the worker admitted as fresh (it refuses a qualified or repeated
-        # input before execution) and every output crossed validation: a
-        # terminal identity or a counterexample.
+        # Authorized source ran in confinement and every generated output
+        # crossed independent validation. Prior success never admits an output.
         reused = [e for e in experiments if e.get("reuse_of") and e.get("classification") == "candidate_written"]
         reuses = method.get("reuses", [])
         own_methods = {m.get("name") for m in method.get("methods", [])}
-        state["method"]["fresh_inputs"] = sum(r.get("inputs", 0) for r in reuses)
+        state["method"]["applied_inputs"] = sum(r.get("inputs", 0) for r in reuses)
         state["satisfied"] = (bool(reuses) and not own_methods and all(r.get("inputs", 0) >= 1 for r in reuses)
                               and bool(reused) and all(e.get("candidate_record_id") in rejected_ids | positive_ids for e in reused))
     elif expect == "verifier_proved":
@@ -365,7 +377,7 @@ def summarize(ledger, expect):
     return state
 
 
-def wait_outcome(operator, run_root, expect, timeout, idle_grace, on_progress):
+def wait_outcome(operator, run_root, expect, timeout, idle_grace, on_progress, *, python):
     """Approve validations as asked; return once the ledger holds the expected outcome and the model stopped, or fail fast when the model stops without it."""
     deadline = time.time() + timeout
     approvals = 0
@@ -375,7 +387,7 @@ def wait_outcome(operator, run_root, expect, timeout, idle_grace, on_progress):
         if operator.approve_if_asked():
             approvals += 1
             last_change = time.time()
-        state = summarize(read_json(Path(run_root) / "worker" / "ledger.json") or {}, expect)
+        state = summarize(read_json(Path(run_root) / "worker" / "ledger.json") or {}, expect, python=python)
         line = json.dumps(state)
         if line != last:
             on_progress(line)
@@ -388,7 +400,7 @@ def wait_outcome(operator, run_root, expect, timeout, idle_grace, on_progress):
         if not generating and not state["in_flight"] and time.time() - last_change > idle_grace:
             return state, approvals, "model_idle_without_outcome"
         time.sleep(2)
-    return summarize(read_json(Path(run_root) / "worker" / "ledger.json") or {}, expect), approvals, "timeout"
+    return summarize(read_json(Path(run_root) / "worker" / "ledger.json") or {}, expect, python=python), approvals, "timeout"
 
 
 def reopen_retained(python, run_root, retained_root):
@@ -396,8 +408,7 @@ def reopen_retained(python, run_root, retained_root):
     code = (
         "import json,sys\nfrom autotqft.evidence import finite_symmetry as B\n"
         "print(json.dumps(B.reopen(sys.argv[1])))\n")
-    result = sh([python, "-B", "-c", code, os.fspath(Path(run_root) / retained_root)],
-                cwd=os.fspath(REPO), env={**os.environ, "PYTHONPATH": os.fspath(REPO / "prototype")})
+    result = repository_python(python, code, os.fspath(Path(run_root) / retained_root))
     if result.returncode != 0:
         return {"reopened": False, "stderr_tail": result.stderr[-400:]}
     try:
@@ -440,7 +451,8 @@ def run_program(entry, index, args, report_root, retained_dirs, method_roots):
         result["steps"].append("ui shows scratch workspace, autotqft preset, model %s" % labels["model_button"])
         operator.ask(entry["request"])
         result["steps"].append("operator sent the request")
-        state, approvals, why = wait_outcome(operator, run_root, entry["expect"], args.timeout, args.idle_grace, lambda line: print("  ", program, line, flush=True))
+        state, approvals, why = wait_outcome(operator, run_root, entry["expect"], args.timeout, args.idle_grace,
+                                            lambda line: print("  ", program, line, flush=True), python=args.python)
         result["approvals"] = approvals
         result["worker_state"] = state
         result["wait_end"] = why
@@ -480,28 +492,18 @@ def run_program(entry, index, args, report_root, retained_dirs, method_roots):
             result["steps"].append("%d retained roots reopened by the evidence owner" % len(positives))
             result["method"] = state["method"]
             if entry["expect"] == "method_reused":
-                # Independently of the worker's own refusal, every reused input must
-                # differ from every qualified input recorded in the authorized roots.
-                qualified = set()
+                # Freshness is this research experiment's question, not an
+                # execution permission or a method-certification gate.
+                previous = set()
                 for root in method_roots:
-                    for record in Path(root).glob("method-experiments/*/v*/QUALIFICATION.json"):
-                        for item in (read_json(record) or {}).get("qualified_inputs", []):
-                            qualified.add(json.dumps(item.get("input"), sort_keys=True))
+                    prior = (read_json(Path(root) / "worker" / "ledger.json") or {}).get("method_development") or {}
+                    previous.update(json.dumps(e.get("input"), sort_keys=True) for e in prior.get("experiments", []))
                 ledger = read_json(run_root / "worker" / "ledger.json") or {}
                 reused_inputs = [json.dumps(e.get("input"), sort_keys=True) for e in (ledger.get("method_development") or {}).get("experiments", []) if e.get("reuse_of")]
-                if not reused_inputs or not qualified or any(item in qualified for item in reused_inputs):
-                    result["error"] = "reused inputs are not fresh against the qualification evidence: %s vs %s" % (reused_inputs, sorted(qualified))
+                if not reused_inputs or any(item in previous for item in reused_inputs):
+                    result["error"] = "experiment did not test new inputs against the recorded history"
                     return result
-                result["steps"].append("%d reused inputs are fresh against %d qualified inputs of the authorized roots" % (len(reused_inputs), len(qualified)))
-            if entry.get("keep_method_root"):
-                # The reuse session needs the method records and their retained evidence in one root.
-                keep = report_root / "method-roots" / entry["key"]
-                keep.mkdir(parents=True, exist_ok=True)
-                for name in ("method-experiments", "validations", "worker"):
-                    if (run_root / name).exists():
-                        shutil.copytree(run_root / name, keep / name, dirs_exist_ok=True)
-                method_roots.append(os.fspath(keep))
-                result["steps"].append("method root kept for reuse: %s" % keep)
+                result["steps"].append("%d reused inputs differ from %d previous inputs" % (len(reused_inputs), len(previous)))
         result["status"] = "passed"
         return result
     except Exception as exc:  # the report carries the failure; the loop continues with the next program
@@ -520,6 +522,20 @@ def run_program(entry, index, args, report_root, retained_dirs, method_roots):
         if worker_ledger is not None:
             (report_root / "ledgers").mkdir(parents=True, exist_ok=True)
             (report_root / "ledgers" / (entry["key"] + ".json")).write_text(json.dumps(worker_ledger, indent=1) + "\n", encoding="utf-8")
+        if result["status"] == "passed" and entry.get("keep_method_root"):
+            # A kept run is already the reusable root. Only transfer inputs
+            # when deleting that run, after its writer has stopped.
+            keep = run_root if args.keep else report_root / "method-roots" / entry["key"]
+            try:
+                if not args.keep:
+                    keep.mkdir(parents=True)
+                    for name in ("method-experiments", "worker"):
+                        if (run_root / name).exists():
+                            shutil.move(run_root / name, keep / name)
+                method_roots.append(os.fspath(keep))
+                result["steps"].append("method root kept for reuse: %s" % keep)
+            except OSError as exc:
+                result.update(status="failed", error="method transfer failed: " + type(exc).__name__)
         if not args.keep:
             if run_root.exists():
                 shutil.rmtree(run_root, ignore_errors=True)
@@ -537,7 +553,7 @@ def main(argv=None):
     parser.add_argument("--effort", help="override the shared launcher reasoning effort")
     parser.add_argument("--work-root", default=os.path.join(os.environ.get("AUTOTQFT_WORK", "/tmp"), "dsh-runs"))
     parser.add_argument("--report-root", default=None, help="where screenshots, ledgers, retained copies, and e2e-report.json go (default: <work-root>/e2e-reports/<timestamp>)")
-    parser.add_argument("--python", default=os.environ.get("AUTOTQFT_PYTHON", sys.executable), help="the repository interpreter used to reopen retained roots")
+    parser.add_argument("--python", default=os.environ.get("AUTOTQFT_PYTHON", sys.executable), help="the repository interpreter used to classify outcomes and reopen retained roots")
     parser.add_argument("--port-base", type=int, default=3090)
     parser.add_argument("--timeout", type=int, default=1200, help="seconds to wait per program for the expected outcome")
     parser.add_argument("--idle-grace", type=int, default=90, help="seconds of model idleness without the outcome before failing fast")

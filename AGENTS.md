@@ -183,6 +183,11 @@ claims. Do not delete by reachability or file count alone.
 Historical experiments do not require perpetual main-branch compatibility;
 follow the [retirement boundary](PROJECT_CONTINUITY.md#retire-obsolete-experiments-without-perpetual-compatibility)
 to separate current scientific obligations from producing-revision replay.
+Maintain the current data format, not all old formats. When needed scientific
+data differ only in packaging, convert them once and check the complete values,
+proof subjects and affected consumers; retire the old runtime path and its
+exclusive tests. Changed mathematical conventions or missing proof are not
+packaging changes and cannot be repaired by renaming fields.
 
 Python is the default for new control, contracts, filesystem behavior, and
 evidence. Retain Julia or another native system for a selected exact,
@@ -192,9 +197,18 @@ consumer. Solver experiments precede canonical-verifier migration.
 
 ## Minimal implementation rule
 
-Build the smallest executable mechanism that protects the selected scientific
-proposition. Logging, resume, schemas, receipts, adapters, and orchestration are
-not independent deliverables.
+Across the repository, minimize the whole scientific logic chain and its
+implementation, not the size of the immediate patch. Add a mechanism only for
+a demonstrated scientific capability, correctness, execution or efficiency
+need that existing code and ordinary inputs cannot adequately serve. Remove
+the replaced responsibility in the same qualified change. Logging, resume,
+schemas, receipts, adapters and orchestration are not independent deliverables.
+
+The three research systems need not have the same software shape. Framework
+and tools describe responsibilities, not mandatory software layers. Reusable
+source and scientific records do not imply a separate memory system. Research
+continuation, retrieval or method management needs its own concrete consumer;
+do not make an architectural demonstration a prerequisite to useful science.
 
 Minimal does not mean opaque: a long exact call must expose meaningful internal
 progress before a real launch. Avoid framework-building until a real second use
@@ -228,9 +242,10 @@ and audit contracts under `harness/contracts/` remain ordinary reviewed source;
 there is no repository-owned generic agent-profile adapter layer.
 
 Released artifacts and completed databases are immutable historical evidence.
-Maintained consumers must check their declared bytes and evidence or consume a
-scoped successor; they must not rewrite original data in place. This does not
-require current main to retain every obsolete experiment protocol.
+Maintained consumers check the declared scientific evidence in the current
+format, using a scoped one-time conversion where needed; they must not rewrite
+original data in place. Preserve the originals and the conversion's scientific
+mapping, not a permanent compatibility framework or every old temporary copy.
 
 Use fresh external writable roots for runs. Proposal responses, progress logs,
 watcher state, caches, and checkpoints have no standalone scientific authority.

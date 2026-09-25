@@ -42,14 +42,11 @@ def _request(query_kind="find_one_presentation",
     )
 
 
-def _proposal(name, origins, source_mode="source_blind_discovery"):
+def _proposal(name, origins):
     return {
         "proposal_artifact": _reference(
             name, "complete-exact-nfr-presentation@v1"),
         "origin_ids": origins,
-        "coordinate_closure": "solver_asserted_complete_unverified",
-        "verification_state": "NOT_YET_VERIFIED",
-        "source_mode": source_mode,
     }
 
 
@@ -57,16 +54,15 @@ def _certificate(kind, name):
     return {
         "certificate_kind": kind,
         "artifact": _reference(name, "exact-certificate-candidate@v1"),
-        "scientific_authority": False,
     }
 
 
 def mint_document_body(schema, body):
-    """Hash-consistent adversarial bytes; this helper never validates a claim."""
+    """Adversarial data; only retained proof receipts have an inner identity."""
     exact = CI.loads_exact_json(CI.canonical_json(body))
+    if schema in (COMPLETION.REQUEST_SCHEMA, COMPLETION.BUNDLE_SCHEMA):
+        return {"schema": schema, **exact}
     field, prefix = {
-        COMPLETION.REQUEST_SCHEMA: ("request_id", "solver-request-sha256-"),
-        COMPLETION.BUNDLE_SCHEMA: ("bundle_id", "solver-proposal-bundle-sha256-"),
         RECEIPT.SCHEMA: ("receipt_id", "verification-receipt-sha256-"),
     }[schema]
     digest = hashlib.sha256(CI.canonical_bytes([
@@ -76,16 +72,15 @@ def mint_document_body(schema, body):
             field: prefix + digest, "body": exact}
 
 
-def _remint(document, mutation, refresh_reuse_key=False):
-    body = copy.deepcopy(document["body"])
+def _remint(document, mutation):
+    body = copy.deepcopy(document if document["schema"] in (
+        COMPLETION.REQUEST_SCHEMA, COMPLETION.BUNDLE_SCHEMA) else document["body"])
     mutation(body)
-    if refresh_reuse_key and document["schema"] == RECEIPT.SCHEMA:
-        body["reuse_key"] = RECEIPT.reuse_key(body)
     return mint_document_body(document["schema"], body)
 
 
 def _reject_changes(document, validator, changes, *dependencies):
-    """Run each named, hash-consistent mutation against the real validator."""
+    """Run each named semantic mutation against the real validator."""
     for label, mutation in changes:
         rejects(lambda: validator(_remint(document, mutation), *dependencies), label)
 
@@ -116,7 +111,7 @@ def changed_kernel_evidence(execution, schema, mutation):
             row["evidence_artifacts"] = sorted([
                 reference if ref["artifact_schema"] == schema else ref
                 for ref in row["evidence_artifacts"]], key=lambda ref: ref["artifact_id"])
-    changed = _remint(receipt, change, refresh_reuse_key=True)
+    changed = _remint(receipt, change)
     return ReceiptEvidence(changed,
         ((key, execution.artifact_bytes(key)) for key in execution.artifact_ids),
         [(reference["artifact_id"], raw)])
@@ -182,16 +177,16 @@ def direct_request_controls():
 def main():
     direct_request_controls()
     # Every query kind carries a distinct, mechanically checked quantifier.
-    for query_kind, expected_scope in COMPLETION.QUERY_SCOPE.items():
+    for query_kind in COMPLETION.QUERY_SCOPE:
         request = _request(query_kind)
-        assert request["body"]["scientific_scope"] == expected_scope
-        assert request["body"]["verdict_authority"] is False
-        assert request["body"]["product_authority"] is False
-        assert request["body"]["operational_controls"][
+        assert request["query_kind"] == query_kind
+        assert not {"body", "request_id", "scientific_scope", "verdict_authority", "product_authority"} & request.keys()
+        assert request["operational_controls"][
             "diagnostic_wall_time_stop_seconds"] is None
-        assert request["body"]["operational_controls"][
+        assert request["operational_controls"][
             "diagnostic_process_tree_memory_stop_bytes"] is None
-        COMPLETION.validate_request(request)
+        with patch.object(hashlib, "sha256", side_effect=AssertionError("request validation computed a hash")):
+            COMPLETION.validate_request(request)
 
     exact_float_controls = COMPLETION.operational_controls(
         wall_time_stop_seconds=0.1)
@@ -205,11 +200,11 @@ def main():
         equivalence_profile="scalar-fr-equivalence@v1",
         source_mode="synthetic_regression",
         operational_controls=exact_float_controls)
-    duration = exact_float_request["body"]["operational_controls"][
+    duration = exact_float_request["operational_controls"][
         "diagnostic_wall_time_stop_seconds"]
     assert duration["numerator_seconds"] / duration["denominator"] == 0.1
-    assert exact_float_request["body"]["operational_controls"][
-        "scientific_scope_effect"] == "none"
+    assert set(exact_float_request["operational_controls"]) == {
+        "diagnostic_wall_time_stop_seconds", "diagnostic_process_tree_memory_stop_bytes", "worker_count"}
 
     request = _request()
     _reject_changes(request, COMPLETION.validate_request, [
@@ -265,13 +260,12 @@ def main():
         "all_raw_candidate_dispositions_accounted": False,
         "resume_frontiers": [_reference("frontier-a", "resumable-solver-frontier@v1")],
     })
-    accounting = resource_bundle["body"]["materialization_accounting"]
+    accounting = resource_bundle["materialization_accounting"]
     assert accounting["complete_presentations_materialized"] == 3
     assert accounting["distinct_complete_presentations"] == 2
     assert accounting["byte_duplicate_materializations"] == 1
-    assert resource_bundle["body"]["scientific_verdict"] == "NONE"
-    assert resource_bundle["body"]["proposals"][0][
-        "verification_state"] == "NOT_YET_VERIFIED"
+    assert not {"body", "bundle_id", "scientific_verdict", "search_exhaustion_authority"} & resource_bundle.keys()
+    assert set(resource_bundle["proposals"][0]) == {"proposal_artifact", "origin_ids"}
     COMPLETION.validate_bundle(resource_bundle, request)
 
     _reject_changes(resource_bundle, COMPLETION.validate_bundle, [
@@ -289,7 +283,7 @@ def main():
         **complete_bundle_arguments, "request": enumeration_request,
         "certificate_candidates": [_certificate("solution_family_coverage", "coverage-certificate")],
     })
-    assert coverage_bundle["body"]["search_exhaustion_authority"] is False
+    assert "search_exhaustion_authority" not in coverage_bundle
     rejects(
         lambda: COMPLETION.validate_bundle(_remint(
             coverage_bundle,
@@ -334,7 +328,7 @@ def main():
     assert not hasattr(RECEIPT, "build_scoped")
     assert RECEIPT.validate(primary) == primary
     fresh_historical = _remint(
-        primary, lambda body: body.__setitem__("fresh_process", True), True)
+        primary, lambda body: body.__setitem__("fresh_process", True))
     assert RECEIPT.validate_scoped(fresh_historical) == fresh_historical
     for reader, value in ((RECEIPT.document_reference, fresh_historical),
                           (RECEIPT.loads_exact_document, CI.canonical_bytes(fresh_historical))):
@@ -407,8 +401,7 @@ def main():
         lambda: RECEIPT.validate_scoped(_remint(
             child,
             lambda body: body.__setitem__(
-                "independent_from_parent", True),
-            refresh_reuse_key=True)),
+                "independent_from_parent", True))),
         "dependent child masquerading as independent evidence")
 
     # A scoped exact counterexample is terminal without running later work.
@@ -425,8 +418,7 @@ def main():
                         "based-ring-counterexample",
                         "exact-counterexample@v1")],
                 },
-            ])),
-        refresh_reuse_key=True)
+            ])))
     RECEIPT.validate_scoped(disproved)
     rejects(
         lambda: RECEIPT.validate_scoped(_remint(
@@ -453,8 +445,7 @@ def main():
                     "evidence_artifacts": [_reference(
                         "input-disposition-" + terminal.lower(),
                         "exact-input-disposition@v1")],
-                }])),
-            refresh_reuse_key=True)
+                }])))
         RECEIPT.validate_scoped(input_disposition)
 
     # Receipt metadata cannot stand in for an independent mathematical proof.
@@ -462,7 +453,7 @@ def main():
     for field, value in (("independent_from_parent", True),
             ("parent_implementation_ids", ["different-implementation"])):
         rejects(lambda: RECEIPT.validate_scoped(_remint(primary,
-            lambda body: body.__setitem__(field, value), refresh_reuse_key=True)),
+            lambda body: body.__setitem__(field, value))),
             "ordinary receipt asserted independent assurance")
     _, runtime, _, components, _, _ = _receipt_inputs()
 
@@ -635,23 +626,14 @@ def main():
         }),
         "equivalence entrypoint accepted a set scope")
 
-    # Full-binding reuse is stable under exact identity and invalidated by a
-    # changed subject, implementation, plan, route, runtime, or assurance path.
-    assert RECEIPT.reuse_key(primary["body"]) == primary[
-        "body"]["reuse_key"]
-    rejects(
-        lambda: RECEIPT.validate_scoped(_remint(
-            primary,
-            lambda body: body.__setitem__(
-                "verification_route_profile", "changed-route@v1"))),
-        "stale partial-key verification reuse")
+    assert "reuse_key" not in primary["body"]
 
     print(
         "solver_verifier_contract_test: four explicit solver quantifiers, "
         "lossless complete-presentation accounting, path-free no-authority "
         "proposal bundles, separate closed-object/set/equivalence entrypoints, "
         "C7-before-C8 global quotient closure, cheap-exact scoped refutation, "
-        "full-binding reuse and no metadata-only independence passed")
+        "no unused reuse keys or metadata-only independence passed")
 
 
 if __name__ == "__main__":

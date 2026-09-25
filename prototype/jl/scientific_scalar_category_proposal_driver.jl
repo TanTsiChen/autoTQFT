@@ -14,10 +14,6 @@ import JSON
 using SHA
 
 const OUTPUT_SCHEMA = "scientific-scalar-category-proposal-output@v1-candidate"
-const ATLAS_OUTPUT_SCHEMA =
-    "scientific-scalar-fusion-atlas-proposal-output@v1-candidate"
-const COVERAGE_OUTPUT_SCHEMA =
-    "scientific-scalar-fusion-coverage-proposal-output@v1-candidate"
 
 function _spec_document(source, Ftab, Rtab)
     Dict{String,Any}(
@@ -44,27 +40,13 @@ function _result(mode, outcome, detail, proposals, raw_count;
                  empty_proof = nothing, coverage = nothing)
     result = Dict{String,Any}(
         "schema" => OUTPUT_SCHEMA,
-        "authority" =>
-            "untrusted_coordinate_solver_output_no_verdict_no_coverage_no_identity_no_writer",
         "mode" => mode,
         "execution_outcome" => outcome,
         "detail" => detail,
         "raw_engine_candidates_seen" => raw_count,
-        "complete_presentations" => proposals,
-        "scientific_verdict" => "NONE",
-        "solution_family_exhaustion_authority" => false,
-        "empty_locus_authority" => false,
-        "exact_equivalence_authority" => false,
-        "category_identity_authority" => false,
-        "admission_authority" => false,
-        "writer_authority" => false,
-        "product_authority" => false)
+        "complete_presentations" => proposals)
     mode == "fusion_empty" && (result["empty_locus_proof"] = empty_proof)
     if mode in ("fusion_atlas", "fusion_main_slice")
-        result["schema"] = mode == "fusion_atlas" ? ATLAS_OUTPUT_SCHEMA : COVERAGE_OUTPUT_SCHEMA
-        result["authority"] = mode == "fusion_atlas" ?
-            "untrusted_full_ideal_atlas_output_no_verdict_no_coverage_no_identity_no_writer" :
-            "untrusted_fusion_coverage_output_no_verdict_no_coverage_no_identity_no_writer"
         result["coverage_candidate_payload"] = coverage
     end
     result

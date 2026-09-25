@@ -17,22 +17,17 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass
 import functools
-import hashlib
-from pathlib import Path
-from types import MappingProxyType
 from typing import Any
 
 import jsonschema
 
 from autotqft.completion import tambara_yamagami as TY_FUSION
 from autotqft.evidence import exact_json as CI
-from autotqft.evidence import reference as REFERENCE
+from autotqft.search.candidate import ParameterRejected, parameter_body
 from autotqft.identity.spine import abelian_automorphisms
 from autotqft.verification import scalar_spec as SPEC
 
 
-_PROTOTYPE = Path(__file__).resolve().parents[2]
-_ROOT = _PROTOTYPE.parent
 _GROUP = ("0", "e1", "e2", "e12")
 _BITS = {
     "0": (0, 0),
@@ -50,21 +45,6 @@ _I = {
 _MINUS_I = {**_I, "root_index": 1}
 _ZETA8_ROOT_INDEX = {5: 1, 3: 2, 7: 3, 1: 4}
 _ZETA16_ROOT_INDEX = {9: 1, 7: 2, 11: 3, 5: 4, 13: 5, 3: 6, 15: 7, 1: 8}
-_FALSE_AUTHORITIES = MappingProxyType({
-    "scientific_authority": False,
-    "constructor_validity_authority": False,
-    "family_exhaustion_authority": False,
-    "category_validity_authority": False,
-    "category_identity_authority": False,
-    "equivalence_authority": False,
-    "novelty_authority": False,
-    "admission_authority": False,
-    "release_authority": False,
-    "writer_authority": False,
-    "product_authority": False,
-})
-
-
 class BraidedTYRejected(ValueError):
     """An elementary-2 braided-TY parameter or construction changed."""
 
@@ -130,15 +110,6 @@ def _copy_exact(value: object):
     except (TypeError, UnicodeError, ValueError) as exc:
         raise BraidedTYV4Rejected(
             "braided TY V4 value is not exact JSON") from exc
-
-
-def _sha256(raw: bytes) -> str:
-    return hashlib.sha256(raw).hexdigest()
-
-
-def _reference(document: dict[str, Any], id_field: str, schema: str):
-    raw = CI.canonical_bytes(document)
-    return REFERENCE.build(document[id_field], schema, raw), raw
 
 
 def _matrix_code_for(geometry: _TYGeometry, matrix: object) -> str:
@@ -586,18 +557,6 @@ def _scientific_sources_for(geometry: _TYGeometry):
     ]
 
 
-@functools.lru_cache(maxsize=None)
-def _validator_for_schema_path(path_text: str):
-    try:
-        schema = CI.loads_exact_json(Path(path_text).read_text(encoding="utf-8"))
-        jsonschema.Draft202012Validator.check_schema(schema)
-    except (OSError, TypeError, UnicodeError, ValueError,
-            jsonschema.SchemaError) as exc:
-        raise BraidedTYRejected(
-            "braided TY parameter schema is unavailable") from exc
-    return jsonschema.Draft202012Validator(schema)
-
-
 class _Elementary2TYContract:
     """Contract shell around the single dimension-general TY math owner."""
 
@@ -608,44 +567,12 @@ class _Elementary2TYContract:
             "symmetry-braided-ty-%s-parameter@v1-candidate" % token)
         self.STRATUM_SCHEMA = (
             "symmetry-braided-ty-%s-stratum@v1-candidate" % token)
-        self.RULESET_SCHEMA = (
-            "symmetry-braided-ty-%s-ruleset@v1-candidate" % token)
         self.CONSTRUCTION_SCHEMA = (
             "symmetry-braided-ty-%s-construction@v1-candidate" % token)
         self.FAMILY = (
             "braided-tambara-yamagami-%s-normal-basis@v1" % token)
         self.CONSTRUCTOR_ROUTE = (
             "braided-ty-%s-normal-basis-constructor@v1" % token)
-        self._parameter_prefix = (
-            "symmetry-braided-ty-%s-parameter-sha256-" % token)
-        self._stratum_prefix = (
-            "symmetry-braided-ty-%s-stratum-sha256-" % token)
-        self._ruleset_prefix = (
-            "symmetry-braided-ty-%s-ruleset-sha256-" % token)
-        self._construction_prefix = (
-            "symmetry-braided-ty-%s-construction-sha256-" % token)
-        self._domain = (
-            "autoTQFT\0symmetry-braided-ty-%s@v1\0" % token).encode("ascii")
-        self._schema_path = (
-            _PROTOTYPE / "schemas" /
-            ("symmetry_braided_tambara_yamagami_%s_"
-             "parameter_v1_candidate.schema.json" % token))
-        self._implementation_files = (
-            "prototype/autotqft/search/braided_ty.py",
-            "prototype/autotqft/completion/tambara_yamagami.py",
-            "prototype/schemas/" + self._schema_path.name,
-            "prototype/autotqft/verification/scalar_spec.py",
-            "prototype/autotqft/evidence/category_contract.py",
-            "prototype/schemas/spec_v3.schema.json",
-            "prototype/autotqft/evidence/exact_json.py",
-            "prototype/autotqft/evidence/reference.py",
-        )
-
-    def _content_id(self, prefix, kind, body):
-        return prefix + _sha256(
-            self._domain + kind.encode("ascii") + b"\0" +
-            CI.canonical_bytes(body))
-
     @functools.lru_cache(maxsize=None)
     def _parameter_points(self):
         return tuple(_parameter_points_for(self.geometry))
@@ -670,74 +597,13 @@ class _Elementary2TYContract:
             "epsilon_sign_count": 2,
             "normal_form_parameter_domain_exactly_enumerated": True,
             "category_equivalence_quotient_computed": False,
-            "scientific_verdict": "NONE",
-            "authorities": dict(_FALSE_AUTHORITIES),
         }
 
     def stratum_document(self):
         body = self._stratum_body()
         return {
             "schema": self.STRATUM_SCHEMA,
-            "stratum_id": self._content_id(
-                self._stratum_prefix, "STRATUM", body),
-            "body": body,
-        }
-
-    def _component_reference(self, relative):
-        try:
-            raw = (_ROOT / relative).read_bytes()
-        except OSError as exc:
-            raise BraidedTYRejected(
-                "braided TY implementation component is unavailable") from exc
-        suffix = relative.rsplit(".", 1)[-1]
-        schema = "json-schema-source@v1" if suffix == "json" else "python-source@v1"
-        media_type = "application/json" if suffix == "json" else "text/plain"
-        token = self.geometry.name.lower()
-        digest = _sha256(CI.canonical_bytes([
-            "autotqft-braided-ty-%s-component@v1" % token,
-            relative, len(raw), _sha256(raw),
-        ]))
-        return REFERENCE.build(
-            "braided-ty-%s-component-sha256-%s" % (token, digest),
-            schema, raw, media_type=media_type), raw
-
-    def _ruleset_body(self):
-        components = []
-        for relative in self._implementation_files:
-            reference, _raw = self._component_reference(relative)
-            components.append({"logical_name": relative, "artifact": reference})
-        components.sort(key=lambda row: row["logical_name"])
-        order = len(self.geometry.group)
-        tau = (
-            "tau=tau_sign/sqrt(order(V4))=tau_sign/2"
-            if order == 4 else
-            "tau=tau_sign/sqrt(order(E3))=tau_sign/sqrt(8)")
-        return {
-            "authority": "deterministic_coordinate_constructor_no_validity_or_writer",
-            "constructor_route": self.CONSTRUCTOR_ROUTE,
-            "family": self.FAMILY,
-            "parameter_schema": self.PARAMETER_SCHEMA,
-            "output_profile": "complete-exact-nfr-presentation@v1",
-            "group_and_fusion_rule": (
-                "%s group law; g tensor m=m tensor g=m; "
-                "m tensor m=direct-sum-over-%s" %
-                (self.geometry.name, self.geometry.name)),
-            "tau_normalization": tau,
-            "associator_formula": "normal-basis Tambara-Yamagami alpha",
-            "braiding_formula": "Siehler sigma0/sigma1/sigma2/sigma3",
-            "normal_form_parameter_count": len(self._parameter_points()),
-            "scientific_sources": _scientific_sources_for(self.geometry),
-            "components": components,
-            "scientific_verdict": "NONE",
-            "authorities": dict(_FALSE_AUTHORITIES),
-        }
-
-    def ruleset_document(self):
-        body = self._ruleset_body()
-        return {
-            "schema": self.RULESET_SCHEMA,
-            "ruleset_id": self._content_id(
-                self._ruleset_prefix, "RULESET", body),
+            "stratum_id": self.FAMILY,
             "body": body,
         }
 
@@ -754,22 +620,19 @@ class _Elementary2TYContract:
                 any(type(value) is not int or value not in (-1, 1)
                     for value in exact_deltas)):
             _reject("braided TY sign parameter is invalid")
-        stratum = self.stratum_document()
         selected = [
-            point for point in stratum["body"]["parameter_points"]
+            point for point in self._parameter_points()
             if point["matrix_code"] == code and
             point["tau_sign"] == tau_sign and
             point["generator_delta_signs"] == exact_deltas and
             point["epsilon_sign"] == epsilon_sign]
         if len(selected) != 1 or selected[0]["matrix"] != exact_matrix:
             _reject("braided TY parameter is outside the frozen stratum")
-        return self._parameter_document(selected[0], stratum["stratum_id"])
+        return self._parameter_document(selected[0])
 
-    def _parameter_document(self, point, stratum_id):
+    def _parameter_document(self, point):
         """Encode one already-selected point, without rebuilding its whole domain."""
         body = {
-            "authority": "untrusted_symmetry_parameter_only_no_verdict_no_writer",
-            "stratum_id": stratum_id,
             "point_ordinal": point["ordinal"],
             "family": self.FAMILY,
             "matrix_code": point["matrix_code"],
@@ -778,64 +641,26 @@ class _Elementary2TYContract:
             "generator_delta_signs": _copy_exact(point["generator_delta_signs"]),
             "epsilon_sign": point["epsilon_sign"],
             "requested_output": "complete-exact-nfr-presentation@v1",
-            "scientific_verdict": "NONE",
-            "authorities": dict(_FALSE_AUTHORITIES),
         }
         return {
             "schema": self.PARAMETER_SCHEMA,
-            "parameter_id": self._content_id(
-                self._parameter_prefix, "PARAMETER", body),
             "body": body,
         }
 
     def validate_parameter(self, document):
-        exact = _copy_exact(document)
+        body = parameter_body(document, self.PARAMETER_SCHEMA, self.FAMILY)
         try:
-            _validator_for_schema_path(str(self._schema_path)).validate(exact)
-        except jsonschema.ValidationError as exc:
-            raise BraidedTYRejected(
-                "braided TY parameter fails its strict schema") from exc
-        body = exact["body"]
-        code = _matrix_code_for(self.geometry, body["matrix"])
-        stratum = self.stratum_document()
-        try:
-            point = stratum["body"]["parameter_points"][
-                body["point_ordinal"] - 1]
-        except (IndexError, TypeError):
-            _reject("braided TY parameter ordinal changed")
-        selected = {
-            "ordinal": body["point_ordinal"],
-            "matrix_code": code,
-            "matrix": body["matrix"],
-            "tau_sign": body["tau_sign"],
-            "generator_delta_signs": body["generator_delta_signs"],
-            "epsilon_sign": body["epsilon_sign"],
-        }
-        if (
-                exact["parameter_id"] != self._content_id(
-                    self._parameter_prefix, "PARAMETER", body) or
-                body["stratum_id"] != stratum["stratum_id"] or
-                body["matrix_code"] != code or point != selected or
-                not _symmetric_nonsingular_for(
-                    self.geometry, body["matrix"])):
-            _reject("braided TY parameter differs from its frozen point")
-        return exact
+            expected = self.build_parameter(body["matrix"], body["tau_sign"],
+                                            body["generator_delta_signs"], body["epsilon_sign"])["body"]
+            if any(type(body.get(k)) is not type(v) or body[k] != v for k, v in expected.items()):
+                _reject("braided TY parameter differs from its mathematical coordinates")
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ParameterRejected("invalid braided TY parameter") from exc
+        return document
 
     def _construction_document(self, parameter):
         spec = _constructed_spec_for(self.geometry, parameter)
-        stratum = self.stratum_document()
-        ruleset = self.ruleset_document()
-        parameter_reference, _ = _reference(
-            parameter, "parameter_id", self.PARAMETER_SCHEMA)
-        stratum_reference, _ = _reference(
-            stratum, "stratum_id", self.STRATUM_SCHEMA)
-        ruleset_reference, _ = _reference(
-            ruleset, "ruleset_id", self.RULESET_SCHEMA)
         body = {
-            "authority": "deterministic_complete_coordinate_materialization_no_verdict",
-            "parameter": parameter_reference,
-            "stratum": stratum_reference,
-            "ruleset": ruleset_reference,
             "constructor_route": self.CONSTRUCTOR_ROUTE,
             "scientific_sources": _scientific_sources_for(self.geometry),
             "structural_checks": (
@@ -843,15 +668,9 @@ class _Elementary2TYContract:
                 if self.geometry is _V4_GEOMETRY else
                 _structural_checks_for(self.geometry, parameter, spec)),
             "spec": spec,
-            "coordinate_closure": "complete-exact-nfr-materialized-unverified",
-            "family_equivalence_quotient_computed": False,
-            "scientific_verdict": "NONE",
-            "authorities": dict(_FALSE_AUTHORITIES),
         }
         return {
             "schema": self.CONSTRUCTION_SCHEMA,
-            "construction_id": self._content_id(
-                self._construction_prefix, "CONSTRUCTION", body),
             "body": body,
         }
 
@@ -860,9 +679,7 @@ class _Elementary2TYContract:
         return self._construction_document(exact)
 
     def all_parameters(self):
-        stratum = self.stratum_document()
-        return tuple(self._parameter_document(point, stratum["stratum_id"])
-                     for point in stratum["body"]["parameter_points"])
+        return tuple(self._parameter_document(point) for point in self._parameter_points())
 
     def parameter_orbits(self):
         """All parameter orbits under Aut(A), not a category/SP2 verdict.
@@ -903,19 +720,6 @@ class _Elementary2TYContract:
             "scientific_reference_id":
                 "Siehler_braided_neargroup_formulas@arxiv_math_0011037v1",
         }
-
-    def parameter_reference(self, parameter):
-        exact = self.validate_parameter(parameter)
-        return _reference(exact, "parameter_id", self.PARAMETER_SCHEMA)
-
-    def stratum_reference(self):
-        return _reference(
-            self.stratum_document(), "stratum_id", self.STRATUM_SCHEMA)
-
-    def ruleset_reference(self):
-        return _reference(
-            self.ruleset_document(), "ruleset_id", self.RULESET_SCHEMA)
-
 
 V4 = _Elementary2TYContract(_V4_GEOMETRY)
 E3 = _Elementary2TYContract(_E3_GEOMETRY)

@@ -18,6 +18,26 @@ _PROTOTYPE = Path(__file__).resolve().parents[2]
 _SCHEMA_PATH = _PROTOTYPE / "schemas" / "theory_candidate_v1.schema.json"
 
 
+class ParameterRejected(ValueError):
+    """The selected proposal's mathematical input failed its parameter check."""
+
+
+def parameter_body(document, schema, family, profile="complete-exact-nfr-presentation@v1"):
+    """Select mathematical input, not an identity of its current description.
+
+    Old proposal IDs, stratum references and diagnostic declarations are not
+    input-validation rules. Retained-file integrity belongs to the reader.
+    Each constructor checks its own coordinates after this routing check.
+    """
+    if not isinstance(document, dict) or document.get("schema") != schema:
+        raise ParameterRejected("unsupported parameter schema")
+    body = document.get("body")
+    if (not isinstance(body, dict) or body.get("family") != family or
+            body.get("requested_output") != profile):
+        raise ParameterRejected("parameter changed its construction family or output profile")
+    return body
+
+
 @functools.lru_cache(maxsize=1)
 def _validator():
     schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))

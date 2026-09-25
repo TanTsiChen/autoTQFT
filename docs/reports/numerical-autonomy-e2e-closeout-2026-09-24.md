@@ -349,6 +349,36 @@ capabilities. Final finite-size interpretation, justified stopping and
 consequential use of later capabilities remain to be assessed. No active
 scientific source, instruction or original result was changed.
 
+## Observed transport interruption and research recovery
+
+The honeycomb continuation's turn 41 ended with `TRANSPORT` / `fetch failed`
+after five native request retries. The independently owned C calculation kept
+running. A subsequent invocation failed on provider quota before changing
+scientific work; a further permitted invocation restored the original context:
+24 experiments, 22 runs, 71 measurements and 50 jobs. It actually reviewed
+the same warm bond-768 process and its sweep output, retaining the unmet
+entropy/energy goals and the need for matched physical-observable comparison.
+No solver was restarted and no final scientific analysis was produced.
+
+The installed DSH runtime already supplies request retry and session reopening.
+Five focused native-plugin controls confirm the default five-retry limit,
+configurable selective retry, permanent-error handling and explicit cancellation.
+Three further real-launcher/worker controls inject six transport failures after
+one completed tool write. Default retry exhausts; an extended normal policy
+recovers using the existing result, with exactly one write. Streamed tool calls
+from the failed requests never execute. A quota failure remains terminal.
+The actual DSH controls take 3.861 s on the unchanged qualified research source,
+using a scripted provider and no numerical solve or live inference.
+
+Evidence is retained in `WORK/numerical-network-recovery-20260925`; actual
+research restoration is recorded in the existing continuation directory.
+The plugin's unconditional `always` mode also retries permanent failures, so
+it is not adopted as a network repair. These results support reuse of native
+retry/recovery rather than a new numerical controller. Production retry policy,
+automatic long-outage recovery and process-restart recovery remain separately
+unqualified. This operational evidence does not replace final extraction,
+finite-size interpretation or stopping decisions.
+
 ## Remaining release acceptance
 
 This evidence review keeps the existing release requirements; it adds no

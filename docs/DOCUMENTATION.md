@@ -59,6 +59,25 @@ Generated harness documents, schemas, inventories, and the task ledger are
 owned by their generator or validator. Do not hand-edit generated views. A
 machine record proves only the proposition its validator checks.
 
+## Whole-repository review scope
+
+Include all maintained prose: root and nested guides, design contracts, runtime
+skills and their maintained references, authoring templates, examples and
+generated documentation. A filename containing `review` or code labelled
+`claim-scoped` does not make its current instructions historical. Classify by
+purpose; a decisions directory can also contain a maintained navigation index.
+
+Exclude historical reports, decision records and explicitly retired designs
+from routine current-state rewriting. Keep mixed historical/current documents
+in scope until their remaining requirements have an unambiguous owner. Future
+product designs must not silently become present research prerequisites.
+Update generated views through their existing source and renderer.
+
+An inventory records coverage and dispositions, not semantic approval. Review
+current assertions against the implementation and affected consumers, remove
+competing current claims, and then review the combined result. Use the existing
+work-unit records; no new registry or per-edit audit gate is required.
+
 ## Required document shape
 
 A maintained document should make these points clear near the beginning:

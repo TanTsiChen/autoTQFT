@@ -1,0 +1,188 @@
+"""Browser-driver controls with no repository packages in its interpreter."""
+
+import copy
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+
+DRIVER = Path(__file__).with_name("dsh_e2e.py")
+PYTHON = os.environ.get("AUTOTQFT_PYTHON", sys.executable)
+
+
+def isolated_driver(code, *arguments, document=None):
+    environment = dict(os.environ)
+    environment.pop("PYTHONPATH", None)
+    return subprocess.run(
+        [sys.executable, "-B", "-S", "-c", code, str(DRIVER), *arguments],
+        input=json.dumps(document), capture_output=True, text=True,
+        env=environment, check=False)
+
+
+class BrowserDriverTest(unittest.TestCase):
+    def summarize(self, ledger, expect, *, python=PYTHON):
+        result = isolated_driver(
+            "import json,runpy,sys\n"
+            "driver=runpy.run_path(sys.argv[1])\n"
+            "state=driver['summarize'](json.load(sys.stdin),sys.argv[3],python=sys.argv[2])\n"
+            "assert 'autotqft' not in sys.modules and 'jsonschema' not in sys.modules\n"
+            "print(json.dumps(state))\n",
+            python, expect, document=ledger)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+
+    @staticmethod
+    def ledger():
+        return {
+            "validations": [{"candidate_record_id": "candidate-1",
+                             "outcome": "verifier_positive_identity_terminal"}],
+            "method_development": {
+                "experiments": [{"candidate_record_id": "candidate-1"}]}}
+
+    def test_help_starts_without_repository_path_or_site_packages(self):
+        result = isolated_driver(
+            "import runpy,sys\n"
+            "path=sys.argv[1]; sys.argv=[path,'--help']; runpy.run_path(path,run_name='__main__')\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--python", result.stdout)
+
+    def test_repository_classifier_preserves_counterexamples_over_later_success(self):
+        ledger = self.ledger()
+        self.assertTrue(self.summarize(ledger, "method_verified")["satisfied"])
+        disproved = {
+            "candidate_record_id": "candidate-1", "outcome": "verifier_rejection",
+            "stage": "verification", "verification_outcome": "DISPROVED",
+            "verification_receipt_id": "recorded-proof",
+            "complete_verification_root": "verification/0001"}
+        ledger["validations"].insert(0, disproved)
+        self.assertFalse(self.summarize(ledger, "method_verified")["satisfied"])
+        ledger["method_development"]["experiments"][0].update(
+            reuse_of="prior-method", classification="candidate_written")
+        ledger["method_development"]["reuses"] = [{"inputs": 1}]
+        self.assertTrue(self.summarize(ledger, "method_reused")["satisfied"])
+        del ledger["validations"][0]["verification_receipt_id"]
+        self.assertFalse(self.summarize(ledger, "method_reused")["satisfied"])
+
+    def test_revision_requires_diagnosis_and_a_later_verified_candidate(self):
+        ledger = self.ledger()
+        ledger["validations"].insert(0, {
+            "candidate_record_id": "candidate-0", "outcome": "verifier_rejection",
+            "stage": "verification", "verification_outcome": "DISPROVED",
+            "verification_receipt_id": "recorded-proof",
+            "complete_verification_root": "verification/0000"})
+        method = ledger["method_development"]
+        method["experiments"] = [
+            {"name": "construction", "version": "v0001", "reference": "first",
+             "candidate_record_id": "candidate-0"},
+            {"name": "construction", "version": "v0002", "reference": "second",
+             "candidate_record_id": "candidate-1"}]
+        method["versions"] = [
+            {"name": "construction", "version": "v0001", "predecessor": None},
+            {"name": "construction", "version": "v0002", "predecessor": "v0001"}]
+        method["diagnoses"] = [{"name": "construction", "reference": "first",
+                                "status": "diagnosed", "outcome": "DISPROVED",
+                                "first_failure": "exact equation"}]
+        self.assertTrue(self.summarize(ledger, "method_revised_after_rejection")["satisfied"])
+        incomplete = copy.deepcopy(ledger)
+        incomplete["method_development"]["diagnoses"] = []
+        self.assertFalse(self.summarize(incomplete, "method_revised_after_rejection")["satisfied"])
+
+    def test_nonmethod_status_needs_no_repository_classifier(self):
+        self.assertTrue(self.summarize(self.ledger(), "verifier",
+                                      python="unavailable-repository-python")["satisfied"])
+
+    def test_polling_and_timeout_use_the_selected_repository_interpreter(self):
+        result = isolated_driver(
+            "import json,runpy,sys,tempfile\n"
+            "from pathlib import Path\n"
+            "from unittest.mock import Mock,patch\n"
+            "driver=runpy.run_path(sys.argv[1])\n"
+            "operator=Mock(approve_if_asked=Mock(return_value=False),generating=Mock(return_value=False))\n"
+            "with tempfile.TemporaryDirectory() as root, patch('time.sleep'):\n"
+            " path=Path(root)/'worker'; path.mkdir()\n"
+            " (path/'ledger.json').write_text(sys.stdin.read())\n"
+            " for timeout,expected in [(30,'satisfied'),(0,'timeout')]:\n"
+            "  state,approvals,reason=driver['wait_outcome'](operator,root,'method_verified',timeout,90,lambda line:None,python=sys.argv[2])\n"
+            "  assert state['satisfied'] and approvals==0 and reason==expected\n"
+            "assert 'autotqft' not in sys.modules and 'jsonschema' not in sys.modules\n",
+            PYTHON, document=self.ledger())
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_unavailable_selected_interpreter_never_reports_method_success(self):
+        result = isolated_driver(
+            "import json,runpy,sys\n"
+            "driver=runpy.run_path(sys.argv[1])\n"
+            "try:\n"
+            " driver['summarize'](json.load(sys.stdin),'method_verified',python=sys.argv[2])\n"
+            "except FileNotFoundError:\n"
+            " print('selected interpreter unavailable')\n"
+            "else:\n"
+            " raise AssertionError('ignored the selected repository interpreter')\n",
+            "unavailable-repository-python", document=self.ledger())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "selected interpreter unavailable")
+
+    def test_kept_and_transferred_method_roots_remain_readable(self):
+        import runpy
+        import tempfile
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        from autotqft import dshworker as WORKER
+        from autotqft.search.programs.method_development_test import STATEMENT
+
+        driver = runpy.run_path(str(DRIVER))
+        run_program = driver["run_program"]
+        entry = next(e for e in driver["PLAN"] if e["key"] == "method-development-natural")
+        for keep in (True, False):
+            with self.subTest(keep=keep), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                report = root / "report"
+                report.mkdir()
+                args = SimpleNamespace(work_root=str(root / "runs"), keep=keep,
+                    port_base=3000, model="scripted", route="scripted", effort="max",
+                    headed=False, slow_ms=0, timeout=30, idle_grace=5, python=PYTHON)
+                original = {}
+
+                def server(_program, _port, run_root, *_args, **_kwargs):
+                    def start():
+                        producer = WORKER.Worker(run_root, "method-development")
+                        producer.dispatch("method-development.propose_method", {
+                            "name": "example", "statement": STATEMENT,
+                            "python_source": "def construct(p): return p",
+                            "rationale": "Lifecycle control, not category evidence."})
+                        producer.checkpoint()
+                        original.update({p.relative_to(run_root): p.read_bytes()
+                                         for p in run_root.rglob("*") if p.is_file()})
+                        return "scripted-browser"
+                    return Mock(session="scripted", start=Mock(side_effect=start))
+
+                operator = Mock()
+                operator.labels.return_value = {"workspace": True, "preset": True, "model_button": "scripted"}
+                operator.transcript.return_value = "verifier_positive_identity_terminal"
+                roots = []
+                with patch.dict(run_program.__globals__, {
+                        "Server": server, "Operator": Mock(return_value=operator),
+                        "wait_outcome": Mock(return_value=({"satisfied": True, "method": {}}, 0, "satisfied"))}):
+                    result = run_program(entry, 0, args, report, [], roots)
+                self.assertEqual(result["status"], "passed", result)
+                self.assertEqual(len(roots), 1)
+                kept_root = Path(roots[0])
+                original_root = Path(result["run_root"])
+                self.assertEqual(original_root.exists(), keep)
+                self.assertEqual(kept_root, original_root if keep else report / "method-roots" / entry["key"])
+                self.assertEqual(original, {p.relative_to(kept_root): p.read_bytes()
+                                            for p in kept_root.rglob("*") if p.is_file()})
+                consumer = WORKER.Worker(root / "consumer", "method-development")
+                with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(kept_root)}):
+                    listing = consumer.dispatch("method-development.list_methods", {})
+                    self.assertEqual(listing["methods"][0]["name"], "example")
+                    selected = consumer.dispatch("method-development.read_method", {
+                        "method_root": kept_root.name, "name": "example", "version": 1})
+                    self.assertEqual(selected["source"], "def construct(p): return p")
+
+
+if __name__ == "__main__":
+    unittest.main()

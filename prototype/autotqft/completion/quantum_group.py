@@ -132,7 +132,7 @@ def _native_primary(family, *arguments, environment=None, launch_observer=None):
         process.communicate()
         raise
     if process.returncode:
-        raise ValueError("exact quantum-group materializer failed: " + stderr.decode(errors="replace").strip())
+        raise RuntimeError("exact quantum-group materializer failed: " + stderr.decode(errors="replace").strip())
     return CI.loads_exact_json(stdout.decode("utf-8"))
 
 

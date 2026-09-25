@@ -63,20 +63,11 @@ def scalar_output(outcome="COMPLETED", duplicate=True):
             })
     return {
         "schema": ADAPTER.CATEGORY_OUTPUT_SCHEMA,
-        "authority": ADAPTER._OUTPUT_AUTHORITY,
         "mode": "fusion",
         "execution_outcome": outcome,
         "detail": "focused causal category attempt producer return",
         "raw_engine_candidates_seen": len(rows),
         "complete_presentations": copy.deepcopy(rows),
-        "scientific_verdict": "NONE",
-        "solution_family_exhaustion_authority": False,
-        "empty_locus_authority": False,
-        "exact_equivalence_authority": False,
-        "category_identity_authority": False,
-        "admission_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
     }
 
 
@@ -201,7 +192,6 @@ def check_recorded_verifications(attempt, verifications, role, base):
     changed = copy.deepcopy(summary)
     body = changed["verification_rows"][0]["receipt"]["body"]
     body["verification_route_profile"] = "unrelated-exact-route@v1"
-    body["reuse_key"] = RECEIPT.reuse_key(body)
     changed["verification_rows"][0]["receipt"] = mint_document_body(RECEIPT.SCHEMA, body)
     RECEIPT.validate_scoped(changed["verification_rows"][0]["receipt"])
     reject(lambda: ATTEMPT.reopen_recorded_verifications(changed, base, role),
@@ -234,13 +224,25 @@ def check_braided_search():
                 environment=hostile)
 
         # Control-only doubles: no mathematical result is qualified here.
-        negative = SimpleNamespace(receipt={"body": {"outcome": "DISPROVED"}})
-        parents = [SimpleNamespace(receipt={"body": {"outcome": "PROVED"}})
-                   for _ in range(3)]
-        positive = SimpleNamespace(receipt={"body": {"outcome": "PROVED"}})
-        fusion = SimpleNamespace(verify_many=Mock(return_value=(negative, *parents)))
-        children = [SimpleNamespace(verify_many=Mock(return_value=rows))
-                    for rows in ((negative,), (negative, positive, negative))]
+        negative = SimpleNamespace(proposal_id="negative",
+                                   receipt={"body": {"outcome": "DISPROVED"}})
+        other_negative = SimpleNamespace(proposal_id="other-negative",
+                                         receipt=negative.receipt)
+        parents = [SimpleNamespace(proposal_id="parent-%s" % i,
+                   receipt={"body": {"outcome": "PROVED"}}) for i in range(3)]
+        positive = SimpleNamespace(proposal_id="positive",
+                                   receipt={"body": {"outcome": "PROVED"}})
+        other_positive = SimpleNamespace(proposal_id="other-positive", receipt=positive.receipt)
+
+        def attempt(rows, occurrences=None):
+            return SimpleNamespace(verify_many=Mock(return_value=tuple(rows)),
+                reopen_proposal_batch=Mock(return_value=SimpleNamespace(materializations=[
+                    {"proposal_artifact": {"artifact_id": row.proposal_id}}
+                    for row in (rows if occurrences is None else occurrences)])))
+
+        fusion = attempt((negative, *parents))
+        children = [attempt(rows) for rows in
+                    ((negative,), (negative, positive, other_negative))]
         with patch.object(ATTEMPT.ADAPTER, 'CausalProposalCampaignSession') as proposer, \
                 patch.object(ATTEMPT.LOCAL_BATCH, 'LocalVerificationCampaignSession') as verifier, \
                 patch.object(ATTEMPT, 'supervise_scalar_fusion', return_value=fusion) as f, \
@@ -255,8 +257,39 @@ def check_braided_search():
                 assert not forbidden.intersection(call.kwargs['environment'])
             assert proposer.return_value.__exit__.call_count == 1
             verifier.assert_not_called()
+            # Rename opaque addresses and reverse inventory order without
+            # changing solver order. Duplicate occurrences neither reorder
+            # unique candidates nor launch a repeated parent search.
+            for ordinal, names in enumerate((('a', 'b', 'c'), ('z', 'y', 'x'))):
+                for parent, name in zip(parents, names):
+                    parent.proposal_id = name
+                order = tuple(sorted(parents, key=lambda row: row.proposal_id))
+                f.return_value = attempt(order, (parents[0], parents[0], parents[2], parents[1]))
+                positive.proposal_id, other_positive.proposal_id = names[:2]
+                child_order = tuple(sorted((negative, positive, other_positive),
+                                           key=lambda row: row.proposal_id))
+                complete_children = attempt(child_order,
+                    (other_positive, other_positive, negative, positive))
+                r.reset_mock()
+                r.side_effect = [complete_children]
+                reordered = search("permuted-%s" % ordinal)
+                assert reordered["fusion_verifications"] == tuple(order)
+                assert reordered["selected"] == (parents[0], other_positive)
+                branch, = reordered["braiding_attempts"]
+                assert branch["parent_verification_ordinal"] == order.index(parents[0]) + 1
+                assert branch["verifications"] == child_order
+                assert r.call_args.args[0] is parents[0] and r.call_count == 1
+                f.return_value.verify_many.assert_called_once()
+                complete_children.verify_many.assert_called_once()
+            # Exhaustion of returned proposals is still not a coverage proof.
+            f.return_value = attempt(order, (parents[0], parents[0], parents[2], parents[1]))
+            r.reset_mock()
+            r.side_effect = [attempt((negative,)) for _ in parents]
+            none = search('no-braiding')
+            assert none['selected'] is None and len(none['braiding_attempts']) == 3
+            assert [call.args[0] for call in r.call_args_list] == [parents[0], parents[2], parents[1]]
             # No returned F witnesses is not an empty-locus theorem.
-            fusion.verify_many.return_value = ()
+            f.return_value = attempt(())
             r.reset_mock()
             empty = search('empty')
             assert empty['selected'] is None and empty['braiding_attempts'] == []
@@ -266,7 +299,7 @@ def check_braided_search():
             reject(lambda: search('nonterminal'), 'interruption as a search result',
                    (ATTEMPT.ScalarAttemptNonterminal,))
             assert failure.scientific_verdict is None
-            assert proposer.return_value.__exit__.call_count == 3
+            assert proposer.return_value.__exit__.call_count == 6
             verifier.assert_not_called()
 
         if not (os.environ.get('JULIA_BIN') and os.environ.get('JULIA_VERIFY_PROJECT')):
@@ -288,6 +321,17 @@ def check_braided_search():
         assert len(result['fusion_verifications']) == 2
         assert len(result['braiding_attempts']) == 1
         assert len(result['braiding_attempts'][0]['verifications']) == 2
+        # The real selected F and R are each the first proved solver occurrence,
+        # independently of their archive-address inventory positions.
+        for current, verified, selected in (
+                (result['fusion_attempt'], result['fusion_verifications'], parent),
+                (result['braiding_attempts'][0]['attempt'],
+                 result['braiding_attempts'][0]['verifications'], child)):
+            by_id = {row.proposal_id: row for row in verified}
+            first = next(by_id[row['proposal_artifact']['artifact_id']]
+                         for row in current.reopen_proposal_batch().materializations
+                         if by_id[row['proposal_artifact']['artifact_id']].receipt['body']['outcome'] == 'PROVED')
+            assert selected is first
         batches = [(result['fusion_attempt'], result['fusion_verifications'], 'fusion')]
         batches += [(x['attempt'], x['verifications'], 'braiding') for x in result['braiding_attempts']]
         with patch('subprocess.Popen', side_effect=AssertionError('old read ran mathematics')):
@@ -378,7 +422,7 @@ def check_python():
             "release_authority", "writer_authority", "product_authority"))
         assert len(attempt.proposal_ids) == 1
         selection, = attempt.select_many()
-        assert len(selection["origin_ids"]) == 2 and selection["verification_state"] == "NOT_YET_VERIFIED"
+        assert len(selection["origin_ids"]) == 2 and set(selection) == {"origin_ids", "proposal_artifact"}
         with patch("subprocess.Popen", side_effect=AssertionError("rational F started native verifier")):
             results, counts = counted_local_batch(attempt.verify_many)
         assert len(results) == 1 and results[0].receipt["body"]["outcome"] == "PROVED"
@@ -397,7 +441,7 @@ def check_python():
             reject(attempt.verify_many, "a failed worker as an archived proof",
                    (LOCAL.LocalVerificationCampaignUnavailable,))
         assert frozen_attempt() == before_failure
-        assert attempt.select_many()[0]["verification_state"] == "NOT_YET_VERIFIED"
+        assert set(attempt.select_many()[0]) == {"origin_ids", "proposal_artifact"}
         parent = results[0]
         def braided_driver(mode, raw, environment, *, launch_observer):
             assert mode == "braiding"
@@ -518,7 +562,7 @@ def check_python():
         output["raw_engine_candidates_seen"] = 0
         empty = run_synthetic(base, "empty-return", output)
         assert empty.proposal_ids == () and empty.verify_many() == ()
-        assert empty.reopen_proposal_batch().bundle["body"]["search_exhaustion_authority"] is False
+        assert "search_exhaustion_authority" not in empty.reopen_proposal_batch().bundle
     print("SCALAR_ATTEMPT_PYTHON_PASS exact_request_complete_batch_order_failure_freshness")
 
 

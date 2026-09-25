@@ -1,10 +1,9 @@
 """Retain one complete scalar return, without a second proposal protocol.
 
-The original bundle identity locates a root-last list of its original artifact
-references. All input, output, origin and witness bytes precede that root.
-Reopening reconstructs the entire return with the existing completion boundary;
-there is no second graph, profile registry or batch identity. This establishes
-retention, not validity, coverage or identity. No solver or verifier runs here.
+The bundle records ordered occurrences and references each complete spec once.
+Input, presentation and witness bytes precede the root. Reopening checks those
+recorded values directly; it never runs today's producer or remints the return.
+Retention is not validity, coverage or identity. No solver or verifier runs here.
 """
 
 import hashlib
@@ -13,7 +12,7 @@ from pathlib import Path
 import tempfile
 
 from autotqft.completion import contract as COMPLETION, scalar as SCALAR
-from autotqft.evidence import exact_json as CI, files as FILES
+from autotqft.evidence import exact_json as CI, files as FILES, reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification.scalar_coverage import FUSION
 
@@ -38,13 +37,13 @@ def load_bundle_snapshot(raw):
 
 
 def reconstruct(assignments):
-    """Check one full return with the shared assembler, including empty batches."""
+    """Read one current complete return, including duplicates and empty batches."""
     try:
         references, raw_by_id = {}, {}
         for reference, raw in assignments:
             key = reference["artifact_id"]
-            if key in raw_by_id:
-                raise ScalarBatchRejected("scalar return repeats an artifact")
+            if key in raw_by_id or reference["media_type"] != "application/json":
+                raise ScalarBatchRejected("scalar return repeats an artifact or changes its JSON type")
             COMPLETION.validate_artifact_bytes(reference, raw, "retained scalar artifact")
             references[key], raw_by_id[key] = reference, raw
 
@@ -52,17 +51,26 @@ def reconstruct(assignments):
             keys = [key for key, ref in references.items() if ref["artifact_schema"] == schema]
             if len(keys) != 1:
                 raise ScalarBatchRejected("scalar return lacks one unique " + schema)
-            return CI.loads_canonical_document(raw_by_id[keys[0]], "scalar return")
+            key = keys[0]
+            if key != schema + ":" + references[key]["sha256"]:
+                raise ScalarBatchRejected("scalar return root has a different immutable address")
+            return references[key], CI.loads_canonical_document(raw_by_id[key], "scalar return")
 
-        request = unique(COMPLETION.REQUEST_SCHEMA)
+        request_reference, request = unique(COMPLETION.REQUEST_SCHEMA)
         COMPLETION.validate_request(request)
         COMPLETION.validate_direct_request(request)
-        body = request["body"]
+        body = request
         mode = _MODES[body["solver_route_profile"]]
-        bundle = unique(COMPLETION.BUNDLE_SCHEMA)
+        bundle_reference, bundle = unique(COMPLETION.BUNDLE_SCHEMA)
         COMPLETION.validate_bundle(bundle, request)
-        if bundle["body"]["execution_outcome"] != "COMPLETED":
+        returned = bundle
+        if returned["execution_outcome"] != "COMPLETED" or returned["resume_frontiers"]:
             raise ScalarBatchRejected("nonterminal return is not a completed batch")
+        materializations = returned["materializations"]
+        accounting = returned["materialization_accounting"]
+        if (accounting["raw_engine_candidates_seen"] != len(materializations) or
+                accounting["all_raw_candidate_dispositions_accounted"] is not True):
+            raise ScalarBatchRejected("scalar return omitted a raw disposition")
         inputs = [(ref, raw_by_id[ref["artifact_id"]]) for ref in body["input_artifacts"]]
         parent = SCALAR.exact_scalar_input(inputs[0][1], "retained scalar parent")
         if (parent["indexing"] != "scalar@v1" or parent["R"] or
@@ -72,32 +80,74 @@ def reconstruct(assignments):
             receipt = CI.loads_canonical_document(inputs[1][1], "retained F receipt")
             RECEIPT.validate_scoped(receipt)
             proof = receipt["body"]
-            if (RECEIPT.document_reference(receipt) != inputs[1][0] or
+            if (receipt["receipt_id"] != inputs[1][0]["artifact_id"] or
+                    inputs[1][0]["artifact_schema"] != RECEIPT.SCHEMA or
                     proof["subject"] != inputs[0][0] or proof["outcome"] != "PROVED" or
                     proof["verifier_role"] != "primary_exact" or
                     proof["verification_scope"] != "one_closed_presentation" or
                     proof["proposition_profile"] != "fusion-category-validity@v1"):
                 raise ScalarBatchRejected("R return changed its positive exact F receipt")
-        output = unique(SCALAR.CATEGORY_ATLAS_OUTPUT_SCHEMA if mode == "fusion_atlas"
-                        else SCALAR.CATEGORY_COVERAGE_OUTPUT_SCHEMA if mode == "fusion_main_slice"
-                        else SCALAR.CATEGORY_OUTPUT_SCHEMA)
-        witnesses = None
+        expected = [request_reference, bundle_reference, *body["input_artifacts"],
+                    *(row["proposal_artifact"] for row in returned["proposals"]),
+                    *(row["artifact"] for row in returned["certificate_candidates"]),
+                    *returned["auxiliary_artifacts"]]
+        declared = {}
+        for ref in expected:
+            key = ref["artifact_id"]
+            if key in declared and declared[key] != ref:
+                raise ScalarBatchRejected("scalar return repeats an unequal reference")
+            declared[key] = ref
+        if declared != references:
+            raise ScalarBatchRejected("scalar return differs from its complete retained inventory")
+        seen = set()
+        for row in returned["proposals"]:
+            ref = row["proposal_artifact"]
+            raw = raw_by_id[ref["artifact_id"]]
+            if ref["artifact_schema"] != body["presentation_profile"] or raw in seen:
+                raise ScalarBatchRejected("scalar return changes its profile or counts one spec twice")
+            SCALAR.validate_presentation(CI.loads_canonical_document(raw, "retained proposal"), mode, parent)
+            seen.add(raw)
+
+        certificates = returned["certificate_candidates"]
+        auxiliary = returned["auxiliary_artifacts"]
         if mode in SCALAR.COVERAGE_MODES:
-            witnesses = {} if output["coverage_candidate_payload"] is None else {
+            coverage = returned["coverage"]
+            witness_rows = [] if coverage is None else FUSION.witness_reference_rows(coverage)
+            witnesses = {
                          name: raw_by_id[FUSION.witness_artifact_id(name, digest)]
-                         for name, _, digest in FUSION.witness_reference_rows(
-                             output["coverage_candidate_payload"])}
-        batch = SCALAR.complete_scalar_return({
-            "mode": mode, "request": request, "input_document": parent,
-            "driver_input_raw": inputs[0][1], "environment": {},
-            "retained_input_bytes": inputs,
-        }, output, witnesses)
-        if (set(raw_by_id) != set(batch.artifact_ids) or any(
-                raw_by_id[key] != batch.artifact_bytes(key) or
-                references[key] != batch.artifact_reference(key)
-                for key in batch.artifact_ids)):
-            raise ScalarBatchRejected("retained scalar return differs from its complete reconstruction")
-        return batch
+                         for name, _, digest in witness_rows}
+            SCALAR.validate_family_witnesses(mode, coverage, witnesses)
+            witness_refs = [REFERENCE.build(FUSION.witness_artifact_id(name, digest),
+                "exact-polynomial-witness@v1", witnesses[name])
+                for name, _, digest in witness_rows]
+            if sorted(auxiliary, key=lambda ref: ref["artifact_id"]) != sorted(
+                    witness_refs, key=lambda ref: ref["artifact_id"]):
+                raise ScalarBatchRejected("scalar return changed its complete witness inventory")
+            if coverage is not None and materializations:
+                if len(certificates) != 1 or certificates[0]["certificate_kind"] != "solution_family_coverage":
+                    raise ScalarBatchRejected("scalar return omitted its coverage candidate")
+                ref = certificates[0]["artifact"]
+                candidate = FUSION.loads_candidate(raw_by_id[ref["artifact_id"]])
+                claim = candidate["body"]
+                if (ref["artifact_schema"] != FUSION.CANDIDATE_SCHEMA or
+                        ref["artifact_id"] != candidate["candidate_id"] or
+                        claim["coverage"] != coverage or
+                        claim["solver_request"] != request_reference or
+                        claim["presentation_profile"] != body["presentation_profile"] or
+                        claim["member_proposition_profile"] != body["target_profile"] or
+                        claim["solver_route_profile"] != body["solver_route_profile"] or
+                        claim["exact_coordinate_domain"] != body["exact_coordinate_domain"] or
+                        sorted((row["artifact"] for row in claim["witness_artifacts"]),
+                               key=lambda ref: ref["artifact_id"]) != auxiliary or
+                        [row["proposal_artifact"] for row in claim["proposal_bindings"]] !=
+                        [row["proposal_artifact"] for row in materializations]):
+                    raise ScalarBatchRejected("coverage candidate changes the recorded domain or solver order")
+            elif certificates:
+                raise ScalarBatchRejected("scalar return has an undeclared coverage candidate")
+        elif certificates or auxiliary or returned["coverage"] is not None:
+            raise ScalarBatchRejected("ordinary scalar return has undeclared set evidence")
+        return COMPLETION.MaterializedProposalBatch(raw_by_id[request_reference["artifact_id"]],
+            raw_by_id[bundle_reference["artifact_id"]], raw_by_id, references)
     except ScalarBatchRejected:
         raise
     except (KeyError, IndexError, TypeError, ValueError) as exc:
@@ -106,7 +156,7 @@ def reconstruct(assignments):
 
 def _state(batch, manifest_id):
     return {"batch": batch, "manifest_id": manifest_id,
-            "root_reference": batch.artifact_reference(batch.bundle["bundle_id"])}
+            "root_reference": batch.bundle_reference}
 
 
 def _directory(path, *, create=False):
@@ -134,7 +184,7 @@ def load_archive_state(directory, manifest_id):
         raise ScalarBatchRejected("scalar archive root is not a canonical reference list")
     batch = reconstruct((ref, FILES.read_regular(_path(objects, ref["artifact_id"], ".bin")))
                         for ref in references)
-    if (batch.bundle["bundle_id"] != manifest_id or
+    if (batch.bundle_reference["artifact_id"] != manifest_id or
             references != [batch.artifact_reference(key) for key in batch.artifact_ids]):
         raise ScalarBatchRejected("scalar archive root differs from its complete original bundle")
     return _state(batch, manifest_id)
@@ -187,7 +237,7 @@ def archive_batch(batch, directory, quarantine_directory=None):
     objects, roots = (_directory(directory / name, create=True) for name in ("objects", "roots"))
     quarantine = (Path(quarantine_directory) if quarantine_directory is not None else
                   directory.with_name(directory.name + "-quarantine"))
-    manifest_id = checked.bundle["bundle_id"]
+    manifest_id = checked.bundle_reference["artifact_id"]
     root = _path(roots, manifest_id, ".json")
     root_raw = CI.canonical_bytes([ref for ref, _ in assignments])
     existing_root = root.exists() or root.is_symlink()
@@ -238,7 +288,7 @@ def select(batch, proposal_ids=None):
     """Select complete original rows; a subset has no coverage authority."""
     chosen = selection_ids(proposal_ids)
     rows = {row["proposal_artifact"]["artifact_id"]: row
-            for row in batch.bundle["body"]["proposals"]}
+            for row in batch.bundle["proposals"]}
     if chosen is None:
         return tuple(rows.values())
     if not set(chosen).issubset(rows):

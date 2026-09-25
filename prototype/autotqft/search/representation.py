@@ -12,13 +12,9 @@ separate; no family name or proposed parameter supplies validity authority.
 
 from __future__ import annotations
 
-import hashlib
-from pathlib import Path
-
 from autotqft.completion import representations as REP
-from autotqft.evidence import exact_json as CI, reference as REFERENCE
 
-_REPO = Path(__file__).resolve().parents[3]
+from autotqft.search.candidate import ParameterRejected, parameter_body
 _MISSING = object()
 
 
@@ -48,19 +44,12 @@ class RepresentationConstructor:
         self.CONSTRUCTOR_ROUTE = "exact-" + key + "-constructor@v1"
         self.INPUT_KEYS = (("rotation_order",) if self._dihedral else
                            ("construction",) if self._s4 else ("cyclic_cocycle",) if self._twisted else ())
-        for kind in ("parameter", "stratum", "ruleset", "construction"):
+        for kind in ("parameter", "stratum", "construction"):
             setattr(self, kind.upper() + "_SCHEMA", self._prefix + kind + "@v1-candidate")
 
     def _document(self, kind, body):
-        schema = getattr(self, kind.upper() + "_SCHEMA")
-        digest = hashlib.sha256(CI.canonical_bytes([schema, body])).hexdigest()
-        return {"schema": schema, kind + "_id": self._prefix + kind + "-sha256-" + digest,
-                "body": body}
-
-    @staticmethod
-    def _reference(document, kind):
-        raw = CI.canonical_bytes(document)
-        return REFERENCE.build(document[kind + "_id"], document["schema"], raw), raw
+        return {"schema": getattr(self, kind.upper() + "_SCHEMA"), "body": body,
+                **({"stratum_id": self.FAMILY} if kind == "stratum" else {})}
 
     def stratum_document(self):
         rows = ([{"ordinal": i, "rotation_order": n, "group_order": 2*n}
@@ -83,7 +72,6 @@ class RepresentationConstructor:
             "output_scope": ("complete symmetric braided N/F/R; not modular or a physical symmetry action"
                              if self._dihedral else
                              "complete braided N/F/R; ribbon, physical TQFT and symmetry actions are not qualified"),
-            "scientific_verdict": "NONE",
         })
 
     def build_parameter(self, rotation_order=_MISSING, *, construction=_MISSING, cyclic_cocycle=_MISSING):
@@ -112,60 +100,23 @@ class RepresentationConstructor:
                 raise ValueError("the %s double has one fixed parameter; no alternative coordinates" % self._double_group)
             selected = {"point_ordinal": 1}
         return self._document("parameter", {
-            "family": self.FAMILY, "stratum_id": self.stratum_document()["stratum_id"],
+            "family": self.FAMILY,
             **selected, "requested_output": "complete-exact-nfr-presentation@v1",
-            "scientific_verdict": "NONE",
         })
 
     def validate_parameter(self, document):
+        body = parameter_body(document, self.PARAMETER_SCHEMA, self.FAMILY)
         try:
-            expected = self.build_parameter(**{k: document["body"][k] for k in self.INPUT_KEYS})
-            if CI.canonical_bytes(document) != CI.canonical_bytes(expected):
-                raise ValueError("representation parameter differs from its exact proposal contract")
-            return expected
-        except (KeyError, TypeError) as exc:
-            raise ValueError("invalid representation parameter") from exc
+            expected = self.build_parameter(**{k: body[k] for k in self.INPUT_KEYS})["body"]
+            if any(type(body.get(k)) is not type(v) or body[k] != v for k, v in expected.items()):
+                raise ValueError("representation parameter differs from its mathematical domain")
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ParameterRejected("invalid representation parameter") from exc
+        return document
 
     def all_parameters(self):
         return tuple(self.build_parameter(**{k: row[k] for k in self.INPUT_KEYS})
                      for row in self.stratum_document()["body"]["parameter_points"])
-
-    def parameter_reference(self, parameter):
-        return self._reference(self.validate_parameter(parameter), "parameter")
-
-    def stratum_reference(self):
-        return self._reference(self.stratum_document(), "stratum")
-
-    def ruleset_reference(self):
-        components = []
-        for relative in (
-                "prototype/autotqft/search/representation.py",
-                "prototype/autotqft/completion/representations.py",
-                "prototype/autotqft/backends/exact_algebraic.py",
-                "prototype/autotqft/evidence/category_contract.py",
-                "prototype/autotqft/verification/scalar_spec.py"):
-            raw = (_REPO / relative).read_bytes()
-            component = REFERENCE.build(
-                ("dihedral" if self._dihedral else "s4-tensor" if self._s4 else self._double_group.lower()+"-double") + "-source-sha256-" +
-                hashlib.sha256(raw).hexdigest(), "python-source@v1", raw, media_type="text/plain")
-            components.append({"logical_name": relative, "artifact": component})
-        return self._reference(self._document("ruleset", {
-            "family": self.FAMILY, "constructor_route": self.CONSTRUCTOR_ROUTE,
-            "parameter_schema": self.PARAMETER_SCHEMA,
-            "rule": ("complete rational rotation-charge/reflection intertwiner bases in the retained row-major gauge"
-                     if self._dihedral else
-                     "complete ordinary S4 representations or coherent three-fermion equivariantization, including the changed tensor action and associator"
-                     if self._s4 else
-                     "DPR double twisted by the declared cyclic inflation; projective action, tensor action and inverse-cocycle injection-tree associator all participate; no ordinary representation/metric export"
-                     if self._twisted else
-                     "complete graded A4 modules and all grading-compatible Reynolds images, with exact positive matrix fusion metrics in the original gauge"
-                     if self._double_group == "A4" else
-                     "complete graded S3 modules and grading-compatible Reynolds images, with positive scalar fusion metrics normalized to identity"),
-            "scope": ("one unverified complete symmetric braided presentation; no census or modular claim"
-                      if self._dihedral else
-                      "one unverified complete braided presentation; no census, ribbon or physical claim"),
-            "components": components, "scientific_verdict": "NONE",
-        }), "ruleset")
 
     def construct(self, parameter):
         parameter = self.validate_parameter(parameter)
@@ -195,12 +146,9 @@ class RepresentationConstructor:
             checks = {"construction": "Rep(D(%s))" % self._double_group, "group_order": data["group"]["order"],
                       "rank": len(spec["labels"])}
         return self._document("construction", {
-            "authority": "deterministic_complete_coordinate_materialization_no_verdict",
-            "parameter": self.parameter_reference(parameter)[0], "stratum": self.stratum_reference()[0],
-            "ruleset": self.ruleset_reference()[0], "constructor_route": self.CONSTRUCTOR_ROUTE,
+            "constructor_route": self.CONSTRUCTOR_ROUTE,
             "structural_checks": checks, "spec": spec,
             **({"representation_data": data} if data is not None else {}),
-            "coordinate_closure": "complete-exact-nfr-materialized-unverified",
             "scientific_verdict": "NONE",
         })
 

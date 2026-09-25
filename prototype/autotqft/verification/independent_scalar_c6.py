@@ -25,8 +25,6 @@ INPUT_SCHEMA = "scientific-independent-scalar-c6-input@v1-candidate"
 KERNEL_SCHEMA = "scientific-independent-scalar-c6-kernel@v1-candidate"
 IMPLEMENTATION_SCHEMA = (
     "scientific-independent-scalar-c6-implementation@v1-candidate")
-IMPLEMENTATION_AUTHORITY = (
-    "complete_independent_scalar_c6_one_f_once_r_after_proved_f")
 F_TRANSPORT_SCHEMA = (
     "scientific-independent-scalar-c6-nf-transport@v1-candidate")
 R_TRANSPORT_SCHEMA = (
@@ -136,61 +134,17 @@ def reference_matches(reference, raw, label):
     return raw
 
 
-def component_reference(relative, raw):
-    suffix = relative.rsplit(".", 1)[-1]
-    schema = (
-        "julia-source@v1" if suffix == "jl" else
-        "json-schema-source@v1" if (
-            suffix == "json" and "/schemas/" in relative) else
-        "json-document-source@v1" if suffix == "json" else
-        "python-source@v1")
-    media_type = "application/json" if suffix == "json" else "text/plain"
-    artifact_id = (
-        "independent-scalar-c6-component-sha256-" +
-        sha256([
-            "autotqft-independent-scalar-c6-component@v1",
-            relative, sha256(raw),
-        ]))
-    return REFERENCE.build(
-        artifact_id, schema, raw, media_type=media_type)
-
-
 def implementation_snapshot(repo=None):
     """Bind exact implementation bytes from the selected source checkout."""
     snapshot_repo = REPO if repo is None else Path(repo)
     if any(relative.endswith("/Verify.jl") for relative in _COMPONENT_FILES):
         raise IndependentScalarC6Rejected(
             "independent scalar C6 imported the primary verifier")
-    rows = []
-    sources = {}
-    for relative in _COMPONENT_FILES:
-        raw = (snapshot_repo / relative).read_bytes()
-        sources[relative] = raw
-        rows.append({
-            "logical_name": relative,
-            "artifact": component_reference(relative, raw),
-        })
-    rows.sort(key=lambda row: row["logical_name"])
+    sources = {relative: (snapshot_repo / relative).read_bytes() for relative in _COMPONENT_FILES}
     body = {
-        "authority": IMPLEMENTATION_AUTHORITY,
-        "implementation_profile":
-            "complete-scalar-batched-independent-c6@v1",
-        "components": rows,
-        "primary_verify_jl_imported": False,
-        "shared_exact_number_substrate_only": True,
-        "complete_matrix_f_replay": True,
-        "complete_matrix_r_replay_after_proved_f": True,
-        "each_fusion_proof_once": True,
-        "one_fresh_process": True,
-        "unknown_coordinates_selected": False,
-        "solver_invoked": False,
-        "solution_family_exhaustion_authority": False,
-        "equivalence_authority": False,
-        "category_identity_authority": False,
-        "admission_authority": False,
-        "release_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
+        "implementation_profile": "complete-scalar-batched-independent-c6@v1",
+        "components": [],
+        "sources": {name: raw.decode("utf-8") for name, raw in sources.items()},
     }
     document = {
         "schema": IMPLEMENTATION_SCHEMA,
@@ -203,10 +157,7 @@ def implementation_snapshot(repo=None):
     raw = CI.canonical_bytes(document)
     reference = REFERENCE.build(
         document["implementation_id"], IMPLEMENTATION_SCHEMA, raw)
-    closure = sorted(
-        [row["artifact"] for row in rows],
-        key=lambda reference: reference["artifact_id"])
-    return document, raw, reference, closure, sources
+    return document, raw, reference, [], sources
 
 
 def scrubbed_environment(environment=None):

@@ -1,4 +1,4 @@
-"""Method-development program: propose, execute, diagnose, revise, qualify and reuse generated methods."""
+"""Method research: propose, execute, diagnose, revise and reuse untrusted source."""
 
 
 def candidate_outcome(validations):

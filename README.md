@@ -12,6 +12,13 @@ The repository is in rapid scientific development. It is not a production
 category database, and no search miss, proposal, partial associator, numerical
 fit, or running computation is a released mathematical claim.
 
+The project contains three cooperating research systems: category/TQFT search
+and verification, lattice construction/full-chain coordination, and numerical
+research. Each should accumulate and improve scientific methods, not just
+dispatch a fixed tool catalogue. We build minimal adaptable mechanisms and
+reusable tools; experimental code and reasoning remain distinct from qualified
+acceptance. See the [research-system architecture](docs/ARCHITECTURE.md#research-systems-and-reusable-tools).
+
 ## Scientific mainline
 
 The scientific objective spans category search, model proposal, numerical
@@ -80,19 +87,21 @@ The maintained scalar/matrix theory implementation is stage-shaped:
 | retained evidence | `prototype/autotqft/evidence/` |
 | exact runtime boundary | `prototype/autotqft/backends/` and selected `prototype/jl/` kernels |
 
-The flat `prototype/` tree is not the current production namespace. Its
-remaining claim-scoped and historical sources are transitional repository
-debt, retained only until whole-consumer source/artifact review either names a
-continuing scientific role or permits physical removal. Lifecycle entries in
+The flat `prototype/` tree is not the live package namespace. Claim-scoped
+sources include still-needed mathematics and independent controls, as well as
+research material requiring review. Whole-consumer source/artifact review
+determines what belongs in the maintained implementation and what can retire;
+lifecycle is not a deletion list. Entries in
 `scripts/source_lifecycle_inventory.csv` cover every executable source. Its
 enforced scientific-package/kernel boundaries and remaining operational gaps
 are described in [architecture](docs/ARCHITECTURE.md#3-repository-lifecycle);
 classification is not retention or refactor-completion evidence. Scalar and
 matrix verification now share execution and receipt reopening. The public
 construction-input reader also accepts complete primary scalar/matrix N/F and
-N/F/R proofs without inventing identity or physical predictions. A bound complete
-proof can qualify experimental method reuse even with unresolved identity;
-every fresh output still requires full verification. Formal downstream
+N/F/R proofs without inventing identity or physical predictions. Authorized
+experimental methods remain untrusted source, without a separate qualification
+or hash-lock lifecycle; every generated category requires full verification.
+Historical successes and counterexamples are feedback, not method authority. Formal downstream
 acceptance remains a separate task. The public
 cyclic matrix consumer additionally joins complete supplied sources, N/F and
 scoped source identity; this does not provide unrestricted matrix GL identity
@@ -114,12 +123,6 @@ The goal remains whole-repository P1-A/P1-R implementation, qualification,
 integration and closeout. A scalar pilot, high-multiplicity case study or local
 refactor is an intermediate result, not completion of either whole goal.
 
-The shared symmetry route includes a fixed complete untwisted A4 double
-(rank fourteen, maximum multiplicity two), with all exact N/F/R and
-group/module/fusion-basis data. It uses the ordinary full verifier and public
-category-to-lattice input. Identity remains unresolved, so this known-category
-capability is not counted as a distinct discovery or a physical TQFT result.
-
 The [first matrix research release](docs/ROADMAP.md#first-matrix-research-release)
 requires usable high-rank/multiplicity-bearing construction and method research,
 complete exact verification, scoped identity, actual receiving and whole-repository
@@ -128,25 +131,14 @@ on demand. The [earlier scalar qualification](docs/reports/theory-first-develope
 retains its bounded local M3 evidence; it is not qualification of the expanded
 matrix release, remote publication, production activation or refactor completion.
 
-The original cold Z14 chain and the selected C2 source now have complete
-exact N/F, verification, scoped source-orbit identity and retained evidence;
-neither establishes braiding, general-GL equivalence or novelty. The
-[complete-path report](docs/reports/unit-normalization-and-complete-cold-follow-through-2026-09-07.md)
-records the original cold comparison; [status](STATUS.md) owns the subsequent
-C2 result. For R4_005, the ordinary original-N solver returns three complete
-verifier-positive N/F presentations through reversible quotient-unit reduction;
-independent replay also closes the six omitted gauge charts. The ordinary
-public coverage/quotient join proves three fusion-equivalence classes for
-this selected ring. Its six complete N/F/R follow-ups now also have per-parent
-R coverage and a six-class joint quotient. The full ten-original-input
-multiplicity-free R4 join is also closed at its declared scope. Unrestricted
-rank-four classification, physical refinements and whole-repository
-contraction remain open.
-
-The [source-completion follow-up](docs/reports/z14-source-elimination-and-partition-proof-join-2026-09-08.md)
-resolves the remaining four representative Z14 source systems and contracts
-duplicate proof-handoff code. Exact source solutions are still upstream of
-complete categories; they do not confer category counts or novelty.
+The [Agentic Theory Research Campaign (2026-09)](docs/reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone)
+is a named research and learning node. Its original agent search, independent
+scientific review, subsequent method/tool improvements and downstream receiving
+have distinct attribution and evidence. Bounded results review is complete;
+method assimilation and unresolved scientific questions remain active. Neither
+known-family membership nor retained output alone settles every identity or
+novelty question. Current complete matrix capabilities, bounded R4 results and
+their limits are recorded in [status](STATUS.md), not a second chronology here.
 
 The integrated [DeepSeek Harness surface](integrations/dsh/README.md) retains
 the tools-on proposal arm, program interfaces and rank-16 stacking evidence.

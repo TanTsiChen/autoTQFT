@@ -8,7 +8,8 @@ Scalar N/F/R can additionally retain exact SP2 identity; other proved profiles
 remain identity-unresolved, not distinct search results. This module checks the
 bindings and retains the terminal's complete proposal closure atomically.
 Reopening checks recorded evidence, not today's constructor or fresh algebra.
-Historical v2 lacks those bytes; use its producing Git revision for replay.
+Convert needed older storage once using its producing Git revision; retain
+the original scientific bytes rather than historical runtime protocols here.
 
 No partial output is reusable.  The result grants no family-exhaustion,
 novelty, admission, release, writer, or product authority.
@@ -42,23 +43,20 @@ from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import scalar_spec as SPEC
 
 
-SCHEMA = "finite-symmetry-verified-category@v3-candidate"
+SCHEMA = "finite-symmetry-verified-category@v4-candidate"
 ID_PREFIX = "finite-symmetry-verified-category-sha256-"
 AUTHORITY = (
     "one_finite_symmetry_parameter_completed_verified_and_identified_"
     "no_method_or_lifecycle_authority")
 _UNIDENTIFIED_AUTHORITY = "one_finite_symmetry_parameter_completed_verified_no_identity_or_method_or_lifecycle_authority"
-_DOMAIN = b"autoTQFT\0finite-symmetry-verified-category@v3\0"
 _PROTOTYPE = Path(__file__).resolve().parents[2]
 DEFAULT_REPO = os.fspath(_PROTOTYPE.parent)
 _SCHEMA_PATH = (
     _PROTOTYPE / "schemas" /
-    "finite_symmetry_verified_category_v3_candidate.schema.json")
+    "finite_symmetry_verified_category_v4_candidate.schema.json")
 
 _SOURCE_CANDIDATE_FILE = "SOURCE_CANDIDATE.json"
 _SOURCE_PARAMETER_FILE = "SOURCE_PARAMETER.json"
-_REQUEST_FILE = "SOLVER_REQUEST.json"
-_BUNDLE_FILE = "PROPOSAL_BUNDLE.json"
 _SPEC_FILE = "SPEC.json"
 _RECEIPT_FILE = "VERIFICATION_RECEIPT.json"
 _VERIFIER_KERNEL_FILE = "VERIFICATION_KERNEL.json"
@@ -67,8 +65,7 @@ RESULT_FILE = "RESULT.json"
 _ARTIFACT_FILES = {
     "source_candidate": _SOURCE_CANDIDATE_FILE,
     "source_parameter": _SOURCE_PARAMETER_FILE,
-    "solver_request": _REQUEST_FILE,
-    "proposal_bundle": _BUNDLE_FILE,
+    "construction": "CONSTRUCTION.json",
     "complete_presentation": _SPEC_FILE,
     "verification_receipt": _RECEIPT_FILE,
     "verification_kernel": _VERIFIER_KERNEL_FILE,
@@ -123,7 +120,8 @@ def _copy_exact(value):
 
 
 def _content_id(body):
-    return ID_PREFIX + _sha256(_DOMAIN + CI.canonical_bytes(body))
+    domain = b"autoTQFT\0" + SCHEMA.removesuffix("-candidate").encode("ascii") + b"\0"
+    return ID_PREFIX + _sha256(domain + CI.canonical_bytes(body))
 
 
 @functools.lru_cache(maxsize=1)
@@ -252,15 +250,13 @@ def _family(payload_schema):
             "finite-symmetry parameter family is unsupported") from exc
 
 
-def _parse_source(candidate_raw, parameter_raw):
+def _parse_source(candidate_raw, parameter_raw=None, *, root=None):
     try:
-        candidate = CI.loads_exact_json(candidate_raw.decode("utf-8"))
-        if CI.canonical_bytes(candidate) != candidate_raw:
-            _reject("finite-symmetry source bytes are not canonical")
+        candidate = CI.loads_canonical_document(candidate_raw, "source candidate")
         # The source reader or retained evidence boundary already froze these
         # bytes. Validate this exact input, not a second filesystem reading.
         candidate, parameter, parameter_raw = CANDIDATE.load_parameter_candidate(
-            candidate, parameter_raw=parameter_raw)
+            candidate, root=root, parameter_raw=parameter_raw)
         body = candidate["body"]
         payload = body["payload"]
         family = _family(payload["payload_schema"])
@@ -268,8 +264,12 @@ def _parse_source(candidate_raw, parameter_raw):
         # to rerun today's parameter validator on a completed database.
         # Fresh completion owns family-input validation; the closure below
         # binds these original bytes to the complete, separately proved spec.
-        parameter_reference = _reference(
-            parameter["parameter_id"], payload["payload_schema"], parameter_raw)
+        parameter_reference = {
+            "schema": REFERENCE.SCHEMA,
+            "artifact_id": "source-parameter-sha256-" + payload["sha256"],
+            "artifact_schema": payload["payload_schema"], "media_type": payload["media_type"],
+            "byte_count": payload["byte_length"], "sha256": payload["sha256"],
+        }
         if body["origin"]["coordinate_lane"] != "symmetry_coordinate":
             _reject("finite-symmetry source changed its proposal boundary")
         return {
@@ -294,12 +294,7 @@ def _load_source(source_candidate_file, source_root):
             source_root, source_candidate_file))
         candidate_raw = _read_regular(
             candidate_path, "finite-symmetry source candidate")
-        candidate = CI.loads_exact_json(candidate_raw.decode("utf-8"))
-        parameter_path = Path(CANDIDATE.resolve_file(
-            source_root, candidate["body"]["payload"]["file"]))
-        parameter_raw = _read_regular(
-            parameter_path, "finite-symmetry source parameter")
-        return _parse_source(candidate_raw, parameter_raw)
+        return _parse_source(candidate_raw, root=source_root)
     except FiniteSymmetryVerifiedCategoryRejected:
         raise
     except (KeyError, OSError, TypeError, UnicodeError, ValueError) as exc:
@@ -309,19 +304,43 @@ def _load_source(source_candidate_file, source_root):
 
 def _resolve(source, source_mode):
     try:
-        batch = COMPLETION.complete_candidate(
-            source["candidate_raw"], parameter_raw=source["parameter_raw"],
-            source_mode=source_mode)
-        if len(batch.proposal_ids) != 1:
-            _reject("one finite-symmetry parameter did not produce one proposal")
-        proposal_id = batch.proposal_ids[0]
-        _reference, spec_raw = batch.proposal(proposal_id)
-        resolved = _closed_proposal(
-            source, batch.request, batch.bundle, spec_raw, batch.artifact_bytes)
-        if tuple(row["artifact_id"] for row in resolved[
-                "artifact_inventory"]) != batch.artifact_ids:
-            _reject("finite-symmetry completion contains unbound artifacts")
-        return {**resolved, "batch": batch, "proposal_id": proposal_id}
+        if source_mode not in COMPLETION_CONTRACT.SOURCE_MODES:
+            _reject("unsupported finite-symmetry source mode")
+        construction = COMPLETION.complete_parameter(source["parameter"])
+        spec_raw = CI.canonical_bytes(construction["body"]["spec"])
+        profile = getattr(source["family"]["constructor"], "PRESENTATION_PROFILE",
+                          COMPLETION.BRAIDED_PRESENTATION_PROFILE)
+        presentation = COMPLETION_CONTRACT.artifact_reference(spec_raw, profile)
+        # Store the complete output once, not both inside CONSTRUCTION and SPEC.
+        recorded = {"schema": construction["schema"], "body": {
+            **{k: v for k, v in construction["body"].items() if k != "spec"},
+            "parameter": source["parameter_reference"], "complete_presentation": presentation,
+        }}
+        construction_raw = CI.canonical_bytes(recorded)
+        producer = _reference("construction", recorded["schema"], construction_raw)
+        candidate_reference = _reference(source["candidate"]["candidate_record_id"],
+                                          CANDIDATE.SCHEMA, source["candidate_raw"])
+        raw_by_id = {
+            source["candidate"]["candidate_record_id"]: source["candidate_raw"],
+            source["parameter_reference"]["artifact_id"]: source["parameter_raw"],
+            presentation["artifact_id"]: spec_raw, producer["artifact_id"]: construction_raw,
+        }
+        # Pass the construction onward. Reading and validating our own freshly
+        # assembled archive here repeats intake, serialization and schema work;
+        # the retained-result boundary checks the published proof and joins.
+        return {
+            "source_mode": source_mode, "presentation_profile": profile,
+            "proposal_reference": presentation, "spec": construction["body"]["spec"],
+            "spec_raw": spec_raw,
+            "construction_artifacts": {"availability": "retained",
+                "references": {"construction": producer}, "provenance_only": []},
+            "construction_data": {"construction": recorded},
+            "artifact_bytes": raw_by_id,
+            "artifact_inventory": sorted(
+                ({"artifact_id": ref["artifact_id"], "byte_count": ref["byte_count"], "sha256": ref["sha256"]}
+                 for ref in (candidate_reference, source["parameter_reference"], presentation, producer)),
+                key=lambda row: row["artifact_id"]),
+        }
     except FiniteSymmetryVerifiedCategoryRejected:
         raise
     except (KeyError, OSError, TypeError, UnicodeError, ValueError,
@@ -331,48 +350,30 @@ def _resolve(source, source_mode):
             "finite-symmetry proposal did not materialize exactly") from exc
 
 
-def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
-    """Validate complete recorded proposal accounting, not family mathematics.
+def _closed_construction(source, producer, spec_raw, read_artifact, source_mode):
+    """Bind original construction inputs to the complete proof subject.
 
-    The constructor is untrusted. Its recorded output is bound to the source
-    and to the separately proved complete spec; a hash is not a fresh proof.
-    This same check runs before verification and when reading closed evidence.
+    The constructor is untrusted; recorded joins do not substitute for complete
+    exact verification. Reopening does not execute the constructor.
     """
     try:
         artifacts = {}
-
-        def raw_member(artifact_id):
+        def read(reference):
+            artifact_id = reference["artifact_id"]
             if artifact_id not in artifacts:
                 artifacts[artifact_id] = read_artifact(artifact_id)
-            return artifacts[artifact_id]
-
-        def read(reference):
-            raw = raw_member(reference["artifact_id"])
+            raw = artifacts[artifact_id]
             COMPLETION_CONTRACT.validate_artifact_bytes(reference, raw, "proposal")
             return raw
-
-        COMPLETION_CONTRACT.validate_bundle(bundle, request)
-        source_mode = request["body"]["source_mode"]
-        inputs = request["body"]["input_artifacts"]
+        if source_mode not in COMPLETION_CONTRACT.SOURCE_MODES:
+            _reject("unsupported finite-symmetry source mode")
         constructor = source["family"]["constructor"]
         presentation_profile = getattr(constructor, "PRESENTATION_PROFILE", COMPLETION.BRAIDED_PRESENTATION_PROFILE)
         braided = presentation_profile == COMPLETION.BRAIDED_PRESENTATION_PROFILE
         candidate_reference = _reference(
             source["candidate"]["candidate_record_id"], CANDIDATE.SCHEMA,
             source["candidate_raw"])
-        if (len(inputs) != 4 or inputs[:2] != [
-                candidate_reference, source["parameter_reference"]] or
-                inputs[2]["artifact_schema"] != constructor.STRATUM_SCHEMA or
-                inputs[3]["artifact_schema"] != constructor.RULESET_SCHEMA):
-            _reject("finite-symmetry recorded inputs changed")
-        expected_request = COMPLETION_CONTRACT.build_request(
-            "braided-fusion-category-validity@v1" if braided else "fusion-category-validity@v1",
-            presentation_profile, inputs,
-            source["parameter_reference"], source["family"]["route"],
-            "no-equivalence-claim@v1", source_mode)
-        if request != expected_request:
-            _reject("finite-symmetry recorded request changed")
-        spec = CI.loads_exact_json(spec_raw.decode("utf-8"))
+        spec = CI.loads_canonical_document(spec_raw, "complete construction presentation")
         if spec.get("indexing") == "multiplicity@v2" or not braided:
             SPEC_CONTRACT.validate_complete_spec_v3(spec, braided=braided)
         else:
@@ -382,93 +383,35 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
                 _reject("presented parameter and complete construction differ")
         elif constructor in (COMPLETION.SUBCATEGORY.SCALAR, COMPLETION.SUBCATEGORY.FUSION, COMPLETION.SUBCATEGORY.BRAIDED):
             constructor.check_presentation(source["parameter"], spec)
-        proposal_reference = COMPLETION_CONTRACT.presentation_reference(
-            spec_raw, presentation_profile)
-        proposal_rows = bundle["body"]["proposals"]
-        accounting = bundle["body"]["materialization_accounting"]
-        if (
-                bundle["body"]["execution_outcome"] != "COMPLETED" or
-                accounting["raw_engine_candidates_seen"] != 1 or
-                accounting["complete_presentations_materialized"] != 1 or
-                accounting["distinct_complete_presentations"] != 1 or
-                accounting["emitted_distinct_proposals"] != 1 or
-                accounting["all_raw_candidate_dispositions_accounted"]
-                    is not True or
-                len(proposal_rows) != 1 or
-                proposal_rows[0]["proposal_artifact"] != proposal_reference or
-                proposal_rows[0]["verification_state"] != "NOT_YET_VERIFIED" or
-                proposal_rows[0]["coordinate_closure"] !=
-                    "solver_asserted_complete_unverified" or
-                spec["unrecognised"] or
-                CI.canonical_bytes(spec) != spec_raw):
-            _reject("finite-symmetry completion changed its exact contract")
-        origin_id, = proposal_rows[0]["origin_ids"]
-        origin_raw = raw_member(origin_id)
-        origin = CI.loads_exact_json(origin_raw.decode("utf-8"))
-        producer, = origin["body"]["producer_artifacts"]
-        raw_origin_id = origin["body"]["raw_origin_id"]
-        expected_origin = COMPLETION_CONTRACT.build_origin(
-            "symmetry_coordinates", source["family"]["route"],
-            source_mode, inputs, [producer], raw_origin_id,
-            1, proposal_reference)
-        if (origin != expected_origin or origin["origin_id"] != origin_id or
-                not raw_origin_id.startswith(
-                    source["candidate"]["candidate_record_id"] + "/") or
-                CI.canonical_bytes(origin) != origin_raw or
-                producer["artifact_schema"] != constructor.CONSTRUCTION_SCHEMA):
-            _reject("finite-symmetry recorded origin changed")
-        origin_reference = _reference(origin_id, COMPLETION_CONTRACT.ORIGIN_SCHEMA, origin_raw)
-        read(origin_reference)
         construction_raw = read(producer)
-        construction = CI.loads_exact_json(construction_raw.decode("utf-8"))
+        construction = CI.loads_canonical_document(construction_raw, "retained construction")
         body = construction["body"]
-        if (CI.canonical_bytes(construction) != construction_raw or
+        proposal_reference = body["complete_presentation"]
+        COMPLETION_CONTRACT.validate_artifact_bytes(proposal_reference, spec_raw, "complete presentation")
+        if (producer["artifact_schema"] != constructor.CONSTRUCTION_SCHEMA or
                 construction["schema"] != producer["artifact_schema"] or
-                construction["construction_id"] != producer["artifact_id"] or
-                body["parameter"] != inputs[1] or body["stratum"] != inputs[2] or
-                body["ruleset"] != inputs[3] or
+                body["parameter"] != source["parameter_reference"] or
                 body["constructor_route"] != source["family"]["route"] or
-                body["spec"] != spec or body["scientific_verdict"] != "NONE" or
-                body["coordinate_closure"] !=
-                    "complete-exact-%s-materialized-unverified" % ("nfr" if braided else "nf")):
+                proposal_reference["artifact_schema"] != presentation_profile or spec["unrecognised"]):
             _reject("finite-symmetry recorded construction join changed")
-        request_reference = COMPLETION_CONTRACT.document_reference(request)
-        bundle_reference = COMPLETION_CONTRACT.bundle_reference(bundle, request)
         for reference, raw in (
                 (candidate_reference, source["candidate_raw"]),
-                (inputs[1], source["parameter_raw"]),
-                (request_reference, CI.canonical_bytes(request)),
-                (bundle_reference, CI.canonical_bytes(bundle)),
+                (source["parameter_reference"], source["parameter_raw"]),
                 (proposal_reference, spec_raw)):
             if read(reference) != raw:
                 _reject("finite-symmetry recorded proposal bytes changed")
-        metadata = []
-        for reference in inputs[2:]:
-            record = CI.loads_canonical_document(read(reference), "retained construction metadata")
-            if record.get("schema") != reference["artifact_schema"]:
-                _reject("retained construction metadata schema changed")
-            metadata.append(record)
-        stratum, ruleset = metadata
-        provenance = ruleset["body"].get("components", [])
-        for component in provenance:
-            REFERENCE.validate(component["artifact"])
         return {
-            "request": request,
-            "request_raw": CI.canonical_bytes(request),
-            "request_reference": request_reference,
-            "bundle": bundle,
-            "bundle_raw": CI.canonical_bytes(bundle),
-            "bundle_reference": bundle_reference,
+            "source_mode": source_mode,
+            "presentation_profile": presentation_profile,
             "proposal_reference": proposal_reference,
             "spec": spec,
             "spec_raw": spec_raw,
             "construction_artifacts": {
-                "availability": "retained_v3",
-                "references": dict(stratum=inputs[2], ruleset=inputs[3],
-                                   origin=origin_reference, construction=producer),
-                "provenance_only": provenance,
+                "availability": "retained",
+                "references": {"construction": producer},
+                "provenance_only": [],
             },
-            "construction_data": {"stratum": stratum, "construction": construction},
+            "construction_data": {"construction": construction},
             "artifact_bytes": artifacts,
             "artifact_inventory": [{
                 "artifact_id": artifact_id, "byte_count": len(raw),
@@ -495,8 +438,7 @@ def _artifacts(source, resolved, proof, identity_kernel, identity_raw):
             source["candidate"]["candidate_record_id"], CANDIDATE.SCHEMA,
             source["candidate_raw"]),
         "source_parameter": _copy_exact(source["parameter_reference"]),
-        "solver_request": _copy_exact(resolved["request_reference"]),
-        "proposal_bundle": _copy_exact(resolved["bundle_reference"]),
+        "construction": resolved["construction_artifacts"]["references"]["construction"],
         "complete_presentation": _copy_exact(resolved["proposal_reference"]),
         "verification_receipt": _reference(
             proof["receipt"]["receipt_id"], RECEIPT.SCHEMA,
@@ -517,11 +459,12 @@ def _document(source, resolved, proof, identity_kernel, identity_raw):
             source["candidate"]["body"]["origin"]),
         "artifacts": _artifacts(
             source, resolved, proof, identity_kernel, identity_raw),
+        "source_mode": resolved["source_mode"],
         "proposal_artifact_inventory": _copy_exact(
             resolved["artifact_inventory"]),
         "braided_category_identity": _copy_exact(identity_kernel["semantic_subject"]) if identified else None,
         "proposal_slot_count": 1,
-        "complete_exact_nfr_materialized_count": int(resolved["request"]["body"]["presentation_profile"] == COMPLETION.BRAIDED_PRESENTATION_PROFILE),
+        "complete_exact_nfr_materialized_count": int(resolved["presentation_profile"] == COMPLETION.BRAIDED_PRESENTATION_PROFILE),
         "verified_category_count": 1,
         "all_submitted_slots_accounted": True,
         "proposal_method_origin_is_accounting_only": True,
@@ -548,7 +491,7 @@ def _document(source, resolved, proof, identity_kernel, identity_raw):
 
 def validate_document(document):
     if not isinstance(document, dict) or document.get("schema") != SCHEMA:
-        _reject("unsupported finite-symmetry storage; historical archives require their producing Git revision, not reconstruction or migration")
+        _reject("unsupported finite-symmetry storage; convert needed older data once using its producing Git revision, without replacing original evidence")
     try:
         _schema_validator().validate(document)
     except jsonschema.ValidationError as exc:
@@ -638,32 +581,34 @@ def inspect_retained_result(output_directory, reopened=None):
         output / _SOURCE_CANDIDATE_FILE, "archived source candidate")
     parameter_raw = _read_regular(
         output / _SOURCE_PARAMETER_FILE, "archived source parameter")
-    request, request_raw = _read_exact(
-        output / _REQUEST_FILE, "stored solver request")
-    bundle, bundle_raw = _read_exact(
-        output / _BUNDLE_FILE, "stored proposal bundle")
     spec, spec_raw = _read_exact(output / _SPEC_FILE, "stored complete spec")
     source = _parse_source(candidate_raw, parameter_raw)
     references = result["body"]["artifacts"]
+    # Read the recorded address, not today's naming rule or a proposal note.
+    # Schema, byte count and digest still come from the actual candidate input.
+    source["parameter_reference"]["artifact_id"] = references["source_parameter"]["artifact_id"]
     core = {references[name]["artifact_id"]: raw for name, raw in (
         ("source_candidate", candidate_raw),
         ("source_parameter", parameter_raw),
-        ("solver_request", request_raw), ("proposal_bundle", bundle_raw),
         ("complete_presentation", spec_raw))}
     sidecars = _sidecars(result)
 
     def read_artifact(artifact_id):
-        if artifact_id in core:
-            return core[artifact_id]
-        return _read_regular(
-            output / sidecars[artifact_id], "retained proposal artifact")
+        if artifact_id not in core:
+            filename = next((_ARTIFACT_FILES[role] for role, reference in references.items()
+                             if artifact_id == reference["artifact_id"]), None)
+            core[artifact_id] = _read_regular(
+                output / (filename if filename is not None else sidecars[artifact_id]),
+                "retained artifact")
+        return core[artifact_id]
 
-    resolved = _closed_proposal(source, request, bundle, spec_raw, read_artifact)
+    resolved = _closed_construction(source, references["construction"], spec_raw,
+                                    read_artifact, result["body"]["source_mode"])
     receipt_raw = _read_regular(
         output / _RECEIPT_FILE, "stored verification receipt")
     verifier_kernel_raw = _read_regular(
         output / _VERIFIER_KERNEL_FILE, "stored verification kernel")
-    braided = resolved["request"]["body"]["presentation_profile"] == COMPLETION.BRAIDED_PRESENTATION_PROFILE
+    braided = resolved["presentation_profile"] == COMPLETION.BRAIDED_PRESENTATION_PROFILE
     scalar_only = braided and spec["indexing"] == "scalar@v1"
     identified = result["body"]["braided_category_identity"] is not None
     if identified and not scalar_only:
@@ -704,6 +649,7 @@ def inspect_retained_result(output_directory, reopened=None):
         "result_reference": _reference(result["result_id"], result["schema"], result_raw),
         "construction_artifacts": resolved["construction_artifacts"],
         "construction_data": resolved["construction_data"],
+        "source_mode": resolved["source_mode"],
         "artifact_bytes": {
             **resolved["artifact_bytes"], **core, result["result_id"]: result_raw,
             references["verification_receipt"]["artifact_id"]: receipt_raw,
@@ -751,19 +697,19 @@ def _read_retained_artifact(output, result, reference):
 
 
 def read_retained_artifact(output_directory, reference):
-    """Read one exact recorded v3 member; see ``read_retained_artifacts``."""
+    """Read one exact recorded member; see ``read_retained_artifacts``."""
     return read_retained_artifacts(output_directory, [reference])[0]
 
 
 def read_retained_artifacts(output_directory, references):
-    """Read ordered recorded v3 members through one fresh directory check.
+    """Read ordered recorded members through one fresh directory check.
 
     Use reopen/inspect first for category qualification. This operation checks
     membership and byte bindings only, not category validity or a new theorem.
     Every requested occurrence is checked; duplicates and order are preserved.
     The parsed terminal is local to this call, not a cache or proof authority.
     References nested in rulesets are not automatically archived dependencies.
-    Historical v2 requires its producing Git revision.
+    Needed older storage is converted once with its producing Git revision.
     """
     output = Path(output_directory).absolute()
     result, _raw = _read_exact(output / RESULT_FILE, "stored finite-symmetry result")
@@ -814,20 +760,15 @@ def _proved_proof(reference, receipt_raw, kernel_raw, *, categorical_profile="br
     return proof
 
 
-def _production_verify(batch, proposal_id, reference, environment):
-    subject, raw = batch.proposal(proposal_id)
-    if subject != reference:
-        _reject("complete verification subject differs from the resolved proposal")
-    categorical_profile = {value: key for key, value in CLOSED.PROPOSITION_PROFILES.items()}[
-        batch.request["body"]["target_profile"]]
-    scalar_only = (categorical_profile == "braided_fusion_category" and
-                   CI.loads_canonical_document(raw)["indexing"] == "scalar@v1")
-    parameter = CI.loads_canonical_document(batch.artifact_bytes(
-        batch.request["body"]["exact_coordinate_domain"]["artifact_id"]))
-    splitting_basis = parameter["body"].get("splitting_basis")
+def _production_verify(source, resolved, environment):
+    reference, raw = resolved["proposal_reference"], resolved["spec_raw"]
+    braided = resolved["presentation_profile"] == COMPLETION.BRAIDED_PRESENTATION_PROFILE
+    categorical_profile = "braided_fusion_category" if braided else "fusion_category"
+    scalar_only = braided and resolved["spec"]["indexing"] == "scalar@v1"
+    splitting_basis = source["parameter"]["body"].get("splitting_basis")
     auxiliary = {} if splitting_basis is None else {"splitting_basis_raw": CI.canonical_bytes(splitting_basis)}
     execution = CLOSED.execute_closed_presentation(
-        subject, raw, categorical_profile, environment=environment, scalar_only=scalar_only, **auxiliary)
+        reference, raw, categorical_profile, environment=environment, scalar_only=scalar_only, **auxiliary)
     if not isinstance(execution, CLOSED.ClosedObjectExecution):
         _reject("complete verifier returned an untyped execution")
     receipt = execution.receipt
@@ -857,11 +798,9 @@ def run_real(source_candidate_file, *, source_root, output_directory,
     negative or operational verifier result is also retained before rejection;
     neither it nor a positive proof alone establishes successful search.
     Source mode is provenance, not verification authority. Retained readers use
-    the original request's mode, without rewriting existing records.
+    each result's recorded mode, without rewriting existing records.
     """
     configured = os.environ.copy() if environment is None else dict(environment)
-    if configured != dict(os.environ):
-        _reject("finite-symmetry verification requires the current environment")
     target = _fresh_target(output_directory, repo)
     proof_target = (None if verification_output_directory is None else
                     _fresh_target(verification_output_directory, repo))
@@ -872,16 +811,14 @@ def run_real(source_candidate_file, *, source_root, output_directory,
         "EXACT_COMPLETION", "deterministic complete N/F or N/F/R materialization",
         _resolve, source, source_mode)
     staging = Path(tempfile.mkdtemp(
-        prefix=".autotqft-finite-symmetry-v3-",
+        prefix=".autotqft-finite-symmetry-",
         dir=os.fspath(target.parent)))
     stage = "verification"
     try:
         try:
             proof = _observed(
                 "QUALIFIED_EXACT_VERIFICATION", "closed-presentation verifier",
-                _production_verify, resolved["batch"],
-                resolved["proposal_id"], resolved["proposal_reference"],
-                configured)
+                _production_verify, source, resolved, configured)
         except FiniteSymmetryVerifiedCategoryRejected as exc:
             # Only a fully bound execution crosses this boundary. A malformed
             # or wrong-subject receipt has no execution to preserve as a verdict.
@@ -902,7 +839,7 @@ def run_real(source_candidate_file, *, source_root, output_directory,
         stage = "identity"
         identity_kernel, identity_raw, identity_unavailable = None, None, None
         if (resolved["spec"]["indexing"] == "scalar@v1" and
-                resolved["request"]["body"]["presentation_profile"] == COMPLETION.BRAIDED_PRESENTATION_PROFILE):
+                resolved["presentation_profile"] == COMPLETION.BRAIDED_PRESENTATION_PROFILE):
             try:
                 identity_kernel = _observed(
                     "SP2_IDENTITY", "exact SP2 identity",
@@ -917,24 +854,17 @@ def run_real(source_candidate_file, *, source_root, output_directory,
         # Construction checks its output; the retained-data boundary below
         # checks the complete serialized proof before publication.
         stage = "retention"
-        for name, raw, label in (
-                (_SOURCE_CANDIDATE_FILE, source["candidate_raw"],
-                 "source candidate"),
-                (_SOURCE_PARAMETER_FILE, source["parameter_raw"],
-                 "source parameter"),
-                (_REQUEST_FILE, resolved["request_raw"], "solver request"),
-                (_BUNDLE_FILE, resolved["bundle_raw"], "proposal bundle"),
-                (_SPEC_FILE, resolved["spec_raw"], "complete presentation"),
-                (_RECEIPT_FILE, proof["receipt_raw"], "verification receipt"),
-                (_VERIFIER_KERNEL_FILE, proof["kernel_raw"],
-                 "verification kernel"),
-                (_IDENTITY_KERNEL_FILE, identity_raw, "identity kernel")):
-            if raw is not None:
-                _write(staging / name, raw, label)
         result = _document(
             source, resolved, proof, identity_kernel, identity_raw)
+        retained = {**resolved["artifact_bytes"],
+                    proof["receipt"]["receipt_id"]: proof["receipt_raw"],
+                    proof["kernel_reference"]["artifact_id"]: proof["kernel_raw"]}
+        if identity_raw is not None:
+            retained[result["body"]["artifacts"]["identity_kernel"]["artifact_id"]] = identity_raw
+        for role, reference in result["body"]["artifacts"].items():
+            _write(staging / _ARTIFACT_FILES[role], retained[reference["artifact_id"]], role)
         for artifact_id, name in _sidecars(result).items():
-            raw = resolved["batch"].artifact_bytes(artifact_id)
+            raw = retained[artifact_id]
             path = staging / name
             if path.exists():
                 if _read_regular(path, "retained proposal artifact") != raw:

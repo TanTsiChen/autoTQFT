@@ -27,33 +27,10 @@ const BASED_RING_CANONICALIZATION =
     "unit-duality-layout-lexmin@v1"
 const SPINE_KEY_SCHEMA = "spine-canonical-key@v3"
 
-const IDENTITY_DOMAIN_REGISTRY_SHA256 =
-    "59630fd7729056299c6cf48e0031178b" *
-    "5c5a1212344720b841e708db63d67439"
-const IDENTITY_DOMAIN_REGISTRY =
-    CanonicalIdentity.load_identity_domains(
-        normpath(joinpath(
-            @__DIR__, "..", "..",
-            "identity_domain_registry_proposal.json"));
-        expected_sha256 = IDENTITY_DOMAIN_REGISTRY_SHA256)
-const BASED_RING_PROFILE = (
-    object_kind = "based_ring",
-    identity_profile = BASED_RING_KEY_SCHEMA,
-    equivalence_ruleset = BASED_RING_CANONICALIZATION,
-    canonicalizer = CanonicalIdentity.CANONICALIZER,
-)
-const F_SPINE_PROFILE = (
-    object_kind = "categorical_spine",
-    identity_profile = SPINE_KEY_SCHEMA,
-    equivalence_ruleset = "equivalence@v1",
-    canonicalizer = CanonicalIdentity.CANONICALIZER,
-)
-const R_SPINE_PROFILE = (
-    object_kind = "categorical_spine",
-    identity_profile = SPINE_KEY_SCHEMA,
-    equivalence_ruleset = JOINT_GAUGE_RULESET,
-    canonicalizer = CanonicalIdentity.CANONICALIZER,
-)
+# Preserve the exact stored domains without loading or pinning a global table.
+const BASED_RING_DOMAIN = "autotqft.based-ring@isomorphism-v1"
+const F_SPINE_DOMAIN = "autotqft.spine.f@equivalence-v1"
+const R_SPINE_DOMAIN = "autotqft.spine.r@equivalence-v1-joint-fr-gauge-2"
 
 encode(value) = CanonicalIdentity.canonical_bytes(value)
 
@@ -1012,10 +989,7 @@ _mint_based_ring_identity(labels, unit, Nrows) =
     _mint_based_ring_identity(_canonical_based_ring_layout(labels, unit, Nrows).payload)
 
 function _mint_based_ring_identity(payload)
-    CanonicalIdentity.mint_registered_identity(
-        IDENTITY_DOMAIN_REGISTRY,
-        BASED_RING_PROFILE,
-        payload)
+    CanonicalIdentity.mint_identity(BASED_RING_DOMAIN, "BR", payload)
 end
 
 function _orbit_context(labels, unit, Nrows)
@@ -1483,7 +1457,7 @@ function _mint_spine_identity(
         joint_signature === nothing ||
             error("F identity cannot carry a joint F/R signature")
         payload["canonical_f_orbit_signature"] = String(f_signature)
-        F_SPINE_PROFILE
+        F_SPINE_DOMAIN
     elseif level == "R"
         f_signature === nothing &&
             error("R identity requires its canonical F-orbit signature")
@@ -1492,14 +1466,11 @@ function _mint_spine_identity(
         payload["canonical_f_orbit_signature"] = String(f_signature)
         payload["canonical_joint_fr_orbit_signature"] =
             String(joint_signature)
-        R_SPINE_PROFILE
+        R_SPINE_DOMAIN
     else
         error("unsupported scalar identity level $level")
     end
-    CanonicalIdentity.mint_registered_identity(
-        IDENTITY_DOMAIN_REGISTRY,
-        profile,
-        payload)
+    CanonicalIdentity.mint_identity(profile, "SP", payload)
 end
 
 """All canonical parent minimizers for scalar refinement identities.
@@ -1572,25 +1543,23 @@ function refinement_child_identity(kind::Symbol, child, parents)
             for label in context.labels]
         coordinate_sets[CanonicalIdentity.canonical_json(coordinates)] = coordinates
     end
-    profile = (
-        object_kind="categorical_refinement_child",
-        identity_profile=kind == :pivotal ? "pivotal-refinement-child-key@v1" :
-            "balanced-refinement-child-key@v1",
-        equivalence_ruleset=kind == :pivotal ? "equivalence@v1-parent-stabilizer@v1" :
-            "equivalence@v1-joint-fr-gauge@2-parent-stabilizer@v1",
-        canonicalizer=CanonicalIdentity.CANONICALIZER)
+    domain = kind == :pivotal ?
+        "autotqft.refinement.child.pivotal@equivalence-v1-parent-stabilizer" :
+        "autotqft.refinement.child.balanced@equivalence-v1-joint-fr-parent-stabilizer"
+    ruleset = kind == :pivotal ? "equivalence@v1-parent-stabilizer@v1" :
+        "equivalence@v1-joint-fr-gauge@2-parent-stabilizer@v1"
     payload = Dict{String,Any}(
         "schema" => "categorical-refinement-child-key@v1",
         "kind" => String(kind),
         "coordinate_convention" => "simple-label-scalars-pullback@v1",
         "canonicalization" => "canonical-parent-signature-minimizer-orbit@v1",
-        "equivalence_ruleset" => profile.equivalence_ruleset,
+        "equivalence_ruleset" => ruleset,
         "canonical_labels" => copy(context.labels),
         "parent" => Dict("schema" => "canonical-identity-reference@v1",
             "id" => parent.identity["id"], "canonical_identity" => deepcopy(parent.identity)),
         "canonical_parent_minimizer_coordinate_orbit" =>
             [coordinate_sets[key] for key in sort!(collect(keys(coordinate_sets)))])
-    CanonicalIdentity.mint_registered_identity(IDENTITY_DOMAIN_REGISTRY, profile, payload)
+    CanonicalIdentity.mint_identity(domain, "CH", payload)
 end
 
 function _prepare_fusion_orbit(

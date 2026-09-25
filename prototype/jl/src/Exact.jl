@@ -8,7 +8,7 @@ the selector is accepted only when it lies in a fixed small ball containing exac
 root; ambiguous or distant selectors are rejected rather than guessed. All subsequent arithmetic
 and verdicts use the selected QQBar value."""
 module Exact
-using Nemo, Hecke
+using Nemo
 const QQb = QQBarField()
 export qqbar_from, qqbar_from_root_index, exact_root_index,
        serialize_qqbar, standard_primitive_root,

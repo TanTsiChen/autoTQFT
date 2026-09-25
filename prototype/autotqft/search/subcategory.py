@@ -10,16 +10,14 @@ See EGNO, Tensor Categories, Definition 4.11.1 (full tensor subcategory).
 
 from __future__ import annotations
 
-import hashlib
-from pathlib import Path
-
 import jsonschema
 
 from autotqft.backends.algebraic_products import ExactProductRequiresNative
-from autotqft.evidence import exact_json as CI, reference as REFERENCE
+from autotqft.evidence import exact_json as CI
 from autotqft.evidence import category_contract as CONTRACT
 from autotqft.verification import scalar_spec as SPEC
 from autotqft.identity import spine as SPINE
+from autotqft.search.candidate import ParameterRejected, parameter_body
 
 def subcategory_structure(parent, *, braided=True):
     """Complete embedded-subcategory selection floor, conditional on validity.
@@ -132,11 +130,6 @@ def _restrict_complete_spec(parent, labels, label_map=None, braided=True):
     return spec
 
 
-def _reference(document, kind):
-    raw = CI.canonical_bytes(document)
-    return REFERENCE.build(document[kind + "_id"], document["schema"], raw), raw
-
-
 def _representation_subset(parent, labels, data):
     """Restrict supplied original-gauge module/basis data, never reconstruct it.
 
@@ -194,6 +187,7 @@ def _representation_subset(parent, labels, data):
         raise ValueError("malformed supplied parent representation data") from exc
 
 
+
 class _Subcategory:
     """One restriction algorithm with explicit retained scalar and NF/NFR contracts."""
 
@@ -203,14 +197,12 @@ class _Subcategory:
             "scalar-braided" if name == "scalar" else name)
         self.CONSTRUCTOR_ROUTE = name + "-full-fusion-subcategory-constructor@v1"
         self.PRESENTATION_PROFILE = "complete-exact-%s-presentation@v1" % ("nfr" if braided else "nf")
-        for kind in ("parameter", "stratum", "ruleset", "construction"):
+        for kind in ("parameter", "stratum", "construction"):
             setattr(self, kind.upper() + "_SCHEMA", "symmetry-" + name + "-subcategory-" + kind + "@v1-candidate")
 
     def _document(self, kind, body):
-        schema = getattr(self, kind.upper() + "_SCHEMA")
-        digest = hashlib.sha256(CI.canonical_bytes([schema, body])).hexdigest()
-        return {"schema": schema, kind + "_id": "symmetry-" + self.name + "-subcategory-" + kind + "-sha256-" + digest,
-                "body": body}
+        return {"schema": getattr(self, kind.upper() + "_SCHEMA"), "body": body,
+                **({"stratum_id": self.FAMILY} if kind == "stratum" else {})}
 
     def stratum_document(self):
         return self._document("stratum", {
@@ -230,10 +222,9 @@ class _Subcategory:
             raise ValueError("scalar subcategory contract requires scalar@v1")
         labels = _selected_labels(parent, simple_labels, self.braided)
         body = {
-            "family": self.FAMILY, "stratum_id": self.stratum_document()["stratum_id"],
+            "family": self.FAMILY,
             "parent": {"retained_root_id": parent_id, "spec": CI.copy_exact(parent)},
             "simple_labels": labels, "requested_output": self.PRESENTATION_PROFILE,
-            "scientific_verdict": "NONE",
         }
         if representation_data is not None:
             # Retain the whole optional witness as proposal data. Its narrower
@@ -243,19 +234,19 @@ class _Subcategory:
         return self._document("parameter", body)
 
     def validate_parameter(self, document):
+        body = parameter_body(document, self.PARAMETER_SCHEMA, self.FAMILY, self.PRESENTATION_PROFILE)
         try:
-            body = document["body"]
-            expected = self.build_parameter(body["parent"]["retained_root_id"],
-                                           body["parent"]["spec"], body["simple_labels"],
-                                           representation_data=body["parent"].get("representation_data"))
-            if CI.canonical_bytes(document) != CI.canonical_bytes(expected):
-                raise ValueError("subcategory parameter changed its exact contract")
-            return expected
-        except (KeyError, TypeError) as exc:
-            raise ValueError("invalid full-subcategory parameter") from exc
-
-    def parameter_reference(self, parameter):
-        return _reference(self.validate_parameter(parameter), "parameter")
+            parent = body["parent"]
+            if not isinstance(parent["retained_root_id"], str) or not parent["retained_root_id"]:
+                raise ValueError("subcategory parent needs a provenance identifier")
+            if self.name == "scalar" and parent["spec"].get("indexing") != "scalar@v1":
+                raise ValueError("scalar subcategory contract requires scalar@v1")
+            labels = _selected_labels(parent["spec"], body["simple_labels"], self.braided)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ParameterRejected("invalid full-subcategory parameter") from exc
+        # Selection is a set; construction inherits the parent's simple order.
+        # Keep the original proposal unchanged for its recorded provenance.
+        return {**document, "body": {**body, "simple_labels": labels}}
 
     def check_presentation(self, parameter, spec):
         """Check recorded child membership without reconstructing a category.
@@ -264,9 +255,8 @@ class _Subcategory:
         child verification is required independently by the evidence reader.
         """
         body = parameter["body"]
-        parent, labels = body["parent"]["spec"], body["simple_labels"]
-        if _selected_labels(parent, labels, self.braided) != labels:
-            raise ValueError("recorded selection is not in the parent simple order")
+        parent = body["parent"]["spec"]
+        labels = _selected_labels(parent, body["simple_labels"], self.braided)
         selected = set(labels)
         if (spec.get("labels") != labels or any(spec.get(key) != parent[key] for key in (
                 "schema", "indexing", "unit", "multiplicity_free", "unrecognised")) or
@@ -283,35 +273,16 @@ class _Subcategory:
             if len(spec[name]) != count:
                 raise ValueError("recorded child contains nonselected coordinates")
 
-    def stratum_reference(self):
-        return _reference(self.stratum_document(), "stratum")
-
-    def ruleset_reference(self):
-        raw = Path(__file__).read_bytes()
-        component = REFERENCE.build("subcategory-source-sha256-" + hashlib.sha256(raw).hexdigest(),
-                                    "python-source@v1", raw, media_type="text/plain")
-        return _reference(self._document("ruleset", {
-            "family": self.FAMILY, "constructor_route": self.CONSTRUCTOR_ROUTE,
-            "parameter_schema": self.PARAMETER_SCHEMA,
-            "rule": "retain every N/F(/R) coordinate and multiplicity index on the closed simple set in the parent basis; check complete child coordinates",
-            "scope": "full fusion subcategory, not ambient-category coverage or a physical symmetry action",
-            "components": [{"logical_name": "prototype/autotqft/search/subcategory.py", "artifact": component}],
-            "scientific_verdict": "NONE",
-        }), "ruleset")
-
     def construct(self, parameter):
         parameter = self.validate_parameter(parameter)
         selected = parameter["body"]["simple_labels"]
         parent = parameter["body"]["parent"]["spec"]
         spec = _restrict_complete_spec(parent, selected, braided=self.braided)
         body = {
-            "authority": "deterministic_complete_coordinate_materialization_no_verdict",
-            "parameter": _reference(parameter, "parameter")[0], "stratum": self.stratum_reference()[0],
-            "ruleset": self.ruleset_reference()[0], "constructor_route": self.CONSTRUCTOR_ROUTE,
+            "constructor_route": self.CONSTRUCTOR_ROUTE,
             "structural_checks": {"parent_rank": len(parent["labels"]), "child_rank": len(selected),
                                   "complete_spec_validated": True},
-            "spec": spec, "coordinate_closure": "complete-exact-%s-materialized-unverified" % ("nfr" if self.braided else "nf"),
-            "scientific_verdict": "NONE",
+            "spec": spec,
         }
         data = parameter["body"]["parent"].get("representation_data")
         if data is not None:

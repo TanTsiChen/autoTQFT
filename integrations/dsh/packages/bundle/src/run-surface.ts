@@ -105,12 +105,10 @@ interface WorkerLedger {
     research: Array<{ resource: string; sha256: string; byte_count: number }>
   }
   method_development?: {
-    methods: Array<{ name: string; latest_version: number; qualified_versions: number[]; concluded: { outcome: string } | null }>
-    versions: Array<{ name: string; version: number; version_id: string; source_sha256: string; qualified: boolean; revoked?: boolean }>
+    methods: Array<{ name: string; latest_version: number; concluded: { outcome: string } | null }>
+    versions: Array<{ name: string; version: number }>
     experiments: Array<{ name: string; version: number; classification: string | null; reuse_of: string | null; candidate_record_id: string | null }>
-    qualifications: Array<{ name: string; version: number; version_id: string; source_sha256: string; qualified_inputs: unknown[] }>
-    revocations?: Array<{ name: string; version: number; version_id: string }>
-    reuses: Array<{ method_root: string; name: string; version: number; version_id: string; inputs: number }>
+    reuses: Array<{ method_root: string; name: string; version: number; inputs: number }>
     conclusions: Array<{ name: string; outcome: string }>
   }
 }
@@ -263,7 +261,6 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
   if (root === '') throw new Error('autotqft-run requires AUTOTQFT_RUN_ROOT')
   mkdirSync(join(root, 'session'), { recursive: true })
   const hello = worker.hello
-  if (!/^[0-9a-f]{40}$/.test(hello.checkout_commit)) throw new Error('autotqft-run: the worker could not name the checkout commit; refusing to run unaccounted')
   if (hello.programs.some(p => p.heavy)) throw new Error('autotqft-run: a heavy program requires a frozen snapshot and a named tmux session (NFR-2); this surface runs from the main worktree only')
   const startedUtc = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
   const startedAt = Date.now()
@@ -432,11 +429,10 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
         bundles: bundles.map(b => b ?? { name: 'unavailable', version: '0.0.0', digest: `sha256:${'0'.repeat(64)}` }),
         tool_roster: [...policy.allowed].sort(), registered_tools: registeredTools,
         route: selection.provider, model: selection.model, reasoning_effort: selection.reasoningEffort === undefined ? null : String(selection.reasoningEffort),
-        program_manifest_sha256: program?.manifest_sha256 ?? '',
-        worker: { module: hello.module, module_sha256: hello.module_sha256, python_version: hello.python_version, exit_state: worker.workerExitState },
+        worker: { module: hello.module, python_version: hello.python_version, exit_state: worker.workerExitState },
       },
       program: {
-        name: worker.config.program, version: program?.version ?? '0.0.0', digest: `sha256:${program?.manifest_sha256 ?? '0'.repeat(64)}`,
+        name: worker.config.program, version: program?.version ?? '0.0.0',
         coordinate: program?.coordinate ?? 'symmetry', heavy: hello.programs.some(p => p.heavy),
         method_label: { program: worker.config.program, route: selection.provider, model: selection.model, ruleset: `dsh-tools-on@${config.bundleVersion}`, feedback_round_count: lattice ? workerLedger.lattice_proposal?.responses.length ?? 0 : policy.budget.validation_requests, configured_tools: [...policy.allowed].sort() },
       },
@@ -508,7 +504,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
           versions: workerLedger.method_development.versions.map(v => {
             const own = workerLedger.method_development!.experiments.filter(e => e.name === v.name && e.version === v.version && e.reuse_of === null)
             return {
-              name: v.name, version: v.version, version_id: v.version_id, source_sha256: v.source_sha256,
+              name: v.name, version: v.version,
               ruleset: `dsh-generated-method@v1:${v.name}@v${String(v.version)}`,
               experiment_classes: own.reduce<Record<string, number>>((acc, e) => {
                 const key = typeof e.classification === 'string' ? e.classification : 'unclassified'
@@ -516,15 +512,9 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
                 return acc
               }, {}),
               candidates: own.filter(e => typeof e.candidate_record_id === 'string').length,
-              qualified: v.qualified === true, revoked: v.revoked === true,
             }
           }),
-          qualified: workerLedger.method_development.qualifications
-            .filter(q => !(workerLedger.method_development!.revocations ?? []).some(r => r.version_id === q.version_id))
-            .map(q => ({
-              name: q.name, version: q.version, version_id: q.version_id, source_sha256: q.source_sha256, qualified_input_count: q.qualified_inputs.length })),
-          revoked: (workerLedger.method_development.revocations ?? []).map(({ name, version, version_id }) => ({ name, version, version_id })),
-          reuses: workerLedger.method_development.reuses.map(({ method_root, name, version, version_id, inputs }) => ({ method_root, name, version, version_id, inputs })),
+          reuses: workerLedger.method_development.reuses.map(({ method_root, name, version, inputs }) => ({ method_root, name, version, inputs })),
           concluded: workerLedger.method_development.conclusions.map(({ name, outcome }) => ({ name, outcome })),
         },
       },

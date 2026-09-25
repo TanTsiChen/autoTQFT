@@ -1230,11 +1230,65 @@ and field workers/observers are closed. The approximately 3.3-MiB study retains
 small drivers, complete results, necessary logs and the 118-KiB original paper
 source, not a checkout or copied DB. All original presentations remain unchanged.
 
-Next, qualify any useful arithmetic delivery through the existing complete
-coefficient-input consumer, not a new dispatcher. The theorem-assisted Cuntz
-route remains a separate scientific-adoption question requiring its complete
-scope and cost. Neither result justifies another cache variant, an automatic
-Z17 full run, or counting these external studies as executable P1-R savings.
+The subsequent public-consumer study below closes that selected arithmetic
+delivery question. The theorem-assisted Cuntz route remains a separate
+scientific-adoption question requiring its complete scope and cost. Neither
+result justifies another cache variant, an automatic Z17 full run, or counting
+these external studies as executable P1-R savings.
+
+### Existing public arithmetic consumer
+
+Work `WORK/theory-cuntz-coordinate-consumer.kEjsax` uses the same complete
+rank-4/max-multiplicity-3 dense-gauge input and frozen `2f7d5581`. It exports
+ordinary untrusted input with the existing coefficient codec, then calls
+`execute_closed_presentation`, the ordinary evidence writer/reopener and the
+public category-input reader. No new arithmetic kernel, adapter or acceptance
+rule is added. The trusted mathematical source is unchanged.
+
+The coordinate document contains one degree-8 field and 292 nonrational value
+coordinates. Nine rational inputs need no separate proposed coordinates;
+the ordinary verifier embeds them canonically and checks the full **301/301**
+actual coefficient/conjugate image domain. Both routes check all **94/94**
+associator blocks and **5,346/5,346** pentagons, including 1,185 strict-unit
+identities, on the same 19 N /263 F /0 R input.
+
+| Complete measured step | Seconds |
+| --- | ---: |
+| Coordinate production, fresh native process | 43.838 |
+| Entire coordinate-production driver, including startup and post-return local assertion | 44.18 |
+| Public coordinate proof, persistence and reopening, entire fresh process | 36.04 |
+| Conservative production-plus-public-proof process total | 80.22 |
+| Default public proof call on the identical input | 289.308 |
+| Default persistence /reopening | 0.020 /0.010 |
+
+The 36.04-s process includes a local timing-writer failure **after** the complete
+proof had been persisted and successfully reopened. Its fine-grained unsaved
+timings remain unknown; the whole-process value is a conservative bound, not
+a reconstructed kernel timing. The later driver reopens that completed proof
+without recomputing it. Earlier driver failures were a bytes/text API mistake
+before mathematics and a wrong assumption that the codec must serialize all
+301 inputs rather than omit nine rationals. Their logs remain; none changed
+production mathematics or produced a false category verdict.
+
+Changing one actual nonrational value's proposed coordinate to zero returns
+`IMPLEMENTATION_FAILURE` in 34.534 s, before any pentagon pass. The public
+category reader refuses that nonresult. Both positive proofs export the full
+unchanged N/F in approximately 0.014 s each; identity stays `not_computed`.
+All three readers forbid subprocess execution and leave all 17 retained files
+unchanged. Neither an arithmetic hint nor this read becomes an identity,
+unitarity, novelty, physical interpretation or independent receiving claim.
+
+Maximum process RSS is 3,309,846,528 bytes for coordinate production,
+2,140,192,768 for the positive public-coordinate driver, and 2,057,928,704 for
+the default/adverse driver; all report zero swaps. This qualifies explicit
+candidate-specific arithmetic through a real consumer, not a universal
+heuristic or a matched multi-run speedup estimate. The operator guide and
+existing method advertisement now clarify the already supported rational
+omission; all eight advertisement controls pass. No schema or API is added.
+The worker and passive observer are closed. The approximately 4.9-MiB work
+unit retains small drivers, complete evidence and necessary logs, not a source
+checkout or copied DB. Original inputs remain unchanged. P1-R's executable
+census is unchanged; no full development gate or receiving is claimed.
 
 ## Target-specific near-group braiding obstruction
 

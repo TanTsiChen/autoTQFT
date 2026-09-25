@@ -45,11 +45,16 @@ binary completeness and rigidity for the selected multiplicity-3 input, with
 per-coordinate mutations and valid changed-gauge controls. Literal paper-formula
 controls also pass. On the same dense-gauge input, existing exact-field
 arithmetic completes all 5,346 pentagons in a 49.52-s fresh process; the default
-verifier call alone took 270.341 s. These are candidate-specific research
-results, not an integrated theorem shortcut or a universal routing policy.
-All experimental workers are closed. General theorem-to-code qualification,
-actual affected consumers and complete cost remain before adoption; no Z17
-proof or production change follows automatically.
+verifier call alone took 270.341 s. The subsequent [existing public-consumer study](docs/reports/source-question-admission-audit-2026-09-11.md#existing-public-arithmetic-consumer)
+qualifies coordinate production plus public proof/persistence/reopening in a
+conservative 80.22-s process total, versus 289.308 s for the default public
+proof call on identical data. Wrong coordinates remain a nonresult; public
+reads preserve complete N/F and do not execute algebra. The existing operator
+and method descriptions clarify rational-coordinate omission, with eight
+advertisement tests passing. No arithmetic kernel or acceptance rule changes.
+All experimental workers are closed. General theorem-to-code qualification
+remains before a Cuntz proof shortcut; these results supply neither Z17 proof
+nor a universal routing policy, independent receiving or P1-R contraction.
 
 ## Current code state
 

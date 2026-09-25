@@ -617,8 +617,10 @@ use an ordinary JSON writer. The Python API accepts their frozen bytes as
 `coefficient_home_raw`. The coordinate document contains only `fields` and
 `values`: base-first monic polynomials and exact roots, then exact scalar/value
 coordinate pairs in complete recursive power bases. Rational coordinates are
-canonical `p/q` strings. It contains no executable code, saved solver state or
-validity assertion.
+canonical `p/q` strings. The codec can omit rational input values: the verifier
+embeds those canonically and still checks every actual value image. Include
+every nonrational F/R value and its conjugate. It contains no executable code,
+saved solver state or validity assertion.
 
 This optional route avoids rediscovering a supplied field and its coordinates;
 it does not skip field/embedding, coefficient/conjugate or category checks.

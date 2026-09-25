@@ -282,14 +282,18 @@ now closes its n=1/n=3 evaluation-direction, range-contraction and coefficient-
 grouping trials. Do not launch another variant or scale to Z17 from partial
 timings. The subsequent [source/formula and complete-F study](reports/source-question-admission-audit-2026-09-11.md#complete-f-binding-and-the-source-theorem-boundary)
 closes the selected n=1/n=3 binary-family, supplied-F, unit, rigidity and
-changed-gauge controls. It also measures a useful existing-field route for
-the complete dense-gauge input. Next qualify useful arithmetic through the
-existing coefficient-input consumer and assess a theorem-assisted Cuntz proof
-at its explicit positive-source scope, with every F coordinate bound and
-complete cost measured. Do not introduce a parallel proof framework or an
+changed-gauge controls. The [existing public arithmetic consumer](reports/source-question-admission-audit-2026-09-11.md#existing-public-arithmetic-consumer)
+now retains the measured dense-gauge benefit through full proof, persistence
+and complete category reads; wrong coordinates stay a nonresult. Do not repeat
+that closed consumer comparison or add a dispatcher for it. Next address the
+theorem-assisted Cuntz proof at its explicit positive-source scope: qualify
+the source-to-intertwiner implication against the actual formulas, bind every
+supplied F coordinate and preserve unit/rigidity and adverse-input semantics.
+Measure complete cost before trusted adoption. Keep this in the existing
+construction/verification owners, not a parallel proof framework or an
 automatic rank-only routing change. The general trusted theorem route is not
-yet implemented; the current parent-based replay cannot supply its own
-missing positive parent. A faster checked prerequisite is not a category proof.
+yet implemented; the current parent-based replay cannot supply its own missing
+positive parent. A faster checked prerequisite is not a category proof.
 
 Retained operation work needs an explicit mathematical input and complete
 output. A fixed cyclic double, local-module example or generic generated

@@ -47,6 +47,21 @@ _REPO = os.fspath(Path(__file__).resolve().parents[3])
 _DRIVER_RELATIVE = (
     "prototype/jl/scientific_local_verification_driver.jl")
 
+_JULIA_SNAPSHOT_FILES = (
+    _DRIVER_RELATIVE,
+    "prototype/jl/exact_runtime_probe.jl",
+    "prototype/jl/scientific_exact_verifier_progress.jl",
+    "prototype/jl/src/CanonicalIdentity.jl",
+    "prototype/jl/src/Exact.jl",
+    "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/ClosedScalar.jl",
+    "prototype/jl/src/SpecIO.jl",
+    "prototype/jl/src/CoefficientFields.jl",
+    "prototype/jl/src/CyclicNearGroupCuntzCategory.jl",
+    "prototype/jl/src/CyclicNearGroupInvariantArtifact.jl",
+    "prototype/jl/src/CyclicNearGroupInvariantTarget.jl",
+    "prototype/jl/src/SparsePoly.jl",
+)
 _COMPONENT_FILES = (
     "prototype/autotqft/verification/local_batch.py",
     "prototype/autotqft/verification/closed_object.py",
@@ -60,29 +75,12 @@ _COMPONENT_FILES = (
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
-    _DRIVER_RELATIVE,
-    "prototype/jl/exact_runtime_probe.jl",
-    "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/Project.toml",
     "prototype/jl/Manifest.toml",
-    "prototype/jl/src/CanonicalIdentity.jl",
-    "prototype/jl/src/Exact.jl",
-    "prototype/jl/src/Verify.jl",
-    "prototype/jl/src/ClosedScalar.jl",
-    "prototype/jl/src/SpecIO.jl",
-    "prototype/jl/src/CoefficientFields.jl",
+    *_JULIA_SNAPSHOT_FILES,
 )
-_JULIA_SNAPSHOT_FILES = (
-    _DRIVER_RELATIVE,
-    "prototype/jl/exact_runtime_probe.jl",
-    "prototype/jl/scientific_exact_verifier_progress.jl",
-    "prototype/jl/src/CanonicalIdentity.jl",
-    "prototype/jl/src/Exact.jl",
-    "prototype/jl/src/Verify.jl",
-    "prototype/jl/src/ClosedScalar.jl",
-    "prototype/jl/src/SpecIO.jl",
-    "prototype/jl/src/CoefficientFields.jl",
-)
+
+
 class LocalVerificationBatchRejected(ValueError):
     """The immutable batch, output accounting, or receipt binding failed."""
 
@@ -272,11 +270,12 @@ def _write_snapshot(snapshot_root, sources):
 
 def _write_request_files(root, mode, items, categorical_profile, *,
                          parent_raw=None, parent_receipt_raw=None,
-                         coefficient_evidence=None, splitting_evidence=None):
+                         coefficient_evidence=None, splitting_evidence=None, source_evidence=None):
     """Stage exact inputs; return the request sent directly to the worker."""
     item_rows = []
     auxiliary_paths = {}
-    for key, evidence in (("coefficient_path", coefficient_evidence), ("splitting_path", splitting_evidence)):
+    for key, evidence in (("coefficient_path", coefficient_evidence), ("splitting_path", splitting_evidence),
+                          ("near_group_source_path", source_evidence)):
         if evidence is None:
             continue
         path = os.path.join(root, key + ".json")
@@ -307,7 +306,7 @@ def _write_request_files(root, mode, items, categorical_profile, *,
 def validate_kernel_batch(
         document, mode, items, categorical_profile, *,
         parent_raw=None, parent_receipt_raw=None, persistent_worker=True,
-        coefficient_evidence=None, splitting_evidence=None):
+        coefficient_evidence=None, splitting_evidence=None, source_evidence=None):
     """Bind actual inputs and apply the shared whole-batch poison policy."""
     try:
         checked = OBJECT.validate_kernel_batch(
@@ -320,7 +319,8 @@ def validate_kernel_batch(
             persistent_worker=persistent_worker,
             child_validator=OBJECT.validate_braided_child_kernel)
         for key, evidence in (("coefficient_home_sha256", coefficient_evidence),
-                               ("splitting_basis_sha256", splitting_evidence)):
+                               ("splitting_basis_sha256", splitting_evidence),
+                               ("near_group_source_sha256", source_evidence)):
             expected = None if evidence is None else evidence[0]["sha256"]
             if any(row.get(key) != expected for row in checked["results"]):
                 raise OBJECT.ClosedObjectRejected("worker changed an auxiliary input")
@@ -410,6 +410,11 @@ def _matrix_auxiliary_evidence(items, raw, schema, prefix, *, scalar_only=False)
     if scalar_only or not isinstance(raw, bytes):
         raise LocalVerificationBatchRejected("auxiliary inputs require matrix subjects and frozen bytes")
     try:
+        if isinstance(schema, tuple):
+            selected = CI.loads_exact_json(raw.decode("utf-8"))
+            if not isinstance(selected, dict) or selected.get("schema") not in schema:
+                raise ValueError("unknown source contract")
+            schema = selected["schema"]
         for _, subject_raw in items:
             document = CI.loads_exact_json(subject_raw.decode("utf-8"))
             if not isinstance(document, dict) or document.get("indexing") != "multiplicity@v2":
@@ -420,7 +425,8 @@ def _matrix_auxiliary_evidence(items, raw, schema, prefix, *, scalar_only=False)
 
 
 def execute_native_presentation(reference, raw, categorical_profile, *, environment=None,
-                                scalar_only=False, coefficient_home_raw=None, splitting_basis_raw=None):
+                                scalar_only=False, coefficient_home_raw=None, splitting_basis_raw=None,
+                                near_group_source_raw=None):
     """One fresh worker, one complete input, the ordinary single-object proof.
 
     This executes a fresh singleton request; it cannot convert an existing
@@ -435,10 +441,14 @@ def execute_native_presentation(reference, raw, categorical_profile, *, environm
         OBJECT.COEFFICIENT_COORDINATES_SCHEMA, "coefficient-home", scalar_only=scalar_only)
     splittings = _matrix_auxiliary_evidence(items, splitting_basis_raw,
         OBJECT.SPLITTING_BASIS_SCHEMA, "splitting-basis", scalar_only=scalar_only)
+    source = _matrix_auxiliary_evidence(items, near_group_source_raw,
+        OBJECT.NEAR_GROUP_SOURCE_SCHEMAS, "near-group-source", scalar_only=scalar_only)
+    if splittings is not None and source is not None:
+        raise LocalVerificationBatchRejected("select one complete coherence witness")
     with LocalVerificationCampaignSession(environment=environment, scalar_only=scalar_only) as session:
         try:
             state = session._state("primary", items, categorical_profile,
-                coefficient_evidence=coefficients, splitting_evidence=splittings)
+                coefficient_evidence=coefficients, splitting_evidence=splittings, source_evidence=source)
             kernel = state["batch"]["results"][0]["kernel"]
             OBJECT.validate_closed_object_kernel(kernel, categorical_profile, scalar_only=scalar_only)
         except LocalVerificationCampaignUnavailable:
@@ -448,7 +458,7 @@ def execute_native_presentation(reference, raw, categorical_profile, *, environm
         return OBJECT.ClosedObjectExecution.from_validated_kernel(items[0], kernel,
             runtime=(session._runtime_references["primary"], session._runtime_raws["primary"]),
             implementation=implementation, scalar_only=scalar_only,
-            coefficient_evidence=coefficients, splitting_evidence=splittings)
+            coefficient_evidence=coefficients, splitting_evidence=splittings, source_evidence=source)
 
 
 def execute_primary_batch(
@@ -655,7 +665,8 @@ class LocalVerificationCampaignSession:
 
     def _write_request(
             self, mode, items, categorical_profile, *,
-            parent_raw=None, parent_receipt_raw=None, coefficient_evidence=None, splitting_evidence=None):
+            parent_raw=None, parent_receipt_raw=None, coefficient_evidence=None, splitting_evidence=None,
+            source_evidence=None):
         self._require_live()
         self._request_ordinal += 1
         request_id = "request-%06d" % self._request_ordinal
@@ -666,7 +677,7 @@ class LocalVerificationCampaignSession:
                 request_directory, mode, items, categorical_profile,
                 parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw,
                 coefficient_evidence=coefficient_evidence,
-                splitting_evidence=splitting_evidence)
+                splitting_evidence=splitting_evidence, source_evidence=source_evidence)
             raw_request = CI.canonical_json(request) + "\n"
             self._process.stdin.write(raw_request)
             self._process.stdin.flush()
@@ -689,17 +700,20 @@ class LocalVerificationCampaignSession:
 
     def _state(
             self, mode, items, categorical_profile, *,
-            parent_raw=None, parent_receipt_raw=None, coefficient_evidence=None, splitting_evidence=None):
+            parent_raw=None, parent_receipt_raw=None, coefficient_evidence=None, splitting_evidence=None,
+            source_evidence=None):
         emitted = self._write_request(
             mode, items, categorical_profile,
             parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw,
-            coefficient_evidence=coefficient_evidence, splitting_evidence=splitting_evidence)
+            coefficient_evidence=coefficient_evidence, splitting_evidence=splitting_evidence,
+            source_evidence=source_evidence)
         try:
             batch = validate_kernel_batch(
                 emitted, mode, items, categorical_profile,
                 parent_raw=parent_raw,
                 parent_receipt_raw=parent_receipt_raw, persistent_worker=True,
-                coefficient_evidence=coefficient_evidence, splitting_evidence=splitting_evidence)
+                coefficient_evidence=coefficient_evidence, splitting_evidence=splitting_evidence,
+                source_evidence=source_evidence)
         except (KeyError, TypeError, ValueError) as exc:
             self._poison(
                 "persistent exact worker emitted an invalid batch", exc)

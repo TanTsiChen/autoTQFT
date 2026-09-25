@@ -74,3 +74,67 @@ twist data nor establishes novelty, unitarity or a lattice realization.
 Evidence is `C-results.json`, `C-finite-partition.json`, `C-source.patch` and
 its command logs in the receiving work directory. The accepting commit is
 the commit containing this section.
+
+## D: complete near-group proofs and public research consumers
+
+The delivery is the coherent theory interval `a644a159..6103c182`. It replaces
+literal Cuntz expansion with complete normal-gauge formulas, adds an explicitly
+selected sufficient source proof, exposes it to generated methods and retained
+finite partitions, and shares one checked local coefficient-field embedding.
+Every actual coordinate and conjugate remains checked. The generic complete
+matrix verifier remains available independently of this optional source route.
+
+The source theorem is restricted to finite abelian G, multiplicity |G|, the
+positive dimension branch and all exact source equations, following
+[Evans--Gannon, Corollary 5](https://arxiv.org/html/1208.1500v1). Acceptance also
+binds the supplied complete N/F to its qualified normal-gauge formulas, with
+unit, domain and rigidity checks. This is not a sampled pentagon check. A
+different gauge or an unbound source gives a nonresult without silently
+launching a potentially large generic fallback. Requested R still crosses
+the ordinary complete braiding checks. No physical interpretation or global
+identity follows from source selection.
+
+Independent receiving on the combined source passes:
+
+| Check | Result | Process seconds |
+| --- | --- | ---: |
+| Native source/field proof, including adverse inputs | 537 assertions | 743.241 |
+| Complete constructor and ordinary pentagon controls | 135 assertions | 39.304 |
+| General matrix/hexagon and gauge controls | 6,794 assertions | 34.479 |
+| Python evidence, presentation and category consumers | 68 tests | 74.335 |
+| Full public cyclic/noncyclic source proof and retention path | Pass | 679.162 |
+| Actual confined matrix-method/verification/feedback/consumer vertical | Pass, all subcases | 380.880 |
+| Five original category/task/lattice-worker inputs | Pass, 35 unchanged original files | 7.995 |
+| Original three-input/two-class method partition | Pass, 45 unchanged original files | 4.262 |
+
+The first full publication gate caught an omitted elapsed-time message on
+the new shared embedding constructor's return event. The constructor now
+records actual elapsed time on return and failure, preserving the existing
+embedding checks and verdict-inert observer. Focused exact rational controls
+pass in 1.870 seconds, including a failed constructor and a failing observer.
+The existing complete primitive-field progress regression remains required;
+its assertion is unchanged.
+
+The original-input controls include the earlier and latest rank-18/max-17
+proofs (118,101 F each), two rank-17/max-16 proofs (94,370 F each), and the
+rank-7/max-3 affine N/F/R. All paged resources match their complete original
+content, without process creation, reconstruction or current-source requests.
+N/F stays distinct from N/F/R; category identity stays `not_computed`.
+Corrupted proof/source/coordinate controls refuse reuse; invalid auxiliary
+coordinates do not become mathematical rejection. The public wrong-R control
+confirms that source coherence does not replace braiding verification.
+
+Lifecycle checks pass (456 executable sources); the staged privacy scan
+passes. One initial test command omitted its required output-directory argument
+and exited before computation. Its original log is retained; the corrected
+command uses a fresh output root and passes. This was an invocation error,
+not a scientific failure or a changed implementation.
+
+Evidence is `D-native-results.json`, `D-native-counts.json`,
+`D-public-results.json`, `D-public-rest-results.json`, `source-proof-inputs.json`,
+`D-source-feedback.json` and their logs/patches in the receiving work directory.
+Original high-rank results stay with their producing work units. The accepting
+commit is the commit containing this section. No new large Z17 proof, new
+model research, general completion solver or whole release qualification is
+claimed by this receiving batch. Theory `3880553d` arrived during these tests
+and is reserved for a subsequent independent receiving boundary.

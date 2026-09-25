@@ -38,6 +38,10 @@ Verify. The public cyclic matrix consumer now joins the Cuntz generator's
 complete supplied-source output, this shared verifier and Python finite
 Corollary-5 identity. The Julia source-orbit implementation remains a selected
 qualification reference, not a repeated ordinary identity stage.
+The complete near-group constructor uses exact normal-gauge formulas after
+source validation, including noncyclic groups and genuine multiplicities.
+Literal Cuntz expansion and its paired coefficient transport are retired;
+the full matrix verifier remains mandatory and unchanged.
 
 `CyclicNearGroupInvariantTarget.screen_z14_branch` applies the exact necessary
 linear/norm screen to both sign strata. It shares the linear/norm computation

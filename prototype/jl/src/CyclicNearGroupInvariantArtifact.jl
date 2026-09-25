@@ -30,7 +30,8 @@ export SCHEMA,
        validate_exact_invariant_artifact,
        write_exact_invariant_artifact,
        load_exact_invariant_artifact,
-       construct_category_from_exact_invariant_artifact
+       construct_category_from_exact_invariant_artifact,
+       verify_category_from_exact_invariant_artifact
 
 const SCHEMA = "cyclic-near-group-exact-invariants@v1-candidate"
 const ID_PREFIX = "cyclic-near-group-exact-invariants-sha256-"
@@ -238,6 +239,7 @@ function _derived_invariants(body; progress=nothing, coefficient_arithmetic=:qqb
     )
     abelian && (invariants = merge(invariants, (group_orders=group_orders,)))
     coefficient_home = nothing
+    coefficient_replay = nothing
     try
         if coefficient_arithmetic == :qqbar
             CyclicNearGroupCuntzCategory.validate_cyclic_near_group_invariants(
@@ -246,6 +248,7 @@ function _derived_invariants(body; progress=nothing, coefficient_arithmetic=:qqb
             parameters = _source_field_parameters(invariants, progress;
                 proposed_coefficient_home=proposed_coefficient_home)
             coefficient_home = parameters.home
+            coefficient_replay = parameters.replay
             CyclicNearGroupCuntzCategory.visit_cyclic_near_group_b_residuals(
                     order, parameters.delta, parameters.pairing, parameters.a,
                     parameters.b, parameters.c, parameters.sqrt_order,
@@ -261,7 +264,7 @@ function _derived_invariants(body; progress=nothing, coefficient_arithmetic=:qqb
         end
         rethrow(error)
     end
-    (invariants=invariants, coefficient_home=coefficient_home)
+    (invariants=invariants, coefficient_home=coefficient_home, coefficient_replay=coefficient_replay)
 end
 
 """Validate one parsed artifact and return its exact compiler input.
@@ -323,7 +326,8 @@ function validate_exact_invariant_artifact(
 
     result = (document=document, invariants=derived.invariants)
     coefficient_arithmetic == :qqbar ? result :
-        merge(result, (coefficient_home=derived.coefficient_home,))
+        merge(result, (coefficient_home=derived.coefficient_home,
+            coefficient_replay=derived.coefficient_replay))
 end
 
 """Encode exact proposal values without proving their source equations.
@@ -493,17 +497,12 @@ function load_exact_invariant_artifact(
         proposed_coefficient_home=proposed_coefficient_home)
 end
 
-function _checked_field_coordinates(home, sources, progress;
+function _checked_field_coordinates(home::CoefficientFields.CoefficientHome, sources, progress;
         phase="CUNTZ_BASE_COEFFICIENT_REPLAY")
     Cuntz = CyclicNearGroupCuntzCategory
     home.field === nothing && error("cyclic dimension requires a nonrational field")
     base = home.field
-    image_equals = Cuntz._run_counted_progress_stage(
-            progress, phase * "_EMBEDDING", 1) do advance
-        checked = CoefficientFields.embedded_value_checker(base, home.embedding_root)
-        advance(("FIELD_EMBEDDING", 1))
-        checked
-    end
+    image_equals = home.image_equals
     polynomial_ring, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
     coordinates = Dict{Cuntz.Exact,Any}()
     Cuntz._run_counted_progress_stage(progress, phase, length(sources)) do advance
@@ -521,7 +520,7 @@ function _checked_field_coordinates(home, sources, progress;
             advance(("BASE_COEFFICIENT", ordinal))
         end
     end
-    coordinates
+    (coordinates=coordinates, image_equals=image_equals)
 end
 
 function _source_field_parameters(invariants, progress; proposed_coefficient_home=nothing)
@@ -550,10 +549,11 @@ function _source_field_parameters(invariants, progress; proposed_coefficient_hom
         proposed_coefficient_home
     elseif rational !== nothing
         field,_ = Nemo.number_field(rational.polynomial,"source";cached=false,check=false)
-        # A proposal only. The common checker below must prove injectivity
-        # and every actual coordinate before any source equation is used.
+        # The home checks the field; every actual source coordinate below
+        # still needs its exact image before any source equation is used.
         CoefficientFields.CoefficientHome("embedded_primitive@v1",field,rational.root,
-            Dict(value=>field(p) for (value,p) in rational.coordinates),nothing)
+            Dict(value=>field(p) for (value,p) in rational.coordinates),nothing;
+            progress=native_progress)
     else
         supplied = group_orders !== nothing ? nothing : n==15 ?
             CyclicNearGroupInvariantTarget.z15_source_field_coordinates(invariants;progress=progress) :
@@ -564,64 +564,14 @@ function _source_field_parameters(invariants, progress; proposed_coefficient_hom
                 supplied.polynomial, supplied.root, supplied.coordinates;
                 progress=native_progress, descriptor=false, keep_relative=n==15)
     end
-    coordinates = _checked_field_coordinates(home, sources, progress;
+    replay = _checked_field_coordinates(home, sources, progress;
         phase="CYCLIC_SOURCE_FIELD_REPLAY")
+    coordinates = replay.coordinates
     mapped(values) = map(value -> coordinates[value], values)
-    (home=home, delta=coordinates[invariants.delta], sqrt_order=coordinates[sqrt_order],
+    (home=home, replay=replay, delta=coordinates[invariants.delta], sqrt_order=coordinates[sqrt_order],
         pairing=mapped(invariants.pairing), a=mapped(invariants.a),
         b=mapped(invariants.b), c=coordinates[invariants.c],
         conjugate_pairing=mapped(conjugate_pairing), conjugate_b=mapped(conjugate_b))
-end
-
-function _relative_coefficient_image(invariants, progress; base_home=nothing)
-    Cuntz = CyclicNearGroupCuntzCategory
-    started = time_ns()
-    native_progress = (phase, kind, id, ordinal, count, state; message="") ->
-        Cuntz._emit_progress(progress, phase, state,
-            state == "STARTED" ? ordinal - 1 : ordinal, count, started;
-            coordinate=(kind, id, message))
-    sqrt_delta = sqrt(invariants.delta)
-    sources = unique(vcat(vec(invariants.pairing), invariants.a, invariants.b,
-        Cuntz.Exact[invariants.c, invariants.delta, sqrt(Cuntz.Q(invariants.order))]))
-    home = base_home === nothing ?
-        CoefficientFields.relative_coefficient_home(sources; progress=native_progress) : base_home
-    coordinates = _checked_field_coordinates(home, sources, progress)
-    base = home.field
-    polynomial_ring, t = Nemo.polynomial_ring(base, "t")
-    # The checked base already contains delta. Only its selected square root
-    # is needed, not the other conjugate dimension's roots.
-    factorization = CoefficientFields.observed_field_factorization(
-        base, t^2 - coordinates[invariants.delta]; progress=native_progress,
-        unit_id="cuntz-sqrt-delta")
-    embedding = (value, precision) -> Nemo.AcbField(precision; cached=false)(
-        CoefficientFields.embedded_value(base, home.embedding_root, value))
-    factor = CoefficientFields.certified_embedded_factor(
-        sqrt_delta, embedding, factorization; progress=native_progress,
-        unit_id="cuntz-sqrt-delta")
-    field, generator = Cuntz._run_counted_progress_stage(
-            progress, "CUNTZ_SQRT_DELTA_EXTENSION", 1) do advance
-        if Nemo.degree(factor) == 1
-            advance(("RELATIVE_DEGREE", 1))
-            return (base, Nemo.divexact(-Nemo.coeff(factor, 0), Nemo.coeff(factor, 1)))
-        end
-        extension = Nemo.number_field(factor, "sqrt_delta"; cached=false, check=false)
-        advance(("RELATIVE_DEGREE", Nemo.degree(first(extension))))
-        extension
-    end
-    for value in sources
-        coordinates[value] = field(coordinates[value])
-    end
-    coordinates[sqrt_delta] = generator
-    embedding_root = field === base ? home.embedding_root :
-        (base=home.embedding_root, generator=sqrt_delta)
-    image_equals = function(value, expected)
-        parent(value) === field || error("coefficient image is in another field")
-        # The shared predicate proves the exact embedded image, including
-        # genuine extension coordinates, without constructing that QQBar
-        # value again merely to compare it with an existing exact value.
-        CoefficientFields.embedded_value_equals(field, embedding_root, value, expected)
-    end
-    Cuntz._rho_coefficient_image(invariants, coordinates, image_equals; progress=progress)
 end
 
 """Load one strict artifact and compile it without repeating its equations.
@@ -629,11 +579,12 @@ end
 The persisted bytes cross the complete exact invariant checker exactly once
 in this process.  Construction then uses only the immediately returned exact
 tuple; it does not turn the artifact or this bridge into a category verdict.
-The independent general matrix-pentagon verifier remains mandatory.
-The opt-in `:relative_field` arithmetic checks all source equations and reuses
-that same process-local field in the compiler, with exact source/derived
-coordinate replay; `:qqbar` remains the default. Neither route skips source
-equations or resumes partial context.
+Acceptance still requires direct verification or the separate complete-input
+source-theorem entrypoint below.
+The opt-in `:relative_field` arithmetic checks all source equations in one
+exact field; `:qqbar` remains the default. Complete F coordinates then use the
+same closed normal-gauge formulas. There is no Cuntz operator expansion or
+partial-context resume, and neither route skips source equations.
 """
 function construct_category_from_exact_invariant_artifact(
         path; ring=nothing, category=nothing, progress=nothing,
@@ -646,21 +597,82 @@ function construct_category_from_exact_invariant_artifact(
             progress=progress, coefficient_arithmetic=coefficient_arithmetic,
             proposed_coefficient_home=proposed_coefficient_home)
     end
-    coefficient_image = coefficient_arithmetic == :relative_field ?
-        CyclicNearGroupCuntzCategory._run_progress_stage(
-            () -> _relative_coefficient_image(validated.invariants, progress;
-                base_home=validated.coefficient_home),
-            progress, "CUNTZ_COEFFICIENT_HOME", 1) : nothing
     compiled = CyclicNearGroupCuntzCategory.
         _construct_validated_cyclic_near_group_category(
             validated.invariants;
-            ring=ring, category=category, progress=progress,
-            coefficient_image=coefficient_image)
+            ring=ring, category=category, progress=progress)
     (
         document=validated.document,
         invariants=validated.invariants,
         category=compiled,
     )
+end
+
+"""Prove the supplied complete normal-gauge N/F by sufficient reconstruction.
+
+Evans--Gannon Corollary 5 (converse) supplies complete orthonormal binary
+inclusions in a strict endomorphism category. The qualified eight-word formulas
+are their basis changes, so full binding discharges invertibility and every
+pentagon. See the source-theorem coherence qualification in the source-question
+report. Source generation alone is not this check: the original supplied N/F,
+unit coordinates, rigidity, all source equations and every F entry must agree.
+Source equations use the existing faithful common-field arithmetic, whether
+coordinates are supplied or constructed; their exact embedding is always checked.
+
+A bad auxiliary source or different gauge is UNRESOLVED, not refutation of
+the supplied category. There is no implicit generic fallback. Arithmetic or
+implementation failures propagate; no R, identity or novelty is proved here.
+"""
+function verify_category_from_exact_invariant_artifact(
+        loaded, path; based_ring=nothing, progress=nothing,
+        proposed_coefficient_home=nothing)
+    domain = Verify.check_matrix_fusion_domain(loaded, based_ring; progress=progress)
+    domain === nothing || return domain
+    validated = try
+        CyclicNearGroupCuntzCategory._run_progress_stage(
+                progress, "CUNTZ_INVARIANT_REPLAY", 1) do
+            load_exact_invariant_artifact(path; progress=progress,
+                coefficient_arithmetic=:relative_field,
+                proposed_coefficient_home=proposed_coefficient_home)
+        end
+    catch error
+        error isa InvariantArtifactRejected || rethrow()
+        return (:UNRESOLVED, "near-group source theorem premises did not bind; no generic fallback")
+    end
+    labels, unit, N, F, _ = loaded.data
+    replay = validated.coefficient_replay
+    # Only coefficients actually checked above may use the source field, not
+    # unchecked extra entries of an untrusted proposed coefficient home.
+    coordinates = replay.coordinates
+    checked = Dict{NTuple{3,CyclicNearGroupCuntzCategory.Exact},Bool}()
+    total, matched = 0, true
+    expected = visit_normal_gauge_F(validated.invariants;
+            progress=progress, phase="NEAR_GROUP_COMPLETE_F_BINDING") do key, indices, amplitude, phase
+        supplied = get(F, key, nothing)
+        value = supplied === nothing ? nothing : get(supplied, indices, nothing)
+        total += 1
+        if value === nothing
+            matched = false
+        else
+            # The supplied value is part of the key: a later changed channel
+            # cannot inherit the result of another equal expected monomial.
+            matched &= get!(checked, (amplitude, phase, value)) do
+                if haskey(coordinates, amplitude) && haskey(coordinates, phase)
+                    replay.image_equals(coordinates[amplitude] * coordinates[phase], value)
+                else
+                    # Radicals/combined phases absent from the checked source
+                    # keep the original exact arithmetic, never a missing check.
+                    amplitude * phase == value
+                end
+            end
+        end
+    end
+    (labels == expected.labels && unit == expected.unit && N == expected.fusion) ||
+        return (:UNRESOLVED, "near-group source and supplied N/labels differ; no generic fallback")
+    matched || return (:UNRESOLVED,
+        "supplied F is not the complete source normal gauge; no generic fallback")
+    (:PROVED, "complete N/F binds the qualified finite-abelian positive-source theorem; " *
+        "$total F entries; all pentagons follow by complete basis coherence")
 end
 
 end

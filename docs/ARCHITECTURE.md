@@ -145,7 +145,7 @@ The live Python code is under `prototype/autotqft/`:
 | `search` | method-neutral candidate envelope and exact finite-symmetry constructors | validate/build parameter candidates; construct complete family data |
 | `completion` | exact proposal materialization and necessary multi-output accounting | return the complete construction and useful mathematical metadata; retain request/bundle accounting only for genuine solver batches |
 | `verification` | complete-spec validation, shared scalar/matrix execution, and typed receipts | `closed_object.execute_closed_presentation`; freeze or reopen one complete presentation |
-| `identity` | based-ring spine, scalar SP2, scoped cyclic source orbits and exact matrix pair/finite-partition evidence | compute or validate the selected identity/equivalence claim for the same complete proofs; no implicit global matrix quotient |
+| `identity` | based-ring spine, scalar SP2, scoped finite-abelian source orbits and exact matrix pair/finite-partition evidence | compute or validate the selected identity/equivalence claim for the same complete proofs; no implicit global matrix quotient |
 | `evidence` | canonical JSON, references, atomic files, and retained result | run or reopen one complete finite-symmetry result |
 | `backends` | runtime adapters and scoped exact kernels | observe the configured exact runtime; evaluate explicitly supplied finite operator questions without assigning category or phase evidence |
 | `lattice` | v2 model-definition interpretation, independent of the theory loop | `Geometry`/`expand_domain`, `LocalSpace`, `resolve_terms`, and unified `interpret` |
@@ -344,7 +344,12 @@ Input restrictions precede product materialization; arithmetic, implementation
 and generated-output failures are operational nonresults, not input rejections.
 `evidence.finite_symmetry.inspect_retained_result` checks the complete recorded
 proof and identity in one fresh transaction. Its optional prior summary is a
-comparison hint. Public retained-root selection reports unreadable evidence
+comparison hint. The original positive contract/coherence proof binds the
+complete presentation; reopening checks its bytes and construction joins,
+not today's complete-presentation schema a second time. Fresh completion and
+verification still own their full input checks. Claimed subcategory relations
+and scalar identity keep their separate mathematical checks.
+Public retained-root selection reports unreadable evidence
 separately from absent categories; programming and resource failures propagate.
 Its [development input](design/category-proposal-input.md)
 does not infer a physical TQFT, implement a solver or create a new admission
@@ -901,8 +906,8 @@ only the child's entire F/R universe; ordinary verification and identity still
 check the complete child. Omitting the field retains the old whole-product
 parameter and SPEC bytes. A child neither proves the ambient product nor
 inherits an invented construction group, representation or physical action.
-`evidence.cyclic_near_group` owns `run_real`, `retain_completed`, `reopen` and
-`inspect` for its scalar/matrix cyclic and noncyclic subjects. Complete N/F with a
+`evidence.cyclic_near_group` owns `run`, `retain_completed`, `reopen` and
+`inspect` for its complete cyclic and noncyclic matrix subjects. Complete N/F with a
 positive proof is distinct from N/F/R, a source-orbit identity is not arbitrary
 matrix GL equivalence, and a public theory read is not automatic lattice
 acceptance.
@@ -1246,11 +1251,25 @@ only finite equivalence-component and separation mathematics; it does not
 authenticate category proofs. A distinct proof between any members separates
 their components with the full equivalence paths, without another anchor solve
 or an invented certificate. All supplied contradictions are checked.
-`evidence.cyclic_near_group` separately checks every selected complete
-source/Cuntz/F/metric premise before applying its finite complex-linear
-equivalence theorem. Its recorded reader consumes original premises, not a
-saved Boolean as a fresh proof. These scientific views retain their original
-proof dependencies; a view alone is not a portable evidence archive.
+`evidence.cyclic_near_group.selected_source_partition` consumes the original
+canonical source-theorem proof for every selected complete normal-form parent.
+The verification owner resolves all evidence and requires the actual source/F
+binding; a generic positive pentagon proof is insufficient. The identity owner
+compares complete tuples under every automorphism of the same finite abelian
+group, including the qualified noncyclic domain. It no longer reconstructs
+source/F or repeats a metric calculation: the canonical theorem proof already
+discharges those premises. The separate native replay/report and double
+fresh/read API are retired. These scientific views retain their original
+proof dependencies; a view alone is not a portable evidence archive or an
+upgrade of saved category identity/physical interpretation.
+Generated-method feedback explicitly selects this same source consumer with
+`identity_method=near_group_source` for N/F. `search.programs.validate` joins
+one proof per distinct complete subject, maps theorem edges back to selected
+candidate occurrences and checks every existing terminal C7 relation through
+the ordinary reader. It does not add another pair store or comparison
+certificate. Default feedback retains the recorded-comparison route; missing
+source premises do not launch completion. Identical occurrences, nonresults
+and full experiment accounting remain in the existing worker ledger.
 The category-v2 registry, identity-envelope and selected-archive protocol is
 retired. Existing archives use qualified pre-cut source `4c798992`; completed
 data is unchanged. The ordinary SP2 owner and independent C7 remain separate.
@@ -2031,6 +2050,14 @@ The sparse exact equation count is computed once and reused for progress;
 one million predicates is a cost-selection heuristic, not an admissibility,
 verification or resource cutoff. Faithful embeddings, every original value
 and required conjugate are checked before field arithmetic decides equations.
+The shared `CoefficientHome` constructor checks its field embedding and carries
+the exact local image map, not a validity flag. Coordinates remain untrusted.
+Decoding checks each field before constructing its successor; source and
+matrix consumers use the unchanged home map to check every actual image.
+A matrix-side change of field presentation requires a new embedding proof.
+No tower proof repeats merely because the same home reaches another consumer;
+the map is not serialized or accepted from a proposal. Fresh encoded inputs
+still construct and check their own home.
 The same complete equation loops run in QQBar or the checked field; isometry
 certificates retain exact determinant fallback. This covers many small F
 blocks as well as a single large block, without another producer-specific
@@ -2064,13 +2091,37 @@ calls with entry/return events do not acquire an internal percentage.
 
 Cuntz/cyclic and noncyclic near-group work preserves source conditions, every
 required conjugate/value, faithful coefficient embeddings and complete exact F.
+The constructor now evaluates the eight normal-gauge tensor-word formulas
+after complete source validation and the positive-dimension check. It emits
+the entire N-determined F domain, including zeros. Exact phase grouping and
+same-call amplitude products replace general Cuntz word multiplication,
+operator/context replay and paired coefficient transport. Their implementation
+and exclusive controls are retired, not retained as a second compiler. The
+independent ordinary matrix verifier, source-equation arithmetic and public
+evidence/identity consumers remain; formula generation grants no validity.
 Relative-field/sector/LLL reductions must be checked exactly. A sufficient
 isometry certificate can avoid a determinant calculation; unsupported
 isometry input retains the exact fallback, not acceptance. The cyclic
 Corollary-5 source-orbit theorem is not general matrix GL or physical TQFT
 equivalence. Z13/Z14/Z15 source reductions retain complete certificates;
-a reduction alone is not a complete category. Z17's entire positive pentagon
-proof remains open, without an automatic restart.
+a reduction alone is not a complete category. The selected Z17 input now has
+a [qualified complete source-theorem N/F proof](reports/source-question-admission-audit-2026-09-11.md#source-theorem-coherence-qualification).
+The existing closed-object verifier accepts the exact source as an explicit
+optional input. It shares complete matrix domain/unit/rigidity checks with the
+direct route, checks every source premise, and binds all supplied normal-gauge
+F coordinates. Complete binary-basis coherence then proves invertibility and
+all pentagons. Construction and complete-input proof share one exact
+normal-gauge formula stream. The proof uses its checked source coordinates
+and existing local embedding checker, retaining exact QQBar multiplication
+for factors absent from that checked set; it no longer materializes a second
+expected F table. Every actual supplied value is still compared. Actual source
+bytes and the complete subject use the ordinary
+receipt and retained reader, not another proof protocol. Invalid source or a
+different gauge returns a nonresult without a generic fallback. Requested R
+keeps its ordinary complete checks; no identity or physical claim follows.
+Generated methods pass the same optional source through presented intake,
+validation, retention and feedback under their existing execution grants.
+Formal independent receiving remains separate from sender qualification.
 
 Ordinary/twisted representation constructors and independent classification
 replays remain mathematical capabilities; retired fixed A4/GAP/finite trial

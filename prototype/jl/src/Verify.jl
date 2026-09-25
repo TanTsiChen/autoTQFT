@@ -22,6 +22,7 @@ using .Exact, Nemo
 import JSON
 import Hecke
 export verify_based_ring, verify_fusion_category, verify_braided,
+       check_matrix_fusion_domain,
        verify_braided_v2,
        verify_modular, verify_modular_children, verify_modular_batch,
        verify_closed_scalar_object,
@@ -527,11 +528,15 @@ function _matrix_f_coordinate_count(labels, unit, Nd; progress=nothing)
     total
 end
 
-function _verify_fusion_category_v2_loaded(
+"""Check complete N/F, normalized units and rigidity before a coherence proof.
+
+Return the first non-proof, or nothing. Both direct equations and a qualified
+source theorem must consume these same actual input checks.
+"""
+function check_matrix_fusion_domain(
         loaded,
         based_ring::Union{Nothing,_VerifiedBasedRingDomain} = nothing;
-        progress = nothing, coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome} = nothing,
-        splitting_basis = nothing)
+        progress = nothing)
     isempty(loaded.unrecognised) ||
         return (:INPUT_INCOMPLETE,
                 "exact specification has $(length(loaded.unrecognised)) unrecognised symbols")
@@ -599,6 +604,18 @@ function _verify_fusion_category_v2_loaded(
         iszero(FMel(a, da, a, a, unit, unit, 1, 1, 1, 1)) &&
             return (:DISPROVED, "rigidity: zero F-bubble for $a")
     end
+    nothing
+end
+
+function _verify_fusion_category_v2_loaded(
+        loaded,
+        based_ring::Union{Nothing,_VerifiedBasedRingDomain} = nothing;
+        progress = nothing, coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome} = nothing,
+        splitting_basis = nothing)
+    domain = check_matrix_fusion_domain(loaded, based_ring; progress=progress)
+    domain === nothing || return domain
+    labels, unit, Nd, FM, _ = loaded.data
+    Nv(a,b,c) = get(Nd,(a,b,c),0)
     # Honour explicitly supplied arithmetic/basis routes, including their
     # existing input-image checks. Tensor inference needs no auxiliary data.
     tensor = coefficient_home===nothing && splitting_basis===nothing ?
@@ -897,12 +914,12 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
     (image=image,triple_blocks=blocks,scalar_equalities=equations,channels=length(channels))
 end
 
-"""Re-establish a faithful exact image of every supplied coefficient and conjugate.
+"""Establish the exact image of every supplied coefficient and conjugate.
 
-The shared constructor proposes coordinates. Irreducibility, the exact
-primitive-root equation and every original QQBar image are checked here before
-number-field zero tests may decide any matrix equation. A supplied process-local
-CoefficientHome is equally untrusted; it bypasses only field rediscovery.
+CoefficientHome has checked the local field embedding, not its proposed
+coordinates. Every original QQBar image is checked here before number-field
+zero tests may decide a matrix equation. A changed field presentation needs
+its own checked embedding; no coordinate or category verdict is inherited.
 """
 function _matrix_coefficient_image(FM; progress=nothing,
         coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome}=nothing)
@@ -956,14 +973,13 @@ function _matrix_coefficient_image(FM; progress=nothing,
                 to_original(Nemo.gen(field)))
         end
     end
-    if home.field !== nothing
+    image_equals = if to_original !== nothing
         _observed_exact_operation(progress, "MATRIX_COEFFICIENT_FIELD_EMBEDDING") do
-            polynomial = Nemo.defining_polynomial(field)
-            Nemo.is_irreducible(polynomial) ||
-                error("matrix coefficient field is not a field")
-            CoefficientFields.is_faithful_embedding(field,embedding_root) ||
-                error("matrix coefficient embedding is not faithful")
+            # The presentation changed; the home map cannot check this field.
+            CoefficientFields.embedded_value_checker(field,embedding_root)
         end
+    else
+        home.image_equals
     end
     polynomial_ring,_ = Nemo.polynomial_ring(Nemo.QQ,"t")
     mapped = Dict{QQBarFieldElem,typeof(field(0))}()
@@ -987,9 +1003,7 @@ function _matrix_coefficient_image(FM; progress=nothing,
                 error("matrix field coordinate transport is not exact")
             coordinate=transformed
         end
-        exact = home.field === nothing ? QQb(coordinate) == value :
-            CoefficientFields.embedded_value_equals(field,embedding_root,coordinate,value)
-        exact || error("matrix coefficient image is not exact")
+        image_equals(coordinate,value) || error("matrix coefficient image is not exact")
         mapped[value]=coordinate
         advance_progress!(tracker,ordinal)
     end

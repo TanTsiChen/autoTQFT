@@ -195,6 +195,20 @@ class PresentedMatrixTest(unittest.TestCase):
             FUSION.build_parameter(METHOD, {}, nf, coefficient_coordinates=[])
         with self.assertRaises(ValueError):
             BRAIDED.build_parameter(METHOD, {}, z2(), coefficient_coordinates={})
+        # Intake preserves an untrusted source; it does not prove its equations.
+        source = {"schema": "cyclic-near-group-exact-invariants@v1-candidate", "body": {}}
+        parameter = FUSION.build_parameter(METHOD, {}, nf, near_group_source=source,
+                                           coefficient_coordinates=coordinates)
+        self.assertEqual(parameter["body"]["near_group_source"], source)
+        self.assertEqual(FUSION.construct(parameter)["body"]["spec"], nf)
+        source["body"]["changed"] = True
+        self.assertNotEqual(parameter["body"]["near_group_source"], source)
+        for kwargs in ({"near_group_source": []},
+                       {"near_group_source": source, "splitting_basis": basis}):
+            with self.assertRaises(ValueError):
+                FUSION.build_parameter(METHOD, {}, nf, **kwargs)
+        with self.assertRaises(ValueError):
+            BRAIDED.build_parameter(METHOD, {}, z2(), near_group_source=source)
 
     def test_no_global_rank_ceiling_on_complete_profile(self):
         spec = cyclic_trivial(17)

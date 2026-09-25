@@ -303,7 +303,6 @@ prototype/jl/cyclic_near_group_cuntz_category_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_invariant_artifact_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_invariant_target_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_exactification_test.jl,claim-scoped
-prototype/jl/cyclic_near_group_source_parent_check.jl,live-core
 prototype/jl/cyclic_near_group_z14_constrained_survivor.jl,claim-scoped
 prototype/jl/development_push_scientific_kernel.jl,claim-scoped
 prototype/jl/exact_runtime_probe.jl,live-core

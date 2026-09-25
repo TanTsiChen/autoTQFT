@@ -942,6 +942,256 @@ classification. Receiving should preserve that distinction and the original
 campaign attribution; no new lattice/numerical implementation is needed.
 The pair worker is closed; actual owner acceptance remains unrecorded.
 
+## Complete near-group formula constructor
+
+The later [source-theorem qualification](source-question-admission-audit-2026-09-11.md#source-theorem-coherence-qualification)
+is separate research evidence, not a new canonical category receipt or an
+instruction for a receiver to bypass ordinary verification. Its related
+matrix arithmetic change uses the existing local embedding checker once per
+complete image. It changes no input schema, complete coordinate domain,
+predicate count, receipt or public-reader contract. Receive that native change
+with the existing matrix/coordinate/adverse/read controls; no numerical or
+lattice implementation is requested. Actual independent receiving remains
+unrecorded.
+
+The [normal-gauge replacement](source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement)
+changes the supplied-source constructor, not trusted category acceptance.
+It emits the complete N/F domain directly after every source equation and
+the positive-dimension check. Literal Cuntz word/context/path expansion,
+paired coefficient transport and their exclusive controls retire together.
+Ordinary complete matrix verification remains mandatory. The implementation
+and its scientific controls stay with theory; no numerical/lattice change is
+requested.
+
+Receive the native generator and Python generation reader together. Fresh
+generation metadata names `complete_normal_gauge_formulas` and no longer
+claims literal endomorphism/path replay. This does not change complete category
+bytes, proof subjects, multiplicity indexing, source-orbit meaning or N/F
+versus N/F/R completeness. Original records remain unchanged and the new
+reader does not require the retired self-reports. No old-format dispatcher or
+new version/hash lock is needed.
+
+Complete original n=1, both n=3 orientations, noncyclic V4 and rank-18/max-17
+outputs agree. The last comparison covers all 118,101 F coordinates but no
+pentagons; it is not a Z17 positive result. The selected n=3 public cost falls
+from 68.721 to 48.797 s in one matched observation, including all 5,346
+ordinary pentagons, persistence and public reads. The new reader also opens
+the old complete result without algebra or original-file mutation. All 523
+native source/F controls and the complete 462.98-s public regression pass;
+evidence is under `WORK/theory-cuntz-formula-cut.5Uu71xNd`. The latter includes
+source/parent/metric and selected-partition checks, bad-input/failure cases,
+unchanged retained reads and noncyclic V4 with all 20,672 pentagons.
+
+The receiver checks the affected complete-input,
+task and worker readers on its combined source, preserving unknown identity
+and physical interpretation. Use the original retained evidence in place;
+do not reconstruct high-rank categories for a reader check. Record the
+accepting commit separately. This sender section is not receiving, publication
+or whole P1-A/P1-R completion.
+
+## Complete public near-group source proof
+
+The [public integration study](source-question-admission-audit-2026-09-11.md#public-source-theorem-proof-and-generated-method-consumer)
+supplies the canonical consumer missing from the prior source-theorem study.
+Receive the native domain/source checker, the existing closed-object transport
+and evidence owner, and presented/generated-method intake together. It is one
+optional proof input, not another acceptance framework. Ordinary inputs keep
+their direct route and completed original results are not rewritten.
+
+`near_group_source_raw` (CLI `--near-group-source`) selects the qualified
+finite-abelian positive-source theorem. All source equations, complete N/F,
+unit/rigidity checks and exact normal-gauge F binding remain mandatory. An
+unbound source or different gauge yields UNRESOLVED without an expensive
+generic fallback. A supplied splitting basis is an alternative, not a second
+simultaneous coherence witness. R retains its ordinary full checks. Generated
+methods carry the source in the same output and execution grant as the complete
+specification and optional coefficient coordinates.
+
+For actual receiving, check the following on the combined source:
+
+1. The small positive and false-source method controls retain their respective
+   complete-positive/identity-unknown and unresolved feedback, without granting
+   a method verdict or running missing-data completion.
+2. Original theorem-proof and generated-category roots reopen through the
+   public category exporter and actual task/worker input. Complete N/F(/R),
+   multiplicity indices, exact values and unknown identity remain intact.
+   Reading must not reconstruct, verify or modify those originals.
+3. A different valid gauge stays a sufficient-witness nonresult; wrong R does
+   not inherit N/F acceptance. Ordinary scalar/matrix and dependent-worker
+   consumers retain their existing semantics.
+
+Use original evidence under `WORK/theory-public-source-proof.8qx8yfFt` in place;
+`high-proof` is the new complete rank-18/max-multiplicity-17 N/F proof;
+`method-retry` retains the positive and false-source generated-method controls;
+`source-braided-positive` and `source-braided-wrong-R` retain the separate R
+controls. `high.json` and the study record the complete public 1,131.25-second,
+17,540,956,160-byte peak-RSS measurement, exact output counts and unchanged
+originals. Do not rerun that large proof merely to test a reader. No numerical/lattice implementation,
+physical interpretation, unrestricted identity, source-family classification
+or novelty is delivered. Record the receiver's accepting commit and consumer
+checks separately. Sender tests and this packet do not close independent
+receiving or whole P1-A/P1-R.
+
+## Complete noncyclic source follow-through
+
+The subsequent theory increment provides two complete noncyclic
+Z4 x Z4 +16 fusion categories, each rank 17, maximum multiplicity 16,
+305 N and 94,370 F coordinates. Their canonical source-theorem proofs,
+retained N/F and construction-group coordinates use existing contracts;
+there is no numerical/lattice implementation or new physical profile.
+See the [complete scientific and cost study](source-question-admission-audit-2026-09-11.md#complete-noncyclic-z4-x-z4-source-representatives).
+
+Read the original roots in `WORK/theory-noncyclic-source.E3m3og4W`:
+
+- `complete-0-1-1-1/category/verification`
+- `complete-2-1-2-1/category/verification`
+
+The parent `category` directories are accepted by the theory construction
+reader; the `verification` children are public category-exporter inputs.
+Check both through the actual task/worker consumer on the receiving source:
+complete values, multiplicity indices, the complete labelled invertible-group
+table, N/F rather than N/F/R, unknown saved identity and no physical interpretation.
+The theory construction reader additionally supplies explicit `[4,4]` label
+coordinates. The generic proof exporter supplies the N-derived multiplication
+table/inverses, not that named construction-coordinate field; the sender checks
+all 256 products against those coordinates. Do not claim that the public
+consumer already forwards a field it does not export.
+No constructor or verifier should run on reopening, and the original 22
+retained files must remain unchanged. Use these paths in place, not another
+category-data transfer copy. The source/coordinates and study programs remain
+with the scientific results; no frozen checkout is a receiving prerequisite.
+
+The mixed-associator study distinguishes these two particular categories,
+including up to Galois conjugation, without a general gauge solve. That study
+does not retroactively alter their saved public identity or supply a runtime
+classification contract. Wider novelty and the separate printed-formula
+diagnostic are not receiving claims. The existing family command now supplies
+its exact source to the canonical verifier and uses checked common-field
+arithmetic; a complete-output comparison measures 379.88 ->68.73 s on one
+unchanged input, not a universal bound. Sender qualification and any receiver
+accepting commit remain distinct; this packet does not claim acceptance.
+
+The subsequent selected-source consumer reads those canonical proofs without
+reconstructing F or rechecking metrics. Its API is
+`evidence.cyclic_near_group.selected_source_partition(selected_subjects, executions)`;
+the `partition` CLI accepts original proof roots. A three-presentation
+rank-17/max-16 control produces two classes in 1.210 s and leaves every original
+category identity/physical field unchanged. See the
+[qualification and retired protocol boundary](source-question-admission-audit-2026-09-11.md#canonical-source-proof-partition-consumer).
+The separate fresh/recorded source-parent API and standalone native replay
+are removed. Receiving checks should consume complete original proofs and
+reject an ordinary positive proof without source/F binding, not reconstruct
+the retired report. Neither this sender result nor a selected partition
+updates the downstream DB.
+
+The subsequent [actual worker integration](source-question-admission-audit-2026-09-11.md#generated-method-source-partition-feedback)
+adds explicit `identity_method=near_group_source` to the existing feedback
+selection; its implementation is the commit containing this subsection, based
+on `450821be`. Receive it with that qualified source consumer, not as a new
+verifier or permanent identity protocol. Three complete rank-17/max-16 inputs
+cross confined execution and canonical validation; the resulting two-class
+worker view takes 11.652 s. Default recorded comparisons, false-source
+nonresults, exact duplicates and all terminal C7 conflict checks remain.
+Every spec byte agrees across the two original address namespaces, and
+category identity remains unknown. Full-chain may check the retained worker
+ledger and public values in `WORK/theory-source-entrypoint.asBNCsQk/worker-feedback-02`
+without another native proof or model run. Keep source recovery and these
+qualification outputs until receiving ends; no permanent checkout or transfer
+copy is required. No accepting commit is recorded on the receiver's behalf.
+
+The later [source-residual and recorded-reader qualification](source-question-admission-audit-2026-09-11.md#complete-source-residual-sharing-and-recorded-feedback-cost)
+is the implementation commit containing this paragraph over `d2cd1389`.
+It changes no public fields or scientific predicates: native source residuals
+share exact commutative products, and retained reads consume their original
+complete positive proof instead of replaying today's generic presentation
+schema. Original proof, subject, construction and identity joins remain;
+fresh inputs retain full validation. The complete original rank-18/max-17
+kernel is unchanged; the actual three-parent worker partition reads in
+3.97 rather than 12.49 seconds with all 45 original files unchanged. Final
+native/reader controls pass, not a new full gate or independent receiving.
+Check affected original category/task/worker reads on the combined receiving
+source, including damaged-proof rejection. No category reconstruction,
+numerical implementation or new model trial is requested. Original evidence
+stays in the same work root; the receiver needs no copied DB or permanent
+source checkout. There is still no receiving commit for this increment.
+
+The next [complete field-binding increment](source-question-admission-audit-2026-09-11.md#complete-normal-gauge-field-image-binding)
+is the implementation commit containing this paragraph over `84b02f80`.
+Its single native formula stream serves construction and verification;
+checked source-field images replace building the entire expected QQBar F
+table. No public fields, proof scope or result format change. All supplied
+coordinates, zeros, field/conjugate premises and wrong-input behavior remain
+qualified. The same rank-18/max-17 kernel is PROVED in 695.98 rather than
+1,034.33 seconds in one complete pair. All 536 native regression assertions,
+four complete constructor differentials and public braided/wrong-R controls
+pass; this is not a full gate or a receiving result.
+
+Receive it with the source-proof changes above. The original complete evidence
+is `WORK/theory-normal-field.xj0mYuIv/normal-high-proof`; full-chain can check
+its actual category/task/worker consumers without reconstruction or a new
+model run. Keep complete N/F distinct from N/F/R, unknown identity unchanged,
+and damaged-evidence rejection intact. The same delivery reconciles the
+current candidate/symmetry/execution design guides with the already qualified
+source-theorem and selected-comparison boundaries; it does not request new
+numerical behavior, physical interpretation or adoption of every theory edit.
+Evidence and actual source are recoverable; no live checkout dependency or
+extra DB copy is needed. An accepting source and consumer result are still
+required from the receiver.
+
+The subsequent [one-owner embedding increment](source-question-admission-audit-2026-09-11.md#one-local-field-embedding-owner)
+is the implementation commit containing this paragraph over `6219e21f`.
+The existing native coefficient home checks its field once and carries a local
+exact image function. Actual coordinates/conjugates remain untrusted; a changed
+field is checked afresh. No public field, proof schema or reader format changes.
+The complete original rank-18/max-17 proof agrees with its entire baseline
+kernel in 433.11 rather than 695.98 s; peak RSS rises from 11.72 to 18.33 GB,
+within the time-first policy. Complete native/source/hexagon and public matrix
+controls pass, including valid splitting proofs with invalid proposed fields.
+This is not a full gate, physical qualification or downstream acceptance.
+
+The original new proof is `WORK/theory-field-owner.Jm359uAl/owner-high-proof`;
+the preceding proof and inputs stay in their original locations. Receive the
+native change with its source-proof dependencies, then check actual original
+category/task/worker reads and damaged-evidence behavior on the combined head.
+No reconstruction, numerical run, model trial, DB copy or new receiving
+framework is needed. All workers ended; actual source is Git/patch-recoverable.
+There is no accepting commit for this later increment yet.
+
+## Whole-repository contraction coordination
+
+The [whole-owner budget review](p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25)
+separates theory's mathematical obligations from realization, lattice,
+integration and shared operations. That latter region currently contains
+159 executable files /71,968 physical lines, including controls. This is an
+ownership boundary, not an assigned deletion quota. Theory must not implement
+those owners' replacements or remove necessary independent mathematics to
+compensate for their retained code.
+
+The next joint P1-R planning response should name concrete whole-responsibility
+replacements, not merely acknowledge the census:
+
+- Theory: completion/coverage and identity, then source-native external
+  intake; preserve independent witness replay, zero-stratum premises and
+  necessary decoders. No whole-region deletion saving is established.
+- Full-chain: its proposal/workflow/public-consumer and shared integration
+  responsibilities, with the numerical owner for shared execution consumers.
+- Numerical: its owned execution/method/measurement responsibilities;
+  theory reviews affected category semantics only.
+
+For each actual replacement, identify the retired producer, reader, protocol
+and exclusive controls; the surviving scientific consumer; expected net
+file/line savings; and complete-output, failure and original-read checks.
+Use the existing owners' work records and return a combined quantified plan.
+Do not count touched lines, dependency-only cuts, all files in a region or
+unimplemented proposals as savings. If the combined plan cannot meet the
+unchanged 300-file /120,000-line ceilings while retaining required science,
+bring that concrete gap for an explicit scope decision. Neither sender-side
+qualification nor this request relaxes the ceilings or closes P1-R.
+
+This coordination does not block an independent scientific work unit and
+does not request a numerical solve, new execution framework or whole-branch
+merge. No owner response or receiving commit is inferred.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

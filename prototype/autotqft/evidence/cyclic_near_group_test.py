@@ -267,70 +267,222 @@ println("COMPLETE_CYCLIC_INPUT_CONTROLS_PASS")
 '''
 
 
-SOURCE_PARENT_PROGRAM = r'''
-using Test
-include(joinpath(ARGS[1], "prototype/jl/cyclic_near_group_source_parent_check.jl"))
-source, parent, other_source = ARGS[2:4]
-before = (read(source), read(parent), read(other_source))
-@eval Verify verify_fusion_category_v2(path; progress=nothing,
-    coefficient_home=nothing) = error("general parent verification must not repeat")
-events = Any[]
-result = check_cyclic_source_parent(source, parent; progress=e -> push!(events,e))
-@test result == check_cyclic_source_parent(source, parent;
-    progress=_ -> error("observer failed"))
-for phase in ("CUNTZ_INVARIANT_REPLAY", "CUNTZ_SOURCE_PARENT_BYTES",
-              "UNITARY_METRIC_POSITIVITY", "UNITARY_ASSOCIATOR_ISOMETRY")
-    selected = filter(e -> e.phase == phase, events)
-    @test first(selected).state == "STARTED"
-    @test last(selected).state == "RETURNED"
-    @test last(selected).completed == last(selected).total > 0
-end
-@test result["N_count"] == result["metric_blocks_checked"] == 19
-@test result["F_count"] == 263
-@test result["R_count"] == 0
-@test !result["parent_verification_repeated"] && !result["category_pair_decided"]
-@test_throws ErrorException check_cyclic_source_parent(other_source, parent)
-document = Verify.SpecIO.parse_exact_json(String(copy(before[2])))
-mktempdir() do root
-    zero_key = first(k for (k,v) in document["F"] if v == Dict("rat"=>Any[0,1]))
-    for mode in ("missing-zero", "wrong-F", "wrong-N")
-        changed = deepcopy(document)
-        if mode == "missing-zero"
-            delete!(changed["F"], zero_key)
-        elseif mode == "wrong-F"
-            changed["F"][zero_key] = Dict("rat"=>Any[1,1])
-        else
-            changed["N"][1][4] += 1
-        end
-        path = joinpath(root, mode * ".json")
-        open(path,"w") do io; print(io,Verify.SpecIO.canonical_json(changed)); end
-        failed = Any[]
-        @test_throws ErrorException check_cyclic_source_parent(source,path;
-            progress=e -> push!(failed,e))
-        @test last(failed).phase == "CUNTZ_SOURCE_PARENT_BYTES"
-        @test last(failed).state == "FAILED"
-    end
-    A = CyclicNearGroupInvariantArtifact
-    original = A.load_exact_invariant_artifact(source).invariants
-    b = copy(original.b); b[2] += one(b[2])
-    bad_source = A.encode_exact_invariant_artifact(merge(original,(b=b,));
-        pairing_parameter=1, ansatz_key="bad-source-control",
-        producer_kind="deterministic_constructor", producer_ruleset="source-parent-control@v1")
-    path = joinpath(root,"bad-source.json")
-    open(path,"w") do io; print(io,Verify.SpecIO.canonical_json(bad_source)); end
-    @test_throws A.InvariantArtifactRejected check_cyclic_source_parent(path,parent)
-end
-@test before == (read(source), read(parent), read(other_source))
-println("COMPLETE_SOURCE_PARENT_NATIVE_CONTROLS_PASS")
-'''
-
-
 def must_fail(callback):
     try:
         callback()
     except (ValueError, OSError, RuntimeError):
         return
     raise AssertionError("expected rejection")
+
+
+def source_theorem_controls(root, environment):
+    """Actual public theorem proofs, nonresults and algebra-free original reads."""
+    from autotqft.realization.category_input import export_category_input
+    root = Path(root)
+    source_raw = (root / "primary.source.json").read_bytes()
+    spec_raw = (root / "primary" / "spec.json").read_bytes()
+    coordinates = (root / "primary.coordinates.json").read_bytes()
+    spec = CI.loads_canonical_document(spec_raw)
+    zero_key = next(k for k, v in spec["F"].items() if v == {"rat": [0, 1]})
+    wrong = copy.deepcopy(spec)
+    wrong["F"][zero_key] = {"rat": [1, 1]}
+    missing = copy.deepcopy(spec)
+    del missing["F"][zero_key]
+    unit = copy.deepcopy(spec)
+    unit["F"]["|".join([spec["unit"]] * 6 + ["1"] * 4)] = {"rat": [2, 1]}
+    source_bad = (root / "primary.bad-source.json").read_bytes()
+    cases = (("positive", spec_raw, source_raw, "PROVED"),
+             ("ordinary", spec_raw, None, "PROVED"),
+             ("wrong-F", CI.canonical_bytes(wrong), source_raw, "UNRESOLVED"),
+             ("missing", CI.canonical_bytes(missing), source_raw, "INPUT_INCOMPLETE"),
+             ("unit", CI.canonical_bytes(unit), source_raw, "INPUT_INVALID"),
+             ("source", spec_raw, source_bad, "UNRESOLVED"))
+    results = []
+    for name, raw, source, outcome in cases:
+        subject = EVIDENCE.REFERENCE.build("source-proof-" + name, "spec@v3", raw)
+        execution = EVIDENCE.CLOSED.execute_closed_presentation(
+            subject, raw, "fusion_category", environment=environment,
+            near_group_source_raw=source,
+            coefficient_home_raw=coordinates if name == "positive" else None)
+        assert execution.receipt["body"]["outcome"] == outcome
+        references = EVIDENCE.CLOSED.RECEIPT.artifact_references(execution.receipt)
+        retained = [ref for ref in references.values()
+                    if ref["artifact_schema"] in EVIDENCE.CLOSED.NEAR_GROUP_SOURCE_SCHEMAS]
+        assert len(retained) == int(source is not None)
+        if source is not None:
+            assert execution.artifact_bytes(retained[0]["artifact_id"]) == source
+        target = root / ("source-proof-" + name)
+        EVIDENCE.CLOSED.persist_closed_execution(execution, target)
+        results.append((target, execution))
+    before = {path: path.read_bytes() for target, _ in results
+              for path in target.rglob("*") if path.is_file()}
+    with patch("subprocess.Popen", side_effect=AssertionError("algebra on original read")):
+        for target, execution in results:
+            reopened = EVIDENCE.CLOSED.reopen_closed_execution(target)
+            assert reopened.receipt == execution.receipt
+            assert reopened.artifact_ids == execution.artifact_ids
+            if target.name == "source-proof-positive":
+                assert SOURCE_PARENT.source_theorem_parent(reopened) == CI.loads_canonical_document(source_raw)
+            else:
+                must_fail(lambda: SOURCE_PARENT.source_theorem_parent(reopened))
+        for target, _ in results:
+            if target.name in {"source-proof-positive", "source-proof-ordinary"}:
+                received = export_category_input(target)
+                assert received["complete_presentation"] == spec
+                assert received["identity_status"] == "not_computed"
+            else:
+                must_fail(lambda: export_category_input(target))
+    assert all(path.read_bytes() == raw for path, raw in before.items())
+    assert (root / "primary.source.json").read_bytes() == source_raw
+    assert (root / "primary" / "spec.json").read_bytes() == spec_raw
+    with patch.object(EVIDENCE.CLOSED, "_implementation_snapshot", side_effect=AssertionError("launch")), \
+            patch("subprocess.Popen", side_effect=AssertionError("launch")):
+        must_fail(lambda: EVIDENCE.CLOSED.execute_closed_presentation(
+            cases[0][0], spec_raw, "fusion_category", near_group_source_raw=source_raw,
+            splitting_basis_raw=b"{}"))
+    print("PUBLIC_SOURCE_THEOREM_AND_NONRESULT_CONTROLS_PASS", flush=True)
+
+
+def source_method_controls(root, *, output=None):
+    """A confined scripted method uses the actual intake/proof/feedback chain.
+
+    Reuse the full Z3 control prepared above; this is interface qualification,
+    not another construction, an LLM experiment or evidence of discovery.
+    """
+    from autotqft import dshworker as WORKER
+    from autotqft.evidence import finite_symmetry as BRIDGE
+    from autotqft.realization.category_input import export_category_input
+    from autotqft.search.presented import FUSION
+    from autotqft.search.programs import validate as VALIDATE
+    root = Path(root)
+    spec = CI.loads_canonical_document((root / "primary" / "spec.json").read_bytes())
+    source = CI.loads_canonical_document((root / "primary.source.json").read_bytes())
+    coordinates = CI.loads_canonical_document((root / "primary.coordinates.json").read_bytes())
+    bad_source = CI.loads_canonical_document((root / "primary.bad-source.json").read_bytes())
+    conjugate = dict(near_group_source=CI.loads_canonical_document((root / "conjugate.source.json").read_bytes()),
+        coefficient_coordinates=CI.loads_canonical_document((root / "conjugate.coordinates.json").read_bytes()))
+    program = ("import json\ndef construct(p):\n    value = " + repr(dict(near_group_source=source,
+               coefficient_coordinates=coordinates)) + "\n    if p['kind'] == 'conjugate':\n"
+               "        value = " + repr(conjugate) + "\n"
+               "    with open('conjugate.json' if p['kind'] == 'conjugate' else 'primary.json') as f:\n"
+               "        value['spec'] = json.load(f)\n    if p['kind'] == 'bad':\n"
+               "        value['near_group_source'] = " + repr(bad_source) + "\n"
+               "        del value['coefficient_coordinates']\n    return value\n")
+    statement = dict(subject="Complete normal-gauge Z3 near-group N/F with optional exact source evidence",
+        assumptions=["The input is one complete supplied matrix presentation in the construction gauge."],
+        theorem_dependencies=["Qualified finite-abelian near-group source reconstruction theorem"],
+        input_domain=dict(description="Conjugate, repeated and false-source controls", parameter_schema={
+            "type": "object", "required": ["kind"], "additionalProperties": False,
+            "properties": {"kind": {"enum": ["primary", "conjugate", "bad"]}}}),
+        output_profile=FUSION.PRESENTATION_PROFILE, max_rank=4,
+        intended_benefit="Use existing method intake and feedback for complete source-theorem proofs.")
+    worker = WORKER.Worker(root / "source-method" if output is None else output, "method-development")
+    def call(verb, **parameters):
+        return worker.dispatch("method-development." + verb, parameters)
+    call("propose_method", name="source-proof", statement=statement, python_source=program,
+         rationale="Qualify source-witness intake without giving a method validity authority.")
+    inputs = {name + ".json": EVIDENCE.CLOSED.reopen_closed_execution(
+        root / name / "verification").receipt["receipt_id"] for name in ("primary", "conjugate")}
+    with patch.dict(os.environ, AUTOTQFT_RETAINED_ROOTS=os.pathsep.join(
+            str(root / name) for name in ("primary", "conjugate"))):
+        run = call("run_method", name="source-proof", slots=4, input_files=inputs,
+                   parameters=[{"kind": kind} for kind in ("primary", "conjugate", "primary", "bad")])
+    assert [row["classification"] for row in run["experiments"]] == ["candidate_written"] * 4
+    validations = [call("validate", candidate_record_id=row["candidate_record_id"])
+                   for row in run["candidates"]]
+    assert [row["verification_outcome"] for row in validations] == ["PROVED"] * 3 + ["UNRESOLVED"]
+    assert [row["outcome"] for row in validations] == ["unresolved"] * 4
+    assert all(row["retained_root"] for row in validations[:3]) and validations[3]["retained_root"] is None
+    proof_roots = {worker.run_root / row[key] for row in validations
+                   for key in ("retained_root", "complete_verification_root") if row[key]}
+    before = {path: path.read_bytes() for proof_root in proof_roots
+              for path in proof_root.rglob("*") if path.is_file()}
+    with patch("subprocess.Popen", side_effect=AssertionError("algebra on method result read")):
+        feedback = call("feedback", name="source-proof")
+        assert [row["outcome_class"] for row in feedback["experiments"]] == [
+            "complete_verified_identity_unresolved"] * 3 + ["unresolved"]
+        keys = [row["candidate_record_id"] for row in run["candidates"]]
+        selection = dict(candidate_record_ids=keys[:3], categorical_profile="fusion_category")
+        assert call("feedback", name="source-proof", selected_partition=selection)["selected_partition"]["status"] == "PAIR_REQUIRED"
+        selection["identity_method"] = "near_group_source"
+        view = call("feedback", name="source-proof", selected_partition=selection)["selected_partition"]
+        assert view["status"] == "COMPLETE" and sorted(map(len, view["classes"])) == [1, 2]
+        assert view["source_theorem_partition"]["plan"]["selected_member_count"] == 2
+        assert not view["global_identity_computed"] and not view["novelty_assessed"]
+        assert not worker.ledger.get("matrix_comparisons")
+        assert call("feedback", name="source-proof", selected_partition=dict(
+            selection, candidate_record_ids=keys[2::-1]))["selected_partition"] == view
+        identical = call("feedback", name="source-proof", selected_partition=dict(
+            selection, candidate_record_ids=[keys[0], keys[2]]))["selected_partition"]
+        assert identical["status"] == "COMPLETE" and identical["source_theorem_partition"] is None
+        for bad in (dict(selection, candidate_record_ids=keys), dict(selection, identity_method="unqualified"),
+                    dict(selection, categorical_profile="braided_fusion_category")):
+            try:
+                call("feedback", name="source-proof", selected_partition=bad)
+            except WORKER.WorkerRefused as exc:
+                assert exc.cls == "invalid_request"
+            else:
+                raise AssertionError("invalid source partition accepted")
+        # Test only the join: even a complete theorem graph cannot suppress a
+        # contradictory recorded pair. No synthetic comparison is persisted.
+        read_root, ledger, parent = VALIDATE._matrix_read_context(worker.run_root)
+        ledger = dict(ledger, matrix_comparisons=[dict(ordinal=i, categorical_profile="fusion_category",
+            endpoints=[dict(candidate_record_id=key) for key in keys[:2]], outcome="DISTINCT") for i in (1, 2)])
+        with patch.object(VALIDATE, "_matrix_read_context", return_value=(read_root, ledger, parent)), \
+             patch.object(VALIDATE, "_read_matrix_comparison", side_effect=[
+                 {"outcome": "DISTINCT"}, {"outcome": "EQUIVALENT"}]) as reads:
+            must_fail(lambda: VALIDATE.read_matrix_partition(worker.run_root, **selection))
+            assert reads.call_count == 2
+        for index, row in enumerate(validations):
+            execution = EVIDENCE.CLOSED.reopen_closed_execution(
+                worker.run_root / row["complete_verification_root"])
+            proof_source = (source, conjugate["near_group_source"], source, bad_source)[index]
+            source_ref, = [ref for ref in EVIDENCE.CLOSED.RECEIPT.artifact_references(execution.receipt).values()
+                           if ref["artifact_schema"] in EVIDENCE.CLOSED.NEAR_GROUP_SOURCE_SCHEMAS]
+            assert execution.artifact_bytes(source_ref["artifact_id"]) == CI.canonical_bytes(proof_source)
+        received = export_category_input(worker.run_root / validations[0]["retained_root"])
+        assert received["complete_presentation"] == spec
+        assert received["identity_status"] == "not_computed"
+        positive = EVIDENCE.CLOSED.reopen_closed_execution(
+            worker.run_root / validations[0]["complete_verification_root"])
+        kernel = EVIDENCE.CLOSED.RECEIPT.recorded_kernel(
+            positive.receipt, positive.artifact_bytes, schema=EVIDENCE.CLOSED.KERNEL_SCHEMA)
+        for changed_source in (None, bad_source):
+            must_fail(lambda: BRIDGE._proved_proof(positive.receipt["body"]["subject"],
+                CI.canonical_bytes(positive.receipt), CI.canonical_bytes(kernel),
+                categorical_profile="fusion_category", scalar_only=False,
+                coefficient_coordinates=coordinates, near_group_source=changed_source))
+    assert all(path.read_bytes() == raw for path, raw in before.items())
+    print("GENERATED_METHOD_SOURCE_PROOF_AND_FEEDBACK_PASS", flush=True)
+
+
+def source_braiding_controls(root, environment, *, output=None):
+    """The source theorem proves only N/F; R still needs the ordinary checks."""
+    from autotqft.search.programs.method_development.kit import root_of_unity
+    root = Path(root)
+    source = (root / "trivial.source.json").read_bytes()
+    spec = CI.loads_canonical_document((root / "trivial" / "spec.json").read_bytes())
+    rho, = [label for label in spec["labels"] if label != spec["unit"]]
+    spec["R"] = {"|".join((rho, rho, output, "1", "1")): root_of_unity(10, exponent)
+                 for output, exponent in ((spec["unit"], 6), (rho, 3))}
+    for mode in ("positive", "wrong-R"):
+        if mode == "wrong-R":
+            spec["R"] = {key: {"rat": [1, 1]} for key in spec["R"]}
+        raw = CI.canonical_bytes(spec)
+        reference = EVIDENCE.REFERENCE.build("source-braided-" + mode, "spec@v3", raw)
+        proof = EVIDENCE.CLOSED.execute_closed_presentation(reference, raw,
+            "braided_fusion_category", environment=environment, near_group_source_raw=source)
+        kernel = EVIDENCE.CLOSED.RECEIPT.recorded_kernel(
+            proof.receipt, proof.artifact_bytes, schema=EVIDENCE.CLOSED.KERNEL_SCHEMA)
+        assert kernel["fusion"]["outcome"] == "PROVED"
+        assert "source theorem" in kernel["fusion"]["detail"]
+        assert proof.receipt["body"]["outcome"] == ("PROVED" if mode == "positive" else "DISPROVED")
+        assert "hex" in kernel["braided"]["detail"]
+        target = (root if output is None else Path(output)) / ("source-braided-" + mode)
+        EVIDENCE.CLOSED.persist_closed_execution(proof, target)
+        with patch("subprocess.Popen", side_effect=AssertionError("algebra on braided read")):
+            assert EVIDENCE.CLOSED.reopen_closed_execution(target).receipt == proof.receipt
+    print("SOURCE_THEOREM_DOES_NOT_REPLACE_BRAIDING_CHECKS_PASS", flush=True)
 
 
 def qualify_noncyclic_control(root, environment):
@@ -375,6 +527,13 @@ A.write_exact_invariant_artifact(joinpath(output,"source.json"),document)
     assert result["source_orbit"]["automorphism_denominator"] == 6
     assert result["construction"]["artifact_schema"] == COMPLETION.ABELIAN_GENERATION_SCHEMA
     assert read["construction_context"]["structures"][0]["data"]["cyclic_orders"] == [2, 2]
+    proof = EVIDENCE.CLOSED.reopen_closed_execution(root / "result" / "verification")
+    assert proof.receipt["body"]["outcome"] == "PROVED"
+    source_ref, = [ref for ref in proof.receipt["body"]["execution_trace"][0]["evidence_artifacts"]
+                   if ref["artifact_schema"] == COMPLETION.ABELIAN_SOURCE_SCHEMA]
+    assert proof.artifact_bytes(source_ref["artifact_id"]) == read["source_raw"]
+    with patch("subprocess.Popen", side_effect=AssertionError("recorded theorem read")):
+        assert EVIDENCE.CLOSED.reopen_closed_execution(root / "result" / "verification").receipt == proof.receipt
     generation = CI.loads_canonical_document(read["generation_raw"])
     for mutation in (dict(schema=COMPLETION.GENERATION_SCHEMA), dict(complete_F_coordinate_emission=False),
                      dict(F_coordinate_count=1), dict(exact_invariant_artifact_id="wrong-source")):
@@ -396,22 +555,33 @@ A.write_exact_invariant_artifact(joinpath(output,"source.json"),document)
     return result
 
 
-def selected_partition_controls(inputs, root, environment):
-    """Complete primary/conjugate parents, not a source-label-only partition."""
+def selected_partition_controls(inputs, root):
+    """Consume complete theorem parents; never reconstruct source, F or metrics."""
+    executions = [e for _, e in inputs]
     selected = [dict(subject=execution.receipt["body"]["subject"],
         parent_receipt=EVIDENCE.RECEIPT.document_reference(execution.receipt))
         for _, execution in inputs]
-    with patch.object(SOURCE_PARENT, "replay_source_parent",
-            side_effect=AssertionError("incomplete selection reached mathematics")):
-        for bad in (inputs[:1], inputs+inputs[:1], [(raw, {}) for raw,_ in inputs]):
-            must_fail(lambda: EVIDENCE.selected_cyclic_partition(selected, bad, environment=environment))
-        must_fail(lambda: EVIDENCE.selected_cyclic_partition(selected+selected[:1], inputs, environment=environment))
-        must_fail(lambda: EVIDENCE.read_selected_cyclic_partition(selected, inputs, None))
-    with patch.object(EVIDENCE.CLOSED, "execute_closed_presentation",
-            side_effect=AssertionError("selected partition repeated C4")), \
-            patch.object(SOURCE_PARENT, "replay_source_parent", wraps=SOURCE_PARENT.replay_source_parent) as replay:
-        result = EVIDENCE.selected_cyclic_partition(selected, inputs, environment=environment)
-    assert replay.call_count == 2
+    with patch.object(SOURCE_PARENT, "source_theorem_parent",
+            side_effect=AssertionError("incomplete selection reached proof consumption")):
+        for bad in (executions[:1], executions+executions[:1], [{}, {}]):
+            must_fail(lambda: EVIDENCE.selected_source_partition(selected, bad))
+        must_fail(lambda: EVIDENCE.selected_source_partition(selected+selected[:1], executions))
+    with patch("subprocess.Popen", side_effect=AssertionError("partition launched algebra")), \
+            patch.object(EVIDENCE.CLOSED, "_implementation_snapshot", side_effect=AssertionError("current code")):
+        result = EVIDENCE.selected_source_partition(selected, executions)
+        assert EVIDENCE.selected_source_partition(reversed(selected), reversed(executions)) == result
+        for source_raw, execution in inputs:
+            assert SOURCE_PARENT.source_theorem_parent(execution) == CI.loads_canonical_document(source_raw)
+            must_fail(lambda: SOURCE_PARENT.source_theorem_parent(execution.receipt))
+            references = EVIDENCE.RECEIPT.artifact_references(execution.receipt)
+            selected_refs = [ref for ref in references.values() if ref['artifact_schema'] in
+                {*EVIDENCE.CLOSED.NEAR_GROUP_SOURCE_SCHEMAS, 'spec@v3', EVIDENCE.CLOSED.KERNEL_SCHEMA}]
+            assert len(selected_refs) == 3
+            for ref in selected_refs:
+                store = {key: execution.artifact_bytes(key) for key in execution.artifact_ids}
+                store[ref['artifact_id']] += b' '
+                broken = EVIDENCE.CLOSED.ClosedObjectExecution(CI.canonical_bytes(execution.receipt), store)
+                must_fail(lambda: SOURCE_PARENT.source_theorem_parent(broken))
     assert result["plan"]["status"] == "COMPLETE"
     assert result["plan"]["selected_member_count"] == 2
     assert sorted(map(len,result["plan"]["classes"])) == [1,1]
@@ -420,23 +590,8 @@ def selected_partition_controls(inputs, root, environment):
     assert result["selected_scope_only"] is True
     path = root / "selected-partition.json"
     FILES.write_bytes_new(path, CI.canonical_bytes(result))
-    recorded = CI.loads_canonical_document(path.read_bytes())
-    reports = recorded["source_parent_premises"]
-    with patch("subprocess.run", side_effect=AssertionError("recorded partition ran algebra")), \
-            patch.object(EVIDENCE.CLOSED, "_implementation_snapshot", side_effect=AssertionError("current code")):
-        read = EVIDENCE.read_selected_cyclic_partition(selected, inputs, reports)
-        assert CI.canonical_bytes(read) == path.read_bytes()
-        assert EVIDENCE.read_selected_cyclic_partition(reversed(selected), reversed(inputs), reversed(reports)) == read
-        for bad in (reports[:1], reports+reports[:1]):
-            must_fail(lambda: EVIDENCE.read_selected_cyclic_partition(selected, inputs, bad))
-        for field, value in (("compatible_unitarity", False), ("F_count", 1),
-                ("complete_constructed_bytes_equal", False), ("category_pair_decided", True)):
-            bad = copy.deepcopy(reports)
-            bad[0]["check"][field] = value
-            must_fail(lambda: EVIDENCE.read_selected_cyclic_partition(selected, inputs, bad))
-        swapped = [(inputs[1][0], inputs[0][1]), (inputs[0][0], inputs[1][1])]
-        must_fail(lambda: EVIDENCE.read_selected_cyclic_partition(selected, swapped, reports))
-    print("COMPLETE_SELECTED_CYCLIC_PARTITION_PASS", flush=True)
+    assert CI.canonical_bytes(EVIDENCE.selected_source_partition(selected, executions)) == path.read_bytes()
+    print("COMPLETE_SELECTED_SOURCE_PARTITION_PASS", flush=True)
 
 
 def main():
@@ -512,37 +667,18 @@ def main():
                           for p in (root / name).rglob("*") if p.is_file()}
         execution = EVIDENCE.CLOSED.reopen_closed_execution(root / name / "verification")
         source_raw = (root / name / "source.json").read_bytes()
-        with patch.object(EVIDENCE.CLOSED, "execute_closed_presentation",
-                          side_effect=AssertionError("repeated parent algebra")):
-            qualified = SOURCE_PARENT.replay_source_parent(source_raw, execution, environment=env)
-        assert qualified["subject"] == result["subject"]
-        assert qualified["source"] == result["source"]
-        assert qualified["positive_parent_receipt"]["artifact_id"] == result["verification_receipt_id"]
-        assert qualified["check"]["complete_constructed_bytes_equal"] is True
-        assert qualified["check"]["compatible_unitarity"] is True
-        assert qualified["check"]["category_pair_decided"] is False
-        with patch.object(SOURCE_PARENT.subprocess, "run", side_effect=AssertionError("bad dependency launched")):
-            must_fail(lambda: SOURCE_PARENT.replay_source_parent(source_raw, execution.receipt, environment=env))
-            store = {key: execution.artifact_bytes(key) for key in execution.artifact_ids}
-            store[result["subject"]["artifact_id"]] += b" "
-            broken = EVIDENCE.CLOSED.ClosedObjectExecution(CI.canonical_bytes(execution.receipt), store)
-            must_fail(lambda: SOURCE_PARENT.replay_source_parent(source_raw, broken, environment=env))
-        with patch.object(SOURCE_PARENT.subprocess, "run",
-                return_value=subprocess.CompletedProcess([], 1, b"")):
-            must_fail(lambda: SOURCE_PARENT.replay_source_parent(source_raw, execution, environment=env))
-        wrong = dict(qualified["check"])
-        for key, value in (("F_count", 1), ("subject_sha256", "0" * 64),
-                           ("compatible_unitarity", 1), ("category_pair_decided", True)):
-            changed = {**wrong, key: value}
-            with patch.object(SOURCE_PARENT.subprocess, "run", return_value=
-                    subprocess.CompletedProcess([], 0, CI.canonical_bytes(changed))):
-                must_fail(lambda: SOURCE_PARENT.replay_source_parent(source_raw, execution, environment=env))
+        # The ordinary family entrypoint must retain the exact source as a
+        # verifier input; construction success alone cannot prove its output.
+        source_ref, = [ref for ref in execution.receipt["body"]["execution_trace"][0]["evidence_artifacts"]
+                       if ref["artifact_schema"] == COMPLETION.SOURCE_SCHEMA]
+        assert execution.artifact_bytes(source_ref["artifact_id"]) == source_raw
+        assert SOURCE_PARENT.source_theorem_parent(execution) == CI.loads_canonical_document(source_raw)
         assert before == {p.relative_to(root / name): p.read_bytes()
                           for p in (root / name).rglob("*") if p.is_file()}
         if name != "trivial":
             partition_inputs.append((source_raw, execution))
         print("COMPLETE_MATRIX_AND_REOPEN_PASS", name, flush=True)
-    selected_partition_controls(partition_inputs, root, env)
+    selected_partition_controls(partition_inputs, root)
     coordinates = CI.loads_canonical_document((root / "primary.coordinates.json").read_bytes())
     for mode in ("unknown-key", "missing-images", "wrong-field", "wrong-image", "bad-source"):
         changed = copy.deepcopy(coordinates)
@@ -577,13 +713,12 @@ def main():
             assert b"FOURIER" in b"".join(failures)
         assert not rejected.exists()
     print("COMPLETE_COORDINATE_TRANSPORT_AND_SOURCE_REFUSAL_PASS", flush=True)
+    source_theorem_controls(root, env)
+    source_method_controls(root)
+    source_braiding_controls(root, env)
     subprocess.run(JuliaProcessRuntime.from_environment(env).command(
         "-e", COMPLETENESS_PROGRAM, EVIDENCE.COMPLETION.PROTOTYPE.parent,
         root / "primary" / "spec.json"), env=env, check=True)
-    subprocess.run(JuliaProcessRuntime.from_environment(env).command(
-        "-e", SOURCE_PARENT_PROGRAM, EVIDENCE.COMPLETION.PROTOTYPE.parent,
-        root / "primary" / "source.json", root / "primary" / "spec.json",
-        root / "conjugate" / "source.json"), env=env, check=True)
     with tempfile.TemporaryDirectory(prefix="cyclic-retention-controls-") as temporary:
         temp = Path(temporary)
         for name in ("source.json", "spec.json", "generation.json", "IDENTITY.json"):

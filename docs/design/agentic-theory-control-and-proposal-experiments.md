@@ -166,14 +166,18 @@ Group or constructor labels alone do not establish its premises. It remains
 a sufficient proof method, not a necessity test or a replacement for the
 remaining category predicates; current implementation qualification is
 reported in status and dated evidence.
-The generated-method consumer accepts optional untrusted `splitting_basis`
-and `coefficient_coordinates` alongside the complete matrix `spec` in one
-bounded output; either or both may be supplied. The ordinary candidate
+The generated-method consumer accepts optional untrusted `splitting_basis`,
+`coefficient_coordinates` and `near_group_source` alongside the complete matrix
+`spec` in one bounded output. A source theorem and a splitting basis are
+alternative coherence witnesses, not simultaneous inputs. The ordinary candidate
 parameter retains them. The shared verifier checks each proposed field,
 embedding and coefficient image before using the arithmetic coordinates;
 these bypass field rediscovery, not category predicates. The basis has its
-separate sufficient-proof premises. Both inputs are bound to retained proof
-evidence, and neither completes missing F/R. Malformed coordinates are a
+separate sufficient-proof premises. The [near-group source theorem](multiplicity.md#complete-near-group-source-proof)
+requires all exact source equations and complete normal-gauge F binding;
+invalid source or a different gauge is a nonresult without a generic fallback.
+Every auxiliary input is bound to retained proof evidence, and none completes
+missing F/R. Malformed coordinates are a
 nonresult, not a category refutation. No constructor tag, model assertion,
 saved certificate verdict or reported timing chooses validity. The method's
 `describe` output gives the existing exact coordinate format and operational
@@ -266,6 +270,17 @@ or the next missing comparison. Equal complete subjects and equivalence paths
 avoid unnecessary solves. Failed comparisons provide no distinctness; all
 experiments, duplicates, failures and pair costs remain visible. The selected
 denominator is not the whole method domain, global identity or novelty.
+For explicit N/F, optional `identity_method=near_group_source` consumes the
+existing complete canonical source-theorem parents and compares their full
+source tuples under the same finite abelian group's automorphisms. It adds
+theorem facts to the same selected graph, not synthetic C7 records. The
+default remains recorded comparisons only; there is no automatic theorem
+fallback, new solver or hidden verification. Identical subjects need no
+additional theorem; every distinct representative used by this route needs
+the original source/F proof binding. Missing premises refuse the requested
+view, not the category. All recorded terminal comparisons are still checked
+for contradictions, and experiment outcomes remain unchanged. Finite group
+automorphism work has a group-dependent cost, not a universal fast bound.
 Native source revision, failed execution, complete matrix proof and fresh
 reuse pass focused controls. Broader matrix identity and scientific usefulness
 remain unfinished. Access to further theory source or

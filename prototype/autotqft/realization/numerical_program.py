@@ -2825,6 +2825,25 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
         rows = data.get('states', [])
         row = rows[sample['state_index']-1] if rows else {}
     status = row.get('status', measured['status'])
+    prefix_canonicality = None
+    if (mps and region_entropy and 'entropy' in data and
+            (recorded is None or 'prefix_canonicality' in recorded)):
+        # Stored S values of a noncanonical native mixer return need not be
+        # physical Schmidt values. New diagnostics measure a canonicalized
+        # copy; older ones can only use their original state's norm test.
+        # Reopening a completed comparison preserves its original view.
+        defect = data.get('canonical_norm_defect', summary.get('quality', {}).get('canonical_norm_defect'))
+        if defect is not None and (type(defect) not in {int, float} or
+                                   not math.isfinite(defect) or defect < 0):
+            raise ValueError('A retained canonical norm defect must be a finite nonnegative scalar.')
+        # The same norm-test tolerance as the physical MPS entropy measurement;
+        # this checks canonical form, not ground-state or entropy convergence.
+        prefix_canonicality = {'norm_defect': defect, 'tolerance': 1e-8}
+        if status == 'computed':
+            if defect is None:
+                status = 'canonical_form_not_recorded'
+            elif defect > prefix_canonicality['tolerance']:
+                status = 'diagnostic_only_noncanonical'
     if mps and data.get('parity', {}).get('status') == 'mixed':
         status = 'diagnostic_only_parity_mixed'
     assignment = document['assignment']
@@ -2882,7 +2901,9 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
         'state_error_allowance_nats': row.get('state_error_allowance_nats') if quantity != 'renyi2_nats' else None}
     if nested_diagnostic:
         point['diagnostic_source'] = 'schmidt_diagnostic'
-    # Completed comparisons without this source marker retain their original
+    if prefix_canonicality is not None:
+        point['prefix_canonicality'] = prefix_canonicality
+    # Completed comparisons without diagnostic_source retain their original
     # top-level diagnostic, including a null value from the older consumer.
     # Identity is the selected column in its original bound frame, not the
     # coverage/precision diagnostics or the other columns measured alongside it.

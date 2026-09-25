@@ -820,6 +820,7 @@ class MPSResult:
                          for i in range(state.L-1)]
         return {'prefix_lengths': list(range(1, state.L)),
                 'probability_order': 'descending',
+                'canonical_norm_defect': float(np.linalg.norm(state.norm_test())),
                 'scope': 'Pure-MPS chain-prefix Schmidt diagnostics; no physical fermion-parity check. Use the entanglement measurement for physical entropy qualification; no TEE or MES.',
                 'probabilities': probabilities,
                 'entropy': double_array(state.entanglement_entropy(), 'Entropy', real=True)}

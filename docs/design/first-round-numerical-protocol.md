@@ -2561,8 +2561,21 @@ scope explicitly records that no physical fermion-parity check occurs there;
 the physical entanglement measurement owns that qualification. These useful
 iteration diagnostics remain available and are not silently relabeled as
 qualified physical entropy.
-Entropy comparisons keep physical `value_nats` null and read the mathematical
-value from `schmidt_diagnostic`, recording that diagnostic source. Completed
+Prefix diagnostics record the canonical norm defect of the copy used for
+their Schmidt values. For an older prefix record lacking this field, a new
+entropy comparison uses the original state's retained canonical norm defect.
+The same 1e-8 canonical-form tolerance as the native physical-entropy path
+applies; it is not an entropy-error or ground-state convergence certificate.
+Missing canonical-form evidence or an excessive defect leaves the value
+diagnostic-only and the comparison unresolved. `prefix_canonicality` retains
+this evidence.
+Canonical legacy boson/spin values remain usable; missing fermion-parity
+qualification and missing entropy definitions remain distinct limitations.
+Completed historical comparisons reopen with their original recorded view;
+a fresh comparison applies the current qualification without rewriting them.
+For parity-mixed states, entropy comparisons keep physical `value_nats` null
+and read the mathematical value from `schmidt_diagnostic`, recording that
+diagnostic source. Completed
 comparisons made by the older consumer retain their original null diagnostic;
 a fresh comparison can recover it from the unchanged measurement.
 

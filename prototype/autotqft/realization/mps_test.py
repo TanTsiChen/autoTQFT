@@ -967,6 +967,7 @@ class MPSControls(unittest.TestCase):
                     # This actually exercises a noncanonical native return.
                     self.assertGreater(np.linalg.norm(result.state.norm_test()), .01)
                     observed = result.summary()['bond_entanglement']
+                    self.assertLess(observed['canonical_norm_defect'], 1e-12)
                     np.testing.assert_allclose(observed['entropy'], expected_entropy, atol=2e-12, rtol=0)
                     for actual, expected in zip(observed['probabilities'], expected_probabilities):
                         np.testing.assert_allclose(actual, expected, atol=2e-12, rtol=0)
@@ -1724,6 +1725,83 @@ class MPSPublicControls(unittest.TestCase):
         self.assertFalse(family['complete_selected_values'])
         self.assertIsNone(family['within_tolerance'])
 
+    def test_noncanonical_legacy_prefix_entropy_remains_diagnostic(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.study_handoff import blind_history, reopen_numerical
+        doc = document('spin_half', n=6, complex_action=True)
+        self.source.write_bytes(numerical.encoded(doc))
+        policy = {**self.policy, 'max_dimension': 64}
+        numerical.prepare_task(self.source, self.root/'mixer-input', policy)
+        self.worker = Worker(self.root/'mixer-run', 'numerical-study', numerical_task=self.root/'mixer-input')
+        options = deepcopy(OPTIONS)
+        options.update(max_sweeps=1, min_sweeps=1, mixer=True)
+        options['trunc_params']['chi_max'] = 2
+        p = self.call('create_experiment', method='dmrg', mps_options=options, seed=4)['experiment_id']
+        self.assertEqual(self.call('run', experiment_id=p)['status'], 'computed')
+        session = self.worker.numerical_session
+        retained = numerical.retained_mps(session, p, MEMORY)
+        self.assertGreater(retained.diagnostics['canonical_norm_defect'], .01)
+        vector = ket(retained.state)
+        vector /= np.linalg.norm(vector)
+        exact = []
+        for cut in range(1, 6):
+            probabilities = np.linalg.svd(vector.reshape(2**cut, -1), compute_uv=False)**2
+            positive = probabilities[probabilities > 0]
+            exact.append(float(-positive @ np.log(positive)))
+        old_entropy = retained.state.entanglement_entropy()
+        self.assertGreater(np.max(np.abs(old_entropy-exact)), .01)
+        modern = self.call('measure', experiment_id=p, kind='entanglement', memory_bytes=MEMORY,
+                           reason='Compare the same physical state with independent full-ket reductions.')
+        measured = json.loads(session.resources[modern['resource']])
+        np.testing.assert_allclose([r['entropy_nats'] for r in measured['result']['regions']],
+                                   exact, atol=2e-12, rtol=0)
+        fixed = json.loads(session.resources[session.runs[p]['summary']['resource']])['bond_entanglement']
+        old = {k: v for k, v in fixed.items() if k != 'canonical_norm_defect'}
+        # Reconstruct the old format with the native return's actual stored S;
+        # the physical candidate is unchanged, and no numerical value is faked.
+        old['entropy'] = old_entropy.tolist()
+        old['probabilities'] = [np.sort(retained.state.get_SR(i)**2)[::-1].tolist() for i in range(5)]
+        legacy = session.store('measurements/m0002.json', numerical.encoded({**measured, 'result': old}))
+        corrected = session.store('measurements/m0003.json', numerical.encoded({**measured, 'result': fixed}))
+        session.ledger['measurements'].extend([legacy, corrected])
+        selected = int(np.argmax(np.abs(old_entropy-exact)))
+        options = dict(quantity='entropy_nats', comparison='region', tolerance=1e-8,
+            correspondence='Identical saved MPS and physical cut.',
+            reason='Canonical form must qualify the stored Schmidt values before an entropy comparison.')
+        with patch.object(mps, 'load_result', side_effect=AssertionError('No MPS load during comparison')), \
+             patch.object(mps, 'solve', side_effect=AssertionError('No DMRG during comparison')):
+            for source in (legacy, corrected):
+                ref = self.call('compare_measurements', samples=[
+                    {'measurement': r['resource'], 'state_index': 1, 'region_index': selected}
+                    for r in (source, modern)], **options)
+                family = json.loads(session.resources[ref['resource']])['result']['families'][0]
+                point = family['points'][0]
+                if source == legacy:
+                    self.assertEqual(point['status'], 'diagnostic_only_noncanonical')
+                    self.assertIsNone(point['value_nats'])
+                    self.assertAlmostEqual(point['diagnostic_value_nats'], old_entropy[selected], places=13)
+                    self.assertGreater(point['prefix_canonicality']['norm_defect'], .01)
+                    self.assertIsNone(family['within_tolerance'])
+                else:
+                    self.assertEqual(point['status'], 'computed')
+                    self.assertLess(point['prefix_canonicality']['norm_defect'], 1e-12)
+                    self.assertTrue(family['within_tolerance'])
+            self.call('analyze', observations='Old noncanonical Schmidt values remain diagnostic.',
+                limitations='The canonicality test is not ground-state or observable convergence.',
+                next_questions='Use the retained state for physical measurements when needed.')
+            self.worker.checkpoint()
+            reopened = reopen_numerical(self.worker.run_root, session.document)
+            numerical.prepare_task(self.source, self.root/'history-input', {**policy, 'max_runs': 0},
+                                   history=blind_history(reopened, session.document))
+            history = Worker(self.root/'history-run', 'numerical-study', numerical_task=self.root/'history-input')
+            ref = history.dispatch('numerical-study.compare_measurements', {**options, 'samples': [
+                {'measurement': 'history/s0001/'+r['resource'], 'state_index': 1, 'region_index': selected}
+                for r in (legacy, modern)]})
+            family = json.loads(history.numerical_session.resources[ref['resource']])['result']['families'][0]
+            self.assertEqual(family['points'][0]['status'], 'diagnostic_only_noncanonical')
+            self.assertIsNone(family['within_tolerance'])
+
     def test_missing_historical_renyi_entropy_remains_unknown(self):
         from autotqft.realization import numerical_program as numerical
         from autotqft.realization.study_handoff import reopen_numerical
@@ -1734,8 +1812,31 @@ class MPSPublicControls(unittest.TestCase):
         session = self.worker.numerical_session
         old = json.loads(session.resources[modern['resource']])
         old['result'] = json.loads(session.resources[session.runs[p]['summary']['resource']])['bond_entanglement']
+        old['result'].pop('canonical_norm_defect')
         legacy = session.store('measurements/m0002.json', numerical.encoded(old))
         session.ledger['measurements'].append(legacy)
+        samples = [{'measurement': r['resource'], 'state_index': 1, 'region_index': 0}
+                   for r in (legacy, modern)]
+        canonical = self.call('compare_measurements', samples=samples,
+            quantity='entropy_nats', comparison='region', tolerance=1e-8,
+            correspondence='Identical state and cut, with canonical-form evidence in the original solve.',
+            reason='A valid canonical legacy entropy remains usable.')
+        family = json.loads(session.resources[canonical['resource']])['result']['families'][0]
+        self.assertTrue(family['within_tolerance'])
+        self.assertLess(family['points'][0]['prefix_canonicality']['norm_defect'], 1e-12)
+        # Missing source diagnostics are not zero canonical error. Exercise
+        # that supported historical view without rewriting the retained solve.
+        def without_canonical_evidence(ref):
+            value = json.loads(session.resources[ref['resource']])
+            if ref == session.runs[p]['summary']:
+                value['quality'].pop('canonical_norm_defect')
+            return value
+        known = numerical.evidence_sources(session.ledger)
+        known.update({r['resource']: r for r in session.ledger['measurements']})
+        point, _, _, _ = numerical._entropy_sample(samples[0], 'entropy_nats', known, without_canonical_evidence)
+        self.assertEqual(point['status'], 'canonical_form_not_recorded')
+        self.assertIsNone(point['value_nats'])
+        self.assertIsNotNone(point['diagnostic_value_nats'])
         ref = self.call('compare_measurements', samples=[{'measurement': r['resource'], 'state_index': 1, 'region_index': 0}
                                                        for r in (legacy, modern)],
             quantity='renyi2_nats', comparison='region', tolerance=1e-8,
@@ -1750,7 +1851,7 @@ class MPSPublicControls(unittest.TestCase):
         self.call('analyze', observations='Only the modern record supplies Renyi-2 entropy.',
                   limitations='A historical von Neumann value cannot fill this comparison.', next_questions='No new solve is needed.')
         self.worker.checkpoint()
-        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['size_analyses']), 1)
+        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['size_analyses']), 2)
 
     def test_product_admission_separates_loading_and_contraction_peaks(self):
         from autotqft.realization import numerical_program as numerical

@@ -69,12 +69,55 @@ working copies; this defect does not by itself invalidate their results.
 The existing result and native decomposition workspace estimates cover the
 copy and QR/SVD; no new resource admission gate is introduced.
 
+## Historical prefix entropy consumers
+
+A subsequent focused test checked the surviving legacy prefix-result format,
+independently of the corrected current measurement. A six-spin complex model
+with the publicly supported native mixer, chi=2 and two returned sweeps had
+canonical norm defect 0.1595539592. Running the older qualified implementation
+on that same saved MPS returned a prefix entropy of 0.3312919517 nats, while
+complete-ket SVD and the physical-region measurement gave 0.3681257403 nats.
+The old value was incorrectly accepted as physical entropy by both current
+and text-only-history comparisons, producing a false refinement discrepancy.
+This reproduces an error of 0.0368337886 nats without inventing measurement
+values or requiring another large model.
+
+New prefix diagnostics retain the norm test of the canonicalized measurement
+copy. Legacy consumers use that test when present, or the original state's
+recorded canonical defect otherwise. Excessive or missing canonical-form
+evidence keeps the old value diagnostic-only. Valid canonical legacy values
+still work. The 1e-8 norm-test tolerance matches the physical measurement;
+it makes no ground-state or entropy-convergence claim. Missing parity and
+missing Renyi-2 values preserve their separate meanings. No tool, scientific
+parameter, source-version lock or resource gate was added.
+
+All 328 affected native-state, measurement, study, execution and handoff
+tests pass in 217.12 seconds. They include actual noncanonical mixer returns,
+full-ket entropies, corrected-copy diagnostics, usable canonical legacy
+values, missing evidence and text-only history. A separate receiving probe
+reopens the original pre-fix completed comparison, creates and reopens a new
+qualified comparison, and verifies all 13 original files unchanged. The
+new comparison retains the bad value as a diagnostic and leaves agreement
+unresolved; the physical measurement remains computed. No state load or
+solve occurs in this receiving probe (0.050 seconds, 131.69 MB process peak).
+
+This follow-up's evidence is at `WORK/numerical-prefix-history-i_kdbvci`.
+The original small MPS, old native output, input and comparison remain for
+reproduction. Bounded regression staging cleans up automatically. The new
+source worktree exists because the prior combined source is frozen for its
+ordinary gate; it reuses the qualified environment. Initial driver mistakes
+(an unsupported public mixer option and a raw rather than normalized model
+at the receiving boundary) and a test-fixture lookup error are retained
+separately from the corrected passing evidence. Neither active scientific
+study was changed, and this focused correction does not establish autonomous
+topological-extraction release readiness.
+
 ## Validation and lifecycle
 
 The first 430 affected tests passed before the additional active-mixer probe;
-they did not establish correctness of that uncovered variant. The final
-affected regression passes all 431 tests in 237.61 seconds, with a 427.94 MB
-process peak and unchanged source during execution. The six new focused
+they did not establish correctness of that uncovered variant. The subsequent
+stop/current-measurement regression passes all 431 tests in 237.61 seconds,
+with a 427.94 MB process peak and unchanged source during execution. The six new focused
 controls pass, including the independently checked active-mixer case.
 Source lifecycle, scientific-reference checks and all 20 privacy self-tests
 pass. Actual C controls cover stop acceptance, retained output, reconnection,

@@ -116,86 +116,56 @@ def reopen(output_root):
     return inspect_retained_result(output_root)["identity"]
 
 
-def _selected_cyclic_partition(selected_subjects, source_parents, *, reports, environment):
+def selected_source_partition(selected_subjects, executions):
+    """Partition selected complete source-theorem parents without new algebra.
+
+    Each original proof binds every source premise and its full normal-gauge
+    N/F. Corollary 5 then reduces complex-linear equivalence to exact finite
+    source orbits on the same finite abelian group. The C*-structure comes
+    from that qualified proof, not a family label or an unrelated positive
+    pentagon verdict. Reopening uses this same reader; no second premise
+    report, constructor, metric replay or saved-state protocol is involved.
+    This is not a generic C7 proof, global census, braiding or novelty claim.
+    scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1#corollary-5
+    """
     members = {}
     for member in selected_subjects:
         if type(member) is not dict or set(member) != {"subject", "parent_receipt"}:
-            raise ValueError("cyclic partition selection needs exact subject and parent references")
+            raise ValueError("source partition selection needs exact subject and parent references")
         for ref in member.values():
             REFERENCE.validate(ref)
         key = member["subject"]["artifact_id"]
         if key in members:
-            raise ValueError("cyclic partition repeats a selected presentation")
+            raise ValueError("source partition repeats a selected presentation")
         members[key] = CI.copy_exact(member)
     inputs = {}
-    for source_raw, execution in source_parents:
+    for execution in executions:
         if not isinstance(execution, CLOSED.ClosedObjectExecution):
-            raise ValueError("cyclic partition needs complete resolved parent evidence")
+            raise ValueError("source partition needs complete resolved parent evidence")
         receipt = execution.receipt
         key = receipt["body"]["subject"]["artifact_id"]
         if key in inputs or members.get(key) != dict(subject=receipt["body"]["subject"],
                 parent_receipt=RECEIPT.document_reference(receipt)):
-            raise ValueError("cyclic partition changed its selected complete parent")
-        source = CI.loads_canonical_document(source_raw)
-        if source.get("schema") != SOURCE_PARENT.SOURCE_SCHEMA:
-            raise ValueError("selected theorem partition requires its qualified cyclic source domain")
-        orbit = canonical_source_orbit(source)
-        inputs[key] = source_raw, execution, orbit
+            raise ValueError("source partition changed its selected complete parent")
+        inputs[key] = execution
     if len(members) < 2 or set(inputs) != set(members):
-        raise ValueError("cyclic partition requires the entire selected multi-parent denominator")
-    if len({row[2]["canonical_tuple"]["order"] for row in inputs.values()}) != 1:
-        raise ValueError("cyclic theorem partition requires one cyclic order")
-    recorded = {}
-    if reports is not None:
-        for report in reports:
-            key = report["subject"]["artifact_id"]
-            if key in recorded or key not in members:
-                raise ValueError("cyclic partition repeats or adds a source-parent premise")
-            recorded[key] = report
-        if set(recorded) != set(members):
-            raise ValueError("cyclic partition lost a source-parent premise")
-    premises, groups = {}, {}
-    for key, (source_raw, execution, orbit) in sorted(inputs.items()):
-        premises[key] = (SOURCE_PARENT.replay_source_parent(source_raw, execution, environment=environment)
-            if reports is None else SOURCE_PARENT.validate_recorded_source_parent(
-                source_raw, execution, recorded[key]))
-        # Corollary 5 applies only after the entire source/Cuntz/F/metric
-        # correspondence above, not merely because a source has an orbit key.
-        groups.setdefault(CI.canonical_json(orbit["canonical_tuple"]), []).append(key)
+        raise ValueError("source partition requires the entire selected multi-parent denominator")
+    groups, domains = {}, set()
+    for key, execution in sorted(inputs.items()):
+        source = SOURCE_PARENT.source_theorem_parent(execution)
+        normal = canonical_source_orbit(source)["canonical_tuple"]
+        domains.add(tuple(normal.get("group_orders", [normal["order"]])))
+        groups.setdefault(CI.canonical_json(normal), []).append(key)
+    if len(domains) != 1:
+        raise ValueError("source theorem partition requires the same finite abelian group")
     classes = sorted(tuple(group) for group in groups.values())
     edges = [(group[0], key, "EQUIVALENT") for group in classes for key in group[1:]]
     edges.extend((left[0], right[0], "DISTINCT") for left, right in combinations(classes, 2))
     planned = PARTITION.check(members, edges, classes)
     return dict(selected_subjects=[members[key] for key in sorted(members)],
-        source_parent_premises=[premises[key] for key in sorted(members)],
         mathematical_ruleset="complex-linear-fusion-equivalence@v1",
         assurance_profile="evans-gannon-corollary5-complete-unitary-parents@v1",
         plan=planned, pair_facts=sorted(edges), selected_scope_only=True)
-
-
-def selected_cyclic_partition(selected_subjects, source_parents, *, environment=None):
-    """Fresh complete source/Cuntz/F/metric checks followed by a finite partition.
-
-    The full selection is fixed separately from inputs, before native work.
-    No saved premise may bypass a fresh check. Retain the returned reports and
-    their original source/parent evidence; this view introduces no second
-    category identity, generic archive, braiding or domain-exhaustion claim.
-    scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1#corollary-5
-    """
-    return _selected_cyclic_partition(selected_subjects, source_parents,
-        reports=None, environment=environment)
-
-
-def read_selected_cyclic_partition(selected_subjects, source_parents, reports):
-    """Reopen original complete premises and recompute only finite graph/orbit data.
-
-    Recorded evidence is checked, not authenticated or upgraded to fresh
-    verification. No constructor, solver or current-code lookup is executed.
-    """
-    if reports is None:
-        raise ValueError("recorded cyclic partition requires its original premise reports")
-    return _selected_cyclic_partition(selected_subjects, source_parents,
-        reports=reports, environment=None)
 
 
 def _publish_identity(root, identity):
@@ -230,7 +200,12 @@ def retain_completed(construction_root, verification_root, output_root):
 
 
 def run(source_path, output_root, *, coefficient_arithmetic="relative_field", environment=None):
-    """Accept only a complete positive endpoint; retain failures as incomplete roots."""
+    """Construct and prove through the qualified complete source/F theorem.
+
+    Construction remains untrusted. The canonical verifier separately checks
+    every source premise and the entire emitted presentation; a failed binding
+    stays unresolved instead of falling back to a large generic pentagon solve.
+    """
     source_raw = FILES.read_regular(Path(source_path))
     # Refuse malformed/noncanonical sources before creating an output directory.
     source = CI.loads_exact_json(source_raw.decode("utf-8"))
@@ -248,7 +223,8 @@ def run(source_path, output_root, *, coefficient_arithmetic="relative_field", en
     subject = REFERENCE.build("closed-presentation-sha256-" + hashlib.sha256(spec_raw).hexdigest(),
         "spec@v3", spec_raw)
     execution = CLOSED.persist_closed_execution(CLOSED.execute_closed_presentation(
-        subject, spec_raw, "fusion_category", environment=environment), root / "verification")
+        subject, spec_raw, "fusion_category", environment=environment,
+        near_group_source_raw=source_raw), root / "verification")
     identity = _identity(source_raw, spec_raw, generation, execution)
     return _publish_identity(root, identity)
 
@@ -266,17 +242,17 @@ def main():
     retain_parser.add_argument("output")
     commands.add_parser("reopen").add_argument("output")
     commands.add_parser("inspect").add_argument("output")
-    check_parser = commands.add_parser("check-source-parent")
-    check_parser.add_argument("source")
-    check_parser.add_argument("verification")
+    commands.add_parser("partition").add_argument("verification", nargs="+")
     args = parser.parse_args()
     if args.command == "run":
         result = run(args.source, args.output, coefficient_arithmetic=args.arithmetic)
     elif args.command == "retain":
         result = retain_completed(args.construction, args.verification, args.output)
-    elif args.command == "check-source-parent":
-        result = SOURCE_PARENT.replay_source_parent(FILES.read_regular(Path(args.source)),
-            CLOSED.reopen_closed_execution(args.verification))
+    elif args.command == "partition":
+        executions = [CLOSED.reopen_closed_execution(path) for path in args.verification]
+        selected = [dict(subject=e.receipt["body"]["subject"],
+            parent_receipt=RECEIPT.document_reference(e.receipt)) for e in executions]
+        result = selected_source_partition(selected, executions)
     elif args.command == "inspect":
         inspected = inspect_retained_result(args.output)
         result = {key: value for key, value in inspected.items()

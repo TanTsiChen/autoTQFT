@@ -258,6 +258,16 @@ def _statement_with_schema(schema):
 
 
 class MethodDevelopmentAdvertisementTest(unittest.TestCase):
+    def test_source_theorem_input_and_literal_limits(self):
+        spec = {"labels": ["1"], "F": {}, "R": {}}
+        self.assertIsNone(VERBS._literal_bounds(spec, near_group_source={"body": {"a": [{"rat": [1, 1]}]}}))
+        for literal in ({"rat": [1 << 257, 1]}, {"coeffs": [1] * 66}):
+            self.assertIn("near_group_source", VERBS._literal_bounds(
+                spec, near_group_source={"body": {"b": [literal]}}))
+        description = VERBS.CONVENTIONS["near_group_source"]
+        self.assertIn("complete", description)
+        self.assertIn("nonresult", description)
+
     def test_coordinate_input_literal_limits(self):
         spec = {"labels": ["1"], "F": {}, "R": {}}
         self.assertIsNone(VERBS._literal_bounds(spec, coefficient_coordinates={"fields": [], "values": []}))

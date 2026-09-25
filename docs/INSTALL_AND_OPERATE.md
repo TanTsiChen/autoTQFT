@@ -549,8 +549,8 @@ controls run together in `prototype/jl/cyclic_near_group_invariant_target_test.j
 Run that known-minute-scale qualification in a frozen copy, not the development
 worktree. No partial matrix or basis is a resume unit.
 
-The existing native constructor consumes that artifact and emits only a complete
-fusion-only proposal, after full source/context/path checks:
+The existing native constructor checks every source equation and the positive
+dimension root, then emits a complete normal-gauge fusion-only proposal:
 
 ```sh
 "$JULIA_BIN" --startup-file=no --history-file=no --threads=1 \
@@ -559,10 +559,11 @@ fusion-only proposal, after full source/context/path checks:
   EXACT-INVARIANTS.json COMPLETE-NF.json relative_field
 ```
 
-The optional `relative_field` argument applies to the full source equations
-as well as compiler coefficients; it reuses only the field constructed or
-exactly reconstructed in that invocation. Omitting it retains ordinary QQBar
-arithmetic. The Julia source-orbit function accepts the same `coefficient_arithmetic=:relative_field`
+The optional `relative_field` argument applies to the full source equations;
+it uses only the field constructed or exactly reconstructed in that invocation.
+Omitting it retains ordinary QQBar source arithmetic. Both routes emit F from
+the same exact normal-gauge formulas, combining unitary phases before reusing
+equal amplitude/phase products locally. The Julia source-orbit function accepts the same `coefficient_arithmetic=:relative_field`
 option, with complete source validation on every call. Neither option is a
 resume mode or permission to accept an unchecked category.
 
@@ -580,22 +581,23 @@ accepts the same code-free coordinate format described below:
 The public `autotqft.completion.cyclic_near_group.complete` API accepts these
 canonical bytes as `coefficient_home_raw`. Every use checks the field embedding,
 all actual source/conjugate images and every original source equation before
-complete Cuntz/F construction. The source and generation formats are unchanged;
-coordinates are an optional arithmetic proposal, not a cached validation or
+complete F construction. The generation report names the formula method; it
+does not claim the retired literal endomorphism/path replay. Coordinates are
+an optional arithmetic proposal, not a cached validation or
 partial-state resume. Keep that proposal with local experiment inputs when
 measuring or reproducing arithmetic cost.
 
-The endomorphism progress count is the number of directly evaluated predicates,
-not an overall category percentage. After complete action/U/rho premises, the
-constructor checks covariance on each group-factor generator and emits
-`RHO_COVARIANCE_DERIVED_BY_GROUP_LAW` with separate `direct_relations` and
-`covered_relations` counts. Whole-group coverage here follows by composition,
-not sampling. Older frozen workers retain their original literal denominators;
-do not reinterpret their counts or hot-patch them to match current code.
-The rho Gram check similarly emits `RHO_ORTHOGONALITY_DERIVED_BY_ADJOINT`:
-all image norms and one triangle are directly checked, the opposite triangle
-follows by the actual adjoint operation, and the full range sum remains a
-separate check. Its direct count is not a change to the covered equations.
+The `CUNTZ_F_COMPILER` progress denominator is now every emitted nonunit F
+coordinate, including zeros. It is derived from N before evaluation; block
+observations show the active associator and its dimension. Source residuals,
+F generation and serialization have separate complete denominators. None is
+an overall category percentage or a proof shortcut. Complete source-theorem
+verification instead reports `NEAR_GROUP_COMPLETE_F_BINDING` over the same
+full domain. It shares the formulas and checked source-field arithmetic,
+without a second expected F table or compiler phase; missing field factors
+keep exact QQBar equality, not omitted checks. Older frozen workers keep
+their literal operator-replay counts; do not reinterpret their observations
+or hot-patch them. Complete qualified category verification remains mandatory.
 
 The general closed-object Python owner can then verify and retain exactly
 those complete bytes. Use a fresh external root; retain stderr outside it:
@@ -617,11 +619,19 @@ use an ordinary JSON writer. The Python API accepts their frozen bytes as
 `coefficient_home_raw`. The coordinate document contains only `fields` and
 `values`: base-first monic polynomials and exact roots, then exact scalar/value
 coordinate pairs in complete recursive power bases. Rational coordinates are
-canonical `p/q` strings. It contains no executable code, saved solver state or
-validity assertion.
+canonical `p/q` strings. The codec can omit rational input values: the verifier
+embeds those canonically and still checks every actual value image. Include
+every nonrational F/R value and its conjugate. It contains no executable code,
+saved solver state or validity assertion.
 
 This optional route avoids rediscovering a supplied field and its coordinates;
 it does not skip field/embedding, coefficient/conjugate or category checks.
+`COEFFICIENT_HOME_EMBEDDING_REPLAY` reports the existing home constructor's
+field check, with start/return/failure observations. Its exact local image map
+is reused by consumers of that unchanged field; it is not a persisted proof
+cache or a JSON field. A changed matrix presentation reports its own
+`MATRIX_COEFFICIENT_FIELD_EMBEDDING` check. Original image and equation counts
+remain separate from these field stages.
 The verifier's existing receipt stores and binds the original coordinate bytes.
 Bad arithmetic proposals remain operational nonresults. Reopen uses those retained
 bytes without algebra or today's source, as before. Exporting coordinates or
@@ -642,6 +652,48 @@ read-only reopening path. This is an explicit method selection, not automatic
 construction of a fiber realization or a universal performance guarantee.
 See the [mathematical conditions](design/multiplicity.md#complete-splitting-basis-certificates)
 and [qualification state](reports/splitting-basis-pentagon-study-2026-09-21.md).
+
+For complete finite-abelian near-group N/F in the qualified positive-source
+normal gauge, select the existing source theorem explicitly:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.verification.closed_object \
+  verify COMPLETE-NF.json FRESH-VERIFICATION-ROOT --profile fusion_category \
+  --near-group-source EXACT-SOURCE.json
+```
+
+The Python argument is `near_group_source_raw`. Supply the existing cyclic or
+finite-abelian exact-invariant artifact, not a family label or prior verdict.
+All source equations, complete input-domain/unit/rigidity checks and every
+normal-gauge F coordinate must agree. Invertibility and all pentagons then
+follow from the qualified complete-basis theorem. This route does not run the
+direct pentagon loop. It retains the actual source in the ordinary proof;
+reopening uses the existing reader without executing algebra.
+An invalid source or a different valid gauge gives an unbound sufficient proof
+(`UNRESOLVED`), not a negative category claim and not an automatic generic
+fallback. Malformed JSON or an unknown source contract is refused at intake
+without a category verdict. Actual category input defects retain their usual outcomes; backend
+failures remain nonresults. Do not combine this source with `--splitting-basis`.
+Optional coefficient coordinates here must cover the source values and required
+conjugates; the exact supplied F values are bound directly. A separately
+requested R proof still needs its ordinary complete arithmetic inputs and
+checks. No R, identity, physical interpretation or novelty follows from N/F.
+See the [mathematical scope](design/multiplicity.md#complete-near-group-source-proof).
+
+For a supplied source without a complete presentation yet, the existing family
+entrypoint constructs full N/F and passes the same source to this canonical
+proof route:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
+  run EXACT-SOURCE.json FRESH-CATEGORY-ROOT
+```
+
+Construction success is not acceptance. Only a complete positive proof permits
+the final retained result. The name also accepts the explicit finite-abelian
+source contract; it does not reinterpret a noncyclic group as cyclic. Reopen
+with the same module's `inspect`/`reopen` command; the public category exporter
+consumes `FRESH-CATEGORY-ROOT/verification`.
 
 Run heavy cases from a qualified frozen safe copy in tmux under a declared
 whole-process budget. The Python verifier launches a native child: a bounded
@@ -758,6 +810,26 @@ archive or permanent identity, and does not alter the full experiment/cost
 accounting returned by feedback. `COMPLETE` means only the selected finite set
 is partitioned, not that the method domain or scientific search is exhausted.
 
+For complete near-group source-theorem parents, select the existing alternate
+identity method explicitly in that same feedback request:
+
+```json
+{"selected_partition": {"candidate_record_ids": ["<candidate-a>", "<candidate-b>"],
+                         "categorical_profile": "fusion_category",
+                         "identity_method": "near_group_source"}}
+```
+
+The default is `recorded_comparisons`. The alternate method requires the
+original canonical source/F proof for each distinct representative on the
+same finite abelian group. It uses the source consumer below to add finite
+theorem facts, then checks all existing scoped C7 facts as usual. Missing
+premises or a contradiction refuse the view; they do not refute a category or
+trigger another solver. The returned `source_theorem_partition` keeps its
+selected subjects, original parents, ruleset and assurance scope. It is null
+when all selected complete subjects are identical and no theorem is needed.
+No `matrix_comparisons` row, permanent identity or modified category outcome
+is created. The exact finite automorphism cost depends on the group.
+
 `autotqft.identity.selected_partition.plan(subject_keys, terminal_edges)` is the
 pure graph owner, not a proof reader. It uses all equivalence paths, including
 later-ordered members, and actual separating edges between any members of two
@@ -766,16 +838,30 @@ prefix. Missing separation requests another pair; any contradictory supplied
 edge rejects. `check` additionally checks an entire claimed class partition.
 Neither function proves category validity, domain coverage or a census.
 
-For complete cyclic C*-normal forms, call
-`autotqft.evidence.cyclic_near_group.selected_cyclic_partition(selected_subjects,
-source_parents)`, fixing the entire subject/parent selection before execution.
-Supply one `(source_bytes, ClosedObjectExecution)` per member. Every complete
-source/Cuntz/F/metric premise is checked once; saved reports cannot bypass that
-execution. Retain the returned `source_parent_premises` with their original
-sources and parent evidence. `read_selected_cyclic_partition(selected_subjects,
-source_parents, reports)` checks original premises and recomputes only finite
-orbit/graph data. Its complex-linear theorem scope is distinct from matrix C7,
-braiding and unrestricted equivalence. [Scientific premises](reports/z5-theorem-partition-2026-09-10.md).
+For complete normal forms on the same finite abelian group, call
+`autotqft.evidence.cyclic_near_group.selected_source_partition(selected_subjects,
+executions)`, fixing the entire subject/parent selection. Supply one original
+`ClosedObjectExecution` per member. Each positive canonical proof must bind its
+exact source and complete normal-gauge F; an ordinary pentagon proof without
+that binding is insufficient. Read the source from the proof itself, not a
+separately supplied tuple. All source/C*-premises belong to that qualified proof;
+the consumer checks its evidence and computes only finite exact orbits and the
+partition graph. No constructor, solver or metric replay runs on this read.
+The same function recomputes a saved selection without a separate report-reader
+protocol. Its complex-linear theorem scope is distinct from matrix C7, braiding,
+Galois equivalence and unrestricted input classification. See the
+[scientific boundary](design/multiplicity.md#complete-near-group-source-proof).
+
+The CLI fixes the selected denominator by the complete list of proof roots:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
+  partition FIRST-COMPLETE-SOURCE-PROOF SECOND-COMPLETE-SOURCE-PROOF
+```
+
+Retain that selection and its original proof roots. The output is a selected
+theorem partition, not a portable proof archive or a new identity written into
+the original categories. Missing, repeated or unqualified parents reject.
 
 Graph controls run with `python -m autotqft.identity.selected_partition_test`.
 Real parent/C7/replay/selected-scope controls run with
@@ -826,22 +912,15 @@ Python `inspect_retained_result` interface additionally returns the original
 raw bytes for exact downstream reference binding. Matrix/NF receiving by the
 lattice proposer is a separate full-chain integration, not the scalar export.
 
-The separate source/Cuntz/F/metric theorem checker still supports only its
-qualified cyclic profile; the new noncyclic input does not broaden it. To check
-that correspondence against an already positive complete proof root, use:
-
-```sh
-"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
-  check-source-parent EXACT-INVARIANTS.json COMPLETE-PROOF-ROOT
-```
-
-This read-only check launches Julia, reconstructs every source/F coordinate,
-requires complete byte equality with the resolved parent, and checks all
-identity-Gram metrics and associator isometries. It reuses the parent proof
-without repeating pentagons. Progress is on stderr; stdout is a bound check
-report, not a category-pair proof or a saved state that can skip future checks.
-Wrong source/parent correspondence or a failed supplied metric does not refute
-category existence. Historical completed data and proofs are not reminted.
+The separate `check-source-parent` reconstruction/metric protocol and its
+fresh-versus-recorded readers are retired. Their original experimental reports
+remain recoverable at `ad709ffd`; no compatibility dispatcher is retained.
+An existing generic positive N/F proof remains readable and valid at its
+original scope, but does not automatically qualify for source classification.
+If needed, explicitly verify its complete original presentation with the exact
+source through the canonical source-proof interface above, writing a fresh
+proof root. No original category/proof is reminted in place. Wrong source/F
+binding remains a nonresult, not category nonexistence.
 
 This fusion-only cyclic source identity is not
 braiding, unrestricted GL, novelty or a product result. Known-heavy inputs
@@ -1334,15 +1413,19 @@ The existing `scalar-N/F/R` profile keeps its scalar/rank-16 scope; the general
 profiles use the method's explicit `max_rank` and existing output/literal limits.
 Emit matrix dicts directly; the bundled coordinate kit remains scalar.
 For a matrix method, `construct(parameters)` may instead return an object with
-`spec` and optional `splitting_basis` and/or `coefficient_coordinates` objects.
+`spec` and optional `splitting_basis`, `coefficient_coordinates` or
+`near_group_source` objects. A source theorem and a splitting basis are mutually
+exclusive coherence witnesses; coefficient coordinates can accompany either.
 They share the existing combined output-byte grant and privacy/literal bounds.
 The basis uses the [closed verifier layout](design/multiplicity.md#complete-splitting-basis-certificates);
 false premises fall back to full pentagons, not a category rejection.
 Coefficient coordinates use the same exact `fields`/`values` document as
 `--coefficient-coordinates` above; `method-development.describe` explains its
 power-basis format. Fields, embeddings and original value images are checked,
-then all category predicates; malformed coordinates yield a nonresult, not a
-category refutation. Both auxiliary inputs are retained and bound to the
+then the selected complete proof predicates; malformed coordinates yield a
+nonresult, not a category refutation. `near_group_source` uses the explicit
+finite-abelian source theorem described above, including complete source/F
+checks and no generic fallback. Every auxiliary input is retained and bound to the
 actual proof. This is an explicit method choice, not automatic inference or
 permission to omit F/R. No additional output file, backend or verification
 authority is granted. Scalar inputs cannot carry these matrix-only options.

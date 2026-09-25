@@ -34,7 +34,7 @@ import jsonschema
 from autotqft.evidence import exact_json as CI
 from autotqft.completion import contract as COMPLETION_CONTRACT
 from autotqft.completion import finite_symmetry as COMPLETION
-from autotqft.evidence import files as EVIDENCE_FILES, category_contract as SPEC_CONTRACT
+from autotqft.evidence import files as EVIDENCE_FILES
 from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.search import candidate as CANDIDATE
@@ -350,11 +350,13 @@ def _resolve(source, source_mode):
             "finite-symmetry proposal did not materialize exactly") from exc
 
 
-def _closed_construction(source, producer, spec_raw, read_artifact, source_mode):
+def _closed_construction(source, producer, spec, spec_raw, read_artifact, source_mode):
     """Bind original construction inputs to the complete proof subject.
 
     The constructor is untrusted; recorded joins do not substitute for complete
-    exact verification. Reopening does not execute the constructor.
+    exact verification. The enclosing reader checks the original positive
+    contract/coherence proof against these bytes; it does not revalidate that
+    completed presentation against today's schema or execute the constructor.
     """
     try:
         artifacts = {}
@@ -369,15 +371,9 @@ def _closed_construction(source, producer, spec_raw, read_artifact, source_mode)
             _reject("unsupported finite-symmetry source mode")
         constructor = source["family"]["constructor"]
         presentation_profile = getattr(constructor, "PRESENTATION_PROFILE", COMPLETION.BRAIDED_PRESENTATION_PROFILE)
-        braided = presentation_profile == COMPLETION.BRAIDED_PRESENTATION_PROFILE
         candidate_reference = _reference(
             source["candidate"]["candidate_record_id"], CANDIDATE.SCHEMA,
             source["candidate_raw"])
-        spec = CI.loads_canonical_document(spec_raw, "complete construction presentation")
-        if spec.get("indexing") == "multiplicity@v2" or not braided:
-            SPEC_CONTRACT.validate_complete_spec_v3(spec, braided=braided)
-        else:
-            SPEC.validate_complete(spec)
         if constructor in (COMPLETION.PRESENTED_SCALAR, COMPLETION.PRESENTED_FUSION, COMPLETION.PRESENTED_BRAIDED):
             if spec != source["parameter"]["body"]["spec"]:
                 _reject("presented parameter and complete construction differ")
@@ -602,7 +598,7 @@ def inspect_retained_result(output_directory, reopened=None):
                 "retained artifact")
         return core[artifact_id]
 
-    resolved = _closed_construction(source, references["construction"], spec_raw,
+    resolved = _closed_construction(source, references["construction"], spec, spec_raw,
                                     read_artifact, result["body"]["source_mode"])
     receipt_raw = _read_regular(
         output / _RECEIPT_FILE, "stored verification receipt")
@@ -618,7 +614,8 @@ def inspect_retained_result(output_directory, reopened=None):
             resolved["proposal_reference"], receipt_raw,
             verifier_kernel_raw, categorical_profile="braided_fusion_category" if braided else "fusion_category",
             scalar_only=scalar_only, splitting_basis=source["parameter"]["body"].get("splitting_basis"),
-            coefficient_coordinates=source["parameter"]["body"].get("coefficient_coordinates"))
+            coefficient_coordinates=source["parameter"]["body"].get("coefficient_coordinates"),
+            near_group_source=source["parameter"]["body"].get("near_group_source"))
     except (KeyError, TypeError, ValueError) as exc:
         raise FiniteSymmetryVerifiedCategoryRejected(
             "stored finite-symmetry verification proof is invalid") from exc
@@ -735,8 +732,8 @@ def _fresh_target(path, repo):
 
 
 def _proved_proof(reference, receipt_raw, kernel_raw, *, categorical_profile="braided_fusion_category", scalar_only=True,
-                  splitting_basis=None, coefficient_coordinates=None):
-    """Require the complete generic proof for this exact presentation/profile."""
+                  splitting_basis=None, coefficient_coordinates=None, near_group_source=None):
+    """Require the complete qualified proof for this exact presentation/profile."""
     try:
         proof = CLOSED.validate_proof(
             receipt_raw, kernel_raw, categorical_profile, scalar_only=scalar_only)
@@ -745,11 +742,15 @@ def _proved_proof(reference, receipt_raw, kernel_raw, *, categorical_profile="br
     body = proof["receipt"]["body"]
     if body["subject"] != reference:
         _reject("complete verification proof binds a different subject")
-    for proposal, schema, prefix in (
-            (splitting_basis, CLOSED.SPLITTING_BASIS_SCHEMA, "splitting-basis"),
-            (coefficient_coordinates, CLOSED.COEFFICIENT_COORDINATES_SCHEMA, "coefficient-home")):
-        refs = [ref for ref in body["execution_trace"][0]["evidence_artifacts"] if ref["artifact_schema"] == schema]
+    for proposal, schemas, prefix in (
+            (splitting_basis, (CLOSED.SPLITTING_BASIS_SCHEMA,), "splitting-basis"),
+            (coefficient_coordinates, (CLOSED.COEFFICIENT_COORDINATES_SCHEMA,), "coefficient-home"),
+            (near_group_source, CLOSED.NEAR_GROUP_SOURCE_SCHEMAS, "near-group-source")):
+        refs = [ref for ref in body["execution_trace"][0]["evidence_artifacts"] if ref["artifact_schema"] in schemas]
         raw = None if proposal is None else CI.canonical_bytes(proposal)
+        schema = schemas[0] if len(schemas) == 1 or proposal is None else proposal.get("schema")
+        if schema not in schemas:
+            _reject("complete verification proof has an unsupported source contract")
         expected = [] if raw is None else [REFERENCE.build(prefix + "-sha256-" + _sha256(raw), schema, raw)]
         if refs != expected:
             _reject("complete verification proof binds a different %s proposal" % prefix)
@@ -769,9 +770,12 @@ def _production_verify(source, resolved, environment):
     scalar_only = braided and resolved["spec"]["indexing"] == "scalar@v1"
     splitting_basis = source["parameter"]["body"].get("splitting_basis")
     coefficient_coordinates = source["parameter"]["body"].get("coefficient_coordinates")
+    near_group_source = source["parameter"]["body"].get("near_group_source")
     auxiliary = {} if splitting_basis is None else {"splitting_basis_raw": CI.canonical_bytes(splitting_basis)}
     if coefficient_coordinates is not None:
         auxiliary["coefficient_home_raw"] = CI.canonical_bytes(coefficient_coordinates)
+    if near_group_source is not None:
+        auxiliary["near_group_source_raw"] = CI.canonical_bytes(near_group_source)
     execution = CLOSED.execute_closed_presentation(
         reference, raw, categorical_profile, environment=environment, scalar_only=scalar_only, **auxiliary)
     if not isinstance(execution, CLOSED.ClosedObjectExecution):
@@ -781,7 +785,8 @@ def _production_verify(source, resolved, environment):
     try:
         proof = _proved_proof(reference, CI.canonical_bytes(receipt), CI.canonical_bytes(kernel),
                               categorical_profile=categorical_profile, scalar_only=scalar_only,
-                              splitting_basis=splitting_basis, coefficient_coordinates=coefficient_coordinates)
+                              splitting_basis=splitting_basis, coefficient_coordinates=coefficient_coordinates,
+                              near_group_source=near_group_source)
     except FiniteSymmetryVerifiedCategoryRejected as exc:
         if exc.receipt_outcome is not None:
             exc.execution = execution

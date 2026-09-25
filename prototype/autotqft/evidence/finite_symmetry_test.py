@@ -14,6 +14,7 @@ import tempfile
 from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
+from autotqft.evidence import category_contract as SPEC_CONTRACT
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 from autotqft.completion import finite_symmetry as COMPLETION, contract as CONTRACT
@@ -400,6 +401,8 @@ def main():
         with patch.object(RESULT, "_resolve", no_work), \
                 patch.object(POINTED, "construct", no_work), \
                 patch.object(POINTED, "validate_parameter", no_work), \
+                patch.object(SPEC_CONTRACT, "validate_complete_spec_v3", no_work), \
+                patch.object(RESULT.SPEC, "validate_complete", no_work), \
                 patch("subprocess.Popen", no_work):
             parameter_path.unlink()
             try:

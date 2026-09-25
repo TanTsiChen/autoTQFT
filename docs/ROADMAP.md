@@ -31,8 +31,10 @@ below.
 The [post72 receiving report](reports/theory-post72-receiving-2026-09-25.md)
 records the independently checked arithmetic/research, current-input and
 execution-owner batches through `dd6f96bb`, following merged #70--#72.
-Those delivered scopes are received; later `d33c830c` research and ongoing
-owner work need their own cutoff. This bounded receiving does not close the
+Those delivered scopes are received. Subsequent affine science, scalar record
+contraction, selected matrix identity and near-group/source consumers through
+`6103c182` are independently received in [four separate batches](reports/theory-high-multiplicity-receiving-2026-09-25.md).
+Theory `3880553d` and later owner work need a subsequent cutoff. This bounded receiving does not close the
 broader scientific, physical-interpretation or whole P1-R obligations below.
 
 ## Governing scientific loop
@@ -249,6 +251,64 @@ all refactoring until research ends. Closed S13/S16 validity and toy constructor
 demonstrations are not substitutes. Neither a smaller worker nor this P1-R
 queue closes the unallocated physical gap or outranks the scientific objective.
 
+The retained noncyclic Z4 x Z4 quartics now yield two complete positive
+rank-17/max-16 categories, independently checked source equations and a direct
+mixed-F invariant distinguishing the pair. Their public common-field and
+selected-source identity consumers are qualified; the duplicate fresh
+Cuntz/F/metric replay protocol is retired. Do not restart the root census,
+repeat these proofs or ask a model to rediscover their witnesses. The actual
+generated-method selected-partition/feedback consumer now accepts explicit
+source-theorem facts, preserving scope, nonresults, all original C7 relations
+and the whole experimental denominator. This receiving increment needs no
+second registry or automatic method selector.
+
+The [complete source-residual sharing study](reports/source-question-admission-audit-2026-09-11.md#complete-source-residual-sharing-and-recorded-feedback-cost)
+now preserves every cyclic/noncyclic and diagnostic residual, early rejection
+and the full original rank-18/max-17 public proof. Do not repeat its completed
+qualification or interpret the roughly one-second residual gain as the whole
+observed timing difference. The same unit removes a duplicate retained-input
+schema traversal; the actual high-multiplicity worker read falls from 12.49
+to 3.97 s with unchanged complete evidence.
+
+The [complete field-image binding](reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-field-image-binding)
+now shares the one formula owner and qualified exact image checker. All
+118,101 supplied F coordinates bind without a second expected F table;
+the full original public proof falls from 1,034.33 to 695.98 s in one pair,
+with complete positive/adverse and ordinary-proof controls. Do not repeat
+this closed qualification or turn its timing into a universal bound.
+
+The [single local embedding owner](reports/source-question-admission-audit-2026-09-11.md#one-local-field-embedding-owner)
+now closes the same-operation field-faithfulness question. Complete source,
+matrix and optional splitting-basis controls preserve every actual image,
+conjugate and changed-field check. The original complete high proof takes
+433.11 rather than 695.98 s, with a higher 18.33-GB peak within the time-first
+budget. No serialized trust flag or persistent proof cache is introduced.
+Do not repeat the closed Z17 comparison as the next scientific allocation.
+
+Next specify and qualify the retained **quotient-induced gauging** question:
+an explicit untwisted finite-group extension, initially A4 normal in S4 with
+quotient C2, should connect the existing D(A4) parent to a complete braided
+output through the relative-center construction. First check the full group
+extension/action, parent convention and operation lineage against
+[Gelaki--Naidu--Nikshych, Theorems 3.3/3.5 and Section 3.4](https://arxiv.org/pdf/0905.3117v1).
+This is a selected implementation question, not a new mathematical existence
+claim or an implemented gauging capability. The baseline uses existing graded
+modules, exact representation/splitting methods and ordinary verification.
+Qualify the actual crossed-extension/equivariantization meaning and complete
+N/F/R, adverse premises, retained parent/output and total cost before exposing
+an operation. A fixed double constructor alias alone cannot close it; arbitrary
+actions, cocycles, orbifolds and global coverage remain outside this study.
+An LLM trial needs a remaining construction/method question after this baseline,
+not rediscovery of its known witness. Add no closure framework or new executor.
+
+Alongside that science, qualify whole source-native claim consumers: separate
+shared source authentication/provenance from independent mathematical decoding,
+name the replaced producer/reader/protocol and exclusive controls, and remove
+only responsibilities whose scientific consumers survive. Preserve independent
+T/F source-history meaning, source occurrence and exact/decimal distinctions.
+Allocate credible net replacements across owners for the full P1-R gap; these
+review regions and the completed 252-line consolidation are not that budget.
+
 The [Agentic Theory Research Campaign (2026-09)](reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone)
 remains part of P1-A in two tracks: investigate its scientific results and
 assimilate useful mathematics/methods or corrected lessons. Material receiving,
@@ -283,6 +343,37 @@ The [nonpointed affine local-module question](reports/theory-search-campaign-rev
 is also closed at its supplied-algebra scope, including direct confined method
 use. It did not encounter the suspected spectral-splitting limitation. Do not
 add a larger eigensolver without an actual unresolved input that needs it.
+
+The [complete Cuntz premise comparison](reports/source-question-admission-audit-2026-09-11.md#complete-right-action-comparison)
+now closes its n=1/n=3 evaluation-direction, range-contraction and coefficient-
+grouping trials. Do not launch another variant or scale to Z17 from partial
+timings. The subsequent [source/formula and complete-F study](reports/source-question-admission-audit-2026-09-11.md#complete-f-binding-and-the-source-theorem-boundary)
+closes the selected n=1/n=3 binary-family, supplied-F, unit, rigidity and
+changed-gauge controls. The [existing public arithmetic consumer](reports/source-question-admission-audit-2026-09-11.md#existing-public-arithmetic-consumer)
+now retains the measured dense-gauge benefit through full proof, persistence
+and complete category reads; wrong coordinates stay a nonresult. Do not repeat
+that closed consumer comparison or add a dispatcher for it. The
+[normal-gauge constructor replacement](reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement)
+now matches complete cyclic/noncyclic controls and all 118,101 original Z17 F
+coordinates. Its public-consumer and full-cost qualification closes the old
+operator/path implementation and its exclusive controls as one unit. Do not
+repeat this closed constructor comparison. Constructor equality is not Z17
+validity; it does not justify restarting the full 39,078,002-pentagon calculation.
+
+The [source-theorem qualification](reports/source-question-admission-audit-2026-09-11.md#source-theorem-coherence-qualification)
+now closes the mathematical source/intertwiner/full-F bridge for the selected
+normal-gauge scope, including one original rank-18/max-17 complete input.
+Its full research process is 1,037.44 s; it is not a canonical public receipt.
+The [public/generated-method integration](reports/source-question-admission-audit-2026-09-11.md#public-source-theorem-proof-and-generated-method-consumer)
+is now locally qualified, including the original complete Z17 input and
+typed auxiliary-source failures. Independent receiving remains separate.
+An invalid source or a different valid gauge is not category refutation and
+must not silently restart generic pentagons. Preserve this proved boundary;
+do not bootstrap from a missing parent, infer applicability from family names,
+add a parallel proof framework or restore word algebra. The closed source,
+constructor and dense-gauge comparisons are not rerun without a changed
+dependency. Whole P1-A/P1-R and all retained obligations
+remain open.
 
 Retained operation work needs an explicit mathematical input and complete
 output. A fixed cyclic double, local-module example or generic generated
@@ -1811,7 +1902,9 @@ failure, duplicate and cost accounting. Source identity is not general category
 GL identity; same-implementation artifact replay is not independent mathematics.
 Do not restart the stopped workers, old slots or already exposed allocation.
 A different non-exhausted branch needs a new question and matched deterministic
-floor. Z17's incomplete whole pentagon proof remains a separate open obligation.
+floor. The selected Z17 theorem-assisted N/F qualification is complete;
+its canonical public proof/retention integration remains open. No broad
+pentagon restart or additional Z17 family result follows.
 Completed DBs are outside conservative whole-unit attempt resume.
 
 ### P2-B — bounded-enumeration and coverage algorithms

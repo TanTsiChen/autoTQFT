@@ -138,3 +138,44 @@ commit is the commit containing this section. No new large Z17 proof, new
 model research, general completion solver or whole release qualification is
 claimed by this receiving batch. Theory `3880553d` arrived during these tests
 and is reserved for a subsequent independent receiving boundary.
+
+## E: one coordinate helper for scalar and matrix research
+
+This follow-through is separate from incoming theory delivery. The existing
+confined Python kit now assembles scalar or matrix coordinates using an
+explicit indexing choice, including every matrix zero. The same presentation
+helper emits N/F when R is omitted, or N/F/R when supplied. Multiplicity indices
+use the existing source-row/target-column convention. No solver, new program,
+acceptance predicate, native permission or family restriction is introduced.
+Existing scalar calls and integer-label normalization keep their behavior.
+Direct dictionary output remains available; helper use is optional.
+
+The complete matrix method vertical now calls the injected helper before its
+ordinary independent proof. All subcases pass in 387.212 seconds, including
+zero F, zero R, valid/false splitting proposals, coordinate failures, retained
+feedback and downstream public consumers. Six focused controls pass on the
+final helper in 1.577 seconds: independent multiplicity-two constructions,
+required matrix zeros, fusion-only noncommutative N, the old scalar loop and
+integer-label call, and unchanged confinement/verification authority. Lifecycle
+and TypeScript build pass. This adds 29 production Python lines and 53 test
+lines, with no new executable owner or completion protocol.
+
+`E-results.json`, `E-final-focused.json` and their logs retain qualification.
+The initial draft needlessly changed integer-label convenience; the final
+helper preserves the predecessor's exact scalar output and the actual worker
+control verifies it. Matrix/string-label behavior is unchanged by that final
+normalization correction. The intended actual research question is R completion
+over a fixed, verified rank-4/max-multiplicity-2 N/F input. Its withheld R is an
+examiner control, not model input. That model study has no result at this
+implementation commit and will be recorded separately after execution.
+
+The actual study exposed a small interoperability cost: SymPy matrix callbacks
+provide exact integer objects, while coordinate keys required native Python
+integers. The agent corrected its own call. The helper now uses Python's exact
+integer-index protocol, retaining refusal of booleans, floats, fractions and
+nonpositive indices. Six focused controls pass in 1.482 seconds. Executing the
+original, unchanged model program through the actual confined worker now emits
+exactly the independently proved presentation in 0.512 seconds. No mathematical
+solver or acceptance predicate changes; original experiment records remain
+unchanged. Evidence is `E-index-focused.json`, its log and
+`E-index-actual-worker.log` in the same work directory.

@@ -34,8 +34,11 @@ validity, equivalence, novelty, a whole method domain or release.
    scalar or multiplicity matrix indexing. The existing `scalar-N/F/R`
    profile remains scalar-only with its rank-16 operational ceiling. Category
    profiles satisfy the method's declared `max_rank`, output-byte and
-   exact-literal limits. Emit matrix dicts directly: the kit's presentation
-   and coordinate helpers remain scalar. Read `describe.conventions.matrix_keys`
+   exact-literal limits. Return matrix dicts directly or use the same kit with
+   `indexing="multiplicity@v2"`: `fkey` takes four multiplicity indices, `rkey`
+   two. For N/F only, use `coordinate_universe(..., braided=False)` and
+   `presentation(..., R=None)`. These helpers assemble data, not solutions.
+   Read `describe.conventions.matrix_keys`
    for multiplicity indices, including zero entries and implicit unit blocks.
    A complete matrix method may supply `{spec: ..., splitting_basis: ...}`
    in the same output; read `describe.conventions.splitting_basis`. Exact
@@ -178,8 +181,8 @@ Explicitly withdrawn methods cannot be applied. Within the original run use
   channels are implicit and must not be listed; every other allowed
   coordinate must be listed, including matrix zero entries. Unit matrix
   blocks are Kronecker identities, not all-ones matrices. The common intake
-  checks completeness without solving for missing data; the scalar kit
-  checks its narrower scalar universe.
+  checks completeness without solving for missing data; the optional kit
+  enumerates the selected scalar or matrix universe without proving coherence.
 - For category data and proposed splittings, use canonical exact literals; `root_of_unity(order, exponent)` and
   `rational(p, q)` produce them. Literals are bounded (see `describe`):
   polynomial degree and integer width; an output outside the bounds, or one

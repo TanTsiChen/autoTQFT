@@ -241,10 +241,12 @@ class _Subcategory:
                 raise ValueError("subcategory parent needs a provenance identifier")
             if self.name == "scalar" and parent["spec"].get("indexing") != "scalar@v1":
                 raise ValueError("scalar subcategory contract requires scalar@v1")
-            _selected_labels(parent["spec"], body["simple_labels"], self.braided)
+            labels = _selected_labels(parent["spec"], body["simple_labels"], self.braided)
         except (KeyError, TypeError, ValueError) as exc:
             raise ParameterRejected("invalid full-subcategory parameter") from exc
-        return document
+        # Selection is a set; construction inherits the parent's simple order.
+        # Keep the original proposal unchanged for its recorded provenance.
+        return {**document, "body": {**body, "simple_labels": labels}}
 
     def check_presentation(self, parameter, spec):
         """Check recorded child membership without reconstructing a category.
@@ -253,9 +255,8 @@ class _Subcategory:
         child verification is required independently by the evidence reader.
         """
         body = parameter["body"]
-        parent, labels = body["parent"]["spec"], body["simple_labels"]
-        if _selected_labels(parent, labels, self.braided) != labels:
-            raise ValueError("recorded selection is not in the parent simple order")
+        parent = body["parent"]["spec"]
+        labels = _selected_labels(parent, body["simple_labels"], self.braided)
         selected = set(labels)
         if (spec.get("labels") != labels or any(spec.get(key) != parent[key] for key in (
                 "schema", "indexing", "unit", "multiplicity_free", "unrecognised")) or

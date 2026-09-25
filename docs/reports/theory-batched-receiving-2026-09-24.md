@@ -294,6 +294,63 @@ gate and the subsequent full PR review are pending at this commit. Passing
 focused checks is not a claim that the full gate, independent receiving,
 scientific release or P1-A/P1-R closeout has completed.
 
+## PR #72 selection and recorded-address follow-through
+
+Published `04267f38` passed the post-push development gate in 2,019.42 s
+(maximum RSS 2,754,494,464 bytes, zero swaps). The subsequent chain review
+confirmed two further intake/retention mismatches, not false category proofs:
+
+- A directly supplied, reversed subcategory selection passes completion and
+  full verification but fails retention because the reader requires parent
+  order. All three subcategory profiles are affected; normal builder calls
+  already normalize the selection.
+- An optional old `parameter_id` is ignored by parameter checks but still
+  names a retained artifact. The value `construction` collides with the
+  construction record after successful verification; nonstring notes can fail
+  even earlier. This affects the shared structured-result path.
+
+Selection now has one meaning: a closed set materialized in the parent's
+simple order. Existing validation returns that checked selection without
+mutating the original parameter; the retained membership check uses the same
+mathematical rule. Full N/F(/R), exact zeros, Hom indices and supplied basis
+data keep their original conventions. Changing a complete presentation's
+order, coordinates or actual selected set is not an equivalent formatting edit.
+
+Fresh parameter addresses reuse the existing input-byte reference, never the
+optional proposal note. Completed readers take the address recorded in the
+result, while checking schema, original bytes, proof subject and construction
+joins. There is no new hash computation, schema, compatibility dispatch,
+normalization wrapper or repeated verifier pass, and no completed DB rewrite.
+
+The related-path review covers all 21 structured parameter routes, direct
+complete presentations, selected tensor products, optional representation
+data, completion artifact maps, proof/identity joins and public category reads.
+Tensor selection already uses set semantics consistently; supplied complete
+presentations remain exact ordered data. No additional same-class defect was
+confirmed in those inspected paths.
+
+Validation on the actual publication patch:
+
+- All 15 focused controls pass in 5.591 s. The new cases fail on `04267f38`;
+  they check both parent orders, all three selection profiles, unchanged input
+  bytes, old-ID collisions/types, and independent reopening under a different
+  producing address rule. The corresponding theory-tree checks also pass.
+- All 82 Deligne/category-input controls and all 16 handoff controls pass.
+  One initial command misspelled the handoff module; its corrected invocation
+  passes in 0.877 s. This was a test-selection error, not an implementation fix.
+- Genuine multiplicity-two Rep(A4) inputs with reversed selections and the
+  conflicting old ID reach complete N/F and N/F/R proofs and public reads in
+  19.780 s and 30.623 s. Total driver cost is 50.87 s, maximum RSS
+  2,139,668,480 bytes, zero swaps. Original coordinates and input bytes agree;
+  identity remains explicitly uncomputed. This is a known-case regression,
+  not a new category or a general performance claim.
+
+Evidence remains in the existing `WORK/theory-pr72-chain-audit-Hcwa5Z` unit.
+Temporary test categories are removed after validation. The normal native
+pre-push hook qualifies the final committed head separately; no renewed
+push-before-gate exception is used. Later unreceived theory science and other
+owners' work remain outside this repair.
+
 ## Publication and remaining work
 
 A, B and C/D form three dependent theory-only PRs, reviewed in that order.

@@ -266,7 +266,7 @@ def _parse_source(candidate_raw, parameter_raw=None, *, root=None):
         # binds these original bytes to the complete, separately proved spec.
         parameter_reference = {
             "schema": REFERENCE.SCHEMA,
-            "artifact_id": parameter.get("parameter_id", "source-parameter-sha256-" + payload["sha256"]),
+            "artifact_id": "source-parameter-sha256-" + payload["sha256"],
             "artifact_schema": payload["payload_schema"], "media_type": payload["media_type"],
             "byte_count": payload["byte_length"], "sha256": payload["sha256"],
         }
@@ -584,6 +584,9 @@ def inspect_retained_result(output_directory, reopened=None):
     spec, spec_raw = _read_exact(output / _SPEC_FILE, "stored complete spec")
     source = _parse_source(candidate_raw, parameter_raw)
     references = result["body"]["artifacts"]
+    # Read the recorded address, not today's naming rule or a proposal note.
+    # Schema, byte count and digest still come from the actual candidate input.
+    source["parameter_reference"]["artifact_id"] = references["source_parameter"]["artifact_id"]
     core = {references[name]["artifact_id"]: raw for name, raw in (
         ("source_candidate", candidate_raw),
         ("source_parameter", parameter_raw),

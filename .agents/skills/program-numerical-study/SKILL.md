@@ -275,7 +275,9 @@ frames, use `compare_measurements` with `quantity: "action_matrix"`,
 geometry, cut, oriented cycle and ket action. Supply `overlaps` with saved
 `ed_overlap` or `mps_comparison` measurements covering the original frame
 columns; candidate Gram matrices supply overlaps already measured within a
-frame. Missing overlaps are not assumed zero. This postprocessing loads no
+frame. A plain `mapping_class` measurement without MES/state selection can
+also supply its retained source Gram in those original coordinates.
+Missing overlaps are not assumed zero. This postprocessing loads no
 states and requests no solve. It derives a column permutation and individual
 phases from actual physical overlaps, then compares the original complex
 matrices and Gram metrics. No target matrix, arbitrary basis mixing or
@@ -284,13 +286,23 @@ original leakage/status alongside the optional empirical `tolerance` result.
 Agreement does not resolve ground selection, spectral coverage, physical
 modular applicability, vacuum labels or common framing phases.
 
-For final relative-phase refinement of two saved `U*S^-1` decompositions, the
-same entry accepts `quantity: "relative_twists"`. Its tolerance is complex-plane
+For final refinement of two saved `U*S^-1` decompositions, the same entry
+accepts `quantity: "modular_s"` for complete complex S-entry differences or
+`quantity: "relative_twists"` for phase ratios. Twist tolerance is complex-plane
 chord distance between unit phases; wrapped angular differences are reported
 separately. Every original vacuum branch is compared using the physical ray
 correspondence. Inspect the full-action and source diagnostics as well: stable
 ratios do not certify accurate states or modular applicability. This test neither
 selects a vacuum nor changes a forward/inverse twist convention.
+
+For two-/three-cut measurements, `quantity: "modular_s"` also supports
+same-geometry `comparison: "refinement"`. It matches physical rays separately
+for each unchanged region/cycle before comparing raw-overlap conventions.
+Read each cut's matching ambiguity and ray distances. Two-cut results remain
+overlaps with unresolved S identification. Across sizes, use `comparison:
+"size"` and a caller-justified `basis_column_orders` for every later sample;
+there is no physical overlap between different Hilbert spaces. See the
+[cut-comparison contract](../../../docs/design/first-round-numerical-protocol.md#retained-cut-refinement).
 
 For relative twists or saved generator S candidates across sizes, use
 `quantity: "relative_twists"` or `"modular_s"` and `comparison: "size"` with the reference

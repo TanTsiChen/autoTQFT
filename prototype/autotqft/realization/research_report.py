@@ -85,10 +85,10 @@ def numerical_report(run, *, base):
                 kind = {'action_matrix': 'action', 'relative_twists': 'relative twist',
                         'modular_s': 'complex S'}.get(request['quantity'], 'entropy')
                 comparisons = value['result'].get('comparisons_to_first', [])
-                if comparisons and request['quantity'] == 'modular_s':
+                if request['quantity'] == 'modular_s':
                     kind = {'phase_fixed_two_cut_overlap': 'complex two-cut overlap (S unresolved)',
                             'three_cut_S': 'conditional complex three-cut S'}.get(
-                                comparisons[0].get('compared_quantity'), kind)
+                                (comparisons[0] if comparisons else value['result']).get('compared_quantity'), kind)
                 result.append('- '+link(run/'numerical'/ref['resource'], ref['resource'], base)+
                     ': retained '+kind+' comparison, '+text(request['comparison'])+', quantity '+
                     text(request['quantity'])+', selected samples '+text(request['samples'])+

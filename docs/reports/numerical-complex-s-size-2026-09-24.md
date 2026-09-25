@@ -179,3 +179,62 @@ patch. It also contains the independently described
 Existing states and the qualified environment are reused without another
 checkout or state copy. Ordinary test directories are removed by the test
 owners. General-task use and physical size interpretation remain open.
+
+## Same-geometry cut refinement
+
+A focused public probe reproduced a missing analysis route: retained
+two-/three-cut measurements could be compared with caller-declared per-cut
+orders, but were refused by `comparison="refinement"`. The corrected route
+reuses the existing physical-ray assignment independently for every unchanged
+region and oriented cycle. It adds no solver, measurement kind or controller.
+ED MES now retains the source Gram in original column coordinates, before
+optional state selection. Existing plain physical-action source Grams can
+also supply those overlaps, including for older ED records. Missing entries
+are not assumed zero or reconstructed by inverting MES coefficients.
+
+The inferred permutations act on raw cut overlaps before their existing phase
+convention and linear solve. The comparison retains per-cut distances, matching
+ambiguities, finite Gram defects and original applicability limits. Two-cut
+results remain overlaps; three-cut results remain conditional S estimates.
+No target, S-entry discrepancy or empirical tolerance selects a correspondence.
+
+Qualification:
+
+- Complex two-, three- and four-column controls perturb physical MES
+  directions while independently changing phases and labels. An independent
+  phase calculation reproduces complete complex differences within 2e-13;
+  genuine changes exceeding 0.001 remain visible and fail the 1e-4 criterion.
+- Analytic equal-overlap rotations retain an unresolved correspondence in
+  both two- and three-cut comparisons. Actual full ED and native MPS exercise
+  source-coordinate selection, changed-region rejection, zero anchors,
+  completed reopening and text-only history. The initial ambiguity fixture
+  had a vanishing three-cut anchor before matching; its corrected nonzero
+  anchors isolate the intended assignment test. One earlier test-runner class
+  name was corrected before qualification.
+- Thirty-four pre-refactor controls preserve all prior action-comparison
+  fields and values, including ambiguity, orthogonal rays, inconsistent
+  overlaps and reduced-precision rejection.
+- Seven retained 4x4 three-cut records from the existing general-task study
+  of Hu's honeycomb model are compared to their common reference through the
+  production comparison owner. These are that study's numerical outputs,
+  not a new replay of Hu's branch benchmark. The first two columns
+  of an already measured eight-column physical-action source Gram establish
+  the physical correspondence. Every inferred per-cut order matches the
+  original selection; complete aligned complex differences are zero. Finite
+  Gram defects near 0.00985 remain. The largest reported same-ray distance,
+  3.06e-7, is a floating-subtraction estimate with its roundoff allowance,
+  not a new state-error measurement. All 20 checked source files are unchanged.
+  This detached retained-data control leaves the active study unfinished; it
+  is covariance evidence, not a new precision refinement or autonomous result.
+- All 377 affected tests pass in 182.882 seconds including startup, covering
+  actual ED/native MPS, C execution/collection and study consumers. The tested
+  executable source stays unchanged; the runner records a 429 MB child-process
+  RSS maximum. Original-data and compatibility qualification takes 0.941
+  seconds, with no solves or state loads.
+
+`WORK/numerical-cut-refinement-fmjqmwpn` retains the original refusal, test
+logs, qualification driver, compact comparison outputs and recoverable source
+patch. It reuses the existing runtime and original states; no expanded source
+copy or environment is created. Test-owned temporary states are removed at
+completion. The current whole-repository gate and general-task acceptance
+remain separate pending obligations, not implied by these focused passes.

@@ -756,21 +756,19 @@ def mapping_class_overlaps(source_gram, changed_gram, value, *, tolerance=1e-6, 
         'scope': 'finite physical overlap and floating leakage upper estimate; ground-space coverage, cycle/framing interpretation and physical state precision remain separate obligations'}
 
 
-def compare_action_frames(reference, candidate, reference_gram, candidate_gram, overlap, *,
-                          tolerance=None, overlap_errors=(0., 0., 0.)):
-    """Compare one physical action using measured ray overlaps for alignment.
+def match_physical_rays(reference_gram, candidate_gram, overlap, *, overlap_errors=(0., 0., 0.)):
+    """Match retained rays by their physical overlaps, independently of observables.
 
     Only a column permutation and individual phases are allowed. The action
     matrices never determine the correspondence; nonorthogonal rays are not
     whitened, mixed, normalized or fitted to an expected modular matrix.
     """
-    a, b, ga, gb, cross = [double_array(v, 'Retained frame matrix')
-                          for v in (reference, candidate, reference_gram, candidate_gram, overlap)]
-    if (a.ndim != 2 or not len(a) or a.shape[0] != a.shape[1] or
-            any(v.shape != a.shape or not np.all(np.isfinite(v)) for v in (a, b, ga, gb, cross)) or
-            tolerance is not None and (not math.isfinite(tolerance) or tolerance <= 0)):
-        raise ValueError('Compare finite equal-size action, Gram and physical-overlap matrices.')
-    q = len(a)
+    ga, gb, cross = [double_array(v, 'Retained frame matrix')
+                     for v in (reference_gram, candidate_gram, overlap)]
+    if (ga.ndim != 2 or not len(ga) or ga.shape[0] != ga.shape[1] or
+            any(v.shape != ga.shape or not np.all(np.isfinite(v)) for v in (ga, gb, cross))):
+        raise ValueError('Compare finite equal-size Gram and physical-overlap matrices.')
+    q = len(ga)
     errors = double_array(overlap_errors, 'Gram and cross-overlap roundoff', real=True)
     if errors.shape != (3,) or not np.all(np.isfinite(errors)) or np.min(errors) < 0:
         raise ValueError('Supply nonnegative finite Frobenius roundoff allowances for both Grams and the cross overlap.')
@@ -809,24 +807,42 @@ def compare_action_frames(reference, candidate, reference_gram, candidate_gram, 
         'overlap_roundoff_frobenius': errors.tolist(),
         'joint_gram_roundoff_allowance': joint_allowance,
         'reference_gram_matrix': obs.matrix_record(ga), 'candidate_gram_matrix': obs.matrix_record(gb),
-        'reference_matrix': obs.matrix_record(a), 'candidate_matrix': obs.matrix_record(b),
-        'tolerance': tolerance, 'within_tolerance': None,
-        'scope': 'Finite same-operation comparison in rays matched by physical overlaps. Permutation and ray phases only; no anyon identification, ground-space coverage, state-accuracy certificate or modular-matrix fitting. A separated assignment score is not a physical ambiguity bound.'}
+        'scope': 'Measured physical-ray correspondence and distances only; no anyon identification, ground-space coverage or state-accuracy certificate. A separated assignment score is not a physical ambiguity bound.'}
     if not phase_resolved:
         return answer
     phases = selected.conj()/np.abs(selected)
-    aligned = phases.conj()[:, None]*b[np.ix_(order, order)]*phases[None, :]
     aligned_gram = phases.conj()[:, None]*gb[np.ix_(order, order)]*phases[None, :]
-    difference = aligned-a
     squared = norms_a+norms_b[order]-2*np.abs(selected)
-    maximum = float(np.max(np.abs(difference)))
     answer.update(candidate_ray_phases=obs.matrix_record(phases[:, None]),
-        aligned_matrix=obs.matrix_record(aligned), aligned_gram_matrix=obs.matrix_record(aligned_gram),
-        difference=obs.matrix_record(difference), max_entry_error=maximum,
-        frobenius_error=float(linalg.norm(difference, 'fro')),
+        aligned_gram_matrix=obs.matrix_record(aligned_gram),
         gram_difference_frobenius=float(linalg.norm(aligned_gram-ga, 'fro')),
         ray_distance_squared=squared.tolist(), ray_distance_squared_roundoff_allowance=floor+ea+eb+2*ec,
-        ray_distance_estimates=np.sqrt(np.maximum(0., squared)).tolist(),
+        ray_distance_estimates=np.sqrt(np.maximum(0., squared)).tolist())
+    return answer
+
+
+def compare_action_frames(reference, candidate, reference_gram, candidate_gram, overlap, *,
+                          tolerance=None, overlap_errors=(0., 0., 0.)):
+    """Compare an action after the observable-independent physical-ray match."""
+    a, b = [double_array(v, 'Retained action matrix') for v in (reference, candidate)]
+    if (a.ndim != 2 or not len(a) or a.shape[0] != a.shape[1] or
+            b.shape != a.shape or any(not np.all(np.isfinite(v)) for v in (a, b)) or
+            np.shape(reference_gram) != a.shape or
+            tolerance is not None and (not math.isfinite(tolerance) or tolerance <= 0)):
+        raise ValueError('Compare finite equal-size action, Gram and physical-overlap matrices.')
+    answer = match_physical_rays(reference_gram, candidate_gram, overlap, overlap_errors=overlap_errors)
+    answer.update(reference_matrix=obs.matrix_record(a), candidate_matrix=obs.matrix_record(b),
+        tolerance=tolerance, within_tolerance=None,
+        scope='Finite same-operation comparison in rays matched by physical overlaps. Permutation and ray phases only; no anyon identification, ground-space coverage, state-accuracy certificate or modular-matrix fitting. A separated assignment score is not a physical ambiguity bound.')
+    if 'candidate_ray_phases' not in answer:
+        return answer
+    order = answer['candidate_column_order']
+    phases = obs.matrix_from_record(answer['candidate_ray_phases'])[:, 0]
+    aligned = phases.conj()[:, None]*b[np.ix_(order, order)]*phases[None, :]
+    difference = aligned-a
+    maximum = float(np.max(np.abs(difference)))
+    answer.update(aligned_matrix=obs.matrix_record(aligned), difference=obs.matrix_record(difference),
+        max_entry_error=maximum, frobenius_error=float(linalg.norm(difference, 'fro')),
         within_tolerance=maximum <= tolerance if tolerance is not None else None)
     return answer
 

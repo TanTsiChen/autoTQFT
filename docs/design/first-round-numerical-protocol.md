@@ -2721,6 +2721,32 @@ column correspondence described under
 [finite-size analysis](#finite-size-analysis-of-topological-data); it does not
 reuse the same-geometry physical-overlap alignment.
 
+#### Retained cut refinement
+
+The same `quantity="modular_s", comparison="refinement"` accepts two saved
+two-cut or three-cut measurements. Hold the Hamiltonian, geometry and each
+physical region/oriented cycle fixed. The existing physical-ray assignment
+matches each cut independently using its original source columns, retained
+Gram matrices and any supplied cross-source overlaps. New ED MES results
+retain their source Gram before an optional state-coefficient selection, so
+both ED and MPS coefficients refer to the recorded original coordinates.
+A plain `mapping_class` measurement without MES or state-coefficient selection
+can supply its already measured source Gram through `overlaps`; this does not
+require its image to preserve the source span. A missing metric is not
+reconstructed by inverting a selected MES basis or assuming orthogonality.
+
+The measured permutations act on the raw cut overlaps before their original
+phase convention and three-cut solve. S entries and discrepancy tolerances
+do not determine correspondence. Matching ties remain unresolved; finite ray
+distances, Gram defects, anchor and solve-conditioning failures stay visible.
+Two-cut comparisons remain phase-fixed overlaps with unresolved S identification.
+Three-cut comparisons retain the original conditional interpretation. Agreement
+is an empirical finite difference, not an accuracy certificate or bulk limit.
+This uses retained small matrices, with no state load or repeated MES search.
+Different-size comparisons retain their caller-declared `basis_column_orders`.
+
+#### Native physical actions and numerical precision
+
 Native MPS `mapping_class` measurements may explicitly set
 `permutation_max_bond` to limit TeNPy's SVD rank during adjacent physical
 swaps. Omission retains every nonzero singular value. This option applies

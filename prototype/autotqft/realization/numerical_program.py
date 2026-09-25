@@ -2158,6 +2158,10 @@ def _measure_frame(params, session, model, qs, memory_hint, options, output, *, 
     key, kind = params['plan'], params['kind']
     result = (_sector_measurement_frame(sector_source, session, memory_hint) if sector_source is not None else
               retained_frame(session, key, memory_hint))
+    # MES coefficients may later be mapped back through state_selection.
+    # Retain the metric in those original source coordinates, as for MPS.
+    source_gram = (result.states[:, :qs[0]].conj().T @ result.states[:, :qs[0]]
+                   if kind == 'mes' else None)
     measured_counts = qs
     if 'state_coefficients' in params:
         coefficients = obs.matrix_from_record(params['state_coefficients'])
@@ -2172,6 +2176,7 @@ def _measure_frame(params, session, model, qs, memory_hint, options, output, *, 
         elif kind == 'mes':
             measured = topo.mes(result, measured_counts[0], region=options['regions'][0],
                 memory_bytes=memory_hint, observer=lambda event: numerical_progress(key, event), **params['mes_options'])
+            measured['candidate_gram_matrix'] = obs.matrix_record(source_gram)
             if 'boundary_cycle' in params:
                 measured['boundary_cycle'] = params['boundary_cycle']
         else:
@@ -2687,8 +2692,11 @@ def _mes_overlap(params, request, session, mes, read):
         output.update(status='unavailable', reason='retained_MES_candidate_metric_not_recorded')
     else:
         try:
-            if output.get('method') == 'finite_mps':
-                grams = [obs.matrix_from_record(g) for g in metrics]
+            recorded_metrics = [g for g in metrics if g is not None]
+            if recorded_metrics:
+                # All cuts have the same original coordinate bindings. One
+                # retained metric also serves an older cut of those same states.
+                grams = [obs.matrix_from_record(g) for g in recorded_metrics]
                 if any(g.shape != grams[0].shape or np.linalg.norm(g-grams[0], 'fro') >
                        tolerance*max(1., float(np.linalg.norm(grams[0], 'fro'))) for g in grams[1:]):
                     raise ValueError('Retained MES metrics disagree in their common original coordinates.')
@@ -2959,13 +2967,13 @@ def _action_comparison_evidence(params, known, read):
     for sample in params['samples']:
         ref, value = selected(sample['measurement'])
         request = value['request']
-        if sizes and params['quantity'] == 'modular_s' and request['kind'] == 'modular_s':
+        if params['quantity'] == 'modular_s' and request['kind'] == 'modular_s':
             selections = deepcopy(request['mes_bases'])
             if len(selections) not in (2, 3):
                 raise ValueError('Select an original two- or three-cut MES measurement.')
             for selection in selections:
                 selection['measurement'] = experiment_reference(ref['resource'], {'resource': selection['measurement']})['resource']
-            _, cycles, mes_refs, _, _ = _retained_mes_bases(selections, known, read)
+            coefficients, cycles, mes_refs, _, metrics = _retained_mes_bases(selections, known, read)
             if ([experiment_reference(ref['resource'], v) for v in value.get('source_measurements', [])] != mes_refs or
                     value['result'].get('cycles') != cycles):
                 raise ValueError('The cut overlap lost its original MES measurement bindings.')
@@ -2976,7 +2984,10 @@ def _action_comparison_evidence(params, known, read):
                 raise ValueError('The cut overlaps and MES lost their common original state coordinates.')
             documents.append(bound[0]['document'])
             frames.append({'measurement': ref, 'value': value, 'projection': value['result'],
-                'columns': columns, 'cycle': cycles, 'document': bound[0]['document'],
+                'columns': columns, 'keys': [column_key(*v) for v in columns],
+                'coefficients': coefficients, 'metrics': metrics,
+                'regions': [read(r)['result']['factor_indices'] for r in mes_refs],
+                'cycle': cycles, 'document': bound[0]['document'],
                 'sectors': [b['request'].get('sector') for b in bound],
                 'mes_bases': [{**selection, 'measurement': original} for selection, original in zip(selections, mes_refs)]})
             continue
@@ -3006,11 +3017,12 @@ def _action_comparison_evidence(params, known, read):
         'columns': [{'source_run': run, 'column': column} for run, column in f['columns']]}
         for f in frames], 'overlaps': [],
         'scope': 'Original physical-state coordinates and MES selections; no inferred anyon labels.'}
+    cuts = 'mes_bases' in frames[0]
+    if any(('mes_bases' in f) != cuts for f in frames):
+        raise ValueError('Keep one extraction convention: generator actions or MES cut overlaps.')
     if sizes:
-        cuts = 'mes_bases' in frames[0]
         field = 'basis_column_orders' if cuts else 'column_order'
-        if (any(('mes_bases' in f) != cuts for f in frames) or
-                any(set(sample) != {'measurement', field} for sample in params['samples'][1:])):
+        if any(set(sample) != {'measurement', field} for sample in params['samples'][1:]):
             raise ValueError('Keep one extraction convention: column_order for generators, basis_column_orders for cut overlaps.')
         families = []
         for document in documents:
@@ -3032,7 +3044,7 @@ def _action_comparison_evidence(params, known, read):
                        physical_correspondence='caller_declared_not_verified')
         return frames, {}, context, sources
     if (documents[0] != documents[1] or frames[0]['cycle'] != frames[1]['cycle'] or
-            frames[0]['region'] != frames[1]['region'] or any(
+            frames[0]['regions' if cuts else 'region'] != frames[1]['regions' if cuts else 'region'] or any(
             frames[0]['value']['request'].get(k) != frames[1]['value']['request'].get(k)
             for k in ('action', 'cycle_action')) or
             frames[0]['projection'].get('action_convention') != frames[1]['projection'].get('action_convention')):
@@ -3043,8 +3055,10 @@ def _action_comparison_evidence(params, known, read):
             raise ValueError('Retained physical overlap measurements disagree.')
         entries[a, b], entries[b, a] = z, np.conjugate(z)
     for frame in frames:
-        if frame['metric'] is not None:
-            gram = obs.matrix_from_record(frame['metric'])
+        for metric in frame['metrics'] if cuts else [frame['metric']]:
+            if metric is None:
+                continue
+            gram = obs.matrix_from_record(metric)
             if gram.shape != (len(frame['keys']),)*2:
                 raise ValueError('The candidate Gram matrix changed its original coordinates.')
             for i, a in enumerate(frame['keys']):
@@ -3073,8 +3087,21 @@ def _action_comparison_evidence(params, known, read):
                 z = pair['normalized_overlap']
                 insert(column_key(bound[i]['source_run'], 1), column_key(bound[j]['source_run'], 1),
                        complex(z['real'], z['imaginary']))
+        elif kind == 'mapping_class' and not (measured['request'].get('mes_bases') or
+                                             measured['request'].get('state_coefficients')):
+            # A plain physical-action measurement already contains its source
+            # Gram matrix, independently of whether the image preserves the span.
+            # Do not invert a selected MES basis to manufacture missing entries.
+            value = measured['result'].get('projection', measured['result'])
+            gram = obs.matrix_from_record(value['source_gram_matrix'])
+            columns = _measurement_columns(measured, bound, resource=ref['resource'])
+            if gram.shape != (len(columns),)*2:
+                raise ValueError('The action source Gram changed its original frame coordinates.')
+            for i, a in enumerate(columns):
+                for j, b in enumerate(columns):
+                    insert(column_key(*a), column_key(*b), gram[i, j])
         else:
-            raise ValueError('Use retained ED/MPS or MPS/MPS physical overlap measurements.')
+            raise ValueError('Use retained ED/MPS or MPS/MPS overlaps, or an action Gram in untransformed source coordinates.')
     context['overlaps'] = [known[r] for r in params.get('overlaps', [])]
     return frames, entries, context, sources
 
@@ -3124,15 +3151,35 @@ def _compare_actions(params, session, known, read):
         if any((a, b) not in entries for a in left['keys'] for b in right['keys']):
             raise ValueError('Supply measured overlaps for every pair of original frame columns; missing overlaps are not zero.')
         cross = np.asarray([[entries[a, b] for b in right['keys']] for a in left['keys']], dtype=np.complex128)
-        overlap = left['coefficients'].conj().T @ cross @ right['coefficients']
-        modular = params['quantity'] in {'relative_twists', 'modular_s'}
-        result = topo.compare_action_frames(*(obs.matrix_from_record(v[k]) for k in ('matrix', 'source_gram_matrix')
-            for v in values), overlap, tolerance=None if modular else params.get('tolerance'),
-            overlap_errors=[float(np.linalg.norm(coordinate_overlap_roundoff(a['coefficients'], b['coefficients']), 'fro'))
-                            for a, b in ((left, left), (right, right), (left, right))])
-        if modular:
-            compare = topo.compare_relative_twists if params['quantity'] == 'relative_twists' else topo.compare_generator_s
-            result = compare(*(f['value']['result'] for f in frames), result, tolerance=params.get('tolerance'))
+        def roundoff(a, b):
+            return [float(np.linalg.norm(coordinate_overlap_roundoff(x, y), 'fro'))
+                    for x, y in ((a, a), (b, b), (a, b))]
+        if cuts:
+            matches = [topo.match_physical_rays(obs.matrix_from_record(ga), obs.matrix_from_record(gb),
+                a.conj().T @ cross @ b, overlap_errors=roundoff(a, b))
+                for a, b, ga, gb in zip(left['coefficients'], right['coefficients'],
+                    values[0]['basis_gram_matrices'], values[1]['basis_gram_matrices'])]
+            if any(row['status'] != 'aligned' for row in matches):
+                result = {'status': 'unresolved_mes_ray_matching', 'within_tolerance': None,
+                    'compared_quantity': 'phase_fixed_two_cut_overlap' if len(matches) == 2 else 'three_cut_S',
+                    'max_entry_error': None, 'frobenius_error': None,
+                    'scope': 'A cut has unresolved physical-ray correspondence; no final matrix agreement is inferred.'}
+            else:
+                result = topo.compare_mes_overlaps(*values,
+                    basis_column_orders=[row['candidate_column_order'] for row in matches],
+                    source_tolerances=[f['value']['request'].get('tolerance', 1e-7) for f in frames],
+                    tolerance=params.get('tolerance'))
+            result.update(comparison='refinement', frame_comparisons=matches,
+                physical_correspondence='measured_ray_overlaps', convergence='not_certified', thermodynamic_S=None)
+        else:
+            overlap = left['coefficients'].conj().T @ cross @ right['coefficients']
+            modular = params['quantity'] in {'relative_twists', 'modular_s'}
+            result = topo.compare_action_frames(*(obs.matrix_from_record(v[k]) for k in ('matrix', 'source_gram_matrix')
+                for v in values), overlap, tolerance=None if modular else params.get('tolerance'),
+                overlap_errors=roundoff(left['coefficients'], right['coefficients']))
+            if modular:
+                compare = topo.compare_relative_twists if params['quantity'] == 'relative_twists' else topo.compare_generator_s
+                result = compare(*(f['value']['result'] for f in frames), result, tolerance=params.get('tolerance'))
     result.update(quantity=params['quantity'], source_diagnostics=[{k: v[k] for k in (
         'status', 'leakage_frobenius', 'leakage_central_estimate', 'leakage_squared_roundoff_allowance',
         'coordinate_overlap_roundoff_frobenius', 'unitarity_error', 'normalization_error',

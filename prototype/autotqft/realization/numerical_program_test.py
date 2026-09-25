@@ -859,6 +859,115 @@ class NumericalProgramTest(unittest.TestCase):
         self.worker.checkpoint()
         reopen_numerical(self.worker.run_root, session.document)
 
+    def test_cut_refinement_keeps_ambiguous_physical_rays_unresolved(self):
+        from types import SimpleNamespace
+        from autotqft.realization import topological_observables as topo
+        # An equal-overlap rotation has two equally good physical assignments.
+        # Even if a chosen matrix ordering happened to agree, it cannot certify
+        # the requested correspondence. Public evidence reading is tested below.
+        identity = np.eye(2, dtype=np.complex128)
+        rotated = np.array([[1, 1], [1, -1]], dtype=np.complex128)/np.sqrt(2)
+        other_cuts = [np.array([[np.cos(theta), -np.sin(theta)], [np.sin(theta), np.cos(theta)]],
+                              dtype=np.complex128) for theta in (.31, .62)]
+        cycles = [[1, 0], [0, 1], [1, 1]]
+        for count in (2, 3):
+            frames = []
+            for first in (identity, rotated):
+                coefficients = [first]+other_cuts[:count-1]
+                evaluator = topo.modular_s_two_bases if count == 2 else topo.modular_s_three_bases
+                value = evaluator(coefficients, cycles[:count])
+                frames.append({'mes_bases': [], 'coefficients': coefficients, 'keys': [0, 1],
+                    'projection': value, 'value': {'request': {}, 'result': value}})
+            entries = {(i, j): identity[i, j] for i in range(2) for j in range(2)}
+            saved = []
+            def store(name, raw):
+                saved.append(json.loads(raw))
+                return {'resource': name, **numerical.binding(raw)}
+            session = SimpleNamespace(ledger={'input_bindings': {}}, store=store)
+            with patch.object(numerical, '_action_comparison_evidence', return_value=(frames, entries, {}, [])), \
+                 patch.object(topo, 'compare_mes_overlaps', side_effect=AssertionError('Do not compare an arbitrary tied assignment')):
+                ref = numerical._compare_actions({'quantity': 'modular_s', 'comparison': 'refinement',
+                    'correspondence': 'Known equal physical overlaps, no preferred labels.'}, session, {}, None)
+            self.assertEqual(ref['status'], 'unresolved_mes_ray_matching')
+            result = saved[0]['result']
+            self.assertIsNone(result['within_tolerance'])
+            self.assertIsNone(result['max_entry_error'])
+            self.assertIsNone(result['thermodynamic_S'])
+            self.assertEqual(result['frame_comparisons'][0]['status'], 'ambiguous_ray_matching')
+            self.assertEqual(result['compared_quantity'], 'phase_fixed_two_cut_overlap' if count == 2 else 'three_cut_S')
+
+    def test_cut_refinement_uses_retained_physical_rays_and_reopens_from_text(self):
+        from autotqft.realization import topological_observables as topo
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        from autotqft.realization.research_report import numerical_report
+        session = self.worker.numerical_session
+        experiment = self.call('create_experiment', shape=[2, 1], periodic=[True, True])
+        self.assertEqual(self.call('run', experiment_id=experiment['experiment_id'])['status'], 'computed')
+        cuts = []
+        for region, cycle in (([0], [1, 0]), ([1], [0, 1]), ([0, 1], [1, 1])):
+            mes = self.call('measure', experiment_id=experiment['experiment_id'], kind='mes', qs=[2],
+                state_coefficients={'real': [[np.sqrt(.3)], [0.]], 'imaginary': [[0.], [np.sqrt(.7)]]},
+                regions=[region], boundary_cycle=cycle, mes_options={'starts': 2, 'seed': 57},
+                reason='One-ray actual ED composition control, not topological order.')
+            gram = json.loads(session.resources[mes['resource']])['result']['candidate_gram_matrix']
+            self.assertEqual(np.shape(gram['real']), (2, 2))
+            cuts.append({'measurement': mes['resource'], 'basis_index': 0, 'column_order': [0]})
+        source_gram = self.call('measure', experiment_id=experiment['experiment_id'], kind='mapping_class', qs=[2],
+            action=[{'factor_permutation': [0, 1, 2, 3]}], mapping_class='identity',
+            cycle_action=[[1, 0], [0, 1]], framing='Identity source-metric control.',
+            reason='A retained physical-action source Gram can also supply original overlaps.')
+        requests, results = [], []
+        for count in (2, 3):
+            original = self.call('measure', kind='modular_s', mes_bases=cuts[:count], reason='Original cut overlaps.')
+            repeated = self.call('measure', kind='modular_s', mes_bases=cuts[:count], reason='Same physical rays retained separately.')
+            options = dict(quantity='modular_s', comparison='refinement', tolerance=1e-10,
+                samples=[{'measurement': original['resource']}, {'measurement': repeated['resource']}],
+                correspondence='Same-geometry physical rays; derive their correspondence from retained overlaps.',
+                overlaps=[source_gram['resource']],
+                reason='No manual anyon assignment or repeated state loading.')
+            with patch.object(np, 'load', side_effect=AssertionError('No states loaded for refinement')), \
+                 patch.object(topo, 'mes', side_effect=AssertionError('No MES search during comparison')):
+                ref = self.call('compare_measurements', **options)
+            value = json.loads(session.resources[ref['resource']])['result']
+            self.assertTrue(value['within_tolerance'])
+            self.assertEqual(len(value['frame_comparisons']), count)
+            self.assertTrue(all(row['status'] == 'aligned' for row in value['frame_comparisons']))
+            self.assertEqual(value['compared_quantity'], 'phase_fixed_two_cut_overlap' if count == 2 else 'three_cut_S')
+            self.assertIsNone(value['thermodynamic_S'])
+            requests.append(options); results.append(value)
+        changed_cut = self.call('measure', experiment_id=experiment['experiment_id'], kind='mes', qs=[2],
+            state_coefficients={'real': [[np.sqrt(.3)], [0.]], 'imaginary': [[0.], [np.sqrt(.7)]]},
+            regions=[[2]], boundary_cycle=[1, 0], mes_options={'starts': 2, 'seed': 57},
+            reason='A different physical cut cannot masquerade as numerical refinement.')
+        changed = self.call('measure', kind='modular_s',
+            mes_bases=[{**cuts[0], 'measurement': changed_cut['resource']}, cuts[1]],
+            reason='Retain the changed region explicitly.')
+        with self.assertRaisesRegex(WorkerRefused, 'MES cut'):
+            self.call('compare_measurements', **{**requests[0], 'samples': [requests[0]['samples'][0],
+                {'measurement': changed['resource']}]})
+        self.call('analyze', observations='Retained cut refinement is qualified at its finite scope.',
+            limitations='One-state control, not a phase or error certificate.', next_questions='None for this interface control.')
+        self.worker.checkpoint()
+        with patch.object(topo, 'compare_mes_overlaps', side_effect=AssertionError('Reopening is not recomputation')):
+            original = reopen_numerical(self.worker.run_root, session.document)
+        report = numerical_report(self.worker.run_root, base=self.root)
+        self.assertIn('complex two-cut overlap (S unresolved)', report)
+        self.assertIn('conditional complex three-cut S', report)
+        numerical.prepare_task(self.source, self.root/'refinement-history-input', POLICY,
+            history=blind_history(original, session.document))
+        self.worker = Worker(self.root/'refinement-history', 'numerical-study', numerical_task=self.root/'refinement-history-input')
+        for request, expected in zip(requests, results):
+            request = deepcopy(request)
+            for sample in request['samples']:
+                sample['measurement'] = 'history/s0001/'+sample['measurement']
+            request['overlaps'] = ['history/s0001/'+r for r in request['overlaps']]
+            with patch.object(np, 'load', side_effect=AssertionError('Text history carries no arrays')):
+                ref = self.call('compare_measurements', **request)
+            self.assertEqual(json.loads(self.worker.numerical_session.resources[ref['resource']])['result'], expected)
+        self.call('analyze', observations='Same finite comparison from retained text.', limitations='Same scope.', next_questions='None.')
+        self.worker.checkpoint()
+        reopen_numerical(self.worker.run_root, session.document)
+
     def test_progress_keeps_numerical_residuals_and_subspace_counts_without_private_context(self):
         event = {'phase': 'block_ritz_iteration', 'iteration': 2,
                  'relative_residuals': [1e-3, 1e-8], 'candidates': [2, 5], 'stable_candidates': [2],

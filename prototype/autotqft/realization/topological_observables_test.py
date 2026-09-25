@@ -23,6 +23,44 @@ def frame(states, sites, *, twice_spin=1):
 
 
 class ActionFrameComparisonTest(unittest.TestCase):
+    def test_cut_ray_matching_preserves_real_complex_refinement_changes(self):
+        from scipy.linalg import expm
+        rng = np.random.default_rng(47311)
+        cycles = [[1, 0], [0, 1], [1, 1]]
+        def direct(record):
+            fixed = []
+            for raw in record['raw_overlaps']:
+                matrix = obs.matrix_from_record(raw)
+                fixed.append(matrix * (matrix[:, :1].conj()/np.abs(matrix[:, :1])) *
+                    (matrix[:1].conj()/np.abs(matrix[:1])) * (matrix[0, 0]/abs(matrix[0, 0])))
+            return np.linalg.solve(fixed[0], fixed[1] @ fixed[2])
+        for q in (2, 3, 4):
+            common = np.linalg.qr(rng.normal(size=(q+4, q))+1j*rng.normal(size=(q+4, q)))[0]
+            bases = [common @ np.linalg.qr(rng.normal(size=(q, q))+1j*rng.normal(size=(q, q)))[0]
+                     for _ in cycles]
+            changed, expected_orders, matches = [], [], []
+            for basis in bases:
+                perturbation = rng.normal(size=(q, q))+1j*rng.normal(size=(q, q))
+                refined = basis @ expm(.01*(perturbation-perturbation.conj().T))
+                order = rng.permutation(q)
+                refined = refined[:, order]*np.exp(1j*rng.uniform(-np.pi, np.pi, q))
+                match = topo.match_physical_rays(basis.conj().T @ basis, refined.conj().T @ refined,
+                                                 basis.conj().T @ refined)
+                self.assertEqual(match['status'], 'aligned')
+                np.testing.assert_array_equal(match['candidate_column_order'], np.argsort(order))
+                self.assertGreater(max(match['ray_distance_estimates']), .001)
+                changed.append(refined); expected_orders.append(np.argsort(order).tolist()); matches.append(match)
+            reference = topo.modular_s_three_bases(bases, cycles)
+            candidate = topo.modular_s_three_bases(changed, cycles)
+            result = topo.compare_mes_overlaps(reference, candidate,
+                basis_column_orders=[row['candidate_column_order'] for row in matches], tolerance=1e-4)
+            # Known input labels provide a separate physical-coordinate reference.
+            ordered = topo.modular_s_three_bases([b[:, order] for b, order in zip(changed, expected_orders)], cycles)
+            expected = direct(ordered)-direct(reference)
+            np.testing.assert_allclose(obs.matrix_from_record(result['difference']), expected, atol=2e-13, rtol=0)
+            self.assertFalse(result['within_tolerance'])
+            self.assertGreater(result['max_entry_error'], .001)
+
     def test_physical_ray_alignment_retains_nonorthogonality_and_complex_action(self):
         rng = np.random.default_rng(47122)
         for q in (1, 2, 3, 4, 7):

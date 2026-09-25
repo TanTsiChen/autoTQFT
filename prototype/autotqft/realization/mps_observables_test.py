@@ -1063,6 +1063,16 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             self.assertIsNone(comparison['within_tolerance'])
             self.assertEqual(comparison['comparisons_to_first'][0]['status'], 'unresolved_overlap_anchor')
             self.assertEqual(len(comparison['geometry']['points']), 1)
+            with patch.object(mps, 'load_result', side_effect=AssertionError('Refinement reuses physical candidate metrics')):
+                refined = call('compare_measurements', quantity='modular_s', comparison='refinement', tolerance=1e-8,
+                    samples=[{'measurement': overlap['resource']}, {'measurement': permuted['resource']}],
+                    correspondence='Match both cuts using their retained physical MPS overlaps.',
+                    reason='A matched source does not resolve a vanishing overlap anchor.')
+            refinement = json.loads(worker.numerical_session.resources[refined['resource']])['result']
+            self.assertIsNone(refinement['within_tolerance'])
+            self.assertEqual(refinement['status'], 'unresolved_overlap_anchor')
+            self.assertTrue(all(row['status'] == 'aligned' for row in refinement['frame_comparisons']))
+            self.assertEqual([row['candidate_column_order'] for row in refinement['frame_comparisons']], [[1, 0]]*2)
             action = call('measure', **base, kind='mapping_class',
                 mes_bases=selections[:1],
                 action=[{'factor_permutation': [0, 1, 2, 3]}], mapping_class='identity', cycle_action=[[1, 0], [0, 1]],

@@ -8,7 +8,9 @@ A batch alone can reuse its exact N-domain checks; a campaign reuses only
 the process. Dependent batches consume one proved parent without fusion replay.
 Single matrix inputs retain optional coefficient coordinates.
 The actual worker reports its runtime once. Python validates that observation
-before submitting the first request.
+before submitting the first request. Stdin/stdout carry one exact JSON request
+and response at a time; stderr retains mathematical progress. There are no
+command envelopes, request/result files or worker-selected output paths.
 
 The driver is an execution-topology adapter around ``Verify.jl``.  It does
 not change any equation or terminal outcome.  In primary mode it interns only
@@ -387,8 +389,7 @@ function _child_item(
     end
 end
 
-function _load_request(path)
-    request = JSON.parsefile(path)
+function _checked_request(request)
     Set(keys(request)) == Set([
         "schema", "mode", "items", "parent_path",
         "parent_receipt_path"]) ||
@@ -549,95 +550,23 @@ function verify_batch(
             "validated_campaign_result_completed" => true))
 end
 
-const CAMPAIGN_COMMAND_SCHEMA =
-    "scientific-local-verification-campaign-command@v1-candidate"
 const CAMPAIGN_BATCH_SCHEMA =
     "scientific-local-verification-campaign-batch@v1-candidate"
 const CAMPAIGN_BATCH_SCOPE =
     "one_immutable_batch_in_one_bound_persistent_exact_worker"
 
-function _within_root(root, path; must_exist)
-    path isa String && !isempty(path) ||
-        error("campaign worker path is absent")
-    direct = abspath(path)
-    relative = relpath(direct, root)
-    (relative == ".." || startswith(relative, "../") ||
-     startswith(relative, "..\\")) &&
-        error("campaign worker path escapes its session root")
-    if must_exist
-        isfile(direct) || error("campaign worker input file is absent")
-        realpath(direct) == direct ||
-            error("campaign worker input traverses a symlink")
-    else
-        ispath(direct) && error("campaign worker output already exists")
-        parent = dirname(direct)
-        isdir(parent) || error("campaign worker output parent is absent")
-        realpath(parent) == parent ||
-            error("campaign worker output parent traverses a symlink")
-    end
-    direct
-end
-
-function _command(line, session_root)
-    command = JSON.parse(line)
-    command isa AbstractDict || error("campaign command is not an object")
-    Set(keys(command)) == Set([
-        "schema", "command", "request_id", "request_path", "output_path"]) ||
-        error("campaign command fields changed")
-    command["schema"] == CAMPAIGN_COMMAND_SCHEMA ||
-        error("unsupported campaign command schema")
-    command["command"] in ("verify", "close") ||
-        error("unsupported campaign worker command")
-    request_id = command["request_id"]
-    request_id isa String && occursin(r"^[a-z0-9-]+$", request_id) ||
-        error("campaign request identity is invalid")
-    if command["command"] == "close"
-        command["request_path"] === nothing ||
-            error("close command supplied a request path")
-        command["output_path"] === nothing ||
-            error("close command supplied an output path")
-        return command
-    end
-    command["request_path"] = _within_root(
-        session_root, command["request_path"]; must_exist = true)
-    command["output_path"] = _within_root(
-        session_root, command["output_path"]; must_exist = false)
-    command
-end
-
 function _campaign_main(; scalar_only = Val(false))
-    length(ARGS) == 1 || error(
-        "usage: scientific_local_verification_driver.jl campaign " *
-        "SESSION_ROOT")
-    session_root = realpath(only(ARGS))
-    isdir(session_root) || error("campaign session root is absent")
-    open(joinpath(session_root, "runtime-observation.json"), "w") do handle
-        JSON.print(handle, ExactRuntimeProbe.observe_julia_runtime())
-    end
-    println("AUTOTQFT_CAMPAIGN_READY canonical")
+    isempty(ARGS) || error("verification worker takes no file-output paths")
+    JSON.print(stdout, ExactRuntimeProbe.observe_julia_runtime())
+    println()
     flush(stdout)
     for line in eachline(stdin)
-        command = _command(line, session_root)
-        if command["command"] == "close"
-            println("AUTOTQFT_CAMPAIGN_CLOSED " * command["request_id"])
-            flush(stdout)
-            return
-        end
-        request = _load_request(command["request_path"])
+        request = _checked_request(JSON.parse(line))
         result = verify_batch(request; scalar_only = scalar_only)
-        # The session directory is private to this single worker and the
-        # command validator has already rejected an existing output.  Recheck
-        # immediately before the only write; Julia has no Python-style `x`
-        # mode, so this is the narrow single-writer equivalent here.
-        ispath(command["output_path"]) &&
-            error("campaign worker output appeared before write")
-        open(command["output_path"], "w") do handle
-            JSON.print(handle, result)
-        end
-        println("AUTOTQFT_CAMPAIGN_RESULT " * command["request_id"])
+        JSON.print(stdout, result)
+        println()
         flush(stdout)
     end
-    error("campaign command stream ended without an explicit close")
 end
 
 if abspath(PROGRAM_FILE) == abspath(@__FILE__)

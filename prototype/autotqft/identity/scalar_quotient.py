@@ -68,7 +68,6 @@ _COMMON_COMPONENT_FILES = (
     "prototype/schemas/scientific_solver_request_v1_candidate.schema.json",
     "prototype/schemas/scientific_solver_proposal_bundle_v1_candidate.schema.json",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/theory_boundary_registry.json",
     "prototype/autotqft/backends/exact_runtime.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
@@ -417,15 +416,14 @@ def _implementation_failure(kind, detail):
                 **dict.fromkeys(_FALSE_KERNEL_FLAGS + _NOT_RECOMPUTED[kind], False))
 
 
-def _run_kernel(kind, presentation_raws, runtime_attestation, *,
+def _run_kernel(kind, presentation_raws, *,
                 implementation_snapshot, environment, domain_raw=None):
     try:
         resolved = PROCESS.resolve_configured_julia_process(environment, repo=_REPO)
-    except PROCESS.ExactBackendProcessConfigurationError:
-        return _implementation_failure(kind, "the configured exact quotient runtime is unavailable")
+    except PROCESS.ExactBackendProcessConfigurationError as exc:
+        raise ScalarQuotientUnavailable("the configured exact quotient runtime is unavailable") from exc
     folder, stem = ("proposals", "proposal") if kind == "fusion" else ("pairs", "pair")
     files = {
-        "runtime-attestation.json": CI.canonical_bytes(runtime_attestation),
         **{folder + "/" + stem + "-%06d.json" % index: raw
            for index, raw in enumerate(presentation_raws, 1)},
         **{"jl/" + path.removeprefix("prototype/jl/"): implementation_snapshot[path]
@@ -441,20 +439,28 @@ def _run_kernel(kind, presentation_raws, runtime_attestation, *,
         output = root / "quotient-kernel.json"
         arguments = ([root / "coordinate-domain.spec.json"] if kind == "fusion" else []) + [
             root / folder, str(len(presentation_raws)),
-            root / "runtime-attestation.json", output]
+            root / "runtime-observation.json", output]
         try:
             completed = subprocess.run(
                 resolved.command(root / "jl/scientific_scalar_quotient_driver.jl", kind, *arguments),
                 cwd=_REPO, env=environment, check=False,
                 stdout=subprocess.DEVNULL, stderr=None)
-        except OSError:
-            return _implementation_failure(kind, "the exact quotient process could not start")
-        if completed.returncode != 0 or not output.is_file():
-            return _implementation_failure(kind, "the exact quotient process did not emit a result")
+        except OSError as exc:
+            raise ScalarQuotientUnavailable("the exact quotient process could not start") from exc
         try:
-            return CI.loads_exact_json(output.read_bytes().decode("utf-8"))
+            observation = CI.loads_exact_json((root / "runtime-observation.json").read_text(encoding="utf-8"))
+            attestation = RUNTIME.observe(environment, repo=_REPO,
+                observation_context=("scalar_fusion_global_quotient_replay_process" if kind == "fusion" else
+                                     "scalar_braiding_global_joint_quotient_replay_process"),
+                native_observation=observation)
+        except (OSError, ValueError) as exc:
+            raise ScalarQuotientUnavailable("the executing scalar quotient runtime could not be observed") from exc
+        if completed.returncode != 0 or not output.is_file():
+            return _implementation_failure(kind, "the exact quotient process did not emit a result"), attestation
+        try:
+            return CI.loads_exact_json(output.read_bytes().decode("utf-8")), attestation
         except (UnicodeDecodeError, ValueError):
-            return _implementation_failure(kind, "the exact quotient result was not exact JSON")
+            return _implementation_failure(kind, "the exact quotient result was not exact JSON"), attestation
 
 
 def validate_kernel(kind, kernel, expected_claim=None):
@@ -521,22 +527,11 @@ def _execute_quotient(kind, presentation_raws, *, premises, subject, bindings,
     """Compute and fully replay one quotient; keep F and joint F/R premises distinct."""
     (implementation, implementation_raw, implementation_reference,
      component_closure, implementation_snapshot) = snapshot_implementation(kind)
-    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
-        environment, registry_raw=implementation_snapshot[
-            "prototype/theory_boundary_registry.json"])
-    context = ("scalar_fusion_global_quotient_replay_process" if kind == "fusion" else
-               "scalar_braiding_global_joint_quotient_replay_process")
-    try:
-        runtime = RUNTIME.observe(
-            scientific_environment, observation_context=context,
-            operational_timeout_seconds=None, repo=_REPO)
-    except (OSError, ValueError) as exc:
-        raise ScalarQuotientUnavailable(
-            "the exact scalar quotient runtime could not be attested") from exc
-    runtime_reference, runtime_raw = _runtime_reference(runtime)
-    kernel = _run_kernel(
-        kind, presentation_raws, runtime, domain_raw=domain_raw,
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
+    kernel, runtime = _run_kernel(
+        kind, presentation_raws, domain_raw=domain_raw,
         implementation_snapshot=implementation_snapshot, environment=scientific_environment)
+    runtime_reference, runtime_raw = _runtime_reference(runtime)
     claim = kernel.get("quotient") if isinstance(kernel, dict) else None
     validate_kernel(kind, kernel, claim if claim is not None else {})
     if kernel["outcome"] != "PROVED":

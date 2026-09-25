@@ -127,3 +127,43 @@ receiver corrected only the job-local Julia load path and thread notation;
 those failed attempts remain in the local evidence. No scientific implementation
 was changed to make this setup pass. The successful focused run and final
 publication gate are separate from those failed configurations.
+
+## C: direct verification execution and current guidance
+
+Implementation sources are `070ed6e1`, `45f4e945` and `582ea0ff`.
+The existing verification environment owner holds the source/prior-result/search
+exclusions directly. Both explicit and inherited environments cross that same
+boundary; runtime selection, thread allocations and diagnostic progress remain.
+The old global registry and its duplicate tests are removed without adding a
+policy service or altering a complete category's mathematical predicates.
+
+Scalar coverage and quotient execution receive observations from the actual
+native worker, eliminating their separate runtime-probe process. Complete-object
+verification uses one serial exact-JSON request/response stream. Input bytes,
+parents, optional proof inputs and full batch results remain bound to the
+receipt. Staging errors, malformed/truncated responses and interruptions cannot
+be reused as the next request's result. Native scientific counters and stderr
+progress remain; unused Python transport counters and command/file handshakes
+are retired. No universal performance gain is claimed.
+
+All six affected test programs pass on frozen combined source: environment
+contract (0.315 s), real serial batch and adverse controls (263.555 s), actual
+runtime coverage (46.822 s), complete native atlas/main-slice/empty chains
+(300.093 s), matrix-pair consumers (208.146 s), and all 31 original complete
+category/task/worker reads (34.118 s). Five original R4 accounting archives also
+pass through this final source with unchanged bytes and native launch forbidden.
+The final production and test source under `prototype`, `scripts` and
+`integrations` matches the pinned sender byte for byte; receiving documentation
+and coordination records remain independently reconciled. This is a source and
+consumer qualification, not a new model-driven scientific campaign.
+
+The combined source preserves the published PR 72 selection, artifact-reference
+and operational-failure repairs. Current guides are reconciled with the actual
+accepted #70--#72 and post72 deliveries; sender-only statements do not reopen
+completed receiving. High-rank/genuine-multiplicity research remains the theory
+priority after P0, with necessary correctness and whole-repository P1-R work
+retained. This does not transfer numerical or lattice implementation ownership.
+
+The source cutoff remains `dd6f96bb`. The later `d33c830c` scientific increment
+and ongoing uncommitted scalar-attempt work stay outside this publication stack.
+Original scientific outputs and other owners' worktrees are unchanged.

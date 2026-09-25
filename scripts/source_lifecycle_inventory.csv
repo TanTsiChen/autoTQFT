@@ -426,7 +426,6 @@ prototype/source_universe_kac_independent.py,claim-scoped
 prototype/source_universe_kac_test.py,claim-scoped
 prototype/source_universe_test.py,claim-scoped
 prototype/spec_v3_e2e_test.py,claim-scoped
-prototype/theory_boundary_registry_test.py,claim-scoped
 prototype/trace_form_independent_test.py,claim-scoped
 prototype/verify_modular.py,claim-scoped
 scripts/check_environment.py,live-core

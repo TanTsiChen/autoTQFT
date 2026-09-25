@@ -17,12 +17,13 @@ matrix scope nor activate M4, publication or novelty.
 | Capability | Present evidence and remaining gap |
 | --- | --- |
 | Complete matrix construction and verification | Shared exact owners already support genuine-multiplicity N/F and N/F/R, including retained Rep(A4), affine and D(A4) controls. This is not an arbitrary-ring completion or rank-coverage claim. |
-| Generated method research | Complete scalar/matrix profiles, launch-authorized confined Python/Julia and selected source/feedback reuse share existing scientific owners. The current simplification removes method/version/experiment quotas, makes listing index-only and separates explanatory notes from execution; all 27 method tests, 28 host policy/drift checks and the selected real CLI/worker grant control pass. No grant/verdict is inherited. The current interface is independently received in the [batched receiving](docs/reports/theory-batched-receiving-2026-09-24.md); useful high-multiplicity research remains open, without a compulsory memory demonstration. The rank-11/multiplicity-9 study establishes neither novelty nor overall model advantage. |
+| Generated method research | Complete scalar/matrix profiles, launch-authorized confined Python/Julia and selected source/feedback reuse share existing scientific owners. The current simplification removes method/version/experiment quotas, makes listing index-only and separates explanatory notes from execution; all 27 method tests, 28 host policy/drift checks and the selected real CLI/worker grant control pass. No grant/verdict is inherited. The #70--#72 receiving and the later exact-coordinate input are independently checked in the [receiving reports](docs/reports/theory-post72-receiving-2026-09-25.md). Useful high-multiplicity research remains open, without a compulsory memory demonstration. The rank-11/multiplicity-9 study establishes neither novelty nor overall model advantage. |
 | Identity and public consumers | Selected matrix witness/pair/finite-partition consumers are qualified. Full-chain independently receives complete matrix/method and basis/proof output through `93f09330` on combined `aa874b4d`, with actual public/task/worker reads. Unknown identity stays unknown; matrix physical interpretation remains separate. |
-| Mathematical performance | Complete splitting-basis proofs pass exact intake, adversarial controls, retained reads and full regression. D(A4) and rank-11/multiplicity-9 CG public costs improve at their measured scope. Generated matrix methods can explicitly supply the certificate; no automatic inference or universal fast-verifier claim. |
+| Mathematical performance | Complete splitting-basis proofs pass exact intake, adversarial controls, retained reads and full regression. D(A4) and rank-11/multiplicity-9 CG public costs improve at their measured scope. [S13 field reuse](docs/reports/theory-search-campaign-review-2026-09-22.md#s13-cyclic-sector-complete-proofs-and-constructor-field-reuse) and [S16 direct cyclotomic embedding](docs/reports/theory-search-campaign-review-2026-09-22.md#s16-complete-proofs-and-direct-cyclotomic-embedding) preserve complete predicates and original data; the latter closes fourteen original rank-22 proofs, each in 108--130 s with preparation/encoding separately measured. No automatic inference, reduced equation set or universal speed claim. |
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
-| Whole-repository quality | The received tree has 458 executable sources / 216,934 lines, including tests, above both approved P1-R ceilings. Current-input retirement removes duplicate representation and historical control paths; mathematical kernels and independent controls remain. This is a scoped contraction, not whole P1-A/P1-R closure. |
+| Candidate-local algebra research | The [repeated-summand study](docs/reports/theory-search-campaign-review-2026-09-22.md#repeated-algebra-summands-and-exact-known-simple-splitting) qualifies exact known-simple retractions beyond multiplicity-free algebra support. The unchanged program now also constructs [electric local modules of the multiplicity-bearing D(A4) double](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double): complete rank-16 N/F/R, ordinary proof, adverse controls and actual public reads pass. An explicit finite group/quadratic-form isometry identifies the known D(C2 x C2) braided class; the runtime identity remains uncomputed. These are qualified research scopes, not an installed general operation, physical qualification or discovery. |
+| Whole-repository quality | The received tree has 457 executable sources / 216,182 lines, including tests, above both approved P1-R ceilings. Current-input and execution-owner retirement remove complete duplicate format, registry and transport responsibilities while preserving mathematical kernels and independent controls. The post72 receiving verifies those scopes; a sufficient whole-gap contraction plan and whole P1-A/P1-R closeout remain open. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -33,44 +34,81 @@ a guaranteed new discovery are not prerequisites for this research release.
 
 ## Current code state
 
-PRs #70--#72 are merged on main `a7005ea1`. Their original
-[receiving record](docs/reports/theory-batched-receiving-2026-09-24.md)
-remains scoped evidence. The next theory cutoff is `dd6f96bb`, received in
-separate arithmetic/research, current-input and execution-owner batches.
-The [new receiving report](docs/reports/theory-post72-receiving-2026-09-25.md)
-records each batch independently. Other sessions and later theory work remain
-separate deliveries; scientific integration, publication and release remain
-distinct decisions.
+Post-PR72 theory receiving is split into three independently tested batches
+from source `dd6f96bb`: arithmetic/method inputs and campaign evidence; current
+matrix and flat set-claim contracts; direct execution ownership. The
+[receiving report](docs/reports/theory-post72-receiving-2026-09-25.md) records
+actual controls and scope. The public full-chain consumer accepts the complete
+proved categories without reconstructing them, requiring identity, or treating
+optional diagnostics as acceptance. Numerical and lattice construction
+implementations remain separately owned. Later source `d33c830c` and ongoing
+owner edits are a subsequent delivery, not part of this cutoff.
 
-The first new batch accepts optional exact coefficient coordinates through
-generated complete-matrix methods, joint F/R arithmetic reuse and the native
-exact positive cyclotomic embedding. Coordinates are untrusted, checked and
-bound to the proof; bad coordinates remain operational nonresults. The 23
-focused input/real-worker controls, native matrix controls, 94 public consumer
-tests and 31 original category/task/worker reads pass. The S13/S16 and local
-module results retain their stated proof, identity and known-family limits;
-they do not establish novel categories, physical realizations or a general
-condensation implementation. Current-input receiving is now independently qualified below; execution-owner
-receiving remains the separate final batch.
 
-The current-input batch retains complete exact matrix `spec@v3`, flattens
-scalar coverage/quotient candidate data and retires the legacy matrix envelope,
-26 unconsumed experiment schemas and obsolete L0 activation plumbing. All eight
-affected test programs pass, including complete positive/empty coverage,
-independent reference/incremental L0 controls, full matrix verification and 31
-original public category reads. Five original R4 accounting archives also pass
-read and adverse controls without algebra or rewriting. Mathematical schema
-fields, parent bindings and recorded evidence remain intact; historical
-experimental protocols retain their producing revisions. See
-[batch B](docs/reports/theory-post72-receiving-2026-09-25.md#b-current-mathematical-inputs-and-retained-evidence).
+The final execution-owner batch passes environment isolation, actual serial
+native-session and adverse controls, complete coverage/quotient chains and
+matrix-pair consumers. All 31 original category/task/worker reads and five
+original R4 accounting archives pass with their bytes unchanged. Separate
+committed-head native publication gates and remote receipts are recorded in
+the PRs. These are actual scripted worker/native/public-consumer checks, not
+a new model-driven research episode, physical qualification or complete release.
 
-The actual receiving implementation passes 94 category/handoff/physical
-interpretation tests and nine original complete-category reads through task
-preparation and the lattice proposer worker, with all 65 source files unchanged
-and no constructor or verifier process. Selected method inspection, attributed
-revision and execution-grant controls pass through the existing worker and
-real DSH CLI. These scripted integration checks do not establish improved
-model research, a new category or a new lattice phase.
+The [PR 72 audit and follow-through](docs/reports/theory-incremental-receiving-2026-09-24.md#pr-72-selection-and-recorded-address-follow-through)
+preserve later matrix-coordinate and serial-verifier work. The constructor
+failure correction from theory `9b2c0b68` is published at `04267f38`; that
+exact head passed development G0/G1 in 2,019.42 s. Runtime/output failures
+remain unresolved, distinct from parameter rejection and mathematical proof.
+The subsequent review repairs subcategory selection order, an optional old
+ID used as an artifact name, and direct matrix-product failures misclassified
+as bad inputs. Input checks precede one product-materialization boundary;
+implementation and generated-output failures remain operational nonresults.
+Scoped publication commit `cde45c12` passes all 112 related controls, alongside
+real multiplicity-two N/F and N/F/R proof/public-read controls. The normal
+pre-push gate and fast-forward PR 72 push completed in 1,974.44 s, with
+2,814,607,360 bytes maximum RSS and zero swaps. The subsequent independent
+review passes 190 focused tests and native/contract controls with no actionable
+findings. PRs #70, #71 and #72 are now merged, in dependency order, into main
+`a7005ea1`; its tree equals the reviewed and gated `cde45c12`, and all three
+post-merge repository checks pass. The [publication closeout](docs/reports/theory-incremental-receiving-2026-09-24.md#pr-70-72-main-closeout)
+closes this bounded P0 batch. The subsequent batches retain their own receiving and publication records;
+the earlier #70--#72 closeout does not certify them.
+The earlier `f31d870f` gate was
+interrupted before publication when the third issue was found; its partial
+log is not a qualification result. Completed original data stay unchanged;
+no hash lock, compatibility dispatcher or new mathematical acceptance rule
+is introduced.
+This is P0 correctness and publication closeout, not whole P1-A/P1-R or scientific
+release completion. High-rank/genuine-multiplicity research is the next
+substantive priority, with all remaining obligations retained.
+
+The research-system audit inspected theory `4bcee9ac`, published main
+`bf4108d6`, full-chain receiving `f41e2a21` and numerical `40b45fc9`.
+The local integration receives that published main over the saved theory plan
+`b58a6f82`, preserving both histories and all task events. It keeps the later
+theory protocol contraction while retaining PR #66's actual candidate-input
+and completed-reader regression controls. Duplicate old verifier/identity
+definitions introduced by automatic merging are removed. Twelve focused
+public-interface controls and the lifecycle/task checks pass. Frozen `7d395817`
+passes combined G0/G1 in 1,910.44 s (peak RSS 2,485,223,424 B) and all 94
+category/handoff/physical-interpretation tests in 82.595 s. No swaps occur.
+The other sessions have ongoing documentation work, and their numerical
+general-task episode is not a terminal qualification. Their worktrees are
+unchanged. Delivery, local acceptance and publication remain distinct events.
+
+The audit's source-lifecycle check and 14 focused public-interface controls
+pass. A separate real confined report-method probe on audit head `4bcee9ac`
+confirms that authorized reuse executes and same-run revision succeeds, but
+listing/application/feedback expose no prior source and fresh-run revision
+fails. This independently reproduced the full-chain owner's reported gap;
+it is not a category-verifier failure. Temporary probe data were removed.
+This was a repository/owner audit with selected executable controls, not a
+full gate, new model campaign or proof of every mathematical implementation.
+The [handover](docs/HANDOVER.md#cross-session-receiving) identifies the receiving
+boundaries; the [roadmap](docs/ROADMAP.md#next-execution-sequence) owns the repair
+and documentation order. The local repair summarized above permits inspection
+and explicit attributed derivation within the existing program. Scripted
+interface controls are not evidence that a real research agent uses it well;
+that next qualification remains open.
 
 The current theoretical capabilities are complete supplied/generated scalar
 and matrix N/F or N/F/R, selected pair/partition decisions, full fusion
@@ -81,7 +119,13 @@ identity or physical interpretation is unresolved; neither is invented.
 
 The existing method loop provides launch-authorized confined Python/Julia,
 source revisions, bounded untrusted research reports, selected retained
-parent/report inputs and optional splitting-basis proof inputs. The new local
+parent/report inputs and optional splitting-basis and coefficient-coordinate
+inputs. The [coordinate-intake follow-through](docs/reports/theory-incremental-receiving-2026-09-24.md#generated-method-coefficient-coordinate-follow-through)
+is locally qualified: complete matrix N/F and N/F/R, simultaneous basis use,
+wrong-coordinate nonresults, retained input binding and original public reads
+pass. Field/image checks and full category predicates remain with the existing
+verifier. This is not another S13 proof campaign or independent acceptance.
+The new local
 source/feedback repair is now simplified around the existing run index and
 selected execution inputs. Method/version/per-version experiment quotas and
 the corresponding launch setting are removed; real run allocations, execution
@@ -92,11 +136,18 @@ unavailable rationale without blocking execution. All 27 method tests pass on
 host policy/drift controls, the selected real CLI/worker grant control and the
 TypeScript build. The scoped evidence and receiving checks are in the
 [incremental packet](docs/reports/theory-incremental-receiving-2026-09-24.md#method-research-batch).
-This interface now has independent receiving at the source and consumer
-scope in the [batch report](docs/reports/theory-batched-receiving-2026-09-24.md).
-The sender's completed task, observer and temporary source copy are closed; logs and Git-recoverable source remain. Further research
+Independent receiving is recorded in the
+[#70--#72 batch report](docs/reports/theory-batched-receiving-2026-09-24.md).
+The completed task, observer and temporary source copy are closed; logs and Git-recoverable source remain. Further research
 is selected for scientific questions, not to demonstrate a common memory or
 continuation architecture.
+
+The full-chain ordinal repair from PR #72 (`5795a7c3`) is received locally as
+`624970f4`. Three focused combined-source controls pass, including
+`9999 -> 10000 -> 10001` for local and reused methods, feedback and unchanged
+original results. The [receiving record](docs/reports/theory-incremental-receiving-2026-09-24.md#full-chain-ordinal-repair-received-by-theory)
+separates this fix from later theory deliveries and the earlier full method
+qualification; no new full gate or remote publication is claimed.
 
 The local P1-R change replaces nested, self-hashed completion requests and
 returns with plain scientific data plus the existing immutable-artifact
@@ -119,6 +170,16 @@ come from their original proof/construction, not today's address generator.
 Historical intermediate completion/C8 protocols use their producing reader;
 there is no implicit migration or rewriting of completed evidence.
 
+The subsequent [coverage/quotient retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#plain-coverage-and-quotient-candidates)
+removes the remaining candidate self-seals and repeated authority metadata.
+Fourteen complete mathematical returns match the baseline; final address-binding
+and native archive controls also pass. Original R4 accounting and nine category
+consumer reads preserve all 986 files. This is neither a CAS speedup nor a new
+R4 proof. The task, observer and recoverable 15-MiB temporary source copy are
+closed. Independent current-input receiving is recorded in
+[batch B](docs/reports/theory-post72-receiving-2026-09-25.md#b-current-mathematical-inputs-and-retained-evidence);
+the whole P1-R gap remains open.
+
 ### Agentic Theory Research Campaign (2026-09)
 
 The [named node](docs/reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone)
@@ -137,10 +198,18 @@ review, not wholesale trusted-code adoption or complete scientific assimilation.
   Rank 22 belongs to a known even-metaplectic family; this does not identify
   all fifteen presentations or negate the methods' research value.
 - The review checks specific nondegeneracy/noncyclotomic obstructions, 507
-  retained linear refutations and a named 39-family Witt partition. Six S13
-  and fourteen S16 proposals, particular class identities and 213 Boolean
-  census verdicts retain unresolved questions. No new braided-equivalence
-  class or exhaustive campaign classification is established.
+  retained linear refutations and a named 39-family Witt partition. The later
+  [S13 cyclic-sector proof](docs/reports/theory-search-campaign-review-2026-09-22.md#s13-cyclic-sector-complete-proofs-and-constructor-field-reuse)
+  closes four more original complete presentations and checks their complete
+  semilinear relations. The [remaining two q=0 S13 proofs](docs/reports/theory-search-campaign-review-2026-09-22.md#s13-remaining-q0-complete-proofs)
+  also close, with complete public reads and no new executable code.
+  The [S16 follow-through](docs/reports/theory-search-campaign-review-2026-09-22.md#s16-complete-proofs-and-direct-cyclotomic-embedding)
+  closes the other fourteen complete proofs: all fifteen original S16
+  presentations are valid, with exact twist multisets distinguishing at least
+  eight braided classes in the known even-metaplectic family. Within-group
+  equivalence, particular class identities and 213 Boolean census verdicts
+  retain unresolved questions. No novel braided class or exhaustive campaign
+  classification is established.
 - [Other constructions and failures](docs/reports/theory-search-campaign-review-2026-09-22.md#learning-from-other-constructions-and-failures)
   supply useful lessons: local invertibility is not coherence, corrected
   reciprocity can repair an inconsistent question, character-first fusion
@@ -164,10 +233,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **458 files /216,334 lines**:
-174 live-core /73,149, 283 claim-scoped /143,068 and one historical /117.
+The current executable census, including tests, is **457 files /216,182 lines**:
+174 live-core /72,902, 282 claim-scoped /143,163 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**158 files /96,334 lines**. Necessary independent mathematics is not a deletion
+**157 files /96,182 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 
@@ -176,13 +245,15 @@ recorded at their actual source and consumer scopes:
 
 | Work | Present boundary and evidence |
 | --- | --- |
-| Structured construction and retained data | [Contract reduction and one-format retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#end-to-end-reduction-follow-through) remove descriptive parameter identities, the generic single-output wrapper, redundant source/environment locks and old v3 reads. Current construction returns mathematical data directly; retention does not embed a second spec. Needed older data convert once with complete value/proof/consumer checks; original DBs stay unchanged. The connected producer/consumer change is independently received at `e7c464b8` in the [batch report](docs/reports/theory-batched-receiving-2026-09-24.md); overall P1-R remains open. |
+| Complete-object worker | [Serial stream and telemetry retirement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-object-stream-transport--2026-09-24) removes the command/file handshake and unused transport ledger. Exact Z3/Rep(A4) kernels, native work counts, public science and original-result reads agree; full batch controls retain failures, parent joins and native inner progress. Net 253 lines removed, not whole-gap closure or a performance advantage. |
+| Set-claim execution | [Actual worker runtime](docs/reports/theory-execution-owner-contraction-2026-09-15.md#set-claim-worker-runtime-observation--2026-09-24) replaces separate Julia preflight for scalar F/R coverage and global quotient. Seven complete mathematical/runtime returns, progress/failure and original R4/public reads pass; the observed control path falls from 132.61 to 106.76 seconds. Net 21-line contraction, not whole-gap closure. |
+| Structured construction and retained data | [Contract reduction and one-format retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#end-to-end-reduction-follow-through) remove descriptive parameter identities, the generic single-output wrapper, redundant source/environment locks and old v3 reads. Current construction returns mathematical data directly; retention does not embed a second spec. Needed older data convert once with complete value/proof/consumer checks; original DBs stay unchanged. The #70--#72 batch report records independent receiving at its pinned scope; later input/runtime deltas have separate post72 receiving. |
 | Generic scalar returns and references | [Scalar-return contraction](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#scalar-return-protocol-contraction) preserves all twelve fresh mathematical returns, C8 closures and coverage/quotient meaning; [reference-owner retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#reference-owner-retirement) preserves all 3,848 original source occurrences. Neither closes remaining generic completion/proof/coverage contraction. |
 | Independent identity and refinement | [F/R coordinate-protocol retirement](docs/reports/theory-search-campaign-review-2026-09-22.md#fr-coordinate-protocol-retirement), [scalar-refinement replacement](docs/reports/theory-search-campaign-review-2026-09-22.md#scalar-refinement-protocol-retirement) and [identity-facade retirement](docs/reports/theory-search-campaign-review-2026-09-22.md#legacy-identity-facade-retirement) remove duplicate protocols while preserving complete inputs, independent checks and scoped canonical identities. |
 | Native ownership | [Shared exact-ideal ownership](docs/reports/theory-search-campaign-review-2026-09-22.md#native-ownership-follow-through) removes the scalar completion stack from matrix identity. A dependency reduction is not physical source retirement. No blanket Julia-to-Python rewrite is justified. |
 | Mathematical cost reductions | [Complete tensor proof](docs/reports/theory-search-campaign-review-2026-09-22.md#complete-tensor-product-fusion-proof), [fusion-tree coordinate accounting](docs/reports/theory-search-campaign-review-2026-09-22.md#exact-matrix-coordinate-accounting), [closure before intertwiners](docs/reports/theory-search-campaign-review-2026-09-22.md#closure-before-intertwiner-construction) and [splitting-basis proofs](docs/reports/splitting-basis-pentagon-study-2026-09-21.md) have selected complete-output and adverse controls. Their hypotheses, remaining predicates and full-path costs stay explicit; no universal speedup or unproved equation omission. |
 
-The [whole-gap review](docs/reports/theory-search-campaign-review-2026-09-22.md#whole-gap-responsibility-review)
+The [quantified work-package review](docs/reports/p1r-release-target-review-2026-09-21.md#concrete-replacement-work-packages--2026-09-24)
 does not yet give a qualified removal plan sufficient for the ceilings.
 Tiny helper cuts, test deletion, moving files between lifecycle classes or
 removing data bytes cannot close this executable-code obligation. Current
@@ -196,14 +267,11 @@ receiving. Complete matrix/method output through `93f09330` was independently
 accepted on `aa874b4d`; the selected A2, cyclic-double and tensor capabilities
 have later acceptance at `cebea87b`. These do not accept subsequent
 parent/algebra, current-format or fresh method-continuation changes implicitly.
-The [incremental packet](docs/reports/theory-incremental-receiving-2026-09-24.md)
-remains the sender's historical delivery request. The
-[batch report](docs/reports/theory-batched-receiving-2026-09-24.md) records the
-subsequent independent receiving through `e7c464b8`, including current-format,
-parent/report and inspectable method consumers. Useful autonomous research,
-remaining theory work and publication review are separate.
+The [incremental receiving packet](docs/reports/theory-incremental-receiving-2026-09-24.md)
+is prepared for full-chain review, with separate scientific, data/retention,
+method-research and mathematical-adoption scopes. It is not owner acceptance.
 
-These publication branches start from published main `bf4108d6`.
+Published main through `bf4108d6` is locally integrated in `7d395817`.
 It preserves PR #60/#62 consumer repairs and PR #63's separately qualified
 non-self-dual pointed interpretation. That pointed handoff has numerical
 convention checks, full-chain acceptance and publication; it is not a pending
@@ -218,8 +286,8 @@ accurate universal S/T, arbitrary-model phase identification or general
 autonomous improvement. Current shared research is summarized
 [below](#full-chain-and-numerical-connection), with remaining extraction
 capabilities in the [roadmap](docs/ROADMAP.md#numerical-topological-extraction-release).
-Other sessions' uncommitted work and running studies are not incorporated
-into these theory publication branches.
+Other sessions' uncommitted work and running studies are not incorporated by
+this local merge.
 
 Prior merge qualifications, individual tests, unsuccessful cutovers and
 storage cleanup belong in their linked dated reports and Git history.
@@ -415,7 +483,6 @@ Actual receiving is recorded below, not inferred from sender tests.
 | Ordered retained-member reads, qualified at `fbc10199` | Accepted at `c5d8bdcf`; original subject, requested occurrence and exact-byte reads pass without reconstruction |
 | Complete matrix/method, group/module/fusion-basis and optional proof/report delivery through `93f09330` | Independently qualified on combined `aa874b4d`: 12 original scalar and four matrix inputs reach actual public/task/worker consumers; 236 original evidence files remain unchanged. [Receiving report](docs/reports/theory-matrix-fullchain-receiving-2026-09-21.md) |
 | Complete-input profiles/source modes, cyclic S3/A4 construction and matrix proof improvements through `da78152b` | Locally accepted at `cebea87b`: eight original public/task/worker reads, 163 shared tests, generated-method feedback and native controls pass. [Capability receiving](docs/reports/theory-capabilities-receiving-2026-09-23.md); P1-R and Jiaqi conclusions are separate batches. |
-| Theory scientific record, exact recoupling/hexagons and complete data/method interfaces through `e7c464b8` | Independently received in separate [publication batches](docs/reports/theory-batched-receiving-2026-09-24.md), with 94 consumer tests, nine original category/task/worker reads, selected method/host controls and full native F/R/coverage chains. No new autonomous-research or phase claim. |
 
 The [receiving-owner report](docs/reports/theory-progress-receiving-2026-09-20.md)
 records actual public exporter, task writer and worker checks on twelve
@@ -1573,7 +1640,8 @@ controls passing. The [retirement report](docs/reports/theory-retirement-receivi
 separates this scope from construction capabilities, campaign research guidance
 and the later single-construction replacement. That bounded retirement is
 published through PR #68. The later replacement is implemented and locally
-qualified, with independent receiving still open; see
+qualified and independently received in the #70--#72 publication; later
+deltas retain separate post72 checks. See
 [current contraction status](#repository-contraction-and-scientific-evidence).
 Neither closes whole P1-R.
 

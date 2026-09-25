@@ -216,15 +216,14 @@ scientific unit. These boundaries do not declare all source in a region redundan
    exact kernels, runtime observation and inner progress remain. This removes
    253 executable lines, not the missing whole-gap savings plan. Do not repeat
    its completed qualification as the next contraction unit.
-2. Take the **whole scalar attempt -> returned batch -> verification summary ->
-   bounded consumer** responsibility, not another transport micro-cut. Its
-   nine named producer/reader/control sources are 6,254 lines at this boundary
-   (see the [allocation review](reports/p1r-release-target-review-2026-09-21.md#concrete-replacement-work-packages--2026-09-24)).
-   Test whether the returned batch plus actual receipt evidence can replace
-   repeated attempt/selection/summary state. Preserve prelaunch input/parent
-   binding, full-return denominators, failure semantics, whole-ring resume,
-   original completed reads and all distinct coverage/identity claims. Remove
-   a predecessor only with that complete consumer qualified.
+2. The **scalar attempt -> returned batch -> verification record -> bounded
+   consumer** now uses original record/batch references and exact receipts,
+   without duplicate selections, proposal lists or parent summaries. Its
+   [complete-path qualification](reports/theory-contract-redundancy-audit-2026-09-23.md#scalar-verification-record-and-bounded-consumer)
+   preserves full-return accounting, parent causality, original reads and
+   whole-ring recovery. The net saving is only 35 lines, not the nine-source
+   region's entire 6,254 lines or a solution to the whole-repository gap.
+   Do not repeat the closed field-level cut as the next work package.
 3. Review native completion/coverage and identity by mathematical responsibility,
    then source-native external intake by complete claim. Retire superseded
    experiment/protocol branches only after identifying their surviving theorem,

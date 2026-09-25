@@ -176,24 +176,14 @@ class _Verifier:
 def _summary(attempt, verifications, role):
     assert attempt.role == role
     assert tuple(verifications) == attempt.verifications
-    rows = [{
-        "proposal_reference": copy.deepcopy(row.reference),
-        "selection": copy.deepcopy(row.selection),
-        "receipt": copy.deepcopy(row.receipt),
-    } for row in verifications]
     record_raw = ("request:" + attempt.attempt_id).encode("utf-8")
     return {}, {
-        "role": role,
-        "attempt_id": attempt.attempt_id,
-        "batch_manifest_id": "manifest-" + attempt.attempt_id,
         "attempt_record_reference": REFERENCE.build(
-            "request-" + attempt.attempt_id,
+            attempt.attempt_id,
             CORE.ATTEMPT.RECORD_SCHEMA, record_raw),
         "proposal_bundle": _reference("bundle-" + attempt.attempt_id,
                                       CORE.ATTEMPT.COMPLETION.BUNDLE_SCHEMA),
-        "proposal_ids": list(attempt.proposal_ids),
-        "verification_rows": rows,
-        "all_archived_proposals_locally_verified": True,
+        "receipts": [copy.deepcopy(row.receipt) for row in verifications],
     }
 
 
@@ -321,7 +311,7 @@ class _SyntheticExecution:
                           if a.role == "fusion" and inputs[0]["artifact_id"] in a.proposal_ids)
             parent_summary = _summary(parent, parent.verifications, "fusion")[1]
             record["body"]["parent"] = {"binding": {
-                "parent_attempt_id": parent_summary["attempt_id"],
+                "parent_attempt_id": parent_summary["attempt_record_reference"]["artifact_id"],
                 "parent_attempt_record": parent_summary["attempt_record_reference"],
                 "parent_proposal_bundle": parent_summary["proposal_bundle"],
                 "parent_presentation": inputs[0], "positive_parent_receipt": inputs[1]}}
@@ -353,18 +343,19 @@ class _SyntheticExecution:
 
     def reopen(self, summary, base, role):
         CORE.ATTEMPT.validate_verification_summary(summary, role)
-        path = Path(base, "attempt-" + CORE._sha256(summary["attempt_id"].encode()), "fixture.json")
+        path = Path(base, "attempt-" + CORE._sha256(summary["attempt_record_reference"]["artifact_id"].encode()), "fixture.json")
         stored = CORE._read_document(path)
         if stored["summary"] != summary:
             raise ValueError("recorded synthetic summary changed")
-        raws = {name: ("bounded-rank2-synthetic:" + name).encode() for name in summary["proposal_ids"]}
+        raws = {row["body"]["subject"]["artifact_id"]: ("bounded-rank2-synthetic:" + row["body"]["subject"]["artifact_id"]).encode()
+                for row in summary["receipts"]}
         return {"record": stored["record"]}, raws
 
     def load(self, base, attempt_id, manifest_id):
         self.replayed.append(attempt_id)
         attempt = self.attempts[attempt_id]
         summary = _summary(attempt, attempt.verifications, attempt.role)[1]
-        assert manifest_id == summary["batch_manifest_id"]
+        assert manifest_id == summary["proposal_bundle"]["artifact_id"]
         self.reopen(summary, base, attempt.role)
         return _Attempt(attempt_id, attempt.role, attempt.verifications, _Verifier.instances[-1])
 
@@ -377,7 +368,7 @@ class _SyntheticExecution:
                                       ("braided", row["braided_verification"])):
                 attempt = next(a for a in self.attempts.values() if verification in a.verifications)
                 summary = _summary(attempt, attempt.verifications, attempt.role)[1]
-                selected = summary["verification_rows"][attempt.verifications.index(verification)]
+                selected = summary["receipts"][attempt.verifications.index(verification)]
                 body[key + "_archive_binding"] = CORE._expected_archive_binding(summary, selected)
             rows.append(dict(body, occurrence_id=row["occurrence_id"],
                              braided_raw=row["occurrence_id"].encode()))
@@ -579,13 +570,13 @@ class BoundedScalarTests(unittest.TestCase):
             plan = CORE._read_document(prior / CORE.PLAN_FILE)
             complete = CORE._read_document(path / CORE.RING_FILE)
             mutations = [lambda d: d["run"]["braiding_attempts"].pop(),
-                lambda d: d["run"]["braiding_attempts"][0].__setitem__("parent_receipt_id", "wrong"),
+                lambda d: d["run"]["braiding_attempts"][0]["attempt"]["receipts"].reverse(),
                 lambda d: d["run"].__setitem__("fusion_request_ordinal", True),
                 lambda d: d["run"]["braiding_attempts"][0].__setitem__("status", "UNSUPPORTED"),
                 lambda d: d["run"]["braiding_attempts"][0].__setitem__("parent_verification_ordinal", True),
                 lambda d: d["run"]["braiding_attempts"][0].__setitem__("request_ordinal", 17),
                 lambda d: d["attempt_files"].pop(),
-                lambda d: d["run"]["fusion_attempt"]["proposal_ids"].pop()]
+                lambda d: d["run"]["fusion_attempt"]["receipts"].pop()]
             for mutate in mutations:
                 bad = copy.deepcopy(complete)
                 mutate(bad)
@@ -678,8 +669,8 @@ def check_native_identity_occurrences():
             live = []
             for ordinal, (child_index, child) in enumerate((selected[0], selected[1], selected[0]), 1):
                 locator = runner._survivor_locator(ring, parent_index, 1, child_index,
-                    f_summary["verification_rows"][parent_index - 1],
-                    r_summary["verification_rows"][child_index - 1], ordinal)
+                    f_summary["receipts"][parent_index - 1],
+                    r_summary["receipts"][child_index - 1], ordinal)
                 live.append((locator, fusion, child))
             runs = [dict(ring, fusion_attempt=f_summary, braiding_attempts=[{"attempt": r_summary}])]
             frozen = {"body": {"survivor_locators": [r[0] for r in live], "ring_runs": runs}}

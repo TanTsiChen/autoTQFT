@@ -145,209 +145,6 @@ end
     end
 end
 
-@testset "rho adjoint and generator covariance full literal controls" begin
-    # Orthogonality alone does not prove the range relation. The proper
-    # isometry family s_1*s_i satisfies every Gram predicate but has range
-    # s_1*s_1^*, not 1; retain the independent full range-sum rejection.
-    generators = [Cuntz._generator(i) for i in 1:2]
-    proper = [Cuntz._multiply(generators[1], x) for x in generators]
-    for i in 1:2, j in 1:2
-        @test Cuntz._scalar_value(Cuntz._multiply(Cuntz._star(proper[i]), proper[j]), 2) ==
-            Cuntz.Q(i == j ? 1 : 0)
-    end
-    counted = Any[]
-    advance = (c; observe_only=false, kwargs...) -> observe_only || push!(counted, c)
-    err = try
-        Cuntz._check_rho_orthogonality_and_range(proper, 2, 0, advance, nothing, nothing)
-        nothing
-    catch error
-        error
-    end
-    @test err isa ErrorException && occursin("range sum", sprint(showerror, err))
-    @test counted == [("RHO_ORTHOGONALITY", 1, 1),
-        ("RHO_ORTHOGONALITY", 1, 2), ("RHO_ORTHOGONALITY", 2, 2)]
-    @test_throws ErrorException Cuntz._check_rho_orthogonality_and_range(
-        generators[1:1], 2, 0, (c; kwargs...) -> nothing, nothing, nothing)
-    for invs in (n1_invariants(), Cuntz.z3_plus_3_invariants(),
-            Cuntz.z3_plus_3_invariants(conjugate_system=true), v4_invariants())
-        @test Cuntz.validate_cyclic_near_group_invariants(invs) === nothing
-        n, group = invs.order, Cuntz._group(invs)
-        generators = Cuntz._group_generators(group)
-        home = Artifact._source_field_parameters(invs, nothing).home
-        image = Artifact._relative_coefficient_image(invs, nothing; base_home=home)
-        for arithmetic in (nothing, image)
-            counted, observations = Any[], Any[]
-            advance = (coordinate; observe_only=false, kwargs...) ->
-                push!(observe_only ? observations : counted, coordinate)
-            context = Cuntz._build_context(invs, advance, nothing;
-                coefficient_image=arithmetic)
-            coordinates(label) = Set(c for c in counted if first(c) == label)
-            @test coordinates("U_PRODUCT") == Set(("U_PRODUCT", g, h) for g in 0:n-1, h in 0:n-1)
-            for label in ("U_LEFT_UNITARITY", "U_RIGHT_UNITARITY")
-                @test coordinates(label) == Set((label, g) for g in 0:n-1)
-            end
-            @test coordinates("RHO_ORTHOGONALITY") ==
-                Set(("RHO_ORTHOGONALITY", i, j) for i in 1:2n for j in i:2n)
-            @test ("RHO_ORTHOGONALITY_DERIVED_BY_ADJOINT",
-                "direct_relations", n*(2n+1), "covered_relations", 4n^2) in observations
-            # Independent literal evaluation includes the entire lower triangle
-            # in the original QQBar algebra, for both constructor arithmetics.
-            images = context.rho_images
-            @test all(Cuntz._star(Cuntz._star(x)).terms == x.terms for x in images)
-            for i in 1:2n, j in 1:2n
-                value = Cuntz._multiply(Cuntz._star(images[i]), images[j])
-                @test Cuntz._scalar_value(value, 2n) == Cuntz.Q(i == j ? 1 : 0)
-                reverse = Cuntz._multiply(Cuntz._star(images[j]), images[i])
-                @test Cuntz._scalar_value(Cuntz._star(value), 2n) ==
-                    Cuntz._scalar_value(reverse, 2n)
-            end
-            # Keep off-diagonal and final-diagonal failures; the reduction
-            # cannot assume that the supplied images are already isometries.
-            # The zero operator tests the last norm without introducing a
-            # coefficient outside the already checked constructor image.
-            for replacement in (images[1], Cuntz._scale(Cuntz.Q(0), images[end]))
-                wrong = copy(images); wrong[end] = replacement
-                @test_throws ErrorException Cuntz._check_rho_orthogonality_and_range(
-                    wrong, 2n, n, (c; kwargs...) -> nothing, nothing, arithmetic)
-            end
-            @test coordinates("RHO_RANGE_SUM") == Set([("RHO_RANGE_SUM",)])
-            for label in ("ALPHA_RHO_COVARIANCE", "RHO_ALPHA_COVARIANCE")
-                @test coordinates(label) == Set((label, g, i) for g in generators for i in 1:2n)
-            end
-            @test length(counted) == 3n^2 + 3n + 1 + 4n*length(generators)
-            @test ("RHO_COVARIANCE_DERIVED_BY_GROUP_LAW",
-                "group_generators", Tuple(generators),
-                "direct_relations", 4n*length(generators),
-                "covered_relations", 4n^2) in observations
-            # The default evaluator still checks the entire literal family;
-            # selected-element mode on an arbitrary context proves no closure.
-            empty!(counted)
-            literal = @timed Cuntz._check_rho_covariance(context, advance;
-                coefficient_image=arithmetic)
-            @test length(counted) == 4n^2
-            for label in ("ALPHA_RHO_COVARIANCE", "RHO_ALPHA_COVARIANCE")
-                @test coordinates(label) == Set((label, g, i) for g in 0:n-1, i in 1:2n)
-            end
-            empty!(counted)
-            derived = @timed Cuntz._check_rho_covariance(context, advance;
-                coefficient_image=arithmetic, group_elements=generators)
-            @test literal.value === derived.value === nothing
-            @test length(counted) == 4n*length(generators)
-            println("COVARIANCE_WHOLE_FAMILY order=", n, " factors=", generators,
-                " arithmetic=", arithmetic === nothing ? "QQBar" : "checked_field",
-                " literal_relations=", 4n^2, " direct_relations=", 4n*length(generators),
-                " literal_seconds=", literal.time, " generator_seconds=", derived.time)
-            for selection in ([0, 0], [-1], [n], [true], [1.0])
-                @test_throws ErrorException Cuntz._check_rho_covariance(context, advance;
-                    coefficient_image=arithmetic, group_elements=selection)
-            end
-            if n > 1
-                @test_throws ErrorException Cuntz._check_rho_covariance(context, advance;
-                    coefficient_image=arithmetic, group_elements=Int[])
-                # Change a nongenerator U only. A generator-only evaluator may
-                # miss this; both the full evaluator and retained product law
-                # must refuse. These are premise tests, not a trusted-input flag.
-                wrong_u = copy(context.unitaries)
-                wrong_u[n] = wrong_u[1]
-                @test n-1 ∉ generators
-                @test_throws ErrorException Cuntz._check_rho_covariance(
-                    merge(context, (unitaries=wrong_u,)), advance; coefficient_image=arithmetic)
-                g = first(generators)
-                h = Cuntz._group_sub(group, n-1, g)
-                @test_throws ErrorException Cuntz._assert_equal(
-                    Cuntz._multiply(wrong_u[g+1], wrong_u[h+1]), wrong_u[n], 2n,
-                    "U representation product failed")
-            end
-            # Check the action law, including adjoints, for all small g/h and
-            # every Cuntz generator, not just values on a zero solution.
-            words = vcat(context.s_generators, context.t_generators)
-            append!(words, Cuntz._star.(words))
-            @test all(Cuntz._alpha_terms(context, Cuntz._group_add(group, g, h), word) ==
-                Cuntz._alpha_terms(context, g,
-                    Cuntz._CuntzElement(Cuntz._alpha_terms(context, h, word)))
-                for g in 0:n-1, h in 0:n-1, word in words)
-        end
-        if n > 1
-            pairing = copy(invs.pairing); pairing[n, n] *= -1
-            bad = merge(invs, (pairing=pairing,))
-            events = Any[]
-            @test_throws ErrorException Cuntz.construct_cyclic_near_group_category(bad;
-                progress=e -> push!(events, e))
-            @test !any(e.phase == "CUNTZ_ENDOMORPHISM_REPLAY" for e in events)
-            empty!(events)
-            err = try
-                Cuntz._build_context(bad, (c; kwargs...) -> push!(events, c), nothing)
-                nothing
-            catch error
-                error
-            end
-            @test err isa ErrorException && occursin("U representation product failed", sprint(showerror, err))
-            @test !any(first(c) == "ACTIVE_RHO_IMAGE_CONSTRUCTION" for c in events)
-        end
-    end
-end
-
-@testset "complete rho phase products and coordinate collisions" begin
-    Q = Cuntz.Q
-    # The final input is an arithmetic control, not a valid category source.
-    controls = [n1_invariants(), Cuntz.z3_plus_3_invariants(),
-        Cuntz.z3_plus_3_invariants(conjugate_system=true), v4_invariants(),
-        merge(n1_invariants(), (c=(Q(3)+4sqrt(Q(-1)))/5,))]
-    for invs in controls
-        n, group = invs.order, Cuntz._group(invs)
-        s = [Cuntz._generator(i) for i in 1:n]
-        t = [Cuntz._generator(n+i) for i in 1:n]
-        adjoints = [Cuntz._star(Cuntz._unitary(invs,s,t,g)) for g in 0:n-1]
-        # Literal old product order, all three term families and all z/w/x/h.
-        # Keep the test independent of the local product-reuse implementation.
-        expected = [Cuntz._sum_elements(vcat(
-            [Cuntz._rank_one((h+1,), (n+x+1,),
-                conj(invs.pairing[x+1,h+1])*invs.c*inv(sqrt(Q(n))*sqrt(invs.delta))*
-                    invs.pairing[z+1,x+1]) for h in 0:n-1 for x in 0:n-1],
-            [Cuntz._rank_one((n+x+1,h+1), (h+1,),
-                invs.pairing[x+1,h+1]*
-                    (conj(invs.a[z+1]*invs.c)/sqrt(Q(n))*invs.pairing[z+1,x+1]))
-                for x in 0:n-1 for h in 0:n-1],
-            [Cuntz._rank_one((n+w+1,n+x+1), (n+Cuntz._group_add(group,w,x)+1,),
-                invs.a[x+1]*invs.b[Cuntz._group_sub(group,z,x)+1]*
-                    invs.pairing[z+1,Cuntz._group_add(group,w,x)+1])
-                for w in 0:n-1 for x in 0:n-1])) for z in 0:n-1]
-        plain = Cuntz._rho_generator_images(invs,s,t,adjoints)
-        @test [e.terms for e in plain[n+1:end]] == [e.terms for e in expected]
-        values = unique(vcat(invs.a, invs.b, vec(invs.pairing),
-            [invs.c,invs.delta,sqrt(invs.delta),sqrt(Q(n))]))
-        coordinates = Dict(v=>v for v in values)
-        events = Any[]
-        image = Cuntz._rho_coefficient_image(invs,coordinates,==;
-            progress=e->push!(events,e))
-        mapped = Cuntz._rho_generator_images(invs,s,t,adjoints;coefficient_image=image)
-        @test [e.terms for e in mapped] == [e.terms for e in plain]
-        @test all(image.path_lookup(v)==v && image.path_lookup(conj(v))==conj(v)
-            for e in mapped for v in Base.values(e.terms))
-        done = filter(e->e.phase=="CUNTZ_COEFFICIENT_PROPAGATION" &&
-            e.state=="RETURNED",events)
-        @test [e.completed for e in done] == collect(1:2n)
-        @test all(e.total==2n for e in done)
-        inert = Cuntz._rho_coefficient_image(invs,coordinates,==;
-            progress=e->error("unavailable rho observer"))
-        @test [e.terms for e in Cuntz._rho_generator_images(invs,s,t,adjoints;
-            coefficient_image=inert)] == [e.terms for e in plain]
-        if n > 1
-            for component in (:image, :conjugate_source, :conjugate_image)
-                fresh = Cuntz._rho_coefficient_image(invs,coordinates,==)
-                phases = copy(fresh.conjugate_a_c)
-                old = phases[2]
-                parts = [getproperty(old,name) + (name==component ? Q(1) : Q(0))
-                    for name in (:source,:image,:conjugate_source,:conjugate_image)]
-                phases[2] = Cuntz._PairedCoefficient(parts...)
-                wrong = merge(fresh,(conjugate_a_c=phases,))
-                @test_throws r"acquired inconsistent.*coordinates" Cuntz._rho_generator_images(
-                    invs,s,t,adjoints;coefficient_image=wrong)
-            end
-        end
-    end
-end
-
 @testset "source constants use identities only when exact" begin
     Q = Cuntz.Q
     phi = (Q(1)+sqrt(Q(5)))/2
@@ -488,208 +285,8 @@ end
         [Cuntz.Q(1)], nothing)
 end
 
-@testset "exact phase inverses and finite progress" begin
-    # Arithmetic diagnostics, not claims that these arbitrary c solve n=1.
-    # Include a unit-modulus algebraic number that is not a root of unity.
-    N, Q = Artifact.Nemo, Cuntz.Q
-    phases = [Q(1), N.root_of_unity(Q, 28),
-        N.root_of_unity(Q, 3), (Q(3)+4sqrt(Q(-1)))/5]
-    for phase in phases
-        invs = merge(n1_invariants(), (c=phase,))
-        values = unique(vcat(vec(invs.pairing),invs.a,invs.b,
-            [invs.c,invs.delta,sqrt(invs.delta),Q(1)]))
-        coordinates = Dict(value=>value for value in values)
-        events = Any[]
-        checked = Any[]
-        image_equals = (value, expected) -> begin
-            push!(checked, (value, expected))
-            value == expected
-        end
-        image = Cuntz._rho_coefficient_image(invs,coordinates,image_equals;
-            progress=e -> push!(events,e))
-        @test image.invariants.c.image == phase
-        @test image.invariants.c.conjugate_image == conj(phase) == inv(phase)
-        expected = length(unique(vcat(invs.a,vec(invs.pairing),[invs.c])))
-        done = only(filter(e -> e.phase == "CUNTZ_PHASE_CONJUGATE_COORDINATES" &&
-            e.state == "RETURNED",events))
-        @test done.completed == done.total == expected
-        replay = only(filter(e -> e.phase == "CUNTZ_SOURCE_COEFFICIENT_REPLAY" &&
-            e.state == "RETURNED", events))
-        @test length(checked) == replay.completed == replay.total
-        @test all(pair -> pair[1] == pair[2], checked)
-        image.register_derived(Cuntz._PairedCoefficient(Q(1),Q(2),Q(1),Q(2)))
-        @test_throws ErrorException image.finish(1)
-        @test last(events).phase == "CUNTZ_DERIVED_COEFFICIENT_REPLAY" &&
-            last(events).state == "FAILED"
-        inert = Cuntz._rho_coefficient_image(invs,coordinates,==;
-            progress=_ -> error("broken phase observer"))
-        @test inert.invariants.c.conjugate_image == image.invariants.c.conjugate_image
-    end
-    invs = merge(n1_invariants(), (c=phases[3],))
-    coordinates = Dict(value=>value for value in vcat(vec(invs.pairing),
-        invs.a,invs.b,[invs.c,invs.delta,sqrt(invs.delta),Q(1)]))
-    coordinates[invs.c] = Q(2)
-    events = Any[]
-    @test_throws ErrorException Cuntz._rho_coefficient_image(
-        invs,coordinates,==;progress=e -> push!(events,e))
-    @test last(events).phase == "CUNTZ_PHASE_CONJUGATE_COORDINATES" &&
-        last(events).state == "FAILED"
-end
-
-@testset "complete cyclic rho-unitary reduction" begin
-    for orientation in (false, true)
-        inv = Cuntz.z3_plus_3_invariants(conjugate_system=orientation)
-        CF = Artifact.CoefficientFields
-        sources = unique(vcat(vec(inv.pairing), inv.a, inv.b,
-            [inv.c, inv.delta, sqrt(Cuntz.Q(inv.order))]))
-        home = CF.relative_coefficient_home(sources)
-        image = Artifact._relative_coefficient_image(inv, nothing; base_home=home)
-        context = Cuntz._build_context(inv, (_coordinate; kwargs...) -> nothing, nothing;
-            coefficient_image=image)
-        # Complete largest block, not selected rows: check the premises by
-        # explicit Cuntz multiplication, then compare every coefficient and
-        # every generic reconstruction with the finite-dimensional derivation.
-        n = inv.order
-        words = vcat(context.s_generators, [Cuntz._multiply(a, b)
-            for a in context.t_generators for b in context.t_generators])
-        left_paths = [(0, index, 1, word) for (index, word) in enumerate(words)]
-        right = vcat(context.rho_s_prefixes, [Cuntz._multiply(a, b)
-            for a in context.rho_images[n+1:end] for b in context.t_generators])
-        adjoints = Cuntz._star.(right)
-        @test length(words) == length(right) == n + n^2
-        for i in eachindex(right), j in eachindex(right)
-            @test Cuntz._scalar_value(Cuntz._multiply(adjoints[i], right[j]),
-                context.alphabet_size) == Cuntz.Q(i == j ? 1 : 0)
-        end
-        span = Cuntz._pure_word_span(left_paths, right)
-        complete_block(span) = [Cuntz._path_coordinates(context, right, adjoints, word,
-            _ -> nothing, ("complete-block", index); orthonormal_word_span=span)
-            for (index, word) in enumerate(words)]
-        @test complete_block(nothing) == complete_block(span)
-        reference_block = @timed complete_block(nothing)
-        derived_block = @timed complete_block(span)
-        @test reference_block.value == derived_block.value
-        println("F_COMPLETE_WORD_BLOCK orientation=", orientation,
-            " dimension=", length(words), " coordinates=", length(words)^2,
-            " explicit_seconds=", reference_block.time,
-            " derived_seconds=", derived_block.time,
-            " explicit_allocated_bytes=", reference_block.bytes,
-            " derived_allocated_bytes=", derived_block.bytes)
-        field = parent(image.zero)
-        embedded(value) = field === home.field ?
-            CF.embedded_value(home.field, home.embedding_root, value) :
-            sum(sqrt(inv.delta)^power * CF.embedded_value(
-            home.field, home.embedding_root, Nemo.coeff(value, power))
-            for power in 0:(Nemo.degree(field) - 1); init=Cuntz.Q(0))
-        for g in 0:(inv.order - 1)
-            alpha_images = vcat(
-                [context.s_generators[mod(h + g, inv.order) + 1]
-                    for h in 0:(inv.order - 1)],
-                [Cuntz._scale(inv.pairing[z + 1, g + 1], context.t_generators[z + 1])
-                    for z in 0:(inv.order - 1)])
-            action = Cuntz._matrix_unit_action(context.unitaries[g + 1],
-                context.alphabet_size; coefficient_image=image.path_lookup)
-            for rho in context.rho_images
-                mapped_alpha = Cuntz._alpha_terms(context, g, rho;
-                    coefficient_image=image.path_lookup, zero_value=image.zero)
-                @test Dict(key => embedded(value) for (key, value) in mapped_alpha) ==
-                    Cuntz._apply_images(rho, alpha_images).terms
-                mapped_conjugate = Cuntz._conjugate_matrix_unit_terms(rho, action;
-                    coefficient_image=image.path_lookup, zero_value=image.zero)
-                @test Dict(key => embedded(value) for (key, value) in mapped_conjugate) ==
-                    Cuntz._multiply(Cuntz._multiply(context.unitaries[g + 1], rho),
-                        Cuntz._star(context.unitaries[g + 1])).terms
-            end
-        end
-        wrong_unitaries = copy(context.unitaries)
-        wrong_unitaries[2] = wrong_unitaries[1]
-        wrong_context = merge(context, (unitaries=wrong_unitaries,))
-        for arithmetic in (nothing, image)
-            @test_throws ErrorException Cuntz._check_rho_covariance(
-                wrong_context, (_coordinate; kwargs...) -> nothing;
-                coefficient_image=arithmetic)
-        end
-        for arithmetic in (nothing, image)
-            advance = (_coordinate; kwargs...) -> nothing
-            Cuntz._check_rho_covariance(context, advance; coefficient_image=arithmetic)
-            measured = @timed Cuntz._check_rho_covariance(
-                context, advance; coefficient_image=arithmetic)
-            println("COVARIANCE_COMPLETE_Z3 orientation=", orientation,
-                " arithmetic=", arithmetic === nothing ? "QQBar" : "checked_field",
-                " relations=36 seconds=", measured.time, " allocated_bytes=", measured.bytes)
-        end
-        # Sharing formulas must not admit coordinates for another source.
-        changed = [merge(image, (invariants=merge(image.invariants,
-            NamedTuple{(name,)}((2 .* getproperty(image.invariants, name),))),))
-            for name in (:a, :b, :pairing)]
-        append!(changed, [
-            merge(image, (invariants=merge(image.invariants, (c=2*image.invariants.c,)),)),
-            merge(image, (inverse_delta=2*image.inverse_delta,)),
-            merge(image, (conjugate_a_c=2 .* image.conjugate_a_c,))])
-        for wrong in changed
-            @test_throws ErrorException Cuntz._rho_generator_images(
-                inv, context.s_generators, context.t_generators, Cuntz._star.(context.unitaries);
-                coefficient_image=wrong)
-        end
-        events = Any[]
-        reduced = Cuntz._checked_rho_unitary_images(context, image, e -> push!(events, e))
-        @test length(reduced) == inv.order
-        for g in 0:(inv.order - 1)
-            expanded = Cuntz._apply_images(context.unitaries[g + 1], context.rho_images)
-            @test Cuntz._assert_equal(expanded, reduced[g + 1], context.alphabet_size,
-                "whole rho unitary differs") === true
-            for h in 0:(inv.order - 1)
-                @test Cuntz._assert_equal(
-                    Cuntz._multiply(reduced[g + 1], context.s_generators[h + 1]),
-                    context.s_generators[mod(h - g, inv.order) + 1],
-                    context.alphabet_size, "rho unitary S action differs") === true
-                @test Cuntz._assert_equal(
-                    Cuntz._multiply(reduced[g + 1], context.t_generators[h + 1]),
-                    Cuntz._scale(inv.a[g + 1] * conj(inv.pairing[g + 1, h + 1]),
-                        Cuntz._multiply(context.t_generators[mod(h + g, inv.order) + 1],
-                            context.unitaries[g + 1])),
-                    context.alphabet_size, "rho unitary T action differs") === true
-            end
-        end
-        returned = only(filter(e -> e.state == "RETURNED", events))
-        @test returned.phase == "CUNTZ_RHO_UNITARY_REPLAY"
-        @test returned.completed == returned.total == inv.order^2 + 2
-        @test any(e -> e.coordinate isa Tuple &&
-            first(e.coordinate) == "GROUPED_EXACT_QUOTIENT_REDUCTION_RETURNED", events)
-        @test [x.terms for x in Cuntz._checked_rho_unitary_images(
-            context, image, _ -> error("failed observer"))] == [x.terms for x in reduced]
-        wrong = Cuntz._add(reduced[2], Cuntz._multiply(
-            context.s_generators[1], Cuntz._star(context.s_generators[1])))
-        @test_throws ErrorException Cuntz._check_rho_unitary_generator(
-            context, wrong, image, (_coordinate; kwargs...) -> nothing)
-        wrong_a = copy(inv.a)
-        wrong_a[end] *= -1
-        wrong_context = merge(context, (invariants=merge(inv, (a=wrong_a,)),))
-        failed_events = Any[]
-        @test_throws ErrorException Cuntz._checked_rho_unitary_images(
-            wrong_context, image, e -> push!(failed_events, e))
-        @test last(failed_events).state == "FAILED"
-        @test last(failed_events).completed >= 2
-        @test !any(e -> e.state == "RETURNED", failed_events)
-    end
-end
-
 @testset "exact cyclic near-group invariant artifact" begin
     n1 = n1_invariants()
-    # The image boundary rejects wrong coordinates independently of any
-    # downstream context relation, including a bad supplied embedding.
-    coordinate_values = unique(vcat(vec(n1.pairing), n1.a, n1.b,
-        Cuntz.Exact[n1.c, n1.delta, sqrt(n1.delta), Cuntz.Q(1)]))
-    coordinates = Dict(value => value for value in coordinate_values)
-    @test Cuntz._rho_coefficient_image(n1, coordinates, ==).zero == Cuntz.Q(0)
-    changed_coordinates = copy(coordinates)
-    changed_coordinates[n1.b[1]] *= 2
-    @test_throws ErrorException Cuntz._rho_coefficient_image(
-        n1, changed_coordinates, ==)
-    @test_throws ErrorException Cuntz._rho_coefficient_image(
-        n1, coordinates, (value, expected) -> value + 1 == expected)
-    @test_throws ErrorException iszero(Cuntz._PairedCoefficient(
-        Cuntz.Q(0), Cuntz.Q(1), Cuntz.Q(0), Cuntz.Q(1)))
     build_progress = Any[]
     first_artifact = build_exact_invariant_artifact(
         n1;
@@ -894,17 +491,6 @@ end
                 CF = Artifact.CoefficientFields
                 home = CF.relative_coefficient_home(
                     [inv.delta, inv.b[1], sqrt(inv.delta)]; descriptor=false)
-                contained_events = Any[]
-                image = Artifact._relative_coefficient_image(
-                    inv, e -> push!(contained_events,e); base_home=home)
-                @test parent(image.zero) === home.field
-                @test image.inverse_sqrt_delta.image * home.val2field[sqrt(inv.delta)] == 1
-                @test any(e -> e.phase == "CUNTZ_SQRT_DELTA_EXTENSION" &&
-                    e.state == "RETURNED" && e.completed == e.total == 1,
-                    contained_events)
-                @test any(e -> e.phase == "COEFFICIENT_HOME_FIELD_FACTORIZATION" &&
-                    e.state == "STARTED" && occursin("minimal_polynomial_degree=2",
-                        string(e.coordinate)), contained_events)
                 @test construct_category_from_exact_invariant_artifact(selected;
                     coefficient_arithmetic=:relative_field,
                     proposed_coefficient_home=home).category == ordinary
@@ -942,9 +528,7 @@ end
             for (phase, total) in (
                     ("CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS", n^2 + 3n + 1),
                     ("CUNTZ_INVARIANT_REPLAY", 1),
-                    ("CUNTZ_COEFFICIENT_HOME", 1),
-                    ("CUNTZ_ENDOMORPHISM_REPLAY", 3n^2 + 3n + 1 +
-                        4n*length(Cuntz._group_generators(Cuntz._group(mapped.invariants)))))
+                    ("CUNTZ_F_COMPILER", sum(length,values(ordinary.F))))
                 @test count(e -> e.phase == phase && e.state == "STARTED", events) == 1
                 returned = only(filter(e -> e.phase == phase && e.state == "RETURNED", events))
                 @test returned.completed == returned.total == total
@@ -955,29 +539,6 @@ end
                 e.state == "STARTED", events) == 1
             @test any(e -> e.phase == "CYCLIC_SOURCE_FIELD_REPLAY" &&
                 e.state == "RETURNED" && e.completed == e.total > 0, events)
-            @test any(e -> e.phase == "CUNTZ_DERIVED_COEFFICIENT_REPLAY" &&
-                e.state == "RETURNED" && e.completed == e.total > 0, events)
-            rho_returns = filter(e -> e.phase == "CUNTZ_RHO_UNITARY_REPLAY" &&
-                e.state == "RETURNED", events)
-            @test n == 1 ? isempty(rho_returns) :
-                only(rho_returns).completed == only(rho_returns).total == n^2 + 2
-            @test all(e -> !e.scientific_authority && !e.resume_authority, events)
-            span_report = only(filter(e -> e.coordinate isa Tuple &&
-                length(e.coordinate) >= 5 && e.coordinate[5] ==
-                "ORTHONORMAL_WORD_SPAN", events))
-            @test span_report.coordinate[6:end] == (
-                "path_dimension", n+n^2, "complete_coordinates", (n+n^2)^2,
-                "derived_left_replays", n+n^2, "reconstruction_coefficient_products", 0)
-            product_report = only(filter(e -> e.coordinate isa Tuple && !isempty(e.coordinate) &&
-                first(e.coordinate) == "RHO_COEFFICIENT_PRODUCTS_RETURNED", events))
-            @test product_report.state == "PROGRESS"
-            @test product_report.completed == 3n^2 + 3n
-            @test product_report.total == 3n^2 + 3n + 1 +
-                4n*length(Cuntz._group_generators(Cuntz._group(mapped.invariants)))
-            requests, products, operands =
-                (product_report.coordinate[index] for index in (3, 5, 7))
-            @test 0 < products < requests
-            @test products <= operands * (operands + 1) ÷ 2
             @test construct_category_from_exact_invariant_artifact(
                 selected; coefficient_arithmetic=:relative_field,
                 progress=_ -> error("failed observer")).category == ordinary
@@ -1015,8 +576,10 @@ end
             e["state"] == "RETURNED", events) == 1
         @test any(e -> e["phase"] == "CUNTZ_SPEC_COORDINATE_SERIALIZATION" &&
             e["state"] == "RETURNED" && e["unit_count"] == f_count + 1, events)
-        @test any(e -> e["phase"] == "CUNTZ_RHO_UNITARY_REPLAY" &&
-            e["state"] == "RETURNED" && e["unit_count"] == 11, events)
+        @test any(e -> e["phase"] == "CUNTZ_F_COMPILER" &&
+            e["state"] == "RETURNED" && e["unit_count"] == f_count, events)
+        @test report["construction_method"] == "complete_normal_gauge_formulas"
+        @test !haskey(report,"complete_Cuntz_endomorphism_replay")
         @test_throws Artifact.InvariantArtifactRejected write_exact_invariant_artifact(path, first_artifact)
 
         newline_path = joinpath(directory, "newline.json")
@@ -1212,23 +775,6 @@ end
                 coefficient_arithmetic=arithmetic)
         end
     end
-    # Compare all full operator identities, not just the generating subfamily.
-    home = Artifact._source_field_parameters(invs, nothing).home
-    image = Artifact._relative_coefficient_image(invs, nothing; base_home=home)
-    context = Cuntz._build_context(invs, (_coordinate; kwargs...) -> nothing, nothing;
-        coefficient_image=image)
-    events = Any[]
-    images = Cuntz._checked_rho_unitary_images(context, image, e -> push!(events, e))
-    @test last(events).completed == last(events).total == 35
-    @test all(any(e -> e.coordinate == ("RHO_UNITARY_GENERATOR", g), events) for g in (1, 2))
-    for g in 0:3
-        @test Cuntz._assert_equal(images[g+1],
-            Cuntz._apply_images(context.unitaries[g+1], context.rho_images),
-            context.alphabet_size, "complete noncyclic rho unitary differs")
-    end
-    wrong_second = Cuntz._add(images[3], Cuntz._rank_one((1,), (1,)))
-    @test_throws ErrorException Cuntz._check_rho_unitary_generator(
-        context, wrong_second, image, (_coordinate; kwargs...) -> nothing; g=2)
     mktempdir() do directory
         source = joinpath(directory, "source.json")
         write_exact_invariant_artifact(source, document)
@@ -1276,10 +822,8 @@ end
         @test_throws ErrorException Verify._verify_fusion_category_v2_loaded(
             loaded; coefficient_home=bad_home)
         @test read(source) == original_source
-        @test any(e -> e.phase == "CUNTZ_RHO_UNITARY_REPLAY" && e.state == "RETURNED" &&
-            e.completed == e.total == 35, observed)
         @test any(e -> e.phase == "CUNTZ_F_COMPILER" && e.state == "RETURNED" &&
-            e.completed == e.total == 320, observed)
+            e.completed == e.total == 698, observed)
     end
 end
 

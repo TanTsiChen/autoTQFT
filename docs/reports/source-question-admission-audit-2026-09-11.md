@@ -1290,6 +1290,147 @@ unit retains small drivers, complete evidence and necessary logs, not a source
 checkout or copied DB. Original inputs remain unchanged. P1-R's executable
 census is unchanged; no full development gate or receiving is claimed.
 
+### Complete normal-gauge formula replacement
+
+The 2026-09-25 work unit replaces the constructor, not the category verifier.
+The mathematical inputs are a finite abelian group G of order n, the exact
+Corollary-5 pairing chi and a/b/c invariants, and the positive root D of
+`D^2=nD+n`. Every source equation still runs. The binary inclusions in the
+original gauge are 1 for group multiplication and g-rho absorption, U_g for
+rho-g absorption, S_g for the group part of rho squared, and T_x for its
+n-dimensional rho part. With left paths `J_ab^e J_ec^d` and right paths
+`a(J_bc^f) J_af^d`, the convention is `left = F * right`.
+Strict-unit triples retain the specification's implicit normalized values;
+every remaining N-admissible multiplicity coordinate is emitted, including
+zeros. The ordinary verifier checks the complete normalized category.
+
+Inserting the paper's rho(S) and rho(T) gives the complete eight tensor-word
+types directly. Most reduce to scalars or phase-weighted permutations. The
+only auxiliary action is
+
+```
+rho(U_g) S_h = S_(h-g)
+rho(U_g) T_x = a(g) conjugate(chi(g,x)) T_(x+g) U_g.
+```
+
+For the first identity, substitution separates S and TT words: the TT
+coefficients cancel by the Fourier equation at zero, while the S coefficient
+is `n*(1+D)/D^2=1`. For the second, character orthogonality selects the
+`T_(x+g) S_h S_h*` terms. The b autocorrelation separates the TTT-adjoint
+terms into a Kronecker term and `-1/D`; the latter cancels the rho(S) part.
+The a product/inversion equation reduces the remaining phase to the one
+displayed above. These are algebraic reductions of the actual formulas,
+not an assumption that preserving Cuntz norms alone proves fusion.
+The paper's sufficient reconstruction statement is Proposition 1 with the
+forward direction of Corollary 5; the reverse classification hypotheses are
+not silently imported. This derivation is not a general machine-checked
+coherence certificate. Ordinary complete matrix verification remains required.
+
+`WORK/theory-cuntz-direct-f.KQ3e9k` first compares every generated N/F/R
+coordinate with the literal compiler at frozen `2f7d5581`, or its unchanged
+original full outputs:
+
+| Exact source | Complete N / F / R | Full values and domain |
+| --- | ---: | --- |
+| Positive n=1 | 5 / 5 / 0 | equal |
+| Primary n=3 | 19 / 263 / 0 | equal |
+| Conjugate n=3 | 19 / 263 / 0 | equal |
+| Noncyclic V4 | 29 / 698 / 0 | equal; ordinary full proof also passes |
+| Original Z17, rank 18 / maximum multiplicity 17 | 341 / 118,101 / 0 | equal, including every zero and multiplicity coordinate; no pentagons checked |
+
+The V4 direct F generation takes 0.001516 s versus 6.513944 s for the literal
+constructor; its separate ordinary proof takes 4.094737 s. The entire four-case
+driver takes 48.45 s, peak RSS 2,316,845,056 bytes, zero swaps. The direct
+numbers are generation-only, not full source/proof costs. Adding one to each
+coordinate distinguishes every original value but is only a differential
+sanity control, not an independent verification algorithm.
+
+A complete original rank-18/multiplicity-17 differential then exposes expensive
+repeated QQBar amplitude/phase products. The ungrouped run is stopped after
+406.00 s with no terminal comparison, peak RSS 5,904,711,680 bytes. It supplies
+no complete timing or correctness result. The improved formula first combines
+unitary phases, uses the checked quadratic identities for inverse radicals,
+and evaluates equal amplitude/phase monomials once per construction. This is
+finite local arithmetic reuse, not persisted state, a new field framework or
+an omitted F coordinate. The initial mislaunched tool-owned process was also
+stopped during input reading after 10.77 s; it supplied no science result.
+
+The grouped complete comparison terminates successfully: original-data reading
+takes 98.586 s, formula construction 449.723 s, and the whole process 556.18 s,
+with peak RSS 5,901,533,184 bytes and zero swaps. All labels, unit, fusion and
+F/R data match exactly, and the original source/specification bytes are
+unchanged. `high-grouped.json` records the denominator and deliberately records
+`source_equations_repeated=false`, `pentagons_checked=0` and
+`category_verified=false`. This driver qualifies complete constructor output,
+not the full source-to-proof cost or category validity. The previous ungrouped
+partial run cannot support a speedup ratio. The completed worker and its
+passive observer are closed; necessary drivers, logs and the small result
+remain in the same work root, without copied original DBs.
+
+The implementation stays in the existing native constructor. General Cuntz
+word algebra, literal context/Gram/path expansion, paired source/image
+propagation and their exclusive tests retire together. Source equations,
+faithful input-field checks, full multiplicity indexing, ordinary verifier,
+source-orbit/metric consumers and stored original records remain. The fresh
+generation report names the formula method rather than claiming the retired
+operator replay. No old data are rewritten and no new compatibility branch,
+schema version or verifier verdict is introduced.
+
+Qualification in `WORK/theory-cuntz-formula-cut.5Uu71xNd` uses an immutable
+candidate over `714ac3bb`. The first constructor test passes 65 controls; the
+artifact test then exposes one obsolete rho-unitary progress assertion. It is
+changed to require the actual complete F count and honest generation method.
+The corrected native source passes all 65 constructor controls in a 38.18-s
+process and all 458 artifact/source-field/V4 controls in 789.50 s. Peak RSS
+is 7,692,468,224 bytes, zero swaps. The full Python public-consumer regression
+then passes in 462.98 s, peak RSS 2,232,238,080 bytes, zero swaps. It covers
+all three cyclic complete proofs and source-orbit comparisons, proposed
+coefficient coordinates, retained reads, source/parent/metric joining,
+selected partition, wrong-coordinate/source/process/retention controls and
+the complete noncyclic V4 public result (20,672 pentagons). No independent
+receiver acceptance is substituted by these sender controls.
+
+The final primary source also removes the unused private validator alias;
+no surviving caller refers to it. Only after the consumers finish is the
+frozen source updated for the final constructor smoke; there is no hot patch
+or repeated long source-field suite for this unreferenced alias deletion.
+The six-file executable replacement is a net 3,206-line contraction, not a
+whole-repository P1-R closeout.
+The final constructor smoke passes all 65 assertions in 36.69 s, peak RSS
+1,879,015,424 bytes, and all seven Python-only controls pass. Lifecycle,
+scientific-reference, privacy self-test/changed-file and diff checks pass.
+The ordinary full G0/G1 gate is not rerun for this local unit. Actual source
+is recoverable from the commit containing this section; no worker or receiver
+requires the expanded candidate checkout or successful-test scratch. Retain
+the logs/drivers and the two matched complete cost results, not those temporary
+copies. Original source/category DBs are unchanged.
+
+The matched public comparison uses the exact same primary n=3 source, fresh
+output directories, the reused qualified environment and one thread per native
+process. It runs the complete existing Python evidence owner through source
+checking, full F production, ordinary verification, persistence, reopening and
+the generic complete category reader. Both sides finish all 5,346 pentagon
+predicates and retain complete 19 N /263 F /0 R.
+
+| Measured boundary | Literal constructor `2f7d5581` | Formula candidate |
+| --- | ---: | ---: |
+| Full source-to-retained run | 68.690 s | 48.767 s |
+| Retained/public reads | 0.0301 s | 0.0301 s |
+| Combined public API cost | 68.721 s | 48.797 s |
+| Whole fresh process | 69.12 s | 49.16 s |
+| Peak RSS | 2,006,433,792 bytes | 1,977,040,896 bytes |
+
+This single paired observation supports the selected complete-path improvement,
+not a universal timing ratio. No pentagon, source equation or zero coordinate
+is omitted. Each side leaves all ten source/result files unchanged. The new
+reader also reopens the old result and reads its complete category with process
+launching forbidden: all nine old retained files are unchanged, and the full
+specification bytes and completeness agree. `cost-before.timing.json`,
+`cost-after.timing.json`, `cost.py`, `cost.sh` and `cost.log` retain the exact
+comparison. Its worker and passive observer are closed. No current
+category-proof shortcut, Z17 validity, novelty or independent receiving is
+implied.
+
 ## Target-specific near-group braiding obstruction
 
 Work theory-neargroup-braiding-HrwrMTJR qualifies the selected criterion in

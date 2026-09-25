@@ -549,8 +549,8 @@ controls run together in `prototype/jl/cyclic_near_group_invariant_target_test.j
 Run that known-minute-scale qualification in a frozen copy, not the development
 worktree. No partial matrix or basis is a resume unit.
 
-The existing native constructor consumes that artifact and emits only a complete
-fusion-only proposal, after full source/context/path checks:
+The existing native constructor checks every source equation and the positive
+dimension root, then emits a complete normal-gauge fusion-only proposal:
 
 ```sh
 "$JULIA_BIN" --startup-file=no --history-file=no --threads=1 \
@@ -559,10 +559,11 @@ fusion-only proposal, after full source/context/path checks:
   EXACT-INVARIANTS.json COMPLETE-NF.json relative_field
 ```
 
-The optional `relative_field` argument applies to the full source equations
-as well as compiler coefficients; it reuses only the field constructed or
-exactly reconstructed in that invocation. Omitting it retains ordinary QQBar
-arithmetic. The Julia source-orbit function accepts the same `coefficient_arithmetic=:relative_field`
+The optional `relative_field` argument applies to the full source equations;
+it uses only the field constructed or exactly reconstructed in that invocation.
+Omitting it retains ordinary QQBar source arithmetic. Both routes emit F from
+the same exact normal-gauge formulas, combining unitary phases before reusing
+equal amplitude/phase products locally. The Julia source-orbit function accepts the same `coefficient_arithmetic=:relative_field`
 option, with complete source validation on every call. Neither option is a
 resume mode or permission to accept an unchecked category.
 
@@ -580,22 +581,19 @@ accepts the same code-free coordinate format described below:
 The public `autotqft.completion.cyclic_near_group.complete` API accepts these
 canonical bytes as `coefficient_home_raw`. Every use checks the field embedding,
 all actual source/conjugate images and every original source equation before
-complete Cuntz/F construction. The source and generation formats are unchanged;
-coordinates are an optional arithmetic proposal, not a cached validation or
+complete F construction. The generation report names the formula method; it
+does not claim the retired literal endomorphism/path replay. Coordinates are
+an optional arithmetic proposal, not a cached validation or
 partial-state resume. Keep that proposal with local experiment inputs when
 measuring or reproducing arithmetic cost.
 
-The endomorphism progress count is the number of directly evaluated predicates,
-not an overall category percentage. After complete action/U/rho premises, the
-constructor checks covariance on each group-factor generator and emits
-`RHO_COVARIANCE_DERIVED_BY_GROUP_LAW` with separate `direct_relations` and
-`covered_relations` counts. Whole-group coverage here follows by composition,
-not sampling. Older frozen workers retain their original literal denominators;
-do not reinterpret their counts or hot-patch them to match current code.
-The rho Gram check similarly emits `RHO_ORTHOGONALITY_DERIVED_BY_ADJOINT`:
-all image norms and one triangle are directly checked, the opposite triangle
-follows by the actual adjoint operation, and the full range sum remains a
-separate check. Its direct count is not a change to the covered equations.
+The `CUNTZ_F_COMPILER` progress denominator is now every emitted nonunit F
+coordinate, including zeros. It is derived from N before evaluation; block
+observations show the active associator and its dimension. Source residuals,
+F generation and serialization have separate complete denominators. None is
+an overall category percentage or a proof shortcut. Older frozen workers keep
+their literal operator-replay counts; do not reinterpret their observations
+or hot-patch them. The ordinary complete matrix verifier remains mandatory.
 
 The general closed-object Python owner can then verify and retain exactly
 those complete bytes. Use a fresh external root; retain stderr outside it:

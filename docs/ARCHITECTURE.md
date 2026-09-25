@@ -2064,6 +2064,14 @@ calls with entry/return events do not acquire an internal percentage.
 
 Cuntz/cyclic and noncyclic near-group work preserves source conditions, every
 required conjugate/value, faithful coefficient embeddings and complete exact F.
+The constructor now evaluates the eight normal-gauge tensor-word formulas
+after complete source validation and the positive-dimension check. It emits
+the entire N-determined F domain, including zeros. Exact phase grouping and
+same-call amplitude products replace general Cuntz word multiplication,
+operator/context replay and paired coefficient transport. Their implementation
+and exclusive controls are retired, not retained as a second compiler. The
+independent ordinary matrix verifier, source-equation arithmetic and public
+evidence/identity consumers remain; formula generation grants no validity.
 Relative-field/sector/LLL reductions must be checked exactly. A sufficient
 isometry certificate can avoid a determinant calculation; unsupported
 isometry input retains the exact fallback, not acceptance. The cyclic

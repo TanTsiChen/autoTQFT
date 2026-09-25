@@ -573,67 +573,16 @@ function _source_field_parameters(invariants, progress; proposed_coefficient_hom
         conjugate_pairing=mapped(conjugate_pairing), conjugate_b=mapped(conjugate_b))
 end
 
-function _relative_coefficient_image(invariants, progress; base_home=nothing)
-    Cuntz = CyclicNearGroupCuntzCategory
-    started = time_ns()
-    native_progress = (phase, kind, id, ordinal, count, state; message="") ->
-        Cuntz._emit_progress(progress, phase, state,
-            state == "STARTED" ? ordinal - 1 : ordinal, count, started;
-            coordinate=(kind, id, message))
-    sqrt_delta = sqrt(invariants.delta)
-    sources = unique(vcat(vec(invariants.pairing), invariants.a, invariants.b,
-        Cuntz.Exact[invariants.c, invariants.delta, sqrt(Cuntz.Q(invariants.order))]))
-    home = base_home === nothing ?
-        CoefficientFields.relative_coefficient_home(sources; progress=native_progress) : base_home
-    coordinates = _checked_field_coordinates(home, sources, progress)
-    base = home.field
-    polynomial_ring, t = Nemo.polynomial_ring(base, "t")
-    # The checked base already contains delta. Only its selected square root
-    # is needed, not the other conjugate dimension's roots.
-    factorization = CoefficientFields.observed_field_factorization(
-        base, t^2 - coordinates[invariants.delta]; progress=native_progress,
-        unit_id="cuntz-sqrt-delta")
-    embedding = (value, precision) -> Nemo.AcbField(precision; cached=false)(
-        CoefficientFields.embedded_value(base, home.embedding_root, value))
-    factor = CoefficientFields.certified_embedded_factor(
-        sqrt_delta, embedding, factorization; progress=native_progress,
-        unit_id="cuntz-sqrt-delta")
-    field, generator = Cuntz._run_counted_progress_stage(
-            progress, "CUNTZ_SQRT_DELTA_EXTENSION", 1) do advance
-        if Nemo.degree(factor) == 1
-            advance(("RELATIVE_DEGREE", 1))
-            return (base, Nemo.divexact(-Nemo.coeff(factor, 0), Nemo.coeff(factor, 1)))
-        end
-        extension = Nemo.number_field(factor, "sqrt_delta"; cached=false, check=false)
-        advance(("RELATIVE_DEGREE", Nemo.degree(first(extension))))
-        extension
-    end
-    for value in sources
-        coordinates[value] = field(coordinates[value])
-    end
-    coordinates[sqrt_delta] = generator
-    embedding_root = field === base ? home.embedding_root :
-        (base=home.embedding_root, generator=sqrt_delta)
-    image_equals = function(value, expected)
-        parent(value) === field || error("coefficient image is in another field")
-        # The shared predicate proves the exact embedded image, including
-        # genuine extension coordinates, without constructing that QQBar
-        # value again merely to compare it with an existing exact value.
-        CoefficientFields.embedded_value_equals(field, embedding_root, value, expected)
-    end
-    Cuntz._rho_coefficient_image(invariants, coordinates, image_equals; progress=progress)
-end
-
 """Load one strict artifact and compile it without repeating its equations.
 
 The persisted bytes cross the complete exact invariant checker exactly once
 in this process.  Construction then uses only the immediately returned exact
 tuple; it does not turn the artifact or this bridge into a category verdict.
 The independent general matrix-pentagon verifier remains mandatory.
-The opt-in `:relative_field` arithmetic checks all source equations and reuses
-that same process-local field in the compiler, with exact source/derived
-coordinate replay; `:qqbar` remains the default. Neither route skips source
-equations or resumes partial context.
+The opt-in `:relative_field` arithmetic checks all source equations in one
+exact field; `:qqbar` remains the default. Complete F coordinates then use the
+same closed normal-gauge formulas. There is no Cuntz operator expansion or
+partial-context resume, and neither route skips source equations.
 """
 function construct_category_from_exact_invariant_artifact(
         path; ring=nothing, category=nothing, progress=nothing,
@@ -646,16 +595,10 @@ function construct_category_from_exact_invariant_artifact(
             progress=progress, coefficient_arithmetic=coefficient_arithmetic,
             proposed_coefficient_home=proposed_coefficient_home)
     end
-    coefficient_image = coefficient_arithmetic == :relative_field ?
-        CyclicNearGroupCuntzCategory._run_progress_stage(
-            () -> _relative_coefficient_image(validated.invariants, progress;
-                base_home=validated.coefficient_home),
-            progress, "CUNTZ_COEFFICIENT_HOME", 1) : nothing
     compiled = CyclicNearGroupCuntzCategory.
         _construct_validated_cyclic_near_group_category(
             validated.invariants;
-            ring=ring, category=category, progress=progress,
-            coefficient_image=coefficient_image)
+            ring=ring, category=category, progress=progress)
     (
         document=validated.document,
         invariants=validated.invariants,

@@ -373,3 +373,23 @@ not the current execution rule. Native solving/coverage and independent
 mathematics must be reviewed as complete claims, not treated as removable
 blocks merely to make the arithmetic fit. Other owners retain their code and
 acceptance responsibilities.
+
+## Whole near-group constructor replacement — 2026-09-25
+
+The [qualified formula replacement](source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement)
+removes the general Cuntz word algebra, literal operator/context/path expansion,
+paired coefficient transport and their exclusive controls together. The six
+affected executable files shrink from 5,840 to 2,634 physical lines: **3,206
+lines removed, zero files removed**. Full source equations, faithful fields,
+complete N/F, ordinary verification and public/original-result consumers remain.
+Selected full-path cost improves rather than trading time for smaller storage;
+the high-multiplicity differential covers the complete 118,101-coordinate F
+domain, without claiming its still-open pentagon proof.
+
+The whole census is now **457 files /212,942 lines**, leaving **157 files
+/92,942 lines** against the unchanged ceilings. This material mathematical
+replacement is not a sufficient whole-gap plan. It neither relaxes those
+ceilings nor permits removal of necessary independent mathematics or another
+owner's implementation. Further replacements proceed alongside the highest-
+priority high-rank/genuine-multiplicity research, not as repeated small helper
+cuts or a new default prerequisite to science.

@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
 | Candidate-local algebra research | Exact known-simple retractions support repeated algebra summands. The earlier [electric D(A4) study](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double) has a pointed rank-16 child. The new [affine local-module study](docs/reports/theory-search-campaign-review-2026-09-22.md#nonpointed-local-modules-of-the-affine-category) instead yields complete nonpointed rank-7/max-multiplicity-3 N/F/R from the original model-generated rank-11/max-9 parent. Its independent full fusion baseline, ordinary proof, wrong-F/R controls and actual public reads pass. One existing confined method directly emits the same complete category and rejects the supplied wrong algebra operationally. Runtime identity remains uncomputed; no general operation, physical qualification or discovery is claimed. |
-| Whole-repository quality | The current tree has 457 executable sources /216,148 lines, including tests, above both approved P1-R ceilings. The complete-object worker cut removes 253 lines; the subsequent [scalar verification-record/consumer cut](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#scalar-verification-record-and-bounded-consumer) removes another 35 net lines, with complete before/after scientific outputs preserved. The gauge-check reduction adds one net comment-inclusive line. These changes do not supply the still-missing savings plan for the full 157-file /96,148-line gap. Necessary mathematics and independent tests remain; supporting contraction does not precede high-rank/multiplicity science by default. |
+| Whole-repository quality | The current tree has 457 executable sources /212,942 lines, including tests, above both approved P1-R ceilings. The [complete near-group constructor replacement](docs/reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement) removes 3,206 net lines of literal operator/path construction and its exclusive controls, with complete-output and public-chain qualification. This does not supply the still-missing savings plan for the full 157-file /92,942-line gap. Necessary mathematics and independent tests remain; supporting contraction does not precede high-rank/multiplicity science by default. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -32,29 +32,21 @@ bounded obligations. Its issue review does not adopt the full proposals in
 acceptance, shared source or completed data. External-database exhaustion and
 a guaranteed new discovery are not prerequisites for this research release.
 
-The new [complete Cuntz right-action comparison](docs/reports/source-question-admission-audit-2026-09-11.md#complete-right-action-comparison)
-qualifies all 36 fusion-decomposition actions for the selected multiplicity-3
-source. Existing exact range contraction reduces the measured premise
-evaluation from 521.917 s for literal expansion to 316.317 s; coefficient
-grouping gives no measured complete-driver improvement. All altered-relation
-controls pass. This is a bounded construction-premise result, not a Z17 proof
-or a trusted category-verifier shortcut. The subsequent
-[complete supplied-F binding study](docs/reports/source-question-admission-audit-2026-09-11.md#complete-f-binding-and-the-source-theorem-boundary)
-checks all 263 original F entries, 70 unit coordinates, 129 full path rows,
-binary completeness and rigidity for the selected multiplicity-3 input, with
-per-coordinate mutations and valid changed-gauge controls. Literal paper-formula
-controls also pass. On the same dense-gauge input, existing exact-field
-arithmetic completes all 5,346 pentagons in a 49.52-s fresh process; the default
-verifier call alone took 270.341 s. The subsequent [existing public-consumer study](docs/reports/source-question-admission-audit-2026-09-11.md#existing-public-arithmetic-consumer)
-qualifies coordinate production plus public proof/persistence/reopening in a
-conservative 80.22-s process total, versus 289.308 s for the default public
-proof call on identical data. Wrong coordinates remain a nonresult; public
-reads preserve complete N/F and do not execute algebra. The existing operator
-and method descriptions clarify rational-coordinate omission, with eight
-advertisement tests passing. No arithmetic kernel or acceptance rule changes.
-All experimental workers are closed. General theorem-to-code qualification
-remains before a Cuntz proof shortcut; these results supply neither Z17 proof
-nor a universal routing policy, independent receiving or P1-R contraction.
+The [complete normal-gauge formula replacement](docs/reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement)
+matches all N/F/R values for n=1, both n=3 orientations, noncyclic V4 and the
+original rank-18/max-multiplicity-17 data. The high-multiplicity comparison
+covers all 118,101 F entries in 556.18 s including original-data reading;
+formula construction itself takes 449.723 s. It does not check pentagons or
+establish Z17 validity. Source equations and ordinary complete matrix
+verification remain mandatory. The selected n=3 full public path falls from
+68.721 to 48.797 s in one paired observation, with all 5,346 pentagons and
+original reads preserved. Native source/F and full public-consumer controls
+pass; this is a constructor replacement, not a verifier shortcut. Earlier
+[source/F-binding](docs/reports/source-question-admission-audit-2026-09-11.md#complete-f-binding-and-the-source-theorem-boundary)
+and [public dense-gauge arithmetic](docs/reports/source-question-admission-audit-2026-09-11.md#existing-public-arithmetic-consumer)
+controls remain closed at their recorded scopes. General theorem-to-code
+qualification remains before a trusted proof shortcut. None of these results
+supplies novelty, general classification or independent receiving.
 
 ## Current code state
 
@@ -246,10 +238,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **457 files /216,148 lines**:
-174 live-core /72,902, 282 claim-scoped /143,129 and one historical /117.
+The current executable census, including tests, is **457 files /212,942 lines**:
+174 live-core /71,074, 282 claim-scoped /141,751 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**157 files /96,148 lines**. Necessary independent mathematics is not a deletion
+**157 files /92,942 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 
@@ -258,6 +250,7 @@ recorded at their actual source and consumer scopes:
 
 | Work | Present boundary and evidence |
 | --- | --- |
+| Complete near-group constructor | [Normal-gauge formulas](docs/reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement) replace the literal operator/path and paired-transport responsibility. Six executable implementation/control files fall from 5,840 to 2,634 lines, with no file-count change. Complete cyclic/noncyclic/high-multiplicity outputs, ordinary proofs, public consumers, wrong inputs and original reads remain qualified at their explicit scopes. |
 | Complete-object worker | [Serial stream and telemetry retirement](docs/reports/theory-execution-owner-contraction-2026-09-15.md#complete-object-stream-transport--2026-09-24) removes the command/file handshake and unused transport ledger. Exact Z3/Rep(A4) kernels, native work counts, public science and original-result reads agree; full batch controls retain failures, parent joins and native inner progress. Net 253 lines removed, not whole-gap closure or a performance advantage. |
 | Set-claim execution | [Actual worker runtime](docs/reports/theory-execution-owner-contraction-2026-09-15.md#set-claim-worker-runtime-observation--2026-09-24) replaces separate Julia preflight for scalar F/R coverage and global quotient. Seven complete mathematical/runtime returns, progress/failure and original R4/public reads pass; the observed control path falls from 132.61 to 106.76 seconds. Net 21-line contraction, not whole-gap closure. |
 | Structured construction and retained data | [Contract reduction and one-format retirement](docs/reports/theory-contract-redundancy-audit-2026-09-23.md#end-to-end-reduction-follow-through) remove descriptive parameter identities, the generic single-output wrapper, redundant source/environment locks and old v3 reads. Current construction returns mathematical data directly; retention does not embed a second spec. Needed older data convert once with complete value/proof/consumer checks; original DBs stay unchanged. Independent receiving of the full local change remains open. |

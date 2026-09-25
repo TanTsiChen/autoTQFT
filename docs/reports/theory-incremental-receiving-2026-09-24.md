@@ -942,6 +942,43 @@ classification. Receiving should preserve that distinction and the original
 campaign attribution; no new lattice/numerical implementation is needed.
 The pair worker is closed; actual owner acceptance remains unrecorded.
 
+## Complete near-group formula constructor
+
+The [normal-gauge replacement](source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement)
+changes the supplied-source constructor, not trusted category acceptance.
+It emits the complete N/F domain directly after every source equation and
+the positive-dimension check. Literal Cuntz word/context/path expansion,
+paired coefficient transport and their exclusive controls retire together.
+Ordinary complete matrix verification remains mandatory. The implementation
+and its scientific controls stay with theory; no numerical/lattice change is
+requested.
+
+Receive the native generator and Python generation reader together. Fresh
+generation metadata names `complete_normal_gauge_formulas` and no longer
+claims literal endomorphism/path replay. This does not change complete category
+bytes, proof subjects, multiplicity indexing, source-orbit meaning or N/F
+versus N/F/R completeness. Original records remain unchanged and the new
+reader does not require the retired self-reports. No old-format dispatcher or
+new version/hash lock is needed.
+
+Complete original n=1, both n=3 orientations, noncyclic V4 and rank-18/max-17
+outputs agree. The last comparison covers all 118,101 F coordinates but no
+pentagons; it is not a Z17 positive result. The selected n=3 public cost falls
+from 68.721 to 48.797 s in one matched observation, including all 5,346
+ordinary pentagons, persistence and public reads. The new reader also opens
+the old complete result without algebra or original-file mutation. All 523
+native source/F controls and the complete 462.98-s public regression pass;
+evidence is under `WORK/theory-cuntz-formula-cut.5Uu71xNd`. The latter includes
+source/parent/metric and selected-partition checks, bad-input/failure cases,
+unchanged retained reads and noncyclic V4 with all 20,672 pentagons.
+
+The receiver checks the affected complete-input,
+task and worker readers on its combined source, preserving unknown identity
+and physical interpretation. Use the original retained evidence in place;
+do not reconstruct high-rank categories for a reader check. Record the
+accepting commit separately. This sender section is not receiving, publication
+or whole P1-A/P1-R completion.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

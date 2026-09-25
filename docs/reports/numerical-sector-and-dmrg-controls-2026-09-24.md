@@ -438,7 +438,39 @@ sensitivity against appropriate retained references, without interpreting
 tighter optimizer tolerance as a remedy for a different objective. A second
 public optimizer is not justified by this single control.
 
-The completed control takes 0.597 seconds after source loading and peaks at
+The follow-up uses the previously qualified Hu checkerboard 4x4, N=4 control,
+with 32 physical sites and 35,960 charge-sector coordinates. It reuses the
+first four columns of the retained 16-column ED archive, keeping its original
+spectral-coverage limitations. This is the existing finite control, not the
+paper's larger reference geometry. Independent number-resolved Schmidt
+blocks require 2,301,440 bytes; no full 2^32-component ket is expanded. The
+current Renyi-2 search returns four minima and one finite-overlap basis in
+0.449 seconds, with the original Gram defect about 0.0509648.
+
+Standard SciPy BFGS, starting from each Renyi-2 endpoint, also finds lower
+von Neumann entropies in this q=4 span: decreases range from 0.00102067 to
+0.00195440 nats and physical-ray distances from 0.0164929 to 0.0235312.
+Independent Schmidt SVD reproduces each original Renyi-2 value within
+1e-11 nats. In the phase-aligned before/after frames, the same original bare
+quarter-turn changes by 0.0839913 in complex Frobenius norm; its entry
+magnitudes change by 0.0619190. No phase fitting, orthogonalization or expected
+category matrix is used. These are raw finite physical-action matrices;
+neither is promoted to a vacuum-qualified S or T. The complete process takes
+2.039 seconds and peaks at 172,441,600 resident bytes, with no new solve or
+native-state load.
+
+The Hu reference inspected at `8b42e385` explicitly selects spatial Renyi-2
+MES. Its written common workflow also proposes sequential orthogonal-complement
+search, but labels that optimizer contract specification-only. Neither that
+orthogonality prescription nor an unimplemented workflow is adopted as
+numerical evidence. Our measured nonorthogonal minima remain unchanged.
+The existing public outputs already label their entropy definition,
+finite-overlap status, local direction-error scope and unresolved physical
+assumptions. This focused review finds no need to change their status or add
+another optimizer. It closes the finite definition-sensitivity question on
+these two controls; it does not settle their thermodynamic interpretation.
+
+The honeycomb control takes 0.597 seconds after source loading and peaks at
 185,106,432 resident bytes. `WORK/numerical-release-evidence-3j24wk4h` retains
 the driver, source hashes, complete before/after coefficients and entropies,
 raw overlap comparison, passing output and the first native-probe field-name

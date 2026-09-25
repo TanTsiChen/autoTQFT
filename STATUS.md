@@ -121,6 +121,11 @@ change of about 0.0656 and a raw two-cut overlap-magnitude change of about
 agree within 1.34e-15 nats. This establishes a finite definition/applicability
 distinction, not a defective Renyi-2 optimizer, a preferred entropy definition
 or a measured modular S. No production method or research instruction changes.
+The retained q=4 checkerboard control confirms a related sensitivity in the
+original physical quarter-turn, with a complete complex matrix change of
+about 0.084. Its existing Renyi-2 and finite-overlap output remains correctly
+qualified. This closes the two-control applicability experiment without a
+new optimizer, another Hamiltonian solve or a thermodynamic claim.
 
 The finite-size review on `40b45fc9` passes 22 existing focused tests, including
 actual small ED, native-MPS warm starts, region/refinement comparisons and

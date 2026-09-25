@@ -2570,16 +2570,17 @@ resolved states by construction, or an identified edge spectrum. A resolved
 parity assessment does not establish ground-manifold coverage. The records
 leave `gamma`, `edge_CFT` and `chiral_central_charge` null.
 
-Each `measure` request declares `memory_bytes` and selected prefixes/supports.
-Preflight includes archive expansion, selected onsite bases or ordered-product
+Each `measure` request selects its prefixes/supports. Resource estimation
+includes archive expansion, selected onsite bases or ordered-product
 compilation branches, pair/projected matrices, subspace columns and result/work
-arrays before materializing the probes. The
-current estimate is a conservative proxy that still needs upper-bound
-qualification. If the requested diagnostic exceeds its allocation, retain an
-explicit nonresult and the complete request; do not silently select fewer q
-values, operators or states. Source spectra and other measurements remain
-available. Improving the implementation or its estimate does not change the
-physical model contract.
+arrays before materializing the probes. The optional legacy `memory_bytes`
+field is an estimate, not a measurement quota. An underestimated value does
+not make a calculation scientifically unavailable or change its q values,
+operators or states. C uses the complete calculation's requirements to
+coordinate concurrent jobs; temporary lack of physical headroom means waiting.
+Keep estimate refinement and actual host capacity separate from scientific
+applicability. Improving an implementation or its estimate does not change
+the physical model contract.
 
 ## Conditional quantities
 

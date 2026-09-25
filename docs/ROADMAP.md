@@ -277,6 +277,15 @@ is also closed at its supplied-algebra scope, including direct confined method
 use. It did not encounter the suspected spectral-splitting limitation. Do not
 add a larger eigensolver without an actual unresolved input that needs it.
 
+The [complete Cuntz premise comparison](reports/source-question-admission-audit-2026-09-11.md#complete-right-action-comparison)
+now closes its n=1/n=3 evaluation-direction, range-contraction and coefficient-
+grouping trials. Do not launch another variant or scale to Z17 from partial
+timings. The next relevant structural-proof question is whether the actual
+source/action conventions yield the required intertwiners and a complete
+binding of supplied F to fusion-path basis changes, including unit and
+rigidity premises. A faster checked prerequisite is not a category proof;
+the current parent-based replay cannot supply its own missing positive parent.
+
 Retained operation work needs an explicit mathematical input and complete
 output. A fixed cyclic double, local-module example or generic generated
 method does not supply general gauging/orbifold; condensation and gauging

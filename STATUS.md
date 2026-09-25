@@ -32,6 +32,17 @@ bounded obligations. Its issue review does not adopt the full proposals in
 acceptance, shared source or completed data. External-database exhaustion and
 a guaranteed new discovery are not prerequisites for this research release.
 
+The new [complete Cuntz right-action comparison](docs/reports/source-question-admission-audit-2026-09-11.md#complete-right-action-comparison)
+qualifies all 36 fusion-decomposition actions for the selected multiplicity-3
+source. Existing exact range contraction reduces the measured premise
+evaluation from 521.917 s for literal expansion to 316.317 s; coefficient
+grouping gives no measured complete-driver improvement. All altered-relation
+controls pass. This is a bounded construction-premise result, not a Z17 proof
+or a trusted category-verifier shortcut. Source-to-intertwiner reasoning and
+complete supplied-F binding remain necessary before structural certification.
+The three experiments are closed; no large-n run or production change follows
+automatically.
+
 ## Current code state
 
 The [PR 72 audit and follow-through](docs/reports/theory-incremental-receiving-2026-09-24.md#pr-72-selection-and-recorded-address-follow-through)

@@ -1065,6 +1065,76 @@ F entries or borrow an already positive parent circularly. The existing
 source-parent metric replay still requires an independently positive complete
 fusion parent. Z17's 39,078,002 ordinary pentagon predicates remain unclosed.
 
+### Complete right-action comparison
+
+The 2026-09-25 study `WORK/theory-cuntz-right-action.nS7yd6qQ` tests the actual
+unclosed fusion-decomposition premise on frozen `2f7d5581`. For the complete
+Cuntz isometry family, `sum_j v_j v_j* = 1`; hence `X=Y` is equivalent to
+`X v_j = Y v_j` for **every** j. This permits right-to-left evaluation of each
+substituted word on a basis generator instead of first expanding the whole
+operator. Only identical operation prefixes within the current column are
+reused; no term or equation is clipped.
+
+Positive n=1 and primary n=3 pass all literal relations, all 4 /36 actions and
+actual exact literal/action comparisons. Adding an identity term to each
+tested relation is rejected on every column. These are separate-from-proposal
+checks using existing exact Cuntz arithmetic, not an independent arithmetic
+implementation or a new full category proof. The n=1 pilot initially failed
+only at a local summary writer using Python's `open("x")` spelling in Julia;
+no n=3 calculation had started. The corrected bounded pilot and complete
+terminal writer pass before n=3; its original failure log remains.
+
+| Complete primary n=3 fusion-decomposition predicate | Seconds |
+| --- | ---: |
+| Literal rho-squared expansion, all six generators | 521.917 |
+| Complete right actions, all 36 generator/column pairs | 496.438 |
+| Same actions with existing exact range contraction after intermediate products and final sums | 316.317 |
+| Same contracted actions with existing exact coefficient-product grouping | 302.406 |
+
+The first complete comparison establishes that changing evaluation direction
+alone yields only a modest cost change. Complete-sibling range contraction is
+the material second reduction; the existing primitive is already qualified
+against independent finite matrix-unit expansion, not newly assumed by this
+experiment. All 36 compacted actions and their altered-relation controls pass.
+Maximum retained cache terms fall from 41,131 to 23,216. This is an execution
+representation change, not deletion of scientific terms or a memory-first
+trade. The compacted control pass costs another 238.002 s; total process time
+is 561.72 s, maximum RSS 706,969,600 bytes, no swaps. The first process includes
+both the literal and raw-action routes plus all controls: 1,393.81 s,
+754,155,520 bytes maximum RSS, no swaps. Those two **process** totals must not
+be presented as a paired production-verifier speedup. These are bounded
+observations with concurrent host work, not scaling laws.
+
+The final variant reuses `_multiply_grouped_exact` to combine repeated
+coefficient products and sums while retaining all word contributions. Its
+n=1 literal/adverse pilot and all 36 n=3 actions/negatives pass. The action
+pass takes 302.406 s, but controls take 252.897 s; total process time is
+562.57 s, maximum RSS 730,759,168 bytes, no swaps. Thus it does **not** improve
+the measured complete driver over the 561.72-s contracted variant. This small
+single-run difference supports neither a production cutover nor a general
+ranking of the multiplication methods. No new production implementation is
+adopted from this comparison.
+
+The final `complete-comparison.json` joins actual terminal files and ordered
+progress: all six literal generators and all 36 distinct generator/column
+pairs in each variant are accounted for. All three workers/observers are
+closed. No source copy, completed DB, environment or other-owner worktree is
+changed. External study sources and evidence total approximately 136 KiB;
+the exact source is recoverable from `2f7d5581`. This is not a new production
+module, API or verifier rule; no downstream interface changed.
+
+This qualifies an affordable **small-instance premise evaluation**, not a
+Z17 category certificate. Do not scale the remaining polynomial expansion
+blindly, repeat the closed associator/Gram work, or mint a positive category
+from source equations alone. The next structural-proof work must reconcile
+the [Evans--Gannon construction hypotheses](https://arxiv.org/pdf/1208.1500v1)
+with the actual source/action conventions and bind **every** supplied F entry
+to a complete fusion-path basis change. Unit and rigidity obligations remain.
+Qualification must include wrong source/embedding, incomplete or altered F,
+valid differently gauged inputs, original-result reads and operational failure
+semantics. A failed sufficient-proof hint cannot become category refutation;
+an incomplete source-to-F argument cannot bypass ordinary verification.
+
 ## Target-specific near-group braiding obstruction
 
 Work theory-neargroup-braiding-HrwrMTJR qualifies the selected criterion in

@@ -514,5 +514,123 @@ class ConservedSectorsTest(unittest.TestCase):
             sectors.select(operator, charges, [33], memory_bytes=2**28)
 
 
+class LargeProductCoordinatesTest(unittest.TestCase):
+    def test_wide_coordinates_match_small_full_ed_and_physical_measurements(self):
+        from types import SimpleNamespace
+        from pathlib import Path
+        import tempfile
+        from autotqft.realization import dense_reference, observables, low_energy_run
+        from autotqft.lattice.model import interpret
+
+        for family in ('hardcore_boson', 'spinless_fermion', 'spinful_fermion',
+                       'boson', 'spin_half', 'spin_one', 'spin_three_half'):
+            with self.subTest(family=family):
+                small, charges = model_for(family, complex_hopping=True)
+                model, full, _ = dense_reference.assemble(small, max_dimension=64)
+                d = model.spaces['Q'].dimension
+                local = charges[0]['local_values'][0]
+                target = 3*local[0]-4 if family.startswith('spin_') else 2
+                rows = np.array([i for i in range(d**3)
+                    if sum(local[(i//d**j) % d] for j in range(3)) == target], dtype=np.int64)
+                # Complete small-space matrix assembly is independent of the
+                # selected-coordinate sparse compiler under test.
+                expected = full[np.ix_(rows, rows)]
+                wide = deepcopy(small)
+                wide['instance']['shape'] = [24]
+                selection = {'charges': [
+                    {'kind': 'sum', 'local_values': [local]*3+[[0]*d]*69},
+                    {'kind': 'sum', 'local_values': [[0]*d]*3+[list(range(d))]*69}],
+                    'label': [target, 0]}
+                result = low_energy.solve_sector_dense(wide, sector=selection, memory_bytes=2**29)
+                self.assertGreater(result.model.dimension, 2**64)
+                self.assertEqual(result.physical_indices.dtype, object)
+                self.assertEqual(result.physical_indices.tolist(), [int(i)*d**69 for i in rows])
+                np.testing.assert_allclose(result.matrix.matrix.toarray(), expected, atol=2e-14)
+                np.testing.assert_allclose(result.energies, linalg.eigvalsh(expected), atol=2e-14)
+                self.assertLess(max(result.quality['residuals']), 2e-14)
+                reference = SimpleNamespace(model=model, states=result.states,
+                    energies=result.energies, quality=result.quality, physical_indices=rows)
+                # Same physical columns, so degenerate eigenbasis choices
+                # cannot masquerade as a change in entropy or matrix entries.
+                for region in ([0], [0, 2]):
+                    a = observables.ordinary_entanglement(reference, [len(rows)], regions=[region])
+                    b = observables.ordinary_entanglement(result, [len(rows)], regions=[region])
+                    self.assertEqual(a['regions'][0]['states'], b['regions'][0]['states'])
+                    np.testing.assert_allclose(observables.region_density_matrices(reference, len(rows), region, memory_bytes=2**29),
+                        observables.region_density_matrices(result, len(rows), region, memory_bytes=2**29), atol=2e-14)
+                order = [2, 1, 0]
+                a, ai = observables.compressed_unitary_action(model, result.states, rows,
+                    [{'factor_permutation': order}], memory_bytes=2**29)
+                b, bi = observables.compressed_unitary_action(result.model, result.states, result.physical_indices,
+                    [{'factor_permutation': order+list(range(3, 72))}], memory_bytes=2**29)
+                np.testing.assert_allclose(a, b, atol=2e-14)
+                self.assertEqual(bi.tolist(), [int(i)*d**69 for i in ai])
+                density = 'nu' if family == 'spinful_fermion' else 'z' if family.startswith('spin_') else 'n'
+                products = [{'operators': [{'factor_index': i, 'operator': density} for i in (0, 2)]}]
+                space = result.model.spaces[result.model.assignment[0]]
+                wide_density = next(name for name in space.definitions if space.matrix(name) == model.spaces['Q'].matrix(density))
+                wide_products = [{'operators': [{'factor_index': i, 'operator': wide_density} for i in (0, 2)]}]
+                self.assertEqual(observables.product_diagnostics(reference, [len(rows)], products=products, memory_bytes=2**29)['products'][0]['prefixes'],
+                    observables.product_diagnostics(result, [len(rows)], products=wide_products, memory_bytes=2**29)['products'][0]['prefixes'])
+                with tempfile.TemporaryDirectory() as tmp:
+                    archive = Path(tmp)/'state'
+                    bound = low_energy_run.save(result, archive)
+                    with np.load(archive/'states.npz', allow_pickle=False) as saved:
+                        self.assertEqual(saved['physical_indices'].dtype.kind, 'U')
+                        self.assertEqual(saved['states'].dtype, np.complex128)
+                    loaded, _ = low_energy_run.load_frame(archive,
+                        expected_manifest_sha256=bound['sha256'], memory_bytes=2**29)
+                    np.testing.assert_array_equal(loaded.physical_indices, result.physical_indices)
+                    np.testing.assert_array_equal(loaded.states, result.states)
+                    self.assertEqual(observables.ordinary_entanglement(loaded, [1], regions=[[0]]),
+                                     observables.ordinary_entanglement(result, [1], regions=[[0]]))
+
+    def test_one_particle_sector_is_small_even_when_full_coordinates_are_not(self):
+        from autotqft.realization import product_indices
+        doc, _ = model_for('hardcore_boson', complex_hopping=True)
+        doc['instance']['shape'] = [24]
+        selection = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*72}], 'label': [1]}
+        result = low_energy.solve_sector_dense(doc, sector=selection, memory_bytes=2**29)
+        self.assertEqual(result.states.shape, (72, 72))
+        self.assertEqual(result.physical_indices.tolist(), [2**i for i in range(72)])
+        self.assertLess(result.costs['estimate']['estimated_peak_bytes'], 2**29)
+        self.assertGreater(product_indices.storage_bytes(2**72, 72), result.physical_indices.nbytes)
+        with self.assertRaisesRegex(ReferenceUnavailable, 'native array indexing'):
+            result.matrix.parent.materialize()
+        with self.assertRaisesRegex(ReferenceUnavailable, 'native array indexing'):
+            result.matrix.parent.diagonal()
+
+    def test_standard_iterative_solvers_use_the_selected_dimension(self):
+        from autotqft.realization.matrix_free_test import solve_isolated
+        doc, _ = model_for('hardcore_boson', complex_hopping=True)
+        doc['instance']['shape'] = [24]
+        selection = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*72}], 'label': [1]}
+        reference = low_energy.solve_sector_dense(doc, sector=selection, memory_bytes=2**29)
+        for solver in ('default', 'robust'):
+            with self.subTest(solver=solver):
+                result = solve_isolated(doc, initial_count=2, max_count=4,
+                    minimum_count=2, memory_bytes=2**29, sector=selection, solver=solver)
+                self.assertEqual(result.quality['status'], 'passed_returned_pair_checks')
+                np.testing.assert_allclose(result.energies, reference.energies[:len(result.energies)], atol=1e-8)
+                np.testing.assert_allclose(result.states[:, :1]@result.states[:, :1].conj().T,
+                    reference.states[:, :1]@reference.states[:, :1].conj().T, atol=1e-7)
+                self.assertEqual(result.states.shape[0], 72)
+                self.assertEqual(result.physical_indices.tolist(), reference.physical_indices.tolist())
+
+    def test_coordinate_types_and_archive_boundaries_remain_exact(self):
+        from autotqft.realization import product_indices as pi
+        for dimension in (2**63, 2**63+1, 2**64, 2**72, 3**72):
+            rows = pi.array([0, dimension-1], dimension)
+            self.assertEqual(rows.tolist(), [0, dimension-1])
+            np.testing.assert_array_equal(pi.decode(pi.encode(rows, dimension), dimension), rows)
+            self.assertEqual(pi.digits(rows, dimension//3, 3).dtype, np.dtype(np.intp))
+        for wrong in ([0., 1.], [True, 2], [1, 0], [0, 0], [-1, 0], [0, 2**72]):
+            with self.subTest(wrong=wrong), self.assertRaises((ValueError, OverflowError)):
+                pi.array(wrong, 2**72)
+        for wrong in (['0', '01'], ['0', '1.0'], ['0', '-1'], ['0', str(2**72)]):
+            with self.subTest(archive=wrong), self.assertRaises(ValueError):
+                pi.decode(np.array(wrong), 2**72)
+
+
 if __name__ == '__main__':
     unittest.main()

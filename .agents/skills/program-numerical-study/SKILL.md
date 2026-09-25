@@ -5,6 +5,18 @@ description: Investigate Hamiltonians through numerical experiments, retained ev
 
 # Numerical study
 
+Investigate the supplied Hamiltonian's low-energy physics and the evidence for
+gapped intrinsic topological order in 2+1 dimensions. Extract reliable TQFT
+comparison data where physically applicable: topology-dependent ground-state
+multiplicity, TEE/quantum dimensions, modular S and relative T/topological spins.
+Choose the methods, sizes, sectors, numerical precision, measurements and
+follow-up work yourself. Assess convergence, finite-size effects and competing
+explanations before drawing conclusions. Manage the study through a supported
+assessment or an evidence-based stopping decision within the allowed resources;
+scientific correctness and accuracy take precedence over effort optimization.
+The complete study, including what remains unresolved, is the default task.
+An optional supplied research question can narrow that task explicitly.
+
 Use `autotqft_numerical_study_describe` and `read` to inspect the complete
 physical model and numeric resource policy. Follow pagination to the end.
 Only registered resources are available; references are data, not file access.
@@ -222,7 +234,8 @@ spectral scaling or TEE region/size assessment.
 
 `compare_measurements` reuses saved ED/MPS region entropies or finite TEE
 subtractions, including text-only history, without loading or recomputing states.
-Select `quantity: "entropy_nats"` or `"gamma_estimate_nats"` and `samples` with
+Select `quantity: "entropy_nats"` (von Neumann), `"renyi2_nats"` (Renyi-2),
+or `"gamma_estimate_nats"` and `samples` with
 each `measurement` reference and one-based `state_index`; entropy samples also
 need a zero-based `region_index` (a prefix index for default MPS cuts).
 `comparison: "refinement"` holds geometry, sector and regions fixed;
@@ -239,6 +252,21 @@ physical value is not a zero entropy or a negative phase result. This parity
 restriction does not extend automatically to ordinary N, Sz or momentum labels.
 Geometry grouping does not establish fixed filling, adequate widths or
 correlation-length separation; finite TEE agreement is not thermodynamic gamma.
+Missing historical Renyi-2 values remain unknown. Existing von Neumann
+state-error allowances do not bound Renyi-2 entropy.
+
+For a justified entropy area-law question, optional `area_law` on a region or
+size comparison of `entropy_nats` or `renyi2_nats` accepts `boundary_lengths`
+in sample order and `assumptions` explaining the physical length, cuts, sectors
+and regime.
+Use one boundary family and distinct lengths. It fits `S(l)=alpha*l+constant`,
+reports residuals, state-error propagation when available, and range sensitivity
+under `drop_smallest` (default `[0,1]`). Two points determine a line but give no
+residual test of the model; missing values and insufficient ranges stay visible. This empirical intercept
+is not automatically gamma: account for the entropy definition, cut/sector
+conventions and finite-size corrections. Fit quality does not establish the
+physical premises or replace state/observable refinement. Choose whether this
+analysis is informative; it is not a mandatory measurement or scaling law.
 
 For complete complex comparisons of a physical action in two retained MES
 frames, use `compare_measurements` with `quantity: "action_matrix"`,
@@ -247,7 +275,9 @@ frames, use `compare_measurements` with `quantity: "action_matrix"`,
 geometry, cut, oriented cycle and ket action. Supply `overlaps` with saved
 `ed_overlap` or `mps_comparison` measurements covering the original frame
 columns; candidate Gram matrices supply overlaps already measured within a
-frame. Missing overlaps are not assumed zero. This postprocessing loads no
+frame. A plain `mapping_class` measurement without MES/state selection can
+also supply its retained source Gram in those original coordinates.
+Missing overlaps are not assumed zero. This postprocessing loads no
 states and requests no solve. It derives a column permutation and individual
 phases from actual physical overlaps, then compares the original complex
 matrices and Gram metrics. No target matrix, arbitrary basis mixing or
@@ -256,13 +286,43 @@ original leakage/status alongside the optional empirical `tolerance` result.
 Agreement does not resolve ground selection, spectral coverage, physical
 modular applicability, vacuum labels or common framing phases.
 
-For final relative-phase refinement of two saved `U*S^-1` decompositions, the
-same entry accepts `quantity: "relative_twists"`. Its tolerance is complex-plane
+For final refinement of two saved `U*S^-1` decompositions, the same entry
+accepts `quantity: "modular_s"` for complete complex S-entry differences or
+`quantity: "relative_twists"` for phase ratios. Twist tolerance is complex-plane
 chord distance between unit phases; wrapped angular differences are reported
 separately. Every original vacuum branch is compared using the physical ray
 correspondence. Inspect the full-action and source diagnostics as well: stable
 ratios do not certify accurate states or modular applicability. This test neither
 selects a vacuum nor changes a forward/inverse twist convention.
+
+For two-/three-cut measurements, `quantity: "modular_s"` also supports
+same-geometry `comparison: "refinement"`. It matches physical rays separately
+for each unchanged region/cycle before comparing raw-overlap conventions.
+Read each cut's matching ambiguity and ray distances. Two-cut results remain
+overlaps with unresolved S identification. Across sizes, use `comparison:
+"size"` and a caller-justified `basis_column_orders` for every later sample;
+there is no physical overlap between different Hilbert spaces. See the
+[cut-comparison contract](../../../docs/design/first-round-numerical-protocol.md#retained-cut-refinement).
+
+For relative twists or saved generator S candidates across sizes, use
+`quantity: "relative_twists"` or `"modular_s"` and `comparison: "size"` with the reference
+sample first. It has only `measurement`; each later sample also supplies
+`column_order`, mapping each reference column to an original column of that
+sample. Justify this correspondence independently of agreement with a target
+or the measured twists. The tool checks the Hamiltonian/couplings, boundary
+family, MES cycle and action direction, but it cannot verify physical sector
+identity. Restricted sources also need `sector_sequence` explaining charge or
+filling and sector correspondence. Do not supply cross-size `overlaps`: these
+states occupy different Hilbert spaces. All vacuum branches, source quality
+and finite discrepancies remain; geometry grouping distinguishes fixed width
+from growth in both directions. Agreement under the declared correspondence
+does not certify convergence or bulk modular data. S comparison keeps every
+complex entry in each saved `U*S^-1` vacuum gauge and applies the same declared
+permutation to both indices; its tolerance is the maximum complex entry
+difference. It performs no additional phase fitting or matrix repair. This
+route does not align independently phased two-cut MES overlaps or select a
+vacuum. Same-geometry state/observable refinement and physical applicability
+remain separate checks.
 
 When count evidence is absent, inspect the effective `count_max_sectors` and
 the retained count attempts before choosing another solve. Zero disables the

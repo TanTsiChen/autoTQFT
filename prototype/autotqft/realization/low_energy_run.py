@@ -20,6 +20,7 @@ import zipfile
 
 from autotqft.lattice.expressions import load
 from autotqft.realization.numerical_input import prepare_numerical_input
+from autotqft.realization import product_indices
 
 
 FILES = ("physical.json", "summary.json", "states.npz")
@@ -337,7 +338,8 @@ def save(result, directory):
     (directory / "physical.json").write_bytes(_encoded(prepare_numerical_input(result.model.document)))
     (directory / "summary.json").write_bytes(_encoded(result.summary()))
     with (directory / "states.npz").open("xb") as stream:
-        coordinates = {} if result.physical_indices is None else {'physical_indices': result.physical_indices}
+        coordinates = {} if result.physical_indices is None else {
+            'physical_indices': product_indices.encode(result.physical_indices, result.model.dimension)}
         np.savez(stream, energies=result.energies, states=result.states, **coordinates)
     manifest = {"format": "matrix-free-low-energy-run@v1",
                 "files": {name: _binding(directory / name) for name in FILES},
@@ -385,11 +387,10 @@ def load_frame(directory, *, expected_manifest_sha256, memory_bytes):
         if set(archive.files) != ({"energies", "states", 'physical_indices'} if sector else {"energies", "states"}):
             raise ValueError("Unexpected numerical array inventory.")
         energies, states = archive["energies"], archive["states"]
-        indices = archive['physical_indices'] if sector else None
+        indices = product_indices.decode(archive['physical_indices'], model.dimension) if sector else None
     if indices is not None:
         coordinate_count = sector.get('physical_coordinate_count', summary['dimension'])
-        if (indices.dtype != np.int64 or indices.shape != (coordinate_count,) or
-                np.any(indices < 0) or np.any(indices >= model.dimension) or np.any(indices[1:] <= indices[:-1])):
+        if indices.shape != (coordinate_count,):
             raise ValueError('Invalid archived physical product indices.')
     if (energies.dtype != np.float64 or states.dtype not in (np.dtype(np.float64), np.dtype(np.complex128))
             or energies.ndim != 1 or states.shape != (len(indices) if indices is not None else summary['dimension'], len(energies))

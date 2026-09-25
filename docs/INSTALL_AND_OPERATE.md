@@ -215,8 +215,12 @@ source .autotqft/env.local
 export PYTHONPATH=prototype
 ```
 
-Run focused tests for the proposition changed. The active finite-symmetry
-vertical can be checked with:
+Run focused tests for the proposition changed. For numerical development,
+apply the [test-selection and autonomous-acceptance boundary](design/first-round-numerical-protocol.md#numerical-test-selection-and-autonomous-acceptance):
+local correctness, actual integration and independent research decisions need
+different evidence. Record why a complete autonomous episode is needed or why
+existing evidence remains applicable; elapsed time alone does not decide this.
+The active finite-symmetry vertical can be checked with:
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.julia_process_test
@@ -1542,7 +1546,11 @@ this adapter never rotates refresh tokens or writes the source file.
 
 Account paths, provider details, model overrides and any backup-account order
 are machine-local settings. Keep them outside version control (for example
-in the ignored `.autotqft/env.local`). Never copy auth into a checkout, task
+in the ignored `.autotqft/env.local`) and follow the
+[local configuration boundary](PRIVACY_AND_INFORMATION_POLICY.md#local-configuration-boundary).
+Use neutral run names; account aliases and their order must not appear in
+reports, task records, agent instructions or remote configuration.
+Never copy auth into a checkout, task
 input, run home or report. An operator may retry a quota-exhausted attempt with
 another explicitly selected local home and a fresh run root; there is no hidden
 account rotation. Preserve the failed attempt as an operational failure.
@@ -1980,6 +1988,10 @@ the same `measure` tool:
   general local indistinguishability or ground-space completeness.
 - `kind="entanglement"` with `regions` selects physical regions, including
   disconnected ones; omitting regions retains the chain-prefix interface.
+  Native entropy and MES contractions can use the equivalent complementary
+  Schmidt side to reduce site swaps, recording `schmidt_factor_indices` while
+  keeping the requested region/cycle. No singular-value truncation is added.
+  Fermionic parity-unresolved diagnostics keep the original partition.
 - `kind="tee"` takes three disjoint elementary `regions` and
   `construction="kitaev_preskill"` or `"levin_wen"`. It retains all entropy
   terms and a finite estimate, with explicit geometry/length-scale obligations.
@@ -1988,7 +2000,14 @@ the same `measure` tool:
   charge sector. Their actual Gram metric is retained. `boundary_cycle` is an
   optional declared torus-cut convention, needed for later MES interferometry.
 - `kind="modular_s"` reuses two or three bound `mes_bases` and the identical
-  ordered candidates. `kind="mapping_class"` accepts those candidates and an
+  ordered candidates. Retained cut measurements can be compared with
+  `compare_measurements(quantity="modular_s", comparison="size")`; each later
+  sample supplies `basis_column_orders`, one declared correspondence per cut.
+  Raw overlaps are aligned before the original phase convention is applied.
+  Two-cut data retains its unresolved S interpretation. This differs from the
+  single `column_order` used for saved physical-generator decompositions; see
+  the [comparison contract](design/first-round-numerical-protocol.md#finite-size-analysis-of-topological-data).
+  `kind="mapping_class"` accepts those candidates and an
   explicit physical circuit, plus `mapping_class`, `cycle_action` and `framing`.
   Use a retained MES basis or explicit `state_coefficients` to change the
   measurement frame. Gates currently require contiguous ordered support,
@@ -2315,7 +2334,7 @@ Use one explicitly configured shared local pool for this host's numerical
 jobs. Pool capacity and per-job allocations are local operating choices;
 they do not enter the lattice contract or define a production size ceiling.
 The preparer connects an ordinary numerical task to the pool. It creates
-no job until the numerical role selects and submits a plan:
+no job until the numerical role selects and submits an experiment:
 
 ```sh
 # Create this shared pool once, using locally selected positive capacities.
@@ -2352,21 +2371,29 @@ Exceeding either estimate is recorded without interrupting the calculation.
 The review interval defaults to 300 seconds and is independent of completion
 time. A startup review is due immediately after submission.
 
-For an ordinary research task, call `submit` with a selected plan and optional
-per-experiment allocation. Use `inspect`, `progress`, `control` and `collect`
-with that plan identifier; `inspect` without a plan lists the known jobs and
+For an ordinary research task, call `submit` with a selected `experiment_id`
+and optional per-experiment requirements. Use `inspect`, `progress`, `control`
+and `collect` with that identifier; `inspect` without an identifier lists the known jobs and
 resources. `guide` describes available operations without selecting research.
-The connection receipt's `threads` is the default for new jobs: an explicit
-`submit(..., threads=...)` replaces it, subject to the shared pool's capacity
-and reservations. The receipt's `memory_bytes` additionally bounds each job's
-memory request. A connection thread default is not a separate session ceiling;
-use the pool to limit the shared thread budget. Prepared job requests remain
-immutable. These settings apply to the compute child's environment.
+An explicitly supplied connection `threads` is both the default and a per-job
+ceiling: `submit(..., threads=...)` may select a smaller allocation. If omitted,
+C resolves the default from current capacity, and the connection adds no thread
+restriction. Shared pool capacity and reservations still govern admission.
+An explicitly supplied receipt `memory_bytes` declares a
+separate execution capacity restriction; it is not the numerical task's memory
+estimate. Concurrent jobs share the pool rather than a separate session total.
+Prepared scientific requests remain immutable. Numerical thread settings apply
+to the compute child's environment.
 A temporarily deferred submission stays `PREPARED` without a reservation or
-terminal result. It is not queued: end the pending session, then explicitly
-`submit` the same prepared job when resources permit. Reconnection and
-inspection alone never launch it. A request beyond the configured pool is a
-terminal `RESOURCE_REFUSED`; changing its allocation requires fresh preparation.
+terminal result. During an active numerical run, the harness observes capacity
+and retries the same authorized request without a model turn while it remains
+temporarily waiting. Changed requirements, startup and terminal transitions
+still reach the agent. Outside that run, explicitly `submit` the same prepared
+job when resources permit; reconnection and inspection alone never launch it.
+Requirements exceeding configured capacity remain `PREPARED` for review.
+Before dispatch, resubmit the same job with a revised `memory_bytes` estimate
+when justified by the actual requirement evidence; no new scientific request
+is needed and its physical settings do not change.
 A session can end while computation
 continues. Relaunch into a fresh run root with the **same task and receipt**
 and `--numerical-context "$AUTOTQFT_WORK/previous-numerical-run"` to retain
@@ -2391,8 +2418,11 @@ the actual pages inspected and any missing diagnostics. The numerical agent perf
 C's independent process sampling does not replace it. Review reminders remain
 due if no agent responds, while scientific work continues. During an active
 numerical DSH run, the existing harness prompts its idle agent at the due
-time and checks operational state at most 30 seconds apart for terminal
-transitions. It neither assesses output nor records reviews automatically.
+time and checks operational state at most 30 seconds apart while awaiting
+attention or resource availability, apart from time spent in tool/model calls.
+It neither assesses output nor records reviews automatically. Review meaningful
+startup and recent numerical diagnostics; reading every progress page is not a
+convergence criterion.
 Provider failure ends this reviewing session without cancelling its jobs;
 relaunch explicitly with the retained context when inference is available.
 `control` also supports whole-stage stop or explicit cancellation; the current
@@ -2566,7 +2596,7 @@ numerical pool; the driver calls `numerical_jobs.prepare` for each new task,
 with the policy's required `memory_bytes` and per-call thread allocation. It
 never reuses an earlier task's execution receipt or research context. The
 numerical policy remains numerical-side input.
-The driver's `--threads` supplies the connection default described above;
+The driver's `--threads` supplies the connection default and per-job ceiling described above;
 the numerical agent may explicitly allocate a different thread count to an
 individual job within the existing pool.
 
@@ -2920,23 +2950,23 @@ claim that every historical harness already enforces cleanup automatically.
 
 ### Memory budget and host safety
 
-Use approximately **32 GB** as the current local development/test budget for
-one complete heavy task and its worker tree. The **8 GiB** toy-machine profile
-is a preferred lightweight diagnostic, not an admission or automatic-stop limit.
-Small controlled overruns of the design budget are acceptable when memory
-growth and measured host headroom remain safe. Do not replace the old threshold
-with a mechanical kill at exactly 32 GB, or treat the budget as unlimited.
+Configure allowed host memory and thread capacity in the local execution
+configuration. Repository documentation and shared defaults do not encode a
+developer's workstation capacity or a planned deployment machine. Explicitly
+synthetic small-resource controls remain useful diagnostics, not production
+admission or automatic-stop limits.
 
-The planned production research machine has approximately **1 TB of RAM**.
-This is deployment context, not a portable default or a per-job reservation.
-Production numerical planning uses the granted execution-node allocation and
-actual available memory, accounting for the complete solver/measurement path,
-concurrent jobs and overhead. Configure that allocation through the existing
-job-local resource inputs; do not increase local test budgets or encode this
-machine capacity in the lattice contract. Local budget exhaustion does not
-establish production infeasibility or reject a candidate. Before a production
-launch, reassess the complete workload against its actual allocation; local
-implementation tests need not reproduce the production size.
+Numerical planning uses the granted execution-node allocation and actual
+physical capacity, accounting for the complete solver/measurement path,
+concurrent jobs and overhead. Resource estimates coordinate concurrent work;
+they are not scientific stopping criteria or automatic kill thresholds.
+Temporarily occupied resources cause otherwise runnable jobs to wait. Review
+an exceeded estimate against actual memory use and available capacity rather
+than declaring the scientific task infeasible. Configure each request through
+the existing job-local resource inputs, without encoding machine capacity in
+the lattice contract. Before a production launch, reassess the complete
+workload against its actual allocation; local implementation tests need not
+reproduce the production size.
 
 Within the selected allocation, prioritize time complexity and complete-workload
 elapsed time over a smaller RSS peak. Use additional memory when a fixed-workload

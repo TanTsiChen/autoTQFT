@@ -45,6 +45,26 @@ def periodic_model(family, shape=(3,), *, complex_hopping=False, reverse=False):
 
 
 class TranslationSectorTest(unittest.TestCase):
+    def test_joint_translation_with_large_physical_labels_preserves_the_charge_spectrum(self):
+        # Only 66 one-particle coordinates and two 33-dimensional momentum
+        # blocks are allocated; the unreduced dimension is 2^66.
+        doc, charges = periodic_model('spinless_fermion', (2, 33), complex_hopping=True)
+        parent = matrix_free.compile_hamiltonian(doc, memory_bytes=2**29)
+        charge = conserved_sectors.prepare(parent, {'charges': charges, 'label': [1]}, memory_bytes=2**29)
+        self.assertEqual(charge.shape, (66, 66))
+        energies, frames = [], []
+        for k in (0, 1):
+            selection = {'charges': charges, 'label': [1], 'translation': {'axes': [0], 'momenta': [k]}}
+            block = conserved_sectors.prepare(parent, selection, memory_bytes=2**29)
+            self.assertEqual(block.shape, (33, 33))
+            values, vectors = linalg.eigh(block.matrix.toarray())
+            states = block.physical_states(vectors)
+            np.testing.assert_allclose(charge.matrix @ states, states*values, atol=2e-12)
+            energies.extend(values); frames.append(states)
+        np.testing.assert_allclose(sorted(energies), linalg.eigvalsh(charge.matrix.toarray()), atol=2e-12)
+        frame = np.column_stack(frames)
+        np.testing.assert_allclose(frame @ frame.conj().T, np.eye(66), atol=2e-12)
+
     def test_cylinder_uses_only_its_periodic_translation_and_restores_the_charge_span(self):
         doc, charges = periodic_model('hardcore_boson', (2, 3))
         doc['instance']['periodic'] = [True, False]

@@ -20,6 +20,19 @@ EXAMPLES = ROOT / "harness/contracts/examples/lattice-v2"
 POLICY = {"max_dimension": 256, "max_cells": 8, "max_runs": 3, "quality_tolerance": 1e-9}
 
 
+def bell_dimer_model(*, z_field=0.):
+    doc = load(EXAMPLES/'binary-cell.json')
+    doc['local_spaces']['Q']['operators'].update({
+        'x': {'matrix': [[0, 1], [1, 0]]}, 'z': {'matrix': [[1, 0], [0, -1]]}})
+    doc['terms'] = [{'id': op, 'domain': 'cells', 'coefficient': -1,
+                    'operators': [['Q', op, 'a'], ['Q', op, 'b']]} for op in ('x', 'z')]
+    if z_field:
+        doc['terms'].extend({'id': 'field_'+factor, 'domain': 'cells', 'coefficient': -z_field,
+                             'operators': [['Q', 'z', factor]]} for factor in ('a', 'b'))
+    doc['instance']['parameters'] = {}
+    return doc
+
+
 class NumericalProgramTest(unittest.TestCase):
     def native_control(self, method):
         import subprocess, sys
@@ -603,6 +616,10 @@ class NumericalProgramTest(unittest.TestCase):
             payload = json.loads(session.resources[measured['resource']])
             self.assertEqual(len(payload['source_measurements']), 3)
             np.testing.assert_allclose(obs.matrix_from_record(payload['result']['S']), [[1.]], atol=1e-12)
+            dimensions = payload['result']['dimension_candidates'][0]
+            np.testing.assert_allclose(obs.matrix_from_record(dimensions['quantum_dimensions']), [[1.]], atol=1e-12)
+            self.assertEqual(dimensions['error_status'], 'not_estimated')
+            self.assertIsNone(dimensions['absolute_error_bounds'])
             mapping = self.call('measure', experiment_id=planned['experiment_id'], kind='mapping_class', qs=[1],
                 action=[{'factor_indices': [0], 'matrix': obs.matrix_record(-np.eye(2))}],
                 mapping_class='T', cycle_action=[[1, 1], [0, 1]], framing='Supplied phase only; no physical Dehn-twist qualification.',
@@ -616,6 +633,7 @@ class NumericalProgramTest(unittest.TestCase):
             payload = json.loads(session.resources[two['resource']])
             self.assertEqual(len(payload['source_measurements']), 2)
             self.assertIsNone(payload['result']['S'])
+            self.assertNotIn('dimension_candidates', payload['result'])
             np.testing.assert_allclose(obs.matrix_from_record(payload['result']['raw_overlap']), [[1.]], atol=1e-12)
             composite = self.call('measure', experiment_id=planned['experiment_id'], kind='mapping_class', qs=[1],
                 action=[{'factor_permutation': [1, 0]}], mapping_class='T S^-1',
@@ -631,6 +649,7 @@ class NumericalProgramTest(unittest.TestCase):
             self.assertEqual(value['source_measurements'][0]['resource'], references[0]['measurement'])
             self.assertIsNone(value['result']['T'])
             self.assertEqual(value['result']['conditional_candidate_count'], 1)
+            self.assertEqual(value['result']['candidates'][0]['dimensions']['status'], 'conditional_S_ratios')
             np.testing.assert_allclose(obs.matrix_from_record(value['result']['candidates'][0]['U']), [[-1.]], atol=1e-12)
             np.testing.assert_allclose(obs.matrix_from_record(value['result']['candidates'][0]['relative_twist']), [[1.]], atol=1e-12)
         self.call('analyze', observations='Measurement dependencies and phases retained.',
@@ -639,6 +658,315 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['measurements']), 8)
         with np.load(session.root/computed['arrays']['resource']) as arrays:
             self.assertEqual(arrays['states'].dtype, np.dtype('float64'))
+
+    def test_cross_size_modular_data_use_declared_columns_and_reopen_without_states(self):
+        from autotqft.realization import observables as obs, topological_observables as topo
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        doc = deepcopy(self.document)
+        doc['local_spaces']['Q']['operators']['z'] = {'matrix': [[1, 0], [0, -1]]}
+        doc['domains']['links'] = {'members': ['a', 'b'], 'patterns': [{'id': 'link',
+            'members': {'a': {'basis': 'B', 'offset': [0, 0]}, 'b': {'basis': 'A', 'offset': [1, 0]}}}]}
+        doc['terms'] = [{'id': name, 'domain': name, 'coefficient': {'multiply': [-1, {'parameter': 'J'}]},
+                         'operators': [['Q', 'z', 'a'], ['Q', 'z', 'b']]} for name in ('cells', 'links')]
+        doc['instance']['parameters'] = {'J': 1}
+        self.source.write_bytes(numerical.encoded(doc))
+        policy = {**POLICY, 'max_runs': 5}
+        numerical.prepare_task(self.source, self.root/'size-input', policy)
+        self.worker = Worker(self.root/'size-run', 'numerical-study', numerical_task=self.root/'size-input')
+        session = self.worker.numerical_session
+        coupling_name = next(iter(session.document['instance']['parameters']))
+        saved_requests = []
+
+        def measurement(size, *, reverse=False, periodic=True, coupling=1):
+            count = 2*size
+            plan = self.call('create_experiment', shape=[size, 1], periodic=[periodic, True],
+                parameters={coupling_name: coupling},
+                reason='Two ferromagnetic ground states; a logical-gate integration control, not topological order.')
+            run = self.call('run', experiment_id=plan['experiment_id'])
+            self.assertEqual(run['status'], 'computed')
+            mes = self.call('measure', experiment_id=plan['experiment_id'], kind='mes', qs=[2], regions=[[0]],
+                boundary_cycle=[1, 0], mes_options={'starts': 16, 'seed': 103, 'tolerance': 1e-8},
+                memory_bytes=2**29, reason='Actual MES optimization of the two-state ferromagnetic control.')
+            value = json.loads(session.resources[mes['resource']])['result']
+            self.assertTrue(value['bases'])
+            coefficients = obs.matrix_from_record(value['bases'][0]['coefficients'])
+            with np.load(session.root/run['arrays']['resource']) as data:
+                # Independent physical Z label: first/last coordinates are
+                # the all-up/all-down product states at every size.
+                physical = data['states'][[0, -1], :2] @ coefficients
+            labels = np.argmax(np.abs(physical)**2, axis=0).tolist()
+            self.assertEqual(sorted(labels), [0, 1])
+            order = np.argsort(labels).tolist()
+            if reverse:
+                order.reverse()
+            # Literal logical action in the full Hilbert space. Its physical
+            # matrix is independent of the measured MES labels and phases.
+            gate = np.eye(2**count, dtype=np.complex128)
+            gate[np.ix_([0, 2**count-1], [0, 2**count-1])] = (
+                np.diag([1., 1j]) @ np.array([[1., 1.], [1., -1.]])/np.sqrt(2))
+            action = [{'factor_indices': list(range(count)), 'matrix': obs.matrix_record(gate)}]
+            args = dict(kind='mapping_class', mes_bases=[{'measurement': mes['resource'], 'basis_index': 0,
+                'column_order': order}], action=action, generator_product='U*S^-1', mapping_class='Logical phase times Hadamard',
+                cycle_action=[[1, -1], [1, 0]], framing='Declared algebraic control, not a physical modular realization.',
+                memory_bytes=2**29, reason='Measure the explicit full-space gate; keep physical interpretation separate.')
+            saved_requests.append(args)
+            ref = self.call('measure', **args)
+            self.assertEqual(ref['status'], 'computed', json.loads(session.resources[ref['resource']]).get('reason'))
+            return ref['resource']
+
+        measured = [measurement(2), measurement(3, reverse=True), measurement(4)]
+        samples = [{'measurement': measured[0]},
+                   {'measurement': measured[1], 'column_order': [1, 0]},
+                   {'measurement': measured[2], 'column_order': [0, 1]}]
+        options = dict(quantity='relative_twists', comparison='size', samples=samples, tolerance=1e-6,
+            sector_sequence='Full spin space at each length; columns matched by the independent local Z expectation.',
+            correspondence='Match all-up and all-down rays across lengths; identical gate word, oriented cycle and cut.',
+            reason='Developer cross-size comparison control; no TQFT interpretation.')
+        with patch.object(dense, 'solve', side_effect=AssertionError('No new solves during size analysis')), \
+             patch.object(topo, 'compare_action_frames', side_effect=AssertionError('Different Hilbert spaces have no ket overlap')):
+            ref = self.call('compare_measurements', **options)
+        result = json.loads(session.resources[ref['resource']])['result']
+        self.assertTrue(result['within_tolerance'])
+        self.assertIsNone(result['thermodynamic_twists'])
+        self.assertEqual(len(result['comparisons_to_first']), 2)
+        geometry = result['geometry']
+        self.assertEqual([p['shape'] for p in geometry['points']], [[2, 1], [3, 1], [4, 1]])
+        self.assertEqual(geometry['fixed_transverse_extent_families'][0]['fixed_extents'], [{'axis': 1, 'cells': 1}])
+        self.assertTrue(all(len(f['computed_scales']) == 1 for f in geometry['uniform_growth_families']))
+        for pair in result['comparisons_to_first']:
+            self.assertIsNone(pair['frame_comparison'])
+            self.assertEqual(len(pair['vacuum_comparisons']), 2)
+            np.testing.assert_allclose(obs.matrix_from_record(
+                pair['vacuum_comparisons'][0]['reference_relative_twists'])[:, 0], [1, 1j], atol=1e-6)
+        with patch.object(np, 'load', side_effect=AssertionError('No state load for retained complex S comparison')):
+            ref = self.call('compare_measurements', **{**options, 'quantity': 'modular_s'})
+        s_result = json.loads(session.resources[ref['resource']])['result']
+        self.assertTrue(s_result['within_tolerance'])
+        self.assertIsNone(s_result['thermodynamic_S'])
+        self.assertEqual(s_result['geometry'], geometry)
+        for pair in s_result['comparisons_to_first']:
+            self.assertEqual(len(pair['vacuum_comparisons']), 2)
+            np.testing.assert_allclose(obs.matrix_from_record(pair['vacuum_comparisons'][0]['reference_S']),
+                                       np.array([[1., 1.], [1., -1.]])/np.sqrt(2), atol=1e-6)
+        with self.assertRaisesRegex(WorkerRefused, 'same physical instance'):
+            self.call('compare_measurements', **{**options, 'quantity': 'modular_s', 'comparison': 'refinement'})
+        wrong = deepcopy(options)
+        wrong['samples'][1]['column_order'] = [0, 1]
+        bad = self.call('compare_measurements', **wrong)
+        self.assertFalse(json.loads(session.resources[bad['resource']])['result']['within_tolerance'])
+        for change in ({'overlaps': [measured[0]]}, {'sector_sequence': ''},
+                       {'samples': [{'measurement': v} for v in measured]},
+                       {'samples': [samples[0], {'measurement': measured[1], 'column_order': [0]}]}):
+            with self.assertRaises(WorkerRefused):
+                self.call('compare_measurements', **{**options, **change})
+        changed = self.call('measure', **{**saved_requests[1], 'cycle_action': [[0, -1], [1, 1]]})
+        with self.assertRaisesRegex(WorkerRefused, 'directions'):
+            self.call('compare_measurements', **{**options, 'samples': [
+                samples[0], {'measurement': changed['resource'], 'column_order': [1, 0]}]})
+        with self.assertRaisesRegex(WorkerRefused, 'torus boundary cycle'):
+            measurement(2, periodic=False)
+        altered = measurement(2, coupling=2)
+        with self.assertRaisesRegex(WorkerRefused, 'boundary family'):
+            self.call('compare_measurements', **{**options, 'samples': [
+                samples[0], {'measurement': altered, 'column_order': [0, 1]}]})
+        self.call('analyze', observations='Retained positive and wrong-correspondence finite comparisons.',
+            limitations='Ferromagnetic logical control, not intrinsic order or a bulk spin determination.',
+            next_questions='Use independently justified sector correspondence in physical studies.')
+        self.worker.checkpoint()
+        with patch.object(topo, 'compare_relative_twists', side_effect=AssertionError('Reopening must not recompute')), \
+             patch.object(topo, 'compare_generator_s', side_effect=AssertionError('Reopening must not recompute S')):
+            original = reopen_numerical(self.worker.run_root, session.document)
+        numerical.prepare_task(self.source, self.root/'size-history', policy,
+            history=blind_history(original, session.document))
+        self.worker = Worker(self.root/'size-history-run', 'numerical-study', numerical_task=self.root/'size-history')
+        historical = deepcopy(options)
+        for sample in historical['samples']:
+            sample['measurement'] = 'history/s0001/'+sample['measurement']
+        with patch.object(np, 'load', side_effect=AssertionError('Text-only analysis needs no state archive')):
+            ref = self.call('compare_measurements', **historical)
+            s_ref = self.call('compare_measurements', **{**historical, 'quantity': 'modular_s'})
+        self.assertEqual(json.loads(self.worker.numerical_session.resources[ref['resource']])['result'], result)
+        self.assertEqual(json.loads(self.worker.numerical_session.resources[s_ref['resource']])['result'], s_result)
+        self.call('analyze', observations='Same comparison from original text-only history.', limitations='Same finite scope.',
+                  next_questions='No repeated numerical work.')
+        self.worker.checkpoint()
+        reopen_numerical(self.worker.run_root, session.document)
+
+    def test_cross_size_mes_overlaps_reuse_cut_bindings_without_loading_states(self):
+        from autotqft.realization import topological_observables as topo
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        session = self.worker.numerical_session
+        measurements = {2: [], 3: []}
+        for length in (2, 3):
+            experiment = self.call('create_experiment', shape=[length, 1], periodic=[True, True])
+            self.assertEqual(self.call('run', experiment_id=experiment['experiment_id'])['status'], 'computed')
+            cuts = []
+            for region, cycle in (([0], [1, 0]), ([1], [0, 1]), ([0, 1], [1, 1])):
+                mes = self.call('measure', experiment_id=experiment['experiment_id'], kind='mes', qs=[1],
+                    regions=[region], boundary_cycle=cycle, mes_options={'starts': 2, 'seed': 49},
+                    reason='One-ray finite public-interface control, not a TQFT manifold.')
+                cuts.append({'measurement': mes['resource'], 'basis_index': 0, 'column_order': [0]})
+            for number in (2, 3):
+                measured = self.call('measure', kind='modular_s', mes_bases=cuts[:number],
+                    reason='Retain the chosen physical cut coordinates and original precision.')
+                measurements[number].append(measured['resource'])
+        requests, outputs = [], []
+        for number, sources in measurements.items():
+            options = dict(quantity='modular_s', comparison='size', tolerance=1e-8,
+                samples=[{'measurement': sources[0]}, {'measurement': sources[1],
+                    'basis_column_orders': [[0]]*number}],
+                correspondence='Declared corresponding cut columns at two lengths; no anyon identification.',
+                reason='Exercise retained overlap comparison and historical receiving.')
+            with patch.object(np, 'load', side_effect=AssertionError('No state load for retained overlaps')), \
+                 patch.object(topo, 'mes', side_effect=AssertionError('No new MES optimization')):
+                ref = self.call('compare_measurements', **options)
+            value = json.loads(session.resources[ref['resource']])
+            self.assertTrue(value['result']['within_tolerance'])
+            self.assertIsNone(value['result']['thermodynamic_S'])
+            self.assertEqual(value['result']['comparisons_to_first'][0]['compared_quantity'],
+                             'phase_fixed_two_cut_overlap' if number == 2 else 'three_cut_S')
+            self.assertEqual(len(value['source_context']['frames'][0]['mes_bases']), number)
+            self.assertEqual(len(value['result']['geometry']['points']), 2)
+            requests.append(options)
+            outputs.append(value['result'])
+        with self.assertRaisesRegex(WorkerRefused, 'column_order'):
+            self.call('compare_measurements', **{**requests[0], 'samples': [requests[0]['samples'][0],
+                {'measurement': measurements[2][1], 'column_order': [0]}]})
+        with self.assertRaisesRegex(WorkerRefused, 'directions'):
+            self.call('compare_measurements', **{**requests[0], 'samples': [requests[0]['samples'][0],
+                {'measurement': measurements[3][1], 'basis_column_orders': [[0]]*3}]})
+        self.call('analyze', observations='Finite cut-overlap comparisons retained.',
+            limitations='One-ray calculation, not intrinsic topological order.', next_questions='Physical applicability remains separate.')
+        self.worker.checkpoint()
+        with patch.object(topo, 'compare_mes_overlaps', side_effect=AssertionError('Reopening does not recompute')):
+            original = reopen_numerical(self.worker.run_root, session.document)
+        from autotqft.realization.research_report import numerical_report
+        report = numerical_report(self.worker.run_root, base=self.root)
+        self.assertIn('complex two-cut overlap (S unresolved)', report)
+        self.assertIn('conditional complex three-cut S', report)
+        numerical.prepare_task(self.source, self.root/'cut-history-input', POLICY,
+                               history=blind_history(original, session.document))
+        self.worker = Worker(self.root/'cut-history', 'numerical-study', numerical_task=self.root/'cut-history-input')
+        for request, expected in zip(requests, outputs):
+            historical = deepcopy(request)
+            for sample in historical['samples']:
+                sample['measurement'] = 'history/s0001/'+sample['measurement']
+            with patch.object(np, 'load', side_effect=AssertionError('History contains only original text')):
+                measured = self.call('compare_measurements', **historical)
+            self.assertEqual(json.loads(self.worker.numerical_session.resources[measured['resource']])['result'], expected)
+        self.call('analyze', observations='Original cut comparisons reproduced from text.',
+            limitations='Same finite scope.', next_questions='None for this interface control.')
+        self.worker.checkpoint()
+        reopen_numerical(self.worker.run_root, session.document)
+
+    def test_cut_refinement_keeps_ambiguous_physical_rays_unresolved(self):
+        from types import SimpleNamespace
+        from autotqft.realization import topological_observables as topo
+        # An equal-overlap rotation has two equally good physical assignments.
+        # Even if a chosen matrix ordering happened to agree, it cannot certify
+        # the requested correspondence. Public evidence reading is tested below.
+        identity = np.eye(2, dtype=np.complex128)
+        rotated = np.array([[1, 1], [1, -1]], dtype=np.complex128)/np.sqrt(2)
+        other_cuts = [np.array([[np.cos(theta), -np.sin(theta)], [np.sin(theta), np.cos(theta)]],
+                              dtype=np.complex128) for theta in (.31, .62)]
+        cycles = [[1, 0], [0, 1], [1, 1]]
+        for count in (2, 3):
+            frames = []
+            for first in (identity, rotated):
+                coefficients = [first]+other_cuts[:count-1]
+                evaluator = topo.modular_s_two_bases if count == 2 else topo.modular_s_three_bases
+                value = evaluator(coefficients, cycles[:count])
+                frames.append({'mes_bases': [], 'coefficients': coefficients, 'keys': [0, 1],
+                    'projection': value, 'value': {'request': {}, 'result': value}})
+            entries = {(i, j): identity[i, j] for i in range(2) for j in range(2)}
+            saved = []
+            def store(name, raw):
+                saved.append(json.loads(raw))
+                return {'resource': name, **numerical.binding(raw)}
+            session = SimpleNamespace(ledger={'input_bindings': {}}, store=store)
+            with patch.object(numerical, '_action_comparison_evidence', return_value=(frames, entries, {}, [])), \
+                 patch.object(topo, 'compare_mes_overlaps', side_effect=AssertionError('Do not compare an arbitrary tied assignment')):
+                ref = numerical._compare_actions({'quantity': 'modular_s', 'comparison': 'refinement',
+                    'correspondence': 'Known equal physical overlaps, no preferred labels.'}, session, {}, None)
+            self.assertEqual(ref['status'], 'unresolved_mes_ray_matching')
+            result = saved[0]['result']
+            self.assertIsNone(result['within_tolerance'])
+            self.assertIsNone(result['max_entry_error'])
+            self.assertIsNone(result['thermodynamic_S'])
+            self.assertEqual(result['frame_comparisons'][0]['status'], 'ambiguous_ray_matching')
+            self.assertEqual(result['compared_quantity'], 'phase_fixed_two_cut_overlap' if count == 2 else 'three_cut_S')
+
+    def test_cut_refinement_uses_retained_physical_rays_and_reopens_from_text(self):
+        from autotqft.realization import topological_observables as topo
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        from autotqft.realization.research_report import numerical_report
+        session = self.worker.numerical_session
+        experiment = self.call('create_experiment', shape=[2, 1], periodic=[True, True])
+        self.assertEqual(self.call('run', experiment_id=experiment['experiment_id'])['status'], 'computed')
+        cuts = []
+        for region, cycle in (([0], [1, 0]), ([1], [0, 1]), ([0, 1], [1, 1])):
+            mes = self.call('measure', experiment_id=experiment['experiment_id'], kind='mes', qs=[2],
+                state_coefficients={'real': [[np.sqrt(.3)], [0.]], 'imaginary': [[0.], [np.sqrt(.7)]]},
+                regions=[region], boundary_cycle=cycle, mes_options={'starts': 2, 'seed': 57},
+                reason='One-ray actual ED composition control, not topological order.')
+            gram = json.loads(session.resources[mes['resource']])['result']['candidate_gram_matrix']
+            self.assertEqual(np.shape(gram['real']), (2, 2))
+            cuts.append({'measurement': mes['resource'], 'basis_index': 0, 'column_order': [0]})
+        source_gram = self.call('measure', experiment_id=experiment['experiment_id'], kind='mapping_class', qs=[2],
+            action=[{'factor_permutation': [0, 1, 2, 3]}], mapping_class='identity',
+            cycle_action=[[1, 0], [0, 1]], framing='Identity source-metric control.',
+            reason='A retained physical-action source Gram can also supply original overlaps.')
+        requests, results = [], []
+        for count in (2, 3):
+            original = self.call('measure', kind='modular_s', mes_bases=cuts[:count], reason='Original cut overlaps.')
+            repeated = self.call('measure', kind='modular_s', mes_bases=cuts[:count], reason='Same physical rays retained separately.')
+            options = dict(quantity='modular_s', comparison='refinement', tolerance=1e-10,
+                samples=[{'measurement': original['resource']}, {'measurement': repeated['resource']}],
+                correspondence='Same-geometry physical rays; derive their correspondence from retained overlaps.',
+                overlaps=[source_gram['resource']],
+                reason='No manual anyon assignment or repeated state loading.')
+            with patch.object(np, 'load', side_effect=AssertionError('No states loaded for refinement')), \
+                 patch.object(topo, 'mes', side_effect=AssertionError('No MES search during comparison')):
+                ref = self.call('compare_measurements', **options)
+            value = json.loads(session.resources[ref['resource']])['result']
+            self.assertTrue(value['within_tolerance'])
+            self.assertEqual(len(value['frame_comparisons']), count)
+            self.assertTrue(all(row['status'] == 'aligned' for row in value['frame_comparisons']))
+            self.assertEqual(value['compared_quantity'], 'phase_fixed_two_cut_overlap' if count == 2 else 'three_cut_S')
+            self.assertIsNone(value['thermodynamic_S'])
+            requests.append(options); results.append(value)
+        changed_cut = self.call('measure', experiment_id=experiment['experiment_id'], kind='mes', qs=[2],
+            state_coefficients={'real': [[np.sqrt(.3)], [0.]], 'imaginary': [[0.], [np.sqrt(.7)]]},
+            regions=[[2]], boundary_cycle=[1, 0], mes_options={'starts': 2, 'seed': 57},
+            reason='A different physical cut cannot masquerade as numerical refinement.')
+        changed = self.call('measure', kind='modular_s',
+            mes_bases=[{**cuts[0], 'measurement': changed_cut['resource']}, cuts[1]],
+            reason='Retain the changed region explicitly.')
+        with self.assertRaisesRegex(WorkerRefused, 'MES cut'):
+            self.call('compare_measurements', **{**requests[0], 'samples': [requests[0]['samples'][0],
+                {'measurement': changed['resource']}]})
+        self.call('analyze', observations='Retained cut refinement is qualified at its finite scope.',
+            limitations='One-state control, not a phase or error certificate.', next_questions='None for this interface control.')
+        self.worker.checkpoint()
+        with patch.object(topo, 'compare_mes_overlaps', side_effect=AssertionError('Reopening is not recomputation')):
+            original = reopen_numerical(self.worker.run_root, session.document)
+        report = numerical_report(self.worker.run_root, base=self.root)
+        self.assertIn('complex two-cut overlap (S unresolved)', report)
+        self.assertIn('conditional complex three-cut S', report)
+        numerical.prepare_task(self.source, self.root/'refinement-history-input', POLICY,
+            history=blind_history(original, session.document))
+        self.worker = Worker(self.root/'refinement-history', 'numerical-study', numerical_task=self.root/'refinement-history-input')
+        for request, expected in zip(requests, results):
+            request = deepcopy(request)
+            for sample in request['samples']:
+                sample['measurement'] = 'history/s0001/'+sample['measurement']
+            request['overlaps'] = ['history/s0001/'+r for r in request['overlaps']]
+            with patch.object(np, 'load', side_effect=AssertionError('Text history carries no arrays')):
+                ref = self.call('compare_measurements', **request)
+            self.assertEqual(json.loads(self.worker.numerical_session.resources[ref['resource']])['result'], expected)
+        self.call('analyze', observations='Same finite comparison from retained text.', limitations='Same scope.', next_questions='None.')
+        self.worker.checkpoint()
+        reopen_numerical(self.worker.run_root, session.document)
 
     def test_progress_keeps_numerical_residuals_and_subspace_counts_without_private_context(self):
         event = {'phase': 'block_ritz_iteration', 'iteration': 2,
@@ -667,7 +995,11 @@ class NumericalProgramTest(unittest.TestCase):
                   {'phase': 'mpo_graph_return', 'maximum_bond': 4, 'grid_entries': 16,
                    'estimated_peak_bytes': 1048576, 'allocation_bytes': 2097152},
                   {'phase': 'mpo_build_start', 'maximum_bond': 4},
-                  {'phase': 'mpo_build_return', 'maximum_bond': 4, 'elapsed_seconds': .25}]
+                  {'phase': 'mpo_build_return', 'maximum_bond': 4, 'elapsed_seconds': .25},
+                  {'phase': 'mes_refinement_start', 'completed': 0, 'total': 2},
+                  {'phase': 'mes_refinement_progress', 'function_evaluations': 7, 'gradient_norm': 1e-9},
+                  {'phase': 'mes_refinement_failure', 'function_evaluations': 8},
+                  {'phase': 'mes_refinement_return', 'function_evaluations': 8, 'passed': False}]
         with patch('sys.stdout', stream):
             for event in events:
                 numerical.numerical_progress('p0001', {**event, 'path': 'PRIVATE_NATIVE_PATH'})
@@ -1457,6 +1789,70 @@ class NumericalProgramTest(unittest.TestCase):
             self.call('compare_measurements', **{**options, 'comparison': 'refinement'})
         with self.assertRaises(WorkerRefused):
             self.call('compare_measurements', **{**options, 'tolerance': float('inf')})
+        with self.assertRaisesRegex(WorkerRefused, 'one boundary family'):
+            self.call('compare_measurements', **{**options, 'area_law': {
+                'boundary_lengths': [1, 2, 3, 4], 'assumptions': 'Invalid pooled torus/cylinder fit.'}})
+
+    def test_entropy_area_law_uses_real_ed_and_reopens_text_history(self):
+        from autotqft.realization.study_handoff import reopen_numerical, blind_history
+        # A longitudinal field gives unequal Schmidt weights. S1 and S2
+        # must remain distinct even though both obey the independent-dimer law.
+        # A reliable linear fit is useful but does not make this a topological state.
+        doc = bell_dimer_model(z_field=.5)
+        probability = (1+1/np.sqrt(2))/2
+        expected = {'entropy_nats': -probability*np.log(probability)-(1-probability)*np.log(1-probability),
+                    'renyi2_nats': -np.log(.75)}
+        self.source.write_bytes(numerical.encoded(doc))
+        numerical.prepare_task(self.source, self.root/'area-input', {**POLICY, 'max_runs': 5})
+        self.worker = Worker(self.root/'area-run', 'numerical-study', numerical_task=self.root/'area-input')
+        session = self.worker.numerical_session
+        samples = []
+        for length in range(1, 5):
+            p = self.call('create_experiment', shape=[length, 1], reason='Vary the number of independently cut Bell dimers.')['experiment_id']
+            self.assertEqual(self.call('run', experiment_id=p)['status'], 'computed')
+            m = self.call('measure', experiment_id=p, kind='entanglement', qs=[1],
+                regions=[list(range(0, 2*length, 2))], memory_bytes=2**28,
+                reason='Measure each actual ED ground state across the declared physical partition.')
+            samples.append({'measurement': m['resource'], 'state_index': 1, 'region_index': 0})
+        options = dict(quantity='entropy_nats', comparison='size',
+            correspondence='A factors of independent dimers, one cut bond per cell, same unique ground-state family.',
+            area_law={'boundary_lengths': [1, 2, 3, 4], 'assumptions': 'Length counts cut dimer bonds; no TEE interpretation.'},
+            reason='Check real retained entropy postprocessing against the analytic Bell-pair law.')
+        results = {}
+        with patch.object(dense, 'solve', side_effect=AssertionError('No solve during retained analysis')), \
+             patch.object(numerical, 'retained_frame', side_effect=AssertionError('No state load during analysis')):
+            for quantity, slope in expected.items():
+                ref = self.call('compare_measurements', samples=samples, **{**options, 'quantity': quantity})
+                result = json.loads(session.resources[ref['resource']])['result']
+                results[quantity] = result
+                self.assertEqual(result['quantity'], quantity)
+                self.assertEqual(result['scaling_assessment'], 'empirical_area_law_fit')
+                for fit in result['area_law']['fits']:
+                    self.assertAlmostEqual(fit['slope_nats_per_length'], slope, places=12)
+                    self.assertAlmostEqual(fit['constant_term_nats'], 0., places=12)
+                    self.assertIsNone(fit['constant_state_error_allowance_nats'])
+                self.assertIsNone(result['thermodynamic_gamma'])
+        with self.assertRaisesRegex(WorkerRefused, 'region or size'):
+            self.call('compare_measurements', samples=samples, **{**options, 'comparison': 'refinement'})
+        with self.assertRaises(WorkerRefused):
+            self.call('compare_measurements', samples=samples, **{**options, 'area_law': {
+                **options['area_law'], 'boundary_lengths': [1, 2, 3, 3]}})
+        self.call('analyze', observations='The measured Bell-pair area law agrees with the independent analytic value.',
+            limitations='This disconnected partition is not TEE.', next_questions='Other physical claims need their own evidence.')
+        self.worker.checkpoint()
+        reopened = reopen_numerical(self.worker.run_root, session.document)
+        numerical.prepare_task(self.source, self.root/'history-input', POLICY, history=blind_history(reopened, session.document))
+        self.worker = Worker(self.root/'history-run', 'numerical-study', numerical_task=self.root/'history-input')
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('Text history has no arrays')):
+            for quantity, result in results.items():
+                retained = self.call('compare_measurements', samples=[{**s, 'measurement': 'history/s0001/'+s['measurement']}
+                                                                   for s in samples], **{**options, 'quantity': quantity})
+                later = json.loads(self.worker.numerical_session.resources[retained['resource']])['result']
+                self.assertEqual(later['area_law'], result['area_law'])
+        self.call('analyze', observations='The original entropy data retain their fitted intercept.',
+            limitations='Text-only history supplies no new state accuracy.', next_questions='No duplicate solves.')
+        self.worker.checkpoint()
+        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['size_analyses']), 2)
 
     def informed_worker(self):
         research = {"question": "Test a proposed two-state low-energy manifold; do not assume it exists.",
@@ -2214,6 +2610,15 @@ class DirectExperimentTest(unittest.TestCase):
                 self.assertEqual(point['diagnostic_source'], 'schmidt_diagnostic')
             self.assertFalse(comparison['families'][0]['complete_selected_values'])
             self.assertIsNone(comparison['families'][0]['observed_spread_nats'])
+            renyi = self.call('compare_measurements',
+                samples=[{'measurement': entropy['resource'], 'state_index': 1, 'region_index': i} for i in (0, 1)],
+                quantity='renyi2_nats', comparison='region',
+                correspondence='Same parity-unresolved pure column and physical cuts.',
+                reason='Renyi-2 remains diagnostic until physical parity is resolved.')
+            for point in json.loads(session.resources[renyi['resource']])['result']['families'][0]['points']:
+                self.assertIsNone(point['value_nats'])
+                self.assertEqual(point['status'], 'diagnostic_only_parity_mixed')
+                self.assertAlmostEqual(point['diagnostic_value_nats'], -np.log(.64**2+.36**2))
             visible = self.call('read', resource=compared['resource'],
                 json_path=['result', 'families', 0, 'points', 0, 'diagnostic_value_nats'])
             self.assertAlmostEqual(json.loads(visible['text']), expected)
@@ -2701,6 +3106,10 @@ class HistoricalFrameTest(unittest.TestCase):
                                  [r['measurement'] for r in references[:count]])
                 self.assertEqual(payload['source_run']['resource'],
                                  'history/s0001/runs/p0001/record.json')
+                if count == 3:
+                    self.assertEqual(payload['result']['dimension_candidates'][0]['status'], 'conditional_S_ratios')
+                else:
+                    self.assertNotIn('dimension_candidates', payload['result'])
             composite = self.measure(later, kind='mapping_class', regions=None,
                 mes_bases=references[:1], generator_product='U*S^-1',
                 action=[{'factor_permutation': [1, 0]}], mapping_class='T S^-1',

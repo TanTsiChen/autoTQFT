@@ -479,13 +479,21 @@ TEE combinations through the same derived-evidence/history owner. It loads no
 state, keeps fixed-problem refinement, same-state region contrasts and separate
 boundary/size families distinct, and retains the original precision and sector
 context. Empirical agreement is not a convergence or thermodynamic certificate.
+The same owner compares retained physical actions, relative twists and generator
+S candidates. Fixed geometry uses measured ray overlaps; cross-size modular data use an explicit
+caller-justified column correspondence, preserving all vacuum branches and
+original physical-action limitations. It never constructs overlaps between
+different Hilbert spaces or fits labels to target modular data.
 `analyze_correlations` consumes retained literal first and second moments in
 the same owner. `observables` computes raw/connected finite structure factors
 and optional conditional directional second moments, with explicit pure-state
 or normalized-projector selection. Geometry supplies the physical positions;
 no state loading, Hamiltonian compilation or automatic decay fit is involved.
 `spectral_window` owns complete/partial prefix evidence; `finite_size` owns
-geometry comparison and conditional extrapolation. `observables` owns
+geometry comparison, conditional spectral extrapolation and optional empirical
+entropy area-law fitting through `compare_measurements`. The latter retains
+original scalar/quality records and fit-range sensitivity without identifying
+the intercept as TEE. `observables` owns
 parity-even local/pair projections and ordinary EE/ES, including ordered
 supports and fermionic grading. Measurements bind original run evidence;
 selecting a prefix never certifies a complete ground manifold.
@@ -590,6 +598,9 @@ grant; event pacing and worker counts remain observations, not spectral evidence
 The same compiled local products can materialize a full standard SciPy CSR
 matrix. Generic sparse assembly lives in `matrix_free.ProductOperator`, shared
 by Hamiltonians, explicit conserved blocks and final observable restrictions.
+`product_indices` owns exact physical product labels and their lossless archive
+encoding, separately from native row indices of allocated selected matrices.
+ED sectors, physical measurements and ED/MPS overlaps share that representation.
 `low_energy.solve_iterative` retains one adaptive algorithm for both action
 representations. The public auto choice uses assembly and native-workspace
 estimates, including possible allocator retention and centered actions.

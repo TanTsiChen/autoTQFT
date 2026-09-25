@@ -74,6 +74,14 @@ DMRG before exhausting all feasible ED sizes. It is also legitimate to retain
 an unresolved conclusion when neither method can answer the question within
 the allocation; method switching does not promise a result.
 
+Choose the next size from the evidence already obtained. A tentative larger
+geometry and its requirement estimate are planning information, not a promise
+to run it or evidence that a guessed DMRG bond dimension will suffice there.
+Use achieved state/observable convergence on smaller problems to revise the
+next request. Fixed-bond comparisons across sizes do not establish comparable
+accuracy. This is an adaptive research sequence, not a fixed list of sizes or
+a requirement to finish every possible refinement before exploring geometry.
+
 The same research role carries forward the physical definition, small-size ED
 reference, observed alternatives and numerical limits. DMRG retains distinct
 finite-bond and finite-size checks. A single converged MPS cannot replace ED's
@@ -89,6 +97,17 @@ cost. A time estimate expiring does not kill a running solve. An explicitly
 authorized total cost limit constrains new work and any separately authorized
 intervention; the agent must not silently renew that limit. Reuse original
 states and results at supported boundaries.
+
+DMRG sweep policy remains a design question. The current interface requests
+explicit `max_sweeps` and `trunc_params.chi_max`; it has no agreed change to
+adopt a library default. A sweep limit is a solver setting, not evidence of
+convergence or a walltime termination rule. A completed compatible MPS can
+initialize a refinement, but its native environments are rebuilt. Compare
+longer native runs and warm-started segments by observable accuracy, convergence
+diagnostics and complete restart cost before changing this policy. Periodic
+review should inspect meaningful startup/sweep diagnostics and trends; C
+reports execution and the numerical role makes scientific judgments. Reading
+every log page is not itself a convergence test.
 
 The objective is reliable bounded judgment for reasonable effort, not a
 mandatory positive or negative phase assignment. The observable hierarchy
@@ -398,6 +417,89 @@ checks on those measured inputs, not independent extraction successes or an
 absolute-central-charge measurement. S/T agreement alone need not identify a
 category uniquely.
 
+Measured-S dimensions are available without a target: three-cut results retain
+`dimension_candidates` for every possible vacuum column, and each generator
+candidate retains its `dimensions`. The existing comparison owner uses the
+same `dimensions_from_s` arithmetic. Neither owner chooses a vacuum by target
+agreement or replaces complex finite ratios with positive real values. A
+two-cut overlap with unresolved S supplies no such dimension estimate.
+
+The ratio output records the denominator magnitude and leaves its error
+`not_estimated` unless a separately justified absolute S-entry error assumption
+is supplied to the numerical function. An extraction or comparison tolerance
+does not supply that assumption. For denominator magnitude `b` and uniform
+entry error `e < b`, the conditional absolute errors are at most
+`e*(1+abs(d_a))/(b-e)` and `e/(b*(b-e))`; the vacuum ratio is identically one.
+If `e >= b`, the ratio has no finite bound under that assumption. These are
+perturbation estimates in a fixed convention, not floating-point certificates,
+state-accuracy findings or finite-size corrections. Automatic measurement
+outputs currently leave this error unknown; the function does not invent it.
+
+Numerical qualification asks whether the given Hamiltonian's states and the
+applicable finite observables are accurately computed at the stated precision.
+Agreement with an expected phase is a separate question, not the benchmark's
+success criterion. A reliable discrepancy, or a precise raw overlap whose
+interpretation as S is unresolved, remains useful evidence. Hu/Xiao controls
+qualify this computation and inform general methods; their expected answers,
+sizes and parameter schedules must not become the research agent's recipe.
+Scientific correctness and accuracy precede efficiency and parameter selection.
+
+The existing handoff keeps three questions separate: numerical reliability,
+compatibility with a specified category/TQFT under stated conventions, and
+evidence that a Hamiltonian realizes a phase. Retain the measured values,
+state/manifold selection, uncertainty, geometry and operation assumptions in
+the original numerical resources. The comparison consumes these records and
+a separately justified mathematical prediction; proposer feedback receives
+both. A `computed` or `compared` status is not a topological-order verdict.
+
+Testing a specified candidate does not require a complete category
+classification. A retained verified category and its additional physical
+structure can supply conditional predictions. Matching partial data does not
+prove uniqueness: inequivalent modular categories can share the same S/T
+([Mignard and Schauenburg](https://arxiv.org/abs/1708.02796)). Without an
+applicable target, numerical consistency diagnostics are not a proof that a
+unitary modular category exists. A concrete missing mathematical witness or
+structure is a question for the category side; finite-state precision,
+geometry and microscopic correspondence remain numerical/lattice questions.
+No match in a partial catalogue is a coverage limitation, not nonexistence.
+
+The current default destination remains the existing comparison and lattice
+feedback chain. The precise interface for a new category-side mathematical
+question is still a design question; do not add a general validity classifier,
+mandatory reverse-category pipeline or automatic classification request.
+The [output-boundary probe](../reports/numerical-topological-output-boundary-2026-09-24.md)
+tests the existing route without changing that boundary.
+
+The existing target-aware `compare_quantity(quantity="modular_data")` consumes
+an already extracted `modular_s.S` or the branches of a retained `U*S^-1`
+decomposition. It compares complete complex S and relative-twist matrices and
+derives conditional `d_a=S_va/S_vv`, `D=1/S_vv` from that same S. One explicit
+`correspondence.target_indices` permutation applies jointly to all quantities;
+`s_direction` and `twist_direction` relate the measured generators to the
+prediction as `forward` or `inverse`, with a supplied reason. These are
+interpretation hypotheses, not automatic anyon identifications. Omitted
+correspondences/directions stay unresolved. Every original vacuum branch remains,
+including branches inconsistent with that particular label hypothesis.
+
+This consumer does not search permutations, conjugate a measured result to
+improve its agreement, rescale or orthogonalize S, infer an operation from an
+arbitrary projection, or replace unresolved two-cut overlaps with S. Inverse
+conventions act on the conditional theory prediction; measured finite matrices
+and their defects remain unchanged. Optional comparison tolerance measures
+absolute complex discrepancies (chord distance for normalized twists), not
+absolute numerical uncertainty or a phase-acceptance criterion. Original
+state/observable precision, coverage, leakage, nonorthogonality and finite-size
+limitations retain their own evidence. Missing numerical error estimates remain
+missing even when a finite comparison is close.
+
+The assessment's equal-prediction check uses the quantities actually compared
+in the measured column order and declared generator directions. It includes
+complete complex S, measured relative twists and their derived dimensions;
+unmeasured twists and abstract label names supply no extra discrimination.
+Distinct modular predictions must not be mistaken for equal absent GSD/TEE
+fields. Passing this factual check permits a scoped interpretation to be
+recorded; it does not establish its scientific adequacy or identify a phase.
+
 Keep physical qualification distinct from this comparison data. Low energies,
 candidate counts, internal splitting, exterior separation and their size,
 geometry and sector dependence assess the candidate ground manifold and bulk
@@ -486,6 +588,170 @@ required for that assessment nor sufficient to establish its scale hierarchy.
 | Chiral information through a ground-state partial-translation route | Suitable ground state(s) on the required cylinder geometry and size family | Measure the partial-translation expectation and extract the universal term under the method's symmetry, sector, scale and phase-lift assumptions. This route does not require the full spectrum of H. |
 | c_minus modulo 8 from modular observations | Already measured modular data and a qualified bosonic unitary modular interpretation | Algebraic post-processing with fixed dimension, twist and orientation conventions. No additional eigensolve; this is dependent evidence, not an independent chiral measurement. |
 
+### Finite-size analysis of topological data
+
+The intended analysis covers every topological quantity being claimed, as well
+as the supporting gap and candidate-manifold evidence. It is not a compulsory
+fit for every measured value. Finite results can be useful before a bulk limit
+is resolved, and an applicable entanglement or modular measurement can inform
+an unresolved spectral interpretation. Its premises and limits remain explicit.
+The [current capability assessment](../../STATUS.md#numerical-capability-and-qualification)
+distinguishes delivered tools from the extensions described here.
+
+Separate three questions: numerical precision at a fixed finite problem,
+physical dependence on size/geometry, and validity of the extraction relation.
+For DMRG, energy is a basic check; convergence of the actual entropy, matrix or
+other claimed observable is also needed. Bond, truncation and sweep effects
+must not be mistaken for physical size corrections. Orthogonal variational
+candidates are not an ordered spectrum or a coverage certificate.
+
+A comparable family fixes the Hamiltonian and couplings, physical filling,
+boundary conditions, relevant sectors and shape/commensurability conventions.
+Record the lengths that the estimator actually probes: both torus cycles,
+cylinder circumference and end distance, or region sizes and separations.
+Changing only the cylinder length is not two-dimensional scaling. Enlarging
+the system while holding microscopic TEE regions fixed does not test the
+region limit. Correlation-length information can justify a scale regime, but
+no particular correlation-length estimator or fixed length ratio is mandatory.
+
+| Evidence | Relevant size analysis |
+| --- | --- |
+| Candidate GSD, splitting and exterior gap | Track competing manifold dimensions and covered sectors through comparable geometries. Study splitting and separation independently, including numerical error and possible changes in the candidate manifold. Do not fit the integer count itself to an arbitrary smooth law or choose it from the target category. |
+| TEE and entanglement-derived dimensions | Track entropy definition, state/sector, number of cuts and region/width geometry. For a single-cut cylinder MES in the applicable regime, `S_a(L_y) = alpha L_y - log(D/d_a) + delta_a`; a disk, a two-cut torus and a KP/LW subtraction require their own conventions. Assess boundary/region corrections and intercept stability rather than equating one subtraction or fitted constant with TEE. |
+| MES bases | Check candidate-space quality, optimization and competing minima at each geometry. Basis vectors and finite entropies can change with size; individual optimizer labels are not anyon identities. Preserve unresolved sectors and minima. |
+| S, relative T and S-derived dimensions | Compare complete complex data under justified anyon labels, vacuum choices, oriented cycles and gauge conventions. Separate state/MES error and action leakage from size dependence. Remove or cancel geometric terms only through the chosen method's justified extraction relation. Derived dimensions inherit S's uncertainties. |
+
+TQFT specifies infrared data, not a universal finite-size correction law.
+Exponential splitting is justified in appropriate stable gapped regimes;
+[Bravyi, Hastings and Michalakis](https://arxiv.org/abs/1001.0344) prove a
+stability statement under specific local topological-order and perturbation
+assumptions. This is not an error bound for every supplied Hamiltonian. Local
+boundary curvature also contributes to entropy's size expansion, as analyzed
+by [Grover, Turner and Vishwanath](https://arxiv.org/abs/1108.4038); a gap alone
+does not make every raw estimator a constant plus one exponential.
+
+The [Kitaev-Preskill](https://arxiv.org/abs/hep-th/0510092) and
+[Levin-Wen](https://arxiv.org/abs/cond-mat/0510613) subtractions require control
+of their region scales. Cylinder intercepts provide another route, demonstrated
+by [Jiang, Wang and Balents](https://arxiv.org/abs/1205.4289), with substantially
+different finite-size errors for different entropy definitions in
+[Jiang, Singh and Balents](https://arxiv.org/abs/1304.0780). A stable constant
+alone is insufficient: [Kim et al.](https://arxiv.org/abs/2302.00689) analyze
+spurious contributions to TEE. These results motivate geometry, estimator and
+independent topological checks; they do not prescribe benchmark sizes.
+
+MES-based modular extraction has distinct basis and action requirements in
+[Zhang et al.](https://arxiv.org/abs/1111.2342), lattice ED examples in
+[Zhu, Sheng and Haldane](https://arxiv.org/abs/1305.2255), and cylinder-MPS
+examples in [Cincio and Vidal](https://arxiv.org/abs/1208.2623). A Dehn-twist
+phase can include an extensive geometric contribution, as in
+[Zaletel, Mong and Pollmann](https://arxiv.org/abs/1211.3733); that method's
+subtraction or sector ratios cannot be transferred to an arbitrary microscopic
+permutation. Reusing these methods requires matching their premises. This
+supports the listed extraction scope, not a new general transport program.
+
+Across different sizes, states inhabit different Hilbert spaces: physical ket
+overlaps used for same-geometry refinement cannot align them. Cross-size
+comparison needs an independently justified sector/anyon and cycle
+correspondence, or explicitly limited invariant information. Retain multiple
+correspondences when unresolved. Agreement of unordered twists or matrix
+magnitudes is less information than agreement of complete modular data.
+No target-driven relabeling, phase choice, projection onto ideal matrices or
+discarding disagreeing branches may manufacture a measured result.
+
+`compare_measurements(quantity="relative_twists", comparison="size")` compares
+saved `U*S^-1` decompositions under a declared correspondence. The same entry
+accepts `quantity="modular_s"` for their complete complex S candidates. The first sample
+contains only `measurement` and defines the reference column order. Every later
+sample supplies `measurement` and a complete `column_order` permutation: entry
+`i` identifies that sample's original column corresponding to reference column
+`i`. No `overlaps` are accepted. This mapping needs a physical justification
+independent of the target or the observed phase agreement; multiple plausible
+mappings remain separate conditional comparisons.
+
+The tool requires the same Hamiltonian, couplings, boundary family, MES cycle
+and declared homology-action direction. Restricted source spaces also require
+`sector_sequence` to explain filling/charge and sector correspondence. It
+compares every original vacuum branch to its mapped branch, retains missing
+anchors and original quality/interpretation diagnostics, and reports geometry
+families and differences against the first sample. Relative twists use
+complex-plane chord distance; S uses maximum complex entry difference and also
+reports a Frobenius norm. S comparison applies the supplied permutation to
+both indices in each saved vacuum gauge. No further gauge phase is fitted,
+and nonunitarity or asymmetry is not repaired. Repeated
+shapes do not become new size points. The mapping remains
+`caller_declared_not_verified`; empirical agreement does not certify state
+accuracy, modular applicability, convergence or thermodynamic modular data. No
+cross-size overlap, automatic label search or extrapolation is performed. This
+correspondence describes the saved generator decomposition.
+
+The same S comparison also accepts retained two- or three-cut
+`kind="modular_s"` measurements. For that route, each later sample supplies
+`basis_column_orders`, one complete permutation per original cut, instead of
+`column_order`. Entry `i` of each permutation selects the candidate column
+corresponding to reference column `i` in that cut. The source measurements
+retain the actual MES selections and physical cycles; all samples must use
+the same extraction convention. A physical justification for each cut's
+correspondence remains the caller's responsibility.
+
+Align the saved raw overlaps first, then apply the original first-row/column
+phase convention and, for three cuts, the same standard linear solve.
+Permuting only the final extracted S is insufficient when an intermediate
+cut's first MES changes. There is no fitted phase, target-dependent label
+search or matrix repair. The source Gram defects, overlap conditioning and
+unresolved anchors remain visible. A two-cut result is explicitly a
+`phase_fixed_two_cut_overlap`, with its S identification unresolved. Three-cut
+comparison retains the original interferometry assumptions; agreement does
+not verify them. Repeated measurements at one shape remain one geometry point.
+
+Select a fit only when its observable, regime and available sizes support it.
+Retain raw values and uncertainties; assess dependence on fit range, reasonable
+competing forms and exclusion of the smallest sizes. A small regression error
+does not bound model bias, and a numerical interval calculation does not prove
+the assumed remainder. Empirical trends or conditional extrapolations can be
+reported without a rigorous remainder theorem, clearly separated from certified
+bounds. Too few comparable points or an unresolved crossover may support only
+finite evidence. Theory guides the form; supplied category values do not fix
+the intercept, select the preferred range or replace measured entries.
+
+Use the existing comparison and analysis owners for these extensions. The
+[inverse-power interval method](#conditional-extrapolation-across-comparable-sizes)
+remains optional and conditional; it neither defines all finite-size analysis
+nor imposes its remainder assumption on other justified empirical methods.
+Any new fit uses established numerical routines and needs an actual consumer
+and matched controls. There is no separate per-size algorithm, mandatory fit
+catalogue, or requirement to compute every quantity at every size.
+
+`compare_measurements` supports an optional `area_law` analysis for
+`quantity="entropy_nats"` (von Neumann) or `"renyi2_nats"` (Renyi-2), with
+`comparison="region"` or `"size"`. It consumes
+the selected original scalar records, with no state load or new solve.
+`boundary_lengths` follow sample order; `assumptions` explain the physical
+length, cut/sector conventions and regime. A single boundary family and
+distinct finite lengths are required. A region comparison still holds the
+actual state fixed; a size comparison preserves the existing physical-family
+and sector-sequence requirements. Precision refinement is not size scaling.
+
+The method fits `S(length)=alpha*length+constant` using SciPy's double-precision
+SVD pseudoinverse, with a scaled length coordinate. For every requested
+`drop_smallest` value (default `[0,1]`) it retains point indices, slope,
+intercept, residuals, conditioning and residual degrees of freedom. A two-point
+line has zero residual degrees of freedom; its small residual cannot test the
+area-law assumption. Missing values, insufficient ranges and numerical rank
+loss remain explicit rather than silently dropping points. The range of fitted
+constants is an empirical sensitivity diagnostic, not an uncertainty enclosure.
+
+When every selected point supplies a numerical state-error allowance, the
+absolute intercept weights propagate those allowances. This does not include
+floating-point fitting error, physical correction/model bias or an unknown
+state error; absent allowances remain null. No statistical error bar is
+invented from deterministic solver data. The output retains the original
+quality evidence and leaves `thermodynamic_gamma` null: interpreting a fitted
+constant as a topological quantity still needs the physical premises above.
+Entropy definitions remain distinct. Historical records without Renyi-2
+values stay incomplete, and the existing von Neumann state-error allowance
+is not transferred to Renyi-2. Its state-error allowance remains unknown.
+
 ### Cost of topological measurements
 
 Within the scientific screening order, choose an applicable extraction route
@@ -552,8 +818,8 @@ the thermodynamic phase before DMRG supplies the necessary longer scales.
 
 Saved scalar entropy evidence can be compared without another contraction.
 `numerical_program.compare_measurements` selects original ED/MPS pure-state
-region entropies or KP/LW finite combinations. Refinement holds the physical
-model, region and sector fixed; region comparisons hold the actual saved
+region entropies (von Neumann or Renyi-2) or KP/LW finite combinations.
+Refinement holds the physical model, region and sector fixed; region comparisons hold the actual saved
 state fixed. Size comparisons retain separate boundaries, oriented growth and
 fixed-width families. Restricted inputs need a declared sector sequence;
 that declaration does not prove fixed filling or identify anyon sectors.
@@ -575,7 +841,16 @@ tolerance describes empirical agreement, not a certified error, extrapolation
 or thermodynamic TEE. Fermionic chain-prefix diagnostics without a retained
 parity check remain diagnostics. Fresh prefix and explicit-region requests
 both retain the physical parity assessment, using saved Schmidt values directly
-for canonical prefixes. This analysis lives in the existing derived-evidence
+for canonical prefixes. Native entropy/TEE and MES purity calculations may use
+the complementary Schmidt side when it requires fewer adjacent swaps. The
+requested physical region and MES cycle stay unchanged; the actual side is
+recorded in `schmidt_factor_indices`. Canonical suffixes then reuse the existing
+bond spectrum too. All nonzero singular values remain retained. For fermionic
+states, complement equivalence requires resolved total parity; unresolved
+pure-state diagnostics retain the original graded partition. Pre-load estimates
+cover that possible diagnostic route before parity is known. Fewer swaps is
+the selection criterion, not a claim of globally optimal contraction cost.
+This analysis lives in the existing derived-evidence
 and history path, with no new solver, measurement kernel or workflow controller.
 
 Retained onsite moments support a separate finite correlation analysis.
@@ -837,6 +1112,19 @@ subspace leakage. General compressed local-gate expansion remains unavailable;
 no sector projection substitutes for an unsupported action. A sector
 finite-size fit declares `sector_sequence`, explaining its charge/filling
 limit; its results cannot establish unrestricted ground-sector ordering.
+
+Physical product labels are exact integers, distinct from row indices in an
+allocated sector matrix. A small selected sector does not require the ambient
+product dimension to fit native array indexing. The common coordinate owner
+uses int64 where possible and Python integers for larger physical labels;
+matrix rows, state arrays and standard Hermitian solvers still operate only on
+the selected dimension. The same labels serve graded permutations, reduced
+states, operator products and ED/MPS overlaps. Retained archives keep ordinary
+integer arrays and encode larger labels as canonical decimal strings, without
+object pickles. Requirements include integer-object storage and coordinate
+workspace. Full-vector allocation limits remain explicit and do not reject an
+otherwise representable selected sector. Amplitudes and numerical kernels
+remain float64/complex128.
 
 Sparse assembly uses exact charge-weighted local row counts when a complete
 selected diagonal-charge basis is available. These count transitions before
@@ -1644,6 +1932,10 @@ Accordingly `bulk_gap` and `selected_q` remain null even when every conditional
 check is positive. The method neither chooses a physical GSD nor automatically
 tracks a manifold whose dimension changes with size. Exponential/logarithmic
 corrections, critical exponents and crossovers need separately justified models.
+This restriction belongs to this particular conditional fitter. It does not
+require every scientific size comparison to supply a rigorous remainder bound;
+other empirical analyses retain their own assumptions and uncertainty under the
+[finite-size design](#finite-size-analysis-of-topological-data).
 The shared handoff remains a full-chain integration boundary; this numerical method
 produces a separate assessment and never rewrites a completed study.
 
@@ -1740,6 +2032,136 @@ occupation-action spectra. Uniform open fermion chains additionally have a
 separate analytic full-Fock gap law, qualifying the declared model/remainder and
 range checks. All candidate dimensions remain retained; an oracle test band
 never enters the ordinary solver's allocation or subspace choice.
+
+### Numerical test selection and autonomous acceptance
+
+Test scope follows the claim being checked, not runtime, matrix size, use of a
+real LLM, or the number of tools exercised. A guided study can run real ED/DMRG
+and traverse every interface while leaving research planning untested. A
+complete autonomous study can use a modest physical instance if the agent
+reaches a justified endpoint without a prescribed research route.
+
+| Changed claim or behavior | Required evidence | What it does not establish |
+| --- | --- | --- |
+| A solver call, Hamiltonian action, measurement formula, error estimate or retained-result reader | Focused positive/adverse controls against full small ED, a qualified independent reference or an already qualified composition; exercise the affected public consumers. | Correct tool output does not show that an agent selects it or interprets it well. |
+| Execution, retained-state reuse, reconnection or handoff across owners | Focused integration through the actual affected execution and consumer path, including the relevant failure/recovery case. Use native calculations where mocks cannot check the claim. | A scripted complete path or reopening old output is not a new autonomous study. |
+| Scientific planning, tool discovery/selection, interpretation, target exposure, continuation or stopping | Focused controls for known defects, followed by a general-task autonomous episode that gives the affected decision a real opportunity to occur. | A prescribed next calculation or an operator-chosen endpoint cannot qualify that decision. |
+
+For each development unit, state in the existing work record what could change
+for a scientific consumer, which tests exercise it, and which earlier evidence
+remains applicable. Local implementation changes with preserved scientific and
+agent-visible behavior normally need the first two rows only. Documentation,
+formatting and equivalent refactoring do not require a new LLM study merely
+because they changed a commit. Agent-consumed instructions are behavioral
+inputs even when stored as Markdown. A changed numerical result or error/status
+meaning needs autonomous follow-through when it can materially change research
+choices not covered by the existing qualification. If that dependency is
+uncertain, test the affected decision through the general task before claiming
+it is covered.
+
+Start complete autonomous qualification as soon as the intended research path
+is usable; do not defer its first run until all components appear finished.
+Repeat relevant complete studies for consequential changes to general
+instructions, model/settings that affect scientific decisions, scientific tool
+access, evidence exposure or interpretation/stopping behavior, when focused
+tests fail to explain an observed
+study-level defect, and when expanding the claimed autonomous capability.
+Changes within one delivery may share this qualification. At release, review
+complete-study evidence against the delivered behavior: rerun affected paths,
+and reuse unaffected evidence with the intervening changes accounted for.
+A release-node review is required; a fresh expensive campaign for every commit,
+model or previously uncomputed size is not.
+
+Keep per-quantity development active while a complete study runs. TEE region
+contractions/subtractions, MES optimization and candidate-span sensitivity,
+complex S conventions, relative-phase precision and derived dimensions each
+need their own focused scientific controls. A callable method or successful
+handoff does not close its accuracy or efficiency questions. Conversely, an
+unfinished E2E does not prevent improving a method on fixed retained inputs.
+Use the [quantity-level development sequence](../ROADMAP.md#quantity-level-focused-development-and-goal-correction)
+to identify the remaining concrete questions. A focused test may perform real
+ED/DMRG and take substantial time; it is classified by the question and
+controlled variables, not by runtime. Keep production research instructions
+general and the running source unchanged.
+
+The numerical E2E boundary is physical task input, autonomous study through real
+execution, and a scientifically assessed, reopenable result usable by the
+downstream consumer. A full-chain E2E also exercises target-aware comparison and
+the lattice proposer's consequential response through their ordinary exposure
+boundaries. A numerical episode does not qualify those other roles by itself;
+a scripted full-chain integration does not qualify numerical autonomy. Changes
+to that handoff require the affected actual consumer, not a new category search
+or repeated numerical solves solely to regenerate unchanged evidence.
+
+Autonomous research qualification uses the same general numerical-role task
+across benchmark models. Supply the physical definition and filling/sector
+conditions, allowed resources, and eligible original evidence or reviewed
+general method knowledge. Do not supply a developer-selected next calculation,
+candidate count, refinement schedule, reference size, measurement sequence,
+desired result or case-specific stopping rule. The role owns those decisions.
+Selected follow-up questions remain valid scientific tasks, but their executions
+qualify the supplied question rather than independent end-to-end planning.
+
+Evaluate the complete episode outside the research context against reviewed
+Hu/Xiao and independent references, including useful positive extraction,
+convergence decisions, missed feasible observations, and warranted uncertainty.
+Keep numerical precision distinct from finite-size differences and compare
+like-for-like physical and matrix conventions. A collection of guided controls,
+or repeated correct abstention, does not establish autonomous extraction.
+Developer scientific steering during a run makes that episode assisted; retain
+it as such rather than counting the continuation as an unassisted success.
+An operational allowance ending a run is a limitation of that test, not proof
+that the scientific question was adequately investigated. These distinctions
+use existing inputs, transcripts and reports; they add no runtime gate or role.
+
+Before an autonomous run, record its evaluation question, allowed scientific
+inputs/history, relevant benchmark scope and criteria for useful, accurate
+evidence on the evaluator side. Explicit task-specific precision requirements
+belong in the task; otherwise assess the agent's justified precision choices,
+without imposing a stronger undisclosed target after seeing its results. Keep
+finite-size differences distinct from numerical error. The ordinary general
+task and tools remain available; do not make a passing route by giving the role
+the expected answer or next action.
+Evaluate the whole trajectory, including whether it:
+
+- obtains independently checked useful evidence, with the required numerical
+  precision and appropriate physical conventions;
+- uses convergence, coverage and measured-quantity stability to decide which
+  refinement, competing explanation or size/geometry comparison is needed;
+- separates numerical refinement from physical finite-size dependence for
+  gap and applicable topological data, choosing a justified comparison or
+  extrapolation and retaining uncertainty when the sizes cannot support it;
+- manages actual jobs, retained states, interruptions and collection correctly;
+- pursues feasible, consequential follow-up rather than repeatedly abstaining,
+  repeating the same diagnostic or expanding size without a scientific reason;
+- ends with supported conclusions and explicit remaining uncertainty, leaving
+  evidence usable by the ordinary public readers and affected consumers.
+
+Complete does not mean a phase verdict or every observable for every model.
+Failed prerequisites can justify stopping before expensive topological
+extraction. Conversely, an honest inconclusive report is not automatically a
+successful autonomy test if the agent missed a feasible discriminating step.
+The release evidence must include useful applicable extraction as well as
+adverse judgment; one successful episode supplies no all-model reliability
+claim. Select representative problems by the physical and decision differences
+being claimed, using reviewed Hu/Xiao cases and independent controls. Do not
+require the Cartesian product of every model, local space, method and size.
+
+Keep failures in the denominator and retain operator intervention explicitly.
+An interrupted role resumed with unchanged scientific context is the same
+episode, not an independent success. A failed example used to design a fix
+becomes a regression; a subsequent transfer or reliability claim also needs
+fresh problems or independent episodes that were not used to tune the fix.
+Repeated successful reruns of one exposed route cannot supply that evidence.
+
+Review total experiment cost separately from correctness: numerical computation,
+agent decisions and orchestration overhead. Reduce redundant polling, duplicate
+work and unnecessary copies, and choose informative representative inputs.
+Memory estimates coordinate concurrent execution; temporary occupation causes
+waiting, not a negative scientific result. Walltime prompts review, not an
+automatic kill or successful stopping decision. If an explicit operational
+allowance ends the test, retain partial evidence and leave the unexercised
+autonomous scope open rather than shortening or steering the study to pass.
 
 ### Local algebra and representation choice
 
@@ -2152,16 +2574,17 @@ resolved states by construction, or an identified edge spectrum. A resolved
 parity assessment does not establish ground-manifold coverage. The records
 leave `gamma`, `edge_CFT` and `chiral_central_charge` null.
 
-Each `measure` request declares `memory_bytes` and selected prefixes/supports.
-Preflight includes archive expansion, selected onsite bases or ordered-product
+Each `measure` request selects its prefixes/supports. Resource estimation
+includes archive expansion, selected onsite bases or ordered-product
 compilation branches, pair/projected matrices, subspace columns and result/work
-arrays before materializing the probes. The
-current estimate is a conservative proxy that still needs upper-bound
-qualification. If the requested diagnostic exceeds its allocation, retain an
-explicit nonresult and the complete request; do not silently select fewer q
-values, operators or states. Source spectra and other measurements remain
-available. Improving the implementation or its estimate does not change the
-physical model contract.
+arrays before materializing the probes. The optional legacy `memory_bytes`
+field is an estimate, not a measurement quota. An underestimated value does
+not make a calculation scientifically unavailable or change its q values,
+operators or states. C uses the complete calculation's requirements to
+coordinate concurrent jobs; temporary lack of physical headroom means waiting.
+Keep estimate refinement and actual host capacity separate from scientific
+applicability. Improving an implementation or its estimate does not change
+the physical model contract.
 
 ## Conditional quantities
 
@@ -2279,18 +2702,50 @@ accuracy, spectral coverage or an anyon identification. This small-matrix
 postprocessing reuses text evidence without loading physical states or
 repeating the numerical experiment.
 
-The same entry accepts `quantity="relative_twists"` for two saved
+The same entry accepts `quantity="relative_twists"` or `quantity="modular_s"` for two saved
 `U*S^-1` decompositions of that operation. Physical ray matching determines
 the common column order; every vacuum branch is compared with its matched
-branch. The tolerance is the dimensionless complex-plane chord distance
-between relative phases. Wrapped phase differences in radians are also
-reported. Matrix-entry agreement and relative-phase agreement are distinct
-tests; neither supplies the other's tolerance. Missing anchors or ambiguous
+branch. For relative twists the tolerance is the dimensionless complex-plane
+chord distance; wrapped phase differences in radians are also reported. For
+S it is the maximum absolute complex-entry difference in each saved vacuum
+gauge. The underlying physical-action comparison receives no such tolerance:
+action-entry, S-entry and relative-phase agreement are distinct tests. No
+additional phase fit or vacuum selection aligns S. Missing anchors or ambiguous
 ray correspondence stay unresolved, and no vacuum or chirality is chosen to
 improve agreement. Original state, leakage, approximation and interpretation
 diagnostics remain attached. Stable ratios can coexist with inaccurate states
 or an inapplicable modular operation, so this comparison alone never qualifies
 T or changes an inverse-twist convention into a forward twist.
+For different sizes the same entry instead accepts the explicitly declared
+column correspondence described under
+[finite-size analysis](#finite-size-analysis-of-topological-data); it does not
+reuse the same-geometry physical-overlap alignment.
+
+#### Retained cut refinement
+
+The same `quantity="modular_s", comparison="refinement"` accepts two saved
+two-cut or three-cut measurements. Hold the Hamiltonian, geometry and each
+physical region/oriented cycle fixed. The existing physical-ray assignment
+matches each cut independently using its original source columns, retained
+Gram matrices and any supplied cross-source overlaps. New ED MES results
+retain their source Gram before an optional state-coefficient selection, so
+both ED and MPS coefficients refer to the recorded original coordinates.
+A plain `mapping_class` measurement without MES or state-coefficient selection
+can supply its already measured source Gram through `overlaps`; this does not
+require its image to preserve the source span. A missing metric is not
+reconstructed by inverting a selected MES basis or assuming orthogonality.
+
+The measured permutations act on the raw cut overlaps before their original
+phase convention and three-cut solve. S entries and discrepancy tolerances
+do not determine correspondence. Matching ties remain unresolved; finite ray
+distances, Gram defects, anchor and solve-conditioning failures stay visible.
+Two-cut comparisons remain phase-fixed overlaps with unresolved S identification.
+Three-cut comparisons retain the original conditional interpretation. Agreement
+is an empirical finite difference, not an accuracy certificate or bulk limit.
+This uses retained small matrices, with no state load or repeated MES search.
+Different-size comparisons retain their caller-declared `basis_column_orders`.
+
+#### Native physical actions and numerical precision
 
 Native MPS `mapping_class` measurements may explicitly set
 `permutation_max_bond` to limit TeNPy's SVD rank during adjacent physical
@@ -2381,6 +2836,23 @@ combination set without a hidden cap. These checks do not certify the basin,
 global optimization or ground-space completeness. A numerical agent can
 distinguish a need for tighter optimization from a need for more independent
 starts using the retained direction and discovery evidence.
+
+When all BFGS starts leave no qualified basis, the same measurement may refine
+an early-stopped candidate with standard SciPy LM applied to its gradient.
+Only positive-curvature endpoints without failed direct-purity checks are
+eligible; directions already resolved at the existing ray-clustering scale
+are preserved. An exhausted BFGS iteration allocation is not restarted.
+The retained endpoint is reused. A native LM success flag cannot qualify a
+minimum: the normalized gradient, projective curvature, independent direct
+purity and basis-independence checks apply again. A rejected or less accurate
+return leaves the original candidate and explicit refinement diagnostics.
+`max_iterations` limits BFGS iterations and configures the separate LM function
+call allowance with the same numerical value. They are different native units:
+`iterations` and `native_success` retain their BFGS meanings, while `refinement`
+records the configured LM option, actual function evaluations, physical checks
+and selected result. This fallback does not establish global MES completeness
+or improve the supplied many-body states. A request already yielding a usable
+basis makes no LM call.
 
 Every prospective isolated stationary minimum still requires agreement with
 direct physical-state purity before acceptance. Attempts already failing the

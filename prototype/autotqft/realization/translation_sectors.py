@@ -202,6 +202,7 @@ def representative_transition_bound(operator, selection, counted):
 
 def storage_estimate(operator, selection, *, counted=None):
     """Structural upper estimate, including physical state reconstruction later."""
+    from autotqft.realization import product_indices
     counted = count(operator, selection) if counted is None else counted
     n, d = counted['dimension'], counted['physical_dimension']
     if not n:
@@ -215,7 +216,7 @@ def storage_estimate(operator, selection, *, counted=None):
     matrix = 24*min(n*n, transitions)+8*(n+1)
     # CSR pieces, their concatenation, conjugate-pair validation, and one
     # separately centered matrix. Bounded COO chunks do not retain all terms.
-    basis = 160*d+128*n
+    basis = 160*d+128*n+6*product_indices.storage_bytes(operator.shape[0], d)
     chunk = min(n, 8192)
     assembly = 128*2**20+operator.local_matrix_bytes+basis+max(6*matrix, 2*matrix+96*chunk*fanout)
     return {'dimension': n, 'physical_dimension': d, 'transition_entries_upper_bound': transitions,
@@ -282,7 +283,9 @@ class OrbitBasis:
         self.amplitudes = roots[codes]/np.sqrt(sizes[inverse].astype(np.float64))
         self.amplitudes[self.columns < 0] = 0
         self.real = real
-        self.bytes = sum(a.nbytes for a in (self.indices, self.columns, self.representatives, self.sizes, self.amplitudes))
+        from autotqft.realization import product_indices
+        self.bytes = (sum(a.nbytes for a in (self.columns, self.sizes, self.amplitudes)) +
+            product_indices.storage_bytes(operator.shape[0], len(self.indices)+len(self.representatives)))
         _emit(operator, 'translation_basis_return', physical_dimension=d, dimension=len(self.sizes),
               elapsed_seconds=time.monotonic()-started)
 
@@ -367,7 +370,8 @@ class TranslationOperator(conserved_sectors.SectorOperator):
     def __init__(self, parent, matrix, basis, evidence, cost):
         super().__init__(parent, matrix, basis.indices, evidence, cost)
         self.orbits = basis
-        self.local_matrix_bytes += basis.bytes-basis.indices.nbytes
+        from autotqft.realization import product_indices
+        self.local_matrix_bytes += basis.bytes-product_indices.storage_bytes(parent.shape[0], len(basis.indices))
 
     def centered(self):
         parent, origin = self.parent.centered()

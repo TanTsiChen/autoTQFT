@@ -207,3 +207,26 @@ state, scientific instruction or frozen source is modified. Existing original
 states and qualified environment are reused; no duplicate checkout or state
 staging is created. The [goal correction](../ROADMAP.md#quantity-level-focused-development-and-goal-correction)
 keeps focused extraction development active independently of both E2E tasks.
+
+## Current-version receiving of a declined auxiliary request
+
+The frozen general study declined its 6x6, N=1 auxiliary request because the
+full product space exceeded addressable vector indices. Current source
+`7e3b0e23` already supports explicit selected coordinates beyond that limit.
+Replaying the original physical input and sector through the public study
+tools now computes all 72 states within the full `2^72` product space.
+Independent exact product-state Hamiltonian actions reproduce every energy;
+the maximum eigenvector residual is 6.14e-15 and the six-dimensional lowest
+eigenspace projectors agree. Two-region pure-state entropies agree with the
+single-particle probability formula within 2.23e-16; the measured study reopens.
+
+The corrected control takes 24.78 seconds with a 142.02 MB process peak. Its
+first driver used the C collection field name for a direct measurement return;
+the corrected driver uses that public call's `resource` field. Both logs,
+drivers, the compact checked frame and original-input references remain in
+`WORK/numerical-general-request-receiving-sc7q8z__`; temporary worker staging is
+removed and original inputs are unchanged. No production code, active source
+or scientific instruction changes. This is current-tool receiving, not a new
+autonomous episode. The original failure remains evidence about its producing
+version. Auxiliary N=1 multiplicity and band energies do not establish the
+target-filling many-body GSD, gap or TQFT data.

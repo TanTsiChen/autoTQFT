@@ -274,3 +274,49 @@ infer T from a quarter-turn, establish whole-model GSD, or accept the unfinished
 study's final reasoning. Its complete momentum-sector survey, cross-size
 assessment and final judgment remain with the role. Later unexercised
 capabilities still require their consequential autonomous qualification.
+
+## General transfer: complete spectrum and MPS accuracy decisions
+
+The checkerboard role subsequently completed every joint momentum sector of
+the same 4x4, N=4 problem. An evaluator-only metadata audit checks the 16
+distinct momenta, common physical Hamiltonian, full returns and total
+dimension `C(32,4)=35960`. Merging all retained energies reproduces the
+original sparse lowest 32 within 2.62e-13. The q=4 internal splitting is
+0.0246030 and its exterior gap is 0.0562740. This resolves that finite
+energy-ordering comparison; it neither chooses a physical ground manifold
+nor repeats an eigenvector or degenerate-projector comparison. The original
+sparse record's unresolved coverage remains unchanged, with the complete
+sector result retained as separate evidence.
+
+The audit takes 0.038 seconds and a 20.60 MB process peak, loading no state
+array and performing no solve. Its driver, results and original bindings
+are in `WORK/numerical-autonomy-transfer-sc9pfgfh/evaluation`. The complete
+sector states remain active research evidence. This agent-selected finite
+reference does not establish a requirement to enumerate or benchmark every
+later size.
+
+Before wider MPS work, the role selected a same-model ED benchmark. Its
+bond-64 state returned without native sweep stability, with energy excess
+0.0017693 and measured distance 0.0277291 from the ED ground ray. A retained
+state continuation at the same bond reduces these to 0.0017591 and
+0.0252483; distance to the four-state span remains 0.0240525. The role keeps
+these failed precision results instead of treating a small energy change or
+canonical norm defect as state accuracy. These are original experiments
+`p0027` and `p0028`, with overlap measurements `m0016` and `m0018`, in the
+transfer's retained `run-002`.
+
+The role also diagnosed its initial native local-solver configuration:
+`P_tol_to_trunc=0` clips the adapted tolerance to its floor; `None` disables
+that adaptation. The installed native implementation confirms this
+interpretation. The corrected continuation removes the reported Krylov norm
+warning but does not resolve state accuracy. This comparison includes more
+optimization and is not an isolated causal test of that parameter. The role
+then selects bond 256, warm-starting the latest state and preserving the
+other corrected controls; this exceeds the exact charge-compatible maximum
+Schmidt rank 154 at this finite instance. Cutoffs, optimization and measured
+accuracy still require checking. The developer supplied none of these steps.
+
+These are partial observed planning and diagnostic-review capabilities.
+Higher-bond precision, final finite-size interpretation, justified stopping
+and consequential use of later capabilities remain to be assessed. No
+active scientific source, instruction or original result was changed.

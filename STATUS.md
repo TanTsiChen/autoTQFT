@@ -67,11 +67,10 @@ The local numerical increment through `b514f831` now
 [receives published main through PRs #66–#69](docs/reports/numerical-published-main-receiving-2026-09-25.md).
 The 105 affected public handoff tests and original entropy/modular-result
 comparison-to-feedback controls pass without new solves or changed evidence.
-The combined ordinary G0/G1 passes on `b731b331` in 2115.86 seconds, with
-unchanged tracked source. Later historical-prefix entropy and stop-discovery
-corrections have separate focused evidence through `b51a39c2`; that newer
-revision has not run the full gate. This receiving does not close
-autonomous-extraction qualification or remote publication.
+The ordinary G0/G1 also passes on `5bce90a7` in 1939.00 seconds, including
+the historical-prefix entropy and stop-discovery corrections. Tracked source
+is unchanged, and actual C collection confirms the terminal output.
+Autonomous-extraction qualification and remote publication remain open.
 
 The [autonomy qualification correction](docs/reports/numerical-autonomy-qualification-correction-2026-09-23.md)
 withdraws broader autonomy claims from developer-selected follow-ups while
@@ -105,8 +104,13 @@ selected finite MES searches and a physical quarter-turn without supplied
 topological answers. An [independent saved-state audit](docs/reports/numerical-autonomy-e2e-closeout-2026-09-24.md#general-transfer-finite-mes-and-physical-rotation)
 reproduces the complete complex action and MES entropies within 3.29e-14 and
 4.67e-15 nats respectively, including adverse direction/basis controls. Its
-finite nonorthogonality, spectral-coverage question and final interpretation
-remain unresolved; this is useful partial autonomy evidence, not release acceptance.
+complete 16-sector spectrum now independently reproduces the original lowest
+32 energies within 2.62e-13. This verifies their finite energy ordering, not a
+physical GSD or a new eigenvector comparison. The role also benchmarks native
+MPS against ED, retains failed state precision and chooses same-size warm
+refinement before larger MPS work. Finite nonorthogonality and final physical
+interpretation remain unresolved; this is partial autonomy evidence, not
+release acceptance.
 
 The [quantity-level goal review](docs/ROADMAP.md#quantity-level-focused-development-and-goal-correction)
 corrects an E2E-heavy execution emphasis: method accuracy and improvement remain

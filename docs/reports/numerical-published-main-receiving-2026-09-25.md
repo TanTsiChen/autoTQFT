@@ -60,11 +60,33 @@ the gate. Both driver logs remain available.
 The later `4c56b3c9` historical-prefix entropy correction passes 328 affected
 tests and an original-result receiving probe. `b51a39c2` exposes the already
 qualified native stop through the actual tool advertisement and passes three
-execution controls. Their [scope and evidence](numerical-dmrg-safe-stop-2026-09-25.md)
-are separate from this whole-gate result: the full gate has not run on that
-newer source. The current runtime reuses the qualified dependencies and builds
-its launcher from the unchanged integration source; preparation alone does
-not qualify a new autonomous episode.
+execution controls. Their [method qualification](numerical-dmrg-safe-stop-2026-09-25.md)
+complements the ordinary gate. The current runtime reuses the qualified
+dependencies and builds its launcher from the unchanged integration source;
+preparation alone does not qualify a new autonomous episode.
+
+The current ordinary G0/G1 then passes on frozen `5bce90a7` in 1939.00
+seconds, including both follow-ups. Actual C collection confirms unchanged
+tracked source, stopped owned processes, and agreement between the declared
+terminal artifact and the original gate result. Sampled peak RSS is
+4,006,559,744 bytes with two configured threads and a 5 GB prior estimate.
+This is a functional check, not a thread-scaling experiment. Seventy CPU
+samples are incomplete; no exact parallel-efficiency claim follows.
+
+Evidence is retained at `WORK/numerical-current-gate-nrielwn3`: preparation,
+gate output, collection, and the read-only production-delta review. The first
+local admission client exited before reservation or dispatch because its
+environment was not supplied inside the persistent launcher. Correcting that
+local bootstrap submitted the same prepared request; only one gate ran.
+The reviewed delta adds no model-specific research recipe, target fitting,
+custom eigensolver or estimate-triggered scientific veto. Existing focused
+and actual numerical controls retain their original scopes.
+
+This gate reused the existing checkout and environment with a new output
+directory, without copying scientific states. Keep that checkout for the
+remaining current-capability research qualification; completed gate evidence
+and original research inputs stay readable. Both active studies retain their
+own frozen sources, and their final conclusions remain pending.
 
 Whole-study planning, useful autonomous extraction, applicable transfer and
 final release acceptance remain open. This local receiving result does not

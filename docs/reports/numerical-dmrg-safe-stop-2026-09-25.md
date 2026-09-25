@@ -150,11 +150,11 @@ corrected comparisons and test logs. Temporary output states are removed;
 original scientific inputs remain unchanged. No environment, independent
 source copy or new general-model campaign was created for these controls.
 
-The combined ordinary G0/G1 passes on `b731b331` in 2115.86 seconds with
-unchanged tracked source; its C result is collected. That revision includes
-the native stop and current entropy correction, but precedes the separately
-qualified historical consumer (`4c56b3c9`) and tool-discovery (`b51a39c2`)
-follow-ups. The later source has not run the full gate.
+The ordinary G0/G1 passes on `5bce90a7` in 1939.00 seconds with unchanged
+tracked source; its C result is collected. This includes the native stop,
+current entropy correction, historical consumer (`4c56b3c9`) and
+tool-discovery (`b51a39c2`) follow-ups. The [receiving record](numerical-published-main-receiving-2026-09-25.md)
+retains the exact gate and its scope.
 
 Active general research uses its existing frozen sources. This development
 increment does not retroactively qualify those roles' use of the new stopping

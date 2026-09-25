@@ -585,8 +585,8 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** Shlomo Gelaki, Deepak Naidu and Dmitri Nikshych, [*Centers of graded fusion categories*](https://arxiv.org/pdf/0905.3117v1).
 - **Pin:** arXiv:0905.3117v1, 19 May 2009.
 - **Locator:** Definition 2.10, equation (13), Theorems 3.3 and 3.5, Section 3.4.
-- **Repository role:** supplies the relative-center crossed extension and its equivariantization. The implemented case uses Vec(S4) graded by parity, with neutral Vec(A4), not arbitrary symmetry gauging.
-- **Applicability:** the local exact module construction checks the split section, induced conjugation action, relative fusion, crossed group identities and all output equivariant structures. It binds the supplied original-gauge D(A4) tables; final complete N/F/R needs ordinary exact verification. The citation grants no identity, novelty, physical qualification or blanket obstruction-vanishing claim for other inputs.
+- **Repository role:** supplies the relative-center crossed extension and its equivariantization. The implemented case uses Vec(S4) graded by parity, with neutral Vec(A4), at zero or the selected power-one cocycle inflated through S4/V4=S3; not arbitrary symmetry gauging. Definition 2.10 diagrams (10)--(12) fix the crossed-braiding convention; the code uses the inverse tensor structure J:T(XY)->T(X)T(Y).
+- **Applicability:** the local exact module construction checks the split section, relative fusion, conjugation tensorator, crossed phase and actual group-word identities, and all output equivariant structures. The nonzero neutral component binds the original cyclic D(A4) gauge through complete module intertwiners; its full F/R gauge transport is separately qualified. The associator is the inverse DPR cocycle. Final complete N/F/R still needs canonical exact verification; the theorem does not certify a supplied cochain, standalone crossed tensor artifact, identity, novelty, physical qualification or obstruction-vanishing for other inputs.
 
 ### `CruzFilipe_Heule_Hunt_Kaufmann_SchneiderKamp_LRAT@arxiv_1612_02353v1`
 

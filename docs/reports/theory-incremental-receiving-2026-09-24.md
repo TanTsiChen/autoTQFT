@@ -1324,7 +1324,8 @@ preserves all six proof files; its full construction/proof/read cost is
 pending.** Sender source is Git-recoverable. The single slim source also
 served the now-completed parent-transport study and is reserved only for the
 immediate nonzero-operation cutover, not indefinitely for these completed
-categories. No sender worker or observer remains active.
+categories. Those standalone-category and parent-transport workers ended;
+the subsequent public-operation qualification below has its own scoped run.
 
 The sender additionally closes the
 [neutral-parent gauge transport](fusion-closure-and-single-construction-2026-09-13.md#exact-original-parent-gauge-transport):
@@ -1335,6 +1336,56 @@ complete presentations, not redundant copies. The receiving owner may read
 their complete pair certificate in place. No new input format, physical
 meaning or published nonzero-gauging parameter is introduced by this study.
 Retain this distinction when receiving the standalone rank-21 category.
+
+## Selected nonzero quotient operation receiving
+
+This local increment over `c335cf78` extends the existing `gauging` operation,
+not the finite-family catalogue or a second method framework. The complete
+original cyclic A4 power-one parent is selected through `list_retained` and
+its receipt/result ID; `propose` accepts the existing explicit transposition
+`section` and `cyclic_cocycle=1`. Omission or zero preserves the untwisted
+operation. Power two, other gauges and arbitrary action/cocycle inputs remain
+unsupported, not mathematically refuted.
+
+The changed scientific owners are `completion/representations.py`, the
+existing representation proposal binding and the finite-symmetry proof-input
+reader. The program description and skill advertise only this scope. The
+constructor checks the finite quotient cochain, complete crossed/tensorator
+phase and actual group-word identities, exact neutral-to-original-parent
+module maps and the complete equivariant restrictions. It then uses the same
+full recoupling and canonical verifier. Its projective `splitting_basis`
+contains the complete six-element ambient associator; it is an untrusted
+proof input, **not** the ordinary `representation_data`/metric contract.
+Original construction bytes also retain the finite lineage and parent maps.
+
+The whole affected producer controls, all six sections and phase/module
+adverse cases pass. The actual [public worker qualification](fusion-closure-and-single-construction-2026-09-13.md#nonzero-public-operation-qualification)
+also passes in `WORK/theory-nonzero-gauging.tAow6fs5`, reading the original
+parent from `WORK/theory-twisted-parent.nJvcCLV4/original`. Its result at
+`run/validations/0001` has full rank-21/multiplicity-2 canonical PROVED N/F/R,
+identical complete baseline bytes, six unchanged parent and seven unchanged
+result files under process-free export/handoff/reopen. Proposal through all
+final reads takes 616.06 s; the full controls-plus-public process takes
+871.21 s, peak RSS 7.42 GB, zero swaps. Identity remains not_computed.
+Both worker and observer ended. **Independent receiving remains pending**;
+no receiving commit or publication is inferred.
+
+The receiving owner should:
+
+- Check the combined parameter/tool description and unchanged zero-cocycle
+  route; bad power/section/parent and backend failure keep their distinct
+  nonresults. Replace the obsolete browser expectation that every gauging
+  request is unsupported; this remains the full-chain owner's implementation.
+- Read the retained complete N/F/R and its original proof through actual
+  category-input/task/worker consumers, preserving the exact gauge,
+  multiplicities, unknown identity and all original files. Reuse originals
+  in place; neither another full construction nor a transferred DB copy is
+  required merely to receive this increment.
+- Keep optional projective construction information separate from ordinary
+  representations, physical symmetry, ribbon/unitarity/modularity and novelty.
+  Record the actual accepting source and consumer checks in the existing
+  receiving report. This is independent receiving, not a numerical solve or
+  evidence that lattice construction quality improved.
 
 ## Return record and final closeout
 

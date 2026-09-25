@@ -1733,7 +1733,7 @@ The public program bindings share mathematical owners:
 | `stacking` | Verified retained parents, complete products and embedded subcategories |
 | `method-development` | Confined execution and scoped reuse of untrusted generated methods; every complete scalar/matrix N/F or N/F/R output crosses ordinary validation |
 | `free-exploration` | Registry-owned view of supported constructors and method-development under one budget; no separate program-draft store |
-| `gauging` | Parent-bound untwisted A4-in-S4 split C2 relative-center/equivariantization; complete matrix N/F/R, not arbitrary gauging |
+| `gauging` | Parent-bound A4-in-S4 split C2 relative-center/equivariantization for original cyclic cocycle powers zero and one; complete matrix N/F/R, with projective graded splitting evidence for power one, not arbitrary gauging |
 | `rings`, `orbifold` | Unsupported public execution; no fabricated completion |
 
 The optional web `operator` is a separate human operations role, not part of

@@ -267,17 +267,23 @@ a group name alone do not specify these data or remove the obstruction.
 See [Cui--Galindo--Plavnik--Wang, arXiv:1510.03475v3, Sections 3.3--3.4](https://arxiv.org/html/1510.03475v3#S3.SS3).
 Pointed isotropic-subgroup condensation is a different operation and cannot
 stand in for that two-stage construction. The current `gauging` program binds
-one operation: complete original-gauge untwisted D(A4), A4 normal in S4, and an
-explicit transposition section of the parity quotient C2. Section conjugation
-determines the action; a separate guessed action or cocycle is not accepted.
-The relative center consists of H-equivariant E-graded vector spaces, with
-grade multiplication, diagonal tensor action and strict vector-space
-associator. Exact finite-module formulas supply the crossed braiding and
-equivariantization; there is no duplicate intermediate tensor database.
+one operation: complete original-gauge D(A4) with cyclic cocycle power zero or
+the selected power one, A4 normal in S4, and an explicit transposition section
+of the parity quotient C2. `cyclic_cocycle` defaults to zero; power one must be
+selected explicitly and match the entire original parent. Section conjugation
+determines the action; a separate guessed action or arbitrary cocycle is not
+accepted. The untwisted relative center uses H-equivariant E-graded vector
+spaces with diagonal tensor action and strict vector-space associator. Power
+one uses the checked S3 quotient cocycle, projective module actions, tensorator
+and nontrivial graded associator, with exact transport back to the original
+parent gauge. Complete finite phase/group-word checks qualify the crossed
+braiding convention. These finite-module formulas supply equivariantization;
+there is no duplicate intermediate tensor database.
 See [Gelaki--Naidu--Nikshych, Definition 2.10 and Theorems 3.3/3.5](https://arxiv.org/pdf/0905.3117v1).
 The complete parent tables bind before the final rank-21/multiplicity-two
 output is materialized. The construction retains relative fusion/action and
 equivariant restriction, not an independent standalone G-crossed tensor proof.
+The projective graded splitting basis is not ordinary representation metadata.
 The final complete N/F/R still requires its qualified exact proof; identity,
 physical interpretation and novelty remain separate.
 

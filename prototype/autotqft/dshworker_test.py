@@ -336,6 +336,8 @@ class DshWorkerTest(unittest.TestCase):
             for request in ({"slots":1}, {"parent_id":"retained-parent"},
                             {"parent_id":"retained-parent","section":[0,1,2,3]},
                             {"parent_id":"retained-parent","section":[1,2,3,0]},
+                            {"parent_id":"retained-parent","section":[0,1,3,2],"cyclic_cocycle":True},
+                            {"parent_id":"retained-parent","section":[0,1,3,2],"cyclic_cocycle":2},
                             {"parent_id":"retained-parent","section":[0,1,3,2],"slots":2},
                             {"parent_id":"retained-parent","section":[0,1,3,2],"action":[]}):
                 with self.assertRaises(WORKER.WorkerRefused):
@@ -346,6 +348,7 @@ class DshWorkerTest(unittest.TestCase):
             candidate = json.loads((Path(root)/proposed["candidates"][0]["artifact"]).read_bytes())
             _,parameter,_ = CANDIDATE.load_parameter_candidate(candidate,root=Path(root)/"candidates")
             self.assertEqual(parameter["body"]["parent"]["spec"],spec)
+            self.assertNotIn("cyclic_cocycle",parameter["body"])
             self.assertEqual(candidate["body"]["requested_claim"]["presentation_profile"],"multiplicity@v2")
             for invalid in (dict(parameter,body={**parameter["body"],"action":[]}),
                             dict(parameter,body={**parameter["body"],"parent":{"retained_root_id":"name-only"}})):
@@ -365,6 +368,16 @@ class DshWorkerTest(unittest.TestCase):
                     else:
                         self.fail("gauging backend failure became a mathematical result")
             self.assertEqual(worker.ledger["validations"],[])
+            proposed = worker.dispatch("gauging.propose",{
+                "parent_id":"retained-parent","section":[0,1,3,2],"cyclic_cocycle":1})
+            candidate = json.loads((Path(root)/proposed["candidates"][0]["artifact"]).read_bytes())
+            _,parameter,_ = CANDIDATE.load_parameter_candidate(candidate,root=Path(root)/"candidates")
+            self.assertEqual(parameter["body"]["cyclic_cocycle"],1)
+            with patch.object(REP,"a4_quotient_gauging",return_value=({},{},{})) as construct:
+                completed = GAUGING.construct(parameter)
+            self.assertEqual(construct.call_args.kwargs["cyclic_cocycle"],1)
+            self.assertIn("splitting_basis",completed["body"])
+            self.assertNotIn("representation_data",completed["body"])
         self.assertEqual(spec,original)
 
     def test_finite_family_selection_preserves_occurrences_and_exact_parameters(self):

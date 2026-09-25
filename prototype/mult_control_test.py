@@ -664,7 +664,64 @@ def quotient_gauging_controls():
     print("QUOTIENT_GAUGING_PASS all six sections, full relative fusion, adverse actions",flush=True)
 
 
+def twisted_quotient_controls():
+    """Nonzero cocycle, all six actual sections and original-parent coordinates."""
+    observe = lambda *_:None
+    parent,_ = REP._cyclic_double_twist(REP._double_modules("A4"),"A4",1,observe)
+    output,twist = REP._s4_quotient_twist(REP._double_modules("S4"),observe)
+    G,q,w,lam,theta,gamma = coordinates = twist["coordinates"]
+    # Deliberately break a nonunit cochain phase. This changes the crossed
+    # identities, not an input hash or a source/version token.
+    damaged = (G,q,w,lambda g,x:(lam(g,x)+int(g == G[1] and x == G[1])) % 9,theta,gamma)
+    for s in G:
+        if s != G[0] and REP._compose(s,s) == G[0]:
+            REP._check_quotient_crossing(coordinates,s)
+            try:
+                REP._check_quotient_crossing(damaged,s)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError("a wrong crossed-braiding phase was accepted")
+    sections = [list(s) for s in output[0] if sum(i!=x for i,x in enumerate(s)) == 2]
+    for section in sections:
+        lineage = REP._a4_quotient_lineage(parent,output,section,observe,twist=twist)
+        transport = lineage["neutral_to_parent"]
+        assert len(transport) == 14 and {row["parent_label"] for row in transport.values()} == set(parent[2])
+        assert {a:row["parent_label"] for a,row in transport.items() if a != row["parent_label"]} == {
+            "2:0":"2:2","2:1":"2:0","2:2":"2:1"}
+        labels = tuple(lineage["relative_simple_dimensions"])
+        fusion = {(a,b,c):n for a,b,c,n in lineage["relative_N"]}
+        assert len(labels) == 18 and len(lineage["equivariant_restriction"]) == 21
+        assert max(fusion.values()) == 2
+        assert all(sum(fusion.get((a,b,x),0)*fusion.get((x,c,d),0) for x in labels) ==
+                   sum(fusion.get((b,c,x),0)*fusion.get((a,x,d),0) for x in labels)
+                   for a,b,c,d in product(labels,repeat=4))
+    for which,source in enumerate((parent,output)):
+        group,field,modules,dimensions = source
+        broken = copy.deepcopy(modules)
+        a = next(iter(modules))
+        x = group[1] if which == 0 else tuple(sections[0])
+        broken[a]["actions"][x] = broken[a]["actions"][x]*field(2)
+        sources = [parent,output]
+        sources[which] = (group,field,broken,dimensions)
+        try:
+            REP._a4_quotient_lineage(*sources,sections[0],observe,twist=twist)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("damaged projective action accepted")
+    for power in (True,False,-1,2,"1"):
+        try:
+            REP.a4_quotient_gauging({},sections[0],cyclic_cocycle=power)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unsupported quotient power accepted")
+    print("TWISTED_QUOTIENT_PASS complete phase/word/module controls and original-parent transport",flush=True)
+
+
 def main(*, julia=False):
+    twisted_quotient_controls()
     quotient_gauging_controls()
     matrix_centralizer_controls()
     _check_cocycle()

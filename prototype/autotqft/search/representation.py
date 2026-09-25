@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from autotqft.completion import representations as REP
 
-from autotqft.search.candidate import parameter_body
+from autotqft.search.candidate import ParameterRejected, parameter_body
 _MISSING = object()
 
 
@@ -110,8 +110,8 @@ class RepresentationConstructor:
             expected = self.build_parameter(**{k: body[k] for k in self.INPUT_KEYS})["body"]
             if any(type(body.get(k)) is not type(v) or body[k] != v for k, v in expected.items()):
                 raise ValueError("representation parameter differs from its mathematical domain")
-        except (KeyError, TypeError) as exc:
-            raise ValueError("invalid representation parameter") from exc
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ParameterRejected("invalid representation parameter") from exc
         return document
 
     def all_parameters(self):

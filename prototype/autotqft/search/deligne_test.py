@@ -16,6 +16,7 @@ from unittest.mock import patch
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
 from autotqft.search import deligne as STACKED
 from autotqft.search import subcategory as SUBCATEGORY
+from autotqft.search.candidate import ParameterRejected
 from autotqft.verification import scalar_spec as SPEC
 from autotqft.verification import scalar as SCALAR
 from autotqft.backends import algebraic_products as PRODUCTS
@@ -368,7 +369,7 @@ class StackedScalarTest(unittest.TestCase):
                     with patch.object(PRODUCTS, "multiply", side_effect=AssertionError("unclosed arithmetic")):
                         with self.assertRaises(STACKED.DeligneProductRejected):
                             STACKED.product_spec(left, right, simple_pairs=chosen)
-                        with self.assertRaises(STACKED.DeligneProductRejected):
+                        with self.assertRaises(ParameterRejected):
                             STACKED.build_parameter("left", left, "right", right, simple_pairs=chosen)
                     continue
                 actual = STACKED.product_spec(left, right, simple_pairs=list(reversed(chosen)))
@@ -670,7 +671,7 @@ class StackedScalarTest(unittest.TestCase):
         parameter["body"]["stratum_id"] = "old-catalogue"
         self.assertEqual(STACKED.validate_parameter(parameter), parameter)
         parameter["body"]["simple_pairs"] = [["1", "1"], ["x", "1"], ["1", "x"]]
-        with self.assertRaises(STACKED.DeligneProductRejected):
+        with self.assertRaises(ParameterRejected):
             STACKED.validate_parameter(parameter)
 
 
@@ -780,7 +781,7 @@ class MatrixDeligneTest(unittest.TestCase):
             broken[table].pop(next(iter(broken[table])))
             with self.assertRaises(ValueError):
                 STACKED.product_spec(broken, unit)
-        with self.assertRaises(STACKED.DeligneProductRejected):
+        with self.assertRaises(ParameterRejected):
             STACKED.build_parameter("matrix", matrix, "unit", unit)
 
 

@@ -619,6 +619,146 @@ algorithms, lattice-proposer behavior, scientific predicates and completed DBs
 are unchanged. No publication, new-category result, real-LLM advantage or
 whole-repository P1-A/P1-R closeout follows from this work.
 
+## PR 72 native-failure classification follow-through
+
+The refreshed review cutoff is PR head `3e99db5a`, against stacked base
+`51ce81fe`, through 2026-09-25 02:29:38 UTC: 15 submitted reviews, 16 inline
+comments/replies and 19 conversation comments. The
+[P2 review](https://github.com/TanTsiChen/autoTQFT/pull/72#pullrequestreview-5312077850)
+is reproducible. Three subsequent independent reviews
+([first](https://github.com/TanTsiChen/autoTQFT/pull/72#issuecomment-5825598079),
+[second](https://github.com/TanTsiChen/autoTQFT/pull/72#issuecomment-5825658174),
+[third](https://github.com/TanTsiChen/autoTQFT/pull/72#issuecomment-5825696948))
+confirm the same unchanged-head defect, not three new defects or a failure
+of the unpublished local repair. No-finding reviews cover useful controls
+but do not negate that reproduction. Earlier findings retain their recorded
+dispositions; no additional independent actionable finding was established.
+
+The previous three repairs were published at `3e99db5a` under the user's
+one-time permission to run the gate after publication. That exact head's
+development G0/G1 gate subsequently passed: 2,027.54 s, maximum RSS
+2,722,889,728 B, no swaps, exit 0. This permission is consumed. The gate is
+evidence for that published head, not for the subsequent local repair below
+or a scientific release; a green gate did not cover the new counterexample.
+
+### Reproduced cause and bounded correction
+
+A valid A1 level-one parameter with an empty Julia dependency project is
+reported as `verifier_rejection`, although no verifier has run. Both the
+unchanged published production modules and the owned theory baseline
+`9df05087` reproduce seven failed assertions: one actual missing-dependency
+case and six malformed-output exceptions across the A1 and SO(5) routes.
+No false `DISPROVED` receipt or completed category was produced. The wrong
+operational row nevertheless feeds a sticky `contract_rejection` to method
+research, so this is a real search-feedback defect, not merely wording.
+
+The root cause is the completion router treating every constructor
+`ValueError`/`TypeError`/`KeyError` as bad input. The same conversion covers
+pointed, TY, representation, Deligne, subcategory and supplied-presentation
+routes. The local correction moves the single typed input refusal to the
+existing parameter owner (`candidate.ParameterRejected`) and removes the
+old whole-constructor rejection class. Each constructor keeps its existing
+mathematical checks. All other construction failures become the existing
+completion nonresult; the native subprocess also raises `RuntimeError` on
+nonzero exit. Classification checks the actual input exception type, not a
+class-name string. No extra parameter pass, backend-message allowlist, schema,
+hash/version check, retry manager or compatibility layer is added.
+
+The chain review follows input, construction, exact verification, identity,
+retention, worker accounting and method feedback. Its required distinctions
+are:
+
+| Event | Research meaning |
+| --- | --- |
+| Original parameter fails its declared input checks | Typed input/contract rejection; not a mathematical counterexample. |
+| Runtime, dependency, generated-output or implementation failure | `unresolved`; no proof, identity or negative mathematical conclusion follows. |
+| Qualified complete verifier returns a bound `DISPROVED` receipt | Counterexample for that exact presentation and profile only. |
+| Complete proof exists but identity does not finish | Preserve the proof and its scope; identity remains unresolved. |
+
+The existing scalar field-failure path, native verification transport,
+bound-receipt checks, identity nonresults, retained-data checks and bounded
+cohort accounting do not promote those operational exceptions to a category
+counterexample. They retain their existing owners and predicates. Generated
+method source remains untrusted; repair/reuse cannot inherit validity.
+Already written evidence and completed databases are not rewritten. An old
+misclassified attempt is not silently converted into a proof or repaired
+historical row; a corrected run should record fresh validation evidence.
+
+### Qualification and receiving
+
+The first six focused controls pass after the correction. Expanded tests on
+`9df05087` plus `constructor-fix.patch` then pass, with no skipped unittest
+controls:
+
+| Fixed-source checks | Result |
+| --- | --- |
+| Actual worker, dependency failure/repair, matrix products/subcategories and exception classification | 42 tests; 438.724 s. |
+| Presented/Deligne data, every served parameter schema, malformed native payloads and injected construction faults | 44 tests; 60.423 s. |
+| Method advertisement and execution/feedback loop, including complete matrix positives, F/R negatives, comparison/replay and wrong coordinate-image nonresults | 28 tests; 830.866 s. |
+| Public category input/handoff and bounded-cohort boundaries | 71 tests; 116.777 s. |
+| Actual A1/SO(5) construction, complete verification/identity, missing-F and negative-R controls | Command suite passes; process 178.14 s. |
+| Local pointed controls, native TY positive/negative controls, and finite-symmetry retention/reader controls | All three command suites pass. |
+
+That is 185 unittest tests plus four command suites. The real empty-project
+failure leaves no category/proof; restoring the environment lets the same
+input reach a complete verified terminal, and feedback no longer inherits an
+input rejection. The 21 served schemas still reject malformed parameters.
+The deliberate native coefficient-image failure is a passing nonresult
+control, not a failed suite. Across the five timed phases, maximum RSS is
+1,817,247,744 B with no swaps. No speedup is claimed.
+
+Lifecycle inventory and its controls, the privacy self-test/scoped scan,
+ledger validation and diff checks pass. Final diff review restores the existing
+incomplete-input diagnostic detail instead of abbreviating it; 12 selected
+presented-data, method-feedback and classification controls pass again on the
+owned source in 0.485 s. All other changed production/test files match the
+fixed snapshot; `constructor-final.patch` records this diagnostic-only delta
+and the closing documentation. The new repair has not run the full G0/G1
+gate, real browser or real-model research; the earlier gate pass belongs only
+to `3e99db5a`.
+
+The refreshed audit follows the same chain through supplied/generated data,
+native construction, bound verifier receipts, identity, retained results,
+worker validations and method/browser/yield feedback. No surviving runtime
+consumer catches the retired whole-constructor rejection type. Its two old
+fixture strings are inert diagnostic text, not runtime compatibility paths.
+The existing feedback owner already distinguishes input refusal from a
+receipt-backed mathematical counterexample; it needs no replacement layer.
+After correcting one indentation-only line in the Deligne parameter check,
+38 focused controls pass on the final owned source with no skips:
+
+- 11 constructor/input, classification, positive/negative and original-read
+  controls pass in 5.800 s. The real missing-dependency process fails, then
+  restoring the environment lets the same candidate complete successfully.
+- 27 method-feedback, refused/unreadable reuse, checkpoint, expanded ordinal,
+  path-alias, yield-report and browser-driver controls pass in 2.030 s.
+  These browser controls use the actual selected repository interpreter,
+  not a real browser/model campaign.
+
+This targeted rerun overlaps the earlier qualification; it is not 38 newly
+added tests or another full-suite pass. It creates no source snapshot or
+retained scientific DB, and its disposable test roots close on exit. The
+refresh adds no production logic or executable file. Publication and actual
+receiver acceptance remain outstanding; do not declare the remote P2 fixed
+until the scoped repair reaches the PR head.
+
+Evidence belongs to the existing `WORK/theory-pr72-chain-audit-Hcwa5Z` unit,
+with separate before/after logs, driver and recoverable source patches. Both
+the completed publication checkout and this test snapshot (about 92 MiB each)
+are removed after clean/source-recovery and no-live-consumer checks. The
+owned worker/watcher is closed and empty test staging is removed. Git commits
+`3e99db5a` / `9df05087` and the patches recover the actual sources; original
+DBs, environments and other owners' worktrees are unchanged. Production loses
+one line, regressions add 92, and no executable source file is added: a bounded
+correctness repair, not a whole-repository contraction result.
+
+These changes are local, not a push, merge or receiver acceptance. Full-chain should receive
+the scoped input/error boundary on its actual combined head, exercise the real
+worker failure/repair and method feedback, and record its acceptance commit.
+No numerical implementation or lattice-physical contract changes are needed.
+This is bounded P0 correctness work: high-rank/genuine-multiplicity research
+remains the next substantive priority, and whole P1-A/P1-R remains open.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

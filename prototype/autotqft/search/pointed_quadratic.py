@@ -21,7 +21,7 @@ from typing import Any
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
-from autotqft.search.candidate import parameter_body
+from autotqft.search.candidate import ParameterRejected, parameter_body
 from autotqft.identity.spine import abelian_automorphisms
 from autotqft.verification import scalar_spec as SPEC
 
@@ -388,8 +388,8 @@ class PointedQuadraticConstructor(_PointedConstructor):
             expected = self.build_parameter(body["p_parameters"], body["q01_parameter"])["body"]
             if any(type(body.get(k)) is not type(v) or body[k] != v for k, v in expected.items()):
                 self._reject("parameter differs from its mathematical coordinates")
-        except (KeyError, TypeError) as exc:
-            raise PointedConstructionRejected("invalid pointed quadratic parameter") from exc
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ParameterRejected("invalid pointed quadratic parameter") from exc
         return document
 
     def _root(self, exponent: int) -> dict[str, Any]:
@@ -553,8 +553,8 @@ class _BicharacterConstructor(_PointedConstructor):
             expected = self.build_parameter(body["matrix"])["body"]
             if any(type(body.get(k)) is not type(v) or body[k] != v for k, v in expected.items()):
                 self._reject("parameter differs from its mathematical coordinates")
-        except (KeyError, TypeError) as exc:
-            raise PointedConstructionRejected("invalid bicharacter parameter") from exc
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ParameterRejected("invalid bicharacter parameter") from exc
         return document
 
     def _sign(self, matrix, left, right):

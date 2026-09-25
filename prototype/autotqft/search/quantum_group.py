@@ -8,7 +8,7 @@ unverified until the common complete N/F/R verifier and identity have run.
 
 from autotqft.completion import quantum_group as MATERIALIZER
 from autotqft.verification import scalar_spec as SPEC
-from autotqft.search.candidate import parameter_body
+from autotqft.search.candidate import ParameterRejected, parameter_body
 
 _PARAMETERS = {"p": 2, "r": 1, "kappa": 1, "lambda": 1}
 
@@ -122,8 +122,8 @@ class QuantumGroupConstructor:
             expected = self.build_parameter(**{k: body[k] for k in self.INPUT_KEYS})["body"]
             if any(type(body.get(k)) is not type(v) or body[k] != v for k, v in expected.items()):
                 raise ValueError("quantum-group parameter differs from its mathematical domain")
-        except (KeyError, TypeError) as exc:
-            raise ValueError("invalid quantum-group parameter") from exc
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ParameterRejected("invalid quantum-group parameter") from exc
         return document
 
     def all_parameters(self):

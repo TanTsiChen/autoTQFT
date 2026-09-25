@@ -24,7 +24,7 @@ from typing import Any
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
-from autotqft.search.candidate import parameter_body
+from autotqft.search.candidate import ParameterRejected, parameter_body
 from autotqft.evidence import category_contract as CONTRACT
 from autotqft.backends import algebraic_products as PRODUCTS
 from autotqft.verification import scalar_spec as SPEC
@@ -112,8 +112,8 @@ def validate_parameter(document):
             _factor_spec(body[side]["spec"], side, scalar_only=True)
         if "simple_pairs" in body:
             _product_structure(body["left"]["spec"], body["right"]["spec"], body["simple_pairs"])
-    except (KeyError, TypeError) as exc:
-        raise DeligneProductRejected("invalid Deligne parameter") from exc
+    except (KeyError, TypeError, ValueError, jsonschema.ValidationError) as exc:
+        raise ParameterRejected("invalid Deligne parameter") from exc
     return document
 
 

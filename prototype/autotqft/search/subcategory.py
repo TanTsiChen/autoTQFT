@@ -17,7 +17,7 @@ from autotqft.evidence import exact_json as CI
 from autotqft.evidence import category_contract as CONTRACT
 from autotqft.verification import scalar_spec as SPEC
 from autotqft.identity import spine as SPINE
-from autotqft.search.candidate import parameter_body
+from autotqft.search.candidate import ParameterRejected, parameter_body
 
 def subcategory_structure(parent, *, braided=True):
     """Complete embedded-subcategory selection floor, conditional on validity.
@@ -242,8 +242,8 @@ class _Subcategory:
             if self.name == "scalar" and parent["spec"].get("indexing") != "scalar@v1":
                 raise ValueError("scalar subcategory contract requires scalar@v1")
             _selected_labels(parent["spec"], body["simple_labels"], self.braided)
-        except (KeyError, TypeError) as exc:
-            raise ValueError("invalid full-subcategory parameter") from exc
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ParameterRejected("invalid full-subcategory parameter") from exc
         return document
 
     def check_presentation(self, parameter, spec):

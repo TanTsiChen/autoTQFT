@@ -53,15 +53,12 @@ def _chain(exc):
     return seen
 
 
-_EXACT_REJECTIONS = ("FiniteSymmetryCompletionRejected",)
-
-
 def classify(exc):
     """Map the bridge's exception chain onto an outcome class and a one-line reason.
 
     ``verifier_rejection`` is reserved for a typed exact rejection of the
     candidate: the exact constructor refused the parameter
-    (``FiniteSymmetryCompletionRejected``) or the qualified verifier's receipt
+    (``ParameterRejected``) or the qualified verifier's receipt
     is bound to this input and says ``DISPROVED`` or ``INPUT_INVALID``.
     Human-readable exception text cannot authorize either verdict.
     Everything else is a nonresult:
@@ -78,14 +75,14 @@ def classify(exc):
     if any(isinstance(e, (RuntimeError, OSError, MemoryError, TimeoutError)) for e in chain) or \
             _NONRESULT_OUTCOMES.search(messages):
         return "unresolved", reason
-    if (any(type(e).__name__ in _EXACT_REJECTIONS for e in chain) or
+    if (any(isinstance(e, CANDIDATE.ParameterRejected) for e in chain) or
             any(isinstance(e, BRIDGE.FiniteSymmetryVerifiedCategoryRejected) and
                 e.receipt_outcome in {"DISPROVED", "INPUT_INVALID"} for e in chain)):
         return "verifier_rejection", reason
     return "unresolved", reason
 
 
-_OWNER_PREFIXES = ("FiniteSymmetry", "CompleteScalar", "ClosedScalar", "ClosedObject", "ExactBackend")
+_OWNER_PREFIXES = ("ParameterRejected", "FiniteSymmetry", "CompleteScalar", "ClosedScalar", "ClosedObject", "ExactBackend")
 
 
 def _reason(chain):
@@ -104,6 +101,7 @@ _STAGE_BY_EXCEPTION = (
     ("ClosedObject", "verification"),
     ("ClosedScalar", "verification"),
     ("FiniteSymmetryCompletion", "completion"),
+    ("ParameterRejected", "completion"),
 )
 
 

@@ -9,8 +9,7 @@ from __future__ import annotations
 
 from types import MappingProxyType
 
-import jsonschema
-
+from autotqft.search.candidate import ParameterRejected
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import quantum_group as QUANTUM_GROUP
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED_BICHARACTER
@@ -24,12 +23,8 @@ from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, A4_DOUBLE, S3_TW
 BRAIDED_PRESENTATION_PROFILE = "complete-exact-nfr-presentation@v1"
 
 
-class FiniteSymmetryCompletionRejected(ValueError):
-    """The proposal input, output, or exact origin accounting is invalid."""
-
-
 class FiniteSymmetryCompletionUnavailable(RuntimeError):
-    """The configured exact constructor/solver runtime is unavailable."""
+    """Construction did not finish; this says nothing about the proposal."""
 
 
 
@@ -73,13 +68,15 @@ def complete_parameter(parameter):
     """
     try:
         family = FAMILIES[parameter["schema"]]
-        constructor = family["constructor"]
+    except (KeyError, TypeError) as exc:
+        raise ParameterRejected("unknown structured category parameter") from exc
+    constructor = family["constructor"]
+    try:
         # The typed mathematical parameter owns NF/NFR scope. Legacy generic
         # envelopes use scalar/braided defaults even for complete matrix NF;
         # those duplicate hints do not override the parameter or exact proof.
         return constructor.construct(parameter)
-    except (KeyError, TypeError, ValueError,
-            jsonschema.ValidationError) as exc:
-        raise FiniteSymmetryCompletionRejected("invalid structured category proposal") from exc
-    except (RuntimeError, MemoryError) as exc:
+    except ParameterRejected:
+        raise
+    except Exception as exc:
         raise FiniteSymmetryCompletionUnavailable("constructor did not finish") from exc

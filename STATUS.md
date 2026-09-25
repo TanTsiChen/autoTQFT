@@ -32,21 +32,29 @@ bounded obligations. Its issue review does not adopt the full proposals in
 acceptance, shared source or completed data. External-database exhaustion and
 a guaranteed new discovery are not prerequisites for this research release.
 
-The [complete normal-gauge formula replacement](docs/reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement)
-matches all N/F/R values for n=1, both n=3 orientations, noncyclic V4 and the
-original rank-18/max-multiplicity-17 data. The high-multiplicity comparison
-covers all 118,101 F entries in 556.18 s including original-data reading;
-formula construction itself takes 449.723 s. It does not check pentagons or
-establish Z17 validity. Source equations and ordinary complete matrix
-verification remain mandatory. The selected n=3 full public path falls from
-68.721 to 48.797 s in one paired observation, with all 5,346 pentagons and
-original reads preserved. Native source/F and full public-consumer controls
-pass; this is a constructor replacement, not a verifier shortcut. Earlier
+The [source-theorem qualification](docs/reports/source-question-admission-audit-2026-09-11.md#source-theorem-coherence-qualification)
+now establishes complete normal-gauge N/F coherence for **one original
+rank-18/max-multiplicity-17 input**: all 341 source equations, 341 N /118,101 F,
+unit/domain accounting and 17 rigidity bubbles check. The pinned sufficient
+reconstruction theorem and explicitly qualified basis-change formulas cover
+all pentagons without evaluating their 39,078,002 entries separately. The
+full research process takes 1,037.44 s, peak RSS 21,695,610,880 bytes, zero
+swaps, with original data unchanged. This is not a formal proof-assistant
+result, a new canonical public receipt, a family-wide classification or
+novelty. Public theorem-route integration and actual receiving remain open.
+
+The [normal-gauge constructor replacement](docs/reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement)
+and its complete-output/public-consumer studies stay closed. Ordinary public
+verification still checks all its predicates. Its matrix image loop now uses
+the existing local embedding checker once per unchanged field, preserving
+every input/conjugate check. All 42,873 native controls and the complete
+301-image/94-block/5,346-pentagon public comparison pass; whole public cost is
+essentially unchanged at 29.813 -> 29.709 s. Wrong coordinates stay nonresults,
+and original reads do not execute algebra. Earlier
 [source/F-binding](docs/reports/source-question-admission-audit-2026-09-11.md#complete-f-binding-and-the-source-theorem-boundary)
 and [public dense-gauge arithmetic](docs/reports/source-question-admission-audit-2026-09-11.md#existing-public-arithmetic-consumer)
-controls remain closed at their recorded scopes. General theorem-to-code
-qualification remains before a trusted proof shortcut. None of these results
-supplies novelty, general classification or independent receiving.
+controls remain closed at their recorded scopes. No input schema, production
+theorem shortcut, novelty or independent receiving is supplied by this unit.
 
 ## Current code state
 
@@ -725,10 +733,14 @@ missing source-coverage certificates remain missing.
 
 #### Active Z17 boundary
 
-One original selected source now has complete **341 N / 118,101 F / no R**.
-The unchanged constructor finished in 57,927.91 seconds, peak RSS
-34,110,963,712 bytes, zero swaps. This is construction, **not a category
-verification result**; its solver is not promoted into another live owner.
+One original selected source has complete **341 N /118,101 F /no R**. Its
+original literal construction took 57,927.91 seconds, peak RSS 34,110,963,712
+bytes, zero swaps; that constructor has since been replaced. The new
+[source-theorem qualification](docs/reports/source-question-admission-audit-2026-09-11.md#source-theorem-coherence-qualification)
+checks the complete original source and F binding and establishes this
+normal-gauge input's N/F coherence in a 1,037.44-s process. The ordinary public
+theorem route and canonical receipt are not yet implemented. No other Z17
+source, R data, family coverage, identity or novelty is thereby decided.
 
 The complete original coefficient transport checks 367 F values / 401 with
 conjugates, the codec and every ordinary matrix image in 5,058.78 seconds.

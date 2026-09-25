@@ -293,17 +293,22 @@ operator/path implementation and its exclusive controls as one unit. Do not
 repeat this closed constructor comparison. Constructor equality is not Z17
 validity; it does not justify restarting the full 39,078,002-pentagon calculation.
 
-The next unresolved question is the theorem-assisted Cuntz proof at its
-explicit positive-source scope: qualify
-the source-to-intertwiner implication against the actual formulas, bind every
-supplied F coordinate and preserve unit/rigidity and adverse-input semantics.
-Measure complete cost before trusted adoption. Keep this in the existing
-construction/verification owners, not a parallel proof framework or an
-automatic rank-only routing change. The general trusted theorem route is not
-yet implemented; the current parent-based replay cannot supply its own missing
-positive parent. Reuse the closed formula and literal-reference studies;
-do not restore a general Cuntz word-algebra engine merely as another permanent
-construction path. A faster checked prerequisite is not a category proof.
+The [source-theorem qualification](reports/source-question-admission-audit-2026-09-11.md#source-theorem-coherence-qualification)
+now closes the mathematical source/intertwiner/full-F bridge for the selected
+normal-gauge scope, including one original rank-18/max-17 complete input.
+Its full research process is 1,037.44 s; it is not a canonical public receipt.
+The next unit integrates this qualified implication into existing verification
+and evidence owners: accept the actual untrusted source only with all premises
+and complete supplied-F binding, retain the exact proof inputs, preserve
+unit/rigidity and nonresult semantics, and test the complete public consumer.
+An invalid auxiliary source or a different valid gauge is not category
+refutation and must not silently restart the large generic pentagon run.
+Do not bootstrap from a missing positive parent, infer applicability from
+rank/family labels, add a parallel proof framework or restore word algebra.
+Measure the actual retained/read consumer before adoption and handoff. The
+closed qualification, constructor and dense-gauge comparisons are not rerun
+without a changed dependency. Whole P1-A/P1-R and all retained obligations
+remain open.
 
 Retained operation work needs an explicit mathematical input and complete
 output. A fixed cyclic double, local-module example or generic generated
@@ -1832,7 +1837,9 @@ failure, duplicate and cost accounting. Source identity is not general category
 GL identity; same-implementation artifact replay is not independent mathematics.
 Do not restart the stopped workers, old slots or already exposed allocation.
 A different non-exhausted branch needs a new question and matched deterministic
-floor. Z17's incomplete whole pentagon proof remains a separate open obligation.
+floor. The selected Z17 theorem-assisted N/F qualification is complete;
+its canonical public proof/retention integration remains open. No broad
+pentagon restart or additional Z17 family result follows.
 Completed DBs are outside conservative whole-unit attempt resume.
 
 ### P2-B — bounded-enumeration and coverage algorithms

@@ -944,6 +944,16 @@ The pair worker is closed; actual owner acceptance remains unrecorded.
 
 ## Complete near-group formula constructor
 
+The later [source-theorem qualification](source-question-admission-audit-2026-09-11.md#source-theorem-coherence-qualification)
+is separate research evidence, not a new canonical category receipt or an
+instruction for a receiver to bypass ordinary verification. Its related
+matrix arithmetic change uses the existing local embedding checker once per
+complete image. It changes no input schema, complete coordinate domain,
+predicate count, receipt or public-reader contract. Receive that native change
+with the existing matrix/coordinate/adverse/read controls; no numerical or
+lattice implementation is requested. Actual independent receiving remains
+unrecorded.
+
 The [normal-gauge replacement](source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement)
 changes the supplied-source constructor, not trusted category acceptance.
 It emits the complete N/F domain directly after every source equation and

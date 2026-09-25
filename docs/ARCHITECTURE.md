@@ -2031,6 +2031,10 @@ The sparse exact equation count is computed once and reused for progress;
 one million predicates is a cost-selection heuristic, not an admissibility,
 verification or resource cutoff. Faithful embeddings, every original value
 and required conjugate are checked before field arithmetic decides equations.
+The matrix image owner proves its unchanged embedding once through the shared
+local batch checker, then checks every actual image. It does not repeat tower
+irreducibility for each coefficient, retain a cross-operation proof cache or
+accept a serialized validation flag.
 The same complete equation loops run in QQBar or the checked field; isometry
 certificates retain exact determinant fallback. This covers many small F
 blocks as well as a single large block, without another producer-specific
@@ -2077,8 +2081,11 @@ isometry certificate can avoid a determinant calculation; unsupported
 isometry input retains the exact fallback, not acceptance. The cyclic
 Corollary-5 source-orbit theorem is not general matrix GL or physical TQFT
 equivalence. Z13/Z14/Z15 source reductions retain complete certificates;
-a reduction alone is not a complete category. Z17's entire positive pentagon
-proof remains open, without an automatic restart.
+a reduction alone is not a complete category. The selected Z17 input now has
+a [qualified complete source-theorem N/F proof](reports/source-question-admission-audit-2026-09-11.md#source-theorem-coherence-qualification),
+but not an integrated canonical public theorem receipt. The retained
+construction/verification/evidence owners should supply that consumer; no
+automatic generic pentagon restart or rank-only acceptance follows.
 
 Ordinary/twisted representation constructors and independent classification
 replays remain mathematical capabilities; retired fixed A4/GAP/finite trial

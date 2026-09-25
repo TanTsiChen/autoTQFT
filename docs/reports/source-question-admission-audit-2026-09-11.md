@@ -1431,6 +1431,193 @@ comparison. Its worker and passive observer are closed. No current
 category-proof shortcut, Z17 validity, novelty or independent receiving is
 implied.
 
+### Source-theorem coherence qualification
+
+This unit asks whether the *actual complete normal-gauge N/F input*, rather
+than a family label or generated file, can be certified without evaluating
+every pentagon separately. The source is the pinned
+[Evans--Gannon paper](../SCIENTIFIC_REFERENCES.md#evans_gannon_neargroup_cuntzarxiv_1208_1500v1).
+Corollary 5's converse supplies Proposition 1's sufficient reconstruction
+premises. The forward construction is for finite abelian G, not only cyclic G;
+the reverse classification's cohomology hypothesis is not a forward premise.
+The required positive dimension, nondegenerate symmetric bicharacter, and
+complete a/b/c equations are already exact input checks. This does not infer
+a solution from a numerical fit or an incomplete source tuple.
+
+The remaining bridge is between those endomorphisms and the implemented F
+convention. The following coefficient derivation is mathematical reasoning,
+not a formal proof-assistant result; finite exact controls qualify its
+transcription independently of the constructor. Write group indices additively,
+`D=(n+sqrt(n*n+4*n))/2`, `chi` for the bicharacter, and a bar for conjugation.
+In the paper's expansion of `T_w* rho(U_g)`, the V coefficient vanishes unless
+`w+x=z+y`. On that support its two contributions sum to
+
+```
+a(x) bar(a(y)) bar(chi(g,w+x))
+    * (1/D + sum_t b(t-x) bar(b(g+t-y)))
+ = a(x) bar(a(y)) bar(chi(g,w+x)) delta_(y,x+g).
+```
+
+This uses exactly the checked autocorrelation equation; it selects
+`z=w-g`, `y=x+g`. The quadratic and inversion equations give its remaining
+coefficient `a(g) bar(chi(g,w-g))`. Likewise the b-prime character contraction
+gives
+
+```
+W_(w,h,y)(g) = delta_(y,w-g) a(g) bar(chi(g,y)) chi(g,h).
+```
+
+The X coefficient is a common phase times
+`a(z)*(D^(-3/2) + bar(c)*sum_t b(t)/sqrt(n*D))`, which is zero by the Fourier
+equation at zero and `b(0)=-1/D`. Finally the S-to-S coefficient is
+`delta_(l,h+g) * n*(1+D)/D^2 = delta_(l,h+g)`. Since the source theorem has
+already supplied a star endomorphism and U is unitary, this complete S block
+leaves no S-to-T component. Together these establish
+
+```
+rho(U_g) S_h = S_(h-g)
+rho(U_g) T_x = a(g) bar(chi(g,x)) T_(x+g) U_g.
+```
+
+The binary inclusions are the theorem's complete orthonormal families. Their
+left and right triple trees therefore have coefficient
+`F[left,right] = right* left`. This gives the eight word types in the current
+constructor. The rho-rho-rho entries can be checked directly, without the
+auxiliary U action: the four rho-output subblocks are the coefficients of
+`rho(S_f) U_f` and `rho(T_gamma) T_delta`; the group-output block is the
+coefficient of `rho(T_gamma) S_d`. They are exactly the conjugated A, B,
+b-prime and b-double-prime coefficients in the constructor. The mixed word
+types use the displayed U action, alpha covariance and the group law.
+
+For an explicit transcription map, the following alpha/beta/gamma/delta
+indices are **zero-based group elements**, corresponding to the stored
+one-based multiplicity indices minus one. Formulas apply only to the
+N-admissible left/right paths; strict-unit triples have the existing implicit
+identity blocks. Here g,h,k,d denote group objects.
+
+| External word | Group output | Rho output |
+| --- | --- | --- |
+| g,h,k | 1 | inadmissible |
+| g,h,rho | inadmissible | 1 |
+| g,rho,h | inadmissible | `chi(g,h)` |
+| g,rho,rho | 1 | `delta_(beta,gamma) bar(chi(beta,g))` |
+| rho,g,h | inadmissible | 1 |
+| rho,g,rho | `chi(g,d)` | `delta_(delta,beta-g)` |
+| rho,rho,g | 1 | `delta_(alpha,delta+g) bar(a(g)) chi(g,delta)` |
+| rho,rho,rho | `a(gamma)c bar(chi(alpha,d+gamma))/sqrt(n)` | four subblocks below |
+
+For rho output of rho cubed, `(e,f)` in `G x G` gives
+`bar(chi(f,e))/D`; in `G x {rho}` it gives
+`bar(c) bar(chi(gamma,delta)) chi(delta,e)/sqrt(nD)`;
+in `{rho} x G` it gives
+`delta_(f,-alpha-beta) bar(a(beta))/sqrt(D)`; and in `{rho} x {rho}` it gives
+`delta_(delta,alpha+beta) bar(a(beta)b(gamma-beta)chi(gamma,delta))`.
+This list covers the full coordinate domain, not only its nonzero support.
+
+Consequently, *after* all supplied F coordinates and their complete N-derived
+domain agree with these basis changes, invertibility and every pentagon follow
+from changing between the same complete four-leaf bases in the strict
+endomorphism category. The ordinary normalized unit and rigidity checks remain
+explicit. This proves a scoped N/F proposition; it does not prove R,
+equivalence, novelty, a physical interpretation or a DB admission decision.
+A different valid gauge can fail this particular binding without refuting its
+category. A malformed or false auxiliary source likewise cannot refute the
+separate supplied F data; operational failures remain nonresults.
+
+Qualification uses `WORK/theory-cuntz-coherence.c6wJPBIA`, a native-only source
+snapshot at `5d33792f`, the existing qualified environment, one Julia thread
+and a fresh output root. Original source, coefficient coordinates and complete
+N/F are read in place, not copied. The small control first evaluates every
+paper V/W/X/S coefficient for positive n=1, both conjugate n=3 sources and
+V4; it compares complete binding with ordinary matrix verification and changes
+each supplied F coordinate individually. High-input source replay and complete
+binding are a separate run. Neither run changes the production verifier or
+creates a canonical category receipt. Both runs have returned with the
+following complete results.
+
+The small driver returns in 41.89 s, peak RSS 1,829,240,832 bytes, zero swaps.
+It checks all 2,468 paper expansion coefficients (including zero-support
+cases), all 1,229 supplied F coordinates and their individual mutations,
+missing data, redundant unit values, false source inputs, wrong dimension
+and failing observation. All four independent ordinary matrix proofs return
+PROVED. These are transcription and adverse-input controls, not a proof by
+sampling over all possible groups; the general implication is the theorem
+application and coefficient derivation above.
+
+The same work unit removes repeated tower-embedding proof from the ordinary
+matrix image loop. `Verify._matrix_coefficient_image` now uses the existing
+`CoefficientFields.embedded_value_checker` once for its unchanged field,
+then checks every actual input and conjugate through that local checker.
+The standalone exact-equality routine remains available for independent calls.
+No serialized flag, cache, new helper layer, weaker irreducibility check or
+current-code lock is introduced. Coordinate decoding and the separate source
+consumer retain their current validation boundaries; this does not claim to
+remove every repeated check across those operations.
+
+All 42,873 existing native arithmetic/domain/progress controls pass in 51.41 s,
+peak RSS 1,976,107,008 bytes, zero swaps. A paired complete public n=3 dense-
+gauge run uses identical original input and coordinate proposal, one fresh
+process per side, and unchanged counts: 301 coefficient/conjugate images,
+94 associator blocks and 5,346 pentagons. The complete mathematical kernels
+are equal. Coefficient image time is 0.229731 -> 0.118833 s; verification plus
+retention and public reads is 29.813 -> 29.709 s. The latter is effectively
+unchanged in one observation, not a material whole-path speedup claim.
+A wrong coordinate returns IMPLEMENTATION_FAILURE in 28.347 s including
+retention/read; it never becomes a negative category result. The current reader
+opens both generations and the nonresult without subprocess execution,
+preserving all 18 retained files. This one-file replacement changes neither
+the physical executable file count nor its line count. No full G0/G1,
+independent receiving or publication is claimed.
+
+The original high input also returns successfully. Its 341 source residuals
+vanish after all 53 actual source coefficient images and the faithful tower
+embedding are checked. The full input binds to 341 N /118,101 F, including
+all zeros and multiplicity indices, with the normalized unit convention and
+17 nonzero rigidity bubbles. No R is supplied. Combined with the qualified
+general source/basis implication above, this establishes the complete
+normal-gauge N/F coherence of **this one original rank-18/multiplicity-17
+presentation**. It does not claim that every Z17 source was considered, that
+the category is new, or that the proof is formalized in a proof assistant.
+
+| Complete qualification stage | Seconds |
+| --- | ---: |
+| Untrusted coefficient-tower decoding and embedding checks | 250.940 |
+| Strict source replay, including its independent embedding boundary and all 341 equations | 243.129 |
+| Complete original N/F reading | 94.272 |
+| Complete normal-gauge formula evaluation | 441.749 |
+| Full supplied N/F binding and unit/rigidity accounting | 0.268 |
+| Driver operation, including original-read checks | 1,030.449 |
+| Entire fresh process, including startup | 1,037.44 |
+
+Peak RSS is 21,695,610,880 bytes, zero process swaps. All three original
+source/specification/coordinate files are unchanged. The source and F phases
+report their actual denominators; the number-field stages report entry/return,
+not an invented percentage. This measured full qualification is within the
+approximately 32-GB time-first policy. It is not a timing comparison against
+a completed direct 39,078,002-pentagon run: no such complete baseline is
+available, and **zero direct pentagon equations run in this high driver**.
+Their sufficiency is mathematical, not an omitted sample or a claimed loop
+completion. The older partial run remains partial evidence.
+
+Production theorem-route integration, canonical receipt production,
+retained/public reads for that new route and actual receiver acceptance are
+still open. The current positive-parent/metric consumer cannot bootstrap
+those obligations from its own expected positive parent. The next work unit
+must reuse the existing source, verification and evidence owners and the
+qualified coefficient formulas, not repeat this study or add a separate
+word-algebra/proof framework. Wrong auxiliary data or a valid different gauge
+is an unbound sufficient witness, not category refutation or permission for
+an automatic large generic fallback. R, identity, physical refinements and
+novelty retain their own propositions.
+
+Retain `check.jl`, `run.sh`, the complete small/high JSON results and logs,
+the paired public cost driver/results and all three complete retained public
+executions under the named work root. Expanded source snapshots have no
+remaining worker or receiver dependency: the native baseline is recoverable
+from `5d33792f`, and the matrix candidate from the implementation commit
+containing this report. Their scoped cleanup must not touch the original
+scientific inputs or the shared older literal-reference worktree.
+
 ## Target-specific near-group braiding obstruction
 
 Work theory-neargroup-braiding-HrwrMTJR qualifies the selected criterion in

@@ -151,7 +151,7 @@ probe; it does not repeat all historical benchmarks or add an audit framework.
 | --- | --- | --- |
 | Proposal, both coordinates | Keep the method-labelled Python candidate; no separate LLM validity path. Move new family completion out of campaign-specific orchestration into the existing completion owner. | Freeze the actual parameter/ring denominator and information available to each method. Use exact symmetry orbits only with complete orbit recovery; the closed Z14 branch is not a new proposal question. |
 | Symmetry completion | Keep the Cuntz exact compiler and shared native coefficient-field arithmetic. The fixed linear/quadratic method is now integrated into the existing exact target and artifact CLI; the two outputs pass strict source checks and match prior complete inputs. Python owns control, not a replacement native verifier. | Both full source checks consumed 66.14% of the old cold chain. All 239 residuals, both signs, real embeddings, denominator-zero exclusions and reconstruction remain checked. The fresh complete cold N/F-verifier-identity consumer now returns with the entire output and scoped canonical tuple equal; compare complete phase costs, not seed-only speed or old memory scores. |
-| Category completion, including generic R4 | Keep complete based-ring inputs and the exact solver/verifier boundary. All three frozen cohorts use one Python executor. Existing Presolve/Toric and independent Witness own unit normalization and elimination; do not add another solver or data format. | Use proved quotient-unit implications and reversible sparse elimination only after the complete inverse equations are present. Preserve the full ideal, multiplicity, every denominator, reverse reconstruction and persisted normalization semantics. Compose independent trace replay from the original input before counting a compressed quotient; preserve historical successful witness checks. Treat the selected slice proof and complete gauge-chart accounting as different obligations. Complete verified outputs alone do not prove coverage. Derived units never precede the relations that prove them. Method failure is not a negative category result. |
+| Based-ring completion and bounded enumeration, including generic R4 | Keep complete based-ring inputs and the exact solver/verifier boundary. All three frozen cohorts use one Python executor. Existing Presolve/Toric and independent Witness own unit normalization and elimination; do not add another solver or data format. | Use proved quotient-unit implications and reversible sparse elimination only after the complete inverse equations are present. Preserve the full ideal, multiplicity, every denominator, reverse reconstruction and persisted normalization semantics. Compose independent trace replay from the original input before counting a compressed quotient; preserve historical successful witness checks. Treat the selected slice proof and complete gauge-chart accounting as different obligations. Complete verified outputs alone do not prove coverage. Derived units never precede the relations that prove them. Method failure is not a negative category result. |
 | Verification | Keep the qualified scalar/matrix exact kernels and complete coordinate readers. One Python closed-object owner replaces both execution/evidence implementations; one native SpecIO owner replaces duplicate parsing, exact decoding, proposal serialization and finite progress. The public compact proof and full retained reader share exact plan/trace/kernel checks. | Complete byte/value, profile, observer-failure, downstream and historical controls qualify this boundary. A codec never infers completeness or validity, and a receipt must not contradict its referenced kernel. Further equation reduction needs a proof recovering every omitted predicate; until then keep the complete predicate loop. No blanket Julia-to-Python verifier rewrite. |
 | Identity / equivalence | Keep Python domain/lattice/envelope ownership and justified native exact invariant evaluation. Archive-survivor singleton and batch now use the live ScalarIdentity/SpecIO driver, preserving every occurrence and one internally constructed context per complete N group. Cyclic source-artifact, compilation and orbit consumers also avoid serialization-only Solve loading. Matrix GL equivalence actually calls the solver; keep it and independent C7 separate. | Qualify whole outputs, context reuse, atomic rejection and historical readers, not function-body hashes or repeated singleton launches. Reuse the cyclic theorem-scoped source normal form only with complete positive parent-F/metric premises. Arbitrary document reads retain full Python checks but do not require current source; live execution binding remains separate. General gauge, zero support, and multiplicity-bearing GL equivalence do not inherit the cyclic theorem. Preserve the closed selected Z5 partition's entire scope and explicitly labelled assurance. |
 | Retained evidence | One Python public result consumer and one current storage format, using existing references and atomic files. Closed-object execution/receipt storage has one owner. The supplied-source cyclic matrix assembly joins full N/F, the shared proof and a Python Corollary-5 orbit; no unrestricted matrix GL identity follows. | Preserve complete mathematical data, proof subjects/bytes and identity scope, not obsolete single-output request/bundle/origin packaging. Convert needed older data once with its producing revision, check the actual current consumer, and retire the old reader/tests. Reopen is not fresh algebra, resume or a signature. Original DBs stay unchanged; missing proof or changed conventions require scientific work, not a format mapping. |
@@ -169,31 +169,26 @@ acceptance are separate. Preserve mathematical input checking, not historical
 packaging or repeated self-validation; measure full consumer cost before
 claiming that another read/control change improves performance.
 
-Under the current budget, retain compact Cuntz quotient reduction and exact
-field-presentation improvements. First check whether expensive products are
-needed at all: complete square orthonormal word spans imply left-path
-reconstruction without repeated field products. Preserve the full checked
-Cuntz/inclusion premises, dimension, support, all coefficients, and subsequent
-matrix verification; compare complete blocks and full consumers before
-promotion. A source-built target-block comparison may consume a completed
-old compiler output without repeating the whole context, but is only an
-output differential, not a substitute for the independent category verifier.
-Qualified local reuse shares scalar products
-only across rho orthogonality and range in one checked field. Complete small
-outputs agree; measure the target working set and complete-path cost before
-claiming a target speedup. Existing matrix-product cache timings belong to the older
-field, not the current simplified one. Measure forced collection before changing it; never
-keep factorization results across a coefficient-parent change. These are
-local arithmetic decisions, not persistent cache or resume contracts.
+The [complete normal-gauge replacement](../reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement)
+has retired general Cuntz word/context/path expansion and paired coefficient
+transport. Keep its full source equations, positive dimension and complete F
+domain; do not restore those retired mechanisms as another production path.
+The [source-theorem qualification](../reports/source-question-admission-audit-2026-09-11.md#source-theorem-coherence-qualification)
+addresses a sufficient coherence proof with actual source premises and supplied-F
+binding. A constructor differential alone is not that proof, and research
+qualification is not a canonical public receipt or actual receiving.
+Ordinary public verification remains unchanged until the qualified implication,
+adverse/operational behavior and complete retained consumer are integrated.
 
-After that delivery, the ranked mathematical work is: (1) the measured full
-source-check/linear-quadratic reduction, (2) the scheduled exact R4 split unit,
-(3) identity source-check/parent-join cost, then (4) further compiler and verifier
-support/field reductions when whole-path measurements justify them. R4's
-current scaling risk earns a near-term unit despite lacking a comparable cold
-terminal cost; it is not displaced by optional symmetry tuning. Each kernel
-change uses unchanged complete positives, deliberately invalid and degenerate
-inputs, and an explicit prospective cost comparison. Use the current
+The [roadmap](../ROADMAP.md#next-execution-sequence) alone owns current order.
+Candidate-directed high-rank/genuine-multiplicity science is first after P0;
+R4 remains a bounded obligation, not a reason to restart a broad atlas or
+place generic enumeration ahead of that science. Refactor whole affected
+responsibilities alongside the selected problem and in safe independent
+intervals. Each kernel change uses unchanged complete positives, deliberately
+invalid and degenerate inputs, and an explicit complete-path cost comparison.
+Prove an unchanged embedding once within one local image operation, without
+retaining authority across calls or coefficient-parent changes. Use the current
 approximately 32 GB design budget with small controlled overruns; old
 3/8/12-GiB targets are historical diagnostics, not scientific prerequisites.
 No new backend, workflow engine, partial

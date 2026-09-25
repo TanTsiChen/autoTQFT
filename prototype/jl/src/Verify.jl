@@ -956,14 +956,16 @@ function _matrix_coefficient_image(FM; progress=nothing,
                 to_original(Nemo.gen(field)))
         end
     end
-    if home.field !== nothing
+    image_equals = if home.field !== nothing
         _observed_exact_operation(progress, "MATRIX_COEFFICIENT_FIELD_EMBEDDING") do
-            polynomial = Nemo.defining_polynomial(field)
-            Nemo.is_irreducible(polynomial) ||
-                error("matrix coefficient field is not a field")
-            CoefficientFields.is_faithful_embedding(field,embedding_root) ||
-                error("matrix coefficient embedding is not faithful")
+            # Prove the unchanged field once for this complete local image.
+            # The checker still proves every actual value and conjugate;
+            # calling the standalone relative equality routine per value
+            # would repeat the same tower irreducibility/embedding proof.
+            CoefficientFields.embedded_value_checker(field,embedding_root)
         end
+    else
+        (coordinate,value) -> QQb(coordinate) == value
     end
     polynomial_ring,_ = Nemo.polynomial_ring(Nemo.QQ,"t")
     mapped = Dict{QQBarFieldElem,typeof(field(0))}()
@@ -987,9 +989,7 @@ function _matrix_coefficient_image(FM; progress=nothing,
                 error("matrix field coordinate transport is not exact")
             coordinate=transformed
         end
-        exact = home.field === nothing ? QQb(coordinate) == value :
-            CoefficientFields.embedded_value_equals(field,embedding_root,coordinate,value)
-        exact || error("matrix coefficient image is not exact")
+        image_equals(coordinate,value) || error("matrix coefficient image is not exact")
         mapped[value]=coordinate
         advance_progress!(tracker,ordinal)
     end

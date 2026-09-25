@@ -337,3 +337,100 @@ applies cleanly to `a298ffb9` and recovers the final tested candidate. The
 compute completed with exit 0 and its read-only observer was closed. This
 negative study closes the candidate, not the still-missing whole-gap P1-R
 replacement plan; do not repeat it without a new measured bottleneck.
+
+## Complete splitting proof without duplicate associator work
+
+2026-09-25, over received main/theory merge `f620214b`. Unlike the rejected
+image-holder experiment above, this change removes work already implied by
+the certificate rather than carrying mutable arithmetic state across stages.
+Complete binary splittings realize both triple trees as invertible matrices.
+The full triple equalities identify their change of basis with the direct sum
+of transposed F blocks tensored with positive-dimensional identities. Thus
+each F block is invertible. In the graded case the intervening ambient
+associator is also checked invertible. The
+[local proof and premises](../design/multiplicity.md#complete-splitting-basis-certificates)
+give the precise scope; no unitarity or constructor verdict is assumed.
+
+`Verify` now returns after that sufficient proof. It removes the downstream
+certificate argument, duplicate F transport and invertibility traversal, and
+unused generic pentagon count. Missing/rejected certificates keep the full
+generic path. Original input completeness, C1, rigidity, supplied-field
+validation and both hexagons remain mandatory at their existing boundaries.
+No spec, receipt, executor, cache, DB reader or public API is added or changed.
+
+The whole matrix-object suite passes in **557.13 s**, peak RSS
+**2,258,468,864 B**, zero swaps. It includes complete public NF/NFR and retained
+consumers, all 123 single-coordinate F adverses in a complex non-diagonal
+gauge, zero/duplicate/singular/wrong-gauge bases, operational failures, wrong R,
+69 graded-ambient controls and 83 tensor/generic-fallback controls. A newly
+singular two-dimensional F block rejects the supplied certificate and is
+refuted by the unchanged generic invertibility predicate. Valid certificates
+do not emit the retired duplicate phases; broken observers do not change results.
+
+The complete paired measurement reopens the **original** power-one rank-21,
+maximum-multiplicity-2 proof in place: N=1,731, F=705,920, R=1,810. Both paths
+check all 64,741 triple blocks /191,102,976 scalar tree equalities and
+**1,422,822** hexagon predicates. Their complete scientific kernel bytes equal
+the original kernel, not only its positive Boolean.
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| Complete public verification call, s | 163.938 | 146.813 |
+| Whole process including original reopening/output, s | 165.03 | 147.97 |
+| Peak RSS, bytes | 7,032,864,768 | 5,807,357,952 |
+| Swaps | 0 | 0 |
+
+The former path spends 9.649 s counting unused pentagons and 2.698 s on
+64,741 redundant invertibility blocks, including 36,787 determinants.
+The new path omits those phases; the complete basis and hexagon work remain.
+This single cold pair measures about 10.4% lower call time, not a statistical
+or universal speedup. Neither path reconstructs the category or persists a
+second category DB. This is not independent verification, discovery,
+downstream receiving or whole P1-A/P1-R closure.
+
+`WORK/theory-splitting-sufficiency.jujLGgxb` retains the small driver/patch,
+complete qualification and paired logs, and two cost summaries. The before
+run reuses the receiving source/environment; the after run uses one slim
+snapshot with exactly the tested executable changes. The original proof stays
+at `WORK/theory-nonzero-gauging.tAow6fs5/run/verification/0001`. Expanded source
+is disposable once its producing revision is recoverable; no new permanent
+source or environment copy is needed.
+
+## Next non-group candidate: bounded Haagerup-center intake
+
+The next scientific lead is the authors' complete
+[Haagerup-center data](https://github.com/FabianMaeurer/F-Symbols-Double-Haagerup/tree/80dcdbed43194f3641099fdd6d732ee4b950cbba),
+not a further repeat of the closed S4 construction. The
+[2026 paper](https://arxiv.org/html/2601.20012v1#S3) supplies explicit symbols and
+describes a center construction after reducing the parent's coefficient field.
+This is literature-informed, supplied-candidate method research, not a blind
+proposal or our discovery. Do not launch a full center reconstruction or adopt
+an external verifier's verdict merely because the data are published.
+
+The 6,264-byte fusion table at source `80dcdbed` passes the current complete
+integer based-ring checker. A 0.177-second sizing calculation gives rank 12,
+maximum multiplicity 2, 1,281 positive N coefficients, 1,630,329 F and 1,401 R
+coordinates including units. The counts match the authors' reported totals;
+our implicit-unit convention instead requires 1,626,161 F and 1,378 R entries.
+The largest F block is 18-dimensional. The full generic pentagon denominator
+is **2,078,909,772** scalar predicates. This is a workload diagnosis, not a
+runtime estimate or a category proof: no supplied F/R has yet been checked.
+An additional exact positive-dimension calculation checks every one of the
+144 fusion products and gives global FP dimension `(1287+351 sqrt(13))/2`.
+The strictly positive total fusion matrix has characteristic polynomial
+`(t-1)^10 (t^2-119t+1)`. Its unique positive normalized eigenvector is
+nonintegral, excluding a positive-integer dimension character. The combined
+bounded diagnostic takes 0.324 s; it uses exact arithmetic, not numerical
+diagonalization or a comparison tolerance.
+
+First settle coefficient-field/complex-embedding and path-basis conventions,
+complete input decoding and actual cost. Then select a candidate-specific
+mathematical reduction or qualified existing backend before a full run. The
+current positive-integer vector-space splitting certificate is inapplicable
+to this nonintegral case; this is a mathematical boundary, not a rank cap.
+No new framework, compulsory
+external-DB target or language migration follows from this lead.
+`WORK/theory-haagerup-intake.2hGrqhmC` retains only the small source table,
+bounded diagnostic and result. An API directory listing was capped at 1,000
+entries and a recursive-tree request failed; neither is used as evidence of
+complete F-file coverage or total download size.

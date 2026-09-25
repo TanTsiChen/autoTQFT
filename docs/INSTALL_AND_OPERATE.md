@@ -800,6 +800,26 @@ archive or permanent identity, and does not alter the full experiment/cost
 accounting returned by feedback. `COMPLETE` means only the selected finite set
 is partitioned, not that the method domain or scientific search is exhausted.
 
+For complete near-group source-theorem parents, select the existing alternate
+identity method explicitly in that same feedback request:
+
+```json
+{"selected_partition": {"candidate_record_ids": ["<candidate-a>", "<candidate-b>"],
+                         "categorical_profile": "fusion_category",
+                         "identity_method": "near_group_source"}}
+```
+
+The default is `recorded_comparisons`. The alternate method requires the
+original canonical source/F proof for each distinct representative on the
+same finite abelian group. It uses the source consumer below to add finite
+theorem facts, then checks all existing scoped C7 facts as usual. Missing
+premises or a contradiction refuse the view; they do not refute a category or
+trigger another solver. The returned `source_theorem_partition` keeps its
+selected subjects, original parents, ruleset and assurance scope. It is null
+when all selected complete subjects are identical and no theorem is needed.
+No `matrix_comparisons` row, permanent identity or modified category outcome
+is created. The exact finite automorphism cost depends on the group.
+
 `autotqft.identity.selected_partition.plan(subject_keys, terminal_edges)` is the
 pure graph owner, not a proof reader. It uses all equivalence paths, including
 later-ordered members, and actual separating edges between any members of two

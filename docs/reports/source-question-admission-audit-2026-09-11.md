@@ -1915,6 +1915,68 @@ integration or release is claimed. The worker's selected matrix view still
 uses identical subjects/C7; connecting this qualified result to that actual
 consumer is a remaining theory task, not a new proof framework.
 
+### Generated-method source partition feedback
+
+The follow-through on `450821be` connects the qualified theorem consumer to
+the existing method worker. Optional `identity_method=near_group_source` in
+`feedback.selected_partition` selects complete N/F source-theorem parents on
+the same finite abelian group. Identical complete subjects need no theorem;
+distinct representatives supply original source/F evidence. The existing
+graph receives theorem edges and every terminal scoped C7 edge, including
+redundant or contradictory ones. Missing premises refuse the view rather
+than refuting a category or launching a solver. No comparison registry,
+synthetic C7 receipt or permanent identity is created. Default feedback is
+unchanged apart from explicitly returned method metadata.
+
+`WORK/theory-source-entrypoint.asBNCsQk/worker-feedback-02` contains the actual
+confined consumer qualification. The maintained small control covers the
+primary, conjugate, duplicate and false-source inputs, original proof reads,
+default PAIR_REQUIRED, explicit two-class completion, reordered selections,
+all-identical selections, wrong profiles/methods, nonresults and a test-only
+contradictory recorded edge. It completes in **103.310 s**. All recorded
+relations are checked even when theorem facts already complete the graph.
+
+Three complete rank-17/max-16 inputs then travel through declared read-only
+parent files, confined Python, complete validation, retention and feedback.
+Each has **305 N /94,370 F /0 R** and is PROVED, with no asserted global
+identity. Complete validation costs **45.884, 41.679 and 46.642 s**. Explicit
+worker source-partition feedback takes **11.652 s**, returning two classes
+with sizes one and two. These are supplied known controls, not LLM-generated
+discoveries. The full current worker read, not the smaller standalone theorem
+reader, defines that timing; no matched generic-C7 speedup is claimed.
+
+The existing family and generated-presentation routes use different subject
+address prefixes for the same bytes. The qualification compares every raw
+complete spec first, then maps actual bound references and checks the entire
+plan, pair facts and mathematical/assurance profiles. All public values and
+original validation outcomes agree. With subprocess/current-source access
+forbidden, the successful continuation preserves **32 original files and
+45 produced evidence files**; public category identity stays `not_computed`.
+
+Test-driver failures are retained rather than disguised as a single pass:
+
+- Embedding both small F tables in source exceeded the existing 64-KiB limit
+  before algebra (0.33 s). The corrected test uses the existing read-only input
+  contract; no source limit or execution authority changes.
+- The 271.44-second main run completes all small controls and three high
+  proofs, then its literal cross-entrypoint address comparison fails. Peak
+  RSS is 2,580,938,752 bytes, zero swaps. The full-data/reference comparison
+  corrects the test, not the production identity rules.
+- A first read continuation passes its mathematical and immutability checks
+  but tries to encode operational feedback timings as exact scientific JSON
+  (41.84 s). Ordinary JSON is appropriate for the worker feedback document.
+  The corrected complete read continuation passes in **42.03 s**, peak RSS
+  **543,801,344 bytes**, zero swaps, with no repeated native validation.
+
+Twenty-one focused Python controls, lifecycle, scientific references, privacy
+self-test and changed-source checks pass. The implementation plus maintained
+controls add **64 lines in three existing executable files**, no new owner,
+schema or framework. This capability increment is not P1-R contraction; the
+whole-repository census is 456 /213,162 and the 156-file /93,162-line gap
+remains unallocated. No full G0/G1, independent receiving, global novelty,
+physical qualification or release is claimed. The next math experiment must
+retain all original source predicates and measure the complete public path.
+
 ## Target-specific near-group braiding obstruction
 
 Work theory-neargroup-braiding-HrwrMTJR qualifies the selected criterion in

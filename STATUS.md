@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
 | Candidate-local algebra research | Exact known-simple retractions support repeated algebra summands. The earlier [electric D(A4) study](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double) has a pointed rank-16 child. The new [affine local-module study](docs/reports/theory-search-campaign-review-2026-09-22.md#nonpointed-local-modules-of-the-affine-category) instead yields complete nonpointed rank-7/max-multiplicity-3 N/F/R from the original model-generated rank-11/max-9 parent. Its independent full fusion baseline, ordinary proof, wrong-F/R controls and actual public reads pass. One existing confined method directly emits the same complete category and rejects the supplied wrong algebra operationally. Runtime identity remains uncomputed; no general operation, physical qualification or discovery is claimed. |
-| Whole-repository quality | The current tree has 456 executable sources /213,098 lines, including tests, above both approved P1-R ceilings. The [complete near-group constructor replacement](docs/reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement) removes 3,206 net lines; public theorem work adds 408, and the [duplicate source-parent replay retirement](docs/reports/source-question-admission-audit-2026-09-11.md#canonical-source-proof-partition-consumer) removes one file /252 lines. These do not supply a sufficient savings plan for the full 156-file /93,098-line gap. Necessary mathematics and independent tests remain; supporting contraction does not precede high-rank/multiplicity science by default. |
+| Whole-repository quality | The current tree has 456 executable sources /213,162 lines, including tests, above both approved P1-R ceilings. The [complete near-group constructor replacement](docs/reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement) removes 3,206 net lines; public theorem work adds 408, the [duplicate source-parent replay retirement](docs/reports/source-question-admission-audit-2026-09-11.md#canonical-source-proof-partition-consumer) removes one file /252 lines, and actual worker integration adds 64 lines in three existing files. These do not supply a sufficient savings plan for the full 156-file /93,162-line gap. Necessary mathematics and independent tests remain; supporting contraction does not precede high-rank/multiplicity science by default. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -68,10 +68,14 @@ now reads complete cyclic/noncyclic canonical proofs without duplicate native
 source/F/metric work. Three complete rank-17/max-16 presentations form two
 selected classes in 1.210 s; an ordinary positive N/F proof without source
 binding is correctly refused. The existing cyclic comparison falls from
-45.55 to 0.30 s whole-process time. This is an explicit public theorem view,
-not yet the worker's automatic selected-partition/feedback path or a rewrite
-of saved category identity. Original proofs and generic matrix/metric kernels
-remain unchanged.
+45.55 to 0.30 s whole-process time. The
+[actual generated-method consumer](docs/reports/source-question-admission-audit-2026-09-11.md#generated-method-source-partition-feedback)
+now uses this same theorem with explicit `identity_method=near_group_source`.
+Three confined rank-17/max-16 inputs each pass complete verification, then
+their worker feedback produces the same two classes in 11.652 s. Default
+feedback still uses recorded comparisons only. Original category bytes,
+unknown global identity and all experiment outcomes remain unchanged; this is
+not automatic theorem selection, an LLM-yield study or independent receiving.
 
 The [normal-gauge constructor replacement](docs/reports/source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement)
 and its complete-output/public-consumer studies stay closed. Ordinary public
@@ -277,10 +281,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **456 files /213,098 lines**:
-173 live-core /71,047, 282 claim-scoped /141,934 and one historical /117.
+The current executable census, including tests, is **456 files /213,162 lines**:
+173 live-core /71,068, 282 claim-scoped /141,977 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**156 files /93,098 lines**. Necessary independent mathematics is not a deletion
+**156 files /93,162 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 

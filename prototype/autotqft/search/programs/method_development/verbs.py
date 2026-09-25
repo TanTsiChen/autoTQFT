@@ -474,7 +474,7 @@ def describe(params, worker, program):
             "max_rank": 8,
         },
         "selected_equivalence": "compare_matrix selects two complete positive matrix candidates from this program/run, an explicit categorical_profile (fusion_category for NF or braided_fusion_category for NFR), and a total seconds budget. It reuses original proofs, decides one C7 pair and checks its certificate. Optional supplied_witness names target_candidate_record_id, a complete target_to_source_labels bijection and every invertible target_basis_gauge block including unit channels, with exact literals. This route checks all F/R equations without map enumeration or gauge solving; a failed witness is unresolved, never DISTINCT. Without a witness the existing bounded exact search applies. EQUIVALENT/DISTINCT concerns only the selected profile and pair, not permanent category identity, global partition or novelty. Every attempt and total cost stays in matrix_comparisons and method feedback.",
-        "selected_partition": "feedback optionally accepts selected_partition with distinct candidate_record_ids from the reported method/version and an explicit categorical_profile. It reads every selected original complete matrix proof and terminal scoped comparison, then returns COMPLETE or PAIR_REQUIRED with next_pair. Equivalence paths and identical complete presentations avoid unnecessary pair solves. Only the explicit finite selection is partitioned; all experiment outcomes and pair costs remain visible. No global identity, family coverage or novelty follows.",
+        "selected_partition": "feedback optionally accepts selected_partition with distinct candidate_record_ids from the reported method/version and an explicit categorical_profile. It reads every selected original complete matrix proof and terminal scoped comparison, then returns COMPLETE or PAIR_REQUIRED with next_pair. Equivalence paths and identical complete presentations avoid unnecessary pair solves. Optional identity_method=near_group_source is fusion-only: distinct representatives must carry canonical source/F theorem proofs on the same finite abelian group; finite full source orbits then supply theorem facts without reconstruction or a C7 solve. It is not a fallback for missing premises; automorphism costs depend on the group. Only the explicit finite selection is partitioned; all experiment outcomes and pair costs remain visible. No global identity, family coverage or novelty follows.",
         "authorized_method_roots": [r.name for r in _method_roots(worker)],
         "how": "Read the skill. Propose one method with a complete statement and source, run it on in-domain inputs, validate every written candidate, read feedback, revise with a reasoned rationale or conclude, or reuse an authorized method as untrusted source. Verify each category output; historical outcomes are feedback, not method certification. Unresolved identity stays explicit. Never self-approve validity, novelty or release.",
     }
@@ -1135,9 +1135,11 @@ def _reuse_row(worker, root_name, name, version):
         "selected_partition": {"type": "object", "additionalProperties": False,
             "properties": {
                 "candidate_record_ids": {"type": "array", "minItems": 1, "uniqueItems": True, "items": {"type": "string"}},
-                "categorical_profile": {"type": "string", "enum": ["fusion_category", "braided_fusion_category"]}},
+                "categorical_profile": {"type": "string", "enum": ["fusion_category", "braided_fusion_category"]},
+                "identity_method": {"type": "string", "enum": ["recorded_comparisons", "near_group_source"],
+                    "description": "Default recorded_comparisons uses original C7 and identical subjects. Explicit near_group_source requires fusion-only canonical source-theorem parents on the same finite abelian group; no generic solve or inferred physical/novelty claim."}},
             "required": ["candidate_record_ids", "categorical_profile"],
-            "description": "Optional finite selection from this method/version: complete matrix proofs and all terminal scoped comparisons are checked before reporting classes or the next missing pair. No algebra, global identity or coverage claim."},
+            "description": "Optional finite selection from this method/version: complete matrix proofs and all terminal scoped comparisons are checked before reporting classes or the next missing pair. No new category solve, global identity or coverage claim."},
     },
     "required": ["name"],
 })
@@ -1186,7 +1188,8 @@ def feedback(params, worker, program):
     selected_ids = {row.get("candidate_record_id") for row in rows} - {None}
     selection = params.get("selected_partition")
     if selection is not None:
-        if (type(selection) is not dict or set(selection) != {"candidate_record_ids", "categorical_profile"} or
+        if (type(selection) is not dict or set(selection) - {"candidate_record_ids", "categorical_profile", "identity_method"} or
+                not {"candidate_record_ids", "categorical_profile"} <= set(selection) or
                 type(selection["candidate_record_ids"]) is not list or
                 any(type(key) is not str or key not in selected_ids for key in selection["candidate_record_ids"])):
             _refuse("invalid_request", "selected_partition must explicitly select candidate ids of this method/version and an NF/NFR profile")

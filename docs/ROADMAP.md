@@ -247,14 +247,22 @@ rank-17/max-16 categories, independently checked source equations and a direct
 mixed-F invariant distinguishing the pair. Their public common-field and
 selected-source identity consumers are qualified; the duplicate fresh
 Cuntz/F/metric replay protocol is retired. Do not restart the root census,
-repeat these proofs or ask a model to rediscover their witnesses. Next connect
-the qualified selected-source theorem facts to the actual generated-method
-worker's selected-partition/feedback consumer, which still only uses identical
-subjects and C7. Preserve explicit method scope, missing-premise/nonresult
-behavior, full selection and original data; do not add another comparison
-registry or call the public CLI alone automatic worker integration. Then select
-an unmet high-rank/multiplicity research question for the existing method path.
-Keep printed-literature conventions and wider novelty review separate.
+repeat these proofs or ask a model to rediscover their witnesses. The actual
+generated-method selected-partition/feedback consumer now accepts explicit
+source-theorem facts, preserving scope, nonresults, all original C7 relations
+and the whole experimental denominator. This receiving increment needs no
+second registry or automatic method selector.
+
+The next bounded mathematical/performance question is the complete source
+predicate path: can commutative pair products and symmetric cubic sums remove
+repeated exact arithmetic while returning every original residual, including
+wrong-source and arbitrary diagnostic inputs? Qualify the full cyclic and
+noncyclic residual vectors first, then measure the original high-multiplicity
+public proof path under the time-first budget. No equation may disappear, and
+an inner-loop improvement alone is insufficient. This is not a model trial;
+an unmet proposal/method question with a strong baseline still needs selection
+before another LLM study. Keep printed-literature conventions and wider novelty
+review separate.
 Alongside science, allocate the full P1-R gap to named responsibility
 replacements and owners; the completed 252-line consolidation is not that plan.
 

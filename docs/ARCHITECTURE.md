@@ -1257,6 +1257,14 @@ discharges those premises. The separate native replay/report and double
 fresh/read API are retired. These scientific views retain their original
 proof dependencies; a view alone is not a portable evidence archive or an
 upgrade of saved category identity/physical interpretation.
+Generated-method feedback explicitly selects this same source consumer with
+`identity_method=near_group_source` for N/F. `search.programs.validate` joins
+one proof per distinct complete subject, maps theorem edges back to selected
+candidate occurrences and checks every existing terminal C7 relation through
+the ordinary reader. It does not add another pair store or comparison
+certificate. Default feedback retains the recorded-comparison route; missing
+source premises do not launch completion. Identical occurrences, nonresults
+and full experiment accounting remain in the existing worker ledger.
 The category-v2 registry, identity-envelope and selected-archive protocol is
 retired. Existing archives use qualified pre-cut source `4c798992`; completed
 data is unchanged. The ordinary SP2 owner and independent C7 remain separate.

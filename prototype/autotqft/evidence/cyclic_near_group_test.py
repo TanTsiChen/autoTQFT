@@ -353,21 +353,27 @@ def source_method_controls(root, *, output=None):
     from autotqft.evidence import finite_symmetry as BRIDGE
     from autotqft.realization.category_input import export_category_input
     from autotqft.search.presented import FUSION
+    from autotqft.search.programs import validate as VALIDATE
     root = Path(root)
     spec = CI.loads_canonical_document((root / "primary" / "spec.json").read_bytes())
     source = CI.loads_canonical_document((root / "primary.source.json").read_bytes())
     coordinates = CI.loads_canonical_document((root / "primary.coordinates.json").read_bytes())
     bad_source = CI.loads_canonical_document((root / "primary.bad-source.json").read_bytes())
-    program = ("def construct(p):\n    value = " + repr(dict(spec=spec, near_group_source=source,
-               coefficient_coordinates=coordinates)) + "\n    if p['bad']:\n"
+    conjugate = dict(near_group_source=CI.loads_canonical_document((root / "conjugate.source.json").read_bytes()),
+        coefficient_coordinates=CI.loads_canonical_document((root / "conjugate.coordinates.json").read_bytes()))
+    program = ("import json\ndef construct(p):\n    value = " + repr(dict(near_group_source=source,
+               coefficient_coordinates=coordinates)) + "\n    if p['kind'] == 'conjugate':\n"
+               "        value = " + repr(conjugate) + "\n"
+               "    with open('conjugate.json' if p['kind'] == 'conjugate' else 'primary.json') as f:\n"
+               "        value['spec'] = json.load(f)\n    if p['kind'] == 'bad':\n"
                "        value['near_group_source'] = " + repr(bad_source) + "\n"
                "        del value['coefficient_coordinates']\n    return value\n")
     statement = dict(subject="Complete normal-gauge Z3 near-group N/F with optional exact source evidence",
         assumptions=["The input is one complete supplied matrix presentation in the construction gauge."],
         theorem_dependencies=["Qualified finite-abelian near-group source reconstruction theorem"],
-        input_domain=dict(description="Positive and false-source controls", parameter_schema={
-            "type": "object", "required": ["bad"], "additionalProperties": False,
-            "properties": {"bad": {"type": "boolean"}}}),
+        input_domain=dict(description="Conjugate, repeated and false-source controls", parameter_schema={
+            "type": "object", "required": ["kind"], "additionalProperties": False,
+            "properties": {"kind": {"enum": ["primary", "conjugate", "bad"]}}}),
         output_profile=FUSION.PRESENTATION_PROFILE, max_rank=4,
         intended_benefit="Use existing method intake and feedback for complete source-theorem proofs.")
     worker = WORKER.Worker(root / "source-method" if output is None else output, "method-development")
@@ -375,13 +381,18 @@ def source_method_controls(root, *, output=None):
         return worker.dispatch("method-development." + verb, parameters)
     call("propose_method", name="source-proof", statement=statement, python_source=program,
          rationale="Qualify source-witness intake without giving a method validity authority.")
-    run = call("run_method", name="source-proof", slots=2, parameters=[{"bad": False}, {"bad": True}])
-    assert [row["classification"] for row in run["experiments"]] == ["candidate_written"] * 2
+    inputs = {name + ".json": EVIDENCE.CLOSED.reopen_closed_execution(
+        root / name / "verification").receipt["receipt_id"] for name in ("primary", "conjugate")}
+    with patch.dict(os.environ, AUTOTQFT_RETAINED_ROOTS=os.pathsep.join(
+            str(root / name) for name in ("primary", "conjugate"))):
+        run = call("run_method", name="source-proof", slots=4, input_files=inputs,
+                   parameters=[{"kind": kind} for kind in ("primary", "conjugate", "primary", "bad")])
+    assert [row["classification"] for row in run["experiments"]] == ["candidate_written"] * 4
     validations = [call("validate", candidate_record_id=row["candidate_record_id"])
                    for row in run["candidates"]]
-    assert [row["verification_outcome"] for row in validations] == ["PROVED", "UNRESOLVED"]
-    assert [row["outcome"] for row in validations] == ["unresolved"] * 2
-    assert validations[0]["retained_root"] and validations[1]["retained_root"] is None
+    assert [row["verification_outcome"] for row in validations] == ["PROVED"] * 3 + ["UNRESOLVED"]
+    assert [row["outcome"] for row in validations] == ["unresolved"] * 4
+    assert all(row["retained_root"] for row in validations[:3]) and validations[3]["retained_root"] is None
     proof_roots = {worker.run_root / row[key] for row in validations
                    for key in ("retained_root", "complete_verification_root") if row[key]}
     before = {path: path.read_bytes() for proof_root in proof_roots
@@ -389,11 +400,43 @@ def source_method_controls(root, *, output=None):
     with patch("subprocess.Popen", side_effect=AssertionError("algebra on method result read")):
         feedback = call("feedback", name="source-proof")
         assert [row["outcome_class"] for row in feedback["experiments"]] == [
-            "complete_verified_identity_unresolved", "unresolved"]
+            "complete_verified_identity_unresolved"] * 3 + ["unresolved"]
+        keys = [row["candidate_record_id"] for row in run["candidates"]]
+        selection = dict(candidate_record_ids=keys[:3], categorical_profile="fusion_category")
+        assert call("feedback", name="source-proof", selected_partition=selection)["selected_partition"]["status"] == "PAIR_REQUIRED"
+        selection["identity_method"] = "near_group_source"
+        view = call("feedback", name="source-proof", selected_partition=selection)["selected_partition"]
+        assert view["status"] == "COMPLETE" and sorted(map(len, view["classes"])) == [1, 2]
+        assert view["source_theorem_partition"]["plan"]["selected_member_count"] == 2
+        assert not view["global_identity_computed"] and not view["novelty_assessed"]
+        assert not worker.ledger.get("matrix_comparisons")
+        assert call("feedback", name="source-proof", selected_partition=dict(
+            selection, candidate_record_ids=keys[2::-1]))["selected_partition"] == view
+        identical = call("feedback", name="source-proof", selected_partition=dict(
+            selection, candidate_record_ids=[keys[0], keys[2]]))["selected_partition"]
+        assert identical["status"] == "COMPLETE" and identical["source_theorem_partition"] is None
+        for bad in (dict(selection, candidate_record_ids=keys), dict(selection, identity_method="unqualified"),
+                    dict(selection, categorical_profile="braided_fusion_category")):
+            try:
+                call("feedback", name="source-proof", selected_partition=bad)
+            except WORKER.WorkerRefused as exc:
+                assert exc.cls == "invalid_request"
+            else:
+                raise AssertionError("invalid source partition accepted")
+        # Test only the join: even a complete theorem graph cannot suppress a
+        # contradictory recorded pair. No synthetic comparison is persisted.
+        read_root, ledger, parent = VALIDATE._matrix_read_context(worker.run_root)
+        ledger = dict(ledger, matrix_comparisons=[dict(ordinal=i, categorical_profile="fusion_category",
+            endpoints=[dict(candidate_record_id=key) for key in keys[:2]], outcome="DISTINCT") for i in (1, 2)])
+        with patch.object(VALIDATE, "_matrix_read_context", return_value=(read_root, ledger, parent)), \
+             patch.object(VALIDATE, "_read_matrix_comparison", side_effect=[
+                 {"outcome": "DISTINCT"}, {"outcome": "EQUIVALENT"}]) as reads:
+            must_fail(lambda: VALIDATE.read_matrix_partition(worker.run_root, **selection))
+            assert reads.call_count == 2
         for index, row in enumerate(validations):
             execution = EVIDENCE.CLOSED.reopen_closed_execution(
                 worker.run_root / row["complete_verification_root"])
-            proof_source = source if index == 0 else bad_source
+            proof_source = (source, conjugate["near_group_source"], source, bad_source)[index]
             source_ref, = [ref for ref in EVIDENCE.CLOSED.RECEIPT.artifact_references(execution.receipt).values()
                            if ref["artifact_schema"] in EVIDENCE.CLOSED.NEAR_GROUP_SOURCE_SCHEMAS]
             assert execution.artifact_bytes(source_ref["artifact_id"]) == CI.canonical_bytes(proof_source)

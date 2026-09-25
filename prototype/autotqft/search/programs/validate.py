@@ -352,20 +352,25 @@ def read_matrix_comparison(run_root, entry):
     return _read_matrix_comparison(root, entry, parent)
 
 
-def read_matrix_partition(run_root, candidate_record_ids, categorical_profile):
+def read_matrix_partition(run_root, candidate_record_ids, categorical_profile,
+                          identity_method="recorded_comparisons"):
     """Plan exactly the selected candidate occurrences from original proofs.
 
     Read every terminal scoped comparison, including repeats and redundant
     edges. Identical complete subjects need no C7. Failed comparisons supply
-    no relation. This finite view neither mints global identities nor changes
+    no relation. Explicit near-group source selection additionally consumes
+    qualified canonical source proofs, without new native work. This finite
+    view neither mints global identities nor changes
     candidate outcomes, experimental denominators or original evidence.
     """
     ids, profile = candidate_record_ids, categorical_profile
     if (type(ids) is not list or not ids or any(type(key) is not str or not key for key in ids) or
-            len(set(ids)) != len(ids) or type(profile) is not str or profile not in _MATRIX_PROPOSITIONS):
+            len(set(ids)) != len(ids) or type(profile) is not str or profile not in _MATRIX_PROPOSITIONS or
+            identity_method not in ("recorded_comparisons", "near_group_source") or
+            (identity_method == "near_group_source" and profile != "fusion_category")):
         raise ValueError("select distinct candidate ids and an explicit NF/NFR profile")
     root, ledger, parent = _matrix_read_context(run_root)
-    members, identical, edges = [], {}, {}
+    members, identical, edges, representatives = [], {}, {}, {}
 
     def add_fact(left, right, outcome):
         if left == right:
@@ -384,10 +389,22 @@ def read_matrix_partition(run_root, candidate_record_ids, categorical_profile):
         proof = parent(endpoint, profile)
         subject = proof.receipt["body"]["subject"]
         members.append(dict(endpoint, subject=subject, parent_receipt=RECEIPT.document_reference(proof.receipt)))
-        group = identical.setdefault(CI.canonical_bytes(subject), [])
+        subject_key = CI.canonical_bytes(subject)
+        group = identical.setdefault(subject_key, [])
         if group:
             add_fact(group[0], key, "EQUIVALENT")
         group.append(key)
+        representatives.setdefault(subject_key, (key, proof))
+    source_partition = None
+    if identity_method == "near_group_source" and len(representatives) > 1:
+        from autotqft.evidence.cyclic_near_group import selected_source_partition
+        selected = [dict(subject=p.receipt["body"]["subject"],
+            parent_receipt=RECEIPT.document_reference(p.receipt)) for _, p in representatives.values()]
+        source_partition = selected_source_partition(selected, [p for _, p in representatives.values()])
+        candidates = {p.receipt["body"]["subject"]["artifact_id"]: key
+                      for key, p in representatives.values()}
+        for left, right, outcome in source_partition["pair_facts"]:
+            add_fact(candidates[left], candidates[right], outcome)
     terminal, nonterminal = [], []
     for entry in ledger.get("matrix_comparisons", []):
         endpoints = [row["candidate_record_id"] for row in entry["endpoints"]]
@@ -405,6 +422,7 @@ def read_matrix_partition(run_root, candidate_record_ids, categorical_profile):
         categorical_profile=profile, proof_parents=members,
         identical_presentation_groups=sorted(group for group in identical.values() if len(group) > 1),
         terminal_comparison_ordinals=terminal, nonterminal_comparison_ordinals=nonterminal,
+        identity_method=identity_method, source_theorem_partition=source_partition,
         selected_scope_only=True, global_identity_computed=False, novelty_assessed=False)
 
 

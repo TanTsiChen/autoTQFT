@@ -1081,8 +1081,23 @@ category identity/physical field unchanged. See the
 The separate fresh/recorded source-parent API and standalone native replay
 are removed. Receiving checks should consume complete original proofs and
 reject an ordinary positive proof without source/F binding, not reconstruct
-the retired report. Worker feedback integration is not yet claimed; neither
-this sender result nor a selected partition updates the downstream DB.
+the retired report. Neither this sender result nor a selected partition
+updates the downstream DB.
+
+The subsequent [actual worker integration](source-question-admission-audit-2026-09-11.md#generated-method-source-partition-feedback)
+adds explicit `identity_method=near_group_source` to the existing feedback
+selection; its implementation is the commit containing this subsection, based
+on `450821be`. Receive it with that qualified source consumer, not as a new
+verifier or permanent identity protocol. Three complete rank-17/max-16 inputs
+cross confined execution and canonical validation; the resulting two-class
+worker view takes 11.652 s. Default recorded comparisons, false-source
+nonresults, exact duplicates and all terminal C7 conflict checks remain.
+Every spec byte agrees across the two original address namespaces, and
+category identity remains unknown. Full-chain may check the retained worker
+ledger and public values in `WORK/theory-source-entrypoint.asBNCsQk/worker-feedback-02`
+without another native proof or model run. Keep source recovery and these
+qualification outputs until receiving ends; no permanent checkout or transfer
+copy is required. No accepting commit is recorded on the receiver's behalf.
 
 ## Return record and final closeout
 

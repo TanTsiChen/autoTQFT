@@ -270,6 +270,17 @@ or the next missing comparison. Equal complete subjects and equivalence paths
 avoid unnecessary solves. Failed comparisons provide no distinctness; all
 experiments, duplicates, failures and pair costs remain visible. The selected
 denominator is not the whole method domain, global identity or novelty.
+For explicit N/F, optional `identity_method=near_group_source` consumes the
+existing complete canonical source-theorem parents and compares their full
+source tuples under the same finite abelian group's automorphisms. It adds
+theorem facts to the same selected graph, not synthetic C7 records. The
+default remains recorded comparisons only; there is no automatic theorem
+fallback, new solver or hidden verification. Identical subjects need no
+additional theorem; every distinct representative used by this route needs
+the original source/F proof binding. Missing premises refuse the requested
+view, not the category. All recorded terminal comparisons are still checked
+for contradictions, and experiment outcomes remain unchanged. Finite group
+automorphism work has a group-dependent cost, not a universal fast bound.
 Native source revision, failed execution, complete matrix proof and fresh
 reuse pass focused controls. Broader matrix identity and scientific usefulness
 remain unfinished. Access to further theory source or

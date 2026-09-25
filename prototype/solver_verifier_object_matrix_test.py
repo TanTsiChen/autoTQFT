@@ -328,8 +328,8 @@ def main():
             kernel_reference["artifact_id"]).decode("utf-8"))
     assert kernel["indexing"] == "multiplicity@v2"
     assert kernel["fusion"]["outcome"] == "PROVED"
-    assert kernel["solver_invoked"] is False
-    assert kernel["equivalence_computed"] is False
+    assert kernel["categorical_profile"] == "fusion_category"
+    assert kernel["braided"] is None
     # Use the existing native arithmetic constructor/codec, not a second
     # Python implementation of number fields or exact coordinate recognition.
     with tempfile.TemporaryDirectory(prefix="matrix-coordinate-control-") as temporary:

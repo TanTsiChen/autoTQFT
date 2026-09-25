@@ -130,7 +130,8 @@ CONVENTIONS = {
     "pentagon": "for all a,b,c,d,e; f in a*b; g in f*c with N(g,d,e); k with N(a,k,e); l in c*d with N(b,l,k): F(f,c,d,e,g,l)*F(a,b,l,e,f,k) = sum over h in b*c with N(a,h,g) and N(h,d,k) of F(a,b,c,g,f,h)*F(a,h,d,e,g,k)*F(b,c,d,k,h,l).",
     "hexagons": "for all a,b,c,d; e in c*a with N(e,b,d); g in c*b with N(a,g,d): R(c,a,e)*F(a,c,b,d,e,g)*R(c,b,g) = sum over f in a*b of F(c,a,b,d,e,f)*F(a,b,c,d,f,g)*R(c,f,d), and the same equation with every R replaced by its inverse and the braiding arguments swapped (R(a,c,e), R(b,c,g), R(f,c,d)).",
     "exact_literals": "{\"rat\": [p, q]} with q > 0 and gcd(p, q) = 1, or {\"coeffs\": [c0, ..., cn], \"root_order\": \"real_imag_lex_exact@v1\", \"root_index\": k} for an irreducible primitive integer polynomial with positive leading coefficient (ascending coefficients, degree >= 2) and the 1-based index of the selected root in the order of increasing real part then increasing imaginary part. autotqft_method_kit.root_of_unity(order, exponent) and rational(p, q) produce these. Bounds: polynomial degree at most %d, every integer at most %d bits; labels at most %d characters, ring and cat at most %d." % (MAX_LITERAL_DEGREE, MAX_LITERAL_BITS, MAX_LABEL_CHARS, MAX_NAME_CHARS),
-    "source_contract": "The Python source must define construct(parameters) returning the declared complete spec@v3, optional spec/splitting_basis pair or untrusted research-report JSON object. It is compiled as its own module (so a leading from __future__ import is allowed) and runs under python -I in a confined process with copied inputs, the interpreter's installed packages (sympy, numpy) readable, no network, no child processes, a wall-clock limit and a memory ceiling. It may import autotqft_method_kit: rational(p, q=1), integer(n), root_of_unity(order, exponent), fkey(a, b, c, d, e, f), rkey(a, b, c), coordinate_universe(labels, unit, fusion), presentation(labels, unit, fusion, F, R, ring='generated', cat='generated') where fusion lists [a, b, c, 1] rows and F, R map keys to exact literals.",
+    "coefficient_coordinates": "For a complete matrix N/F or N/F/R, the same output object may contain spec and optional coefficient_coordinates, independently of splitting_basis. Coordinates are untrusted arithmetic inputs, not a proof or saved verifier state. The object has fields and values arrays. Each field, base-first, has root (an exact literal) and polynomial (ascending, monic coefficients in the preceding field). Each values entry is [exact_literal, coordinate]. Coordinates use complete power-basis arrays recursively through the field tower, ending in canonical p/q strings over Q. Supply all F/R values and their conjugates. The verifier checks fields, embeddings and value images, then every ordinary predicate; missing/incorrect coordinates cannot refute a category. The same combined byte and exact-literal limits apply, including each field polynomial. Scalar presentations cannot use this input.",
+    "source_contract": "The Python source must define construct(parameters) returning the declared complete spec@v3, a spec object with optional splitting_basis/coefficient_coordinates objects, or untrusted research-report JSON object. It is compiled as its own module (so a leading from __future__ import is allowed) and runs under python -I in a confined process with copied inputs, the interpreter's installed packages (sympy, numpy) readable, no network, no child processes, a wall-clock limit and a memory ceiling. It may import autotqft_method_kit: rational(p, q=1), integer(n), root_of_unity(order, exponent), fkey(a, b, c, d, e, f), rkey(a, b, c), coordinate_universe(labels, unit, fusion), presentation(labels, unit, fusion, F, R, ring='generated', cat='generated') where fusion lists [a, b, c, 1] rows and F, R map keys to exact literals.",
     "input_schema": "input_domain.parameter_schema is a bounded JSON Schema subset: keywords type, properties, required, additionalProperties (boolean), enum, const, minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, items, minItems, maxItems, minLength, maxLength, description, title; root type object; at most %d nodes and depth %d; no $ref, $defs, pattern or composition keywords." % (_SCHEMA_MAX_NODES, _SCHEMA_MAX_DEPTH),
 }
 
@@ -629,7 +630,7 @@ def _bounded_int(value):
     return type(value) is int and value.bit_length() <= MAX_LITERAL_BITS
 
 
-def _literal_bounds(spec, splitting_basis=None):
+def _literal_bounds(spec, splitting_basis=None, coefficient_coordinates=None):
     """The first exact literal, label or name outside the declared bounds, or None.
 
     A literal inside the bounds costs the verifier's exact-literal validation
@@ -667,20 +668,33 @@ def _literal_bounds(spec, splitting_basis=None):
             problem = literal_problem(literal, "%s[%s]" % (table, key))
             if problem is not None:
                 return problem
-    pending = [splitting_basis]
+    pending = [(splitting_basis, "splitting_basis"), (coefficient_coordinates, "coefficient_coordinates")]
     while pending:
-        value = pending.pop()
-        problem = literal_problem(value, "splitting_basis")
+        value, where = pending.pop()
+        problem = literal_problem(value, where)
         if problem is not None:
             return problem
         if type(value) is dict:
-            pending.extend(value.values())
+            if "polynomial" in value and type(value["polynomial"]) is list and len(value["polynomial"]) > MAX_LITERAL_DEGREE + 1:
+                return "%s: field polynomial exceeds degree %d" % (where, MAX_LITERAL_DEGREE)
+            pending.extend((item, where) for item in value.values())
         elif type(value) is list:
-            pending.extend(value)
+            pending.extend((item, where) for item in value)
+        elif type(value) is int and not _bounded_int(value):
+            return "%s: integer exceeds %d bits" % (where, MAX_LITERAL_BITS)
+        elif where == "coefficient_coordinates" and type(value) is str:
+            if len(value) > 2 * (MAX_LITERAL_BITS + 1):
+                return "coefficient_coordinates: rational coordinate exceeds the literal bounds"
+            if "/" in value:
+                try:
+                    if not all(_bounded_int(int(part)) for part in value.split("/")):
+                        return "coefficient_coordinates: rational coordinate exceeds %d bits" % MAX_LITERAL_BITS
+                except ValueError:
+                    return "coefficient_coordinates: invalid rational coordinate"
     return None
 
 
-def _output_bounds(spec, statement, splitting_basis=None):
+def _output_bounds(spec, statement, splitting_basis=None, coefficient_coordinates=None):
     """Cheap declared resource and privacy bounds before complete validation.
 
     Cheap bounds (rank, table sizes, literal sizes, no local paths) come first
@@ -705,7 +719,7 @@ def _output_bounds(spec, statement, splitting_basis=None):
         size = len(table) if isinstance(table, (list, dict)) else 0
         if size > bound:
             return "invalid_output", "%s has %d entries; a rank-%d presentation has at most %d" % (name, size, rank, bound), None
-    exceeded = _literal_bounds(spec, splitting_basis)
+    exceeded = _literal_bounds(spec, splitting_basis, coefficient_coordinates)
     if exceeded is not None:
         return "invalid_output", "presentation exceeds the exact-literal bounds: " + exceeded, None
     if _mentions_home(spec):
@@ -839,11 +853,13 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
         record.update(classification="research_report", reason="Untrusted analysis, not a category proof or method certification.",
                       report_bytes=len(files["output-spec.json"]))
         return
-    splitting_basis = None
-    if set(spec) == {"spec", "splitting_basis"}:
-        spec, splitting_basis = spec["spec"], spec["splitting_basis"]
-        if type(spec) is not dict or type(splitting_basis) is not dict:
-            record.update(classification="invalid_output", reason="a matrix proposal needs spec and splitting_basis objects")
+    auxiliary = {}
+    if "spec" in spec:
+        auxiliary = {key: value for key, value in spec.items() if key != "spec"}
+        spec = spec["spec"]
+        if (set(auxiliary) - {"splitting_basis", "coefficient_coordinates"} or
+                type(spec) is not dict or any(type(value) is not dict for value in auxiliary.values())):
+            record.update(classification="invalid_output", reason="a matrix proposal needs spec and optional splitting_basis/coefficient_coordinates objects")
             return
         # The same bounded output contains both inputs. Preserve their exact
         # values in the existing spec/parameter records; no second collector.
@@ -851,7 +867,7 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
     else:
         output_raw = files["output-spec.json"]
     (experiment_dir / "spec.json").write_bytes(output_raw)
-    cls, reason, diagnostics = _output_bounds(spec, statement, splitting_basis)
+    cls, reason, diagnostics = _output_bounds(spec, statement, **auxiliary)
     if cls is not None:
         record.update(classification=cls, reason=reason)
         if diagnostics:
@@ -859,7 +875,7 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
         return
     constructor = _PRESENTATIONS[statement["output_profile"]]
     try:
-        parameter = constructor.build_parameter(provenance, record["input"], spec, splitting_basis=splitting_basis)
+        parameter = constructor.build_parameter(provenance, record["input"], spec, **auxiliary)
     except ValueError as exc:
         record.update(classification="invalid_output", reason=str(exc)[:500])
         diagnostics = _scalar_diagnostics(spec) if constructor is PRESENTED else None

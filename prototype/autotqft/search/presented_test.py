@@ -183,6 +183,18 @@ class PresentedMatrixTest(unittest.TestCase):
             FUSION.build_parameter(METHOD, {}, nf, splitting_basis=[])
         with self.assertRaises(ValueError):
             BRAIDED.build_parameter(METHOD, {}, z2(), splitting_basis={})
+        coordinates = {"fields": [], "values": []}
+        for auxiliary in ({"coefficient_coordinates": coordinates},
+                          {"coefficient_coordinates": coordinates, "splitting_basis": basis}):
+            parameter = FUSION.build_parameter(METHOD, {}, nf, **auxiliary)
+            self.assertEqual(FUSION.construct(parameter)["body"]["spec"], nf)
+            self.assertEqual(parameter["body"]["coefficient_coordinates"], coordinates)
+        coordinates["values"].append([{"rat": [1, 1]}, "1/1"])
+        self.assertNotEqual(parameter["body"]["coefficient_coordinates"], coordinates)
+        with self.assertRaises(ValueError):
+            FUSION.build_parameter(METHOD, {}, nf, coefficient_coordinates=[])
+        with self.assertRaises(ValueError):
+            BRAIDED.build_parameter(METHOD, {}, z2(), coefficient_coordinates={})
 
     def test_no_global_rank_ceiling_on_complete_profile(self):
         spec = cyclic_trivial(17)

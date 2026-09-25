@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-24. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-25. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -22,7 +22,7 @@ matrix scope nor activate M4, publication or novelty.
 | Mathematical performance | Complete splitting-basis proofs pass exact intake, adversarial controls, retained reads and full regression. D(A4) and rank-11/multiplicity-9 CG public costs improve at their measured scope. Generated matrix methods can explicitly supply the certificate; no automatic inference or universal fast-verifier claim. |
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
-| Whole-repository quality | The current tree has 458 executable sources /216,334 lines, including tests, above both approved P1-R ceilings. This method-input simplification removes 33 production lines but adds 79 net regression-test lines; it is not physical whole-repository contraction. Claim-scoped includes necessary mathematics and tests, not only obsolete experiments. Plain completion and the search-order repair retain their qualified scientific scopes. Further whole-responsibility contraction remains necessary. |
+| Whole-repository quality | The received tree has 459 executable sources / 217,270 lines, including tests, above both approved P1-R ceilings. The arithmetic/input batch adds checked capability and regression coverage; whole-responsibility contraction is handled separately. Claim-scoped includes necessary mathematics and tests, not only obsolete experiments. Further substantive contraction remains necessary. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -33,14 +33,25 @@ a guaranteed new discovery are not prerequisites for this research release.
 
 ## Current code state
 
-This theory publication receives source `e7c464b8` on published main
-`bf4108d6` in separate campaign, mathematical-kernel and connected-interface
-batches. The [receiving record](docs/reports/theory-batched-receiving-2026-09-24.md)
-owns exact scope, tests, source attribution and pending publication review.
-The existing full-chain/numerical development trees and their uncommitted work
-are not included. Later theory work is a subsequent delivery, not an implicit
-part of this cutoff. Scientific integration, publication and release remain
+PRs #70--#72 are merged on main `a7005ea1`. Their original
+[receiving record](docs/reports/theory-batched-receiving-2026-09-24.md)
+remains scoped evidence. The next theory cutoff is `dd6f96bb`, received in
+separate arithmetic/research, current-input and execution-owner batches.
+The [new receiving report](docs/reports/theory-post72-receiving-2026-09-25.md)
+records each batch independently. Other sessions and later theory work remain
+separate deliveries; scientific integration, publication and release remain
 distinct decisions.
+
+The first new batch accepts optional exact coefficient coordinates through
+generated complete-matrix methods, joint F/R arithmetic reuse and the native
+exact positive cyclotomic embedding. Coordinates are untrusted, checked and
+bound to the proof; bad coordinates remain operational nonresults. The 23
+focused input/real-worker controls, native matrix controls, 94 public consumer
+tests and 31 original category/task/worker reads pass. The S13/S16 and local
+module results retain their stated proof, identity and known-family limits;
+they do not establish novel categories, physical realizations or a general
+condensation implementation. Current-input and execution-owner receiving
+remain pending in the later batches.
 
 The actual receiving implementation passes 94 category/handoff/physical
 interpretation tests and nine original complete-category reads through task

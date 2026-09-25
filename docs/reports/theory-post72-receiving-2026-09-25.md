@@ -1,0 +1,88 @@
+# Theory receiving after PR 72, 2026-09-25
+
+The receiving baseline is published main `a7005ea1`. The theory cutoff is
+`dd6f96bb`; later uncommitted work stays with its owner. This report records
+receiving separately from sender qualification, original agent research,
+publication and scientific release. The original #70--#72 stack remains
+closed at its recorded scope.
+
+## Publication batches
+
+| Batch | Scope | Dependency |
+| --- | --- | --- |
+| A | Optional exact matrix coefficient coordinates through generated methods, joint F/R arithmetic, direct exact cyclotomic embedding, and scoped campaign evidence | main `a7005ea1` |
+| B | Current matrix input, scalar coverage/quotient data and superseded input/experiment contracts | A |
+| C | Direct verification environment ownership, actual-worker observations, serial complete-object transport and reconciled current guides | B |
+
+Each PR is compared with its immediate predecessor until that predecessor
+merges. There is no numerical implementation or lattice-proposer construction
+policy in this stack. Later native methods, categories or physical claims are
+not received merely because their owner branch contains them.
+
+## A: usable exact arithmetic and research evidence
+
+Implementation sources are theory `2b6d3f23`, `a298ffb9` and `dc3a3299`,
+with the subsequent PR 72 correctness repairs preserved. Optional coordinates
+are ordinary untrusted inputs alongside complete matrix N/F or N/F/R. The
+existing native owner checks their fields, embeddings, used images and
+conjugates before its full mathematical predicates. A supplied complete F/R
+field avoids rediscovering that field; F-only coordinates retain the ordinary
+joint-field fallback. Invalid coordinates are operational nonresults, not
+category refutations. The complete proof binds the supplied coordinates, and
+reopening cannot substitute a different auxiliary input.
+
+The standard cyclotomic root uses Nemo's existing exact positive embedding.
+The input range, embedding convention and complete output stay unchanged.
+The native differential controls compare exact values and complete hexagon
+results; no new approximation, cache, field implementation or equation cap
+is introduced.
+
+The original Agentic Theory Research Campaign (2026-09) keeps its attribution.
+Later theory follow-through supplies complete proofs and adopted methods; it
+does not retroactively make that review the original construction research.
+The receiving scope includes S13 and S16 complete evidence, the repeated
+algebra-summand control and the electric local-module result. Their small
+experimental methods remain untrusted research sources, not a newly installed
+general condensation/gauging framework.
+
+Scientific review preserves the stated limits. S13's checked semilinear
+transports are not complex-linear braided-equivalence certificates. The S16
+exact twist separation establishes a lower bound on classes, not equality of
+objects with matching twists, novelty or unitarity. Its known-family count
+uses [Bruillard--Plavnik--Rowell, Theorem 3.8](https://arxiv.org/pdf/1609.04896v3),
+with the positive spherical structure justified by
+[ENO, Propositions 8.23--8.24](https://arxiv.org/pdf/math/0203060) and twists by
+[DGNO, Remark 2.33](https://arxiv.org/pdf/0906.0620). These premises and the
+[Nemo root convention](https://nemocas.github.io/Nemo.jl/stable/algebraic/)
+were checked against their primary sources. No physical lattice realization
+or independently computed runtime identity follows from this receiving.
+
+### Actual receiving checks
+
+- 23 presented-input, advertisement and actual generated-method controls pass
+  in 372.822 s, including full N/F and N/F/R, basis premises and false coordinate
+  images. The latter remain `unresolved` rather than mathematical rejection.
+- Native matrix hexagon and exact-coordinate controls pass in 34.051 s.
+- 31 original complete-category roots pass export, task preparation and actual
+  lattice-proposal worker reads in 31.654 s; every original file stays unchanged.
+- All 94 public category, handoff and TQFT-interpretation tests pass in 86.755 s.
+
+These checks ran against frozen Batch A source. Broader native publication
+validation follows on its committed head; the sender's scientific timings are
+not substituted for receiving results.
+
+The receiver's original-input checks forbid native process creation, category
+reconstruction and current-source snapshots. They use the original retained
+roots in place, exercise export, task preparation and paginated reads by the
+actual lattice-proposal worker, and compare original file bytes afterward.
+They include the electric child's recorded algebra/parent lineage and unknown
+identity. No sender proof or scientific output is rewritten.
+
+Evidence is retained under `WORK/theory-publication-batches-cd7c0tce` with the
+`post72-` prefix. The prior qualified environment is reused; credentials and
+machine-local configuration are excluded. Disposable task roots close on exit.
+The same source checkout is reused between completed units and stays frozen
+while consumed by tests or publication gates. No new model-driven research
+campaign, numerical solve, scientific discovery or whole P1-A/P1-R closure
+is claimed. Native publication gates and remote-head checks are recorded
+separately from these focused controls.

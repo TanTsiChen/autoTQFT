@@ -113,6 +113,14 @@ preserving accurate rays and repeating the physical checks. Actual ED/native
 controls, original Hu output and C collection/reopening pass. A remaining
 incomplete native basis stays unresolved; this is focused method qualification,
 not whole-study or global-optimization acceptance.
+The [finite entropy-definition control](docs/reports/numerical-sector-and-dmrg-controls-2026-09-24.md#finite-mes-entropy-definition-control)
+then reuses the Hu 3x2 ED span without a new solve. One cut admits a lower
+von Neumann entropy than the retained Renyi-2 minimum, with a physical-ray
+change of about 0.0656 and a raw two-cut overlap-magnitude change of about
+0.0923 in Frobenius norm. Independent dense and exact native-MPS contractions
+agree within 1.34e-15 nats. This establishes a finite definition/applicability
+distinction, not a defective Renyi-2 optimizer, a preferred entropy definition
+or a measured modular S. No production method or research instruction changes.
 
 The finite-size review on `40b45fc9` passes 22 existing focused tests, including
 actual small ED, native-MPS warm starts, region/refinement comparisons and

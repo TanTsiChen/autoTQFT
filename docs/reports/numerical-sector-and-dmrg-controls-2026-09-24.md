@@ -395,6 +395,58 @@ No new schema, agent instruction, optimizer algorithm or physical observable
 is introduced. Later-source ordinary repository checks and general research
 acceptance remain separate from this focused increment.
 
+## Finite MES entropy-definition control
+
+The next focused question concerns physical applicability rather than an
+optimizer defect. The maintained method minimizes Renyi-2 entropy. Does a
+stationary direction also minimize von Neumann entropy on the same finite Hu
+candidate span? This does not require a complete autonomous study, a new
+Hamiltonian solve, or a new production optimizer.
+
+At `c849ae6e`, the control reuses the complete 220-state charge-sector ED
+reference for the Hu 3x2 honeycomb hard-core-boson model and its retained q=2
+MES measurements. Physical Schmidt matrices are independently formed by dense
+tensor reshaping. Their Renyi-2 entropies reproduce the saved values within
+1e-12 nats. Standard SciPy BFGS then searches von Neumann entropy in the two
+projective coordinates, starting at each retained Renyi-2 direction. The
+result is a lower-entropy witness where found, not a global-minimum proof.
+An independent reduced-density-matrix eigendecomposition and native TeNPy
+Schmidt contractions check the resulting entropies. The native controls use
+exact small-reference MPS conversions, not new converged DMRG states.
+
+For region `[0, 1, 2, 3, 4, 5]`, each retained direction has von Neumann entropy
+about 2.0207655712 nats. A trial direction lowers it to 2.0185984129 nats while
+increasing Renyi-2 entropy from about 1.7192357418 to 1.7236160353 nats. The
+phase-independent physical-ray distance is about 0.0655943. The initial
+von Neumann angular gradient is visibly nonzero; the native optimizer reaches
+a gradient below 8e-9. For region `[0, 1, 6, 7]`, no corresponding change is
+found from the retained endpoints. Replacing the directions changes the raw
+two-cut overlap magnitudes by 0.0922528 in Frobenius norm. These raw overlaps
+are not identified modular S matrices. Agreement between dense and native
+entropies is within 1.34e-15 nats, so the observed difference is not explained
+by contraction roundoff.
+
+The experiment shows that finite-state entropy-definition sensitivity can
+remain after successful optimization. It neither establishes the selected
+q=2 span as the complete ground manifold nor favors von Neumann entropy as a
+universal replacement. The original MES construction also explicitly uses
+Renyi entropies and distinguishes the entropy index from universal information
+in its stated regime; see Section II of
+[Zhang et al., Phys. Rev. B 85, 235151 (2012)](https://arxiv.org/abs/1111.2342).
+The developer follow-up is to assess consequential span/cut/definition
+sensitivity against appropriate retained references, without interpreting
+tighter optimizer tolerance as a remedy for a different objective. A second
+public optimizer is not justified by this single control.
+
+The completed control takes 0.597 seconds after source loading and peaks at
+185,106,432 resident bytes. `WORK/numerical-release-evidence-3j24wk4h` retains
+the driver, source hashes, complete before/after coefficients and entropies,
+raw overlap comparison, passing output and the first native-probe field-name
+error. Original archives remain unchanged; no new source checkout, environment
+or retained state copy is created. Only local evidence and this applicability
+assessment change. This is focused method evidence, separately from general
+research qualification and the later-source ordinary repository gate.
+
 ## Evidence and lifecycle
 
 Work key `numerical-selected-coordinates-soqtvr0r` retains the original refusal,

@@ -868,6 +868,33 @@ open. Next substantive work is unresolved high-rank/genuine-multiplicity
 science, with mathematical/performance work and supporting contraction;
 the remaining obligations retain the order in the roadmap.
 
+## Nonpointed affine local-module result for receiving
+
+The [2026-09-25 study](theory-search-campaign-review-2026-09-22.md#nonpointed-local-modules-of-the-affine-category)
+delivers a complete nonpointed rank-7/max-multiplicity-3 category from the
+retained model-generated affine parent and the specified algebra `x0 + x5`.
+Use `WORK/theory-affine-local.4LAXD3az/delivery/category` through the existing
+category reader. Complete N/F/R, ordinary positive proof and the algebra/parent
+lineage are present; identity and physical interpretation remain unresolved.
+The independent full fusion baseline and wrong-F/R proofs are separate evidence.
+
+Receiving requires no new theory interface or shared source change: the public
+proof/export/task/worker checks and the direct confined method qualification
+already use `cde45c12`, the tree published on main `a7005ea1`. Read the retained
+result rather than reconstructing it. If useful as a research method, select
+the experimental source in `public-method/method-experiments/affine-local-modules/v0001`
+and the declared parent input through the existing authorized method boundary;
+neither prior proof nor source reuse grants validity to a future output. One
+method returns complete data directly, without a report-extraction stage.
+
+Full-chain may receive this mathematical research input independently of the
+unpublished coordinate/worker/native-root changes and whole P1-R. Check its
+actual category/task/worker consumer and record the accepting source. Do not
+infer a lattice model, modularity, unitarity, novelty or general gauging from
+this operation. No numerical implementation or new model run is requested.
+Theory retains the roughly 5.1-MiB evidence and small experimental sources;
+there is no active worker or newly created frozen-checkout dependency.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

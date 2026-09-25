@@ -276,6 +276,10 @@ studies without a changed claim or regression. The rejected
 and [same-call image reuse](reports/splitting-basis-pentagon-study-2026-09-21.md#same-call-coefficient-image-reuse-not-adopted)
 remain rejected absent a new measured reason. A locally tested improvement
 does not imply independent receiving or a change to another operation's scope.
+The [nonpointed affine local-module question](reports/theory-search-campaign-review-2026-09-22.md#nonpointed-local-modules-of-the-affine-category)
+is also closed at its supplied-algebra scope, including direct confined method
+use. It did not encounter the suspected spectral-splitting limitation. Do not
+add a larger eigensolver without an actual unresolved input that needs it.
 
 Retained operation work needs an explicit mathematical input and complete
 output. A fixed cyclic double, local-module example or generic generated

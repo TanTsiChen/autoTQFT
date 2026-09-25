@@ -206,6 +206,23 @@ cases take about 15 seconds to construct and 102--114 seconds to verify/retain,
 before actual receiving. Reuse their recorded qualification; new scientific
 work uses a fixed source, fresh output and meaningful internal progress.
 
+The scoped `gauging` program is a different, parent-bound operation. Use its
+`list_retained` verb to select a complete original-gauge untwisted D(A4), then:
+
+```json
+{"parent_id":"<retained result or receipt id>","section":[0,1,3,2]}
+```
+
+Pass that object to `gauging.propose` and the returned `candidate_record_id`
+to `gauging.validate`. Optional `slots` is exactly 1. The section must be a
+transposition on 0,1,2,3; conjugation supplies the action. Other parent gauges,
+arbitrary actions and cocycles remain unsupported. Validation binds every
+parent coordinate, constructs crossed/equivariant module lineage and complete
+rank-21/multiplicity-two N/F/R, then uses the ordinary exact proof/retention
+path. It is known-long work: use frozen source and a fresh durable run root.
+The existing matrix splitting basis supplies a checked mathematical reduction,
+not verifier authority. A complete result may remain identity-uncomputed.
+
 ## Ordinary development
 
 Load the environment and active Python package:

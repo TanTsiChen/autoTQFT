@@ -747,18 +747,21 @@ def _fusion_basis_data(labels, injections, metrics, field, observe):
     }
 
 
+def _graded_character(module):
+    """All graded traces, including grades outside the acting subgroup."""
+    row = {}
+    for x, matrix in module["actions"].items():
+        for (i,j), value in matrix.to_dok().items():
+            if i == j:
+                key = (module["grades"][i],x)
+                row[key] = row.get(key,matrix.domain.zero) + value
+    return {key:value for key,value in row.items() if value}
+
+
 def _double_fusion(group, field, modules, dimensions, observe, twist=None):
-    """Exact invariant-projector traces on the checked graded modules."""
+    """Complete fusion of checked equivariant graded modules by exact traces."""
     labels=tuple(modules)
-    characters={}
-    for a,module in modules.items():
-        row={}
-        for g,x in product(group,repeat=2):
-            matrix=module["actions"][x].to_list()
-            value=sum((matrix[i][i] for i,grade in enumerate(module["grades"]) if grade==g),field.zero)
-            if value!=field.zero:
-                row[g,x]=value
-        characters[a]=row
+    characters={a:_graded_character(module) for a,module in modules.items()}
     # On the g-graded block, the finite x-action has roots-of-unity eigenvalues:
     # its inverse trace is the exact conjugate character, without approximation.
     conjugate={a:{(g,_inverse(x)):v for (g,x),v in row.items()} for a,row in characters.items()}
@@ -856,6 +859,13 @@ def quantum_double(simple_labels=None, *, group="S3", stage_observer=None, with_
         raise ValueError("twisted module/metric export is not the ordinary representation-data contract")
     observe = _observation(stage_observer)
     source,twist = _cyclic_double_twist(_double_modules(group),group,cyclic_cocycle,observe)
+    return _complete_double(source, group, observe, simple_labels=simple_labels, twist=twist,
+                            orthonormal=orthonormal, with_construction_data=with_construction_data)
+
+
+def _complete_double(source, group, observe, *, simple_labels=None, twist=None,
+                     orthonormal=False, with_construction_data=False):
+    """One recoupling owner for direct and quotient-induced constructions."""
     elements,field,modules,dimensions = source
     labels,dimensions,injections,fusion,field,modules = _double_intertwiners(source,observe,twist,simple_labels)
     if twist is None:
@@ -883,7 +893,7 @@ def quantum_double(simple_labels=None, *, group="S3", stage_observer=None, with_
             return DM.diag(values,field)
     spec = _complete(labels,dimensions,injections,fusion,field,braid,
                      "D-%s-rank-%d"%(group,len(labels)),
-                     "exact-Reynolds-splitting-basis" if twist is None else "cyclic-cocycle-%d-splitting-basis" % cyclic_cocycle,
+                     "exact-Reynolds-splitting-basis" if twist is None else "cyclic-cocycle-%d-splitting-basis" % twist[1],
                      observe,associator=associator,cyclic_evaluation=twist is None)
     if with_construction_data or orthonormal:
         selected = {a: modules[a] for a in labels}
@@ -906,6 +916,147 @@ def quantum_double(simple_labels=None, *, group="S3", stage_observer=None, with_
             _orthonormal_fusion_basis(spec, data, observe)
         return (spec, data) if with_construction_data else spec
     return spec
+
+
+def a4_quotient_action(section):
+    """The chosen split C2 section determines, rather than guesses, its action."""
+    if (type(section) is not list or len(section) != 4 or
+            any(type(x) is not int for x in section) or sorted(section) != list(range(4)) or
+            sum(i != x for i,x in enumerate(section)) != 2):
+        raise ValueError("A4-in-S4 gauging requires a transposition section on 0,1,2,3")
+    s = tuple(section)
+    subgroup = tuple(g for g in permutations(range(4))
+                     if sum(g[i]>g[j] for i in range(4) for j in range(i+1,4)) % 2 == 0)
+    return {g:_conjugate(s,g) for g in subgroup}
+
+
+def _a4_quotient_lineage(parent_source, output_source, section, observe):
+    """Exact split relative-center and equivariantization coordinates.
+
+    Gelaki--Naidu--Nikshych, arXiv:0905.3117v1, Definition 2.10,
+    Theorems 3.3/3.5: H-equivariant E-graded vector spaces for H=A4, E=S4.
+    Tensor products and associator are those of vector spaces, not another
+    intermediate tensor database. The final complete N/F/R is checked separately.
+    """
+    # scientific-ref: Gelaki_Naidu_Nikshych_relative_center@arxiv_0905_3117v1
+    H,K,parent,_ = parent_source
+    E,L,output,output_dimensions = output_source
+    e,s = tuple(range(4)),tuple(section)
+    action = a4_quotient_action(section)
+    sections = (e,s)
+    parity = {g:int(g not in H) for g in E}
+    assert set(action) == set(H) and set(action.values()) == set(H)
+    assert _compose(s,s) == e
+    assert all(parity[_compose(g,h)] == (parity[g]+parity[h]) % 2 for g,h in product(E,repeat=2))
+    assert all(_conjugate(g,h) in H for g in E for h in H)
+    relative = dict(parent)
+    unseen = set(E)-set(H)
+    while unseen:
+        g = min(unseen)
+        orbit = {_conjugate(h,g) for h in H}
+        centralizer = [h for h in H if _compose(h,g) == _compose(g,h)]
+        assert orbit <= unseen and len(orbit) == 6 and len(centralizer) == 2
+        unseen.difference_update(orbit)
+        for sign in (1,-1):
+            relative["defect-%s-%+d" % ("".join(map(str,g)),sign)] = _induced_graded_module(
+                H,K,g,lambda h,sign=sign:_dm([[K.one if h == e else K(sign)]],K))
+    dimensions = {a:len(m["grades"]) for a,m in relative.items()}
+    assert len(relative) == 18 and sum(d*d for d in dimensions.values()) == 288
+    for module in relative.values():
+        rho = module["actions"]
+        assert all(rho[x]*rho[y] == rho[_compose(x,y)] for x,y in product(H,repeat=2))
+        assert all(module["grades"][i] == _conjugate(x,module["grades"][j])
+                   for x in H for i,j in rho[x].to_dok())
+        assert len({parity[g] for g in module["grades"]}) == 1
+    fusion = _double_fusion(H,K,relative,dimensions,observe)
+    characters = {a:_graded_character(m) for a,m in relative.items()}
+    permutation = {}
+    inverses = [H.index(_inverse(h)) for h in H]
+    for a,module in relative.items():
+        twisted = dict(grades=tuple(_conjugate(s,g) for g in module["grades"]),
+                       actions={h:module["actions"][action[h]] for h in H})
+        matches = [b for b in relative if _graded_character(twisted) == characters[b]]
+        assert len(matches) == 1
+        b, = matches
+        target = relative[b]
+        witness, = _reynolds_basis(list(target["actions"].values()),list(twisted["actions"].values()),
+            inverses,1,projections=False,seeds=((i,j) for i,g in enumerate(target["grades"])
+                                              for j,h in enumerate(twisted["grades"]) if g == h))
+        assert witness.rank() == dimensions[a] == dimensions[b]
+        assert all(target["actions"][h]*witness == witness*twisted["actions"][h] for h in H)
+        assert all(target["grades"][i] == twisted["grades"][j] for i,j in witness.to_dok())
+        permutation[a] = b
+    assert all(permutation[permutation[a]] == a for a in relative)
+    assert all(fusion[a,b,c] == fusion[permutation[a],permutation[b],permutation[c]]
+               for a,b,c in product(relative,repeat=3))
+    # c(x_g tensor y)=rho_Y(k_g)y tensor x_g in T_q(Y) tensor X,
+    # k_g=s_q^-1 g. Exhaust grading, H-linearity, equivariance and both
+    # strict crossed-hexagon identities; the other tensor factor is unchanged.
+    k = {g:_compose(_inverse(sections[parity[g]]),g) for g in E}
+    assert all(h in H for h in k.values())
+    for g,h in product(E,repeat=2):
+        assert _compose(_conjugate(sections[parity[g]],_conjugate(k[g],h)),g) == _compose(g,h)
+        assert k[_compose(g,h)] == _compose(_conjugate(_inverse(sections[parity[h]]),k[g]),k[h])
+    assert all(_compose(k[_conjugate(x,g)],x) == _compose(_conjugate(sections[parity[g]],x),k[g])
+               for x,g in product(H,E))
+    assert all(k[_conjugate(t,g)] == _conjugate(t,k[g]) for t in sections for g in E)
+    restriction = {}
+    for a,module in output.items():
+        rho = module["actions"]
+        u = rho[s]
+        assert u*u == _eye(output_dimensions[a],L)
+        assert all(rho[h]*u == u*rho[action[h]] for h in H)
+        assert all(rho[sections[parity[g]]]*rho[k[g]] == rho[g] for g in E)
+        character = _graded_character(dict(grades=module["grades"],actions={h:rho[h] for h in H}))
+        character = {key:K.from_sympy(L.to_sympy(v)) for key,v in character.items()}
+        row = {}
+        for b in relative:
+            value = K.to_sympy(sum((v*characters[b].get((g,_inverse(x)),K.zero)
+                                    for (g,x),v in character.items()),K.zero)/K(len(H)))
+            assert value.is_Integer and value >= 0
+            if value:
+                row[b] = int(value)
+        assert all(v == 1 for v in row.values()) and len(row) in (1,2)
+        assert {permutation[b] for b in row} == set(row)
+        assert sum(v*dimensions[b] for b,v in row.items()) == output_dimensions[a]
+        restriction[a] = row
+    assert all(sum(a in row for row in restriction.values()) == (2 if permutation[a] == a else 1)
+               for a in relative)
+    observe("QUOTIENT_LINEAGE",len(output),len(output))
+    return {"extension": "A4 normal in S4; parity quotient C2; untwisted",
+            "section": [list(e),list(s)], "subgroup_elements": [list(h) for h in H],
+            "nontrivial_action": [list(action[h]) for h in H],
+            "relative_simple_dimensions": dimensions,
+            "relative_degrees": {a:parity[m["grades"][0]] for a,m in relative.items()},
+            "relative_N": [[a,b,c,n] for (a,b,c),n in fusion.items() if n],
+            "relative_simple_action": permutation, "equivariant_restriction": restriction,
+            "tensor_rule": "grade multiplication, diagonal H-action, identity vector-space associator",
+            "crossed_braiding": "x_g tensor y -> rho_Y(s_q^-1 g)y tensor x_g in T_q(Y) tensor X",
+            "equivariant_structure": "u_q=rho_E(s_q); u_q rho_H(s_q^-1 g)=rho_E(g)",
+            "scope": "Checked finite-module construction lineage in the supplied parent gauge; not a standalone G-crossed tensor proof, identity, physical symmetry or novelty verdict."}
+
+
+def a4_quotient_gauging(parent, section, *, stage_observer=None):
+    """Gauge the specified split C2 action on the complete original-gauge D(A4).
+
+    A different valid parent gauge is outside this scoped operation, not a
+    refuted category. The supplied complete tables must bind before the larger
+    output is constructed. No name, hash or stored Boolean stands in for them.
+    """
+    a4_quotient_action(section)
+    observe = _observation(stage_observer)
+    observe("GAUGING_PARENT",0,1)
+    parent_source = _double_modules("A4")
+    expected = _complete_double(parent_source,"A4",observe)
+    if (any(parent.get(key) != expected[key] for key in ("labels","unit","indexing","F","R")) or
+            sorted(parent.get("N",[])) != sorted(expected["N"])):
+        raise ValueError("parent outside the exact original-gauge D(A4) domain is unsupported")
+    observe("GAUGING_PARENT",1,1)
+    source = _double_modules("S4")
+    observe("QUOTIENT_LINEAGE",0,len(source[2]))
+    lineage = _a4_quotient_lineage(parent_source,source,section,observe)
+    spec,data = _complete_double(source,"S4",observe,with_construction_data=True)
+    return spec,data,lineage
 
 
 def a4_cocycle(x, y, z):

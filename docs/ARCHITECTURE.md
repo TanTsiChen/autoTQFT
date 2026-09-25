@@ -1733,7 +1733,8 @@ The public program bindings share mathematical owners:
 | `stacking` | Verified retained parents, complete products and embedded subcategories |
 | `method-development` | Confined execution and scoped reuse of untrusted generated methods; every complete scalar/matrix N/F or N/F/R output crosses ordinary validation |
 | `free-exploration` | Registry-owned view of supported constructors and method-development under one budget; no separate program-draft store |
-| `rings`, `gauging`, `orbifold` | Unsupported public execution; no fabricated completion |
+| `gauging` | Parent-bound untwisted A4-in-S4 split C2 relative-center/equivariantization; complete matrix N/F/R, not arbitrary gauging |
+| `rings`, `orbifold` | Unsupported public execution; no fabricated completion |
 
 The optional web `operator` is a separate human operations role, not part of
 category exploration. It inventories run roots, prepares tasks with existing
@@ -1894,9 +1895,21 @@ shared with the existing representation path; every caller checks its own
 complete module collection once. Its rank-21/multiplicity-two N/F/R and
 measured vector-evaluation reduction have a complete public proof at the
 [recorded scope](reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline).
-This does not add a public family-menu entry or implement `gauging`. The
-separate A4-in-S4 operation study has checked module-level quotient lineage;
-parent-bound intake and independent receiving remain open.
+No fixed S4 family-menu alias is added. The `gauging` program instead binds
+the original complete D(A4) parent and a transposition section. Its parameter
+owner is `search.representation`; `completion.representations` checks the
+parent coordinates, split action, crossed-module formulas and equivariant
+restrictions before the same recoupling owner produces complete N/F/R.
+Group/module and lineage data remain construction inputs, not independent
+identity, physical or novelty certificates. Independent receiving is separate.
+
+The evidence bridge supplies an available complete matrix splitting basis
+from construction data to the existing qualified verifier, without copying
+it into the parameter or a second construction envelope. Every basis/F
+premise is checked; bad auxiliary premises retain the verifier's ordinary
+fallback and never refute a category by themselves. On reopening, the recorded
+proof selects whether such auxiliary data was used. Older ordinary proofs
+remain ordinary; readers do not reconstruct, reverify or compare source versions.
 
 Its optional `cyclic_cocycle` parameter inflates the stated cyclic cocycle along
 S3 -> C2 or A4 -> C3; C2/C3 are small convention controls. One shared path checks

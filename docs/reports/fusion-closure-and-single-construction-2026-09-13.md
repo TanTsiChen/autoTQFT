@@ -5645,3 +5645,88 @@ unchanged ceilings. Sharing induction/S4 representations/tree evaluation is
 not physical contraction, and a sufficient whole-gap replacement plan is
 still missing. Next complete the scoped parent-bound operation through existing
 owners; preserve all 31 open obligations and mandatory whole-owner contraction.
+
+## Parent-bound quotient gauging through the public chain
+
+2026-09-25, subsequent to `3880553d`. The existing `gauging` program now takes
+one complete retained original-gauge untwisted D(A4) parent and an explicit
+transposition section in S4. It derives the split C2 action by conjugation;
+a group name, guessed action or missing parent is not a substitute. Parameter
+intake checks the complete matrix contract, and completion binds every actual
+parent N/F/R value before constructing the larger output. Description text
+and N-row order are not mathematical premises. A different valid gauge is
+outside this scoped constructor, not a refuted category.
+
+The original parent source, general matrix induction, relative characters
+and final recoupling share the existing Python mathematical owner. All six
+transposition sections pass exact relative-center/action checks. Tests cover
+the complete 18-simple relative associativity denominator, wrong H action,
+wrong equivariant action, a false trivial action, malformed sections and a
+changed parent F. Operational constructor failures remain unresolved.
+Finite-module tensor/crossed-braiding/equivariantization formulas and exact
+restrictions supply construction lineage under the cited relative-center
+theorem. They are not a separately serialized or independently certified
+G-crossed F/R presentation. No second intermediate tensor DB is required.
+
+### Actual public result and complete cost
+
+The real worker executes `gauging.propose` and `gauging.validate` on the original
+retained parent with section `[0,1,3,2]`. The complete output has rank 21,
+maximum multiplicity two and **1,731 N /705,920 F /1,810 R**. The canonical
+matrix verifier returns **PROVED**, including every splitting-basis premise
+and both complete hexagons. Its entire spec is byte-equal to the previous
+60,259,314-byte baseline. The worker's final `outcome=unresolved` is explicitly
+at identity: category validity is proved, exact identity is not computed.
+Neither a new category, LLM advantage nor physical symmetry is asserted.
+
+The public evidence owner now passes already supplied construction modules
+and fusion bases to the existing optional splitting-basis verifier. It does
+not rerun construction, add a second input envelope or trust a basis flag.
+The qualified native verifier checks all premises and retains its ordinary
+fallback. Reopening selects auxiliary inputs from the **recorded proof**, not
+today's preferred optimization; an older ordinary proof remains ordinary.
+Changed, missing or conflicting recorded basis inputs are refused.
+
+| Whole measured operation | Time |
+| --- | ---: |
+| Public proposal | 2.720 s |
+| Public completion, verification and retention | 254.942 s |
+| Public study including unchanged-original/result and actual worker reads | 284.977 s |
+| Final boundary controls plus the complete public study, whole process | 327.95 s |
+
+Peak process RSS is **7,665,664,000 bytes**, zero swaps. This is a complete
+single-run qualification, not a universal budget or a paired end-to-end
+speedup. The existing 306 ->105 s constructor comparison retains its narrower
+scope. Original seven-file parent and new seven-file retained category both
+remain byte-identical while public export, the actual worker reader and
+retained-result reopening run with subprocess creation and reconstruction
+forbidden. The canonical verifier artifacts remain readable at their retained
+locations; no completed input is rewritten.
+
+Full affected mult/fusion controls plus eight actual worker tests pass in
+350.49 s whole-process time, peak RSS 2,334,932,992 bytes. Final parent
+order/description, changed-F, one-slot intake and recorded-basis join controls
+pass in 41.358 s before the public study. The initial missing-parent unit
+test exposed an unchecked runtime parameter boundary; it was corrected before
+qualification. Lifecycle and scientific-reference checks pass. The skill's
+optional Python YAML checker lacked its dependency; Ruby's safe YAML reader
+checks the existing frontmatter instead. No full G0/G1 or browser/model E2E
+is claimed.
+
+Evidence is `WORK/theory-gauging-intake.9AFCqmR2`: `controls.log`,
+`qualification.log`, `public.json`, the actual `run/` candidate/validation/proof
+records and `RECOVERY.md`. It reuses the preceding slim source and qualified
+environment, with independent output/temp paths and one passive observer per
+worker; the ended observer is closed. The original parent and previous proof
+stay in their original stores. Source remains Git-recoverable; temporary
+expansion lifetime is recorded separately from scientific evidence retention.
+
+Self-review: the missing parent-bound operation is now implemented and
+qualified, not merely renamed from a double constructor. Independent receiving,
+its obsolete browser fixture, broader gauging/orbifold obligations and whole
+P1-A/P1-R remain open. This unit adds **439 executable lines, zero files**;
+census 456/213,950 leaves a physical gap of 156/93,950. No sufficient whole-gap
+replacement plan exists. Next investigate a genuinely unresolved cocycle
+extension question and replace whole source-native claim responsibilities in
+safe intervals; do not repeat these complete controls or launch a model only
+to reproduce the known untwisted witness.

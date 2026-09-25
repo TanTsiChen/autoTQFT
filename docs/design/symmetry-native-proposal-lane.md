@@ -266,11 +266,25 @@ G-crossed braided extension and then equivariantization; a braided parent and
 a group name alone do not specify these data or remove the obstruction.
 See [Cui--Galindo--Plavnik--Wang, arXiv:1510.03475v3, Sections 3.3--3.4](https://arxiv.org/html/1510.03475v3#S3.SS3).
 Pointed isotropic-subgroup condensation is a different operation and cannot
-stand in for that two-stage construction. The current `gauging` and `orbifold`
-programs are unsupported entrypoints, while `extension` selects the declared
-Z2 x Z4 pointed constructor rather than a general crossed extension. Their
-names, existing double-category outputs and generated-method availability do
-not establish a missing construction/composition or its lineage.
+stand in for that two-stage construction. The current `gauging` program binds
+one operation: complete original-gauge untwisted D(A4), A4 normal in S4, and an
+explicit transposition section of the parity quotient C2. Section conjugation
+determines the action; a separate guessed action or cocycle is not accepted.
+The relative center consists of H-equivariant E-graded vector spaces, with
+grade multiplication, diagonal tensor action and strict vector-space
+associator. Exact finite-module formulas supply the crossed braiding and
+equivariantization; there is no duplicate intermediate tensor database.
+See [Gelaki--Naidu--Nikshych, Definition 2.10 and Theorems 3.3/3.5](https://arxiv.org/pdf/0905.3117v1).
+The complete parent tables bind before the final rank-21/multiplicity-two
+output is materialized. The construction retains relative fusion/action and
+equivariant restriction, not an independent standalone G-crossed tensor proof.
+The final complete N/F/R still requires its qualified exact proof; identity,
+physical interpretation and novelty remain separate.
+
+Other parent gauges, arbitrary actions/cocycles and general gauging remain
+unsupported. `orbifold` is still unsupported; `extension` selects the declared
+Z2 x Z4 pointed constructor, not a general crossed extension. The scoped
+operation does not close the entire retained composition obligation.
 
 The shared Deligne product constructs complete scalar/matrix N/F or N/F/R in
 the lexicographic tensor-product Hom basis. Multiplicities multiply; F/R entries

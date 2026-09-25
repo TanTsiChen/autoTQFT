@@ -150,6 +150,32 @@ def _exercise_receipt_kernel_join():
             raise AssertionError("public proof accepted " + mutation)
 
 
+def _exercise_constructed_splitting_selection():
+    """Recorded proof inputs, not today's optimization, govern reopening."""
+    reference = _artifact("subject","spec@v3",b"{}")
+    data = {"simple_modules": [{"label":"1","vector_space_dimension":1}],
+            "fusion_basis": {"channels":[]}}
+    resolved = {"spec":{"indexing":"multiplicity@v2"},
+                "construction_data":{"construction":{"body":{"representation_data":data}}}}
+    witness = RESULT._constructed_splitting_basis(resolved)
+    assert witness == data
+    body = {"subject":reference,"outcome":"PROVED","execution_trace":[{"evidence_artifacts":[]}]}
+    # Mock only the already-qualified proof reader to isolate the exact join;
+    # native positive/adverse tests qualify the scientific basis proof itself.
+    with patch.object(CLOSED,"validate_proof",return_value={"receipt":{"body":body}}):
+        RESULT._proved_proof(reference,b"",b"",constructed=resolved)
+        raw = CI.canonical_bytes(witness)
+        body["execution_trace"][0]["evidence_artifacts"] = [REFERENCE.build(
+            "splitting-basis-sha256-"+hashlib.sha256(raw).hexdigest(),CLOSED.SPLITTING_BASIS_SCHEMA,raw)]
+        RESULT._proved_proof(reference,b"",b"",constructed=resolved)
+        wrong = copy.deepcopy(resolved)
+        wrong["construction_data"]["construction"]["body"]["representation_data"]["fusion_basis"] = {}
+        _rejects(lambda: RESULT._proved_proof(reference,b"",b"",constructed=wrong),"changed constructed basis")
+        _rejects(lambda: RESULT._proved_proof(reference,b"",b""),"absent recorded basis")
+        _rejects(lambda: RESULT._proved_proof(reference,b"",b"",constructed=resolved,splitting_basis={}),
+                 "different explicit basis")
+
+
 def _identity(spec_raw):
     subject = CI.mint_identity(
         "autotqft.test.finite-symmetry-sp2.v1", "SP", {
@@ -218,6 +244,7 @@ def _reopen(output, operations):
 
 def main():
     _exercise_receipt_kernel_join()
+    _exercise_constructed_splitting_selection()
     result_schema = CI.loads_exact_json(
         RESULT._SCHEMA_PATH.read_text(encoding="utf-8"))
     # One result boundary now retains either full profile. Null identity is

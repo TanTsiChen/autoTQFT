@@ -614,6 +614,7 @@ def inspect_retained_result(output_directory, reopened=None):
             resolved["proposal_reference"], receipt_raw,
             verifier_kernel_raw, categorical_profile="braided_fusion_category" if braided else "fusion_category",
             scalar_only=scalar_only, splitting_basis=source["parameter"]["body"].get("splitting_basis"),
+            constructed=resolved,
             coefficient_coordinates=source["parameter"]["body"].get("coefficient_coordinates"),
             near_group_source=source["parameter"]["body"].get("near_group_source"))
     except (KeyError, TypeError, ValueError) as exc:
@@ -731,8 +732,19 @@ def _fresh_target(path, repo):
     return target
 
 
+def _constructed_splitting_basis(resolved):
+    """Reuse supplied matrix construction coordinates, never infer their validity."""
+    if resolved["spec"]["indexing"] != "multiplicity@v2":
+        return None
+    data = resolved["construction_data"]["construction"]["body"].get("representation_data")
+    if data is None or "fusion_basis" not in data:
+        return None
+    return {"simple_modules": [{"label": row["label"], "vector_space_dimension": row["vector_space_dimension"]}
+                                for row in data["simple_modules"]], "fusion_basis": data["fusion_basis"]}
+
+
 def _proved_proof(reference, receipt_raw, kernel_raw, *, categorical_profile="braided_fusion_category", scalar_only=True,
-                  splitting_basis=None, coefficient_coordinates=None, near_group_source=None):
+                  splitting_basis=None, coefficient_coordinates=None, near_group_source=None, constructed=None):
     """Require the complete qualified proof for this exact presentation/profile."""
     try:
         proof = CLOSED.validate_proof(
@@ -742,6 +754,13 @@ def _proved_proof(reference, receipt_raw, kernel_raw, *, categorical_profile="br
     body = proof["receipt"]["body"]
     if body["subject"] != reference:
         _reject("complete verification proof binds a different subject")
+    if (splitting_basis is None and constructed is not None and
+            any(ref["artifact_schema"] == CLOSED.SPLITTING_BASIS_SCHEMA
+                for ref in body["execution_trace"][0]["evidence_artifacts"])):
+        # The recorded proof, not today's preferred method, selects its inputs.
+        # A previous ordinary proof remains ordinary even when its construction
+        # also retained optional bases. No re-execution or source-version lock.
+        splitting_basis = _constructed_splitting_basis(constructed)
     for proposal, schemas, prefix in (
             (splitting_basis, (CLOSED.SPLITTING_BASIS_SCHEMA,), "splitting-basis"),
             (coefficient_coordinates, (CLOSED.COEFFICIENT_COORDINATES_SCHEMA,), "coefficient-home"),
@@ -769,6 +788,8 @@ def _production_verify(source, resolved, environment):
     categorical_profile = "braided_fusion_category" if braided else "fusion_category"
     scalar_only = braided and resolved["spec"]["indexing"] == "scalar@v1"
     splitting_basis = source["parameter"]["body"].get("splitting_basis")
+    if splitting_basis is None:
+        splitting_basis = _constructed_splitting_basis(resolved)
     coefficient_coordinates = source["parameter"]["body"].get("coefficient_coordinates")
     near_group_source = source["parameter"]["body"].get("near_group_source")
     auxiliary = {} if splitting_basis is None else {"splitting_basis_raw": CI.canonical_bytes(splitting_basis)}

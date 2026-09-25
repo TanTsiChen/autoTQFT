@@ -564,6 +564,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** records the unitary-`F` basis criterion, automatic unitarity of a braiding on a unitary fusion category, the ribbon torsor, and uniqueness of the unitary ribbon structure.
 - **Applicability:** these are theorem applications only after the exact parent metric, braiding, ribbon child, and positivity hypotheses are checked; they do not prove that an arbitrary supplied metric exists or is complete.
 
+### `Gelaki_Naidu_Nikshych_relative_center@arxiv_0905_3117v1`
+
+- **Source:** Shlomo Gelaki, Deepak Naidu and Dmitri Nikshych, [*Centers of graded fusion categories*](https://arxiv.org/pdf/0905.3117v1).
+- **Pin:** arXiv:0905.3117v1, 19 May 2009.
+- **Locator:** Definition 2.10, equation (13), Theorems 3.3 and 3.5, Section 3.4.
+- **Repository role:** supplies the relative-center crossed extension and its equivariantization. The implemented case uses Vec(S4) graded by parity, with neutral Vec(A4), not arbitrary symmetry gauging.
+- **Applicability:** the local exact module construction checks the split section, induced conjugation action, relative fusion, crossed group identities and all output equivariant structures. It binds the supplied original-gauge D(A4) tables; final complete N/F/R needs ordinary exact verification. The citation grants no identity, novelty, physical qualification or blanket obstruction-vanishing claim for other inputs.
+
 ### `CruzFilipe_Heule_Hunt_Kaufmann_SchneiderKamp_LRAT@arxiv_1612_02353v1`
 
 - **Source:** Luís Cruz-Filipe, Marijn J. H. Heule, Warren A. Hunt, Jr., Matt Kaufmann, and Peter Schneider-Kamp, [*Efficient Certified RAT Verification*](https://arxiv.org/abs/1612.02353), CADE-26, LNCS 10395 (2017), 220--236.

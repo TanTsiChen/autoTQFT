@@ -541,7 +541,79 @@ def group_controls():
     assert REP.group_representation("dicyclic",2,stage_observer=broken)==spec
 
 
+def quotient_gauging_controls():
+    """All split sections, complete relative fusion and adverse module premises."""
+    H,K,parent,dimensions = parent_source = REP._double_modules("A4")
+    E,L,output,output_dimensions = output_source = REP._double_modules("S4")
+    sections = [list(g) for g in E if sum(i != x for i,x in enumerate(g)) == 2]
+    assert len(sections) == 6
+    for section in sections:
+        lineage = REP._a4_quotient_lineage(parent_source,output_source,section,lambda *_:None)
+        labels = tuple(lineage["relative_simple_dimensions"])
+        fusion = {(a,b,c):n for a,b,c,n in lineage["relative_N"]}
+        assert len(labels) == 18 and len(fusion) == 965 and max(fusion.values()) == 2
+        assert all(sum(fusion.get((a,b,e),0)*fusion.get((e,c,d),0) for e in labels) ==
+                   sum(fusion.get((b,c,e),0)*fusion.get((a,e,d),0) for e in labels)
+                   for a,b,c,d in product(labels,repeat=4))
+        assert {a for a in labels if lineage["relative_degrees"][a] == 0} == set(parent)
+        assert len(lineage["equivariant_restriction"]) == 21
+    for section in (None, [], [0,1,2,3], [1,2,3,0], [1,0,3,2], [True,0,2,3]):
+        try:
+            REP.a4_quotient_action(section)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unsupported quotient section accepted")
+    section = sections[0]
+    # Keep exact dimensions, but damage an actual nonidentity H action or the
+    # quotient action on an output. Neither may survive as lineage evidence.
+    for which,source in ((0,parent_source),(1,output_source)):
+        group,field,modules,dims = source
+        broken = copy.deepcopy(modules)
+        a = next(iter(modules))
+        g = group[1] if which == 0 else tuple(section)
+        broken[a]["actions"][g] = broken[a]["actions"][g]*field(2)
+        sources = [parent_source,output_source]
+        sources[which] = (group,field,broken,dims)
+        try:
+            REP._a4_quotient_lineage(*sources,section,lambda *_:None)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("damaged module action accepted")
+    with patch.object(REP,"a4_quotient_action",return_value={h:h for h in H}):
+        try:
+            REP._a4_quotient_lineage(parent_source,output_source,section,lambda *_:None)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("wrong quotient action accepted")
+    parent_spec = REP.quantum_double(group="A4")
+    saved = copy.deepcopy(parent_spec)
+    class ReachedLineage(Exception):
+        pass
+    renamed = dict(parent_spec,ring="descriptive rename",cat="another note",N=list(reversed(parent_spec["N"])))
+    with patch.object(REP,"_a4_quotient_lineage",side_effect=ReachedLineage):
+        try:
+            REP.a4_quotient_gauging(renamed,section)
+        except ReachedLineage:
+            pass
+        else:
+            raise AssertionError("gauging did not bind the same complete parent")
+        bad = copy.deepcopy(parent_spec)
+        bad["F"][next(iter(bad["F"]))] = {"rat":[17,1]}
+        try:
+            REP.a4_quotient_gauging(bad,section)
+        except ValueError as exc:
+            assert "unsupported" in str(exc)
+        else:
+            raise AssertionError("a different parent reached the quotient operation")
+    assert parent_spec == saved
+    print("QUOTIENT_GAUGING_PASS all six sections, full relative fusion, adverse actions",flush=True)
+
+
 def main(*, julia=False):
+    quotient_gauging_controls()
     matrix_centralizer_controls()
     _check_cocycle()
     reynolds_controls()

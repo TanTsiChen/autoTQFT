@@ -276,26 +276,28 @@ conjugate and changed-field check. The original complete high proof takes
 budget. No serialized trust flag or persistent proof cache is introduced.
 Do not repeat the closed Z17 comparison as the next scientific allocation.
 
-Next complete the retained **quotient-induced gauging** question, A4 normal
-in S4 with quotient C2. Its [complete double and module-lineage baseline](reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)
-now checks the full split group/action, original D(A4) convention and
-rank-18 relative fusion/action; the final rank-21/multiplicity-two N/F/R has
-a canonical public proof. A checked cyclic-vector reduction preserves every
-output byte while reducing construction/encoding from about 306 to 105 s.
-Do not repeat that baseline or count it as the public operation. Use
-[Gelaki--Naidu--Nikshych, Theorems 3.3/3.5 and Section 3.4](https://arxiv.org/pdf/0905.3117v1).
-The remaining implementation is parent-bound input and output, an explicit
-checked crossed-extension/equivariantization contract, operation-specific
-adverse premises, usable proposal/completion intake and actual receiving.
-Use the existing launch-specific method grant for the measured roughly 60-MB
-spec, not its 1-MiB lightweight default or a blanket global-limit increase.
-Reuse the exact finite-module formulas when sufficient; do not require a
-duplicate intermediate tensor database or new closure executor. Qualify the
-complete final N/F/R and total consumer cost. A fixed double constructor
-alias alone cannot close it; arbitrary
-actions, cocycles, orbifolds and global coverage remain outside this study.
-An LLM trial needs a remaining construction/method question after this baseline,
-not rediscovery of its known witness. Add no closure framework or new executor.
+The retained **untwisted A4-in-S4 quotient-induced gauging** operation is now
+[qualified through the public chain](reports/fusion-closure-and-single-construction-2026-09-13.md#parent-bound-quotient-gauging-through-the-public-chain).
+It binds the complete original-gauge D(A4) parent and explicit split section,
+checks the finite-module crossed/equivariantization lineage, and proves all
+rank-21/multiplicity-two N/F/R. Existing construction coordinates feed the
+same canonical splitting-basis verifier; no second tensor database or executor
+is introduced. Do not repeat its closed baseline/qualification or call it
+arbitrary gauging. Deliver the increment with the obsolete browser fixture
+called out for its owner; independent receiving remains open.
+
+The next scientific question is whether the existing **nonzero C3-inflation
+cocycles on A4** extend through this quotient action, with explicit exact
+coherence/obstruction evidence before any large twisted construction. Reduce
+the selected finite-group problem mathematically, preserve the original parent
+cocycle/gauge and distinguish failure of one ansatz from nonexistence. This is
+a candidate-local follow-through, not a new universal release gate or a larger
+census. An LLM study needs an unmet method question and a strong checked
+baseline, not rediscovery of the untwisted witness. Any later positive category
+still requires complete exact N/F/R and ordinary qualified verification.
+Use the existing launch-specific method grant if a roughly 60-MB spec is needed,
+not its 1-MiB lightweight default or a blanket global-limit increase. Other
+gauging actions, orbifolds and global coverage are not supplied by this study.
 
 Alongside that science, qualify whole source-native claim consumers: separate
 shared source authentication/provenance from independent mathematical decoding,
@@ -1965,7 +1967,7 @@ unit; a replacement task must retain the actual unfinished scientific work.
 | --- | --- | --- |
 | Complete discovery, symmetry, method-neutral proposal and solver interface | `T-DISCOVERY`, `T-SYM`, `T-AI-PROPOSE`, `T-SV-EXEC`, `T-LIT-KNOWLEDGE` | P1-A/P1-R now; generic R4 has the explicit P1-C delivery above. Literature-informed and answer-blind methods retain distinct input contracts. |
 | Mathematical foundations and exact group-tool reuse | `T-SCI-REF`, `T-GAP-CAP-AUDIT` | P0 global screening and each affected algorithm decision; use primary mathematical sources and fixed-workload controls, not a new generic CAS adapter. |
-| DSH program completion | `T-DSH-P3` | Gauging and orbifold are still typed `unsupported` programs, not completed constructors. Extension currently selects a complete pointed Z2 x Z4 stratum; it is not a general G-crossed extension. Finish the retained scoped construction/composition obligation through existing owners after its mathematical input/output premises are specified; a generic generated-method success or a fixed double constructor does not close it. Condensation and gauging need distinct propositions. Do not reopen the completed scalar method calibration or silently expand this task to arbitrary symmetry gauging. |
+| DSH program completion | `T-DSH-P3` | Parent-bound untwisted A4-in-S4 quotient gauging now has complete public proof and original-read controls; independent receiving and its browser fixture remain open. Other gauging inputs and orbifold remain unsupported. Extension only selects its complete pointed Z2 x Z4 stratum, not a general G-crossed extension. Finish the remaining scoped construction/composition obligations through existing owners after specifying their exact premises; the selected gauging result does not close this whole task. Condensation and gauging remain distinct. No repeated scalar calibration or silent expansion to arbitrary symmetry gauging. |
 | Optional operator integration | `T-DSH-OPERATOR` | Reconcile its remaining integration/publication scope with the owning full-chain session. Preserve category-role isolation; operator completion supplies neither scientific acceptance nor a reason to delay disjoint theory development. |
 | Mathematical construction research | `T-SYMBOLIC-STUDY` | Optional tools and retained methods inside lattice construction research. The dedicated symbolic producer is retired; actual construction progress and consequential reuse determine further capability work. Independent of category enumeration and F study completion. |
 | Category coverage, multiplicity and refinements | `T-BRAID-COMP`, `T-49`, `T-UNIT-RIB`, `T-51`, `T-46` | Selected P1-C dependencies first, then P2-B expansion; local matrix validity is not a general solver or global quotient. |

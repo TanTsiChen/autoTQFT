@@ -386,8 +386,15 @@ algebra. The [explicit multiplication study](reports/splitting-basis-pentagon-st
 now has an exact radical formula that passes every original multiplication
 identity and has nonsingular unit-pairing coefficients. Reuse its checked
 field map and polynomial reductions; do not rerun the closed search or full
-archive transfer. Next check an explicit bimodule section and the remaining
-module/field/splitting premises before implementing an ambient certificate.
+archive transfer. Its [explicit section](reports/splitting-basis-pentagon-study-2026-09-21.md#complete-bimodule-section-identities)
+now passes the retraction and both complete bimodule identities, with all
+outside-A channels and adverse controls. Do not rerun that closed unit or
+confuse its supplied-tensor identities with source-category coherence. The
+remaining scientific question is an executable module/field/splitting
+construction that can be independently qualified and bound to every original
+target F/R coordinate; determine that route and cost before adding an ambient
+certificate. Keep this optional case bounded while advancing the mandatory
+whole-responsibility contraction below.
 The supplied archive has no construction maps. The ring map, standalone
 ambient proof and multiplication formula are not a tensor-functor certificate. The generic
 denominator exceeds two billion pentagon predicates, and the current integer-

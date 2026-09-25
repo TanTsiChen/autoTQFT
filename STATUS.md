@@ -74,10 +74,14 @@ The [explicit multiplication follow-through](docs/reports/splitting-basis-pentag
 finds a degree-12 coefficient subfield, reduces a declared nonsingular-pairing
 ansatz to six variables and constructs a radical formula. All original unit,
 commutativity and 1,431 associativity equations pass; changed/missing
-multiplication controls fail. This does not establish separability, module/
-splitting maps or the full center. The author's complete archive inventory
+multiplication controls fail. The subsequent [explicit section check](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-bimodule-section-identities)
+also passes all six retraction entries and both full 1,431-equation bimodule
+identities, including 729 outside-A outputs per side. The complete check and
+adverse controls take 10.40 s /129 MB. These are separability tensor identities
+for the supplied data, not a proof of the source center's coherence or the
+missing module/splitting maps. The author's complete archive inventory
 contains only F/R/P/metadata, not the missing construction maps.
-A justified proof reduction still precedes any heavy launch; 64 center F
+A justified proof reduction still precedes any heavy launch; 244 center F
 blocks are retained, not the full 1.67-GB tree. No new discovery, compulsory
 release case, external-DB target or framework is implied.
 

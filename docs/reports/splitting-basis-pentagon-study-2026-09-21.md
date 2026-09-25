@@ -745,3 +745,56 @@ construction premises. A successful formula is useful proposal material;
 neither it nor the center-reconstruction theorem may bypass the independent
 ambient proof and full target-F/R binding. The case remains optional method
 research within the existing finite release scope.
+
+### Complete bimodule section identities
+
+The explicit multiplication now has a complete section witness, beyond its
+nonsingular unit-pairing coefficients. Write `s:A -> A tensor A`. The retained
+formula first constructs a Frobenius-shaped delta from the multiplication and
+original F coordinates. Exact contraction gives `m*delta=beta*id`, with beta
+nonzero in the original degree-48 field; scaling by its exact inverse gives
+all 63 coordinates of s. Every entry of `m*s=id` passes (six scalar entries).
+This proposes a witness; its construction formula is not trusted as a proof.
+
+The complete direct checks are
+`s*m=(id tensor m)*alpha*(s tensor id)` and
+`s*m=(m tensor id)*alpha^-1*(id tensor s)`. They compare every entry of
+End(A tensor A), not only outputs that are summands of A. Each side has
+**1,431 scalar identities, including 729 outside-A outputs**, and all pass
+over the same eight-basis-element radical coefficient algebra. No radical
+sign or complex specialization is omitted. The input consists of 241 complete
+original F blocks /14,097 coordinates. Both products of each full F matrix
+with its computed inverse are checked exactly; no orthogonal/unitary gauge
+or transpose-as-inverse assumption is made.
+
+The adverse unit-only section `eta tensor id` passes all six retraction entries
+and the complete right-module identity, but fails **156** left-module entries.
+Thus neither a right inverse to multiplication nor one module identity can
+replace the complete requirement. A changed inverse fails its exact product,
+a missing section coordinate is refused before replay, and the zero section
+fails retraction. The same process also replays all original multiplication
+identities and their earlier changed/missing-coordinate controls.
+
+The complete measured process takes **10.40 s /128,827,392 bytes peak RSS**,
+zero swaps. It reports inverse-block counts and complete per-output left/right
+counts; no opaque CAS call or runtime framework is added. This is one complete
+measurement, not a before/after performance claim. The existing intake now
+retains 244 original F blocks, the compressed 63-coordinate section, scripts
+and logs in about 20 MiB. It retains no full center archive or checkout. The
+compute process ended and its sole passive observer was closed.
+
+This qualifies **all separability tensor identities for the supplied data**.
+It does not establish that those supplied F/R form a coherent braided category,
+so it is not yet an unconditional connected-etale-algebra-in-a-category claim.
+The original center still lacks complete proof, module construction and the
+original-gauge binary maps. A next route must construct untrusted maps, qualify
+the resulting ambient category independently and check every required target
+F/R binding; invoking a center theorem that assumes the unproved center would
+be circular. The already proved supplied ambient N/F is reusable evidence,
+not proof that a newly constructed module category equals it.
+
+At this whole-unit boundary, the bounded scientific question advanced without
+changing production acceptance or adding a release gate. The production source
+census remains 455 /213,928; no P1-R contraction is claimed. Continue mandatory
+whole-responsibility replacements alongside the highest-priority science,
+instead of letting this optional case indefinitely expand release acceptance.

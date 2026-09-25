@@ -9,6 +9,14 @@ This is a dependency index, not a literature search corpus or a claim of
 bibliographic completeness. Its use and review rules are owned by the
 [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
+### `Python_FLINT_certified_balls@0.9.0`
+
+- **Source:** python-flint developers, [Arb ball arithmetic](https://python-flint.readthedocs.io/en/latest/arb.html), [Acb rectangular enclosures and `exp_pi_i`](https://python-flint.readthedocs.io/en/latest/acb.html#flint.acb.exp_pi_i), and [versioned Arb comparison implementation](https://github.com/flintlib/python-flint/blob/0.9.0/src/flint/types/arb.pyx).
+- **Pin:** python-flint 0.9.0, the declared project dependency; documentation and installed implementation inspected 2026-09-25.
+- **Locator:** `acb` enclosure definition, `acb.exp_pi_i`, exact rational construction, precision contexts, and `arb.__richcmp__`/FLINT strict interval comparisons.
+- **Repository role:** the exact scalar codec evaluates rational polynomials of a specified cyclotomic generator in certified balls. Only a strictly signed enclosure of an already algebraically nonzero real or imaginary component decides its sign. Precision increases without a fixed cutoff.
+- **Applicability:** a local finite argument, not the ball library, establishes the complete distinct root set, every minimal-polynomial equality, and exact real-part ties. Field coordinates and the generator's cyclotomic polynomial must match. This is exact scalar ordering, not approximate physical numerics, a numerical root selector, category validity or identity. Other fields retain the existing generic exact codec.
+
 ### `Mason_Ng_twisted_double@arxiv_math_0002246v1_eq4_12`
 
 - **Source:** Geoffrey Mason and Siu-Hung Ng, [*Group Cohomology and Gauge Equivalence of some Twisted Quantum Doubles*](https://arxiv.org/pdf/math/0002246v1).

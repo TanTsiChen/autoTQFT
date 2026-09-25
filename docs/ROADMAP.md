@@ -294,8 +294,11 @@ The [graded proof and recoupling increment](reports/fusion-closure-and-single-co
 now supplies the missing mathematical interfaces in the existing owners:
 checked finite-group ambient associators, grade-preserving complete bases,
 and vector-grade-dependent DPR phases. Full old/new differential, affected
-producer regressions and scoped positive/adverse checks pass. Next compute
-the actual rank-21 complete F/R, prove it through
+producer regressions and scoped positive/adverse checks pass. The first actual
+twisted construction exposed expensive scalar root encoding, not a category
+obstruction. The fixed-field codec now agrees with independent exact values
+and complete old outputs, with full affected producer controls. Next compute
+the actual rank-21 complete F/R and prove it through
 the qualified route and preserve the original parent gauge through explicit
 label/basis transport. A standalone complete category does not by itself
 close that parent-bound operation or independent receiving. No larger generic

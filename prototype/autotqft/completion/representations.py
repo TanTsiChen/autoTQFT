@@ -202,7 +202,7 @@ def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe
     F, R, encoded = {}, {}, {}
     def encode(value):
         if value not in encoded:
-            encoded[value] = ALGEBRAIC.serialize(field.to_sympy(value))
+            encoded[value] = ALGEBRAIC.serialize(value, field=field)
         return {key: list(item) if isinstance(item, list) else item for key, item in encoded[value].items()}
     observe("ASSOCIATOR_ROWS", 0, len(labels)-1)
     for a, b, c in product(labels[1:], repeat=3):
@@ -673,7 +673,7 @@ def _representation_construction_data(kind, source, rotation_order=None):
                 for row in matrix.to_list():
                     for value in row:
                         if value not in encoded:
-                            encoded[value] = ALGEBRAIC.serialize(field.to_sympy(value))
+                            encoded[value] = ALGEBRAIC.serialize(value, field=field)
         modules = [{
             "label": label, "vector_space_dimension": dimensions[label],
             **({"basis_grading_indices": [positions[g] for g in module["grades"]]}
@@ -708,7 +708,7 @@ def _fusion_basis_data(labels, injections, metrics, field, observe):
     encoded, conjugates = {}, {}
     def encode(value):
         if value not in encoded:
-            encoded[value] = ALGEBRAIC.serialize(field.to_sympy(value))
+            encoded[value] = ALGEBRAIC.serialize(value, field=field)
         return deepcopy(encoded[value])
     def matrix_values(matrix):
         return [[encode(value) for value in row] for row in matrix.to_list()]

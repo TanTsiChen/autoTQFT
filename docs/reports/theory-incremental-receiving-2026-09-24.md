@@ -1305,6 +1305,17 @@ increments (`1d42c7382`, `86ec4f22c`, `3c399c24b`) need a separate scoped theory
 receiving check before use; inspecting their changes does not merge or
 independently qualify them here.
 
+The subsequent [fixed-field scalar codec](fusion-closure-and-single-construction-2026-09-13.md#fixed-field-scalar-encoding-for-the-twisted-candidate)
+is an implementation-only increment: complete old construction bytes and
+264 actual scalar inputs agree with their respective old/independent checks.
+Full affected producer tests pass. It adds no category input field, native
+process, physical meaning or stored-data migration. Receiving should check
+the actual combined constructor/import boundary and original result reads;
+do not restart unchanged S4/category proofs merely for this codec change.
+The new complete twisted candidate, parent-bound operation and their later
+receiving remain separate. Sender source is Git-recoverable; the single slim
+source remains live for the declared next complete-category experiment.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

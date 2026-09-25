@@ -457,6 +457,29 @@ ordinary joint-field route. A covered but incorrect image is an execution
 nonresult, not category refutation; no supplied arithmetic bypasses exact
 image checking or any coherence equation.
 
+#### Construction scalars retain their exact field coordinates
+
+The common Python scalar codec can receive an element together with its
+existing number field. It derives the minimal polynomial from exact
+coordinates instead of expanding the element and rebuilding its field.
+For an explicitly embedded cyclotomic field, it checks the generator's
+cyclotomic polynomial, proposes all images under primitive-root substitutions,
+and checks every distinct image against the element's minimal polynomial.
+Their number must equal its degree and include the original element: this
+finite check proves that no root was omitted.
+
+The canonical index is one plus the number of these roots smaller than the
+original in exact `(Re, Im)` order. For a difference `d`, exact field arithmetic
+checks `d + conjugate(d) == 0`; only in that case is its imaginary sign used.
+Otherwise its real sign is nonzero. Certified rational-polynomial ball
+evaluation at the specified root of unity determines that sign, increasing
+precision until the enclosure is strictly signed. No approximate tie or
+precision ceiling is introduced. This is a local finite argument using the
+[declared ball arithmetic](../SCIENTIFIC_REFERENCES.md#python_flint_certified_balls090),
+not a new acceptance predicate. Other fields retain the generic exact codec.
+Stored scalar syntax, root order, complete category tables and completed-result
+reads do not change. The constructor still needs the ordinary complete proof.
+
 ### D3.3 Solver (matrix-valued pentagon)
 
 #### Mathematical decidability and executable capability

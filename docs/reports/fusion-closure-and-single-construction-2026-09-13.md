@@ -5870,3 +5870,47 @@ This unit adds **270 executable lines, zero files**. The census is
 the cyclic-only phase handling in place and reuses the verifier owner, but
 does not remove a whole repository responsibility or supply the missing
 whole-gap replacement budget. All 31 open obligations remain.
+
+## Fixed-field scalar encoding for the twisted candidate
+
+The first complete twisted S4 attempt was interrupted after **20m55s**, at
+four of twenty associator rows, with no complete category or negative result.
+Sampling and a separate instrumented prefix identify generic scalar root
+projection/isolation as the immediate hotspot. This is not a completed
+baseline timing or evidence that the candidate's pentagons are intractable.
+
+The existing scalar owner now accepts the constructor's fixed field coordinates.
+The [finite root-index argument](../design/multiplicity.md#construction-scalars-retain-their-exact-field-coordinates)
+checks the complete distinct root set and each polynomial equality, decides
+real-part ties algebraically, and uses certified strict ball signs with
+adaptive precision. Unsupported fields retain the old exact route. Canonical
+scalar syntax, field embedding, category equations and original reads do not
+change. Float/Boolean coercion is explicitly refused. The three representation
+encoding sites use this same owner; no new module, runtime process, protocol
+or verifier shortcut is added. Exact-count and shared-isolator trials did not
+improve the selected cost materially and were not adopted.
+
+Evidence in `WORK/theory-twisted-complete.yO281K1C`:
+
+- All **264 distinct observed scalar inputs** agree with independent QQBar
+  polynomial evaluation and canonical encoding. Python encoding takes 0.834 s;
+  the whole independent comparison takes 5.162 s. A selected actual degree-12
+  scalar changes from about **6.14 s to 0.0078 s**, with identical bytes.
+- Full `numberfield_test` passes in **9.63 s**, peak RSS **96,305,152 bytes**.
+  New controls include conjugate ties, proper subfields, complete finite root
+  premises, typed failures and distinct real parts less than `10^-100` apart.
+  The added inexact-input rejection and all coordinate controls also pass.
+- Complete C2 power1, C3 powers1/2, S3 power1 and A4 power1 outputs are
+  byte-identical to `4e61b05b`; the full differential takes **32.75 s**, peak RSS
+  **165,822,464 bytes**. A4 alone measures 15.07 ->15.13 s, not a speedup.
+- Full affected multiplicity/construction and fusion-realization controls pass
+  in **141.29 s**, peak RSS **208,486,400 bytes**, zero swaps. They retain full
+  independent Reynolds, original gauges, twisted and genuine-multiplicity
+  cases, construction bases, adverse premises and observer controls.
+
+The complete twisted rank-21 construction/proof remains next; the scalar
+speedup is not a whole-run result. This unit adds **119 executable lines and
+zero files**: census **456/214,339**, gap **156/94,339**. It advances an actual
+high-rank scientific dependency but supplies neither physical contraction nor
+the missing whole-gap replacement budget. Independent receiving is pending;
+no model run, complete gate, remote action, category identity or novelty claim.

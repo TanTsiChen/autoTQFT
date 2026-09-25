@@ -18,6 +18,13 @@ In this document `m_max` always means the maximum fusion coefficient
 `max_{a,b,c} N^{ab}_c`; it is never an equation truncation or an operational
 budget.
 
+The current candidate-directed matrix research release does not select that
+exhaustive window. Its complete-input checker, structured construction and
+candidate-local completion may advance without a general quotient or matrix
+ring enumeration. D3.4--D3.6 retain the stronger coverage obligations only for
+claims that actually assert them; they are not predecessors of every P1-A
+construction or complete supplied-object verification.
+
 **Test vectors in hand:** the (G2)_3 Kac–Peterson determination (rank 6, `m_max = 2`,
 numerical modular data with a checked rounding margin,
 `prototype/fixtures/kac_peterson_mult.json`); the neutral
@@ -59,18 +66,25 @@ index α ∈ {1..N^{ab}_c}:
   `c_ab(B_ab)=R^{ab}_c B_ba`: the first index is the source-basis row and the
   second the target-basis column, so
   `R'^{ab}_c=U^{ab}_c R^{ab}_c (U^{ba}_c)^-1`.
-- **The gauge group becomes CONTINUOUS AND NON-ABELIAN**: a gauge transformation is an
-  element of ∏_{a,b,c} GL(N^{ab}_c) (mult-free: the torus of scalars). This single fact
-  drives every design decision below.
+- **Gauge changes act through a product of general linear groups**:
+  ∏_{a,b,c:N^{ab}_c>0} GL(N^{ab}_c). The multiplicity-free scalar torus is
+  already continuous; genuine multiplicity introduces nonabelian factors.
+  Gauge freedom affects solving and equivalence, but a complete existence
+  witness does not require a global orbit classification.
 
 ## 2. The five stations
 
-### D3.1 Contracts (spec@v2 landed; equivalence@v2 open)
+### D3.1 Contracts (exact matrix input; unrestricted equivalence open)
 
-- `spec@v2`: N carried as now (integers, already exact); F/R entries gain multiplicity
-  index tuples. Representation: sparse map key = (a,b,c,d,e,f,α,β,γ,δ) → algnum (same
-  exact-value encoding as v1; the v1 reader embeds as the all-indices-=1 slice, so v1
-  specs REMAIN VALID v2 specs — no migration of existing artifacts).
+- Current matrix input is `spec@v3`, `indexing=multiplicity@v2`: exact integer
+  N and F/R maps with explicit multiplicity indices. The F key is
+  `(a,b,c,d,e,f,α,β,γ,δ)`; coefficients use canonical rational pairs or exact
+  algebraic root indices. The `v2` indexing convention is not the retired
+  `spec@v2` envelope. Scalar data embed mathematically as the all-indices-one
+  slice, not through a permanent old-format reader. The current Rep(A4)
+  fixture has undergone a one-time complete exact-value conversion; historical
+  bytes and their producing readers remain recoverable in Git. Legacy scalar
+  `spec@v1` still serves external numerical recognition, not matrix acceptance.
 - `equivalence@v2` (ADR 0016 D6): the catalogue key must decide orbits under
   `prod GL(N^{ab}_c)` together with `Aut(N)`. This is not implemented. In
   particular, an `R^{ab}_c` block for `a != b` maps between two separately
@@ -146,12 +160,13 @@ solving remains open.
 
 Validation vectors, in order (corrected per the AUD-13 corpus reality check — no
 published machine-readable matrix F/R exists in our corpora):
-(1) **the embedding regression — DONE (2026-07-24)**: every v1-verified
-categorification, lifted via `spec_to_v2` (all-indices-1), must reproduce its v1
-verdict through the matrix checker — hundreds of free test cases, zero new data, and
-it proves the matrix code path degenerates correctly (landed: the v2 checker matches
-v1 verdicts on lifted specs; a perturbed entry -> DISPROVED; a dropped entry ->
-INPUT_INCOMPLETE);
+(1) **the embedding regression — DONE (2026-07-24)**: the then-current
+`spec_to_v2` lift checked the all-indices-one specialization. That retired
+format adapter is not a current entrypoint. Current controls embed complete
+scalar `spec@v3` data with `independent_scalar_c6.matrix_transport` and compare
+the full matrix verdict; altered and missing coordinates retain their
+scientific failure semantics. The old regression remains historical evidence,
+not a requirement to restore the v2 reader;
 (2) **external N-level determinations — DONE at the exact modular-data level
 (2026-07-25)**: (G2)_3 and the neutral rank-5 factor of (A2)_4 are independently
 recomputed from Kac–Peterson S and Verlinde N at 60 decimal digits with a 1e-30
@@ -162,11 +177,12 @@ validation or any stronger exact category mapping required by the selected claim
 (3) **a self-built small matrix example — DONE (2026-07-24)**: Rep(A4), rank 4 with the
 genuine N^{33}_3 = 2 channel (the current exact constructor is
 `prototype/autotqft/completion/representations.py::alternating_four`; the retained
-legacy fixture is `prototype/fixtures/mult_control_a4.spec.json`): 123 exact F entries and 15 exact
+fixture is `prototype/fixtures/mult_control_a4.spec.json`): 123 exact F entries and 15 exact
 R entries constructed from explicit representation matrices, intertwiners, and
 the symmetric flip; matrix pentagon and both matrix hexagons are PROVED. The
-control passes as legacy v2 and exact-root v3, and after a non-diagonal `GL(2)`
-joint F/R gauge change. The control surfaced two CONTRACT clauses now normative for every spec@v2
+control uses exact-root v3, preserving all values of its original v2 form, and
+passes after a non-diagonal `GL(2)` joint F/R gauge change. The control surfaced
+two CONTRACT clauses normative for every matrix
 producer: (i) every in-box entry is EXPLICIT, exact zeros included — absence means
 "not computed", never "zero"; (ii) the unit-slot intertwiner gauge is FIXED at the
 canonical scale-1 identity (the checker's unit-identity convention; normalizing unit
@@ -354,8 +370,48 @@ matrix inversion with reversed arguments, not conjugation. The same equation
 function is compared with QQBar arithmetic on scalar, genuine-multiplicity,
 complex nonorthogonal-gauge and wrong-R controls. This changes arithmetic cost,
 not equation coverage, the acceptance contract or stored category data.
+An optional coefficient-coordinate proposal is reused for the hexagons when
+it supplies all F/R values and their conjugates (rational values need no
+separate coordinate). An F-only proposal missing braiding phases retains the
+ordinary joint-field route. A covered but incorrect image is an execution
+nonresult, not category refutation; no supplied arithmetic bypasses exact
+image checking or any coherence equation.
 
 ### D3.3 Solver (matrix-valued pentagon)
+
+#### Mathematical decidability and executable capability
+
+Fix finite based-ring data N over the complex numbers in characteristic zero.
+Existence of a fusion realization is a finite polynomial problem: complete
+pentagons, unit conditions, invertibility and rigidity. A braided realization
+additionally requires the complete R domain and hexagons. Nonvanishing can be
+encoded with inverse variables. For the resulting ideal I over Q, a complex
+solution exists exactly when 1 is not in I. Effective algebraic methods decide
+this question and can produce an algebraic-number witness when one exists;
+the witness need not have a radical formula or lie in a chosen small field.
+This combines [Davidovich--Hagge--Wang v1, section 3 and Proposition 4.3](https://arxiv.org/pdf/1305.2229v1)
+with [Sombra v1, Introduction, pages 1--2](https://arxiv.org/pdf/alg-geom/9610006v1).
+General fusion categories need not admit a cyclotomic defining field
+([Morrison--Snyder v2, Abstract](https://arxiv.org/abs/1002.0168v2)); a field-restricted miss
+cannot be promoted to unrestricted nonexistence.
+
+This theoretical decision route is not an implemented solver or a practical
+cost guarantee. Generating the complete equations, deciding existence,
+finding one exact witness, verifying supplied data and exhausting gauge
+classes are different computational tasks. General polynomial-elimination
+worst cases are not proved lower bounds for this particular equation family.
+Rank and maximum multiplicity alone do not determine cost: path dimensions,
+support, gauge/field choices and intermediate algebra matter. Complete N/F,
+braided N/F/R, compatible unitarity and modularity keep separate proof scopes.
+
+The current release therefore targets candidate-directed construction and
+necessary local completion with complete verification. General efficient
+completion for arbitrary N and global quotient coverage are not prerequisites
+for a positive witness. A restricted discovery ansatz is allowed, but its
+failure does not exclude other solutions. Negative and coverage claims retain
+the full problem or a sufficient proved reduction.
+
+#### Current implementation
 
 `MatrixFusionScheme.jl` now constructs the complete strict-unit system for any
 proved based ring whose finite path spaces are addressable by the host, with
@@ -384,25 +440,31 @@ bounds.
 A general matrix solver has **not** landed. Scalar W1 experience shows that a
 blind general-purpose Gröbner call is unlikely to be a satisfactory production
 algorithm, but it does not authorize a matrix-specific cutoff or make any
-particular presolve knife mandatory. A future proposer may use exact
-elimination, component splitting, invariant coordinates, charts or another
-route only when its transformation is lossless or independently replayable,
-its miss is nonterminal, and a complete fallback preserves the original
-scheme. D3.4 must first provide a quotient certificate capable of consuming
-the complete solution locus.
+particular presolve knife mandatory. Candidate-local research may use exact
+elimination, a restricted ansatz, component splitting, invariant coordinates
+or another useful proposal method. A miss remains nonterminal; a positive
+result must supply complete exact N/F or N/F/R to the ordinary qualified
+verifier. Finding such a witness requires neither an exhaustive fallback nor
+a quotient certificate. A negative or coverage claim does require the
+complete original scheme or a sufficient checked reduction, and the relevant
+global quotient premises belong to D3.4.
 
-### D3.4 Completeness certificates under a continuous gauge group (the research core)
+### D3.4 Global coverage under a continuous gauge group
 
-THE hard problem, named plainly: v1's R4 certificate counts points (vdim of the
-gauge-fixed 0-dim ideal). With ∏ GL(N) gauge freedom the solution variety is
-POSITIVE-dimensional by construction (orbits), and naive gauge fixing no longer reduces
-to isolated points (non-abelian stabilizers). Candidate routes, to be settled by a
-dedicated mini-trial before D3.3 work begins:
+The selected scalar R4 certificate counts points of a qualified zero-dimensional
+gauge-fixed ideal. That argument does not automatically extend to general
+matrix gauge orbits. The raw solution space can have positive-dimensional
+orbits, including in multiplicity-free cases; it is not necessarily
+positive-dimensional for every N. Orbit dimension depends on the stabilizer.
+For valid characteristic-zero fusion systems, the cited rigidity and
+closed-orbit results give a finite geometric quotient, not a computed
+exhaustion certificate. Candidate routes for a selected global coverage
+claim, not gates on candidate-local D3.3 research:
 
 1. **Slice + stabilizer accounting**: fix a partial gauge (echelon form per hom space)
-   and construct an exhaustive stratum cover. Dimension equality alone does not count
-   orbits, and connected components need not be individual orbits; stabilizers and
-   nonclosed-orbit behavior require explicit proof.
+   and construct an exhaustive stratum cover. Dimension equality alone does not
+   count orbits. Check the localized fusion-system hypotheses before using the
+   cited orbit theorem, and justify complete slice and stabilizer accounting.
 2. **Invariant-ring route**: compute gauge-invariant coordinates (the kernel-monomial
    torus machinery does not automatically generalize to the nonabelian group).
    A trace-word/quiver-invariant construction is usable only after proving that it
@@ -543,16 +605,19 @@ larger multiplicities.
 Verdict discipline (TIMEOUT/UNRESOLVED stay operational); the classifier frame (ADR
 0011 — non-unitary mult objects are classified, never rejected); the two human gates
 (D3 rule releases pass gate 1; nothing else new); the honest-lane machinery; the
-KB/event-sourcing model (spec@v2 entries are ordinary entries under the re-key).
+separation of complete parent data, refinement evidence and identity claims.
 
 ## 4. Dependency order
 
-D3.1 typed input contract -> D3.2 checker and independent controls ->
-candidate-specific D3.4 equivalence evidence -> the claim-selected solver or
-completion route. A declared finite multiplicity census additionally requires
+D3.1 typed input contract -> D3.2 qualified checker -> structured construction
+or necessary candidate-local completion -> complete exact verification ->
+claim-selected identity/equivalence -> retained evidence. Supplied complete
+data bypass completion. Unresolved identity does not discard valid category
+evidence or count it as proved distinct. A declared finite multiplicity census additionally requires
 the general quotient/completeness route, D3.6 bounded multiplicity-ring
 enumeration, and D3.5 release/re-close. This preserves the stronger programme
 without forcing global quotient exhaustion into every supplied-object
-verification. D3.3/D3.4 computations remain bounded mini-trials by
-construction. The roadmap owns which of these dependencies is active; the
+verification. Select D3.3/D3.4 experiments for a concrete mathematical question
+and measured resources, not a compulsory preliminary trial. The roadmap owns
+which of these dependencies is active; the
 finite window decision, not this document, determines any release blocker.

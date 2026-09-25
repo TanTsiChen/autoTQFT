@@ -131,7 +131,7 @@ function _load_v3(
         Verify._load_spec_v3_scalar_envelope(
             path; document = document, progress = progress)
     elseif indexing == "multiplicity@v2"
-        Verify._load_spec_v3_matrix_envelope(
+        Verify._load_matrix_spec_envelope(
             path; document = document, progress = progress)
     else
         throw(Verify.SpecificationInputError(

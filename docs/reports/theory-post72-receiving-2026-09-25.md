@@ -86,3 +86,44 @@ while consumed by tests or publication gates. No new model-driven research
 campaign, numerical solve, scientific discovery or whole P1-A/P1-R closure
 is claimed. Native publication gates and remote-head checks are recorded
 separately from these focused controls.
+
+## B: current mathematical inputs and retained evidence
+
+Implementation sources are `8852e428`, `a11d4e64`, `6bac3c1a` and
+`6b9dea61`. Current matrix input is complete exact `spec@v3` with
+`multiplicity@v2` indexing. The retired `spec@v2` envelope and its duplicate
+loader are distinct from that indexing convention. The Rep(A4) fixture keeps
+all labels, unit, N and explicit F/R coordinates with exact values; current
+scalar input and external recognition keep their separate existing owners.
+
+Scalar coverage and quotient candidates carry their mathematical fields
+and one ordinary artifact reference. A proposal's inner self-hash and repeated
+claims of lacking authority are removed; exact domains, ordered members,
+zero-return semantics, parent proofs, kernel checks and receipt bindings stay.
+The four schemas retain the same mathematical properties, required fields and
+shared definitions. Recorded references are read as recorded, not regenerated
+from a preferred current artifact name.
+
+The reference L0 recursion and qualified incremental pruning remain separate
+mathematical checks. The superseded intermediate option, 26 unused experimental
+schemas and historical performance-activation dependency are retired. Full
+leaf checking and conservative unfinished-attempt recovery remain. This is
+neither a new enumeration campaign nor removal of a mathematical gate. Historical
+experimental protocol replay uses its producing revision; completed evidence
+is not rewritten to create a new-format historical producer.
+
+Eight affected test programs pass on frozen receiving source: current schema
+(0.521 s), genuine multiplicity (48.970 s), scalar coverage (67.001 s),
+scalar batch (0.654 s), complete atlas/main-slice/empty chains (341.927 s),
+L0 controls (120.147 s), complete matrix verifier (445.735 s), and all 31
+original category/task/worker reads (33.729 s). The last group again preserves
+all original bytes. These durations are receiving measurements, not a claimed
+before/after performance comparison.
+
+Five original R4 domain-accounting archives also pass read and adverse-field
+controls without launching algebra or changing their files. The first L0 test
+launches encountered its pre-existing strict runtime configuration checks. The
+receiver corrected only the job-local Julia load path and thread notation;
+those failed attempts remain in the local evidence. No scientific implementation
+was changed to make this setup pass. The successful focused run and final
+publication gate are separate from those failed configurations.

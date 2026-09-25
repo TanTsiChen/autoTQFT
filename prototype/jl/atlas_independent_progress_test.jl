@@ -200,11 +200,9 @@ using .MatrixPresentationFixtures, Nemo
             @test first(AtlasRIndependent.verify(path)) == braided
             @test document == original
         end
-        legacy = joinpath(@__DIR__, "..", "fixtures", "mult_control_a4.spec.json")
-        labels, unit, n, f, r = Verify.load_spec_v2(legacy)
-        # The historical fixture is only a test input: immediately replace its
-        # decimal selectors by exact algebraic literals before either proof.
-        a4 = exact_matrix_document(JSON.parsefile(legacy), f, r)
+        fixture = joinpath(@__DIR__, "..", "fixtures", "mult_control_a4.spec.json")
+        labels, unit, n, f, r = Verify.load_spec_v2(fixture)
+        a4 = JSON.parsefile(fixture)
         @test length(a4["F"]) == 123 && maximum(values(n)) == 2
         check(a4, :PROVED, :PROVED)
         Q = Nemo.QQBarField()

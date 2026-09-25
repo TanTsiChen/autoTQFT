@@ -43,13 +43,13 @@ def _covered(attempt, coverage, count, *, parent=None, environment=None):
         assert len(candidates) == 1 and set(candidates[0]) == {"certificate_kind", "artifact"}
         candidate = coverage.loads_candidate(batch.artifact_bytes(candidates[0]["artifact"]["artifact_id"]))
         witnesses = {row["logical_name"]: batch.artifact_bytes(row["artifact"]["artifact_id"])
-                     for row in candidate["body"]["witness_artifacts"]}
+                     for row in candidate["witness_artifacts"]}
     else:
         assert batch.bundle["certificate_candidates"] == []
         candidate, witnesses = ATTEMPT.propose_archived_scalar_braiding_coverage_candidate(
             attempt, parent, environment=environment)
-    assert candidate["body"]["scientific_verdict"] == "NONE"
-    refs = [row["proposal_artifact"] for row in candidate["body"]["proposal_bindings"]]
+    assert "scientific_verdict" not in candidate and "candidate_id" not in candidate
+    refs = [row["proposal_artifact"] for row in candidate["proposal_bindings"]]
     assert len(refs) == count
     inputs = dict(request=batch.request, bundle=batch.bundle, candidate=candidate,
         proposal_bytes_by_id={ref["artifact_id"]: batch.artifact_bytes(ref["artifact_id"]) for ref in refs},
@@ -83,7 +83,7 @@ def _covered(attempt, coverage, count, *, parent=None, environment=None):
             rejects(lambda: coverage.execute_family_coverage(**inputs, witness_bytes_by_logical_name=changed),
                     "changed witness bytes")
         if parent is None:
-            rejects(lambda: coverage.build_candidate(batch.request, refs, candidate["body"]["coverage"], changed),
+            rejects(lambda: coverage.build_candidate(batch.request, refs, candidate["coverage"], changed),
                     "noncanonical witness bytes")
     execution = coverage.execute_family_coverage(
         **inputs, witness_bytes_by_logical_name=witnesses, environment=environment)
@@ -91,7 +91,7 @@ def _covered(attempt, coverage, count, *, parent=None, environment=None):
     RECEIPT.validate_scoped(execution.receipt)
     _retained_controls(coverage, execution, inputs)
     kernel = _kernel(execution, "scalar-" + coverage._kind + "-coverage-kernel-sha256-")
-    assert kernel["coverage_route"] == candidate["body"]["coverage_route"]
+    assert kernel["coverage_route"] == candidate["coverage_route"]
     for field in (*coverage._validity_fields, "exact_equivalence_computed", "global_quotient_computed"):
         assert kernel[field] is False
     return batch, verified, execution, kernel
@@ -109,11 +109,10 @@ def _quotient(kind, execution, verified, groups, environment, expected_orbits=No
     candidate_id, = [key for key in proof.artifact_ids
                     if key.startswith("scalar-" + kind + "-quotient-candidate-sha256-")]
     candidate = QUOTIENT.loads_candidate(kind, proof.artifact_bytes(candidate_id))
-    assert candidate["body"]["scientific_verdict"] == "NONE"
-    assert candidate["body"]["global_quotient_authority"] is False
+    assert "scientific_verdict" not in candidate and "candidate_id" not in candidate
     kernel = _kernel(proof, "scalar-" + kind + "-global-quotient-kernel-sha256-")
     assert kernel["outcome"] == "PROVED" and kernel["global_quotient_replayed"] is True
-    assert kernel["quotient"] == candidate["body"]["quotient_claim"]
+    assert kernel["quotient"] == candidate["quotient_claim"]
     check = "complete_membership_relation_replayed" if kind == "fusion" else "complete_joint_membership_relation_replayed"
     assert kernel["checks"][check] is True
     fields = ("object_validity_recomputed", "solution_family_coverage_recomputed") if kind == "fusion" else (
@@ -281,11 +280,13 @@ def _empty_controls(request, bundle, parent, candidate, witnesses):
             changed = {**bundle,
                 "materialization_accounting": {**bundle["materialization_accounting"], field: value}}
             rejects(lambda: check(changed_bundle=changed), "nonzero or unfinished empty accounting")
-        for certificates in ([], [dict(certificate_kind="empty_locus",
-                artifact=C8.BRAIDING.candidate_reference(candidate))]):
-            if certificates != bundle["certificate_candidates"]:
-                changed = {**bundle, "certificate_candidates": certificates}
-                rejects(lambda: check(changed_bundle=changed), "changed empty-candidate provenance")
+        embedded = bundle["certificate_candidates"]
+        invalid_certificates = ([[], embedded + embedded,
+            [dict(embedded[0], certificate_kind="solution_family_coverage")]] if embedded else
+            [[dict(certificate_kind="empty_locus", artifact=C8.BRAIDING.candidate_reference(candidate))]])
+        for certificates in invalid_certificates:
+            changed = {**bundle, "certificate_candidates": certificates}
+            rejects(lambda: check(changed_bundle=changed), "changed empty-candidate provenance")
         changed = {**bundle, "execution_outcome": "RESOURCE_STOPPED"}
         rejects(lambda: check(changed_bundle=changed), "unfinished empty return")
         rejects(lambda: check(changed_candidate={"untrusted": "not a proof"}), "arbitrary empty candidate")
@@ -316,7 +317,7 @@ def check_empty():
             complete_presentations_materialized=0, distinct_complete_presentations=0,
             byte_duplicate_materializations=0, all_raw_candidate_dispositions_accounted=True)
         candidate, witnesses = ATTEMPT.propose_archived_scalar_braiding_coverage_candidate(r_attempt, parent)
-        claim = candidate["body"]["coverage"]
+        claim = candidate["coverage"]
         assert (claim["dim"], claim["vdim"], claim["extracted"]) == (-1, 0, 0)
         assert claim["witness"]["kind"] in {"empty", "vdim"}
         name, = witnesses
@@ -340,17 +341,19 @@ def check_empty():
         rejects(lambda: coverage.execute_empty_locus(request, bundle, other, candidate,
             witness_bytes_by_logical_name=witnesses), "another proved parent at the exact C8 join")
 
-        # Retain both existing original-result protocols, using one real solver
-        # witness. Embedded-candidate compatibility needs no separate producer.
+        # Both supported requests use one real solver witness. An embedded
+        # candidate's storage address is not its mathematical identity.
         direct_request = COMPLETION.build_request(
             **COMPLETION.DIRECT_REQUEST_FIELDS["exact-scalar-hexagon-emptiness@v1"],
             input_artifacts=[parent_ref, parent_receipt_ref], exact_coordinate_domain=parent_ref,
             solver_route_profile="exact-scalar-hexagon-emptiness@v1", source_mode="synthetic_regression")
         direct_candidate = coverage.build_candidate(direct_request, parent_ref, parent.receipt, [], claim,
                                                     witnesses, empty_locus=True)
+        direct_reference = dict(coverage.candidate_reference(direct_candidate),
+                                artifact_id="renamed-empty-coverage-artifact")
         direct_bundle = COMPLETION.build_bundle(request=direct_request, execution_outcome="COMPLETED",
             proposals=[], certificate_candidates=[dict(certificate_kind="empty_locus",
-                artifact=coverage.candidate_reference(direct_candidate))],
+                artifact=direct_reference)],
             resume_frontiers=[], raw_engine_candidates_seen=0, complete_presentations_materialized=0,
             all_raw_candidate_dispositions_accounted=True)
         executions = []
@@ -360,6 +363,8 @@ def check_empty():
                                                      witness_bytes_by_logical_name=witnesses)
             _empty_controls(query, returned, parent.execution, proposed, witnesses)
             body = execution.receipt["body"]
+            if query is direct_request:
+                assert execution.artifact_bytes(direct_reference["artifact_id"]) == CI.canonical_bytes(proposed)
             RECEIPT.validate_scoped(execution.receipt)
             assert body["outcome"] == "PROVED" and body["verification_scope"] == "declared_empty_locus"
             assert body["subject"]["artifact_schema"] == COMPLETION.BUNDLE_SCHEMA
@@ -373,7 +378,7 @@ def check_empty():
             family = _family([parent])
             with patch("subprocess.Popen", side_effect=AssertionError("terminal accounting launched algebra")):
                 partition = QUOTIENT.terminal_braiding_partition(family, [], [execution])
-                assert partition["scientific_verdict"] == "NONE"
+                assert "scientific_verdict" not in partition and "authority" not in partition
                 assert partition["terminal_domains"][0]["terminal_kind"] == "empty_locus"
                 assert partition["positive_braided_family"] is None and partition["global_joint_quotient_receipt"] is None
                 bound = body["execution_trace"][0]["evidence_artifacts"]

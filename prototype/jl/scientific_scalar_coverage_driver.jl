@@ -9,7 +9,7 @@ this driver neither rechecks object validity nor computes identity or quotient.
 
 This is the private native consumer of scalar_coverage.py's checked, isolated
 staging directory, not another portable candidate-admission API. Python owns
-the candidate protocol, authority, exact manifest, safe paths and byte binding.
+the mathematical candidate fields, exact manifest, safe paths and byte binding.
 The native side owns exact coordinate interpretation and mathematical replay.
 """
 
@@ -117,7 +117,7 @@ function _load_domain(path)
 end
 
 function _load_f_proposals(candidate, proposal_root, labels, unit, Nd)
-    rows = candidate["body"]["proposal_bindings"]
+    rows = candidate["proposal_bindings"]
     indices = Int[row["solver_index"] for row in rows]
     indices == collect(1:length(rows)) ||
         throw(Solve.Verify.SpecificationInputError(
@@ -180,7 +180,7 @@ end
 function _load_r_proposals(candidate, proposal_root, parent)
     labels, unit, Nd, Ftab, _ = parent.data
     expected_rkeys = Set(_rkeys(labels, unit, Nd))
-    rows = candidate["body"]["proposal_bindings"]
+    rows = candidate["proposal_bindings"]
     indices = Int[row["solver_index"] for row in rows]
     indices == collect(1:length(rows)) ||
         throw(Solve.Verify.SpecificationInputError(
@@ -391,7 +391,7 @@ end
 
 function replay_fusion_coverage(domain_path, candidate_path, proposal_root, witness_root)
     candidate = JSON.parsefile(candidate_path)
-    body = candidate["body"]
+    body = candidate
     route = String(body["coverage_route"])
     coverage = body["coverage"]
     checks = Dict{String,Any}()
@@ -456,7 +456,7 @@ end
 function replay_braiding_coverage(
         parent_path, candidate_path, proposal_root, witness_root)
     candidate = JSON.parsefile(candidate_path)
-    body = candidate["body"]
+    body = candidate
     coverage = body["coverage"]
     route = String(body["coverage_route"])
     checks = Dict{String,Any}()

@@ -47,7 +47,7 @@ def tensor_controls():
 include(joinpath(ARGS[1], "src", "Verify.jl"))
 include(joinpath(ARGS[1], "test_support", "MatrixPresentationFixtures.jl"))
 using .MatrixPresentationFixtures, Nemo, Test
-load(name)=Verify._load_spec_v3_matrix_envelope(joinpath(ARGS[2],name*".json"))
+load(name)=Verify._load_matrix_spec_envelope(joinpath(ARGS[2],name*".json"))
 fusion(x;kw...)=Verify._verify_fusion_category_v2_loaded(x;kw...)
 braid(x)=Verify._verify_braided_after_fusion_v2_loaded(x)
 function relabel(x, names)

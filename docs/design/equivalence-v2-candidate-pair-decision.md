@@ -20,8 +20,9 @@ equivalence and a replayed unit ideal proves inequivalence."*
 
 This design implements the exact full-gauge proposition and proof-carrying
 terminal branches for one frozen candidate and one frozen reference at the
-`fusion_category` or `braided_fusion_category` profile, with `spec@v2`/`spec@v3`
-matrix parents. It is not a total decision algorithm: the bounded positive
+`fusion_category` or `braided_fusion_category` profile, with exact-root `spec@v3`
+matrix parents. Reading a recorded old parent envelope is not fresh acceptance
+of the retired `spec@v2` input. It is not a total decision algorithm: the bounded positive
 witness proposer may return `INDETERMINATE` on a proper ideal. Deliberate
 non-claims:
 

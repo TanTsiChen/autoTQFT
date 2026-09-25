@@ -44,10 +44,12 @@ denominators must independently be proved units before substitution. Both
 historical dense and current sparse trace encodings retain that interpretation;
 generator hashes do not establish the coefficient domain.
 
-The current C8 consumer validates the portable candidate, authority, complete
-witness manifest, safe names and exact bytes at its Python boundary, then stages
-those checked inputs for its private native driver. The driver does not repeat
-that admission protocol. It still interprets exact coordinates, reconstructs
+The current C8 consumer validates the candidate's mathematical domain, complete
+ordered members, parent proofs, witness manifest, safe names and retained bytes
+at its Python boundary, then stages those checked inputs for its private native
+driver. The candidate has no internal self-hash or authority declaration; the
+artifact reference supplies byte integrity, not mathematical validity. The
+driver does not repeat that admission protocol. It still interprets exact coordinates, reconstructs
 the complete mathematical system and calls the independent witness replayer;
 generator, saturation, field, trace and claim bindings inside that replayer
 remain mandatory. This distinction does not make a standalone witness trusted

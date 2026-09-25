@@ -195,9 +195,10 @@ performed only after the run and supplies no model context or novelty claim.
 
 The research answer is correct, but the first CLI closes as
 `accounting_mismatch`: the run schema incorrectly requires a null retained
-result whenever identity is uncomputed. Accordingly, whole-run handoff refuses
-that original failed manifest even though its independent category proof is
-readable. The original run is retained unchanged, including this failure.
+result whenever identity is uncomputed. On that original implementation,
+whole-run handoff therefore refuses the failed manifest even though its
+independent category proof is readable. The original run is retained unchanged,
+including this operational failure.
 
 The correction removes that false implication from the existing run schema.
 It retains the unknown identity status, the evidence reference and the positive
@@ -211,10 +212,64 @@ whole-run handoff and refuse unsupported promotion to a distinct identity.
 All 24 yield/allocation tests pass; TypeScript build and direct adverse schema
 checks pass. An initial fixture omitted its explicit worker checkpoint and
 therefore made no candidate; the corrected fixture preserves the original
-assertions. The final implementation is frozen for a fresh real-agent run.
+assertions. The correction is committed separately as `3c399c24`.
 
 Evidence is `completion-agent-01`, its manifest/driver/receiving records and
 `F2-results.json` in the same work directory. This demonstrates one candidate-local
 completion, actual implementation-feedback repair and independent verification;
 it is not arbitrary-N completion, ansatz exhaustiveness, cross-inquiry transfer,
 category identity, unitarity, modularity or a lattice/TQFT result.
+
+### Fresh real-agent confirmation on the corrected head
+
+At clean `3c399c24`, a second `gpt-6-astra` / `max` run receives only the same
+proved N/F. No first-run source, reports or answers are supplied. It independently
+writes a full-index matrix-hexagon calculation, reduces the restricted problem
+with linear equations and the remaining polynomial, and emits one complete R.
+It uses three execution slots: two reports and one candidate, with no execution
+failure. The ordinary independent verifier returns PROVED in 32.812 seconds.
+The CLI ends normally (`completed`, exit 0) in 408.804 seconds of driver time.
+This is a second execution of the same capability question, not a transfer or
+model-performance comparison.
+
+Independent receiving on that exact implementation reopens the complete proof,
+checks every unchanged input N/F value and all R coordinates, then uses
+`prepare_category_run_task` on the actual run's selected validation. The resulting
+task reaches the actual lattice worker; eight original category resources /17
+pages match. All 57 examined original run/input files stay unchanged, with
+process creation and current-source snapshots forbidden. Identity remains
+uncomputed. The explicitly uninterpreted research handoff grants no physical
+TQFT prediction or realization. The agent's final answer also distinguishes
+PROVED category validity from unresolved identity.
+
+The lattice worker's existing `category_data` interface also returns all
+123 F and 15 R coordinates exactly, with their full ordered multiplicity bases,
+and the two-dimensional unit block is an identity rather than an all-ones
+matrix. Its skill description now acknowledges matrix as well as scalar input;
+no navigation implementation or category-view contract changes are needed.
+
+Evidence is `completion-agent-02`, `completion-agent-02-result.json` and
+`completion-agent-02-receiving.json` and `completion-agent-02-navigation.json`,
+with their logs and scoped receiving
+script. The prior failed accounting record remains original evidence. The
+existing optional coordinate kit, rather than a new matrix solver/framework,
+is the only theory tool added by this receiving follow-through. These local
+commits have not been pushed and do not constitute the expanded matrix release.
+
+| Separate receiving scope | Local accepting head |
+| --- | --- |
+| A: affine category input | `332e93dc` |
+| B: scalar verification records | `96dafc55` |
+| C: matrix identity / selected S16 set | `9fd0661b` |
+| D: complete near-group/source consumers through `6103c182` | `bbad8b71` |
+| E: optional matrix/NF method coordinates and exact-index interoperability | `86ec4f22` |
+| F: full-chain run accounting independent of identity | `3c399c24` |
+
+Theory `3880553d`, `98191d6b`, `4581922a` and ongoing working changes arrived
+after this cutoff. They remain a subsequent receiving unit; the theory owner
+worktree was not modified. Publication must preserve the separate theory and
+full-chain scopes and run the applicable publication gates. The next scientific
+step is useful candidate-directed method research and lattice proposer mechanism
+and coupling-region research, using the accepted interfaces. An arbitrary-ring
+completion solver, universal classification, or a new permanent memory layer
+is not a prerequisite.

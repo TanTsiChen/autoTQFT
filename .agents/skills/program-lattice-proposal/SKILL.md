@@ -25,8 +25,10 @@ exact parent nor a positive result is required.
    does not invalidate the category or prohibit construction research. Supplied
    interpretations retain their own checks and limitations.
    `category_data(kind="fusion", labels=[a,b])`, `kind="F"` with `[a,b,c,d]`,
-   and `kind="R"` with `[a,b,c]` expose exact data from the public scalar input.
-   F results include every ordered left/right channel and stored entry. A
+   and `kind="R"` with `[a,b,c]` expose exact data from scalar or matrix inputs.
+   Matrix views include the source/target fusion-space bases and every entry,
+   including zeros; implicit unit blocks are identities. F results include
+   every ordered left/right channel and stored entry. A
    multiplicity-one vertex need not have a one-dimensional intermediate space.
    These views preserve gauge and root encodings; they infer no physical target.
    `describe` pages the catalogue with `offset`, `count`, `total_resources` and

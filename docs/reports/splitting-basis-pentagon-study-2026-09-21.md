@@ -447,8 +447,55 @@ not a complete braided-category proof. The first local parser attempt failed
 on the README's LaTeX exponents before any algebra; the corrected parser uses
 only explicitly checked polynomial/rational syntax, not arbitrary evaluation.
 
-The next intake must settle the full coefficient embedding and F-index/unit
-conventions, then establish whether the supplied construction exposes a
+### Bounded CSV embedding and multiplicity conventions
+
+The subsequent intake checks the coefficient embedding and historical packing
+before any full import. The primary references are the source CSVs above and
+TensorCategories.jl at `5e55c0cf938e8902d36033dc670b0365d34e0e42`:
+[symbol packing](https://github.com/FabianMaeurer/TensorCategories.jl/blob/5e55c0cf938e8902d36033dc670b0365d34e0e42/src/TensorCategoryFramework/SixJCategory/FusionCategory.jl#L1831)
+and [the constructor's embedding hint](https://github.com/FabianMaeurer/TensorCategories.jl/blob/5e55c0cf938e8902d36033dc670b0365d34e0e42/src/Examples/Haagerup/HaagerupH3.jl#L41).
+The old dictionary consumes the structural F matrix columnwise while walking
+its differently ordered keys. A fixed key permutation is therefore inadequate:
+reconstruct each entire block, then select the current ordered fusion-path
+coordinates. The old R dictionary requires transposing its two multiplicity
+indices, not inverting the braiding or conjugating coefficients.
+
+`convention_intake.py` retains the actual source blocks and checks all the
+entries of two selected hexagon blocks over `Q[x]/(p48)` using both braiding
+orientations in the existing row-expansion convention:
+
+| Selected coordinate | Path dimension | Exact scalar equalities |
+| --- | --- | --- |
+| `(3,3,3)->3` | 18 | 648, all pass |
+| `(3,4,5)->3` | 16 | 512, all pass |
+
+The asymmetric second input tests distinct object-order permutations. All 12
+entries of three multiplicity-two unit blocks are identity. On the first
+nonunit control, naive direct F-key mapping fails the first equality, and
+untransposed R fails the second. These are wrong-decoder controls, not source
+category counterexamples. The bounded executable finishes in 1.492 s including
+field/R intake, root isolation, numeric-source comparisons and adverse checks;
+this is not a full-category performance estimate.
+
+Isolating all 48 roots at 512-bit working precision and comparing source
+intervals first leaves two embeddings from 324 F entries. Including all 1,401
+R entries selects the unique root in
+`3/4 < Re(x) < 77/100`, `3/100 < Im(x) < 1/20`, approximately
+`0.7609762536 + 0.04008707331 i`. The interval overlap is a numerical-source
+consistency check, not an exact coherence premise. Exact equations above are
+checked in the abstract number field independently of that selection.
+The current constructor hint near `1.29 + 0.25 i` does not select this root of
+the CSV polynomial. Its separate artifact presentation has not been compared;
+this does **not** establish a defective constructor or different category.
+
+Only seven algebraic F blocks were acquired. The existing work directory now
+retains 2.6 MiB of source tables, compressed numerical comparisons, executable
+study and JSON results; there is no source checkout or running task. Original
+DBs are unchanged. This local study is not a production importer or a complete
+category proof: the other F blocks, full pentagons/hexagons, physical claims and
+actual full-object consumer remain unchecked. It is not a new release gate.
+
+The next mathematical question is whether the supplied construction exposes a
 checked smaller ambient-category proof. The existing integer-vector-space
 certificate cannot simply be relabelled for nonintegral dimensions. Any new
 sufficient route needs complete premise and original-F binding checks before

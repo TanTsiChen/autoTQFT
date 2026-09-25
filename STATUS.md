@@ -51,11 +51,15 @@ The next [nonintegral Haagerup-center lead](docs/reports/splitting-basis-pentago
 has a checked rank-12/multiplicity-2 fusion ring and complete R-domain,
 invertibility and unit checks, **not** a complete category proof. Its noninteger
 positive dimensions exclude the current vector-space splitting certificate;
-the full generic pentagon count is 2,078,909,772. This names a real mathematical
-method gap beyond the group-based controls. F/embedding/convention intake and
-a justified proof reduction precede any heavy launch; the 1.67-GB F source tree
-has not been copied. No new discovery, compulsory external-DB target or new
-framework is implied.
+the full generic pentagon count is 2,078,909,772. A bounded exact intake now
+settles the historical block packing on two discriminating multiplicity-bearing
+hexagon blocks (1,160 equalities), checks three unit blocks, and identifies the
+CSV coefficient embedding using selected F and all R numerical source values.
+Incorrect direct F-key mapping and untransposed R both fail the control.
+This is not complete F/coherence verification or a universal import convention.
+A justified proof reduction still precedes any heavy launch; only seven small
+F blocks were read, not the full 1.67-GB tree. No new discovery, compulsory
+release case, external-DB target or framework is implied.
 
 The selected [matrix-centralizer study](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)
 adds complete **rank-21/max-multiplicity-2 D(S4)**: 1,731 N /705,920 F /1,810 R,

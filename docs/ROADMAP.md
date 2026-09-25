@@ -196,6 +196,18 @@ Receiving can proceed independently; an unrelated publication wait is not a
 P0 blocker. These priorities grant no new executor, agent role, subagent or
 publication authority.
 
+Keep **release acceptance** and **continuing scientific research** distinct.
+Map the existing results to the first-release table before scheduling another
+qualification or declaring a new blocker. A newly selected hard category is a
+research question, not automatically an added mandatory release case; name a
+missing advertised capability before making its result release-critical.
+Useful new mathematics must ultimately serve the actual proposal/completion/
+verification/feedback consumer, not remain only an isolated diagnostic.
+Neither this boundary nor a completed case closes retained pre-release work.
+In particular, the PRs 76--81 receiving return is closed at its documented
+scope; later independent receiving is a different dependency, not a reason to
+repeat the closed combined checks.
+
 | Order | Work and responsibility | Completion evidence |
 | --- | --- | --- |
 | 0. Affected correctness and receiving baseline | Reconcile a demonstrated defect or a relevant incoming baseline without losing either owner's changes. Correct instructions affecting the selected claim before using them. | Complete affected positive/negative and original-read controls on the actual combined source; preserve the source and scope of each accepted contribution. |

@@ -1192,6 +1192,27 @@ This coordination does not block an independent scientific work unit and
 does not request a numerical solve, new execution framework or whole-branch
 merge. No owner response or receiving commit is inferred.
 
+## Matrix-centralizer construction increment
+
+The [rank-21/multiplicity-two D(S4) study](fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)
+delivers complete 1,731 N /705,920 F /1,810 R through the current primary
+verifier and public reader. Reuse `WORK/theory-quotient-gauging.sFuljn0j/s4-proof`
+for receiving; the ordinary public reader returns complete data and unknown
+identity without construction or a subprocess. Existing S3/A4 outputs and the
+original seven-file D(A4) parent remain unchanged. The native verifier,
+public proof schema and family menu do not change in this increment.
+
+The sender's exact module/metric, full-output/cost, adverse and retained-read
+controls pass. The low-level constructor's separately retained group/module
+data are untrusted construction coordinates, not an already integrated public
+gauging record. The original A4 parent, quotient action and final S4 modules
+have checked case-study lineage; the parent-bound operation remains the next
+theory task. Do not treat the ordinary primary proof as a completed gauging or
+physical interpretation contract. At receiving, compare actual task/worker
+consumption of the complete spec and retained unknown-identity scope, then
+record the accepting source. **No independent accepting commit yet.** There
+is no request to change numerical/lattice implementations or activate a product.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

@@ -455,7 +455,7 @@ def _double_complete_controls():
         _check_fusion_basis(spec,metadata)
         sparse = {(a,b,c): m for a,b,c,m in spec["N"]}
         assert all(sparse.get((a,b,c), 0) == dense[a,b,c] for a in labels for b in labels for c in labels)
-        for phase in ("CHARACTER_PRODUCTS", "INTERTWINERS", "ASSOCIATOR_ROWS", "BRAIDING_PAIRS", "FUSION_METRICS"):
+        for phase in ("CHARACTER_PRODUCTS", "INTERTWINERS", "CYCLIC_MODULES", "ASSOCIATOR_ROWS", "BRAIDING_PAIRS", "FUSION_METRICS"):
             rows = [row for row in events if row[0] == phase]
             assert rows[0][1] == 0 and rows[-1][1] == rows[-1][2]
             if phase == "INTERTWINERS":

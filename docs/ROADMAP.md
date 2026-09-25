@@ -276,18 +276,23 @@ conjugate and changed-field check. The original complete high proof takes
 budget. No serialized trust flag or persistent proof cache is introduced.
 Do not repeat the closed Z17 comparison as the next scientific allocation.
 
-Next specify and qualify the retained **quotient-induced gauging** question:
-an explicit untwisted finite-group extension, initially A4 normal in S4 with
-quotient C2, should connect the existing D(A4) parent to a complete braided
-output through the relative-center construction. First check the full group
-extension/action, parent convention and operation lineage against
+Next complete the retained **quotient-induced gauging** question, A4 normal
+in S4 with quotient C2. Its [complete double and module-lineage baseline](reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)
+now checks the full split group/action, original D(A4) convention and
+rank-18 relative fusion/action; the final rank-21/multiplicity-two N/F/R has
+a canonical public proof. A checked cyclic-vector reduction preserves every
+output byte while reducing construction/encoding from about 306 to 105 s.
+Do not repeat that baseline or count it as the public operation. Use
 [Gelaki--Naidu--Nikshych, Theorems 3.3/3.5 and Section 3.4](https://arxiv.org/pdf/0905.3117v1).
-This is a selected implementation question, not a new mathematical existence
-claim or an implemented gauging capability. The baseline uses existing graded
-modules, exact representation/splitting methods and ordinary verification.
-Qualify the actual crossed-extension/equivariantization meaning and complete
-N/F/R, adverse premises, retained parent/output and total cost before exposing
-an operation. A fixed double constructor alias alone cannot close it; arbitrary
+The remaining implementation is parent-bound input and output, an explicit
+checked crossed-extension/equivariantization contract, operation-specific
+adverse premises, usable proposal/completion intake and actual receiving.
+Use the existing launch-specific method grant for the measured roughly 60-MB
+spec, not its 1-MiB lightweight default or a blanket global-limit increase.
+Reuse the exact finite-module formulas when sufficient; do not require a
+duplicate intermediate tensor database or new closure executor. Qualify the
+complete final N/F/R and total consumer cost. A fixed double constructor
+alias alone cannot close it; arbitrary
 actions, cocycles, orbifolds and global coverage remain outside this study.
 An LLM trial needs a remaining construction/method question after this baseline,
 not rediscovery of its known witness. Add no closure framework or new executor.

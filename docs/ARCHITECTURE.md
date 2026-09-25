@@ -1862,9 +1862,11 @@ Q(zeta_(p-1)); they intentionally have a new fusion gauge. Other retained
 generator gauges and complete outputs are unchanged. No new public family
 window, historical-data rewrite or second affine constructor is introduced.
 For its projection route, the same owner proves a cyclic covector from exact
-generator actions and evaluates each complete tree on that row. Full tensor
-decomposition and intertwining premises remain checked; other construction
-routes retain full tree matrices. Nonsingularity uses exact sparse rank rather
+generator actions and evaluates each complete tree on that row. Untwisted
+graded-double injections use the dual, checked cyclic-vector evaluation;
+both share the same tree owner. Full tensor decomposition and intertwining
+premises remain checked; twisted associators retain full tree matrices.
+Nonsingularity uses exact sparse rank rather
 than an unused determinant value. Python owns this qualified exact
 construction arithmetic; the independent native category verifier is unchanged.
 The [local injectivity argument](design/symmetry-native-proposal-lane.md#finite-group-route)
@@ -1879,12 +1881,22 @@ remain at their mathematical owners. This is distinct from the generator
 route's later tree-evaluation reduction. Full before/after data and independent
 matrix-averaging controls qualify the shared Python implementation. The shared
 `quantum_double` constructor now uses the same full-multiplicity induction,
-Reynolds, F/R and metric owners for the selected S3 and A4 groups. The old
+Reynolds, F/R and metric owners for the selected S3, A4 and S4 groups. The old
 S3-only constructor is retired, preserving its complete raw/normalized data.
 The public A4 entry is fixed rank fourteen/multiplicity two, not arbitrary-group
 classification. Independent full Hom and F/R reconstruction, ordinary exact
 verification and actual local receiving qualify its own scope. No native
 verifier shortcut or current-source DB lock is introduced.
+
+The low-level S4 constructor additionally needs a matrix centralizer irrep:
+its D8 induction replaces the former scalar-only assumption. S4 irreps are
+shared with the existing representation path; every caller checks its own
+complete module collection once. Its rank-21/multiplicity-two N/F/R and
+measured vector-evaluation reduction have a complete public proof at the
+[recorded scope](reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline).
+This does not add a public family-menu entry or implement `gauging`. The
+separate A4-in-S4 operation study has checked module-level quotient lineage;
+parent-bound intake and independent receiving remain open.
 
 Its optional `cyclic_cocycle` parameter inflates the stated cyclic cocycle along
 S3 -> C2 or A4 -> C3; C2/C3 are small convention controls. One shared path checks

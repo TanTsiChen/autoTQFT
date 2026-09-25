@@ -501,9 +501,7 @@
       "current_scope": "The source-universe query marks every higher-rank source record outside its declared finite diagnostic window and fixes permanent_project_boundary=false. Direct reference preparation accepts requested candidate ranks, preserves every source occurrence and derives comparison buckets without issuing a verdict or filtering the input union.",
       "locations": [
         "prototype/source_universe.py",
-        "prototype/source_universe_test.py",
-        "prototype/three_database_category_reference_policy.py",
-        "prototype/three_database_category_reference_policy_test.py"
+        "prototype/source_universe_test.py"
       ],
       "source_tokens": [
         {
@@ -515,7 +513,7 @@
           "token": "\"permanent_project_boundary\": False"
         },
         {
-          "path": "prototype/three_database_category_reference_policy.py",
+          "path": "prototype/source_universe.py",
           "token": "--candidate-rank"
         }
       ],
@@ -977,9 +975,7 @@
         "prototype/autotqft/identity/lattice.py",
         "prototype/autotqft/evidence/exact_json_test.py",
         "prototype/autotqft/evidence/files.py",
-        "prototype/autotqft/identity/domains.py",
         "prototype/identity_domain_registry_proposal.json",
-        "prototype/identity_domain_registry_test.py",
         "prototype/jl/src/CanonicalIdentity.jl",
         "prototype/jl/src/CanonicalGaugeLattice.jl",
         "prototype/jl/src/ScalarRefinements.jl",
@@ -1010,8 +1006,8 @@
           "token": "def compare_identity_for_write("
         },
         {
-          "path": "prototype/autotqft/identity/domains.py",
-          "token": "class ValidatedCurrentIdentityRegistry:"
+          "path": "prototype/autotqft/identity/spine.py",
+          "token": "_BASED_RING_DOMAIN ="
         },
         {
           "path": "prototype/identity_domain_registry_proposal.json",
@@ -1027,7 +1023,7 @@
         },
         {
           "path": "prototype/jl/src/CanonicalIdentity.jl",
-          "token": "function IdentityDomains(raw::Vector{UInt8}, expected_sha256::AbstractString)"
+          "token": "function mint_identity(domain, namespace, payload)"
         },
         {
           "path": "prototype/jl/src/ScalarIdentity.jl",
@@ -1791,12 +1787,7 @@
         "prototype/autotqft/completion/scalar.py",
         "prototype/campaigns/c4_nocat_v2.json"
       ],
-      "source_tokens": [
-        {
-          "path": "prototype/nocat_solver_contract_test.py",
-          "token": "all(row[\"verification_state\"] == \"NOT_YET_VERIFIED\""
-        }
-      ],
+      "source_tokens": [],
       "controls": [],
       "miss_semantics": "The mode can settle only the existential counterclaim; remaining F classes stay unenumerated.",
       "terminal_verdict_allowed": false,

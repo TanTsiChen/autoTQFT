@@ -49,7 +49,31 @@ class _Process:
         return 7
 
 
+def check_confined_manifest_provenance():
+    if sys.platform != "darwin" or not os.environ.get("JULIA_BIN"):
+        return
+    runtime = subprocess.run([os.environ["JULIA_BIN"], "--version"],
+                             capture_output=True, text=True, check=True).stdout.split()[-1]
+    recorded_version = ".".join(runtime.split(".")[:2]) + (".1" if runtime.endswith(".0") else ".0")
+    with tempfile.TemporaryDirectory() as tmp:
+        project = Path(tmp)
+        (project / "Project.toml").write_text("[deps]\n")
+        manifest = ('julia_version = "%s"\nmanifest_format = "2.0"\n[deps]\n' % recorded_version).encode()
+        (project / "Manifest.toml").write_bytes(manifest)
+        code = b'open(joinpath(ENV["RESEARCH_OUTPUT"], "value.txt"), "w") do io; print(io, sum(big(1):big(10))); end'
+        result, files = BACKEND.isolated_julia(code, {}, ["value.txt"], seconds=30,
+            environment=dict(os.environ, JULIA_VERIFY_PROJECT=str(project), JULIA_SYSIMAGE=""))
+        assert result["status"] == "completed", result
+        assert files["output-value.txt"] == b"55"
+        assert result["julia_version"] == runtime
+        assert files["Manifest.toml"] == manifest
+        failed, _ = BACKEND.isolated_julia(b'error("incompatible method")', {}, ["value.txt"], seconds=30,
+            environment=dict(os.environ, JULIA_VERIFY_PROJECT=str(project), JULIA_SYSIMAGE=""))
+        assert failed["status"] != "completed", failed
+
+
 def main():
+    check_confined_manifest_provenance()
     # A resolver may launch Julia itself. The shared capture boundary owns the
     # whole process group, and a timeout must never select an unbounded fallback.
     with patch.object(BACKEND.subprocess, "Popen", wraps=subprocess.Popen) as launch:

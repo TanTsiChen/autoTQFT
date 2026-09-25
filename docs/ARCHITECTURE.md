@@ -130,6 +130,12 @@ Exact coefficient extraction and the complete polynomial identity remain at
 emission, followed by the independent sparse replayer. General bounded and
 unbounded algebra, complete strata and full positive coverage remain distinct.
 
+The existing native A1 constructor shares exact q-6j evaluations by sorted
+triangle/quadrilateral semisums. The single positive radical of their factorial
+ratio replaces four separately computed triangle radicals, preserving the
+original positive gauge and every F/R coordinate. Independent formula replay
+is unchanged; this mathematical reuse is not a second constructor or verifier.
+
 ## 2. Live owners
 
 The live Python code is under `prototype/autotqft/`:
@@ -137,7 +143,7 @@ The live Python code is under `prototype/autotqft/`:
 | Package | Responsibility | Main public boundary |
 | --- | --- | --- |
 | `search` | method-neutral candidate envelope and exact finite-symmetry constructors | validate/build parameter candidates; construct complete family data |
-| `completion` | request/bundle accounting and deterministic materialization | bind the existing solver quantifiers and complete supported proposals into one exact batch |
+| `completion` | exact proposal materialization and necessary multi-output accounting | return the complete construction and useful mathematical metadata; retain request/bundle accounting only for genuine solver batches |
 | `verification` | complete-spec validation, shared scalar/matrix execution, and typed receipts | `closed_object.execute_closed_presentation`; freeze or reopen one complete presentation |
 | `identity` | based-ring spine, scalar SP2, scoped cyclic source orbits and exact matrix pair/finite-partition evidence | compute or validate the selected identity/equivalence claim for the same complete proofs; no implicit global matrix quotient |
 | `evidence` | canonical JSON, references, atomic files, and retained result | run or reopen one complete finite-symmetry result |
@@ -180,6 +186,26 @@ value language, sorted keys, tuple-to-list conversion and child isolation;
 they do not encode and parse a transient whole document. Distinct deep-copy
 semantics remain separate. There is no parsed-proof cache or new schema.
 
+Structured parameters are ordinary mathematical inputs, not content-addressed
+stratum/ruleset documents. All 21 construction routes check the selected family,
+profile and coordinates without rebuilding a catalogue or hashing descriptive
+text. Completion returns one construction. At retention, the writer stores its
+output in `SPEC.json` and references it from construction metadata; it does not
+emit stratum/ruleset sidecars or a second embedded output spec. Original supplied
+input bytes remain evidence, including an originally supplied presentation.
+Fresh artifact addresses use the existing input-byte reference, not an optional
+proposal `parameter_id`. Completed readers use the address actually recorded
+in the result, while checking its schema and original byte binding.
+
+Completed readers check the recorded inputs, mathematical obligations and proof
+subjects. They do not reconstruct today's parameter, implementation declaration
+or receipt to compare serialized shapes. Optional historical fields stay in
+original records; they do not become fresh execution gates. Batch input/parent
+bindings and complete mathematical results are checked, while process counts,
+topology and log metadata are observations, not validity conditions. Explicit
+BR/SP2/refinement domains belong to their identity owners; no whole-registry
+digest or entry count controls ordinary identity calculation.
+
 The shared Python/Julia data-contract owner `evidence.category_contract` reuses one checked
 validator for each already process-local schema definition. Every document
 still receives complete shape and semantic validation, with the library's
@@ -204,7 +230,7 @@ implementations directly on complete data, including genuine multiplicity.
 The small `realization.category_input` consumer calls the public evidence
 reader and inspector. It preserves complete data, construction parameters,
 origin and claim scope without changing the theory owners or the physical
-model language. `evidence.finite_symmetry` also owns the bounded v3 construction
+model language. `evidence.finite_symmetry` also owns the bounded construction
 catalogue and original-byte member reader. Ordered attachment batches share
 one fresh terminal/directory check; each member retains its exact byte/schema
 check, without a cache or repeated terminal encoding for unrelated members.
@@ -268,6 +294,9 @@ the retained scalar parameter contract is unchanged. Explicit profile bindings
 share the same closure and coordinate restriction: only simple-label positions
 are filtered or relabelled, never multiplicity indices. N/F input does not gain
 R. Every child still receives complete ordinary exact verification.
+Simple selections are sets: validation, construction and retained membership
+checks use the parent simple order without rewriting the supplied proposal.
+This does not permit reordering a complete presentation or its matrix bases.
 The retained-input inventory accepts original positive complete-proof roots as
 well as scalar identity terminals. Receipt IDs do not become category identities.
 Stacking's existing selection verbs consume these parents. `search.deligne`
@@ -301,6 +330,8 @@ The product owner follows the same local boundary: parameter construction
 checks each whole factor once, and construction checks both whole factors and
 the whole output. Direct `product_spec` remains a checked public entry; selected
 simple pairs never excuse incomplete coordinates outside that selection.
+Input restrictions precede product materialization; arithmetic, implementation
+and generated-output failures are operational nonresults, not input rejections.
 `evidence.finite_symmetry.inspect_retained_result` checks the complete recorded
 proof and identity in one fresh transaction. Its optional prior summary is a
 comparison hint. Public retained-root selection reports unreadable evidence
@@ -328,7 +359,7 @@ N/F/R remain distinct; the original receipt is not converted to a scalar
 identity terminal. A bare proof carries no invented construction provenance.
 `category_handoff` connects actual category-program validations to a prepared
 lattice task through public readers and existing writers, preserving all
-recorded outcomes. The existing v3 finite-symmetry result now retains complete
+recorded outcomes. The finite-symmetry result retains complete
 NF/NFR construction and full proof even without an identity. The special
 presented-data proof-only handoff is retired; actual worker, method feedback
 and lattice input use the same complete result join. A standalone primary
@@ -829,11 +860,18 @@ and preserves a separately requested original proof. Missing or corrupt retained
 that no category exists. Unexpected programming/resource failures propagate.
 
 `evidence.finite_symmetry.run_real` and `reopen` call their stage owners directly.
-Current v3 reads use the saved proposal, request/bundle, spec, stratum/ruleset,
-construction and origin bytes; they do not rerun a constructor or lock a result
-to today's source. Historical v2 construction replay is retired from current
-main and remains recoverable from its producing Git revision; its completed
-bytes are not migrated, reminted or deleted.
+Single-construction results use the current v4 candidate: original
+candidate/parameter, construction, complete spec/proof and optional identity,
+with source mode recorded directly. Useful group coordinates and representation
+data stay with the construction, not a second stratum/ruleset archive. The
+[receiving decision](design/single-construction-retention-review.md) separates
+direction approval from implementation acceptance. Generic multi-output and
+finite-coverage accounting keep their existing owner. The old v3
+request/bundle/origin reader and its exclusive controls are retired. Needed
+older records are converted once with their producing source, preserving
+complete mathematical data, proof bytes and identity scope. The current reader
+neither reruns a constructor nor locks a result to today's source. Original
+DBs are not rewritten; old storage alone does not require a permanent reader.
 The unused pointed/TY/stacked construction-reference and current-source replay
 facades are retired. Parameter validation and exact construction stay with
 their existing owners; completion consumes fresh output without reconstructing
@@ -859,13 +897,25 @@ positive proof is distinct from N/F/R, a source-orbit identity is not arbitrary
 matrix GL equivalence, and a public theory read is not automatic lattice
 acceptance.
 
-`completion.contract` owns the four request quantifiers, v1 proposal bundles,
-complete materialization and all raw-candidate origins. Each materialized batch
-retains the original typed references alongside its exact bytes.
+`completion.contract` owns the four request quantifiers, plain typed proposal returns,
+complete materialization and all raw-candidate occurrences. Each complete spec
+is retained once; the bundle records its ordered occurrences, including byte
+duplicates, and the complete certificate/witness inventory. Separate per-origin
+artifacts and a producer-output artifact repeating every spec are retired.
+Requests and returns have no inner content ID, canonicalizer envelope or
+repeated authority flags. The existing immutable-artifact reference binds their
+bytes at storage/proof joins; it does not prove a category or coverage. Native
+scalar completion has one output schema with explicit mode and optional
+coverage/emptiness data. Mathematical predicates and source modes are unchanged.
 `evidence.scalar_batch` persists that complete batch through the existing
 physical publisher; there is no v2 projection, replay receipt, bridge envelope
 or selection-qualification protocol. Callers use completion, receipt and artifact-reference
 owners directly; the legacy `solver_verifier_contract.py` facade is removed.
+The unique archive inventory is address-sorted for storage, not search priority.
+`search.scalar_attempt.find_braided_positive` uses the existing solver occurrence
+order for both F-parent and R-child selection, while preserving full opened-batch
+verification and recorded inventory ordinals. No additional ordering protocol
+or old-archive conversion is needed.
 The obsolete A1 direct-return producer, wire reconstruction and verifier
 dispatch are retired. Current A1 construction and retained-result reading use
 the general quantum-group materializer and public symmetry/evidence owners.
@@ -1275,10 +1325,12 @@ still limits its own supported routes.
 One scalar-return assembler retains ordinary F/R, full-atlas and global F-empty
 outputs with their distinct premises and complete witness/accounting closure.
 The causal executor uses that checked result before archive publication;
-historical readers independently reconstruct their recorded bytes. Shared
+retained readers independently check their recorded bytes. Shared
 assembly neither widens causal resume to F-empty queries nor merges quantifiers.
-Normal-return reading reconstructs one complete materialized batch from
-the original producer bytes, including counts, certificates and every origin.
+Normal-return reading checks the recorded request, complete specs, ordered
+materializations and witness closure directly. It does not call today's return
+assembler or recreate its coverage candidate. The process-local batch handle
+stores those checked bytes, without another validation/reminting boundary.
 The scalar-batch publisher stores every original artifact before a root-last
 canonical list of their references. The original completion-bundle identity
 locates that list; there is no second batch identity, graph or profile registry.
@@ -1289,7 +1341,7 @@ before dispatch; the existing complete-batch archive is the sole return root.
 Separate intent/terminal graphs and saved producer-source copies are retired.
 The producer remains untrusted; recorded context does not establish process or
 scientific authority. Selection is the original proposal row, not another proof
-document. The R-count consumer recovers solver order from the retained origins.
+document. The R-count consumer reads solver order from the bundle's occurrences.
 Every public attempt use freshly reads its request record and the whole batch,
 including unselected siblings, and binds the original request and parent.
 Readers never compare this recorded context with current source. Failure before
@@ -1317,6 +1369,14 @@ and exclusive schemas/tests are retired. This scalar layout does not replace
 historical CR-1 graph semantics or acquire scientific authority. Prior graph
 archives remain unchanged and use their producing/qualified Git reader;
 current main does not migrate or permanently interpret every old experiment.
+Specifically needed older scalar-return packaging is converted once outside the
+runtime, checking complete values, order, counts, proofs and consumer joins.
+Completed C8/quotient evidence keeps its recorded request/bundle and producing
+reader; the old nested completion protocol uses `7d395817`. It is not implicitly
+rewritten into the current flat request/return shape. A fresh current finite-domain
+proof follows the ordinary complete C8/quotient path. The change does not impose
+current address generation on completed N/F(/R) category data: their readers
+check the original recorded subjects and bytes, without rematerialization.
 `identity.domains` owns the one read-only indexed domain table for N/F/R,
 scalar identities and refinement artifacts. The generic mutable Python
 registry API, separate SP2 lookup and unconsumed metadata interface are
@@ -1400,11 +1460,15 @@ unchanged, and old structural-only reads use qualified Git source `82494170`.
 Historical artifact serializers, grading/writer wrappers and unused
 fixed trial launchers do not acquire retention authority merely from age.
 
-External source work uses `source_universe` and its reference policy for three
+External source work uses `source_universe` directly for three
 sources, complete occurrence/rank/N windows and source-native assertions.
 The current query reads the three original universes directly. The fixed
-repository declaration owns source-native roles and expected capabilities;
-there is no second policy-submission API or self-mirroring candidate schema.
+repository declaration supplies only the 110 AnyonWiki FC assertions absent
+from the universe fields, with their actual universe binding. The source owner
+derives roles from source-native record kinds and capabilities from checked
+invariants. The separate policy implementation and its duplicate membership,
+prose/producer checks, policy ID and reference-subject digest are retired;
+there is no replacement facade, policy-submission API or self-mirroring schema.
 The obsolete union-selection/membership producer's source binding remains
 historical evidence, not an import or current-code lock. The shared universe
 boundary returns its checked document and decoded artifacts by mapping ID;
@@ -1575,20 +1639,22 @@ an independent proof. Wrong bindings and failed evidence retention remain
 nonresults, and a supplied presentation's rejection never proves family
 nonexistence. Positive complete-category and identity boundaries are unchanged.
 The method program's public `candidate_outcome` function supplies one rule to
-feedback, qualification/reuse and the yield report. Reporting maps its typed
+feedback and the yield report. Reporting maps its typed
 classes to columns without parsing prose, re-verifying or granting a verdict.
 Complete positive matrix proofs with unresolved identity have their own outcome
 class and report column; they never increase identity-terminal yield. Handoff
-and method qualification share `evidence.finite_symmetry.inspect_retained_result`
+uses `evidence.finite_symmetry.inspect_retained_result`
 for the exact candidate/profile/proof join, without constructor replay or public
 N-derived enrichment. Presented inputs bind their exact supplied spec; full
 subcategories check every recorded child coordinate against the selected parent
 coordinates, without materializing a replacement category. This establishes
 provenance, not parent validity. The same original complete child proof reaches
-selected matrix comparisons and downstream handoff. Method qualification additionally binds the frozen
-version, input, candidate and receipt; it controls experimental availability,
-not validity beyond the verified output. Every reused output is fully verified,
-and later blocking evidence revokes availability without rewriting prior proofs.
+selected matrix comparisons and downstream handoff. Method reuse is a separate
+untrusted-source operation: select authorized source and assumptions, copy
+once per receiving run, execute in confinement, verify each output. There is
+no method qualification/revocation certificate or source/statement hash graph.
+Keep counterexamples in the research history and honor explicit withdrawal.
+Report-only methods use the same path without creating categories or verdicts.
 
 The public program bindings share mathematical owners:
 
@@ -1634,6 +1700,21 @@ remain. Other research consumers keep their separate diagnostic defaults.
 Generated code has copied inputs, installed mathematical libraries and a named
 output, not shared-source, DB, credential, network or child-process authority.
 Source revisions are experimental versions, not trusted installation. The
+same owner lists authorized prior methods and reads one selected source,
+helper set, rationale and recorded feedback without execution or proof replay.
+`propose_method` can record a prior-run predecessor for an explicitly changed
+local source/statement; the successor uses current helpers and its own grant,
+not inherited outcomes or authority. No method registry, compatibility layer
+or trusted-source update is involved. The
+`run_method` / `apply_method` input-file map selects complete presentations by
+ID through the existing retained-root reader, or a research report produced in
+the current run. One checked read supplies the selected bytes to all slots of
+that call. Files are read-only inside confinement; reports remain untrusted,
+and no arbitrary host path or larger parameter limit is introduced. Julia
+versions carry the existing `SpecIO.jl` / `Exact.jl` codec sources, reused with
+the method rather than read through a host-checkout permission. These supply
+arithmetic/IO only. Input selections stay in experiment/candidate provenance;
+the complete output still requires ordinary verification. The
 `search.presented` owner binds complete supplied scalar/matrix N/F or N/F/R
 and its method/input provenance without proving it. The generated-method worker
 selects the statement's explicit complete N/F or N/F/R profile; the existing
@@ -1654,31 +1735,23 @@ category-contract owner: admissible unique keys plus exact block-dimension
 counts avoid a second full expected-coordinate set. Only rejected bounded scalar
 outputs build missing/extra examples; successful worker intake validates once
 at parameter construction. This is not a coherence proof.
-Typed feedback, revision and worker-evaluated operational qualification never
-install generated code in trusted source or change the tool roster. Later
-reuse requires an explicitly allowed earlier method root and fresh input;
-each new output crosses the complete verifier and identity owners again.
-The existing method version binds its actual frozen program, including its
-driver and helper kit. Reading does not reconstruct it with today's driver.
-Program replacement cannot inherit the earlier candidate's qualification,
-even when outer records are rebound. Older experimental availability without
-that program binding needs ordinary current qualification for new reuse;
-its complete category proofs remain independently readable and are not rewritten.
-Qualification is experimental availability, not a theorem about the method.
-A complete bound positive N/F or N/F/R proof suffices without resolved identity;
-the worker additionally checks the exact version, input and declared profile.
+Typed feedback and revision never install generated code in trusted source or
+change the tool roster. Authorized reuse copies source, helper kit and statement
+once and uses the current confined driver. It accepts deliberate repeated inputs
+and verifies every new category; neither old success nor a source fingerprint
+admits an output. Original complete category proofs remain independently readable
+without rerunning the method. Unresolved identity does not erase complete validity.
 Matrix public reads/local lattice consumers work. Selected complete NF/NFR C7
 pairs retain complete parent and certificate evidence separately from category
 terminals, global identity and novelty. Native generated-method execution
 has passed focused complete-proof/reuse controls; formal downstream acceptance
 and substantive mathematical case-study usefulness remain separate obligations.
-The worker ledger alone owns mutable method status and conclusions. Frozen
-versions, rationales, experiments and qualification evidence remain distinct;
-the unused mutable method/index/conclusion mirrors are retired. Applying a
-named version selects it before reading proofs and uses one complete public
-inspection per retained root. Listing checks every version, and every new
-request freshly checks its selected evidence without a persistent cache.
-See [ADR 0057](decisions/0057-experimental-execution-and-scoped-reuse-of-generated-methods.md).
+The worker ledger alone owns method history and conclusions. Source versions,
+rationales and experiments remain; qualification/revocation certificates,
+assembled-program duplicates and mutable method/index mirrors are retired.
+Listing reports historical outcomes without reopening proofs; explicit withdrawal
+blocks reuse. The [contract audit](reports/theory-contract-redundancy-audit-2026-09-23.md#end-to-end-reduction-follow-through)
+records this reduction of the historical ADR 0057 mechanism.
 
 The [case-study policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 governs isolated experimental revisions and selected exact-backend execution

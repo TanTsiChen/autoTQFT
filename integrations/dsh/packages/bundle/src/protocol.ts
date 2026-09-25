@@ -33,7 +33,6 @@ export interface WorkerProgram {
   readonly firewall_class: 'source_blind' | 'target_blind' | 'target_aware' | 'literature_informed' | 'prepared_context'
   readonly constructor_state: 'exists' | 'proposal_only'
   readonly heavy: boolean
-  readonly manifest_sha256: string
   readonly allowed_dsh_tools: readonly string[]
   readonly verbs: readonly WorkerVerb[]
 }
@@ -41,11 +40,10 @@ export interface WorkerProgram {
 /** `hello` result: worker identity bound into the run manifest. */
 export interface WorkerHello {
   readonly module: string
-  readonly module_sha256: string
   readonly python_version: string
-  readonly checkout_commit: string
-  readonly dirty_tree: boolean
-  readonly checkout_kind: 'main-worktree' | 'branch-worktree' | 'detached-worktree'
+  readonly checkout_commit: string | null
+  readonly dirty_tree: boolean | null
+  readonly checkout_kind: 'main-worktree' | 'branch-worktree' | 'detached-worktree' | null
   readonly programs: readonly WorkerProgram[]
 }
 

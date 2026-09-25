@@ -3,6 +3,9 @@
 Candidate search maximizes distinct complete verifier-positive categories per
 scientific and computational cost. It does not maximize plausible snippets,
 model fluency, raw solver outputs, or number of background jobs.
+Research also produces useful methods, mathematical arguments and informative
+failures. These feed subsequent experiments and separately qualified tool
+improvements; they do not count as category identities or proof by themselves.
 
 This document defines the maintained search design. Current priorities are in
 [the roadmap](ROADMAP.md), and exact live ownership is in
@@ -22,8 +25,7 @@ Every proposal is an immutable method-labelled record containing:
 - exact payload bytes and schema;
 - requested profile and claim;
 - source-firewall and experiment bindings; and
-- false validity, identity, novelty, admission, release, writer, and product
-  authorities.
+- untrusted-proposal status, without scientific verdict or writer authority.
 
 Proposal identity includes the payload and method provenance needed for
 evaluation. Scientific category identity is computed later and is independent

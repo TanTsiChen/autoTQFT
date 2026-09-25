@@ -40,8 +40,8 @@ def _emit_solved(directory):
     raw = CI.canonical_bytes(spec)
     reference = REFERENCE.build("ising-N-only", "complete-exact-n-presentation@v1", raw)
     batch = PROPOSAL.propose_scalar_fusion(reference, raw)
-    assert batch.bundle["body"]["execution_outcome"] == "COMPLETED"
-    assert batch.bundle["body"]["materialization_accounting"]["raw_engine_candidates_seen"] == 4
+    assert batch.bundle["execution_outcome"] == "COMPLETED"
+    assert batch.bundle["materialization_accounting"]["raw_engine_candidates_seen"] == 4
     items = [batch.proposal(proposal_id) for proposal_id in batch.proposal_ids]
     proofs = VERIFY.execute_primary_batch(items)
     assert len(items) == len(proofs) == 4
@@ -174,7 +174,9 @@ def main():
                 "ising-four-f-tables", fusion + aliases, [])
             implementation, _raw, _reference, _closure, _sources = (
                 C6.implementation_snapshot())
-            assert implementation["body"]["primary_verify_jl_imported"] is False
+            assert implementation["body"]["sources"] == {name: data.decode("utf-8") for name, data in _sources.items()}
+            assert not any(name.endswith("/Verify.jl") for name in _sources)
+            assert not _closure
             clean = C6.scrubbed_environment()
             runtime = C6.observe_runtime(clean)
             kernel, raw = C6.run_kernel(independent_input, runtime, clean)

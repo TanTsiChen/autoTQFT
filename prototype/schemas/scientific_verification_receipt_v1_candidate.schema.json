@@ -98,8 +98,7 @@
         "runtime_contract", "implementation",
         "component_closure", "parent_receipt_ids",
         "parent_implementation_ids", "predicate_plan",
-        "execution_trace", "outcome", "reuse_key", "fresh_process",
-        "reuse_collision_policy",
+        "execution_trace", "outcome", "fresh_process",
         "independent_from_parent",
         "repeated_same_implementation_counts_as_independent",
         "unknown_coordinates_selected", "solver_invoked",
@@ -131,7 +130,7 @@
         "runtime_contract": {"$ref": "#/$defs/artifactReference"},
         "implementation": {"$ref": "#/$defs/artifactReference"},
         "component_closure": {
-          "type": "array", "minItems": 1, "uniqueItems": true,
+          "type": "array", "uniqueItems": true,
           "items": {"$ref": "#/$defs/artifactReference"}
         },
         "parent_receipt_ids": {

@@ -1,6 +1,7 @@
 path,lifecycle
 .github/workflows/ci.yml,live-core
 integrations/dsh/e2e/dsh_e2e.py,claim-scoped
+integrations/dsh/e2e/dsh_e2e_test.py,claim-scoped
 integrations/dsh/packages/bundle/src/accounting.ts,live-core
 integrations/dsh/packages/bundle/src/codex-home-auth.ts,live-core
 integrations/dsh/packages/bundle/src/index.ts,live-core
@@ -73,7 +74,6 @@ prototype/autotqft/identity/__init__.py,live-core
 prototype/autotqft/identity/complete_scalar.py,live-core
 prototype/autotqft/identity/complete_scalar_test.py,claim-scoped
 prototype/autotqft/identity/cyclic_near_group.py,live-core
-prototype/autotqft/identity/domains.py,live-core
 prototype/autotqft/identity/independent_scalar.py,live-core
 prototype/autotqft/identity/independent_scalar_test.py,claim-scoped
 prototype/autotqft/identity/lattice.py,live-core
@@ -282,7 +282,6 @@ prototype/gen_lean_cert.py,claim-scoped
 prototype/gen_lean_cert_test.py,claim-scoped
 prototype/ghy_online_capture.py,claim-scoped
 prototype/ghy_online_capture_test.py,claim-scoped
-prototype/identity_domain_registry_test.py,claim-scoped
 prototype/jl/a1_formula_check.jl,claim-scoped
 prototype/jl/a4_neargroup_certificate_replay.jl,claim-scoped
 prototype/jl/a4_neargroup_classification_test.jl,claim-scoped
@@ -429,8 +428,6 @@ prototype/source_universe_kac_test.py,claim-scoped
 prototype/source_universe_test.py,claim-scoped
 prototype/spec_v3_e2e_test.py,claim-scoped
 prototype/theory_boundary_registry_test.py,claim-scoped
-prototype/three_database_category_reference_policy.py,claim-scoped
-prototype/three_database_category_reference_policy_test.py,claim-scoped
 prototype/trace_form_independent_test.py,claim-scoped
 prototype/verify_modular.py,claim-scoped
 scripts/check_environment.py,live-core

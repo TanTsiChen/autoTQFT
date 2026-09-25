@@ -71,10 +71,8 @@ def retained_roots(worker, *, result_ids=None, unavailable=None, include_represe
                     "complete-exact-nfr-presentation@v1": "braided-fusion-category-validity@v1",
                 }[inspected["complete_presentation_reference"]["artifact_schema"]]
                 spec = json.loads(inspected["complete_spec_raw"])
-                if include_representation:
-                    construction = inspected["construction_artifacts"]
-                    if construction["availability"] == "retained_v3":
-                        representation = inspected["construction_data"]["construction"]["body"].get("representation_data")
+                if include_representation and "construction_data" in inspected:
+                    representation = inspected["construction_data"]["construction"]["body"].get("representation_data")
             if result_ids is not None and result.get(identifier_key) not in result_ids:
                 continue
         except (OSError, ValueError) as exc:

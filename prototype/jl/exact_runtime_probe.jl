@@ -1,16 +1,16 @@
 #!/usr/bin/env julia
-# Path-free observation of the pinned exact-algebra runtime.  Physical project,
+# Path-free observation of the configured exact-algebra runtime. Physical project,
 # depot, executable, host, and user paths are deliberately excluded from the
-# persistent artifact.  The caller separately requires the active Project and
-# Manifest bytes to equal the repository-pinned environment.
+# persistent artifact. Ordinary observations record interpreter and package
+# versions; attempt resume can additionally bind the selected dependency bytes.
 
 module ExactRuntimeProbe
 
 import Hecke
 import JSON
 import Nemo
-import SHA
 import Singular
+import SHA
 import TOML
 
 export observe_julia_runtime
@@ -24,8 +24,6 @@ const THREAD_VARIABLES = (
     "BLIS_NUM_THREADS",
     "NUMEXPR_NUM_THREADS",
 )
-
-sha256hex(path) = bytes2hex(open(io -> SHA.sha256(io), path))
 
 function manifest_version(manifest, name)
     deps = get(manifest, "deps", Dict{String,Any}())
@@ -44,12 +42,13 @@ function package_pair(manifest, name, module_value)
         "runtime" => string(Base.pkgversion(module_value)))
 end
 
-function observe_julia_runtime()
+function observe_julia_runtime(; bind_dependencies=false)
     project = Base.active_project()
     project === nothing && error("no active Julia project")
-    manifest_path = joinpath(dirname(project), "Manifest.toml")
-    isfile(manifest_path) || error("active Julia Manifest.toml is absent")
-    manifest = TOML.parsefile(manifest_path)
+    manifest_path = Base.project_file_manifest_path(project)
+    manifest_path === nothing && error("active Julia manifest is absent")
+    manifest_raw = read(manifest_path, String)
+    manifest = TOML.parse(manifest_raw)
     oscar_version = manifest_version(manifest, "Oscar")
     singular_jll_version = manifest_version(manifest, "Singular_jll")
     singular_jll_version === nothing &&
@@ -62,21 +61,20 @@ function observe_julia_runtime()
             Dict{String,Any}(
                 "manifest" => "NOT_IN_PINNED_MANIFEST",
                 "runtime" => "NOT_IN_PINNED_PROJECT") :
-            error(
-                "Oscar unexpectedly entered the package-minimal exact " *
-                "environment; update the runtime contract explicitly"))
+            Dict{String,Any}("manifest" => oscar_version, "runtime" => "NOT_LOADED"))
+    environment = Dict{String,Any}(
+        "project_identity" => "prototype/jl/Project.toml+Manifest.toml",
+        "manifest_julia_version" => String(manifest["julia_version"]),
+        "package_versions" => packages)
+    if bind_dependencies
+        environment["project_toml_sha256"] = bytes2hex(SHA.sha256(read(project)))
+        environment["manifest_toml_sha256"] = bytes2hex(SHA.sha256(manifest_raw))
+    end
     Dict{String,Any}(
         "julia_runtime" => Dict{String,Any}(
             "implementation" => "Julia",
             "version" => string(VERSION)),
-        "oscar_environment" => Dict{String,Any}(
-            "project_identity" =>
-                "prototype/jl/Project.toml+Manifest.toml",
-            "project_toml_sha256" => sha256hex(project),
-            "manifest_toml_sha256" => sha256hex(manifest_path),
-            "manifest_julia_version" =>
-                String(manifest["julia_version"]),
-            "package_versions" => packages),
+        "oscar_environment" => environment,
         "singular_runtime" => Dict{String,Any}(
             "julia_package_version" =>
                 string(Base.pkgversion(Singular)),
@@ -97,5 +95,6 @@ end
 
 if abspath(PROGRAM_FILE) == @__FILE__
     print(ExactRuntimeProbe.JSON.json(
-        ExactRuntimeProbe.observe_julia_runtime()))
+        ExactRuntimeProbe.observe_julia_runtime(
+            bind_dependencies=(ARGS == ["--bind-dependencies"]))))
 end

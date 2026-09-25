@@ -1,4 +1,4 @@
-"""Observe the actual Python or pinned Julia/Singular exact runtime."""
+"""Record the actual Python or configured Julia/Singular exact runtime."""
 
 from __future__ import annotations
 
@@ -8,7 +8,6 @@ from pathlib import Path
 import platform as python_platform
 import sys
 import time
-import tomllib
 from decimal import Decimal, InvalidOperation
 
 import jsonschema
@@ -32,49 +31,11 @@ REPO = _PROTOTYPE.parent
 _SCHEMA_PATH = (
     _PROTOTYPE / "schemas" / "exact_runtime_attestation_v1.schema.json")
 _PROBE = _PROTOTYPE / "jl" / "exact_runtime_probe.jl"
-_PROJECT_IDENTITY = "prototype/jl/Project.toml+Manifest.toml"
 _UNOBSERVED = object()
 
 
 def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
-
-
-def _pinned_files(repo):
-    root = Path(repo)
-    project = root / "prototype" / "jl" / "Project.toml"
-    manifest = root / "prototype" / "jl" / "Manifest.toml"
-    if not project.is_file() or not manifest.is_file():
-        raise ValueError("repository-pinned exact Julia environment is absent")
-    return project, manifest
-
-
-def _same_environment(configured_project, repo):
-    expected_project, expected_manifest = _pinned_files(repo)
-    configured = Path(configured_project).resolve()
-    project = configured / "Project.toml"
-    manifest = configured / "Manifest.toml"
-    if (
-            not project.is_file() or not manifest.is_file() or
-            project.read_bytes() != expected_project.read_bytes() or
-            manifest.read_bytes() != expected_manifest.read_bytes()):
-        raise ValueError(
-            "configured Julia environment differs from the repository pin")
-    return configured
-
-
-def _manifest_version(manifest, name):
-    entry = manifest.get("deps", {}).get(name)
-    if entry is None:
-        return None
-    if isinstance(entry, list):
-        if len(entry) != 1:
-            raise ValueError("ambiguous %s entries in pinned Manifest" % name)
-        entry = entry[0]
-    version = entry.get("version")
-    if not isinstance(version, str):
-        raise ValueError("%s version is absent from pinned Manifest" % name)
-    return version
 
 
 def _attestation_id(body, observation_context):
@@ -162,16 +123,9 @@ def _validate(document, repo, expected_context, required_keys, require_live_runt
     else:
         if environment is None or singular is None or body["thread_environment"]["julia_threads"] is None:
             raise ValueError("native runtime observation is incomplete")
-        if (environment["project_identity"] != _PROJECT_IDENTITY or
-                body["julia_runtime"]["version"] != environment["manifest_julia_version"]):
-            raise ValueError("recorded Julia runtime differs from its declared environment")
-        for name in ("Hecke", "Nemo", "Singular"):
-            row = environment["package_versions"][name]
-            if row["manifest"] != row["runtime"]:
-                raise ValueError("%s runtime differs from its recorded manifest version" % name)
-        oscar = environment["package_versions"]["Oscar"]
-        if oscar["manifest"] != "NOT_IN_PINNED_MANIFEST" and oscar["manifest"] != oscar["runtime"]:
-            raise ValueError("Oscar runtime differs from its recorded manifest version")
+        # A manifest's resolver versions and the actual loaded versions are
+        # observations, not a second package-qualification gate. A Julia patch
+        # update or an unused installed package does not change a proof subject.
         if singular["julia_package_version"] != environment["package_versions"]["Singular"]["runtime"]:
             raise ValueError("Singular runtime disagrees with its recorded package version")
     if wall_time != "DISABLED":
@@ -181,20 +135,6 @@ def _validate(document, repo, expected_context, required_keys, require_live_runt
             raise ValueError("recorded operational timeout is invalid") from exc
         if not timeout.is_finite() or timeout <= 0:
             raise ValueError("recorded operational timeout must be positive")
-    if require_live_runtime and not python_only:
-        project, manifest_path = _pinned_files(repo)
-        manifest_raw = manifest_path.read_bytes()
-        manifest = tomllib.loads(manifest_raw.decode("utf-8"))
-        if (environment["project_toml_sha256"] != _sha256(project.read_bytes()) or
-                environment["manifest_toml_sha256"] != _sha256(manifest_raw) or
-                environment["manifest_julia_version"] != manifest.get("julia_version")):
-            raise ValueError("exact runtime differs from its repository pin")
-        for name, row in environment["package_versions"].items():
-            expected = _manifest_version(manifest, name)
-            if row["manifest"] != (expected if expected is not None else "NOT_IN_PINNED_MANIFEST"):
-                raise ValueError("%s runtime differs from its manifest pin" % name)
-        if singular["singular_jll_manifest_version"] != _manifest_version(manifest, "Singular_jll"):
-            raise ValueError("Singular runtime differs from its manifest pin")
     if require_live_runtime and (sys.implementation.name != "cpython" or
             body["python_runtime"] != _python_runtime(exact="exact_packages" in body["python_runtime"])):
         raise ValueError("exact runtime differs from its producing Python")
@@ -202,7 +142,8 @@ def _validate(document, repo, expected_context, required_keys, require_live_runt
 
 
 def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
-            operational_timeout_seconds=None, python_exact=False, native_observation=_UNOBSERVED):
+            operational_timeout_seconds=None, python_exact=False, native_observation=_UNOBSERVED,
+            bind_dependencies=False):
     """Observe the selected verifier's runtime, not unused installed backends.
 
     ``python_exact`` is selected only after the complete scalar input fits the
@@ -213,6 +154,9 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
     then bind the actual executing process without a separate probe process.
     A requested wall budget includes command resolution and the probe itself;
     exhaustion raises an operational nonresult, never an attestation.
+    Only attempt resume requests ``bind_dependencies``: the same native probe
+    also hashes Julia's actual selected dependency files, without Python
+    guessing their names or adding current-environment checks to result reads.
     """
     started = time.monotonic()
     schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
@@ -222,6 +166,8 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
     controls = _resource_controls(operational_timeout_seconds)
     deadline = None if operational_timeout_seconds is None else started + operational_timeout_seconds
     if python_exact:
+        if bind_dependencies:
+            raise ValueError("Julia dependency binding requires a native runtime")
         if native_observation is not _UNOBSERVED:
             raise ValueError("Python exact observation cannot carry a native body")
         if observation_context not in PYTHON_CONTEXTS or operational_timeout_seconds is not None:
@@ -245,10 +191,11 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
     if not julia or not project:
         raise ValueError(
             "JULIA_BIN and JULIA_VERIFY_PROJECT are required for attestation")
-    _same_environment(project, repo)
     observation = native_observation
     if observation is _UNOBSERVED:
-        command = PROCESS.configured_julia_command(environment, _PROBE, repo=repo, deadline=deadline)
+        arguments = ["--bind-dependencies"] if bind_dependencies else []
+        command = PROCESS.configured_julia_command(environment, _PROBE, *arguments,
+                                                   repo=repo, deadline=deadline)
         completed = PROCESS.capture_process(command, repo=repo, environment=environment,
                                             deadline=deadline, text=True)
         if completed.returncode != 0:
@@ -266,10 +213,14 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
         "resource_controls": controls,
     }
     try:
-        return validate_live(bind_observation(body, observation_context),
-                             repo=repo, expected_context=observation_context)
+        document = validate_live(bind_observation(body, observation_context),
+                                 repo=repo, expected_context=observation_context)
     except jsonschema.ValidationError as exc:
         raise ValueError("executing native runtime observation is invalid") from exc
+    if bind_dependencies and not all(name in document["body"]["oscar_environment"] for name in
+            ("project_toml_sha256", "manifest_toml_sha256")):
+        raise ValueError("selected Julia dependency binding is absent")
+    return document
 
 
 def validate_recorded(document, *, repo=REPO, expected_context=None, required_keys=REQUIRED_KEYS):
@@ -283,5 +234,5 @@ def validate_recorded(document, *, repo=REPO, expected_context=None, required_ke
 
 
 def validate_live(document, *, repo=REPO, expected_context=None, required_keys=REQUIRED_KEYS):
-    """Match the producing Python and, only when used, pinned Julia."""
+    """Check a fresh observation, not equality with today\'s repository files."""
     return _validate(document, repo, expected_context, required_keys, True)

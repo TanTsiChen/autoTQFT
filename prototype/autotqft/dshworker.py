@@ -18,7 +18,6 @@ stdout is redirected onto stderr, so stray prints never corrupt a frame.
 
 from __future__ import annotations
 
-import hashlib
 import io
 import json
 import os
@@ -51,9 +50,8 @@ def _git(*args):
         return subprocess.run(
             ["git", *args], cwd=_REPO, capture_output=True, text=True,
             check=True, timeout=30, stdin=subprocess.DEVNULL).stdout.strip()
-    except (OSError, subprocess.SubprocessError) as exc:
-        raise WorkerRefused(
-            "implementation_failure", "source checkout metadata is unavailable") from exc
+    except (OSError, subprocess.SubprocessError):
+        return None
 
 
 class Worker:
@@ -110,16 +108,15 @@ class Worker:
 
     def hello(self, _params):
         commit = _git("rev-parse", "HEAD")
-        dirty = _git("status", "--porcelain") != ""
+        status = _git("status", "--porcelain")
         branch = _git("rev-parse", "--abbrev-ref", "HEAD")
         return {
             "module": "autotqft.dshworker",
-            "module_sha256": hashlib.sha256(_HERE.read_bytes()).hexdigest(),
             "python_version": platform.python_version(),
             "checkout_commit": commit,
-            "dirty_tree": dirty,
+            "dirty_tree": None if status is None else status != "",
             # A detached checkout is observable; its immutability is not.
-            "checkout_kind": ("detached-worktree" if branch == "HEAD" else
+            "checkout_kind": (None if branch is None else "detached-worktree" if branch == "HEAD" else
                               "main-worktree" if branch == "main" else "branch-worktree"),
             "selected_program": self.program,
             "programs": [p.advertise() for p in self._served()],
@@ -172,7 +169,7 @@ class Worker:
             raise WorkerRefused("invalid_request", "manifest must be an object")
         errors = PROGRAMS.contract_errors(manifest, PROGRAMS.RUN_SCHEMA)
         return {"authority": AUTHORITY, "conforms": not errors, "errors": errors[:20],
-                "schema": "autotqft-dsh-run@v1", "schema_sha256": hashlib.sha256(PROGRAMS.RUN_SCHEMA.read_bytes()).hexdigest()}
+                "schema": "autotqft-dsh-run@v1"}
 
     def dispatch(self, method, params):
         if method == "hello":

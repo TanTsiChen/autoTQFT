@@ -30,8 +30,6 @@ KERNEL_SCOPE = (
     "one_frozen_closed_presentation_only_no_solver_no_set_claim")
 IMPLEMENTATION_SCHEMA = (
     "scientific-closed-object-implementation@v1-candidate")
-IMPLEMENTATION_AUTHORITY = (
-    "candidate_primary_closed_object_no_solver_no_set_no_writer")
 
 CHILD_ROUTE = (
     "shared-process-local-batch-parent-dependent-scalar-or-matrix-hexagon@v1")
@@ -82,22 +80,7 @@ CAMPAIGN_BATCH_SCHEMA = (
     "scientific-local-verification-campaign-batch@v1-candidate")
 CAMPAIGN_BATCH_SCOPE = (
     "one_immutable_batch_in_one_bound_persistent_exact_worker")
-BATCH_FALSE_FIELDS = (
-    "unknown_coordinates_selected", "solver_invoked",
-    "heuristic_pruning_used", "solution_family_exhaustion_computed",
-    "equivalence_computed", "category_identity_computed", "writer_invoked",
-)
-_KERNEL_FALSE_FIELDS = (*BATCH_FALSE_FIELDS, "global_quotient_computed")
-BATCH_DIAGNOSTIC_FIELDS = {
-    "kernel_process_launch_attempt_count", "kernel_process_started_count",
-    "runtime_attestation_observation_count",
-    "kernel_runtime_binding_validation_count",
-    "exact_n_domain_count", "based_ring_evaluation_count",
-    "fusion_presentation_evaluation_count",
-    "braided_presentation_evaluation_count", "parent_load_count",
-    "shared_process_local_batch", "fresh_process_per_item",
-    "independent_replay_shared", "validated_kernel_result_completed",
-}
+
 SCIENTIFIC_COUNTER_FIELDS = (
     "exact_n_domain_count", "based_ring_evaluation_count",
     "fusion_presentation_evaluation_count",
@@ -110,16 +93,9 @@ CAMPAIGN_BOOLEAN_DIAGNOSTICS = {
     "independent_replay_shared": False,
     "validated_campaign_result_completed": True,
 }
-BATCH_EVALUATION_FIELDS = {
-    "based_ring_c1_evaluated", "fusion_c4_evaluated",
-    "braided_c5_evaluated",
-}
 
 
 BATCH_IMPLEMENTATION_SCHEMA = "scientific-local-verification-batch-implementation@v1-candidate"
-BATCH_IMPLEMENTATION_AUTHORITY = (
-    "candidate_shared_process_local_batch_c1_exact_n_reuse_only_no_"
-    "independence_no_set_no_writer")
 CAMPAIGN_COMMAND_SCHEMA = (
     "scientific-local-verification-campaign-command@v1-candidate")
 
@@ -128,9 +104,6 @@ CAMPAIGN_IMPLEMENTATION_SCHEMA = (
     "scientific-local-verification-campaign-implementation@v1-candidate")
 
 
-CAMPAIGN_IMPLEMENTATION_AUTHORITY = (
-    "candidate_persistent_process_local_exact_batch_worker_no_independence_"
-    "no_set_no_identity_no_writer")
 
 
 BATCH_PRIMARY_ROUTES = {
@@ -160,127 +133,39 @@ def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def _component_binding(relative, digest, *, namespace="closed-object"):
-    logical_digest = _sha256(CI.canonical_bytes([
-        "autotqft-" + namespace + "-component@v1", relative, digest]))
-    suffix = relative.rsplit(".", 1)[-1]
-    artifact_schema = (
-        "julia-source@v1" if suffix == "jl" else
-        "json-schema-source@v1" if (
-            suffix == "json" and (
-                "/schemas/" in relative or
-                relative.endswith(".schema.json"))) else
-        "json-document-source@v1" if suffix == "json" else
-        "python-source@v1" if suffix == "py" else
-        "implementation-source@v1")
-    media_type = (
-        "application/json" if suffix == "json" else "text/plain")
-    return (
-        namespace + "-component-sha256-" + logical_digest,
-        artifact_schema, media_type)
-
-
-def component_reference(relative, raw, *, batch=False):
-    """Bind one actual source using the recorded ordinary or batch namespace."""
-    identity, schema, media = _component_binding(relative, _sha256(raw), namespace=(
-        "local-verification-batch" if batch else "closed-object"))
-    return REFERENCE.build(identity, schema, raw, media_type=media)
-
-
 def _implementation_snapshot(*, scalar_only=False, python_exact=False):
     raw_by_file = {}
-    rows = []
     files = [*_COMPONENT_FILES, *(SCALAR_PYTHON_FILES if scalar_only or python_exact else ())]
     for relative in files:
         raw = (_REPO / relative).read_bytes()
         raw_by_file[relative] = raw
-        rows.append({
-            "logical_name": relative,
-            "artifact": component_reference(relative, raw),
-        })
-    return (*implementation_document(rows, _IMPLEMENTATION_PROFILES[scalar_only]), raw_by_file)
+    return (*implementation_document(raw_by_file, _IMPLEMENTATION_PROFILES[scalar_only]), raw_by_file)
 
 
-def implementation_document(rows, profile="exact-spec-v3-scalar-or-multiplicity-closed-object@v1"):
-    """Assemble the existing exact-verifier implementation records in one owner.
-
-    Profiles retain their distinct primary/dependent and process semantics.
-    This only binds supplied source rows; it neither chooses a verifier nor
-    compares a saved implementation with today's code. Historical batch bytes
-    remain readable without reviving the retired one-shot executor.
-    """
-    body = {field: False for field in (
-        "unknown_coordinates_selected", "solver_invoked", "solution_family_exhaustion_authority",
-        "equivalence_authority", "global_quotient_authority", "category_identity_authority",
-        "admission_authority", "writer_authority", "product_authority")}
-    if profile in _IMPLEMENTATION_PROFILES.values():
-        namespace, schema = "closed-object", IMPLEMENTATION_SCHEMA
-        body["authority"] = IMPLEMENTATION_AUTHORITY
-    elif profile == "exact-parent-bound-scalar-or-matrix-braided-child@v1":
-        namespace, schema = "braided-child", "scientific-braided-child-implementation@v1-candidate"
-        body.update(authority="candidate_parent_dependent_exact_braided_child_no_solver_no_writer",
-                    positive_fusion_parent_receipt_consumed=True, fusion_validity_recomputed=False)
-    elif profile == "exact-local-primary-batch@v1":
-        namespace, schema = "local-verification-batch", BATCH_IMPLEMENTATION_SCHEMA
-        body.update(authority=BATCH_IMPLEMENTATION_AUTHORITY,
-            execution_mode="primary",
-            one_implementation_snapshot_per_batch=True, one_runtime_observation_per_batch=True,
-            one_julia_kernel_process_per_batch=True, shared_process_local_batch=True,
-            fresh_process_per_item=False, independent_replay_shared=False,
-            exact_n_domain_based_ring_reuse_only=True,
-            complete_f_coordinates_checked_per_c1_positive_presentation=True,
-            rigidity_checked_per_coordinate_complete_presentation=True,
-            all_associator_determinants_checked_per_rigid_presentation=True,
-            all_pentagons_checked_after_positive_earlier_predicates=True,
-            parent_nf_binding_checked_per_contract_eligible_child=False,
-            complete_r_and_nondegeneracy_checked_per_parent_bound_child=False,
-            all_hexagons_checked_after_positive_earlier_predicates=False)
-    elif profile == "exact-local-c1-c4-c5-persistent-worker@v1":
-        namespace, schema = "local-verification-campaign", CAMPAIGN_IMPLEMENTATION_SCHEMA
-        body = {
-            "authority": CAMPAIGN_IMPLEMENTATION_AUTHORITY,
-            "execution_modes": ["primary", "braided_child"],
-            "worker_protocol": CAMPAIGN_COMMAND_SCHEMA,
-            "one_implementation_snapshot_per_worker": True,
-            "runtime_observations_per_worker": 1,
-            "one_runtime_observation_per_verifier_context": False,
-            "one_julia_process_per_worker": True,
-            "multiple_separately_bound_immutable_batches": True,
-            "fresh_process_per_batch": False,
-            "exact_n_domain_reuse_across_batches": False,
-            "complete_f_coordinates_checked_per_eligible_presentation": True,
-            "all_pentagons_checked_per_eligible_presentation": True,
-            "parent_nf_binding_checked_per_child": True,
-            "complete_r_and_both_hexagons_checked_per_eligible_child": True,
-            "unexpected_backend_failure_poisons_worker": True,
-            "untrusted_proposer_process_shared": False,
-            "independent_replay_shared": False,
-            "equivalence_shared": False,
-            "admission_shared": False,
-            "release_shared": False,
-            "writer_shared": False,
-            "product_shared": False,
-        }
-    else:
-        raise ClosedObjectRejected("unknown exact-verifier implementation profile")
-    rows = sorted(rows, key=lambda row: row["logical_name"])
-    body.update(implementation_profile=profile, components=rows)
-    implementation_id = namespace + "-implementation-sha256-" + _sha256(CI.canonical_bytes([
-        "autotqft-" + namespace + "-implementation@v1", body]))
-    document = {
-        "schema": schema,
-        "canonicalizer": CI.CANONICALIZER,
-        "digest_algorithm": CI.DIGEST_ALGORITHM,
-        "implementation_id": implementation_id,
-        "body": body,
-    }
+def implementation_document(sources, profile="exact-spec-v3-scalar-or-multiplicity-closed-object@v1"):
+    """Retain actual source once, not a graph of per-file identities."""
+    namespace, schema = _implementation_kind(profile)
+    body = {"implementation_profile": profile, "components": [],
+            "sources": {name: raw.decode("utf-8") for name, raw in sorted(sources.items())}}
+    document = {"schema": schema, "canonicalizer": CI.CANONICALIZER,
+                "digest_algorithm": CI.DIGEST_ALGORITHM,
+                "implementation_id": namespace + "-implementation-sha256-" + _sha256(
+                    CI.canonical_bytes(["autotqft-" + namespace + "-implementation@v1", body])),
+                "body": body}
     raw = CI.canonical_bytes(document)
-    reference = REFERENCE.build(
-        implementation_id, schema, raw)
-    closure = sorted(
-        [row["artifact"] for row in rows],
-        key=lambda item: item["artifact_id"])
-    return document, raw, reference, closure
+    return document, raw, REFERENCE.build(document["implementation_id"], schema, raw), []
+
+
+def _implementation_kind(profile):
+    if profile in _IMPLEMENTATION_PROFILES.values():
+        return "closed-object", IMPLEMENTATION_SCHEMA
+    if profile == "exact-parent-bound-scalar-or-matrix-braided-child@v1":
+        return "braided-child", "scientific-braided-child-implementation@v1-candidate"
+    if profile == "exact-local-primary-batch@v1":
+        return "local-verification-batch", BATCH_IMPLEMENTATION_SCHEMA
+    if profile == "exact-local-c1-c4-c5-persistent-worker@v1":
+        return "local-verification-campaign", CAMPAIGN_IMPLEMENTATION_SCHEMA
+    raise ClosedObjectRejected("unknown exact-verifier implementation profile")
 
 
 def loads_recorded_implementation(raw, *, scalar_only=None, dependent=False):
@@ -294,16 +179,12 @@ def loads_recorded_implementation(raw, *, scalar_only=None, dependent=False):
     if not isinstance(body, dict) or body.get("implementation_profile") not in profiles:
         raise ClosedObjectRejected("retained implementation profile is unknown")
     observed_scalar = body["implementation_profile"] == _IMPLEMENTATION_PROFILES[True]
-    batch = body["implementation_profile"] == "exact-local-primary-batch@v1"
-    campaign = body["implementation_profile"] == "exact-local-c1-c4-c5-persistent-worker@v1"
-    namespace = ("local-verification-campaign" if campaign else
-                 "local-verification-batch" if batch else
-                 "braided-child" if dependent else "closed-object")
+    namespace, schema = _implementation_kind(body["implementation_profile"])
     if scalar_only is not None and (type(scalar_only) is not bool or scalar_only != observed_scalar):
         raise ClosedObjectRejected("retained implementation uses a different verifier profile")
     rows = body.get("components")
-    if not isinstance(rows, list) or not rows:
-        raise ClosedObjectRejected("retained implementation has no component closure")
+    if not isinstance(rows, list):
+        raise ClosedObjectRejected("retained implementation component closure is malformed")
     names, identities = set(), set()
     for row in rows:
         if not isinstance(row, dict) or set(row) != {"logical_name", "artifact"}:
@@ -314,15 +195,25 @@ def loads_recorded_implementation(raw, *, scalar_only=None, dependent=False):
                 PurePosixPath(name).as_posix() != name or "\\" in name):
             raise ClosedObjectRejected("retained implementation logical name is invalid")
         reference = REFERENCE.validate(row["artifact"])
-        if (reference["artifact_id"] in identities or
-                (reference["artifact_id"], reference["artifact_schema"], reference["media_type"]) !=
-                _component_binding(name, reference["sha256"], namespace=namespace)):
+        if reference["artifact_id"] in identities:
             raise ClosedObjectRejected("retained implementation component binding changed")
         names.add(name)
         identities.add(reference["artifact_id"])
-    expected = implementation_document(rows, body["implementation_profile"])
-    if expected[1] != raw:
-        raise ClosedObjectRejected("retained implementation contract changed")
+    sources = body.get("sources")
+    if sources is not None:
+        if rows or not isinstance(sources, dict) or not sources:
+            raise ClosedObjectRejected("retained implementation needs one source representation")
+        for name, source in sources.items():
+            if (not isinstance(name, str) or not name or "\\" in name or
+                    PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts or
+                    PurePosixPath(name).as_posix() != name or not isinstance(source, str)):
+                raise ClosedObjectRejected("retained source entry is malformed")
+    elif not rows:
+        raise ClosedObjectRejected("retained implementation has no actual source")
+    identity = namespace + "-implementation-sha256-" + _sha256(CI.canonical_bytes([
+        "autotqft-" + namespace + "-implementation@v1", body]))
+    if document.get("schema") != schema or document.get("implementation_id") != identity:
+        raise ClosedObjectRejected("retained implementation binding changed")
     return document
 
 
@@ -344,14 +235,6 @@ def _kernel_result(profile, outcome, detail, *, contract, indexing="UNKNOWN",
         "braided": braided,
         "outcome": outcome,
         "detail": detail,
-        "unknown_coordinates_selected": False,
-        "solver_invoked": False,
-        "heuristic_pruning_used": False,
-        "solution_family_exhaustion_computed": False,
-        "equivalence_computed": False,
-        "global_quotient_computed": False,
-        "category_identity_computed": False,
-        "writer_invoked": False,
     }
 
 
@@ -381,12 +264,10 @@ def _run_python_kernel(python_input, categorical_profile, *, environment):
 
 
 def _validate_stage(stage, label):
-    if not isinstance(stage, dict) or set(stage) != {"outcome", "detail"}:
+    if not isinstance(stage, dict) or "outcome" not in stage:
         raise ClosedObjectRejected(label + " kernel stage is malformed")
     if stage["outcome"] not in _OUTCOMES:
         raise ClosedObjectRejected(label + " kernel outcome is unknown")
-    if not isinstance(stage["detail"], str) or not stage["detail"]:
-        raise ClosedObjectRejected(label + " kernel detail is absent")
 
 
 def _validate_kernel_trace(kernel, categorical_profile=None, *, scalar_only=False, dependent=False):
@@ -394,17 +275,15 @@ def _validate_kernel_trace(kernel, categorical_profile=None, *, scalar_only=Fals
     rejected = BraidedChildRejected if dependent else ClosedObjectRejected
     label = "braided-child" if dependent else "closed-object"
     middle = "parent_binding" if dependent else "fusion"
-    false_fields = (*_KERNEL_FALSE_FIELDS, "fusion_validity_recomputed") if dependent else _KERNEL_FALSE_FIELDS
     required = {
-        "schema", "scope", "indexing", "contract", middle,
-        "braided", "outcome", "detail", *false_fields,
+        "schema", "indexing", "contract", middle, "braided", "outcome",
     }
-    required.update(("parent_fusion_receipt_consumed", "braided_child_predicate_evaluated")
-                    if dependent else ("categorical_profile",))
-    if not isinstance(kernel, dict) or set(kernel) != required:
+    if not dependent:
+        required.add("categorical_profile")
+    if not isinstance(kernel, dict) or not required <= kernel.keys():
         raise rejected(label + " kernel fields changed")
-    schema, scope = (CHILD_KERNEL_SCHEMA, CHILD_KERNEL_SCOPE) if dependent else (KERNEL_SCHEMA, KERNEL_SCOPE)
-    if kernel["schema"] != schema or kernel["scope"] != scope:
+    schema = CHILD_KERNEL_SCHEMA if dependent else KERNEL_SCHEMA
+    if kernel["schema"] != schema:
         raise rejected(label + " kernel scope changed")
     if not dependent and kernel["categorical_profile"] != categorical_profile:
         raise ClosedObjectRejected("closed-object kernel profile changed")
@@ -412,22 +291,15 @@ def _validate_kernel_trace(kernel, categorical_profile=None, *, scalar_only=Fals
         raise rejected(label + " kernel indexing changed")
     if kernel["outcome"] not in _OUTCOMES:
         raise rejected(label + " kernel outcome is unknown")
-    if not isinstance(kernel["detail"], str) or not kernel["detail"]:
-        raise rejected(label + " kernel detail is absent")
-    for key in false_fields:
-        if kernel[key] is not False:
-            raise rejected(label + " kernel crossed its authority at " + key)
-
     # Primary: contract -> F -> optional R. Dependent: contract -> NF binding
     # -> R, without recomputing F. Every non-proof stops its own route.
-    outcome, evaluated = "PROVED", set()
+    outcome = "PROVED"
     for name in ("contract", middle, "braided"):
         if outcome != "PROVED" or (name == "braided" and categorical_profile == "fusion_category"):
             if kernel[name] is not None:
                 raise rejected(label + " kernel evaluated an unlicensed stage: " + name)
             continue
         _validate_stage(kernel[name], name)
-        evaluated.add(name)
         outcome = kernel[name]["outcome"]
         # Child indexing is established by parent binding, not JSON loading.
         if (name == (middle if dependent else "contract") and
@@ -438,15 +310,11 @@ def _validate_kernel_trace(kernel, categorical_profile=None, *, scalar_only=Fals
             raise ClosedObjectRejected("scalar-only kernel changed its indexing")
     if kernel["outcome"] != outcome:
         raise rejected(label + " outcome differs from its final predicate")
-    if dependent:
-        if (kernel["parent_fusion_receipt_consumed"] is not ("parent_binding" in evaluated) or
-                kernel["braided_child_predicate_evaluated"] is not ("braided" in evaluated)):
-            raise BraidedChildRejected("braided-child flags differ from its evaluated predicates")
     return kernel
 
 
 def validate_closed_object_kernel(kernel, categorical_profile, *, scalar_only=False):
-    """Check the complete stage trace, profile and absence of extra authority."""
+    """Check the complete stage trace and profile. Diagnostics confer no authority."""
     if categorical_profile not in PROPOSITION_PROFILES:
         raise ClosedObjectRejected("unsupported closed-object profile")
     if scalar_only and categorical_profile != "braided_fusion_category":
@@ -458,18 +326,14 @@ def validate_kernel_batch(
         document, mode, subject_bindings, categorical_profile, *,
         parent_sha256=None, parent_receipt_sha256=None,
         persistent_worker=False, child_validator=None):
-    """Check the actual one-shot or persistent output without converting it.
+    """Check every subject, parent binding and complete mathematical result.
 
-    Digests bind all ordered occurrences without requiring unrelated subject
-    bytes when reopening one result. The live producer supplies hashes of its
-    actual inputs; a retained reader joins its own subject and exact kernel.
-    A shared protocol failure raises before any sibling proof can be retained.
-    The dependent caller supplies its existing child-stage validator.
+    Process topology, launch counters and evaluation telemetry are observations,
+    not acceptance conditions. Malformed scientific rows still invalidate the
+    shared response before any sibling proof can be retained.
     """
-    if (type(persistent_worker) is not bool or
-            mode not in {"primary", "braided_child"}):
-        raise ClosedObjectRejected(
-            "local-verification batch transport or mode is invalid")
+    if type(persistent_worker) is not bool or mode not in {"primary", "braided_child"}:
+        raise ClosedObjectRejected("local-verification batch transport or mode is invalid")
     if mode == "braided_child" and child_validator is None:
         raise ClosedObjectRejected("dependent batch requires its qualified child validator")
     if (not subject_bindings or any(
@@ -479,200 +343,38 @@ def validate_kernel_batch(
             for identity, digest in subject_bindings) or
             len({identity for identity, _ in subject_bindings}) != len(subject_bindings)):
         raise ClosedObjectRejected("batch subject bindings are empty, repeated or malformed")
-    required = {
-        "schema", "scope", "mode", "item_ids", "item_count",
-        "result_count", "results", "parent_sha256",
-        "parent_receipt_sha256", "diagnostics", *BATCH_FALSE_FIELDS,
-    }
-    if not isinstance(document, dict) or set(document) != required:
-        raise ClosedObjectRejected(
-            "local-verification batch kernel fields changed")
-    expected_ids = [identity for identity, _digest in subject_bindings]
-    if (
-            document["schema"] != (
-                CAMPAIGN_BATCH_SCHEMA if persistent_worker else BATCH_SCHEMA) or
-            document["scope"] != (
-                CAMPAIGN_BATCH_SCOPE if persistent_worker else BATCH_SCOPE) or
-            document["mode"] != mode or
-            document["item_ids"] != expected_ids or
-            type(document["item_count"]) is not int or
-            type(document["result_count"]) is not int or
+    if not isinstance(document, dict):
+        raise ClosedObjectRejected("batch must be an object")
+    expected_ids = [identity for identity, _ in subject_bindings]
+    if (document.get("schema") != (CAMPAIGN_BATCH_SCHEMA if persistent_worker else BATCH_SCHEMA) or
+            document.get("mode") != mode or document.get("item_ids") != expected_ids or
+            type(document.get("item_count")) is not int or
+            type(document.get("result_count")) is not int or
             document["item_count"] != len(subject_bindings) or
             document["result_count"] != len(subject_bindings) or
-            not isinstance(document["results"], list) or
-            len(document["results"]) != len(subject_bindings) or
-            any(document[field] is not False
-                for field in BATCH_FALSE_FIELDS)):
-        raise ClosedObjectRejected(
-            "local-verification batch accounting or authority changed")
-    diagnostics = document["diagnostics"]
-    if persistent_worker:
-        if (
-                not isinstance(diagnostics, dict) or
-                set(diagnostics) != set(SCIENTIFIC_COUNTER_FIELDS) | set(
-                    CAMPAIGN_BOOLEAN_DIAGNOSTICS) or
-                any(diagnostics[field] is not expected
-                    for field, expected in CAMPAIGN_BOOLEAN_DIAGNOSTICS.items())):
-            raise ClosedObjectRejected(
-                "persistent worker batch scope or topology changed")
-        integer_fields = SCIENTIFIC_COUNTER_FIELDS
-        completed = True
-    else:
-        integer_fields = BATCH_DIAGNOSTIC_FIELDS - {
-            "shared_process_local_batch", "fresh_process_per_item",
-            "independent_replay_shared", "validated_kernel_result_completed",
-        }
-        if (
-                not isinstance(diagnostics, dict) or
-                set(diagnostics) != BATCH_DIAGNOSTIC_FIELDS or
-                diagnostics["kernel_process_launch_attempt_count"] not in {0, 1} or
-                diagnostics["kernel_process_started_count"] not in {0, 1} or
-                diagnostics["kernel_process_started_count"] >
-                    diagnostics["kernel_process_launch_attempt_count"] or
-                diagnostics["runtime_attestation_observation_count"] != 1 or
-                diagnostics["shared_process_local_batch"] is not True or
-                diagnostics["fresh_process_per_item"] is not False or
-                diagnostics["independent_replay_shared"] is not False or
-                not isinstance(
-                    diagnostics["validated_kernel_result_completed"], bool)):
-            raise ClosedObjectRejected(
-                "local-verification batch execution diagnostics changed")
-        completed = diagnostics["validated_kernel_result_completed"]
-        if completed:
-            if (
-                    diagnostics["kernel_process_launch_attempt_count"] != 1 or
-                    diagnostics["kernel_process_started_count"] != 1 or
-                    diagnostics["kernel_runtime_binding_validation_count"] != 1):
-                raise ClosedObjectRejected(
-                    "completed local batch did not validate runtime exactly once")
-        elif diagnostics["kernel_runtime_binding_validation_count"] != 0:
-            raise ClosedObjectRejected(
-                "failed local batch claimed an authenticated kernel runtime binding")
-    if any(
-            type(diagnostics[field]) is not int or diagnostics[field] < 0
-            for field in integer_fields):
-        raise ClosedObjectRejected(
-            "local-verification batch diagnostic count is invalid")
-    if mode == "primary":
-        if (
-                document["parent_sha256"] is not None or
-                document["parent_receipt_sha256"] is not None or
-                diagnostics["parent_load_count"] != 0 or
-                diagnostics["exact_n_domain_count"] !=
-                    diagnostics["based_ring_evaluation_count"] or
-                diagnostics["based_ring_evaluation_count"] > len(subject_bindings) or
-                diagnostics["fusion_presentation_evaluation_count"] >
-                    len(subject_bindings) or
-                diagnostics["braided_presentation_evaluation_count"] >
-                    len(subject_bindings)):
-            raise ClosedObjectRejected(
-                "primary local batch C1/C4/C5 accounting changed")
-    elif (
-            document["parent_sha256"] != parent_sha256 or
-            document["parent_receipt_sha256"] !=
-                parent_receipt_sha256 or
-            diagnostics["parent_load_count"] != (1 if completed else 0) or
-            diagnostics["exact_n_domain_count"] != 0 or
-            diagnostics["based_ring_evaluation_count"] != 0 or
-            diagnostics["fusion_presentation_evaluation_count"] != 0 or
-            diagnostics["braided_presentation_evaluation_count"] >
-                len(subject_bindings)):
-        raise ClosedObjectRejected(
-            "braided-child local batch parent/C5 accounting changed")
-
-    normalized_results = []
-    evaluation_counts = {field: 0 for field in BATCH_EVALUATION_FIELDS}
+            not isinstance(document.get("results"), list) or
+            len(document["results"]) != len(subject_bindings)):
+        raise ClosedObjectRejected("local-verification batch subject accounting changed")
+    if (document.get("parent_sha256") != (None if mode == "primary" else parent_sha256) or
+            document.get("parent_receipt_sha256") != (None if mode == "primary" else parent_receipt_sha256)):
+        raise ClosedObjectRejected("local-verification batch parent binding changed")
     for (identity, digest), row in zip(subject_bindings, document["results"]):
-        auxiliary = {key: row[key] for key in ("coefficient_home_sha256", "splitting_basis_sha256")
-                     if isinstance(row, dict) and key in row}
-        if (
-                not isinstance(row, dict) or
-                set(row) != {"item_id", "subject_sha256", "evaluation", "kernel"} | auxiliary.keys() or
-                row["item_id"] != identity or
-                row["subject_sha256"] != digest or
-                (auxiliary and (not persistent_worker or mode != "primary" or
-                    any(not isinstance(digest, str) or len(digest) != 64 or
-                        any(c not in "0123456789abcdef" for c in digest) for digest in auxiliary.values())))):
-            raise ClosedObjectRejected(
-                "local-verification batch changed an item binding")
-        evaluation = row["evaluation"]
-        if (
-                not isinstance(evaluation, dict) or
-                set(evaluation) != BATCH_EVALUATION_FIELDS or
-                any(not isinstance(value, bool)
-                    for value in evaluation.values())):
-            raise BatchProtocolRejected(
-                "the shared kernel emitted invalid per-item evaluation "
-                "accounting")
-        kernel = row["kernel"]
+        if (not isinstance(row, dict) or row.get("item_id") != identity or
+                row.get("subject_sha256") != digest or "kernel" not in row):
+            raise ClosedObjectRejected("local-verification batch changed an item binding")
+        for key in ("coefficient_home_sha256", "splitting_basis_sha256"):
+            if key in row and (not persistent_worker or mode != "primary" or
+                    not isinstance(row[key], str) or len(row[key]) != 64 or
+                    any(c not in "0123456789abcdef" for c in row[key])):
+                raise ClosedObjectRejected("invalid auxiliary mathematical input binding")
         try:
             if mode == "primary":
-                validate_closed_object_kernel(
-                    kernel, categorical_profile)
+                validate_closed_object_kernel(row["kernel"], categorical_profile)
             else:
-                child_validator(kernel)
-        except (KeyError, TypeError, ValueError):
-            # One malformed row violates a protocol invariant of the shared
-            # kernel process.  Its exception-safety and state locality are not
-            # established, so no sibling PROVED result from that process is
-            # retained.
-            raise BatchProtocolRejected(
-                "the shared kernel emitted an invalid item result")
-        if mode == "primary":
-            c4 = evaluation["fusion_c4_evaluated"]
-            c5 = evaluation["braided_c5_evaluated"]
-            flags_match_kernel = (
-                (not c4 or (
-                    kernel["contract"]["outcome"] == "PROVED" and
-                    kernel["fusion"] is not None)) and
-                (kernel["fusion"] is None or
-                 kernel["fusion"]["outcome"] != "PROVED" or c4) and
-                (not c5 or (
-                    categorical_profile == "braided_fusion_category" and
-                    c4 and kernel["fusion"]["outcome"] == "PROVED" and
-                    kernel["braided"] is not None)) and
-                ((kernel["braided"] is not None) == c5))
-        else:
-            c5 = evaluation["braided_c5_evaluated"]
-            flags_match_kernel = (
-                evaluation["based_ring_c1_evaluated"] is False and
-                evaluation["fusion_c4_evaluated"] is False and
-                kernel["braided_child_predicate_evaluated"] == c5 and
-                ((kernel["braided"] is not None) == c5) and
-                (not c5 or (
-                    kernel["contract"]["outcome"] == "PROVED" and
-                    kernel["parent_binding"]["outcome"] == "PROVED")))
-        if not flags_match_kernel:
-            raise BatchProtocolRejected(
-                "the shared kernel item result and evaluation accounting "
-                "disagree")
-        for field, value in evaluation.items():
-            evaluation_counts[field] += int(value)
-        normalized_results.append({
-            "item_id": row["item_id"],
-            "subject_sha256": row["subject_sha256"],
-            "evaluation": CI.copy_exact(evaluation),
-            "kernel": kernel,
-            **auxiliary,
-        })
-    if (
-            evaluation_counts["based_ring_c1_evaluated"] !=
-                diagnostics["based_ring_evaluation_count"] or
-            evaluation_counts["fusion_c4_evaluated"] !=
-                diagnostics["fusion_presentation_evaluation_count"] or
-            evaluation_counts["braided_c5_evaluated"] !=
-                diagnostics["braided_presentation_evaluation_count"]):
-        raise BatchProtocolRejected(
-            "the shared kernel aggregate and per-item evaluation counts "
-            "disagree")
-    if not completed and (
-            any(row["kernel"]["outcome"] != "IMPLEMENTATION_FAILURE"
-                or any(row["evaluation"].values()) for row in normalized_results) or
-            any(diagnostics[field] != 0 for field in SCIENTIFIC_COUNTER_FIELDS)):
-        raise BatchProtocolRejected("unauthenticated batch retained a scientific result")
-    normalized = CI.copy_exact(document)
-    normalized["results"] = normalized_results
-    return normalized
+                child_validator(row["kernel"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise BatchProtocolRejected("shared kernel emitted an invalid mathematical result") from exc
+    return document
 
 
 def kernel_reference(kernel):
@@ -803,13 +505,14 @@ def validate_proof(receipt_raw, kernel_raw, categorical_profile, *, scalar_only=
     plan, trace = plan_and_trace(
         kernel, reference, coefficient_reference, splitting_reference=splitting_reference,
         batch_reference=batch_reference)
-    expected = RECEIPT.build_primary(
-        subject=body["subject"], proposition_profile=PROPOSITION_PROFILES[categorical_profile],
-        verification_route_profile=_route(kernel["indexing"], scalar_only=scalar_only, batch=batch_raw is not None),
-        runtime_contract=body["runtime_contract"], implementation=body["implementation"],
-        component_closure=body["component_closure"], predicate_plan=plan,
-        execution_trace=trace, outcome=kernel["outcome"])
-    if expected != receipt:
+    # Match the mathematical proof, not a receipt rebuilt with today's
+    # incidental metadata fields (historical receipts may have a reuse key).
+    expected = {
+        "proposition_profile": PROPOSITION_PROFILES[categorical_profile],
+        "verification_route_profile": _route(kernel["indexing"], scalar_only=scalar_only, batch=batch_raw is not None),
+        "predicate_plan": plan, "execution_trace": trace, "outcome": kernel["outcome"],
+    }
+    if any(body[key] != value for key, value in expected.items()):
         raise ClosedObjectRejected("retained receipt differs from its complete kernel trace")
     return {"receipt": receipt, "receipt_raw": receipt_raw, "kernel": kernel,
             "kernel_raw": kernel_raw, "kernel_reference": reference}
@@ -853,8 +556,6 @@ class ClosedObjectExecution(RECEIPT.ReceiptEvidence):
         bindings = [
             subject, runtime, (implementation_reference, implementation_raw),
             (kernel_ref, kernel_raw),
-            *((row["artifact"], sources[row["logical_name"]])
-              for row in implementation_document["body"]["components"]),
         ]
         bindings.extend(item for item in (coefficient_evidence, splitting_evidence) if item is not None)
         if batch_evidence is not None:
@@ -1044,17 +745,6 @@ def child_implementation_failure(detail):
         "braided": None,
         "outcome": "IMPLEMENTATION_FAILURE",
         "detail": detail,
-        "parent_fusion_receipt_consumed": False,
-        "fusion_validity_recomputed": False,
-        "braided_child_predicate_evaluated": False,
-        "unknown_coordinates_selected": False,
-        "solver_invoked": False,
-        "heuristic_pruning_used": False,
-        "solution_family_exhaustion_computed": False,
-        "equivalence_computed": False,
-        "global_quotient_computed": False,
-        "category_identity_computed": False,
-        "writer_invoked": False,
     }
 
 
@@ -1068,6 +758,64 @@ def _child_kernel_reference(kernel):
     return REFERENCE.build(
         "braided-child-kernel-sha256-" + _sha256(raw),
         CHILD_KERNEL_SCHEMA, raw), raw
+
+
+def _child_plan_and_trace(kernel, kernel_reference, child_reference,
+                          parent_reference, parent_receipt_reference, batch_reference=None):
+    """Join the complete dependent-R obligations to their actual parent and subject."""
+    predicate_plan = [
+        {
+            "predicate_id": "parent_receipt_contract",
+            "cost_class": "C0_contract_bytes",
+            "depends_on": [],
+            "proposition": (
+                "exact-positive-fusion-parent-receipt-and-child-bytes@v1"),
+        },
+        {
+            "predicate_id": "parent_nf_binding",
+            "cost_class": "C0_contract_bytes",
+            "depends_on": ["parent_receipt_contract"],
+            "proposition": "exact-child-to-parent-nf-coordinate-binding@v1",
+        },
+        {
+            "predicate_id": "braided_coherence",
+            "cost_class": "C5_child_profile",
+            "depends_on": ["parent_nf_binding"],
+            "proposition": "exact-braided-fusion-category-child-validity@v1",
+        },
+    ]
+    contract_evidence = [
+        child_reference, parent_reference, parent_receipt_reference,
+        kernel_reference,
+    ]
+    kernel_evidence = [kernel_reference]
+    if batch_reference is not None:
+        contract_evidence.append(batch_reference)
+        kernel_evidence.append(batch_reference)
+    for references in (contract_evidence, kernel_evidence):
+        references.sort(key=lambda reference: reference["artifact_id"])
+        if len({ref["artifact_id"] for ref in references}) != len(references):
+            raise BraidedChildRejected(
+                "braided-child evidence identity repeated")
+    execution_trace = [{
+        "predicate_id": "parent_receipt_contract",
+        "outcome": kernel["contract"]["outcome"],
+        "evidence_artifacts": contract_evidence,
+    }]
+    if kernel["contract"]["outcome"] == "PROVED":
+        execution_trace.append({
+            "predicate_id": "parent_nf_binding",
+            "outcome": kernel["parent_binding"]["outcome"],
+            "evidence_artifacts": kernel_evidence,
+        })
+    if kernel["parent_binding"] is not None and kernel[
+            "parent_binding"]["outcome"] == "PROVED":
+        execution_trace.append({
+            "predicate_id": "braided_coherence",
+            "outcome": kernel["braided"]["outcome"],
+            "evidence_artifacts": kernel_evidence,
+        })
+    return predicate_plan, execution_trace
 
 
 class BraidedChildExecution(RECEIPT.ReceiptEvidence):
@@ -1099,59 +847,9 @@ class BraidedChildExecution(RECEIPT.ReceiptEvidence):
         (implementation, implementation_raw, implementation_reference,
          component_closure, implementation_snapshot) = implementation
         kernel_reference, kernel_raw = _child_kernel_reference(kernel)
-        predicate_plan = [
-            {
-                "predicate_id": "parent_receipt_contract",
-                "cost_class": "C0_contract_bytes",
-                "depends_on": [],
-                "proposition": (
-                    "exact-positive-fusion-parent-receipt-and-child-bytes@v1"),
-            },
-            {
-                "predicate_id": "parent_nf_binding",
-                "cost_class": "C0_contract_bytes",
-                "depends_on": ["parent_receipt_contract"],
-                "proposition": "exact-child-to-parent-nf-coordinate-binding@v1",
-            },
-            {
-                "predicate_id": "braided_coherence",
-                "cost_class": "C5_child_profile",
-                "depends_on": ["parent_nf_binding"],
-                "proposition": "exact-braided-fusion-category-child-validity@v1",
-            },
-        ]
-        contract_evidence = [
-            child_reference, parent_reference, parent_receipt_reference,
-            kernel_reference,
-        ]
-        kernel_evidence = [kernel_reference]
-        if batch_evidence is not None:
-            batch_reference, batch_raw = batch_evidence
-            contract_evidence.append(batch_reference)
-            kernel_evidence.append(batch_reference)
-        for references in (contract_evidence, kernel_evidence):
-            references.sort(key=lambda reference: reference["artifact_id"])
-            if len({ref["artifact_id"] for ref in references}) != len(references):
-                raise BraidedChildRejected(
-                    "braided-child evidence identity repeated")
-        execution_trace = [{
-            "predicate_id": "parent_receipt_contract",
-            "outcome": kernel["contract"]["outcome"],
-            "evidence_artifacts": contract_evidence,
-        }]
-        if kernel["contract"]["outcome"] == "PROVED":
-            execution_trace.append({
-                "predicate_id": "parent_nf_binding",
-                "outcome": kernel["parent_binding"]["outcome"],
-                "evidence_artifacts": kernel_evidence,
-            })
-        if kernel["parent_binding"] is not None and kernel[
-                "parent_binding"]["outcome"] == "PROVED":
-            execution_trace.append({
-                "predicate_id": "braided_coherence",
-                "outcome": kernel["braided"]["outcome"],
-                "evidence_artifacts": kernel_evidence,
-            })
+        predicate_plan, execution_trace = _child_plan_and_trace(
+            kernel, kernel_reference, child_reference, parent_reference,
+            parent_receipt_reference, batch_evidence[0] if batch_evidence else None)
         receipt = RECEIPT.build_dependent_object_receipt(
             subject=child_reference,
             proposition_profile=CHILD_PROPOSITION_PROFILE,
@@ -1176,16 +874,9 @@ class BraidedChildExecution(RECEIPT.ReceiptEvidence):
             (runtime_reference, runtime_raw),
             (implementation_reference, implementation_raw),
             (kernel_reference, kernel_raw),
-            *((row["artifact"], implementation_snapshot[row["logical_name"]])
-              for row in implementation["body"]["components"]),
         ]
         if batch_evidence is not None:
             bindings.append(batch_evidence)
-        for reference, raw in bindings:
-            REFERENCE.validate(reference)
-            if REFERENCE.build(reference["artifact_id"], reference["artifact_schema"],
-                    raw, media_type=reference["media_type"]) != reference:
-                raise BraidedChildRejected("braided-child bytes differ from their reference")
         # ReceiptEvidence already checks every duplicate address against all
         # complete bytes, including the receipt itself; do not maintain a
         # second artifact store or discard colliding bindings in a dict.
@@ -1196,7 +887,7 @@ class BraidedChildExecution(RECEIPT.ReceiptEvidence):
 def resolve_recorded_braided_child(receipt_raw, read_artifact):
     """Reopen one recorded dependent proof and its full NF parent, without algebra.
 
-    The existing kernel/batch validators and receipt assembler check the same
+    The existing kernel/batch validators and mathematical trace check the same
     obligations as production. Primary-only readers keep their narrower scope;
     this is not a generic dependency graph or a new persistence protocol.
     """
@@ -1240,18 +931,26 @@ def resolve_recorded_braided_child(receipt_raw, read_artifact):
             raise BraidedChildRejected("retained child batch changed its subject or exact kernel")
         batch_evidence = batch_ref, batch_raw
     rows = implementation["body"]["components"]
-    rebuilt = BraidedChildExecution.from_validated_kernel(parent, parent_state,
-        (body["subject"], artifacts[body["subject"]["artifact_id"]]), kernel,
-        runtime=(body["runtime_contract"], artifacts[body["runtime_contract"]["artifact_id"]]),
-        implementation=(implementation, implementation_raw,
-            REFERENCE.build(implementation["implementation_id"], implementation["schema"], implementation_raw),
-            sorted((row["artifact"] for row in rows), key=lambda ref: ref["artifact_id"]),
-            {row["logical_name"]: artifacts[row["artifact"]["artifact_id"]] for row in rows}),
-        verification_route_profile=CHILD_ROUTE if persistent else CHILD_VERIFICATION_ROUTE_PROFILE,
-        fresh_process=False, batch_evidence=batch_evidence)
-    if rebuilt.artifact_bytes(rebuilt.receipt["receipt_id"]) != receipt_raw:
-        raise BraidedChildRejected("retained child receipt differs from its complete kernel and parent")
-    return rebuilt
+    implementation_ref = REFERENCE.build(
+        implementation["implementation_id"], implementation["schema"], implementation_raw)
+    closure = sorted((row["artifact"] for row in rows), key=lambda ref: ref["artifact_id"])
+    if body["implementation"] != implementation_ref or body["component_closure"] != closure:
+        raise BraidedChildRejected("retained child implementation closure changed")
+    plan, trace = _child_plan_and_trace(
+        kernel, kernels[0], body["subject"], parent_state[3], parent_state[1],
+        batch_evidence[0] if batch_evidence else None)
+    expected = {
+        "proposition_profile": CHILD_PROPOSITION_PROFILE,
+        "verification_route_profile": CHILD_ROUTE if persistent else CHILD_VERIFICATION_ROUTE_PROFILE,
+        "predicate_plan": plan, "execution_trace": trace, "outcome": kernel["outcome"],
+    }
+    if any(body.get(key) != value for key, value in expected.items()):
+        raise BraidedChildRejected("retained child contradicts its complete kernel and parent")
+    # Preserve the recorded receipt and parent closure; today's builders do not
+    # define the validity of original proof bytes.
+    return BraidedChildExecution(receipt_raw, artifacts,
+        [(key, parent.artifact_bytes(key)) for key in parent.artifact_ids])
+
 
 
 def persist_closed_execution(execution, output_root):

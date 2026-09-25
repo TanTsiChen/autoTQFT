@@ -15,6 +15,7 @@ not deduplicate records, and grants no product-writer authority.
 """
 
 import argparse
+import base64
 from collections import Counter
 from fractions import Fraction
 import hashlib
@@ -23,6 +24,7 @@ import os
 import posixpath
 import unicodedata
 import zipfile
+import zlib
 
 import jsonschema
 
@@ -463,6 +465,139 @@ def load_source_universe(path, *, artifact_root=None, source_registry=None):
         source_registry=source_registry)
 
 
+ACTION_KEYS = (
+    "exact_rank_mismatch_terminal_eligible_occurrence_ordinals",
+    "complete_unit_fixing_n_fibre_required_occurrence_ordinals",
+    "compatible_rank_fibre_unresolved_occurrence_ordinals",
+    "reference_exact_rank_unavailable_occurrence_ordinals",
+    "no_exact_comparison_unresolved_occurrence_ordinals",
+    "kac_reference_role_unresolved_occurrence_ordinals",
+    "noncategory_not_applicable_occurrence_ordinals",
+)
+
+
+def _fc_reference_ids(universe):
+    """The retained source FC assertions missing from the universe's fields.
+
+    This is scientific configuration, not a policy submission or proof of
+    categorifiability. Keep its source binding, not its redundant membership,
+    summary, prose hashes or retired producer metadata.
+    """
+    declaration, _ = _load_json(os.path.join(REPO, "sources",
+        "three_database_category_reference_policy_v1_candidate.json"), "source FC assertions")
+    body = declaration["body"]
+    binding = next(row for row in body["bindings"]["source_registry"]["projection"]["universes"]
+                   if row["source_id"] == "anyonwiki")
+    if universe["universe_id"] != binding["universe_id"]:
+        raise ValueError("source FC assertions refer to another AnyonWiki universe")
+    payload = body["selector_sets"]["anyonwiki_fc_positive_record_ids"]["payload"]
+    values = zlib.decompress(base64.b64decode(payload, validate=True)).decode("utf-8").splitlines()
+    members = {row["record_id"] for row in universe["body"]["records"]}
+    if len(set(values)) != len(values) or any(
+            not value.startswith("anyonwiki:based-ring:") or value not in members for value in values):
+        raise ValueError("source FC assertions are not distinct member based rings")
+    return set(values)
+
+
+def _reference_role(source, record_id, fc_positive):
+    if source == "anyonwiki":
+        if record_id.startswith(("anyonwiki:listed-categorification:",
+                                 "anyonwiki:aggregate-categorification:")):
+            return "CATEGORY_REFERENCE_OCCURRENCE", "REQUIRED"
+        if record_id.startswith("anyonwiki:based-ring:") and record_id in fc_positive:
+            return "EXISTENTIAL_CATEGORY_REFERENCE_FIBRE", "REQUIRED"
+        if record_id.startswith(("anyonwiki:based-ring:", "anyonwiki:modular-data:")):
+            return "NONCATEGORY_ASSOCIATED_RECORD", "NOT_APPLICABLE"
+    elif source == "gannon_hoehn" and record_id.startswith("gannon_hoehn:listed-record:"):
+        return "CATEGORY_REFERENCE_OCCURRENCE", "REQUIRED"
+    elif source == "kac" and record_id.startswith("KAC:kac-single-factor-wzw-baseline-plus-ghy-v2:"):
+        return "UNRESOLVED_REFERENCE_ROLE", "UNRESOLVED_BLOCKING"
+    raise ValueError("reference record has no supported source-native role")
+
+
+def _comparison_action(row, rank):
+    if row["reference_role"] == "UNRESOLVED_REFERENCE_ROLE":
+        return ACTION_KEYS[5]
+    if row["novelty_applicability"] == "NOT_APPLICABLE":
+        return ACTION_KEYS[6]
+    if row["comparison_capability"] == "NO_EXACT_COMPARISON":
+        return ACTION_KEYS[4]
+    if row["exact_rank"] is None:
+        return ACTION_KEYS[3]
+    if row["exact_rank"] != rank:
+        return ACTION_KEYS[0]
+    return ACTION_KEYS[1 if row["reference_subject"] is not None else 2]
+
+
+def prepare_reference_inputs(universe_paths, candidate_ranks, *, source_registry=None):
+    """Every source occurrence and its exact rank/N comparison input, once.
+
+    Source-bound native roles and invariant availability are distinct. Neither
+    an FC token, an exact N match nor a comparison bucket is category validity,
+    equivalence, external correctness, novelty or a terminal verdict.
+    """
+    ranks = tuple(candidate_ranks)
+    if any(type(rank) is not int or rank < 1 for rank in ranks):
+        raise ValueError("candidate ranks must be positive integers")
+    if source_registry is None:
+        source_registry, _ = _load_json(SOURCE_REGISTRY_PATH, "source registry")
+    sources = _SOURCE_IDS[1:]
+    universes = {}
+    for path in universe_paths:
+        document, comparisons = load_source_universe(path,
+            artifact_root=os.path.dirname(os.path.abspath(path)), source_registry=source_registry)
+        source = document["body"]["source_id"]
+        if source not in sources or source in universes:
+            raise ValueError("reference sources are duplicated or outside the three-source scope")
+        binding = source_registry["sources"][source]["source_universe_replay"]
+        if document["universe_id"] != binding["universe_id"]:
+            raise ValueError("reference universe differs from the recorded complete source")
+        universes[source] = document, comparisons
+    if set(universes) != set(sources):
+        raise ValueError("reference inputs require every declared source")
+    fc_positive = _fc_reference_ids(universes["anyonwiki"][0])
+    rows, artifact_count = [], 0
+    for source in sources:
+        document, comparisons = universes[source]
+        for record in document["body"]["records"]:
+            available = [m for m in record["comparison_mappings"]
+                         if m["mapping_kind"] == "exact_necessary_invariants" and m["state"] == "AVAILABLE"]
+            if len(available) > 1:
+                raise ValueError("reference exact-invariant mapping is ambiguous")
+            profile = comparisons[available[0]["mapping_id"]] if available else None
+            invariant = profile["body"]["invariants"] if profile else {}
+            fusion = invariant.get("fusion_tensor")
+            if source == "anyonwiki" and fusion is None:
+                raise ValueError("AnyonWiki reference lacks its complete source-coordinate N")
+            capability = ("EXACT_RANK_AND_N_NECESSARY_ONLY" if fusion is not None else
+                          "EXACT_RANK_NECESSARY_ONLY" if profile is not None else "NO_EXACT_COMPARISON")
+            role, applicability = _reference_role(source, record["record_id"], fc_positive)
+            subject = None if fusion is None else {
+                "labels": fusion["labels"], "unit": fusion["unit"], "N": fusion["coefficients"],
+                "zero_coefficients_implicit": fusion["zero_coefficients_implicit"]}
+            rows.append({
+                "occurrence_ordinal": len(rows), "source_id": source, "record_id": record["record_id"],
+                "reference_role": role, "novelty_applicability": applicability,
+                "comparison_capability": capability, "exact_rank": invariant.get("rank"),
+                "fusion_tensor_state": "COMPLETE_SOURCE_COORDINATE_N" if fusion is not None else "UNAVAILABLE",
+                "invariant_profile_id": profile["profile_id"] if profile else None,
+                "reference_subject": subject,
+            })
+            artifact_count += profile is not None
+    actions = {}
+    for rank in sorted(set(ranks)):
+        buckets = {key: [] for key in ACTION_KEYS}
+        for row in rows:
+            buckets[_comparison_action(row, rank)].append(row["occurrence_ordinal"])
+        actions[rank] = {key: tuple(values) for key, values in buckets.items()}
+    return {
+        "source_universes": [{"source_id": source, "universe_id": universes[source][0]["universe_id"]}
+                             for source in sources],
+        "occurrence_count": len(rows), "rows": rows,
+        "artifact_reopen_count": artifact_count, "actions_by_rank": actions,
+    }
+
+
 def _rank_window_record(source_id, record, comparisons, bound):
     mappings = [mapping for mapping in record["comparison_mappings"]
                 if mapping["mapping_kind"] == "exact_necessary_invariants"]
@@ -698,9 +833,12 @@ def _main(argv=None):
     parser.add_argument("--artifact-root")
     parser.add_argument("--source-registry", default=SOURCE_REGISTRY_PATH)
     parser.add_argument("--categorical-rank-max-inclusive", type=int)
+    parser.add_argument("--candidate-rank", type=int, nargs="+")
     args = parser.parse_args(argv)
+    if args.candidate_rank is not None and args.categorical_rank_max_inclusive is not None:
+        parser.error("candidate comparison ranks and a diagnostic rank window are separate queries")
     if args.check_sources and (args.universe or args.artifact_root or
-            args.categorical_rank_max_inclusive is not None):
+            args.categorical_rank_max_inclusive is not None or args.candidate_rank is not None):
         parser.error("source-byte checking is separate from universe/rank-window replay")
     if not args.check_sources and not args.universe:
         parser.error("provide a universe or --check-sources")
@@ -718,8 +856,14 @@ def _main(argv=None):
             categorical_rank_max_inclusive=args.categorical_rank_max_inclusive,
             source_registry=registry)))
         return
+    if args.candidate_rank is not None:
+        if args.artifact_root:
+            parser.error("reference inputs resolve beside each universe")
+        print(json.dumps(prepare_reference_inputs(args.universe,
+            args.candidate_rank, source_registry=registry), sort_keys=True))
+        return
     if len(args.universe) != 1:
-        parser.error("multiple universes require an explicit rank window")
+        parser.error("multiple universes require --candidate-rank or an explicit rank window")
     document, _comparisons = load_source_universe(
         args.universe[0],
         artifact_root=args.artifact_root,

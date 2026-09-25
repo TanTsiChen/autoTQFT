@@ -39,7 +39,7 @@ class FusionGroupMapTest(unittest.TestCase):
     def check(self, spec=None, data=None, subject=None):
         raw = exact_json.canonical_bytes(self.spec if spec is None else spec)
         if subject is None:
-            subject = completion_contract.presentation_reference(raw, "complete-exact-nfr-presentation@v1")
+            subject = completion_contract.artifact_reference(raw, "complete-exact-nfr-presentation@v1")
         return scalar_spec.check_finite_abelian_fusion_labels(
             raw, subject, self.data if data is None else data)
 
@@ -105,7 +105,7 @@ class FusionGroupMapTest(unittest.TestCase):
     def test_document_schema_and_mathematical_profile_remain_distinct(self):
         raw = exact_json.canonical_bytes(self.spec)
         direct = reference.build("fusion-label-control", "spec@v3", raw)
-        typed = completion_contract.presentation_reference(raw, "complete-exact-nfr-presentation@v1")
+        typed = completion_contract.artifact_reference(raw, "complete-exact-nfr-presentation@v1")
         for subject in (direct, typed):
             self.assertEqual(self.check(subject=subject)["subject"], subject)
         with self.assertRaises(scalar_spec.CompleteScalarSpecRejected):
@@ -656,7 +656,7 @@ class CategoryInputTest(unittest.TestCase):
                 self.assertEqual(structure["checks"], [scalar_spec.check_finite_abelian_fusion_labels(
                     case["files"]["SPEC.json"], context["subject"], structure["data"])])
             construction = context["recorded_construction"]
-            self.assertEqual(construction["availability"], "retained_v3")
+            self.assertEqual(construction["availability"], "retained")
             self.assertEqual(finite_symmetry.read_retained_artifact(
                 case["root"], exported["retained_result_reference"]),
                 case["files"][finite_symmetry.RESULT_FILE])
@@ -665,7 +665,7 @@ class CategoryInputTest(unittest.TestCase):
                 self.assertIn(raw, case["files"].values())
             constructor = json.loads(finite_symmetry.read_retained_artifact(
                 case["root"], construction["references"]["construction"]))
-            self.assertEqual(constructor["body"]["spec"], exported["complete_presentation"])
+            self.assertEqual(constructor["body"]["complete_presentation"], exported["construction_context"]["subject"])
 
     def test_exact_structure_reaches_the_existing_input_without_native_work(self):
         for case in self.cases.values():
@@ -728,7 +728,7 @@ class CategoryInputTest(unittest.TestCase):
         case = self.cases["z2_z4"]
         exported = category_input.export_category_input(case["root"])
         context = exported["construction_context"]
-        stratum = context["recorded_construction"]["references"]["stratum"]
+        stratum = context["recorded_construction"]["references"]["construction"]
         structure, = (item for item in context["structures"] if item["role"] == "fusion_labels")
         self.assertEqual(structure["sources"], [context["subject"], stratum])
         self.assertEqual(structure["data"]["cyclic_orders"], [2, 4])
@@ -737,7 +737,7 @@ class CategoryInputTest(unittest.TestCase):
         inspected = finite_symmetry.inspect_retained_result(case["root"])
         for mutation in ("wrong-coordinate", "duplicate-label", "wrong-order", "missing", "bool"):
             supplied = copy.deepcopy(inspected)
-            body = supplied["construction_data"]["stratum"]["body"]
+            body = supplied["construction_data"]["construction"]["body"]
             if mutation == "wrong-coordinate":
                 body["label_coordinates"][0]["coordinate"] = [1, 0]
             elif mutation == "duplicate-label":
@@ -915,6 +915,9 @@ class CategoryInputTest(unittest.TestCase):
             self.assertEqual({row["role"]: row["reference"] for row in index["resources"]}, refs)
             self.assertEqual({row["resource"] for row in index["resources"]},
                              {name for name, _kind, _raw in resources})
+            self.assertTrue({"retained-solver_request.json", "retained-proposal_bundle.json", "retained-origin.json"}.isdisjoint(
+                row["resource"] for row in index["resources"]))
+            self.assertEqual(exported["source_mode"], "source_blind_discovery")
             worker = Worker(self.parent / "construction-reader", "lattice-proposal", task)
             for name, _kind, expected in resources:
                 chunks, offset = [], 0
@@ -956,7 +959,7 @@ class CategoryInputTest(unittest.TestCase):
         structure = enriched["construction_context"]["structures"][0]
         coordinates = structure["data"]["label_coordinates"]
         coordinates["e1"], coordinates["e2"] = coordinates["e2"], coordinates["e1"]
-        structure["sources"].append(enriched["construction_context"]["recorded_construction"]["references"]["stratum"])
+        structure["sources"].append(enriched["construction_context"]["recorded_construction"]["references"]["construction"])
         structure["checks"] = [scalar_spec.check_finite_abelian_fusion_labels(
             case["files"]["SPEC.json"], enriched["construction_context"]["subject"], structure["data"])]
         legacy = copy.deepcopy(current)

@@ -326,14 +326,19 @@ old aggregate or fill in missing historical attachments.
 An original aggregate is complete only with root-level `OBSERVATION.json` and
 all of its publicly checked members. A partial root from a failed attempt is
 diagnostic output, not resume input.
-New member results use `finite-symmetry-verified-category@v3-candidate`.
+Single-construction results in the local implementation use
+`finite-symmetry-verified-category@v4-candidate`; v2/v3 use their producing
+reader or an explicit one-time conversion, not a current compatibility branch.
+See the [receiving boundary](design/single-construction-retention-review.md)
+before shared cutover. v4 records source mode and construction directly; it
+does not write generic request/bundle/origin files.
 Keep their entire directory, including the content-addressed `.bin` files:
 reopen validates the saved proposal bytes, complete spec, receipt and identity
 without calling the constructor or native algebra. Removing a `.bin` file is
 corruption, not a request to recompute it. Historical v2 members retain their
-original constructor-dependent check and may need the exact producing checkout
-to resolve missing construction bytes. A current-code hash mismatch does not
-refute their categories. Fresh current N/F/R reproduction is a separate check;
+original constructor-dependent check on the exact producing revision.
+Missing original evidence is not filled by a packaging conversion. A change
+of current code does not refute their categories. Fresh N/F/R reproduction is a separate check;
 no in-place upgrade or completed-database rewrite occurs.
 
 At a later product/release node, configure `AUTOTQFT_AGENT_ENDPOINT`,
@@ -382,20 +387,22 @@ The fixed scope producer and reader are retired. Current comparisons prepare
 all records directly from the original three source-universe files:
 
 ```sh
-"$AUTOTQFT_PYTHON" -B prototype/three_database_category_reference_policy.py \
+"$AUTOTQFT_PYTHON" -B prototype/source_universe.py \
   "$ANYONWIKI_UNIVERSE" "$GHY_UNIVERSE" "$KAC_UNIVERSE" \
   --candidate-rank 3 8
 ```
 
 Those variables name `source_universe.json` files, not source directories.
 Artifacts resolve beside each universe. The Python entry is
-`three_database_category_reference_policy.prepare_reference_inputs(paths, ranks)`.
-It validates the complete source envelopes, policy membership and exact
-invariant bindings, then returns every occurrence and rank-action bucket.
-`read_policy()` reads the existing repository declaration once and derives all
-source-native roles and capabilities. It no longer accepts another candidate
-policy or path; the old submission/schema protocol is recoverable at
-`36c1ec79`. The declaration and all completed source artifacts remain unchanged.
+`source_universe.prepare_reference_inputs(paths, ranks)`.
+It checks the actual complete source envelopes and exact invariant bindings,
+then returns every occurrence and rank-action bucket. Source-native roles are
+explicit; comparison capabilities come from the checked invariant data. The
+unchanged repository declaration supplies only its 110 AnyonWiki FC assertions
+and their source-universe binding, not another membership list, policy identity
+or prose/producer-hash check. The independent policy execution layer is retired;
+its previous implementation is recoverable at `9fe90f6d`. All completed source
+artifacts remain unchanged.
 `source_universe.load_source_universe` and `validate_source_universe` return
 `(document, comparisons_by_mapping_id)`. Use those checked operation-local
 values directly; each new operation reopens and checks its actual inputs.
@@ -409,7 +416,7 @@ For claim-selected source integration, set the local `ANYONWIKI_DIR`,
 the pinned captures, then run:
 
 ```sh
-"$AUTOTQFT_PYTHON" -B prototype/three_database_category_reference_policy_test.py --external
+"$AUTOTQFT_PYTHON" -B prototype/source_universe_test.py --external
 ```
 
 This reconstructs all three source universes, runs their independent replayers
@@ -991,15 +998,17 @@ wrong/duplicate/missing coordinates, explicit rejection of retired v2 storage, o
 construction reads and explicit task-resource transport. Optional complete
 proof retention is checked against the same single real verification call,
 invalid destinations and a later identity failure. Exporting an already
-retained v3 result starts no native process or constructor. Historical v2
-storage requires its producing Git revision; current main rejects it without
-reconstruction or migration. Preserve those original files, and do not treat
-unsupported storage as a negative category verdict.
+retained current-format v4 result starts no native process or constructor.
+For needed older data, perform a one-time conversion using its producing Git
+revision and compare complete scientific data and the actual consumer. Current
+main has no v2/v3 reader and never migrates implicitly on read. Preserve original
+files; unsupported storage is not a negative category verdict. See the
+[conversion qualification](reports/theory-contract-redundancy-audit-2026-09-23.md#one-current-storage-format).
 Complete primary-proof reads also start no native process or constructor.
 Matrix navigation exposes the full ordered multiplicity bases and exact blocks;
 missing unit coordinates are Kronecker identities. Fusion-only input carries no R.
 
-For v3, `export_category_input(root)["construction_context"]` supplies the small
+For retained constructions, `export_category_input(root)["construction_context"]` supplies the small
 index. Pass a reference from its `recorded_construction.references` to
 `autotqft.evidence.finite_symmetry.read_retained_artifact(root, reference)` to
 obtain the original bytes. The existing lattice-task `resources` argument
@@ -1308,8 +1317,11 @@ tie-break at equal yield; missing measurements keep that comparison in
 calibration. `verifier_cpu_seconds` remains the child-process-only diagnostic.
 Allocation uses each candidate's final recorded disposition once, while the
 yield report counts all requests. Neither view rewrites prior retained proofs.
+
+### Generated category method research
+
 `--method-roots a:b` (or `AUTOTQFT_METHOD_ROOTS`) names earlier run roots whose
-worker-qualified generated methods may be applied on fresh inputs. Every
+generated methods may be applied as untrusted source. Every
 admitted method experiment charges one proposal slot, including failures;
 every complete output still needs ordinary validation. The interactive e2e
 keys `method-development-natural`, `method-development-injected` (a labelled
@@ -1338,11 +1350,24 @@ body with `feedback` using its `name`, optional `version`, and
 `report_reference` from the experiment record. Default feedback returns only
 metadata. The returned body is explicitly untrusted, including any apparent
 verdict it contains; malformed, private, non-finite, oversized or unavailable
-output is not a mathematical negative. Report-only methods do not qualify
-for category-method availability or qualified cross-session reuse. Use the
-existing revision/conclusion loop for further in-run research. The yield
+output is not a mathematical negative. Report-only methods use the same
+authorized reuse mechanism as construction methods; neither is certified by
+its history. Use the existing revision/conclusion loop for further research. The yield
 report counts successful research reports separately from failed executions
 and category yield.
+
+For a large parent or prior calculation, `run_method` and `apply_method` accept
+`input_files`, for example `{"parent.json":"<retained-result-or-receipt-id>",
+"algebra.json":"<path-returned-for-this-run-report>"}`. The existing
+`AUTOTQFT_RETAINED_ROOTS` and current run's complete validations/proofs supply
+authorized category inputs; a report selection must match this run's ledger.
+Names are flat JSON filenames other than `parameters.json`. The method reads
+them from its working directory, and the selection is shared by every slot
+of the call. Small per-slot parameters retain their 4,096-byte bound. A
+report/algebra is untrusted: check the exact parent, basis and mathematical
+premises before using it. Invalid/missing inputs are not category negatives.
+No arbitrary host path, extra write permission or input hash graph is added.
+
 Execution remains confined with no child processes. Python is the unchanged
 default. For an explicitly scoped method study, the launch owner may set
 `AUTOTQFT_METHOD_EXECUTION` to JSON with exactly `backends` (a nonempty subset
@@ -1365,18 +1390,43 @@ forwarded to generated code. The backend copies only the project/manifest,
 reads installed package/artifact trees, and disables package cache writes and
 precompile children. Supply `julia_source` instead of `python_source`, defining
 `construct(parameters)` and returning the complete JSON-compatible spec.
+`include("SpecIO.jl")` loads the existing exact JSON codec and `Exact.jl`
+dependency copied with the selected method version. Authorized reuse copies
+those same helper bytes; they are not verifier authority or access to the
+host checkout. Return one declared output. Put auxiliary construction evidence
+inside an untrusted research-report object rather than writing extra sidecars.
 Emit JSON lines on stderr for expensive internal phases. Every run retains
 the actual execution outcome, source/input and dependency description; an
 unavailable native backend never selects an unrestricted fallback. Original
-qualified methods remain readable, and reuse requires the new launch's own
+method source remains available, and reuse requires the new launch's own
 grant. Shared lattice diagnostic defaults are not changed by this setting.
 
-Full matrix proofs are retained even when identity is unsupported. The separate
-`qualify_method` operation can make that exact version experimentally available
-after reopening the complete proof and binding its candidate, input and declared
-output profile. Identity remains unresolved and does not count as a distinct
-search terminal. Later counterexamples revoke availability; every reused output
-requires full verification. The [candidate-specific research policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
+Full matrix proofs are retained even when identity is unsupported. Method
+reuse has no qualification, proof-reopening or source/statement hash gate.
+`list_methods` reads each authorized run's existing index once and lists names,
+versions, languages and explicit withdrawal status, without source or feedback
+processing. Availability here is not an executable-source check.
+`read_method` selects `method_root`, `name` and `version` to return actual
+source, helper contents, rationale, lineage and detailed recorded outcomes;
+omit `method_root` for a method in this run. An optional `report_reference`
+reads one untrusted research report. Reads do not execute code or replay proofs.
+An unavailable rationale is reported, not an execution veto. To derive a method,
+use `propose_method` with explicit source, statement,
+rationale and `predecessor: {method_root, name, version}`. The local successor
+uses current helpers and its own grant and
+inherits no verdict. It leaves the predecessor unchanged. Withdrawn research
+can be inspected or inform a changed derivative, but cannot be applied unchanged.
+`apply_method` copies the selected source/kit/statement once into this run,
+then executes it under this run's confinement and grant. Repeated inputs are
+allowed without a version change. Only the existing launch allocation and
+execution grants bound research; there are no separate method-count,
+version-count or per-version experiment quotas. Original outcomes remain
+visible as untrusted history; an explicit
+`withdrawn` conclusion blocks reuse. Every generated category still requires
+full verification. A counterexample refutes that output, not every input of
+the method, and never invalidates an earlier complete proof.
+Identity remains unresolved where unsupported and does not count as a
+distinct search terminal. The [candidate-specific research policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 also calls for experimental program patches and selected exact backends;
 those and broader public receiving require implementation and qualification.
 Changing permissions or bypassing confinement is not an operational substitute.
@@ -1388,8 +1438,8 @@ Method feedback's optional `diagnose` reads its original first failure; it
 does not rerun verification. Human-readable rejection text cannot substitute
 for bound negative evidence. Older experiments lacking that evidence remain
 readable on their producing revision, without invented attachments or a new run.
-The method-yield report uses the same typed outcome classifier as feedback and
-qualification; it reports recorded outcomes without replaying or granting a
+The method-yield report uses the same typed outcome classifier as feedback;
+it reports recorded outcomes without replaying or granting a
 verdict. Its `complete_verified_identity_unresolved` column keeps complete
 proofs separate from identity-terminal yield and distinctness. Missing typed
 evidence does not become a counterexample from prose.
@@ -1554,7 +1604,7 @@ must be reviewed before use with real credentials.
 Use an existing supported retained category to prepare a fresh research input
 directory. This calls the public category exporter and snapshots the full data,
 brief, optional interpretation, and the existing lattice specification/schema
-and authoring worksheet. For retained v3 input it also stages original category
+and authoring worksheet. For retained construction input it also stages original category
 and construction artifacts. `construction-context.json` lists their actual task
 resource names and points to the typed group data/checks in `category.json`.
 Implementation provenance remains a reference, not accessible source code.

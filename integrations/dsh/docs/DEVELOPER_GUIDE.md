@@ -265,39 +265,40 @@ adds no second code-proposal store: generated research uses method-development.
 `method-development` (`programs/method_development/`) is constructor-backed
 through the shared complete presented-data profiles: its `run_method` and
 `apply_method` verbs carry role `propose` and write ordinary candidates,
-`validate` wraps the shared verb and then reconciles (revokes) affected
-qualifications in the same request, and every artifact of a method lives under
+or return a declared untrusted research report. `validate` uses the shared
+exact owner for a candidate, not a method qualification/revocation workflow.
+Every artifact of a method lives under
 `<run root>/method-experiments/`. Generated code executes only through
 `autotqft.backends.confined.isolated_python` or the explicitly granted
 `autotqft.backends.julia_process.isolated_julia`; both share one confined process
 lifecycle. `AUTOTQFT_METHOD_EXECUTION` is a launch-owned backend/time/memory/output
 grant, passed only to category research workers. It changes neither lattice
 diagnostic defaults nor a generated process's filesystem/child/network authority.
-The Python program a version executes (a driver that compiles `programs/method_development/kit.py`
-as the module `autotqft_method_kit` and the generated source as its own
-module) is frozen with the version as `program.py.txt` and digested into the
-version identifier. Julia versions retain `method.jl.txt` and `program.jl.txt`,
-with no Python kit; generated parsing and top-level code run only in confinement.
+Python versions retain the generated source and `kit.py.txt`; Julia versions
+retain their source and selected exact JSON helpers. The current small driver
+assembles these inputs at execution, without a duplicate stored program or
+version hash gate. Generated parsing and top-level code run only in confinement.
 `run_method` and `apply_method` return `slots_charged`
 (every admitted experiment), which the policy charges instead of the
-candidate count. Reuse reads `AUTOTQFT_METHOD_ROOTS` (`--method-roots`),
-excludes the run's own root, recomputes the qualification rule from the
-root's `worker/ledger.json` and reopens the bound evidence before a version
-is listed; `feedback` accepts `method_root` for reused experiments.
-Applying one version selects it before any proof reads, then checks all of
-its bound evidence. Listing still checks every advertised version. Each
-retained result is inspected once per qualification pass; no checked result
-is cached across requests. Operational method state has one owner in
-`worker/ledger.json`; frozen source, rationale, experiments and qualification
-evidence remain separate, not redundant mutable status files.
+candidate count. `AUTOTQFT_METHOD_ROOTS` (`--method-roots`) authorizes named
+earlier roots. `list_methods` reads each run index once; `read_method` inspects
+selected untrusted source, helpers, recorded feedback, rationale and lineage
+without proof replay. An unavailable explanatory note does not gate execution.
+The launch allocation and execution grants bound work, without separate method,
+version or per-version experiment quotas. `apply_method` copies the selected inputs once and uses
+the destination's own execution grant. `propose_method` may name an explicit
+predecessor for explicitly supplied local source and statement, without altering the
+original or inheriting its grant or verdict. Explicit withdrawal blocks
+unchanged application, not inspection. Operational method state has one owner
+in `worker/ledger.json`; the [method guide](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research)
+describes retained-parent/report inputs and these public operations.
 The statement selects complete scalar/matrix N/F or N/F/R; successful intake
 does not construct a second expected-coordinate set. Missing-coordinate
 examples remain available for rejected bounded scalar outputs. Full matrix
 proofs and negative feedback use the existing exact owners. Identity and public
-receiving are not implied. A complete positive bound proof can qualify an
-experimental method with unresolved identity; this is not distinct-category
-yield or a method theorem. Reuse requires the destination launch's own backend
-grant and full verification of every new output.
+receiving are not implied. A complete positive proof qualifies its category,
+not an experimental method's domain; unresolved identity is not distinct-category
+yield. Every new category output still needs full verification.
 
 ### 4.1 Adding a program
 
@@ -308,7 +309,7 @@ grant and full verification of every new output.
    (`autotqft.completion.finite_symmetry`) can complete, one family entry in
    that owner's `FAMILIES` table, and
    its parameter schema in
-   `prototype/schemas/finite_symmetry_verified_category_v3_candidate.schema.json`;
+   `prototype/schemas/finite_symmetry_verified_category_v4_candidate.schema.json`;
    the evidence and verifier owners derive their bindings from the shared
    table. Expose only the genuinely supported program subset; do not recreate
    the deleted per-family completion wrappers or duplicate route tables.
@@ -411,10 +412,19 @@ from the exception chain:
 | chain contains | outcome | stage |
 |---|---|---|
 | a domain refusal ("wrong finite-symmetry verifier binding", "family is unsupported") | `unsupported` | verification |
-| any `RuntimeError`/`OSError`/`MemoryError`/`TimeoutError`, or a receipt outcome `UNRESOLVED`/`IMPLEMENTATION_FAILURE`/`UNSUPPORTED`/`INPUT_INCOMPLETE` | `unresolved` | from the innermost owner exception (`CompleteScalarIdentity*` -> identity, `FiniteSymmetryVerification*`/`ClosedScalar*` -> verification, `FiniteSymmetryCompletion*` -> completion, result-root messages -> retention) |
-| a typed exact rejection: `FiniteSymmetryCompletionRejected`, or a verifier receipt outcome `DISPROVED` or `INPUT_INVALID` | `verifier_rejection` | as above |
+| any `RuntimeError`/`OSError`/`MemoryError`/`TimeoutError`, or a receipt outcome `UNRESOLVED`/`IMPLEMENTATION_FAILURE`/`UNSUPPORTED`/`INPUT_INCOMPLETE` | `unresolved` | the recorded bridge stage, otherwise the innermost owner exception (`CompleteScalarIdentity*` -> identity, `ClosedObject*`/`ClosedScalar*` -> verification, `FiniteSymmetryCompletion*`/`ParameterRejected` -> completion) |
+| an input owner's `ParameterRejected`, or a bound verifier receipt outcome `DISPROVED` or `INPUT_INVALID` | `verifier_rejection` | as above |
 | anything else (an untyped or contract failure) | `unresolved` | as above |
-| no exception | `verifier_positive_identity_terminal` | retention |
+| no exception, with complete proof and computed identity | `verifier_positive_identity_terminal` | retention |
+| no exception, with complete proof but identity not computed | `unresolved` (complete result retained) | identity |
+
+The existing parameter checks alone raise `ParameterRejected`; the completion
+router does not rerun them. Failures while constructing or decoding generated
+data, including `ValueError`, `TypeError` and `KeyError`, are operational
+nonresults, not evidence against a valid input. Method feedback calls a typed
+input refusal `contract_rejection`, not `mathematical_counterexample`; only a
+bound complete `DISPROVED` receipt supports the latter. After fixing the
+runtime, the same input can be tried again without inheriting a refutation.
 
 On a failed terminal, `verification_proved` is established by independently
 reopening this attempt's newly written complete proof, not by its stage name
@@ -438,7 +448,7 @@ after the evidence owner's `reopen` accepted it; Boolean tokens in
 | worker, programs, refusals through `python -m`, outcome classes, non-blocking stdin, contract enforcement, retired-verb rejection | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py` | G1 entry |
 | generic local/API transport, zero-tool trace and output validation | `"$AUTOTQFT_PYTHON" -B -m autotqft.backends.proposal_test` (with `PYTHONPATH=prototype`) | focused control, not an ordinary gate |
 | untrusted presented scalar/matrix profiles: complete accounting, refusals, scalar identity and matrix proof retention | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/presented_test.py` (with `PYTHONPATH=prototype`) | G1 entry; matrix proof alone does not establish identity or a method theorem |
-| method development: confined execution, scalar/matrix qualification, fresh-session reuse, full revalidation, counterexample revocation and nonresults | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/programs/method_development_test.py` (backend-specific cases skip where confinement is unavailable) | G1 entry; runtime availability uses original bound complete evidence, not self-approval |
+| method development: confined execution, complete scalar/matrix proofs, original negative feedback, fresh-session inspection/derivation/reuse and nonresults | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/programs/method_development_test.py` (backend-specific cases skip where confinement is unavailable) | G1 entry; untrusted method history grants neither execution permission nor a new category verdict |
 | operator inventory classification, path confinement, catalogue-only preparation through the existing writers, code-assembled dispatch argv and immutable records | `(cd prototype && "$AUTOTQFT_PYTHON" -B autotqft/realization/operator_program_test.py)` | G1 entry |
 | operator composes only in ask mode; `dispatch` returns `ask`; the real worker's operator verbs compile through the dsh parameter projection | `policy.test.ts` and `operator-role.smoke.test.ts` inside the vitest run | G2 selector |
 | yield report | `"$AUTOTQFT_PYTHON" -B scripts/dsh_yield_report_test.py` | G0 entry |

@@ -6,12 +6,9 @@ materializer is not capped by this public search window. All output remains
 unverified until the common complete N/F/R verifier and identity have run.
 """
 
-import hashlib
-from types import MappingProxyType
-
 from autotqft.completion import quantum_group as MATERIALIZER
-from autotqft.evidence import exact_json as CI, reference as REFERENCE
 from autotqft.verification import scalar_spec as SPEC
+from autotqft.search.candidate import ParameterRejected, parameter_body
 
 _PARAMETERS = {"p": 2, "r": 1, "kappa": 1, "lambda": 1}
 
@@ -35,21 +32,6 @@ _EXPECTED_CHECKS = {
     "complete_allowed_nonunit_R_key_universe": True,
     "pentagon_or_hexagon_authority_claimed": False,
 }
-
-
-_FALSE_AUTHORITIES = MappingProxyType({
-    "scientific_authority": False,
-    "constructor_validity_authority": False,
-    "family_exhaustion_authority": False,
-    "category_validity_authority": False,
-    "category_identity_authority": False,
-    "equivalence_authority": False,
-    "novelty_authority": False,
-    "admission_authority": False,
-    "release_authority": False,
-    "writer_authority": False,
-    "product_authority": False,
-})
 
 
 def _expected_fusion_rows():
@@ -92,7 +74,7 @@ class QuantumGroupConstructor:
             raise ValueError("unknown quantum-group formula domain")
         self.key = key
         self._prefix = "symmetry-" + key + "-"
-        for kind in ("parameter", "stratum", "ruleset", "construction"):
+        for kind in ("parameter", "stratum", "construction"):
             setattr(self, kind.upper() + "_SCHEMA", self._prefix + kind + "@v1-candidate")
         self.FAMILY = ("a1-wzw-positive-levels-1-through-4@v1" if key == "a1-wzw" else
                        "odd-metaplectic-so5-fixed-formula-feasibility@v1")
@@ -101,17 +83,8 @@ class QuantumGroupConstructor:
         self.INPUT_KEYS = ("level",) if key == "a1-wzw" else ()
 
     def _document(self, kind, body):
-        # The existing SO(5)2 parameter/stratum identities retain their bytes.
-        # This identifies scientific input; it does not lock today's source.
-        domain = ("autoTQFT\0symmetry-" + self.key + "@v1\0").encode()
-        digest = hashlib.sha256(domain + kind.upper().encode() + b"\0" + CI.canonical_bytes(body)).hexdigest()
-        return {"schema": getattr(self, kind.upper() + "_SCHEMA"),
-                kind + "_id": self._prefix + kind + "-sha256-" + digest, "body": body}
-
-    @staticmethod
-    def _reference(document, kind):
-        raw = CI.canonical_bytes(document)
-        return REFERENCE.build(document[kind + "_id"], document["schema"], raw), raw
+        return {"schema": getattr(self, kind.upper() + "_SCHEMA"), "body": body,
+                **({"stratum_id": self.FAMILY} if kind == "stratum" else {})}
 
     def stratum_document(self):
         a1 = self.key == "a1-wzw"
@@ -126,11 +99,7 @@ class QuantumGroupConstructor:
             "parameter_count": 4 if a1 else 1,
             "selection_scope": "four-selected-positive-integral-levels-not-a-capability-cap" if a1 else
                                "one-preregistered-nonpointed-multiplicity-free-feasibility-member",
-            "scientific_verdict": "NONE", "authorities": dict(_FALSE_AUTHORITIES),
         })
-
-    def stratum_reference(self):
-        return self._reference(self.stratum_document(), "stratum")
 
     def build_parameter(self, **coordinates):
         if self.key == "a1-wzw":
@@ -143,47 +112,23 @@ class QuantumGroupConstructor:
                 raise ValueError("SO(5)2 has one fixed parameter; no alternative coordinates")
             selected = _PARAMETERS
         return self._document("parameter", {
-            "authority": "untrusted_symmetry_parameter_only_no_verdict_no_writer",
-            "stratum_id": self.stratum_document()["stratum_id"], "family": self.FAMILY,
+            "family": self.FAMILY,
             **selected, "requested_output": "complete-exact-nfr-presentation@v1",
-            "scientific_verdict": "NONE", "authorities": dict(_FALSE_AUTHORITIES),
         })
 
     def validate_parameter(self, document):
+        body = parameter_body(document, self.PARAMETER_SCHEMA, self.FAMILY)
         try:
-            selected = {k: document["body"][k] for k in self.INPUT_KEYS}
-            expected = self.build_parameter(**selected)
-            if CI.canonical_bytes(document) != CI.canonical_bytes(expected):
-                raise ValueError("quantum-group parameter differs from its exact declared domain")
-        except (KeyError, TypeError) as exc:
-            raise ValueError("invalid quantum-group parameter") from exc
-        return expected
-
-    def parameter_reference(self, document):
-        return self._reference(self.validate_parameter(document), "parameter")
+            expected = self.build_parameter(**{k: body[k] for k in self.INPUT_KEYS})["body"]
+            if any(type(body.get(k)) is not type(v) or body[k] != v for k, v in expected.items()):
+                raise ValueError("quantum-group parameter differs from its mathematical domain")
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ParameterRejected("invalid quantum-group parameter") from exc
+        return document
 
     def all_parameters(self):
         return tuple(self.build_parameter(**{k: row[k] for k in self.INPUT_KEYS})
                      for row in self.stratum_document()["body"]["parameter_points"])
-
-    def ruleset_document(self):
-        a1 = self.key == "a1-wzw"
-        body = {
-            "authority": "fixed_exact_formula_materializer_no_validity_or_writer",
-            "constructor_route": self.CONSTRUCTOR_ROUTE, "family": self.FAMILY,
-            "parameter_schema": self.PARAMETER_SCHEMA,
-            "formula_source": "Bonderson_SU2k_q6j_FR@caltech_thesis_2007" if a1 else
-                              "Ardonne_Finch_Titsworth_metaplectic_FR@arxiv_1608_03762v2",
-            "formula_locator": "section-5.4-pages-81-82" if a1 else "sections-4.1-through-4.3",
-            "output_profile": "complete-exact-nfr-presentation@v1",
-            "scientific_verdict": "NONE", "authorities": dict(_FALSE_AUTHORITIES),
-        }
-        if a1:
-            body["formula_contract"] = dict(MATERIALIZER.FORMULA_CONTRACT)
-        return self._document("ruleset", body)
-
-    def ruleset_reference(self):
-        return self._reference(self.ruleset_document(), "ruleset")
 
     def construct_from_primary(self, parameter, primary):
         parameter = self.validate_parameter(parameter)
@@ -209,13 +154,9 @@ class QuantumGroupConstructor:
                 raise ValueError("SO(5)2 complete fusion input changed")
             checks = {**_EXPECTED_COVERAGE, **_EXPECTED_CHECKS}
         return self._document("construction", {
-            "authority": "deterministic_complete_coordinate_materialization_no_verdict",
-            "parameter": self.parameter_reference(parameter)[0],
-            "stratum": self.stratum_reference()[0], "ruleset": self.ruleset_reference()[0],
             "constructor_route": self.CONSTRUCTOR_ROUTE,
             "structural_checks": {**checks, "solver_invoked": False, "verifier_invoked": False},
-            "spec": output["spec"], "coordinate_closure": "complete-exact-nfr-materialized-unverified",
-            "scientific_verdict": "NONE", "authorities": dict(_FALSE_AUTHORITIES),
+            "spec": output["spec"],
         })
 
     def construct(self, parameter):

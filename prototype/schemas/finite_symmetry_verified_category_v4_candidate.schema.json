@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/finite_symmetry_verified_category_v3_candidate.schema.json",
+  "$id": "https://example.invalid/finite_symmetry_verified_category_v4_candidate.schema.json",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,7 +10,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "finite-symmetry-verified-category@v3-candidate"
+      "const": "finite-symmetry-verified-category@v4-candidate"
     },
     "result_id": {
       "type": "string",
@@ -24,6 +24,7 @@
         "parameter_schema",
         "constructor_route",
         "proposal_method_origin",
+        "source_mode",
         "artifacts",
         "proposal_artifact_inventory",
         "braided_category_identity",
@@ -46,6 +47,9 @@
         "authorities"
       ],
       "properties": {
+        "source_mode": {
+          "enum": ["source_blind_discovery", "source_blind_production", "external_validation_no_ingest", "synthetic_regression"]
+        },
         "authority": {
           "enum": ["one_finite_symmetry_parameter_completed_verified_and_identified_no_method_or_lifecycle_authority",
                    "one_finite_symmetry_parameter_completed_verified_no_identity_or_method_or_lifecycle_authority"]
@@ -110,8 +114,7 @@
           "required": [
             "source_candidate",
             "source_parameter",
-            "solver_request",
-            "proposal_bundle",
+            "construction",
             "complete_presentation",
             "verification_receipt",
             "verification_kernel"
@@ -123,10 +126,7 @@
             "source_parameter": {
               "$ref": "#/$defs/reference"
             },
-            "solver_request": {
-              "$ref": "#/$defs/reference"
-            },
-            "proposal_bundle": {
+            "construction": {
               "$ref": "#/$defs/reference"
             },
             "complete_presentation": {

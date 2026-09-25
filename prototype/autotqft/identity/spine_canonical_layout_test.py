@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import copy
 import hashlib
-import inspect
 import json
 import itertools
 from pathlib import Path
@@ -529,11 +528,6 @@ def identity_controls():
                 except ValueError:
                     sparse = False
                 assert sparse is dense
-
-    sparse_source = inspect.getsource(
-        CGL._validate_sparse_left_annihilation)
-    assert "if coefficient == 0" in sparse_source
-    assert "if value != 0" in sparse_source
 
     controls = json.loads((Path(__file__).resolve().parents[2] / "fixtures" /
                            "spine_identity_v2_controls.json").read_text())

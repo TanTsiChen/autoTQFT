@@ -43,14 +43,12 @@ def _inputs(request, coverage, candidate, subjects, receipts, raw_by_id,
     """Use the real request/bundle/domain boundary for positives and mutations."""
     proposals = [{
         "proposal_artifact": ref, "origin_ids": [origin + str(index)],
-        "coordinate_closure": "solver_asserted_complete_unverified",
-        "verification_state": "NOT_YET_VERIFIED", "source_mode": "synthetic_regression",
     } for index, ref in enumerate(subjects, 1)]
     proposals.sort(key=lambda row: row["proposal_artifact"]["artifact_id"])
     bundle = COMPLETION.build_bundle(request=request, execution_outcome="COMPLETED",
         proposals=proposals, certificate_candidates=[{
             "certificate_kind": "solution_family_coverage",
-            "artifact": coverage.candidate_reference(candidate), "scientific_authority": False}],
+            "artifact": coverage.candidate_reference(candidate)}],
         resume_frontiers=[], raw_engine_candidates_seen=len(subjects),
         complete_presentations_materialized=len(subjects), all_raw_candidate_dispositions_accounted=True)
     return dict(request=request, bundle=bundle, candidate=candidate,
@@ -68,7 +66,7 @@ def _premise_controls(coverage, inputs):
     """Refuse altered/partial premises before any costly native operation."""
     pristine = copy.deepcopy(inputs)
     proposal_id = next(iter(inputs["proposal_bytes_by_id"]))
-    domain_id = inputs["request"]["body"]["exact_coordinate_domain"]["artifact_id"]
+    domain_id = inputs["request"]["exact_coordinate_domain"]["artifact_id"]
     receipt = inputs["disposition_receipts_by_proposal_id"][proposal_id]
     cases = []
     for field in ("proposal_bytes_by_id", "disposition_receipts_by_proposal_id",
@@ -83,7 +81,7 @@ def _premise_controls(coverage, inputs):
         def change(body):
             body["outcome"] = outcome
             body["execution_trace"] = [dict(body["execution_trace"][0], outcome=outcome)]
-        changed = remint_document(receipt, change, refresh_reuse_key=True)
+        changed = remint_document(receipt, change)
         RECEIPT.validate_scoped(changed)
         cases.append((outcome + " counted point", {**inputs,
             "disposition_receipts_by_proposal_id": {proposal_id: changed}}))
@@ -92,7 +90,7 @@ def _premise_controls(coverage, inputs):
             ("wrong object proposition", lambda body: body.update(proposition_profile=(
                 "fusion-category-validity@v1" if coverage._kind == "braiding" else
                 "braided-fusion-category-validity@v1")))):
-        changed = remint_document(receipt, mutate, refresh_reuse_key=True)
+        changed = remint_document(receipt, mutate)
         cases.append((label, {**inputs, "disposition_receipts_by_proposal_id": {proposal_id: changed}}))
     original = inputs["bundle"]
     post_archive = remint_document(original, lambda body: body.update(certificate_candidates=[]))
@@ -140,7 +138,7 @@ def _premise_controls(coverage, inputs):
         # A duplicate byte string with a second origin/identity is not a second root.
         reference = inputs["candidate"]["body"]["proposal_bindings"][0]["proposal_artifact"]
         alias = dict(reference, artifact_id="byte-identical-proposal")
-        alias_receipt = remint_document(receipt, lambda body: body.update(subject=alias), refresh_reuse_key=True)
+        alias_receipt = remint_document(receipt, lambda body: body.update(subject=alias))
         aliased_candidate = _remint(coverage, inputs["candidate"], proposal_bindings=[
             {"solver_index": 1, "proposal_artifact": reference},
             {"solver_index": 2, "proposal_artifact": alias}])
@@ -152,7 +150,7 @@ def _premise_controls(coverage, inputs):
             inputs["request_domain_bytes_by_id"], "alias/")))
     if coverage._kind == "braiding":
         changed = remint_document(receipt, lambda body: body.update(
-            parent_receipt_ids=["another-f-parent"]), refresh_reuse_key=True)
+            parent_receipt_ids=["another-f-parent"]))
         cases.append(("detached R child", dict(inputs, disposition_receipts_by_proposal_id={proposal_id: changed})))
     with patch.object(coverage, "_execute_coverage", side_effect=AssertionError("invalid premise reached native staging")):
         for label, changed in cases:
@@ -172,7 +170,7 @@ def _retained_controls(coverage, execution, inputs):
         for reference in execution.receipt["body"]["execution_trace"][0]["evidence_artifacts"]:
             changed = remint_document(execution.receipt, lambda body: body["execution_trace"][0].update(
                 evidence_artifacts=[ref for ref in body["execution_trace"][0]["evidence_artifacts"]
-                                    if ref != reference]), refresh_reuse_key=True)
+                                    if ref != reference]))
             missing = RECEIPT.ReceiptEvidence(changed, original.items())
             rejects(lambda: coverage.read_covered_family(missing), "an unbound original C8 premise")
         proposal_id = next(iter(inputs["proposal_bytes_by_id"]))
@@ -183,7 +181,7 @@ def _retained_controls(coverage, execution, inputs):
             # Pure binding control, not a new scientific execution: an optional
             # request-input proof of the same object is not a second disposition.
             optional = remint_document(receipts[proposal_id], lambda body: body.update(
-                verification_route_profile="optional-reference-proof@v1"), refresh_reuse_key=True)
+                verification_route_profile="optional-reference-proof@v1"))
             optional_ref = RECEIPT.document_reference(optional, primary_only=False)
             extended_request = remint_document(request, lambda body: body["input_artifacts"].append(optional_ref))
             extended_candidate = _remint(coverage, candidate,
@@ -199,7 +197,7 @@ def _retained_controls(coverage, execution, inputs):
                 body["parent_receipt_ids"] = parents
                 body["execution_trace"][0]["evidence_artifacts"] = sorted(
                     bindings, key=lambda ref: ref["artifact_id"])
-            extended_receipt = remint_document(execution.receipt, attach, refresh_reuse_key=True)
+            extended_receipt = remint_document(execution.receipt, attach)
             extended_evidence = RECEIPT.ReceiptEvidence(extended_receipt, original.items(), artifacts.items())
             observed = coverage.read_covered_family(extended_evidence)
             assert observed == (extended_request, extended["bundle"], extended_candidate, receipts)
@@ -436,6 +434,15 @@ def check(kind):
 
 
 def main():
+    # All active C8/quotient producers keep one actual source record, not a
+    # separately hashed component graph. Scientific checks are unchanged.
+    for snapshot in (COVERAGE.FUSION._implementation_snapshot, COVERAGE.BRAIDING._implementation_snapshot,
+                     lambda: QUOTIENT.snapshot_implementation("fusion"),
+                     lambda: QUOTIENT.snapshot_implementation("braiding")):
+        document, raw, reference, closure, sources = snapshot()
+        assert document["body"]["components"] == closure == []
+        assert document["body"]["sources"] == {name: data.decode("utf-8") for name, data in sources.items()}
+        assert reference == REFERENCE.build(document["implementation_id"], document["schema"], raw)
     if not (os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT")):
         print("scalar_coverage_test: runtime unavailable; no scientific verdict")
         return

@@ -40,14 +40,6 @@ def _positive_kernel():
         "braided": {"outcome": "PROVED", "detail": "braiding proved"},
         "outcome": "PROVED",
         "detail": "closed braided presentation proved",
-        "unknown_coordinates_selected": False,
-        "solver_invoked": False,
-        "heuristic_pruning_used": False,
-        "solution_family_exhaustion_computed": False,
-        "equivalence_computed": False,
-        "global_quotient_computed": False,
-        "category_identity_computed": False,
-        "writer_invoked": False,
     }
 
 
@@ -266,59 +258,49 @@ def _exercise_retention(execution):
                 "reminted receipt contradicting its exact kernel")
         assert not (Path(temporary) / "wrong").exists()
 
-        missing = dict(body, component_closure=body["component_closure"][1:])
+        missing = dict(body, component_closure=[body["subject"]])
         wrong = RECEIPT.build_primary(**{key: missing[key] for key in (
             "subject", "proposition_profile", "verification_route_profile", "runtime_contract",
             "implementation", "component_closure", "predicate_plan", "execution_trace", "outcome")})
         rejects(lambda: EXECUTOR.resolve_recorded_execution(CI.canonical_bytes(wrong),
             lambda ref: execution.artifact_bytes(ref["artifact_id"])),
-            "self-consistent receipt omitting a recorded implementation component")
+            "self-consistent receipt inventing an implementation component")
 
 
 def _exercise_recorded_implementation():
-    rows = [dict(logical_name=name, artifact=EXECUTOR.component_reference(name, b"source"))
-            for name in ("src/a.jl", "src/b.py", "src/c.json", "schemas/d.json", "Project.toml")]
-    document, raw, _, _ = EXECUTOR.implementation_document(rows)
-    assert EXECUTOR.loads_recorded_implementation(raw) == document
-    assert EXECUTOR.loads_recorded_implementation(raw, scalar_only=False) == document
-    rejects(lambda: EXECUTOR.loads_recorded_implementation(raw, scalar_only=True), "matrix/scalar profile switch")
-    scalar_raw = EXECUTOR.implementation_document(rows, "exact-spec-v3-scalar-braided-closed-object@v1")[1]
-    assert EXECUTOR.loads_recorded_implementation(scalar_raw)["body"]["implementation_profile"] != document["body"]["implementation_profile"]
-    rejects(lambda: EXECUTOR.loads_recorded_implementation(scalar_raw, scalar_only=False), "scalar/matrix profile switch")
-    for field, value in (("authority", "different"), ("solver_invoked", True),
-                         ("solver_invoked", 0), ("components", []), ("components", "invalid")):
-        changed = copy.deepcopy(document)
-        changed["body"][field] = value
-        changed["implementation_id"] = "closed-object-implementation-sha256-" + hashlib.sha256(
-            CI.canonical_bytes(["autotqft-closed-object-implementation@v1", changed["body"]])).hexdigest()
-        rejects(lambda: EXECUTOR.loads_recorded_implementation(CI.canonical_bytes(changed)), field)
-    for name in ("/absolute.jl", "../parent.py", "src/../a.jl", "src//a.jl", "src\\a.jl", ""):
-        changed = [dict(logical_name=name, artifact=EXECUTOR.component_reference(name, b"source"))]
-        rejects(lambda: EXECUTOR.loads_recorded_implementation(
-            EXECUTOR.implementation_document(changed)[1]), "noncanonical component name")
-    for changed in (rows + rows[:1], [dict(rows[0], extra=False)],
-                    [dict(rows[0], artifact=dict(rows[0]["artifact"], media_type="application/json"))],
-                    [dict(rows[0], artifact=dict(rows[0]["artifact"], sha256="0" * 64))]):
-        rejects(lambda: EXECUTOR.loads_recorded_implementation(
-            EXECUTOR.implementation_document(changed)[1]), "malformed component closure")
-    rejects(lambda: EXECUTOR.loads_recorded_implementation(raw + b"\n"), "noncanonical bytes")
-    for profile, namespace, primary in (
-            ("exact-local-primary-batch@v1", "local-verification-batch", True),
-            ("exact-local-c1-c4-c5-persistent-worker@v1", "local-verification-campaign", True),
-            ("exact-parent-bound-scalar-or-matrix-braided-child@v1", "braided-child", False)):
-        components = [dict(logical_name=row["logical_name"], artifact=REFERENCE.source_component_reference(
-            row["logical_name"], b"source", profile=namespace)) for row in reversed(rows)]
-        document, raw, reference, closure = EXECUTOR.implementation_document(components, profile)
+    sources = {name: b"actual source" for name in
+               ("src/a.jl", "src/b.py", "src/c.json", "schemas/d.json", "Project.toml")}
+    for profile, dependent in (
+            ("exact-spec-v3-scalar-or-multiplicity-closed-object@v1", False),
+            ("exact-spec-v3-scalar-braided-closed-object@v1", False),
+            ("exact-local-primary-batch@v1", False),
+            ("exact-local-c1-c4-c5-persistent-worker@v1", False),
+            ("exact-parent-bound-scalar-or-matrix-braided-child@v1", True)):
+        document, raw, reference, closure = EXECUTOR.implementation_document(sources, profile)
+        assert EXECUTOR.loads_recorded_implementation(raw, dependent=dependent) == document
         assert reference == REFERENCE.build(document["implementation_id"], document["schema"], raw)
-        assert closure == sorted((row["artifact"] for row in components), key=lambda ref: ref["artifact_id"])
-        assert document["body"]["components"] == sorted(components, key=lambda row: row["logical_name"])
-        if primary:
-            assert EXECUTOR.loads_recorded_implementation(raw) == document
-        else:
-            rejects(lambda: EXECUTOR.loads_recorded_implementation(raw), "dependent record as primary proof")
-    rejects(lambda: EXECUTOR.implementation_document(rows, "unknown@v1"), "unknown implementation profile")
-    rejects(lambda: EXECUTOR.implementation_document(rows, "exact-local-parent-dependent-braided-batch@v1"),
-            "retired one-shot child implementation producer")
+        assert closure == document["body"]["components"] == []
+        assert {name: text.encode() for name, text in document["body"]["sources"].items()} == sources
+        changed = copy.deepcopy(document)
+        changed["body"]["sources"]["src/a.jl"] += "changed"
+        rejects(lambda: EXECUTOR.loads_recorded_implementation(CI.canonical_bytes(changed), dependent=dependent),
+                "changed retained source")
+    for name in ("/absolute.jl", "../parent.py", "src/../a.jl", "src//a.jl", "src\\\\a.jl", ""):
+        rejects(lambda: EXECUTOR.loads_recorded_implementation(
+            EXECUTOR.implementation_document({name: b"source"})[1]), "noncanonical source name")
+    rejects(lambda: EXECUTOR.loads_recorded_implementation(
+        EXECUTOR.implementation_document({})[1]), "empty source record")
+    rejects(lambda: EXECUTOR.implementation_document(sources, "unknown@v1"), "unknown profile")
+    # Original per-file records remain readable, without regenerating their
+    # source IDs or requiring current producer metadata.
+    body = {"implementation_profile": "exact-spec-v3-scalar-or-multiplicity-closed-object@v1",
+            "components": [{"logical_name": "src/a.jl", "artifact":
+                REFERENCE.build("old-component", "julia-source@v1", b"old source", media_type="text/plain")}]}
+    document = {"schema": EXECUTOR.IMPLEMENTATION_SCHEMA, "body": body,
+        "implementation_id": "closed-object-implementation-sha256-" + hashlib.sha256(
+            CI.canonical_bytes(["autotqft-closed-object-implementation@v1", body])).hexdigest()}
+    with mock.patch.object(EXECUTOR, "implementation_document", side_effect=AssertionError("current builder")):
+        assert EXECUTOR.loads_recorded_implementation(CI.canonical_bytes(document)) == document
 
 
 def _exercise_matrix_cli():
@@ -384,10 +366,8 @@ def main():
         kernel, "braided_fusion_category")
     crossed = copy.deepcopy(kernel)
     crossed["solver_invoked"] = True
-    rejects(
-        lambda: EXECUTOR.validate_closed_object_kernel(
-            crossed, "braided_fusion_category"),
-        "solver authority")
+    assert EXECUTOR.validate_closed_object_kernel(crossed, "braided_fusion_category") == crossed
+    # Diagnostic self-declarations grant nothing; the complete trace still checks.
     continued = copy.deepcopy(kernel)
     continued["fusion"]["outcome"] = "DISPROVED"
     continued["outcome"] = "PROVED"

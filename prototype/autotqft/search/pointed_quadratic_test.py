@@ -33,9 +33,45 @@ _V4_SPEC_LIST_SHA256 = (
 def _rejects(action, label):
     try:
         action()
-    except POINTED_QUADRATIC.PointedConstructionRejected:
+    except ValueError:
         return
     raise AssertionError("pointed quadratic constructor accepted " + label)
+
+
+def _coherence(spec):
+    """Finite formula qualification from emitted data, not constructor helpers.
+
+    Exact roots embed in Z/24; the independent native controls also check the
+    algebraic-root interpretation. This is not a replacement runtime verifier.
+    """
+    phases = {CI.canonical_json({"rat": [1, 1]}): 0,
+              CI.canonical_json({"rat": [-1, 1]}): 12}
+    for polynomial, exponents in (((1, 0, 1), (18, 6)),
+                                 ((1, 0, 0, 0, 1), (15, 9, 21, 3)),
+                                 ((1, 1, 1), (16, 8))):
+        for index, exponent in enumerate(exponents, 1):
+            phases[CI.canonical_json({"coeffs": list(polynomial),
+                "root_order": "real_imag_lex_exact@v1", "root_index": index})] = exponent
+    group, unit = spec["labels"], spec["unit"]
+    mul = {(a, b): c for a, b, c, n in spec["N"] if n == 1}
+    assert len(mul) == len(spec["N"]) == len(group) ** 2
+    assert all(mul[a, unit] == mul[unit, a] == a for a in group)
+    f, r = {}, {}
+    for a, b in product(group, repeat=2):
+        r[a, b] = 0 if unit in (a, b) else phases[CI.canonical_json(
+            spec["R"]["|".join((a, b, mul[a, b]))])]
+        for c in group:
+            assert mul[mul[a, b], c] == mul[a, mul[b, c]]
+            f[a, b, c] = 0 if unit in (a, b, c) else phases[CI.canonical_json(
+                spec["F"]["|".join((a, b, c, mul[mul[a, b], c], mul[a, b], mul[b, c]))])]
+    for a, b, c in product(group, repeat=3):
+        assert (r[mul[a, b], c] - r[a, c] - r[b, c] +
+                f[a, c, b] - f[a, b, c] - f[c, a, b]) % 24 == 0, "left hexagon"
+        assert (r[a, mul[b, c]] - r[a, b] - r[a, c] +
+                f[a, b, c] + f[b, c, a] - f[b, a, c]) % 24 == 0, "right hexagon"
+    for a, b, c, d in product(group, repeat=4):
+        assert (f[b, c, d] + f[a, mul[b, c], d] + f[a, b, c] -
+                f[mul[a, b], c, d] - f[a, b, mul[c, d]]) % 24 == 0, "pentagon"
 
 
 def _write_source(
@@ -200,14 +236,12 @@ def _bicharacter_controls():
         checks = construction["body"]["structural_checks"]
         assert checks["symmetrized_matrix"] == [[0, 1], [1, 0]]
         assert checks["symmetrized_rank_over_f2"] == 2
-        assert checks["left_bicharacter_checks"] == checks["right_bicharacter_checks"] == 64
-        assert construction["body"]["scientific_verdict"] == "NONE"
+        _coherence(spec)
         _rejects(lambda: V4.validate_parameter(parameter), "matrix used as a quadratic vector")
     assert tuple(accepted) == constructor.all_parameters() and len(accepted) == 8
     for matrix in (None, [], [[0, 1]], [[True, 1], [0, 0]], [[2, 1], [0, 0]], [[0.0, 1], [0, 0]]):
         _rejects(lambda: constructor.build_parameter(matrix), "malformed sign matrix")
-    for key, value in (("matrix_code", "0000"), ("family", V4.FAMILY),
-                       ("stratum_id", V4.stratum_document()["stratum_id"])):
+    for key, value in (("matrix_code", "0000"), ("family", V4.FAMILY)):
         changed = copy.deepcopy(accepted[0])
         changed["body"][key] = value
         _rejects(lambda: constructor.validate_parameter(changed), "changed matrix parameter")
@@ -227,21 +261,13 @@ def _local_controls():
         range(1, 33))
     assert len({row["parameter_code"] for row in body["parameter_points"]}) == 32
 
-    ruleset = V4.ruleset_document()
-    assert ruleset["body"]["parameter_point_count"] == 32
-    assert ruleset["body"]["scientific_sources"][0]["reference_id"] == (
-        V4.SCIENTIFIC_REFERENCE_ID)
-    assert ruleset["body"]["authorities"] == dict(
-        V4._FALSE_AUTHORITIES)
-
     parameters = V4.all_parameters()
     assert len(parameters) == 32
-    assert len({parameter["parameter_id"] for parameter in parameters}) == 32
+    assert len({parameter["body"]["parameter_code"] for parameter in parameters}) == 32
     constructions = [V4.construct(parameter) for parameter in parameters]
     assert hashlib.sha256(CI.canonical_bytes([
         row["body"]["spec"] for row in constructions
     ])).hexdigest() == _V4_SPEC_LIST_SHA256
-    assert len({row["construction_id"] for row in constructions}) == 32
     assert len({
         CI.canonical_bytes(row["body"]["spec"])
         for row in constructions
@@ -256,19 +282,9 @@ def _local_controls():
         checks = construction_body["structural_checks"]
         assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (
             16, 27, 9)
-        assert checks["group_product_checks"] == 16
-        assert checks["associativity_checks"] == 64
-        assert checks["normalized_cocycle_checks"] == 192
-        assert checks["normalized_braiding_checks"] == 32
-        assert checks["pentagon_cocycle_checks"] == 256
-        assert checks["left_hexagon_checks"] == 64
-        assert checks["right_hexagon_checks"] == 64
+        _coherence(spec)
         assert checks["solver_invoked"] is False
         assert checks["ordinary_category_verifier_invoked"] is False
-        assert construction_body["coordinate_closure"] == (
-            "complete-exact-nfr-materialized-unverified")
-        assert construction_body["authorities"] == dict(
-            V4._FALSE_AUTHORITIES)
 
     semion_factor = V4.construct(
         V4.build_parameter([1, 0], 0))["body"]["spec"]
@@ -300,29 +316,36 @@ def _local_controls():
     changed_parameter["body"]["q01_parameter"] = 1
     _rejects(lambda: V4.validate_parameter(changed_parameter),
              "changed parameter bytes under the old identity")
-    changed_spec = copy.deepcopy(constructions[0]["body"]["spec"])
-    changed_spec["R"]["e1|e1|0"] = {"rat": [-1, 1]}
-    _rejects(lambda: V4._structural_checks(parameters[0], changed_spec),
-             "coordinates differing from the declared quadratic formula")
+    # Corrupt complete data, not an output-summary field: neither independent
+    # qualification nor the ordinary verifier may accept it. The native
+    # --julia controls separately check three R mutations.
+    from autotqft.verification import scalar as SCALAR
+    for table, key in (("R", "e1|e1|0"), ("F", "e1|e1|e1|e1|0|0")):
+        changed_spec = copy.deepcopy(semion_factor)
+        changed_spec[table][key] = {"rat": [1, 1]}
+        try:
+            _coherence(changed_spec)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("coherence qualification missed changed " + table)
+        selected = SCALAR.selected_presentation(CI.canonical_bytes(changed_spec))
+        assert selected is not None
+        assert SCALAR.check_braided(selected)["outcome"] == "DISPROVED"
 
     with tempfile.TemporaryDirectory(
             prefix="autotqft-pointed-quadratic-v4-adapter-") as temporary:
         root = Path(temporary)
         parameter = V4.build_parameter([1, 3], 1)
         candidate_raw = _write_source(root, parameter, V4)
-        batch = COMPLETION.complete_candidate(
-            candidate_raw, root=os.fspath(root))
-        assert len(batch.proposal_ids) == 1
-        proposal_id = batch.proposal_ids[0]
-        proposal_reference, proposal_raw = batch.proposal(proposal_id)
-        proposal_spec = CI.loads_exact_json(proposal_raw.decode("utf-8"))
-        assert proposal_reference["artifact_id"] == proposal_id
+        batch = COMPLETION.complete_parameter(
+            EVIDENCE._parse_source(candidate_raw, root=root)["parameter"])
+        proposal_spec = batch["body"]["spec"]
         assert (len(proposal_spec["N"]), len(proposal_spec["F"]),
                 len(proposal_spec["R"])) == (16, 27, 9)
-        assert batch.request["body"]["solver_route_profile"] == (
-            V4.CONSTRUCTOR_ROUTE)
-        assert batch.bundle["body"]["materialization_accounting"][
-            "emitted_distinct_proposals"] == 1
+        assert batch["body"]["constructor_route"] == V4.CONSTRUCTOR_ROUTE
+        source = EVIDENCE._parse_source(candidate_raw, CI.canonical_bytes(parameter))
+        resolved = EVIDENCE._resolve(source, "synthetic_regression")
 
         original_execute = CLOSED.execute_closed_presentation
         calls = []
@@ -336,7 +359,7 @@ def _local_controls():
         try:
             try:
                 EVIDENCE._production_verify(
-                    batch, proposal_id, proposal_reference,
+                    source, resolved,
                     {"AUTOTQFT_TEST": "quadratic-v4"})
             except EVIDENCE.FiniteSymmetryVerifiedCategoryRejected:
                 pass
@@ -346,8 +369,8 @@ def _local_controls():
         finally:
             CLOSED.execute_closed_presentation = original_execute
         assert len(calls) == 1
-        assert calls[0][0] == proposal_reference
-        assert calls[0][1] == proposal_raw
+        assert calls[0][0] == resolved["proposal_reference"]
+        assert calls[0][1] == CI.canonical_bytes(proposal_spec)
         assert calls[0][2] == {"AUTOTQFT_TEST": "quadratic-v4"}
 
     z2_z4_stratum = Z2_Z4.stratum_document()
@@ -371,7 +394,9 @@ def _local_controls():
     assert z2_z4_body["external_novelty_computed"] is False
     z2_z4_parameters = Z2_Z4.all_parameters()
     assert len(z2_z4_parameters) == 64
-    assert len({row["parameter_id"] for row in z2_z4_parameters}) == 64
+    assert len({row["body"]["parameter_code"] for row in z2_z4_parameters}) == 64
+    for parameter in z2_z4_parameters:
+        _coherence(Z2_Z4.construct(parameter)["body"]["spec"])
 
     z2_z4_control = Z2_Z4.construct(Z2_Z4.build_parameter([1, 1], 1))
     z2_z4_spec = z2_z4_control["body"]["spec"]
@@ -386,13 +411,6 @@ def _local_controls():
     }
     assert z2_z4_spec["R"]["e1|e2|e1+e2"] == {"rat": [-1, 1]}
     assert z2_z4_spec["R"]["e2|e1|e1+e2"] == {"rat": [1, 1]}
-    assert z2_z4_checks["group_product_checks"] == 64
-    assert z2_z4_checks["associativity_checks"] == 512
-    assert z2_z4_checks["normalized_cocycle_checks"] == 1536
-    assert z2_z4_checks["normalized_braiding_checks"] == 128
-    assert z2_z4_checks["pentagon_cocycle_checks"] == 4096
-    assert z2_z4_checks["left_hexagon_checks"] == 512
-    assert z2_z4_checks["right_hexagon_checks"] == 512
     assert z2_z4_checks["solver_invoked"] is False
     assert z2_z4_checks["ordinary_category_verifier_invoked"] is False
 
@@ -406,16 +424,13 @@ def _local_controls():
         candidate_raw = _write_source(
             root, Z2_Z4.build_parameter([1, 1], 1), Z2_Z4,
             producer_kind="deterministic_constructor")
-        batch = COMPLETION.complete_candidate(
-            candidate_raw, root=os.fspath(root))
-        assert len(batch.proposal_ids) == 1
-        proposal_id = batch.proposal_ids[0]
-        _reference, raw = batch.proposal(proposal_id)
+        batch = COMPLETION.complete_parameter(
+            EVIDENCE._parse_source(candidate_raw, root=root)["parameter"])
+        raw = CI.canonical_bytes(batch["body"]["spec"])
         completed = CI.loads_exact_json(raw.decode("utf-8"))
         assert (len(completed["N"]), len(completed["F"]),
                 len(completed["R"])) == (64, 343, 49)
-        assert batch.request["body"]["solver_route_profile"] == (
-            Z2_Z4.CONSTRUCTOR_ROUTE)
+        assert batch["body"]["constructor_route"] == Z2_Z4.CONSTRUCTOR_ROUTE
 
     z3_z3_body = Z3_Z3.stratum_document()["body"]
     assert z3_z3_body["group_decomposition"] == ["Z/3", "Z/3"]
@@ -429,7 +444,9 @@ def _local_controls():
     assert z3_z3_body["source_blind_search_opened"] is False
     z3_z3_parameters = Z3_Z3.all_parameters()
     assert len(z3_z3_parameters) == 27
-    assert len({row["parameter_id"] for row in z3_z3_parameters}) == 27
+    assert len({row["body"]["parameter_code"] for row in z3_z3_parameters}) == 27
+    for parameter in z3_z3_parameters:
+        _coherence(Z3_Z3.construct(parameter)["body"]["spec"])
 
     z3_z3_control = Z3_Z3.construct(Z3_Z3.build_parameter([1, 1], 0))
     z3_z3_spec = z3_z3_control["body"]["spec"]
@@ -443,13 +460,7 @@ def _local_controls():
         "root_index": 2,
     }
     assert z3_z3_spec["R"]["2e1|e1|0"]["root_index"] == 1
-    assert z3_z3_checks["group_product_checks"] == 81
-    assert z3_z3_checks["associativity_checks"] == 729
-    assert z3_z3_checks["normalized_cocycle_checks"] == 2187
-    assert z3_z3_checks["normalized_braiding_checks"] == 162
-    assert z3_z3_checks["pentagon_cocycle_checks"] == 6561
-    assert z3_z3_checks["left_hexagon_checks"] == 729
-    assert z3_z3_checks["right_hexagon_checks"] == 729
+    assert z3_z3_checks["ordinary_category_verifier_invoked"] is False
     coordinates = [
         tuple(row["coordinate"]) for row in z3_z3_body["label_coordinates"]]
     assert all(any(
@@ -466,15 +477,13 @@ def _local_controls():
         candidate_raw = _write_source(
             root, Z3_Z3.build_parameter([1, 1], 0), Z3_Z3,
             producer_kind="deterministic_constructor")
-        batch = COMPLETION.complete_candidate(
-            candidate_raw, root=os.fspath(root))
-        proposal_id = batch.proposal_ids[0]
-        _reference, raw = batch.proposal(proposal_id)
+        batch = COMPLETION.complete_parameter(
+            EVIDENCE._parse_source(candidate_raw, root=root)["parameter"])
+        raw = CI.canonical_bytes(batch["body"]["spec"])
         completed = CI.loads_exact_json(raw.decode("utf-8"))
         assert (len(completed["N"]), len(completed["F"]),
                 len(completed["R"])) == (81, 512, 64)
-        assert batch.request["body"]["solver_route_profile"] == (
-            Z3_Z3.CONSTRUCTOR_ROUTE)
+        assert batch["body"]["constructor_route"] == Z3_Z3.CONSTRUCTOR_ROUTE
 
     return constructions, z2_z4_control, z3_z3_control
 

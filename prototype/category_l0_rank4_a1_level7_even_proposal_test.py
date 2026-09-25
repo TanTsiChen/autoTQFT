@@ -141,7 +141,9 @@ def main():
     c6_input = C6.build_input(reference["artifact_id"], fusion, braided)
     c6_implementation, _raw, _reference, _closure, _sources = (
         C6.implementation_snapshot())
-    assert c6_implementation["body"]["primary_verify_jl_imported"] is False
+    assert c6_implementation["body"]["sources"] == {name: data.decode("utf-8") for name, data in _sources.items()}
+    assert not any(name.endswith("/Verify.jl") for name in _sources)
+    assert not _closure
     clean = C6.scrubbed_environment(os.environ.copy())
     runtime = C6.observe_runtime(clean)
     c6_kernel, c6_raw = C6.run_kernel(c6_input, runtime, clean)

@@ -1053,6 +1053,12 @@ next development sequence is:
    answer their named questions; reuse them. A remaining native recovery limit
    is not a reason to require a new optimizer or launch another model study.
    Any additional focused experiment must name the uncovered question first.
+   The current applicability review and original Hu five-measurement receiving
+   control now qualify preservation of finite values, all subtraction terms,
+   unknown error bounds and geometry limitations through target comparison and
+   proposer feedback. No additional TEE kernel or repeated model calculation
+   is justified by that completed question. This does not establish a physical
+   region/width regime or autonomous interpretation.
 3. **Qualify final S/T accuracy where the reference establishes more than an
    overlap.** Reuse measured state/bond, MES-direction and action-compression
    controls, checking complete complex entries, relative phases, leakage and

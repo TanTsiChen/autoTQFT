@@ -174,6 +174,57 @@ domain restriction or large-state expansion follows from the test helper.
 This is a measured general contraction improvement, not new TEE applicability,
 state convergence or autonomous-research evidence.
 
+## Original finite entropy evidence through target comparison
+
+The subsequent applicability review reuses the completed state-refinement,
+component-cancellation and microscopic-partition controls. Inspection of Hu's
+`tee_from_scaling` workflow at `8b42e385` confirms that it is explicitly
+`specification_only`; its useful distinction between direct entropy evidence
+and S-derived dimensions is not evidence of an additional completed bulk-TEE
+benchmark. Its rejection of two half-torus cuts as a direct scaling fit is
+consistent with the current numerical contract. This review supplies no
+reason to add another entropy algorithm or repeat a larger model calculation.
+The same two workflow files are byte-identical in the inspected Hu and Xiao
+refs (`56a64531` and `1c09ca95`); the retained review records their exact hashes.
+
+The remaining concrete receiving question is whether those limitations survive
+the actual target-aware consumer and proposer feedback. On `aeb568d9`, a
+bounded control sends all five original Hu entropy measurements from the
+[finite-entropy study](numerical-entropy-judgment-2026-09-22.md) through the
+public verified-category interpreter, comparison, completed reopening and
+feedback readers. This includes two separately retained ED states, three MPS
+approximations and a changed partition. Numerical state loading and solving are
+disabled during receiving, so the test cannot replace the original evidence
+with new calculations.
+
+All five comparisons pass. The final MPS/ED difference remains
+`8.389244854e-10` nats; the same-state partition difference remains
+`0.003987799463` nats. Each comparison retains its original finite value,
+target discrepancy and geometry obligation. Missing state-error allowances
+remain null, and neither numerical agreement nor target disagreement sets
+`thermodynamic_gamma`. Every original entropy term and both region/refinement
+analyses reach the proposer unchanged. The public feedback reader also reads
+the complete seven-term records, not just the final scalar.
+
+This qualification takes 2.120 seconds with a 220,086,272-byte resident peak,
+four configured numerical threads, zero solves and zero numerical-state
+loads. All 42 original resources remain unchanged. The scripted assessment
+tests retention and delivery of the scientific distinctions; it does not
+prove that an autonomous agent will choose or interpret them correctly.
+The TEE contraction and receiving claims at this finite scope need no further
+implementation change. Physical region/width applicability for a research
+claim, useful autonomous interpretation and whole-release acceptance remain
+separate obligations. A supported model-level unresolved result is acceptable;
+it cannot stand in for an unqualified extraction capability.
+
+Evidence resides in `WORK/numerical-entropy-receiving-p92atph2`: the named
+question, `receive.py`, comparison records, scripted assessment and terminal
+result. Proposal, comparison and feedback staging is removed on completion;
+original science and the verified category are reused at their existing
+owners. The initial setup probe assumed a nonexistent numerical ledger path;
+the corrected driver uses the public study reader. It did not modify evidence
+or require a production fix.
+
 ## Review-loop correction from actual E2E
 
 The ongoing general-task episode exposed repeated model reminders for an

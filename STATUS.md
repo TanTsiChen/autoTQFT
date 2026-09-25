@@ -135,7 +135,14 @@ reopen and reach reports without solving or loading states. Renyi-2 state-error
 allowances remain unknown. This is focused finite consumer qualification;
 region/width applicability, useful autonomous selection and the complete
 extraction release retain their separate status.
-The next [native preparation increment](docs/reports/numerical-entropy-scaling-2026-09-24.md#shared-native-preparation-for-region-entropies)
+The [original finite-entropy receiving control](docs/reports/numerical-entropy-scaling-2026-09-24.md#original-finite-entropy-evidence-through-target-comparison)
+also passes all five Hu ED/MPS measurements through actual target comparison,
+reopening and proposer feedback. Complete subtraction terms and both retained
+analyses survive, with unknown error bounds and region/width limitations
+unchanged. No state is loaded or solved, and no additional kernel is needed
+for this finite receiving claim. Autonomous use and physical scaling remain
+separate from this scripted qualification.
+The [native preparation increment](docs/reports/numerical-entropy-scaling-2026-09-24.md#shared-native-preparation-for-region-entropies)
 shares canonicalization across physical regions of one MPS while retaining
 the graded Schmidt method. Original Hu whole-call comparisons preserve every
 tested scalar exactly and improve elapsed time by 1.26--2.30 times. All 374

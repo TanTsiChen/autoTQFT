@@ -290,3 +290,50 @@ It closes explicit method-to-proof use of the certificate, not automatic
 certificate discovery, formal full-chain receiving or physical P1-R. The next
 allocation must address a complete responsibility and the selected research
 result gap; another helper cut does not resolve the 171-file /99,359-line gap.
+
+### Same-call coefficient-image reuse: not adopted
+
+The 2026-09-24 experiment against `a298ffb9` passed a checked coefficient image
+from the complete F check into R when it covered every F/R value and conjugate.
+A larger R field retained the original joint-image check. A simultaneous
+explicit coordinate proposal retained its separate exact-image obligation;
+the splitting certificate could not silently replace that input. No equations,
+field embeddings, category input, persisted proof or public contract changed.
+
+For the retained D(A4) presentation (rank 14, multiplicity 2, 497 N rows,
+62,317 F entries and 539 R entries), four fresh public executions compared the
+actual baseline source with the candidate. Each included verification,
+persistence, complete reopening and category-input export. Complete native
+kernels and exported presentations/construction information agreed exactly;
+the two original input files remained unchanged.
+
+| Complete public path | Baseline, seconds | Candidate, seconds |
+| --- | ---: | ---: |
+| Generic matrix proof | 64.373 | 64.248 |
+| Complete splitting-basis proof | 32.254 | 32.639 |
+
+The same 0.031-second splitting preparation preceded both certificate cases.
+These single cold pairs show no meaningful full-path benefit. They are not a
+statistical regression finding, universal cost statement or independent
+mathematical qualification. The extra mutable holder and fallback branches
+are therefore **not adopted**; all four edited source/test files were restored
+exactly to the baseline. No 86-line addition or P1-R saving is claimed.
+
+The first candidate passed 6,809 native assertions (37.31 s), the full public
+matrix controls (427.03 s), and the persistent/dependent batch controls,
+including 43,008 outcome/index/route combinations (51.55 s). The final
+simultaneous-input guard passed its affected native/public splitting controls
+(185.75 s) and the four complete cost paths. A new test first raised KeyError
+by assuming rational coordinates were always explicitly stored; correcting
+the test to supply a deliberately wrong image preserved the production
+semantics. The failed run and its exact patch are retained. The largest cost
+process RSS was 3,843,702,784 bytes, with zero swaps. No full gate, downstream
+acceptance, category novelty or release closure is claimed.
+
+Evidence is in `WORK/theory-matrix-image.8NjyTyAC`: `cost.json`, `cost.log`,
+the matrix/public/batch logs, `splitting-final.log`, `splitting-final02.log`,
+and phase-specific implementation patches. `qualified-implementation.patch`
+applies cleanly to `a298ffb9` and recovers the final tested candidate. The
+compute completed with exit 0 and its read-only observer was closed. This
+negative study closes the candidate, not the still-missing whole-gap P1-R
+replacement plan; do not repeat it without a new measured bottleneck.

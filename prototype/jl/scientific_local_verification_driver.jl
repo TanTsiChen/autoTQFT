@@ -222,7 +222,7 @@ function verify_closed_object(
         Verify._verify_braided_after_fusion_loaded(
             loaded; progress = progress) :
         Verify._verify_braided_after_fusion_v2_loaded(
-            loaded; progress = progress)
+            loaded; progress = progress, coefficient_home = coefficient_home)
     braided = _stage(braided_verdict)
     _object_result(
         String(braided_verdict[1]), profile, indexing,

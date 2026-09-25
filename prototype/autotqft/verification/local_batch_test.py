@@ -660,9 +660,10 @@ def check_python():
         from autotqft.search import scalar_attempt as ATTEMPT
         nfr_primary = OBJECT.execute_closed_presentation(*positive,
             "braided_fusion_category", environment={}, scalar_only=True)
-        wrongly_typed = dict(role="fusion", proposal_ids=[positive[0]["artifact_id"]],
-            all_archived_proposals_locally_verified=True,
-            verification_rows=[dict(proposal_reference=positive[0], receipt=nfr_primary.receipt)])
+        wrongly_typed = dict(
+            attempt_record_reference=REFERENCE.build("record", ATTEMPT.RECORD_SCHEMA, b"{}"),
+            proposal_bundle=REFERENCE.build("bundle", ATTEMPT.COMPLETION.BUNDLE_SCHEMA, b"{}"),
+            receipts=[nfr_primary.receipt])
         rejects(lambda: ATTEMPT.validate_verification_summary(wrongly_typed, "fusion"),
                 "a braided primary receipt relabelled as a fusion-batch receipt")
         with patch.object(scalar, "check", side_effect=ValueError("injected predicate failure")):

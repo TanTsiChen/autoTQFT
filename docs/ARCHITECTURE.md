@@ -1310,11 +1310,16 @@ envelope. Recorded results retain original archive references and one selected
 implementation provenance record; reading validates that recorded provenance,
 not equality with current source, and runs no category algebra.
 Obsolete protocols use qualified producing revisions; completed DBs stay intact.
-The attempt reader checks every recorded receipt's structure, role, route and
-subject once per read, then joins all selections to the reopened complete
-archive. The cohort owns the complete F-to-R parent join and uses those checked
-rows without replaying the same receipt validation. Fresh and retained cohort
-paths preserve the same complete invocation and occurrence accounting.
+An attempt's verification record contains only its original prelaunch-record
+reference, complete-batch reference and ordered exact receipts. The reader
+checks each receipt's structure, role, route and subject once, then compares
+the entire subject list with the reopened batch's complete inventory. There is
+no second proposal list, stored selection, role tag or all-verified Boolean.
+The cohort derives F-to-R parent references from those receipts and checks
+them against the original request; it does not trust a second parent summary.
+Fresh and retained paths preserve complete invocation and occurrence accounting.
+Obsolete intermediate cohort packaging uses its producing revision or a
+one-time complete-value conversion, not a runtime compatibility dispatcher.
 The result reader derives all fixed nonclaims and exact result fields; strict compact
 reference semantics, physical reads and cross-document joins remain separate.
 The complete read carries each surviving occurrence's original F/R bytes from

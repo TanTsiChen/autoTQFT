@@ -895,6 +895,25 @@ this operation. No numerical implementation or new model run is requested.
 Theory retains the roughly 5.1-MiB evidence and small experimental sources;
 there is no active worker or newly created frozen-checkout dependency.
 
+## Scalar record replacement for the bounded consumer
+
+The commit containing this section qualifies the six-file scalar
+producer/reader/consumer change against `d33c830c`; see the
+[complete-path report](theory-contract-redundancy-audit-2026-09-23.md#scalar-verification-record-and-bounded-consumer).
+It changes intermediate bounded-cohort packaging, not complete category DBs,
+public N/F/R, matrix research inputs or physical meanings. Actual fresh,
+converted and whole-ring recovered outputs retain identical scientific values,
+receipts and identity accounting. No independent receiving is recorded.
+
+If a receiver consumes this intermediate cohort format, use the producing
+reader for old experiments or the retained one-time conversion, checking its
+complete proof subjects and values; do not add a legacy runtime dispatcher or
+rewrite originals. Attempt resume remains restricted to its identical
+producer/control/runtime boundary. Public category consumers need only their
+affected regression on the combined source, not another numerical study or
+recomputation of completed categories. Receive this theory implementation
+separately from the affine scientific output and other owners' code.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

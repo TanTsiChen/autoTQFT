@@ -178,22 +178,22 @@ def check_recorded_verifications(attempt, verifications, role, base):
         state, reopened = ATTEMPT.reopen_recorded_verifications(summary, base, role)
     assert opened.call_count == 1 and reopened == raw
     assert state["record_raw"] == CI.canonical_bytes(attempt.record)
-    assert len(summary["verification_rows"]) == len(attempt.proposal_ids)
+    assert len(summary["receipts"]) == len(attempt.proposal_ids)
+    assert set(summary) == {"attempt_record_reference", "proposal_bundle", "receipts"}
     for rows in ([], [object()]):
         reject(lambda: ATTEMPT.summarize_verified_attempt(attempt, rows, role),
                "omitted or non-verification member")
-    for field, value in (("role", "wrong"), ("verification_rows", []),
-                         ("proposal_ids", []), ("attempt_record_reference", {}),
-                         ("all_archived_proposals_locally_verified", False)):
+    for field, value in (("receipts", []), ("attempt_record_reference", {}),
+                         ("proposal_bundle", {})):
         changed = copy.deepcopy(summary)
         changed[field] = value
         reject(lambda: ATTEMPT.reopen_recorded_verifications(changed, base, role),
                "changed recorded " + field)
     changed = copy.deepcopy(summary)
-    body = changed["verification_rows"][0]["receipt"]["body"]
+    body = changed["receipts"][0]["body"]
     body["verification_route_profile"] = "unrelated-exact-route@v1"
-    changed["verification_rows"][0]["receipt"] = mint_document_body(RECEIPT.SCHEMA, body)
-    RECEIPT.validate_scoped(changed["verification_rows"][0]["receipt"])
+    changed["receipts"][0] = mint_document_body(RECEIPT.SCHEMA, body)
+    RECEIPT.validate_scoped(changed["receipts"][0])
     reject(lambda: ATTEMPT.reopen_recorded_verifications(changed, base, role),
            "valid receipt from unrelated route")
     for target in retained_paths(base, attempt):
@@ -342,18 +342,23 @@ def check_braided_search():
                 assert raws == reopened
                 for mutation in ('omit', 'reorder', 'duplicate', 'role'):
                     changed = copy.deepcopy(summary)
-                    rows = changed['verification_rows']
+                    rows = changed['receipts']
                     if mutation == 'omit':
                         rows.pop()
                     elif mutation == 'reorder':
                         rows.reverse()
                     elif mutation == 'duplicate':
-                        changed['proposal_ids'][1] = changed['proposal_ids'][0]
+                        rows[1] = copy.deepcopy(rows[0])
                     else:
-                        changed['role'] = 'not-a-verification-role'
-                    reject(lambda: ATTEMPT.validate_verification_summary(changed, role), mutation)
+                        body = rows[0]['body']
+                        body['proposition_profile'] = 'wrong-role@v1'
+                        rows[0] = mint_document_body(RECEIPT.SCHEMA, body)
+                    reject(lambda: ATTEMPT.reopen_recorded_verifications(
+                        changed, os.path.join(root, 'real'), role), mutation)
                 bad = copy.deepcopy(summary)
-                bad['verification_rows'][0]['selection'] = {}
+                body = bad['receipts'][0]['body']
+                body['subject'] = REFERENCE.build('another-proposal', body['subject']['artifact_schema'], b'{}')
+                bad['receipts'][0] = mint_document_body(RECEIPT.SCHEMA, body)
                 reject(lambda: ATTEMPT.reopen_recorded_verifications(bad, os.path.join(root, 'real'), role),
                        'altered archived membership')
         reject(lambda: search('real'), 'reuse of completed search output')

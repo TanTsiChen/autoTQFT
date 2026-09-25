@@ -1089,8 +1089,10 @@ next development sequence is:
    Explicit native-checkpoint DMRG stopping and retained-state continuation
    now pass [matched native and actual C controls](reports/numerical-dmrg-safe-stop-2026-09-25.md).
    The same review fixes chain-prefix entropy for active-mixer returns against
-   complete-ket SVD. Autonomous use of that stop and the combined ordinary gate
-   remain separate acceptance work; no live study source is changed.
+   complete-ket SVD. The combined ordinary gate passes on `b731b331`;
+   subsequent legacy-entropy and tool-discovery corrections retain their own
+   focused controls. Autonomous use of the new capabilities and final-version
+   release checks remain separate acceptance work; no live study source is changed.
 
 Each focused unit records the named question, reference, achieved precision,
 actual cost, physical limitations and whether a code change is warranted.

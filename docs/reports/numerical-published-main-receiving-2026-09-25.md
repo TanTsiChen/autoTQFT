@@ -39,12 +39,28 @@ edits remain local and outside this reconciliation.
 Local evidence is under `WORK/numerical-published-main-1psc4dxe`: preparation,
 focused and receiving logs/results, existing-control reuse driver and ledger
 reconciliation. Temporary receiving directories have been removed. The one
-persistent integration checkout reuses the qualified runtime and remains for
+persistent integration checkout reuses the qualified runtime and supplied
 the combined ordinary gate; no environment or scientific-state copy was made.
 Existing background research continues on its original frozen source.
 
-The ordinary G0/G1 gate for this combined increment is pending adequate shared
-resources. Earlier gate passes do not qualify this new combined revision.
+The ordinary G0/G1 gate passes on frozen `b731b331` in 2115.86 seconds, with
+unchanged tracked source. Actual C collection checks the terminal result and
+its declared output; the sampled peak RSS is 3,987,357,696 bytes with four
+configured threads. Evidence is retained at
+`WORK/numerical-consumer-closeout-4lp0ii0t`. An initial collection driver could
+not serialize a filesystem path after successful collection; correcting only
+that serialization produced the retained collection record without rerunning
+the gate. Both driver logs remain available.
+
+The later `4c56b3c9` historical-prefix entropy correction passes 328 affected
+tests and an original-result receiving probe. `b51a39c2` exposes the already
+qualified native stop through the actual tool advertisement and passes three
+execution controls. Their [scope and evidence](numerical-dmrg-safe-stop-2026-09-25.md)
+are separate from this whole-gate result: the full gate has not run on that
+newer source. The current runtime reuses the qualified dependencies and builds
+its launcher from the unchanged integration source; preparation alone does
+not qualify a new autonomous episode.
+
 Whole-study planning, useful autonomous extraction, applicable transfer and
 final release acceptance remain open. This local receiving result does not
 authorize or claim remote publication, a new phase conclusion or receipt of

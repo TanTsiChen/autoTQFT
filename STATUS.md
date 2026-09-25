@@ -67,8 +67,11 @@ The local numerical increment through `b514f831` now
 [receives published main through PRs #66–#69](docs/reports/numerical-published-main-receiving-2026-09-25.md).
 The 105 affected public handoff tests and original entropy/modular-result
 comparison-to-feedback controls pass without new solves or changed evidence.
-The combined ordinary gate remains pending shared resources; this receiving
-does not close autonomous-extraction qualification or remote publication.
+The combined ordinary G0/G1 passes on `b731b331` in 2115.86 seconds, with
+unchanged tracked source. Later historical-prefix entropy and stop-discovery
+corrections have separate focused evidence through `b51a39c2`; that newer
+revision has not run the full gate. This receiving does not close
+autonomous-extraction qualification or remote publication.
 
 The [autonomy qualification correction](docs/reports/numerical-autonomy-qualification-correction-2026-09-23.md)
 withdraws broader autonomy claims from developer-selected follow-ups while

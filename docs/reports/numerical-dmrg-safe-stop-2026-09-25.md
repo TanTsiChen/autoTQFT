@@ -150,7 +150,13 @@ corrected comparisons and test logs. Temporary output states are removed;
 original scientific inputs remain unchanged. No environment, independent
 source copy or new general-model campaign was created for these controls.
 
+The combined ordinary G0/G1 passes on `b731b331` in 2115.86 seconds with
+unchanged tracked source; its C result is collected. That revision includes
+the native stop and current entropy correction, but precedes the separately
+qualified historical consumer (`4c56b3c9`) and tool-discovery (`b51a39c2`)
+follow-ups. The later source has not run the full gate.
+
 Active general research uses its existing frozen sources. This development
 increment does not retroactively qualify those roles' use of the new stopping
-capability, nor close the pending general-task transfer or combined ordinary
-gate. No remote publication is part of this work unit.
+capability or close the pending general-task transfer. No remote publication
+is part of this work unit.

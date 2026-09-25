@@ -180,7 +180,6 @@ def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe
               *, projections=False, associator=None, cyclic_evaluation=False):
     # Projection trees: T_ec (T_ab x I); injection trees: (J_ab x I) J_ec.
     # In both cases L_i = sum_j R_j F[i,j], so coordinates are change[j,i].
-    assert not cyclic_evaluation or associator is None
     assert all(len(maps.get((a,b,c), [])) == fusion.get((a,b,c),0)
                for a,b,c in product(labels,repeat=3))
     matrix = any(n > 1 for n in fusion.values())
@@ -194,6 +193,9 @@ def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe
     # A checked cyclic covector/vector determines a projection/injection.
     # Evaluate the LAST map before composing, keeping every first map and
     # multiplicity coefficient. The caller proves cyclicity and intertwining.
+    # A nontrivial associator still intertwines the two tensor actions. Its
+    # composition commutes with evaluating the final source vector/target
+    # covector, so strictness is not a premise of this injectivity argument.
     def final_map(t):
         if not cyclic_evaluation:
             return t
@@ -993,13 +995,13 @@ def _complete_double(source, group, observe, *, simple_labels=None, twist=None,
         raise ValueError("select splitting coordinates or the ordinary module/metric export")
     elements,field,modules,dimensions = source
     labels,dimensions,injections,fusion,field,modules = _double_intertwiners(source,observe,twist,simple_labels)
-    if twist is None:
-        observe("CYCLIC_MODULES",0,len(labels))
-        for a in labels:
-            # Dualizing the checked row-orbit proof checks the first source
-            # vector. No assumption that a graded simple is group-irreducible.
-            _assert_cyclic_covector([m.transpose() for m in modules[a]["actions"].values()])
-        observe("CYCLIC_MODULES",len(labels),len(labels))
+    observe("CYCLIC_MODULES",0,len(labels))
+    for a in labels:
+        # Dualize the exact row-span proof. It applies to any operator family,
+        # including projective actions: only cyclicity and intertwining enter.
+        # The checked DPR associator transports left trees to the right action.
+        _assert_cyclic_covector([m.transpose() for m in modules[a]["actions"].values()])
+    observe("CYCLIC_MODULES",len(labels),len(labels))
     def braid(a,b):
         da,db = dimensions[a],dimensions[b]
         rows = [[field.zero for _ in range(da*db)] for _ in range(da*db)]
@@ -1018,7 +1020,7 @@ def _complete_double(source, group, observe, *, simple_labels=None, twist=None,
     spec = _complete(labels,dimensions,injections,fusion,field,braid,
                      "D-%s-rank-%d"%(group,len(labels)),
                      "exact-Reynolds-splitting-basis" if twist is None else twist["name"]+"-splitting-basis",
-                     observe,associator=associator,cyclic_evaluation=twist is None)
+                     observe,associator=associator,cyclic_evaluation=True)
     if with_splitting_basis:
         encoded = {}
         def encode(value):

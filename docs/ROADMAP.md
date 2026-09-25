@@ -318,6 +318,11 @@ high-rank/multiplicity question; receiving does not block disjoint theory
 development. Do not rerun closed phase/category controls or mistake this known
 structured family for novel-category discovery. Supporting whole-responsibility
 contraction remains mandatory and must retain independently interpreted science.
+The [projective cyclic-vector follow-through](reports/fusion-closure-and-single-construction-2026-09-13.md#cyclic-evaluation-with-projective-graded-associators)
+also closes the selected nontrivial-associator construction bottleneck: full
+outputs agree and complete validation drops from 586 to 363 seconds without
+changing the verifier. Reuse that qualified method and original DB; another
+timing of the same closed case is not the next scientific question.
 A standalone complete category does not by itself
 close that parent-bound operation or independent receiving. No larger generic
 pentagon run or duplicate solver is justified by a missing proof adapter.

@@ -6132,3 +6132,87 @@ lines**, not P1-R contraction. The whole count is **456 /214,655**, leaving
 **156 /94,655** above the unchanged ceilings. All 31 open obligations remain;
 the next allocation must retain substantive science and actual whole-owner
 contraction, not book new capability or a parser audit as removed code.
+
+## Cyclic evaluation with projective graded associators
+
+This follow-through over `25d446e4` addresses the measured 404.418-second
+nonzero public construction, not another category census. The old constructor
+unconditionally disabled its checked cyclic-vector reduction whenever an
+ambient associator was present. That is stronger than the mathematical premise
+requires. The actual twenty-one projective module premises pass in a bounded
+3.933-second probe; the complete twisted C2 smoke also matches full matrices.
+Those preliminary checks are not a complete cost or qualification result.
+
+For a module V with cyclic vector v under action operators A, an intertwiner
+T satisfying `T A = B T` is determined by `T(v)`: their difference vanishes on
+every `word(A)v`, and these span V. This argument only uses the actual operator
+family and the checked span, not an ordinary group representation law or
+Schur's lemma. In a twisted double the left tree must first be transported by
+the actual DPR associator to the right parenthesization. Its naturality follows
+from the checked cocycle/tensor-action identities; see
+[Mason--Ng, equations (4)--(12)](https://arxiv.org/pdf/math/0002246v1).
+Associator composition commutes with evaluating the source vector. Therefore
+the full Hom-space basis change is determined by the evaluated trees, retaining
+every multiplicity coefficient and zero. The construction's tree-coordinate
+count loses a factor d_output; no corresponding universal wall-time bound is
+implied.
+
+The existing `_complete` owner now applies the same reduction after the exact
+cyclic premise on either untwisted or projective modules. There is no new
+constructor, proof format or acceptance rule. In particular, the canonical
+splitting verifier does **not** inherit the constructor's premise: it continues
+to check all complete supplied F/tree matrix equalities, ambient associator
+conditions and both hexagons. A wrong supplied associator is not legitimized
+by solving an evaluated linear system.
+
+Full producer controls in `WORK/theory-projective-evaluation.wOsJg4BZ` pass in
+**273.871 s**. These include complete full-matrix comparisons for all six
+selected cyclic twists and the genuinely mixed-grade noncommutative S3
+coboundary, all old producers, and noncyclic/wrong-intertwiner/phase/associator
+controls. The initial whole process then fails operationally because its slim
+source omitted the existing program-schema directory; it never starts public
+construction. That process takes 274.29 s, RSS 271,237,120 bytes, zero swaps.
+It is not a successful end-to-end run or a mathematical negative.
+
+After the worker and observer end, only `integrations/dsh/contracts` is restored
+from the same baseline commit. No executable or scientific input changes.
+A bounded actual worker/describe preflight passes; only the public continuation
+is launched, with its own `public.log`, not the already closed producer controls.
+It returns full **rank-21/max-multiplicity-2 N/F/R, canonical PROVED** with
+**1,731 N /705,920 F /1,810 R**. Complete spec and construction bytes agree;
+a final directory comparison confirms all **seven** retained files are
+byte-identical to the prior public baseline. Guarded process-free reads preserve
+the six original parent, seven baseline and seven new retained files.
+
+| Same nonzero public operation | Before | Checked projective evaluation |
+| --- | ---: | ---: |
+| Complete construction, including parent binding and lineage | 404.418 s | 175.327 s |
+| Canonical exact proof | 175.348 s | 181.004 s |
+| Validation through result publication | 586.071 s | 363.023 s |
+
+This is approximately **2.31x** faster construction and **38.1%** less time for
+the matched complete validation. The verifier is unchanged; no improvement in
+its cost is claimed. These are single complete runs, not a statistical or
+universal complexity bound. The new proposal takes 2.301 s; proposal through
+all final reads takes **407.353 s**, whole public process **409.10 s**, maximum
+RSS **7,285,391,360 bytes**, zero swaps. Its final read scope additionally
+opens the old public result and compares its whole construction; do not use
+the prior 616-second public total as an exactly matched read benchmark.
+The separate 273.871-second controls are not included in this process timing.
+
+Identity remains `not_computed`; complete validity is not distinctness,
+novelty, physical qualification or independent receiving. No new model study
+or full G0/G1 suite is claimed. The compute and single observer have ended.
+This performance-only run has no receiving consumer and duplicates the entire
+prior retained result: preserve the original DB, current logs, measurement
+summary, driver and Git-recoverable source, then retire its temporary run and
+source expansion. The existing receiving packet continues to point to the
+original complete result, not a new data transfer.
+
+Self-review: the measured high-rank mathematical bottleneck is reduced through
+the existing Python owner, with no new language kernel or verifier authority.
+Production source grows by two physical lines and its controls by eighteen;
+this is **not P1-R contraction**. The test-inclusive census is **456 /214,675**,
+still **156 /94,675** above the unchanged ceilings. All 31 open obligations
+remain; subsequent work must address an unmet mathematical capability or a
+whole-responsibility replacement, not repeat this qualified timing run.

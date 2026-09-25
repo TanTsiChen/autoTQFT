@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | Parent-bound A4-in-S4 quotient gauging for original cyclic cocycle powers zero and one now constructs and proves complete rank-21/multiplicity-two N/F/R through the public worker. It requires the complete original parent gauge and an explicit transposition section; other gauging inputs remain unsupported. Power one supplies projective graded splitting evidence, not ordinary representation metadata. Orbifold is still unsupported; extension only covers its pointed Z2 x Z4 stratum. Independent receiving and the browser fixture update remain open; this does not close all of `T-DSH-P3`. |
 | Candidate-local algebra research | Exact known-simple retractions support repeated algebra summands. The earlier [electric D(A4) study](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double) has a pointed rank-16 child. The new [affine local-module study](docs/reports/theory-search-campaign-review-2026-09-22.md#nonpointed-local-modules-of-the-affine-category) instead yields complete nonpointed rank-7/max-multiplicity-3 N/F/R from the original model-generated rank-11/max-9 parent. Its independent full fusion baseline, ordinary proof, wrong-F/R controls and actual public reads pass. One existing confined method directly emits the same complete category and rejects the supplied wrong algebra operationally. Runtime identity remains uncomputed; no general operation, physical qualification or discovery is claimed. |
-| Whole-repository quality | The current tree has 456 executable sources /214,655 lines, including tests, above both approved P1-R ceilings. The [whole-owner review](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25) separates necessary mathematics, controls and other-owner responsibilities; qualified cuts and mathematical additions do not yet supply a sufficient savings plan for the 156-file /94,655-line gap. Supporting contraction accompanies high-rank/multiplicity science. Whole P1-R needs actual responsibility replacements and coordinated owner acceptance, not small cuts or relabelling. |
+| Whole-repository quality | The current tree has 456 executable sources /214,675 lines, including tests, above both approved P1-R ceilings. The [whole-owner review](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25) separates necessary mathematics, controls and other-owner responsibilities; qualified cuts and mathematical additions do not yet supply a sufficient savings plan for the 156-file /94,675-line gap. Supporting contraction accompanies high-rank/multiplicity science. Whole P1-R needs actual responsibility replacements and coordinated owner acceptance, not small cuts or relabelling. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -86,11 +86,16 @@ also passes complete quotient phase and actual S4 action-word checks, with
 wrong-phase and wrong-associator-direction controls. The [public operation](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#nonzero-public-operation-qualification)
 now passes all affected producer/adverse controls and the actual worker path:
 complete rank-21/multiplicity-2 N/F/R is canonically PROVED, every baseline
-byte agrees, and six original plus seven retained files are unchanged under
-process-free reads. Public proposal through final reads takes 616.06 s;
-the full qualification process takes 871.21 s, peak RSS 7,420,985,344 bytes,
-zero swaps. Prior complete category and parent proofs are read, not rerun.
-The compute worker and sole observer have ended.
+byte agrees, and original files remain unchanged under process-free reads.
+The subsequent [projective cyclic-vector reduction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#cyclic-evaluation-with-projective-graded-associators)
+preserves all seven retained result files byte for byte while reducing
+construction from 404.42 to 175.33 s and full validation/publication from
+586.07 to 363.02 s in these runs. The canonical verifier is unchanged and
+still checks full matrices. Whole affected controls pass in 273.87 s; public
+proposal through the stricter final reads takes 407.35 s, peak RSS
+7,285,391,360 bytes, zero swaps. Prior category/parent proofs are read, not
+reconstructed as benchmarks. The compute worker and sole observer have ended;
+the prior complete DB serves receiving without another performance-test copy.
 This selected parent equivalence does not compute the rank-21 output's
 identity. Independent receiving, novelty and physical qualification stay open.
 

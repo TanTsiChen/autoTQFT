@@ -1370,6 +1370,16 @@ final reads takes 616.06 s; the full controls-plus-public process takes
 Both worker and observer ended. **Independent receiving remains pending**;
 no receiving commit or publication is inferred.
 
+The subsequent [projective cyclic-vector performance increment](fusion-closure-and-single-construction-2026-09-13.md#cyclic-evaluation-with-projective-graded-associators)
+over `25d446e4` changes only the shared constructor and its controls, not the
+input/output contract or canonical verifier. Complete validation falls from
+586.07 to 363.02 seconds; all seven newly returned result files are byte-equal
+to the original result named above, with guarded original/current reads. Use
+that original DB for receiving. The performance test's duplicate run and
+temporary source need no receiver dependency or permanent retention. Its
+qualified source, full comparison driver, cost summary and logs remain
+recoverable. This sender result does not fill in independent acceptance.
+
 The receiving owner should:
 
 - Check the combined parameter/tool description and unchanged zero-cocycle

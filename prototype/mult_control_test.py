@@ -232,6 +232,17 @@ def cyclic_evaluation_controls():
         reduced = REP.quantum_double(group=group,with_construction_data=True)
         with patch.object(REP, "_complete", full_matrix):
             assert REP.quantum_double(group=group,with_construction_data=True) == reduced
+    # Nontrivial associators do not make evaluation injective by themselves:
+    # each projective module must still pass the exact cyclic-span premise.
+    # Compare ALL coefficients, not a few channels or only the fusion ring.
+    for group,power in (("C2",1),("C3",1),("C3",2),("S3",1),("A4",1),("A4",2)):
+        observed,full_observed = [],[]
+        reduced = REP.quantum_double(group=group,cyclic_cocycle=power,
+                                     stage_observer=lambda *row:observed.append(row))
+        with patch.object(REP, "_complete", full_matrix):
+            expected = REP.quantum_double(group=group,cyclic_cocycle=power,
+                                          stage_observer=lambda *row:full_observed.append(row))
+        assert reduced == expected and observed == full_observed
     for field in (S.QQ, S.QQ.algebraic_field(S.I)):
         for rows in ([[0, 0], [0, 0]], [[1, 2], [2, 4]], [[0, 1], [-1, 0]]):
             checked_rank(REP._dm([[field(value) for value in row] for row in rows], field))
@@ -468,7 +479,14 @@ def graded_double_controls():
                for module in modules.values() for x in group)
     twist=dict(name="S3-coboundary-control", theta=theta, gamma=gamma,
                associator=lambda g,h,k: field.one/omega(g,h,k))
-    spec=REP._complete_double((group,field,modules,dimensions),"S3",lambda *_:None,twist=twist)
+    source=(group,field,modules,dimensions)
+    spec=REP._complete_double(source,"S3",lambda *_:None,twist=twist)
+    complete = REP._complete
+    def full_matrix(*args,**kwargs):
+        kwargs["cyclic_evaluation"] = False
+        return complete(*args,**kwargs)
+    with patch.object(REP,"_complete",full_matrix):
+        assert REP._complete_double(source,"S3",lambda *_:None,twist=twist) == spec
     fusion={(a,b,c):n for a,b,c,n in spec["N"]}
     assert fusion == {(a,b,c):n for a,b,c,n in REP.quantum_double()["N"]}
     selected=SCALAR.selected_presentation(CI.canonical_bytes(spec))

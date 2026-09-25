@@ -196,10 +196,11 @@ without an irreducibility or algebraically closed field assumption.
 The complete intertwining equations and tensor decompositions justify applying
 that argument to the two tree bases and the ordinary tensor-factor flip.
 Every F/R coefficient is still determined and checked, including zeroes and
-all multiplicity indices. Generic injection/Reynolds/twisted constructions do
-not acquire this tree-evaluation restriction. Exact sparse rank checks decide
-the required nonsingularity without computing unused determinant values. This changes
-construction cost, not the complete independent category-verifier predicates.
+all multiplicity indices. Other constructors need their own checked cyclic
+and intertwining premises; family membership is not sufficient. Exact sparse
+rank checks decide the required nonsingularity without computing unused
+determinant values. This changes construction cost, not the complete
+independent category-verifier predicates.
 
 The separate finite-group Reynolds basis owner uses a checked row/column
 reduction only while selecting elementary seeds. Write an intertwiner as
@@ -237,13 +238,17 @@ construction provenance as proof.
 S4's D8 centralizer requires its two-dimensional irrep; scalar characters are
 not complete. The [qualified rank-21/multiplicity-two output](../reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)
 has complete exact N/F/R and ordinary public proof, without adding a menu alias
-or claiming novelty. For the untwisted injection route, exact cyclic-vector
+or claiming novelty. For the graded-double injection route, exact cyclic-vector
 spanning proves that a complete intertwiner is determined by its first column.
-Evaluating the last tensor-tree map there preserves every F/R coefficient;
-it is dual to the existing projection reduction, not a second algorithm.
-Full old/new output, noncyclic/adverse premises and matrix metrics are checked.
-Twisted associators retain full trees. The complete S4 constructor/encoding
-cost falls from about 306 to 105 seconds; verification has its own full cost.
+Evaluating the last tensor-tree map preserves every F/R coefficient; it is
+dual to the projection reduction, not a second algorithm. The same argument
+applies to projective modules after the actual associator transports both
+trees to the same tensor action. Exact operator-span checks are still required;
+neither a twist label nor an arbitrary invertible tensor is that premise.
+Full-matrix differential and noncyclic/phase/associator adverse controls qualify
+the selected constructors. The independent verifier still checks complete
+matrices, not cyclic-vector evaluations. The [measured construction studies](../reports/fusion-closure-and-single-construction-2026-09-13.md#cyclic-evaluation-with-projective-graded-associators)
+keep producer, proof and whole public-path costs separate.
 
 ## Closure operations
 

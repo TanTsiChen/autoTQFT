@@ -234,6 +234,16 @@ weighted-isometry test alone is insufficient. A proposed coefficient field
 must represent every exact input faithfully; failed field construction or
 undecided arithmetic cannot become a mathematical negative.
 
+This is distinct from a constructor's checked cyclic-vector reduction. If
+`v` generates a simple's full vector space under its actual action operators,
+evaluation `T -> T(v)` is injective on intertwiners: an intertwiner vanishing
+on `v` vanishes on every operator word applied to `v`. A correctly transported
+nontrivial associator does not change this argument. The constructor can solve
+all multiplicity coefficients using those evaluated trees after proving the
+cyclic span and intertwining premises. This does not authorize the generic
+splitting verifier to inspect only a first column: it receives untrusted
+splittings, not those module premises, and still checks the full equality above.
+
 The local sufficiency proof is as follows. Composition of complete invertible
 binary splittings gives an invertible realization of each full labelled
 binary tree in the same ordinary tensor-product vector space. The checked

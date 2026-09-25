@@ -1298,14 +1298,14 @@ class DshWorkerTest(unittest.TestCase):
                 {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
             ])
             programs = {p["name"]: p for p in replies[1]["result"]["programs"]}
-            self.assertEqual(set(programs), {"finite-symmetry", "symmetry", "stacking", "extension", "method-development", "free-exploration"})
+            self.assertEqual(set(programs), {"finite-symmetry", "symmetry", "stacking", "extension", "gauging", "method-development", "free-exploration"})
             self.assertTrue(all(p["constructor_state"] == "exists" for n, p in programs.items() if n != "free-exploration"))
             self.assertEqual([v["name"] for v in programs["free-exploration"]["verbs"]], ["describe"])
             method_verbs = {v["name"] for v in programs["method-development"]["verbs"]}
             self.assertTrue({"propose_method", "run_method", "validate", "feedback", "revise_method",
                              "list_methods", "apply_method", "compare_matrix"} <= method_verbs)
             self.assertEqual(replies[2]["result"]["constructor_backed_programs_in_this_session"],
-                             ["extension", "finite-symmetry", "method-development", "stacking", "symmetry"])
+                             ["extension", "finite-symmetry", "gauging", "method-development", "stacking", "symmetry"])
             self.assertEqual(replies[3]["result"]["candidates"][0]["outcome"], "proposed")
             self.assertIn("result", replies[4])
             self.assertEqual(replies[5]["error"]["data"]["class"], "invalid_request")
@@ -1315,7 +1315,7 @@ class DshWorkerTest(unittest.TestCase):
     def test_no_unverified_preview_is_advertised_or_executed(self):
         with tempfile.TemporaryDirectory() as root:
             worker = WORKER.Worker(root, "free-exploration")
-            for name in ("finite-symmetry", "symmetry", "extension", "stacking"):
+            for name in ("finite-symmetry", "symmetry", "extension", "stacking", "gauging"):
                 verbs = worker.registry[name].advertise()["verbs"]
                 self.assertNotIn("materialize", [row["name"] for row in verbs])
                 with self.assertRaises(WORKER.WorkerRefused):

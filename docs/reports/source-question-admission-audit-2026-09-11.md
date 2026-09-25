@@ -1855,6 +1855,66 @@ drivers, logs and Git/source-patch recovery remain. The post-cleanup read
 preserves all 22 original files without launching algebra. One quiescent
 source/test copy is retained for the next bounded identity-consumer study.
 
+### Canonical source-proof partition consumer
+
+The follow-through on `ad709ffd` retires the separate source/Cuntz/F/metric
+reconstruction protocol. The canonical source-theorem proof already binds
+all source equations and the complete normal-gauge F table to orthonormal
+inclusions. The identity consumer resolves that proof, obtains its original
+source, and compares full tuples under all automorphisms of the same finite
+abelian group. The [mathematical boundary](../design/multiplicity.md#complete-near-group-source-proof)
+retains the C*-premise and complex-linear equivalence scope. No native
+constructor, metric calculation or current-source lookup runs during a
+partition read. The general matrix/metric verifiers are unchanged.
+
+`selected_source_partition(selected_subjects, executions)` and the existing
+module's `partition` command use one read path. The old fresh/read API pair,
+standalone Julia replay and duplicate count/hash/Boolean report are removed,
+not replaced by a compatibility layer. Original experiments can use producing
+source `ad709ffd`. Ordinary positive N/F proofs remain valid and readable;
+without source/F binding they cannot enter this selected theorem route.
+
+`WORK/theory-source-entrypoint.asBNCsQk` contains the complete comparison and
+qualification. The two original cyclic parents produce identical selected
+subjects, pair facts, mathematical/assurance profiles and partition graphs.
+Whole fresh-process cost falls **45.55 -> 0.30 s**, with measured consumer
+work **45.300 -> 0.047 s** and peak RSS **1,971,159,040 -> 91,553,792 bytes**.
+Both runs have zero swaps. This single measured improvement removes redundant
+native work; it is not a universal automorphism-search cost bound.
+
+The high-multiplicity check adds one complete presentation from the other
+root in the first retained orbit, without repeating the two existing parents.
+Its complete source -> construction -> canonical proof -> retained result
+takes 66.155 s. All three rank-17/max-16 presentations have 305 N /94,370 F.
+The new consumer reads and partitions them in **1.210 s**, producing classes
+of sizes two and one, with one EQUIVALENT and one DISTINCT edge. The actual
+CLI agrees; all 44 existing parent files remain unchanged. Generic public
+export still reports original `not_computed` identity: a selected theorem
+view is not an in-place category update, global novelty or physical profile.
+
+The maintained selection/trace/adverse controls and actual malformed,
+incomplete, false-source, wrong-F, braided-profile and different-group inputs
+pass without launching algebra. A separately executed ordinary positive
+matrix proof is correctly refused as a source-theorem premise. The first
+test attempt supplied source-only coefficient coordinates to that ordinary
+proof and failed operationally; those coordinates do not cover all F values.
+The corrected test uses the full specification without that optional input.
+Previously completed Python controls were not repeated. The successful
+continuation takes 98.47 s, peak RSS 2,544,910,336 bytes, zero swaps; its timing
+includes the ordinary proof, new high-multiplicity parent and final consumers,
+not the failed attempt. Both logs and exact recovery remain.
+
+Seven Python source tests, four partition graph tests, lifecycle/test and
+scientific-reference checks pass. The coupled replacement removes **one
+executable file and 252 net lines**, including its exclusive tests. It does
+not retire necessary source equations, generic metric mathematics, canonical
+proof predicates or independent checks. The census is now 456 /213,098, still
+156 files /93,098 lines above the unchanged whole-repository ceilings.
+No full G0/G1, independent receiving, automatic worker source-identity
+integration or release is claimed. The worker's selected matrix view still
+uses identical subjects/C7; connecting this qualified result to that actual
+consumer is a remaining theory task, not a new proof framework.
+
 ## Target-specific near-group braiding obstruction
 
 Work theory-neargroup-braiding-HrwrMTJR qualifies the selected criterion in

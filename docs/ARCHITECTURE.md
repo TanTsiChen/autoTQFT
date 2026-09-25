@@ -145,7 +145,7 @@ The live Python code is under `prototype/autotqft/`:
 | `search` | method-neutral candidate envelope and exact finite-symmetry constructors | validate/build parameter candidates; construct complete family data |
 | `completion` | exact proposal materialization and necessary multi-output accounting | return the complete construction and useful mathematical metadata; retain request/bundle accounting only for genuine solver batches |
 | `verification` | complete-spec validation, shared scalar/matrix execution, and typed receipts | `closed_object.execute_closed_presentation`; freeze or reopen one complete presentation |
-| `identity` | based-ring spine, scalar SP2, scoped cyclic source orbits and exact matrix pair/finite-partition evidence | compute or validate the selected identity/equivalence claim for the same complete proofs; no implicit global matrix quotient |
+| `identity` | based-ring spine, scalar SP2, scoped finite-abelian source orbits and exact matrix pair/finite-partition evidence | compute or validate the selected identity/equivalence claim for the same complete proofs; no implicit global matrix quotient |
 | `evidence` | canonical JSON, references, atomic files, and retained result | run or reopen one complete finite-symmetry result |
 | `backends` | runtime adapters and scoped exact kernels | observe the configured exact runtime; evaluate explicitly supplied finite operator questions without assigning category or phase evidence |
 | `lattice` | v2 model-definition interpretation, independent of the theory loop | `Geometry`/`expand_domain`, `LocalSpace`, `resolve_terms`, and unified `interpret` |
@@ -901,8 +901,8 @@ only the child's entire F/R universe; ordinary verification and identity still
 check the complete child. Omitting the field retains the old whole-product
 parameter and SPEC bytes. A child neither proves the ambient product nor
 inherits an invented construction group, representation or physical action.
-`evidence.cyclic_near_group` owns `run_real`, `retain_completed`, `reopen` and
-`inspect` for its scalar/matrix cyclic and noncyclic subjects. Complete N/F with a
+`evidence.cyclic_near_group` owns `run`, `retain_completed`, `reopen` and
+`inspect` for its complete cyclic and noncyclic matrix subjects. Complete N/F with a
 positive proof is distinct from N/F/R, a source-orbit identity is not arbitrary
 matrix GL equivalence, and a public theory read is not automatic lattice
 acceptance.
@@ -1246,11 +1246,17 @@ only finite equivalence-component and separation mathematics; it does not
 authenticate category proofs. A distinct proof between any members separates
 their components with the full equivalence paths, without another anchor solve
 or an invented certificate. All supplied contradictions are checked.
-`evidence.cyclic_near_group` separately checks every selected complete
-source/Cuntz/F/metric premise before applying its finite complex-linear
-equivalence theorem. Its recorded reader consumes original premises, not a
-saved Boolean as a fresh proof. These scientific views retain their original
-proof dependencies; a view alone is not a portable evidence archive.
+`evidence.cyclic_near_group.selected_source_partition` consumes the original
+canonical source-theorem proof for every selected complete normal-form parent.
+The verification owner resolves all evidence and requires the actual source/F
+binding; a generic positive pentagon proof is insufficient. The identity owner
+compares complete tuples under every automorphism of the same finite abelian
+group, including the qualified noncyclic domain. It no longer reconstructs
+source/F or repeats a metric calculation: the canonical theorem proof already
+discharges those premises. The separate native replay/report and double
+fresh/read API are retired. These scientific views retain their original
+proof dependencies; a view alone is not a portable evidence archive or an
+upgrade of saved category identity/physical interpretation.
 The category-v2 registry, identity-envelope and selected-archive protocol is
 retired. Existing archives use qualified pre-cut source `4c798992`; completed
 data is unchanged. The ordinary SP2 owner and independent C7 remain separate.

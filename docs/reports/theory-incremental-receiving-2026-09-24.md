@@ -1071,6 +1071,19 @@ arithmetic; a complete-output comparison measures 379.88 ->68.73 s on one
 unchanged input, not a universal bound. Sender qualification and any receiver
 accepting commit remain distinct; this packet does not claim acceptance.
 
+The subsequent selected-source consumer reads those canonical proofs without
+reconstructing F or rechecking metrics. Its API is
+`evidence.cyclic_near_group.selected_source_partition(selected_subjects, executions)`;
+the `partition` CLI accepts original proof roots. A three-presentation
+rank-17/max-16 control produces two classes in 1.210 s and leaves every original
+category identity/physical field unchanged. See the
+[qualification and retired protocol boundary](source-question-admission-audit-2026-09-11.md#canonical-source-proof-partition-consumer).
+The separate fresh/recorded source-parent API and standalone native replay
+are removed. Receiving checks should consume complete original proofs and
+reject an ordinary positive proof without source/F binding, not reconstruct
+the retired report. Worker feedback integration is not yet claimed; neither
+this sender result nor a selected partition updates the downstream DB.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

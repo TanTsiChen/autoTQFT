@@ -808,16 +808,30 @@ prefix. Missing separation requests another pair; any contradictory supplied
 edge rejects. `check` additionally checks an entire claimed class partition.
 Neither function proves category validity, domain coverage or a census.
 
-For complete cyclic C*-normal forms, call
-`autotqft.evidence.cyclic_near_group.selected_cyclic_partition(selected_subjects,
-source_parents)`, fixing the entire subject/parent selection before execution.
-Supply one `(source_bytes, ClosedObjectExecution)` per member. Every complete
-source/Cuntz/F/metric premise is checked once; saved reports cannot bypass that
-execution. Retain the returned `source_parent_premises` with their original
-sources and parent evidence. `read_selected_cyclic_partition(selected_subjects,
-source_parents, reports)` checks original premises and recomputes only finite
-orbit/graph data. Its complex-linear theorem scope is distinct from matrix C7,
-braiding and unrestricted equivalence. [Scientific premises](reports/z5-theorem-partition-2026-09-10.md).
+For complete normal forms on the same finite abelian group, call
+`autotqft.evidence.cyclic_near_group.selected_source_partition(selected_subjects,
+executions)`, fixing the entire subject/parent selection. Supply one original
+`ClosedObjectExecution` per member. Each positive canonical proof must bind its
+exact source and complete normal-gauge F; an ordinary pentagon proof without
+that binding is insufficient. Read the source from the proof itself, not a
+separately supplied tuple. All source/C*-premises belong to that qualified proof;
+the consumer checks its evidence and computes only finite exact orbits and the
+partition graph. No constructor, solver or metric replay runs on this read.
+The same function recomputes a saved selection without a separate report-reader
+protocol. Its complex-linear theorem scope is distinct from matrix C7, braiding,
+Galois equivalence and unrestricted input classification. See the
+[scientific boundary](design/multiplicity.md#complete-near-group-source-proof).
+
+The CLI fixes the selected denominator by the complete list of proof roots:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
+  partition FIRST-COMPLETE-SOURCE-PROOF SECOND-COMPLETE-SOURCE-PROOF
+```
+
+Retain that selection and its original proof roots. The output is a selected
+theorem partition, not a portable proof archive or a new identity written into
+the original categories. Missing, repeated or unqualified parents reject.
 
 Graph controls run with `python -m autotqft.identity.selected_partition_test`.
 Real parent/C7/replay/selected-scope controls run with
@@ -868,22 +882,15 @@ Python `inspect_retained_result` interface additionally returns the original
 raw bytes for exact downstream reference binding. Matrix/NF receiving by the
 lattice proposer is a separate full-chain integration, not the scalar export.
 
-The separate source/Cuntz/F/metric theorem checker still supports only its
-qualified cyclic profile; the new noncyclic input does not broaden it. To check
-that correspondence against an already positive complete proof root, use:
-
-```sh
-"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
-  check-source-parent EXACT-INVARIANTS.json COMPLETE-PROOF-ROOT
-```
-
-This read-only check launches Julia, reconstructs every source/F coordinate,
-requires complete byte equality with the resolved parent, and checks all
-identity-Gram metrics and associator isometries. It reuses the parent proof
-without repeating pentagons. Progress is on stderr; stdout is a bound check
-report, not a category-pair proof or a saved state that can skip future checks.
-Wrong source/parent correspondence or a failed supplied metric does not refute
-category existence. Historical completed data and proofs are not reminted.
+The separate `check-source-parent` reconstruction/metric protocol and its
+fresh-versus-recorded readers are retired. Their original experimental reports
+remain recoverable at `ad709ffd`; no compatibility dispatcher is retained.
+An existing generic positive N/F proof remains readable and valid at its
+original scope, but does not automatically qualify for source classification.
+If needed, explicitly verify its complete original presentation with the exact
+source through the canonical source-proof interface above, writing a fresh
+proof root. No original category/proof is reminted in place. Wrong source/F
+binding remains a nonresult, not category nonexistence.
 
 This fusion-only cyclic source identity is not
 braiding, unrestricted GL, novelty or a product result. Known-heavy inputs

@@ -244,18 +244,19 @@ queue closes the unallocated physical gap or outranks the scientific objective.
 
 The retained noncyclic Z4 x Z4 quartics now yield two complete positive
 rank-17/max-16 categories, independently checked source equations and a direct
-mixed-F invariant distinguishing the pair. Close the affected common-field
-and family-entrypoint qualification; do not restart the root census or ask a
-model to rediscover those witnesses. Then qualify the actual selected-source
-identity consumer against these complete parents. Review whether their
-canonical source-theorem proofs can replace the older separate fresh
-Cuntz/F/identity-metric replay and its exclusive protocol/controls. Preserve
-every theorem premise, arbitrary-gauge boundary and original evidence; merely
-relaxing the cyclic-domain guard is not a qualification. Keep the printed
-literature-formula discrepancy and broader novelty review separate from that
-public capability. Alongside this scientific consumer, P1-R must still allocate
-the full measured gap to named responsibility replacements and owners; this
-one bounded consolidation cannot supply that missing whole-gap plan.
+mixed-F invariant distinguishing the pair. Their public common-field and
+selected-source identity consumers are qualified; the duplicate fresh
+Cuntz/F/metric replay protocol is retired. Do not restart the root census,
+repeat these proofs or ask a model to rediscover their witnesses. Next connect
+the qualified selected-source theorem facts to the actual generated-method
+worker's selected-partition/feedback consumer, which still only uses identical
+subjects and C7. Preserve explicit method scope, missing-premise/nonresult
+behavior, full selection and original data; do not add another comparison
+registry or call the public CLI alone automatic worker integration. Then select
+an unmet high-rank/multiplicity research question for the existing method path.
+Keep printed-literature conventions and wider novelty review separate.
+Alongside science, allocate the full P1-R gap to named responsibility
+replacements and owners; the completed 252-line consolidation is not that plan.
 
 The [Agentic Theory Research Campaign (2026-09)](reports/theory-search-campaign-review-2026-09-22.md#research-system-milestone)
 remains part of P1-A in two tracks: investigate its scientific results and

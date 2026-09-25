@@ -36,11 +36,11 @@ FAMILY = "deligne-product-of-two-scalar-braided-presentations@v1"
 CONSTRUCTOR_ROUTE = "stacked-scalar-deligne-product-constructor@v1"
 
 class DeligneProductRejected(ValueError):
-    """The parameter, a factor, or the construction crossed its boundary."""
+    """The parameter, a factor or the selected set is outside the input domain."""
 
 
 class DeligneProductUnavailable(RuntimeError):
-    """Exact coefficient arithmetic did not finish; no category verdict."""
+    """Product materialization failed after input checks; no category verdict."""
 
 
 def _reject(message):
@@ -174,93 +174,91 @@ def product_spec(left, right, *, simple_pairs=None, braided=True):
 def _product_complete_specs(left, right, simple_pairs=None, *, braided=True):
     """Construct and check a whole output from already checked complete factors."""
     labels, unit, n, components, restricted = _product_structure(left, right, simple_pairs)
-    matrix = any(factor["indexing"] != "scalar@v1" for factor in (left, right))
-    multiplicities = {(a, b, c): m for a, b, c, m in n}
-    right_multiplicities = {(a, b, c): m for a, b, c, m in right["N"]}
-    fusion = {}
-    for a, b, c, m in n:
-        fusion.setdefault((a, b), []).append(c)
-
-    def split(indices, channels):
-        widths = [right_multiplicities[tuple(components[a][1] for a in channel)]
-                  for channel in channels]
-        return ([(i - 1) // width + 1 for i, width in zip(indices, widths)],
-                [(i - 1) % width + 1 for i, width in zip(indices, widths)])
-
-    def lookup(factor, kind, parts, indices):
-        # Only unit *inputs* trivialize a factor coordinate; unit outputs do not.
-        unit, scalar = factor["unit"], factor["indexing"] == "scalar@v1"
-        if any(part == unit for part in parts[:3 if kind == "F" else 2]):
-            if scalar:
-                fixed = 1
-            elif kind == "R":
-                fixed = int(indices[0] == indices[1])
-            else:
-                a, b, c, d, e, f = parts
-                alpha, beta, gamma, delta = indices
-                fixed = int((e == b and f == d and beta == gamma) if a == unit else
-                            (e == a and f == c and beta == delta) if b == unit else
-                            (e == d and f == b and alpha == delta))
-            return {"rat": [fixed, 1]}
-        key = "|".join(parts + ([] if scalar else [str(i) for i in indices]))
-        value = factor[kind].get(key)
-        if value is None:
-            _reject("Deligne factor coordinate is absent: " + key)
-        return value
-    nonunit = [x for x in labels if x != unit]
-    f = {}
-    for a in nonunit:
-        for b in nonunit:
-            for c in nonunit:
-                for e in fusion.get((a, b), []):
-                    for g in fusion.get((b, c), []):
-                        for d in fusion.get((e, c), []):
-                            if d not in fusion.get((a, g), []):
-                                continue
-                            parts = [components[x] for x in (a, b, c, d, e, g)]
-                            channels = ((a, b, e), (e, c, d), (b, c, g), (a, g, d))
-                            for indices in (product(*(range(1, multiplicities[ch] + 1) for ch in channels))
-                                            if matrix else [(1, 1, 1, 1)]):
-                                li, ri = split(indices, channels) if matrix else (indices, indices)
-                                key = "|".join((a, b, c, d, e, g) +
-                                               (tuple(map(str, indices)) if matrix else ()))
-                                f[key] = [lookup(left, "F", [p[0] for p in parts], li),
-                                          lookup(right, "F", [p[1] for p in parts], ri)]
-    r = {}
-    for a in nonunit if braided else []:
-        for b in nonunit:
-            for c in fusion.get((a, b), []):
-                parts = [components[x] for x in (a, b, c)]
-                channels = ((a, b, c), (b, a, c))
-                for indices in (product(*(range(1, multiplicities.get(ch, 0) + 1) for ch in channels))
-                                if matrix else [(1, 1)]):
-                    li, ri = split(indices, channels) if matrix else (indices, indices)
-                    key = "|".join((a, b, c) + (tuple(map(str, indices)) if matrix else ()))
-                    r[key] = [lookup(left, "R", [p[0] for p in parts], li),
-                              lookup(right, "R", [p[1] for p in parts], ri)]
+    # Input selection is checked above; everything below is materialization.
     try:
+        matrix = any(factor["indexing"] != "scalar@v1" for factor in (left, right))
+        multiplicities = {(a, b, c): m for a, b, c, m in n}
+        right_multiplicities = {(a, b, c): m for a, b, c, m in right["N"]}
+        fusion = {}
+        for a, b, c, m in n:
+            fusion.setdefault((a, b), []).append(c)
+
+        def split(indices, channels):
+            widths = [right_multiplicities[tuple(components[a][1] for a in channel)]
+                      for channel in channels]
+            return ([(i - 1) // width + 1 for i, width in zip(indices, widths)],
+                    [(i - 1) % width + 1 for i, width in zip(indices, widths)])
+
+        def lookup(factor, kind, parts, indices):
+            # Only unit *inputs* trivialize a factor coordinate; unit outputs do not.
+            unit, scalar = factor["unit"], factor["indexing"] == "scalar@v1"
+            if any(part == unit for part in parts[:3 if kind == "F" else 2]):
+                if scalar:
+                    fixed = 1
+                elif kind == "R":
+                    fixed = int(indices[0] == indices[1])
+                else:
+                    a, b, c, d, e, f = parts
+                    alpha, beta, gamma, delta = indices
+                    fixed = int((e == b and f == d and beta == gamma) if a == unit else
+                                (e == a and f == c and beta == delta) if b == unit else
+                                (e == d and f == b and alpha == delta))
+                return {"rat": [fixed, 1]}
+            key = "|".join(parts + ([] if scalar else [str(i) for i in indices]))
+            value = factor[kind].get(key)
+            if value is None:
+                _reject("Deligne factor coordinate is absent: " + key)
+            return value
+        nonunit = [x for x in labels if x != unit]
+        f = {}
+        for a in nonunit:
+            for b in nonunit:
+                for c in nonunit:
+                    for e in fusion.get((a, b), []):
+                        for g in fusion.get((b, c), []):
+                            for d in fusion.get((e, c), []):
+                                if d not in fusion.get((a, g), []):
+                                    continue
+                                parts = [components[x] for x in (a, b, c, d, e, g)]
+                                channels = ((a, b, e), (e, c, d), (b, c, g), (a, g, d))
+                                for indices in (product(*(range(1, multiplicities[ch] + 1) for ch in channels))
+                                                if matrix else [(1, 1, 1, 1)]):
+                                    li, ri = split(indices, channels) if matrix else (indices, indices)
+                                    key = "|".join((a, b, c, d, e, g) +
+                                                   (tuple(map(str, indices)) if matrix else ()))
+                                    f[key] = [lookup(left, "F", [p[0] for p in parts], li),
+                                              lookup(right, "F", [p[1] for p in parts], ri)]
+        r = {}
+        for a in nonunit if braided else []:
+            for b in nonunit:
+                for c in fusion.get((a, b), []):
+                    parts = [components[x] for x in (a, b, c)]
+                    channels = ((a, b, c), (b, a, c))
+                    for indices in (product(*(range(1, multiplicities.get(ch, 0) + 1) for ch in channels))
+                                    if matrix else [(1, 1)]):
+                        li, ri = split(indices, channels) if matrix else (indices, indices)
+                        key = "|".join((a, b, c) + (tuple(map(str, indices)) if matrix else ()))
+                        r[key] = [lookup(left, "R", [p[0] for p in parts], li),
+                                  lookup(right, "R", [p[1] for p in parts], ri)]
         values = iter(PRODUCTS.multiply(list(f.values()) + list(r.values())))
-    except (OSError, RuntimeError, MemoryError, ValueError) as exc:
-        raise DeligneProductUnavailable("Deligne coefficient arithmetic did not complete") from exc
-    f = {key: next(values) for key in f}
-    r = {key: next(values) for key in r}
-    spec = {
-        "schema": "spec@v3", "indexing": "multiplicity@v2" if matrix else "scalar@v1",
-        "ring": "stacked(" + left["ring"] + "," + right["ring"] + ")",
-        "cat": "stacked(" + left["cat"] + "," + right["cat"] + ")",
-        "labels": labels, "unit": unit, "N": n, "F": f, "R": r,
-        "unrecognised": [], "multiplicity_free": all(m <= 1 for a, b, c, m in n),
-    }
-    if restricted:
-        for field in ("ring", "cat"):
-            spec[field] = "tensor-closed(" + spec[field] + ")"
-    try:
+        f = {key: next(values) for key in f}
+        r = {key: next(values) for key in r}
+        spec = {
+            "schema": "spec@v3", "indexing": "multiplicity@v2" if matrix else "scalar@v1",
+            "ring": "stacked(" + left["ring"] + "," + right["ring"] + ")",
+            "cat": "stacked(" + left["cat"] + "," + right["cat"] + ")",
+            "labels": labels, "unit": unit, "N": n, "F": f, "R": r,
+            "unrecognised": [], "multiplicity_free": all(m <= 1 for a, b, c, m in n),
+        }
+        if restricted:
+            for field in ("ring", "cat"):
+                spec[field] = "tensor-closed(" + spec[field] + ")"
         if not matrix:
             (SPEC.validate_complete if braided else SPEC.validate_complete_fusion)(spec)
         else:
             CONTRACT.validate_complete_spec_v3(spec, braided=braided)
-    except (TypeError, ValueError, jsonschema.ValidationError) as exc:
-        raise DeligneProductRejected("Deligne product spec is not complete") from exc
+    except Exception as exc:
+        raise DeligneProductUnavailable("Deligne product construction did not complete") from exc
     return spec
 
 

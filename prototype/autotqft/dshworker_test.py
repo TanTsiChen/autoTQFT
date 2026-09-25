@@ -1149,8 +1149,15 @@ class DshWorkerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root, patch.object(RETAINED, "retained_roots", return_value=rows):
             worker = WORKER.Worker(root, "stacking")
             for failure in (ValueError("coefficient calculation failed"), MemoryError("allocation failed"),
-                            OSError("runtime unavailable")):
+                            OSError("runtime unavailable"), TypeError("backend output type"),
+                            KeyError("backend output field")):
                 with patch.object(PRODUCTS, "multiply", side_effect=failure):
+                    result = worker.dispatch("stacking.propose", {"slots": 1, "pairs": [["matrix", "scalar"]]})
+                self.assertEqual(result["candidates"][0]["outcome"], "unresolved")
+                self.assertNotIn("candidate_record_id", result["candidates"][0])
+            for arithmetic in (lambda pairs: [], lambda pairs: [None for _ in pairs],
+                               lambda pairs: [{"rat": [1, 0]} for _ in pairs]):
+                with patch.object(PRODUCTS, "multiply", side_effect=arithmetic):
                     result = worker.dispatch("stacking.propose", {"slots": 1, "pairs": [["matrix", "scalar"]]})
                 self.assertEqual(result["candidates"][0]["outcome"], "unresolved")
                 self.assertNotIn("candidate_record_id", result["candidates"][0])
@@ -1159,9 +1166,13 @@ class DshWorkerTest(unittest.TestCase):
             rows[0]["spec"] = broken
             result = worker.dispatch("stacking.propose", {"slots": 1, "pairs": [["matrix", "scalar"]]})
             self.assertEqual(result["candidates"][0]["outcome"], "malformed_or_off_stratum")
-            self.assertEqual(len(worker.ledger["candidates"]), 4)
+            self.assertEqual(len(worker.ledger["candidates"]), 9)
             self.assertFalse(list((Path(root) / "candidates").iterdir()))
             self.assertEqual(worker.ledger["validations"], [])
+            rows[0]["spec"] = matrix
+            retry = worker.dispatch("stacking.propose", {"slots": 1, "pairs": [["matrix", "scalar"]]})
+            self.assertEqual(retry["candidates"][0]["outcome"], "proposed")
+            self.assertIn("candidate_record_id", retry["candidates"][0])
 
     def test_unreadable_retained_inputs_remain_operational(self):
         from autotqft.search.programs import retained as RETAINED

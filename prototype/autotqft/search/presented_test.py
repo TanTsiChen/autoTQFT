@@ -328,12 +328,89 @@ class StructuredBoundaryTest(unittest.TestCase):
                     c.check_presentation(parameter, wrong)
                 reordered = CI.copy_exact(parameter)
                 reordered["body"]["simple_labels"].reverse()
+                c.check_presentation(reordered, child)
+                reordered["body"]["simple_labels"] = [spec["unit"]]
                 with self.assertRaises(ValueError):
                     c.check_presentation(reordered, child)
+                wrong = CI.copy_exact(child)
+                wrong["labels"].reverse()
+                with self.assertRaises(ValueError):
+                    c.check_presentation(parameter, wrong)
             stored = CI.loads_canonical_document((output / "CONSTRUCTION.json").read_bytes())
             self.assertNotIn("spec", stored["body"])
             self.assertNotIn("stratum", stored["body"])
             self.assertNotIn("ruleset", stored["body"])
+
+    def test_subcategory_selection_order_reaches_retained_public_input(self):
+        from autotqft.evidence.finite_symmetry_test import _write_source
+        from autotqft.realization.category_input import export_category_input
+
+        for c in (COMPLETION.SUBCATEGORY.SCALAR, COMPLETION.SUBCATEGORY.FUSION,
+                  COMPLETION.SUBCATEGORY.BRAIDED):
+            for reverse_parent in (False, True):
+                parent = z2() if c.braided else dict(z2(), R={})
+                if reverse_parent:
+                    parent["labels"].reverse()
+                canonical = c.build_parameter("parent", parent, parent["labels"])
+                supplied = CI.copy_exact(canonical)
+                supplied["body"]["simple_labels"].reverse()
+                original = CI.canonical_bytes(supplied)
+                with self.subTest(profile=c.name, reverse_parent=reverse_parent), \
+                        tempfile.TemporaryDirectory() as tmp:
+                    self.assertEqual(c.validate_parameter(supplied), canonical)
+                    expected = c.construct(canonical)["body"]["spec"]
+                    root = Path(tmp)
+                    name, _ = _write_source(root, "input", supplied, c,
+                                            "untrusted_worker", "selection-order-control")
+                    output = root / "category"
+                    summary = RESULT.run_real(name, source_root=root, output_directory=output)
+                    with patch.object(c, "construct", side_effect=AssertionError("read constructed")), \
+                            patch("subprocess.Popen", side_effect=AssertionError("read launched backend")):
+                        self.assertEqual(RESULT.reopen(output), summary)
+                        view = export_category_input(output)
+                    self.assertEqual(view["complete_presentation"], expected)
+                    self.assertEqual(CI.canonical_bytes(view["source_parameter"]), original)
+                    self.assertEqual(CI.canonical_bytes(supplied), original)
+                    self.assertEqual(view["presentation_summary"]["completeness"],
+                                     "complete_N_F_R" if c.braided else "complete_N_F")
+
+    def test_proposal_notes_never_name_retained_artifacts(self):
+        for note in ("construction", "previous-experiment", None, ["unused"], {"note": True}):
+            parameter = FUSION.build_parameter(METHOD, {}, dict(z2(), R={}))
+            parameter["parameter_id"] = note
+            original = CI.canonical_bytes(parameter)
+            with self.subTest(note=note), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                write_candidate(root, "input", parameter)
+                output = root / "category"
+                summary = RESULT.run_real("input-candidate.json", source_root=root, output_directory=output)
+                inspected = RESULT.inspect_retained_result(output, summary)
+                self.assertEqual(inspected["source_parameter_raw"], original)
+                self.assertEqual(inspected["complete_spec_raw"], CI.canonical_bytes(parameter["body"]["spec"]))
+                self.assertNotEqual(inspected["parameter_reference"]["artifact_id"], note)
+
+    def test_retained_parameter_address_is_read_not_regenerated(self):
+        parameter = FUSION.build_parameter(METHOD, {}, dict(z2(), R={}))
+        original_parse = RESULT._parse_source
+
+        def named_input(*args, **kwargs):
+            source = original_parse(*args, **kwargs)
+            source["parameter_reference"]["artifact_id"] = "recorded-parameter-address"
+            return source
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_candidate(root, "input", parameter)
+            output = root / "category"
+            # Use the ordinary writer with a different producing address rule.
+            with patch.object(RESULT, "_parse_source", side_effect=named_input):
+                summary = RESULT.run_real("input-candidate.json", source_root=root, output_directory=output)
+            before = {p.name: p.read_bytes() for p in output.iterdir()}
+            with patch.object(FUSION, "construct", side_effect=AssertionError("read constructed")), \
+                    patch("subprocess.Popen", side_effect=AssertionError("read launched backend")):
+                inspected = RESULT.inspect_retained_result(output, summary)
+            self.assertEqual(inspected["parameter_reference"]["artifact_id"], "recorded-parameter-address")
+            self.assertEqual({p.name: p.read_bytes() for p in output.iterdir()}, before)
 
 if __name__ == "__main__":
     unittest.main()

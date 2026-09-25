@@ -759,6 +759,80 @@ No numerical implementation or lattice-physical contract changes are needed.
 This is bounded P0 correctness work: high-rank/genuine-multiplicity research
 remains the next substantive priority, and whole P1-A/P1-R remains open.
 
+## PR 72 selection and recorded-address follow-through
+
+The constructor-failure repair above is published as `04267f38` from theory
+`9b2c0b68`. Its post-push G0/G1 passes in 2,019.42 s, maximum RSS
+2,754,494,464 bytes, zero swaps. The independent review confirms that runtime
+failures stay unresolved and a repaired backend can retry the same input.
+
+The subsequent whole-chain review first confirms two additional P2 defects on that
+head: directly supplied unordered subcategory selections pass full proof but
+fail retained membership, and an ignored old `parameter_id` can still collide
+with the internal construction artifact name. Neither produces a false proof.
+Scoped publication `f31d870f` fixes both without adding a framework or hash:
+existing validation returns parent-ordered selected labels without mutating
+the original proposal; retention uses the same selection meaning. Fresh input
+references reuse the already checked byte address. Completed readers use the
+recorded address, checking original bytes/schema and proof/construction joins.
+Complete presentation order, multiplicity indices and exact coordinates remain
+strict. Original DBs are not converted or rewritten for this repair.
+
+All 15 focused controls pass on the actual publication patch in 5.591 s and
+on the theory tree in 5.608 s. New regressions distinguish `04267f38` from
+the repair. All 82 Deligne/category-input controls and 16 handoff controls
+pass; a misspelled test-module invocation was corrected, not source behavior.
+Actual multiplicity-two Rep(A4) N/F and N/F/R paths with both defects injected
+reach full positive verification and public reads in 19.780 and 30.623 s.
+The combined driver takes 50.87 s, maximum RSS 2,139,668,480 bytes, zero swaps;
+identity remains uncomputed. Optional modules/bases and original parameter
+bytes stay intact. This is a regression qualification, not new category search.
+
+The proposal-entry review then finds a third P2 defect: direct matrix
+`stacking.propose` materializes before the common completion router, so damaged
+generated output could still become `malformed_or_off_stratum`. The existing
+product owner now validates inputs/selection first, then uses one operational
+failure boundary for materialization. It replaces the separate arithmetic and
+output catches without changing formulas, basis order or verification predicates.
+Invalid inputs still fail before arithmetic; failed arithmetic, implementation
+errors and malformed generated values remain unresolved and can retry after
+repair. No worker wrapper or new exception type is added.
+
+The final combined publication patch `cde45c12` passes all 112 selected complete
+input, Deligne, public-category, handoff and worker controls in 128.336 s
+(128.77 s driver wall, maximum RSS 1,968,996,352 bytes, zero swaps). The old
+product owner fails the new operational/nonresult control as expected. Three
+corresponding theory-tree controls also pass, in addition to the 15 above.
+The review covers all 21 structured parameter routes, complete-data input,
+selected tensor products, optional construction data, artifact maps, proof and
+identity joins, public reading and direct proposal materialization. No additional
+same-class defect is confirmed within this inspected scope. Together the
+repairs add two production lines and 96 regression lines, with no new executable
+file. Whole P1-R remains open at 457 files /216,182 lines.
+The unchanged scientific priority after this bounded P0 unit is high-rank and
+genuine-multiplicity research, not another general audit or saturated pilot.
+
+The `f31d870f` push gate was interrupted before publication when the third issue
+was confirmed; its partial log is not a gate result. The normal pre-push hook
+then passes on the complete `cde45c12`, including all 42 worker controls,
+13 complete-input controls, 31 method controls and the native scientific kernel.
+The fast-forward PR 72 push completes on that same unchanged head; gate plus
+push takes 1,974.44 s, maximum RSS 2,814,607,360 bytes, zero swaps. Remote head
+is confirmed and both remote privacy checks pass. No second bypass, merge or
+independent receiving is claimed.
+
+All logs and bounded reproductions stay in
+`WORK/theory-pr72-chain-audit-Hcwa5Z`, including `boundaries-push.log` and its
+zero terminal status. The existing publication checkout was reused and frozen
+through qualification; it remains the single reusable PR checkout. The observer
+and empty disposable roots are closed. Nine staged source copies left by the
+interrupted gate were checked against `f31d870f` and removed; they are fully
+Git-recoverable. Original DBs, environments and other owners' tasks are unchanged.
+The receiver should exercise direct selected inputs, original/public reads
+and operational-failure/repaired-retry slots on its combined head, then record
+the accepting commit. Scientific method and
+matrix-coordinate increments outside this repair still have their own handoff.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

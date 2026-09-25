@@ -193,6 +193,9 @@ text. Completion returns one construction. At retention, the writer stores its
 output in `SPEC.json` and references it from construction metadata; it does not
 emit stratum/ruleset sidecars or a second embedded output spec. Original supplied
 input bytes remain evidence, including an originally supplied presentation.
+Fresh artifact addresses use the existing input-byte reference, not an optional
+proposal `parameter_id`. Completed readers use the address actually recorded
+in the result, while checking its schema and original byte binding.
 
 Completed readers check the recorded inputs, mathematical obligations and proof
 subjects. They do not reconstruct today's parameter, implementation declaration
@@ -301,6 +304,9 @@ the retained scalar parameter contract is unchanged. Explicit profile bindings
 share the same closure and coordinate restriction: only simple-label positions
 are filtered or relabelled, never multiplicity indices. N/F input does not gain
 R. Every child still receives complete ordinary exact verification.
+Simple selections are sets: validation, construction and retained membership
+checks use the parent simple order without rewriting the supplied proposal.
+This does not permit reordering a complete presentation or its matrix bases.
 The retained-input inventory accepts original positive complete-proof roots as
 well as scalar identity terminals. Receipt IDs do not become category identities.
 Stacking's existing selection verbs consume these parents. `search.deligne`
@@ -334,6 +340,8 @@ The product owner follows the same local boundary: parameter construction
 checks each whole factor once, and construction checks both whole factors and
 the whole output. Direct `product_spec` remains a checked public entry; selected
 simple pairs never excuse incomplete coordinates outside that selection.
+Input restrictions precede product materialization; arithmetic, implementation
+and generated-output failures are operational nonresults, not input rejections.
 `evidence.finite_symmetry.inspect_retained_result` checks the complete recorded
 proof and identity in one fresh transaction. Its optional prior summary is a
 comparison hint. Public retained-root selection reports unreadable evidence

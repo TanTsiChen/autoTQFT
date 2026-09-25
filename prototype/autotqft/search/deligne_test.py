@@ -441,6 +441,8 @@ class StackedScalarTest(unittest.TestCase):
         original = CI.canonical_bytes(data)
         for labels in FUSION.full_fusion_subcategories(parent):
             parameter = SUBCATEGORY.SCALAR.build_parameter("parent", parent, labels, representation_data=data)
+            parameter["body"]["simple_labels"].reverse()  # direct selection, not builder-normalized
+            original_parameter = CI.canonical_bytes(parameter)
             with patch.object(SPEC, "validate_complete", wraps=SPEC.validate_complete) as checks:
                 body = SUBCATEGORY.SCALAR.construct(parameter)["body"]
             self.assertEqual(checks.call_count, 2)  # whole parent, then whole child
@@ -456,6 +458,7 @@ class StackedScalarTest(unittest.TestCase):
             self.assertEqual(child["fusion_basis"], expected)
             self.assertEqual(len(expected["channels"]), len(body["spec"]["N"]))
             self.assertIn("not identified", child["scope"])
+            self.assertEqual(CI.canonical_bytes(parameter), original_parameter)
         selected = ["A", "B", "C"]
         # An omitted unselected channel cannot become a valid child witness.
         # It must not prevent the independent complete category construction.
@@ -906,8 +909,13 @@ class MatrixBraidingStructureTest(unittest.TestCase):
                     expected[name] = "full-subcategory(" + source[name] + ")"
                 parameter = constructor.build_parameter("parent", source, list(reversed(labels)))
                 self.assertEqual(constructor.validate_parameter(parameter), parameter)
+                canonical = copy.deepcopy(parameter)
+                parameter["body"]["simple_labels"].reverse()
+                original_parameter = CI.canonical_bytes(parameter)
+                self.assertEqual(constructor.validate_parameter(parameter), canonical)
                 child = constructor.construct(parameter)["body"]["spec"]
                 self.assertEqual(child, expected)
+                self.assertEqual(CI.canonical_bytes(parameter), original_parameter)
                 CONTRACT.validate_complete_spec_v3(child, braided=constructor.braided)
                 with patch.object(constructor, "construct", side_effect=AssertionError("provenance read constructed data")):
                     constructor.check_presentation(parameter, child)

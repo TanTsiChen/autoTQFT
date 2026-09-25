@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-24. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-25. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | The named gauging and orbifold programs still return typed `unsupported`; extension constructs only its declared pointed Z2 x Z4 stratum. General generated-method intake does not supply those missing operation-specific premises or close `T-DSH-P3`. |
 | Candidate-local algebra research | The [repeated-summand study](docs/reports/theory-search-campaign-review-2026-09-22.md#repeated-algebra-summands-and-exact-known-simple-splitting) qualifies exact known-simple retractions beyond multiplicity-free algebra support. The unchanged program now also constructs [electric local modules of the multiplicity-bearing D(A4) double](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double): complete rank-16 N/F/R, ordinary proof, adverse controls and actual public reads pass. An explicit finite group/quadratic-form isometry identifies the known D(C2 x C2) braided class; the runtime identity remains uncomputed. These are qualified research scopes, not an installed general operation, physical qualification or discovery. |
-| Whole-repository quality | The current tree has 457 executable sources /216,084 lines, including tests, above both approved P1-R ceilings. The latest PR 72 input/error-boundary repair adds no source file: production loses one line and regression controls add 92. It is a correctness repair, not whole-repository contraction. The complete-object worker cut removes 253 lines of command/file handshake and redundant transport telemetry; complete scalar/matrix differential and retained/public consumers pass, without a demonstrated speedup. The whole scalar-attempt/returned-batch/summary/consumer unit is identified in the supporting P1-R queue, not as a prerequisite to the next high-rank/multiplicity scientific unit. No qualified savings plan sufficient for the full gap exists yet. The rejected scalar v1 cutover is not a migration. Necessary mathematics and independent tests remain. |
+| Whole-repository quality | The current tree has 457 executable sources /216,182 lines, including tests, above both approved P1-R ceilings. The latest PR 72 selection/reference and product-failure repairs add two production lines and 96 regression lines, with no source file or framework added. They are correctness work, not P1-R contraction. The qualified complete-object worker cut removes 253 lines without a demonstrated speedup. The whole scalar consumer remains a supporting contraction unit, not a prerequisite to high-rank/multiplicity science. A qualified savings plan sufficient for the full gap is still missing; necessary mathematics and independent tests remain. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -34,20 +34,25 @@ a guaranteed new discovery are not prerequisites for this research release.
 
 ## Current code state
 
-The [PR 72 audit and follow-through](docs/reports/theory-incremental-receiving-2026-09-24.md#pr-72-native-failure-classification-follow-through)
-preserve later matrix-coordinate and serial-verifier work. The kept-root,
-reuse-accounting and confined-Julia repairs are published at `3e99db5a`; that
-exact head subsequently passed development G0/G1 in 2,027.54 s. A newly
-reproduced review finding remains outside that gate's controls: constructor
-runtime/output failures were mislabeled as input rejection. The local repair
-on theory `9df05087` moves typed input refusal to existing parameter checks
-and leaves construction failure unresolved. The fixed-source 185-test suite,
-four constructor/retention command suites and structural checks pass. The
-new repair has not run full G0/G1 or been published/independently received.
-Three later independent reviews reproduce the same defect on unchanged remote
-`3e99db5a`; they do not test the unpublished repair. The refreshed whole-chain
-audit finds no additional confirmed defect, and 38 targeted local controls
-pass, including actual dependency failure/retry and method/browser feedback.
+The [PR 72 audit and follow-through](docs/reports/theory-incremental-receiving-2026-09-24.md#pr-72-selection-and-recorded-address-follow-through)
+preserve later matrix-coordinate and serial-verifier work. The constructor
+failure correction from theory `9b2c0b68` is published at `04267f38`; that
+exact head passed development G0/G1 in 2,019.42 s. Runtime/output failures
+remain unresolved, distinct from parameter rejection and mathematical proof.
+The subsequent review repairs subcategory selection order, an optional old
+ID used as an artifact name, and direct matrix-product failures misclassified
+as bad inputs. Input checks precede one product-materialization boundary;
+implementation and generated-output failures remain operational nonresults.
+Scoped publication commit `cde45c12` passes all 112 related controls, alongside
+real multiplicity-two N/F and N/F/R proof/public-read controls. The normal
+pre-push gate and fast-forward PR 72 push completed in 1,974.44 s, with
+2,814,607,360 bytes maximum RSS and zero swaps. Remote head is confirmed and
+both remote privacy checks pass; independent receiving and merge remain open.
+The earlier `f31d870f` gate was
+interrupted before publication when the third issue was found; its partial
+log is not a qualification result. Completed original data stay unchanged;
+no hash lock, compatibility dispatcher or new mathematical acceptance rule
+is introduced.
 This is bounded P0 correctness work; high-rank/genuine-multiplicity scientific
 research remains the next substantive priority, with all P1-A/P1-R obligations
 retained.
@@ -201,10 +206,10 @@ Do not repeat the whole inventory or make rank 22 the only contribution.
 
 ### Repository contraction and scientific evidence
 
-The current executable census, including tests, is **457 files /216,084 lines**:
-174 live-core /72,900, 282 claim-scoped /143,067 and one historical /117.
+The current executable census, including tests, is **457 files /216,182 lines**:
+174 live-core /72,902, 282 claim-scoped /143,163 and one historical /117.
 Against the unchanged 300-file /120,000-line ceilings, the gap is
-**157 files /96,084 lines**. Necessary independent mathematics is not a deletion
+**157 files /96,182 lines**. Necessary independent mathematics is not a deletion
 list. The running dependency footprint and the whole-repository census are
 different measurements; no stricter-core or whole-gap solution is claimed.
 

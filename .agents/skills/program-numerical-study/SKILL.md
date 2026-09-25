@@ -503,7 +503,14 @@ numerical initialization is confirmed. Provider interruption leaves the
 checkpoint and accepted computation available for a later trusted relaunch.
 
 `control` records `review`, requests `stop` at a whole-stage boundary, or
-explicitly `cancel`s the job's owned processes. Bind `observed_at` to the
+explicitly `cancel`s the job's owned processes. Finite DMRG also honors an
+explicit stop after a completed native sweep iteration, performs native
+cleanup and saves the current MPS. Initialization and the active iteration
+finish first. Read `termination_reason` and the retained diagnostics: this
+return does not establish convergence or ground-state accuracy. The existing
+warm-start interface can refine it later; other methods retain whole-stage
+stopping. C's boundary acknowledgement alone does not prove an early native
+return, and cancellation still promises no saved MPS. Bind `observed_at` to the
 observation and include inspected pages, observations, limitations and the
 reason to continue in `review_notes`. Choose `review_after_seconds` or retain
 the prepared interval (default 300 seconds). Startup often needs closer review.

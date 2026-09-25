@@ -780,8 +780,19 @@ feasible numerical attempts cannot manufacture that analysis.
 The pool serializes its CPU/memory reservations and checks fresh host headroom.
 Its progress is observational, and its reservation covers only its own jobs.
 Each selected experiment, or explicitly prepared batch, is one stage;
-`stop` therefore waits for that whole stage, while `cancel` terminates its
-owned process group. Solver resume, changing live parameters, reboot recovery,
+`stop` requests completion at that boundary, while `cancel` terminates its
+owned process group. A cooperating finite-DMRG worker can finish its stage
+early: after a completed native sweep iteration, it uses TeNPy's stopping
+criterion and ordinary cleanup to return and retain the current MPS. It
+records `explicit_stop_at_native_checkpoint` separately from native sweep
+stability. Initialization and an in-progress iteration finish first; the
+configured native check interval still applies. This is an explicit decision,
+never a response to a memory estimate, walltime or missing observation.
+Other workers keep their whole-stage behavior. C acknowledges the completed
+stage boundary, including a successfully finished last stage; only the
+numerical result says whether an internal early return occurred. A subsequent
+experiment can use the saved MPS through the existing warm-start interface.
+Partial-iteration solver resume, changing live parameters, reboot recovery,
 PBS/Slurm adapters and scientific size/window decisions are not implemented by
 C. A new experiment has its own frozen numerical experiment and allocation; an uncertain status never creates one automatically. See the
 [integration report](../reports/numerical-execution-integration-2026-09-09.md)
@@ -984,7 +995,11 @@ inside one source prefix. TEE uses three explicit disjoint elementary regions
 and a KP/LW construction; MES uses one cut and declared optimizer starts/seed.
 Both reuse the same physical Schmidt convention. A finite TEE combination is
 not a thermodynamic gamma, and MES optimizer convergence is not a completeness
-or topological-order certificate. `modular_s` reads two or three retained MES
+or topological-order certificate. Native-MPS chain-prefix diagnostics use
+native QR/SVD on a copy before reading Schmidt values: an active mixer can
+leave a noncanonical returned state. This also applies to historical MPS
+archives, preserving the original state and its convergence diagnostics.
+`modular_s` reads two or three retained MES
 measurements from the same span, with explicit branch/column selection and
 oriented cycle conventions. This step uses saved coefficient matrices and,
 for MPS, their consistent normalized-candidate Gram metric, without loading

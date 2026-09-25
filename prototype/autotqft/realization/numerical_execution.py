@@ -168,6 +168,20 @@ def _cpu_sample(groups, *, processes=None):
     return rows
 
 
+def stop_requested():
+    """An explicit C stop accepted by the driver, for cooperating workers.
+
+    The worker chooses a valid completion point and retains its output. Missing
+    observations, elapsed time and memory estimates never set this signal.
+    Outside a C stage there is no request.
+    """
+    path = os.environ.get("AUTOTQFT_EXECUTION_STOP_REQUEST")
+    try:
+        return path is not None and Path(path).is_file()
+    except OSError:
+        return False  # An unreadable optional signal is not a stop decision.
+
+
 @contextmanager
 def observe_worker_memory():
     """Optional compute-side telemetry where cross-process USS is restricted.
@@ -319,6 +333,7 @@ def _environment(job, threads, memory_bytes):
             "TMPDIR": str(job / "tmp"), "AUTOTQFT_EXECUTION_THREADS": str(threads),
             "AUTOTQFT_EXECUTION_MEMORY_BYTES": str(memory_bytes),
             "AUTOTQFT_EXECUTION_OBSERVATIONS": str(job / "observations"),
+            "AUTOTQFT_EXECUTION_STOP_REQUEST": str(job / "controls" / "stop.requested"),
             **{name: str(threads) for name in THREAD_ENV}}
 
 
@@ -865,6 +880,14 @@ def _pending(job):
                 if not accepted.exists():
                     _write(accepted, {"outcome": "accepted", "request": _binding(path),
                                       "configuration": control["request"], "observed_at": time.time()})
+                if control["action"] == "stop":
+                    try:
+                        if not (job / "controls" / "stop.requested").exists():
+                            _write(job / "controls" / "stop.requested", True)
+                    except OSError:
+                        # Retry cooperation on the next poll. The accepted
+                        # whole-stage stop still applies if this signal fails.
+                        pass
             requests.append((path, control))
     return requests
 
@@ -1036,11 +1059,15 @@ def _drive(root, job_id):
                       "stages": stages, "outputs": outputs, "groups": groups, "processes_stopped": stopped}
             with _lock(executor.root / "admission.lock"):
                 for path, control in _pending(job):
+                    # Finishing the last stage also fulfils a boundary stop.
+                    # Only the producer can say whether it returned early at
+                    # an internal checkpoint; C does not infer that claim.
+                    boundary_stop = control["action"] == "stop" and state in {"STOPPED", "SUCCEEDED"}
                     applied = (control["action"] == "cancel" and state == "CANCELLED" or
-                               control["action"] == "stop" and state == "STOPPED")
+                               boundary_stop)
                     _write(path.with_name(path.name.replace(".request.", ".result.")),
                            {"outcome": "applied" if applied else "not_applied", "request": _binding(path),
-                            "reason": reason, "safe_point": "stage_boundary" if state == "STOPPED" else None,
+                            "reason": reason, "safe_point": "stage_boundary" if boundary_stop else None,
                             "observed_at": time.time()})
                 _write(job / "result.json", result)
                 _write(job / "state.json", result, replace=True)

@@ -639,6 +639,59 @@ Path('answer').write_text('double matrix multiplication checked')
         self.assertGreater(record['sampled_cpu_seconds'], 0.)
         self.assertGreater(record['stages'][0]['sampled_peak_cpu_cores'], 0.)
 
+    def test_cooperative_stop_retains_outputs_without_automatic_estimate_stop(self):
+        code = """import os, time
+from pathlib import Path
+signal = Path(os.environ['AUTOTQFT_EXECUTION_STOP_REQUEST'])
+Path('entered').touch()
+while not signal.is_file():
+    time.sleep(.01)
+Path('answer').write_text('complete retained candidate')
+"""
+        job = self.prepare(code, wall=.001)
+        self.pool.submit(job)
+        wait_for(lambda: (self.work(job)/'entered').exists())
+        self.assertFalse((self.pool._job(job)/'controls/stop.requested').exists())
+        self.assertFalse((self.work(job)/'answer').exists())
+        self.intervene(job, 'stop')
+        terminal = self.done(job)
+        self.assertEqual(terminal['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual((self.work(job)/'answer').read_text(), 'complete retained candidate')
+        self.assertEqual(terminal['controls'][0]['result']['safe_point'], 'stage_boundary')
+        self.pool.collect(job)
+
+    def test_last_stage_return_fulfils_stop_without_claiming_worker_cooperation(self):
+        job = self.prepare("from pathlib import Path\nimport time\nPath('entered').touch()\ntime.sleep(.5)\nPath('answer').touch()")
+        self.pool.submit(job)
+        wait_for(lambda: (self.work(job)/'entered').exists())
+        self.intervene(job, 'stop')
+        terminal = self.done(job)
+        control = terminal['controls'][0]['result']
+        self.assertEqual(terminal['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual(control['outcome'], 'applied')
+        self.assertEqual(control['safe_point'], 'stage_boundary')
+        self.assertEqual(control['reason'], 'all_declared_stages_returned_and_required_files_present')
+
+    def test_unavailable_cooperative_signal_keeps_the_accepted_stage_stop(self):
+        job = self.prepare()
+        root = self.pool._job(job)
+        import uuid
+        request = {'action': 'stop', 'request': self.pool.prepared(job)['request'], 'observed_at': time.time()}
+        execution._write(root/'controls'/(uuid.uuid4().hex+'.request.json'), request)
+        original = execution._write
+        def fail_signal(path, *args, **kwargs):
+            if Path(path).name == 'stop.requested':
+                raise OSError('Optional signal storage unavailable')
+            return original(path, *args, **kwargs)
+        with patch.object(execution, '_write', side_effect=fail_signal):
+            self.assertEqual(execution._pending(root)[0][1]['action'], 'stop')
+        self.assertFalse((root/'controls/stop.requested').exists())
+        self.assertEqual(execution._pending(root)[0][1]['action'], 'stop')
+        with patch.dict(os.environ, {'AUTOTQFT_EXECUTION_STOP_REQUEST': str(root/'controls/stop.requested')}):
+            self.assertTrue(execution.stop_requested())
+            with patch.object(Path, 'is_file', side_effect=OSError('Unreadable signal')):
+                self.assertFalse(execution.stop_requested())
+
     def test_safe_stop_and_lost_control_acknowledgement(self):
         stages = [{"id": "first", "argv": ["python", "-c", "from pathlib import Path; import time; Path('entered').touch(); time.sleep(1); Path('answer').touch()"],
                    "required_outputs": ["answer"]},

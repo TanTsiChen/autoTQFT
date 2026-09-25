@@ -887,6 +887,103 @@ class MPSControls(unittest.TestCase):
                 result.save(path, observer=events.append)
             self.assertEqual(events[-1]['phase'], 'mps_persist_failure')
 
+    def test_explicit_native_stop_preserves_matched_state_and_warm_start(self):
+        doc = document('hardcore_boson', complex_action=True, n=6)
+        sector = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*6}], 'label': [3]}
+        options = deepcopy(OPTIONS)
+        options.update(max_sweeps=1, min_sweeps=1)
+        options['trunc_params']['chi_max'] = 2
+        reference = mps.solve(doc, options=options, memory_bytes=MEMORY, sector=sector, seed=4)
+        requested = deepcopy(options)
+        requested.update(max_sweeps=20, min_sweeps=20)
+        signals, events = iter([False, True]), []
+        def observe(event):
+            events.append(event)
+            if event['phase'] == 'dmrg_stop_requested':
+                raise OSError('Observation failed after the explicit stop decision')
+        stopped = mps.solve(doc, options=requested, memory_bytes=MEMORY, sector=sector, seed=4,
+                            stop_requested=lambda: next(signals), observer=observe)
+        self.assertEqual(stopped.diagnostics['termination_reason'], 'explicit_stop_at_native_checkpoint')
+        self.assertEqual(stopped.diagnostics['options']['max_sweeps'], 20)
+        self.assertEqual(stopped.diagnostics['sweep_stats']['sweep'][-1], 2)
+        self.assertTrue(any(e['phase'] == 'dmrg_stop_requested' for e in events))
+        self.assertAlmostEqual(reference.energy, stopped.energy, places=13)
+        self.assertAlmostEqual(abs(reference.overlap(stopped)), 1., places=13)
+        np.testing.assert_allclose(reference.bond_entanglement()['entropy'],
+                                   stopped.bond_entanglement()['entropy'], atol=1e-13)
+        self.assertEqual(stopped.summary()['quality']['status'], 'variational_state_returned')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'state.h5'
+            stopped.save(path)
+            original = path.read_bytes()
+            loaded = mps.load_result(path)
+            self.assertEqual(loaded.diagnostics['termination_reason'], 'explicit_stop_at_native_checkpoint')
+            continued_options = deepcopy(OPTIONS)
+            continued = mps.solve(doc, options=continued_options, memory_bytes=MEMORY,
+                                  sector=sector, initial=loaded)
+            self.assertEqual(continued.diagnostics['initial_state'], 'retained_mps_copy')
+            self.assertEqual(continued.diagnostics['termination_reason'], 'native_stopping_criterion')
+            self.assertEqual(path.read_bytes(), original)
+        hamiltonian = dense(doc)
+        indices = np.array([i for i in range(64) if i.bit_count() == 3])
+        energies, vectors = eigh(hamiltonian[np.ix_(indices, indices)])
+        self.assertAlmostEqual(continued.energy, energies[0], places=11)
+        self.assertAlmostEqual(abs(np.vdot(vectors[:, 0], ket(continued.state)[indices])), 1., places=11)
+
+    def test_active_mixer_returns_have_physical_prefix_entropy_without_mutating_the_state(self):
+        doc = document('spin_half', n=6, complex_action=True)
+        hamiltonian = dense(doc)
+        energies, _ = eigh(hamiltonian)
+        ground = mps.solve(doc, options=OPTIONS, memory_bytes=MEMORY, seed=4)
+        self.assertAlmostEqual(ground.energy, energies[0], places=11)
+        options = deepcopy(OPTIONS)
+        options.update(max_sweeps=1, min_sweeps=1, mixer=True,
+                       mixer_params={'amplitude': .1, 'decay': 1., 'disable_after': 50})
+        options['trunc_params']['chi_max'] = 2
+        for constraints in ((), (ground,)):
+            ordinary = mps.solve(doc, options=options, memory_bytes=MEMORY,
+                                 seed=4, orthogonal_to=constraints)
+            requested = deepcopy(options)
+            requested.update(max_sweeps=20, min_sweeps=20)
+            signals = iter([False, True])
+            stopped = mps.solve(doc, options=requested, memory_bytes=MEMORY, seed=4,
+                                orthogonal_to=constraints, stop_requested=lambda: next(signals))
+            self.assertEqual(stopped.diagnostics['termination_reason'], 'explicit_stop_at_native_checkpoint')
+            self.assertAlmostEqual(abs(ordinary.overlap(stopped)), 1., places=12)
+            for result in (ordinary, stopped):
+                with self.subTest(constrained=bool(constraints), termination=result.diagnostics['termination_reason']):
+                    vector = ket(result.state).copy()
+                    original_s = [result.state.get_SR(i).copy() for i in range(result.state.L-1)]
+                    original_norm = result.state.norm
+                    normalized = vector/np.linalg.norm(vector)
+                    self.assertAlmostEqual(result.energy, np.vdot(normalized, hamiltonian@normalized).real,
+                                           places=11)
+                    expected_probabilities, expected_entropy = [], []
+                    for cut in range(1, result.state.L):
+                        probabilities = np.linalg.svd(normalized.reshape(2**cut, -1), compute_uv=False)**2
+                        expected_probabilities.append(probabilities[probabilities > 1e-14])
+                        positive = probabilities[probabilities > 0]
+                        expected_entropy.append(-np.sum(positive*np.log(positive)))
+                    # This actually exercises a noncanonical native return.
+                    self.assertGreater(np.linalg.norm(result.state.norm_test()), .01)
+                    observed = result.summary()['bond_entanglement']
+                    np.testing.assert_allclose(observed['entropy'], expected_entropy, atol=2e-12, rtol=0)
+                    for actual, expected in zip(observed['probabilities'], expected_probabilities):
+                        np.testing.assert_allclose(actual, expected, atol=2e-12, rtol=0)
+                    np.testing.assert_array_equal(ket(result.state), vector)
+                    for i, original in enumerate(original_s):
+                        np.testing.assert_array_equal(result.state.get_SR(i), original)
+                    self.assertEqual(result.state.norm, original_norm)
+                    with tempfile.TemporaryDirectory() as directory:
+                        path = Path(directory)/'state.h5'
+                        result.save(path)
+                        original_bytes = path.read_bytes()
+                        loaded = mps.load_result(path)
+                        np.testing.assert_allclose(loaded.bond_entanglement()['entropy'], expected_entropy,
+                                                   atol=2e-12, rtol=0)
+                        self.assertEqual(path.read_bytes(), original_bytes)
+                        np.testing.assert_array_equal(ket(loaded.state), vector)
+
     def test_stable_exact_eigenstate_can_be_an_excited_state(self):
         doc = document('spin_half')
         doc['terms'] = []

@@ -307,7 +307,7 @@ def progress_event(event):
               'mpo_terms_start', 'mpo_terms_return', 'mpo_graph_start', 'mpo_graph_return',
               'mpo_build_start', 'mpo_build_return',
               'dmrg_resource_estimate', 'dmrg_initialize_start', 'dmrg_initialize_return',
-              'dmrg_solve_start', 'dmrg_sweep', 'dmrg_krylov_warning', 'dmrg_return', 'dmrg_failure',
+              'dmrg_solve_start', 'dmrg_sweep', 'dmrg_krylov_warning', 'dmrg_stop_requested', 'dmrg_return', 'dmrg_failure',
               'dmrg_orthogonality_start', 'dmrg_orthogonality_progress', 'dmrg_orthogonality_return',
               'mps_persist_start', 'mps_persist_return', 'mps_persist_failure',
               'mps_measurement_start', 'mps_measurement_return', 'mps_measurement_failure',
@@ -1288,6 +1288,7 @@ def run(params, session):
         try:
             if request['method'] == 'finite_mps':
                 from autotqft.realization import mps
+                from autotqft.realization.numerical_execution import stop_requested
                 loaded = {}
                 for name, reference in mps_input_references(request).items():
                     path = mps_input_path(session, request, name, reference)
@@ -1297,6 +1298,7 @@ def run(params, session):
                     loaded[name] = mps.load_result(path)
                 result = mps.solve(document, initial=loaded.pop('initial-state.h5', None),
                     orthogonal_to=list(loaded.values()), **request['solver_options'],
+                    stop_requested=stop_requested,
                     observer=lambda event: numerical_progress(key, event))
                 path = session.root / prefix / 'state.h5'
                 path.parent.mkdir(parents=True, exist_ok=True)

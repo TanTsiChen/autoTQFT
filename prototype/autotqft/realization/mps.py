@@ -809,13 +809,20 @@ class MPSResult:
         diagnostic does not qualify physical fermion parity; the entanglement
         measurement owns that check, without changing the saved pure state.
         """
-        probabilities = [np.sort(double_array(self.state.get_SR(i), 'Schmidt values', real=True)**2)[::-1]
-                         for i in range(self.state.L-1)]
-        return {'prefix_lengths': list(range(1, self.state.L)),
+        # A native return with an active mixer can retain noncanonical tensors.
+        # Their stored S values are not yet the physical Schmidt spectrum. Use
+        # native QR/SVD on a copy, also for historical retained states, without
+        # changing the candidate, its gauge or its recorded convergence evidence.
+        state = self.state.copy()
+        if state.L > 1:
+            state.canonical_form_finite(renormalize=False, cutoff=0.)
+        probabilities = [np.sort(double_array(state.get_SR(i), 'Schmidt values', real=True)**2)[::-1]
+                         for i in range(state.L-1)]
+        return {'prefix_lengths': list(range(1, state.L)),
                 'probability_order': 'descending',
                 'scope': 'Pure-MPS chain-prefix Schmidt diagnostics; no physical fermion-parity check. Use the entanglement measurement for physical entropy qualification; no TEE or MES.',
                 'probabilities': probabilities,
-                'entropy': double_array(self.state.entanglement_entropy(), 'Entropy', real=True)}
+                'entropy': double_array(state.entanglement_entropy(), 'Entropy', real=True)}
 
     def overlap(self, other):
         """Normalized physical overlap for the same model and declared sector."""
@@ -1083,7 +1090,8 @@ def ed_overlap(result, reference, *, qs, memory_bytes):
         'scope': 'Normalized MPS overlap with original selected ED spans. SVD determines span rank and projector without replacing the original ED columns. ED convergence, lowest-index coverage, sector completeness and physical manifold selection remain separate; no GSD or gap certificate.'}
 
 
-def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0, observer=None, orthogonal_to=()):
+def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0, observer=None, orthogonal_to=(),
+          stop_requested=None):
     """One explicit finite DMRG experiment using native TeNPy options.
 
     Require a bond cap and sweep allocation. Native precision tolerances remain
@@ -1100,10 +1108,15 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
     ``memory_bytes`` is an optional prior estimate, never an execution limit.
     Complete-path and native RAM estimates are returned as diagnostics; the
     caller owns admission. This method does not own C or a research policy.
+    An optional ``stop_requested`` callable represents an explicit external
+    decision. After a completed native sweep iteration it can request ordinary
+    native cleanup and return of the current MPS, without declaring convergence.
     """
     from tenpy.algorithms.dmrg import TwoSiteDMRGEngine
     from tenpy.networks.mps import MPS
 
+    if stop_requested is not None and not callable(stop_requested):
+        raise TypeError('stop_requested must be a callable or None.')
     options = _options(options)
     sector = _sector(sector, options)
     products, native = compile_mpo(document, memory_bytes=memory_bytes,
@@ -1160,7 +1173,24 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
     native_logger.addHandler(warnings)
     try:
         constraints = [r.state.copy() for r in orthogonal_to]
-        engine = TwoSiteDMRGEngine(state, native, options, orthogonal_to=constraints)
+        explicitly_stopped = False
+        engine_type = TwoSiteDMRGEngine
+        if stop_requested is not None:
+            class ControlledDMRG(TwoSiteDMRGEngine):
+                # Extend the public native stopping hook, not its iteration or
+                # eigensolver. run() still owns cleanup, canonicalization and
+                # return of its completed iteration's result.
+                def stopping_criterion(self, iteration_start_time):
+                    nonlocal explicitly_stopped
+                    if super().stopping_criterion(iteration_start_time):
+                        return True
+                    if self.sweeps > 0 and stop_requested():
+                        explicitly_stopped = True
+                        _emit(observer, 'dmrg_stop_requested', sweep=self.sweeps)
+                        return True
+                    return False
+            engine_type = ControlledDMRG
+        engine = engine_type(state, native, options, orthogonal_to=constraints)
         estimate = float(engine.estimate_RAM(mem_saving_factor=1.0))
         _emit(observer, 'dmrg_initialize_return', native_ram_estimate_MB=estimate)
 
@@ -1195,6 +1225,8 @@ def solve(document, *, options, memory_bytes, sector=None, initial=None, seed=0,
             'options': engine.options.as_dict(), 'sweep_stats': deepcopy(engine.sweep_stats),
             'update_stats': deepcopy(engine.update_stats),
             'native_sweep_stable': bool(engine.is_converged()),
+            'termination_reason': ('explicit_stop_at_native_checkpoint' if explicitly_stopped
+                                   else 'native_stopping_criterion'),
             'native_local_energy': float(np.real(native_energy))-shift,
             'projection_energy_shift': shift,
             'projection_norm_upper_estimate': products.projection_norm_upper_estimate,

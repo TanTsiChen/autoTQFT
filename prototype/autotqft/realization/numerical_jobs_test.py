@@ -42,6 +42,69 @@ def blind_history(study, physical):
 
 
 class JobsTest(unittest.TestCase):
+    def test_native_stop_retains_candidate_for_reconnection_and_warm_start(self):
+        from autotqft.realization.mps_test import document, OPTIONS
+        doc = document('hardcore_boson', complex_action=True, n=6)
+        self.source.write_bytes(numerical.encoded(doc))
+        task, receipt = self.root/'native-stop-task', self.root/'native-stop-execution.json'
+        numerical.prepare_task(self.source, task, {**POLICY, 'max_dimension': 64, 'max_cells': 6,
+                                                   'memory_bytes': 512*MIB})
+        jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB, wall_seconds=20)
+        worker = self.worker('native-stop', task, receipt)
+        sector = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*6}], 'label': [3]}
+        options = deepcopy(OPTIONS)
+        options.update(max_sweeps=2000, min_sweeps=2000)
+        options['trunc_params']['chi_max'] = 2
+        chosen = self.checkpoint_call(worker, 'create_experiment', method='dmrg', mps_options=options,
+                                      sector=sector, seed=4)['experiment_id']
+        started = self.checkpoint_call(worker, 'submit', experiment_id=chosen)
+        self.job_ids.append(started['job'])
+        def initialized():
+            view = worker.dispatch('numerical-study.inspect', {'experiment_id': chosen})
+            return view if any(e['phase'] in {'dmrg_solve_start', 'dmrg_sweep'}
+                              for e in view['solver_progress']) else None
+        view = wait_for(initialized)
+        self.checkpoint_call(worker, 'control', experiment_id=chosen, action='stop',
+                             observed_at=view['last_observation']['observed_at'])
+        terminal = self.done(started['job'])
+        self.assertEqual(terminal['last_observation']['state'], 'SUCCEEDED', terminal['log_tail'])
+        self.assertEqual(terminal['controls'][0]['result']['outcome'], 'applied')
+        reopened = self.branch('native-stop-reconnected', task, receipt, worker)
+        events, offset = [], 0
+        while True:
+            page = self.checkpoint_call(reopened, 'progress', experiment_id=chosen, offset=offset)
+            events.extend(page['events'])
+            if page['at_eof']:
+                break
+            offset = page['next_offset']
+        self.assertTrue(any(e['phase'] == 'dmrg_stop_requested' for e in events))
+        collected = self.checkpoint_call(reopened, 'collect', experiment_id=chosen)
+        self.assertEqual(collected['status'], 'computed')
+        state = numerical.retained_mps(reopened.numerical_session, chosen, 512*MIB)
+        self.assertEqual(state.diagnostics['termination_reason'], 'explicit_stop_at_native_checkpoint')
+        self.assertLess(state.diagnostics['sweep_stats']['sweep'][-1], 2000)
+        self.assertEqual(state.diagnostics['options']['max_sweeps'], 2000)
+        self.assertEqual(state.summary()['quality']['status'], 'variational_state_returned')
+        selected = numerical.experiment(reopened.numerical_session, chosen)
+        archive = selected.root/selected.record['arrays']['resource']
+        original = archive.read_bytes()
+        measured = self.checkpoint_call(reopened, 'measure', experiment_id=chosen, kind='entanglement',
+            regions=[[0, 2]], memory_bytes=512*MIB, reason='Measure the explicitly stopped variational candidate.')
+        self.assertEqual(measured['status'], 'computed')
+        warm_options = deepcopy(OPTIONS)
+        warm_options['trunc_params']['chi_max'] = 8
+        warm = self.checkpoint_call(reopened, 'create_experiment', method='dmrg', mps_options=warm_options,
+            sector=sector, initial_experiment_id=chosen)['experiment_id']
+        launch = self.checkpoint_call(reopened, 'submit', experiment_id=warm)
+        self.job_ids.append(launch['job'])
+        self.assertEqual(self.done(launch['job'])['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual(self.checkpoint_call(reopened, 'collect', experiment_id=warm)['status'], 'computed')
+        result = numerical.retained_mps(reopened.numerical_session, warm, 512*MIB)
+        self.assertEqual(result.diagnostics['initial_state'], 'retained_mps_copy')
+        self.assertEqual(result.diagnostics['termination_reason'], 'native_stopping_criterion')
+        self.assertEqual(archive.read_bytes(), original)
+        self.finish(reopened)
+
     def test_selected_coordinates_beyond_int64_survive_execution_measurement_and_history(self):
         from autotqft.realization.conserved_sectors_test import model_for
         from autotqft.realization.study_handoff import blind_history as retained_history

@@ -1086,6 +1086,11 @@ next development sequence is:
    measurement selection, interpretation and stopping at their producing
    source; they cannot qualify later, unexercised tools. Run only the affected
    autonomous follow-through needed for consequential behavior changes.
+   Explicit native-checkpoint DMRG stopping and retained-state continuation
+   now pass [matched native and actual C controls](reports/numerical-dmrg-safe-stop-2026-09-25.md).
+   The same review fixes chain-prefix entropy for active-mixer returns against
+   complete-ket SVD. Autonomous use of that stop and the combined ordinary gate
+   remain separate acceptance work; no live study source is changed.
 
 Each focused unit records the named question, reference, achieved precision,
 actual cost, physical limitations and whether a code change is warranted.

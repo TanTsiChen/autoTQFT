@@ -185,14 +185,18 @@ review, not wholesale trusted-code adoption or complete scientific assimilation.
   also close, with complete public reads and no new executable code.
   The [S16 follow-through](docs/reports/theory-search-campaign-review-2026-09-22.md#s16-complete-proofs-and-direct-cyclotomic-embedding)
   closes the other fourteen complete proofs: all fifteen original S16
-  presentations are valid, with exact twist multisets distinguishing at least
-  eight braided classes in the known even-metaplectic family. The subsequent
+  presentations are valid. The subsequent
   [complete supplied-witness study](docs/reports/theory-search-campaign-review-2026-09-22.md#s16-supplied-equivalence-and-inverse-free-gauge-checking)
-  proves `0004` and `0005` braided equivalent. It also qualifies inverse-free
+  and [finite partition](docs/reports/theory-search-campaign-review-2026-09-22.md#s16-finite-braided-partition)
+  establish exactly eight braided classes **among these fifteen presentations**:
+  seven complete gauge witnesses give the upper bound, and unequal exact
+  canonical twist multisets give the matching lower bound. This is a
+  theorem-based finite deduction, not a new runtime partition certificate.
+  The first pair also qualifies inverse-free
   gauge checking with unchanged complete kernels and genuine-multiplicity
   adverse controls; one measured public/replay/control path takes 129.22 s
-  instead of 144.73 s. Other within-group equivalence, particular class
-  identities and 213 Boolean census verdicts
+  instead of 144.73 s. Identification with particular literature classes,
+  wider family coverage and 213 Boolean census verdicts
   retain unresolved questions. No novel braided class or exhaustive campaign
   classification is established.
 - [Other constructions and failures](docs/reports/theory-search-campaign-review-2026-09-22.md#learning-from-other-constructions-and-failures)

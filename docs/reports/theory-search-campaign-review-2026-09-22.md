@@ -3194,3 +3194,56 @@ its complete cost, complementing the preceding genuine-multiplicity operation.
 It is not whole P1-R contraction: the code adds one net comment-inclusive line
 and no file, leaving 457 /216,148 and the full 157 /96,148 gap. All retained
 operation, enumeration, external, receiving and release obligations remain.
+
+## S16 finite braided partition
+
+The remaining six connecting pairs close on source `2f7d5581` on 2026-09-25.
+Each uses the same untrusted phase proposal and complete public C7 checker,
+actual persisted replay, wrong invertible gauge and subprocess-free recorded
+read. All return positive equivalence; every altered witness remains
+`INDETERMINATE / WITNESS_REPLAY_FAILED`, not inequivalence. No category
+pentagon or hexagon calculation is repeated.
+
+Together with `0004`--`0005`, the seven checked edges give these components:
+
+```text
+{0001}             {0002,0006}      {0003,0007}      {0004,0005}
+{0008,0013}        {0009,0012}      {0010,0011,0015} {0014}
+```
+
+This gives an upper bound of eight. The independently qualified exact twist
+multisets give the matching lower bound: all fifteen are complete proved
+braided categories with FPdim 120; [ENO, Propositions 8.23--8.24](https://arxiv.org/pdf/math/0203060)
+give the unique positive spherical structure and [DGNO, Remark 2.33](https://arxiv.org/pdf/0906.0620)
+identifies the self-braiding trace used to compute its twist. Thus there are
+**exactly eight braided-equivalence classes among these fifteen original
+presentations**. Equality of twists alone was never used as an equivalence
+proof. This is a theorem-based finite deduction with checked finite premises,
+not a newly emitted runtime selected-partition certificate: the current
+runtime's pairwise `DISTINCT` certificate routes do not encode this obstruction.
+
+The six proposals take 4.05--4.63 s each. Their complete public positives total
+269.677 s, persisted replays 201.115 s and adverse checks 176.114 s; the six
+whole driver bodies total 650.444 s, excluding their separate proposal
+processes. Largest child RSS is 2,143,059,968 bytes, with zero swaps.
+`partition.py` reopens all fifteen original proofs and seven retained pair
+proofs with process creation and current-source requests forbidden, checks the
+actual endpoints and connected components against every exact twist multiset,
+and preserves all 119 examined original proof/pair files. This final join takes
+1.725 s internally /1.99 s process time; it does not redo algebra.
+
+Evidence is `WORK/theory-s16-witness.Pvkh16gg/finite-partition.json`, the six
+`remaining/` pair directories (4.3 MiB) and the preceding first-pair evidence.
+Parents and original archive remain in place. The completed pair worker and
+its sole observer are closed. The same clean source slot remains in use by
+the separately scoped Cuntz experiment; no source copy is added or cleaned
+while that consumer lives. This adds no production executable code.
+
+Original construction and parameter selection remain the Agentic Theory
+Research Campaign's contribution; complete validity and this finite identity
+resolution are subsequent review. This does not identify canonical literature
+class names, cover the whole known family, establish novelty, certify unitarity
+or address genuine multiplicity. The next scientific unit returns to that
+unresolved multiplicity bottleneck; neither another rank-22 census nor a new
+identity framework is justified. P1-R's whole physical gap and actual downstream
+receiving remain open.

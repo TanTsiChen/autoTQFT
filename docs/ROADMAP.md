@@ -252,10 +252,14 @@ studies stay in the report, not in a growing queue of reruns. The
 and [remaining q=0 proofs](reports/theory-search-campaign-review-2026-09-22.md#s13-remaining-q0-complete-proofs)
 now close their selected validity questions. The later
 [S16 complete proofs](reports/theory-search-campaign-review-2026-09-22.md#s16-complete-proofs-and-direct-cyclotomic-embedding)
-also close validity for all fifteen original rank-22 presentations and establish
-an eight-class lower bound within the known family. Specific within-group
-identities/classification questions and 213 Boolean census verdicts remain
-separately unresolved. Semilinear transport is not complex-linear
+also close validity for all fifteen original rank-22 presentations. The
+[finite partition](reports/theory-search-campaign-review-2026-09-22.md#s16-finite-braided-partition)
+now closes their within-group equivalences: seven complete gauge witnesses
+and the canonical-twist lower bound prove exactly eight braided classes among
+these fifteen, without asserting whole-family coverage or a runtime partition
+certificate. Do not repeat those closed pairs as the next research unit.
+Specific literature-class identities, wider coverage and 213 Boolean census
+verdicts remain separately unresolved. Semilinear transport is not complex-linear
 braided equivalence, and neither validity nor known-family membership settles
 every novelty question. No blanket campaign merge or census restart is planned.
 

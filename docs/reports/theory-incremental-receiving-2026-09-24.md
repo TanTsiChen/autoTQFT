@@ -932,6 +932,16 @@ contract or production DB rewrite is required. The local result and source
 are retained under `WORK/theory-s16-witness.Pvkh16gg`; this packet records sender
 qualification, not a receiver's accepting commit or publication.
 
+The later [finite S16 partition](theory-search-campaign-review-2026-09-22.md#s16-finite-braided-partition)
+adds six more complete positive pair proofs on `2f7d5581`. The seven edges and
+qualified canonical-twist lower bound establish eight classes among the fifteen
+original presentations. `finite-partition.json` and `partition.py` in the same
+work root retain the finite deduction and subprocess-free original/pair join.
+This is research evidence, not a new runtime partition contract or a family-wide
+classification. Receiving should preserve that distinction and the original
+campaign attribution; no new lattice/numerical implementation is needed.
+The pair worker is closed; actual owner acceptance remains unrecorded.
+
 ## Return record and final closeout
 
 Use one short entry per received batch in the receiver's existing report or

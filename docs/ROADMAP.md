@@ -289,7 +289,7 @@ called out for its owner; independent receiving remains open.
 The [nonzero cocycle extension question](reports/fusion-closure-and-single-construction-2026-09-13.md#nonzero-quotient-cocycles-exact-construction-premises)
 now has finite positive witnesses through S4/V4 = S3. The selected power-one
 projective modules and whole fusion ring pass, including the necessary
-character-label transport; no complete F/R or category verdict is delivered.
+character-label shift.
 The [graded proof and recoupling increment](reports/fusion-closure-and-single-construction-2026-09-13.md#graded-ambient-splitting-proof-and-projective-recoupling)
 now supplies the missing mathematical interfaces in the existing owners:
 checked finite-group ambient associators, grade-preserving complete bases,
@@ -297,17 +297,28 @@ and vector-grade-dependent DPR phases. Full old/new differential, affected
 producer regressions and scoped positive/adverse checks pass. The first actual
 twisted construction exposed expensive scalar root encoding, not a category
 obstruction. The fixed-field codec now agrees with independent exact values
-and complete old outputs, with full affected producer controls. Next compute
-the actual rank-21 complete F/R and prove it through
-the qualified route and preserve the original parent gauge through explicit
-label/basis transport. A standalone complete category does not by itself
+and complete old outputs, with full affected producer controls. The
+[actual rank-21 complete N/F/R](reports/fusion-closure-and-single-construction-2026-09-13.md#complete-nonzero-twisted-s4-category)
+is now canonically proved through the full graded splitting and braided route,
+with complete cost and unchanged process-free public reads. Do not repeat that
+closed proof as a baseline or restart generic pentagons. The
+[original-parent gauge transport](reports/fusion-closure-and-single-construction-2026-09-13.md#exact-original-parent-gauge-transport)
+now has complete native F/R witness and persisted replay, including all unit
+and multiplicity channels; do not reduce that result to a label match or
+repeat its closed proof. Next qualify the scoped nonzero crossed/equivariant
+construction and public operation on that exact parent boundary.
+The complete finite relative fusion, projective actions, tensorator and all
+six section/restriction checks also pass. The remaining step is the precise
+crossed-braiding/equivariantization convention bridge and public positive/
+adverse consumer, not another cocycle search or repeated category proof.
+A standalone complete category does not by itself
 close that parent-bound operation or independent receiving. No larger generic
 pentagon run or duplicate solver is justified by a missing proof adapter.
 This is a candidate-local follow-through, not a new universal release gate or
 census. An LLM study needs an unmet method question and a strong checked
 baseline. Any positive category still needs complete exact N/F/R and qualified
 verification; a failed label/gauge ansatz is not nonexistence.
-Use the existing launch-specific method grant if a roughly 60-MB spec is needed,
+Use the existing launch-specific method grant if a roughly 73-MB spec is needed,
 not its 1-MiB lightweight default or a blanket global-limit increase. Other
 gauging actions, orbifolds and global coverage are not supplied by this study.
 

@@ -1312,9 +1312,29 @@ Full affected producer tests pass. It adds no category input field, native
 process, physical meaning or stored-data migration. Receiving should check
 the actual combined constructor/import boundary and original result reads;
 do not restart unchanged S4/category proofs merely for this codec change.
-The new complete twisted candidate, parent-bound operation and their later
-receiving remain separate. Sender source is Git-recoverable; the single slim
-source remains live for the declared next complete-category experiment.
+The [new complete twisted candidate](fusion-closure-and-single-construction-2026-09-13.md#complete-nonzero-twisted-s4-category)
+now has canonical complete rank-21/max-multiplicity-2 N/F/R proof on `121b2cb1`.
+Use its original `WORK/theory-twisted-qualified.gNpodKhw/proof` in place for
+the combined category-input/task/worker read. Its identity is uncomputed;
+receiving must not infer physical qualification, novelty or a completed
+parent-bound nonzero gauging operation. Sender export is process-free and
+preserves all six proof files; its full construction/proof/read cost is
+526.15 s, peak RSS 8.07 GB. No repeat construction or copy of the roughly
+73-MB spec is required merely for receiving. **Independent receiving remains
+pending.** Sender source is Git-recoverable. The single slim source also
+served the now-completed parent-transport study and is reserved only for the
+immediate nonzero-operation cutover, not indefinitely for these completed
+categories. No sender worker or observer remains active.
+
+The sender additionally closes the
+[neutral-parent gauge transport](fusion-closure-and-single-construction-2026-09-13.md#exact-original-parent-gauge-transport):
+two complete rank-14 proofs and all 497 binary gauges pass the existing native
+braided-equivalence and persisted-reader path. Evidence lives in
+`WORK/theory-twisted-parent.nJvcCLV4`; the two parent records are distinct
+complete presentations, not redundant copies. The receiving owner may read
+their complete pair certificate in place. No new input format, physical
+meaning or published nonzero-gauging parameter is introduced by this study.
+Retain this distinction when receiving the standalone rank-21 category.
 
 ## Return record and final closeout
 

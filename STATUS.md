@@ -59,9 +59,7 @@ adds a fully checked nontrivial ambient associator to the existing splitting
 certificate and vector-grade-dependent DPR phases to the existing constructor.
 Full native matrix/public controls pass in 567.06 s, peak RSS 2.74 GB;
 complete C2/C3/S3/A4 old/new outputs are byte-identical, and a mixed-grade S3
-case passes ordinary complete pentagons and hexagons. The actual twisted
-rank-21 F/R, parent-gauge transport and public operation remain open; these
-supporting capabilities are not a newly verified rank-21 category.
+case passes ordinary complete pentagons and hexagons.
 
 The first actual twisted construction reached four of twenty F rows before
 generic scalar root encoding dominated. It was interrupted after 20m55s with
@@ -71,8 +69,21 @@ all 264 observed scalar inputs agree with independent QQBar encoding. Complete
 old C2/C3/S3/A4 tables and number-field controls pass; full affected producer
 controls pass in 141.29 s, peak RSS 208,486,400 bytes. The [qualified scalar
 increment](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#fixed-field-scalar-encoding-for-the-twisted-candidate)
-does not yet establish a full-run speedup or a new category. The fresh complete
-construction/proof and original-parent transport remain next.
+now supports the [complete nonzero twisted result](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#complete-nonzero-twisted-s4-category):
+rank 21/max-multiplicity 2, all 1,731 N /705,920 F /1,810 R, canonical N/F/R
+PROVED. Construction takes 341.83 s, proof 175.30 s and complete construction,
+proof, persistence and public reading 526.15 s; peak RSS is 8,070,430,720 bytes,
+zero swaps. The six-element ambient cocycle, full splitting/tree proof and
+both matrix hexagons pass. Original fusion agrees, and six retained files
+are unchanged under process-free public export. The interrupted old attempt
+is not a completed speed baseline. The subsequent
+[original-parent transport](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#exact-original-parent-gauge-transport)
+also passes: all 497 binary gauges, 62,317 F and 539 R coordinates of the
+rank-14 neutral component agree with the existing cyclic A4 power-one gauge
+under a complete native braided-equivalence witness and persisted replay.
+Three simple labels shift. This selected equivalence does not compute the
+rank-21 output's identity. Public nonzero gauging, independent receiving,
+novelty and physical qualification remain separate and open.
 
 The [public source-theorem consumer](docs/reports/source-question-admission-audit-2026-09-11.md#public-source-theorem-proof-and-generated-method-consumer)
 now returns a canonical complete N/F proof for **one original

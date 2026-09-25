@@ -923,6 +923,14 @@ class MPSMeasurementPublicControls(unittest.TestCase):
                     point['diagnostic_value_nats'] = None
             old_ref = session.store('size-analyses/f0002.json', numerical.encoded(old))
             session.ledger['size_analyses'].append(old_ref)
+            renyi = call('compare_measurements', samples=samples, **{**options, 'quantity': 'renyi2_nats'})
+            for family in json.loads(session.resources[renyi['resource']])['result']['families']:
+                self.assertFalse(family['complete_selected_values'])
+                for point in family['points']:
+                    self.assertEqual(point['status'], 'diagnostic_only_parity_mixed')
+                    self.assertIsNone(point['value_nats'])
+                    self.assertAlmostEqual(point['diagnostic_value_nats'], -math.log(.64**2+.36**2))
+                    self.assertIsNone(point['state_error_allowance_nats'])
             call('analyze', observations='Injected mixed-parity measurement is diagnostic only.',
                 limitations='No solver accuracy claim from this consumer control.', next_questions='None for this control.')
             worker.checkpoint()

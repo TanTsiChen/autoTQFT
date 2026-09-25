@@ -1030,14 +1030,52 @@ They do not require a new algorithm or a modification to every owner.
 | Relative T / spins | Qualified microscopic actions, direction/framing, leakage, all vacuum branches and relative-phase refinement/size comparisons; toric and Hu honeycomb finite ED/MPS evidence. | The focused review now separates state/span, MES-direction and native action-compression effects on final S and phases. Original bond-dependent phase drift remains a model precision question; the tools preserve it rather than repair or explain it away. Reuse these controls in autonomous judgment assessment. Preserve raw/processed references and inverse-action conventions. A model without a qualified action can remain unsupported; S alone does not supply T. |
 | Individual d_a and S-derived D | Target-free conditional ratios in three-cut and generator measurement outputs, sharing their arithmetic with target comparison. Complex/non-Abelian, uncertain-denominator and original Hu ED/native-MPS controls pass. | The arithmetic and blind-output gap is locally closed. Actual S-entry uncertainty remains unknown unless separately justified; a discrepancy tolerance cannot fill it. Propagate future qualified S precision through the existing ratio function, and compare independent entropy evidence where applicable. Do not count S-derived dimensions as independent data or add a separate measurement pipeline. |
 
-Execution order is (1) remaining shared state-to-observable precision controls;
-(2) MES and TEE focused work, with S comparison proceeding when its retained
-MES inputs are already qualified; (3) complete-complex S and relative-T
-accuracy/comparison gaps; (4) derived dimensions, size/geometry analysis and
-affected output consumers; (5) assess appropriate general-task evidence and
-deliver. Reuse passed work instead of rerunning it to follow this list. Each
-unit records its question, reference, achieved precision, actual cost,
-physical limitations and whether a code change is warranted.
+The active goal keeps its scientific scope, but its numbered monitoring and
+closeout items are not a serial dependency graph. In particular, an unfinished
+general study does not make the remaining method work a wait-only task. The
+next development sequence is:
+
+1. **Close the demonstrated entropy consumer gap.** The retained Renyi-2
+   comparison now passes unequal-Schmidt full-ED/native-MPS controls, historical
+   missing-value/parity controls and original Hu receiving. Finish its coherent
+   delivery and applicable checks. This closes a finite analysis capability,
+   not region/width applicability or TEE extraction.
+2. **Review TEE applicability and MES precision against the existing focused
+   evidence.** For TEE, identify whether changing region extent, separation or
+   physical width tests a different assumption from changing state accuracy;
+   inspect subtraction cancellation and fit-range sensitivity without treating
+   a small intercept error as physical validity. For MES, retain the distinct
+   questions of optimizer precision, independent directions and entropy/cut
+   definition. The shallow-direction and two-Hu definition experiments already
+   answer their named questions; reuse them. A remaining native recovery limit
+   is not a reason to require a new optimizer or launch another model study.
+   Any additional focused experiment must name the uncovered question first.
+3. **Qualify final S/T accuracy where the reference establishes more than an
+   overlap.** Reuse measured state/bond, MES-direction and action-compression
+   controls, checking complete complex entries, relative phases, leakage and
+   direction/vacuum conventions separately. Inspect any uncovered route with
+   the same finite reference before adding code. An accurate finite matrix,
+   its physical modular interpretation and its thermodynamic limit remain
+   different claims. No target-dependent unitary repair or phase alignment.
+4. **Close derived-data and finite-size consumers at that supported scope.**
+   Propagate only justified S/entropy precision into dimensions, preserve
+   conditional vacuum branches and compare independent entropy evidence when
+   applicable. Existing ratio arithmetic, geometry grouping and size-comparison
+   qualifications are reused. Neither missing error bounds nor a missing
+   justified scaling form is repaired by borrowing a comparison tolerance.
+5. **Assess general-task behavior and deliver.** The existing studies run in
+   parallel with items 1--4. Their final analyses qualify actual planning,
+   measurement selection, interpretation and stopping at their producing
+   source; they cannot qualify later, unexercised tools. Run only the affected
+   autonomous follow-through needed for consequential behavior changes.
+
+Each focused unit records the named question, reference, achieved precision,
+actual cost, physical limitations and whether a code change is warranted.
+An already qualified finite route remains closed unless new evidence or a
+changed implementation reopens it. Per-quantity improvement opportunities are
+not an obligation to modify every quantity or continuously enlarge benchmarks.
+Conversely, passing reader/interface tests alone does not close an untested
+measurement, precision or physical-applicability requirement.
 
 Close each focused question when the named finite claim is supported, rejected
 or shown to require narrower applicability. An accurate negative result can

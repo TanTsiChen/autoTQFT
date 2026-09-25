@@ -723,7 +723,8 @@ and matched controls. There is no separate per-size algorithm, mandatory fit
 catalogue, or requirement to compute every quantity at every size.
 
 `compare_measurements` supports an optional `area_law` analysis for
-`quantity="entropy_nats"` with `comparison="region"` or `"size"`. It consumes
+`quantity="entropy_nats"` (von Neumann) or `"renyi2_nats"` (Renyi-2), with
+`comparison="region"` or `"size"`. It consumes
 the selected original scalar records, with no state load or new solve.
 `boundary_lengths` follow sample order; `assumptions` explain the physical
 length, cut/sector conventions and regime. A single boundary family and
@@ -747,6 +748,9 @@ state error; absent allowances remain null. No statistical error bar is
 invented from deterministic solver data. The output retains the original
 quality evidence and leaves `thermodynamic_gamma` null: interpreting a fitted
 constant as a topological quantity still needs the physical premises above.
+Entropy definitions remain distinct. Historical records without Renyi-2
+values stay incomplete, and the existing von Neumann state-error allowance
+is not transferred to Renyi-2. Its state-error allowance remains unknown.
 
 ### Cost of topological measurements
 
@@ -814,8 +818,8 @@ the thermodynamic phase before DMRG supplies the necessary longer scales.
 
 Saved scalar entropy evidence can be compared without another contraction.
 `numerical_program.compare_measurements` selects original ED/MPS pure-state
-region entropies or KP/LW finite combinations. Refinement holds the physical
-model, region and sector fixed; region comparisons hold the actual saved
+region entropies (von Neumann or Renyi-2) or KP/LW finite combinations.
+Refinement holds the physical model, region and sector fixed; region comparisons hold the actual saved
 state fixed. Size comparisons retain separate boundaries, oriented growth and
 fixed-width families. Restricted inputs need a declared sector sequence;
 that declaration does not prove fixed filling or identify anyon sectors.

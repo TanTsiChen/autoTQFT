@@ -63,6 +63,57 @@ Original Hu receiving retains the three finite KP values
 the area-law option as a physical-size series. These are original observations,
 not new measurements or evidence for a thermodynamic constant.
 
+## Focused completion of retained Renyi-2 comparison
+
+The quantity-level goal review found an actual consumer gap: ED and native
+physical-region measurements already retain both von Neumann and Renyi-2
+entropy, but the comparison tool accepted only the former. The existing
+`compare_measurements` now selects `renyi2_nats` for refinement, region or
+size analysis, including its optional empirical area-law fit. This reuses the
+same source, state, region, geometry and historical-data checks. It adds no
+entropy algorithm or separate analysis owner.
+
+The independent dimer controls now use unequal Schmidt weights. For each
+`-X_a X_b-Z_a Z_b-(Z_a+Z_b)/2` dimer, the exact Schmidt probability is
+`p=(1+1/sqrt(2))/2`. Cutting one spin per dimer gives distinct slopes
+`-p log(p)-(1-p) log(1-p)` and `-log(3/4)` for the two entropies. Complete ED
+and native TeNPy independently reproduce both slopes and a zero intercept.
+The public analysis reuses scalars with solving and state loading disabled.
+Equal Bell weights alone would not detect exchanging the two definitions.
+
+Historical records containing only von Neumann entropy retain a missing
+Renyi-2 value. Parity-unresolved ED/MPS diagnostics remain diagnostics in
+both definitions. Existing von Neumann continuity allowances are not silently
+applied to Renyi-2; missing allowances remain null. Reopening and text-only
+history preserve these meanings. All 282 affected tests pass in 93.608 seconds
+on unchanged implementation/test source, with four numerical threads configured
+before imports.
+
+Original Hu native-MPS receiving compares two retained states on three cuts
+through both entropy definitions:
+
+| Original region index | Von Neumann change (nats) | Renyi-2 change (nats) |
+| --- | ---: | ---: |
+| 0 | 0.0157492852 | 0.0294248859 |
+| 1 | 0.0006548057 | 0.0009136321 |
+| 2 | 0.0007217905 | 0.0024090685 |
+
+All six analyses reopen and reach the report consumer, with zero new solves
+or state loads. The 129 original resources remain unchanged. Receiving takes
+4.745 seconds, with a 366,903,296-byte resident peak. These are finite
+refinement differences, not certified errors or new region/width scaling
+evidence. The completed consumer does not by itself qualify TEE or autonomous
+choice of an entropy definition.
+
+Evidence resides in `WORK/numerical-renyi-comparison-pexm4c7z`: the original
+public refusal, changed-source patch, focused and affected test results,
+`receive_hu.py`, six comparison records and the report. Early receiving-driver
+failures came from duplicate source-copy selection and incorrectly assuming
+the current study was the first history entry. The corrected driver uses the
+original study and its actual position in the exported history; no production
+history or scientific source is changed. Temporary receiving staging is removed
+on exit; original states, compact evidence and recoverable source remain.
+
 ## Review-loop correction from actual E2E
 
 The ongoing general-task episode exposed repeated model reminders for an

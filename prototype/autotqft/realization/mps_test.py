@@ -1539,7 +1539,10 @@ class MPSPublicControls(unittest.TestCase):
         from autotqft.realization import numerical_program as numerical
         from autotqft.realization.numerical_program_test import bell_dimer_model
         from autotqft.realization.study_handoff import reopen_numerical
-        doc = bell_dimer_model()
+        doc = bell_dimer_model(z_field=.5)
+        probability = (1+1/math.sqrt(2))/2
+        expected = {'entropy_nats': -probability*math.log(probability)-(1-probability)*math.log(1-probability),
+                    'renyi2_nats': -math.log(.75)}
         self.source.write_bytes(numerical.encoded(doc))
         numerical.prepare_task(self.source, self.root/'area-input', {**self.policy, 'max_cells': 5})
         self.worker = Worker(self.root/'area-run', 'numerical-study', numerical_task=self.root/'area-input')
@@ -1560,22 +1563,24 @@ class MPSPublicControls(unittest.TestCase):
                 correspondence='Same unique dimer ground-state family and repeated physical cut.',
                 area_law={'boundary_lengths': [2, 3, 4, 5], 'assumptions': 'Cut-bond count, disconnected regions, no TEE claim.'},
                 reason='Fit the actual MPS entropies to the independent Bell-pair identity.')
-            ref = self.call('compare_measurements', **options)
-            result = json.loads(session.resources[ref['resource']])['result']
-            for fit in result['area_law']['fits']:
-                self.assertAlmostEqual(fit['slope_nats_per_length'], math.log(2), places=11)
-                self.assertAlmostEqual(fit['constant_term_nats'], 0., places=11)
-                self.assertIsNone(fit['constant_state_error_allowance_nats'])
-            self.assertIsNone(result['thermodynamic_gamma'])
-            self.assertTrue(all(p['state_sources'][0]['quality']['status'] == 'variational_state_returned'
-                                for p in result['families'][0]['points']))
+            for quantity, slope in expected.items():
+                ref = self.call('compare_measurements', **{**options, 'quantity': quantity})
+                result = json.loads(session.resources[ref['resource']])['result']
+                self.assertEqual(result['quantity'], quantity)
+                for fit in result['area_law']['fits']:
+                    self.assertAlmostEqual(fit['slope_nats_per_length'], slope, places=11)
+                    self.assertAlmostEqual(fit['constant_term_nats'], 0., places=11)
+                    self.assertIsNone(fit['constant_state_error_allowance_nats'])
+                self.assertIsNone(result['thermodynamic_gamma'])
+                self.assertTrue(all(p['state_sources'][0]['quality']['status'] == 'variational_state_returned'
+                                    for p in result['families'][0]['points']))
             with self.assertRaisesRegex(WorkerRefused, 'region or size'):
                 self.call('compare_measurements', **{**options, 'quantity': 'relative_twists'})
             self.call('analyze', observations='Native physical entropies follow the analytic dimer law.',
                 limitations='Missing numerical error bounds remain missing; no TEE interpretation.',
                 next_questions='State quality and physical geometry need independent checks for other models.')
             self.worker.checkpoint()
-            self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['size_analyses']), 1)
+            self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['size_analyses']), 2)
 
     def test_entropy_comparison_preserves_missing_fermion_prefix_parity_check(self):
         from autotqft.dshworker import Worker
@@ -1609,6 +1614,46 @@ class MPSPublicControls(unittest.TestCase):
         self.assertIsNone(family['points'][0]['value_nats'])
         self.assertIsNotNone(family['points'][0]['diagnostic_value_nats'])
         self.assertIsNone(family['within_tolerance'])
+
+        ref = self.call('compare_measurements', samples=[{'measurement': r['resource'], 'state_index': 1, 'region_index': 0}
+                                                       for r in (legacy, b)],
+            quantity='renyi2_nats', comparison='region', tolerance=1e-8,
+            correspondence='Same state; legacy prefix contains no Renyi-2 value.', reason='Do not substitute von Neumann entropy.')
+        family = json.loads(session.resources[ref['resource']])['result']['families'][0]
+        self.assertEqual(family['points'][0]['status'], 'physical_parity_not_recorded')
+        self.assertIsNone(family['points'][0]['value_nats'])
+        self.assertIsNone(family['points'][0]['diagnostic_value_nats'])
+        self.assertIsNotNone(family['points'][1]['value_nats'])
+        self.assertFalse(family['complete_selected_values'])
+        self.assertIsNone(family['within_tolerance'])
+
+    def test_missing_historical_renyi_entropy_remains_unknown(self):
+        from autotqft.realization import numerical_program as numerical
+        from autotqft.realization.study_handoff import reopen_numerical
+        p = self.call('create_experiment', method='dmrg', mps_options=OPTIONS)['experiment_id']
+        self.assertEqual(self.call('run', experiment_id=p)['status'], 'computed')
+        modern = self.call('measure', experiment_id=p, kind='entanglement', regions=[[0]],
+                           memory_bytes=MEMORY, reason='Retain both entropy definitions.')
+        session = self.worker.numerical_session
+        old = json.loads(session.resources[modern['resource']])
+        old['result'] = json.loads(session.resources[session.runs[p]['summary']['resource']])['bond_entanglement']
+        legacy = session.store('measurements/m0002.json', numerical.encoded(old))
+        session.ledger['measurements'].append(legacy)
+        ref = self.call('compare_measurements', samples=[{'measurement': r['resource'], 'state_index': 1, 'region_index': 0}
+                                                       for r in (legacy, modern)],
+            quantity='renyi2_nats', comparison='region', tolerance=1e-8,
+            correspondence='Identical state and cut; historical prefix retains only von Neumann entropy.',
+            reason='A missing entropy definition cannot supply agreement or a numerical zero.')
+        family = json.loads(session.resources[ref['resource']])['result']['families'][0]
+        self.assertEqual(family['points'][0]['status'], 'quantity_not_recorded')
+        self.assertIsNone(family['points'][0]['value_nats'])
+        self.assertIsNotNone(family['points'][1]['value_nats'])
+        self.assertFalse(family['complete_selected_values'])
+        self.assertIsNone(family['within_tolerance'])
+        self.call('analyze', observations='Only the modern record supplies Renyi-2 entropy.',
+                  limitations='A historical von Neumann value cannot fill this comparison.', next_questions='No new solve is needed.')
+        self.worker.checkpoint()
+        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['size_analyses']), 1)
 
     def test_product_admission_separates_loading_and_contraction_peaks(self):
         from autotqft.realization import numerical_program as numerical

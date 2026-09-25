@@ -126,6 +126,15 @@ original physical quarter-turn, with a complete complex matrix change of
 about 0.084. Its existing Renyi-2 and finite-overlap output remains correctly
 qualified. This closes the two-control applicability experiment without a
 new optimizer, another Hamiltonian solve or a thermodynamic claim.
+The subsequent [Renyi-2 comparison increment](docs/reports/numerical-entropy-scaling-2026-09-24.md#focused-completion-of-retained-renyi-2-comparison)
+closes a concrete analysis gap without waiting for E2E: existing ED/native-MPS
+measurements retained both entropy definitions, but comparison accepted only
+von Neumann entropy. Unequal-Schmidt analytic controls, historical missing-value
+and parity controls, and all 282 affected tests pass. Six original Hu comparisons
+reopen and reach reports without solving or loading states. Renyi-2 state-error
+allowances remain unknown. This is focused finite consumer qualification;
+region/width applicability, useful autonomous selection and the complete
+extraction release retain their separate status.
 
 The finite-size review on `40b45fc9` passes 22 existing focused tests, including
 actual small ED, native-MPS warm starts, region/refinement comparisons and

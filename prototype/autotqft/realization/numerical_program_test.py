@@ -20,12 +20,15 @@ EXAMPLES = ROOT / "harness/contracts/examples/lattice-v2"
 POLICY = {"max_dimension": 256, "max_cells": 8, "max_runs": 3, "quality_tolerance": 1e-9}
 
 
-def bell_dimer_model():
+def bell_dimer_model(*, z_field=0.):
     doc = load(EXAMPLES/'binary-cell.json')
     doc['local_spaces']['Q']['operators'].update({
         'x': {'matrix': [[0, 1], [1, 0]]}, 'z': {'matrix': [[1, 0], [0, -1]]}})
     doc['terms'] = [{'id': op, 'domain': 'cells', 'coefficient': -1,
                     'operators': [['Q', op, 'a'], ['Q', op, 'b']]} for op in ('x', 'z')]
+    if z_field:
+        doc['terms'].extend({'id': 'field_'+factor, 'domain': 'cells', 'coefficient': -z_field,
+                             'operators': [['Q', 'z', factor]]} for factor in ('a', 'b'))
     doc['instance']['parameters'] = {}
     return doc
 
@@ -1683,9 +1686,13 @@ class NumericalProgramTest(unittest.TestCase):
 
     def test_entropy_area_law_uses_real_ed_and_reopens_text_history(self):
         from autotqft.realization.study_handoff import reopen_numerical, blind_history
-        # Independent Bell dimers give S(A)=number_of_cut_dimers*log(2).
+        # A longitudinal field gives unequal Schmidt weights. S1 and S2
+        # must remain distinct even though both obey the independent-dimer law.
         # A reliable linear fit is useful but does not make this a topological state.
-        doc = bell_dimer_model()
+        doc = bell_dimer_model(z_field=.5)
+        probability = (1+1/np.sqrt(2))/2
+        expected = {'entropy_nats': -probability*np.log(probability)-(1-probability)*np.log(1-probability),
+                    'renyi2_nats': -np.log(.75)}
         self.source.write_bytes(numerical.encoded(doc))
         numerical.prepare_task(self.source, self.root/'area-input', {**POLICY, 'max_runs': 5})
         self.worker = Worker(self.root/'area-run', 'numerical-study', numerical_task=self.root/'area-input')
@@ -1702,14 +1709,20 @@ class NumericalProgramTest(unittest.TestCase):
             correspondence='A factors of independent dimers, one cut bond per cell, same unique ground-state family.',
             area_law={'boundary_lengths': [1, 2, 3, 4], 'assumptions': 'Length counts cut dimer bonds; no TEE interpretation.'},
             reason='Check real retained entropy postprocessing against the analytic Bell-pair law.')
-        with patch.object(dense, 'solve', side_effect=AssertionError('No solve during retained analysis')):
-            ref = self.call('compare_measurements', samples=samples, **options)
-        result = json.loads(session.resources[ref['resource']])['result']
-        self.assertEqual(result['scaling_assessment'], 'empirical_area_law_fit')
-        for fit in result['area_law']['fits']:
-            self.assertAlmostEqual(fit['slope_nats_per_length'], np.log(2), places=12)
-            self.assertAlmostEqual(fit['constant_term_nats'], 0., places=12)
-        self.assertIsNone(result['thermodynamic_gamma'])
+        results = {}
+        with patch.object(dense, 'solve', side_effect=AssertionError('No solve during retained analysis')), \
+             patch.object(numerical, 'retained_frame', side_effect=AssertionError('No state load during analysis')):
+            for quantity, slope in expected.items():
+                ref = self.call('compare_measurements', samples=samples, **{**options, 'quantity': quantity})
+                result = json.loads(session.resources[ref['resource']])['result']
+                results[quantity] = result
+                self.assertEqual(result['quantity'], quantity)
+                self.assertEqual(result['scaling_assessment'], 'empirical_area_law_fit')
+                for fit in result['area_law']['fits']:
+                    self.assertAlmostEqual(fit['slope_nats_per_length'], slope, places=12)
+                    self.assertAlmostEqual(fit['constant_term_nats'], 0., places=12)
+                    self.assertIsNone(fit['constant_state_error_allowance_nats'])
+                self.assertIsNone(result['thermodynamic_gamma'])
         with self.assertRaisesRegex(WorkerRefused, 'region or size'):
             self.call('compare_measurements', samples=samples, **{**options, 'comparison': 'refinement'})
         with self.assertRaises(WorkerRefused):
@@ -1721,14 +1734,16 @@ class NumericalProgramTest(unittest.TestCase):
         reopened = reopen_numerical(self.worker.run_root, session.document)
         numerical.prepare_task(self.source, self.root/'history-input', POLICY, history=blind_history(reopened, session.document))
         self.worker = Worker(self.root/'history-run', 'numerical-study', numerical_task=self.root/'history-input')
-        retained = self.call('compare_measurements', samples=[{**s, 'measurement': 'history/s0001/'+s['measurement']}
-                                                           for s in samples], **options)
-        later = json.loads(self.worker.numerical_session.resources[retained['resource']])['result']
-        self.assertEqual(later['area_law'], result['area_law'])
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('Text history has no arrays')):
+            for quantity, result in results.items():
+                retained = self.call('compare_measurements', samples=[{**s, 'measurement': 'history/s0001/'+s['measurement']}
+                                                                   for s in samples], **{**options, 'quantity': quantity})
+                later = json.loads(self.worker.numerical_session.resources[retained['resource']])['result']
+                self.assertEqual(later['area_law'], result['area_law'])
         self.call('analyze', observations='The original entropy data retain their fitted intercept.',
             limitations='Text-only history supplies no new state accuracy.', next_questions='No duplicate solves.')
         self.worker.checkpoint()
-        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['size_analyses']), 1)
+        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['size_analyses']), 2)
 
     def informed_worker(self):
         research = {"question": "Test a proposed two-state low-energy manifold; do not assume it exists.",
@@ -2486,6 +2501,15 @@ class DirectExperimentTest(unittest.TestCase):
                 self.assertEqual(point['diagnostic_source'], 'schmidt_diagnostic')
             self.assertFalse(comparison['families'][0]['complete_selected_values'])
             self.assertIsNone(comparison['families'][0]['observed_spread_nats'])
+            renyi = self.call('compare_measurements',
+                samples=[{'measurement': entropy['resource'], 'state_index': 1, 'region_index': i} for i in (0, 1)],
+                quantity='renyi2_nats', comparison='region',
+                correspondence='Same parity-unresolved pure column and physical cuts.',
+                reason='Renyi-2 remains diagnostic until physical parity is resolved.')
+            for point in json.loads(session.resources[renyi['resource']])['result']['families'][0]['points']:
+                self.assertIsNone(point['value_nats'])
+                self.assertEqual(point['status'], 'diagnostic_only_parity_mixed')
+                self.assertAlmostEqual(point['diagnostic_value_nats'], -np.log(.64**2+.36**2))
             visible = self.call('read', resource=compared['resource'],
                 json_path=['result', 'families', 0, 'points', 0, 'diagnostic_value_nats'])
             self.assertAlmostEqual(json.loads(visible['text']), expected)

@@ -2770,8 +2770,9 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
     measured = read(ref)
     qualify = lambda r: experiment_reference(ref['resource'], r)
     request = measured['request']
-    expected_kind = 'entanglement' if quantity == 'entropy_nats' else 'tee'
-    if request['kind'] != expected_kind or (quantity == 'entropy_nats') != ('region_index' in sample):
+    region_entropy = quantity in {'entropy_nats', 'renyi2_nats'}
+    expected_kind = 'entanglement' if region_entropy else 'tee'
+    if request['kind'] != expected_kind or region_entropy != ('region_index' in sample):
         raise ValueError('Select an entropy region or a TEE state with the matching quantity.')
     bound = measurement_sources(measured, known, read, resource=ref['resource'])
     # Historical comparison files recorded the arbitrary anchor's context.
@@ -2791,7 +2792,7 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
         raise ValueError('Select an actually measured pure state, not an unmeasured prefix or ensemble.')
     data = measured.get('result', {})
     regions = request.get('regions')
-    if quantity == 'entropy_nats':
+    if region_entropy:
         # Default native prefix entropies and ED default cuts are resolved from
         # the original output, never from today's geometry or contraction code.
         if 'regions' in data:
@@ -2818,11 +2819,13 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
         status = 'diagnostic_only_parity_mixed'
     assignment = document['assignment']
     spaces = set(assignment.values()) if isinstance(assignment, dict) else {r['space'] for r in assignment}
-    if mps and quantity == 'entropy_nats' and 'entropy' in data and any(
+    if mps and region_entropy and 'entropy' in data and any(
             -1 in document['local_spaces'][s].get('parity', []) for s in spaces):
         # Historical chain-prefix diagnostics do not record a physical parity
         # check. Do not silently strengthen them into qualified fermion EE.
         status = 'physical_parity_not_recorded'
+    if quantity == 'renyi2_nats' and status == 'computed' and row.get(quantity) is None:
+        status = 'quantity_not_recorded'
     value = row.get(quantity) if measured['status'] == 'computed' and status == 'computed' else None
     if value is not None and (type(value) not in {float, int} or not math.isfinite(value)):
         raise ValueError('A retained entropy value must be a finite double-precision scalar.')
@@ -2864,7 +2867,9 @@ def _entropy_sample(sample, quantity, known, read, *, recorded=None):
         'energy': summary.get('energy', row.get('energy')), 'mps_options': experiment_id.get('solver_options', {}).get('options') if mps else None,
         'initial_plan': qualify_run({'resource': experiment_id['initial_state']['plan']})['resource'] if experiment_id.get('initial_state') else None,
         'diagnostic_value_nats': diagnostic,
-        'state_error_allowance_nats': row.get('state_error_allowance_nats')}
+        # The existing continuity allowance belongs to von Neumann entropy
+        # (or its TEE subtraction), not automatically to Renyi-2 entropy.
+        'state_error_allowance_nats': row.get('state_error_allowance_nats') if quantity != 'renyi2_nats' else None}
     if nested_diagnostic:
         point['diagnostic_source'] = 'schmidt_diagnostic'
     # Completed comparisons without this source marker retain their original
@@ -3153,7 +3158,7 @@ def _compare_actions(params, session, known, read):
                           'basis_column_orders': {'type': 'array', 'minItems': 2, 'maxItems': 3,
                               'items': {'type': 'array', 'minItems': 1, 'uniqueItems': True,
                                   'items': {'type': 'integer', 'minimum': 0}}}}}},
-       'quantity': {'type': 'string', 'enum': ['entropy_nats', 'gamma_estimate_nats', 'action_matrix', 'relative_twists', 'modular_s']},
+       'quantity': {'type': 'string', 'enum': ['entropy_nats', 'renyi2_nats', 'gamma_estimate_nats', 'action_matrix', 'relative_twists', 'modular_s']},
        'overlaps': {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
        'comparison': {'type': 'string', 'enum': ['refinement', 'region', 'size']},
        'correspondence': TEXT, 'sector_sequence': TEXT,
@@ -3163,6 +3168,8 @@ def _compare_actions(params, session, known, read):
 def compare_measurements(params, session):
     """Compare retained EE/TEE, physical actions, MES overlaps or modular data.
 
+    entropy_nats selects von Neumann entropy; renyi2_nats selects Renyi-2.
+    Missing historical quantities and Renyi-2 error bounds remain unknown.
     Refinement holds model, sector and regions fixed. A region contrast holds
     the actual source state fixed. A size contrast preserves geometry families
     and declared region/state/sector correspondence. Optional area_law fits
@@ -3174,8 +3181,8 @@ def compare_measurements(params, session):
     known.update({r['resource']: r for r in session.ledger.get('measurements', [])})
     points, documents, sources, identities = [], [], [], []
     read = evidence_reader(session)
-    if 'area_law' in params and (params['quantity'] != 'entropy_nats' or params['comparison'] == 'refinement'):
-        raise ValueError('Area-law analysis needs entropy_nats with a region or size comparison.')
+    if 'area_law' in params and (params['quantity'] not in {'entropy_nats', 'renyi2_nats'} or params['comparison'] == 'refinement'):
+        raise ValueError('Area-law analysis needs entropy_nats or renyi2_nats with a region or size comparison.')
     if params['quantity'] in {'action_matrix', 'relative_twists', 'modular_s'}:
         return _compare_actions(params, session, known, read)
     if 'overlaps' in params or any('state_index' not in sample or {'column_order', 'basis_column_orders'} & set(sample)

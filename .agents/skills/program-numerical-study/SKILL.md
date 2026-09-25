@@ -234,7 +234,8 @@ spectral scaling or TEE region/size assessment.
 
 `compare_measurements` reuses saved ED/MPS region entropies or finite TEE
 subtractions, including text-only history, without loading or recomputing states.
-Select `quantity: "entropy_nats"` or `"gamma_estimate_nats"` and `samples` with
+Select `quantity: "entropy_nats"` (von Neumann), `"renyi2_nats"` (Renyi-2),
+or `"gamma_estimate_nats"` and `samples` with
 each `measurement` reference and one-based `state_index`; entropy samples also
 need a zero-based `region_index` (a prefix index for default MPS cuts).
 `comparison: "refinement"` holds geometry, sector and regions fixed;
@@ -251,10 +252,13 @@ physical value is not a zero entropy or a negative phase result. This parity
 restriction does not extend automatically to ordinary N, Sz or momentum labels.
 Geometry grouping does not establish fixed filling, adequate widths or
 correlation-length separation; finite TEE agreement is not thermodynamic gamma.
+Missing historical Renyi-2 values remain unknown. Existing von Neumann
+state-error allowances do not bound Renyi-2 entropy.
 
 For a justified entropy area-law question, optional `area_law` on a region or
-size comparison of `entropy_nats` accepts `boundary_lengths` in sample order
-and `assumptions` explaining the physical length, cuts, sectors and regime.
+size comparison of `entropy_nats` or `renyi2_nats` accepts `boundary_lengths`
+in sample order and `assumptions` explaining the physical length, cuts, sectors
+and regime.
 Use one boundary family and distinct lengths. It fits `S(l)=alpha*l+constant`,
 reports residuals, state-error propagation when available, and range sensitivity
 under `drop_smallest` (default `[0,1]`). Two points determine a line but give no

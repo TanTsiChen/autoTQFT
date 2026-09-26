@@ -191,29 +191,32 @@ def unitary_action(model, states, operations, *, memory_bytes, tolerance=1e-9):
     from autotqft.realization.dense_reference import ReferenceUnavailable
     states = double_array(states, 'Physical action states')
     if not isinstance(operations, list) or not operations or not math.isfinite(tolerance) or tolerance <= 0:
-        raise ValueError('Supply a nonempty explicit circuit and positive tolerance.')
+        raise ReferenceUnavailable('Supply a nonempty explicit circuit and positive tolerance.')
     dimensions = [model.spaces[s].dimension for s in model.assignment]
     parities = [model.spaces[s].parities for s in model.assignment]
     n = len(dimensions)
     if states.ndim != 2 or states.shape[0] != model.dimension or not np.all(np.isfinite(states)):
         raise ValueError('The circuit requires finite physical state columns.')
     parsed, largest, gate_bytes = [], 0, 0
+    # Intentional action rejections use the existing unavailable-result path
+    # so the research agent can correct its request. Unexpected errors keep
+    # their separate implementation-failure handling.
     for step in operations:
         if set(step) == {'factor_permutation'}:
             order = step['factor_permutation']
             if (any(type(i) is not int for i in order) or sorted(order) != list(range(n)) or
                     any(model.assignment[i] != model.assignment[j] for i, j in enumerate(order))):
-                raise ValueError('A physical factor permutation must preserve the declared local spaces.')
+                raise ReferenceUnavailable('A physical factor permutation must preserve the declared local spaces.')
             parsed.append(('permutation', order, None))
         elif set(step) == {'factor_indices', 'matrix'}:
             region = step['factor_indices']
             if (not region or any(type(i) is not int or not 0 <= i < n for i in region) or
                     sorted(set(region)) != region):
-                raise ValueError('Gate support must follow the physical factor order.')
+                raise ReferenceUnavailable('Gate support must use distinct increasing physical factor indices; express the gate matrix in that order.')
             matrix = double_array(step['matrix'], 'Physical unitary gate')
             d = math.prod(dimensions[i] for i in region)
             if matrix.shape != (d, d) or not np.all(np.isfinite(matrix)):
-                raise ValueError('Gate matrix dimensions must match its ordered physical support.')
+                raise ReferenceUnavailable('Gate matrix dimensions must match its ordered physical support.')
             # Check before dense unitarity multiplication or graded state copies.
             largest, gate_bytes = max(largest, matrix.nbytes), gate_bytes+matrix.nbytes
             estimate = 128*2**20 + 16*8*states.size + 6*largest + gate_bytes
@@ -222,10 +225,10 @@ def unitary_action(model, states, operations, *, memory_bytes, tolerance=1e-9):
                 parity = np.kron(parity, np.asarray(parities[i], np.int8))
             if (np.linalg.norm(matrix.conj().T @ matrix-np.eye(d), 'fro') > tolerance or
                     np.linalg.norm(matrix*(parity[:, None] != parity[None, :]), 'fro') > tolerance):
-                raise ValueError('Each physical gate must be unitary and parity even; no polar repair is applied.')
+                raise ReferenceUnavailable('Each physical gate must be unitary and parity even; no polar repair is applied.')
             parsed.append(('gate', region, matrix))
         else:
-            raise ValueError('Declare a factor permutation or one explicit local unitary matrix per circuit step.')
+            raise ReferenceUnavailable('Declare a factor permutation or one explicit local unitary matrix per circuit step.')
     estimate = 128*2**20 + 16*8*states.size + 6*largest + gate_bytes
     changed = states.copy()
     for kind, support, matrix in parsed:

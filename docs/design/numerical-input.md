@@ -12,8 +12,8 @@ The trusted handoff side supplies the original physical model. The function
 validates it, returns a separate v2 document and validates that document.
 This return value and views generated from it form the physical numerical
 input. A `prepare_proposal` envelope is not a physical model and must not be
-passed through as one. Hypotheses enter through the separate explicit research
-packet described below.
+passed through as one. General methods and research questions may enter through
+the separate research packet below; preset target answers may not.
 
 The transformation removes the optional model `id` and `source_map`. It
 replaces user-defined identifiers and all their references with neutral,
@@ -51,6 +51,14 @@ candidate versions. The router must bind each numerical request and returned
 observation to its actual model version. This function supplies no new lineage
 or feedback schema.
 
+Model names that reveal a known answer, paper titles, benchmark labels and
+answer-bearing descriptions also stay on the handoff/evaluator side. Removing
+the structured identifiers does not sanitize a free-text question or reference;
+the caller must review those inputs too. Preserve the complete physical
+definition and necessary geometry, filling, symmetry and unit information.
+An agent may recognize the Hamiltonian and develop a hypothesis from it, but
+recognition does not replace the requested numerical evidence.
+
 Validation happens on the trusted side: an invalid source can produce an error
 containing its original names. Do not send those errors or the original input
 path into the numerical context. The CLI refuses to overwrite an existing
@@ -79,7 +87,8 @@ the module responsibilities and runtime information boundaries remain separate.
 The separate role connects those physical inputs to a registered consumer.
 The downstream [frozen comparison and continuation](lattice-proposer.md#frozen-comparison-and-proposer-continuation)
 reopens the original proposal and all numerical attempts before joining the
-target. Subsequent studies retain original numerical evidence. A selected research packet may supply a specific hypothesis; target answers and comparison feedback are withheld by default.
+target. Subsequent studies retain original numerical evidence. Research packets
+must not supply preset topological answers or target-aware comparison feedback.
 
 ## Local resource planning
 
@@ -955,7 +964,8 @@ The retained evidence format keeps its original `plan`/`plans` fields, `plans/`
 paths and opaque `pNNNN` IDs. The numerical tool boundary exposes the current
 names; `read` returns original artifact bytes. No archive is rewritten, no new
 ID namespace is introduced, and the old tool/argument names are not live aliases.
-Physical parameter and operator names are never renamed. This preserves current
+This tool-argument migration does not rename the already prepared physical
+parameter and operator identifiers. This preserves current
 history and C-result consumers without a second archive format or migration.
 
 | Verb | Responsibility |
@@ -1065,7 +1075,9 @@ into a scientific size series.
 
 ED can screen candidates before larger calculations without deciding a
 thermodynamic phase at every accessible size. The initial numerical task
-defaults to research without supplied target answers and may use a selected hypothesis for a concrete question. After its evidence freezes, `target-comparison.compare_quantity`
+uses the physical input without supplied target answers; hypotheses develop
+from the Hamiltonian and observed evidence. After its evidence freezes,
+`target-comparison.compare_quantity`
 can test a conditional closed-surface multiplicity on either an original
 prefix catalogue or an original size analysis. It reports the proposed
 prefix's internal splitting, exterior gap, ordered-spectrum support and state
@@ -1076,7 +1088,7 @@ The `candidate_q` allocation heuristic does not decide which hypotheses
 may be examined. Accurate eigenstates are required for state observables,
 not for an already supported ordered-energy estimate.
 
-Target information supplies a research question and conditional predictions.
+Target information supplies the separate comparison question and conditional predictions.
 It does not establish spectral completeness or justify selecting favorable sizes.
 A finite positive gap, missing spectrum, failed allocation heuristic or
 requested multiplicity alone neither accepts nor rejects a TQFT candidate.
@@ -1101,9 +1113,9 @@ For the present ED-before-larger-method scope, use the existing boundaries:
 
 | Stage | Use of category information | Output and authority |
 | --- | --- | --- |
-| Initial numerical planning and analysis | Use the physical model, general knowledge, resource allocation and eligible original history; target answers are withheld by default | Competing finite subspaces, spectral/precision evidence and unresolved size dependence |
+| Initial numerical planning and analysis | Use the physical model, general knowledge, resource allocation and eligible original history; no supplied target answers | Competing finite subspaces, spectral/precision evidence and unresolved size dependence |
 | Frozen conditional comparison | Use the predictions and assumptions relevant to the selected question; full category data remain available for correspondence questions | Evidence about each tested hypothesis, with the original observations unchanged |
-| Hypothesis-directed follow-up | Record exposure and preserve original data/analyses through the same-model continuation | New hypothesis-conditioned evidence; requested state count cannot establish achieved coverage or GSD |
+| Further numerical research | Preserve eligible original numerical evidence through same-model continuation, without supplied target answers | New observations and agent-developed hypotheses; requested state count cannot establish achieved coverage or GSD |
 | Decision about further research | The lattice proposer receives both the original numerical findings and separate comparison | Continue, revise, pause or stop the scoped research; inconclusive ED is neither automatic rejection nor an obligation to run a larger method |
 
 These are context and evidence boundaries, not additional schedulers or a fixed

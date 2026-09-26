@@ -799,6 +799,34 @@ class JobsTest(unittest.TestCase):
                                  for p in original.run_root.rglob("*") if p.is_file()})
         self.assertEqual([p.name for p in (self.pool.root / "jobs").iterdir()], [job])
 
+    def test_action_rejection_and_correction_survive_job_collection(self):
+        import numpy as np
+        from autotqft.realization import observables as obs
+        task, receipt, worker = self.solved_checkpoint()
+        request = {'experiment_id': 'p0001', 'kind': 'mapping_class', 'qs': [2],
+            'mapping_class': 'identity', 'cycle_action': [[1, 0], [0, 1]],
+            'framing': 'Finite input-recovery control.',
+            'reason': 'Retain the rejected request and then correct it without another solve.'}
+        bad = {**request, 'action': [{'factor_indices': [1, 0], 'matrix': obs.matrix_record(np.eye(4))}]}
+        launched = self.launch_measurement(worker, bad)
+        continued = self.branch('action-reconnected', task, receipt, worker)
+        collected = self.checkpoint_call(continued, 'collect', job=launched['job'])
+        rejected = self.measured(continued, collected['measurement'])
+        self.assertEqual(collected['status'], 'unavailable')
+        self.assertIn('distinct increasing physical factor indices', rejected['reason'])
+        self.assertNotIn('result', rejected)
+        original = continued.numerical_session.resources[collected['measurement']['resource']]
+        corrected = {**request, 'action': [{'factor_indices': [0, 1], 'matrix': obs.matrix_record(np.eye(4))}]}
+        launched = self.launch_measurement(continued, corrected)
+        measured = self.checkpoint_call(continued, 'collect', job=launched['job'])
+        value = self.measured(continued, measured['measurement'])
+        self.assertEqual(measured['status'], 'computed')
+        np.testing.assert_allclose(obs.matrix_from_record(value['result']['matrix']), np.eye(2), atol=1e-12)
+        reopened = self.finish(continued)
+        self.assertEqual(len(reopened['runs']), 1)
+        self.assertEqual(len(reopened['measurements']), 2)
+        self.assertEqual(reopened['files'][collected['measurement']['resource']], original)
+
     def test_retained_ed_measurement_waits_reconnects_and_reopens(self):
         task, receipt, solve = self.prepare(memory=512*MIB)
         worker = self.worker('measurement-selection', task, receipt)

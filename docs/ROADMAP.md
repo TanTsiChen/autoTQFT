@@ -1144,6 +1144,10 @@ remain evaluator-only and do not dictate the finite answer. State accuracy
 must support the actual observation; final topological data need resolution
 sufficient for the claimed physical distinction, not maximal digits. No one
 universal tolerance or mandatory fit form establishes that distinction.
+The emphasis is physically justified task planning, not requiring a specially
+tuned tolerance for each model or an explicit numerical error bound for every
+observation. Assess whether unresolved precision could change the proposed
+physical conclusion and whether the next calculation addresses that uncertainty.
 
 Use focused actual tool/integration tests, unprescribed decision tests and
 representative complete general-task studies for their respective claims.
@@ -1231,7 +1235,12 @@ probe are qualified at their focused scope. See the
 [P0 results](reports/numerical-test-strategy-retrospective-2026-09-26.md#p0-implementation-and-qualification).
 No new C scheduler or partial-freezing interface was needed.
 
-The next development sequence is:
+The [P1 receiving record](reports/numerical-p1-autonomous-qualification-2026-09-26.md)
+now checks the retained four-family evidence and a complete general ED study
+with independently verified extraction and agent-chosen stopping. Reuse those
+results at their stated scope. The immediate remaining work is consequential
+comparison/feedback and delivery checks; no repeat of the large campaign or
+model-specific precision policy is required. The qualification sequence is:
 
 1. **P1: Finish necessary finite-tool and physical-decision checks.** The
    [projection-check correction](reports/numerical-projection-checks-2026-09-26.md)

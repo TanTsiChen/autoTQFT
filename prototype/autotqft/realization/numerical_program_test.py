@@ -2083,8 +2083,10 @@ class NumericalProgramTest(unittest.TestCase):
             bad = {**request, 'action': [{'factor_indices': [0],
                 'matrix': obs.matrix_record(np.diag([1.0001, 1.]))}]}
             rejected = self.call('measure', **bad, tolerance=.02)
-            self.assertEqual(rejected['status'], 'implementation_failure')
-            self.assertNotIn('result', json.loads(session.resources[rejected['resource']]))
+            self.assertEqual(rejected['status'], 'unavailable')
+            failure = json.loads(session.resources[rejected['resource']])
+            self.assertNotIn('result', failure)
+            self.assertIn('unitary and parity even', failure['reason'])
         self.call('analyze', observations='ED/MPS projection diagnostics use the requested check.',
             limitations='Small identity and invalid-gate controls, not modular identification.',
             next_questions='Retained interacting physical measurements.')
@@ -2093,6 +2095,42 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertEqual(len(reopened['measurements']), 6)
         for resource, original in retained:
             self.assertEqual(reopened['files'][resource], original)
+
+    def test_physical_action_rejection_is_actionable_and_correctable(self):
+        from autotqft.realization import observables as obs
+        from autotqft.realization.study_handoff import reopen_numerical
+        experiment = self.call('create_experiment', shape=[2, 1], method='dense',
+            reason='Complete small ED for ordered physical-gate request recovery.')
+        self.call('run', experiment_id=experiment['experiment_id'])
+        session = self.worker.numerical_session
+        request = dict(experiment_id=experiment['experiment_id'], kind='mapping_class', qs=[2],
+            mapping_class='identity', cycle_action=[[1, 0], [0, 1]], framing='Input control only.',
+            reason='A rejected circuit is not evidence against its Hamiltonian.')
+        failed = self.call('measure', **request,
+            action=[{'factor_indices': [2, 1], 'matrix': obs.matrix_record(np.eye(4))}])
+        rejected = json.loads(session.resources[failed['resource']])
+        self.assertEqual(rejected['status'], 'unavailable')
+        self.assertIn('distinct increasing physical factor indices', rejected['reason'])
+        self.assertNotIn('result', rejected)
+        corrected = self.call('measure', **request,
+            action=[{'factor_indices': [1, 2], 'matrix': obs.matrix_record(np.eye(4))}])
+        value = json.loads(session.resources[corrected['resource']])
+        self.assertEqual(value['status'], 'computed')
+        np.testing.assert_allclose(obs.matrix_from_record(value['result']['matrix']), np.eye(2), atol=1e-12)
+        # Unexpected implementation errors must not expose private diagnostics
+        # or be relabelled as a correctable physical request.
+        with patch.object(obs, 'unitary_action', side_effect=ValueError(str(self.root))):
+            broken = self.call('measure', **request,
+                action=[{'factor_indices': [1, 2], 'matrix': obs.matrix_record(np.eye(4))}])
+        failure = json.loads(session.resources[broken['resource']])
+        self.assertEqual(failure['status'], 'implementation_failure')
+        self.assertNotIn(str(self.root), json.dumps(failure))
+        self.call('analyze', observations='A corrected physical request computes the identity.',
+            limitations='Invalid and unexpected failures have no physical result.', next_questions='No larger solve needed.')
+        self.worker.checkpoint()
+        reopened = reopen_numerical(self.worker.run_root, session.document)
+        for ref in (failed, corrected, broken):
+            self.assertEqual(reopened['files'][ref['resource']], session.resources[ref['resource']])
 
     def test_unfinished_context_restores_plans_observations_and_sizes_without_solving(self):
         import hashlib

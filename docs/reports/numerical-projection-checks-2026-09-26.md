@@ -70,8 +70,10 @@ Evidence is under work key
 environment and original scientific artifacts are reused; ordinary test
 staging is cleaned. Source remains recoverable in Git. The initial test-only
 expectations and private-helper call sites were corrected before the final
-passing run. Ordinary delivery-head checks and the remaining Hu/agent
-release qualification are separate obligations.
+passing run. Ordinary G0/G1 passes on `fb7e19dd` in 1914.08 seconds. Actual C
+collection confirms unchanged tracked source, stopped processes, the same
+terminal result and a sampled peak of 3,790,618,624 bytes. The following
+diagnostic correction retains its own delivery-head obligation.
 
 ## Next scope
 
@@ -81,3 +83,42 @@ additional quantity only for an unmet claim or concrete numerical question.
 General instructions must not prescribe the expected phase or next
 calculation. Complete autonomous studies qualify planning, execution and
 stopping, while independent focused development continues alongside them.
+
+## Correctable physical-action requests
+
+The following general-task run exposed a diagnostic gap. An ED circuit selected
+two gate factors in descending order, contrary to the declared matrix-ordering
+contract. The action owner correctly rejected it, but its ordinary `ValueError`
+became a generic implementation failure. The agent received no explanation of
+the correctable input. It independently isolated the gate ordering, corrected
+the matrix convention and recovered the calculation. No erroneous physical
+result or false scientific conclusion is established by this incident.
+
+Intentional ED action rejections and native gate-unitarity/parity rejections
+now use the existing typed unavailable-result path, retaining the concrete
+reason and no physical result. Unexpected exceptions keep their implementation
+failure handling and private diagnostic log. No new error framework, input
+repair, gate reordering or relaxed physical check is introduced. An unavailable
+measurement is not a verdict about its Hamiltonian or a stop for the study.
+
+All 153 affected numerical tests pass in 33.70 seconds. Three actual C controls
+pass in 9.81 seconds, including rejected-action collection after reconnection,
+a corrected request using the same retained ED state, native MES actions and
+compressed native actions. Public reopening preserves both failed and computed
+records. The new unexpected-`ValueError` control confirms that private diagnostic
+text is not exposed as an input remedy. Evidence is retained under the same
+work key in `p1-action`; ordinary test staging is removed after completion.
+
+The input audit also confirms that the completed task received neither a model
+name nor a target answer: its physical JSON and rendered definition use the
+existing neutral identifiers, and its research question is general. All twelve
+input tests pass, including unchanged exact Hamiltonian action after relabelling.
+The agent's recognition came from the physical definition and did not replace
+actual ED and measurements. Free-text resources still require caller review;
+the normalizer is not a semantic detector of hidden answers. The input contract
+now removes stale wording about supplied target hypotheses and clarifies this
+existing boundary. No model-specific harness or numerical tolerance is added.
+
+The separate [autonomous-study assessment](numerical-p1-autonomous-qualification-2026-09-26.md)
+records the actual scientific output, independent checks and remaining delivery
+scope. A recognized Hamiltonian is not a numerical result.

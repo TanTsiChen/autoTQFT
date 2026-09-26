@@ -209,11 +209,18 @@ uncertainty and proposes evidence-based priorities and review cadence. Public
 receiving reopens 308 files with unchanged evidence and valid report links.
 P0 is locally closed. The subsequent
 [projection-check correction](docs/reports/numerical-projection-checks-2026-09-26.md)
-passes 296 affected tests and retained Hu ED/MPS diagnostics: both public
-routes accept an empirical tolerance while numerical rank and physical-gate
-checks remain independent. Remaining quantity/physical-decision questions
-and mandatory Hu benchmark release acceptance stay open. This focused review does not qualify whole-study
-scheduling or the proposed larger-bond research. See the
+passes 296 affected tests, retained Hu ED/MPS diagnostics and G0/G1 on
+`fb7e19dd`: both public routes accept an empirical tolerance while numerical
+rank and physical-gate checks remain independent. The subsequent
+[general-study receiving](docs/reports/numerical-p1-autonomous-qualification-2026-09-26.md)
+verifies a complete target-blind six-solve ED study with actual MES, complex S,
+relative T, measured correspondence and an agent-chosen endpoint. Independent
+bit-level/state/circuit checks pass; three retained interacting-family studies
+also reopen unchanged. The study exposes a correctable gate-ordering diagnostic,
+now covered by 153 numerical tests, three actual C controls and twelve input
+checks. Consequential downstream feedback and the correction's delivery-head
+gate remain open; these results do not qualify arbitrary interacting precision
+or the curtailed larger-bond research. See the
 [P0 qualification](docs/reports/numerical-test-strategy-retrospective-2026-09-26.md#p0-implementation-and-qualification).
 
 The later large-size continuations have now ended by explicit developer scope

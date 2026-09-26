@@ -666,7 +666,7 @@ def _physical_action(result, operations, observer, permutation_max_bond=None):
         # cannot authorize a nonunitary or parity-changing native operation.
         if (np.linalg.norm(matrix.conj().T @ matrix-np.eye(len(matrix)), 'fro') > 1e-9 or
                 np.linalg.norm(matrix*(parity_values[:, None] != parity_values[None, :]), 'fro') > 1e-9):
-            raise ValueError('MPS physical gates must be unitary and parity even; no matrix repair.')
+            raise ReferenceUnavailable('MPS physical gates must be unitary and parity even; no matrix repair.')
         sites = [state.sites[i] for i in support]
         labels = ['p'] if len(support) == 1 else [f'p{i}' for i in range(len(support))]
         legs = [site.leg for site in sites]

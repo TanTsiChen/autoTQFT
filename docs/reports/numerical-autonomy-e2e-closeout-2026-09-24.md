@@ -584,12 +584,51 @@ A public-worker control completes an independent calculation while retaining
 the first waiting request. Startup is not delayed by a long waiting interval;
 the agent-selected cadence survives reconnection. TypeScript compilation and
 the source-lifecycle inventory pass. These are mechanism controls, not autonomous
-scientific-decision evidence. General-study continuation remains to be observed.
+scientific-decision evidence.
 
-Evidence: `WORK/numerical-periodic-review-4vl6lg2m/python-tests.log` and
-`harness-tests.log`. Disposable test outputs are cleaned; original ongoing
-studies, requests and frozen compute sources remain unchanged. The ordinary
-development gate and controlled research-host update are separate next steps.
+The ordinary G0/G1 subsequently passes on `6338f2ca` in 2028.62 seconds.
+Actual C collection reopens the same terminal result, confirms stopped gate
+processes and a 3.927 GB sampled peak, and verifies unchanged tracked source.
+The gate's reservation is released; its passive observer has ended.
+
+During the gate, both idle research hosts were replaced under controlled
+interruption, retaining their original tasks, contexts, C connections and pending request
+identities. Their original scientific checkpoints and compute inputs remain
+unchanged. The resumed hosts use the qualified correction; no model-specific
+next size, bond, measurement or stopping instruction was supplied.
+
+Actual general-task follow-through now supplies operational and planning
+evidence. The checkerboard role submits its already prepared warm and
+independent-start 6x6 bond-256 controls while retaining the separate 4x5 ED
+request. The warm control gains admission, and startup and periodic wakes lead
+to numerical log reads and applied reviews. After the first sweep, the role
+changes its 60-second review to 300 seconds; later it selects 1800 seconds from
+the observed sweep duration and numerical trends. It distinguishes ongoing
+energy/entropy changes, truncation effects and live normalization diagnostics
+from a converged retained state. The honeycomb role performs one selected
+comparison on retained states, then declines further old-state measurements
+as unable to settle bond sensitivity. Its unchanged resource wait subsequently
+causes repeated timed reviews even without new output. These observations
+qualify the repaired wake path in general use. They do not establish that all
+chosen intervals or experiments are optimal, or complete scientific acceptance.
+
+The checkerboard experiments have different purposes: the completed 4x4
+ED/MPS overlap control is a same-system numerical benchmark; the pending 4x5
+ED request checks its own candidate low-energy structure; the 6x6 MPS controls
+test larger-system state precision and initialization dependence. A 4x5 ED
+result cannot certify 6x6 MPS accuracy, and it is not a prerequisite for those
+independent MPS controls. Evaluate the extra ED request against the uncertainty
+it can actually resolve and the required observable precision, not merely an
+unresolved status label or its selected 1e-7 subspace tolerance.
+
+Evidence: `WORK/numerical-periodic-review-4vl6lg2m` retains `python-tests.log`,
+`harness-tests.log`, `gate.json`, `collection.json` and the local continuation
+record. Original research evidence remains in the existing honeycomb and
+checkerboard study roots. Disposable test outputs are cleaned and the qualified
+environment is reused. The source at `6338f2ca` remains frozen for both live
+hosts; documentation closeout uses a separate delivery worktree. Retain the
+original checkpoints and compute sources until their consumers finish. No
+remote publication or whole-extraction release is claimed.
 
 ## Remaining release acceptance
 
@@ -597,9 +636,11 @@ This evidence review keeps the existing release requirements; it adds no
 model campaign or measurement stage. Focused qualification, the completed
 honeycomb study and the unfinished checkerboard study have different scopes:
 
-The source-difference review compares the checkerboard study's `de72607a` with
-current executable `237de269`. The running study's role instruction and three
-selected numerical modules still match its frozen baseline. The remaining
+The earlier source-difference review compared the checkerboard study's
+`de72607a` with executable `237de269`. The controlled host continuation above
+now exposes `6338f2ca` to both ongoing roles, while original results and pending
+compute requests retain their producing sources and quality evidence. A host
+update does not retrospectively upgrade old numerical results. The remaining
 general-use questions concern Renyi-2 comparisons, complete complex-S/cut
 refinement, measured S-derived dimensions, and native DMRG stop semantics.
 They need appropriate opportunities for autonomous selection and interpretation,
@@ -623,4 +664,4 @@ this audit performs no solve or state load and changes neither active study.
 | TEE and size/geometry interpretation | [Entropy-scaling controls](numerical-entropy-scaling-2026-09-24.md), including unknown state errors and inadequate length scales | Useful autonomous region/geometry and finite-size interpretation; a finite subtraction alone is not bulk TEE. |
 | Complex S, relative T and derived dimensions | [Complex-S comparison](numerical-complex-s-size-2026-09-24.md), [relative-T size comparison](numerical-twist-size-comparison-2026-09-24.md), finite physical-action audits above and [target-aware receiving](numerical-modular-target-consumer-2026-09-23.md) | Consequential use at justified precision, preserving physical-action, label and framing ambiguity; guided receiving does not qualify autonomous extraction. |
 | General scientific planning and stopping | Completed general honeycomb assessment and an ongoing checkerboard transfer | Checkerboard final analysis and actual follow-through for consequential capabilities added after the frozen sources. No duplicate campaign merely to occupy a resource wait. |
-| Coherent implementation and delivery | Executable `237de269`, published-main receiving/gate on `44343c2c`, and final-study public receiving on `67aa06fe` | Whole-extraction acceptance remains open. Local method qualification is separate from remote publication. |
+| Coherent implementation and delivery | Executable and collected gate on `6338f2ca`, published-main receiving/gate on `44343c2c`, and final-study public receiving on `67aa06fe` | Whole-extraction acceptance remains open. Local method qualification is separate from remote publication. |

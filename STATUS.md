@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-25 (numerical scope; other lanes retain their recorded reviews).
+Reviewed: 2026-09-26 (numerical scope; other lanes retain their recorded reviews).
 This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
@@ -163,7 +163,14 @@ cadence follows the latest review, and admission immediately requests a new
 startup check. The same agent reassesses progress, elapsed time, estimates and
 independent work; C does not choose science. All 113 affected Python tests and
 11 harness controls pass, including real waiting/running jobs and interruption
-recovery. General-study follow-through on this correction remains open. The
+recovery. The ordinary G0/G1 passes on `6338f2ca` in 2028.62 seconds; actual C
+collection confirms unchanged source, stopped gate processes and a 3.927 GB
+sampled peak. Both general research hosts now use this correction with their
+original tasks, contexts and pending compute requests. Repeated unchanged-wait
+reviews and startup/periodic numerical reviews are observed. The checkerboard
+role independently submits its existing warm and independent-start MPS
+controls; the warm run is advancing, with convergence still unresolved.
+The active scientific studies and final extraction acceptance remain open. The
 [completed honeycomb general study](docs/reports/numerical-autonomy-e2e-closeout-2026-09-24.md#completed-honeycomb-general-study)
 now supplies a final finite-system assessment from 23 solves, 73 measurements
 and 38 measurement/size comparisons, without a supplied topological answer or

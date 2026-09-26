@@ -1169,10 +1169,13 @@ their final analyses are not prerequisites for items 1--3.
    step is precision refinement, a new size/geometry, another measurement,
    DMRG or stopping. Converge the actual observable as well as energy, reuse
    compatible MPS and review startup and meaningful numerical progress.
-   Qualify the revised diagnostic review policy in general use; the local
-   correction removes repeated inference for unchanged resource waits and the
-   every-page instruction. Keep the task general; do not replace scientific
-   judgment with a size/bond ladder or a new controller. Apply focused controls
+   Qualify the revised diagnostic review policy in general use. The existing
+   harness reviews waiting and running work at the agent-selected time even
+   when output is unchanged; operational polling does not itself require a
+   reasoning call. Review cadence follows initialization, numerical progress
+   and useful decisions, without requiring every log page. Keep the task
+   general; do not replace scientific judgment with a size/bond ladder or a
+   new controller. Apply focused controls
    and actual integration tests first, then complete general-task episodes for
    consequential behavior changes. Include fresh transfer after a benchmark
    exposed a defect; old guided episodes or the interrupted episode's older source

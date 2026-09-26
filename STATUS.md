@@ -108,9 +108,11 @@ and previous observers are closed. No DB is copied.
 Its planned 4x4 and 3x3 channel blocks are not yet computed results. The
 [full matrix-channel reader](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#full-matrix-channel-readout)
 is qualified for ordered complete coefficients, including exact zero entries
-and all ambient copies: 140 coordinate/domain corruptions reject and the
+and all ambient copies: 146 coordinate/domain corruptions reject and the
 original `(0,3,3)` output is preserved. This is coordinate-read qualification,
-not inverse verification or a category proof. These finite results
+not inverse verification or a category proof. Expected complete channels come
+from the already-checked pair decompositions, not the observed output; removing
+an entire target or channel from every ambient copy now rejects. These finite results
 imply no new discovery, compulsory release case,
 production framework or executable P1-R reduction.
 

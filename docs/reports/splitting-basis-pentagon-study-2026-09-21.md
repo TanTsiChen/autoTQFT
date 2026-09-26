@@ -1593,7 +1593,9 @@ an admissible assumption for `(3,3,3)`: an invertible matrix can contain zero
 entries. The new isolated `read_channels.py` consumes saved recoupling maps
 and the original representative ranks. It checks every induced and inverse
 position, including zeros, off-simple/off-copy blocks and the complete
-ambient-copy domain. Every simple-channel coefficient must agree across all
+ambient-copy domain. The complete expected channel domain is computed from
+the already-qualified pair decomposition multiplicities, not inferred from
+the recoupling output. Every simple-channel coefficient must agree across all
 ambient copies. It emits the full matrices with their two ordered channel
 bases, rather than only dimensions or nonzero-entry counts. It does not rerun
 a constructor or infer source coherence, inverse validity or category validity
@@ -1601,11 +1603,29 @@ from this coordinate read; the finite recoupling's inverse/descent checks remain
 separate premises.
 
 `check_channels.py` in `WORK/theory-matrix-associator.r4KR3TRp` independently
-checks rational 1-by-1 and 3-by-3 inverse pairs with nontrivial channel ordering,
-112 full positions and seven zero simple-channel coordinates. All 140
-individual coordinate/copy-domain corruptions reject. Reading all 240 original
+checks rational 1-by-1 and 3-by-3 inverse pairs with nontrivial channel ordering
+and a genuine multiplicity-two intermediate index, 112 full positions and
+seven zero simple-channel coordinates. All 146 coordinate/copy/domain
+corruptions reject. Reading all 240 original
 `(0,3,3)` positions preserves its four complete one-dimensional blocks and
-unchanged input bytes. The bounded control takes 0.06 s /42,467,328 peak RSS
-bytes; `channel-controls.log` retains its summary. The running recoupling source
+unchanged input bytes. The strengthened bounded control, including all six
+original pair inputs, takes 0.24 s /190,906,368 peak RSS bytes;
+`channel-domain-controls.log` retains its summary. The running recoupling source
 is unchanged. This qualifies the matrix readout, not the still-running `(3,3,3)`
 result or a new complete category.
+
+The first reader's 140 mutations missed a systematic truncation: deleting an
+entire target from both matrices and every ambient component left an internally
+consistent submatrix, accepted because its channel domain was inferred from
+that same output. The exact reproduction retained only target 3 and 90 rather
+than 112 positions. Five whole-target/channel deletions, plus a missing pair
+dependency, now reject against the external finite pair domain. No hash lock,
+version wrapper, native recomputation or compatibility layer is added. This
+was an isolated readout defect before the `(3,3,3)` consumer, not evidence of
+a production verifier defect or an invalid original category.
+
+Reading the seven actual `(3,3,3)` pair inputs independently yields the six
+left/right channel counts **1,1,1,4,3,3**, hence **74** complete coefficients
+across the induced matrices and their inverses. `channel-domain-plan.log`
+records that finite denominator; it is not the still-uncomputed coefficients
+or a completed associator proof.

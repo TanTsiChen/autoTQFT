@@ -1316,11 +1316,11 @@ turn possible improvements into an unlimited model campaign, or replace a
 remaining concrete method question with "await autonomous use." The
 [finite entropy-definition control](reports/numerical-sector-and-dmrg-controls-2026-09-24.md#finite-mes-entropy-definition-control)
 illustrates an applicability question that can be answered from retained
-states while both general studies continue.
+states independently of general-study completion.
 
-The two existing general studies continue independently and may expose focused
-questions before final analysis. Their source stays frozen. They do not gate
-this development or qualify capabilities absent from their source or never
+General studies run alongside focused work and may expose method questions
+before final analysis. Running studies keep their sources frozen. They do not
+gate this development or qualify capabilities absent from their source or never
 exercised. Repeat an autonomous episode for consequential planning, tool
 selection or interpretation changes, not for every contraction or arithmetic
 improvement. General studies assess selection and interpretation; focused

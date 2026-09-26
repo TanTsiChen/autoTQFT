@@ -484,11 +484,59 @@ under `WORK/numerical-autonomy-transfer-sc9pfgfh/run-002/numerical`, particularl
 [retained-probe and projection review](numerical-retained-probe-2026-09-25.md)
 records the separate method qualification.
 
+## Completed honeycomb general study
+
+The restored general study completes in `run-004`, retaining 23 solves,
+73 measurements, 38 measurement/size analyses, five sector analyses and 51
+execution records. Its final invocation takes 747.27 seconds with unchanged
+scientific source. The role independently freezes a finite-system assessment
+after collecting and comparing the original warm bond-768 state. This is one
+continued study, not an independent replication or a new guided experiment.
+
+The 37 preselected local products change by at most `4.3906e-6` between the
+two bond-768 states; the energy difference is `5.2233e-8` and fidelity is
+`0.9999946222`. All five matched region entropies change by less than `1e-4`
+nats, with maximum `5.1384e-5`. The native stability flag remains false. The
+analysis correctly accepts small sensitivity to these additional sweeps while
+preserving the earlier bond-512-to-768 product change `0.0035443` and entropy
+change about `0.0757` nats. It does not certify the bond limit from same-bond
+agreement or demand more sweeps solely to satisfy a native flag.
+
+The final interpretation retains meaningful positive finite evidence: isolated
+candidate levels, geometry dependence, decreasing selected local
+distinguishability, complex MES interference and conditional relative twists.
+It proposes a semion-type comparison hypothesis without target fitting, while
+preserving vacuum/direction branches, nonorthogonality and unresolved spectral
+coverage. Region-dependent entropy subtractions do not become thermodynamic
+TEE. The larger states' bond and spatial dependence remain consequential.
+Stopping rests on this scoped evidence and what further research would need;
+no exhausted solve allowance, memory estimate or walltime forces the conclusion.
+
+Current public readers reopen the complete result and generate its report in
+29.19 seconds at 555 MB process peak. All 124 report links resolve and 641
+original JSON/ledger files remain unchanged. Saved probabilities reproduce
+the five final entropies within `1.33e-15` nats. No state is loaded or solve
+repeated. A separate 4.50-second, 110 MB check uses the existing exact
+local-product interface on all 384 terms: the recorded C6 operation preserves
+H, has order six and yields the stated momentum orbits of sizes 1,6,3,6. Its
+inverse differs from the previously qualified Hu Q only by a lattice
+translation. This validates the analytical sector equivalence, not the
+original iterative prefix or a bulk phase conclusion.
+
+Evidence is under `WORK/numerical-autonomy-continuation-czbs56dt/evaluation`:
+`final-receiving.json`, `final-symmetry.json`, the public `final-report.md` and
+`final-review.md`. The frozen analysis remains in `run-004/numerical/analysis.json`.
+All submitted work is collected; the final worker and observer have exited.
+Original inputs, states, operational failures and source remain available,
+without another source/environment copy. No new production defect or need for
+a new scientific controller follows from this review. The checkerboard final
+analysis and consequential current-capability use remain open.
+
 ## Remaining release acceptance
 
 This evidence review keeps the existing release requirements; it adds no
-model campaign or measurement stage. Focused qualification and unfinished
-general studies have different scopes:
+model campaign or measurement stage. Focused qualification, the completed
+honeycomb study and the unfinished checkerboard study have different scopes:
 
 The source-difference review compares the checkerboard study's `de72607a` with
 current executable `237de269`. The running study's role instruction and three
@@ -515,5 +563,5 @@ this audit performs no solve or state load and changes neither active study.
 | GSD/gap and finite geometry | Complete finite 4x4 sector spectrum above and existing size-analysis consumers | Interpret compatible covered spectra across sizes/geometries; the unresolved 4x5 survey does not yet qualify bulk GSD or gap. |
 | TEE and size/geometry interpretation | [Entropy-scaling controls](numerical-entropy-scaling-2026-09-24.md), including unknown state errors and inadequate length scales | Useful autonomous region/geometry and finite-size interpretation; a finite subtraction alone is not bulk TEE. |
 | Complex S, relative T and derived dimensions | [Complex-S comparison](numerical-complex-s-size-2026-09-24.md), [relative-T size comparison](numerical-twist-size-comparison-2026-09-24.md), finite physical-action audits above and [target-aware receiving](numerical-modular-target-consumer-2026-09-23.md) | Consequential use at justified precision, preserving physical-action, label and framing ambiguity; guided receiving does not qualify autonomous extraction. |
-| General scientific planning and stopping | Two general tasks, including a fresh checkerboard transfer and the decisions above | Both final analyses and actual follow-through for consequential capabilities added after their frozen sources. No duplicate campaign while these episodes are still active. |
-| Coherent implementation and delivery | Executable `237de269` passes affected checks, original-evidence receiving and ordinary G0/G1; its completed execution is collected | Whole-extraction acceptance remains open. Local method qualification is separate from remote publication. |
+| General scientific planning and stopping | Completed general honeycomb assessment and an ongoing checkerboard transfer | Checkerboard final analysis and actual follow-through for consequential capabilities added after the frozen sources. No duplicate campaign merely to occupy a resource wait. |
+| Coherent implementation and delivery | Executable `237de269`, published-main receiving/gate on `44343c2c`, and final-study public receiving on `67aa06fe` | Whole-extraction acceptance remains open. Local method qualification is separate from remote publication. |

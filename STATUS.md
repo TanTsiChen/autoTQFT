@@ -159,35 +159,26 @@ inputs and allowed resources, with reference answers on the evaluator side.
 The local review-loop correction now retries unchanged temporary resource
 waits without inference, while preserving requirement, startup, periodic and
 terminal review. Its prompt follows the skill's relevant-diagnostics policy.
-Focused and actual execution controls pass. An earlier general-study invocation
-ended because provider usage was exhausted; the research episode is unfinished.
-Its bottom-level 6x6 job was recovered and
-collected through the original connection without a replacement solve. The
-[continuation audit](docs/reports/numerical-autonomy-e2e-closeout-2026-09-24.md)
-records the size reasoning, operational errors and scientific limitations. It
-does not qualify autonomous topological extraction or a phase conclusion.
-The same study has now resumed with the qualified host correction and original
-scientific source. Eleven host controls, including actual C disconnection,
-reconnection and collection, pass. The agent has collected the terminal MPS
-and selected further overlap and matching-region entropy comparisons without
-a developer-prescribed scientific step. Its warm chi=768 request returned
-after 41 native sweeps without meeting the native stability test. Measured
-local-observable and half-torus entropy changes also exceed the role's
-unchanged tolerances. The agent selected a same-size, same-bond warm
-continuation to separate sweep and bond sensitivity; that request has returned
-after 41 native sweeps and its physical-observable comparison is underway.
-A subsequent transport failure
-ended the research invocation after five native retries, while C computation
-continued. The original context was restored and the same running job actually
-reviewed, without a replacement solve. Focused native/real-DSH controls confirm
-longer selective retries preserve completed tool writes; shared long-outage
-policy remains open. After a later provider-authentication failure, the study
-again restored its original context and collected the completed native job;
-it did not repeat the solve. Final analysis remains pending. The unified numerical increment
-passes G0/G1 in 1793.874 seconds with unchanged source. A fresh general Hu
-checkerboard task now uses that qualified source and the shared execution
-pool, without reference answers or a developer-selected scientific schedule.
-This model transfer remains an ongoing autonomy assessment. It has already
+Focused and actual execution controls pass. The
+[completed honeycomb general study](docs/reports/numerical-autonomy-e2e-closeout-2026-09-24.md#completed-honeycomb-general-study)
+now supplies a final finite-system assessment from 23 solves, 73 measurements
+and 38 measurement/size comparisons, without a supplied topological answer or
+measurement schedule. It preserves finite complex S and relative-twist
+candidates and a reasoned comparison hypothesis, while leaving bulk GSD/gap,
+TEE and modular identification unresolved. Same-bond continuation changes the
+selected products by at most `4.39e-6` and region entropies by `5.14e-5` nats;
+the much larger previous bond dependence remains. Public reopening/report
+receiving preserves 641 files and checks 124 links. Independent exact
+Hamiltonian checks confirm the agent's C6 reduction without upgrading prefix
+coverage. Recovery collected original computations after provider interruptions;
+no replacement solve was needed. The final worker and observer are stopped.
+This establishes the observed finite research and stopping decisions, with
+later-capability use and complete release acceptance still open. Shared
+automatic long-outage recovery also remains unqualified.
+
+The separate general Hu checkerboard task uses its original qualified source
+and the shared execution pool, without reference answers or a developer-selected
+scientific schedule. This model transfer remains ongoing. It has already
 selected finite MES searches and a physical quarter-turn without supplied
 topological answers. An [independent saved-state audit](docs/reports/numerical-autonomy-e2e-closeout-2026-09-24.md#general-transfer-finite-mes-and-physical-rotation)
 reproduces the complete complex action and MES entropies within 3.29e-14 and

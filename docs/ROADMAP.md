@@ -354,11 +354,14 @@ timing of the same closed case is not the next scientific question.
 The [exact self-braiding obstruction](reports/fusion-closure-and-single-construction-2026-09-13.md#exact-self-braiding-obstruction-for-the-two-quotient-outputs)
 also settles braided inequivalence of the two complete zero/power-one outputs
 through the existing pair/replay owner, without gauge solving or another
-category database. The [A--C receiving response](reports/theory-incremental-receiving-2026-09-24.md#quotient-and-comparison-receiving-acknowledged-by-theory)
+category database. The [A--E receiving response](reports/theory-incremental-receiving-2026-09-24.md#quotient-and-comparison-receiving-acknowledged-by-theory)
 now closes the independent quotient/projective/self-braiding consumer checks
 at `58d6a885`, `2e9e1a27` and `326ed354`. Reuse those actual original-result
-and worker checks; follow the separate publication boundaries and receive
-the later splitting-sufficiency increment and full-chain composition consumers.
+and worker checks. Splitting sufficiency and selected full-chain browser/CLI
+consumers are also received at `11560aee` /`61eedbe2`; their independent checks
+close those scoped receiving requests, not whole composition or a real-model
+gauging study. Follow the separate publication boundaries; later science and
+source contraction retain their own receiving requirements.
 Keep global identity and novelty unresolved. Do not
 repeat this closed comparison or turn a necessary invariant into a classifier.
 A standalone complete category does not by itself

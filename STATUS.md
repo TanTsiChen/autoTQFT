@@ -21,7 +21,7 @@ matrix scope nor activate M4, publication or novelty.
 | Identity and public consumers | The independently received affine/scalar-record/S16/near-group scopes and matrix-method consumer fixes are published on main `254cad54`. Exact self-braiding counts distinguish the two complete rank-21/multiplicity-two quotient outputs without gauge solving; this later increment is independently received at `326ed354`, with publication separate. Selected comparisons and finite partitions do not supply global identity or physical interpretation. |
 | Mathematical performance | Complete splitting-basis proofs pass exact intake, adversarial controls, retained reads and full regression. D(A4) and rank-11/multiplicity-9 CG public costs improve at their measured scope. [S13 field reuse](docs/reports/theory-search-campaign-review-2026-09-22.md#s13-cyclic-sector-complete-proofs-and-constructor-field-reuse) and [S16 direct cyclotomic embedding](docs/reports/theory-search-campaign-review-2026-09-22.md#s16-complete-proofs-and-direct-cyclotomic-embedding) preserve complete predicates and original data; the latter closes fourteen original rank-22 proofs, each in 108--130 s with preparation/encoding separately measured. No automatic inference, reduced equation set or universal speed claim. |
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
-| Retained construction-program work | Parent-bound A4-in-S4 quotient gauging for original cyclic cocycle powers zero and one constructs and proves complete rank-21/multiplicity-two N/F/R through the public worker. It requires the complete original parent gauge and an explicit transposition section; other gauging inputs remain unsupported. Power one supplies projective graded splitting evidence, not ordinary representation metadata. Independent receiving is recorded at `58d6a885` /`2e9e1a27`; browser/composition consumer work remains separate. Orbifold is unsupported and extension only covers its pointed Z2 x Z4 stratum; `T-DSH-P3` is not closed. |
+| Retained construction-program work | Parent-bound A4-in-S4 quotient gauging for original cyclic cocycle powers zero and one constructs and proves complete rank-21/multiplicity-two N/F/R through the public worker. It requires the complete original parent gauge and an explicit transposition section; other gauging inputs remain unsupported. Power one supplies projective graded splitting evidence, not ordinary representation metadata. Independent receiving is recorded at `58d6a885` /`2e9e1a27`; selected browser/CLI consumers are separately received at `61eedbe2`, not a real-model gauging study. Orbifold is unsupported and extension only covers its pointed Z2 x Z4 stratum; `T-DSH-P3` is not closed. |
 | Candidate-local algebra research | Exact known-simple retractions support repeated algebra summands. The nonpointed affine local-module study yields complete rank-7/max-multiplicity-3 N/F/R from the original model-generated rank-11/max-9 parent. Independent fusion and adverse F/R checks, confined execution and actual public reads pass. Its independent receiving is published in PR #76; identity remains uncomputed. No general condensation, physical qualification or discovery is claimed. |
 | Whole-repository quality | The current tree has 455 executable sources /213,860 lines, including tests, above both approved P1-R ceilings. After the source-native item-layer retirement, the [source-extraction replacement](docs/reports/theory-search-campaign-review-2026-09-22.md#source-extraction-without-temporary-replay-artifacts) removes temporary self-replays and improper source/derived coupling, preserving all 3,848 records and 3,826 original comparison artifacts. Its net 68-line reduction is not a whole-gap plan. The [whole-owner review](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25) still lacks sufficient qualified replacements for the 155-file /93,860-line gap. Supporting contraction accompanies high-rank/multiplicity science; whole P1-R needs material replacements and coordinated owner acceptance. |
 
@@ -37,8 +37,9 @@ is closed after receiving main at `f620214b` and repairing two stale gauging
 test fixtures. The report records passing segmented receiving checks, not an
 uninterrupted gate on the later scientific head. The later quotient/projective/
 self-braiding batches now have [actual independent receiving](docs/reports/theory-incremental-receiving-2026-09-24.md#quotient-and-comparison-receiving-acknowledged-by-theory).
-The subsequent splitting-sufficiency change, browser/composition consumers
-and later research/refactoring are outside that receiving acknowledgement.
+The splitting-sufficiency change and selected browser/CLI consumers are now
+also received at `11560aee` /`61eedbe2`, through theory cutoff `93bac6dcf`.
+Later Haagerup research and source refactoring remain outside that scope.
 Each publication boundary retains its own final-head gate and review.
 
 The next [complete splitting-proof simplification](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-splitting-proof-without-duplicate-associator-work)
@@ -48,7 +49,9 @@ determinants and unused generic pentagon count. Full positive/adverse matrix
 controls pass. On the original complete rank-21/multiplicity-2 proof, the public
 verification call falls from 163.938 to 146.813 s with identical scientific
 kernel bytes; both paths retain all tree equations and both hexagons. This is
-one complete paired measurement, not a universal speedup or independent receiving.
+one complete paired measurement, not a universal speedup. Independent receiving
+at `11560aee` separately passes the whole matrix suite and actual original-result
+consumers without repeating this benchmark.
 
 The next [nonintegral Haagerup-center lead](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#next-non-group-candidate-bounded-haagerup-center-intake)
 has a checked rank-12/multiplicity-2 fusion ring and complete R-domain,
@@ -115,7 +118,8 @@ canonical N/F/R PROVED; identity remains uncomputed. Final spec bytes equal the
 earlier complete baseline. The full qualification process takes 327.95 s,
 peak RSS 7,665,664,000 bytes, zero swaps; original and new results remain
 unchanged on process-free public/worker reads. Scoped independent receiving
-is complete; the browser/composition consumer delivery remains separate.
+is complete; selected browser/CLI consumers are separately received at
+`61eedbe2`, without a real-model gauging or whole-composition claim.
 Arbitrary gauging, standalone
 G-crossed tensor certification, LLM advantage and novelty are not claimed.
 

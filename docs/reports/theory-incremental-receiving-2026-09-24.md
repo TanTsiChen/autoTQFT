@@ -1563,9 +1563,46 @@ B/C publication workers were still running when acknowledged; their local
 acceptance is not a claim of publication, review or merge. Theory did not
 launch, modify or stop those peer-owned workers, or perform a remote action.
 
-The receiving plan separately assigns D to the `43ebae84` complete-splitting
-sufficiency change and E to full-chain operator/composition consumers. Their
-completion is **not** established by the A--C report. The later Haagerup
-research and source-native item-layer contraction are also outside this
-receiving cutoff. Whole P1-A/P1-R, broader composition obligations and joint
-release remain open; no task state is closed merely by this acknowledgement.
+The subsequent receiver report at `61eedbe2` now supplies D/E outcomes:
+
+| Batch | Accepted scope | Receiving commit |
+| --- | --- | --- |
+| D | `43ebae84` complete-splitting sufficiency and the coherent theory delivery through `93bac6dcf` | `11560aee` |
+| E | Existing browser reader/operator guidance and selected actual matrix CLI/worker composition consumers | `61eedbe2` |
+
+D retains every complete binary/tree premise, unit and rigidity check. R and
+both hexagons remain separate full obligations; an unavailable or invalid
+auxiliary certificate still takes the ordinary verification path. The complete
+public/native matrix suite passes in 597.786 s and retained-evidence controls
+in 3.086 s. The two original nonzero primary/public results pass export, actual
+task preparation and all lattice-worker pages in 38.947 s, with all 13 source
+files unchanged. These independent consumer checks do not repeat the sender's
+paired construction/performance experiment.
+
+E uses the existing candidate classifier and public complete-category reader,
+not a second acceptance owner. Complete verified data may have unknown
+identity; programs requiring computed identity retain that condition. Supplied
+parent roots are read in place and excluded from temporary cleanup. All ten
+browser-driver controls and the TypeScript build pass. Two actual scripted
+CLI/worker controls cover matrix N/F and N/F/R through verification, retention,
+accounting and handoff in 53.037 s; the other 23 composition controls are not
+selected. Actual browser-reader reopening of both original nonzero results
+takes 9.609 s, preserves all 13 files and leaves identity `not_computed`.
+No real-model gauging browser study, new lattice construction or physical
+phase result is implied.
+
+Theory reviewed the report, retained logs/results and committed consumer
+changes read-only. The recorded D/E test heads are the preceding commits plus
+their retained patches; comparison of those patches with the committed
+implementation deltas matches exactly. D's `prototype/` and DSH package bytes
+match the `93bac6dcf` delivery. This acknowledges actual tested source, not a
+claim that the metadata named the later clean commit. D/E publication workers
+were still running, with no terminal publication result, at this review;
+acceptance is not publication or merge. Theory did not modify those workers
+or another session's source.
+
+The later Haagerup research and source-native item-layer contraction remain
+outside this receiving cutoff. Whole P1-A/P1-R, broader composition obligations
+and joint release remain open; no broad task state is closed merely by this
+acknowledgement. The receiver's existing small patches and logs remain under
+`WORK/theory-gauging-receiving-y7cfw_q6`; no source or category copy is needed.

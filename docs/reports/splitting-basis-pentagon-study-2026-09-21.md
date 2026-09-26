@@ -1135,3 +1135,123 @@ The source center is not yet verified, and no new category or complete module
 category is claimed. Review the larger noninvertible-pair workload and its
 mathematical reductions before expansion. No production source, public
 contract, receiving state, M3 gate or executable P1-R count changes here.
+
+### Noninvertible balanced pair and complete kernel generators
+
+After the bounded theory audit, the next named question is representative
+pair `(3,3)`, not a generic source-center pentagon run or all remaining pairs.
+Its raw component dimensions are
+`[11,119,130,130,130,130,108,108,108,108,108,108]`, with **151,866** projector
+positions and **5,425,407** balancing positions. Original F coordinates and
+the previously checked action tensors remain the inputs. The actual ambient
+coherence and induced associators are not assumed.
+
+The same isolated Python/python-flint research programs now handle a selected
+pair and quotient components of arbitrary finite dimension. This does not
+replace the production native verifier or introduce a second production kernel.
+The mathematical simplification
+retains complete conditions, rather than sampling their coordinates:
+
+- Construct every projector column. Find exact inclusion/retraction matrices
+  `J,Q`, and check **every** entry of `P = JQ` and `QJ = I`. These identities
+  imply `P^2 = P`, without another large raw-space multiplication.
+- Generate **every** original relation column `L` and check `QL = 0`.
+  Select unit-pivot generators from those actual columns, stopping at the
+  proposed kernel dimension; then explicitly check that **every column of
+  `I-P`** is in their span. Thus `im(L) = ker(P)`: the stopping rank alone
+  proves nothing. No field assumption or nonunit division is introduced.
+- For descent, check both complete equations `AJ = Jd` and `QA = dQ`, with
+  the appropriate source/target components. Together with `P = JQ`, they
+  imply full projector commutation. Complete descended action laws and both
+  directions of the final direct-sum isomorphism are still checked.
+
+The old `(0,0)` result passes complete original-value replay after these
+changes. Its 4,257 original relation columns require only 1,245 columns to
+obtain exactly the same bases; all original balancing conditions remain.
+Removing one necessary generator fails full kernel coverage in all twelve
+components. Independent finite controls compare the factorization criterion
+with direct idempotency on all 81 two-by-two integer matrices with entries
+in `{-1,0,1}`, and include a rank-two oblique projector. Nontrivial two- and
+three-dimensional inverse controls, singular/wrong maps and changed action
+controls pass. The original action values and bytes remain unchanged. This
+does not establish a small-case wall-time speedup.
+
+The first larger-pair run exposed repeated elimination as the main measured
+cost, not memory pressure. It was stopped after **456.28 seconds** with no
+complete output; its exact small source set and diagnostic log are retained.
+It is not a completed baseline for an end-to-end speedup claim. The replacement
+run consumes unchanged source and original input files, with fresh output and
+component/inner-stage progress. The input fetcher also now reports failed
+blocks while draining its finite queue, rather than falling silent after the
+first failed future; a mixed success/failure control preserves completed
+inputs, removes its partial download and returns an explicit nonresult.
+
+The complete quotient process succeeds in **733.05 s /1,157,283,840 bytes
+peak RSS**, zero swaps, including output serialization. All twelve quotient
+dimensions are `[1,4,5,3,3,3,3,3,3,3,3,3]`. All **46,371** original relation
+columns pass the **151,866** quotient-coordinate equations; together with the
+complete splitting and kernel-span checks, these cover all **5,425,407** raw
+balancing positions. Only **1,533** relation columns need elimination to find
+the complete generators. In the same second component, old/new full checks
+cost about **229.6 /66.5 seconds**; this component-level comparison is not a
+completed old/new whole-pipeline benchmark.
+
+After the shared elimination change, all six original action tensors and all
+36 original Hom spaces replay unchanged in **43.74 s /138,592,256 bytes** and
+**4.37 s /75,808,768 bytes**, respectively, with zero swaps. The final small-pair
+descent, exact decomposition and inverse controls also pass. The source-intake
+failure control includes both a failed subprocess and invalid UTF-8, without
+turning either into a mathematical rejection.
+
+The complete descended action has **4,275** retained coordinates and passes:
+
+| Complete check | Scalar positions |
+| --- | ---: |
+| Both splitting identities | 151,989 |
+| Both maps intertwine the raw/descended actions | 303,732 |
+| Descended unit identities | 123 |
+| Descended associativity | 152,010 |
+| Hom systems from all six representatives | 5,031 |
+| Both direct-sum intertwiner directions | 8,550 |
+
+The two map equations and `P = JQ` cover all **5,425,407** raw commutation
+positions. An independently counted associativity denominator agrees with
+152,010; here every intermediate simple has nonzero quotient multiplicity.
+The six complete Hom dimensions are `[0,0,1,1,1,1]`. Concatenating their four
+basis embeddings gives a full isomorphism to representatives **2, 3, 4 and 5,
+one copy each**, with explicit inverse matrices checked in both directions on
+every component. This is an isomorphism of the supplied right-action tensors,
+not a categorical fusion rule deduced from dimensions or assumed semisimplicity.
+All six wrong-map controls and the changed nonunit-action control fail as
+required. The whole descent/comparison process, including serialization, takes
+**750.77 s /1,915,256,832 bytes peak RSS**, zero swaps.
+
+A separate read-only consumer decodes the saved action and full forward/inverse
+maps, reconstructs the direct sum from the original six actions, and checks all
+8,550 Hom equations in both directions. Both inverse identities pass; changed
+action and inverse controls fail. It takes **8.45 s /248,856,576 bytes**, zero
+swaps, with original bytes unchanged. This uses the existing Hom-equation
+consumer instead of repeating raw projection/descent, but is not an independent
+proof of the source category. No second full large-pair construction is claimed.
+
+The quotient and action results occupy **78,907,828 /8,114,025 bytes** under
+`WORK/theory-balanced-pair.FpOFgOX3/pair33-reduced`. This work root retains the
+controls, logs and the actual seven-file source bundle (18,446 bytes), not a
+repository checkout. Original data remain in the existing intake: **7,848**
+selected F files /644,096,364 bytes. The action intake adds 3,072 missing files
+in 182.62 s and overlaps quotient computation; its final exact 4,456-block plan
+has no missing input. Quotient intake had a transient failure/retry and is not
+included in a claimed clean whole-pipeline timing. The five disposable small-pair
+calibration outputs were removed after qualification; their original scientific
+inputs/results, controls and logs remain, and the calibration is regenerable.
+No old category DB or proof is rewritten. Both owned compute/observer sessions
+are closed after successful completion; no partial downloads remain.
+
+This closes the selected finite pair question, not the entire nonintegral
+study. Remaining tensor products, induced associators, independently qualified
+ambient identification and original target F/R binding remain open. Review
+tensor-generation/recoupling reductions before expanding to every pair. The
+case does not become a new mandatory M3 target, a novel category, a production
+certificate framework or an executable P1-R saving. The physical repository
+census and still-missing whole-gap replacement plan are unchanged; maintain
+that supporting contraction responsibility alongside the scientific question.

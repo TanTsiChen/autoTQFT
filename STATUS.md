@@ -66,7 +66,7 @@ one complete paired measurement, not a universal speedup. Independent receiving
 at `11560aee` separately passes the whole matrix suite and actual original-result
 consumers without repeating this benchmark.
 
-The current [nonintegral Haagerup-center study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#one-complete-balanced-quotient-and-its-descended-right-action)
+The current [nonintegral Haagerup-center study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#noninvertible-balanced-pair-and-complete-kernel-generators)
 has checked the supplied rank-12/multiplicity-2 ring/R domain and embedding
 conventions, a candidate algebra and its full bimodule section, an
 18-dimensional endomorphism algebra, its necessary cubic splitting, six
@@ -75,21 +75,29 @@ intertwiner spaces. These are checked finite tensor identities, not source
 center coherence. The separately supplied rank-6 ambient N/F is publicly
 verified, but is not yet identified with the induced module category.
 
-One balanced quotient is now complete: all 1,296 projector entries and 45,684
-balancing equations pass, with the exact relation kernel checked in both
-directions. The descended right action passes all 1,323 associativity entries
-and a complete 468-equation comparison against the six representatives.
-It is explicitly isomorphic to representative 1, not the same-dimensional
-representative 0. Projector construction/checking costs 6.42 s /86 MB; complete
-action descent and comparison cost 5.65 s /102 MB. Read-only replays and
-changed-data controls pass. This does not yet establish categorical fusion.
+The original `(0,0)` balanced quotient has a completely checked descended
+action and an explicit isomorphism to representative 1, not the same-dimensional
+representative 0. The larger `(3,3)` quotient now also passes: all 151,866
+projector positions and 5,425,407 balancing positions are covered, with both
+directions of the exact relation-kernel equality. Complete factorization and
+kernel-generator selection retain every original condition while removing
+repeated large multiplication and elimination. The complete quotient process
+takes 733.05 s /1.16 GB peak RSS. Complete descent and exact direct-sum comparison
+take 750.77 s /1.92 GB: all 152,010 associativity and 5,031 Hom equations pass,
+with an explicit isomorphism to representatives 2, 3, 4 and 5, one copy each.
+The inverse and both complete intertwining directions pass; this is not a
+dimension-only match. Read-only qualification of the saved action/maps takes
+8.45 s, with wrong-action/inverse controls and unchanged bytes. All report
+zero swaps. This is a finite right-action result, not yet categorical fusion.
+The original small-pair values, six actions and all 36 Hom spaces replay
+unchanged, with changed-projector/action and missing-generator controls.
 
 The remaining products, induced associators, independent ambient qualification
 and original target F/R binding remain open. A full generic proof would have
-2,078,909,772 pentagon entries; no such run is launched. Review mathematical
-reductions and the larger noninvertible-pair workload before expansion.
-The existing intake now retains 1,672 original F blocks in about 150 MiB,
-not the full 1.67-GB source tree. No new discovery, compulsory release case,
+2,078,909,772 pentagon entries; no such run is launched. Review tensor-generation
+and recoupling reductions before expanding the remaining pairs. The completed
+unit has no active compute/watcher. Selected original F blocks are reused in
+one intake, without a full source-tree or database copy. No new discovery, compulsory release case,
 external-DB target, production framework or executable P1-R reduction is implied.
 
 The selected [matrix-centralizer study](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)

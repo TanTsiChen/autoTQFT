@@ -254,22 +254,27 @@ target or repeatedly substituting small cleanup trials for the missing plan.
 
 #### Current scientific question and closed dependencies
 
-The next selected lead is the authors' nonintegral rank-12/multiplicity-two
+The current selected lead is the authors' nonintegral rank-12/multiplicity-two
 Haagerup center. This is supplied-candidate method research, not source-blind
 discovery or an added release requirement. The
-[existing study](reports/splitting-basis-pentagon-study-2026-09-21.md#one-complete-balanced-quotient-and-its-descended-right-action)
+[existing study](reports/splitting-basis-pentagon-study-2026-09-21.md#noninvertible-balanced-pair-and-complete-kernel-generators)
 now supplies exact algebra/section identities, finite matrix-algebra splitting,
 original-coordinate primitive retractions, all six right-action identities
-and their complete intertwiner spaces. One balanced tensor quotient also has
+and their complete intertwiner spaces. The `(0,0)` balanced tensor quotient has
 a fully checked descended action and an explicit isomorphism to representative
 1; the same-dimensional representative 0 is excluded by its complete Hom system.
 The separate supplied rank-6 ambient N/F is already publicly verified. These
 facts do not prove that the induced module category is that ambient category
 or that the original rank-12 F/R data are coherent.
 
-Next review the larger noninvertible balanced-pair workload, complete useful
-remaining tensor products and induced associators, and bind the original-gauge
-F/R data; qualify the ambient structure without assuming the
+The larger `(3,3)` balanced quotient, full descended action and exact direct-sum
+comparison are now checked; representatives 2, 3, 4 and 5 occur once each, with
+complete forward/inverse maps, not just matching dimensions. Qualified
+factorization and kernel-generator reductions retain every original condition.
+The finite unit is closed, not a source-category proof. Next assess
+tensor-generation and recoupling reductions, complete the useful remaining
+tensor products and induced associators, and bind the
+original-gauge F/R data; qualify the ambient structure without assuming the
 unproved center's coherence. Review the mathematical route and complete cost
 before a new certificate implementation or large solve. The existing
 integer-dimensional vector-space certificate does not apply. Reuse the original

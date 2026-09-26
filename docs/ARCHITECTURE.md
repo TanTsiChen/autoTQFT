@@ -189,7 +189,7 @@ they do not encode and parse a transient whole document. Distinct deep-copy
 semantics remain separate. There is no parsed-proof cache or new schema.
 
 Structured parameters are ordinary mathematical inputs, not content-addressed
-stratum/ruleset documents. All 21 construction routes check the selected family,
+stratum/ruleset documents. The construction routes check the selected family,
 profile and coordinates without rebuilding a catalogue or hashing descriptive
 text. Completion returns one construction. At retention, the writer stores its
 output in `SPEC.json` and references it from construction metadata; it does not

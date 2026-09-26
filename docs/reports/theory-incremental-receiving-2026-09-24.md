@@ -1610,6 +1610,63 @@ and joint release remain open; no broad task state is closed merely by this
 acknowledgement. The receiver's existing small patches and logs remain under
 `WORK/theory-gauging-receiving-y7cfw_q6`; no source or category copy is needed.
 
+## Published receiving return — PRs 82–86
+
+On 2026-09-26, the authorized publication merged the independently reviewed
+stack into main in dependency order, using ordinary merge commits. Each next
+PR was retargeted to main after its predecessor landed; every reviewed head
+remained unchanged and its remote checks passed.
+
+| PR | Reviewed head | Merge into main |
+| --- | --- | --- |
+| [#82](https://github.com/TanTsiChen/autoTQFT/pull/82) | `ba11372e` | `96dc9449` |
+| [#83](https://github.com/TanTsiChen/autoTQFT/pull/83) | `fa4f6c4a` | `4d907131` |
+| [#84](https://github.com/TanTsiChen/autoTQFT/pull/84) | `ad5d4998` | `3e4f092e` |
+| [#85](https://github.com/TanTsiChen/autoTQFT/pull/85) | `94434d41` | `b78b6da4` |
+| [#86](https://github.com/TanTsiChen/autoTQFT/pull/86) | `3237b745` | `1daef8c4` |
+
+Final main `1daef8c4` has exactly the reviewed `3237b745` tree. The five normal
+pre-push gates and the subsequent independent reviews already passed; merge
+does not claim a new full-gate execution. In particular, the supported
+coefficient-home observations no longer invalidate a mathematical trace
+certificate, and browser cleanup owns only its fresh outputs. Completed
+evidence preserves its mathematical bindings without repeating producer
+search policy or consulting the live constructor catalogue. Negative coverage
+and invalid-input versus operational-nonresult distinctions remain checked.
+
+The theory worktree receives this published baseline on top of `e379847a`,
+preserving its later scientific results and source contraction. There are no
+executable-code conflicts. Current theory planning and later scientific report
+sections are preserved; seven missing receiver events are replayed through the
+existing ledger writer without replacing the local prefix. One identical
+reference entry introduced by automatic document merging is removed. The
+incoming executable delta is confined to the already-reviewed browser driver
+and its controls; the theory mathematical source is unchanged by this merge.
+
+On the actual combined source, all 68 browser-driver, complete category-input
+and selected-partition tests pass in 72.604 s (72.98 s process wall time).
+Source-lifecycle inventory and its boundary tests also pass. Ledger validation,
+append-only-prefix, selected-document references and diff checks pass. The
+log is `WORK/theory-replay-fix-Gv7qFR4t/merged-theory-consumers.log`. This is
+scoped receiving, not another full publication gate, live browser/model journey
+or a new high-rank construction benchmark.
+
+All five PRs are merged; no branch is deleted, history rewritten, peer-owned
+worktree advanced or existing scientific DB changed. Existing repair evidence
+and logs remain under `WORK/theory-replay-fix-Gv7qFR4t`; its five temporary
+publication checkouts were already removed after their workers ended. This
+return creates no new checkout or scientific evidence copy. The source remains
+recoverable from Git. Later Haagerup research, source contraction and bounded
+audit delivery are outside these PRs and remain separately receivable.
+
+The current test-inclusive census is 455 executable files /214,254 lines:
+the receiving delta adds 394 lines, chiefly browser lifecycle controls. This
+is not contraction or whole P1-R completion. The 155-file /94,254-line gap to
+the unchanged ceilings remains. This bounded P0 publication is closed; whole
+P1-A/P1-R remain open. Resume candidate-directed high-rank/genuine-multiplicity
+science with qualified mathematical/performance and whole-responsibility
+contraction work, rather than repeat this publication or closed controls.
+
 ## Bounded theory audit and catalogue correction — awaiting co-review
 
 The [2026-09-25 theory audit](theory-scientific-architecture-review-2026-09-25.md)

@@ -42,8 +42,10 @@ method transfer. Continue useful candidate-directed research through the existin
 tools; a universal completion solver is not a preceding gate. The subsequent
 [A–E receiving](reports/theory-incremental-receiving-2026-09-24.md#quotient-and-comparison-receiving-acknowledged-by-theory)
 accepts the scoped quotient/projective, comparison, splitting and selected
-browser/CLI consumers through theory `93bac6dcf`. Its receiving heads are
-published; review/merge and later theory publication are separate. Later
+browser/CLI consumers through theory `93bac6dcf`. PRs #82–#86 and their
+independently reviewed corrections are now merged on main `1daef8c4`; the
+[local publication return](reports/theory-incremental-receiving-2026-09-24.md#published-receiving-return--prs-8286)
+preserves later theory work separately. Later
 Haagerup research and source contraction are outside that cutoff. Bounded
 receiving does not close the broader scientific, physical-interpretation or
 whole P1-R obligations below.

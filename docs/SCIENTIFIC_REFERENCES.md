@@ -306,7 +306,7 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Pin:** AMS first edition (2015), DOI [10.1090/surv/205](https://doi.org/10.1090/surv/205).
 - **Locator:** Examples 8.5.4 and 8.5.6, printed pages 207--208; equation (8.17).
 - **Repository role:** selected untwisted finite-group double constructions use conjugation-equivariant graded modules, conjugacy-class/centralizer representations, and braiding sending a homogeneous tensor to the grade action followed by exchange.
-- **Applicability:** explicit S3/A4 inputs over characteristic zero. Full group laws, grade covariance, character orthogonality, dimension sums, tensor splitting and all F/R coordinates are checked locally. The ordinary complete verifier remains mandatory. Construction lineage does not prove identity, novelty, a physical symmetry or a ribbon/TQFT interpretation. Matrix fusion metrics use the separately derived local inverse-transpose Gram identity, not a convention inferred from this source.
+- **Applicability:** selected finite-group inputs over characteristic zero, including S4. Full group laws, grade covariance, character orthogonality, dimension sums, tensor splitting and all F/R coordinates are checked locally. The ordinary complete verifier remains mandatory. Construction lineage does not prove identity, novelty, a physical symmetry or a ribbon/TQFT interpretation. Matrix fusion metrics use the separately derived local inverse-transpose Gram identity, not a convention inferred from this source.
 
 ### `EGNO_graded_associator@tensor_categories_2015_example_2_3_8`
 

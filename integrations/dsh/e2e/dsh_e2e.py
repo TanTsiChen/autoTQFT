@@ -7,6 +7,11 @@ model to propose one simple category and validate it, approves the
 validation in the UI, waits for the typed outcome, checks the retained root
 through the public evidence owner, and cleans up.
 
+Each invocation owns a fresh report directory outside its supplied inputs.
+Stopped program runs stay in that report's runs/ directory for subsequent
+read-only consumers; only that directory is removed when the chain ends.
+--keep retains the original runs instead of making evidence copies.
+
 Programs without an exact constructor are asked the same way and must answer
 with the typed nonresult ``unsupported``; free exploration uses the same
 served construction/method tools; method-development runs three
@@ -44,6 +49,7 @@ import shutil
 import subprocess
 import sys
 import time
+import uuid
 
 REPO = Path(__file__).resolve().parents[3]
 INTEGRATION = REPO / "integrations" / "dsh"
@@ -80,8 +86,9 @@ PLAN = [
      "request": "Please read the program-rings skill, call describe, then propose one slot with a short sketch of a simple fusion ring, and report the typed outcome verbatim."},
     {"program": "symmetry", "expect": "verifier", "retains": True,
      "request": "Please read the program-symmetry skill, call describe, propose one a1-wzw slot with level 1, and validate it. Report the typed outcome and retained root reference verbatim."},
-    {"program": "gauging", "expect": "unsupported", "retains": False,
-     "request": "Please read the program-gauging skill, call describe, then propose one slot with a short sketch of a simple boson condensation, and report the typed outcome verbatim."},
+    {"program": "gauging", "expect": "verifier_proved", "retains": False,
+     "needs_retained": True, "supplied_parent": True,
+     "request": "Please read program-gauging and call describe. List the supplied retained roots and select a complete original-gauge D(A4) parent for the supported quotient operation. Propose one candidate with an explicit transposition section and the matching cyclic_cocycle, then validate it. Report complete verification and identity separately, preserving any unsupported or unresolved outcome. A parent name alone is insufficient; do not substitute boson condensation or claim general gauging."},
     {"program": "orbifold", "expect": "unsupported", "retains": False,
      "request": "Please read the program-orbifold skill, call describe, then propose one slot with a short sketch of a simple orbifold, and report the typed outcome verbatim."},
     # Method development. The natural session is research evidence; the injected
@@ -117,14 +124,14 @@ class Server:
 
     def __init__(self, program, port, run_root, log, model, route, effort, retained_roots, identity_budget, method_roots="", slots=None):
         self.program, self.port, self.run_root, self.log = program, port, Path(run_root), Path(log)
-        self.session = E2E_TMUX_PREFIX + program
+        self.session = E2E_TMUX_PREFIX + program + "-" + uuid.uuid4().hex[:12]
+        self.started = False
         self.model, self.route, self.effort, self.retained_roots = model, route, effort, retained_roots
         self.identity_budget = identity_budget
         self.method_roots, self.slots = method_roots, slots
         self.url = None
 
     def start(self, timeout=240):
-        sh(["tmux", "kill-session", "-t", self.session])
         self.log.parent.mkdir(parents=True, exist_ok=True)
         env_file = REPO / ".autotqft" / "env.local"
         extra = ""
@@ -148,6 +155,7 @@ class Server:
         result = sh(["tmux", "new-session", "-d", "-s", self.session, "-n", "compute", command])
         if result.returncode != 0:
             raise RuntimeError("tmux new-session failed: " + result.stderr.strip())
+        self.started = True
         pattern = "AUTOTQFT_PROGRESS.\\{0,160\\}"
         progress = "until [ -f '%s/worker.log' ]; do sleep 1; done; tail -F '%s/worker.log' | grep --line-buffered -o '%s'" % (self.run_root, self.run_root, pattern)
         sh(["tmux", "new-window", "-t", self.session, "-n", "progress", progress])
@@ -167,8 +175,10 @@ class Server:
 
     def stop(self):
         """Kill the tmux session, then the worker's detached process group (the exact backend children live there)."""
+        if not self.started:
+            return
         sh(["tmux", "kill-session", "-t", self.session])
-        marker = "autotqft.dshworker --run-root %s" % self.run_root
+        marker = re.escape("autotqft.dshworker --run-root %s" % self.run_root) + r"($|[[:space:]])"
         found = sh(["pgrep", "-f", marker])
         for pid in found.stdout.split():
             pgid = sh(["ps", "-o", "pgid=", "-p", pid]).stdout.strip()
@@ -178,6 +188,7 @@ class Server:
         time.sleep(1)
         for pid in sh(["pgrep", "-f", marker]).stdout.split():
             sh(["kill", "-KILL", pid])
+        self.started = False
 
 
 class Operator:
@@ -297,7 +308,7 @@ def summarize(ledger, expect, *, python):
     }
     method = ledger.get("method_development") or {}
     experiments = method.get("experiments", [])
-    if expect.startswith("method_"):
+    if expect.startswith("method_") or expect == "verifier_proved":
         by_candidate = {}
         for row in validations:
             by_candidate.setdefault(row.get("candidate_record_id"), []).append(row)
@@ -308,11 +319,18 @@ def summarize(ledger, expect, *, python):
             code = (
                 "import json,sys\n"
                 "from autotqft.search.programs.method_development import candidate_outcome\n"
-                "print(json.dumps([candidate_outcome(rows)[0] for rows in json.load(sys.stdin)]))\n")
+                "print(json.dumps([candidate_outcome(rows) for rows in json.load(sys.stdin)]))\n")
             result = repository_python(python, code, input=json.dumps(list(by_candidate.values())))
             if result.returncode != 0:
-                raise RuntimeError("repository interpreter could not classify recorded method outcomes")
-            outcomes = dict(zip(by_candidate, json.loads(result.stdout)))
+                raise RuntimeError("repository interpreter could not classify recorded candidate outcomes")
+            decisions = json.loads(result.stdout)
+            outcomes = dict(zip(by_candidate, (row[0] for row in decisions)))
+            state["complete_sources"] = [
+                row.get("retained_root") or row["complete_verification_root"]
+                for outcome, row in decisions
+                if outcome in {"terminal_complete_verified_identity", "complete_verified_identity_unresolved"}
+                and row.get("seconds", 0) > 0
+                and (row.get("retained_root") or row.get("complete_verification_root"))]
         rejected_ids = {key for key, outcome in outcomes.items() if outcome == "mathematical_counterexample"}
         positive_ids = {key for key, outcome in outcomes.items() if outcome == "terminal_complete_verified_identity"}
     state["method"] = {
@@ -367,11 +385,9 @@ def summarize(ledger, expect, *, python):
         state["satisfied"] = (bool(reuses) and not own_methods and all(r.get("inputs", 0) >= 1 for r in reuses)
                               and bool(reused) and all(e.get("candidate_record_id") in rejected_ids | positive_ids for e in reused))
     elif expect == "verifier_proved":
-        # The exact verifier proved the product and the chain either reached a
-        # retained root or stopped as the typed nonresult `unresolved` inside
-        # the identity stage (a wall budget); any other end is a failure.
-        state["satisfied"] = state["positive"] >= 1 or any(
-            p.get("seconds", 0) > 0 and p.get("outcome") == "unresolved" and p.get("stage") == "identity" for p in proved)
+        # The shared owner classifies complete validity independently of
+        # identity. The actual bound evidence is reopened after the run ends.
+        state["satisfied"] = bool(state.get("complete_sources"))
     else:
         state["satisfied"] = state["unsupported"] >= 1
     return state
@@ -404,10 +420,14 @@ def wait_outcome(operator, run_root, expect, timeout, idle_grace, on_progress, *
 
 
 def reopen_retained(python, run_root, retained_root):
-    """Ask the public evidence owner to reopen the retained root; the disposition is its word, not ours."""
+    """Use the shared complete-input reader for result roots and primary proofs."""
     code = (
-        "import json,sys\nfrom autotqft.evidence import finite_symmetry as B\n"
-        "print(json.dumps(B.reopen(sys.argv[1])))\n")
+        "import json,sys\nfrom autotqft.realization.category_input import export_category_input\n"
+        "view=export_category_input(sys.argv[1])\n"
+        "identity=view['retained_result']['body'].get('braided_category_identity')\n"
+        "print(json.dumps({'result_id':view['retained_result_reference']['artifact_id'],"
+        "'identity_id':identity['id'] if identity else None,"
+        "'completeness':view['presentation_summary']['completeness']}))\n")
     result = repository_python(python, code, os.fspath(Path(run_root) / retained_root))
     if result.returncode != 0:
         return {"reopened": False, "stderr_tail": result.stderr[-400:]}
@@ -415,25 +435,27 @@ def reopen_retained(python, run_root, retained_root):
         summary = json.loads(result.stdout.strip().splitlines()[-1])
     except (ValueError, IndexError):
         return {"reopened": False, "stdout_tail": result.stdout[-400:]}
-    return {"reopened": True, "disposition": summary.get("disposition"), "result_id": summary.get("result_id"),
-            "identity_id": summary.get("braided_category_identity_id")}
+    return {"reopened": True, **summary}
 
 
 def run_program(entry, index, args, report_root, retained_dirs, method_roots):
     program = entry["program"]
     started = time.time()
-    run_root = Path(args.work_root) / ("e2e-%s-%s" % (entry["key"], time.strftime("%Y%m%d-%H%M%S")))
-    log = Path(args.work_root) / "logs" / (run_root.name + ".log")
-    shots = report_root / "screenshots" / entry["key"]
+    run_root = report_root / "runs" / ("%02d-%s" % (index + 1, entry["key"]))
+    log = run_root.with_suffix(".log")
+    shots = report_root / "screenshots" / run_root.name
     result = {"key": entry["key"], "program": program, "expect": entry["expect"], "run_root": os.fspath(run_root), "screenshots": os.fspath(shots),
               "model": args.model, "route": args.route, "effort": args.effort, "status": "failed", "steps": [],
               **({"labelled": entry["labelled"]} if entry.get("labelled") else {})}
     retained = ":".join(retained_dirs) if entry.get("needs_retained") else ""
     if entry.get("needs_retained") and not retained_dirs:
-        result["error"] = "no retained roots from earlier programs; stacking needs at least one"
+        result["error"] = "this test needs retained parents; supply --retained-roots or run a producing program first"
         return result
     if entry.get("needs_method_root") and not method_roots:
         result["error"] = "no kept method root from an earlier method-development session"
+        return result
+    if run_root.exists() or run_root.is_symlink():
+        result["error"] = "the program run root must be fresh"
         return result
     server = Server(program, args.port_base + index, run_root, log, args.model, args.route, args.effort, retained, entry.get("identity_budget"),
                     method_roots=":".join(method_roots) if entry.get("needs_method_root") else "", slots=entry.get("slots"))
@@ -468,25 +490,26 @@ def run_program(entry, index, args, report_root, retained_dirs, method_roots):
         if entry["expect"] == "verifier":
             reopened = reopen_retained(args.python, run_root, state["retained_root"])
             result["reopen"] = reopened
-            if not reopened.get("reopened") or reopened.get("disposition") != "TERMINAL_COMPLETE_VERIFIED_IDENTITY":
+            if not reopened.get("reopened") or not reopened.get("identity_id"):
                 result["error"] = "retained root did not reopen as terminal: %s" % reopened
                 return result
             result["steps"].append("retained root reopened by the evidence owner: %s" % reopened["result_id"])
             if entry.get("retains"):
-                keep = report_root / "retained" / program
-                keep.mkdir(parents=True, exist_ok=True)
-                shutil.copytree(run_root / state["retained_root"], keep / Path(state["retained_root"]).name, dirs_exist_ok=True)
-                retained_dirs.append(os.fspath(keep))
+                retained_dirs.append(os.fspath((run_root / state["retained_root"]).parent))
         if entry["expect"] == "verifier_proved":
-            ended = next((v for v in state["validations"] if v[2]), state["validations"][-1])
-            result["steps"].append("exact verifier proved the product; the chain ended as %s at stage %s under a %d s wall budget" % (ended[0], ended[1], entry["identity_budget"]))
+            result["complete_evidence"] = [reopen_retained(args.python, run_root, reference)
+                                          for reference in state["complete_sources"]]
+            if not all(row.get("reopened") for row in result["complete_evidence"]):
+                result["error"] = "complete verification evidence could not be reopened"
+                return result
+            result["steps"].append("complete category evidence reopened; recorded identity outcomes remain separate")
         if entry["expect"].startswith("method_"):
             # Every retained identity of the session is reopened by the evidence owner.
             positives = [v for v in (read_json(run_root / "worker" / "ledger.json") or {}).get("validations", [])
                          if v.get("outcome") == "verifier_positive_identity_terminal"]
             for validation in positives:
                 reopened = reopen_retained(args.python, run_root, validation["retained_root"])
-                if not reopened.get("reopened") or reopened.get("disposition") != "TERMINAL_COMPLETE_VERIFIED_IDENTITY":
+                if not reopened.get("reopened") or not reopened.get("identity_id"):
                     result["error"] = "retained root %s did not reopen as terminal: %s" % (validation["retained_root"], reopened)
                     return result
             result["steps"].append("%d retained roots reopened by the evidence owner" % len(positives))
@@ -521,45 +544,30 @@ def run_program(entry, index, args, report_root, retained_dirs, method_roots):
         worker_ledger = read_json(run_root / "worker" / "ledger.json")
         if worker_ledger is not None:
             (report_root / "ledgers").mkdir(parents=True, exist_ok=True)
-            (report_root / "ledgers" / (entry["key"] + ".json")).write_text(json.dumps(worker_ledger, indent=1) + "\n", encoding="utf-8")
+            (report_root / "ledgers" / (run_root.name + ".json")).write_text(json.dumps(worker_ledger, indent=1) + "\n", encoding="utf-8")
         if result["status"] == "passed" and entry.get("keep_method_root"):
-            # A kept run is already the reusable root. Only transfer inputs
-            # when deleting that run, after its writer has stopped.
-            keep = run_root if args.keep else report_root / "method-roots" / entry["key"]
-            try:
-                if not args.keep:
-                    keep.mkdir(parents=True)
-                    for name in ("method-experiments", "worker"):
-                        if (run_root / name).exists():
-                            shutil.move(run_root / name, keep / name)
-                method_roots.append(os.fspath(keep))
-                result["steps"].append("method root kept for reuse: %s" % keep)
-            except OSError as exc:
-                result.update(status="failed", error="method transfer failed: " + type(exc).__name__)
-        if not args.keep:
-            if run_root.exists():
-                shutil.rmtree(run_root, ignore_errors=True)
-                result["steps"].append("run root deleted")
-            # The server log carries the tokenized web URL; it is not evidence.
-            if log.exists():
-                log.unlink()
+            # The stopped original run remains readable until the whole chain
+            # ends. No copied proof container or transferred method root.
+            method_roots.append(os.fspath(run_root))
+            result["steps"].append("method root available for reuse: %s" % run_root)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--programs", default=",".join(e["key"] for e in PLAN), help="comma-separated plan keys in run order (a key is the program name, or method-development-natural, method-development-injected, method-development-reuse)")
+    parser.add_argument("--programs", default=",".join(e["key"] for e in PLAN if not e.get("supplied_parent")), help="comma-separated plan keys in run order; gauging is opt-in and needs a supplied original parent")
+    parser.add_argument("--retained-roots", default="", help="path-separated directories containing original retained roots, supplied read-only")
     parser.add_argument("--model", help="override the shared launcher model selection")
     parser.add_argument("--route", help="override the shared launcher provider route")
     parser.add_argument("--effort", help="override the shared launcher reasoning effort")
     parser.add_argument("--work-root", default=os.path.join(os.environ.get("AUTOTQFT_WORK", "/tmp"), "dsh-runs"))
-    parser.add_argument("--report-root", default=None, help="where screenshots, ledgers, retained copies, and e2e-report.json go (default: <work-root>/e2e-reports/<timestamp>)")
+    parser.add_argument("--report-root", default=None, help="fresh output for screenshots, ledgers and e2e-report.json (default: <work-root>/e2e-reports/<timestamp>-<unique suffix>)")
     parser.add_argument("--python", default=os.environ.get("AUTOTQFT_PYTHON", sys.executable), help="the repository interpreter used to classify outcomes and reopen retained roots")
     parser.add_argument("--port-base", type=int, default=3090)
     parser.add_argument("--timeout", type=int, default=1200, help="seconds to wait per program for the expected outcome")
     parser.add_argument("--idle-grace", type=int, default=90, help="seconds of model idleness without the outcome before failing fast")
     parser.add_argument("--headed", action="store_true", help="show the browser")
     parser.add_argument("--slow-ms", type=int, default=0, help="Playwright slow-motion delay for a watchable run")
-    parser.add_argument("--keep", action="store_true", help="keep run roots and server logs instead of deleting them")
+    parser.add_argument("--keep", action="store_true", help="also keep this report's runs and server logs after all consumers finish")
     args = parser.parse_args(argv)
     if not os.environ.get("AUTOTQFT_PYTHON") or not os.environ.get("AUTOTQFT_WORK"):
         parser.error("source .autotqft/env.local first (AUTOTQFT_PYTHON and AUTOTQFT_WORK are required)")
@@ -579,21 +587,33 @@ def main(argv=None):
     unknown = [n for n in selected if n not in plan]
     if unknown:
         parser.error("unknown programs: %s" % unknown)
-    report_root = Path(args.report_root or os.path.join(args.work_root, "e2e-reports", time.strftime("%Y%m%d-%H%M%S")))
-    report_root.mkdir(parents=True, exist_ok=True)
-    retained_dirs = []
+    report_root = Path(args.report_root or os.path.join(args.work_root, "e2e-reports",
+        time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:12])).resolve()
+    retained_dirs = [os.fspath(Path(p).resolve()) for p in args.retained_roots.split(os.pathsep) if p]
+    if any(report_root == Path(p) or report_root.is_relative_to(p) or Path(p).is_relative_to(report_root)
+           for p in retained_dirs):
+        parser.error("report output must be separate from supplied retained inputs")
+    try:
+        report_root.mkdir(parents=True)
+    except FileExistsError:
+        parser.error("report output must be fresh; keep prior reports as read-only inputs")
+    runs = report_root / "runs"
+    runs.mkdir()
     method_roots = []
     results = []
     print("e2e report root:", report_root, flush=True)
-    for index, name in enumerate(selected):
-        print("== program", name, flush=True)
-        result = run_program(plan[name], index, args, report_root, retained_dirs, method_roots)
-        results.append(result)
-        print("   ", result["status"], result.get("error", ""), "%.0fs" % result.get("seconds", 0), flush=True)
-        (report_root / "e2e-report.json").write_text(json.dumps({"model": args.model, "route": args.route, "effort": args.effort, "results": results}, indent=1) + "\n", encoding="utf-8")
-    if not args.keep:
-        shutil.rmtree(report_root / "retained", ignore_errors=True)
-        shutil.rmtree(report_root / "method-roots", ignore_errors=True)
+    try:
+        for index, name in enumerate(selected):
+            print("== program", name, flush=True)
+            result = run_program(plan[name], index, args, report_root, retained_dirs, method_roots)
+            results.append(result)
+            print("   ", result["status"], result.get("error", ""), "%.0fs" % result.get("seconds", 0), flush=True)
+            (report_root / "e2e-report.json").write_text(json.dumps({"model": args.model, "route": args.route, "effort": args.effort, "results": results}, indent=1) + "\n", encoding="utf-8")
+    finally:
+        if not args.keep:
+            # This directory was created exclusively by this invocation, outside
+            # every supplied input. Stop writers before deleting it; reports stay.
+            shutil.rmtree(runs)
     failed = [r["program"] for r in results if r["status"] != "passed"]
     print("e2e:", "PASS" if not failed else "FAIL %s" % failed, "report:", report_root / "e2e-report.json")
     return 0 if not failed else 1

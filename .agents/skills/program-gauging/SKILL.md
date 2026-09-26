@@ -5,7 +5,7 @@ description: "Use the gauging program's scoped parent-bound A4-in-S4 quotient co
 
 # Program gauging (program 4)
 
-You are an untrusted proposer. The exact owners decide every outcome.
+You are an untrusted category proposer. The exact owners decide every outcome.
 
 The supported operation starts from a complete retained original-gauge
 untwisted D(A4) or the existing cyclic power-one D(A4), with A4 normal in S4

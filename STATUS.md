@@ -40,7 +40,9 @@ self-braiding batches now have [actual independent receiving](docs/reports/theor
 The splitting-sufficiency change and selected browser/CLI consumers are now
 also received at `11560aee` /`61eedbe2`, through theory cutoff `93bac6dcf`.
 Later Haagerup research and source refactoring remain outside that scope.
-Each publication boundary retains its own final-head gate and review.
+All A--E receiving publication heads now have normal development-gate PASS
+and matching recorded remote heads; D/E remote refs were independently checked.
+PR review/merge and publication of later theory work remain separate.
 
 The next [complete splitting-proof simplification](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-splitting-proof-without-duplicate-associator-work)
 is qualified locally at `43ebae84`: the checked complete basis/tree equations

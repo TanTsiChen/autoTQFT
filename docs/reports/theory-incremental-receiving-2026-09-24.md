@@ -1559,9 +1559,9 @@ nor actual worker consumption establishes novelty or physical realization.
 The receiver's `WORK/theory-gauging-receiving-y7cfw_q6/publication/A/result.json`
 records the normal final-head gate PASS and ordinary push of `58d6a885`;
 [PR #82](https://github.com/TanTsiChen/autoTQFT/pull/82) is the A review boundary.
-B/C publication workers were still running when acknowledged; their local
-acceptance is not a claim of publication, review or merge. Theory did not
-launch, modify or stop those peer-owned workers, or perform a remote action.
+The later publication records close B/C normally at their same receiving
+heads. Independent PR review and merge remain distinct. Theory did not
+launch, modify or stop those peer-owned workers.
 
 The subsequent receiver report at `61eedbe2` now supplies D/E outcomes:
 
@@ -1596,10 +1596,13 @@ changes read-only. The recorded D/E test heads are the preceding commits plus
 their retained patches; comparison of those patches with the committed
 implementation deltas matches exactly. D's `prototype/` and DSH package bytes
 match the `93bac6dcf` delivery. This acknowledges actual tested source, not a
-claim that the metadata named the later clean commit. D/E publication workers
-were still running, with no terminal publication result, at this review;
-acceptance is not publication or merge. Theory did not modify those workers
-or another session's source.
+claim that the metadata named the later clean commit. The subsequent terminal
+publication records show normal final-head development-gate PASS and matching
+remote heads for all A--E batches. D/E take 2,144.198 and 2,146.027 seconds;
+read-only remote-ref checks independently confirm `11560aee` /`61eedbe2`.
+Those gates qualify their own publication heads, not later theory work, and
+do not establish PR review or merge. Theory did not modify those workers,
+another session's source or any remote ref.
 
 The later Haagerup research and source-native item-layer contraction remain
 outside this receiving cutoff. Whole P1-A/P1-R, broader composition obligations

@@ -360,8 +360,9 @@ at `58d6a885`, `2e9e1a27` and `326ed354`. Reuse those actual original-result
 and worker checks. Splitting sufficiency and selected full-chain browser/CLI
 consumers are also received at `11560aee` /`61eedbe2`; their independent checks
 close those scoped receiving requests, not whole composition or a real-model
-gauging study. Follow the separate publication boundaries; later science and
-source contraction retain their own receiving requirements.
+gauging study. Their A--E publication gates and pushes are complete; follow
+the separate review/merge boundaries. Later science and source contraction
+retain their own receiving and publication requirements.
 Keep global identity and novelty unresolved. Do not
 repeat this closed comparison or turn a necessary invariant into a classifier.
 A standalone complete category does not by itself

@@ -113,6 +113,8 @@ def exact_value(s):
     """Decode a trusted legacy expression or preserve an already exact value.
 
     Modern proposal inputs use selected_presentation, never this string path.
+    Only SympifyError denotes invalid expression syntax; operational failures
+    must reach the verifier boundary as nonresults, not input refutations.
     """
     if isinstance(s, sympy.Expr):
         return s
@@ -169,7 +171,7 @@ def check(spec):
                         "bad F-symbol key %r (want a|b|c|d|e|f over basis)" % key)
         try:
             value = exact_value(v)
-        except Exception as exc:                       # noqa: BLE001
+        except sympy.SympifyError as exc:
             return _res(INPUT_INVALID, "f_symbols", "unparseable value %r: %s" % (v, exc))
         if getattr(value, "free_symbols", set()):
             return _res(INPUT_INVALID, "f_symbols",
@@ -489,7 +491,7 @@ def check_braiding_after_fusion(spec):
             return _braided_res(INPUT_INVALID, "r_symbols", "bad R-symbol key %r (want a|b|c)" % key)
         try:
             value = exact_value(v)
-        except Exception as exc:                       # noqa: BLE001
+        except sympy.SympifyError as exc:
             return _braided_res(INPUT_INVALID, "r_symbols", "unparseable value %r: %s" % (v, exc))
         if getattr(value, "free_symbols", set()):
             return _braided_res(INPUT_INVALID, "r_symbols",

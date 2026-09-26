@@ -208,6 +208,15 @@ topology and log metadata are observations, not validity conditions. Explicit
 BR/SP2/refinement domains belong to their identity owners; no whole-registry
 digest or entry count controls ordinary identity calculation.
 
+In particular, retained category profiles and constructor labels come from
+their recorded construction and complete proof, not the live completion
+catalogue. Presented-input equality and full-subcategory coordinate restriction
+remain checked mathematical relations; they do not run a constructor or today's
+input validator. Completed bounded-enumeration reads likewise use the recorded
+attempt controls, not today's defaults. Live-attempt resume checks remain
+separate. Scalar expression parsing catches malformed expressions only;
+memory/runtime failures remain nonresults at the verifier boundary.
+
 The shared Python/Julia data-contract owner `evidence.category_contract` reuses one checked
 validator for each already process-local schema definition. Every document
 still receives complete shape and semantic validation, with the library's

@@ -696,3 +696,17 @@ source-lifecycle/privacy checks pass. No native coherence campaign or model
 yield experiment ran. The skills contract by 62 lines in total; executable
 size remains 454 files /213,662 lines. This closes the selected instruction
 defects, not the 120-document semantic pass, P1-A or physical P1-R.
+
+### Current lane state without repeated experiment chronology
+
+The theory-lane section of `STATUS.md` contracts from 448 to 250 lines.
+It preserves all seven lane headings, the complete selected construction and
+enumeration denominators, model outcomes, proof/identity/physical distinctions
+and open external obligations. Detailed timings, intermediate repairs and
+historical receiving now remain in their existing reports. All 30 local links
+and the unchanged headings pass a focused check; the diff and privacy check
+pass. Full-chain/numerical status is untouched. No scientific datum, execution
+path or executable census changes, and the all-active semantic review remains
+open. The zero-tool proposal transport retains a distinct declared scientific
+input boundary from tool-using DSH; absence of internal imports alone does not
+justify retiring that capability.

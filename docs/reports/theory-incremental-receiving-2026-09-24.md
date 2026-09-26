@@ -1686,3 +1686,18 @@ consumer; there is no reason to reconstruct categories, copy DBs or repeat the
 closed A--E scientific campaigns for this descriptive change. Record actual
 acceptance separately. No numerical implementation or physical-interpretation
 change is included, and the broader scientific/P1-R findings remain theory work.
+
+## Native character-consumer simplification — sender qualified
+
+Theory source `136f6012` removes scalar refinement's generic-solver dependency
+and shares exact character extraction with binomial hexagon completion. The
+independent complete-list checks remain with `Verify`; no public category,
+receipt, identity or retained-data format changes. The [complete qualification](p1r-release-target-review-2026-09-21.md#complete-character-consumer-replacement--2026-09-26)
+records 1,434 focused assertions, byte-identical original/multiplicity-bearing
+outputs, the full positive-completeness suite and complete process costs.
+
+On receiving this local increment, check the affected native consumers on the
+actual combined source and record that source separately from the earlier
+A--E acceptance. There is no new model, category reconstruction, numerical
+implementation, DB conversion or repeat campaign requirement. No receiver
+acceptance or remote publication is claimed yet.

@@ -1478,8 +1478,15 @@ uses its data binding as a current-code lock or mathematical proof.
 
 The selected native `ScalarRefinements` consumer composes complete scalar
 pivotal/balancing enumeration, independent Smith/count checks, parent-stabilizer
-quotient and Drinfeld lineage. `ScalarIdentity` owns the parent-bound child
-keys and shares one canonical parent/minimizer calculation across all children
+quotient and Drinfeld lineage. It loads `Verify` directly, not the generic
+`Solve` owner. `ExactIdeals.solve_character_system` owns untrusted Smith/root
+point extraction, shared with the binomial hexagon consumer; each consumer
+independently checks the complete labelled solution list in `Verify` before
+reporting a solved or empty set. Input decoding is shared, not the independent
+completeness algorithm. The character operation also accepts the existing
+multiplicity-bearing equations; this does not extend scalar parent identity
+or lineage to general matrix categories. `ScalarIdentity` owns the parent-bound
+child keys and shares one canonical parent/minimizer calculation across all children
 in that operation. The consumer returns full mathematical values directly.
 The old `RefinementArtifacts` persistent bundle, dedicated writer/replayer and
 extra lineage/completeness envelopes are retired, with original data untouched

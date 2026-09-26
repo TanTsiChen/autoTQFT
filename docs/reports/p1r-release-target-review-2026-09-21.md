@@ -469,3 +469,64 @@ The remaining **155-file /93,860-line** gap still has no sufficient qualified
 whole-owner replacement plan. This unit does not close P1-R, relax the
 300/120,000 ceilings, make relabelling count as shrinkage, or authorize changes
 to the numerical/full-chain implementations.
+
+## Complete character-consumer replacement — 2026-09-26
+
+Implementation `136f6012` removes the complete labelled-character producer
+from `Solve` and the `ScalarRefinements -> Solve` dependency. The existing
+`ExactIdeals` owner now supplies untrusted Smith/root point extraction to both
+scalar refinement and the binomial hexagon fast path. `Verify` exposes the
+existing complete input decoder; its independent relation-lattice, index,
+assignment and distinctness checks still qualify every solved or empty return.
+The refinement consumer also reuses `Verify.SpecIO` rather than loading a
+second copy. No new source, compatibility alias or acceptance framework is
+added. Smith reduction already existed: this is ownership simplification,
+not a newly discovered reduction or removal of the native exact backend.
+
+The reused immutable baseline is `4b00bc7f`; the selected six source/test files
+are mathematically unchanged from the immediate predecessor `00daf69e` (only
+a gauge-scope docstring differs). Qualification on the actual candidate gives:
+
+- **1,434 focused assertions pass**: complete pivotal/balancing sets, original
+  parent/child values, residual gauge and lineage, empty/positive-dimensional
+  outcomes, and the genuine-multiplicity A4 character consumer. Added controls
+  cover coupled Laurent equations, negative powers, invalid inputs, exact
+  addressability nonresults and observation failures.
+- A separate process compares **all** exact returned mathematical values and
+  evidence for the original Z3 refinement, matrix A4 character and adverse
+  outcomes. Canonical output bytes agree; original fixture bytes are unchanged.
+  This is complete before/after comparison, not algorithmic independence.
+- The entire `positive_completeness_test.jl` passes, including binomial
+  hexagon counts, independent complete-set witnesses, nonbinomial fallback,
+  zero/empty strata and progress-failure controls. The process takes **67.41 s**,
+  peak RSS **2,795,978,752 bytes**, zero swaps.
+
+Single-process cost observations include startup and complete consumer work:
+
+| Workload | Baseline seconds /peak RSS bytes | Candidate seconds /peak RSS bytes |
+| --- | ---: | ---: |
+| Character/refinement solver controls | 28.51 /1,298,153,472 | 27.92 /1,277,624,320 |
+| Full scalar refinement controls | 34.45 /1,568,686,080 | 32.97 /1,426,538,496 |
+| Complete-output comparison producer | 33.48 /1,548,926,976 | 32.02 /1,510,096,896 |
+
+The candidate first row includes 15 additional assertions. These observations
+do not establish a general speedup. First attempts exposed one stale test-only
+`Solve.emit_spec` call and an optional import-count probe with no observations;
+both were corrected without changing mathematical acceptance. Their logs remain.
+
+Across all six executable files the physical change is **186 inserted /231
+removed: net 45 lines removed, zero files removed**. The census is now
+**455 /214,209**, leaving **155 /94,209** against the unchanged ceilings.
+Neither a narrower dependency closure nor this small physical saving supplies
+the still-missing sufficient whole-owner replacement plan. No general matrix
+refinement/identity, new category, universal completion or P1-A/P1-R closeout
+is claimed. High-rank/genuine-multiplicity science remains first after concrete
+correctness repairs; the next unit is not an automatic scalar cleanup quota.
+
+Logs, the bounded differential driver and compared outputs remain in
+`WORK/theory-character-consumer.smbvEkkr`. The reused baseline/environment are
+unchanged. After successful terminal output, the owned compute/observer and
+the sole temporary candidate checkout were removed; exact source is recoverable
+at `136f6012`. No DB or original scientific result is copied or rewritten.
+This is sender-local qualification, not a full pre-push gate, independent
+downstream acceptance or remote publication.

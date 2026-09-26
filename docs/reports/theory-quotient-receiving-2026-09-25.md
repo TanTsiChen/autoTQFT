@@ -188,3 +188,104 @@ not a complete category or a receiving result. Inapplicability of the current
 integer-vector-space certificate is a premise boundary of that optional
 method, not a category rejection or a global research gate. Further intake
 and proof-method research belongs to a subsequent theory batch.
+
+## E: separate full-chain composition consumers
+
+The existing browser driver and operator guide still described gauging as
+proposal-only. Its complete-proof condition also assumed an identity timeout,
+and its run summary required a per-entry identity budget. These assumptions
+were stale after the scoped operation and complete-proof intake landed.
+
+The driver now uses the existing candidate classifier and public complete
+category reader. A completed positive proof is reopened independently of
+whether identity is supported; entries that require computed identity still
+check it. No second scientific classifier or evidence owner is introduced.
+The parent-consuming gauging entry is opt-in with explicitly supplied original
+roots, read in place and excluded from cleanup. Its stated construction scope
+remains separate from general method research.
+
+Independent receiving on the combined implementation passes:
+
+- All ten browser-driver controls (2.098 s), including actual public creation
+  and reopening of a small known category with computed identity, unsupported
+  and unresolved identity, rejection precedence and an unreadable-proof case.
+- TypeScript build (0.098 s), using the existing qualified dependency install.
+- Two actual CLI/worker composition controls (53.037 s) exercise complete
+  matrix N/F and N/F/R from a scripted model through verification, retained
+  evidence, run accounting and category handoff with unknown identity.
+  The other 23 composition tests are not selected.
+- The browser driver's actual reader reopens both original nonzero primary
+  and public category records (9.609 s total), preserving all 13 original
+  files and `not_computed` identity.
+
+These are interface and evidence-semantic controls. No real-model gauging
+browser session, new LLM scientific campaign, new lattice candidate or
+numerical phase study is claimed. Sender actual gauging construction evidence,
+independent read-only receiving and scripted CLI tests remain distinct.
+
+## Receiving and publication boundary
+
+The scoped implementation and independent consumer receiving through
+`93bac6dcf` are complete. Four theory commits and a separate full-chain
+consumer commit preserve the declared review boundaries. Each PR records its
+own exact head, ordinary native G0/G1 result and remote state; this report is
+not a substitute for those publication checks or independent PR review.
+No PR is automatically merged. Later owner work, substantive lattice proposer
+research and the remaining P1-A/P1-R obligations retain their own scopes.
+
+All original scientific datasets remain in place. The receiving work unit
+owns its disposable source/dependency views and test staging; it retains the
+small source patches, commands, test/reading summaries and publication records,
+without another original category database or copied authentication/configuration.
+
+## PR #86: input preservation and cleanup ownership
+
+Independent review of `61eedbe2` reproduced a P1: a supplied parent under an
+earlier report's `retained/` directory was deleted by unconditional report
+cleanup, even when the new browser run failed before computation. Independent
+temporary-file receiving reproduced that case and a second instance of the
+same defect: a timestamp-colliding old run was deleted after launch refused
+its non-fresh output. No original scientific data were used in these probes.
+
+The root cause was ownership inferred from directory names. The driver reused
+report directories, copied proofs into another container, moved method files
+before removing their run, then cleaned those containers without knowing who
+created them. The corrected chain has one lifetime:
+
+1. Create a fresh report outside every resolved supplied-input directory.
+2. Put ordinal-named runs and server logs under its newly owned `runs/`.
+3. Stop each program's writer, then let subsequent entries read its original
+   proof and method roots in place.
+4. At chain exit, remove only that owned `runs/`, unless `--keep` preserves it.
+   Screenshots, ledgers and the result report remain. Reused report outputs and
+   input/output overlap, including symlink aliases, are refused before launch.
+
+This removes copied proof containers, method transfers and per-program
+deletion. Prior kept reports remain usable as inputs to a fresh report. There
+is no new retention service, ownership registry, proof reader or scientific
+admission rule. Repeated program entries have separate run/report names. The
+same ownership audit removes the shared per-program tmux name and startup
+kill: each server has its own session, and a failed session creation cannot
+claim a session to stop. Worker matching escapes the run path and requires an
+argument boundary rather than selecting a neighbouring run by prefix.
+
+The broader audit followed the active launcher, category retention and native
+request cleanup, lattice research collection, numerical preparation/collection
+rollback and measurement-input cleanup. Those paths use fresh destinations,
+exclusive temporary/request directories or checked strict descendant homes;
+no matching data-loss defect was reproduced there. No theory or numerical
+algorithm was changed. The Kac execution copy, GHY capture staging and native
+artifact rollback likewise own their temporary/exclusively created outputs.
+This is a scoped ownership audit, not a claim about every historical script.
+
+All 35 affected/related controls pass: 16 browser-driver tests (3.469 s), four
+numerical collection/research-source controls (3.600 s), and all 15 launcher
+drift controls (0.516 s). The browser tests exercise actual complete-category
+creation/public worker reading, original method reuse, previous-report inputs,
+failure/interruption cleanup, `--keep`, resolved overlap and report/run
+collisions; only browser/model transport is stubbed. An independent POSIX
+matching probe excludes neighbouring and regex-metacharacter paths without
+stopping real processes. Local commands and results are in
+`WORK/browser-owned-output-2ul8dkp8`. No live LLM/browser research or new physical
+result is claimed; the final-head ordinary gate and publication are recorded
+separately on PR #86.

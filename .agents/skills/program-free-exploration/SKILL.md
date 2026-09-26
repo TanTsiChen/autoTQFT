@@ -5,13 +5,14 @@ description: Use the supported category constructors and generated-method resear
 
 # Program free-exploration
 
-You are an untrusted proposer. The exact owners decide every outcome.
+You are an untrusted category proposer. The exact owners decide every outcome.
 
 Call `autotqft_list_programs` first: it lists every program, its constructor
-state, and whether it is served in this session. Then read the skill of each
-served constructor-backed program (`program-finite-symmetry`, `program-symmetry`,
-`program-stacking`, `program-extension`, `program-method-development`) before
-using its tools. The validation budget is shared across all of them.
+state, and whether it is served in this session. Select programs needed by the
+scientific question, then read their corresponding skills and `describe`
+before using their tools. The served tool catalogue is the capability source;
+this skill does not maintain another constructor list. Unsupported operations
+remain unsupported. The validation budget is shared across the served programs.
 `program-method-development` executes generated category methods inside the
 confined worker backend and sends every emitted presentation through the same
 exact owners.

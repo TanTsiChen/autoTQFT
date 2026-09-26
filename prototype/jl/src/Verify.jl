@@ -621,6 +621,17 @@ function _verify_fusion_category_v2_loaded(
     tensor = coefficient_home===nothing && splitting_basis===nothing ?
         _try_tensor_fusion(loaded; progress=progress) : nothing
     tensor === nothing || return tensor
+    certificate = splitting_basis === nothing ? nothing :
+        _try_complete_splitting_basis(loaded, splitting_basis; progress=progress)
+    if certificate !== nothing
+        # Complete binary bases and all triple equalities identify F with
+        # invertible changes of basis, not just solutions of the pentagon.
+        # No second F transport, determinant pass or unused pentagon count.
+        ambient=certificate.associator_group_order==0 ? "" :
+            ", checked graded associator on $(certificate.associator_group_order) group elements"
+        return (:PROVED,"all pentagon equations hold (multiplicity lane; complete splitting basis, " *
+            "$(certificate.triple_blocks) triple blocks, $(certificate.scalar_equalities) scalar equalities$ambient)")
+    end
     # This is an exact arithmetic route, not a category/family selector.
     # Input completeness and rigidity were checked above on the original data.
     large = any(
@@ -630,19 +641,14 @@ function _verify_fusion_category_v2_loaded(
     pentagon_count = _observed_exact_operation(progress, "MATRIX_PENTAGON_COUNT") do
         _matrix_pentagon_equation_count(labels, Nv)
     end
-    certificate = splitting_basis === nothing ? nothing :
-        _try_complete_splitting_basis(loaded, splitting_basis; progress=progress)
-    if certificate !== nothing || large || pentagon_count >= _MATRIX_COEFFICIENT_FIELD_MIN_PREDICATES || coefficient_home!==nothing
-        # The certificate image includes every F and splitting-map value. It
-        # has already discharged the same exact field/image obligations.
-        image = certificate === nothing ?
-            _matrix_coefficient_image(FM; progress=progress,coefficient_home=coefficient_home) : certificate.image
+    if large || pentagon_count >= _MATRIX_COEFFICIENT_FIELD_MIN_PREDICATES || coefficient_home!==nothing
+        image = _matrix_coefficient_image(FM; progress=progress,coefficient_home=coefficient_home)
         mapped = Dict(key => Dict(index => image.values[value]
             for (index,value) in block) for (key,block) in FM)
         transported = merge(loaded, (data=(labels,unit,Nd,mapped,loaded.data[5]),))
         return _verify_matrix_equations(
             transported, image.field, image.conjugates; progress=progress,
-            pentagon_count=pentagon_count, splitting_certificate=certificate)
+            pentagon_count=pentagon_count)
     end
     _verify_matrix_equations(loaded, QQBAR, nothing; progress=progress, pentagon_count=pentagon_count)
 end
@@ -765,14 +771,14 @@ struct _SplittingBasisRejected <: Exception
     detail::String
 end
 
-"""Check a sufficient pentagon certificate, not a family or unitarity claim.
+"""Check a sufficient fusion certificate, not a family or unitarity claim.
 
 Every binary splitting is a basis, and every supplied F is its exact triple
-change of basis. The ambient category is ordinary vector spaces, or graded
+change of basis, so each F block is invertible. The ambient category is ordinary vector spaces, or graded
 vector spaces with a fully checked finite-group associator. Both four-leaf
 pentagon paths then express the same basis change. False auxiliary premises select the
 generic route; they do not refute the category. The caller checks the original
-input, C1 and rigidity first, and still checks F invertibility and all R below.
+input, C1 and rigidity first; all R obligations remain separate.
 See docs/design/multiplicity.md#complete-splitting-basis-certificates.
 """
 function _try_complete_splitting_basis(loaded, data; progress=nothing)
@@ -981,7 +987,7 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
         advance_progress!(tracker,(a,b,c,d))
     end
     finish_progress!(tracker)
-    (image=image,triple_blocks=blocks,scalar_equalities=equations,channels=length(channels),
+    (triple_blocks=blocks,scalar_equalities=equations,channels=length(channels),
         associator_group_order=ambient===nothing ? 0 : size(ambient,1))
 end
 
@@ -1191,8 +1197,7 @@ end
 # A function barrier gives both exact representations the same fully typed
 # equation loops. The original loaded N and complete F coordinates are retained.
 function _verify_matrix_equations(
-        loaded, coefficient_field, conjugate_values; pentagon_count, progress=nothing,
-        splitting_certificate=nothing)
+        loaded, coefficient_field, conjugate_values; pentagon_count, progress=nothing)
     labels,unit,Nd,FM,_=loaded.data
     Nv(a,b,c)=get(Nd,(a,b,c),0)
     Nc(a,b,c)=Nv(a,b,c)>0
@@ -1265,12 +1270,6 @@ function _verify_matrix_equations(
             orientation="matrix-block",block_dimension=length(rows),stats()...)
     end
     finish_progress!(associator_progress;stats()...)
-    if splitting_certificate !== nothing
-        ambient=splitting_certificate.associator_group_order==0 ? "" :
-            ", checked graded associator on $(splitting_certificate.associator_group_order) group elements"
-        return (:PROVED,"all pentagon equations hold (multiplicity lane; complete splitting basis, " *
-            "$(splitting_certificate.triple_blocks) triple blocks, $(splitting_certificate.scalar_equalities) scalar equalities$ambient)")
-    end
     # pentagon with multiplicity contractions: for every block (a,b,c,d,e,f|g,k,l) and
     # every external index tuple (m1,m2,m3; n1,r1,r2),
     #   sum_{n2} [F^{fcd}_e]_{(g,m2,m3),(l,n1,n2)} [F^{abl}_e]_{(f,m1,n2),(k,r1,r2)}

@@ -177,8 +177,11 @@ data=JSON.parsefile(joinpath(ARGS[2],"basis.json"))
 wrong=JSON.parsefile(joinpath(ARGS[2],"wrong-basis.json"))
 cert=Verify._check_complete_splitting_basis(loaded,data)
 @assert (cert.channels,cert.triple_blocks,cert.scalar_equalities)==(19,94,1728)
-verified=Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=data)
+events=[]
+verified=Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=data,progress=e->push!(events,e))
 @assert verified[1]==:PROVED && occursin("complete splitting basis",verified[2])
+@assert any(e->e.phase=="COMPLETE_SPLITTING_BASIS" && e.state=="RETURNED",events)
+@assert !any(e->e.phase in ("MATRIX_ASSOCIATOR_INVERTIBILITY","MATRIX_PENTAGON_COUNT","MATRIX_PENTAGON"),events)
 @assert Verify._verify_braided_after_fusion_v2_loaded(loaded)[1]==:PROVED
 @assert Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=wrong)==Verify._verify_fusion_category_v2_loaded(loaded)
 @assert Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=data,progress=e->error("observer"))==verified
@@ -224,6 +227,17 @@ for bad in (nothing, [], Dict(), Dict("simple_modules"=>false),
     @assert Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=bad)==Verify._verify_fusion_category_v2_loaded(loaded)
 end
 unit=loaded.data[2]; x="0:3"; key=(unit,x,x,x,x,x)
+singular=deepcopy(loaded)
+block=singular.data[4][(x,x,x,unit,x,x)]
+@assert length(block)==4
+for index in keys(block)
+    block[index]=Verify.QQb(0)
+end
+@assert Verify._try_complete_splitting_basis(singular,data)===nothing
+empty!(events)
+rejected=Verify._verify_fusion_category_v2_loaded(singular;splitting_basis=data,progress=e->push!(events,e))
+@assert rejected[1]==:DISPROVED && occursin("associator not invertible",rejected[2])
+@assert any(e->e.phase=="MATRIX_ASSOCIATOR_INVERTIBILITY" && e.state=="FAILED",events)
 redundant=deepcopy(loaded)
 redundant.data[4][key]=Dict((1,1,1,1)=>Verify.QQb(1),(1,1,2,1)=>Verify.QQb(0))
 @assert Verify._verify_fusion_category_v2_loaded(redundant;splitting_basis=data)==verified
@@ -385,8 +399,10 @@ basis(name)=JSON.parsefile(joinpath(ARGS[2],name*"-basis.json"))
         cert=Verify._check_complete_splitting_basis(loaded,data;progress=e->push!(events,e))
         @test cert.associator_group_order==length(data["graded_associator"]["values"])
         @test !isempty(events)
-        full=Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=data)
+        empty!(events)
+        full=Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=data,progress=e->push!(events,e))
         @test full[1]==:PROVED && occursin("checked graded associator",full[2])
+        @test !any(e->e.phase in ("MATRIX_ASSOCIATOR_INVERTIBILITY","MATRIX_PENTAGON_COUNT","MATRIX_PENTAGON"),events)
         @test Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=data,progress=e->error("observer"))==full
         @test Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=Dict())[1]==:PROVED
         @test loaded.data==original.data

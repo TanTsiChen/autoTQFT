@@ -158,3 +158,33 @@ zero-versus-one witness. All 26 original parent/result files are unchanged;
 whole receiving takes 31.928 s. Both original global identity fields remain
 `not_computed`; this is a selected pair conclusion, not novelty or a physical
 TQFT result.
+
+## D: complete splitting-basis sufficiency
+
+Source `43ebae84` removes work already discharged by a complete checked
+splitting certificate. Full binary bases induce full bases for both triple
+parenthesizations; the supplied F equalities therefore identify invertible
+basis changes. The checked ambient associator satisfies the complete finite
+cocycle equation, so the pentagon follows. No additional F transport,
+determinant pass or generic pentagon count is needed after this proof.
+Original input completeness, unit coordinates and rigidity are checked first;
+R and both hexagons retain their own full obligations. Missing or invalid
+certificates continue through the ordinary complete path.
+
+The independent whole native/public matrix suite passes in 597.786 s,
+including singular F, malformed bases/associators, mixed grades and complete
+ordinary fallbacks. Retained-evidence controls pass in 3.086 s. Original
+nonzero primary/public inputs again pass complete category export, task
+preparation and all lattice-worker pages in 38.947 s; all 13 original files
+remain unchanged. Sender paired timing and identical original kernel bytes
+remain separately recorded in the splitting study; receiving does not create
+a new paired benchmark or duplicate category proof.
+
+All `prototype/` and DSH package bytes now match the pinned `93bac6dcf` theory
+delivery. Its coherent handoff and storage-closeout documentation is received
+without importing the active owner's later `090c1d89` / `c0a1bab6` work.
+The documented nonintegral Haagerup-center lead is only bounded N/R intake,
+not a complete category or a receiving result. Inapplicability of the current
+integer-vector-space certificate is a premise boundary of that optional
+method, not a category rejection or a global research gate. Further intake
+and proof-method research belongs to a subsequent theory batch.

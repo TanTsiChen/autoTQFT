@@ -1738,3 +1738,54 @@ On the actual combined head, review affected exact-value, characterization and
 category-input consumers. Do not infer a new constructor, high-rank coverage,
 unitary structure or numerical-method change. Record the receiving commit;
 sender tests and the earlier A--E receiving do not constitute this acceptance.
+
+## Whole-repository contraction coordination
+
+The next receiving discussion also needs the
+[current whole-owner decision input](p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26).
+It does not request a whole-branch merge or assign another session's code to
+theory. Qualified transport source `917107d4` is 454 executable files /213,662
+physical lines. Keeping other owners unchanged would require theory's
+295-file /141,323-line portion to fit 141 files /47,661 lines. A series of
+small theory wrapper cuts is not a sufficient plan for that gap.
+
+Requested owner responses, alongside their next affected scientific delivery:
+
+- Theory: identify complete proposal/completion/proof/identity/reference
+  responsibilities with actual successors and removable predecessors. Preserve
+  current complete outputs, independent mathematical controls and original
+  proof/result reads; do not remove `Witness` or `GaugeClasses` wholesale.
+- Full-chain: identify its research-loop, method/execution and shared-consumer
+  replacements, retaining the required blind-role, physical-input, history and
+  browser/worker semantics. Coordinate the integration of any shared change.
+- Numerical: identify its own obsolete or duplicated solver/execution/
+  measurement responsibilities and replacement costs, retaining required
+  numerical accuracy, independent controls and original-state consumers.
+
+For each actual replacement, return the owned baseline, successor, removed
+responsibility, source/test net budget, qualification and affected consumers
+in the existing owner report. Reconcile nonoverlapping budgets before calling
+the whole-gap plan sufficient. A concrete remaining conflict needs a user
+decision; no target is relaxed here. Latest local pointers observed for routing
+are full-chain `40ce4951` and numerical `b514f831`; this is not receiving their
+unpublished work or certifying their complete sources. No other worktree was
+modified. These responses remain open, independently of sender-side transport
+qualification and the ongoing finite tensor study.
+
+## Private scalar return stream — sender qualified
+
+Theory source `917107d4` replaces the redundant worker command/result-file/
+marker/close protocol with one serial exact JSON return stream. Full native
+outputs and witness values match the previous source. Persistent/complete
+attempts, archive identity and existing R4_010 negative-witness consumers pass;
+[scope and full costs](p1r-release-target-review-2026-09-21.md#one-private-scalar-return-stream--2026-09-26)
+are retained. There is no new public format, category evidence or numerical
+method. Original category data and completed-result reads remain unchanged.
+
+Receive the private Python and Julia changes together. Review actual scalar
+attempt consumers on the combined head, retaining operational failures as
+nonresults and all exact witness/parent bindings. No reconstruction of existing
+categories, repeat of unaffected numerical work or new release gate is needed.
+This is sender qualification, not a downstream accepting commit. Keep it
+separate from the still-running nonintegral tensor study and the open
+whole-repository contraction decision.

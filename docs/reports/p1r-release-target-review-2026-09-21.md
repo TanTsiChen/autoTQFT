@@ -636,3 +636,98 @@ expansion and 26,792-byte temporary comparison data were removed after success.
 Actual scientific source remains recoverable from the two commits above.
 No original fixture or DB was deleted. No full pre-push gate, independent downstream
 acceptance or remote publication is claimed.
+
+## Whole-owner replacement decision input — 2026-09-26
+
+The qualified transport replacement `917107d4` over `087cd6ef` has **454 executable
+files /213,662 physical lines**, including tests. The regions below partition
+that census; they are not overlapping include closures or a deletion budget.
+
+| Physical responsibility region | Files /lines | Replacement boundary |
+| --- | ---: | --- |
+| Theory/shared Python package, excluding lattice and realization | 110 /51,199 | Actual proposal, completion, proof, identity and retained-read consumers; remove repeated ownership, not their complete denominators |
+| Native mathematical owners | 39 /36,558 | Exact fields, constructions, predicates and independent witnesses; an algorithm/representation replacement needs complete mathematical and cost comparisons |
+| Native drivers and controls | 63 /22,474 | Private execution protocols and mathematical controls are distinct; current scalar stream replacement removes a protocol, not its independent mathematics |
+| Flat scientific/reference sources | 83 /31,092 | Current source-native interpretation, independent checks and scientific controls; obsolete packaging can retire with current complete consumers |
+| Realization | 96 /57,202 | Numerical and full-chain owners review their research/execution responsibilities and independent controls |
+| Lattice | 12 /2,467 | Full-chain owner preserves the physical-input and independent-interpretation contract |
+| Integration | 22 /4,974 | Full-chain owner reviews actual worker/browser consumers and lifecycle; no theory-side replacement framework |
+| Operations | 29 /7,696 | Shared owners review actual callers and necessary safety/lifecycle checks; no presumed deletion of operating tools |
+
+The last four regions total **159 /72,339**. If they remained unchanged, the
+three theory regions and flat sources, currently **295 /141,323**, would have
+to fit **141 /47,661**. Thus theory alone would need to remove about two thirds
+of its present executable lines, not merely its private transport wrappers.
+This is a concrete joint-planning input, not an impossibility proof or a
+proposal to relax the ceilings.
+
+The current native review rules out two unsafe shortcuts. `Witness` combines
+untrusted membership proposals with necessary independent Laurent/ideal replay,
+zero-stratum and quotient proofs; its entire 5,844 lines cannot be booked as a
+retirement. `GaugeClasses` includes full matrix gauge witnesses and scalar
+finite-family/refinement orbits, whereas `ScalarIdentity` owns canonical
+single-presentation identities. Shared algebraic ingredients do not make these
+different propositions interchangeable. Neither whole file is proved redundant.
+
+At the next shared receiving boundary, each owner must identify the successor
+for a complete responsibility, the predecessor and exclusive controls it can
+actually remove, retained independent mathematics, original-result consumers,
+and a measured or source-backed net budget. Theory supplies the exact return,
+proof and category-meaning checks; full-chain coordinates shared consumers and
+the numerical owner supplies its own replacements. Use the existing receiving
+packet and reports, not a new audit registry or per-file approval process.
+Only combine these **nonoverlapping actual replacements** into a sufficient
+whole-gap plan. Do not assign fictional savings merely to make the table fit.
+
+The remaining **154-file /93,662-line** plan is still not established. The
+next cross-owner action is that concrete responsibility decision, not another
+summary of source counts, a new broad test gate, an unsolicited subagent or a
+theory takeover of numerical/full-chain code. Independent high-rank/multiplicity
+science and qualified theory-owned replacements continue meanwhile.
+
+## One private scalar return stream — 2026-09-26
+
+Commit `917107d4` replaces the complete private worker handshake, rather than
+adding a new transport beside it. Python sends the selected mode and its
+private input path; Julia returns one complete exact JSON document. EOF ends
+the serial worker. The command envelope, request-result file/marker pair,
+explicit close message and their exclusive telemetry are removed. Mathematical
+input validation, complete return validation, native diagnostic isolation,
+proof witness files, exact parent binding and typed operational failures remain
+with their existing owners. No public schema, database format, compatibility
+alias, generic supervisor or verifier mathematics changes. Conservative
+attempt resume is not broadened.
+
+A fixed-source baseline/candidate comparison covers all six complete returns:
+VecZ2 fusion and braiding, an unsupported supplied-parent query, atlas,
+main-slice and empty-query output. Every JSON value and mathematical witness
+agrees. Complete process costs are **37.67 /37.70 s**, peak RSS
+**1,631,715,328 /1,708,408,832 bytes**. This demonstrates preserved results,
+not a speed or memory improvement.
+
+| Actual changed-chain control | Measured process result |
+| --- | --- |
+| Native scalar execution, all request modes, complete F/R, diagnostic buffering, failure and interruption | PASS, 181.48 s /1,725,153,280-byte RSS |
+| Persistent attempt and progress, including large exact returns and failed observers | PASS, 67.09 s /1,747,959,808-byte RSS |
+| Complete scalar and braided attempts, parent binding and original reads | PASS, 97.83 s /1,693,138,944-byte RSS |
+| Native archive identity consumer: three occurrences /two distinct archives | PASS, 52.69 s /1,795,653,632-byte RSS |
+| Existing rank-one/VecZ2/R4_010 negative-witness transfer and nonterminal controls | PASS, 131.12 s /1,964,490,752-byte RSS |
+
+The final row checks the current two-query producer, all sibling accounting,
+global F proof and full witnesses; it neither restarts rank-four enumeration
+nor grants empty-locus authority to a solver response. Seven existing bounded
+attempt/resume controls also pass in 56.017 s. Exact JSON rejects truncation,
+duplicate keys and floating values; a complete two-megabyte scientific return
+is not clipped to a diagnostic display limit. Native two-megabyte diagnostics
+remain separate from the scientific channel. Observer failure cannot approve
+or reject mathematics.
+
+Executable source and tests shrink by **128 physical lines**, with no file
+removed: **454 /213,662**. The whole **154-file /93,662-line** gap remains open.
+`WORK/theory-scalar-stream.PxzaPDyM` retains the bounded comparison driver and
+three measured logs. After all workers ended, the owned progress terminal,
+15 MiB selected-source expansion and 10,513-byte temporary comparison output
+were removed. Actual source is recoverable from `087cd6ef` and `917107d4`;
+original scientific data and environments are unchanged. Focused source,
+lifecycle, privacy and diff checks pass. No full gate, independent downstream
+acceptance or remote publication is claimed.

@@ -1584,3 +1584,28 @@ No partial state or category verdict is reused. This optional finite tensor calc
 does not prove source coherence, complete the induced category, identify its
 ambient source or bind target F/R. It introduces no trusted verifier shortcut,
 new production owner or compulsory release case.
+
+### Full matrix-channel readout
+
+The old selected `(0,3,3)` reader asserted that every within-channel value
+was nonzero. That was valid for its four one-dimensional blocks but is not
+an admissible assumption for `(3,3,3)`: an invertible matrix can contain zero
+entries. The new isolated `read_channels.py` consumes saved recoupling maps
+and the original representative ranks. It checks every induced and inverse
+position, including zeros, off-simple/off-copy blocks and the complete
+ambient-copy domain. Every simple-channel coefficient must agree across all
+ambient copies. It emits the full matrices with their two ordered channel
+bases, rather than only dimensions or nonzero-entry counts. It does not rerun
+a constructor or infer source coherence, inverse validity or category validity
+from this coordinate read; the finite recoupling's inverse/descent checks remain
+separate premises.
+
+`check_channels.py` in `WORK/theory-matrix-associator.r4KR3TRp` independently
+checks rational 1-by-1 and 3-by-3 inverse pairs with nontrivial channel ordering,
+112 full positions and seven zero simple-channel coordinates. All 140
+individual coordinate/copy-domain corruptions reject. Reading all 240 original
+`(0,3,3)` positions preserves its four complete one-dimensional blocks and
+unchanged input bytes. The bounded control takes 0.06 s /42,467,328 peak RSS
+bytes; `channel-controls.log` retains its summary. The running recoupling source
+is unchanged. This qualifies the matrix readout, not the still-running `(3,3,3)`
+result or a new complete category.

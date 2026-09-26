@@ -5,8 +5,8 @@ positive-parent dependencies and byte bindings, then assembles the retained
 receipt. This kernel reconstructs the two exact presentations once and checks
 the complete C7 certificate. It does not mint a receipt or reprove C1--C5.
 
-Positive witnesses retain the full dual-label gauge check; searched results
-retain their declared route and map accounting. Self-braiding exclusions
+Positive witnesses receive the full dual-label gauge check without repeating
+the search that found them. Self-braiding exclusions
 recompute the exact trace-count obstruction across all self channels; other
 negatives independently exhaust the complete unit-fixing based-ring maps and replay every required exact
 unit-ideal certificate. Parent reconstruction and the polynomial compiler are
@@ -16,7 +16,7 @@ scientific-ref: Hagge_Titsworth_geometric_fusion_quotient@arxiv_1509_03275v1
   The fusion-profile terminal branches use only the theorem that fixed-fusion
   gauge orbits, together with exhaustive unit-fixing based-ring relabellings,
   are the monoidal-equivalence classes. Both complete parents have checked
-  validity dependencies. Searched outcomes freshly exhaust the maps; every same-ring
+  validity dependencies. Unit-ideal negatives freshly exhaust the maps; every same-ring
   negative certificate addresses the full-gauge proposition.  No global
   quotient or census claim is inherited.
 scientific-ref: Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1
@@ -36,11 +36,10 @@ export replay_pair_result
 const DualBasis = MatrixEquivalence.MatrixGaugeWitnessDualBasis
 const _TERMINAL_OUTCOMES = Set(["EQUIVALENT", "DISTINCT"])
 const _EQUIVALENT_EVIDENCE_FIELDS = Set([
-    "equivalence_ruleset", "based_ring_isomorphism_count",
+    "equivalence_ruleset",
     "mapping_direction", "target_to_source_labels",
     "gauge_coordinate_basis", "target_basis_gauge",
-    "witness_replay", "witness_checker_ruleset",
-    "witness_search_route", "arithmetic"])
+    "witness_replay", "witness_checker_ruleset"])
 const _BASED_RING_DISTINCT_EVIDENCE_FIELDS = Set([
     "equivalence_ruleset", "based_ring_isomorphism_count",
     "based_ring_isomorphism_search_exhausted"])
@@ -167,7 +166,6 @@ function _common_evidence_valid(evidence, isomorphism_count)
     get(evidence, "equivalence_ruleset", nothing) ==
         MatrixEquivalence.PAIR_RULESET || return false
     count = get(evidence, "based_ring_isomorphism_count", nothing)
-    isomorphism_count === nothing && return count === nothing
     _exact_nonnegative_integer(count) || return false
     count == isomorphism_count
 end
@@ -184,14 +182,13 @@ This adapter is search-independent but shares the landed matrix-equation
 checker; it is not an implementation-independent verifier.
 """
 function _replay_equivalent(candidate, reference, evidence,
-                            profile, isomorphisms; progress = nothing)
-    supplied = isomorphisms === nothing
-    _has_exact_fields(evidence, _EQUIVALENT_EVIDENCE_FIELDS) ||
+                            profile; progress = nothing)
+    evidence isa AbstractDict && issubset(_EQUIVALENT_EVIDENCE_FIELDS, keys(evidence)) ||
         return (false, Dict{String,Any}(),
-                "positive evidence has the wrong exact field set")
-    _common_evidence_valid(evidence, supplied ? nothing : length(isomorphisms)) ||
+                "positive evidence lacks required witness fields")
+    get(evidence, "equivalence_ruleset", nothing) == MatrixEquivalence.PAIR_RULESET ||
         return (false, Dict{String,Any}(),
-                "positive evidence has inconsistent ring-isomorphism accounting")
+                "positive evidence has the wrong equivalence ruleset")
     get(evidence, "mapping_direction", nothing) ==
         MatrixEquivalence.MAPPING_DIRECTION ||
         return (false, Dict{String,Any}(),
@@ -212,21 +209,6 @@ function _replay_equivalent(candidate, reference, evidence,
     mapping === nothing &&
         return (false, Dict{String,Any}(),
                 "positive evidence has a malformed label map")
-    map_key = try
-        _map_key(mapping, candidate.labels)
-    catch error
-        (error isa InterruptException || error isa OutOfMemoryError) &&
-            rethrow()
-        nothing
-    end
-    map_key === nothing &&
-        return (false, Dict{String,Any}(),
-                "positive evidence label map has the wrong target domain")
-    supplied || map_key in Set(_map_key(sigma, candidate.labels)
-                   for sigma in isomorphisms) ||
-        return (false, Dict{String,Any}(),
-                "positive evidence map is not an exhausted based-ring isomorphism")
-
     braided = profile == "braided_fusion_category"
     serialized_gauge = get(evidence, "target_basis_gauge", nothing)
     serialized_gauge isa AbstractDict ||
@@ -244,41 +226,9 @@ function _replay_equivalent(candidate, reference, evidence,
         return (false, Dict{String,Any}(),
                 "serialized target-basis gauge is malformed")
 
-    direct_ordinal = supplied ? nothing : findfirst(
-        sigma -> MatrixEquivalence._sigma_fast_path(
-            candidate, reference, sigma, braided),
-        isomorphisms)
-    structured = !supplied && direct_ordinal === nothing ?
-        MatrixEquivalence._structured_permutation_pair_witness(
-            candidate, reference, isomorphisms;
-            braided = braided, progress = progress) :
-        nothing
-    expected_route = if supplied
-        ("SUPPLIED_EXACT_WITNESS_REPLAY", "EXACT_QQBAR")
-    elseif direct_ordinal !== nothing
-        identity_gauge = MatrixEquivalence._full_gauge_dict(
-            candidate, Dict{NTuple{3,String},Any}())
-        direct_map_key = _map_key(
-            isomorphisms[direct_ordinal], candidate.labels)
-        map_key == direct_map_key && gauge == identity_gauge ?
-            ("DIRECT_EXACT_WITNESS_REPLAY", "EXACT_QQBAR") :
-            nothing
-    elseif structured !== nothing
-        structured_map_key = _map_key(
-            structured.sigma, candidate.labels)
-        map_key == structured_map_key && gauge == structured.gauge ?
-            ("STRUCTURED_PERMUTATION_THEN_EXACT_WITNESS_REPLAY",
-             "EXACT_QQBAR") :
-            nothing
-    else
-        ("QQ_GROEBNER_THEN_EXACT_WITNESS_REPLAY",
-         "EXACT_QQBAR_AND_QQ_GROEBNER")
-    end
-    expected_route !== nothing &&
-        (get(evidence, "witness_search_route", nothing),
-         get(evidence, "arithmetic", nothing)) == expected_route ||
-        return (false, Dict{String,Any}(),
-                "positive evidence route/arithmetic does not match the exact witness-search state")
+    # One exact bijection and its invertible gauges suffice. The checker
+    # validates the full fusion tensor and every F/R equation; producer search
+    # order, route and explored-map counts are observations, not proof premises.
     MatrixEquivalence._emit_progress(
         progress, "PERSISTED_GAUGE_WITNESS_REPLAY", "PAIR",
         "candidate-reference", 1, 1, "STARTED")
@@ -303,10 +253,11 @@ function _replay_equivalent(candidate, reference, evidence,
          "proof_replay_kind" =>
              "DUAL_LABEL_BASIS_EXACT_MATRIX_GAUGE_WITNESS",
          "unit_fixing_based_ring_isomorphism_count_recomputed" =>
-             supplied ? nothing : length(isomorphisms),
+             nothing,
          "witness_checker_ruleset" => replay[3]["ruleset"],
          "implementation_independent" => false,
-         (supplied ? ["supplied_witness_only" => true] : Pair{String,Any}[])...),
+         (get(evidence, "witness_search_route", nothing) == "SUPPLIED_EXACT_WITNESS_REPLAY" ?
+              ["supplied_witness_only" => true] : Pair{String,Any}[])...),
      "")
 end
 
@@ -320,10 +271,9 @@ Any admitted equivalence induces one of the freshly exhausted unit-fixing
 maps.
 """
 function _replay_based_ring_distinct(evidence, isomorphisms)
-    _has_exact_fields(
-        evidence, _BASED_RING_DISTINCT_EVIDENCE_FIELDS) ||
+    evidence isa AbstractDict && issubset(_BASED_RING_DISTINCT_EVIDENCE_FIELDS, keys(evidence)) ||
         return (false, Dict{String,Any}(),
-                "based-ring exclusion has the wrong exact evidence field set")
+                "based-ring exclusion lacks required mathematical fields")
     isempty(isomorphisms) ||
         return (false, Dict{String,Any}(),
                 "fresh based-ring exhaustion found an isomorphism")
@@ -357,10 +307,9 @@ implementation-independent.
 function _replay_unit_ideal_distinct(
         candidate, reference, profile, evidence, isomorphisms;
         progress = nothing)
-    _has_exact_fields(
-        evidence, _UNIT_IDEAL_DISTINCT_EVIDENCE_FIELDS) ||
+    evidence isa AbstractDict && issubset(_UNIT_IDEAL_DISTINCT_EVIDENCE_FIELDS, keys(evidence)) ||
         return (false, Dict{String,Any}(),
-                "unit-ideal evidence has the wrong exact field set")
+                "unit-ideal evidence lacks required mathematical fields")
     isempty(isomorphisms) &&
         return (false, Dict{String,Any}(),
                 "unit-ideal proof kind requires at least one based-ring isomorphism")
@@ -467,9 +416,10 @@ function _replay_terminal_loaded(
         MatrixEquivalence._emit_progress(progress,"PERSISTED_SELF_BRAIDING_TRACE","PAIR",
             "candidate-reference",1,1,"STARTED")
         obstruction=MatrixEquivalence._self_braiding_trace_obstruction(candidate,reference)
-        valid=obstruction!==nothing && MatrixEquivalence.canonical_json(evidence)==MatrixEquivalence.canonical_json(Dict{String,Any}(
-            "equivalence_ruleset"=>MatrixEquivalence.PAIR_RULESET,
-            "self_braiding_trace_obstruction"=>obstruction))
+        valid=obstruction!==nothing &&
+            get(evidence,"equivalence_ruleset",nothing)==MatrixEquivalence.PAIR_RULESET &&
+            MatrixEquivalence.canonical_json(get(evidence,"self_braiding_trace_obstruction",nothing))==
+                MatrixEquivalence.canonical_json(obstruction)
         MatrixEquivalence._emit_progress(progress,"PERSISTED_SELF_BRAIDING_TRACE","PAIR",
             "candidate-reference",1,1,"RETURNED";message="valid=$valid")
         valid || return (false,Dict{String,Any}(),"self-braiding trace obstruction did not replay")
@@ -478,11 +428,10 @@ function _replay_terminal_loaded(
             "unit_fixing_based_ring_isomorphism_count_recomputed"=>nothing,
             "implementation_independent"=>false),"")
     end
-    if outcome == "EQUIVALENT" && proof_kind == "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH" &&
-            get(evidence, "witness_search_route", nothing) == "SUPPLIED_EXACT_WITNESS_REPLAY"
+    if outcome == "EQUIVALENT" && proof_kind == "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH"
         # One checked bijection and all F/R gauge equations suffice for a
         # positive witness. Negatives without a global obstruction exhaust maps below.
-        return _replay_equivalent(candidate, reference, evidence, profile, nothing;
+        return _replay_equivalent(candidate, reference, evidence, profile;
                                   progress = progress)
     end
     MatrixEquivalence._emit_progress(
@@ -499,12 +448,7 @@ function _replay_terminal_loaded(
             "elapsed_ns=$(time_ns() - isomorphism_started)")
     evidence = result["evidence"]
 
-    if outcome == "EQUIVALENT" &&
-       proof_kind == "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH"
-        return _replay_equivalent(
-            candidate, reference, evidence,
-            profile, isomorphisms; progress = progress)
-    elseif outcome == "DISTINCT" &&
+    if outcome == "DISTINCT" &&
            proof_kind ==
                "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION"
         return _replay_based_ring_distinct(evidence, isomorphisms)

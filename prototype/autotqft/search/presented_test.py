@@ -230,6 +230,65 @@ class PresentedMatrixTest(unittest.TestCase):
             self.assertEqual(inspected["result"]["body"]["parameter_schema"], BRAIDED.PARAMETER_SCHEMA)
 
 class StructuredBoundaryTest(unittest.TestCase):
+    def test_scalar_decoder_failures_are_nonresults_at_f_and_r(self):
+        from autotqft.verification import scalar as SCALAR, closed_object as CLOSED
+
+        spec = z2()
+        spec["R"]["x|x|1"] = {"rat": [-1, 1]}
+        selected = SCALAR.selected_presentation(CI.canonical_bytes(spec))
+        self.assertEqual(SCALAR.check_stages(selected)[1]["outcome"], "PROVED")
+        decode = SCALAR.exact_value
+        for stage, value in (("F", 1), ("R", -1)):
+            malformed = CI.copy_exact(spec)
+            legacy = SCALAR.selected_presentation(CI.canonical_bytes(malformed))
+            field = "f_symbols" if stage == "F" else "r_symbols"
+            legacy[field][next(iter(legacy[field]))] = "("
+            predicate = SCALAR.check if stage == "F" else SCALAR.check_braiding_after_fusion
+            self.assertEqual(predicate(legacy)["outcome"], "INPUT_INVALID")
+            for error in (MemoryError, RuntimeError):
+                with self.subTest(stage=stage, error=error.__name__), tempfile.TemporaryDirectory() as tmp:
+                    failure = error("injected exact decoder failure")
+                    def fail_at_selected_value(item):
+                        if item == value:
+                            raise failure
+                        return decode(item)
+                    root = Path(tmp)
+                    parameter = PRESENTED.build_parameter(METHOD, {}, spec)
+                    write_candidate(root, "input", parameter)
+                    with patch.object(SCALAR, "exact_value", side_effect=fail_at_selected_value):
+                        with self.assertRaises((MemoryError, RESULT.FiniteSymmetryVerifiedCategoryRejected)) as caught:
+                            RESULT.run_real("input-candidate.json", source_root=root,
+                                            output_directory=root / "category",
+                                            verification_output_directory=root / "verification")
+                    self.assertEqual(VALIDATE.classify(caught.exception)[0], "unresolved")
+                    self.assertFalse((root / "category").exists())
+                    if error is RuntimeError:
+                        receipt = CLOSED.reopen_closed_execution(root / "verification").receipt
+                        self.assertEqual(receipt["body"]["outcome"], "IMPLEMENTATION_FAILURE")
+                    else:
+                        self.assertIs(caught.exception, failure)
+
+    def test_presented_result_survives_catalogue_retirement(self):
+        from autotqft.realization.category_input import export_category_input
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            parameter = PRESENTED.build_parameter(METHOD, {}, z2())
+            write_candidate(root, "input", parameter)
+            output = root / "category"
+            summary = RESULT.run_real("input-candidate.json", source_root=root, output_directory=output)
+            view = export_category_input(output)
+            original = {p.name: p.read_bytes() for p in output.iterdir()}
+            for families in ({}, {**COMPLETION.FAMILIES, PRESENTED.PARAMETER_SCHEMA:
+                                 dict(COMPLETION.FAMILIES[PRESENTED.PARAMETER_SCHEMA], route="renamed")}):
+                with patch.object(COMPLETION, "FAMILIES", families), \
+                     patch.object(PRESENTED, "CONSTRUCTION_SCHEMA", "retired"), \
+                     patch.object(PRESENTED, "PRESENTATION_PROFILE", "retired"), \
+                     patch("subprocess.Popen", side_effect=AssertionError("recorded read launched backend")):
+                    self.assertEqual(RESULT.reopen(output), summary)
+                    self.assertEqual(export_category_input(output), view)
+            self.assertEqual({p.name: p.read_bytes() for p in output.iterdir()}, original)
+
     def test_all_routes_use_coordinates_without_hash_or_catalogue_admission(self):
         # One point from every served route; no expensive double construction.
         parameters = []
@@ -340,23 +399,26 @@ class StructuredBoundaryTest(unittest.TestCase):
             child = c.construct(parameter)["body"]["spec"]
             with patch.object(c, "validate_parameter", side_effect=AssertionError("current validator")), \
                  patch.object(c, "construct", side_effect=AssertionError("current constructor")), \
+                 patch.object(COMPLETION, "FAMILIES", {}), \
+                 patch.object(COMPLETION.SUBCATEGORY, "_validate_complete", side_effect=AssertionError("current input schema")), \
                  patch("subprocess.Popen", side_effect=AssertionError("read launched a backend")):
                 self.assertEqual(RESULT.reopen(output), result)
-                c.check_presentation(parameter, child)
+                check = COMPLETION.SUBCATEGORY.check_restriction
+                check(spec, parameter["body"]["simple_labels"], child)
                 wrong = CI.copy_exact(child)
                 wrong["F"][next(iter(wrong["F"]))] = {"rat": [-1, 1]}
                 with self.assertRaises(ValueError):
-                    c.check_presentation(parameter, wrong)
+                    check(spec, parameter["body"]["simple_labels"], wrong)
                 reordered = CI.copy_exact(parameter)
                 reordered["body"]["simple_labels"].reverse()
-                c.check_presentation(reordered, child)
+                check(spec, reordered["body"]["simple_labels"], child)
                 reordered["body"]["simple_labels"] = [spec["unit"]]
                 with self.assertRaises(ValueError):
-                    c.check_presentation(reordered, child)
+                    check(spec, reordered["body"]["simple_labels"], child)
                 wrong = CI.copy_exact(child)
                 wrong["labels"].reverse()
                 with self.assertRaises(ValueError):
-                    c.check_presentation(parameter, wrong)
+                    check(spec, parameter["body"]["simple_labels"], wrong)
             stored = CI.loads_canonical_document((output / "CONSTRUCTION.json").read_bytes())
             self.assertNotIn("spec", stored["body"])
             self.assertNotIn("stratum", stored["body"])

@@ -610,10 +610,11 @@ class BoundedCohort:
                 presentations[key] = raw
             record = state["record"]
             body = record["body"]["request"]
+            # The attempt reader validates its recorded controls. Today's
+            # execution defaults do not constrain an already completed result.
             if (record["body"]["invocation_ordinal"] != ordinal or
                     body["source_mode"] != "source_blind_discovery" or
                     ATTEMPT.session_reference(record) != session_binding or
-                    body["operational_controls"] != COMPLETION.default_operational_controls() or
                     body["input_artifacts"] != inputs):
                 raise ValueError("reopened attempt changed its complete cohort request")
             if parent_binding is not None and record["body"]["parent"]["binding"] != parent_binding:

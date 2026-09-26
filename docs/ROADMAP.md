@@ -259,29 +259,22 @@ target or repeatedly substituting small cleanup trials for the missing plan.
 The current selected lead is the authors' nonintegral rank-12/multiplicity-two
 Haagerup center. This is supplied-candidate method research, not source-blind
 discovery or an added release requirement. The
-[existing study](reports/splitting-basis-pentagon-study-2026-09-21.md#noninvertible-balanced-pair-and-complete-kernel-generators)
-now supplies exact algebra/section identities, finite matrix-algebra splitting,
-original-coordinate primitive retractions, all six right-action identities
-and their complete intertwiner spaces. The `(0,0)` balanced tensor quotient has
-a fully checked descended action and an explicit isomorphism to representative
-1; the same-dimensional representative 0 is excluded by its complete Hom system.
-The separate supplied rank-6 ambient N/F is already publicly verified. These
-facts do not prove that the induced module category is that ambient category
-or that the original rank-12 F/R data are coherent.
+[existing study](reports/splitting-basis-pentagon-study-2026-09-21.md#exact-cubic-root-transport-of-a-noninvertible-quotient)
+retains the checked finite algebra, split actions, quotient/action maps,
+selected induced associator and exact cubic-root transport. Reuse those
+complete results; current measurements and limits belong in
+[status](../STATUS.md) and the report, not another run queue.
 
-The larger `(3,3)` balanced quotient, full descended action and exact direct-sum
-comparison are now checked; representatives 2, 3, 4 and 5 occur once each, with
-complete forward/inverse maps, not just matching dimensions. Qualified
-factorization and kernel-generator reductions retain every original condition.
-The finite unit is closed, not a source-category proof. Next assess
-tensor-generation and recoupling reductions, complete the useful remaining
-tensor products and induced associators, and bind the
-original-gauge F/R data; qualify the ambient structure without assuming the
-unproved center's coherence. Review the mathematical route and complete cost
-before a new certificate implementation or large solve. The existing
-integer-dimensional vector-space certificate does not apply. Reuse the original
-author data and checked finite calculations, not another DB, framework, full
-archive transfer or repeated timing. A failed ansatz is not nonexistence.
+The unresolved scientific task is useful remaining tensor products and induced
+associators, then independently qualified ambient identification and original-
+gauge target F/R binding. Equal dimensions, root permutations and the separate
+publicly verified rank-6 ambient N/F do not identify that induced category or
+prove the rank-12 source coherent. Review explicit tensor-generation/recoupling
+and qualified coefficient transport before repeating large projector work.
+The integer-dimensional vector-space certificate does not apply. Do not make
+all remaining pairs, another framework, full archive transfer or a repeated
+benchmark prerequisites to other high-rank/multiplicity science or P1-R.
+A failed ansatz is not nonexistence.
 
 Already closed dependencies remain reusable evidence, not new queue entries:
 

@@ -68,7 +68,7 @@ one complete paired measurement, not a universal speedup. Independent receiving
 at `11560aee` separately passes the whole matrix suite and actual original-result
 consumers without repeating this benchmark.
 
-The current [nonintegral Haagerup-center study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#selected-induced-associator-through-complete-quotient-descent)
+The current [nonintegral Haagerup-center study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#exact-cubic-root-transport-of-a-noninvertible-quotient)
 has checked the supplied rank-12/multiplicity-2 ring/R domain and embedding
 conventions, a candidate algebra and its full bimodule section, an
 18-dimensional endomorphism algebra, its necessary cubic splitting, six
@@ -77,37 +77,28 @@ intertwiner spaces. These are checked finite tensor identities, not source
 center coherence. The separately supplied rank-6 ambient N/F is publicly
 verified, but is not yet identified with the induced module category.
 
-The original `(0,0)` balanced quotient has a completely checked descended
-action and an explicit isomorphism to representative 1, not the same-dimensional
-representative 0. The larger `(3,3)` quotient now also passes: all 151,866
-projector positions and 5,425,407 balancing positions are covered, with both
-directions of the exact relation-kernel equality. Complete factorization and
-kernel-generator selection retain every original condition while removing
-repeated large multiplication and elimination. The complete quotient process
-takes 733.05 s /1.16 GB peak RSS. Complete descent and exact direct-sum comparison
-take 750.77 s /1.92 GB: all 152,010 associativity and 5,031 Hom equations pass,
-with an explicit isomorphism to representatives 2, 3, 4 and 5, one copy each.
-The inverse and both complete intertwining directions pass; this is not a
-dimension-only match. Read-only qualification of the saved action/maps takes
-8.45 s, with wrong-action/inverse controls and unchanged bytes. All report
-zero swaps. This is a finite right-action result, not yet categorical fusion.
-The original small-pair values, six actions and all 36 Hom spaces replay
-unchanged, with changed-projector/action and missing-generator controls.
+The complete `(0,0)` quotient/action is isomorphic to representative 1, not
+the same-dimensional representative 0. The larger `(3,3)` quotient/action has
+explicit full maps to representatives 2, 3, 4 and 5, once each. Both directions
+of relation-kernel equality, all action laws, inverse and adverse controls
+are checked. One induced associator `(0,0,3)` also passes all 13,923 descent
+and 390 intertwiner equations in a 49.06-second complete process.
 
-The selected induced associator on `(0,0,3)` now also passes complete quotient
-descent. Three necessary products have explicit action isomorphisms
-`(0,3) -> 5`, `(1,3) -> 4`, `(0,5) -> 4`; both bracketings land at representative
-4. Contracting the quotient map first retains all 1,188 original F blocks and
-checks 13,923 descent plus 390 intertwiner equations, exact inverses and wrong-map
-controls. The complete recoupling process takes 49.06 s /477 MB peak RSS.
-This is one induced map, not a complete induced category. The remaining
-products/associators, independent ambient qualification and original target
-F/R binding remain open. A full generic proof would have 2,078,909,772 pentagon
-entries; no such run is launched. Review explicit tensor-generation/recoupling
-transport before repeating large projector calculations. All owned workers and
-observers are closed. Selected original F blocks share one intake without a
-full source-tree or DB copy. No new discovery, compulsory release case,
-external-DB target, production framework or executable P1-R reduction is implied.
+A checked order-three coefficient automorphism exactly cycles representatives
+3, 4 and 5 while fixing the original F/R, algebra and section. Full comparison
+with a separately computed pair qualifies reuse. It now generates the complete
+noninvertible `(4,4)` quotient/action from `(3,3)` in **56.99 s /2.74 GB**, including
+all 151,989 splitting and 8,550 map checks and serialization. Saved-result inverse
+transport recovers every original scientific value. This avoids repeating that
+large projector calculation, but assumes its already checked source result;
+it is neither a categorical autoequivalence nor a from-scratch speedup claim.
+
+The remaining products/associators, independent ambient identification and
+original target F/R binding remain open. A full generic proof would have
+2,078,909,772 pentagon entries; no such run is launched. All owned workers and
+observers are closed, with one reused original intake and no source-tree or DB
+copy. These finite results imply no new discovery, compulsory release case,
+production framework or executable P1-R reduction.
 
 The selected [matrix-centralizer study](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)
 adds complete **rank-21/max-multiplicity-2 D(S4)**: 1,731 N /705,920 F /1,810 R,

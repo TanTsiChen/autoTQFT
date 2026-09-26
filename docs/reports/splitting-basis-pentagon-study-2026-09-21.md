@@ -1319,3 +1319,64 @@ can transport the already expensive noninvertible quotient without repeating
 its large projector calculation, while retaining full relation-kernel and
 action checks. No all-pair expansion, new mandatory release case, production
 acceptance change or executable P1-R contraction is claimed by this unit.
+
+### Exact cubic-root transport of a noninvertible quotient
+
+Inspection of the actual splitting gives a simpler reuse opportunity before
+constructing more large projectors. The three noninvertible representatives
+come from the three roots of the same cubic. Substitution of the second root
+for the first defines a proposed linear map on the existing 24-dimensional
+coefficient algebra, fixing its eight-dimensional base algebra. The program
+checks all **576** basis products, all **24** order-three identities, the unit,
+and the nontrivial root cycle. It fixes every one of the **63** algebra and
+**63** section coordinates. All **1,323** action coordinates agree exactly
+with representative permutation `[0,1,2,4,5,3]`; no gauge fit or dimension-only
+match is needed. Wrong-root and changed-action controls fail. The complete
+qualification process takes **4.16 s /74,825,728 bytes peak RSS**.
+
+This is a coefficient-algebra automorphism, not a categorical autoequivalence
+or a proof that the source is coherent. Its finite consequence is sufficient:
+apply the invertible map to a checked polynomial/matrix identity to obtain the
+corresponding identity on the transformed tensors. Original F/R coefficients
+are in the fixed base field; the multiplication and section are explicitly
+fixed as well. Thus every balancing relation transforms to the correct new
+relation. Both inclusions in the proved relation-image/kernel equality, all
+action equations and inverse identities transfer, not merely their ranks.
+There is no assumed field property for the larger coefficient algebra and
+no omitted coordinate chosen by a numerical heuristic.
+
+For calibration, two substitutions on the complete `(0,3)` quotient/action
+agree with the separately and directly computed `(0,5)` result: **17,637**
+coefficient positions, every projector, inclusion/retraction, image/kernel
+basis, action, Hom solution and direct-sum map. This full-value comparison
+takes **14.44 s /767,393,792 bytes**, without writing another result copy.
+Complete splitting and both map directions also pass, with wrong-map controls.
+
+The actual noninvertible consumer then transforms the original `(3,3)` result
+to `(4,4)`, retaining all **190,408** coefficient positions and **4,275** action
+coordinates. Fresh map checks cover **151,989** splitting positions and
+**8,550** intertwiner equations, including both exact inverses and both wrong
+maps. Reading the source, generating and checking the complete result, and
+serializing it takes **56.99 s /2,740,322,304 bytes**, zero swaps. The target
+has an explicit isomorphism to representatives 2, 3, 4 and 5, once each; its
+stored direct-sum basis keeps the transported order `[2,4,5,3]` rather than
+silently relabelling matrix columns.
+
+A fresh process reopens that saved result, applies the inverse substitution,
+and compares **every scientific value** with the original `(3,3)` output.
+It passes in **47.57 s /3,731,472,384 bytes**, zero swaps; all source/result
+bytes remain unchanged. This is persistence/transport qualification, not an
+independent proof of the original category. All costs assume the already
+checked source pair: its original construction is not eliminated, and these
+measurements do not establish a from-scratch speedup on an identical input.
+
+Actual source, qualification/control logs and the new complete pair are kept
+in `WORK/theory-cubic-transport.fcdvVHkN`; the two compressed outputs occupy
+78,906,512 and 8,132,970 bytes. Original inputs, earlier pairs and environments
+are reused in place. No source checkout, full archive, DB copy, extra F intake
+or new coefficient/verification framework is added. The compute and passive
+observer are closed. This adds one usable finite pair and a qualified method
+for its root orbit, not a complete induced category, novelty, a new release
+gate or executable P1-R contraction. Mixed tensor pairs, complete induced
+associators, independent ambient identification and original target F/R binding
+remain open; do not expand every orbit without a scientific consumer.

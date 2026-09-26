@@ -1023,14 +1023,16 @@ def submit(params, session):
     return submit_experiment(session, params["plan"], {k: v for k, v in params.items() if k != "plan"})
 
 
-@verb({"plan": TEXT, "job": TEXT})
+@verb({"plan": TEXT, "job": TEXT, "include_control_history": {
+    "type": "boolean", "description": "Include all earlier applied reviews; default returns the latest review, all interventions and unresolved or failed reviews."}})
 def inspect(params, session):
     """Read job progress and control outcomes; observation failure does not stop computation."""
-    if session.executor is not None and not params:
+    history = params.get("include_control_history", False)
+    if session.executor is not None and not ({"plan", "job"} & params.keys()):
         from autotqft.realization.numerical_execution import LocalExecution
-        return {"jobs": {key: job.inspect() for key, job in session.jobs.items()},
+        return {"jobs": {key: job.inspect(include_control_history=history) for key, job in session.jobs.items()},
                 "resources": LocalExecution(session.executor["config"]["pool"]).resources()}
-    return execution_job(session, params.get("plan"), params.get('job')).inspect()
+    return execution_job(session, params.get("plan"), params.get('job')).inspect(include_control_history=history)
 
 
 @verb({"plan": TEXT, "job": TEXT, "stage": {"type": "integer", "minimum": 0},

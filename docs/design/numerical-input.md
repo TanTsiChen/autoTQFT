@@ -632,6 +632,12 @@ has a configurable 300-second default cadence, independent of estimated finish
 time. This is an attention interval, not a convergence parameter. `inspect`
 retains a due startup/periodic review until an explicit review is recorded; a
 missing agent does not cancel work, release capacity or permit duplicate launch.
+Routine numerical `inspect` returns the latest applied review (by application
+time), all interventions and unresolved or failed review requests. It reports
+the number of earlier applied reviews omitted from this view; request
+`include_control_history=true` to read the complete history for one or all known
+jobs. This avoids repeating a growing review transcript on every status check.
+C retains the full control records and uses them for the same review clock.
 
 Numerical review belongs to the numerical agent, which has the solver context.
 Use `progress` to inspect relevant stage output, including initialization and

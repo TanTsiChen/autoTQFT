@@ -98,8 +98,8 @@ The next invocation continues the same task:
 1. preserve the same research task and frozen C identities across a provider
    interruption, then let a fresh agent inspect and collect terminal jobs;
 2. use the qualified host correction that retries temporary resource waits
-   without repeatedly waking the agent on unchanged PREPARED jobs; keep
-   requirement review, startup, numerical progress and terminal review;
+   without waking the agent on every retry; retain time-based review even for
+   unchanged PREPARED jobs, plus startup, numerical progress and terminal review;
 3. independently assess whether it performs the release-order checks—spectral
    coverage, cross-size gap/splitting, state/observable convergence, then
    applicable TEE/MES/modular measurements—without a model-specific recipe.
@@ -629,6 +629,47 @@ environment is reused. The source at `6338f2ca` remains frozen for both live
 hosts; documentation closeout uses a separate delivery worktree. Retain the
 original checkpoints and compute sources until their consumers finish. No
 remote publication or whole-extraction release is claimed.
+
+### Routine inspection without repeating the full review history
+
+The general studies exposed a concrete operational cost: every numerical
+`inspect` returned the entire accumulated review transcript. Actual tool results
+for the two waiting honeycomb requests carried about 72 KB in one pair of
+checks. This is repeated information, not new progress or scientific evidence.
+
+The numerical view now returns the latest applied review by application time,
+all stop/cancel interventions, and every unresolved or failed review request.
+Tied latest application times remain visible. `earlier_reviews_omitted` makes
+the narrower view explicit; the existing `inspect` operation accepts
+`include_control_history=true` for a complete one-job or all-job history. C's
+durable records and review clock are unchanged. No new dispatcher, journal or
+scientific decision policy is introduced.
+
+Read-only snapshots of the real jobs through both numerical views give:
+
+| Request | Complete view | Routine view | Earlier applied reviews omitted |
+| --- | ---: | ---: | ---: |
+| Honeycomb warm refinement, waiting | 53,704 B | 3,690 B | 33 |
+| Honeycomb charge-sector ED, waiting | 22,439 B | 2,101 B | 18 |
+| Checkerboard warm refinement, running | 19,822 B | 6,611 B | 8 |
+
+These are serialized JSON byte counts, not token or inference-time estimates.
+All other returned fields agree exactly on each snapshot. The first request
+still exposes its non-review control as well as the latest review. No solve,
+state load, live intervention or edit of the active research source was needed.
+All 203 affected Python controls pass in 160.38 seconds. These include actual
+prepared-job review/retry/reconnection, complete on-demand history, explicit
+cancellation and an adversarial application-time/order/unresolved-control test.
+Three real DSH/Python/C interruption and reconnection controls pass in 18.53
+seconds with the narrower view, covering quiet complete ED, quiet partial ED
+and an unchanged resource wait. TypeScript compilation passes. This change
+needs focused/public-consumer qualification, not a new scientific E2E episode;
+the existing general studies continue unchanged. The ordinary gate on this
+increment remains to be collected.
+Evidence is retained under
+`WORK/numerical-periodic-review-4vl6lg2m/inspection-validation`; the existing
+qualified environment is reused. This is an operational interface improvement,
+not evidence that scientific extraction or autonomous stopping is complete.
 
 ## Remaining release acceptance
 

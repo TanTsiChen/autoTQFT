@@ -1347,6 +1347,76 @@ class JobsTest(unittest.TestCase):
         self.finish(worker)
         self.assertEqual(numerical.task_inputs(task), original)
 
+    def test_routine_inspection_keeps_current_review_and_reconnects_full_history(self):
+        task, receipt, job = self.prepare()
+        worker = self.worker('review-history', task, receipt)
+        original_request = (self.pool.root/'jobs'/job/'request.json').read_bytes()
+        initial = self.checkpoint_call(worker, 'inspect', experiment_id='p0001')
+        self.assertEqual(initial['controls'], [])
+        self.assertEqual(initial['earlier_reviews_omitted'], 0)
+        controls = []
+        for interval in (60, 120, 180):
+            args = {'experiment_id': 'p0001', 'action': 'review',
+                    'observed_at': initial['last_observation']['observed_at'],
+                    'review_after_seconds': interval,
+                    'review_notes': f'Inspected the waiting request; next review in {interval} seconds.'}
+            result = self.checkpoint_call(worker, 'control', **args)
+            self.assertEqual(result['result']['outcome'], 'applied')
+            controls.append(result['control'])
+        current = self.checkpoint_call(worker, 'inspect', experiment_id='p0001')
+        self.assertEqual([c['control'] for c in current['controls']], controls[-1:])
+        self.assertEqual(current['earlier_reviews_omitted'], 2)
+        self.assertEqual(current['review']['next_review_at'], result['result']['next_review_at'])
+        self.assertEqual(current['review']['interval_seconds'], 180)
+        self.assertEqual(self.checkpoint_call(worker, 'control', **args), result)
+        full = self.checkpoint_call(worker, 'inspect', include_control_history=True)['jobs']['p0001']
+        self.assertEqual({c['control'] for c in full['controls']}, set(controls))
+        self.assertEqual(full['earlier_reviews_omitted'], 0)
+        before = {p.name: p.read_bytes() for p in (self.pool.root/'jobs'/job/'controls').glob('*.json')}
+        reconnected = self.branch('review-history-reconnected', task, receipt, worker)
+        restored = self.checkpoint_call(reconnected, 'inspect', job=job, include_control_history=True)
+        self.assertEqual(restored['controls'], full['controls'])
+        self.assertEqual(restored['review'], current['review'])
+        self.assertEqual(before, {p.name: p.read_bytes() for p in (self.pool.root/'jobs'/job/'controls').glob('*.json')})
+        cancelled = self.checkpoint_call(reconnected, 'control', job=job, action='cancel',
+                                        observed_at=restored['last_observation']['observed_at'])
+        compact = self.checkpoint_call(reconnected, 'inspect')['jobs']['p0001']
+        self.assertEqual({c['control'] for c in compact['controls']}, {controls[-1], cancelled['control']})
+        self.assertEqual(compact['earlier_reviews_omitted'], 2)
+        retried = self.checkpoint_call(reconnected, 'submit', job=job)
+        self.assertEqual(retried['last_observation']['state'], 'CANCELLED')
+        self.assertEqual(retried['controls'], compact['controls'])
+        self.assertEqual((self.pool.root/'jobs'/job/'request.json').read_bytes(), original_request)
+        self.assertFalse((self.pool.root/'jobs'/job/'dispatch.json').exists())
+
+    def test_inspection_preserves_unresolved_controls_and_uses_applied_review_time(self):
+        task, receipt, job = self.prepare()
+        worker = self.worker('review-order', task, receipt)
+        view = self.pool.inspect(job)
+        controls = [
+            {'control': 'f'*32, 'request': {'action': 'review', 'observed_at': 100., 'review_notes': 'Earlier review.'},
+             'result': {'outcome': 'applied', 'observed_at': 1.}},
+            {'control': 'a'*32, 'request': {'action': 'review', 'observed_at': 90., 'review_notes': 'Latest review.'},
+             'result': {'outcome': 'applied', 'observed_at': 2.}},
+            {'control': 'b'*32, 'request': {'action': 'review', 'observed_at': 90., 'review_notes': 'Same application time.'},
+             'result': {'outcome': 'applied', 'observed_at': 2.}},
+            {'control': 'c'*32, 'request': {'action': 'review', 'observed_at': 80., 'review_notes': 'Unresolved review.'},
+             'result': None},
+            {'control': 'd'*32, 'request': {'action': 'review', 'observed_at': 70., 'review_notes': 'Rejected review.'},
+             'result': {'outcome': 'rejected', 'observed_at': .5}},
+            {'control': 'e'*32, 'request': {'action': 'stop', 'observed_at': 60.}, 'result': None}]
+        view['controls'] = controls
+        with patch.object(execution.LocalExecution, 'reconcile', return_value=deepcopy(view)):
+            current = worker.dispatch('numerical-study.inspect', {'experiment_id': 'p0001'})
+            full = worker.dispatch('numerical-study.inspect', {'experiment_id': 'p0001', 'include_control_history': True})
+        self.assertEqual([c['control'] for c in current['controls']], [c['control'] for c in controls[1:]])
+        self.assertEqual(current['earlier_reviews_omitted'], 1)
+        self.assertEqual([c['control'] for c in full['controls']], [c['control'] for c in controls])
+        self.assertEqual(full['earlier_reviews_omitted'], 0)
+        for invalid in ('true', 1, None):
+            with self.subTest(invalid=invalid), self.assertRaises(WorkerRefused):
+                worker.dispatch('numerical-study.inspect', {'include_control_history': invalid})
+
     def test_live_numerical_logs_preserve_all_pages_and_quantitative_progress(self):
         task, receipt, job = self.prepare()
         worker = self.worker('log-review', task, receipt)

@@ -170,6 +170,13 @@ original tasks, contexts and pending compute requests. Repeated unchanged-wait
 reviews and startup/periodic numerical reviews are observed. The checkerboard
 role independently submits its existing warm and independent-start MPS
 controls; the warm run is advancing, with convergence still unresolved.
+The subsequent inspection refinement avoids repeating all historical review
+notes at every status check. Earlier applied reviews remain explicitly
+retrievable; interventions and unresolved/failed controls remain in the default
+view. All 203 affected Python tests and three actual DSH/C reconnection controls
+pass. Real waiting-request snapshots reduce a paired response from 76.1 KB to
+5.8 KB with other state fields unchanged. Its ordinary gate remains pending;
+the active studies retain their frozen source.
 The active scientific studies and final extraction acceptance remain open. The
 [completed honeycomb general study](docs/reports/numerical-autonomy-e2e-closeout-2026-09-24.md#completed-honeycomb-general-study)
 now supplies a final finite-system assessment from 23 solves, 73 measurements

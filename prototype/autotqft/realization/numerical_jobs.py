@@ -333,7 +333,7 @@ class StudyJob:
             self.ledger['measurement_request'] = deepcopy(self.measurement['request'])
         self.collected = False
 
-    def inspect(self):
+    def inspect(self, *, include_control_history=False):
         from autotqft.realization.numerical_program import progress_event
         view = self.pool.reconcile(self.job)
         self.ledger["state"] = view["last_observation"]["state"]
@@ -344,11 +344,21 @@ class StudyJob:
                   "cpu_observation_status", "incomplete_cpu_samples", "memory_observation_status",
                   "incomplete_memory_samples", "estimate_exceeded", "budget_exceeded", "observation_write_failures",
                   "memory_estimate_bytes", "memory_estimate_revisions"}
+        # Routine inspection needs the latest applied review, not every past
+        # repetition. Keep interventions and unresolved/failed reviews visible;
+        # the complete durable history remains available on explicit request.
+        earlier_reviews = set()
+        if not include_control_history:
+            reviews = [c for c in view["controls"] if c["request"]["action"] == "review"
+                       and c["result"] is not None and c["result"].get("outcome") == "applied"]
+            if reviews:
+                latest = max(c["result"]["observed_at"] for c in reviews)
+                earlier_reviews = {c["control"] for c in reviews if c["result"]["observed_at"] < latest}
         controls = [{"control": c["control"], "action": c["request"]["action"]
                      if c["request"]["action"] in {"stop", "cancel", "review"} else "unsupported",
                      "observed_at": c["request"]["observed_at"], "result": c["result"],
                      **({"review_notes": c["request"]["review_notes"]} if c["request"].get("review_notes") else {})}
-                    for c in view["controls"]]
+                    for c in view["controls"] if c["control"] not in earlier_reviews]
         # Current producer progress is a closed set of finite-reference stage
         # lines. Native raw logs remain available to operators through C, but
         # paths/tracebacks from those logs are not a model resource.
@@ -373,7 +383,8 @@ class StudyJob:
                 **{k: view[k] for k in ("observation", "backend", "allocation", "estimate_policy", "review", "startup", "logs",
                                       "memory_capacity_bytes", "initial_memory_estimate_bytes",
                                       "capabilities", "reservation_held")},
-                "controls": controls, "progress": progress, "solver_progress": solver_progress,
+                "controls": controls, "earlier_reviews_omitted": len(earlier_reviews),
+                "progress": progress, "solver_progress": solver_progress,
                 "computation_collected": self.collected,
                 "scope": "Operational observation, not convergence, numerical quality or a phase verdict."}
 

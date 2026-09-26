@@ -2455,8 +2455,11 @@ uncheckpointed output files require an explicit audit, not automatic replay.
 An entirely collected context can be continued without a C connection.
 Do not rerun preparation to recover an unknown submission. Poll
 loss preserves uncertainty and reservation ownership. Completed session status
-is not completed-job status. `inspect` exposes typed progress and control
-outcomes. Use `progress(stage, offset)` to inspect relevant numerical log pages;
+is not completed-job status. `inspect` exposes typed progress, the latest applied
+review, all interventions and unresolved or failed reviews. Earlier applied
+reviews remain retained; `earlier_reviews_omitted` counts those omitted from the
+default view. Use `inspect(include_control_history=true)` with an optional
+experiment/job identifier to retrieve them. Use `progress(stage, offset)` to inspect relevant numerical log pages;
 `inspect`'s short tail does not contain the entire convergence history. Raw logs
 stay available through the trusted `LocalExecution.log_page` API; blind pages
 retain registered numeric events and count unparsed lines without exposing

@@ -1540,3 +1540,47 @@ Other induced F blocks, global coherence, independently qualified ambient
 identification and original target F/R binding remain open. No new complete
 category, novelty, general asymptotic speedup, executable P1-R contraction or
 new mandatory release requirement follows.
+
+## Multichannel associator333 dependencies
+
+The next selected triple `(3,3,3)` tests actual non-diagonal channel mixing,
+which the complete but one-dimensional simple-target blocks of `(0,3,3)` do
+not cover. Reuse the unchanged qualified branching/contraction program and
+original pairs `(3,3)`, `(3,4)` and `(5,3)`. Only the following dependencies
+are newly computed in `WORK/theory-matrix-associator.r4KR3TRp`:
+
+| Complete dependency | Process seconds /peak RSS bytes | Finite result |
+| --- | ---: | --- |
+| `(4,3)` quotient and action | 790.62 /1,167,572,992; 547.59 /1,954,332,672 | `1+3+4+5`; 5,425,407 balancing positions, 151,986 splitting identities and 8,514 decomposition-intertwiner identities |
+| `(2,3)` quotient and action | 128.43 /316,358,656; 159.55 /508,755,968 | Representative 3; 13,923 action-associativity coordinates, including nine zero-intermediate cases |
+| `(3,2)` quotient and action | 64.98 /299,663,360; 44.18 /513,523,712 | Representative 3 with the full independent quotient/action maps |
+| `(3,5)` coefficient transport | 56.75 /2,785,411,072 | Power two from complete `(4,3)`; all 190,438 coefficient positions, 151,986 splitting and 8,514 action-intertwiner identities |
+
+The three direct pairs also pass saved-decomposition reads; changed maps and
+actions are rejected. Action-law transfer uses fresh complete summand laws and
+the full direct-sum isomorphism, not dimensions alone or an assumed categorical
+autoequivalence. Original result bytes remain unchanged.
+
+The subsequent exact input plan covers **15,888 F blocks /1,626,161 entries**.
+It would require **2,114,279,739** positions to materialize all full raw matrices;
+the qualified contraction instead has **1,656,603** full quotient-descent
+coordinates. The planned simple-target block sizes are **1,1,1,4,3,3** and
+ambient quotient dimensions are at most 12. These are work denominators, not
+computed F values, completion percentages or a category proof. Fetch only
+missing original source blocks into the existing single pinned intake.
+
+The declared boundary is complete input/dependencies followed by a resource
+and progress review before recoupling. That boundary is now satisfied: adding
+7,702 missing F files takes 397.60 s; all 15,888 required blocks are available.
+The single pinned intake contains 18,868 F files /1,668,300,227 bytes, with no
+original overwritten or second DB. Dependency compute/observer are closed.
+One single-threaded `theory-matrix-recoupling` compute and passive progress
+window run the unchanged `recouple.py` from the preceding study against seven
+complete pair inputs. Full output is `induced-associator333.json`, progress
+is `recoupling333.log`. The prior 1,248-second run and roughly elevenfold
+descent denominator suggest hours, not a reliable ETA; several-to-about-12-GB
+estimated demand fits the approximately 32-GB policy and checked host headroom.
+No partial state or category verdict is reused. This optional finite tensor calculation
+does not prove source coherence, complete the induced category, identify its
+ambient source or bind target F/R. It introduces no trusted verifier shortcut,
+new production owner or compulsory release case.

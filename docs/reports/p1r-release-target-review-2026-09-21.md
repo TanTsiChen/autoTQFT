@@ -580,3 +580,59 @@ the 7.3 MiB selected-source expansion was removed after both processes ended.
 Source is recoverable from `07dae3a4` and `b11523b3`. No original DB, shared
 environment or other session's worktree was changed; no remote publication or
 whole P1-A/P1-R closure is claimed.
+
+## One scalar modular projection with complete consumers — 2026-09-26
+
+Commit `832b73d7` retires the 416-line legacy modular checker and its exclusive
+string-input protocol. R5 characterization and the metamorphic/complete-identity
+consumers now use the existing canonical scalar N/F/R projection. Required
+type flags, fusion-subcategory factorization and twist-vector Galois information
+remain; the latter uses already-proved exact phases instead of another root
+search. Invalid presentations and unavailable arithmetic remain typed failures,
+not an inferred profile exclusion. No completed data are rewritten, and no
+compatibility wrapper, new schema or live owner is added. Old replay source is
+recoverable at `f22c72c2`.
+
+The complete gauge consumer exposed a real cutover cost: scaled primitive
+16th roots became unrelated `RootOf` generators during common-field construction.
+The exact formula for `a*x^(2^k)+c`, with rational `c/a>0`, keeps its complete
+roots as a positive radius times primitive `2^(k+1)`-th roots. Positive scaling
+preserves every real/imaginary root index. The general isolating-root path
+remains for other inputs; this is an arithmetic reduction, not a category rule.
+All **319 selected polynomials /976 roots** agree with the complete generic
+isolating/order reference, including every index and selected canonical
+roundtrip. Original modular data, R5 flags/relations and exact invariants agree
+on all four original examples. Independent full S-unitarity/Verlinde sums
+remain as qualification controls, separately from the production projection.
+
+| Complete consumer | Measured process result |
+| --- | --- |
+| Exact-field, literal and cyclotomic controls | PASS, 9.43 s /97,337,344-byte RSS |
+| Complete root-order and exact modular comparison | PASS, 9.18 s /103,596,032-byte RSS |
+| Completeness, unavailable-field and R5 failure semantics | PASS, 5.78 s /398,704,640-byte RSS; includes non-self-dual Z3, symmetric exclusion and invalid R |
+| R5 standalone characterization | PASS, 2.53 s /89,194,496-byte RSS |
+| All 18 exact relabel/gauge/conjugation controls | PASS, 3.20 s /90,341,376-byte RSS |
+| Original complete native gauge/identity consumers | PASS, 107.23 s /1,780,514,816-byte RSS |
+
+The earlier diagnostic gauge run was interrupted while constructing the
+redundant common field; it is not a completed timing baseline. After the
+reduction, the new 3.18--3.20 s exact control is comparable to the old 2.75 s
+string/tolerance control, not a claimed overall speedup. No scientific worker
+was interrupted. The full native qualification used fixed selected source;
+the final comment/progress edits and additional R5 controls passed separately.
+
+Tests included, this removes **one executable file /429 physical lines net**:
+**454 /213,790** remains **154 files /93,790 lines** above the unchanged target.
+This is a complete duplicated responsibility removed, not the sufficient
+whole-gap plan or whole P1-R completion. No independent source/math assurance
+is replaced by agreement with the proposer.
+
+`WORK/theory-modular-owner.DDdZWVW5` retains the finite comparison driver and
+qualification/cost logs. The first frozen run stopped on a missing read-only
+campaign-input link; adding that input allowed the remaining controls to pass.
+It was an isolated test setup omission, not a category failure. The owned
+worker/observer are closed; the 11.4 MiB selected source, 52 KiB old-source
+expansion and 26,792-byte temporary comparison data were removed after success.
+Actual scientific source remains recoverable from the two commits above.
+No original fixture or DB was deleted. No full pre-push gate, independent downstream
+acceptance or remote publication is claimed.

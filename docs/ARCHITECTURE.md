@@ -82,7 +82,14 @@ validity or admission. Per-operation F and joint support-kernel tables remain
 separate; independent proof mathematics is not merged with the proposer.
 
 Claim-scoped `characterize.py` retains exact modular invariants, type flags,
-fusion-subcategory factorization and twist-vector Galois information. External
+fusion-subcategory factorization and twist-vector Galois information. It now
+consumes canonical scalar N/F/R through the existing source-blind modular
+projection, not a second modular checker. Exact phases are reused for the
+twist-vector orbit; this is not a categorical Galois classification. Invalid
+inputs, unsupported profiles and unavailable arithmetic remain distinct.
+The retired string-presentation checker is recoverable at `f22c72c2`; current
+test fixtures are mechanically converted without rewriting original data.
+Independent S-unitarity/Verlinde and native identity controls remain. External
 Kac checks use the source-capture/validation-derived separation and source-local
 comparison owners, not the retired mixed-layer corroboration oracle. Its old
 reference file remains readable by the historical audit; catalogue matches do

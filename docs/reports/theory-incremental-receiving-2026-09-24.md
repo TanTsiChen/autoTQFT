@@ -1720,3 +1720,21 @@ actual category input/task/worker consumers on the combined source; do not
 reconstruct categories, repeat an unaffected numerical solve or infer new
 physical interpretation. Actual receiving remains unrecorded until the owner
 returns its accepting commit. Whole P1-R and later science remain separate.
+
+## Scalar modular owner replacement — sender qualified
+
+Theory source `832b73d7` removes the obsolete modular checker. R5 now takes
+canonical scalar N/F/R and uses the existing exact projection; current fixture
+conversion is test-only. Unique characterization and independent modular/native
+controls remain. Operational unavailability no longer becomes R5 profile
+exclusion. Completed category records, public NF/NFR fields and identities do
+not change, and no old DB is reminted.
+
+The shared exact decoder now keeps scaled power-of-two cyclotomic roots
+explicit. [Qualification](p1r-release-target-review-2026-09-21.md#one-scalar-modular-projection-with-complete-consumers--2026-09-26)
+covers complete ordered roots, original modular/characterization data, all
+18 exact transformations, typed failures and original native identity consumers.
+On the actual combined head, review affected exact-value, characterization and
+category-input consumers. Do not infer a new constructor, high-rank coverage,
+unitary structure or numerical-method change. Record the receiving commit;
+sender tests and the earlier A--E receiving do not constitute this acceptance.

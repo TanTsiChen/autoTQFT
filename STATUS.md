@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | Parent-bound A4-in-S4 quotient gauging for original cyclic cocycle powers zero and one constructs and proves complete rank-21/multiplicity-two N/F/R through the public worker. It requires the complete original parent gauge and an explicit transposition section; other gauging inputs remain unsupported. Power one supplies projective graded splitting evidence, not ordinary representation metadata. Independent receiving is recorded at `58d6a885` /`2e9e1a27`; selected browser/CLI consumers are separately received at `61eedbe2`, not a real-model gauging study. Orbifold is unsupported and extension only covers its pointed Z2 x Z4 stratum; `T-DSH-P3` is not closed. |
 | Candidate-local algebra research | Exact known-simple retractions support repeated algebra summands. The nonpointed affine local-module study yields complete rank-7/max-multiplicity-3 N/F/R from the original model-generated rank-11/max-9 parent. Independent fusion and adverse F/R checks, confined execution and actual public reads pass. Its independent receiving is published in PR #76; identity remains uncomputed. No general condensation, physical qualification or discovery is claimed. |
-| Whole-repository quality | The current tree has **455 executable sources /214,219 lines**, including tests, above both approved P1-R ceilings. The [character-consumer replacement](docs/reports/p1r-release-target-review-2026-09-21.md#complete-character-consumer-replacement--2026-09-26) removes the predecessor and scalar refinement's generic-solver dependency, saving 45 lines with complete controls. The subsequent [completed-reader cut](docs/reports/p1r-release-target-review-2026-09-21.md#completed-public-reads-without-constructor-catalogue-loading--2026-09-26) removes constructor-catalogue loading without changing any complete output, but adds 10 lines including tests. Neither supplies the still-missing sufficient **155-file /94,219-line** whole-owner replacement plan. Material contraction and coordinated receiving remain required alongside high-rank/multiplicity science. |
+| Whole-repository quality | The current tree has **454 executable sources /213,790 lines**, including tests, above both approved P1-R ceilings. The [scalar-modular replacement](docs/reports/p1r-release-target-review-2026-09-21.md#one-scalar-modular-projection-with-complete-consumers--2026-09-26) retires the duplicate checker and routes R5/invariant/identity consumers through the existing exact projection: one file and 429 executable lines removed net, with independent mathematical controls retained. Necessary scaled-root reduction passes 319 polynomials /976 ordered roots. This and the earlier qualified owner/reader cuts do not supply the still-missing sufficient **154-file /93,790-line** whole-owner replacement plan. Material contraction and coordinated receiving remain required alongside high-rank/multiplicity science. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -98,9 +98,14 @@ acceptance shortcut or new production owner.
 
 The remaining products/associators, independent ambient identification and
 original target F/R binding remain open. A full generic proof would have
-2,078,909,772 pentagon entries; no such run is launched. All owned workers and
-observers are closed. The single original intake now contains 10,764 F files,
-with only previously missing blocks added and no DB copy. These finite results
+2,078,909,772 pentagon entries; no such run is launched. The next selected
+[multichannel triple `(3,3,3)`](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#multichannel-associator333-dependencies)
+has all four necessary new pair dependencies checked. One owned recoupling
+worker and passive observer are running on the unchanged qualified program.
+Its complete input is available in the single pinned intake: 18,868 F files,
+1,668,300,227 bytes after adding only missing blocks. The dependency worker
+and previous observers are closed. No DB is copied.
+Its planned 4x4 and 3x3 channel blocks are not yet computed results. These finite results
 imply no new discovery, compulsory release case,
 production framework or executable P1-R reduction.
 

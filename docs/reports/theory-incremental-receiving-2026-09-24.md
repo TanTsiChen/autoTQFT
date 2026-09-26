@@ -2192,3 +2192,25 @@ publication are not recorded. Reuse the named sender evidence at unchanged
 mathematical scope, check the receiving combined source, and record the
 accepting commit separately. No new model study or whole-branch merge is
 requested; do not mix this theory contraction into numerical implementation.
+
+## Retained mathematical method inputs — 2026-09-26
+
+Theory `30b7e307` changes selected category `input_files` from a bare spec to
+the existing complete method-output shape: `{spec, optional splitting_basis,
+coefficient_coordinates, near_group_source}`. This is an intentional tool-input
+contract replacement, not a new storage format. Current supplied methods and
+category-proposer instructions are updated; older method source reading a bare
+spec must be explicitly adapted before fresh execution. Reports are unchanged.
+
+Both proof-only and full category roots supply only directly recorded inputs
+through their evidence owner. Missing inputs are not regenerated. Modified
+outputs receive fresh full verification, not their parent's verdict or source
+authority. Public category exports, lattice task data and numerical behavior
+are unchanged. No numerical implementation change is requested.
+
+See [sender scope and qualification](method-development-loop-2026-09-17.md#retained-mathematical-inputs-reach-method-research--2026-09-26).
+At receiving, align the actual method tool and skill, check NF/NFR data plus
+auxiliary inputs through run/apply, and keep changed-output negative feedback
+and the original-data read-only controls. Reuse qualified unchanged mathematics;
+no new model trial or large-category proof is requested. Record the accepting
+commit separately; local delivery is not independent acceptance or publication.

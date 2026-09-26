@@ -1036,3 +1036,68 @@ pair-kernel tuning. Next reconcile the still-unreceived increments and actual
 whole-owner replacement plans. The observed numerical documentation head
 `c42e8c4b` describes its own qualification/scope; it does not supply a whole-
 repository P1-R replacement budget or constitute theory receiving.
+
+## Retained mathematical inputs reach method research — 2026-09-26
+
+Source `30b7e307` over `60100789` fixes a demonstrated research-interface gap:
+selecting the original rank-18/multiplicity-17 proof supplied its complete
+63,509,155-byte spec but omitted its retained exact coefficient coordinates
+and near-group source. The verifier could already consume those inputs, but
+the confined method could not select them from that parent.
+
+`input_files` now supplies the existing complete-output shape, `{spec, ...}`,
+with directly recorded `splitting_basis`, `coefficient_coordinates` and
+`near_group_source` where present. Proof-only inputs use the already reopened
+execution; full results use the evidence owner's checked proposal values,
+including a constructed basis actually selected by the recorded proof.
+Neither path reconstructs absent data, exposes runtime/verdict authority or
+changes a completed result. Every new output still receives full verification.
+Changed coordinates/gauges require adapting or discarding inapplicable inputs.
+The retained false-splitting control also preserves its original invalid basis:
+the positive category was proved by the generic path, not by that basis.
+
+This is a deliberate replacement of the earlier bare-spec method-input shape,
+not an alias or new schema. Current consumers and instructions are updated;
+saved methods expecting the old shape need explicit source adaptation before
+fresh execution. Their historical records remain readable. Category exports,
+stored result formats, reports and the lattice-input contract are unchanged.
+
+Thirteen advertisement/refusal controls pass in 0.334 s and three retained-read
+controls in 0.207 s; the finite-symmetry evidence module passes. The two affected
+complete worker tests pass in **350.284 s**, maximum RSS **2,329,051,136 bytes**,
+zero swaps. They cover NF/NFR, both retained storage forms, coefficient images,
+valid/inapplicable splitting inputs, run/apply, altered F/R rejection, feedback
+and actual public consumers. The final instruction clarification preserves all
+executable branches; its 12 advertisement controls pass again in 0.214 s.
+
+The original rank-18/multiplicity-17 control preserves all **341 N /118,101 F
+/0 R** entries plus the exact near-group source and coefficient coordinates
+through real confined execution, complete parameter admission and ordinary
+completion. It takes **14.63 s** as a whole process, maximum RSS
+**1,123,532,800 bytes**, zero swaps; confined execution is 0.774 s with sampled
+RSS 283,590,656 bytes. Seven original files remain unchanged; temporary input
+and candidate copies self-clean. These are transport costs, not fresh proof
+times or a comparison establishing speedup.
+
+Records are at `WORK/theory-method-input.fkBdHm`. The outer launcher's final
+consumer command omitted its data-root argument and exits one after the native
+tests and original-input control passed. The corrected consumer invocation on
+the same frozen source passed independently; no proof was repeated and the
+failed launcher/log remain recorded. Initial ad-hoc N-layout/test-class probe
+errors were corrected before qualification, without a runtime workaround.
+Five original high-multiplicity category/task/worker reads pass in 7.209 s,
+with all 35 original files unchanged and no native execution or source lookup.
+No new coherence proof for the large original, model trial, discovery,
+performance speedup, independent receiving or full gate is claimed.
+
+The compute and sole watcher are closed; the clean 92-MiB snapshot was removed
+after terminal/process/open-file checks. Source `30b7e307` is Git-recoverable;
+the log, drivers and results remain, without another category DB copy.
+
+The unit adds 43 executable lines and no executable file: **454 /213,857**.
+It improves reusable scientific input access, not physical P1-R contraction;
+the whole **154-file /93,857-line** gap and owner-coordinated plan remain open.
+The method skill's frontmatter is unchanged and its instructions were reviewed
+against the actual consumer. The optional helper still cannot run without
+PyYAML; no dependency was installed
+or validator pass claimed. Lifecycle, privacy and 73 reference bindings pass.

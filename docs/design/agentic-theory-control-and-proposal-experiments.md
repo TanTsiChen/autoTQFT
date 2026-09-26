@@ -200,6 +200,8 @@ when changing the category's coordinates or gauge. Every new output crosses
 fresh full verification; a retained parent supplies data, not inherited
 validity or method certification. No parallel legacy bare-spec input format
 or source-version lock is maintained.
+Recorded auxiliary values are not individually certified: an inapplicable
+splitting basis can coexist with a positive generic category proof.
 
 An ansatz used to find a witness may deliberately restrict the search. It need
 not exhaust the original solution space. Claiming nonexistence, exhaustive

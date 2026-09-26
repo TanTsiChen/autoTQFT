@@ -76,6 +76,8 @@ qualification are separate claims; never self-approve them.
   `splitting_basis`, `coefficient_coordinates` and `near_group_source`.
   Read `value['spec']` for category data. Reuse auxiliary inputs only where
   their mathematical premises still apply; each new output is verified afresh.
+  Recorded inputs are not separately certified facts: an inapplicable splitting
+  basis may accompany a category proved by the generic verification path.
   Absent inputs are not reconstructed. Reports keep their own JSON shape.
   Selected files reach each slot read-only; arbitrary host paths are forbidden.
   A report or algebra still needs its premises checked. Source-blind inputs

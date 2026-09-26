@@ -1821,3 +1821,8 @@ ambient N/F, or mark the original rank-12/multiplicity-two source verified.
 Remaining compatible tensor data, ambient identification and original F/R
 binding precede any stronger receiving request. Keep these research materials
 separate from the qualified private-stream and instruction changes above.
+The [subsequent exact selected comparison](splitting-basis-pentagon-study-2026-09-21.md#selected-ambient-comparison-and-complex-root-boundary)
+finds shared binary gauges for all 42 computed forward coordinates, but the
+retained source embedding selects complex quartic roots rather than the
+reference's proved real root. Abstract-field matching is not receiving the
+same complex category; resolve that binding without altering original data.

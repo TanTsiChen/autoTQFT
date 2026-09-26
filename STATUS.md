@@ -114,8 +114,14 @@ their passive observers are closed; temporary comparison outputs are removed,
 original science retained. The remaining compatible tensor data, independent
 ambient identification and original target F/R binding remain open. A generic
 source proof would have 2,078,909,772 pentagon entries; no such run is launched.
-These results establish no complete induced category, source coherence,
-novelty, new release requirement, production owner or executable P1-R reduction.
+The [selected ambient comparison](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#selected-ambient-comparison-and-complex-root-boundary)
+now matches all 42 selected forward coordinates through shared binary gauges
+over abstract fields. However, the retained numerical-source root maps to
+non-real algebraic conjugates of the reference quartic generator, not its proved
+real embedding. That binding must be resolved before ambient identification;
+no root is silently changed. These results establish no complete induced
+category, source coherence, novelty, new release requirement, production owner
+or executable P1-R reduction.
 
 The selected [matrix-centralizer study](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)
 adds complete **rank-21/max-multiplicity-2 D(S4)**: 1,731 N /705,920 F /1,810 R,

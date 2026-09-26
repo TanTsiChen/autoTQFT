@@ -1711,3 +1711,63 @@ for these selected complete blocks, not a minimum-field theorem, a complete
 induced N/F category, a source-coherence proof, an ambient identification or
 original target F/R binding. Those missing mathematical dependencies must be
 resolved before any such stronger claim or public category delivery.
+
+### Selected ambient comparison and complex root boundary
+
+Before computing more heavy triples, compare the already complete selected
+tensors with the separately qualified rank-6 N/F. In the 4-by-4 block,
+`F_ij F_00 / (F_i0 F_0j)` removes row/column rescalings. Every pivot is an
+explicit unit. A cross ratio generates the reference quartic field; solving
+its four-dimensional rational power basis expresses the reference generator
+inside `K`. Its original polynomial `x^4-x^3-x^2-x+1` vanishes exactly, and
+all sixteen cross ratios match for each of the six candidate assignments of
+noninvertible objects. Source `(a,b,c,d,e,f)` entries are compared as maps
+with right `f` rows and left `e` columns, consistent with the saved recoupling.
+
+This is strengthened to a shared binary basis change, not independent
+per-block rescalings. Each of the six candidate object maps admits explicit
+nonzero binary factors satisfying all **42** complete forward coordinates:
+37 from `(3,3,3)`, four from `(0,3,3)` and one from `(0,0,3)`.
+Unit-pivot integer elimination proposes these factors and replays every
+original multiplicative equation. A rational inconsistent control rejects;
+a residual square-root problem stays unresolved instead of being accepted.
+The six object assignments are candidates at this finite scope, not a
+classification or proof of all remaining products.
+
+`compare_ambient333.py` takes **2.85 s /37,519,360 peak RSS bytes**. A separate
+direct substitution, without calling that solver, checks all **252** forward
+coordinates, **492** inverse-product entries and **96** exact field-basis
+products across the six candidates. All six coordinate domains agree with
+the complete original reference domains for the selected triples. Twelve
+changed-gauge/value controls reject; row/column scaling invariance and zero
+normalization-pivot refusal also pass. These are direct controls within the
+same exact arithmetic engine, not an independent canonical-verifier qualification.
+
+The complex embedding is decisive. At the previously retained source root
+box `(3/4,77/100) + i(3/100,1/20)`, all six generator images are the quartic's
+complex roots near **-0.651388 +/- 0.758745 i**, not the independently proved
+ambient presentation's real root in `(17/10,18/10)`. At the separately retained
+constructor box `(32/25,13/10) + i(6/25,13/50)`, three of the six maps do match
+that real root. Certified enclosures separate each declared source box from
+the other roots and each selected quartic image from its other roots. No root
+or original input is substituted.
+
+Thus the selected tensors have exact abstract-field matches, but this does
+**not** identify the current numerical-source embedding with the already
+proved complex ambient presentation. It makes the earlier numerical-source/
+constructor embedding difference an explicit tensor-binding issue. It is not
+an external-error claim, a refutation of the source, a complete induced
+category or new-category evidence. Resolve the declared embedding and the
+appropriate conjugate reference before using ambient identification as a
+premise; all remaining tensor/coherence and original target F/R bindings stay
+open. A verified reference category alone still cannot prove those bindings.
+
+`check_ambient_gauge.py` completes the direct and root controls in
+**6.11 s /39,223,296 peak RSS bytes**, zero swaps. Actual sources,
+`ambient-selected-comparison.json` (438,945 bytes),
+`ambient-selected-qualified.json` (5,554 bytes) and their logs remain in
+`WORK/theory-matrix-associator.r4KR3TRp`. The superseded 13,397-byte cross-ratio
+and 3,793-byte preliminary root summaries were removed after checking that
+their scientific contents remain in the qualified successors and no consumer
+uses them. Original category/tensor data are unchanged; no worker remains
+active and no production implementation or executable census changes.

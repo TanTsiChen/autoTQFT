@@ -55,30 +55,8 @@
                    "one_finite_symmetry_parameter_completed_verified_no_identity_or_method_or_lifecycle_authority"]
         },
         "parameter_schema": {
-          "enum": [
-            "symmetry-pointed-bicharacter-parameter@v1-candidate",
-            "symmetry-braided-ty-v4-parameter@v1-candidate",
-            "symmetry-braided-ty-e3-parameter@v1-candidate",
-            "symmetry-pointed-quadratic-form-v4-parameter@v1-candidate",
-            "symmetry-pointed-quadratic-form-z2-z4-parameter@v1-candidate",
-            "symmetry-stacked-scalar-parameter@v1-candidate",
-            "symmetry-scalar-subcategory-parameter@v1-candidate",
-            "symmetry-braided-subcategory-parameter@v1-candidate",
-            "symmetry-fusion-subcategory-parameter@v1-candidate",
-            "symmetry-dihedral-representation-parameter@v1-candidate",
-            "symmetry-s3-drinfeld-double-parameter@v1-candidate",
-            "symmetry-a4-drinfeld-double-parameter@v1-candidate",
-            "symmetry-s3-cyclic-twisted-double-parameter@v1-candidate",
-            "symmetry-a4-cyclic-twisted-double-parameter@v1-candidate",
-            "symmetry-s4-tensor-constructions-parameter@v1-candidate",
-            "symmetry-a4-quotient-gauging-parameter@v1-candidate",
-            "symmetry-pointed-quadratic-form-z3-z3-parameter@v1-candidate",
-            "symmetry-a1-wzw-parameter@v1-candidate",
-            "symmetry-odd-metaplectic-so5-parameter@v1-candidate",
-            "symmetry-presented-scalar-parameter@v1-candidate",
-            "symmetry-presented-fusion-parameter@v1-candidate",
-            "symmetry-presented-braided-parameter@v1-candidate"
-          ]
+          "type": "string",
+          "minLength": 1
         },
         "constructor_route": {
           "type": "string",

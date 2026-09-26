@@ -249,8 +249,8 @@ def main():
         RESULT._SCHEMA_PATH.read_text(encoding="utf-8"))
     # One result boundary now retains either full profile. Null identity is
     # not scalar SP2; the recorded request/proof determines NF versus NFR.
-    assert set(result_schema["properties"]["body"]["properties"]
-               ["parameter_schema"]["enum"]) == set(COMPLETION.FAMILIES)
+    assert result_schema["properties"]["body"]["properties"]["parameter_schema"] == {
+        "type": "string", "minLength": 1}
     stream = io.StringIO()
     with contextlib.redirect_stdout(stream):
         assert RESULT.main([]) == 0
@@ -426,6 +426,7 @@ def main():
             raise AssertionError("retained read entered construction or algebra")
 
         with patch.object(RESULT, "_resolve", no_work), \
+                patch.object(COMPLETION, "FAMILIES", {}), \
                 patch.object(POINTED, "construct", no_work), \
                 patch.object(POINTED, "validate_parameter", no_work), \
                 patch.object(SPEC_CONTRACT, "validate_complete_spec_v3", no_work), \

@@ -259,7 +259,6 @@ def _parse_source(candidate_raw, parameter_raw=None, *, root=None):
             candidate, root=root, parameter_raw=parameter_raw)
         body = candidate["body"]
         payload = body["payload"]
-        family = _family(payload["payload_schema"])
         # This is an untrusted proposal's recorded reference, not permission
         # to rerun today's parameter validator on a completed database.
         # Fresh completion owns family-input validation; the closure below
@@ -278,7 +277,6 @@ def _parse_source(candidate_raw, parameter_raw=None, *, root=None):
             "parameter": parameter,
             "parameter_raw": parameter_raw,
             "parameter_reference": parameter_reference,
-            "family": family,
         }
     except FiniteSymmetryVerifiedCategoryRejected:
         raise
@@ -308,7 +306,7 @@ def _resolve(source, source_mode):
             _reject("unsupported finite-symmetry source mode")
         construction = COMPLETION.complete_parameter(source["parameter"])
         spec_raw = CI.canonical_bytes(construction["body"]["spec"])
-        profile = getattr(source["family"]["constructor"], "PRESENTATION_PROFILE",
+        profile = getattr(_family(source["parameter"]["schema"])["constructor"], "PRESENTATION_PROFILE",
                           COMPLETION.BRAIDED_PRESENTATION_PROFILE)
         presentation = COMPLETION_CONTRACT.artifact_reference(spec_raw, profile)
         # Store the complete output once, not both inside CONSTRUCTION and SPEC.
@@ -369,26 +367,34 @@ def _closed_construction(source, producer, spec, spec_raw, read_artifact, source
             return raw
         if source_mode not in COMPLETION_CONTRACT.SOURCE_MODES:
             _reject("unsupported finite-symmetry source mode")
-        constructor = source["family"]["constructor"]
-        presentation_profile = getattr(constructor, "PRESENTATION_PROFILE", COMPLETION.BRAIDED_PRESENTATION_PROFILE)
         candidate_reference = _reference(
             source["candidate"]["candidate_record_id"], CANDIDATE.SCHEMA,
             source["candidate_raw"])
-        if constructor in (COMPLETION.PRESENTED_SCALAR, COMPLETION.PRESENTED_FUSION, COMPLETION.PRESENTED_BRAIDED):
+        # These are recorded mathematical input/output relations, not current
+        # constructor dispatch. Other construction metadata is untrusted
+        # provenance; category validity comes from the complete proof below.
+        parameter_schema = source["parameter"]["schema"]
+        if parameter_schema in ("symmetry-presented-scalar-parameter@v1-candidate",
+                                "symmetry-presented-fusion-parameter@v1-candidate",
+                                "symmetry-presented-braided-parameter@v1-candidate"):
             if spec != source["parameter"]["body"]["spec"]:
                 _reject("presented parameter and complete construction differ")
-        elif constructor in (COMPLETION.SUBCATEGORY.SCALAR, COMPLETION.SUBCATEGORY.FUSION, COMPLETION.SUBCATEGORY.BRAIDED):
-            constructor.check_presentation(source["parameter"], spec)
+        elif parameter_schema in ("symmetry-scalar-subcategory-parameter@v1-candidate",
+                                  "symmetry-fusion-subcategory-parameter@v1-candidate",
+                                  "symmetry-braided-subcategory-parameter@v1-candidate"):
+            selection = source["parameter"]["body"]
+            COMPLETION.SUBCATEGORY.check_restriction(
+                selection["parent"]["spec"], selection["simple_labels"], spec)
         construction_raw = read(producer)
         construction = CI.loads_canonical_document(construction_raw, "retained construction")
         body = construction["body"]
         proposal_reference = body["complete_presentation"]
+        presentation_profile = proposal_reference["artifact_schema"]
         COMPLETION_CONTRACT.validate_artifact_bytes(proposal_reference, spec_raw, "complete presentation")
-        if (producer["artifact_schema"] != constructor.CONSTRUCTION_SCHEMA or
-                construction["schema"] != producer["artifact_schema"] or
+        if (construction["schema"] != producer["artifact_schema"] or
                 body["parameter"] != source["parameter_reference"] or
-                body["constructor_route"] != source["family"]["route"] or
-                proposal_reference["artifact_schema"] != presentation_profile or spec["unrecognised"]):
+                presentation_profile not in ("complete-exact-nf-presentation@v1",
+                                             "complete-exact-nfr-presentation@v1") or spec["unrecognised"]):
             _reject("finite-symmetry recorded construction join changed")
         for reference, raw in (
                 (candidate_reference, source["candidate_raw"]),
@@ -450,7 +456,7 @@ def _document(source, resolved, proof, identity_kernel, identity_raw):
     body = {
         "authority": AUTHORITY if identified else _UNIDENTIFIED_AUTHORITY,
         "parameter_schema": source["parameter"]["schema"],
-        "constructor_route": source["family"]["route"],
+        "constructor_route": resolved["construction_data"]["construction"]["body"]["constructor_route"],
         "proposal_method_origin": _copy_exact(
             source["candidate"]["body"]["origin"]),
         "artifacts": _artifacts(

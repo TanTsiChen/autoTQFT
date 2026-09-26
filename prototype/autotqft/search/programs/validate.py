@@ -145,7 +145,7 @@ def validate_candidate(params, worker, program):
     # In the free-exploration union every program's validate verb is served;
     # a candidate crosses validation only through the verb of the program
     # that wrote it, so program-owned follow-up (method-development's
-    # qualification reconciliation) is never bypassed.
+    # experiment and feedback accounting) is never bypassed.
     owner = record.get("program")
     if isinstance(owner, str) and owner != program.manifest["name"]:
         raise WorkerRefused("invalid_request", "candidate %s was written by program %s; validate it through that program's validate verb"

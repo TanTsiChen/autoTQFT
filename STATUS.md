@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | Parent-bound A4-in-S4 quotient gauging for original cyclic cocycle powers zero and one constructs and proves complete rank-21/multiplicity-two N/F/R through the public worker. It requires the complete original parent gauge and an explicit transposition section; other gauging inputs remain unsupported. Power one supplies projective graded splitting evidence, not ordinary representation metadata. Independent receiving is recorded at `58d6a885` /`2e9e1a27`; selected browser/CLI consumers are separately received at `61eedbe2`, not a real-model gauging study. Orbifold is unsupported and extension only covers its pointed Z2 x Z4 stratum; `T-DSH-P3` is not closed. |
 | Candidate-local algebra research | Exact known-simple retractions support repeated algebra summands. The nonpointed affine local-module study yields complete rank-7/max-multiplicity-3 N/F/R from the original model-generated rank-11/max-9 parent. Independent fusion and adverse F/R checks, confined execution and actual public reads pass. Its independent receiving is published in PR #76; identity remains uncomputed. No general condensation, physical qualification or discovery is claimed. |
-| Whole-repository quality | The current tree has **454 executable sources /213,895 lines**, including tests, above both approved P1-R ceilings. Qualified [whole-responsibility replacements](docs/reports/p1r-release-target-review-2026-09-21.md) retain their scoped evidence. Launch-scoped intake/storage added 119 source/test lines; the subsequent [streaming retained-input change](docs/reports/p1r-release-target-review-2026-09-21.md#streaming-retained-category-inputs--2026-09-26) adds 107 while removing whole-pool F/R retention. Its focused, full worker, finite-symmetry, selected method and original-result checks pass; actual receiving remains open. Neither change is substantial physical source contraction. The **154-file /93,895-line** gap still lacks a sufficient [owner-coordinated replacement plan](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26). No ceiling is relaxed or necessary independent mathematics removed. |
+| Whole-repository quality | The current tree has **454 executable sources /213,954 lines**, including tests. Qualified [whole-responsibility replacements](docs/reports/p1r-release-target-review-2026-09-21.md) retain their scoped evidence; later intake/streaming and cross-program comparison fixes add necessary controls rather than material physical contraction. The **154-file /93,954-line** gap still lacks a sufficient [owner-coordinated replacement plan](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26). Later actual receiving remains open. No ceiling is relaxed or necessary independent mathematics removed. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -41,6 +41,14 @@ reading the original proof; only safe failed-intake output needs a separate
 experimental diagnostic copy. Full method and scoped successor checks pass,
 without changing exact acceptance or reminting the large original proof.
 Independent receiving of these increments remains open.
+
+The [cross-program comparison repair](docs/reports/method-development-loop-2026-09-17.md#cross-program-matrix-research-comparison--2026-09-26)
+at `10e7d17c` removes a post-verification program-label restriction in
+free-exploration. Generated and structured complete matrix candidates can use
+one existing pair/proof path, retaining producer-owned fresh validation and
+method-specific accounting. Thirteen bounded controls and the complete
+fixed-source NF/NFR consumer qualification pass. This is not a new matrix verifier,
+global identity or actual receiving.
 
 The [bounded theory scientific/architecture review](docs/reports/theory-scientific-architecture-review-2026-09-25.md)
 is closed. It covers the main mathematical responsibilities and targeted exact

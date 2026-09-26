@@ -65,8 +65,8 @@ accounting.
    ambient product. It grants no ambient-category validity or coverage.
 4. `autotqft_stacking_validate`: runs the exact verifier, identity, and
    retention on one candidate; budgeted per run.
-5. For selected matrix children with complete positive proofs and unresolved
-   identity, `autotqft_stacking_compare_matrix` uses the shared exact NF/NFR
+5. When a selected pair of complete positive matrix proofs needs comparison,
+   `autotqft_stacking_compare_matrix` uses the shared exact NF/NFR
    comparison owner. Select two same-run candidate IDs, including a generated
    method's candidate in free-exploration, an explicit categorical
    profile and wall allowance; optionally supply a complete exact label/basis

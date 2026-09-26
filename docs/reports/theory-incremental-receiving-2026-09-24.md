@@ -81,6 +81,16 @@ research use, numerical-versus-exact evidence and shared-compiler assurance.
 No executable statement, mathematical acceptance or original evidence changes;
 receive this as guidance, not a new pair algorithm or product rule release.
 
+Source `10e7d17c` then removes the shared pair verb's same-program restriction
+for already proved same-run matrix candidates. The [cross-program study](method-development-loop-2026-09-17.md#cross-program-matrix-research-comparison--2026-09-26)
+records passing bounded controls and the complete fixed-source NF/NFR consumer
+qualification (592.543 s). Receiving should check producer-owned fresh
+validation, a structured/generated NF/NFR pair, original proof/constructor
+joins and method-local feedback counts on the combined head. The existing C7
+and public category format are unchanged; no numerical implementation or new
+identity framework is requested. This later increment is not accepted by the
+earlier receiving cutoff.
+
 Source-native, character/modular/transport and complete-input method
 contractions are no longer pending implementation deliveries. Partial
 nonintegral tensor work is received as scoped research, not as a complete

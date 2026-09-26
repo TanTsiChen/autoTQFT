@@ -976,3 +976,63 @@ receiving. Drivers, results and logs remain at
 workers and observers ended, and the sole clean 92-MiB checkout was removed
 after consumers finished. Both actual source commits remain recoverable in
 Git. No category DB or original scientific evidence was removed.
+
+## Cross-program matrix research comparison — 2026-09-26
+
+Source `10e7d17c` removes a concrete coupling obstruction in free-exploration:
+the shared `compare_matrix` verb required both candidates to have the caller's
+proposal-program label, even after full validation. A dispatch-only control
+reproduced rejection before the original proof reader. The successor uses the
+existing scientific criterion: two same-run complete positive matrix proofs
+with the requested N/F or N/F/R profile and intact original construction joins.
+
+The whole path was checked, not only the refusal. Fresh validation stays with
+each producer, including method experiment/feedback accounting. Pair admission
+and the recorded partition reader accept complete proofs whether identity is
+unresolved or already terminal; `_matrix_parent` still rejects scalar/wrong-
+profile or mismatched evidence. The existing C7, witness replay, total deadline
+and original readers are unchanged. Method feedback reports touching cross-
+program comparisons but keeps its own method/version partition denominator and
+experiment counts. No new comparator, copied parent proof, origin conversion,
+foreign-run authority, schema or identity service is introduced.
+
+Thirteen bounded controls pass in **0.646 s**, including both calling program
+names, synthetic positive metadata without proof, unknown/unproved candidates
+and producer-owned validation. An initial test-fixture omission of its ordinal
+was corrected; it was not a production failure. The two updated runtime skills
+preserve their metadata and match the served contract. The optional skill
+format validator could not run because the local Python environments lack
+PyYAML; no shared environment was changed.
+
+The complete native qualification on fixed `10e7d17c` **passes both NF and
+NFR profiles**, in one test taking **592.543 s**, maximum RSS **2,307,407,872
+bytes**, zero swaps. Besides the existing A4/GL(2), distinct-pair, supplied-
+witness, timeout, damaged-evidence and profile controls, it constructs and
+validates a deterministic full subcategory and compares it with a generated
+nonabelian-basis presentation. The new cross-program pair is `EQUIVALENT` at
+each profile, with complete certificate replay. Recorded pair and finite
+partition reads run with subprocess creation disabled; original proof bytes,
+candidate/validation rows and method experiment counts remain unchanged.
+Fresh validation through the wrong producer and comparison before proof are
+refused. This is a multiplicity-two consumer qualification, not a new large-
+rank benchmark, independent mathematical implementation or model discovery.
+
+`WORK/theory-cross-program.RZ5ylF/qualification.log` and `exit.status=0` retain
+the terminal result. The worker and sole observer are closed. After confirming
+terminal status, no remaining consumers and a clean source tree, the 92-MiB
+checkout was removed; source is recoverable at `10e7d17c`. About 400 KiB of
+launchers/logs remain. Ordinary test outputs self-clean; no original scientific
+DB was copied or removed. Later main-worktree changes clarify one accounting
+comment and skill wording only; executable behavior is unchanged.
+
+The physical census is **454 files /213,954 lines**, a net **+59 source/test
+lines** (two production lines and 57 controls), not physical P1-R contraction.
+The unchanged ceiling gap is **154 /93,954**. Whole-owner contraction planning,
+actual receiving and the remaining release obligations stay open.
+
+Decision: conclude this capability unit and hand off the bounded delta. Do not
+extend it into a new comparison service, global identity project or serial
+pair-kernel tuning. Next reconcile the still-unreceived increments and actual
+whole-owner replacement plans. The observed numerical documentation head
+`c42e8c4b` describes its own qualification/scope; it does not supply a whole-
+repository P1-R replacement budget or constitute theory receiving.

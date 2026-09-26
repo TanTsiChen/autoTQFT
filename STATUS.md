@@ -81,8 +81,15 @@ adverse controls take 10.40 s /129 MB. These are separability tensor identities
 for the supplied data, not a proof of the source center's coherence or the
 missing module/splitting maps. The author's complete archive inventory
 contains only F/R/P/metadata, not the missing construction maps.
-A justified proof reduction still precedes any heavy launch; 244 center F
-blocks are retained, not the full 1.67-GB tree. No new discovery, compulsory
+The [finite endomorphism/action follow-through](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#finite-module-endomorphism-algebra-and-faithful-original-action)
+now constructs an 18-dimensional associative algebra with nondegenerate regular
+trace and a six-dimensional center, and its faithful original-coordinate action.
+All 104,976 scalar associativity predicates and 186,624 matrix-product equations
+pass, including discriminating adverse controls. The complete action process
+takes 3.87 s /53 MB; retained values replay unchanged. This is not a module
+category, primitive splitting or complete center proof. The intake retains
+337 original F blocks in about 29 MiB, not the full 1.67-GB tree. A justified
+proof reduction still precedes any heavy launch. No new discovery, compulsory
 release case, external-DB target or framework is implied.
 
 The selected [matrix-centralizer study](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)

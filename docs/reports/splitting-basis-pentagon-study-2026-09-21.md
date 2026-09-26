@@ -798,3 +798,73 @@ changing production acceptance or adding a release gate. The production source
 census remains 455 /213,928; no P1-R contraction is claimed. Continue mandatory
 whole-responsibility replacements alongside the highest-priority science,
 instead of letting this optional case indefinitely expand release acceptance.
+
+### Finite module-endomorphism algebra and faithful original action
+
+The next bounded construction uses the original objects 3 and 4 and the checked
+formula for `A = 1 + object 2 + 2*object 3`. For each X,Y in {3,4}, use all
+coordinates of `Hom(X,Y tensor A)`; the four dimensions are 7,3,3,5. Compose
+`f:X -> Y tensor A` and `g:Y -> Z tensor A` by
+`(id_Z tensor m) * alpha * (g tensor id_A) * f`. This defines a proposed
+18-dimensional algebra directly from the original F and m, without assuming
+source-category coherence or using a module-category theorem as acceptance.
+
+All 792 composable output slots and the zero noncomposable products are
+constructed from 34 complete F blocks /3,455 coordinates. Both unit identities
+on all 18 basis elements and all **5,832 vector /104,976 scalar associativity
+predicates** pass in the same eight-basis radical coefficient algebra over K.
+The regular trace form `Tr(L_(b_i b_j))` has rank 18; the complete commutator
+system has a six-dimensional center. Row reduction uses only checked units
+of that coefficient algebra, not arbitrary nonzero elements. Every returned
+central basis element is also checked against all 18 algebra basis elements.
+
+After every complex specialization the algebra is semisimple: an element of
+its Jacobson radical times any element is still radical, so its regular
+operator is nilpotent and has trace zero; the nondegenerate trace form forces
+that radical to vanish. Its six simple matrix blocks have total dimension 18.
+Finite integer enumeration gives the unique unordered block sizes
+**[1,1,2,2,2,2]**. This is not a computed set of primitive idempotents, splitting
+over K, or a proof that those blocks are simple objects of a fusion category.
+A changed multiplication entry fails 40 associativity triples. The square-zero
+multiplication control still passes associativity but has trace rank 2,
+discriminating this additional condition. The complete process takes 1.29 s,
+peak RSS 39,190,528 bytes, zero swaps.
+
+The second step constructs every original-coordinate action on
+`M=(object 3 + object 4) tensor A` by the same extension formula. Its twelve
+simple-label component dimensions are `[2,8,10,8,8,8,6,6,6,6,6,6]`. All
+**10,368 action-matrix coordinates**, every unit matrix and all 324 basis
+products in every component are checked: **186,624 scalar product equations**,
+including the zero coordinates. Restriction along `id_X tensor eta` recovers
+each of the 18 original basis maps, proving that the action is faithful.
+A changed action matrix fails its required product identity. This uses 145
+complete original F blocks /15,206 coordinates, with all intermediate channels
+present, and takes 3.87 s /53,477,376 bytes peak RSS, zero swaps, including the
+finite-algebra checks and adverse controls.
+
+The first action attempt stopped at an incorrect preflight block-count
+assertion, before product qualification: its 188-block plan included blocks
+outside this action's source/target support. Matching the plan to the actual
+complete support fixes the accounting, not a failed mathematical equality.
+No matrix equation or intermediate channel is omitted. The initial fetch and
+failed log remain explicit. Read-only reconstruction then reproduces every
+retained algebra, center and action value in 3.47 s /75,972,608 bytes; both
+compressed outputs remain byte-identical. This is same-method persistence
+replay, not independent qualification of the whole center.
+
+`WORK/theory-haagerup-intake.2hGrqhmC` retains `module_endomorphisms.py`,
+`module_actions.py`, their bounded plans, full compressed values and successful/
+failed logs. The two outputs occupy 49,149 and 302,199 bytes. The total intake
+is about 29 MiB with 337 original F blocks, including earlier checks and the
+conservative fetch; there is no full external archive, checkout or category DB.
+The compute and sole observer have ended. No production code, source-census
+reduction, downstream acceptance or release gate is claimed.
+
+The exact finite algebra and its faithful original action are now available
+for constructive splitting. The remaining question is explicit primitive
+projectors/matrix units, complete module and tensor data, independent ambient
+qualification and every original target F/R binding. A faithful finite-algebra
+representation alone proves none of these category-level assertions. Reuse
+this closed finite calculation; decide the next constructive route and full
+cost before any large solve or new production certificate. Whole P1-A/P1-R,
+the 31 retained obligations and the unchanged contraction ceilings remain open.

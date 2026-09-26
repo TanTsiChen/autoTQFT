@@ -390,11 +390,17 @@ archive transfer. Its [explicit section](reports/splitting-basis-pentagon-study-
 now passes the retraction and both complete bimodule identities, with all
 outside-A channels and adverse controls. Do not rerun that closed unit or
 confuse its supplied-tensor identities with source-category coherence. The
-remaining scientific question is an executable module/field/splitting
-construction that can be independently qualified and bound to every original
-target F/R coordinate; determine that route and cost before adding an ambient
-certificate. Keep this optional case bounded while advancing the mandatory
-whole-responsibility contraction below.
+[finite endomorphism algebra and faithful original action](reports/splitting-basis-pentagon-study-2026-09-21.md#finite-module-endomorphism-algebra-and-faithful-original-action)
+also pass their complete exact predicates: dimension 18, center dimension six,
+full-rank regular trace, all 18 recovered basis maps and all 186,624 action
+product equations. Reuse these values, not another timing of the same step.
+Next construct explicit primitive projectors/matrix units and determine the
+complete module/tensor construction and original-gauge F/R binding. Qualify
+the resulting ambient structure independently; the already proved supplied
+ambient N/F does not establish that identification. Decide the mathematical
+route and complete cost before adding an ambient certificate or large solve.
+Keep this optional case bounded while advancing mandatory whole-responsibility
+contraction; it does not add a release case or close the retained obligations.
 The supplied archive has no construction maps. The ring map, standalone
 ambient proof and multiplication formula are not a tensor-functor certificate. The generic
 denominator exceeds two billion pentagon predicates, and the current integer-

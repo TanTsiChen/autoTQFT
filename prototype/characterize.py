@@ -23,7 +23,7 @@ the input carries its own compatible unitary-structure certificate.
 """
 import sympy
 
-import verify_modular as MOD
+import solver_verifier_causal_product_modular_projection_independent as MOD
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import spine as SPINE
 from autotqft.backends import exact_algebraic as NF
@@ -48,15 +48,6 @@ def _all_decided(values):
     if None in values:
         return None
     return True
-
-
-def _stilde(labels, unit, Nc, dual, d, th):
-    """The unnormalised S-matrix S~_{ab} = D*S_{ab} = sum_c N[a*,b,c] (theta_c/theta_a theta_b) d_c
-    (D-free -- avoids the nested radical D). Its submatrix non-degeneracy detects a
-    modular subcategory."""
-    return {(a, b): sympy.expand(sum((Nc(dual[a], b, c) * th[c] / (th[a] * th[b]) * d[c]
-                                      for c in labels), sympy.Integer(0)))
-            for a in labels for b in labels}
 
 
 def _factorization(labels, unit, Nc, dual, S):
@@ -85,32 +76,7 @@ def _factorization(labels, unit, Nc, dual, S):
     return {"prime": True, "factor_labels": None}
 
 
-def _exact_root_of_unity_order(x):
-    """The proved multiplicative order, with no empirical search bound."""
-    data = NF.root_of_unity_data(sympy.sympify(x))
-    if data is None:
-        return None, (
-            "the complete inverse-totient/minimal-polynomial lane did not "
-            "establish an exact root-of-unity identity")
-    return data[2], None
-
-
-def _root_of_unity_phase_exact(x):
-    """Return h in [0,1) with x = exp(2πih), by exact field identity.
-
-    ``root_of_unity_data`` exhausts the inverse-totient candidates and matches
-    the conjugate using exact coordinates in ``Q(x)``. Numerical distance may
-    order trials but has no admission role.
-    """
-    data = NF.root_of_unity_data(sympy.sympify(x))
-    if data is None:
-        return None, None, (
-            "no root-of-unity identity was proved by the complete exact lane")
-    candidate, phase, _order = data
-    return phase, str(candidate), None
-
-
-def _twist_galois_signature(labels, th):
+def _twist_galois_signature(phases):
     """The cyclotomic Galois orbit of the twist vector: theta_a -> theta_a^k for
     k in (Z/N)*, N = lcm of the twist orders. Returns the conductor N, the Galois group
     order phi(N), and the number of distinct conjugate twist multisets.
@@ -119,20 +85,11 @@ def _twist_galois_signature(labels, th):
     twist-vector level can hide distinct F/R conjugates, and the complete
     coefficient field may be larger than the twist field.
     """
-    decisions = [_exact_root_of_unity_order(th[a]) for a in labels]
-    orders = [decision[0] for decision in decisions]
-    if None in orders:
-        return {"scope": "twist_vector_only", "conductor": None,
-                "blockers": [decision[1] for decision in decisions if decision[0] is None],
-                "note": "twist conductor remains unresolved; an exact-identity "
-                        "miss is not a non-cyclotomicity verdict"}
-    N = sympy.ilcm(*[sympy.Integer(o) for o in orders]) if orders else sympy.Integer(1)
-    orbit = set()
-    for k in range(1, int(N) + 1):
-        if sympy.igcd(k, int(N)) != 1:
-            continue
-        orbit.add(tuple(sorted(str(NF.as_root_of_unity(sympy.expand(th[a] ** k)) or th[a] ** k)
-                               for a in labels)))
+    # The projection already proves every exact root and rational phase.
+    # Repeating minimal-polynomial/root searches adds no independent assurance.
+    N = sympy.ilcm(1, *(phase.q for phase in phases))
+    orbit = {tuple(sorted((k * phase) % 1 for phase in phases))
+             for k in range(1, int(N) + 1) if sympy.igcd(k, int(N)) == 1}
     return {
         "scope": "twist_vector_only",
         "conductor": int(N),
@@ -173,46 +130,41 @@ def _family(rank, tf, Nc, labels, unit):
 
 
 def characterize(spec):
-    """R5 on a pseudo-unitary MTC spec; NOT_APPLICABLE outside that profile."""
-    m = MOD.check(spec)
-    if m["outcome"] != MOD.PROVED:
-        return {"outcome": NOT_APPLICABLE, "profile": PROFILE,
-                "detail": "not a proved pseudo-unitary MTC (modular checker: %s)"
-                          % m["outcome"]}
+    """Exact R5 on canonical scalar N/F/R; no categorical Galois/novelty claim.
 
-    data = m["data"]
-    labels, unit, dual = spec["basis_labels"], spec["unit_label"], spec["dual"]
-    N = {(e["a"], e["b"], e["c"]): e["n"] for e in spec["fusion_coefficients"]}
+    Unsupported coordinates or a proved profile exclusion are NOT_APPLICABLE.
+    Invalid data and unavailable arithmetic retain the projection's typed failures.
+    """
+    try:
+        data = MOD.project(spec)
+    except MOD.IndependentProductModularProjectionInapplicable as exc:
+        return {"outcome": NOT_APPLICABLE, "profile": PROFILE,
+                "detail": str(exc)}
+
+    labels, unit, dual = data["labels"], data["unit_label"], data["dual_labels"]
+    N = {tuple(row[:3]): row[3] for row in spec["N"]}
 
     def Nc(a, b, c):
         return N.get((a, b, c), 0)
 
-    d = {a: sympy.sympify(v) for a, v in data["quantum_dimensions"].items()}
-    th = {a: sympy.sympify(v) for a, v in data["twists"].items()}
+    d = {a: NF.decode(v) for a, v in data["quantum_dimensions"].items()}
+    th = {a: NF.decode(v) for a, v in data["canonical_twists"].items()}
     non = [a for a in labels if a != unit]
-    # Select a cyclotomic embedding and then prove it equals the exact Gauss
-    # phase.  Only that exact equality licenses the rational discrete log.
-    gauss_phase_fraction, gauss_root, central_charge_blocker = \
-        _root_of_unity_phase_exact(data["central_charge_gauss"])
-    central_charge_mod8 = (
-        sympy.simplify(8 * gauss_phase_fraction)
-        if gauss_phase_fraction is not None else None)
+    gauss_phase_fraction = sympy.Rational(*data["gauss_phase_mod_1"])
+    central_charge_mod8 = sympy.Rational(*data["central_charge_mod_8"])
+    gauss = NF.decode(data["gauss_phase"])
 
     # ---- Tier A: invariants (exact, from the verified modular data) ----
     invariants = {
         "rank": len(labels),
-        "FPdim": data["dim_squared"],                    # D^2 = sum d_a^2
-        "total_dimension": data["total_dimension"],      # D
-        "gauss_phase": data["central_charge_gauss"],      # exp(2 pi i c / 8)
-        "gauss_root_of_unity": gauss_root,
-        "gauss_phase_fraction": (
-            str(gauss_phase_fraction)
-            if gauss_phase_fraction is not None else None),
-        "central_charge_mod_8": (
-            str(central_charge_mod8)
-            if central_charge_mod8 is not None else None),
-        "quantum_dimensions": data["quantum_dimensions"],
-        "twists": data["twists"],
+        "FPdim": str(NF.decode(data["global_dimension_squared"])),
+        "total_dimension": str(NF.decode(data["total_dimension"])),
+        "gauss_phase": str(gauss),
+        "gauss_root_of_unity": str(gauss),
+        "gauss_phase_fraction": str(gauss_phase_fraction),
+        "central_charge_mod_8": str(central_charge_mod8),
+        "quantum_dimensions": {a: str(v) for a, v in d.items()},
+        "twists": {a: str(v) for a, v in th.items()},
         "fusion_fingerprint": CI.canonical_json(SPINE.canonical_based_ring(
             labels, unit, [[a, b, c, n] for (a, b, c), n in N.items()])),
     }
@@ -263,10 +215,13 @@ def characterize(spec):
     }
 
     # ---- Tier C: relations (the static map) ----
-    S = _stilde(labels, unit, Nc, dual, d, th)
+    s_egno = {(row["row_label"], row["column_label"]): NF.decode(row["exact_value"])
+              for row in data["unnormalized_s_egno"]}
+    S = {(a, b): s_egno[dual[a], b] for a in labels for b in labels}
     relations = {
         "factorization": _factorization(labels, unit, Nc, dual, S),   # prime? / Deligne factors
-        "twist_galois_signature": _twist_galois_signature(labels, th),
+        "twist_galois_signature": _twist_galois_signature(
+            [sympy.Rational(*data["twist_phases_mod_1"][a]) for a in labels]),
         "named_family": _family(len(labels), type_flags, Nc, labels, unit),  # catalogue or NOVEL
     }
 
@@ -274,11 +229,6 @@ def characterize(spec):
     relation_blockers = []
     if relations["factorization"].get("prime") is None:
         relation_blockers.append(relations["factorization"]["blocker"])
-    relation_blockers.extend(
-        relations["twist_galois_signature"].get("blockers", []))
-    if central_charge_blocker is not None:
-        relation_blockers.append(
-            "central charge mod 8: " + central_charge_blocker)
 
     return {"outcome": CHARACTERIZED, "profile": PROFILE, "rung": "E2",
             "invariants": invariants, "type_flags": type_flags, "relations": relations,
@@ -295,14 +245,10 @@ def characterize(spec):
 
 
 if __name__ == "__main__":
-    import json
-    import os
-
-    here = os.path.dirname(os.path.abspath(__file__))
+    import metamorphic_test as META
 
     def loadb(name):
-        with open(os.path.join(here, "fixtures", "braided", name + ".json")) as fh:
-            return json.load(fh)
+        return META.canonical_spec(META._load(name))
 
     print("R5 characterization (Tier A+B):")
     for name in ["semion", "fibonacci", "ising", "toric_code"]:
@@ -321,7 +267,7 @@ if __name__ == "__main__":
     #   toric code = C[Z2xZ2]: pointed, abelian, integral, has fermion (f) + bosons (e,m).
     #   Ising: not pointed (sigma has d=sqrt2), weakly-integral, self-dual, has fermion (psi).
     #   Fibonacci: not (weakly-)integral (d_tau = golden ratio), self-dual, no fermion.
-    #   semion: pointed, abelian, NOT self-dual (s* = s but twist i, order 4... actually s is self-dual),
+    #   semion: pointed, abelian, self-dual; its nontrivial twist is i.
     tc = characterize(loadb("toric_code"))["type_flags"]
     assert tc["pointed"] and tc["abelian"] and tc["integral"] and tc["has_fermion"], tc
     isg = characterize(loadb("ising"))["type_flags"]

@@ -763,13 +763,25 @@ def canonical_exact_roots(polynomial: sympy.Poly) -> list[Any]:
     # treating conjugate roots as unrelated algebraic generators downstream.
     # The complete inverse-totient list is only a proposal; polynomial equality
     # proves applicability. Other irreducible polynomials keep the old path.
-    for order in inverse_totient_orders(polynomial.degree()):
-        if polynomial != sympy.Poly(sympy.cyclotomic_poly(order, _X), _X):
-            continue
+    degree = polynomial.degree()
+    order = next((n for n in inverse_totient_orders(degree)
+                  if polynomial == sympy.Poly(sympy.cyclotomic_poly(n, _X), _X)), None)
+    radius = sympy.Integer(1)
+    if (order is None and polynomial.domain in (sympy.ZZ, sympy.QQ)
+            and degree >= 2 and degree & (degree - 1) == 0
+            and len(polynomial.terms()) == 2 and polynomial.TC() * polynomial.LC() > 0):
+        # For a*x^(2^k)+c with c/a>0 the complete roots are the positive
+        # radius (c/a)^(1/2^k) times primitive 2^(k+1)-th roots of unity.
+        # Positive real scaling preserves the exact root order. Keeping the
+        # shared phase explicit avoids independent RootOf extension searches
+        # for coefficients such as zeta_16/sqrt(2) in a changed vertex gauge.
+        order = 2 * degree
+        radius = (polynomial.TC() / polynomial.LC()) ** sympy.Rational(1, degree)
+    if order is not None:
         exponents = sorted(
             (e for e in range(order) if math.gcd(e, order) == 1),
             key=lambda e: (-min(e, order - e), 0 if 2 * e > order else 1))
-        return [sympy.exp(2 * sympy.pi * sympy.I * sympy.Rational(e, order))
+        return [radius * sympy.exp(2 * sympy.pi * sympy.I * sympy.Rational(e, order))
                 for e in exponents]
     radicals = _quadratic_tower_roots(polynomial)
     if radicals is not None:

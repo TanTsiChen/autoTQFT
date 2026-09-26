@@ -1255,3 +1255,67 @@ case does not become a new mandatory M3 target, a novel category, a production
 certificate framework or an executable P1-R saving. The physical repository
 census and still-missing whole-gap replacement plan are unchanged; maintain
 that supporting contraction responsibility alongside the scientific question.
+
+### Selected induced associator through complete quotient descent
+
+The next finite question is the associator on `(0,0,3)`, using the original
+rank-12/multiplicity-two coordinates and the six checked action tensors. It
+includes the noninvertible representative 3. Only the three missing pair
+dependencies are constructed; the original `(0,0) -> 1` result is reused.
+
+| Pair | Exact action isomorphism | Complete quotient process | Complete action/comparison process |
+| --- | --- | ---: | ---: |
+| `(0,3)` | representative 5 | 162.12 s /324 MB peak RSS | 159.36 s /491 MB |
+| `(1,3)` | representative 4 | 159.51 s /322 MB | 160.67 s /494 MB |
+| `(0,5)` | representative 4 | 158.87 s /323 MB | 161.64 s /495 MB |
+
+Each quotient covers all **13,923** projector positions and **497,367**
+balancing positions, with complete splitting and relation-kernel equality.
+Each descended action has **390** coordinates, passes all **13,923** action
+associativity equations and **1,521** Hom equations against the six original
+representatives, and has explicit inverse maps. Changed actions and all six
+wrong-map controls are rejected. Both bracketings therefore have completely
+checked linear identifications with representative 4, not just equal ranks.
+All processes report zero swaps; these costs exclude input fetching.
+
+The recoupling calculation forms the nested inclusions/retractions
+`J_L,Q_L,J_R,Q_R` from those actual product maps, checks both `QJ = I`, and
+contracts `C = Q_R alpha_raw` before assembling the large raw associator.
+It sets `a = C J_L` and checks **every coordinate of `C = a Q_L`**. This is
+the quotient-descent condition; it does not assume the stronger and generally
+unnecessary equality `alpha_raw J_L = J_R a`. Every original fusion
+multiplicity index and zero target component remains in scope.
+
+The selected original input contains **1,188 F blocks /180,960 F entries**.
+Its full raw matrices would contain **17,768,322** positions; complete
+contraction/descent instead checks **13,923** quotient-coordinate equations.
+All pass, as do **390** action-intertwining equations and exact inverses.
+The eleven nonzero component maps have the same exact scalar in the original
+coefficient field; all eleven one-coordinate changes are rejected. A full
+sparse raw matrix on original component 2 independently checks the contraction
+order. Separate plain-integer controls check both eight-coordinate nested
+splittings, a wrong splitting, and all 81 two-by-two matrices with entries
+in `{-1,0,1}`: the descent criterion agrees with direct kernel annihilation
+in every case (13 descending and 68 non-descending). These controls do not
+independently prove the source category or the coefficient implementation.
+
+The complete recoupling process takes **49.06 s /477,282,304 bytes peak RSS**,
+zero swaps, including setup and serialization. This is not an old/new
+end-to-end speedup measurement. Original pair/action result bytes are unchanged.
+The exact induced map, three new pair results, actual experimental source and
+controls/logs remain in `WORK/theory-induced-associator.vgdlKxVX`; the reused
+source and original inputs remain in the existing intake. Fetching the 972
+missing F blocks takes 55.68 s with no failure, bringing the single intake to
+8,820 original F files /784,011,214 bytes. No full archive, category DB or
+checkout is copied; no partial downloads or owned compute/watchers remain.
+
+This closes **one complete induced associator**, not the full induced F table,
+source-center coherence, ambient identification, original target F/R binding
+or novelty. The use of checked intertwiner bases for recoupling is motivated
+by [Barter, Bridgeman and Wolf, Section IV](https://arxiv.org/pdf/2110.03644);
+their categorical premises are not asserted for this unproved source. The
+next useful question is whether explicit tensor-generation/recoupling maps
+can transport the already expensive noninvertible quotient without repeating
+its large projector calculation, while retaining full relation-kernel and
+action checks. No all-pair expansion, new mandatory release case, production
+acceptance change or executable P1-R contraction is claimed by this unit.

@@ -68,7 +68,7 @@ one complete paired measurement, not a universal speedup. Independent receiving
 at `11560aee` separately passes the whole matrix suite and actual original-result
 consumers without repeating this benchmark.
 
-The current [nonintegral Haagerup-center study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#noninvertible-balanced-pair-and-complete-kernel-generators)
+The current [nonintegral Haagerup-center study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#selected-induced-associator-through-complete-quotient-descent)
 has checked the supplied rank-12/multiplicity-2 ring/R domain and embedding
 conventions, a candidate algebra and its full bimodule section, an
 18-dimensional endomorphism algebra, its necessary cubic splitting, six
@@ -94,12 +94,19 @@ zero swaps. This is a finite right-action result, not yet categorical fusion.
 The original small-pair values, six actions and all 36 Hom spaces replay
 unchanged, with changed-projector/action and missing-generator controls.
 
-The remaining products, induced associators, independent ambient qualification
-and original target F/R binding remain open. A full generic proof would have
-2,078,909,772 pentagon entries; no such run is launched. Review tensor-generation
-and recoupling reductions before expanding the remaining pairs. The completed
-unit has no active compute/watcher. Selected original F blocks are reused in
-one intake, without a full source-tree or database copy. No new discovery, compulsory release case,
+The selected induced associator on `(0,0,3)` now also passes complete quotient
+descent. Three necessary products have explicit action isomorphisms
+`(0,3) -> 5`, `(1,3) -> 4`, `(0,5) -> 4`; both bracketings land at representative
+4. Contracting the quotient map first retains all 1,188 original F blocks and
+checks 13,923 descent plus 390 intertwiner equations, exact inverses and wrong-map
+controls. The complete recoupling process takes 49.06 s /477 MB peak RSS.
+This is one induced map, not a complete induced category. The remaining
+products/associators, independent ambient qualification and original target
+F/R binding remain open. A full generic proof would have 2,078,909,772 pentagon
+entries; no such run is launched. Review explicit tensor-generation/recoupling
+transport before repeating large projector calculations. All owned workers and
+observers are closed. Selected original F blocks share one intake without a
+full source-tree or DB copy. No new discovery, compulsory release case,
 external-DB target, production framework or executable P1-R reduction is implied.
 
 The selected [matrix-centralizer study](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)

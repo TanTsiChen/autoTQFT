@@ -1871,6 +1871,75 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                 self.assertEqual(BRIDGE.reopen(second / validated["retained_root"])["disposition"],
                                  "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
 
+    def test_recorded_nonresults_reach_feedback_and_method_reads(self):
+        """Injected kernel outcomes test transport, not mathematical conclusions."""
+        for outcome in ("INPUT_INVALID", "INPUT_INCOMPLETE", "UNRESOLVED",
+                        "UNSUPPORTED", "IMPLEMENTATION_FAILURE"):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as tmp:
+                worker = WORKER.Worker(Path(tmp) / "producer", PROGRAM)
+                _propose(worker, SOURCE_OK)
+                detail = "controlled exact-stage diagnostic: " + outcome
+                stage = {"outcome": outcome, "detail": detail}
+                with patch.object(CLOSED.SCALAR, "check_stages", return_value=(stage, None)):
+                    _, validations = _run_and_validate(worker, "cyclic-pointed", [{"n": 2}])
+                validation, = validations
+                self.assertEqual(validation["verification_outcome"], outcome)
+                self.assertFalse(validation["verification_proved"])
+                original = {p.relative_to(worker.run_root): p.read_bytes()
+                            for p in (worker.run_root / "verification").rglob("*") if p.is_file()}
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("diagnosis ran a process")):
+                    without = _call(worker, "feedback", {"name": "cyclic-pointed", "diagnose": False})
+                    self.assertNotIn("diagnosis", without["experiments"][0])
+                    feedback = _call(worker, "feedback", {"name": "cyclic-pointed"})
+                    row, = feedback["experiments"]
+                    self.assertNotEqual(row["outcome_class"], "mathematical_counterexample")
+                    self.assertEqual(row["diagnosis"]["status"], "diagnosed")
+                    self.assertEqual(row["diagnosis"]["outcome"], outcome)
+                    self.assertEqual(row["diagnosis"]["first_failure"], detail)
+                    self.assertFalse(row["diagnosis"]["evidence"])
+                    reader = WORKER.Worker(Path(tmp) / "reader", PROGRAM)
+                    with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(worker.run_root)}):
+                        read = _call(reader, "read_method", {"name": "cyclic-pointed",
+                            "version": 1, "method_root": "producer"})
+                    self.assertEqual(read["experiments"][0]["diagnosis"], row["diagnosis"])
+                    self.assertEqual(read["historical_outcomes"], feedback["counts"])
+                self.assertEqual({p: (worker.run_root / p).read_bytes() for p in original}, original)
+
+    @unittest.skipUnless(os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT"),
+                         "exact native verifier is required; no scientific verdict")
+    def test_matrix_source_nonresult_feedback_and_revision(self):
+        """A refused auxiliary theorem must help repair a valid m=2 proposal."""
+        fixture = Path(__file__).resolve().parents[3] / "fixtures" / "a4_neargroup_classification_certificate.json"
+        spec = CI.loads_exact_json(fixture.read_text())["classes"][0]["representative_spec"]
+        self.assertGreater(max(row[3] for row in spec["N"]), 1)
+        statement = dict(STATEMENT, output_profile=VERBS.FUSION.PRESENTATION_PROFILE)
+        source = "def construct(p):\n    return " + repr(spec)
+        auxiliary = {"schema": "cyclic-near-group-exact-invariants@v1-candidate"}
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = WORKER.Worker(tmp, PROGRAM)
+            _propose(worker, "def construct(p):\n    return " + repr({"spec": spec, "near_group_source": auxiliary}),
+                     statement=statement)
+            run, validations = _run_and_validate(worker, "cyclic-pointed", [{"n": 2}])
+            self.assertEqual(validations[0]["verification_outcome"], "UNRESOLVED")
+            self.assertFalse(validations[0]["verification_proved"])
+            original = {p.relative_to(worker.run_root): p.read_bytes()
+                        for p in (worker.run_root / "verification").rglob("*") if p.is_file()}
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("feedback repeated verification")):
+                feedback = _call(worker, "feedback", {"name": "cyclic-pointed"})
+            row, = feedback["experiments"]
+            self.assertEqual(row["outcome_class"], "unresolved")
+            self.assertEqual(row["diagnosis"]["outcome"], "UNRESOLVED")
+            self.assertIn("source theorem premises did not bind", row["diagnosis"]["first_failure"])
+            self.assertIn("no generic fallback", row["diagnosis"]["first_failure"])
+            _call(worker, "revise_method", {"name": "cyclic-pointed", "python_source": source,
+                "rationale": "Discard the inapplicable auxiliary theorem; request ordinary full verification.",
+                "addresses": [run["experiments"][0]["reference"]]})
+            _, revised = _run_and_validate(worker, "cyclic-pointed", [{"n": 2}])
+            self.assertEqual(revised[0]["verification_outcome"], "PROVED")
+            self.assertEqual(_call(worker, "feedback", {"name": "cyclic-pointed"})["counts"],
+                             {"complete_verified_identity_unresolved": 1})
+            self.assertEqual({p: (worker.run_root / p).read_bytes() for p in original}, original)
+
     def test_controlled_failure_and_successful_revision(self):
         """Labelled control: an injected wrong associator, not natural research evidence."""
         with tempfile.TemporaryDirectory() as tmp:

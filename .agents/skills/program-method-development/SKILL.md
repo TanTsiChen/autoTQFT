@@ -95,6 +95,12 @@ input. Invalid output, unavailable execution, resource stop, ingestion failure,
 contract rejection, unsupported input and unresolved algebra are nonresults,
 not nonexistence or a counterexample to the mathematics.
 
+Default feedback reads retained verification failures, including nonresults,
+into `diagnosis` without new algebra. Read the original stage and
+`first_failure` before revising data or auxiliary premises; the field name does
+not imply a failed coherence equation. `read_method` preserves these recorded
+diagnostics for authorized later research without replaying missing ones.
+
 Read `verification_proved`, `verification_outcome`,
 `complete_verification_root` and identity separately. A complete matrix N/F
 or N/F/R proof with `complete_verified_identity_unresolved` remains useful

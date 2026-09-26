@@ -1604,7 +1604,9 @@ report calls it `complete_verified_identity_unresolved`, not distinctness or
 novelty. Missing-coordinate feedback identifies incomplete data, not a
 nonexistence theorem. Only the original bound `DISPROVED` verification
 supplies a mathematical counterexample; contract or resource failure does not.
-Feedback reads that original evidence without another algebra run.
+Feedback reads original retained failures, including nonresults, without
+another algebra run. Its `diagnosis.first_failure` may describe an unbound
+auxiliary premise or an operational failure, not a failed coherence equation.
 Use [category handoff](#category-program-handoff) for the complete output and
 its actual physical-interpretation status.
 

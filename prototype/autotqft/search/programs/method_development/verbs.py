@@ -31,6 +31,7 @@ from autotqft.search.programs.retained import retained_roots
 from autotqft.search.programs import validate as VALIDATE
 from autotqft.search.programs.method_development import candidate_outcome
 from autotqft.verification import closed_object as CLOSED
+from autotqft.verification import receipt as RECEIPT
 
 PROGRAM_NAME = "method-development"
 ROOT_DIRECTORY = "method-experiments"
@@ -1066,15 +1067,20 @@ def _experiment_feedback(record, validations):
 
 # ---- feedback -------------------------------------------------------------
 
+def _recorded_diagnosis(diagnoses, record, validation):
+    return next((row for row in diagnoses
+        if row["reference"] == record["reference"] and row["name"] == record["name"]
+        and row.get("reuse_of") == record.get("reuse_of")
+        and row.get("validation_ordinal") == validation["ordinal"]
+        and row.get("verification_receipt_id") == validation["verification_receipt_id"]), None)
+
+
 def _diagnose(worker, record, validation):
     """Read this attempt's original exact failure; the summary is not a new proof."""
     state = _state(worker)
-    for row in state["diagnoses"]:
-        if (row["reference"] == record["reference"] and row["name"] == record["name"] and
-                row.get("reuse_of") == record.get("reuse_of") and
-                row.get("validation_ordinal") == validation["ordinal"] and
-                row.get("verification_receipt_id") == validation["verification_receipt_id"]):
-            return row
+    recorded = _recorded_diagnosis(state["diagnoses"], record, validation)
+    if recorded is not None:
+        return recorded
     row = {"name": record["name"], "reference": record["reference"], "reuse_of": record.get("reuse_of"),
            "verification_receipt_id": validation["verification_receipt_id"],
            "validation_ordinal": validation["ordinal"],
@@ -1094,13 +1100,9 @@ def _diagnose(worker, record, validation):
         reference = body["subject"]
         if (receipt["receipt_id"] != row["verification_receipt_id"] or reference["artifact_schema"] != profile or
                 profile not in (FUSION.PRESENTATION_PROFILE, BRAIDED.PRESENTATION_PROFILE) or
-                body["outcome"] != "DISPROVED"):
-            raise ValueError("original negative evidence differs from this candidate")
-        kernel_ids = {item["artifact_id"] for trace in body["execution_trace"]
-                      for item in trace["evidence_artifacts"] if item["artifact_schema"] == CLOSED.KERNEL_SCHEMA}
-        if len(kernel_ids) != 1:
-            raise ValueError("original verification does not contain one exact kernel")
-        kernel = json.loads(execution.artifact_bytes(next(iter(kernel_ids))))
+                body["outcome"] == "PROVED" or body["outcome"] != validation["verification_outcome"]):
+            raise ValueError("original verification diagnostic differs from this attempt")
+        kernel = RECEIPT.recorded_kernel(receipt, execution.artifact_bytes, schema=CLOSED.KERNEL_SCHEMA)
         row.update(status="diagnosed", outcome=kernel.get("outcome"),
                    contract=kernel.get("contract"), fusion=kernel.get("fusion"), braided=kernel.get("braided"),
                    first_failure=kernel.get("detail"))
@@ -1126,7 +1128,7 @@ def _reuse_row(worker, root_name, name, version):
         "name": {"type": "string", "description": "A method of this run, or a reused method when method_root is given."},
         "version": {"type": "integer", "minimum": 1, "description": "Version to report; default the latest (required with method_root)."},
         "method_root": {"type": "string", "description": "Only for a reused method: the authorized method root it was applied from (with its version). Omit for a method of this run."},
-        "diagnose": {"type": "boolean", "description": "Read the original exact rejection to report the first failing equation (default true; diagnostic summary, not a new proof)."},
+        "diagnose": {"type": "boolean", "description": "Read original retained verification failures and nonresults (default true). Report stage details without rerunning algebra or turning a nonresult into a mathematical counterexample."},
         "report_reference": {"type": "string", "description": "Read this one research-report experiment of the selected version; its data are untrusted and never a category proof."},
         "selected_partition": {"type": "object", "additionalProperties": False,
             "properties": {
@@ -1140,7 +1142,7 @@ def _reuse_row(worker, root_name, name, version):
     "required": ["name"],
 })
 def feedback(params, worker, program):
-    """Return the typed diagnostics of one version: each experiment's class and reason, each candidate's validation outcome, first failing equation, identity and duplicates."""
+    """Return each experiment's typed outcome, original failure details, identity and duplicates; nonresults remain nonresults."""
     del program
     diagnose = params.get("diagnose", True)
     if type(diagnose) is not bool:
@@ -1175,7 +1177,8 @@ def feedback(params, worker, program):
                 row["report"] = {"status": "available", "untrusted": True, "data": payload}
             except (OSError, TypeError, ValueError, RecursionError) as exc:
                 row["report"] = {"status": "unavailable", "untrusted": True, "reason": type(exc).__name__}
-        if row["outcome_class"] == "mathematical_counterexample" and diagnose:
+        if (diagnose and validation is not None and validation.get("complete_verification_root")
+                and validation.get("verification_outcome") not in (None, "PROVED")):
             row["diagnosis"] = _diagnose(worker, record, validation)
         counts[row["outcome_class"]] = counts.get(row["outcome_class"], 0) + 1
         rows.append(row)
@@ -1335,11 +1338,8 @@ def read_method(params, worker, program):
             continue
         row, validation = _experiment_feedback(experiment, validations)
         outcome = row["outcome_class"]
-        if outcome == "mathematical_counterexample":
-            diagnosis = next((d for d in state.get("diagnoses", [])
-                if d.get("name") == name and d.get("reference") == experiment["reference"]
-                and d.get("reuse_of") is None and d.get("validation_ordinal") == validation["ordinal"]
-                and d.get("verification_receipt_id") == validation["verification_receipt_id"]), None)
+        if validation is not None:
+            diagnosis = _recorded_diagnosis(state.get("diagnoses", []), experiment, validation)
             if diagnosis is not None:
                 row["diagnosis"] = diagnosis
         experiments.append(row)

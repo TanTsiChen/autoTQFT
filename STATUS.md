@@ -96,25 +96,26 @@ retains exact premises, all costs and the differing terminal read/write work.
 Neither is a categorical autoequivalence, universal speedup, trusted
 acceptance shortcut or new production owner.
 
-The remaining products/associators, independent ambient identification and
-original target F/R binding remain open. A full generic proof would have
-2,078,909,772 pentagon entries; no such run is launched. The next selected
-[multichannel triple `(3,3,3)`](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#multichannel-associator333-dependencies)
-has all four necessary new pair dependencies checked. One owned recoupling
-worker and passive observer are running on the unchanged qualified program.
-Its complete input is available in the single pinned intake: 18,868 F files,
-1,668,300,227 bytes after adding only missing blocks. The dependency worker
-and previous observers are closed. No DB is copied.
-Its planned 4x4 and 3x3 channel blocks are not yet computed results. The
-[full matrix-channel reader](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#full-matrix-channel-readout)
-is qualified for ordered complete coefficients, including exact zero entries
-and all ambient copies: 146 coordinate/domain corruptions reject and the
-original `(0,3,3)` output is preserved. This is coordinate-read qualification,
-not inverse verification or a category proof. Expected complete channels come
-from the already-checked pair decompositions, not the observed output; removing
-an entire target or channel from every ambient copy now rejects. These finite results
-imply no new discovery, compulsory release case,
-production framework or executable P1-R reduction.
+The selected [multichannel triple `(3,3,3)`](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#multichannel-associator333-dependencies)
+now completes all **1,656,603** descent and **92,742** both-direction action
+equations, exact inverses and adverse controls in **6,083.28 s /7.42 GB**.
+The complete-domain reader emits all **74** induced/inverse coefficients in
+blocks of sizes **1,1,1,4,3,3**, checking every ambient copy. These induced
+channels are multiplicity one; matrix mixing is not fusion multiplicity.
+One [shared three-vertex basis change](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#shared-binary-gauge-for-the-selected-complete-blocks)
+puts all **82** selected `(0,3,3)` and `(3,3,3)` coefficients back in the base
+field while leaving `(0,0,3)` unchanged. This is not a minimum-field theorem.
+
+The [central base-field contraction](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#base-linear-contraction-qualification)
+reproduces every original `(0,3,3)` value and predicate in **1,148.08 s /2.09 GB**,
+after 2,356 exact arithmetic controls. The recorded earlier run took 1,248.01 s;
+this is not a fresh paired benchmark or a universal speedup. Both workers and
+their passive observers are closed; temporary comparison outputs are removed,
+original science retained. The remaining compatible tensor data, independent
+ambient identification and original target F/R binding remain open. A generic
+source proof would have 2,078,909,772 pentagon entries; no such run is launched.
+These results establish no complete induced category, source coherence,
+novelty, new release requirement, production owner or executable P1-R reduction.
 
 The selected [matrix-centralizer study](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)
 adds complete **rank-21/max-multiplicity-2 D(S4)**: 1,731 N /705,920 F /1,810 R,

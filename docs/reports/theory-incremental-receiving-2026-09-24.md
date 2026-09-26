@@ -1787,7 +1787,7 @@ attempt consumers on the combined head, retaining operational failures as
 nonresults and all exact witness/parent bindings. No reconstruction of existing
 categories, repeat of unaffected numerical work or new release gate is needed.
 This is sender qualification, not a downstream accepting commit. Keep it
-separate from the still-running nonintegral tensor study and the open
+separate from the finite nonintegral tensor study and the open
 whole-repository contraction decision.
 
 ## Complete-matrix research instructions — sender qualified
@@ -1803,3 +1803,21 @@ Receive these instructions with the actual program catalogue and method
 description. Check the combined category-proposer preparation/worker exposure;
 no category reconstruction or unaffected numerical run is required. Actual
 receiving remains separate from this sender qualification and earlier A--E.
+
+## Selected nonintegral tensor result — research only
+
+The [completed multichannel recoupling and shared binary gauge](splitting-basis-pentagon-study-2026-09-21.md#multichannel-associator333-dependencies)
+now retain exact selected `(0,3,3)` and `(3,3,3)` maps, full finite checks and
+a common base-field expression for all 82 simple induced/inverse coefficients.
+The paired inputs and original `(0,0,3)` result remain unchanged. Both compute
+workers and their passive observers are closed. The separate central-linear
+contraction reproduces the whole original selected result and records its
+complete process cost; neither result changes a public contract or trusted
+acceptance.
+
+This is a research lead, not a complete category delivery. Do not ingest it as
+a lattice-proposer category, identify it with the separately proved rank-6
+ambient N/F, or mark the original rank-12/multiplicity-two source verified.
+Remaining compatible tensor data, ambient identification and original F/R
+binding precede any stronger receiving request. Keep these research materials
+separate from the qualified private-stream and instruction changes above.

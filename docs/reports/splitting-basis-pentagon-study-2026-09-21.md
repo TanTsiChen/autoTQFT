@@ -1574,16 +1574,23 @@ and progress review before recoupling. That boundary is now satisfied: adding
 7,702 missing F files takes 397.60 s; all 15,888 required blocks are available.
 The single pinned intake contains 18,868 F files /1,668,300,227 bytes, with no
 original overwritten or second DB. Dependency compute/observer are closed.
-One single-threaded `theory-matrix-recoupling` compute and passive progress
-window run the unchanged `recouple.py` from the preceding study against seven
-complete pair inputs. Full output is `induced-associator333.json`, progress
-is `recoupling333.log`. The prior 1,248-second run and roughly elevenfold
-descent denominator suggest hours, not a reliable ETA; several-to-about-12-GB
-estimated demand fits the approximately 32-GB policy and checked host headroom.
-No partial state or category verdict is reused. This optional finite tensor calculation
-does not prove source coherence, complete the induced category, identify its
-ambient source or bind target F/R. It introduces no trusted verifier shortcut,
-new production owner or compulsory release case.
+The single-threaded recoupling now completes on the unchanged `recouple.py`
+from the preceding study against all seven complete pair inputs. It checks
+all **1,656,603** quotient-descent coordinates, **92,742** both-direction
+action-intertwiner equations and exact inverses; all **12** changed-associator
+controls reject. The first nonempty component also agrees with the explicit
+raw sparse-matrix reference. All **15,888 /1,626,161** original F blocks/entries
+are consumed. Full output is `induced-associator333.json` (3,040,118 bytes),
+with progress and cost in `recoupling333.log`: **6,083.28 s /7,420,592,128 peak
+RSS bytes**, zero swaps. Each of the twelve ambient components reports its
+start and completion; the longest observed interval is about seventeen minutes.
+The finished worker and its passive observer are closed.
+
+This optional finite tensor calculation does not prove source coherence,
+complete the induced category, identify its ambient source or bind target F/R.
+Its induced fusion channels have multiplicity one, despite genuine matrix
+mixing and a rank-12/multiplicity-two original source. It introduces no trusted
+verifier shortcut, new production owner or compulsory release case.
 
 ### Full matrix-channel readout
 
@@ -1610,9 +1617,9 @@ corruptions reject. Reading all 240 original
 `(0,3,3)` positions preserves its four complete one-dimensional blocks and
 unchanged input bytes. The strengthened bounded control, including all six
 original pair inputs, takes 0.24 s /190,906,368 peak RSS bytes;
-`channel-domain-controls.log` retains its summary. The running recoupling source
-is unchanged. This qualifies the matrix readout, not the still-running `(3,3,3)`
-result or a new complete category.
+`channel-domain-controls.log` retains its summary. The recoupling source is
+unchanged. These controls qualify the matrix readout, not a new complete
+category; the completed recoupling's finite checks are reported separately above.
 
 The first reader's 140 mutations missed a systematic truncation: deleting an
 entire target from both matrices and every ambient component left an internally
@@ -1624,8 +1631,83 @@ version wrapper, native recomputation or compatibility layer is added. This
 was an isolated readout defect before the `(3,3,3)` consumer, not evidence of
 a production verifier defect or an invalid original category.
 
-Reading the seven actual `(3,3,3)` pair inputs independently yields the six
-left/right channel counts **1,1,1,4,3,3**, hence **74** complete coefficients
-across the induced matrices and their inverses. `channel-domain-plan.log`
-records that finite denominator; it is not the still-uncomputed coefficients
-or a completed associator proof.
+Reading the completed `(3,3,3)` result against all seven original pair inputs
+now checks **2,596** full ambient matrix positions and emits all **74** simple
+induced/inverse coefficients with ordered bases. The six block sizes are
+**1,1,1,4,3,3**; their values agree across **3,3,4,11,11,11** ambient copies,
+respectively. No simple-channel coefficient happens to vanish in this result;
+zeros remain allowed and qualified. `channels333.json` (282,025 bytes) and
+`channel333-read.log` retain the complete readout and **0.47 s /196,919,296 peak
+RSS bytes** cost. Original data remain unchanged.
+
+### Base-linear contraction qualification
+
+The complete contraction repeatedly multiplied an extension-algebra vector by
+an original coefficient in the central base field `K`. Such a product only
+needs coordinate-wise multiplication modulo the original `K` polynomial,
+not the full 24-dimensional multiplication table. The isolated successor also
+indexes nonzero quotient-projection entries by column, avoiding products
+already known to have a zero factor. It retains every original F read, full
+descent coordinate, raw sparse reference, exact inverse, both-direction action
+check and adverse control. This is an exact algebra reduction, not equation
+sampling or a field assumption for the full coefficient algebra.
+
+`WORK/theory-recoupling-linear.xuWNrAE9/check_reduction.py` compares the actual
+new scalar product with the unchanged full algebra product on all 24-by-48
+basis combinations in both orders, zero, reduction-boundary and dense inputs:
+**2,356** controls pass in **3.74 s /52,789,248 peak RSS bytes**. The complete
+original `(0,3,3)` recoupling then agrees at every component, ordered basis,
+coefficient, inverse, proof denominator and adverse outcome. It retains
+151,866 descent and 8,514 action-intertwiner checks, while doing **1,651,476**
+base-scalar products and avoiding **151,735** known-zero projection products.
+
+The full new process takes **1,148.08 s /2,091,073,536 peak RSS bytes**, zero
+swaps, versus the original recorded **1,248.01 s /2,088,878,080 bytes**.
+This is about eight percent less recorded elapsed time, not a fresh paired
+benchmark or a universal speedup; the new process overlapped the `(3,3,3)`
+worker. `qualification.log`, actual source, driver and full-output comparison
+remain. The finished worker/observer are closed, and the temporary 221,670-byte
+replicate is removed after complete equality and dependency checks. The
+original 221,582-byte result is unchanged. This qualifies a bounded successor
+for subsequent selected contractions; no canonical verifier or production
+framework is replaced, and no executable P1-R reduction is claimed.
+
+### Shared binary gauge for the selected complete blocks
+
+The `(3,3,3)` 4-by-4 block exposes an avoidable coordinate extension. Most
+coefficients already lie in `K`; its first-row/first-column off-diagonal
+entries use three nonzero extension-basis indices. Rather than treating these
+coordinates as an intrinsic field obstruction, the finite study changes
+actual binary fusion bases, consistently across the two computed triples.
+
+Saved matrices have right-channel rows and left-channel columns. Let `g` be
+the `(3,3,3)` target-3 entry with right intermediate 2 and left intermediate
+3, and let `h` be the `(0,3,3)` target-0 scalar. Both have explicitly checked
+inverses in the full coefficient algebra. The single assignment is
+`u(3,3;2) = g`, `u(5,3;0) = u(3,4;0) = g/h`, with every other binary basis
+factor one. All three channels have multiplicity one in the original checked
+pair decompositions. Each tree factor is the product of its two binary factors;
+the induced matrix transforms as `D_R^-1 F D_L`, with the corresponding inverse
+transformation. Nonzero is not assumed to imply invertible in the coefficient
+algebra.
+
+`gauge333.py` applies this one assignment to every ambient map of both triples,
+checks both inverse products, and uses the qualified complete-domain reader.
+All **82** simple induced/inverse coefficients of `(0,3,3)` and `(3,3,3)` then
+lie in `K`; unaffected complete channel blocks remain exactly equal. All **23**
+changed ambient maps reject. The `(0,0,3)` left/right tree factors are both
+one, and a read-only follow-up checks all **11** saved forward coefficients
+unchanged. That older artifact records the inverse proof, not an inverse-value
+table; no absent table is invented. A zero gauge is rejected. The producer and
+follow-up take **5.00 s /219,971,584 bytes** and **4.30 s /283,623,424 bytes**,
+respectively. Original inputs and results remain byte-equal.
+
+Current source, `gauge333-qualified.json` (270,113 bytes),
+`gauge333-qualified.log` and `gauge333-qualified-followup.log` remain in
+`WORK/theory-matrix-associator.r4KR3TRp`. The superseded 542,509-byte exploratory
+gauge output was removed after qualification; small exploratory/failure logs
+remain. No worker remains active. The result is a compatible base-field gauge
+for these selected complete blocks, not a minimum-field theorem, a complete
+induced N/F category, a source-coherence proof, an ambient identification or
+original target F/R binding. Those missing mathematical dependencies must be
+resolved before any such stronger claim or public category delivery.

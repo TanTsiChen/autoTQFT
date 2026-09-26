@@ -211,7 +211,7 @@ pass or a requirement to change the file.
 | [docs/design/category-proposal-input.md](../../docs/design/category-proposal-input.md) | 676 | Check complete NF/NFR, multiplicities, bases, construction information and physical nonpredictions. |
 | [docs/design/characterization-and-construction-lineage.md](../../docs/design/characterization-and-construction-lineage.md) | 189 | Keep intrinsic claims, construction provenance, source match and novelty distinct. |
 | [docs/design/classifier-and-registry.md](../../docs/design/classifier-and-registry.md) | 110 | [Reconciled](#classification-refinement-and-storage-boundaries) against complete matrix validity, narrower scalar classification and current exact owners; no compulsory registry or generic-classification claim. |
-| [docs/design/equivalence-v2-candidate-pair-decision.md](../../docs/design/equivalence-v2-candidate-pair-decision.md) | 456 | Check exact selected equivalence scope, unresolved outcomes and actual retained kernel responsibilities. |
+| [docs/design/equivalence-v2-candidate-pair-decision.md](../../docs/design/equivalence-v2-candidate-pair-decision.md) | 456 | [Reconciled](#matrix-and-witness-contracts--2026-09-26): current scoped pair use, partial outcomes, deadline and shared/independent proof components; no global rule release. |
 | [docs/design/external-database-scientific-benchmark-completeness.md](../../docs/design/external-database-scientific-benchmark-completeness.md) | 245 | Preserve bounded validation and distinct complete-reproduction obligations without universal blocking. |
 | [docs/design/external-source-snapshot-authentication-and-provenance-firewall.md](../../docs/design/external-source-snapshot-authentication-and-provenance-firewall.md) | 169 | Check source authority/access boundaries; no unnecessary current-code locks. |
 | [docs/design/first-round-numerical-protocol.md](../../docs/design/first-round-numerical-protocol.md) | 2467 | Co-review actual numerical release data, accuracy, coverage and decision scope with numerical owner. |
@@ -222,10 +222,10 @@ pass or a requirement to change the file.
 | [docs/design/lattice-model-v2-release.md](../../docs/design/lattice-model-v2-release.md) | 191 | Verify current authoring/consumer entrypoints and the stated qualification scope. |
 | [docs/design/lattice-proposer.md](../../docs/design/lattice-proposer.md) | 1035 | Preserve its useful experience/feedback needs without projecting them onto other research systems. |
 | [docs/design/majorana-reference-counts.md](../../docs/design/majorana-reference-counts.md) | 132 | Check maintained mathematical convention/reference controls with physical consumers. |
-| [docs/design/multiplicity.md](../../docs/design/multiplicity.md) | 558 | Keep genuine matrix support and missing capability explicit; no multiplicity-free scope masquerading as general. |
+| [docs/design/multiplicity.md](../../docs/design/multiplicity.md) | 558 | [Reconciled](#matrix-and-witness-contracts--2026-09-26): current complete matrix research versus future exhaustive windows, numerical recognition versus exact proof. |
 | [docs/design/numerical-input.md](../../docs/design/numerical-input.md) | 1123 | Co-review blind physical inputs, resources, lifetime and result meaning; do not copy other owner's uncommitted policy. |
 | [docs/design/realization-protocol.md](../../docs/design/realization-protocol.md) | 1228 | Check physical handoffs and separate exact category evidence from finite-size realization assessment. |
-| [docs/design/replayable-witnesses.md](../../docs/design/replayable-witnesses.md) | 399 | Retain required mathematical witnesses and qualified independence; verify current replay instructions. |
+| [docs/design/replayable-witnesses.md](../../docs/design/replayable-witnesses.md) | 399 | [Reconciled](#matrix-and-witness-contracts--2026-09-26): actual exact replay and shared proposition compiler, preserving all mathematical obligations. |
 | [docs/design/ring-enumerator.md](../../docs/design/ring-enumerator.md) | 143 | Keep finite denominators, mathematical reductions and current entrypoints; no global high-rank enumeration goal. |
 | [docs/design/ring-pipeline.md](../../docs/design/ring-pipeline.md) | 286 | Distinguish R4 completed scopes, generic remaining algebra and retired pipeline commands. |
 | [docs/design/single-construction-retention-review.md](../../docs/design/single-construction-retention-review.md) | 137 | Maintained receiving design, despite its name; align latest implementation and actual acceptance. |
@@ -1000,3 +1000,36 @@ at these inspected boundaries. The remaining complete scientific-contract
 review, later actual receiving and sufficient whole-owner contraction plan
 remain open. This is documentation-review progress, **not executable
 contraction or whole P1-A/P1-R completion**.
+
+## Matrix and witness contracts — 2026-09-26
+
+The three scientific contracts above were read completely and compared with
+the current complete-input, pair, replay and witness owners. The finite review
+over `e966eba0` corrects three material instruction errors:
+
+- Complete matrix validity and the public partial `compare_matrix` route are
+  available for research; their scoped evidence is not waiting for a global
+  catalogue rule. Exhaustive product windows keep their additional duties.
+- The historical 60-digit Kac--Peterson/Verlinde controls use numerical
+  residual/integer-recognition checks, not exact modular/category proofs.
+- Witness replay excludes trust in the search engine but shares the equation
+  compiler. Exact arithmetic alone is not the entire trust base. The matching
+  `Witness.jl` header is corrected without changing executable statements.
+
+The pair guide also records the existing total comparison budget and removes
+a duplicated test-owner entry. No mathematical premise, complete denominator,
+ruleset identifier, receipt grade or original artifact changes. Eleven method
+advertisement/typed-feedback tests and four parent/pair/replay/transport control
+groups pass in **0.356 s**; their native transport is controlled, not a new
+mathematical qualification. All 73 reference bindings, source lifecycle,
+privacy self-tests and diff checks pass. No heavy rerun is justified by prose.
+
+Decision: conclude this document unit. A subsequent dispatch-only reproduction
+finds that the shared matrix comparison refuses two candidates from different
+programs before reading their proofs. This does not assert validity for the
+synthetic dispatch inputs. It selects the next concrete P1-A investigation:
+allow already proved same-run method/structured candidates to meet at the
+existing pair owner if their original proof/profile joins hold, while retaining
+producer-owned fresh validation. Inspect the analogous feedback/reader paths
+and qualify a real multiplicity-bearing cross-program consumer. This takes
+priority over another general document pass or optional case continuation.

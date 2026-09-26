@@ -75,6 +75,12 @@ signature or writer layer is added to current research. No executable, schema,
 original data or numerical behavior changes; this is not all-active-document
 completion or actual receiving of these later corrections.
 
+The [matrix/witness contract correction](active-documentation-inventory-2026-09-24.md#matrix-and-witness-contracts--2026-09-26)
+aligns the three mathematical guides and the witness header with current
+research use, numerical-versus-exact evidence and shared-compiler assurance.
+No executable statement, mathematical acceptance or original evidence changes;
+receive this as guidance, not a new pair algorithm or product rule release.
+
 Source-native, character/modular/transport and complete-input method
 contractions are no longer pending implementation deliveries. Partial
 nonintegral tensor work is received as scoped research, not as a complete

@@ -5,7 +5,7 @@
 # emptiness-after-saturation claims a single identity bub^s = sum_i c_i f_i is emitted instead.
 # Everything the emitter writes is a PROPOSAL -- the search stays outside the trust base.
 #
-# REPLAYER (SparsePolys side, TRUSTED ARITHMETIC ONLY): rebuilds the generators from N/F through
+# REPLAYER (separate exact certificate checker): rebuilds the generators from N/F through
 # the SAME backend-generic builders (`Solve._pentagon_gens` / `Solve._hexagon_gens` -- hash-bound,
 # never read from the witness), then checks with textbook primitives and no Groebner engine:
 #   1. G subset I         -- each cofactor identity, by direct multiply/sum/compare;
@@ -15,9 +15,9 @@
 #      quotient-algebra trace form in characteristic zero; emptiness = the identity bub^s in I
 #      (on the vanishing locus bub^s = 0 forces bub = 0, so {f = 0, bub != 0} is empty; with
 #      bub = 1, s = 0 this is 1 in I: the variety is empty over EVERY field extension).
-# Trust base of a replayed claim: Base rational arithmetic (+ Nemo/Hecke
-# exact number-field arithmetic for hexagon witnesses) + SparsePolys + this
-# file.  Singular exits the trust base for that claim.
+# Trust base: input/field interpretation and shared equation builders, Base
+# rational arithmetic (+ Nemo/Hecke exact fields), SparsePolys and this replay.
+# Singular's search is not trusted; the shared compiler is not independently checked.
 module Witness
 
 import Singular, Nemo, JSON, SHA

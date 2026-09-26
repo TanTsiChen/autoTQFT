@@ -1,14 +1,20 @@
-# Replayable completeness witnesses (S2/D1) — Singular exits the trust base
+# Replayable completeness witnesses (S2/D1)
 
-**Status:** implemented claim-scoped exact-witness design, not the live solver
-owner or a released completeness rule. The retained implementation is
+**Status:** implemented claim-scoped exact-witness contract, not a second solver
+owner or a global completeness rule. The mathematical implementation is
 `prototype/jl/src/Witness.jl` plus `prototype/jl/src/SparsePoly.jl`; its frozen
 round-trip fixture is `prototype/fixtures/witness_roundtrip.json`.
 
-Problem this solves: EXISTENCE verdicts are
-checker-certified (trust = Nemo/Calcium QQBar only), but COMPLETENESS verdicts (R4 vdim, strata
-emptiness, hexagon vdim) trusted Singular's `std`/`vdim`/`saturation` — a single Groebner engine
-sitting inside the trust base for one claim class. The witness format below removes it.
+Problem this solves: an engine's `std`/`vdim`/`saturation` result alone does not
+certify the claimed ideal membership or count. The witnesses below permit a
+separate exact checker to prove those statements without trusting Singular's
+search. The checker still trusts its input interpretation, mathematical
+proposition compiler, exact arithmetic and replay implementation. In particular,
+the emitter and replayer share the backend-generic equation builders in
+`Solve.jl`; different arithmetic does not independently qualify those builders.
+Complete category verification has its own predicate/coverage implementation
+and trust boundary, not just a Nemo/Calcium dependency. See the
+[assurance contract](../VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md).
 
 ## The witness (per completeness claim)
 
@@ -55,7 +61,7 @@ generator, saturation, field, trace and claim bindings inside that replayer
 remain mandatory. This distinction does not make a standalone witness trusted
 or remove its original proof-reference checks.
 
-## The replayer (pure Nemo polynomial arithmetic — no Groebner engine)
+## The replayer (exact sparse arithmetic — no Groebner search engine)
 
 1. **G ⊆ I**: verify each `g_j = Σ_i c_{ji} f_i` by direct polynomial arithmetic (multiply,
    sum, compare). Cofactors make ideal MEMBERSHIP a checkable identity instead of a search.
@@ -162,7 +168,7 @@ Saturation claims remain a separate obligation: a saturation certificate is a wi
 saturated ideal plus cofactor identities `bub^s · h_j = Σ c_i f_i` exhibiting the saturation
 containments. Where such a decomposition is not witnessable, the certificate remains residual.
 
-## Cost + staging
+## Cost and current execution boundary
 
 Witness sizes are dominated by nonzero cofactor supports and presolve traces. High-rank C4
 systems have tens of thousands of generators, so dense original-variable exponent vectors are
@@ -170,12 +176,17 @@ not acceptable. `sparse_stream@v1` hashes one generator at a time as `(variable,
 localized traces use the same sparse monomial principle; and empty-claim cofactors omit exact-zero
 entries while retaining full generator indices. Oversized witnesses remain content-addressed
 blobs per ADR 0014.
-Staging: (1) emit witnesses from the existing Singular runs (Singular can output the reduced GB;
-cofactors via `lift`); (2) implement the Nemo replayer; (3) wire into R4/strata/hexagon
-certificates as an optional field, flipping the trust annotation from "engine: Singular" to
-"replayed: Nemo" per certificate as coverage grows; (4) the Lean lane later consumes the SAME
-witnesses (the standard-monomial count is `native_decide`-friendly) — this format is the shared
-on-ramp for E4 completeness claims, per ADR 0013's certificate program.
+The implemented flow emits exact witnesses, reconstructs the complete bound
+proposition, and checks the certificate with `SparsePolys` and the required
+exact coefficient-field arithmetic. Acceptance depends on that replay and the
+selected coverage claim, not an engine-name annotation. Missing or failed
+replay cannot promote an engine result to proved completeness. The implementation
+notes below distinguish the main gauge slice, complement strata, algebraic
+point count and global orbit coverage.
+
+A later formal checker may consume these witnesses under a selected E4 claim;
+the format does not itself provide a Lean proof or make formalization a
+prerequisite for ordinary candidate-directed research.
 
 The enumerator's future exhaustion certificates stay separate (durable subtree records plus an
 independent cover replay, per the ring-enumerator design). The current tree counters are
@@ -252,7 +263,9 @@ search-tree exhaustion is a different proof obligation.
   Finite-field support reduction can propose original input columns for v3, but exact `QQ`
   re-solving, cofactor emission, and independent replay are mandatory. A modular miss or accident
   cannot admit a witness.
-- **The replayer's trust base**: Base rational arithmetic (+ Nemo/Hecke exact number-field arithmetic
+- **The replayer's trust base**: input/field/convention interpretation, the shared
+  complete equation builders and applicable localization/coverage premises,
+  Base rational arithmetic (+ Nemo/Hecke exact number-field arithmetic
   for hexagon witnesses) + `SparsePolys` (own monomial orders, multivariate division, Buchberger
   criterion, standard-monomial count — textbook primitives, no Groebner engine) + the check
   chain in `Witness._replay`.
@@ -322,7 +335,7 @@ search-tree exhaustion is a different proof obligation.
   discovery, not certificate acceptance. Neither a missed exponent nor a killed
   child proves nonmembership or nonexistence. Exact cofactor extraction and
   independent complete-list replay remain separate from a probe hit.
-- **Wired in as designed (staging step 3)**: `pentagon_completeness(...; witness=path)`,
+- **Current consumers**: `pentagon_completeness(...; witness=path)`,
   `hexagon_completeness(...; witness=path)`, `pentagon_strata_certificate(...; witness_dir=dir)`
   — emission is flag-and-continue (an emission failure is recorded, never touches the verdict);
   ordinary pentagon and hexagon vdim witnesses are replayed immediately when emitted, and a

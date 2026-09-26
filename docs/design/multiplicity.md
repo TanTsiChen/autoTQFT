@@ -1,10 +1,12 @@
 # Multiplicity capability (D3 / I.g / #49) — design
 
-**Audience:** theory-track builders; the genesis gate
-**Status:** accepted claim-scoped design for the bounded-multiplicity programme
-under ADR 0018; it is not the live rapid-search path or a released census.
-Current priority and implementation state are owned by the
-[roadmap](../ROADMAP.md). A future public product may select a finite
+**Audience:** theory-track builders and category research agents
+**Status:** current mathematical contracts for complete matrix inputs,
+verification and scoped equivalence, alongside the stronger bounded-multiplicity
+programme under ADR 0018. The implemented candidate-directed research path is
+not a released exhaustive census. Current priority is owned by the
+[roadmap](../ROADMAP.md), and implementation/receiving facts by
+[Status](../../STATUS.md). A future public product may select a finite
 multiplicity window, so every capability required by that frozen window would
 be release-blocking. Local matrix verification,
 candidate-specific equivalence, global quotient exhaustion, matrix solving,
@@ -44,8 +46,8 @@ so matrix-LEVEL F/R validation data must be self-generated (see D3.2).
 
 **Scope correction:** the current L0 enumerator owns only the multiplicity-free
 first quantifier `N in {0,1}`. The stations below mostly address a *given*
-multiplicity-bearing fusion ring. They do not enumerate the ring list. A complete
-multiplicity release additionally needs a finite declared `(rank, maximum fusion
+multiplicity-bearing fusion ring. They do not enumerate the ring list. An exhaustive
+multiplicity-window release additionally needs a finite declared `(rank, maximum fusion
 multiplicity)` window, a sound exhaustive ring generator for that window, and a
 replayed exhaustion certificate. “Includes a multiplicity example” is not
 “complete over multiplicity.”
@@ -90,11 +92,11 @@ index α ∈ {1..N^{ab}_c}:
   particular, an `R^{ab}_c` block for `a != b` maps between two separately
   gauged multiplicity spaces, so its ordinary trace is not intrinsically
   defined as a gauge invariant; a finite collection of convenient traces may
-  also fail to separate orbits. The release needs either an exact orbit-witness
+  also fail to separate orbits. Such a catalogue release needs an exact orbit-witness
   procedure or a proven separating invariant/canonical-form theorem on the
-  admitted solution locus. Existing multiplicity-free keys require a
-  mechanically checked compatibility map; equality of displayed hash strings
-  is not assumed.
+  admitted solution locus. Replacing existing multiplicity-free catalogue keys
+  would require a mechanically checked mathematical mapping, not equality of
+  displayed hash strings or a permanent runtime compatibility layer.
 
   The current pair engine uses only **self**-braiding traces as a cheap
   necessary braided invariant: the complete multiset of `(N_aa^c, tr(R_aa^c))`
@@ -104,7 +106,7 @@ index α ∈ {1..N^{ab}_c}:
   It needs no pivotal/ribbon qualification and is not used at the fusion-only
   profile; it does not settle semilinear/Galois equivalence or global identity.
 
-  A proposal-only supplied-witness replayer now checks one exact positive
+  The supplied-witness replayer checks one exact positive
   membership claim: a unit-fixing fusion-ring automorphism pulls back the
   source parent, one complete invertible matrix is supplied on every nonzero
   fusion space, unit-adjacent matrices are fixed to the identity, and every
@@ -123,16 +125,18 @@ index α ∈ {1..N^{ab}_c}:
   not prove inequivalence, and the primitives supply no global orbit coverage,
   invariant-ring generation, canonical quotient point, or exactly-once count.
 
-  A proposal-only exact CANDIDATE-PAIR orbit decision has now landed
+  The current exact CANDIDATE-PAIR research procedure
   (`docs/design/equivalence-v2-candidate-pair-decision.md`;
-  `prototype/jl/src/MatrixEquivalence.jl`), the D3.4 audit's admissible
+  `prototype/jl/src/MatrixEquivalence.jl`) implements the D3.4 audit's admissible
   pairwise route: for two profile-proved matrix parents and every
   exhaustively enumerated unit-fixing based-ring isomorphism, the full-gauge
   polynomial system with every determinant inverted (adjoined two-sided
   inverses; unit-involving blocks generated with the contract-fixed implicit
   identities, so no strict-unit-to-full-`G` bridge is assumed) evaluates the
-  pair. `EQUIVALENT` is terminal only through an extracted exact witness
-  replayed by the landed independent checker; `DISTINCT` only through one
+  pair when no earlier sufficient proof applies. `EQUIVALENT` is terminal only
+  through a supplied or extracted exact witness replayed by the separate,
+  search-independent checker. `DISTINCT` requires a complete necessary-invariant
+  exclusion or one
   exact unit-ideal cofactor identity per isomorphism, replayed without the
   Gröbner engine against generators rebuilt by the same audited proposition
   compiler; a witness-search miss stays
@@ -144,10 +148,12 @@ index α ∈ {1..N^{ab}_c}:
   controls agree with released scalar `equivalence@v1` classifications.
   This supplies sound proof-carrying terminal branches, not a total pairwise
   decision: the positive proposer is incomplete and the negative proposition
-  compiler is not independently implemented. It is not a released rule and
-  supplies no global quotient, census, exactly-once count, or catalogue re-key;
-  the released candidate-equivalence adapter still fails closed on matrix
-  pairs until the rule-evolution gate.
+  compiler is not independently implemented. It is available through the public
+  `compare_matrix` research verb and retained-evidence readers; the existing
+  `@proposal` ruleset labels do not make that implemented route unavailable.
+  It supplies no global quotient, census, exactly-once count, catalogue re-key
+  or product rule release. An unresolved pair leaves the complete parents'
+  validity intact without counting them as proved distinct.
 
 ### D3.2 Checker first (verify before solve)
 
@@ -164,8 +170,8 @@ vectors (embedding regression + Rep(A4) control). The proposal-only compatible-u
 metric checker also passes Rep(A4)'s exact `N^{3,3}_3=2` witness and rejects
 Hermiticity, positivity, completeness, and associator-isometry mutations; failure of
 one supplied metric never proves non-unitarizability. Independent Kac–Peterson/Verlinde
-recomputations determine the N-level data of both multiplicity rows in the current
-committed external-union snapshot: (G2)_3 has rank 6 and `m_max = 2`; the neutral factor
+recomputations numerically recognize the N-level data of the two historical
+external-union multiplicity controls: (G2)_3 has rank 6 and `m_max = 2`; the neutral factor
 of (A2)_4 has rank 5, `m_max = 2`, and its sole coefficient greater than one is
 \(N^{(1,1),(1,1)}_{(1,1)}=2\). The exact matrix hexagon checker and one
 independently constructed matrix F/R control now exist; general matrix F/R
@@ -180,10 +186,11 @@ scalar `spec@v3` data with `independent_scalar_c6.matrix_transport` and compare
 the full matrix verdict; altered and missing coordinates retain their
 scientific failure semantics. The old regression remains historical evidence,
 not a requirement to restore the v2 reader;
-(2) **external N-level determinations — DONE at the exact modular-data level
+(2) **external N-level recognition — numerical control completed
 (2026-07-25)**: (G2)_3 and the neutral rank-5 factor of (A2)_4 are independently
 recomputed from Kac–Peterson S and Verlinde N at 60 decimal digits with a 1e-30
-admission margin. Their F/R-level data remain a later self-generation target. The
+admission margin. These residual checks are not certified error bounds or exact
+modular/category proofs. Their F/R-level data remain a later self-generation target. The
 `GH:5fieldsx` identity is still rechecked against the pinned source during the lossless
 external-source sweep; the local fixture does not replace native-profile source-record
 validation or any stronger exact category mapping required by the selected claim;
@@ -198,8 +205,10 @@ passes after a non-diagonal `GL(2)` joint F/R gauge change. The control surfaced
 two CONTRACT clauses normative for every matrix
 producer: (i) every in-box entry is EXPLICIT, exact zeros included — absence means
 "not computed", never "zero"; (ii) the unit-slot intertwiner gauge is FIXED at the
-canonical scale-1 identity (the checker's unit-identity convention; normalizing unit
-intertwiners is an illegal gauge and breaks every pentagon threading a unit internal).
+canonical scale-1 identity in this checker's input convention. Rescaling a
+unit intertwiner without correspondingly transforming the category data is
+not a valid presentation change; the full-gauge witness bridge above is a
+separate operation.
 
 A second fusion-only parent for the same based ring is now constructed from
 the nontrivial strictly `Z3`-invariant class in `H^3(V4,U(1))`. Its normalized
@@ -682,7 +691,8 @@ complete polynomials remain inputs to quotient research, not an
 
 ### D3.5 Window re-close (milestone B)
 
-Release = rules@vNEXT (profiles + equivalence@v2 + the new certificates) through the
+For an explicitly selected exhaustive product window, release = rules@vNEXT
+(profiles + equivalence@v2 + the new certificates) through the
 rule-evolution human gate; then the enlarged union intersected with the declared window
 re-closes at the 100% bar: blind reproduction or refutation, zero leaks. In the current
 pre-preflight union snapshot the two explicitly multiplicity-deferred rows
@@ -690,7 +700,8 @@ were `GH:5fieldsx` and (G2)_3, and both fit the historical hypothesis
 `m_external = 2`. That observation did not census every compatible exact-N
 fibre and is not current window evidence. A regenerated, lossless pinned-
 source census may expose more rows or a larger multiplicity; every such row is
-accounted for before the first release cap is frozen.
+accounted for before that product window's cap is frozen. This is not an
+additional gate on the candidate-directed research release.
 
 ### D3.6 The missing first quantifier
 

@@ -1,19 +1,20 @@
 # equivalence@v2 candidate-pair orbit decision — design
 
 **Audience:** theory-track builders; the D3 station owners
-**Status:** accepted claim-scoped design for a sound, partial candidate-pair
-procedure. It remains proposal-only until the rule-evolution human gate and
-releases no equivalence rule. Current execution priority is owned by the
+**Status:** implemented, claim-scoped research contract for a sound, partial
+candidate-pair procedure, available through `compare_matrix` and the retained
+pair/partition readers. Its existing `@proposal` ruleset identifiers do not
+grant a catalogue identity, exhaustive classification or product rule release.
+They do not block current research use. Current execution priority is owned by the
 [roadmap](../ROADMAP.md). Anchors: `docs/design/multiplicity.md` D3.1/D3.4,
 `docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md` Section 3
 route 3, ADR 0016 D6, ROADMAP I.g/T-49.
 
-## 1. Scope — exactly one open station
+## 1. Scope — one selected pair, not a global quotient
 
 Deciding whether TWO given multiplicity-bearing exact parents are the same
-category is the open station named in D3.1: "the release needs either an exact
-orbit-witness procedure or a proven separating invariant/canonical-form
-theorem." The audit's Section 3 route 3 already fixes the admissible pairwise
+category is a scoped part of the stronger D3.1 catalogue-identity problem.
+The audit's Section 3 route 3 fixes the admissible pairwise
 decision: *"Candidate pairs can then be decided by the full polynomial system
 for the gauge matrices with every determinant inverted: nonempty proves
 equivalence and a replayed unit ideal proves inequivalence."*
@@ -33,10 +34,10 @@ non-claims:
   rather than proved (Section 2 below), and item 3's stabilizer statement
   is used only to steer the proposer. The ADR 0016 D6 re-key is untouched.
 - NO matrix solver claim (D3.3 stays open).
-- NO released rule: every emitted matrix artifact carries a `@proposal`
+- NO product rule release: every emitted matrix artifact carries a `@proposal`
   ruleset tag. Complete scalar SP2 identity rejects matrix coordinates; a
   matrix pair is never silently routed through scalar equivalence. The
-  rule-evolution human gate remains separate.
+  rule-evolution human gate remains separate from the implemented research verb.
 - Failure to extract a witness or to finish a Gröbner basis is
   `INDETERMINATE`, never a refutation or acceptance (no verdict collapse).
 
@@ -237,10 +238,13 @@ Galois action permutes embeddings without changing consistency).
   same audited proposition compiler as the proposer; it is engine-independent,
   not implementation-independent. An engine's empty-variety report without a
   replayed identity is NOT a verdict.
-- **INDETERMINATE** — everything else: an unfinished basis, a nonunit ideal
-  with no extractable witness, an operational interruption. Typed detail
-  strings name the miss; no configured degree/term/time/memory truncation
-  exists anywhere in the module.
+- **INDETERMINATE** — an unfinished basis or a nonunit ideal with no
+  extractable witness. Operational interruptions likewise remain nonresults,
+  never mathematical negatives. The public `seconds` budget covers runtime
+  observation, native decision and fresh certificate replay with the remaining
+  deadline passed to each subprocess; the worker records an unfinished
+  comparison as `unresolved`. A budget does not truncate the equations or
+  convert partial map coverage into `DISTINCT`.
 - **UNSUPPORTED / INPUT_INVALID** — capability and contract failures, as in
   the v1 driver.
 
@@ -348,8 +352,6 @@ argument for each verdict, is
   standalone full-parent replay mode, is retired. Historical invocations can
   use producing revision `25d79599`; completed data is not rewritten. The
   standalone **decision** oracle and full C1--C5 qualification remain.
-- `prototype/jl/matrix_equivalence_test.jl` — the exact test battery
-  (Section 6).
 - `prototype/jl/matrix_equivalence_parent_receipt_test.jl` and
   `prototype/autotqft/identity/presentation_pair_test.py` — focused
   differential, original-evidence and selected-partition controls. The Julia test poisons both
@@ -378,7 +380,7 @@ argument for each verdict, is
   belong to `complete_scalar_test` and the native scalar-identity tests;
   canonical pair, matrix and independent C7 controls retain their owners.
 - `prototype/jl/matrix_equivalence_test.jl` — complete mathematical pair
-  controls, already included by `development_push_scientific_kernel.jl`.
+  controls (Section 6), already included by `development_push_scientific_kernel.jl`.
   The redundant source-string inspection/launcher is retired. The separate
   `prototype/jl/matrix_equivalence_parent_receipt_test.jl` remains directly
   runnable for parent-receipt and coefficient-home claims. No mathematical
@@ -467,7 +469,7 @@ release, a full-suite pass, a performance budget, or an operational limit:
 
 ## 7. What this closes and what stays open
 
-Advances the candidate-pair `Aut(N)`-then-`prod GL` station named open in
+Provides the scoped candidate-pair `Aut(N)`-then-`prod GL` research capability in
 D3.1/T-49: the full necessary polynomial proposition is constructed, and both
 terminal outcomes require exact replayable evidence independently of arbitrary
 object-label names. The proved-parent surface removes repeated endpoint C1--C5
@@ -478,8 +480,7 @@ total pair-decision capability because witness extraction is intentionally
 incomplete, and the negative certificate replay does not yet have an
 implementation-independent proposition compiler.
 
-Stays open: total pair adjudication or a released policy for
-`INDETERMINATE`; an implementation-independent reconstruction of the negative
+Stays open: total pair adjudication; an implementation-independent reconstruction of the negative
 proposition; rule-gate release of `equivalence@v2`; the D3.4
 global quotient, census and exactly-once counting; the strict-unit-to-full-G
 scheme bridge for the QUOTIENT presentation; the D3.3 matrix solver; braided
@@ -487,3 +488,8 @@ extension proof for the full released child-profile breadth (the braided
 pairwise convention here is the accepted
 `equivalence@v1-joint-fr-gauge@2` orientation lifted blockwise, exactly the
 landed witness-replayer equation).
+
+The current research policy already preserves `INDETERMINATE` as unresolved
+identity. None of these stronger obligations automatically blocks retaining a
+complete valid category or using a proved selected-pair result. They become
+requirements only for a claim or product scope that needs them.

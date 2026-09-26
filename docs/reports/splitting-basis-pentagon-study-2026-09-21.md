@@ -985,3 +985,44 @@ objects. A center reconstruction theorem may still not assume the source
 coherence that this study is trying to prove. Keep that route explicit before
 any larger contraction or new production certificate, while continuing the
 separate mandatory P1-R and receiving work.
+
+### Complete right-action identities on the six summands
+
+The next bounded calculation constructs every right-action coordinate on the
+six original-coordinate representatives. It uses the existing multiplication
+and the supplied F blocks to form the free action on `(object 3 + object 4)
+tensor A`, then applies the checked inclusions and retractions. This is an
+explicit tensor calculation; it does not assume coherence of the source center
+or invoke a module-category reconstruction theorem.
+
+All **1,323 action coordinates**, including zeros and multiplicities, are
+retained. The complete checks pass: **45 unit predicates**, **21,996 inclusion/
+retraction A-linearity predicates**, and **45,846 associativity predicates**.
+The per-representative associativity counts are 1,323, 1,323, 1,431, 13,923,
+13,923 and 13,923. They include all **2,052 intermediate channels outside the
+respective representative's support**; those terms are not discarded merely
+because the left composite vanishes. Changing a nonzero, nonunit action
+coordinate in each representative preserves the unit coordinates but fails
+associativity. No equation sampling or scalar replacement of multiplicity
+spaces is used.
+
+The exact input plan requires 994 full F blocks /68,559 coordinates. It reuses
+all available originals and adds only the 700 missing blocks /46,876 coordinates
+from the same pinned author revision. Transfer takes 37.31 s, independently
+of calculation cost. The complete calculation, including finite splitting and
+all adverse controls, takes **43.86 s /108,953,600 bytes peak RSS**, zero swaps.
+Read-only full-value reconstruction takes **43.81 s /137,625,600 bytes**, leaves
+the original result unchanged, and confirms that exactly the planned 994
+blocks were interpreted. This is persistence qualification using the same
+implementation, not an independent category verifier or a full-category
+speedup. The compressed action output is 906,724 bytes.
+
+The existing intake now retains 1,037 original F files and approximately
+78 MiB, including `module_laws.py`, its exact plan, full result and logs; no
+full archive, category DB or new checkout is added. These six actions satisfy
+the full stated tensor identities. Balanced tensor products, their induced
+associators, independent ambient qualification and complete original target
+F/R binding remain open. In particular, matching the rank-six branching
+dimensions is not an identification with the separately verified ambient
+category. This optional research closes no new release condition and changes
+no production acceptance or P1-R census.

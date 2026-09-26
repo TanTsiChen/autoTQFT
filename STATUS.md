@@ -98,9 +98,12 @@ requires a cubic extension beyond the original coefficient algebra. That
 now supplies all 18 matrix units, with every product checked, and six original-
 coordinate representatives with all 72 component retractions. Their dimensions
 match the necessary branching matrix; the complete summand process takes
-4.45 s /52 MB. Full module/tensor laws and original target F/R binding remain
-missing: this is not a complete category proof. The intake retains
-337 original F blocks in about 29 MiB, not the full 1.67-GB tree. A justified
+4.45 s /52 MB. The subsequent [complete right-action check](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-right-action-identities-on-the-six-summands)
+passes all 45 unit, 21,996 map-linearity and 45,846 associativity predicates,
+including every outside-support intermediate channel, in 43.86 s /109 MB.
+Balanced tensor products, induced associators and original target F/R binding
+remain missing: this is not a complete category proof. The intake retains
+1,037 original F blocks in about 78 MiB, not the full 1.67-GB tree. A justified
 proof reduction still precedes any heavy launch. No new discovery, compulsory
 release case, external-DB target or framework is implied.
 

@@ -404,8 +404,10 @@ requirement for the last 12-dimensional ideal. The
 now constructs all matrix units and original-coordinate primitive retractions,
 including every product, zero component and the necessary branching dimensions.
 Reuse those closed values; no higher-degree factorization or repeated finite
-splitting benchmark is needed. Next construct and check complete module actions
-and laws, tensor products and associators, and original-gauge F/R binding. Qualify
+splitting benchmark is needed. The [six complete right actions](reports/splitting-basis-pentagon-study-2026-09-21.md#complete-right-action-identities-on-the-six-summands)
+now pass all unit, inclusion/retraction linearity and 45,846 associativity
+predicates, including outside-support channels. Next construct balanced tensor
+products and induced associators, and the original-gauge F/R binding. Qualify
 the resulting ambient structure independently; the already proved supplied
 ambient N/F does not establish that identification. Decide the mathematical
 route and complete cost before adding an ambient certificate or large solve.

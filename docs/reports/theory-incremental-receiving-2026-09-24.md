@@ -47,6 +47,13 @@ claim-selected gate policy and product/research distinction; there is no
 executable gate or scientific acceptance change and no new full-chain or
 numerical implementation requested.
 
+The following [assurance-guidance correction](active-documentation-inventory-2026-09-24.md#scientific-assurance-guidance--2026-09-26)
+replaces blanket language/engine-based E3 claims with the actual independent
+components and checked scope. Receiving should preserve stricter selected
+profiles and historical evidence; this changes no verifier predicate, result
+grade, product authority or required per-candidate execution. Its only
+executable-source edit is the finite differential's explanatory docstring.
+
 Source-native, character/modular/transport and complete-input method
 contractions are no longer pending implementation deliveries. Partial
 nonintegral tensor work is received as scoped research, not as a complete

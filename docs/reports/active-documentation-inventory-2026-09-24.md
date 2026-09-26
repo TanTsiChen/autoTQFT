@@ -176,7 +176,7 @@ pass or a requirement to change the file.
 | [docs/BENCHMARK_STRATEGY.md](../../docs/BENCHMARK_STRATEGY.md) | 542 | Keep source validation distinct from complete reproduction and from release prerequisites. |
 | [docs/CANDIDATE_SEARCH_DESIGN.md](../../docs/CANDIDATE_SEARCH_DESIGN.md) | 269 | [Proposal/composition reconciliation](#complete-composition-and-proposal-accounting): complete matrix NF/NFR support, narrower family interface, preserved subcategory profiles and closed-study contraction. |
 | [docs/CORE_MODEL.md](../../docs/CORE_MODEL.md) | 1006 | Separate required mathematical representations from future product entities. |
-| [docs/CREDIBILITY_GRADING.md](../../docs/CREDIBILITY_GRADING.md) | 319 | Preserve claim-specific assurance; avoid routine duplicate verification. |
+| [docs/CREDIBILITY_GRADING.md](../../docs/CREDIBILITY_GRADING.md) | 319 | [Assurance reconciliation](#scientific-assurance-guidance--2026-09-26): component/proposition-specific independence, selected stronger claims and no automatic regrading. |
 | [docs/DESIGN_BASELINE.md](../../docs/DESIGN_BASELINE.md) | 112 | [Reconciled](#design-authority-and-validation-guidance--2026-09-26): actual first matrix release, retired gate mirror and scoped future product mechanisms. |
 | [docs/DESIGN_LESSONS.md](../../docs/DESIGN_LESSONS.md) | 75 | [Reconciled](#design-authority-and-validation-guidance--2026-09-26): scientific records do not imply a memory framework or all-history test obligation. |
 | [docs/DOCUMENTATION.md](../../docs/DOCUMENTATION.md) | 125 | Corrected here: scope all maintained prose by function, not filename or directory. |
@@ -196,7 +196,7 @@ pass or a requirement to change the file.
 | [docs/SCIENTIFIC_REFERENCE_POLICY.md](../../docs/SCIENTIFIC_REFERENCE_POLICY.md) | 161 | Check reference/evidence duties against current scientific work, not universal process overhead. |
 | [docs/SYSTEM_OVERVIEW.md](../../docs/SYSTEM_OVERVIEW.md) | 240 | Corrected here: actual untrusted method reuse; remove duplicated pilot chronology. |
 | [docs/THEORY_AND_REALIZATION_CONTRACTS.md](../../docs/THEORY_AND_REALIZATION_CONTRACTS.md) | 880 | Reconcile category, typed TQFT, lattice and numerical claim boundaries. |
-| [docs/VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md](../../docs/VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md) | 722 | Separate domain qualification, per-output verification and deferred product activation. |
+| [docs/VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md](../../docs/VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md) | 722 | [Assurance reconciliation](#scientific-assurance-guidance--2026-09-26): preserve stricter profiles and separate certificate checking, differential qualification and stored-evidence reopening. |
 | [docs/WRITE_PROTOCOL_AND_INTEGRITY.md](../../docs/WRITE_PROTOCOL_AND_INTEGRITY.md) | 544 | Keep actual immutable evidence boundary; future shared-writer controls are not research gates. |
 | [docs/decisions/README.md](../../docs/decisions/README.md) | 106 | Keep navigation/supersession; do not maintain another current implementation-status table. |
 
@@ -877,3 +877,28 @@ all **73** registered scientific-reference bindings, scoped privacy and diff
 checks pass. This is not a full scientific gate or all-document approval.
 The unit ends here. Further assurance-guide reconciliation and substantive
 whole-owner contraction remain separate work, not reasons to expand this edit.
+
+### Scientific assurance guidance — 2026-09-26
+
+The bounded review on `bd9f89e2` compares the two assurance guides with
+ADR 0046, the ordinary receipt/reopening owners, the four-fixture based-ring
+differential and the independent witness replayer. The credibility table's
+blanket SymPy and witness-replay E3 descriptions do not establish independence
+of their shared input encoding or equation builders. The guides now require
+the actual checked proposition and independent/shared components. The finite
+differential's docstring is corrected; its executable checks are unchanged.
+
+Existing stricter profiles retain their requirements. No historical result is
+regraded, no exact predicate is removed, and same-implementation reopening is
+not called independent mathematics. The proposed formal/product view remains
+unreleased; a new checker enables selected reassessment, not automatic promotion
+or an all-database campaign. No memory/blocker registry is introduced.
+
+The solver/verifier contract controls, lifecycle check, all **33** local links
+in the two guides, scoped privacy and diff checks pass. No native proof, full
+gate or all-document semantic qualification ran. Source counts are unchanged
+at **454 files /213,788 lines**; the sole executable-source edit is a docstring.
+This closes the selected assurance inconsistency, not scientific qualification
+of every checker or the whole P1-A/P1-R goal. Next work returns to a concrete
+scientific-chain responsibility; another general documentation pass is not
+selected ahead of it.

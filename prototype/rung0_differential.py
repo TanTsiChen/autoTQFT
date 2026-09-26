@@ -1,8 +1,8 @@
-"""Cross-lane rung-0 DIFFERENTIAL test: the Python and Julia based-ring checkers are independent
-implementations of the same BasedRingProfile@v1 predicate set -- feed both lanes the same
-fixtures and assert verdict agreement.  This is the mechanical support behind the E3
-independence claim at layer 0 (the encoding-common-mode audit's floor: two people-equivalents,
-two languages, one axiom set).
+"""Finite differential controls for the Python and Julia based-ring checkers.
+Both implementations check every declared fixture and compare the exact verdict.
+This supports qualification at that finite scope, not all based rings or an
+encoding-correctness theorem. Language names alone confer no assurance rung;
+the mathematical algorithms and shared assumptions require their own review.
 
 Usage: python3 rung0_differential.py     (env: JULIA_VERIFY_PROJECT, JULIA_DEPOT_PATH)
 Exit 1 on any disagreement.

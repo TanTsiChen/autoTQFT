@@ -31,8 +31,8 @@ depends on a small named set of `autotqft` packages.
 |---|---|---|---|
 | `rings` | 1 | proposal-only | `describe`, `propose` (returns `unsupported`) |
 | `symmetry` | 2 | A1 levels 1–4 and fixed SO(5)₂, through the existing shared constructor path | `describe`, `stratum`, `propose`, `validate` |
-| `finite-symmetry` | 3 | eleven bounded pointed, TY, representation and quantum-group families; `describe` lists the exact domains | `describe`, `stratum`, `parameter_orbits`, `propose`, `validate` |
-| `gauging` | 4 | proposal-only | `describe`, `propose` (returns `unsupported`) |
+| `finite-symmetry` | 3 | scoped pointed, TY, representation and quantum-group constructors; `describe` lists the current domains | `describe`, `stratum`, `parameter_orbits`, `propose`, `validate` |
+| `gauging` | 4 | selected original-parent A4 quotient construction with an explicit section and supported cocycle | `describe`, `list_retained`, `propose`, `validate` |
 | `extension` | 5 | quadratic forms on the abelian group `Z2 x Z4` (one split extension of `Z2` by `Z4`) | `describe`, `stratum`, `propose`, `validate` |
 | `stacking` | 6 | complete scalar/matrix Deligne products and full subcategories; default pairs remain scalar braided | `describe`, `list_retained`, `list_subcategories`, `propose`, `validate` |
 | `orbifold` | 7 | proposal-only | `describe`, `propose` (returns `unsupported`) |
@@ -272,9 +272,9 @@ accounted evidence run used 3600 s) or it ends as the typed nonresult
 
 ## Interactive end-to-end test
 
-`e2e/dsh_e2e.py` is the acceptance run for the whole integration. For each
-program in order (`finite-symmetry`, `extension`, `stacking`,
-`free-exploration`, `rings`, `symmetry`, `gauging`, `orbifold`) it:
+`e2e/dsh_e2e.py` exercises selected category programs through the browser.
+The executable `PLAN` defines each request and its expected outcome, including
+method research, revision and reuse controls. For each selected entry it:
 
 1. starts the web surface in tmux session `autotqft-dsh-e2e-<program>` with
    `compute` and `progress` windows;
@@ -284,16 +284,15 @@ program in order (`finite-symmetry`, `extension`, `stacking`,
    approval panel asks for a validation;
 3. waits for the worker ledger to show the expected typed outcome
    (`verifier_positive_identity_terminal` for `finite-symmetry`, `extension`,
-   and free exploration;
-   `verification_proved` with the identity stage `unresolved` under a 240 s
-   budget for `stacking`; `unsupported` for the proposal-only programs), for
+   and the corresponding free-exploration controls; complete verification for
+   `stacking` and `gauging`, with identity reported separately; `unsupported`
+   for the proposal-only programs), for
    the model to stop, and for the typed outcome to be visible in the
    assistant transcript; a model that goes idle without the outcome fails
    the program fast;
-4. asks the evidence owner to reopen the retained root
-   (`TERMINAL_COMPLETE_VERIFIED_IDENTITY`), keeps screenshots and the worker
-   ledger under the report root, copies retained roots that later programs
-   stack, and
+4. reopens the actual evidence through the public category-input reader,
+   requiring an identity only for entries that claim one; keeps screenshots,
+   the worker ledger and the outputs needed by subsequent entries, and
 5. closes the browser, kills the tmux session, and deletes the run root.
 
 ```sh
@@ -303,6 +302,15 @@ conda activate instrMCPdev                # or any interpreter with playwright a
 python integrations/dsh/e2e/dsh_e2e.py --model <model-id> --effort high --route relay-openai \
   [--programs finite-symmetry,stacking] [--headed --slow-ms 50] [--keep] [--report-root DIR]
 ```
+
+The `gauging` entry needs an original-gauge D(A4) parent and is opt-in:
+select `--programs gauging --retained-roots <original-root>`. Supplied roots
+are read in place and are never removed by the driver. The scoped operation
+checks the selected parent's complete data; a name or matching fusion ring
+does not establish eligibility. Other research can use supplied categories
+or method-development without this construction. A positive complete proof
+with unknown identity remains usable input, without proving novelty or a
+physical TQFT realization.
 
 The report root (default `$AUTOTQFT_WORK/dsh-runs/e2e-reports/<timestamp>`)
 holds `e2e-report.json`, `screenshots/<program>/*.png`, and

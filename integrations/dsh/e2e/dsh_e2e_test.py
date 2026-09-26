@@ -94,6 +94,90 @@ class BrowserDriverTest(unittest.TestCase):
         self.assertTrue(self.summarize(self.ledger(), "verifier",
                                       python="unavailable-repository-python")["satisfied"])
 
+    def test_complete_proof_does_not_require_supported_identity(self):
+        row = {"candidate_record_id": "matrix", "outcome": "unsupported", "stage": "identity",
+               "verification_proved": True, "verification_outcome": "PROVED",
+               "verification_receipt_id": "proof", "complete_verification_root": "verification/0001",
+               "retained_root": "validations/0001", "seconds": 1}
+        for outcome in ("unsupported", "unresolved"):
+            row["outcome"] = outcome
+            state = self.summarize({"validations": [row]}, "verifier_proved")
+            self.assertTrue(state["satisfied"])
+            self.assertEqual(state["complete_sources"], ["validations/0001"])
+            self.assertIsNone(state["identity_id"])
+        primary = dict(row)
+        del primary["retained_root"]
+        self.assertEqual(self.summarize({"validations": [primary]}, "verifier_proved")["complete_sources"],
+                         ["verification/0001"])
+        for changed in ({"verification_proved": False}, {"verification_outcome": "UNRESOLVED"},
+                        {"verification_receipt_id": None}, {"seconds": 0}):
+            with self.subTest(changed=changed):
+                self.assertFalse(self.summarize({"validations": [dict(row, **changed)]},
+                                                "verifier_proved")["satisfied"])
+        # The shared classifier's rejection precedence also applies here.
+        rejected = dict(row, outcome="verifier_rejection", verification_outcome="DISPROVED", stage="verification")
+        self.assertFalse(self.summarize({"validations": [row, rejected]}, "verifier_proved")["satisfied"])
+
+    def test_parent_consuming_run_reopens_complete_evidence_without_identity_budget(self):
+        import runpy
+        import tempfile
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+
+        driver = runpy.run_path(str(DRIVER))
+        run_program = driver["run_program"]
+        entry = next(e for e in driver["PLAN"] if e["key"] == "gauging")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args = SimpleNamespace(work_root=str(root / "runs"), keep=True, port_base=3000,
+                model="scripted", route="scripted", effort="max", headed=False, slow_ms=0,
+                timeout=30, idle_grace=5, python=PYTHON)
+            server = Mock(start=Mock(return_value="scripted-browser"))
+            operator = Mock()
+            operator.labels.return_value = {"workspace": True, "preset": True, "model_button": "scripted"}
+            operator.transcript.return_value = "verification_proved; identity unsupported"
+            for readable in (True, False):
+                state = {"satisfied": True, "complete_sources": ["validations/0001"]}
+                factory = Mock(return_value=server)
+                reader = Mock(return_value={"reopened": readable, "identity_id": None})
+                with patch.dict(run_program.__globals__, {
+                        "Server": factory, "Operator": Mock(return_value=operator),
+                        "wait_outcome": Mock(return_value=(state, 0, "satisfied")),
+                        "reopen_retained": reader}):
+                    result = run_program(entry, 0, args, root / "report", [str(root / "original")], [])
+                self.assertEqual(result["status"], "passed" if readable else "failed", result)
+                self.assertEqual(factory.call_args.args[7], str(root / "original"))
+                self.assertIsNone(factory.call_args.args[8])
+                reader.assert_called_once_with(PYTHON, Path(result["run_root"]), "validations/0001")
+
+    def test_public_reader_keeps_a_computed_identity(self):
+        import runpy
+        import tempfile
+
+        driver = runpy.run_path(str(DRIVER))
+        code = """
+from pathlib import Path
+import sys
+from autotqft.evidence import exact_json, finite_symmetry
+from autotqft.search import candidate
+from autotqft.search.pointed_quadratic import BICHARACTER
+root=Path(sys.argv[1]); source=root/'input'; source.mkdir()
+parameter=BICHARACTER.all_parameters()[0]
+(source/'parameter.json').write_bytes(exact_json.canonical_bytes(parameter))
+proposal=candidate.build_parameter_candidate(str(source),'parameter.json',
+    BICHARACTER.PARAMETER_SCHEMA,'symmetry_coordinate','deterministic_enumerator',
+    'browser-complete-reader-control@v1')
+(source/'candidate.json').write_bytes(exact_json.canonical_bytes(proposal))
+finite_symmetry.run_real('candidate.json',source_root=source,output_directory=root/'result')
+"""
+        with tempfile.TemporaryDirectory() as temporary:
+            result = driver["repository_python"](PYTHON, code, temporary)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            reopened = driver["reopen_retained"](PYTHON, temporary, "result")
+            self.assertTrue(reopened["reopened"], reopened)
+            self.assertTrue(reopened["identity_id"], reopened)
+            self.assertEqual(reopened["completeness"], "complete_N_F_R")
+
     def test_polling_and_timeout_use_the_selected_repository_interpreter(self):
         result = isolated_driver(
             "import json,runpy,sys,tempfile\n"

@@ -22,7 +22,7 @@ later local return does not itself imply publication. Do not repeat either
 set of closed checks or treat their historical pending paragraphs below as
 current work.
 
-The next bounded delta is `c3ae0d7f`: retirement of 38 unused identity/subject
+The next bounded deltas start with `c3ae0d7f`: retirement of 38 unused identity/subject
 declarations and schemas, with engineering-ticket reconciliation. Its
 [qualification](p1r-release-target-review-2026-09-21.md#retired-identity-declarations-and-engineering-obligations--2026-09-26)
 preserves live identity/math, original A1 records and mathematical fixtures,
@@ -31,6 +31,14 @@ dependencies and affected reads on the receiving head; it changes no executable
 or mathematical contract and requires no model trial, numerical solve,
 category reconstruction or original-DB migration. This newer cleanup is not
 accepted by the earlier return.
+
+The subsequent `d034c243` corrects the actual whole theory owner map and
+already-completed receiving descriptions; it changes no executable science.
+Source `405f7b59` fixes a real high-multiplicity method-intake limit using the
+existing launch grant; `966cd525` then removes admitted experimental output
+copies and reads failure feedback from the original proof. See the [bounded intake delivery](#launch-scoped-complete-input-delivery--2026-09-26)
+for source, tests and the remaining receiving action. These increments are
+not received by `6fb80af8`; neither is an instruction to merge unrelated work.
 
 Source-native, character/modular/transport and complete-input method
 contractions are no longer pending implementation deliveries. Partial
@@ -1165,7 +1173,7 @@ No reconstruction, numerical run, model trial, DB copy or new receiving
 framework is needed. All workers ended; actual source is Git/patch-recoverable.
 There is no accepting commit for this later increment yet.
 
-## Whole-repository contraction coordination
+## Whole-repository contraction coordination — initial request
 
 The [whole-owner budget review](p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25)
 separates theory's mathematical obligations from realization, lattice,
@@ -2039,3 +2047,47 @@ lacks `PyYAML`; no dependency was installed. The skill's frontmatter is
 unchanged, and its complete text matches the receiver correction. Direct
 interface, local-link, privacy, ledger and diff checks cover this narrow
 instruction/status return; no full skill-helper or native-suite pass is claimed.
+
+## Launch-scoped complete input delivery — 2026-09-26
+
+Theory implementation `405f7b59` extends only the existing launch-owned
+`AUTOTQFT_METHOD_EXECUTION` JSON with optional positive integers
+`max_literal_degree` and `max_literal_bits`. The default 64/256 limits and
+ordinary backend/time/memory/output allocation remain unchanged. The common
+intake uses those values across complete F/R and optional mathematical inputs;
+`describe` exposes the effective values. Fresh or reused method code cannot
+increase the receiving run's grant. There is no new verifier, schema, method
+authorization service, launcher flag or category-result format.
+
+The [sender report](method-development-loop-2026-09-17.md#launch-scoped-complete-high-multiplicity-intake--2026-09-26)
+records the original rank-18/multiplicity-17 case refused by the previous
+fixed limits, actual complete method admission at degree 128/512 bits with
+96-MiB output, unchanged complete values and all seven original proof files,
+and actual category/task/worker reads. This reuses the earlier complete proof;
+it does not reclassify the known input as a new category or rerun its roughly
+12-minute verification. A large-rational-basis control separately reaches
+ordinary fresh verification and retention, while malformed exact values and
+out-of-grant reuse remain typed nonresults.
+
+The affected full method regression passes **42 tests in 1,032.749 s** on
+fixed `405f7b59`; 62 presented-input/public-consumer tests also pass.
+Successor `966cd525` removes only the admitted experiment's duplicate
+`spec.json` and the diagnosis dependency on that copy. Full candidate data
+and the original proof remain authoritative at their existing boundaries;
+safe failed-intake output keeps all proposed auxiliary inputs for diagnosis.
+Six affected controls pass, followed by the same full rank-18/multiplicity-17
+transport and a fresh rank-four/multiplicity-two PROVED/DISPROVED pair,
+original-proof feedback and public reading on the fixed successor. No
+accepted old data are migrated or rewritten. The report distinguishes these
+checks from the full module on the preceding head and from a full gate.
+
+Receiving should check the actual combined host/worker's unchanged forwarding
+of this launch JSON, effective `describe` limits, generated and reused method
+intake, successful output without an experimental copy, failed-intake
+diagnostics, original-proof feedback and current complete-result consumers.
+Sender qualification is complete; independent acceptance is not yet recorded.
+Reuse qualified native evidence
+at its unchanged scope. Record the accepting commit; no new model study,
+numerical run, source/evidence copy, original-DB conversion or whole-branch
+merge is requested. Whole P1-R owner replacement budgets and release closeout
+remain separate, open work.

@@ -855,3 +855,124 @@ Python implementation functions were found by a bounded structural scan;
 semantic duplication and obsolete responsibilities still require whole-owner
 review. Keep the approved ceilings and actual downstream receiving open;
 do not delete unique mathematics or independence merely to meet the census.
+
+## Launch-scoped complete high-multiplicity intake — 2026-09-26
+
+Source `405f7b59` closes a demonstrated method-interface gap, not an optional
+new case or a new verifier. The original complete near-group rank-18,
+maximum-multiplicity-17 N/F has **341 N /118,101 F /0 R**, occupying
+**63,509,155 bytes**. Its exact values reach polynomial degree **128** and
+integer width **393 bits**. Even with adequate existing output-byte allocation,
+the method's fixed degree-64/256-bit preprocessing refused this supported data
+before candidate admission. The default 1-MiB output allocation also needs
+an explicit increase; these are separate resource checks, not invalidity of
+the category.
+
+The existing launch-owned `AUTOTQFT_METHOD_EXECUTION` now optionally declares
+positive integer `max_literal_degree` and `max_literal_bits`; omission keeps
+the original 64/256 defaults. One intake owner applies the selected values to
+F/R, splitting bases, coefficient coordinates and near-group source inputs.
+`describe.limits` exposes the effective values and the exact-literal guidance
+no longer advertises the defaults as permanent capability ceilings. Method
+source, a tool call or reuse from another run cannot raise the launch grant.
+The complete canonical-value, coordinate, verification and retention owners
+are unchanged. No wrapper, schema, second verifier, cache or source lock is
+added. Input bounds are not a wall-time guarantee for exact algebra.
+
+Twelve focused controls pass in **0.661 s**, including actual confined Python
+execution of Vec(Z3) in a rational basis with coefficients wider than 256 bits.
+Default intake refuses it; the selected grant reaches ordinary complete
+verification, SP2 identity, retained proof and public category export. A
+reducible degree-200 polynomial still fails canonical intake under a degree-256
+grant. Later source reuse under default limits is refused, rather than
+inheriting the producer's allocation. The first development fixture passed a
+`Fraction` to an integer-only helper and failed in generated execution; the
+corrected fixture supplies numerator/denominator. No runtime workaround or
+scientific acceptance rule changed for that fixture failure.
+
+The actual large-input control runs from one immutable source checkout with
+the qualified environment. It reads the original proved category through the
+authorized retained-root interface, executes a confined pass-through method,
+and admits its complete output using degree 128, 512 bits and 96 MiB per-file
+output. This is an explicitly known-input transport control, not an LLM study,
+construction discovery or fresh proof of the same category.
+
+| Measured stage | Wall time |
+| --- | ---: |
+| Selected literal/rank bounds on the complete input | 0.264 s |
+| Original retained input, confined method, complete parameter and candidate admission | 8.980 s |
+| Ordinary complete-parameter passthrough | 5.138 s |
+| Complete canonical serialization | 0.291 s |
+| Original public category export | 0.396 s |
+| Actual lattice-task preparation | 1.267 s |
+
+The confined generation itself takes **0.826 s**, sampled RSS **281,165,824 B**;
+the observing parent reaches **1,062,436,864 B** during task preparation.
+These are stage/observation costs, not a new whole-proof timing or peak bound.
+Every generated complete value equals the original; the actual task/worker
+read agrees with the full public export. All **seven original proof files**
+stay byte-identical, identity remains uncomputed and no R or physical claim
+is added. Temporary input, candidate and task copies self-clean. The unchanged
+[original complete proof](source-question-admission-audit-2026-09-11.md#complete-normal-gauge-field-image-binding)
+is reused, not reminted: its recorded 695.98-second cost is separate from
+this intake qualification.
+
+The full affected method regression passes **42 tests in 1,032.749 s** on
+fixed `405f7b59`, including native complete proofs, pair comparison, feedback
+and reuse. The separate presented-input/public-category suites pass **62 tests
+in 70.492 s**. This is sender qualification, not a full development gate or
+independent receiving. The large original's proof is not rerun.
+
+Self-review: this removes a real obstacle to the supported high-multiplicity
+research interface. It does not justify another native proof or a sequence
+of parser micro-optimizations; the measured intake is small beside the existing
+full proof cost. The new source/tests add **100 executable lines**, no files;
+this is capability work, not physical P1-R contraction. The coupled storage
+responsibility below closes the remaining demonstrated repetition in this
+unit. Whole P1-A/P1-R remains open.
+
+### One owner for admitted method output
+
+Source `966cd525` removes the extra experimental `spec.json` for admitted
+outputs. The candidate already retains all generated data; a completed proof
+owns the exact subject and negative witness. Feedback now reopens that proof,
+checking its selected attempt, receipt, profile and outcome, instead of also
+requiring a mutable experiment copy. Failed intake keeps its bounded,
+nonprivate original output, including auxiliary inputs. No original completed
+data, stored experiment or proof is rewritten, and no compatibility path is
+added. The native predicates and verifier are unchanged.
+
+Six focused complete-path controls pass in **5.708 s**, covering successful
+revision, typed failures, large exact coordinates, selected parent/report
+inputs, source reuse and original negative history. Wrong receipt selection
+still refuses diagnosis. Malformed auxiliary data are retained for diagnosis
+when safe; private output is not retained.
+
+On fixed `966cd525`, the same rank-18/multiplicity-17 transport has identical
+complete values and no experimental spec copy. The predecessor's encoding of
+that removed copy is **65,368,514 bytes**; this is a source-backed storage
+calculation, not a fresh baseline timing. Admission takes **8.887 s**, complete
+passthrough **4.901 s**, serialization **0.287 s**, public export **0.380 s**,
+and task preparation **1.243 s**. Observed parent RSS reaches **1,179,959,296 B**;
+these single measurements do not establish a speedup. All seven original
+files and the actual task/worker values remain unchanged.
+
+A fresh complete rank-four/multiplicity-two positive and a whole-F-zero
+negative return **PROVED /DISPROVED** through the ordinary method worker in
+**40.382 s**, with child peak RSS **2,126,512,128 B**. Both omit experimental
+copies. Feedback obtains the original exact negative, public export preserves
+the positive complete input and unknown identity, and all **17 completed
+proof/result files** remain unchanged. Reads run with subprocess creation
+disabled. This is a scoped native follow-through after the storage change,
+not a repeat of the 42-test module on the later head.
+
+This successor removes four production lines and adds 23 test lines: net
+**+19**, no files. The combined census is **454 /213,788**. Single ownership
+improves the chain, but these changes do not deliver material physical P1-R
+contraction. Conclude this unit rather than extend it into parser tuning or a
+new proof-format project. Later scope needs its own concrete benefit and
+receiving. Drivers, results and logs remain at
+`WORK/theory-matrix-intake.y3HbuH8r`; temporary inputs/results self-clean, both
+workers and observers ended, and the sole clean 92-MiB checkout was removed
+after consumers finished. Both actual source commits remain recoverable in
+Git. No category DB or original scientific evidence was removed.

@@ -45,11 +45,15 @@ The current theory loop is:
 
 ```text
 method-labelled untrusted proposal
-  -> deterministic exact completion to complete N/F or N/F/R
+  -> construction or necessary completion to complete N/F or N/F/R
   -> qualified exact verification
-  -> exact identity/equivalence and deduplication
+  -> scoped identity/equivalence where computed
   -> retained result and claim-selected evidence
 ```
+
+Complete supplied data need no missing-data solve. Complete positive results
+remain usable when identity is unresolved, without a distinctness or novelty
+claim.
 
 The bounded-enumeration/coverage lane and the symmetry/structured-construction
 lane are both scientific search coordinates. “Category” names their common
@@ -147,7 +151,8 @@ the tools-on proposal arm, program interfaces and rank-16 stacking evidence.
 It uses the same scientific owners. The closed fixed S1 experiment retains
 its original evidence. New tool-free category proposal questions use the general
 development-local or release-API contract; host and transport changes confer
-no mathematical authority.
+no mathematical authority. Its tool catalogue is not the scientific capability
+or release checklist; see the [catalogue review](docs/reports/active-documentation-inventory-2026-09-24.md#scientific-and-architecture-review-of-the-current-chain).
 
 ## Trust and completeness
 

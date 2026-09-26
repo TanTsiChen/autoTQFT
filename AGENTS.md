@@ -89,12 +89,16 @@ The live theory chain is:
 
 ```text
 method-labelled proposal
-  -> exact completion
+  -> structured construction or necessary exact completion
   -> complete N/F or N/F/R accounting
   -> qualified exact verification
-  -> exact identity/equivalence
+  -> scoped identity/equivalence where computed
   -> retained evidence
 ```
+
+Complete supplied data require verification, not a missing-data solve. A
+complete positive proof can be retained with identity explicitly unresolved;
+it does not count as a proved distinct category or novelty.
 
 For the current braided pilots, only complete exact `N/F/R` enters a positive
 terminal. A ring, family label, ansatz, model response, numerical fit, partial

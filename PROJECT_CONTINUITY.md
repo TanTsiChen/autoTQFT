@@ -87,6 +87,26 @@ During a long uninterrupted development unit, review roughly hourly or sooner
 when evidence changes the next decision. This is a reasoning checkpoint, not a
 timer that stops computations or requires repetitive progress messages.
 
+Whole-repository scientific and architecture review is a continuing maintenance
+responsibility, tracked by `T-SCI-ARCH-REVIEW`. Review the affected scientific
+claims, implementation, mathematical/performance assumptions and ownership
+after a substantial capability change, reception of an external design, or
+whole-consumer replacement. At a release candidate, reconcile the combined
+public chain and active documentation. Theory leads categorical semantics;
+full-chain and numerical owners review their implementations and shared
+consumers. Each review has a named baseline, finite scope, evidence, findings
+and next actions in existing work records. Completing that review does not
+require finishing future research or closing the recurring responsibility.
+Do not add a periodic all-tests gate, registry, review daemon or per-edit
+approval. Reuse adequate evidence; rerun changed propositions and consumers.
+
+An integrated tool catalogue is not an accepted scientific taxonomy or a
+release checklist. Review contributed entries against actual mathematical
+inputs, outputs, implementations and evidence. An E2E that correctly returns
+`unsupported` proves that refusal path, not the named construction. Preserve
+useful contributions and attribution, but reconcile overlapping names and
+historical assumptions before turning an entry into a development obligation.
+
 For category/TQFT work, high-rank/genuine-multiplicity research, development
 and testing has the highest priority after bounded P0 closeout, including over
 general repository contraction. Review whether the next allocation actually

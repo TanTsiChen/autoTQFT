@@ -56,9 +56,12 @@ method-labelled proposal with declared information access
   -> structured construction / necessary candidate-local completion
   -> complete exact N/F or N/F/R
   -> canonical exact verifier
-  -> exact identity/equivalence and deduplication
+  -> scoped identity/equivalence where computed
   -> retained evidence
 ```
+
+Complete positive evidence remains usable with unresolved identity; do not
+turn identity search into a validity or retention prerequisite.
 
 For the first braided search pilots, an output counts only when `N`, `F`, and
 `R` are all complete and the exact verifier is positive. An LLM is a proposal
@@ -1887,7 +1890,8 @@ unit; a replacement task must retain the actual unfinished scientific work.
 | --- | --- | --- |
 | Complete discovery, symmetry, method-neutral proposal and solver interface | `T-DISCOVERY`, `T-SYM`, `T-AI-PROPOSE`, `T-SV-EXEC`, `T-LIT-KNOWLEDGE` | P1-A/P1-R now; generic R4 has the explicit P1-C delivery above. Literature-informed and answer-blind methods retain distinct input contracts. |
 | Mathematical foundations and exact group-tool reuse | `T-SCI-REF`, `T-GAP-CAP-AUDIT` | P0 global screening and each affected algorithm decision; use primary mathematical sources and fixed-workload controls, not a new generic CAS adapter. |
-| DSH program completion | `T-DSH-P3` | Parent-bound A4-in-S4 quotient gauging for original cyclic cocycle powers zero and one has complete public proof, original-read controls and independent A–E receiving, including the selected browser/CLI consumers. This is not a real-model gauging study or qualification of every composition. Power one retains projective graded splitting evidence, not ordinary representation metadata. Other gauging inputs and orbifold remain unsupported. Extension only selects its complete pointed Z2 x Z4 stratum, not a general G-crossed extension. Finish the remaining scoped construction/composition obligations through existing owners after specifying their exact premises; the selected gauging result does not close this whole task. Condensation and gauging remain distinct. No repeated scalar calibration or silent expansion to arbitrary symmetry gauging. |
+| Continuing scientific and architecture review | `T-SCI-ARCH-REVIEW` | Review affected claims and whole responsibilities at substantial capability, external-design receiving and refactoring boundaries; review the combined public chain and active documents at a release candidate. Follow the [existing self-review rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review). Each bounded review produces findings and an execution correction; the ongoing maintenance task is not an indefinitely open release gate. The [current review](reports/active-documentation-inventory-2026-09-24.md#scientific-and-architecture-review-of-the-current-chain) distinguishes catalogue integration from scientific qualification. |
+| Contributed DSH construction-scope reconciliation | `T-DSH-P3` | The selected original-parent A4-in-S4 gauging and A–E receiving are qualified; general gauging and the old orbifold entry are not. First reconcile the original catalogue's condensation/gauging terminology and overlapping crossed-extension/equivariantization proposal with the actual mathematical operation and public consumers. A menu name or successful unsupported E2E is not a separate scientific or release obligation. The pointed Z2 x Z4 `extension` is not a general crossed extension. Preserve the historical task and genuine unfinished requirements; propose any task/scope change explicitly after this review rather than implementing an independent orbifold wrapper or silently declaring completion. |
 | Optional operator integration | `T-DSH-OPERATOR` | Reconcile its remaining integration/publication scope with the owning full-chain session. Preserve category-role isolation; operator completion supplies neither scientific acceptance nor a reason to delay disjoint theory development. |
 | Mathematical construction research | `T-SYMBOLIC-STUDY` | Optional tools and retained methods inside lattice construction research. The dedicated symbolic producer is retired; actual construction progress and consequential reuse determine further capability work. Independent of category enumeration and F study completion. |
 | Category coverage, multiplicity and refinements | `T-BRAID-COMP`, `T-49`, `T-UNIT-RIB`, `T-51`, `T-46` | Selected P1-C dependencies first, then P2-B expansion; local matrix validity is not a general solver or global quotient. |

@@ -508,3 +508,140 @@ error, not a repository defect. No implementation, original scientific data, lif
 release quantifiers or receiving status change, and no executable reduction
 is claimed. Broader active-document review and the sufficient whole-owner
 P1-R replacement plan remain open.
+
+### Scientific and architecture review of the current chain
+
+The 2026-09-25 pass reviews theory baseline `de0b46a2`, its public consumers
+and the shared full-chain/numerical contracts. Read-only remote inspection
+still finds main at `254cad54`. It does not include every unmerged peer head,
+reprove every historical result, qualify numerical implementations, or finish
+the semantic review of all 120 active documents. This is the first bounded
+pass of the continuing `T-SCI-ARCH-REVIEW` responsibility, not a blanket
+scientific approval.
+
+**Findings and corrections.**
+
+1. The contributed DSH catalogue was being treated as a disjoint scientific
+   taxonomy and release checklist. Original design `5779e2215` called
+   condensation/local modules “gauging” and described “orbifold” as crossed
+   extension followed by equivariantization. Task `T-DSH-P3` was added in
+   `44d7d42f4`; the orbifold manifest originated in `77845e45a`. Its existence
+   is not evidence of a distinct missing operation after the current gauging
+   correction. The historical [MVP E2E](dsh-mvp-e2e-2026-09-06.md) tested
+   several entries returning `unsupported`; that is legitimate engineering
+   evidence, not qualification of their proposed mathematics. This does not
+   erase the contribution or imply that no review occurred.
+2. Our later release-order review inherited that catalogue assumption and
+   prematurely posed an independent-orbifold release choice. The preceding
+   section records that then-current question; this review corrects its
+   premise. First determine a distinct mathematical input/output and actual
+   consumer need. Do not implement a wrapper to fill a menu slot. The current
+   pointed `extension` and original-gauge D(A4) `gauging` do not compose as
+   advertised. `T-DSH-P3` stays open for scope reconciliation and genuine
+   unfinished work; neither general gauging nor task closure is asserted.
+3. Several top-level diagrams could make completion and identity appear
+   mandatory before retaining any positive result. Actual complete-data
+   intake skips missing-data solving, and the evidence owner retains a
+   complete positive proof even when identity fails or is outside scope.
+   The router, README, architecture and search/roadmap diagrams now state
+   those boundaries. Unknown identity permits no distinctness or novelty
+   claim. No acceptance implementation needed changing for this finding.
+4. Whole P1-R remains materially incomplete: the physical census is still
+   **455 files /213,860 lines**, including tests, against the unchanged
+   **300 /120,000** ceilings. A qualified whole-responsibility replacement
+   plan does not yet cover the **155-file /93,860-line** gap. Catalogue or
+   prose cleanup cannot close it; lifecycle labels, file moves and removing
+   independent scientific controls are not substitutes for contraction.
+
+**Catalogue versus actual execution.** The current manifests and bound verbs
+were inspected, not treated as authority merely because they validate against
+their registry schema.
+
+| Entry | Actual bounded role | Unsupported inference |
+| --- | --- | --- |
+| `rings` | DSH proposal binding returns `unsupported` | Bounded enumeration is absent elsewhere in the repository |
+| `symmetry` | A1 levels 1–4 and fixed SO(5)2 through existing finite-symmetry verbs | The full symmetry lane is only these five choices |
+| `finite-symmetry` | Selected pointed, TY, dihedral, quantum-group, double and S4 constructions | Exhaustive family classification or a generic constructor |
+| `gauging` | Original-parent D(A4), selected twists and explicit section give complete rank-21/multiplicity-two data | Arbitrary actions, cocycles or gauges are accepted |
+| `extension` | The declared 64-point braided Z2 x Z4 parameter stratum | A general G-crossed extension constructor |
+| `orbifold` | Unsupported placeholder carrying historical composition wording | A separate mathematics/release obligation is already established |
+| `stacking` | Complete scalar/matrix NF/NFR products and full fusion subcategories | A physical symmetry action or SymTFT sandwich construction |
+| `method-development` | Confined candidate-specific methods emit complete data or untrusted research reports | A fixed-family menu or permission to change trusted acceptance |
+| `free-exploration` | Access to existing construction and method programs | A further mathematical construction of its own |
+
+The orbifold manifest/skill still need consumer-coordinated wording and scope
+resolution. This pass does not remove or rename public program identifiers.
+Static output-profile summaries for stacking and method development also do
+not describe every accepted NF/NFR input; no dispatch failure was reproduced.
+Use actual parameter/proof types, not catalogue summaries, for acceptance.
+The already-received browser correction at `61eedbe2` must not be duplicated
+in this worktree while its integration remains separate.
+
+**Implementation boundaries traced.**
+
+| Responsibility | Inspected owner and scientific boundary |
+| --- | --- |
+| Proposal/intake | `search/candidate.py`, `search/presented.py`: complete coordinates and declared profile; descriptive legacy stratum IDs do not decide acceptance; complete matrix profiles have no global rank ceiling |
+| Construction/completion | `completion/finite_symmetry.py`, `completion/contract.py`: selected constructors, distinct query quantifiers, input rejection separate from operational nonresults |
+| Exact proof | `verification/closed_object.py`, native `Verify.jl`: full domain/unit/zero accounting and qualified proof routes; ordinary or graded splitting premises are not assumed for arbitrary nonintegral data |
+| Identity | `identity/presentation_pair.py`: selected complete-parent comparison and replay; unresolved identity is not invalidity or a global quotient |
+| Retention/feedback | `evidence/finite_symmetry.py`, `search/programs/validate.py`: complete positive evidence survives later identity failure; operational failures remain nonresults |
+| Public receiving | `realization/category_input.py`: original complete NF/NFR and optional data are read without reconstruction; construction group, invertibles, grading and physical symmetry remain distinct |
+| Physical/numerical claims | Shared category-input and session contracts: category coherence alone grants neither unitary/ribbon/modular qualification nor a lattice realization; implementation review belongs to the respective owner |
+
+The native splitting route checks its algebraic premises, complete bases and
+F-tree coordinates; unsuitable auxiliary evidence falls back to the generic
+route rather than accepting a family label. R coherence is a separate
+obligation. Source inspection here is not a fresh independent mathematical
+qualification of those algorithms. Existing full and adverse evidence stays
+with the corresponding scientific reports.
+
+The code census also identifies the scale of the architecture task:
+
+| Physical source region, including its controls | Files | Lines |
+| --- | ---: | ---: |
+| Theory stage packages | 107 | 49,214 |
+| Flat scientific/reference sources | 80 | 31,195 |
+| Native mathematics and controls | 102 | 59,165 |
+| DSH integration | 22 | 4,661 |
+| Full-chain/numerical realization | 96 | 57,202 |
+| Other operations/shared source | 48 | 12,423 |
+| Total | 455 | 213,860 |
+
+These are ownership-review regions, not deletion quotas. Large completion,
+witness, verification, equivalence and refinement owners retain distinct
+mathematics. For example, scalar refinement loading the whole solver for its
+character-system operation is a candidate dependency reduction, not an
+already-qualified deletion. Review the complete consumer, independent
+controls and cost before replacing it. `MatrixEquivalence` already shed its
+solver dependency; do not count that previous cut again.
+
+**Validation and next order.** Forty selected Python tests pass in 2.977 s:
+complete-data intake, no global matrix-rank ceiling, actual program choices,
+unsupported/operational outcomes, method coordinate/advertisement controls,
+group/physical distinctions and positive-proof retention through identity
+failure. The log is `WORK/theory-science-architecture-audit.d15eAofj/focused.log`;
+actual source is recoverable at the baseline above. No source checkout or
+scientific DB was copied. Lifecycle coverage passes for all 455 sources
+(`281 claim-scoped /1 historical /173 live-core`), and all 73 registered
+reference bindings pass. Binding checks do not prove the cited theorems.
+No full G0/G1 gate, new native campaign, model run or peer implementation
+qualification is claimed.
+
+Continue in this order: resolve the concrete catalogue/consumer semantics;
+advance high-rank/genuine-multiplicity mathematics through the existing
+research path; replace demonstrated redundant whole responsibilities alongside
+that science; measure complete predicates and cost in the same work unit;
+obtain affected-owner receiving; review the combined release head. The
+optional Haagerup lead remains optional, not a newly imposed release gate.
+Full-chain should co-review actual catalogue exposure, retained proof types
+and any later identifier change. Numerical co-review concerns the shared
+physical-interpretation boundary, not a theory takeover of numerical code.
+
+The continuing review rule lives in
+[Project continuity](../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
+and the existing roadmap/ledger. Each substantial capability, external-design
+receiving, whole-consumer replacement or release boundary selects a finite
+review scope and records evidence, findings and next actions. A completed
+review can close without exhausting future research; no audit daemon, new
+registry, per-edit approval or repeated blanket test gate is introduced.

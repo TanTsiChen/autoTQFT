@@ -37,10 +37,10 @@ of who proposed the parameter.
 candidate
   -> schema and scope validation
   -> cheap exact necessary filters
-  -> deterministic exact completion
+  -> structured construction or necessary exact completion
   -> complete-coordinate accounting
   -> canonical exact verification
-  -> exact identity/equivalence
+  -> scoped exact identity/equivalence where computed
   -> retained outcome and public reopen
 ```
 

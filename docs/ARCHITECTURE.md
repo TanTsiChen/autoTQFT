@@ -39,13 +39,13 @@ The maintained theory acceptance path within that research loop is:
 proposal                 untrusted, method-labelled
   |
   v
-exact completion         complete N/F or N/F/R for the asserted profile
+construction/completion  complete N/F or N/F/R; solve only missing data
   |
   v
 exact verification       qualified verdict for the frozen complete bytes
   |
   v
-identity/equivalence     exact deduplication at the declared scope
+identity/equivalence     scoped exact comparison where computed
   |
   v
 retained evidence        content-bound, root-last, reopenable
@@ -53,7 +53,9 @@ retained evidence        content-bound, root-last, reopenable
 
 No stage may infer a stronger claim from a prior stage's success. In
 particular, proposal success is not category existence, verifier success is not
-novelty, and one pair decision is not a global quotient.
+novelty, and one pair decision is not a global quotient. The identity step is
+not a retention prerequisite: the evidence owner retains complete positive
+N/F or N/F/R with an explicit unresolved identity when no such proof exists.
 
 Complete scalar identity uses the SP2 owner after complete exact verification.
 The old flat `identity.py` facade, ring-key codec and graded comparison protocol

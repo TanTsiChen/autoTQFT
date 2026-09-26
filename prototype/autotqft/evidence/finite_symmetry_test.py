@@ -10,6 +10,8 @@ import io
 import os
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 import tempfile
 from unittest.mock import patch
 
@@ -688,6 +690,19 @@ def main():
                     assert RETAINED.retained_roots(None, result_ids={real["result_id"]}) == inventory
             assert real["disposition"] == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
             assert real["complete_exact_nfr_materialized"] is True
+            # A completed public read must not import the constructor catalogue,
+            # even in a fresh interpreter with no cached scientific modules.
+            from autotqft.realization.category_input import export_category_input
+            original_files = {p.name: p.read_bytes() for p in real_output.iterdir()}
+            cold = subprocess.run([sys.executable, "-B", "-c", """
+import sys
+from autotqft.realization.category_input import export_category_input
+from autotqft.evidence.exact_json import canonical_bytes
+sys.stdout.buffer.write(canonical_bytes(export_category_input(sys.argv[1])))
+assert 'autotqft.completion.finite_symmetry' not in sys.modules
+""", os.fspath(real_output)], capture_output=True, check=True, timeout=30)
+            assert cold.stdout == CI.canonical_bytes(export_category_input(real_output))
+            assert original_files == {p.name: p.read_bytes() for p in real_output.iterdir()}
             identity_kernel = CI.loads_exact_json(
                 (real_output / RESULT._IDENTITY_KERNEL_FILE).read_text(
                     encoding="utf-8"))

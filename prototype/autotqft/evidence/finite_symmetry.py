@@ -33,7 +33,6 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 from autotqft.completion import contract as COMPLETION_CONTRACT
-from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.evidence import files as EVIDENCE_FILES
 from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import complete_scalar as IDENTITY
@@ -44,6 +43,7 @@ from autotqft.verification import scalar_spec as SPEC
 
 
 SCHEMA = "finite-symmetry-verified-category@v4-candidate"
+_BRAIDED_PROFILE = "complete-exact-nfr-presentation@v1"
 ID_PREFIX = "finite-symmetry-verified-category-sha256-"
 AUTHORITY = (
     "one_finite_symmetry_parameter_completed_verified_and_identified_"
@@ -242,14 +242,6 @@ def resolve_output_path(path, repo, label):
     return EVIDENCE_FILES.resolve_output_path(path, repo, label)
 
 
-def _family(payload_schema):
-    try:
-        return COMPLETION.FAMILIES[payload_schema]
-    except (KeyError, TypeError) as exc:
-        raise FiniteSymmetryVerifiedCategoryRejected(
-            "finite-symmetry parameter family is unsupported") from exc
-
-
 def _parse_source(candidate_raw, parameter_raw=None, *, root=None):
     try:
         candidate = CI.loads_canonical_document(candidate_raw, "source candidate")
@@ -301,13 +293,15 @@ def _load_source(source_candidate_file, source_root):
 
 
 def _resolve(source, source_mode):
+    # Construction is needed only for a fresh proposal, never a completed read.
+    from autotqft.completion import finite_symmetry as COMPLETION
     try:
         if source_mode not in COMPLETION_CONTRACT.SOURCE_MODES:
             _reject("unsupported finite-symmetry source mode")
         construction = COMPLETION.complete_parameter(source["parameter"])
         spec_raw = CI.canonical_bytes(construction["body"]["spec"])
-        profile = getattr(_family(source["parameter"]["schema"])["constructor"], "PRESENTATION_PROFILE",
-                          COMPLETION.BRAIDED_PRESENTATION_PROFILE)
+        constructor = COMPLETION.FAMILIES[source["parameter"]["schema"]]["constructor"]
+        profile = getattr(constructor, "PRESENTATION_PROFILE", _BRAIDED_PROFILE)
         presentation = COMPLETION_CONTRACT.artifact_reference(spec_raw, profile)
         # Store the complete output once, not both inside CONSTRUCTION and SPEC.
         recorded = {"schema": construction["schema"], "body": {
@@ -383,7 +377,8 @@ def _closed_construction(source, producer, spec, spec_raw, read_artifact, source
                                   "symmetry-fusion-subcategory-parameter@v1-candidate",
                                   "symmetry-braided-subcategory-parameter@v1-candidate"):
             selection = source["parameter"]["body"]
-            COMPLETION.SUBCATEGORY.check_restriction(
+            from autotqft.search.subcategory import check_restriction
+            check_restriction(
                 selection["parent"]["spec"], selection["simple_labels"], spec)
         construction_raw = read(producer)
         construction = CI.loads_canonical_document(construction_raw, "retained construction")
@@ -466,7 +461,7 @@ def _document(source, resolved, proof, identity_kernel, identity_raw):
             resolved["artifact_inventory"]),
         "braided_category_identity": _copy_exact(identity_kernel["semantic_subject"]) if identified else None,
         "proposal_slot_count": 1,
-        "complete_exact_nfr_materialized_count": int(resolved["presentation_profile"] == COMPLETION.BRAIDED_PRESENTATION_PROFILE),
+        "complete_exact_nfr_materialized_count": int(resolved["presentation_profile"] == _BRAIDED_PROFILE),
         "verified_category_count": 1,
         "all_submitted_slots_accounted": True,
         "proposal_method_origin_is_accounting_only": True,
@@ -610,7 +605,7 @@ def inspect_retained_result(output_directory, reopened=None):
         output / _RECEIPT_FILE, "stored verification receipt")
     verifier_kernel_raw = _read_regular(
         output / _VERIFIER_KERNEL_FILE, "stored verification kernel")
-    braided = resolved["presentation_profile"] == COMPLETION.BRAIDED_PRESENTATION_PROFILE
+    braided = resolved["presentation_profile"] == _BRAIDED_PROFILE
     scalar_only = braided and spec["indexing"] == "scalar@v1"
     identified = result["body"]["braided_category_identity"] is not None
     if identified and not scalar_only:
@@ -793,7 +788,7 @@ def _proved_proof(reference, receipt_raw, kernel_raw, *, categorical_profile="br
 
 def _production_verify(source, resolved, environment):
     reference, raw = resolved["proposal_reference"], resolved["spec_raw"]
-    braided = resolved["presentation_profile"] == COMPLETION.BRAIDED_PRESENTATION_PROFILE
+    braided = resolved["presentation_profile"] == _BRAIDED_PROFILE
     categorical_profile = "braided_fusion_category" if braided else "fusion_category"
     scalar_only = braided and resolved["spec"]["indexing"] == "scalar@v1"
     splitting_basis = source["parameter"]["body"].get("splitting_basis")
@@ -879,7 +874,7 @@ def run_real(source_candidate_file, *, source_root, output_directory,
         stage = "identity"
         identity_kernel, identity_raw, identity_unavailable = None, None, None
         if (resolved["spec"]["indexing"] == "scalar@v1" and
-                resolved["presentation_profile"] == COMPLETION.BRAIDED_PRESENTATION_PROFILE):
+                resolved["presentation_profile"] == _BRAIDED_PROFILE):
             try:
                 identity_kernel = _observed(
                     "SP2_IDENTITY", "exact SP2 identity",

@@ -349,6 +349,21 @@ repeat this closed comparison or turn a necessary invariant into a classifier.
 A standalone complete category does not by itself
 close that parent-bound operation or independent receiving. No larger generic
 pentagon run or duplicate solver is justified by a missing proof adapter.
+
+The [complete-splitting simplification and next non-group intake](reports/splitting-basis-pentagon-study-2026-09-21.md#complete-splitting-proof-without-duplicate-associator-work)
+remove redundant proof work on the already supplied rank-21 input. Do not
+repeat that closed timing. The next selected lead is the authors' rank-12,
+multiplicity-two Haagerup center: its full fusion table and exact nonintegral
+dimension character pass bounded checks, as do the complete R domain,
+invertibility and units; F and hexagons are not yet verified.
+Resolve complete coefficient/embedding and basis conventions, then select a
+mathematical proof reduction or existing backend before a full run. The generic
+denominator exceeds two billion pentagon predicates, and the current integer-
+dimensional splitting certificate does not apply. This is supplied-candidate
+method research, not source-blind discovery, a new compulsory database or a
+request to rebuild the full center. Use the existing research/verification
+chain and original author data; do not add a parallel framework.
+
 This is a candidate-local follow-through, not a new universal release gate or
 census. An LLM study needs an unmet method question and a strong checked
 baseline. Any positive category still needs complete exact N/F/R and qualified

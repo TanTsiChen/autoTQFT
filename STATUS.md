@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | Parent-bound A4-in-S4 quotient gauging for original cyclic cocycle powers zero and one now constructs and proves complete rank-21/multiplicity-two N/F/R through the public worker. It requires the complete original parent gauge and an explicit transposition section; other gauging inputs remain unsupported. Power one supplies projective graded splitting evidence, not ordinary representation metadata. Orbifold is still unsupported; extension only covers its pointed Z2 x Z4 stratum. Independent complete-input/task/lattice-worker receiving passes at the scope in [the receiving report](docs/reports/theory-quotient-receiving-2026-09-25.md); the browser fixture and remaining `T-DSH-P3` scope stay separate. |
 | Candidate-local algebra research | Exact known-simple retractions support repeated algebra summands. The earlier [electric D(A4) study](docs/reports/theory-search-campaign-review-2026-09-22.md#electric-local-modules-of-the-multiplicity-bearing-double) has a pointed rank-16 child. The new [affine local-module study](docs/reports/theory-search-campaign-review-2026-09-22.md#nonpointed-local-modules-of-the-affine-category) instead yields complete nonpointed rank-7/max-multiplicity-3 N/F/R from the original model-generated rank-11/max-9 parent. Its independent full fusion baseline, ordinary proof, wrong-F/R controls and actual public reads pass. One existing confined method directly emits the same complete category and rejects the supplied wrong algebra operationally. Independent [full-chain receiving](docs/reports/theory-high-multiplicity-receiving-2026-09-25.md#a-nonpointed-affine-construction) preserves the complete input through the actual lattice worker. Runtime identity remains uncomputed; no general operation, physical qualification or discovery is claimed. |
-| Whole-repository quality | The current tree has 456 executable sources /215,023 lines, including tests, above both approved P1-R ceilings. The [whole-owner review](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25) separates necessary mathematics, controls and other-owner responsibilities; qualified cuts and mathematical additions do not yet supply a sufficient savings plan for the 156-file /95,023-line gap. Supporting contraction accompanies high-rank/multiplicity science. Whole P1-R needs actual responsibility replacements and coordinated owner acceptance, not small cuts or relabelling. |
+| Whole-repository quality | The current tree has 456 executable sources /215,038 lines, including tests, above both approved P1-R ceilings. The [whole-owner review](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25) separates necessary mathematics, controls and other-owner responsibilities; qualified cuts and mathematical additions do not yet supply a sufficient savings plan for the 156-file /95,038-line gap. Supporting contraction accompanies high-rank/multiplicity science. Whole P1-R needs actual responsibility replacements and coordinated owner acceptance, not small cuts or relabelling. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -31,6 +31,33 @@ bounded obligations. Its issue review does not adopt the full proposals in
 #55/#56/#29 or close them remotely. Generated programs cannot change trusted
 acceptance, shared source or completed data. External-database exhaustion and
 a guaranteed new discovery are not prerequisites for this research release.
+
+The [local return of published PRs 76–81](docs/reports/theory-incremental-receiving-2026-09-24.md#published-receiving-return--prs-7681)
+is closed after receiving main at `f620214b` and repairing two stale gauging
+test fixtures. The report records passing segmented receiving checks, not an
+uninterrupted gate on the later scientific head. Independent receiving of the later mathematical batches is recorded in
+the [receiving report](docs/reports/theory-quotient-receiving-2026-09-25.md);
+final-head publication checks remain separate.
+
+The next [complete splitting-proof simplification](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-splitting-proof-without-duplicate-associator-work)
+is qualified locally at `43ebae84`: the checked complete basis/tree equations
+already imply F invertibility, so the verifier removes the duplicate transport,
+determinants and unused generic pentagon count. Full positive/adverse matrix
+controls pass. On the original complete rank-21/multiplicity-2 proof, the public
+verification call falls from 163.938 to 146.813 s with identical scientific
+kernel bytes; both paths retain all tree equations and both hexagons. This is
+one complete paired measurement, not a universal speedup. Independent whole matrix-verifier and original
+category/task/lattice-worker receiving now passes at the report's stated scope.
+
+The next [nonintegral Haagerup-center lead](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#next-non-group-candidate-bounded-haagerup-center-intake)
+has a checked rank-12/multiplicity-2 fusion ring and complete R-domain,
+invertibility and unit checks, **not** a complete category proof. Its noninteger
+positive dimensions exclude the current vector-space splitting certificate;
+the full generic pentagon count is 2,078,909,772. This names a real mathematical
+method gap beyond the group-based controls. F/embedding/convention intake and
+a justified proof reduction precede any heavy launch; the 1.67-GB F source tree
+has not been copied. No new discovery, compulsory external-DB target or new
+framework is implied.
 
 The selected [matrix-centralizer study](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)
 adds complete **rank-21/max-multiplicity-2 D(S4)**: 1,731 N /705,920 F /1,810 R,

@@ -213,7 +213,7 @@ algorithm.
 
 #### Complete splitting-basis certificates
 
-Structured inputs can propose a sufficient pentagon certificate without
+Structured inputs can propose a sufficient associator certificate without
 enumerating a ring window or expanding every four-object pentagon. This is a
 mathematical method for a supplied presentation, not permission for a producer
 to approve itself. Trusted adoption follows the
@@ -267,6 +267,20 @@ compatibility diagram supplies the standard context, not a substitute for
 these explicit premises and this local argument
 ([EGNO, section 1.4](https://math.mit.edu/~etingof/tenscat1.pdf)).
 
+The same checked premises also prove associator invertibility. For a fixed
+input triple, concatenate the left and right trees across **all** terminal
+simples and multiplicity paths to obtain square invertible matrices `B_L`
+and `B_R`. The full triple equalities say
+`B_R^-1 B_L = direct_sum_d (transpose(F_d) tensor I_(d_d))`.
+Each `d_d` is positive, so invertibility of the left side forces every F block
+to be invertible. With a graded ambient associator A, replace the left side
+by `B_R^-1 A B_L`; every diagonal entry of A is checked nonzero. This is a
+local linear-algebra consequence of the complete basis checks, not an
+assumption of unitarity or intertwining from the constructor. The sufficient
+route therefore returns after the full basis proof: it does not transport F
+again, calculate its determinants again or count an unused generic pentagon
+denominator. Missing or rejected certificates retain the full generic path.
+
 A complete projection-gauge presentation can supply the same type of
 certificate on vector-space duals: transpose each projection P to obtain J.
 Transposing `P_ec (P_ab tensor I)` reverses its composition into
@@ -281,7 +295,7 @@ Some valid categories have no such certificate. Missing or rejected bases
 do not refute the category. C1, rigidity, the full input contract and any
 requested braiding, metric or higher structure remain separate obligations.
 The verifier integration retains the existing canonical checks of those
-obligations, including associator invertibility. It grants no TQFT,
+obligations; the basis proof discharges associator invertibility as above. It grants no TQFT,
 equivalence, novelty, unitarity or representation-theoretic claim.
 
 The same proof can use a nontrivial **graded ambient associator**. The optional
@@ -325,8 +339,8 @@ original auxiliary bytes are bound and retained alongside the complete
 subject. The native `Verify` owner checks every premise using its existing
 exact algebraic decoder and independently checked coefficient image, then
 performs sparse binary/triple contractions; absent sparse entries mean exact
-zero, not omitted checks. It reuses that checked field image for F
-invertibility. Bad/missing certificate premises select the full generic
+zero, not omitted checks. The complete basis proof supplies F invertibility
+as well as the pentagon. Bad/missing certificate premises select the full generic
 pentagon path, while backend, resource or unexpected implementation failures
 remain nonresults. Neither a saved certificate verdict nor current-source
 hash matching is used to read a completed result. Generated matrix methods

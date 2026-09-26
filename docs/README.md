@@ -36,8 +36,8 @@ baseline. Inclusion is not semantic approval; current review policy remains in
   independent checks.
 - [Verifier trust, release, and incidents](VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md):
   verifier qualification and failure handling.
-- [Write protocol and integrity](WRITE_PROTOCOL_AND_INTEGRITY.md): immutable
-  artifact and writer rules.
+- [Write protocol and integrity](WRITE_PROTOCOL_AND_INTEGRITY.md): current
+  retained-evidence boundaries and a separate future product-writer design.
 - [Scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md) and
   [reference index](SCIENTIFIC_REFERENCES.md): citation and convention control.
 

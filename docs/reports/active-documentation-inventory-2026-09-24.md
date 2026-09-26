@@ -175,7 +175,7 @@ pass or a requirement to change the file.
 | [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) | 2164 | Check actual module/language ownership and contractions; do not prescribe matching agent stacks. |
 | [docs/BENCHMARK_STRATEGY.md](../../docs/BENCHMARK_STRATEGY.md) | 542 | Keep source validation distinct from complete reproduction and from release prerequisites. |
 | [docs/CANDIDATE_SEARCH_DESIGN.md](../../docs/CANDIDATE_SEARCH_DESIGN.md) | 269 | [Proposal/composition reconciliation](#complete-composition-and-proposal-accounting): complete matrix NF/NFR support, narrower family interface, preserved subcategory profiles and closed-study contraction. |
-| [docs/CORE_MODEL.md](../../docs/CORE_MODEL.md) | 1006 | Separate required mathematical representations from future product entities. |
+| [docs/CORE_MODEL.md](../../docs/CORE_MODEL.md) | 1006 | [Core/write boundary review](#core-vocabulary-and-write-boundaries--2026-09-26): remove obsolete current-writer and LLM-role claims; preserve scoped mathematics and separate proposed product entities. |
 | [docs/CREDIBILITY_GRADING.md](../../docs/CREDIBILITY_GRADING.md) | 319 | [Assurance reconciliation](#scientific-assurance-guidance--2026-09-26): component/proposition-specific independence, selected stronger claims and no automatic regrading. |
 | [docs/DESIGN_BASELINE.md](../../docs/DESIGN_BASELINE.md) | 112 | [Reconciled](#design-authority-and-validation-guidance--2026-09-26): actual first matrix release, retired gate mirror and scoped future product mechanisms. |
 | [docs/DESIGN_LESSONS.md](../../docs/DESIGN_LESSONS.md) | 75 | [Reconciled](#design-authority-and-validation-guidance--2026-09-26): scientific records do not imply a memory framework or all-history test obligation. |
@@ -197,7 +197,7 @@ pass or a requirement to change the file.
 | [docs/SYSTEM_OVERVIEW.md](../../docs/SYSTEM_OVERVIEW.md) | 240 | Corrected here: actual untrusted method reuse; remove duplicated pilot chronology. |
 | [docs/THEORY_AND_REALIZATION_CONTRACTS.md](../../docs/THEORY_AND_REALIZATION_CONTRACTS.md) | 880 | Reconcile category, typed TQFT, lattice and numerical claim boundaries. |
 | [docs/VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md](../../docs/VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md) | 722 | [Assurance reconciliation](#scientific-assurance-guidance--2026-09-26): preserve stricter profiles and separate certificate checking, differential qualification and stored-evidence reopening. |
-| [docs/WRITE_PROTOCOL_AND_INTEGRITY.md](../../docs/WRITE_PROTOCOL_AND_INTEGRITY.md) | 544 | Keep actual immutable evidence boundary; future shared-writer controls are not research gates. |
+| [docs/WRITE_PROTOCOL_AND_INTEGRITY.md](../../docs/WRITE_PROTOCOL_AND_INTEGRITY.md) | 544 | [Reconciled](#core-vocabulary-and-write-boundaries--2026-09-26): actual immutable research evidence and byte contracts are distinct from the unselected future writer protocol. |
 | [docs/decisions/README.md](../../docs/decisions/README.md) | 106 | Keep navigation/supersession; do not maintain another current implementation-status table. |
 
 ### Scientific designs
@@ -281,7 +281,7 @@ pass or a requirement to change the file.
 | [prototype/jl/README.md](../../prototype/jl/README.md) | 172 | Check measured selected native ownership and historical kernel boundaries. |
 | [prototype/lean/README.md](../../prototype/lean/README.md) | 80 | Keep GENERATED/NOT_CHECKED distinct from checked proof and verify selected commands. |
 | [rings/README.md](../../rings/README.md) | 50 | Check finite ring inventory semantics and its actual downstream consumers. |
-| [schema/README.md](../../schema/README.md) | 78 | Check current schemas versus historical data; no broad permanent compatibility promise. |
+| [schema/README.md](../../schema/README.md) | 78 | [Reviewed/corrected](#core-vocabulary-and-write-boundaries--2026-09-26): current exact category owners replace retired flat/KB compatibility instructions; exploratory schemas stay nonauthoritative. |
 | [sources/README.md](../../sources/README.md) | 192 | Check source-local evidence, acquisition and external-claim scopes. |
 | [symmetry/README.md](../../symmetry/README.md) | 26 | Check structured-search input/output ownership and scope. |
 | [tasks/README.md](../../tasks/README.md) | 73 | Keep task events/checkpoint operational, not scientific evidence or a competing roadmap. |
@@ -902,3 +902,57 @@ This closes the selected assurance inconsistency, not scientific qualification
 of every checker or the whole P1-A/P1-R goal. Next work returns to a concrete
 scientific-chain responsibility; another general documentation pass is not
 selected ahead of it.
+
+### Core vocabulary and write boundaries — 2026-09-26
+
+After the retained-input consumer unit closed at `86ee4642`, this bounded
+review reads `CORE_MODEL`, `WRITE_PROTOCOL_AND_INTEGRITY`, `schema/README`
+and `kb/README` in full. The actual reference, receipt, complete-proof/category
+retention and untrusted method owners supply the implementation comparison.
+The schema registry/examples are inspected as exploratory inputs, not live
+acceptance. Related current guides are searched for the same obsolete wording;
+this is not a new full semantic review of all 120 documents or numerical code.
+
+Three concrete instruction defects are corrected:
+
+1. The write guide calls the old `kb-entry` transaction stack a running
+   mechanism; the schema guide names deleted `db_schema.py` and whole
+   ring-result/KB compatibility as current contracts. Actual retained results
+   use stage-owned proof/category readers. Historical KB bytes, six
+   invalidations, 18 under-review assertions and their future product duties
+   remain unchanged; `kb/README` is reviewed unchanged.
+2. The core model excludes LLM deliberation from data-path runs. Actual
+   proposal and confined method revision are ordinary untrusted research,
+   separate from changes to trusted acceptance. Their implementation does not
+   depend on the draft's generic claim/run/task-registry vocabulary.
+3. The proposed uniform hashing/writer rules lack an explicit mapping to the
+   existing, different scientific byte contracts. The guides now preserve
+   the current payload reference, receipt and category-result identities
+   instead of inviting a new generic envelope or current-version lock.
+   Completed reads and conservative attempt resume remain different operations.
+
+The core graph also no longer presents its intended full classification scope
+as implemented for every multiplicity. Exact NF/NFR validity, compatible
+additional structure, selected identity and physical/product claims remain
+distinct. Existing future writer guarantees and draft record definitions are
+not activated, implemented or silently cancelled. The documentation map changes
+only its write-guide description. No schema, executable or original result
+changes in this unit; this is not physical P1-R contraction.
+
+The solver/verifier contract and exact-JSON/identity controls pass. Two actual
+method advertisement/static-refusal controls pass in **0.081 s**, showing the
+existing complete matrix template and ordinary proposal boundary. The first
+invocation selected the wrong test class and failed test discovery; using the
+declared `MethodDevelopmentAdvertisementTest` runs both unchanged controls.
+Both exploratory JSON schemas validate, and the Fibonacci example passes only
+its shape check. All **130** local links/anchors in the four changed guides
+resolve. These checks do not prove future writer conformance, rerun large
+category mathematics or supply a full development gate.
+
+Self-review: this closes a specific remaining current-instruction gap, not an
+alternative implementation project. Whole-owner contraction budgets and actual
+receiving of the later theory increments remain open. The source census is
+unchanged at **454 /213,895**. Continue toward the approved whole-chain release;
+do not infer that more proposed storage infrastructure or a fresh optional
+model/category study is required. Shared-document receiving is routed through
+the existing incremental packet.

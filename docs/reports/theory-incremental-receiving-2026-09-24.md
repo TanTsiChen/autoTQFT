@@ -66,6 +66,15 @@ generated-method inputs on its combined head. No category reconstruction,
 new model campaign, original-DB conversion or numerical implementation change
 is requested. This is not accepted by the earlier `6fb80af8` return.
 
+The [core/write guidance review](active-documentation-inventory-2026-09-24.md#core-vocabulary-and-write-boundaries--2026-09-26)
+over `86ee4642` corrects `CORE_MODEL`, `WRITE_PROTOCOL_AND_INTEGRITY`, the
+schema-stub guide and documentation map. Shared-document review should preserve
+the actual untrusted LLM/method role, current complete-result byte/read
+contracts and separate future product scope. No named generic record, registry,
+signature or writer layer is added to current research. No executable, schema,
+original data or numerical behavior changes; this is not all-active-document
+completion or actual receiving of these later corrections.
+
 Source-native, character/modular/transport and complete-input method
 contractions are no longer pending implementation deliveries. Partial
 nonintegral tensor work is received as scoped research, not as a complete

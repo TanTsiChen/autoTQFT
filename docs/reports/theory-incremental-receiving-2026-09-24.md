@@ -54,6 +54,18 @@ profiles and historical evidence; this changes no verifier predicate, result
 grade, product authority or required per-candidate execution. Its only
 executable-source edit is the finite differential's explanatory docstring.
 
+Source `0f71a32b` then [streams checked retained inputs](p1r-release-target-review-2026-09-21.md#streaming-retained-category-inputs--2026-09-26)
+instead of retaining the whole pool's F/R before selection. Public responses
+and data formats are unchanged. The internal `retained_roots` Python API now
+yields checked rows; current consumers explicitly collect only the data they
+need and retain public ordering at the consumer. All in-repository callers
+are migrated. Focused, full worker (45 tests), finite-symmetry, three selected
+method and original-input checks pass on the fixed source. Receiving should check listing with/without
+structure, explicit matrix selection, bounded default pairing, gauging and
+generated-method inputs on its combined head. No category reconstruction,
+new model campaign, original-DB conversion or numerical implementation change
+is requested. This is not accepted by the earlier `6fb80af8` return.
+
 Source-native, character/modular/transport and complete-input method
 contractions are no longer pending implementation deliveries. Partial
 nonintegral tensor work is received as scoped research, not as a complete

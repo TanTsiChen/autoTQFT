@@ -864,3 +864,58 @@ Self-review: this closes a finite obsolete-responsibility unit, not the physical
 P1-R gap. Executable source remains **454 /213,669** and the unchanged gap is
 **154 /93,669**. Do not select more miscellaneous JSON deletion as a substitute
 for the still-missing substantial, owner-coordinated implementation plan.
+
+## Streaming retained category inputs — 2026-09-26
+
+Source `0f71a32b` over `6b8d8ce0` removes whole-pool materialization from the
+agent's retained-input path. The reader still checks each complete result or
+positive primary proof, but yields one input at a time. Listing retains its
+public projection; construction and method consumers keep selected inputs.
+Default scalar stacking keeps only the ordered parent prefix needed for its
+requested slots, while scanning all roots and preserving unreadable-input
+accounting. Explicit matrix/NF selections, representation data, proof checks,
+result formats and original databases are unchanged. No cache, index, wrapper
+or new storage contract is introduced.
+
+The prior code retains all 12 decoded presentations in a 12-root listing,
+both with and without structure. The regression control now observes at most
+two simultaneously live presentation dictionaries. Deterministic allocation
+controls preserve the original identity/result ordering and first requested
+pairs, including duplicate occurrences, nonbraided exclusion and later read
+failures. Nine focused controls pass in **0.349 s**. This is data-liveness
+evidence, not an RSS prediction for every category.
+
+The same five original rank-7/17/18, multiplicity-3/16/17 roots produce identical
+plain and structured public inventories before and after. Only the replaced
+reader/consumer code changes in this paired comparison; shared mathematical
+readers are not independent implementations. The two listings take **1.317 s
+/556,728,320 peak RSS bytes** before and **1.227 s /471,777,280 bytes** after.
+This is one paired observation, not a general speedup. All five actual category
+exports, task preparations and worker reads pass, with **35 original files
+unchanged**, no constructor/native launch or current-source dependency.
+
+The fixed `0f71a32b` source passes the complete worker module (**45 tests,
+501.504 s**), finite-symmetry controls and three affected method controls
+(**356.520 s**), serially in `WORK/theory-retained-stream.UuAAyJTM`.
+The method checks cover selected large parents/reports, complete matrix
+positive and negative feedback, and authorized untrusted reuse. The launcher
+ends with exit code zero; no full G0/G1 or full method-module pass is claimed.
+An initial comparison-driver routing error ended before obtaining a paired
+result; its failed log is retained separately. The corrected driver uses the
+same exact input roots for both implementations. The large original category
+proofs and closed model studies are not rerun.
+
+After checking terminal status, the absence of worker children/source users
+and a clean source tree, the sole passive observer was closed and the owned
+approximately 92-MiB checkout removed. Exact source remains recoverable at
+`0f71a32b` and `6b8d8ce0`. Drivers, paired results, original-consumer evidence
+and both qualification logs remain, approximately 2.6 MiB. Original categories,
+shared environments and other sessions are unchanged. The existing receiving
+packet names this bounded delta; sender qualification is not actual receiving.
+
+Physical source grows by **107 lines**: 18 implementation lines and 89 control
+lines, with no new executable file. The census is **454 /213,895**, leaving
+**154 /93,895** against the unchanged ceilings. This removes an unnecessary
+data-holding responsibility and its scaling problem, not the missing whole-gap
+replacement plan. This sender-side unit is concluded and handed off; further
+listing optimizations are not automatically selected.

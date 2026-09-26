@@ -915,6 +915,13 @@ complete output through `search.presented`. The only category execution
 profiles are complete N/F and complete N/F/R, each accepting scalar or
 multiplicity indexing. A report produces no category or verdict.
 
+The retained-input owner yields one fully checked root at a time. Inventory
+consumers project metadata before collecting it; selected construction/method
+consumers retain their actual inputs. Default scalar pair allocation keeps only
+the parent prefix needed for the requested slots, without skipping root checks
+or changing its identity/result ordering. No persistent pool index or proof
+cache is involved.
+
 The launch-owned execution grant controls backend/time/RSS/output allocation;
 a method cannot enlarge it or mutate trusted source, completed DBs, credentials
 or other sessions. Absent a grant, the existing Python-only defaults remain

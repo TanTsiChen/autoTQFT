@@ -479,6 +479,11 @@ scalar terminals cross their proof/identity reader; complete N/F or N/F/R
 `RECEIPT.json` roots cross the complete-proof reader and must be positive.
 Proof-only inputs expose their receipt ID as `result_id`, explicit indexing
 and categorical profile, and no invented category identity.
+Inventory reads check roots individually and collect their summaries, not the
+entire pool's F/R tables. Optional structure output still retains its requested
+N and braiding diagnostics. A single large proof may still be costly; listing
+does not rerun its verifier or skip evidence checks. Explicit construction and
+method selections retain the selected complete inputs.
 `stacking.propose` accepts their explicit full `subcategories`, `pairs` and
 `product_subcategories` selections. Default pair enumeration remains scalar
 braided only. Explicit matrix or N/F products materialize complete data during

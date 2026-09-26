@@ -555,13 +555,19 @@ def _storage_estimate(products, native, options, initial, sector, orthogonal_to=
                    if method in ('default', 'lanczos') else 0)
         # Default switches on the actual local dimension; earlier/smaller bonds
         # can use dense ED even when the planned maximum needs Lanczos.
-        dense_n = (min(n, max(0, threshold-1)) if method == 'default' else
+        dense_n = (min(n, threshold-1) if method == 'default' and dimensions[i]*dimensions[i+1] < threshold else
                    n if method in ('ED_block', 'ED_all') else 0)
         dense = 12*item*dense_n*dense_n
-        if dense_n:
-            # to_matrix can form a pre-RP contraction larger than H_eff itself.
-            dense += 2*item*max(left*left*mpo_bonds[i+1],
-                left*left*dimensions[i+1]**2*mpo_bonds[i+2])
+        if dense_n and not options.get('combine', False):
+            # Native uncombined to_matrix contracts LP-W0-W1 before RP.
+            # Default uses this branch only when chi_L*d0*d1*chi_R < threshold.
+            # Bound its earlier/smaller bonds under that condition, instead of
+            # combining a small dense solve with the eventual Lanczos bond cap.
+            dense_left = min(left, dense_n//(dimensions[i]*dimensions[i+1])*dimensions[i])
+            dense += 2*item*max(dense_left*dense_left*mpo_bonds[i+1],
+                dense_left*dense_left*dimensions[i+1]**2*mpo_bonds[i+2])
+        # With combine=True, native to_matrix directly contracts the LHeff and
+        # RHeff already counted above into the dense matrix; no pre-RP tensor.
         # Native economy SVD plus input/output copies, LAPACK work and its
         # standard gesvd fallback. No full physical ket is formed.
         decomposition = item*(5*n+6*rank*rank)+8*(8*rank*rank+10*rank)

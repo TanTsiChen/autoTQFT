@@ -481,6 +481,64 @@ class MPSControls(unittest.TestCase):
         self.assertGreater(dense_plan['local_solve_peak_bytes'], larger['local_solve_peak_bytes'])
         self.assertTrue(all(row['dense_local_bytes'] == 0 for row in base['local_workspaces']))
 
+    def test_default_dense_workspace_does_not_grow_with_inactive_lanczos_bonds(self):
+        doc = document('spin_half', n=12)
+        for combine in (False, True):
+            options = {**OPTIONS, 'combine': combine, 'max_N_for_ED': 8}
+            plans = [mps.storage_estimate(doc, options={**options, 'trunc_params': {'chi_max': chi}},
+                                         memory_bytes=MEMORY) for chi in (16, 32)]
+            # Both caps exceed the native dense threshold on this middle bond.
+            # Earlier dense calls remain possible, but their dimensions cannot
+            # be those of the later large-bond Lanczos call.
+            self.assertEqual(plans[0]['local_workspaces'][5]['dense_local_bytes'],
+                             plans[1]['local_workspaces'][5]['dense_local_bytes'])
+            self.assertGreater(plans[1]['local_solve_peak_bytes'], plans[0]['local_solve_peak_bytes'])
+        never_dense = mps.storage_estimate(doc, options={**OPTIONS, 'max_N_for_ED': 4}, memory_bytes=MEMORY)
+        self.assertTrue(all(row['dense_local_bytes'] == 0 for row in never_dense['local_workspaces']))
+        explicit = mps.storage_estimate(doc, options={**OPTIONS, 'diag_method': 'ED_block',
+            'max_N_for_ED': 4}, memory_bytes=MEMORY)
+        self.assertTrue(all(row['dense_local_bytes'] > 0 for row in explicit['local_workspaces']))
+
+    def test_native_dense_constructions_and_lanczos_match_small_complete_ed(self):
+        from tenpy.algorithms import dmrg
+        from tenpy.linalg import np_conserved as npc
+        diagonalize = dmrg.full_diag_effH
+        for complex_action, combine in itertools.product((False, True), repeat=2):
+            with self.subTest(complex=complex_action, combine=combine):
+                doc = document('spin_half', n=8, complex_action=complex_action)
+                expected = eigh(dense(doc), eigvals_only=True, subset_by_index=[0, 0])[0]
+                options = {**OPTIONS, 'trunc_params': {'chi_max': 16, 'svd_min': 1e-14},
+                    'max_sweeps': 8, 'N_sweeps_check': 1, 'max_N_for_ED': 64, 'combine': combine}
+                plan = mps.storage_estimate(doc, options=options, memory_bytes=MEMORY)
+                records = []
+
+                def observe(effective, guess, *args, **kwargs):
+                    contract, matrix = npc.tensordot, effective.to_matrix
+                    temporaries = []
+
+                    def to_matrix():
+                        def contraction(a, b, *args, **kwargs):
+                            value = contract(a, b, *args, **kwargs)
+                            temporaries.append(sum(block.nbytes for block in value._data))
+                            return value
+                        with patch.object(npc, 'tensordot', side_effect=contraction):
+                            return matrix()
+
+                    with patch.object(effective, 'to_matrix', side_effect=to_matrix):
+                        value = diagonalize(effective, guess, *args, **kwargs)
+                    records.append((int(effective.N), int(effective.i0), temporaries))
+                    return value
+
+                with patch.object(dmrg, 'full_diag_effH', side_effect=observe):
+                    result = mps.solve(doc, options=options, memory_bytes=MEMORY)
+                self.assertAlmostEqual(result.energy, expected, places=9)
+                self.assertTrue(records)
+                self.assertTrue(any(n > 0 for n in result.diagnostics['update_stats']['N_lanczos']))
+                for dimension, bond, temporaries in records:
+                    self.assertLess(dimension, 64)
+                    self.assertEqual(len(temporaries), 1 if combine else 3)
+                    self.assertGreaterEqual(plan['local_workspaces'][bond]['dense_local_bytes'], max(temporaries))
+
     def test_finite_chain_length_is_not_a_native_transverse_width_limit(self):
         # Native TrivialLattice places all sites in one bookkeeping unit cell.
         # A long, cheap product Hamiltonian must not hit its default ring cap.

@@ -128,6 +128,20 @@ binding. These results establish no complete induced
 category, source coherence, novelty, new release requirement, production owner
 or executable P1-R reduction.
 
+All [twelve original-object free-action decompositions](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-original-object-free-action-decompositions)
+now have complete original-coordinate maps, with **91,692** both-direction
+action equations and every inverse checked; construction takes **240.70 s /
+180 MB**, saved-map substitution **75.28 s /153 MB**. Binary tensor maps and
+full target F/R binding remain missing.
+The [paired-dimension check](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#paired-dimension-obstruction-at-the-recorded-embeddings)
+also establishes that the proved non-real reference is **not unitarizable**.
+The original rank-12 numerical-source embedding fails the same necessary
+condition on all eleven nonunit objects; the separate constructor embedding
+passes it, without proving coherence or unitarity. Do not silently change the
+source root or treat a fusion-category proof as a unitary TQFT. Both exact
+arithmetic checks and unchanged original reads pass; no external-error claim
+or production acceptance change follows.
+
 The selected [matrix-centralizer study](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)
 adds complete **rank-21/max-multiplicity-2 D(S4)**: 1,731 N /705,920 F /1,810 R,
 with a canonical exact N/F/R proof and process-free public reads. Checked

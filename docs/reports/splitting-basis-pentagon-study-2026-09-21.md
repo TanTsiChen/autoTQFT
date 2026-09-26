@@ -1810,3 +1810,107 @@ tensor/binary-map identification, original rank-12 F/R binding, unitarity or
 novelty. The next question is which complete original-coordinate maps are
 actually needed to bind the target to this reference; do not automatically
 compute all intermediate triples or introduce a general certificate framework.
+
+### Complete original-object free-action decompositions
+
+The next necessary data are the images of all twelve original objects, not
+an indiscriminate enumeration of the induced associators. Using the retained
+algebra `A = 1 + object 2 + 2 object 3`, construct every action coordinate on
+`X tensor A` directly from the original F and multiplication data. Solve all
+six Hom spaces into each free action, then concatenate their complete bases
+and check the resulting original-coordinate isomorphisms in both directions.
+No source-coherence or module-category reconstruction theorem is assumed.
+
+In representative order `0,1,2,3,4,5`, the verified decompositions are:
+
+| Original object | Multiplicities of the six supplied representatives |
+| --- | --- |
+| 1 | `(0,0,1,0,0,0)` |
+| 2 | `(0,0,1,1,1,1)` |
+| 3 | `(0,0,2,1,1,1)` |
+| 4--6 | `(1,1,0,1,1,1)` |
+| 7--12 | `(0,0,0,1,1,1)` |
+
+These reproduce the earlier necessary ring images, but now have actual maps
+and inverses in the original coordinates. Object 3 retains two copies of the
+same representative. All **45,846** free-action coordinates, **1,323** unit
+equations, **54,873** Hom equations, **45,846** kernel residuals, **2,646**
+inverse-product entries and **91,692** both-direction action equations pass.
+The largest component matrix has dimension seven. Each object's changed
+inclusion and changed nonunit action rejects. Object 1 additionally passes all
+1,431 direct associativity predicates and its changed-action control.
+
+Complete laws for the six summand actions are an existing checked premise;
+the actual invertible action intertwiners transport those laws to each direct
+sum by the previously qualified cancellation argument. This does not newly
+check all 1,630,287 free-action associativity entries directly, assume source
+coherence, or infer a tensor functor from dimension matching.
+
+The complete construction takes **240.70 s /180,453,376 peak RSS bytes**, zero
+swaps. A separate direct matrix substitution of every saved map, without Hom
+elimination, rechecks all **91,692** action equations, **2,646** inverse entries,
+and twelve changed-map controls in **75.28 s /152,829,952 bytes**. It uses the
+same exact coefficient arithmetic, not an independent category verifier.
+Original data and the 3,297,952-byte complete compressed result are unchanged.
+
+`WORK/theory-free-module-images.C6JT0YJt` retains `images.py`, `read_images.py`,
+`run.sh`, `images.json.gz`, `read-qualified.json` and measured logs. The 4.26 s
+unit/adverse pilot qualified the new phase output before the full tmux run.
+Its 1,691-byte temporary result was removed after exact comparison with object
+1 in the complete result; source and log remain. The compute pane exited zero,
+and its passive observer is closed. No F download, checkout copy or production
+implementation was added. Binary tensor maps, full target-F/R binding and
+complete category identification remain open.
+
+### Paired-dimension obstruction at the recorded embeddings
+
+The non-real reference's complete fusion proof does not establish unitarity.
+This can be decided negatively here without solving for a metric. In the
+current strict-unit convention, extract the duality bubble
+`b_a = F[a,a*,a;a;1,1]`. The intrinsic paired dimension is
+`1/(b_a b_a*)`, where `a*` labels the dual object, **not complex conjugation**
+of the scalar. This is [Bartlett, Corollary 4.7](https://arxiv.org/pdf/1502.02882).
+A unitary fusion category is pseudo-unitary and has paired dimensions equal
+to squared FP dimensions; see [EGNO, Sections 9.4--9.5](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+Thus a mismatch is an obstruction independent of the supplied metric or
+vertex gauge, unlike a failure of one proposed Hermitian form.
+
+For the three noninvertible objects of the proved rank-6 reference, the
+non-real embedding gives paired dimension `(11-3 sqrt(13))/2`, whereas the
+squared FP dimension is `(11+3 sqrt(13))/2`. Its global dimension is
+`(39-9 sqrt(13))/2`, not the FP value `(39+9 sqrt(13))/2`. This **proved fusion
+category is not unitarizable**. The original real reference passes the necessary
+dimension equality; that alone is not a positive unitary proof.
+
+Independently of ambient identification, read all twelve duality bubbles from
+the original rank-12 CSVs. Exact polynomial arithmetic verifies their paired
+dimensions and both algebraic dimension characters against all 144 fusion
+products. Certified root enclosures distinguish the two retained embeddings:
+
+- At the numerical-source box `(3/4,77/100) + i(3/100,1/20)`, all **eleven
+  nonunit objects** disagree with squared FP dimensions. Under the checked
+  convention, these supplied coordinates cannot belong to a unitarizable
+  fusion category. No complete rank-12 coherence is asserted.
+- At the separate constructor box `(32/25,13/10) + i(6/25,13/50)`, all twelve
+  paired dimensions agree with squared FP dimensions. Coherence, complete
+  F/R binding, a positive metric and braided physical qualification remain
+  unproved. No original root or file is changed.
+
+`paired_dimensions.py` takes **0.47 s /103,563,264 bytes**. A separate SymPy
+rational-polynomial replay, without the FLINT inverses/remainders, binds all
+twelve original bubbles, checks all twelve exact inverse products and 144 FP
+identities, and rejects twelve changed paired dimensions in **0.24 s /
+73,940,992 bytes**. That replay does not independently recompute complex root
+enclosures. Both scripts, exact witnesses and logs remain beside the new
+reference proof. An initial decoder probe incorrectly expected dictionary N
+instead of the actual row list; it produced no scientific result and was fixed
+before the successful runs. Original source and proof bytes remain unchanged.
+
+This is a useful mathematical early obstruction, not an external-error claim
+or refutation of the underlying algebraic fusion data. It changes the next
+execution decision: do not invest in presenting the numerical-source embedding
+as a unitary TQFT. Continue abstract original-gauge map research where useful;
+any unitary-target specialization must explicitly use and qualify its declared
+embedding. Neither necessary-condition success nor the free-action maps above
+replace complete category/physical verification. No production gate, owner,
+release requirement or P1-R census changes.

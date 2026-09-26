@@ -1831,3 +1831,11 @@ now has its own public N/F proof, with changed/missing-F and original-read
 controls. This closes that reference premise only. The rank-12 source, full
 induced category and their original-gauge tensor binding remain unverified;
 no corresponding complete-category receiving request is made.
+All twelve original free-action images now have checked maps and inverses,
+but no complete binary tensor binding. A [paired-dimension obstruction](splitting-basis-pentagon-study-2026-09-21.md#paired-dimension-obstruction-at-the-recorded-embeddings)
+shows that the proved non-real reference is not unitarizable; the original
+rank-12 numerical-source coordinates fail the same necessary unitary condition.
+Do not present either as a unitary TQFT target. The separately recorded
+constructor embedding passes only this necessary condition, not a positive
+physical or full-category qualification. These bounded mathematical findings
+are research feedback, not a new trusted classifier or an external-error claim.

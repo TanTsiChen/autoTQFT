@@ -2947,6 +2947,24 @@ replaces the MES columns or repairs their raw projected matrix. Independent phys
 counterexamples are recorded in the
 [ED science closure report](../reports/numerical-ed-science-closure-2026-09-14.md).
 
+ED and native MPS `mapping_class` both accept an explicit `tolerance` for
+the empirical projection and optional generator-decomposition checks. Their
+defaults remain 1e-7 and 1e-6 respectively; the contracted Gram route retains
+its cancellation allowance. The result records the selected tolerance, raw
+matrix, measured defects and `span_rank_tolerance`. The latter is a singular
+value threshold derived from binary64 SVD precision for explicit ED columns,
+or from the Gram roundoff and supplied overlap-error floor for native MPS.
+Changing the empirical check does not choose the rank or change raw values.
+Gram data may lose a direction still resolved by explicit vectors; a looser
+check cannot recover information below that input precision.
+
+The projection tolerance is not an error bar or a requested accuracy for the
+state or final topological data. It cannot relax physical-gate unitarity/parity
+checks, native canonical precision or Gram Hermiticity. The ED/MPS gate check
+uses 1e-9 and the native action retains its 1e-6 canonical check independently.
+Physical discrimination uses the actual finite defects, measured refinement
+and applicability; a passed numerical check does not certify modular meaning.
+
 MES basis independence includes optimization direction precision. A positive
 projective tangent curvature and a small entropy gradient can leave a shallow
 minimum poorly localized. The local gradient/curvature estimate, with a

@@ -649,7 +649,9 @@ def mapping_class_matrix(states, transformed_states, *, tolerance=1e-7):
     """
     v = double_array(states, 'Mapping-class source states')
     changed = double_array(transformed_states, 'Mapping-class transformed states')
-    if v.ndim != 2 or not all(v.shape) or changed.shape != v.shape or not np.all(np.isfinite(changed)) or not np.all(np.isfinite(v)):
+    if (v.ndim != 2 or not all(v.shape) or changed.shape != v.shape or
+            not np.all(np.isfinite(changed)) or not np.all(np.isfinite(v)) or
+            not math.isfinite(tolerance) or not 0 < tolerance < 1):
         raise ValueError('Use two finite frames in the same physical product ordering.')
     q = v.shape[1]
     source_gram = v.conj().T @ v
@@ -664,7 +666,10 @@ def mapping_class_matrix(states, transformed_states, *, tolerance=1e-7):
     # distance to its span with standard SVD, without changing V or V†AV.
     # Otherwise finite MES nonorthogonality masquerades as physical leakage.
     span, singular, _ = linalg.svd(v, full_matrices=False)
-    rank = int(np.count_nonzero(singular > tolerance))
+    # Resolve the represented span at binary64 SVD precision. Relaxing a
+    # projection check must not discard a physically distinct column.
+    rank_tolerance = max(v.shape)*np.finfo(np.float64).eps*singular[0]
+    rank = int(np.count_nonzero(singular > rank_tolerance))
     span = span[:, :rank]
     leakage = float(np.linalg.norm(changed-span @ (span.conj().T @ changed), 'fro'))
     unitary = float(np.linalg.norm(value.conj().T @ value-np.eye(q), 'fro'))
@@ -683,6 +688,7 @@ def mapping_class_matrix(states, transformed_states, *, tolerance=1e-7):
         'gram_preservation_error': gram_change, 'normalization_error': normalization,
         'gram_condition_number': float((singular[0]/singular[-1])**2) if rank == q else None,
         'span_rank': rank, 'span_singular_values': singular.tolist(),
+        'span_rank_tolerance': float(rank_tolerance), 'tolerance': tolerance,
         'leakage_method': 'distance_to_SVD_span; raw_frame_and_projected_matrix_unchanged',
         'source_orthogonality_error': source_defect, 'transformed_orthogonality_error': changed_defect,
         'scope': 'supplied physical action in the declared basis; cycle/framing, gap and transport convergence require separate evidence'}
@@ -710,13 +716,17 @@ def mapping_class_overlaps(source_gram, changed_gram, value, *, tolerance=1e-6, 
     if errors.shape != source_gram.shape or not np.all(np.isfinite(errors)) or np.min(errors) < 0:
         raise ValueError('Supply finite nonnegative entrywise coordinate roundoff allowances.')
     error = float(np.linalg.norm(errors, 'fro'))
-    if max(np.linalg.norm(a-a.conj().T, 'fro') for a in (source_gram, changed_gram)) > max(tolerance, 2*error):
+    hermitian_floor = 128*np.finfo(np.float64).eps*max(
+        1., np.linalg.norm(source_gram, 'fro'), np.linalg.norm(changed_gram, 'fro'))+2*error
+    if max(np.linalg.norm(a-a.conj().T, 'fro') for a in (source_gram, changed_gram)) > hermitian_floor:
         raise ValueError('Physical Gram matrices must be Hermitian.')
     weights, vectors = linalg.eigh(source_gram)
     floor = 128*np.finfo(np.float64).eps*max(1., float(weights[-1]))+error
     if min(weights[0], linalg.eigvalsh(changed_gram)[0]) < -floor:
         raise ValueError('Physical Gram matrices must be positive semidefinite.')
-    retained = weights > max(tolerance*tolerance, floor)
+    # Gram contractions lose more rank resolution than a direct SVD. Keep
+    # their roundoff/input-error floor independent of empirical checks.
+    retained = weights > floor
     rank = int(retained.sum())
     inverse = (vectors[:, retained]/weights[retained]) @ vectors[:, retained].conj().T
     squared = float(np.trace(changed_gram-value.conj().T @ inverse @ value).real)
@@ -751,6 +761,7 @@ def mapping_class_overlaps(source_gram, changed_gram, value, *, tolerance=1e-6, 
         'gram_preservation_error': gram_change, 'normalization_error': normalization,
         'gram_condition_number': condition if rank == q else None, 'span_rank': rank,
         'span_singular_values': np.sqrt(np.maximum(weights[::-1], 0)).tolist(),
+        'span_rank_tolerance': math.sqrt(floor),
         'source_orthogonality_error': source_defect, 'transformed_orthogonality_error': changed_defect,
         'tolerance': tolerance,
         'scope': 'finite physical overlap and floating leakage upper estimate; ground-space coverage, cycle/framing interpretation and physical state precision remain separate obligations'}

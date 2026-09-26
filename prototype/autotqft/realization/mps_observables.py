@@ -647,7 +647,7 @@ def action_estimate_layouts(model, bonds, resident, operations, *, sector=None, 
             'scope': 'Whole native finite MPS circuit with intermediate rank bounds, original resident states and full pre-truncation SVD workspace; only an explicitly selected permutation bond cap changes ranks; empirical runtime/allocator margin.'}
 
 
-def _physical_action(result, operations, tolerance, observer, permutation_max_bond=None):
+def _physical_action(result, operations, observer, permutation_max_bond=None):
     from tenpy.linalg import np_conserved as npc
 
     state, initial = _prepare(result, list(range(result.state.L)), observer=observer)
@@ -662,8 +662,10 @@ def _physical_action(result, operations, tolerance, observer, permutation_max_bo
         parity_values = np.array([1], np.int8)
         for i in support:
             parity_values = np.kron(parity_values, result.model.spaces[result.model.assignment[i]].parities)
-        if (np.linalg.norm(matrix.conj().T @ matrix-np.eye(len(matrix)), 'fro') > tolerance or
-                np.linalg.norm(matrix*(parity_values[:, None] != parity_values[None, :]), 'fro') > tolerance):
+        # Match the ED physical-gate check; an empirical projection tolerance
+        # cannot authorize a nonunitary or parity-changing native operation.
+        if (np.linalg.norm(matrix.conj().T @ matrix-np.eye(len(matrix)), 'fro') > 1e-9 or
+                np.linalg.norm(matrix*(parity_values[:, None] != parity_values[None, :]), 'fro') > 1e-9):
             raise ValueError('MPS physical gates must be unitary and parity even; no matrix repair.')
         sites = [state.sites[i] for i in support]
         labels = ['p'] if len(support) == 1 else [f'p{i}' for i in range(len(support))]
@@ -697,8 +699,8 @@ def mapping_class(results, *, memory_bytes, order=None, operations=None, coeffic
     operations = operations if operations is not None else [{'factor_permutation': order}]
     cost = action_estimate(results, operations, permutation_max_bond=permutation_max_bond)
     sources = [_prepare(r, list(range(r.state.L)), observer=observer)[0] for r in results]
-    prepared = [_physical_action(r, operations, tolerance, observer, permutation_max_bond) for r in results]
-    if any(not math.isfinite(p[1]['canonical_norm_defect']) or p[1]['canonical_norm_defect'] > tolerance for p in prepared):
+    prepared = [_physical_action(r, operations, observer, permutation_max_bond) for r in results]
+    if any(not math.isfinite(p[1]['canonical_norm_defect']) or p[1]['canonical_norm_defect'] > 1e-6 for p in prepared):
         raise ReferenceUnavailable('Physical-action MPS canonical precision is unresolved.')
     changed = [p[0] for p in prepared]
     gram, image_gram = _gram(sources), _gram(changed)
@@ -709,6 +711,7 @@ def mapping_class(results, *, memory_bytes, order=None, operations=None, coeffic
     gram, image_gram, cross = c.conj().T @ gram @ c, c.conj().T @ image_gram @ c, c.conj().T @ cross @ c
     measured = topo.mapping_class_overlaps(gram, image_gram, cross, tolerance=tolerance,
         coordinate_roundoff=coordinate_overlap_roundoff(c, c))
+    measured.update(physical_gate_tolerance=1e-9, canonical_tolerance=1e-6)
     if permutation_max_bond is not None:
         discarded = [sum(s['discarded_weight_sum'] for s in p[1]['steps']) for p in prepared]
         measured['action_approximation'] = {

@@ -657,6 +657,48 @@ class TopologicalObservablesTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             topo.mapping_class_matrix(np.empty((4, 0)), np.empty((4, 0)))
 
+    def test_projection_tolerance_does_not_select_span_rank_or_change_raw_data(self):
+        # Two normalized, almost parallel columns still span the whole plane.
+        v = np.array([[1., np.sqrt(1-.01**2)], [0., .01]], np.float64)
+        gram = v.T @ v
+        for project in (lambda t: topo.mapping_class_matrix(v, v, tolerance=t),
+                        lambda t: topo.mapping_class_overlaps(gram, gram, gram, tolerance=t)):
+            strict, loose = [project(t) for t in (1e-7, .02)]
+            self.assertEqual(strict['span_rank'], 2)
+            self.assertEqual(loose['span_rank'], 2)
+            self.assertEqual(strict['span_rank_tolerance'], loose['span_rank_tolerance'])
+            self.assertEqual(strict['leakage_frobenius'], loose['leakage_frobenius'])
+            np.testing.assert_allclose(decoded(loose['matrix']), gram, atol=1e-14)
+            self.assertEqual(strict['matrix'], loose['matrix'])
+            self.assertEqual(loose['status'], 'finite_overlap_projection')
+
+        # A Gram representation cannot recover directions below its input
+        # precision, even when the original vectors can resolve them.
+        v[0, 1], v[1, 1] = np.sqrt(1-1e-16), 1e-8
+        gram = v.T @ v
+        for tolerance in (1e-7, .02):
+            self.assertEqual(topo.mapping_class_matrix(v, v, tolerance=tolerance)['span_rank'], 2)
+            self.assertEqual(topo.mapping_class_overlaps(gram, gram, gram,
+                tolerance=tolerance)['span_rank'], 1)
+
+    def test_projection_check_keeps_known_leakage_and_gram_validity(self):
+        v = np.eye(3)[:, :2]
+        changed = v.copy()
+        changed[:, 0] = [np.cos(1e-4), 0., np.sin(1e-4)]
+        strict = topo.mapping_class_matrix(v, changed, tolerance=1e-7)
+        loose = topo.mapping_class_matrix(v, changed, tolerance=1e-3)
+        self.assertEqual(strict['status'], 'failed_subspace_checks')
+        self.assertEqual(loose['status'], 'computed_conditional')
+        self.assertEqual(strict['matrix'], loose['matrix'])
+        self.assertAlmostEqual(loose['leakage_frobenius'], np.sin(1e-4), places=14)
+        malformed = np.eye(2)
+        malformed[0, 1] = 1e-5
+        with self.assertRaisesRegex(ValueError, 'Hermitian'):
+            topo.mapping_class_overlaps(malformed, np.eye(2), np.eye(2), tolerance=.02)
+        for invalid in (0., -1., 1., float('nan'), float('inf')):
+            with self.assertRaises(ValueError):
+                topo.mapping_class_matrix(v, v, tolerance=invalid)
+
     def test_two_cut_comparison_preserves_complex_phases_and_independent_labels(self):
         q = 3
         s = np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)

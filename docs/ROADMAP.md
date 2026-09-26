@@ -1055,9 +1055,9 @@ The numerical research agent must receive no preset low-energy TQFT answers,
 expected multiplicities, target matrices or benchmark solution recipes. Hu's
 known physics belongs to developer/evaluator material. Category predictions
 belong to the separate comparison role. Neither harness routing nor numerical
-tool logic may branch on a benchmark model's expected phase. Legacy opt-in
-target-disclosure paths are an outstanding P0 boundary correction, not an
-exception to this release policy.
+tool logic may branch on a benchmark model's expected phase. P0 removed legacy
+opt-in target-disclosure paths for new numerical research; original informed
+evidence remains readable for independent comparison.
 
 The numerical release target is accurate, reusable ED/DMRG extraction of the
 [declared topological data](design/first-round-numerical-protocol.md#topological-comparison-boundary):
@@ -1233,11 +1233,11 @@ No new C scheduler or partial-freezing interface was needed.
 
 The next development sequence is:
 
-1. **P1: Finish necessary finite-tool and physical-decision checks.** Repair
-   the reproduced ED/MPS projection-check interface inconsistency in the
-   existing owner, keeping numerical rank/conditioning, measured defects and
-   physical discrimination distinct. Qualify small actual ED/MPS and retained
-   readers; do not globally loosen thresholds. Map the Hu families to the
+1. **P1: Finish necessary finite-tool and physical-decision checks.** The
+   [projection-check correction](reports/numerical-projection-checks-2026-09-26.md)
+   now passes actual ED/MPS and retained-reader controls, keeping numerical
+   rank, physical-gate validity, measured defects and empirical checks distinct.
+   Reuse that qualification; do not globally loosen thresholds. Map the Hu families to the
    quantity table and reuse passed controls. On retained refinements, test
    decisions without suggesting the next action or expected phase: insufficient
    k versus wrong lowest-k, state error versus finite-size effects, shallow MES

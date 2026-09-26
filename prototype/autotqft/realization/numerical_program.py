@@ -1753,7 +1753,7 @@ def _measure(params, session, *, estimate_only=False, read=None):
     kind = params["kind"]
     selections = {'local': {'pairs', 'factor_indices'}, 'local_regions': {'regions'}, 'entanglement': {'regions'}, 'products': {'products'},
                   'tee': {'regions', 'construction'}, 'mes': {'regions', 'mes_options', 'boundary_cycle'},
-                  'modular_s': {'mes_bases'}, 'mapping_class': {'action', 'mapping_class', 'cycle_action', 'framing', 'mes_bases', 'generator_product'},
+                  'modular_s': {'mes_bases'}, 'mapping_class': {'action', 'mapping_class', 'cycle_action', 'framing', 'mes_bases', 'generator_product', 'tolerance'},
                   'transport': {'path_plans', 'action', 'mapping_class', 'cycle_action', 'framing', 'tolerance'},
                   'chern': {'grid_plans', 'grid_parameters', 'periods', 'tolerance'}}
     if ((set(params) & set.union(*selections.values())) - selections[kind] or
@@ -2212,13 +2212,14 @@ def _measure_frame(params, session, model, qs, memory_hint, options, output, *, 
                     model, states, indices, operations, memory_bytes=memory_hint)
                 (states, changed), _ = obs.align_physical_frames(
                     [states, changed], [indices, transformed_indices], memory_bytes=memory_hint)
-            measured = topo.mapping_class_matrix(states, changed)
+            measured = topo.mapping_class_matrix(states, changed, tolerance=params.get('tolerance', 1e-7))
             measured['action_convention'] = ACTION_CONVENTION
             measured.update(declared_mapping_class=params['mapping_class'],
                             cycle_action=params['cycle_action'], framing=params['framing'],
                             interpretation='supplied label or generator product, cycle action and framing; not inferred from the projected matrix')
             if 'generator_product' in params:
-                measured = topo.modular_generator_candidates(measured, word=params['generator_product'])
+                measured = topo.modular_generator_candidates(measured, word=params['generator_product'],
+                    tolerance=params.get('tolerance', 1e-7))
         output.update(status='computed', result=measured)
     else:
         estimator = {'local': obs.local_diagnostics, 'local_regions': obs.region_distinguishability, 'entanglement': obs.ordinary_entanglement,

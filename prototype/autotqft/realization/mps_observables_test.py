@@ -667,6 +667,21 @@ class MPSObservableControls(unittest.TestCase):
         precise = measured.mapping_class(from_columns(doc, columns), order=list(range(4)), memory_bytes=MEMORY, tolerance=1e-10)
         self.assertEqual(precise['status'], 'failed_subspace_checks')
 
+    def test_loose_projection_preserves_native_span_and_physical_gate_checks(self):
+        columns = np.eye(16)[:, :2]
+        columns[:, 1] = np.sqrt(1-.01**2)*columns[:, 0]+.01*columns[:, 1]
+        results = from_columns(document('spin_half'), columns)
+        values = [measured.mapping_class(results, order=list(range(4)),
+            memory_bytes=MEMORY, tolerance=t) for t in (1e-6, .02)]
+        for value in values:
+            self.assertEqual(value['span_rank'], 2)
+            np.testing.assert_allclose(obs.matrix_from_record(value['matrix']), columns.T @ columns, atol=1e-12)
+        self.assertEqual(values[0]['span_rank_tolerance'], values[1]['span_rank_tolerance'])
+        bad_gate = np.diag([1.0001, 1.])
+        with self.assertRaisesRegex(ValueError, 'unitary'):
+            measured.mapping_class(results, operations=[{'factor_indices': [0], 'matrix': bad_gate}],
+                memory_bytes=MEMORY, tolerance=.02)
+
     def test_cost_and_dependent_candidates_fail_before_unbounded_work(self):
         doc = document('spin_half')
         columns = np.eye(16, dtype=np.float64)[:, :2]
@@ -780,14 +795,15 @@ class MPSObservableControls(unittest.TestCase):
                 measured.mapping_class(results, operations=[{'factor_indices': [0], 'matrix': bad}], memory_bytes=MEMORY)
         # Each gate passes its local numerical tolerance, but accumulated norm
         # drift must survive intermediate permutations and fail the whole map.
-        tolerance = 1e-6
-        gate = (1+tolerance/10)*np.eye(2)
+        tolerance, gate_error = 1e-9, 1e-10
+        gate = (1+gate_error)*np.eye(2)
         operations = [step for _ in range(12) for step in [
             {'factor_indices': [0], 'matrix': gate}, {'factor_permutation': list(range(4))}]]
         trial = from_columns(document('spin_half'), np.eye(16, dtype=np.float64)[:, :1])
         answer = measured.mapping_class(trial, operations=operations, memory_bytes=MEMORY, tolerance=tolerance)
         self.assertEqual(answer['status'], 'failed_subspace_checks')
-        self.assertAlmostEqual(answer['normalization_error'], (1+tolerance/10)**24-1, places=13)
+        self.assertGreater(answer['normalization_error'], tolerance)
+        self.assertAlmostEqual(answer['normalization_error'], (1+gate_error)**24-1, places=13)
 
     def test_optional_permutation_compression_keeps_physical_error_explicit(self):
         rng = np.random.default_rng(925211)
@@ -809,7 +825,7 @@ class MPSObservableControls(unittest.TestCase):
                 self.assertEqual(exact['action_approximation']['discarded_weight_sums'], [0., 0.])
                 coarse = measured.mapping_class(results, operations=action, coefficients=c, memory_bytes=None,
                                                 permutation_max_bond=2)
-                images = [measured._physical_action(r, action, 1e-6, None, 2)[0] for r in results]
+                images = [measured._physical_action(r, action, None, 2)[0] for r in results]
                 # get_theta returns normalized tensors; physical overlap also
                 # includes the norm kept by native canonicalization.
                 changed = np.column_stack([s.norm*ket(s) for s in images])

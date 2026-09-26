@@ -108,9 +108,10 @@ topological-extraction release is not yet qualified.** Scientific correctness
 and observable accuracy take precedence over effort optimization.
 The current [first-release boundary](docs/ROADMAP.md#first-release-benchmark-and-publication-boundary)
 requires passed Hu-model benchmarks and useful general research, not exhaustive
-precision or every historical improvement. The legacy explicit target-context
-intake remains implemented and must close for new numerical research; the
-latest strict no-target policy is not yet a delivered guarantee.
+precision or every historical improvement. P0 has locally qualified strict
+new-research intake without supplied target context, complete tool-result
+delivery and existing-host inference recovery. Historical informed evidence
+remains readable for independent comparison.
 
 | Capability | Implemented and tested scope | Remaining qualification or limitation |
 | --- | --- | --- |
@@ -206,8 +207,12 @@ honeycomb evidence completes in 620.41 seconds with no new solve, job or request
 error. It distinguishes same-bond observable stability from bond/geometry
 uncertainty and proposes evidence-based priorities and review cadence. Public
 receiving reopens 308 files with unchanged evidence and valid report links.
-P0 is locally closed; the quantity-level P1 and mandatory Hu benchmark release
-acceptance remain open. This focused review does not qualify whole-study
+P0 is locally closed. The subsequent
+[projection-check correction](docs/reports/numerical-projection-checks-2026-09-26.md)
+passes 296 affected tests and retained Hu ED/MPS diagnostics: both public
+routes accept an empirical tolerance while numerical rank and physical-gate
+checks remain independent. Remaining quantity/physical-decision questions
+and mandatory Hu benchmark release acceptance stay open. This focused review does not qualify whole-study
 scheduling or the proposed larger-bond research. See the
 [P0 qualification](docs/reports/numerical-test-strategy-retrospective-2026-09-26.md#p0-implementation-and-qualification).
 

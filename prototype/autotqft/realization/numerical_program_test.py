@@ -644,8 +644,11 @@ class NumericalProgramTest(unittest.TestCase):
                 action=[{'factor_indices': [0], 'matrix': obs.matrix_record(-np.eye(2))}],
                 mapping_class='U*S^-1', generator_product='U*S^-1', mes_bases=references[:1],
                 cycle_action=[[1, -1], [1, 0]], framing='Algebra and binding control only; no physical rotation claim.',
-                memory_bytes=2**30, reason='Retain a same-basis generator decomposition and its MES origin.')
+                tolerance=1e-5, memory_bytes=2**30,
+                reason='Retain a same-basis generator decomposition and its MES origin.')
             value = json.loads(session.resources[generator['resource']])
+            self.assertEqual(value['result']['tolerance'], 1e-5)
+            self.assertEqual(value['result']['projection']['tolerance'], 1e-5)
             self.assertEqual(value['source_measurements'][0]['resource'], references[0]['measurement'])
             self.assertIsNone(value['result']['T'])
             self.assertEqual(value['result']['conditional_candidate_count'], 1)
@@ -2050,6 +2053,46 @@ class NumericalProgramTest(unittest.TestCase):
         second = self.call("read", resource="inputs/model.json", offset=first["next_offset"], characters=100000)
         self.assertIsNone(second["next_offset"])
         self.assertEqual((first["text"] + second["text"]).encode(), session.resources["inputs/model.json"])
+
+    def test_ed_mps_projection_options_and_physical_checks_survive_reopen(self):
+        from autotqft.realization import observables as obs
+        from autotqft.realization.mps_test import OPTIONS
+        from autotqft.realization.study_handoff import reopen_numerical
+        session = self.worker.numerical_session
+        retained = []
+        for method in ('dense', 'dmrg'):
+            options = {'mps_options': OPTIONS} if method == 'dmrg' else {}
+            experiment = self.call('create_experiment', shape=[2, 1], method=method,
+                reason='Match the public projection interface on complete small ED and native MPS.', **options)
+            self.assertEqual(self.call('run', experiment_id=experiment['experiment_id'])['status'], 'computed')
+            request = dict(experiment_id=experiment['experiment_id'], kind='mapping_class',
+                action=[{'factor_permutation': [0, 1, 2, 3]}],
+                mapping_class='identity', cycle_action=[[1, 0], [0, 1]],
+                framing='Finite identity check only.', memory_bytes=2**30,
+                reason='Retain raw values and the explicitly selected empirical check.')
+            if method == 'dense':
+                request['qs'] = [1]
+            for tolerance in (1e-5, .02):
+                ref = self.call('measure', **request, tolerance=tolerance)
+                value = json.loads(session.resources[ref['resource']])['result']
+                self.assertEqual(value['tolerance'], tolerance)
+                self.assertEqual(value['span_rank'], 1)
+                self.assertEqual(value['status'], 'computed_conditional')
+                np.testing.assert_allclose(obs.matrix_from_record(value['matrix']), [[1.]], atol=1e-12)
+                retained.append((ref['resource'], session.resources[ref['resource']]))
+            bad = {**request, 'action': [{'factor_indices': [0],
+                'matrix': obs.matrix_record(np.diag([1.0001, 1.]))}]}
+            rejected = self.call('measure', **bad, tolerance=.02)
+            self.assertEqual(rejected['status'], 'implementation_failure')
+            self.assertNotIn('result', json.loads(session.resources[rejected['resource']]))
+        self.call('analyze', observations='ED/MPS projection diagnostics use the requested check.',
+            limitations='Small identity and invalid-gate controls, not modular identification.',
+            next_questions='Retained interacting physical measurements.')
+        self.worker.checkpoint()
+        reopened = reopen_numerical(self.worker.run_root, session.document)
+        self.assertEqual(len(reopened['measurements']), 6)
+        for resource, original in retained:
+            self.assertEqual(reopened['files'][resource], original)
 
     def test_unfinished_context_restores_plans_observations_and_sizes_without_solving(self):
         import hashlib

@@ -18,10 +18,11 @@ prove the whole exact scalar/matrix N/F or N/F/R presentation. A negative,
 partial or unresolved verification cannot supply a category input. No category
 name, proposal method or selected-record allowlist determines acceptance.
 
-The local single-construction implementation uses one current v4 format in
-the same evidence owner. The [retention decision](single-construction-retention-review.md)
-approves its direction; the later complete implementation still needs actual
-full-chain receiving. Results bind construction directly and record `source_mode`,
+Single-construction retention uses one current v4 format in the same evidence
+owner. The [retention contract](single-construction-retention-review.md)
+records its implemented, received and published boundary; later reader/intake
+increments retain their separate accepting cutoffs. Results bind construction
+directly and record `source_mode`,
 without a generic solver request, proposal bundle or materialization origin.
 Current code does not read v2/v3. Needed older data are converted once using
 the producing revision, with complete scientific-value and consumer checks.
@@ -248,8 +249,8 @@ qualification and public-reader scopes.
 
 ## Additional construction inputs and scoped relations
 
-The first scalar delivery preserves these broader requirements. They are not
-claims that general matrix data, metrics or construction relations are already exported.
+These requirements apply to complete scalar and matrix input. Export available
+structures faithfully; do not infer missing metrics or construction relations.
 Theory owns mathematical witnesses and public readers; full-chain owns task
 assembly. The category proposer and lattice proposer remain separate roles.
 
@@ -350,7 +351,9 @@ is introduced.
 The S4 constructor uses projection intertwiners, not this injection convention.
 Its group/module export does not invent a `fusion_basis` or metric by relabeling
 those projections. Complete category verification and scoped identity remain
-unchanged, and this optional S4 delivery has its own receiving obligation.
+unchanged. The optional S4 information and its actual task/worker consumers
+were received at `c5d8bdcf`; the [current acceptance summary](../../STATUS.md#category-to-lattice-delivery)
+keeps this scope separate from subsequent matrix and gauging deliveries.
 
 Reading never regenerates these records with today's constructor. Historical
 absence stays absence. An optional record outside the supported group/module

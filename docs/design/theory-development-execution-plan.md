@@ -74,9 +74,12 @@ Do not add a compatibility wrapper, parallel protocol or generic backend for
 a single case. Necessary independent witnesses are not duplicate acceptance.
 
 The [P1-R acceptance](../ROADMAP.md#p1-r--physical-repository-focus-and-usability)
-includes clear minimal responsibilities and the unchanged test-inclusive
-300-file /120,000-line ceilings. Counts constrain maintainability; they do not
-select a safe deletion. Coordinate other owners' actual replacements and
+requires whole-chain scientific modularity, direct data flow, the simplest
+justified implementation and practical method/kernel replacement, demonstrated
+through preserved science and actual consumers. Package layout or the unchanged
+test-inclusive 300-file /120,000-line ceilings cannot prove those properties.
+Counts are supporting constraints, not the definition of completion or a way
+to select safe deletions. Coordinate other owners' actual replacements and
 receiving without taking over their implementations. A concrete conflict with
 necessary science requires an explicit decision, not relabelling, compression,
 weaker tests or a silently relaxed target.

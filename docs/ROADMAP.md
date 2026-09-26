@@ -149,9 +149,11 @@ Close it only when all of these conditions hold together:
   actual consumer evidence at their declared scopes. A new study needs a
   named unmet capability or independent scientific question, not a presumed
   release debt. Scoped identity remains separate from validity and novelty.
-- **P1-R:** the whole research chain has clear responsibilities, minimal
-  necessary interfaces and implementation, and practical method/kernel
-  replacement. Remove qualified obsolete and duplicate responsibilities in
+- **P1-R:** the whole theory chain is modular by scientific responsibility,
+  with minimal necessary logic, interfaces and implementation, and practical
+  method/kernel replacement. Meet the [structural acceptance conditions](#p1-r--physical-repository-focus-and-usability),
+  not merely file/line targets or a package-directory layout. Remove qualified
+  obsolete and duplicate responsibilities in
   the same change; keep needed mathematics and independent checks under
   justified Python/native ownership. The established
   test-inclusive ceilings of 300 executable files /120,000 lines are met
@@ -201,7 +203,7 @@ ledger retain the current work unit, not a second planning framework.
 | P2, bounded enumeration | Maintain controls and solve explicitly needed finite subproblems or coverage questions | Preserve the closed original R4 join. No automatic higher-rank census or prerequisite enumeration before a structured witness. New coverage work needs its own complete denominator and scientific purpose. |
 | P2, independent external checks | Check selected source-native assertions and fix real affected issues | Separate exact equivalence, decimal compatibility, field/source defects and unresolved mapping. Reproduce complete selected objects when useful, without requiring full external exhaustion. Reconcile current issue state at an authorized publication review. |
 | Claim-specific depth | Necessary matrix identity, independent assurance and physical structures | Implement what the selected P1-A claim/consumer needs; leave unrestricted GL/classification and unrelated physical profiles explicitly open. Complete N/F does not supply R or a physical TQFT. |
-| Release closure | Review the combined science, usable entrypoints, maintained source and documentation | Reproduce the advertised profiles and affected historical reads, close release-critical defects, record the maintainability assessment and exact receiving source. Full P1-R remains open until its physical goal is reached. Publication/API/product operations are separate authorities. |
+| Release closure | Review the combined science, usable entrypoints, maintained source and documentation | Reproduce the advertised profiles and affected historical reads, close release-critical defects, demonstrate P1-R's whole-chain modularity and simplest justified implementation as well as its approved physical constraints, and record exact receiving. A numerical census cannot establish architectural completion. Publication/API/product operations are separate authorities. |
 
 ### Sustained execution and self-review
 
@@ -1731,18 +1733,46 @@ R4/Z14 computations.
 
 ### P1-R — physical repository focus and usability
 
-P1-R is a mandatory maintainability axis, not a search coordinate. Its physical
-goal remains at most 300 executable sources /120,000 source lines unless a
-later reviewed engineering decision changes it. The
-[current census](../STATUS.md#current-code-state) is far above both ceilings.
-Lifecycle labels, shorter documents, file moves and a gate pass do not close it.
-The requested [target review](reports/p1r-release-target-review-2026-09-21.md)
-prioritizes a substantially smaller actual core, separately from the unchanged
-whole-repository census. Review the complete scalar construction, supplied/
-generated matrix and retained/public-read paths, including selected native
-dependencies, then set a justified stricter core target. The earlier proposed
-numeric-gate relaxation is withdrawn. Startup-only lazy imports, lifecycle
-relabelling and excluding tests cannot substitute for physical contraction.
+P1-R is a mandatory maintainability axis, not a search coordinate. Its primary
+acceptance is a modular whole theory chain with the simplest justified logic
+and implementation, not merely fewer files, shorter code or more packages.
+Use the [actual owner map](ARCHITECTURE.md#one-complete-category-through-the-actual-owners)
+to demonstrate all of these conditions:
+
+1. **Scientific ownership:** each responsibility has one current owner and a
+   small explicit public boundary. Necessary independent mathematics keeps
+   its distinct proposition; a second acceptance or storage workflow does not.
+2. **Direct data flow:** trace structured and supplied/generated candidates
+   through necessary completion, complete verification, optional scoped
+   identity, retention and actual category/task/worker delivery. Consumers use
+   the needed data and claims, not another stage's private internals or its
+   obsolete execution protocol. Completed reads do not require today's
+   constructors or revive solver execution.
+3. **Minimal implementation:** remove repeated responsibilities and needless
+   transformations, checks, wrappers and intermediate records across that
+   path. Validation has an owning boundary; another independent mathematical
+   check needs its own scientific purpose. Moving code or replacing repetition
+   with a more elaborate framework is not simplification.
+4. **Practical replaceability:** a useful new proposal method or qualified
+   kernel can use existing scientific input/output boundaries without a
+   parallel runner, evidence store or approval framework. Python/native
+   ownership follows actual control and mathematical needs, not symmetry
+   between languages or a mandatory number of layers.
+5. **Preserved usable science:** affected positive, negative, incomplete,
+   operational-failure and original-read controls establish full N/F versus
+   N/F/R, multiplicities, exact conventions, independent assurance and identity
+   scope. The receiving owner checks the actual public consumer.
+
+Source and complete-path evidence must establish these properties; a prose
+owner map, import check or passing census alone cannot. Reuse existing tests
+and receiving evidence where sufficient, not another generic architecture gate.
+The approved test-inclusive ceilings remain 300 executable sources /120,000
+source lines unless a reviewed decision changes them. They are supporting
+maintainability constraints: meeting them cannot close an unresolved structural
+condition above. The [current census](../STATUS.md#current-code-state) and
+[target review](reports/p1r-release-target-review-2026-09-21.md) retain the gap.
+Lifecycle relabelling, arbitrary file merging, compression, excluding tests or
+deleting unique mathematics cannot manufacture compliance.
 
 A unit names a complete consumer, fixed-workload kernel or obsolete protocol and
 maps its static/dynamic/artifact/gate/process/historical dependencies. Qualify

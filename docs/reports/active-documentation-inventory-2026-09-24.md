@@ -796,3 +796,63 @@ guidance still needs owner co-review on the actual receiving source. No new
 source snapshot, category copy, package, runtime schema or recurring gate is
 introduced. Continue with actual engineering-task dispositions and substantive
 responsibility contraction, not another generic documentation census.
+
+### Current theory architecture and retained-input chain — 2026-09-26
+
+On `6e9d399c`, the complete architecture document was read against actual
+proposal, completion, proof, identity, retention and consumer owners. The
+related execution, symmetry and category-input contracts were reviewed as
+needed to preserve their mathematical conditions. This is an affected-chain
+review, not a new qualification of every theorem or every other session's
+implementation.
+
+The same drift appeared at multiple boundaries:
+
+- Architecture still described an `identity.domains` loader and bound global
+  domain table. Those owners no longer exist. The actual Python/native
+  identity implementations use their explicit mathematical domain constants;
+  their independent lattice and orbit checks remain necessary.
+- The source-partition description conflated an unimplemented generic
+  category classifier with already implemented selected source/worker
+  comparison. Current prose names the actual consumer and preserves its
+  canonical-source theorem premises and restricted transformation scope.
+- Architecture repeated family inventories, case chronology and stage
+  ownership. It now maps one complete candidate to its actual entrypoints,
+  including optional identity and read-only task delivery. Mathematical
+  contracts own full conventions/premises; reports retain measured studies.
+- A universal publication sequence did not match actual owners. Finite
+  symmetry reopens staging before atomic rename; scalar batches validate their
+  complete physical inventory around root-last publication. No additional
+  runtime read or common storage framework was added to match the old prose.
+- Both the retention and category-input designs still called the implemented
+  replacement unreceived. They now cite actual PR #72 receiving/publication
+  and the later scoped `95917577` return, without enlarging either acceptance.
+  The optional S4 receiving and scalar/matrix construction-input wording are
+  corrected by the same rule. The richer standalone cyclic archive remains
+  distinct from its complete primary-proof consumer; it is not silently
+  declared integrated.
+
+Architecture contracts from **2,363 to 1,189 lines**. The 465-line contiguous
+full-chain/numerical owner block retains its original content; top-level
+section anchors and owner boundaries remain. Its separate MPS description
+still says the method lacks a numerical-study route, despite an earlier
+paragraph describing that route. This is a concrete owner co-review item,
+not authority for theory to rewrite numerical implementation or infer the
+current producer's entire scope. No all-owner architectural approval is claimed.
+
+Six actual advertisement, manifest, unsupported-program, method-entry and
+complete-input controls pass in **0.479 s**, including genuine multiplicity
+and an uncapped rank-17 complete profile. This does not rerun coherence or
+establish a new model-search result. Source lifecycle and affected local-link
+checks pass; original scientific data and executable source are unchanged.
+No native process, model campaign, source snapshot or category copy was needed.
+
+Self-review: this closes the selected stale architecture/retention-description
+unit and improves the usable research entrypoint map. It is **documentation
+contraction, not executable savings**, whole P1-A/P1-R closure, or completion
+of the 120-document semantic review. Current source remains 454 files /213,669
+lines. Another generic census or optional Haagerup dependency has lower
+immediate release value than an actual whole-responsibility replacement.
+The remaining owner-coordinated implementation plan must establish real
+successors and preserved scientific obligations; no savings are assigned to
+large exact kernels merely because they are large or claim-scoped.

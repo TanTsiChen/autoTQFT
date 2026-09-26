@@ -19,7 +19,7 @@ from sympy import Matrix, eye
 from sympy.polys.matrices import DomainMatrix as DM
 
 from autotqft.backends import exact_algebraic as ALGEBRAIC
-from autotqft.evidence import exact_json as CI
+from autotqft.evidence import category_contract as CONTRACT, exact_json as CI
 from autotqft.verification import scalar_spec as SPEC
 
 
@@ -1212,7 +1212,8 @@ def a4_quotient_gauging(parent, section, *, cyclic_cocycle=0, stage_observer=Non
     parent_source,parent_twist = _cyclic_double_twist(_double_modules("A4"),"A4",cyclic_cocycle,observe)
     expected = _complete_double(parent_source,"A4",observe,twist=parent_twist)
     if (any(parent.get(key) != expected[key] for key in ("labels","unit","indexing","F","R")) or
-            sorted(parent.get("N",[])) != sorted(expected["N"])):
+            CONTRACT.fusion_coefficients(parent["labels"], parent.get("N")) !=
+            {(a, b, c): n for a, b, c, n in expected["N"] if n}):
         raise ValueError("parent outside the exact original-gauge D(A4) domain is unsupported")
     observe("GAUGING_PARENT",1,1)
     source = _double_modules("S4")

@@ -82,15 +82,12 @@ def check_finite_abelian_fusion_labels(spec_raw, subject, data):
         if (len({tuple(x) for x in coordinates.values()}) != len(labels) or
                 coordinates[unit] != [0] * len(orders)):
             raise ValueError("group map is not a unit-preserving bijection")
-        if type(rows) is not list or len(rows) != len(labels) ** 2:
+        fusion = CONTRACT.fusion_coefficients(labels, rows)
+        if len(fusion) != len(labels) ** 2:
             raise ValueError("N does not have exactly one nonzero row per product")
         pairs = set()
-        for row in rows:
-            if type(row) is not list or len(row) != 4:
-                raise ValueError("malformed N row")
-            a, b, c, n = row
-            if (any(x not in coordinates for x in (a, b, c)) or
-                    type(n) is not int or n != 1 or (a, b) in pairs or
+        for (a, b, c), n in fusion.items():
+            if (n != 1 or (a, b) in pairs or
                     coordinates[c] != [(x + y) % modulus for x, y, modulus in
                                        zip(coordinates[a], coordinates[b], orders)]):
                 raise ValueError("N differs from the supplied group law")

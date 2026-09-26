@@ -142,7 +142,9 @@ def characterize(spec):
                 "detail": str(exc)}
 
     labels, unit, dual = data["labels"], data["unit_label"], data["dual_labels"]
-    N = {tuple(row[:3]): row[3] for row in spec["N"]}
+    # The projection has checked every input row. Identity consumes positive
+    # sparse N; explicit zeros do not change the mathematical fusion tensor.
+    N = {(a, b, c): n for a, b, c, n in spec["N"] if n}
 
     def Nc(a, b, c):
         return N.get((a, b, c), 0)

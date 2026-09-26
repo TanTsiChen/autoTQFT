@@ -75,6 +75,64 @@ class FusionGroupMapTest(unittest.TestCase):
             with self.subTest(data=data), self.assertRaises(scalar_spec.CompleteScalarSpecRejected):
                 self.check(data=data)
 
+    def test_zero_rows_preserve_group_information_and_reject_malformed_rows(self):
+        expected = self.check()
+        lookup = {tuple(row[:3]): row[3] for row in self.spec["N"]}
+        zeros = [[*key, 0] for key in product(self.spec["labels"], repeat=3) if key not in lookup]
+        for extra in (zeros[:1], zeros):
+            changed = dict(self.spec, N=list(reversed(self.spec["N"] + extra)))
+            original = copy.deepcopy(changed)
+            result = self.check(changed)
+            self.assertEqual(dict(result, subject=expected["subject"]), expected)
+            self.assertNotEqual(result["subject"], expected["subject"])
+            self.assertEqual(changed, original)
+        zero = zeros[0]
+        for extra in ([zero, zero], [zero, [*zero[:3], 1]],
+                      [["unknown", *zero[1:]]], [[*zero[:3], False]],
+                      [[*zero[:3], -1]], [zero[:3]]):
+            with self.subTest(extra=extra), self.assertRaises(scalar_spec.CompleteScalarSpecRejected):
+                self.check(dict(self.spec, N=self.spec["N"] + extra))
+
+    def test_zero_rows_survive_proof_retention_and_actual_lattice_read(self):
+        from autotqft.dshworker import Worker
+
+        sparse = pointed_bicharacter.construct(pointed_bicharacter.all_parameters()[0])["body"]["spec"]
+        lookup = {tuple(row[:3]): row[3] for row in sparse["N"]}
+        dense = dict(sparse, N=[[*key, lookup.get(key, 0)]
+                               for key in product(sparse["labels"], repeat=3)])
+        views = []
+        with tempfile.TemporaryDirectory(prefix="autotqft-fusion-encoding-") as directory:
+            root = Path(directory)
+            brief = root / "brief.md"
+            brief.write_text("Complete category and fusion-group input control; no realization claim.\n")
+            for name, spec in (("sparse", sparse), ("dense", dense)):
+                raw = exact_json.canonical_bytes(spec)
+                subject = reference.build(name + "-category", "spec@v3", raw)
+                execution = closed_object.execute_closed_presentation(
+                    subject, raw, "braided_fusion_category", scalar_only=True)
+                self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
+                archive = root / name
+                closed_object.persist_closed_execution(execution, archive)
+                original = {p.name: p.read_bytes() for p in archive.iterdir()}
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("read repeated computation")):
+                    exported = category_input.export_category_input(archive)
+                    self.assertEqual(exported["complete_presentation"], spec)
+                    structures = exported["construction_context"]["structures"]
+                    views.append({row["role"]: row["data"] for row in structures})
+                    self.assertIn("fusion_labels", views[-1])
+                    task = root / (name + "-task")
+                    lattice_task.prepare_lattice_task(task, category_root=archive, brief=brief,
+                        interpretation_profile=tqft_interpretation.POINTED_PROFILE, allow_uninterpreted=True)
+                    worker = Worker(root / (name + "-worker"), "lattice-proposal", task)
+                    for index, structure in enumerate(structures):
+                        answer = worker.dispatch("lattice-proposal.read", {
+                            "resource": "inputs/category.json",
+                            "json_path": ["construction_context", "structures", index]})
+                        self.assertEqual(json.loads(answer["text"]), structure)
+                    worker.checkpoint()
+                self.assertEqual({p.name: p.read_bytes() for p in archive.iterdir()}, original)
+        self.assertEqual(views[0], views[1])
+
     def test_complete_sparse_accounting_rejects_changed_N(self):
         for mutation in ("missing", "extra", "duplicate", "wrong-output", "bool", "two", "zero"):
             spec = copy.deepcopy(self.spec)

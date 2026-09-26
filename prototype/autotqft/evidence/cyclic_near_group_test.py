@@ -72,6 +72,23 @@ class CyclicFusionStructureTest(unittest.TestCase):
             # This predicate does not consume or certify any F/R data.
             altered = dict(spec, F={"unassessed": {"rat": [37, 1]}}, R={})
             self.assertEqual(self.check(altered, data)["data"], data)
+            lookup = {tuple(row[:3]): row[3] for row in spec["N"]}
+            zeros = [[*key, 0] for key in product(spec["labels"], repeat=3) if key not in lookup]
+            for extra in (zeros[:1], zeros):
+                dense = dict(spec, N=list(reversed(spec["N"] + extra)))
+                original = copy.deepcopy(dense)
+                result = self.check(dense, data)
+                self.assertEqual(dict(result, subject=check["subject"]), check)
+                self.assertEqual(dense, original)
+
+    def test_zero_rows_do_not_hide_malformed_or_duplicate_coordinates(self):
+        spec, data = self.inputs(3)
+        zero = ["object-0", "object-0", "object-1", 0]
+        for extra in ([zero, zero], [zero, [*zero[:3], 1]],
+                      [["unknown", *zero[1:]]], [[*zero[:3], False]],
+                      [[*zero[:3], 0.0]], [[*zero[:3], -1]], [zero[:3]]):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                self.check(dict(spec, N=spec["N"] + extra), data)
 
     def test_missing_extra_duplicate_wrong_multiplicity_and_wrong_group_law(self):
         spec, data = self.inputs(3)

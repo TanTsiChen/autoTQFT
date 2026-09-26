@@ -919,3 +919,69 @@ of the supplied center. Next construct the necessary splitting field and
 matrix units, then qualify the complete module/tensor/original-F/R chain. Do not
 repeat factorization over an insufficient field, launch generic pentagons,
 or add this optional case to the mandatory release conditions.
+
+### Explicit cubic splitting and original-coordinate summands
+
+The necessary cubic is now split explicitly. Write it as
+`g(t)=t^3+A*t+B` over K, with discriminant `Delta=-4*A^3-27*B^2`.
+The selected native factor driver tests eight quadratic inputs corresponding
+to the existing radical monomials. A square root d of Delta already lies in
+K; Python checks `d^2=Delta` exactly, so no additional quadratic extension is
+needed. Only this positive witness is used in the construction. The native
+process takes 4.47 s /849,461,248 bytes peak RSS, zero swaps. Factoring over a
+degree-144 field is not run as a comparison or required by this route.
+
+Adjoin r with `g(r)=0`. With `h=d/g'(r)`, the three roots are
+`r, (-r+h)/2, (-r-h)/2`. Their product reconstructs every coefficient of g,
+and each pairwise difference has a checked inverse. The original coefficient
+algebra extended by r has **24 formal basis elements** over K; this is not a
+claim of a minimal number field or a selected numerical embedding. Exact
+quotient arithmetic checks all **13,824 coefficient-basis associativity
+triples**. Inverses are solved using three-by-three systems over the existing
+radical algebra, using only verified unit pivots and checking the full inverse
+product. The earlier cubic irreducibility certificate remains the premise
+that this degree-three extension is necessary.
+
+Spectral formulas split the last central ideal. The six complete central
+projectors now have ideal dimensions **[1,1,4,4,4,4]**. Original-coordinate
+action on label 1 supplies the two-by-two block for the unit candidate; the
+other two-by-two blocks use the original free-object corners and normalized
+off-diagonal morphisms. No scalar-as-matrix, orthogonal-gauge or arbitrary
+nonzero-as-unit assumption is made. All **18 matrix units** form a full basis
+and obey all **324 vector /5,832 scalar matrix-unit product identities**,
+including cross-block zeros; their diagonal sum is the algebra unit. A changed
+diagonal unit fails idempotency. The complete process, including the base
+finite-algebra controls, takes **3.81 s /49,348,608 bytes**, zero swaps.
+Thus the finite algebra is explicitly split over these coefficients, not only
+classified after complex specialization.
+
+One primitive representative per block is then mapped through the previously
+qualified faithful original action. For each of the twelve original simple
+labels, full column reduction constructs an inclusion i and retraction p
+with `i*p` equal to the original projector and `p*i=id`. All **72 components /
+3,501 scalar equations** pass, including zero components. Their dimensions
+agree with the earlier necessary branching matrix, after ordering the unit
+candidate third, and multiplicities `[1,1,2,2,2,2]` reconstruct every component
+of `(object 3 + object 4) tensor A`. The equality of these dimensions does not
+establish a tensor functor or identify an ambient fusion category. A changed
+inclusion fails retraction. The complete summand process, including finite
+splitting, takes **4.45 s /52,264,960 bytes**, zero swaps.
+
+Read-only reconstruction compares every retained splitting and summand value
+and preserves original bytes: 3.88 s /51,167,232 bytes and 4.51 s /
+57,917,440 bytes respectively. These are persistence checks, not independent
+category qualification or a complete-path category speedup. The two compressed
+outputs are 38,648 and 143,012 bytes. The same approximately 29-MiB intake
+retains the formulas, `module_discriminant.py`, `module_split.py`,
+`module_summands.py` and native factor inputs/results. No new F blocks,
+checkout, production owner or category DB is added; owned workers/observers
+have ended. The source census remains 455 /213,860.
+
+This closes the finite splitting and original-coordinate retraction question.
+The missing work is complete module actions and their laws, tensor products
+and associators, independent ambient qualification and all original target
+F/R binding. These finite algebra summands are not yet verified simple fusion
+objects. A center reconstruction theorem may still not assume the source
+coherence that this study is trying to prove. Keep that route explicit before
+any larger contraction or new production certificate, while continuing the
+separate mandatory P1-R and receiving work.

@@ -90,9 +90,13 @@ takes 3.87 s /53 MB; retained values replay unchanged. The subsequent
 [central splitting](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#central-projectors-and-the-necessary-cubic-extension)
 constructs four exact central projectors with ideal dimensions [1,1,4,12].
 An independent mod-157 certificate proves that splitting the last summand
-requires a cubic extension beyond the current coefficient algebra. This is
-not a category obstruction, complete splitting, module category or center
-proof. The intake retains
+requires a cubic extension beyond the original coefficient algebra. That
+[explicit extension and splitting](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#explicit-cubic-splitting-and-original-coordinate-summands)
+now supplies all 18 matrix units, with every product checked, and six original-
+coordinate representatives with all 72 component retractions. Their dimensions
+match the necessary branching matrix; the complete summand process takes
+4.45 s /52 MB. Full module/tensor laws and original target F/R binding remain
+missing: this is not a complete category proof. The intake retains
 337 original F blocks in about 29 MiB, not the full 1.67-GB tree. A justified
 proof reduction still precedes any heavy launch. No new discovery, compulsory
 release case, external-DB target or framework is implied.

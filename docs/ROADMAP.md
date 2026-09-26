@@ -396,10 +396,13 @@ full-rank regular trace, all 18 recovered basis maps and all 186,624 action
 product equations. Reuse these values, not another timing of the same step.
 The [central splitting follow-through](reports/splitting-basis-pentagon-study-2026-09-21.md#central-projectors-and-the-necessary-cubic-extension)
 now gives four exact projectors and an independently checked cubic-extension
-requirement for the last 12-dimensional ideal. Do not repeat root searches
-over the insufficient original/multiquadratic field. Construct the needed
-splitting extension and matrix units, then determine the complete module/tensor
-construction and original-gauge F/R binding. Qualify
+requirement for the last 12-dimensional ideal. The
+[explicit cubic splitting](reports/splitting-basis-pentagon-study-2026-09-21.md#explicit-cubic-splitting-and-original-coordinate-summands)
+now constructs all matrix units and original-coordinate primitive retractions,
+including every product, zero component and the necessary branching dimensions.
+Reuse those closed values; no higher-degree factorization or repeated finite
+splitting benchmark is needed. Next construct and check complete module actions
+and laws, tensor products and associators, and original-gauge F/R binding. Qualify
 the resulting ambient structure independently; the already proved supplied
 ambient N/F does not establish that identification. Decide the mathematical
 route and complete cost before adding an ambient certificate or large solve.

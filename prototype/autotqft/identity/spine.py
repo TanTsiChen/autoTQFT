@@ -8,7 +8,7 @@ from itertools import product
 from math import factorial, prod
 import re
 
-from autotqft.evidence import exact_json as CI
+from autotqft.evidence import category_contract as CONTRACT, exact_json as CI
 
 
 SPINE_KEY_SCHEMA = "spine-canonical-key@v3"
@@ -760,17 +760,9 @@ def _fusion_products(parent):
             any(type(a) is not str or not a for a in labels) or
             len(set(labels)) != len(labels) or unit not in labels or type(rows) is not list):
         raise ValueError("fusion structure needs distinct labels and a unit")
-    label_set = set(labels)
-    products, seen = {}, set()
-    for row in rows:
-        if (type(row) is not list or len(row) != 4 or
-                any(type(a) is not str or a not in label_set for a in row[:3]) or
-                type(row[3]) is not int or row[3] < 0 or tuple(row[:3]) in seen):
-            raise ValueError("fusion structure needs aggregated nonnegative integer N")
-        a, b, c, n = row
-        seen.add((a, b, c))
-        if n:
-            products.setdefault((a, b), {})[c] = n
+    products = {}
+    for (a, b, c), n in CONTRACT.fusion_coefficients(labels, rows).items():
+        products.setdefault((a, b), {})[c] = n
     return labels, unit, products
 
 

@@ -149,6 +149,37 @@ def _multiplicity_index_bounds(doc, schema_name):
     return doc
 
 
+def fusion_coefficients(labels, rows, *, exact=True):
+    """Read aggregated nonnegative N as a positive sparse mathematical view.
+
+    Check every supplied row before omitting zeros, including duplicate zero
+    coordinates. Never rewrite the presentation or its evidence subject. This
+    checks N syntax only, not based-ring/category axioms. ``exact=False`` is
+    solely for the existing spec@v1 reader's integral JSON-number convention.
+    """
+    if type(rows) is not list:
+        raise ValueError("fusion coefficients must be a list")
+    label_set = set(labels)
+    coefficients, seen = {}, set()
+    for row in rows:
+        if (type(row) is not list or len(row) != 4 or
+                any(type(a) is not str or a not in label_set for a in row[:3])):
+            raise ValueError("fusion coefficient has malformed or unknown labels")
+        a, b, c, n = row
+        if (type(n) is not int and
+                (exact or type(n) is not float or not n.is_integer())):
+            raise ValueError("fusion coefficients must be exact nonnegative integers")
+        key = (a, b, c)
+        if key in seen:
+            raise ValueError("duplicate fusion coefficient N%s" % (key,))
+        seen.add(key)
+        if n < 0:
+            raise ValueError("fusion coefficient N%s is negative" % (key,))
+        if n:
+            coefficients[key] = n
+    return coefficients
+
+
 def _validate_spec_common(doc, f_segments, r_segments, exact_roots=False):
     """Validate cross-field clauses that JSON Schema cannot express."""
     labels = doc["labels"]
@@ -158,22 +189,11 @@ def _validate_spec_common(doc, f_segments, r_segments, exact_roots=False):
     if doc["unit"] not in label_set:
         raise jsonschema.ValidationError("unit must be one of the basis labels")
 
-    seen = set()
-    for row in doc["N"]:
-        a, b, c, n = row
-        if exact_roots and type(n) is not int:
-            raise jsonschema.ValidationError(
-                "exact fusion coefficients must be integers, not floating values")
-        key = (a, b, c)
-        if key in seen:
-            raise jsonschema.ValidationError(
-                "duplicate fusion coefficient N%s; coefficients must be aggregated" % (key,))
-        seen.add(key)
-        if any(x not in label_set for x in key):
-            raise jsonschema.ValidationError("fusion coefficient N%s uses an unknown label" % (key,))
-        if n < 0:
-            raise jsonschema.ValidationError("fusion coefficient N%s is negative" % (key,))
-    if doc["multiplicity_free"] and any(row[3] > 1 for row in doc["N"]):
+    try:
+        fusion = fusion_coefficients(labels, doc["N"], exact=exact_roots)
+    except ValueError as exc:
+        raise jsonschema.ValidationError(str(exc)) from exc
+    if doc["multiplicity_free"] and any(n > 1 for n in fusion.values()):
         raise jsonschema.ValidationError(
             "multiplicity_free=true contradicts a fusion coefficient greater than one")
 

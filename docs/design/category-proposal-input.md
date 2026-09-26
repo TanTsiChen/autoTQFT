@@ -181,7 +181,12 @@ presentation. Without supported recorded coordinates, rank-four V4 retains its
 presentation-order coordinate choice. A successful recorded-map entry names
 both the original presentation and construction as sources.
 The checker requires a unit-preserving bijection to the componentwise modular
-group and exactly its complete N, including omitted zeros. Sparse accounting
+group and exactly its complete N, including omitted or explicitly stored zeros.
+The category-contract owner checks every supplied N row, then exposes its
+positive support for mathematical comparisons; malformed or duplicate zero
+rows are not discarded before validation. Original presentation bytes and
+evidence references remain unchanged. This omission convention is specific to
+N: required zero-valued F/R coordinates remain required data. Sparse accounting
 examines every product without allocating a dense rank-cubed tensor. The inline
 development check records its predicate, actual presentation reference, exact
 group/map data, outcome and product count; it is not a newly registered receipt.

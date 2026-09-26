@@ -318,6 +318,27 @@ class MethodCoordinateKitTest(unittest.TestCase):
 
 
 class MethodDevelopmentAdvertisementTest(unittest.TestCase):
+    def test_literal_grant_covers_the_whole_matrix_output(self):
+        spec = {"labels": ["1"], "F": {}, "R": {}}
+        limits = {"max_literal_degree": 128, "max_literal_bits": 512}
+        large = {"coeffs": [1 << 392] + [0] * 127 + [1],
+                 "root_order": "real_imag_lex_exact@v1", "root_index": 1}
+        # These are intake controls, not irreducibility or category proofs.
+        for table in ("F", "R"):
+            value = {**spec, table: {"1": large}}
+            self.assertIsNotNone(VERBS._literal_bounds(value))
+            self.assertIsNone(VERBS._literal_bounds(value, **limits))
+        for name, auxiliary in (
+                ("splitting_basis", {"channels": [{"injections": [[large]]}]}),
+                ("near_group_source", {"body": {"b": [large]}}),
+                ("coefficient_coordinates", {"fields": [{"polynomial": ["0/1"] * 129}],
+                                             "values": [[large, str(1 << 392) + "/1"]]})):
+            with self.subTest(auxiliary=name):
+                self.assertIsNotNone(VERBS._literal_bounds(spec, **{name: auxiliary}))
+                self.assertIsNone(VERBS._literal_bounds(spec, **{name: auxiliary}, **limits))
+        for rejected in ({"rat": [1 << 512, 1]}, {"coeffs": [1] * 130}):
+            self.assertIsNotNone(VERBS._literal_bounds({**spec, "F": {"1": rejected}}, **limits))
+
     def test_source_theorem_input_and_literal_limits(self):
         spec = {"labels": ["1"], "F": {}, "R": {}}
         self.assertIsNone(VERBS._literal_bounds(spec, near_group_source={"body": {"a": [{"rat": [1, 1]}]}}))
@@ -379,6 +400,27 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             _refused(self, worker, 'propose_method', {'name':'native', 'statement':STATEMENT,
                 'julia_source':'construct(p) = p', 'rationale':'Not granted.'}, 'invalid_request')
             self.assertEqual(worker.ledger['method_development']['methods'], [])
+
+    def test_literal_limits_are_explicit_launch_authority(self):
+        grant = {"backends": ["python"], "seconds": 60,
+                 "memory_bytes": 2*1024**3, "output_bytes": 96*1024**2,
+                 "max_literal_degree": 128, "max_literal_bits": 512}
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict(os.environ, {"AUTOTQFT_METHOD_EXECUTION": json.dumps(grant)}):
+            worker = WORKER.Worker(tmp, PROGRAM)
+            first = _call(worker, "describe", {})
+            self.assertEqual(first["execution_grant"], grant)
+            for key in ("max_literal_degree", "max_literal_bits"):
+                self.assertEqual(first["limits"][key], grant[key])
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_EXECUTION": json.dumps(dict(grant, max_literal_bits=1024))}):
+                self.assertEqual(_call(worker, "describe", {})["execution_grant"], grant)
+            _propose(worker, SOURCE_OK)
+            _refused(self, worker, "run_method", {"name": "cyclic-pointed", "slots": 1,
+                "parameters": [{"n": 2}], "max_literal_degree": 256}, "invalid_request")
+        for key in ("max_literal_degree", "max_literal_bits"):
+            for invalid in (0, -1, True, 128.0, "128"):
+                with patch.dict(os.environ, {"AUTOTQFT_METHOD_EXECUTION": json.dumps({**grant, key: invalid})}):
+                    _refused(self, WORKER.Worker("", PROGRAM), "describe", {}, "invalid_request")
 
     def test_program_is_advertised_served_in_free_exploration_and_refuses_without_run_root(self):
         with tempfile.TemporaryDirectory() as root:
@@ -612,6 +654,52 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
     def tearDownClass(cls):
         if cls._double is not None:
             cls._double.stop()
+
+    def test_large_exact_coordinates_need_launch_scope_not_a_new_acceptance_path(self):
+        # Vec(Z3) in a deliberately large rational fusion basis. Coherence and
+        # braiding are still checked by the ordinary complete verifier.
+        source = SOURCE_OK.replace('    F, R = {}, {}',
+            '    F, R = {}, {}\n    def g(a,b):\n        return (1 << 300) if a == b == 1 else 1')
+        source = source.replace('] = rational(1)',
+            '] = rational(g(a,b)*g((a+b)%n,c), g(b,c)*g(a,(b+c)%n))')
+        grant = {"backends": ["python"], "seconds": 60,
+                 "memory_bytes": 2*1024**3, "output_bytes": 1024**2}
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict(os.environ, {"AUTOTQFT_METHOD_EXECUTION": json.dumps(grant)}):
+            narrow = WORKER.Worker(Path(tmp) / "default", PROGRAM)
+            _propose(narrow, source)
+            refused = _call(narrow, "run_method", {"name": "cyclic-pointed", "slots": 1,
+                                                    "parameters": [{"n": 3, "k": 0}]})
+            self.assertEqual(refused["candidates"], [])
+            self.assertIn("256-bit", refused["experiments"][0]["reason"])
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_EXECUTION": json.dumps({**grant, "max_literal_bits": 512,
+                                                                                 "max_literal_degree": 256})}):
+                wide = WORKER.Worker(Path(tmp) / "wide", PROGRAM)
+                _propose(wide, source)
+                admitted = _call(wide, "run_method", {"name": "cyclic-pointed", "slots": 1,
+                                                       "parameters": [{"n": 3, "k": 0}]})
+                self.assertEqual(admitted["experiments"][0]["classification"], "candidate_written", admitted)
+                checked = _call(wide, "validate", {"candidate_record_id": admitted["candidates"][0]["candidate_record_id"]})
+                self.assertTrue(checked["verification_proved"], checked)
+                self.assertEqual(checked["verification_outcome"], "PROVED")
+                view = category_input.export_category_input(wide.run_root / checked["retained_root"])
+                self.assertEqual(len(view["complete_presentation"]["F"]), 8)
+                self.assertTrue(any(abs(i).bit_length() > 256 for v in view["complete_presentation"]["F"].values()
+                                    for i in v["rat"]))
+                # Increasing intake limits grants no canonical-value or coherence shortcut.
+                _propose(wide, SOURCE_BIG_LITERAL, name="reducible")
+                malformed = _call(wide, "run_method", {"name": "reducible", "slots": 1, "parameters": [{"n": 2}]})
+                self.assertEqual(malformed["candidates"], [])
+                self.assertEqual(malformed["experiments"][0]["classification"], "invalid_output")
+                self.assertIn("canonical", malformed["experiments"][0]["reason"])
+            # Source reuse carries no producer-side execution grant.
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(wide.run_root)}):
+                receiver = WORKER.Worker(Path(tmp) / "receiver", PROGRAM)
+                reused = _call(receiver, "apply_method", {"method_root": "wide",
+                    "name": "cyclic-pointed", "version": 1, "slots": 1,
+                    "parameters": [{"n": 3, "k": 0}]})
+                self.assertEqual(reused["candidates"], [])
+                self.assertIn("256-bit", reused["experiments"][0]["reason"])
 
     def test_fresh_run_inspects_failure_and_derives_without_inheriting_authority(self):
         with tempfile.TemporaryDirectory() as tmp:

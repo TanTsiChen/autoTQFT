@@ -129,7 +129,7 @@ CONVENTIONS = {
     "matrix_keys": "F: a|b|c|d|e|f|alpha|beta|gamma|delta, source row (e,alpha,beta) and target column (f,gamma,delta), bounded by N_ab^e,N_ec^d,N_bc^f,N_af^d. R: a|b|c|alpha|beta, source row alpha<=N_ab^c, target column beta<=N_ba^c. Indices are canonical 1-based positive decimal integers; include zero entries. Normalized unit F/R blocks are Kronecker identities, not all-ones blocks. They may be implicit or supplied explicitly for exact checking; the helper kit omits them. Matrix pentagons/hexagons contract every intermediate object and multiplicity index; the scalar equations below are not matrix formulas. Return the exact dict directly or use the optional kit with indexing='multiplicity@v2'. Its fkey takes four additional indices, rkey two; coordinate_universe enumerates complete matrix keys. Set braided=False for N/F keys and pass R=None to presentation for N/F-only output. Helpers assemble data and grant no proof.",
     "pentagon": "for all a,b,c,d,e; f in a*b; g in f*c with N(g,d,e); k with N(a,k,e); l in c*d with N(b,l,k): F(f,c,d,e,g,l)*F(a,b,l,e,f,k) = sum over h in b*c with N(a,h,g) and N(h,d,k) of F(a,b,c,g,f,h)*F(a,h,d,e,g,k)*F(b,c,d,k,h,l).",
     "hexagons": "for all a,b,c,d; e in c*a with N(e,b,d); g in c*b with N(a,g,d): R(c,a,e)*F(a,c,b,d,e,g)*R(c,b,g) = sum over f in a*b of F(c,a,b,d,e,f)*F(a,b,c,d,f,g)*R(c,f,d), and the same equation with every R replaced by its inverse and the braiding arguments swapped (R(a,c,e), R(b,c,g), R(f,c,d)).",
-    "exact_literals": "{\"rat\": [p, q]} with q > 0 and gcd(p, q) = 1, or {\"coeffs\": [c0, ..., cn], \"root_order\": \"real_imag_lex_exact@v1\", \"root_index\": k} for an irreducible primitive integer polynomial with positive leading coefficient (ascending coefficients, degree >= 2) and the 1-based index of the selected root in the order of increasing real part then increasing imaginary part. autotqft_method_kit.root_of_unity(order, exponent) and rational(p, q) produce these. Bounds: polynomial degree at most %d, every integer at most %d bits; labels at most %d characters, ring and cat at most %d." % (MAX_LITERAL_DEGREE, MAX_LITERAL_BITS, MAX_LABEL_CHARS, MAX_NAME_CHARS),
+    "exact_literals": "{\"rat\": [p, q]} with q > 0 and gcd(p, q) = 1, or {\"coeffs\": [c0, ..., cn], \"root_order\": \"real_imag_lex_exact@v1\", \"root_index\": k} for an irreducible primitive integer polynomial with positive leading coefficient (ascending coefficients, degree >= 2) and the 1-based index of the selected root in the order of increasing real part then increasing imaginary part. autotqft_method_kit.root_of_unity(order, exponent) and rational(p, q) produce these. describe.limits gives this launch's max_literal_degree and max_literal_bits; defaults are %d and %d, not mathematical capability limits. Labels have at most %d characters, ring and cat at most %d." % (MAX_LITERAL_DEGREE, MAX_LITERAL_BITS, MAX_LABEL_CHARS, MAX_NAME_CHARS),
     "coefficient_coordinates": "For a complete matrix N/F or N/F/R, the same output object may contain spec and optional coefficient_coordinates, independently of splitting_basis. Coordinates are untrusted arithmetic inputs, not a proof or saved verifier state. The object has fields and values arrays. Each field, base-first, has root (an exact literal) and polynomial (ascending, monic coefficients in the preceding field). Each values entry is [exact_literal, coordinate]. Coordinates use complete power-basis arrays recursively through the field tower, ending in canonical p/q strings over Q. Ordinary verification needs all nonrational F/R values and their conjugates; near_group_source fusion proof instead needs source values/conjugates, while any requested R still uses ordinary F/R arithmetic. Rational values need no separate coordinates and are embedded canonically. The verifier checks fields, embeddings and every actual value image, then the selected complete proof predicates; missing/incorrect coordinates cannot refute a category. The same combined byte and exact-literal limits apply, including each field polynomial. Scalar presentations cannot use this input.",
     "source_contract": "The Python source must define construct(parameters) returning the declared complete spec@v3, a spec object with optional splitting_basis/coefficient_coordinates/near_group_source objects, or untrusted research-report JSON object. It is compiled as its own module (so a leading from __future__ import is allowed) and runs under python -I in a confined process with copied inputs, the interpreter's installed packages (sympy, numpy) readable, no network, no child processes, a wall-clock limit and a memory ceiling. It may import autotqft_method_kit: rational(p, q=1), integer(n), root_of_unity(order, exponent), fkey(a, b, c, d, e, f, *indices), rkey(a, b, c, *indices), coordinate_universe(labels, unit, fusion, indexing='scalar@v1', braided=True), presentation(labels, unit, fusion, F, R=None, ring='generated', cat='generated', indexing='scalar@v1'). Fusion lists [a,b,c,n] rows; indexing='multiplicity@v2' enables matrix coordinates. R=None selects N/F only; supplied R selects N/F/R. F/R map all allowed nonunit keys, including zeros, to exact literals. These helpers do not solve missing coordinates or test coherence.",
     "input_schema": "input_domain.parameter_schema is a bounded JSON Schema subset: keywords type, properties, required, additionalProperties (boolean), enum, const, minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, items, minItems, maxItems, minLength, maxLength, description, title; root type object; at most %d nodes and depth %d; no $ref, $defs, pattern or composition keywords." % (_SCHEMA_MAX_NODES, _SCHEMA_MAX_DEPTH),
@@ -185,13 +185,18 @@ def _grant(worker):
         if raw is not None:
             try:
                 value = json.loads(raw)
-                if type(value) is not dict or set(value) != {"backends", "seconds", "memory_bytes", "output_bytes"}:
-                    raise ValueError("needs exactly backends, seconds, memory_bytes, output_bytes")
+                required = {"backends", "seconds", "memory_bytes", "output_bytes"}
+                literal_limits = {"max_literal_degree", "max_literal_bits"}
+                if (type(value) is not dict or not required <= set(value) or
+                        set(value) - required - literal_limits):
+                    raise ValueError("needs backends, seconds, memory_bytes, output_bytes and optional max_literal_degree/max_literal_bits")
                 backends = value["backends"]
                 if (type(backends) is not list or not backends or
                         any(b not in ("python", "julia") for b in backends) or len(set(backends)) != len(backends)):
                     raise ValueError("backends must select distinct python and/or julia")
-                CONFINED.positive_limits(**{k: v for k, v in value.items() if k != "backends"})
+                CONFINED.positive_limits(**{k: value[k] for k in required - {"backends"}})
+                if any(type(value[k]) is not int or value[k] < 1 for k in literal_limits & set(value)):
+                    raise ValueError("exact-literal limits must be positive integers")
             except (TypeError, ValueError) as exc:
                 _refuse("invalid_request", "AUTOTQFT_METHOD_EXECUTION: " + str(exc))
         worker.method_execution_grant = value
@@ -456,7 +461,8 @@ def describe(params, worker, program):
                    "max_source_bytes": MAX_SOURCE_BYTES, "max_rank": "each method's declared max_rank",
                    "output_profiles": [*_PRESENTATIONS, REPORT_PROFILE],
                    "max_input_bytes": MAX_INPUT_BYTES, "max_output_bytes": grant["output_bytes"],
-                   "max_literal_degree": MAX_LITERAL_DEGREE, "max_literal_bits": MAX_LITERAL_BITS,
+                   "max_literal_degree": grant.get("max_literal_degree", MAX_LITERAL_DEGREE),
+                   "max_literal_bits": grant.get("max_literal_bits", MAX_LITERAL_BITS),
                    "charging": "every admitted experiment (each parameters object of run_method or apply_method, whatever its class) is one proposal slot of this run"},
         "conventions": CONVENTIONS,
         "native_source_contract": "When the launch explicitly grants julia, supply julia_source instead of python_source. Define construct(parameters) returning the declared JSON output: complete category data or an untrusted research report. JSON and installed packages in the selected exact environment are readable, with no host checkout, credentials, package installation, child process or network access. include(\"SpecIO.jl\") loads the existing exact JSON codec and its Exact.jl dependency, copied with the method version; it provides arithmetic/IO, not a verifier or validity authority. Generated parsing and top-level code run only in confinement. Backend absence is not permission to execute elsewhere. Emit JSON lines on stderr for meaningful internal phases; observations have no scientific authority.",
@@ -624,16 +630,17 @@ def _mentions_home(value):
     return False
 
 
-def _bounded_int(value):
-    return type(value) is int and value.bit_length() <= MAX_LITERAL_BITS
+def _bounded_int(value, max_bits=MAX_LITERAL_BITS):
+    return type(value) is int and value.bit_length() <= max_bits
 
 
-def _literal_bounds(spec, splitting_basis=None, coefficient_coordinates=None, near_group_source=None):
+def _literal_bounds(spec, splitting_basis=None, coefficient_coordinates=None, near_group_source=None, *,
+                    max_literal_degree=MAX_LITERAL_DEGREE, max_literal_bits=MAX_LITERAL_BITS):
     """The first exact literal, label or name outside the declared bounds, or None.
 
-    A literal inside the bounds costs the verifier's exact-literal validation
-    (including an irreducibility check) a bounded amount; nothing outside is
-    admitted to that algebra.
+    These are launch-owned intake limits, not mathematical validity or a
+    wall-time guarantee for exact algebra. All complete data and auxiliary
+    inputs share them; the canonical literal and category checks still apply.
     """
     for label in spec["labels"]:
         if len(label) > MAX_LABEL_CHARS:
@@ -646,13 +653,13 @@ def _literal_bounds(spec, splitting_basis=None, coefficient_coordinates=None, ne
             return None
         if "rat" in literal:
             rat = literal["rat"]
-            if not (type(rat) is list and len(rat) == 2 and all(_bounded_int(v) for v in rat)):
-                return "%s: rational literal exceeds %d bits" % (where, MAX_LITERAL_BITS)
+            if not (type(rat) is list and len(rat) == 2 and all(_bounded_int(v, max_literal_bits) for v in rat)):
+                return "%s: rational literal outside %d-bit intake bounds" % (where, max_literal_bits)
         if "coeffs" in literal:
             coeffs = literal["coeffs"]
-            if not (type(coeffs) is list and len(coeffs) <= MAX_LITERAL_DEGREE + 1 and all(_bounded_int(v) for v in coeffs)):
-                return "%s: polynomial literal exceeds degree %d or %d bits" % (where, MAX_LITERAL_DEGREE, MAX_LITERAL_BITS)
-            if not _bounded_int(literal.get("root_index", 0)):
+            if not (type(coeffs) is list and len(coeffs) <= max_literal_degree + 1 and all(_bounded_int(v, max_literal_bits) for v in coeffs)):
+                return "%s: polynomial literal outside degree %d or %d-bit intake bounds" % (where, max_literal_degree, max_literal_bits)
+            if not _bounded_int(literal.get("root_index", 0), max_literal_bits):
                 return "%s: root index is not a bounded integer" % where
         return None
     for table in ("F", "R"):
@@ -660,7 +667,7 @@ def _literal_bounds(spec, splitting_basis=None, coefficient_coordinates=None, ne
         if not isinstance(entries, dict):
             continue
         for key, literal in entries.items():
-            index_space = 4 * (MAX_LITERAL_BITS + 1) if spec.get("indexing") == "multiplicity@v2" else 0
+            index_space = 4 * (max_literal_bits + 1) if spec.get("indexing") == "multiplicity@v2" else 0
             if len(key) > 6 * (MAX_LABEL_CHARS + 1) + index_space:
                 return "an %s key exceeds the label bounds" % table
             problem = literal_problem(literal, "%s[%s]" % (table, key))
@@ -674,26 +681,27 @@ def _literal_bounds(spec, splitting_basis=None, coefficient_coordinates=None, ne
         if problem is not None:
             return problem
         if type(value) is dict:
-            if "polynomial" in value and type(value["polynomial"]) is list and len(value["polynomial"]) > MAX_LITERAL_DEGREE + 1:
-                return "%s: field polynomial exceeds degree %d" % (where, MAX_LITERAL_DEGREE)
+            if "polynomial" in value and type(value["polynomial"]) is list and len(value["polynomial"]) > max_literal_degree + 1:
+                return "%s: field polynomial exceeds degree %d" % (where, max_literal_degree)
             pending.extend((item, where) for item in value.values())
         elif type(value) is list:
             pending.extend((item, where) for item in value)
-        elif type(value) is int and not _bounded_int(value):
-            return "%s: integer exceeds %d bits" % (where, MAX_LITERAL_BITS)
+        elif type(value) is int and not _bounded_int(value, max_literal_bits):
+            return "%s: integer exceeds %d bits" % (where, max_literal_bits)
         elif where == "coefficient_coordinates" and type(value) is str:
-            if len(value) > 2 * (MAX_LITERAL_BITS + 1):
+            if len(value) > 2 * (max_literal_bits + 1):
                 return "coefficient_coordinates: rational coordinate exceeds the literal bounds"
             if "/" in value:
                 try:
-                    if not all(_bounded_int(int(part)) for part in value.split("/")):
-                        return "coefficient_coordinates: rational coordinate exceeds %d bits" % MAX_LITERAL_BITS
+                    if not all(_bounded_int(int(part), max_literal_bits) for part in value.split("/")):
+                        return "coefficient_coordinates: rational coordinate exceeds %d bits" % max_literal_bits
                 except ValueError:
                     return "coefficient_coordinates: invalid rational coordinate"
     return None
 
 
-def _output_bounds(spec, statement, splitting_basis=None, coefficient_coordinates=None, near_group_source=None):
+def _output_bounds(spec, statement, splitting_basis=None, coefficient_coordinates=None, near_group_source=None, *,
+                   max_literal_degree=MAX_LITERAL_DEGREE, max_literal_bits=MAX_LITERAL_BITS):
     """Cheap declared resource and privacy bounds before complete validation.
 
     Cheap bounds (rank, table sizes, literal sizes, no local paths) come first
@@ -715,7 +723,8 @@ def _output_bounds(spec, statement, splitting_basis=None, coefficient_coordinate
         size = len(table) if isinstance(table, (list, dict)) else 0
         if size > bound:
             return "invalid_output", "%s has %d entries; a rank-%d presentation has at most %d" % (name, size, rank, bound), None
-    exceeded = _literal_bounds(spec, splitting_basis, coefficient_coordinates, near_group_source)
+    exceeded = _literal_bounds(spec, splitting_basis, coefficient_coordinates, near_group_source,
+                               max_literal_degree=max_literal_degree, max_literal_bits=max_literal_bits)
     if exceeded is not None:
         return "invalid_output", "presentation exceeds the exact-literal bounds: " + exceeded, None
     if _mentions_home(spec):
@@ -863,7 +872,10 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
     else:
         output_raw = files["output-spec.json"]
     (experiment_dir / "spec.json").write_bytes(output_raw)
-    cls, reason, diagnostics = _output_bounds(spec, statement, **auxiliary)
+    grant = _grant(worker)
+    cls, reason, diagnostics = _output_bounds(spec, statement, **auxiliary,
+        max_literal_degree=grant.get("max_literal_degree", MAX_LITERAL_DEGREE),
+        max_literal_bits=grant.get("max_literal_bits", MAX_LITERAL_BITS))
     if cls is not None:
         record.update(classification=cls, reason=reason)
         if diagnostics:

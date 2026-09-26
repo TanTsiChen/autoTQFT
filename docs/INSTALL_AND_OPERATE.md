@@ -1523,13 +1523,24 @@ No arbitrary host path, extra write permission or input hash graph is added.
 
 Execution remains confined with no child processes. Python is the unchanged
 default. For an explicitly scoped method study, the launch owner may set
-`AUTOTQFT_METHOD_EXECUTION` to JSON with exactly `backends` (a nonempty subset
+`AUTOTQFT_METHOD_EXECUTION` to JSON with `backends` (a nonempty subset
 of `['python', 'julia']`), `seconds`, `memory_bytes` and `output_bytes` (positive
 integers). For example, `{"backends":["python","julia"],"seconds":180,"memory_bytes":4294967296,"output_bytes":8388608}`
 grants three minutes, 4 GiB sampled RSS and 8 MiB per file; these are an example
 allocation, not scientific or machine-wide limits. Absence preserves the
 Python-only 60-second/2-GiB/1-MiB method profile. `describe` records the grant;
 `run_method` / `apply_method` may select a shorter `seconds`, not raise it.
+The same launch grant optionally sets positive integer `max_literal_degree`
+and `max_literal_bits`; omitted values remain 64 and 256. These are intake
+resource limits, not limits of category theory or exact verification. They
+apply together to F/R, splitting bases, coefficient coordinates and near-group
+source inputs. For example, a degree-128/393-bit complete matrix output needs
+at least degree 128 and 393 bits, as well as enough `output_bytes` for its
+entire emitted data. Use `describe.limits` to inspect effective values.
+A method cannot raise these limits through its source, statement, tool call
+or retained predecessor. Larger limits do not waive canonical-value checks,
+complete coordinates or ordinary verification, and do not guarantee short
+exact-algebra runtime; choose them for the actual scientific workload.
 Select the actual question and complete workload before changing the grant,
 following the approximately 32-GB time-first policy and aggregate headroom.
 Known-long work still requires immutable source, actual tmux computation and

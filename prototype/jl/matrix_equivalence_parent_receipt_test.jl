@@ -152,6 +152,78 @@ function write_json(path, document)
     end
 end
 
+@testset "self-braiding trace exclusion and full-gauge invariance" begin
+    ME=MatrixEquivalencePersistedReplay.MatrixEquivalence
+    Q=ME.QQBAR
+    base=JSON.parsefile(FIXTURE)
+    labels,unit,N,F,R=ME.Verify.load_spec_v2(FIXTURE)
+    gauge=Dict(space=>Nemo.identity_matrix(Q,n) for (space,n) in N if n>0)
+    gauge[("3","3","3")]=Nemo.matrix(Q,[Q(2)+sqrt(Q(-1)) Q(1);Q(0) Q(1)])
+    # Distinct input objects have independent gauges: trace(R_ab) is NOT invariant.
+    gauge[("1p","3","3")]=Nemo.matrix(Q,[Q(2);;])
+    gf,gr=MatrixPresentationFixtures.gauge_tables(labels,unit,N,F,R,gauge)
+    @test R[("1p","3","3")][(1,1)]!=gr[("1p","3","3")][(1,1)]
+    @test R[("3","3","3")]!=gr[("3","3","3")]
+    transformed=MatrixPresentationFixtures.relabel_document(
+        MatrixPresentationFixtures.exact_matrix_document(base,gf,gr),
+        Dict(a=>"new-"*a for a in labels))
+    mktempdir() do directory
+        target=joinpath(directory,"gauge.json")
+        write_json(target,transformed)
+        @test ME.Verify.verify_braided_v2(target)[1]==:PROVED
+        a=ME._load_proved_side(FIXTURE);b=ME._load_proved_side(target)
+        @test ME._self_braiding_traces(a)==ME._self_braiding_traces(b)
+        @test ME._self_braiding_trace_obstruction(a,b)===nothing
+        changed=deepcopy(a)
+        changed.RM[("3","3","3")][(1,1)]+=1
+        @test ME._self_braiding_trace_obstruction(a,changed)!==nothing
+        # Equal trace is not a complete spectral/classification criterion.
+        collision=deepcopy(a)
+        collision.RM[("3","3","3")][(1,1)]+=1
+        collision.RM[("3","3","3")][(2,2)]-=1
+        @test ME._self_braiding_trace_obstruction(a,collision)===nothing
+
+        z2=Dict{String,Any}("schema"=>"spec@v3","indexing"=>"multiplicity@v2",
+            "ring"=>"C2","cat"=>"trace-control","labels"=>["u","x"],"unit"=>"u",
+            "N"=>Any[Any[a,b,a==b ? "u" : "x",1] for a in ("u","x") for b in ("u","x")],
+            "F"=>Dict("x|x|x|x|u|u|1|1|1|1"=>Dict("rat"=>[1,1])),
+            "R"=>Dict("x|x|u|1|1"=>Dict("rat"=>[1,1])),
+            "unrecognised"=>Any[],"multiplicity_free"=>true)
+        x,y,p=(joinpath(directory,name*".json") for name in ("x","y","pair"))
+        write_json(x,z2)
+        z2["R"]["x|x|u|1|1"]=Dict("rat"=>[-1,1]);write_json(y,z2)
+        for path in (x,y)
+            @test ME.Verify.verify_braided_v2(path)[1]==:PROVED
+        end
+        write_json(p,parent_pair(x,y;profile="braided_fusion_category"))
+        phases=String[]
+        result=ME._decide_proved_pair(x,y,"braided_fusion_category",p;
+            coefficient_home_constructor=(_values;progress=nothing)->error("trace exclusion built a field"),
+            progress=(phase,args...;kwargs...)->push!(phases,phase))
+        @test result["outcome"]=="DISTINCT"
+        @test result["proof_kind"]=="EXACT_SELF_BRAIDING_TRACE_EXCLUSION"
+        @test "SELF_BRAIDING_TRACE" in phases
+        @test all(phase->!occursin("ISOMORPHISM",phase) && !occursin("GAUGE",phase),phases)
+        # Replay consumes mathematical evidence, not producer observation fields.
+        result["evidence"]=Dict("equivalence_ruleset"=>ME.PAIR_RULESET,
+            "self_braiding_trace_obstruction"=>result["evidence"]["self_braiding_trace_obstruction"])
+        replay=MatrixEquivalencePersistedReplay.replay_pair_result(x,y,"braided_fusion_category",result)
+        @test replay["replay_state"]=="EXACT_TERMINAL_REPLAY_VALID"
+        @test replay["proof_replay"]["unit_fixing_based_ring_isomorphism_count_recomputed"]===nothing
+        for field in ("candidate_count","reference_count","multiplicity")
+            wrong=deepcopy(result);wrong["evidence"]["self_braiding_trace_obstruction"][field]+=1
+            @test MatrixEquivalencePersistedReplay.replay_pair_result(x,y,"braided_fusion_category",wrong)["replay_state"]=="REPLAY_REJECTED"
+        end
+        wrong=deepcopy(result);wrong["evidence"]["self_braiding_trace_obstruction"]["trace"]=Dict("rat"=>[9,1])
+        @test MatrixEquivalencePersistedReplay.replay_pair_result(x,y,"braided_fusion_category",wrong)["replay_state"]=="REPLAY_REJECTED"
+        @test MatrixEquivalencePersistedReplay.replay_pair_result(x,x,"braided_fusion_category",result)["replay_state"]=="REPLAY_REJECTED"
+        wrong=deepcopy(result);wrong["categorical_profile"]="fusion_category"
+        @test MatrixEquivalencePersistedReplay.replay_pair_result(x,y,"fusion_category",wrong)["replay_state"]=="REPLAY_REJECTED"
+        fusion=ME._decide_loaded(ME._load_proved_side(x),ME._load_proved_side(y),"fusion_category")
+        @test fusion["outcome"]=="EQUIVALENT" # Same F, different braiding.
+    end
+end
+
 @testset "supplied full matrix witnesses bypass search, not F/R or invertibility" begin
     ME = MatrixEquivalencePersistedReplay.MatrixEquivalence
     Q = Nemo.QQBarField()
@@ -216,7 +288,10 @@ end
                 changed = deepcopy(result)
                 changed["evidence"]["based_ring_isomorphism_count"] = 1
                 write_json(r,changed)
-                @test MatrixEquivalencePersistedReplay.replay_pair_result(a,b,profile,changed)["replay_state"] == "REPLAY_REJECTED"
+                # This conditional kernel proves the witness, not producer
+                # accounting. The Python recorded-replay boundary rejects a
+                # supplied-witness record claiming an exhaustive map count.
+                @test MatrixEquivalencePersistedReplay.replay_pair_result(a,b,profile,changed) == replay
             end
             for defect in (:oversized, :missing, :singular, :unit, :wrong_map, :wrong_gauge)
                 wrong = deepcopy(witnesses[1])

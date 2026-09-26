@@ -223,9 +223,13 @@ quantity comparisons, but an unnecessary closing inference request fails after
 the assessment is complete and blocks the next stage. The existing host
 completion mechanism now covers successful comparison freezes: two actual CLI
 controls and all 88 shared harness tests pass, with one existing skip. The
-original assessment reopens unchanged. Its actual proposer response and the
-new host correction's delivery checks remain open; these results do not qualify arbitrary interacting precision
-or the curtailed larger-bond research. See the
+original assessment reopens unchanged. The actual lattice-proposer response
+now completes on `25ed806e`, retaining the unchanged model, both chirality/vacuum
+branches and state/geometry uncertainty. Public receiving preserves all 302
+numerical resources and 649 protected original files; independent comparison
+arithmetic passes. Final ordinary checks and local delivery remain open. These
+results do not qualify arbitrary interacting precision or the curtailed
+larger-bond research. See the
 [P0 qualification](docs/reports/numerical-test-strategy-retrospective-2026-09-26.md#p0-implementation-and-qualification).
 
 The later large-size continuations have now ended by explicit developer scope

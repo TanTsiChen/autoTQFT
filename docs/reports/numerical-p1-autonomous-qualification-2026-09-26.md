@@ -107,7 +107,7 @@ comparisons and a scientific assessment. The assessment retains suggestive
 finite support, both chirality/vacuum possibilities, consequential state and
 geometry uncertainty, and the distinction between a finite mismatch and a
 bulk refutation. It does not feed the target into the original researcher.
-The proposer response remains a separate acceptance step.
+The subsequent proposer response is independently received below.
 
 The original host then makes an unnecessary model request after `assess` has
 returned `status: frozen`. That request fails with a provider error; the CLI
@@ -135,23 +135,83 @@ reused directly, without reinstalling dependencies.
 
 The preceding diagnostic code `af643133` also passes G0/G1 in 1884.82 seconds.
 Actual C collection verifies unchanged source, stopped processes and a sampled
-peak of 3,808,608,256 bytes. The new terminal-request correction and actual
-proposer response retain their own receiving obligation. Evidence is under
-the same work key in `p1-feedback` and `p1-finalization`.
+peak of 3,808,608,256 bytes. The terminal-request correction has its own final
+ordinary gate. Evidence is under the same work key in `p1-feedback` and
+`p1-finalization`.
+
+## Consequential lattice-proposer feedback
+
+The trusted handoff reopens the completed comparison and prepares the ordinary
+feedback role without repeating numerical work or prescribing its decision.
+The actual role completes on `25ed806e` in 224.01 seconds with unchanged source.
+Its decision is to continue research on the same Hamiltonian, rather than
+submit a fictitious revised model or declare the target realized.
+
+The response uses the numerical evidence consequentially. It distinguishes
+small same-bond continuation changes from substantial earlier bond dependence,
+retains the incomplete larger candidate span and nonmonotone finite spectra,
+and treats conditional entropy bounds as diagnostics rather than a phase
+verdict. Both vacuum/chirality branches remain open. Agreement with the target
+cannot select the physical vacuum or repair the action convention. Useful
+finite precursors motivate a further state/manifold and growing-width inquiry;
+the numerical role retains choices of method, sizes, measurements and precision.
+No next numerical study is launched by this response.
+
+The comparison and response mention absent optional fusion/Hall observations;
+they do not make these prerequisites for the proposed next inquiry or enlarge
+the numerical release scope. The required quantities remain those in the
+[topological comparison boundary](../design/first-round-numerical-protocol.md#topological-comparison-boundary).
+The original target and alternative comparison hypotheses stay distinct.
+No target-aware response is sent back into numerical research.
+
+Public receiving reopens all nine quantity comparisons and the actual response,
+preserving 302 numerical resources and all 649 protected original files.
+Independent arithmetic reproduces the complete complex S and relative-twist
+differences, conditional dimensions and finite entropy differences. In
+particular, the two vacuum branches have relative-twist discrepancies about
+1.99971 and 0.00477 under the selected inverse-action comparison. Retaining both,
+instead of selecting the smaller discrepancy, matters to the scientific claim.
+The receiving check takes 0.38 seconds with no state load or new solve.
+The original comparison CLI failure after scientific freezing remains a
+failed execution record; successful artifact recovery does not rewrite it.
+
+## Requirement-by-requirement receiving
+
+The first-release claim concerns accurate finite observations and useful
+target-blind research at the declared scope. It does not require a positive
+phase verdict on every benchmark, but an applicable unimplemented or incorrect
+extraction route cannot be excused as physical uncertainty.
+
+| Goal requirement | Actual evidence and supported claim | Remaining delivery check |
+| --- | --- | --- |
+| ED/MPS projection and numerical duties | `fb7e19dd` separates empirical projection checks, numerical rank and physical-gate validity; 296 affected tests and twelve original Hu cases pass. `af643133` supplies useful typed action diagnostics, with actual direct/C and native controls. | None for these finite mechanisms; their ordinary gates are collected. |
+| Necessary quantity-level numerical qualification on the four Hu families | Original independent finite references, matched ED/native-MPS states, entropy/subtraction and MES contractions, positive interacting complex-S/relative-T routes, and adverse span/geometry/action controls are retained. The table above and the roadmap's quantity table identify each family's applicable scope. Fermionic graded translations and unidentified two-cut overlaps are not relabelled S/T. | The named finite methods have positive/adverse qualification at the stated scopes. Universal fermionic modular interpretation, unavailable actions and bulk limits are not inferred from them. |
+| Physical decisions, parameters, reuse and supervision | Actual small ED/MPS accuracy and warm-continuation decisions; unprescribed retained-evidence review; the complete honeycomb study; and the new neutral-input six-solve study. Real waiting/running/inference-failure controls exercise periodic review, preserved jobs and recovery. | No cost-optimality or universal precision-policy claim. Developer-ended large continuations remain assisted tests. |
+| Representative general study and transfer | The original general honeycomb ED/DMRG episode and new complete ED episode choose measurements and endpoints. Independent finite references and actual other-family decisions qualify transfer at their stated scopes. Focused projection/action development continues during general-study receiving. | No all-model cold-start autonomy claim or new large campaign. |
+| Independent TQFT comparison, useful feedback and local delivery | Nine actual quantity comparisons and consequential proposer response pass public receiving and independent arithmetic. Shared harness tests pass 88 with one existing skip; current inputs exclude supplied target context and answer-bearing model names. | Final ordinary gate on `25ed806e`, current documentation/checkpoint and local delivery commit remain to be collected. |
+
+The current-document review also removes an obsolete hypothesis-informed
+development queue, its earlier intake recommendation and continuity instruction. These conflicted
+with the implemented input boundary; no new scientific-input mode or prompt
+recipe is introduced.
 
 ## Remaining delivery and lifecycle
 
-Consume the already frozen independent comparison in the lattice-proposer
-feedback role, then collect the terminal-request correction's ordinary checks
-and complete local receiving. The numerical
-researcher receives no resulting target-aware feedback. No new scheduler,
-solver, target-specific harness or duplicate category classifier is needed.
+Collect the terminal-request correction's ordinary checks and close current
+status/checkpoint/local delivery. Numerical research receives no resulting
+target-aware feedback. No new scheduler, solver, target-specific harness or
+duplicate category classifier is needed.
 
 Evidence is under work key `numerical-periodic-review-4vl6lg2m`, in
 `p1-autonomy` (original general study, independent receiving and execution
 review), `p1-evidence` (retained-family receiving), `p1-projection` and
-`p1-action`. The original states and qualified environment are reused.
+`p1-action`, `p1-feedback` and `p1-finalization`. The original states and
+qualified environment are reused.
 Scientific outputs and actual source remain readable or Git-recoverable;
 ordinary disposable test staging is removed. Research and its watcher have
-ended. This is local developer qualification, not remote publication or a
-whole-project release.
+ended. Comparison and proposer session exports/native traces are retained;
+their ended temporary homes and exact duplicate task staging are removed
+(61,643,644 bytes). Public receiving passes again after cleanup with all
+original evidence unchanged. An inactive checkout is reused for documentation
+while the ordinary gate's source stays immutable. This is local developer
+qualification, not remote publication or a whole-project release.

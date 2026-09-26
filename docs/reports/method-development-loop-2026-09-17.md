@@ -1140,3 +1140,70 @@ Git; `WORK/theory-method-publication.GFuEtK55` retains 36 KiB of log, drivers an
 exit status, with no extra category DB. No full gate or independent receiving
 is claimed. The repair adds 87 source/test lines: **454 /213,944**, not a
 physical contraction or whole P1-A/P1-R closeout.
+
+## Complete coordinate feedback — 2026-09-26
+
+Source `c8180fc2` closes a concrete high-multiplicity research-loop gap. On
+`5b55612a`, incomplete scalar N/F and matrix N/F or N/F/R outputs had no missing
+channel diagnostic. Scalar N/F/R alone rebuilt a second expected-key universe.
+The focused worker regression reproduces these three absent diagnostics on
+that baseline. An inadmissible scalar key was already available in its separate
+unexpected-coordinate feedback; moving that key into the owning error message
+is a protocol simplification, not a fourth previously missing capability.
+
+The existing category-contract owner now supplies full missing counts and at
+most eight missing examples per table. Method intake passes that typed error
+through to ordinary feedback. Successful inputs still use full block counts,
+without diagnostic enumeration. Inadmissible keys fail their actual bound or
+support check; equal table sizes cannot conceal a wrong channel. Explicit
+units and required zeros retain their existing semantics. Only diagnostic
+display is bounded, never acceptance or the coordinate denominator.
+
+The scalar-only diagnostic, its expected-universe builder, an extra exception
+wrapper and the unused diagnostic slot in the resource preflight are removed.
+The optional untrusted method kit remains a construction aid. The general
+independent dense-coordinate oracle replaces the retired builder's exclusive
+test and now checks missing examples for both indexings and both profiles.
+No new tool, category format, hash, compatibility path or proof authority is
+introduced. Missing-coordinate records contain counts and examples. Invalid
+keys instead identify their failed support/index check; the old scalar-only
+missing/unexpected set-difference fields are retired. Missing counts are not
+computed for an otherwise malformed table before its invalid keys are repaired.
+
+Qualification on the actual changed source:
+
+- 21 focused controls pass in **3.737 s**, including real scalar execution,
+  typed failures, reuse, explicit units and actual worker feedback. Transport
+  doubles in the bounded matrix intake controls supply no mathematical verdict.
+- The contract suite passes **96 independent complete coordinate oracles** and
+  **115 off-contract cases**. An empty block requiring `10^32` F and `10^16` R
+  entries preserves those full missing counts and streams eight examples;
+  it does not materialize a multiplicity-sized iterator pool.
+- The real native complete matrix worker control passes in **324.365 s**
+  (**324.69 s** process wall, maximum RSS **2,319,106,048 bytes**, zero swaps).
+  It includes incomplete NF/NFR feedback, source revision, complete proofs,
+  F/R counterexamples, valid/inapplicable splitting inputs, original-evidence
+  feedback, fresh method reuse and actual category/task/worker receiving.
+- Original rank-18/multiplicity-17 complete input and mathematical attachments
+  traverse confined method intake in **14.52 s** process wall, without a new
+  proof. A separate process-free check removes the first, last and a required
+  zero F entry from that original 118,101-coordinate table in memory; all three
+  yield the exact missing coordinate/count in **15.659 s**, leaving source data
+  unchanged.
+- Five original high-multiplicity result roots pass actual category/task/worker
+  readers in **6.62 s** process wall. All **35 original files** remain unchanged;
+  reconstruction, proof execution and current-source checks are forbidden in
+  that control. Lifecycle, 73 reference bindings and privacy checks pass.
+
+The single frozen native job exits zero. After process/open-file checks, its
+watcher and dead compute session are closed; the clean **92 MiB** checkout and
+empty scratch directory are removed. `WORK/theory-coordinate-feedback.Wbs3dBUr`
+retains about **472 KiB** of drivers, logs, results and exit status; source is
+recoverable at `c8180fc2`. There is no extra category DB, new model study,
+novel-category claim, full development gate or independent receiving.
+
+Non-test implementation shrinks by seven lines, while stronger tests add 55:
+the test-inclusive census is **454 /213,992**, a net increase of 48 lines.
+This is a coupled capability/ownership correction, not the still-missing
+**154-file /93,992-line** whole-repository replacement plan. Conclude this
+diagnostic unit; do not default to further local diagnostic optimizations.

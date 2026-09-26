@@ -418,6 +418,15 @@ and distinguish adaptive exploration from a held-out evaluation. Do not impose
 a new blind benchmark on every exploratory case or call an exposed case blind.
 Feedback cannot change the scientific question or trusted acceptance silently.
 
+Complete scalar and matrix N/F or N/F/R intake shares one coordinate-accounting
+owner. Incomplete tables return exact missing counts and up to eight missing
+channel examples per table through ordinary method feedback. This bound limits
+display, not the checked domain; zeros are required entries and admissible
+explicit units are not unexpected data. Invalid channel indices are reported
+as input errors. These diagnostics guide a method revision but neither complete
+the table nor refute the proposed category. A repaired output still needs full
+exact verification.
+
 ## Source and authority firewall
 
 For a source-blind experiment, bind the prompt/ruleset, allowed context,

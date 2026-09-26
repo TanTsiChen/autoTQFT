@@ -2273,3 +2273,25 @@ mathematics; do not rerun a model study or demand large-category reproof for a
 file-publication repair. The prior malformed-input and positive reuse-accounting
 boundaries remain. This does not add general process/crash recovery. Record an
 actual accepting commit separately; sender qualification is not receiving.
+
+## Complete coordinate feedback receiving — 2026-09-26
+
+Receive theory `c8180fc2` with ordinary method intake, feedback and revision.
+The [qualified source and scope](method-development-loop-2026-09-17.md#complete-coordinate-feedback--2026-09-26)
+replace the scalar-only diagnostic with the same coordinate-accounting owner
+used by complete scalar/matrix N/F and N/F/R inputs. Exact missing counts and
+up to eight missing examples reach the existing worker record; invalid channels
+remain input errors, not category refutations. The former scalar-only
+unexpected-coordinate counts/examples are replaced by the owning support/index
+error identifying the offending key. Missing counts apply after structural
+validation, not to otherwise malformed tables. No new tool, category format,
+mathematical acceptance rule, model grant or numerical implementation is added.
+
+Check the combined consumer's incomplete matrix output, feedback and repaired
+method path, plus preservation of complete original category reads. Reuse the
+sender's affected full native and rank-17/18 evidence; no new model comparison
+or large-category reproof is requested. Method diagnostics are not category
+outputs, and complete positive proofs still do not establish identity or
+physical interpretation. Record the receiver's actual accepting commit
+separately; sender qualification and this packet do not establish acceptance
+or publication. Whole P1-A/P1-R closure remains open.

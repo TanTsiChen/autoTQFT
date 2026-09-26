@@ -130,6 +130,13 @@ not another current matrix format. The
 [multiplicity contract](design/multiplicity.md) owns the F/R index convention,
 full predicates and qualified sufficient-proof routes.
 
+The same contract owner counts complete scalar/matrix N/F and N/F/R domains
+and reports bounded missing-channel examples on incomplete input. Method
+feedback passes this diagnostic onward; it does not revalidate the rejected
+table or rebuild a second expected-key universe. Counts cover the full domain,
+and successful intake does not enumerate diagnostic examples. The optional
+untrusted coordinate kit remains a construction aid, not this acceptance owner.
+
 Single construction uses one current retained format. Structured parameters
 are mathematical inputs; descriptive text, catalogue entries and current-code
 hashes are not admission conditions. Completion does not manufacture generic

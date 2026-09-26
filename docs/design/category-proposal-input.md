@@ -156,8 +156,9 @@ in its offending ordered channel's basis, with 1-based source/target indices,
 The full nonunit entry count is retained. Matrix input checks cover every
 admissible N/R coordinate, not the unrelated F table: the query is conditional
 on the complete category proof already required at public intake. Strict-unit
-R entries must be omitted, and unit identities follow that verified convention.
-No basis change or new F/R verification is performed. The pre-existing scalar
+R identities may be implicit or explicitly recorded; their correctness belongs
+to the complete category proof, and they do not replace any required nonunit
+entry. No basis change or new F/R verification is performed. The scalar
 query retains its complete scalar-input check.
 
 The read-only exporter permits scalar rational/48th-root products and matrix
@@ -243,9 +244,11 @@ construction equivalence or physical symmetry claim. Original
 category/model/source bytes and task bindings remain unchanged.
 
 No construction information belongs in the physical-only or blind numerical
-input, including through indirect references. Matrix N/F, metric recipes,
-categorical actions and construction relations retain their own future
-qualification and public-reader scopes.
+input, including through indirect references. Complete matrix N/F and recorded
+basis/metric inputs already cross this public boundary. Their availability does
+not establish metric compatibility, a categorical action, a construction
+relation or a physical interpretation; each additional claim needs its own
+qualified premises and consumer.
 
 ## Additional construction inputs and scoped relations
 
@@ -571,14 +574,19 @@ errors without tracebacks. A supplied DSH manifest adds policy-denied requests.
 The worker ledger remains an operational snapshot, not category validity or a
 guarantee that a still-running producer has finished.
 
-For supplied/generated complete presentations, it also checks a retained
-positive primary proof against the exact candidate payload and N/F or N/F/R
-profile, even if identity ended unsupported or unresolved. It exposes these
-through `complete_category_input_ordinals`, while
-`positive_validation_ordinals` still counts only existing identity terminals.
-The original worker outcome and `identity_comparison=not_computed` remain.
-Other constructor families need their recorded construction join; a positive
-ledger flag alone cannot authorize this route.
+All supported constructors and supplied/generated complete presentations use
+the same retained-result join. A complete category whose identity is uncomputed
+keeps its construction data and proof in `validations/<ordinal>`; it appears in
+`complete_category_input_ordinals`, while `positive_validation_ordinals` counts
+only existing identity terminals. The original unresolved worker outcome and
+`identity_comparison=not_computed` remain. A ledger flag alone establishes
+neither the category nor the candidate/construction join.
+
+An interrupted or failed attempt may have saved only a complete primary proof
+in `verification/<ordinal>`. That archive is independently usable through the
+explicit retained-root input above; run inspection does not reconstruct a
+missing construction result or invent its proposal provenance. A nonpositive
+receipt is never a category input.
 
 The category `validate` tool also returns `identity_comparison` immediately:
 `first_observed`, `duplicate` or `not_computed`, with earlier matching validation
@@ -592,7 +600,7 @@ the existing lattice-task writer and the selected interpretation profile:
 | Result | Consequence |
 | --- | --- |
 | `proposal_input_ready` | A fresh task contains the complete category, research brief, checked interpretation, full recorded category feedback and existing lattice authoring references. |
-| `category_not_ready` | No complete positive category input is bound to the selected validation; preserve the rejection/nonresult and create no task. Identity-only failure does not discard a separately bound complete proof. |
+| `category_not_ready` | No complete retained category is bound to the selected validation; preserve the rejection/nonresult and create no task. Any saved complete primary proof remains separately readable through explicit retained-root selection. |
 | `interpretation_unavailable` | The selected category remains verified, but this profile cannot supply the requested physical interpretation; retain the separate reason and create no task. |
 | Inconsistent or missing source/evidence | Reject the handoff as an integrity/input failure, without a category nonexistence conclusion. |
 

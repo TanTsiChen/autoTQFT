@@ -2235,3 +2235,14 @@ request to revive the retired DAG/registry prototypes. Implementation-only
 changes do not require successor DBs. The method-input shape still has its
 separate delivery/acceptance scope above. No executable or numerical change,
 new model experiment or DB rewrite is requested by this guidance increment.
+
+## Public-category guidance receiving — 2026-09-26
+
+The [public-output/module review](active-documentation-inventory-2026-09-24.md#public-category-and-module-guidance--2026-09-26)
+corrects explicit-unit accounting, available matrix/basis inputs, the unified
+unidentified-result path and separately usable complete primary proofs.
+Receive these instructions with the current category/task/worker consumers;
+do not restore the deleted candidate-specific fallback or infer physical
+qualification from supplied metadata. No executable or numerical change is
+requested. Sender's bounded tests and unchanged high-multiplicity evidence
+have distinct scopes; independent acceptance of this guidance is not recorded.

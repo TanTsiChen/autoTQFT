@@ -1,7 +1,7 @@
 # Julia exact kernels
 
-This directory contains a narrow live exact closure and a larger collection of
-claim-scoped solver, verifier, replay, and historical experiments. Julia is a
+This directory contains the live exact closure and claim-scoped mathematics,
+independent checks and historical experiments. Julia is a
 backend for selected exact propositions; it is not the repository control
 plane and it is not scientific authority by language choice.
 
@@ -69,10 +69,13 @@ boundary and its provenance limitations are specified in
 
 ## Claim-scoped files
 
-All other Julia sources remain available only for their named claim: generic
+Other Julia sources remain available for their named claims: generic
 pentagon solving, R4 experiments, independent matrix assurance, external-source replay,
 Z5 near-group compilation/equivalence, A1 milestones, qualification controls,
-or historical compatibility.
+or producing-revision historical experiments. Claim-scoped does not mean unused
+or scientifically replaceable; the lifecycle inventory and actual consumers
+determine current responsibilities. Obsolete experiments do not require a
+permanent compatibility path in the maintained source.
 
 They are not an alternate current framework. In particular:
 

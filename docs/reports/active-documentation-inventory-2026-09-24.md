@@ -181,7 +181,7 @@ pass or a requirement to change the file.
 | [docs/DESIGN_LESSONS.md](../../docs/DESIGN_LESSONS.md) | 75 | [Reconciled](#design-authority-and-validation-guidance--2026-09-26): scientific records do not imply a memory framework or all-history test obligation. |
 | [docs/DOCUMENTATION.md](../../docs/DOCUMENTATION.md) | 125 | Corrected here: scope all maintained prose by function, not filename or directory. |
 | [docs/FULLCHAIN_PARALLEL_WORK.md](../../docs/FULLCHAIN_PARALLEL_WORK.md) | 370 | Reconcile independent session work and incremental receiving; owner co-review, not symmetric software. |
-| [docs/HANDOVER.md](../../docs/HANDOVER.md) | 233 | Keep concise current entrypoints and actual acceptance boundaries. |
+| [docs/HANDOVER.md](../../docs/HANDOVER.md) | 233 | [Reconciled](#public-category-and-module-guidance--2026-09-26): current research/receiving boundaries, whole-chain repair and qualified-progress reuse; remove a competing episode/defect queue. |
 | [docs/INSTALL_AND_OPERATE.md](../../docs/INSTALL_AND_OPERATE.md) | 3183 | Verify live commands and grants; remove retired operational recipes without changing evidence. |
 | [docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md](../../docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md) | 918 | Keep future product policy distinct from the ordinary research path. |
 | [docs/PRIVACY_AND_INFORMATION_POLICY.md](../../docs/PRIVACY_AND_INFORMATION_POLICY.md) | 127 | Check current portable-publication rules; preserve necessary scientific provenance. |
@@ -208,7 +208,7 @@ pass or a requirement to change the file.
 | [docs/design/agentic-theory-control-and-proposal-experiments.md](../../docs/design/agentic-theory-control-and-proposal-experiments.md) | 500 | [Reconciled](#complete-composition-and-proposal-accounting): complete NF/NFR and unresolved identity accounting, external-comparison firewall, closed calibrations; no new model allocation or grant. |
 | [docs/design/anyonwiki-sl2-source-blind-product-projection-and-comparison.md](../../docs/design/anyonwiki-sl2-source-blind-product-projection-and-comparison.md) | 212 | [Reconciled](#external-comparison-and-benchmark-scope--2026-09-26): direct complete scalar projection and actual two-path fibre/comparison replace retired causal-package prerequisites; independent assurance is proposition-specific. |
 | [docs/design/categorical-refinement-profiles.md](../../docs/design/categorical-refinement-profiles.md) | 524 | [Current-owner reconciliation](#classification-refinement-and-storage-boundaries) separates retained predicates/scalar completeness from retired adapters and open matrix/product scope; no new theorem audit. |
-| [docs/design/category-proposal-input.md](../../docs/design/category-proposal-input.md) | 676 | Check complete NF/NFR, multiplicities, bases, construction information and physical nonpredictions. |
+| [docs/design/category-proposal-input.md](../../docs/design/category-proposal-input.md) | 676 | [Reconciled](#public-category-and-module-guidance--2026-09-26): complete NF/NFR, matrix/basis data, explicit units and actual unified result versus proof-only receiving; physical predicates retain their previously qualified scope. |
 | [docs/design/characterization-and-construction-lineage.md](../../docs/design/characterization-and-construction-lineage.md) | 189 | [Reconciled](#structured-research-and-lineage-instructions--2026-09-26): current result/consumer boundaries replace obsolete current-DAG and registry chronology; separately selected product-migration duties remain. |
 | [docs/design/classifier-and-registry.md](../../docs/design/classifier-and-registry.md) | 110 | [Reconciled](#classification-refinement-and-storage-boundaries) against complete matrix validity, narrower scalar classification and current exact owners; no compulsory registry or generic-classification claim. |
 | [docs/design/equivalence-v2-candidate-pair-decision.md](../../docs/design/equivalence-v2-candidate-pair-decision.md) | 456 | [Reconciled](#matrix-and-witness-contracts--2026-09-26): current scoped pair use, partial outcomes, deadline and shared/independent proof components; no global rule release. |
@@ -275,16 +275,16 @@ pass or a requirement to change the file.
 
 | Document | Baseline lines | Disposition / review focus |
 | --- | ---: | --- |
-| [kb/README.md](../../kb/README.md) | 83 | Keep historical debug DB and current product nonactivation distinct; no in-place evidence conversion. |
-| [proposals/README.md](../../proposals/README.md) | 46 | Keep frozen proposal provenance and current authority/reading guidance distinct. |
-| [prototype/README.md](../../prototype/README.md) | 202 | Verify live packages versus claim-scoped mathematics; retain needed code without duplicate stacks. |
-| [prototype/jl/README.md](../../prototype/jl/README.md) | 172 | Check measured selected native ownership and historical kernel boundaries. |
-| [prototype/lean/README.md](../../prototype/lean/README.md) | 80 | Keep GENERATED/NOT_CHECKED distinct from checked proof and verify selected commands. |
+| [kb/README.md](../../kb/README.md) | 83 | [Reconciled](#public-category-and-module-guidance--2026-09-26): preserve historical scientific evidence, use scoped one-time packaging conversion only for an actual consumer, not permanent old-format readers. |
+| [proposals/README.md](../../proposals/README.md) | 46 | [Reconciled](#public-category-and-module-guidance--2026-09-26): frozen proposal provenance and earlier distinct-identity yield are not current complete NF/NFR validity or publication requirements. |
+| [prototype/README.md](../../prototype/README.md) | 202 | [Reconciled](#public-category-and-module-guidance--2026-09-26): current research inputs, scoped complete-proof use and mathematical/consumer qualification without blanket byte-reproduction demands. |
+| [prototype/jl/README.md](../../prototype/jl/README.md) | 172 | [Reconciled](#public-category-and-module-guidance--2026-09-26): selected native mathematics and independent checks are not automatically obsolete; no permanent historical compatibility duty. |
+| [prototype/lean/README.md](../../prototype/lean/README.md) | 80 | [Reviewed, unchanged](#public-category-and-module-guidance--2026-09-26): generator/checker commands and GENERATED/NOT_CHECKED versus Lean proof remain distinct; no fresh Lean qualification. |
 | [rings/README.md](../../rings/README.md) | 50 | [Corrected](#bounded-enumeration-instructions--2026-09-26): replace retired writer/CLI references and lossless-resume claim with the maintained read-only canon boundary. |
 | [schema/README.md](../../schema/README.md) | 78 | [Reviewed/corrected](#core-vocabulary-and-write-boundaries--2026-09-26): current exact category owners replace retired flat/KB compatibility instructions; exploratory schemas stay nonauthoritative. |
 | [sources/README.md](../../sources/README.md) | 192 | [Reviewed](#external-comparison-and-benchmark-scope--2026-09-26): current source-only claims, retained commands and targeted FP scope; five CLI help checks pass without capture or full-source replay. |
 | [symmetry/README.md](../../symmetry/README.md) | 26 | [Corrected](#structured-research-and-lineage-instructions--2026-09-26): implementation changes alone do not require successor DBs or invalidate completed evidence. |
-| [tasks/README.md](../../tasks/README.md) | 73 | Keep task events/checkpoint operational, not scientific evidence or a competing roadmap. |
+| [tasks/README.md](../../tasks/README.md) | 73 | [Reviewed, unchanged](#public-category-and-module-guidance--2026-09-26): operational ledger/checkpoint, current CLI and scoped task dispositions agree; no independent scientific authority. |
 
 ### Maintained examples
 
@@ -1151,3 +1151,43 @@ Conclude this four-document boundary. It removes misleading research and
 storage prerequisites, not executable source or outstanding whole-repository
 P1-R debt. Later independent receiving and the remaining active-document
 review are still open; no new scientific theorem or broader capability is claimed.
+
+## Public category and module guidance — 2026-09-26
+
+Whole-document review of the eight guides above follows the actual complete
+result/proof, category exporter, run handoff, task/worker and selected-method
+input owners. Correct stale instructions, not the already implemented chain:
+explicit admissible unit coordinates are supported; matrix N/F and recorded
+basis/metric data are present capabilities, not all future work; every complete
+construction keeps its data when identity is unavailable. Their presence still
+does not certify metrics, categorical actions or physical interpretation.
+
+The old candidate-specific proof fallback was removed by `f2d684f94` when
+unidentified categories gained the ordinary retained-result path. The guide
+now describes that single path. After an unexpected post-proof failure, the
+saved primary proof remains usable by explicit retained-root selection, without
+inventing a missing construction join. No fallback or compatibility code is
+restored. Module guidance also removes blanket implementation-to-byte-remint
+obligations; actual byte contracts and independent mathematical controls remain.
+The historical KB/proposal guides use the same one-current-format and
+validity/identity boundaries, without rewriting historical evidence. The task
+guide agrees with the committed ledger CLI and remains unchanged.
+
+Validation on the unchanged executable head `b8b75578`: **14 focused tests
+pass in 0.373 s**, covering complete scalar/matrix navigation, malformed ledger
+input and actual task/worker/source-join consumers. Two additional bounded
+identity-failure controls pass in **0.177 s**: unavailable identity preserves
+the run's complete category input; an unexpected identity failure leaves the
+run unresolved but its complete primary proof reaches an explicit task and
+worker. All **23 original run files** remain unchanged, with subprocesses
+forbidden during reads. These are fresh small complete-proof controls, not
+new high-rank or native qualification. Reuse the preceding unchanged
+[five-root high-multiplicity consumer evidence](method-development-loop-2026-09-17.md#retained-mathematical-inputs-reach-method-research--2026-09-26).
+The 11 named Python modules and 13 Julia entrypoints/kernel files resolve.
+Lean generator/checker source and commands were inspected; Lean was not rerun.
+Lifecycle, 73 registered scientific-reference dependencies, 337 local links,
+20 privacy self-controls, scoped privacy and diff checks pass.
+
+This closes the selected public-output/module-guidance unit, not all 120 active
+documents, independent receiving or whole P1-A/P1-R. No executable change,
+new model experiment, DB conversion, numerical modification or full gate.

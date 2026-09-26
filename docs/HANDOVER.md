@@ -142,8 +142,8 @@ from transport.
 | Owner | Delivery or receiving obligation |
 | --- | --- |
 | Theory | Deliver qualified complete-data/method increments and the current minimality correction separately from numerical changes. Include actual consumers, exact scope, adverse controls and complete costs. Own the all-active documentation inventory and coordinated update; attribute original campaign research separately from later repairs/adoption. |
-| Full-chain | Receive on an explicit combined head through category input, real lattice-task preparation and worker reads. Preserve complete N/F versus N/F/R, bases/metrics, optional symmetry data and unresolved identity. Its independent audit also reports unchanged resource waits triggering repeated inference; repair that harness issue under its own ownership, without changing a running frozen episode. |
-| Numerical | Assess the ongoing general-task episode and select an actual method-development obstacle; adaptive solver choice is not generated-method capability. Numerical methods owns any confined experimental extension and measurement/precision qualification. Jointly review changed duality, orientation, metric or modular conventions only when the theory increment affects them; do not reopen the already accepted pointed handoff. |
+| Full-chain | Receive on an explicit combined head through category input, actual lattice-task preparation and worker reads. Preserve complete N/F versus N/F/R, bases/metrics, optional symmetry data and unresolved identity. Own shared-consumer integration and harness behavior; current experiments and defects belong in Status and the ledger. |
+| Numerical | Own numerical methods, execution and measurement/precision qualification. Jointly review duality, orientation, metric or modular conventions when the theory increment affects physical inputs or interpretation. Unchanged category storage or research-tool guidance does not require another numerical study. |
 
 Full-chain owns research questions, permitted context, integration and
 target-aware comparison. Isolated numerical roles retain actual method/size
@@ -191,7 +191,10 @@ Start every change from the proposition it must establish. Name the exact
 subject, denominator, output, authority boundary, and focused test before
 adding framework.
 
-Prefer the smallest executable implementation that preserves correctness:
+Minimize the whole scientific chain and its implementation, not the immediate
+patch. Trace an identified defect through its consumers and analogous boundaries;
+repair the shared responsibility and remove its replacement's predecessors.
+Preserve correctness with:
 
 - one public owner per stage;
 - no predecessor chain or cross-stage private calls;
@@ -211,10 +214,11 @@ Known-long tests and real runs execute from frozen safe copies with fresh
 external output roots, normally in named `tmux` sessions. Keep the primary
 `main` worktree available for development.
 
-Before launch, validate progress on a small representative input and fake
-failure. Instrument the expensive phase itself. Finite work reports an exact
-denominator; opaque symbolic work reports honest internal state and phase
-boundaries. Never invent a percentage or ETA.
+Before the first known-long use of a new or materially changed progress path,
+qualify it on a small representative input and fake failure. Reuse that
+qualification when the path is unchanged. Instrument the expensive phase
+itself: finite work reports an exact denominator; opaque symbolic work reports
+honest internal state and phase boundaries. Never invent a percentage or ETA.
 
 Resume is local to a whole independently validated unit under identical input,
 code, runtime, and rule bindings. Partial solver state is not reusable. A
@@ -247,11 +251,13 @@ privacy, documentation, and scientific-claim review.
 1. Read the root README, status, roadmap, architecture, and ADRs 0051--0053.
 2. Confirm the active worker/watcher inventory before changing or cleaning any
    safe copy.
-3. Run the lifecycle and gate-policy checks.
+3. Select the affected checks under the validation rules above; use the
+   existing gate's declared scope, not a second gate-policy test stack.
 4. Inspect the exact diff; assume unrelated dirty changes belong to the
    existing work until proven otherwise.
-5. Select one roadmap proposition and keep its code/test/document boundary
-   narrow.
+5. Select one complete roadmap work unit with a concrete scientific or
+   whole-responsibility outcome. Check its actual consumers and analogous
+   failure boundaries, without expanding into unrelated framework work.
 6. Record detailed one-off results in a dated report, not by prepending another
    status block to a living document.
 

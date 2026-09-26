@@ -26,7 +26,7 @@ and runtime observation. These do not themselves grant scientific authority.
 
 | Package | Responsibility |
 |---|---|
-| `autotqft.search` | method-labelled candidates and finite-symmetry constructors |
+| `autotqft.search` | method-labelled candidates, structured constructors and confined experimental methods |
 | `autotqft.completion` | complete-coordinate accounting and exact materialization |
 | `autotqft.verification` | complete-spec validation, exact verification, receipts |
 | `autotqft.identity` | exact based-ring/scalar SP2 and scoped matrix witnesses, comparisons and partitions |
@@ -44,8 +44,10 @@ braided distinct-identity terminal additionally needs complete N/F/R and its
 qualified identity result.
 Its optional `verification_output_directory` retains the whole exact proof
 through the same closed-object writer, independently of later identity
-success. The worker supplies that destination by default; a saved proof alone
-is neither a successful search terminal nor general resume.
+success. The worker supplies that destination by default. A complete positive
+proof can supply category input independently of identity, but cannot establish
+distinctness or recreate a missing candidate/construction join. This is not
+general resume. See the [public handoff contract](../docs/design/category-proposal-input.md).
 
 For a supplied complete exact cyclic near-group source,
 `autotqft.evidence.cyclic_near_group.run` and `reopen` join full matrix N/F,
@@ -77,8 +79,11 @@ verification, identity and retained reads; no family label supplies validity.
 For complete supplied data or constructions beyond the built-in menu, use
 the existing [generated-method interface](../docs/INSTALL_AND_OPERATE.md#generated-category-method-research).
 Its complete N/F and N/F/R profiles both accept scalar or genuine-multiplicity
-coordinates. Authorized experiments can revise methods and return research
-reports, but every category crosses the same complete acceptance path.
+coordinates. Selected parents expose `spec` and available recorded splitting
+bases, coefficient coordinates and near-group sources; absence is not filled
+by reconstruction. These auxiliary inputs are not certified just by being
+recorded. Authorized experiments can revise methods and return research
+reports, but every new category crosses the same complete acceptance path.
 
 ## Exact Julia boundary
 
@@ -200,10 +205,13 @@ The command that proves a claim is named by its owner; there is no implicit
 
 ## Artifact boundary
 
-Generated and retained scientific artifacts are content-addressed evidence,
-not source files. Do not edit them to match refactored code. A changed
-implementation must either reproduce the same exact bytes under its claim or
-produce a new scoped result with explicit lineage.
+Completed scientific results and their bound evidence are not source files.
+Do not edit or remint them to match refactored code. Maintained readers check
+the original declared evidence, not equality with today's implementation.
+Qualify a replacement on complete mathematical outputs, claim scope and actual
+consumers; require byte equality where bytes are the contract, not for every
+implementation change. Needed packaging conversions are explicit and one-time,
+preserving original data and their scientific mapping.
 
 Likewise, an interrupted prefix, progress event, model response, solver log,
 or resume checkpoint has no standalone scientific authority. Only the owning

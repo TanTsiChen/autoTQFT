@@ -668,6 +668,81 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             self.assertEqual(worker.ledger["validations"], [])
 
 
+    def test_method_publication_failure_preserves_state_and_allows_retry(self):
+        """Definition, revision and reuse publish complete inputs before recording them."""
+        statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
+        statement.pop("max_rank")
+        grant = {"backends": ["python", "julia"], "seconds": 10,
+                 "memory_bytes": 2 * 1024**3, "output_bytes": 1048576}
+        sources = {"python": 'def construct(p):\n    return {"value": 4}\n',
+                   "julia": 'construct(p) = Dict("value" => 4)\n'}
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict(os.environ, {"AUTOTQFT_METHOD_EXECUTION": json.dumps(grant)}):
+            for language, source in sources.items():
+                producer = WORKER.Worker(Path(tmp) / ("producer-" + language), PROGRAM)
+                definition = {"name": "report", "statement": statement,
+                              language + "_source": source, "rationale": "bounded report control"}
+                _call(producer, "propose_method", definition)
+                producer.checkpoint()
+                original = {p: p.read_bytes() for p in producer.run_root.rglob('*') if p.is_file()}
+                with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}):
+                    for verb in ("propose_method", "revise_method", "apply_method"):
+                        with self.subTest(language=language, verb=verb):
+                            worker = WORKER.Worker(Path(tmp) / (language + "-" + verb), PROGRAM)
+                            params = dict(definition)
+                            relative = "method-experiments/report/v0001"
+                            if verb == "revise_method":
+                                _call(worker, "propose_method", definition)
+                                params = {"name": "report", language + "_source": source.replace("4", "5"),
+                                          "rationale": "change the report value"}
+                                relative = "method-experiments/report/v0002"
+                            elif verb == "apply_method":
+                                params = {"method_root": producer.run_root.name, "name": "report", "version": 1,
+                                          "slots": 1, "parameters": [{"n": 2}]}
+                                relative = "method-experiments/reused/%s/report/v0001" % producer.run_root.name
+                            target = worker.run_root / relative
+                            state = VERBS._state(worker)
+                            VERBS._grant(worker)
+                            before = copy.deepcopy(state)
+                            old_files = {p: p.read_bytes() for p in (worker.run_root / "method-experiments").rglob('*')
+                                         if p.is_file()}
+                            write_text = Path.write_text
+
+                            def interrupted(path, text, *args, **kwargs):
+                                if path.name == "STATEMENT.json":
+                                    raise OSError("injected method publication failure")
+                                return write_text(path, text, *args, **kwargs)
+
+                            executor = VERBS.JULIA if language == "julia" else CONFINED
+                            entry = "isolated_julia" if language == "julia" else "isolated_python"
+                            with patch.object(executor, entry, return_value=(
+                                    {"status": "completed", "exit_code": 0},
+                                    {"output-spec.json": b'{"value":4}'})) as execute:
+                                with patch.object(Path, "write_text", interrupted), self.assertRaises(OSError):
+                                    _call(worker, verb, params)
+                                execute.assert_not_called()
+                                worker.checkpoint()
+                                self.assertEqual(len(state["methods"]), len(before["methods"]))
+                                self.assertEqual(state, before)
+                                self.assertEqual(json.loads((worker.run_root / "worker/ledger.json").read_text())
+                                                 ["method_development"], before)
+                                self.assertFalse(target.exists())
+                                self.assertEqual(list(target.parent.glob(".method-*")), [])
+                                self.assertTrue(all(p.read_bytes() == raw for p, raw in old_files.items()))
+                                result = _call(worker, verb, params)
+                                if verb == "apply_method":
+                                    execute.assert_called_once()
+                                    self.assertEqual(result["inputs"], 1)
+                                    self.assertEqual(result["experiments"][0]["classification"], "research_report")
+                                    self.assertEqual(result["experiments"][0]["reference"], "v0001/0001")
+                                else:
+                                    execute.assert_not_called()
+                                    self.assertEqual(result["version"], 2 if verb == "revise_method" else 1)
+                                self.assertEqual(worker.ledger["candidates"], [])
+                                self.assertEqual(worker.ledger["validations"], [])
+                            self.assertTrue(all(p.read_bytes() == raw for p, raw in original.items()))
+
+
 class MethodDevelopmentLoopTest(unittest.TestCase):
     """The loop on the real backend, or on the unconfined test double where Seatbelt is unavailable."""
 

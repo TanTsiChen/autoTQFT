@@ -8,11 +8,13 @@ qualification or source fingerprint substitutes for verifying each category.
 from __future__ import annotations
 
 import ast
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
 import re
 import sys
+import tempfile
 import time
 
 import jsonschema
@@ -402,11 +404,21 @@ def _program_text(source_raw, kit_source=_KIT_SOURCE, language="python"):
     return driver.encode("utf-8")
 
 
+@contextmanager
+def _new_method_directory(directory):
+    """Publish complete method inputs together; a failed write leaves no version."""
+    if directory.exists():
+        _refuse("invalid_request", "method directory already exists: %s" % directory.name)
+    directory.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".method-", dir=directory.parent) as temporary:
+        staged = Path(temporary)
+        yield staged
+        staged.rename(directory)
+
+
 def _write_version(worker, method, version, statement, source_raw, rationale, predecessor, addresses, language):
     name = method["name"]
     directory = _root(worker) / name / ("v%04d" % version)
-    if directory.exists():
-        _refuse("invalid_request", "version directory already exists: %s" % directory.name)
     extension = "py" if language == "python" else "jl"
     kit_raw = _KIT_SOURCE.encode() if language == "python" else b""
     record = {
@@ -415,16 +427,16 @@ def _write_version(worker, method, version, statement, source_raw, rationale, pr
         "path": "%s/%s/v%04d" % (ROOT_DIRECTORY, name, version),
         "created_ordinal": len(_state(worker)["versions"]) + 1,
     }
-    directory.mkdir(parents=True)
-    (directory / ("method." + extension + ".txt")).write_bytes(source_raw)
-    if language == "python":
-        (directory / "kit.py.txt").write_bytes(kit_raw)
-    else:
-        for filename in _JULIA_CODECS:
-            (directory / filename).write_bytes((_JULIA_SOURCE / filename).read_bytes())
-    (directory / "RATIONALE.md").write_text(rationale, encoding="utf-8")
-    _write_json(directory / "STATEMENT.json", statement)
-    _write_json(directory / "VERSION.json", {"authority": AUTHORITY, **record})
+    with _new_method_directory(directory) as staged:
+        (staged / ("method." + extension + ".txt")).write_bytes(source_raw)
+        if language == "python":
+            (staged / "kit.py.txt").write_bytes(kit_raw)
+        else:
+            for filename in _JULIA_CODECS:
+                (staged / filename).write_bytes((_JULIA_SOURCE / filename).read_bytes())
+        (staged / "RATIONALE.md").write_text(rationale, encoding="utf-8")
+        _write_json(staged / "STATEMENT.json", statement)
+        _write_json(staged / "VERSION.json", {"authority": AUTHORITY, **record})
     _state(worker)["versions"].append(record)
     method["latest_version"] = version
     method["statement"] = statement
@@ -528,8 +540,8 @@ def propose_method(params, worker, program):
     method = {"name": name, "latest_version": 0, "statement": statement,
               "origin": _origin(), "concluded": None,
               "created_ordinal": len(state["methods"]) + 1}
-    state["methods"].append(method)
     record = _write_version(worker, method, 1, statement, source_raw, rationale, predecessor, [], language)
+    state["methods"].append(method)
     return {"authority": AUTHORITY, "name": name, "version": 1, "path": record["path"],
             "predecessor": predecessor,
             "origin": method["origin"], "language": language, "executed": False, "validated": False,
@@ -1455,14 +1467,14 @@ def apply_method(params, worker, program):
     if reuse is None:
         # All selected inputs are readable and the program is assembled before
         # this run retains a copy or records a reuse. Execute those same bytes.
-        directory.mkdir(parents=True)
         extension = "py" if language == "python" else "jl"
-        (directory / ("method." + extension + ".txt")).write_bytes(method["source_raw"])
-        if language == "python":
-            (directory / "kit.py.txt").write_bytes(method["kit_raw"])
-        for filename, raw in method["codecs"].items():
-            (directory / filename).write_bytes(raw)
-        _write_json(directory / "STATEMENT.json", statement)
+        with _new_method_directory(directory) as staged:
+            (staged / ("method." + extension + ".txt")).write_bytes(method["source_raw"])
+            if language == "python":
+                (staged / "kit.py.txt").write_bytes(method["kit_raw"])
+            for filename, raw in method["codecs"].items():
+                (staged / filename).write_bytes(raw)
+            _write_json(staged / "STATEMENT.json", statement)
         reuse = {"reuse_of": reuse_of, "method_root": root_name, "name": name,
                  "version": version, "language": language, "inputs": 0}
         state["reuses"].append(reuse)

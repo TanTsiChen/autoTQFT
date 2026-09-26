@@ -57,7 +57,7 @@ method/construction research and conditional coverage/backend work. None of
 those broad tasks is declared complete. Remaining GAP trials are queued until
 a selected algorithm needs them; no new model or heavy scientific computation was
 launched for this review. Whole-repository contraction, active-document
-completion and independent receiving of later increments remain open.
+completion and receiving beyond the current documented cutoff remain open.
 
 The [engineering follow-through](docs/reports/p1r-release-target-review-2026-09-21.md#retired-identity-declarations-and-engineering-obligations--2026-09-26)
 closes the implemented solver/verifier-interface ticket and supersedes the old
@@ -339,14 +339,19 @@ qualified source-theorem consumer above is the later public proof extension.
 The received main baseline is `1daef8c4`; subsequent theory changes remain local.
 PRs #70–#72, #76–#81 and #82–#86 are closed at their recorded scopes;
 their old pending checks are not the current queue. Later theory-only
-contractions, instruction changes and optional Haagerup research remain
-outside those receiving cutoffs. See the [publication return](docs/reports/theory-incremental-receiving-2026-09-24.md#published-receiving-return--prs-8286)
-and [current reconciliation](docs/reports/theory-incremental-receiving-2026-09-24.md#first-matrix-release-evidence-reconciliation--2026-09-26).
+contractions through `ab5a9a7b` and guidance through `447cbc15` have a subsequent
+[independent local return](docs/reports/theory-increment-receiving-2026-09-26.md),
+assembled at `6fb80af8`: 23 selected check groups and eight final-head checks
+pass at their reported scopes. The five original high-multiplicity public
+consumers and retired-scalar result retain all 43 original files. Partial
+Haagerup work is received as research, not a complete category. This closes
+those receiving requests, not remote publication or the newer declaration
+cleanup `c3ae0d7f`. See the [current receiver guide](docs/reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start).
 
 The first-release matrix capabilities have substantial implementation,
 qualification and actual consumer evidence. This is not full P1-A/P1-R
-acceptance: the sufficient whole-repository contraction plan, later combined
-receiving, all-active documentation review and retained scoped obligations
+acceptance: the sufficient whole-repository contraction plan, affected receiving
+of newer deltas, all-active documentation review and retained scoped obligations
 remain open. There is no demonstrated need to rebuild the basic matrix
 verifier, repeat the closed model studies or finish an optional case before
 working on those gaps.

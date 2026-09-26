@@ -46,9 +46,14 @@ browser/CLI consumers through theory `93bac6dcf`. PRs #82–#86 and their
 independently reviewed corrections are now merged on main `1daef8c4`; the
 [local publication return](reports/theory-incremental-receiving-2026-09-24.md#published-receiving-return--prs-8286)
 preserves later theory work separately. Later
-Haagerup research and source contraction are outside that cutoff. Bounded
-receiving does not close the broader scientific, physical-interpretation or
-whole P1-R obligations below.
+Haagerup research and source contraction are outside that published cutoff.
+The subsequent [local receiver return](reports/theory-increment-receiving-2026-09-26.md)
+accepts implementation through `ab5a9a7b` and guidance through `447cbc15`,
+assembled at `6fb80af8`; partial tensor results remain research, not new
+complete categories. Those implementation/guidance receiving requests are
+closed. Later declaration cleanup `c3ae0d7f` remains a bounded new delta, and
+local receiving is not publication. Neither return closes the broader science,
+physical interpretation or whole P1-R obligations below.
 
 ## Governing scientific loop
 
@@ -310,10 +315,12 @@ blanket merge or census restart follows. Semilinear transport is not
 complex-linear braided equivalence; neither validity nor known-family membership
 settles every novelty question.
 
-Later Haagerup research and source contraction are outside the A–E receiving
-cutoff. Deliver changed public consumers separately through the existing packet;
-do not repeat accepted sender or receiver controls without a changed dependency.
-Publication, independent receiving and research completion remain distinct.
+Haagerup research and source contraction lie outside the published A–E cutoff,
+but their subsequent local receiving is now recorded through `6fb80af8` at
+the scope above. Deliver only changed public consumers beyond that accepted
+source through the existing packet; do not repeat closed sender or receiver
+controls without a changed dependency. Publication, independent receiving and
+research completion remain distinct.
 
 Retained operation work needs an explicit mathematical input and complete
 output. A fixed cyclic double, local-module example or generic generated
@@ -1931,15 +1938,16 @@ gates. Later research is neither cancelled nor declared implemented.
 
 | Task | First-release duty | Genuine remaining work and trigger |
 | --- | --- | --- |
-| `T-AI-PROPOSE` | Usable method-neutral proposal, complete scalar/matrix input, confined method revision, typed feedback, full verification and actual receiving. Reuse the completed direct/formula, generated affine and fixed-N/F braiding studies at their different scopes. | Receive later admission/instruction changes and qualify affected consumers. Broader method-placement, transfer and share comparisons remain research questions; no permanent specialist or new model trial is required without a named unmet question. |
+| `T-AI-PROPOSE` | Usable method-neutral proposal, complete scalar/matrix input, confined method revision, typed feedback, full verification and actual receiving. Reuse the completed direct/formula, generated affine and fixed-N/F braiding studies at their different scopes. | Admission/instruction through `ab5a9a7b` / `447cbc15` is now locally received; qualify only affected later changes. Broader method-placement, transfer and share comparisons remain research questions; no permanent specialist or new model trial is required without a named unmet question. |
 | `T-SYM` | Structured construction and supplied/generated methods share the complete NF/NFR chain and usable construction metadata. The received high-multiplicity controls qualify their named domains, not just a scalar pilot. | Higher-Lie-type complete F/R, broader root-data constructions and additional closure operations remain unfinished. Select a useful case with explicit premises and a complete-output or scoped-nonresult endpoint; do not equate existing group examples with completing those duties, or require all of them before M3. |
 | `T-49` | Genuine-multiplicity exact validity and selected witness/pair/partition consumers. Preserve unknown identity and the distinct NF/NFR/physical claims. | Arbitrary-N matrix completion, global product-GL/child quotients and multiplicity L0 remain open. They become prerequisites only for the selected completion, exhaustive-window, identity or product claim that needs them, not every complete positive candidate. |
 | `T-GAP-CAP-AUDIT` | Preserve the qualified fixed group/character, full-N and discrete-action controls and ordinary complete-category consumers. GAP has no verifier authority. | Keep the residual audit queued until a concrete finite-group/cohomology/orbit/backend replacement is selected. Qualify that replacement's actual premises and full consumer; do not reinstate retired trial producers, version locks or the entire historical trial list as M3 gates. |
 
-The immediate release work is the unreceived local implementation/instruction
-increment, active-document completion, and a sufficient whole-responsibility
-P1-R replacement plan and its execution. Theory prepares the scoped delta and
-affected checks; full-chain records actual receiving and coordinates shared
+The immediate release work is active-document completion, a sufficient
+whole-responsibility P1-R replacement plan and its execution, and bounded
+receiving of changes beyond the accepted implementation/instruction cutoff.
+Do not repeat the now-closed source/native/method receiving. Theory prepares
+the scoped delta and affected checks; full-chain records actual receiving and coordinates shared
 consumers; numerical contributes its own contraction proposals without taking
 over theory. Use the [current handoff](reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start).
 The original placement experiment, all-root-data roadmap, general matrix

@@ -78,8 +78,8 @@ re-run the autoTQFT dsh integration checks.
   loading; the explicit copied directory is the only filesystem skill root.
 - `method-development` (served alone or in free exploration) executes a
   model-proposed method inside the worker's confined execution backend and
-  routes each emitted presentation through the presented-scalar passthrough
-  family into the unchanged exact owners; a worker-qualified version is
+  routes each complete scalar or matrix presentation through the complete
+  N/F or N/F/R input family into the unchanged exact owners; a worker-qualified version is
   reusable only in a later session launched with `--method-roots`. Generated
   code never becomes a tool, program or constructor (ADR 0057).
 - Category profiles: `autotqft-run` (accounted one-shot surface that writes

@@ -13,37 +13,37 @@ prerequisite for receiving a qualified increment.
 
 ## Receiver quick start
 
-Current sender implementation cutoff: `ab5a9a7b`. Published A–E receiving is
-already closed on main `1daef8c4`; the early batches below preserve their dated
-history and are not instructions to repeat PRs #72 or #76–#86. Later local
-work is not implicitly accepted by those merges. Receive these bounded groups
-on the receiver's actual head, preserving its owned changes:
+Implementation through `ab5a9a7b` and guidance through `447cbc15` are now
+**locally received**, in A–E implementation batches and F documentation at
+`6fb80af8`. The [receiver's report](theory-increment-receiving-2026-09-26.md)
+owns the exact accepting commits, source scopes, independent checks and
+limitations. Earlier receiving is published through main `1daef8c4`; the
+later local return does not itself imply publication. Do not repeat either
+set of closed checks or treat their historical pending paragraphs below as
+current work.
 
-| Pending group | Source and affected receiving check |
-| --- | --- |
-| Source-native responsibility contraction | `c0a1bab6` / `dc9c51e5`: direct external projections and extraction without temporary replay artifacts. Preserve source assertions, absence/decimal distinctions, complete source accounting and independent scientific replay. See the [qualified replacement](p1r-release-target-review-2026-09-21.md#qualified-source-native-responsibility-replacement); no all-DB reproduction or numerical rerun. |
-| Qualified complete-consumer contraction | Character ownership `136f6012`, completed-reader dependency `07dae3a4`, scalar modular projection `832b73d7`, private scalar stream `917107d4`. Their sender qualifications are linked below. Check changed native/exact-value consumers and original public category reads; the mathematical predicates and completed DB formats are not replaced. |
-| Complete-input method admission | `ab5a9a7b` and the related `6cabe329` instructions. [Receive current NF/NFR profiles](#complete-input-profile-contraction--sender-qualified), scalar/matrix validation, typed failures, readable old methods and explicit fresh adaptation. Preserve actual category/task/worker consumers; no retired execution alias or new model trial. |
-| Scientific-focus and release guidance | [Allocation correction](#development-allocation-correction--2026-09-26), [bounded catalogue correction](#bounded-theory-audit-and-catalogue-correction--awaiting-co-review), and [four-task scope reconciliation](#first-release-task-scope-reconciliation--2026-09-26). Review shared meanings and any real scope conflict; do not copy theory's checkpoint or treat broader research as newly mandatory M3 work. |
+The next bounded delta is `c3ae0d7f`: retirement of 38 unused identity/subject
+declarations and schemas, with engineering-ticket reconciliation. Its
+[qualification](p1r-release-target-review-2026-09-21.md#retired-identity-declarations-and-engineering-obligations--2026-09-26)
+preserves live identity/math, original A1 records and mathematical fixtures,
+and five complete public category consumers. Review the actual deleted-file
+dependencies and affected reads on the receiving head; it changes no executable
+or mathematical contract and requires no model trial, numerical solve,
+category reconstruction or original-DB migration. This newer cleanup is not
+accepted by the earlier return.
 
-These groups need their actual dependencies, not an indiscriminate branch
-merge or a PR per commit. Producer/kernel checks do not require rebuilding
-original categories merely to test reads. The method group reuses already
-qualified native mathematics; a new model study needs a new scientific
-question. The documentation group needs no numerical solve or category
-reconstruction. The separate [nonintegral tensor study](#selected-nonintegral-tensor-result--research-only)
-is research, not a new complete-category receiving requirement.
+Source-native, character/modular/transport and complete-input method
+contractions are no longer pending implementation deliveries. Partial
+nonintegral tensor work is received as scoped research, not as a complete
+rank-12 category or a qualified lattice input. No new trusted method or
+general completion promise follows.
 
-Return accepted scope, receiving commit and checks using the existing
-[return record](#return-record-and-final-closeout); sender tests do not fill
-it in. Also return concrete owner proposals for
-[whole-repository contraction](#whole-repository-contraction-coordination).
-Integration, publication and whole P1-A/P1-R closeout remain distinct. This
-packet grants no merge/push authority and copies no original evidence.
-
-Theory remains responsible for the full active-document inventory and its
-coordinated update. Full-chain/numerical co-review their affected meanings and
-consumers; this handoff does not transfer the inventory task to them.
+The sufficient [whole-repository contraction plan](#whole-repository-contraction-coordination)
+and broader current-document review remain open. Return actual owner
+replacement proposals and later accepting sources through existing records;
+this packet grants no merge/push authority and requests no evidence copies.
+Theory owns the all-active document reconciliation; other owners co-review
+their affected semantics without inheriting theory's checkpoint.
 
 ## Sources and scope
 
@@ -2008,3 +2008,34 @@ later combined-source receiving, active documentation and the sufficient P1-R
 replacement plan/execution are still real gaps. A concrete new defect or
 missing capability takes precedence. No new framework, test quota, trial,
 checkout, DB copy or other-owner implementation is introduced.
+
+## Independent receiver return — 2026-09-26
+
+The [receiver report](theory-increment-receiving-2026-09-26.md), imported
+unchanged from `6fb80af8`, closes local implementation A–E through `ab5a9a7b`
+and documentation F through `447cbc15`. Its six accepting commits retain the
+separate scientific/source, mathematical-consumer, private-transport and
+method/read responsibilities. The theory mathematical/Python module trees
+match the qualified sender cutoff; no other-owner implementation is imported.
+
+Receiver-owned `scoped-complete.json` and `final-complete.json` record no
+failures in their selected checks. The final assembled head's eight checks
+include actual method calls, original category/task/worker reads, the original
+retired scalar-route result and repository controls. This is in addition to
+the report's 23 affected groups, not a full-gate or new LLM-campaign claim.
+The initial misconfigured/unfinished runs remain explicitly recorded; no
+failure was relabelled as a successful full suite.
+
+Theory adopts the receiver's two current-instruction corrections: complete
+NF/NFR method routing in the existing host skill, and separation of category
+proof from physical realization in the handover. The actual report/accepting
+sources close earlier pending descriptions; they do not receive the later
+declaration retirement `c3ae0d7f`. No native tests are repeated merely to
+acknowledge their already qualified result. Remote publication, whole P1-R
+contraction and the complete active-document review remain separate.
+
+The skill-validator helper could not start because the selected environment
+lacks `PyYAML`; no dependency was installed. The skill's frontmatter is
+unchanged, and its complete text matches the receiver correction. Direct
+interface, local-link, privacy, ledger and diff checks cover this narrow
+instruction/status return; no full skill-helper or native-suite pass is claimed.

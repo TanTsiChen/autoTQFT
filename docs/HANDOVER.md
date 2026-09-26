@@ -21,7 +21,10 @@ do not replace isolated scientific numerical planning and initial analysis.
 
 ## The scientific center
 
-The live loop is:
+Qualified category/TQFT inputs support lattice-model proposals, finite-size
+numerical characterization and evidence-based feedback. Category proof alone
+is not a physical realization result; the [session agreement](FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation)
+keeps these responsibilities distinct. The theory contribution to this loop is:
 
 ```text
 method-labelled untrusted proposal
@@ -124,10 +127,12 @@ is a separate documentation handoff: shared decision semantics, not new runtime
 authority, mathematical qualification or acceptance of optional case results.
 Published matrix/method and quotient/comparison receiving is closed through
 main `1daef8c4` at the scopes in [Status](../STATUS.md#receiving-and-shared-baseline).
-Do not reopen those batches or infer acceptance of subsequent changes. The
-packet's current quick start separates later source-native and complete-consumer
-contraction, method admission and shared guidance. It records sender
-qualification, not another owner's acceptance or a whole-branch merge request.
+The later [local receiving return](reports/theory-increment-receiving-2026-09-26.md)
+accepts source-native and complete-consumer contraction, method admission and
+shared guidance through implementation `ab5a9a7b` and documentation `447cbc15`.
+Do not reopen those batches or infer remote publication, acceptance of later
+changes or whole P1-A/P1-R closure. The packet's quick start now selects only
+the bounded delta beyond that cutoff, not a whole-branch merge.
 Old task/phase labels are reconciled against the [current release scope](ROADMAP.md#first-release-task-scope),
 not inherited as mandatory experiments or frameworks.
 Review independent batches without waiting for all campaign questions or whole P1-R to finish;

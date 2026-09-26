@@ -68,8 +68,7 @@ def _validate_complete(parent, braided):
         raise ValueError("subcategory requires complete exact coordinates of its declared profile") from exc
 
 
-def _selected_labels(parent, simple_labels, braided):
-    _validate_complete(parent, braided)
+def _selected_labels(parent, simple_labels):
     if (type(simple_labels) is not list or not simple_labels or
             any(type(label) is not str for label in simple_labels) or
             len(set(simple_labels)) != len(simple_labels)):
@@ -96,7 +95,31 @@ def restrict_spec(parent, simple_labels, *, label_map=None, braided=True):
     Relabelling transports every N/F/R index and the unit. It supplies no
     equivalence to another input, validity or coverage by itself.
     """
-    return _restrict_complete_spec(parent, _selected_labels(parent, simple_labels, braided), label_map, braided)
+    _validate_complete(parent, braided)
+    return _restrict_complete_spec(parent, _selected_labels(parent, simple_labels), label_map, braided)
+
+
+def check_restriction(parent, simple_labels, spec):
+    """Check recorded full-child coordinates, without a current constructor.
+
+    This proves the selection/basis relation, not parent or child validity.
+    Their complete proofs remain separate. Presentation names are diagnostic.
+    """
+    labels = _selected_labels(parent, simple_labels)
+    selected = set(labels)
+    if (spec.get("labels") != labels or any(spec.get(key) != parent[key] for key in (
+            "schema", "indexing", "unit", "multiplicity_free", "unrecognised")) or
+            spec.get("N") != [row for row in parent["N"] if set(row[:3]) <= selected]):
+        raise ValueError("recorded child differs from the selected parent coordinates")
+    for name, arity in (("F", 6), ("R", 3)):
+        count = 0
+        for key, value in parent[name].items():
+            if set(key.split("|")[:arity]) <= selected:
+                count += 1
+                if spec[name].get(key) != value:
+                    raise ValueError("recorded child changed a parent coordinate")
+        if len(spec[name]) != count:
+            raise ValueError("recorded child contains nonselected coordinates")
 
 
 def _restrict_complete_spec(parent, labels, label_map=None, braided=True):
@@ -220,7 +243,8 @@ class _Subcategory:
             raise ValueError("subcategory parent needs a retained provenance identifier")
         if self.name == "scalar" and parent.get("indexing") != "scalar@v1":
             raise ValueError("scalar subcategory contract requires scalar@v1")
-        labels = _selected_labels(parent, simple_labels, self.braided)
+        _validate_complete(parent, self.braided)
+        labels = _selected_labels(parent, simple_labels)
         body = {
             "family": self.FAMILY,
             "parent": {"retained_root_id": parent_id, "spec": CI.copy_exact(parent)},
@@ -241,37 +265,13 @@ class _Subcategory:
                 raise ValueError("subcategory parent needs a provenance identifier")
             if self.name == "scalar" and parent["spec"].get("indexing") != "scalar@v1":
                 raise ValueError("scalar subcategory contract requires scalar@v1")
-            labels = _selected_labels(parent["spec"], body["simple_labels"], self.braided)
+            _validate_complete(parent["spec"], self.braided)
+            labels = _selected_labels(parent["spec"], body["simple_labels"])
         except (KeyError, TypeError, ValueError) as exc:
             raise ParameterRejected("invalid full-subcategory parameter") from exc
         # Selection is a set; construction inherits the parent's simple order.
         # Keep the original proposal unchanged for its recorded provenance.
         return {**document, "body": {**body, "simple_labels": labels}}
-
-    def check_presentation(self, parameter, spec):
-        """Check recorded child membership without reconstructing a category.
-
-        This binds proposal provenance, not parent validity. Complete positive
-        child verification is required independently by the evidence reader.
-        """
-        body = parameter["body"]
-        parent = body["parent"]["spec"]
-        labels = _selected_labels(parent, body["simple_labels"], self.braided)
-        selected = set(labels)
-        if (spec.get("labels") != labels or any(spec.get(key) != parent[key] for key in (
-                "schema", "indexing", "unit", "multiplicity_free", "unrecognised")) or
-                any(spec.get(key) != "full-subcategory(" + parent[key] + ")" for key in ("ring", "cat")) or
-                spec.get("N") != [row for row in parent["N"] if set(row[:3]) <= selected]):
-            raise ValueError("recorded child differs from the selected parent coordinates")
-        for name, arity in (("F", 6), ("R", 3)):
-            count = 0
-            for key, value in parent[name].items():
-                if set(key.split("|")[:arity]) <= selected:
-                    count += 1
-                    if spec[name].get(key) != value:
-                        raise ValueError("recorded child changed a parent coordinate")
-            if len(spec[name]) != count:
-                raise ValueError("recorded child contains nonselected coordinates")
 
     def construct(self, parameter):
         parameter = self.validate_parameter(parameter)

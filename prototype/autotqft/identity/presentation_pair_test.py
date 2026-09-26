@@ -695,6 +695,15 @@ def replay_boundary_controls():
     witness_only["proof_replay"]["unit_fixing_based_ring_isomorphism_count_recomputed"] = None
     with mock.patch.object(subprocess, "run", side_effect=returned_kernel(witness_only)):
         assert call()["receipt"]["proof_replay"]["unit_fixing_based_ring_isomorphism_count_recomputed"] is None
+    supplied_result = copy.deepcopy(result)
+    supplied_result["evidence"].update(witness_search_route="SUPPLIED_EXACT_WITNESS_REPLAY",
+                                       based_ring_isomorphism_count=None)
+    supplied_native = copy.deepcopy(witness_only)
+    supplied_native["proof_replay"]["supplied_witness_only"] = True
+    with mock.patch.object(subprocess, "run", side_effect=returned_kernel(supplied_native)):
+        assert call(CI.canonical_bytes(supplied_result))["receipt"]["proof_replay"]["supplied_witness_only"] is True
+        supplied_result["evidence"]["based_ring_isomorphism_count"] = 1
+        rejects(lambda: call(CI.canonical_bytes(supplied_result)), "contradictory supplied-witness accounting")
     bad_kernels = [None, {**native, "replay_state":"REPLAY_REJECTED"}, {**native, "authority":True}]
     for field, value in (("implementation_independent", True),
                          ("unit_fixing_based_ring_isomorphism_count_recomputed", True),
@@ -707,7 +716,7 @@ def replay_boundary_controls():
         with mock.patch.object(subprocess, "run", side_effect=returned_kernel(native, **options)):
             rejects(call, "changed staged input or failed native process")
     assert all(not path.exists() for path in staged)
-    print("MATRIX_REPLAY_BOUNDARY_PASS inputs=12 native_returns=10 staged_cleanup=all", flush=True)
+    print("MATRIX_REPLAY_BOUNDARY_PASS inputs=12 typed_map_counts=true staged_cleanup=all", flush=True)
 
 
 def _actual_pair(parents, indexes):

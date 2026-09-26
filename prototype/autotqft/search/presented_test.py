@@ -15,6 +15,7 @@ import unittest
 from unittest.mock import patch
 
 from autotqft.completion import finite_symmetry as COMPLETION
+from autotqft.evidence import category_contract as CONTRACT
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import finite_symmetry as RESULT
 from autotqft.search import candidate as CANDIDATE
@@ -89,10 +90,14 @@ class PresentedScalarTest(unittest.TestCase):
                 CANDIDATE.load_parameter_candidate(envelope, root=root)
 
     def test_refusals_precede_any_candidate(self):
-        with self.assertRaisesRegex(ValueError, "not one complete canonical spec@v3"):
+        with self.assertRaises(CANDIDATE.ParameterRejected) as rejected:
             incomplete = z2()
             incomplete["F"] = {}
             BRAIDED.build_parameter(METHOD, {}, incomplete)
+        failure = rejected.exception.__cause__
+        self.assertIsInstance(failure, CONTRACT.IncompletePresentation)
+        self.assertEqual(failure.coordinate_diagnostics, {
+            "F": {"missing_count": 1, "missing_examples": ["x|x|x|x|1|1"]}})
         with self.assertRaisesRegex(ValueError, "must be a JSON object"):
             BRAIDED.build_parameter(METHOD, {}, [1, 2])
         for broken in (dict(METHOD, origin="human"), {k: v for k, v in METHOD.items() if k != "origin"},

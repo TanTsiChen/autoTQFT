@@ -1160,3 +1160,84 @@ removed after process/open-file checks; actual sources remain in the three Git
 commits above. Reproduction regenerates the temporary before/after inputs
 through the retained drivers. No original DB, proof, shared environment or
 other-owner working material was changed.
+
+## Explicit-zero N boundary repair — 2026-09-26
+
+The PR #89 characterization finding reproduces on local base `7b93d0e2`:
+semion with all eight N triples passes modular projection, but R5 sends its
+zero rows into the positive-sparse based-ring identity kernel and fails. The
+four-row encoding succeeds; the two complete modular projections are equal.
+
+Following the entire proposal/completion/verification/identity/retained-input
+chain finds three additional manifestations, not a new mathematical obstruction:
+
+- the all-label finite-abelian-group check counts stored rows instead of
+  nonzero coefficients, losing valid downstream group enrichment;
+- the cyclic/finite-abelian near-group check makes the same assumption,
+  including genuine multiplicity greater than one; and
+- original-gauge D(A4) quotient gauging compares N row lists rather than their
+  complete coefficient values. The old function rejects an actual complete
+  rank-14/multiplicity-2 parent after adding a legitimate zero row.
+
+The common N-row reader now belongs to `evidence.category_contract`. It checks
+every row's labels, exact integer type, nonnegativity and unique coordinate,
+then returns positive coefficients without mutating the source. The existing
+spec@v1 numeric convention is unchanged; all current exact consumers require
+integer literals. Complete-schema checks, N-only group/near-group predicates,
+fusion-structure queries and the gauging parent comparison share this reader.
+R5 already receives fully checked input from modular projection and only forms
+the required sparse mathematical view; it does not repeat category validation.
+
+The analogous complete-scalar identity path already normalizes explicit zeros
+after checking the original input; it passes the initial dense/sparse control
+and needs no repair. Native spec parsing, complete coordinate accounting,
+Deligne construction, fusion grading and physical pointed interpretation also
+already distinguish zero coefficients from support. The positive-sparse
+canonical-ring kernel contract remains unchanged. Recorded constructor-output
+counts and original-byte proof bindings are not relaxed into mathematical
+equivalence comparisons. No stored category, reference or identity is reminted;
+no source/version lock, compatibility layer, schema or acceptance path is added.
+Required zero-valued F/R entries are not filtered.
+
+### Qualification and limits
+
+- **24 focused tests pass in 0.776 s**: dense/mixed/sparse synthetic N-only
+  group and near-group inputs (through rank 14/multiplicity 13), malformed/duplicate zero rows,
+  changed nonzero N, complete scalar/matrix intake, independent fusion-group
+  and grading controls, and actual proof retention, task preparation and
+  lattice-worker reads. Retained files and full supplied N/F/R stay unchanged.
+  The final small scalar receiving control uses the existing qualified Python
+  route; an earlier native version also passes its 15-test selection in
+  32.948 s. No mocked category proof is used.
+- The complete `completeness_semantics_test.py` passes. Its new controls
+  compare full modular projections and characterization for semion,
+  Fibonacci, Ising, toric code and the non-self-dual Z3 fixture, under partial
+  and full zero-row expansions and reversed row order. Invalid inputs retain
+  their typed rejection; existing unavailable/profile-exclusion controls pass.
+- `db_schema_test.py` passes its **96 complete scalar/matrix NF/NFR coordinate
+  oracles and 115 off-contract controls**, including required zero F/R entries.
+- The full canonical-layout/identity suite passes **89 cases**, complete
+  envelopes, independent lattices and the rank-16 group ring in **10.76 s**.
+- The actual D(A4) parent-binding control passes in **7.960 s**. A constructed
+  full parent, partial/dense zero rows and reordered N reach the same lineage
+  boundary; altered N/F/R and malformed zero rows do not. The larger D(S4)
+  output is deliberately not rebuilt: its mathematics is unchanged.
+
+The broader selection exposes one pre-existing test failure on the same base:
+`PresentedScalarTest.test_refusals_precede_any_candidate` locks an obsolete
+error sentence. It now checks the typed `ParameterRejected`/`IncompletePresentation`
+chain and the exact missing F coordinate/count. The first new consumer test
+also initially misread a paginated response as complete JSON and expected a
+checker-specific exception for a float rejected earlier by serialization;
+those test mistakes are corrected, not hidden by weakening acceptance.
+
+This is a concrete P0 correction and shared-boundary simplification, not a new
+category, speedup claim, general completion algorithm or whole P1-A/P1-R
+closeout. The source/test delta adds 150 lines, no files: **454 /214,133**;
+the unchanged whole-repository gap is **154 /94,133**. No new source snapshot,
+environment or retained data copy is created; disposable test roots clean up.
+Lifecycle, 73 scientific-reference bindings and diff checks pass.
+Full G0/G1, fresh D(S4) coherence and independent receiving are not claimed.
+After review/publication coordination, return to the already selected
+high-multiplicity method-consumer question rather than opening another generic
+normalization framework or unrelated optimization.

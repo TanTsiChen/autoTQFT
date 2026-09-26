@@ -19,7 +19,15 @@ owns accepting commits, scope and checks. Earlier receiving is published through
 main `1daef8c4`. Do not rerun those closed batches or interpret historical
 pending paragraphs below as new work. Local receiving is not publication.
 
-The current sender implementation cutoff is `e1d831ae`. The following are the
+The current committed sender implementation cutoff is `8b6020c5`. The
+[explicit-zero N repair](p1r-release-target-review-2026-09-21.md#explicit-zero-n-boundary-repair--2026-09-26)
+is qualified at that commit and separately integrated onto PR #89 as
+`a75d6337`; publication and the dependent PR updates are being checked, not yet
+claimed complete. Its affected consumer is optional complete-N
+group information: mixed/dense zero rows now preserve it through proof reads,
+task preparation and the actual worker. Check that affected path after
+integration; no original evidence conversion or large-category rerun is needed.
+The following are the
 actual pending responsibilities, grouped for review rather than independent
 cherry-pick instructions. Inspect dependencies and integrate in source order;
 do not merge unrelated work or overwrite the receiver's owned changes.

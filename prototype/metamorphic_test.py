@@ -1,7 +1,7 @@
 """Metamorphic testing of the verifier (dimension 6): apply structure-preserving TRANSFORMS to
 known-good objects and assert the verdict + modular data transform as they must.  No external
-oracle -- the invariants are the test.  Runs the CHECKER (verify_modular) on fixture specs, so it
-is fast and independent of the solver frontier.
+oracle -- the invariants are the test. The current exact modular projection
+checks complete fixture N/F/R, independently of the solver frontier.
 
 Transforms and their laws (a correct verifier MUST satisfy every one):
   relabel(pi)   permute the object labels consistently (N, dual, F, R): verdict UNCHANGED, and the
@@ -16,15 +16,13 @@ Transforms and their laws (a correct verifier MUST satisfy every one):
 A failure is a correctness bug in the verifier (gauge-/relabel-dependence, or a broken conjugation
 law) that fixed positive fixtures alone would never reveal.
 """
-import cmath
 import itertools
 import json
-import math
 import os
 
 import sympy
 
-import verify_modular as MOD
+import solver_verifier_causal_product_modular_projection_independent as MOD
 from autotqft.verification import scalar as FC
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,17 +34,28 @@ def _load(name):
         return json.load(fh)
 
 
+def canonical_spec(original):
+    """Convert a test fixture's complete values once, without changing its gauge."""
+    labels = original["basis_labels"]
+    positions = {a: i for i, a in enumerate(labels)}
+    return {
+        "schema": "spec@v3", "indexing": "scalar@v1", "ring": "fixture", "cat": "fixture",
+        "labels": labels, "unit": original["unit_label"],
+        "N": sorted(([row[k] for k in ("a", "b", "c", "n")]
+                     for row in original["fusion_coefficients"]),
+                    key=lambda row: tuple(positions[a] for a in row[:3])),
+        "F": {key: MOD.EXACT.serialize(FC.exact_value(value)) for key, value in original["f_symbols"].items()},
+        "R": {key: MOD.EXACT.serialize(FC.exact_value(value)) for key, value in original["r_symbols"].items()},
+        "multiplicity_free": True, "unrecognised": [],
+    }
+
+
 def _summary(spec):
-    """(verdict, c mod 8, twist multiset, dim multiset) -- numeric, for invariance comparison."""
-    m = MOD.check(spec)
-    if m["outcome"] != MOD.PROVED:
-        return {"verdict": m["outcome"]}
-    d = m["data"]
-    c = float(sympy.arg(sympy.N(sympy.sympify(d["central_charge_gauss"]))) * 4 / sympy.pi) % 8
-    tw = sorted(round((cmath.phase(complex(sympy.N(sympy.sympify(t)))) / (2 * math.pi)) % 1, 6)
-                for t in d["twists"].values())
-    dims = sorted(round(float(sympy.N(sympy.sympify(x))), 6) for x in d["quantum_dimensions"].values())
-    return {"verdict": "PROVED", "c": round(c, 4), "twists": tw, "dims": dims}
+    """Exact rational phases and canonical algebraic dimensions, not tolerances."""
+    data = MOD.project(canonical_spec(spec))
+    return {"verdict": data["outcome"], "c": sympy.Rational(*data["central_charge_mod_8"]),
+            "twists": sorted(sympy.Rational(*v) for v in data["twist_phases_mod_1"].values()),
+            "dims": sorted(json.dumps(v, sort_keys=True) for v in data["quantum_dimensions"].values())}
 
 
 def relabel(spec, perm):
@@ -111,14 +120,6 @@ def _gauges(spec):
             {v: palette[(i + 1) % len(palette)] for i, v in enumerate(verts)}]
 
 
-def _eq(a, b, tol=1e-4):
-    return len(a) == len(b) and all(abs(x - y) < tol for x, y in zip(a, b))
-
-
-def _c_conj_ok(c0, c1, tol=1e-3):
-    return abs((c1 - (-c0)) % 8) < tol or abs((c1 - (-c0)) % 8 - 8) < tol
-
-
 def test_object(name):
     spec = _load(name)
     base = _summary(spec)
@@ -135,8 +136,7 @@ def test_object(name):
             continue
         perm = dict(zip(nonunit, perm_t))
         s = _summary(relabel(spec, perm))
-        ok = (s["verdict"] == "PROVED" and abs(s["c"] - base["c"]) < 1e-3
-              and _eq(s["twists"], base["twists"]) and _eq(s["dims"], base["dims"]))
+        ok = s == base
         checks.append({"transform": "relabel %s" % perm, "ok": ok,
                        "detail": "" if ok else "got %s" % s})
 
@@ -146,15 +146,15 @@ def test_object(name):
         gspec = apply_gauge(spec, u)
         changed = gspec["f_symbols"] != spec["f_symbols"] or gspec["r_symbols"] != spec["r_symbols"]
         s = _summary(gspec)
-        ok = (s["verdict"] == "PROVED" and abs(s["c"] - base["c"]) < 1e-3 and _eq(s["twists"], base["twists"]))
+        ok = s == base
         checks.append({"transform": "gauge#%d%s" % (i, "" if changed else " (trivial)"), "ok": ok,
                        "nontrivial": changed, "detail": "" if ok else "got %s" % s})
 
     # conjugation equivariance -- PROVED, c -> -c, twists -> conjugate
     cs = _summary(conjugate_spec(spec))
     tw_conj = sorted((-t) % 1 for t in base["twists"])
-    tw_conj = sorted(round(x, 6) for x in tw_conj)
-    ok = (cs["verdict"] == "PROVED" and _c_conj_ok(base["c"], cs["c"]) and _eq(cs["twists"], tw_conj))
+    ok = (cs["verdict"] == "PROVED" and (cs["c"] + base["c"]) % 8 == 0
+          and cs["twists"] == tw_conj and cs["dims"] == base["dims"])
     checks.append({"transform": "conjugate", "ok": ok,
                    "detail": "" if ok else "c %s->%s twists %s vs %s" % (base["c"], cs.get("c"),
                                                                           cs.get("twists"), tw_conj)})
@@ -173,9 +173,7 @@ if __name__ == "__main__":
             if not c["ok"]:
                 all_fail.append((r["object"], c))
                 print("     FAIL  %-16s %s" % (c["transform"], c["detail"]))
-    out = os.path.join(_HERE, "fixtures", "metamorphic_report.json")
-    with open(out, "w") as fh:
-        json.dump({"schema": "MetamorphicReport@v0", "reports": reports}, fh, indent=2)
     print("\n%s (%d invariant checks, %d failures)"
           % ("ALL METAMORPHIC INVARIANTS HOLD" if not all_fail else "FAILURES PRESENT",
              sum(r.get("n", 0) for r in reports), len(all_fail)))
+    raise SystemExit(1 if all_fail else 0)

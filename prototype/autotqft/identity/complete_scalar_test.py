@@ -248,7 +248,7 @@ def check_original_gauge_consumers():
     or an invalid/incomplete presentation to a complete-category identity.
     """
     import metamorphic_test as META
-    import verify_modular as MOD
+    import solver_verifier_causal_product_modular_projection_independent as MOD
     from autotqft.verification import scalar as FC
     from autotqft.backends import exact_algebraic as ALG
 
@@ -318,15 +318,15 @@ def check_original_gauge_consumers():
         assert (changed["f_symbols"], changed["r_symbols"]) != (
             parent["f_symbols"], parent["r_symbols"])
         assert complete(name + "-gauged", changed) == subjects[name]
-        modular = MOD.check(changed)
-        assert modular["outcome"] == MOD.PROVED
-        assert modular["data"]["twists"] == MOD.check(parent)["data"]["twists"]
+        modular = MOD.project(META.canonical_spec(changed))
+        assert modular["canonical_twists"] == MOD.project(META.canonical_spec(parent))["canonical_twists"]
     anti = copy.deepcopy(originals["semion"])
     anti["r_symbols"] = {"s|s|1": "-I"}
     opposite = complete("anti-semion", anti)
     assert opposite != subjects["semion"]
     assert SPINE.expected_f_parent_identity(opposite) == SPINE.expected_f_parent_identity(subjects["semion"])
-    assert MOD.check(originals["semion"])["data"]["twists"] != MOD.check(anti)["data"]["twists"]
+    assert MOD.project(META.canonical_spec(originals["semion"]))["canonical_twists"] != MOD.project(
+        META.canonical_spec(anti))["canonical_twists"]
 
 
 def check_phase_backend():

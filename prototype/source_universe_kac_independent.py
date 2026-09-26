@@ -280,7 +280,7 @@ def replay(
         universe_path, *, capture_path, artifact_root, source_registry,
         query_manifest_path):
     """Return independently replayed counts or raise on any mismatch."""
-    universe, _comparisons = SOURCE.load_source_universe(
+    universe, comparisons = SOURCE.load_source_universe(
         universe_path, artifact_root=artifact_root,
         source_registry=source_registry)
     capture, capture_raw = _load(capture_path, "Kac source capture")
@@ -386,9 +386,7 @@ def replay(
             if mapping["mapping_kind"] == "exact_necessary_invariants")
         if invariant_mapping["state"] != "AVAILABLE":
             raise ValueError("parsed Kac record lacks exact invariants")
-        profile, _raw = _load(
-            os.path.join(artifact_root, invariant_mapping["artifact"]["file"]),
-            "Kac exact invariant profile")
+        profile = comparisons[invariant_mapping["mapping_id"]]
         expected_profile = SOURCE.seal_exact_reference_invariants({
             "authority": SOURCE.INVARIANT_AUTHORITY,
             "source_id": "kac",

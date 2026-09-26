@@ -19,7 +19,6 @@ import hashlib
 import json
 import os
 import re
-import tempfile
 
 import ghy_online_capture as CAPTURE
 from autotqft.evidence import files as FILES
@@ -279,25 +278,6 @@ def _mapping_filename(record_id):
     return "mappings/gannon_hoehn/%s.invariants.json" % digest
 
 
-def _write_json(path, document):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as handle:
-        json.dump(document, handle, indent=1, sort_keys=True)
-        handle.write("\n")
-
-
-def _artifact_binding(artifact_root, relative):
-    raw = open(os.path.join(artifact_root, relative), "rb").read()
-    return {
-        "file": relative,
-        "byte_length": len(raw),
-        "sha256": hashlib.sha256(raw).hexdigest(),
-        "schema": SOURCE.INVARIANT_SCHEMA,
-        "artifact_layer": "validation_derived",
-        "source_assertion": False,
-    }
-
-
 def _response_bytes(capture_root, response):
     path = os.path.join(capture_root, response["body"]["file"])
     return open(path, "rb").read()
@@ -438,11 +418,11 @@ def check_snapshot(capture_root, source_registry):
     return capture_root, capture, expected_snapshot, file_count
 
 
-def generate(capture_root, artifact_root, source_registry):
+def generate(capture_root, source_registry):
     """Generate the complete source universe from one pinned online capture."""
     capture_root, capture, expected_snapshot, file_count = check_snapshot(
         capture_root, source_registry)
-    artifact_root = os.path.realpath(artifact_root)
+    artifacts = {}
 
     responses = capture["body"]["responses"]
     response_by_id = {
@@ -553,12 +533,11 @@ def generate(capture_root, artifact_root, source_registry):
             }
             profile = SOURCE.seal_exact_reference_invariants(profile_body)
             relative = _mapping_filename(record_id)
-            _write_json(os.path.join(artifact_root, relative), profile)
             invariant_mapping = {
                 "mapping_id": mapping_id,
                 "mapping_kind": "exact_necessary_invariants",
                 "state": "AVAILABLE",
-                "artifact": _artifact_binding(artifact_root, relative),
+                "artifact": SOURCE.comparison_artifact(relative, profile, artifacts),
             }
         records.append({
             "record_id": record_id,
@@ -605,17 +584,7 @@ def generate(capture_root, artifact_root, source_registry):
         "records": records,
     }
     return SOURCE.seal_source_universe(
-        body, artifact_root=artifact_root, source_registry=source_registry)
-
-
-def replay(document, *, capture_root, artifact_root, source_registry):
-    SOURCE.validate_source_universe(
-        document, artifact_root=artifact_root,
-        source_registry=source_registry)
-    with tempfile.TemporaryDirectory() as fresh_root:
-        reconstructed = generate(
-            capture_root, fresh_root, source_registry)
-    return reconstructed == document
+        body, artifacts=artifacts, source_registry=source_registry), artifacts
 
 
 def _main():
@@ -625,23 +594,12 @@ def _main():
     parser.add_argument("--output", required=True)
     parser.add_argument(
         "--source-registry", default=SOURCE.SOURCE_REGISTRY_PATH)
-    parser.add_argument("--replay", action="store_true")
     args = parser.parse_args()
     source_registry = json.load(open(
         args.source_registry, encoding="utf-8"))
-    if args.replay:
-        document, _comparisons = SOURCE.load_source_universe(
-            args.output, artifact_root=args.artifact_root,
-            source_registry=source_registry)
-        if not replay(
-                document, capture_root=args.capture_root,
-                artifact_root=args.artifact_root,
-                source_registry=source_registry):
-            raise SystemExit("source_universe_ghy_online=FAIL replay mismatch")
-    else:
-        document = generate(
-            args.capture_root, args.artifact_root, source_registry)
-        _write_json(args.output, document)
+    document, artifacts = generate(args.capture_root, source_registry)
+    SOURCE.save_source_universe(
+        args.output, document, artifacts, artifact_root=args.artifact_root)
     print("source_universe_ghy_online=PASS records=%d items=%d unresolved=%d" % (
         len(document["body"]["records"]),
         len(document["body"]["source_items"]),

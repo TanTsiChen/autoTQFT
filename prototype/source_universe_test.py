@@ -1,6 +1,8 @@
 """Adversarial controls for source-local-universe@v1."""
 
 import copy
+import builtins
+from collections import Counter
 import hashlib
 import io
 import json
@@ -223,6 +225,7 @@ def rank_window_controls(registry):
             modes = modes or {}
             for path, body in zip(paths, bodies):
                 directory = os.path.dirname(path)
+                artifacts = {}
                 for index, record in enumerate(body["records"]):
                     mode = modes.get((body["source_id"], index), "complete")
                     record["comparison_mappings"] = []
@@ -254,17 +257,17 @@ def rank_window_controls(registry):
                             "mapping_id": invariant["mapping_id"],
                             "mapping_kind": "exact_necessary_invariants",
                             "state": "AVAILABLE",
-                            "artifact": _binding(directory, relative, SOURCE.INVARIANT_SCHEMA),
+                            "artifact": SOURCE.comparison_artifact(relative, profile, artifacts),
                         })
                 _write_json(path, SOURCE.seal_source_universe(body,
-                    artifact_root=directory, source_registry=registry))
+                    artifacts=artifacts, source_registry=registry))
 
         def query(bound=3, selected=None):
             return SOURCE.rank_window(paths if selected is None else selected,
                 categorical_rank_max_inclusive=bound, source_registry=registry)
 
         write_inputs()
-        with patch.object(SOURCE, "read_bound_artifact", wraps=SOURCE.read_bound_artifact) as read:
+        with patch.object(SOURCE, "_read_artifact", wraps=SOURCE._read_artifact) as read:
             report = query()
             assert read.call_count == 6  # one checked value, not two filesystem reads
         assert report["summary"]["source_local_record_count"] == 6
@@ -295,7 +298,7 @@ def rank_window_controls(registry):
             _must_fail(lambda bound=bound: query(bound))
         _must_fail(lambda: query(selected=paths[:2]))
         _must_fail(lambda: query(selected=[paths[0], paths[0], paths[2]]))
-        with patch.object(SOURCE, "read_bound_artifact", side_effect=MemoryError):
+        with patch.object(SOURCE, "_read_artifact", side_effect=MemoryError):
             _must_fail(query, errors=(MemoryError,))
 
         # Query inputs really reopen: a valid prior result does not permit
@@ -599,7 +602,13 @@ def _full_source_integration():
         universes, paths = {}, {}
         for name, (generate, arguments) in zip(SOURCE._SOURCE_IDS[1:], generators):
             print("BEGIN_REFERENCE_SOURCE", name, flush=True)
-            document = generate(*arguments, roots[name], registry)
+            open_file = builtins.open
+            def readonly(file, mode="r", *args, **kwargs):
+                if set(mode) & set("wax+"):
+                    raise AssertionError("source extraction wrote a file")
+                return open_file(file, mode, *args, **kwargs)
+            with patch("builtins.open", readonly), patch("os.makedirs", side_effect=AssertionError("extraction mkdir")):
+                document, artifacts = generate(*arguments, registry)
             universes[name] = document
             body = document["body"]
             enumeration = body["enumeration"]
@@ -612,8 +621,8 @@ def _full_source_integration():
             for field in ("source_item_count", "source_record_count"):
                 assert enumeration[field] == replay[field]
             paths[name] = os.path.join(roots[name], "source_universe.json")
-            with open(paths[name], "xb") as handle:
-                handle.write(SOURCE.CI.canonical_bytes(document))
+            SOURCE.save_source_universe(
+                paths[name], document, artifacts, artifact_root=roots[name])
         replayers = (
             ("anyonwiki", AW_INDEPENDENT.replay, {"root": inputs["ANYONWIKI_DIR"]}),
             ("gannon_hoehn", GHY_INDEPENDENT.replay,
@@ -623,9 +632,20 @@ def _full_source_integration():
         )
         for name, replay, arguments in replayers:
             print("BEGIN_REFERENCE_INDEPENDENT", name, flush=True)
-            actual = replay(paths[name], artifact_root=roots[name],
-                            source_registry=registry, **arguments)
+            expected_reads = {os.path.realpath(os.path.join(roots[name], mapping["artifact"]["file"]))
+                for record in universes[name]["body"]["records"]
+                for mapping in record["comparison_mappings"] if mapping["state"] == "AVAILABLE"}
+            reads = Counter()
+            def read_once(file, *args, **kwargs):
+                resolved = os.path.realpath(file)
+                if resolved in expected_reads:
+                    reads[resolved] += 1
+                return open_file(file, *args, **kwargs)
+            with patch("builtins.open", read_once):
+                actual = replay(paths[name], artifact_root=roots[name],
+                                source_registry=registry, **arguments)
             assert actual == expected_replays[name]
+            assert reads == dict.fromkeys(expected_reads, 1)
         print("BEGIN_COMPLETE_REFERENCE_QUERY", flush=True)
         selected = list(paths.values())
         with patch("subprocess.Popen", side_effect=AssertionError("reference query launched a process")):
@@ -687,20 +707,33 @@ def main():
     _reference_input_controls(registry)
     with tempfile.TemporaryDirectory() as root:
         body = _body(root, registry)
+        artifacts = {mapping["artifact"]["file"]:
+            Path(root, mapping["artifact"]["file"]).read_bytes()
+            for record in body["records"] for mapping in record["comparison_mappings"]
+            if mapping["state"] == "AVAILABLE"}
         universe = SOURCE.seal_source_universe(
-            body, artifact_root=root, source_registry=registry)
+            body, artifacts=artifacts, source_registry=registry)
         checked, comparisons = SOURCE.validate_source_universe(
             universe, artifact_root=root, source_registry=registry)
         assert checked == universe
         assert set(comparisons) == {mapping["mapping_id"]
             for record in body["records"] for mapping in record["comparison_mappings"]
             if mapping["state"] == "AVAILABLE"}
+        with tempfile.TemporaryDirectory() as saved:
+            output = os.path.join(saved, "universe.json")
+            SOURCE.save_source_universe(output, universe, artifacts, artifact_root=saved)
+            assert SOURCE.load_source_universe(output, source_registry=registry) == (universe, comparisons)
+            _must_fail(lambda: SOURCE.save_source_universe(
+                output, universe, artifacts, artifact_root=saved), (FileExistsError,))
+            assert all(Path(saved, name).read_bytes() == raw for name, raw in artifacts.items())
+            _must_fail(lambda: SOURCE.save_source_universe(
+                output, universe, {"../escape": b"invalid"}, artifact_root=saved))
 
         def bad_body(change):
             candidate = copy.deepcopy(body)
             change(candidate)
             return lambda: SOURCE.seal_source_universe(
-                candidate, artifact_root=root, source_registry=registry)
+                candidate, artifacts=artifacts, source_registry=registry)
 
         _must_fail(bad_body(
             lambda b: b["enumeration"].update({"source_record_count": 3})))

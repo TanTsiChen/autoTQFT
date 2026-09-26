@@ -155,12 +155,10 @@ orbit
             transport_parallelism=2)
         registry = _registry(capture_root)
         with tempfile.TemporaryDirectory() as artifact_root:
-            universe = GHY.generate(capture_root, artifact_root, registry)
+            universe, artifacts = GHY.generate(capture_root, registry)
             universe_path = os.path.join(artifact_root, "universe.json")
-            GHY._write_json(universe_path, universe)
-            assert GHY.replay(
-                universe, capture_root=capture_root,
-                artifact_root=artifact_root, source_registry=registry)
+            GHY.SOURCE.save_source_universe(
+                universe_path, universe, artifacts, artifact_root=artifact_root)
             assert INDEPENDENT.replay(
                 universe_path, capture_root=capture_root,
                 artifact_root=artifact_root, source_registry=registry) == {
@@ -210,15 +208,14 @@ orbit
                 if mapping["state"] == "AVAILABLE")
             with open(os.path.join(artifact_root, first_artifact), "ab") as handle:
                 handle.write(b" ")
-            _must_fail(lambda: GHY.replay(
-                universe, capture_root=capture_root,
+            _must_fail(lambda: INDEPENDENT.replay(
+                universe_path, capture_root=capture_root,
                 artifact_root=artifact_root, source_registry=registry))
 
         with open(os.path.join(capture_root, "extra"), "wb") as handle:
             handle.write(b"extra")
         changed_registry = _registry(capture_root)
-        _must_fail(lambda: GHY.generate(
-            capture_root, tempfile.mkdtemp(dir=parent), changed_registry))
+        _must_fail(lambda: GHY.generate(capture_root, changed_registry))
 
     print(
         "source_universe_ghy_online_test=PASS listing-derived identity, all "

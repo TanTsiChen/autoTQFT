@@ -9,7 +9,6 @@ import tempfile
 from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
-import external_record_native_claim_profile as NATIVE
 import external_record_native_claim_profile_anyonwiki as PRIMARY
 import external_record_native_claim_profile_anyonwiki_independent as REPLAY
 import source_universe_anyonwiki as ANYONWIKI
@@ -263,7 +262,10 @@ def _environment(base, *, ring_tokens=None, category_cells=None):
     registry = FIXTURE._registry(root)
     artifact_root = os.path.join(base, "artifacts")
     os.makedirs(artifact_root)
-    universe = ANYONWIKI.generate(root, artifact_root, registry)
+    universe, artifacts = ANYONWIKI.generate(root, registry)
+    ANYONWIKI.SOURCE.save_source_universe(
+        os.path.join(artifact_root, "universe.json"), universe, artifacts,
+        artifact_root=artifact_root)
     return root, semantic_path, registry, artifact_root, universe
 
 
@@ -284,13 +286,9 @@ def _must_raise(exception_type, action):
         "AnyonWiki native-claim projection raised no expected exception")
 
 
-def _payload(item):
-    return item["assertion"]["assertion_payload"]
-
-
-def _independent(candidate, universe, root, artifact_root, registry, semantic):
+def _independent(candidate, universe, root, registry, semantic):
     return REPLAY.replay(
-        candidate, universe=universe, root=root, artifact_root=artifact_root,
+        candidate, universe=universe, root=root,
         source_registry=registry, semantic_profile_path=semantic)
 
 
@@ -308,7 +306,7 @@ def main():
     with tempfile.TemporaryDirectory() as base:
         root, semantic, registry, artifact_root, universe = _environment(base)
         session = PRIMARY.AnyonWikiNativeClaimSession(
-            universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
             source_registry=registry, semantic_profile_path=semantic)
         assert session.supported_record_ids() == (
             AGGREGATE_ID, AGGREGATE_NO_R_ID, RING_ID, CATEGORY_ID, MODULAR_ID)
@@ -327,245 +325,167 @@ def main():
             return read_source(path)
         with patch.object(REPLAY, "_read", side_effect=without_current_producer):
             replay_session = REPLAY.AnyonWikiNativeClaimReplaySession(
-                universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
                 source_registry=registry, semantic_profile_path=semantic)
 
         standalone = PRIMARY.build_record_profile(
-            universe, RING_ID, root=root, artifact_root=artifact_root,
+            universe, RING_ID, root=root,
             source_registry=registry, semantic_profile_path=semantic)
         assert standalone == ring
 
-        ring_summary = _independent(
-            ring, universe, root, artifact_root, registry, semantic)
-        assert ring_summary["semantic_scope"] == (
+        # Source-only statements have no derived-file dependency. Change a
+        # valid derived value, then remove the files; neither changes any of
+        # the five native projections or independent reconstructions.
+        source = ANYONWIKI.SOURCE
+        changed = deepcopy(universe)
+        mapping = next(row for row in changed["body"]["records"][0]["comparison_mappings"]
+                       if row["state"] == "AVAILABLE")
+        profile = json.load(open(os.path.join(artifact_root, mapping["artifact"]["file"])))
+        profile["body"]["invariants"]["fusion_tensor"]["coefficients"][-1][-1] += 1
+        profile = source.seal_exact_reference_invariants(profile["body"])
+        mapping["artifact"] = source.comparison_artifact(mapping["artifact"]["file"], profile, {})
+        changed = source._seal(source.UNIVERSE_SCHEMA, changed["body"])
+        _must_fail(lambda: source.validate_source_universe(
+            changed, artifact_root=artifact_root, source_registry=registry))
+        os.rename(os.path.join(artifact_root, "mappings"), os.path.join(base, "held-mappings"))
+        try:
+            for document in (universe, changed):
+                with patch.object(source, "_read_artifact", side_effect=AssertionError("derived read in source-only path")):
+                    reconstructed = PRIMARY.AnyonWikiNativeClaimSession(
+                        document, root=root, source_registry=registry, semantic_profile_path=semantic)
+                    independent = REPLAY.AnyonWikiNativeClaimReplaySession(
+                        document, root=root, source_registry=registry, semantic_profile_path=semantic)
+                    assert reconstructed.build_many(bulk) == bulk
+                    for record_id, candidate in bulk.items():
+                        assert independent.replay(candidate) == record_id
+            _must_fail(lambda: source.validate_source_universe(
+                universe, artifact_root=artifact_root, source_registry=registry))
+        finally:
+            os.rename(os.path.join(base, "held-mappings"), os.path.join(artifact_root, "mappings"))
+
+        # The two readers separately bind each immutable cached source once.
+        # A failed first read is not cached; restored inputs can be retried.
+        relative = "data/FusionRings/%s/multtab.csv" % RING
+        filename = os.path.join(root, relative)
+        original_raw = open(filename, "rb").read()
+        for owner in (PRIMARY, REPLAY):
+            cache = {}
+            def read_bound(record):
+                if owner is PRIMARY:
+                    return owner._bound_source_item(
+                        record, session._items_by_path, root, relative, cache)
+                return owner._source_item(
+                    replay_session._items_by_path, record, root, relative, cache)
+            record = session._records_by_id[RING_ID]
+            with patch.object(owner, "_read", wraps=owner._read) as reads, \
+                    patch.object(owner, "_sha256", wraps=owner._sha256) as hashes:
+                assert read_bound(record)[1] == original_raw
+                assert read_bound(record)[1] == original_raw
+                assert reads.call_count == hashes.call_count == 1
+            alien = deepcopy(record)
+            alien["raw_item_ids"] = []
+            _must_fail(lambda: read_bound(alien))
+            cache.clear()
+            FIXTURE._write(filename, original_raw + b"changed")
+            try:
+                _must_fail(lambda: read_bound(record))
+                assert cache == {}
+            finally:
+                FIXTURE._write(filename, original_raw)
+            assert read_bound(record)[1] == original_raw
+
+        assert _independent(ring, universe, root, registry, semantic) == RING_ID
+        ring_projection = ring["projection"]
+        assert ring_projection["semantic_scope"] == (
             "ring_status_and_exact_fusion_tensor_detail_science_pending")
-        assert ring_summary["assertion_item_count"] == 5
-        assert ring_summary["non_assertion_item_count"] == 1
-        assert ring_summary["raw_field_count"] == 5
-        ring_items = {
-            item["native_item_key"]: item
-            for item in ring["items"]}
-        fusion_payload = _payload(ring_items["based-ring:fusion-tensor"])
-        assert fusion_payload == {
-            "schema": PRIMARY.ASSERTION_PAYLOAD_SCHEMA,
-            "claim_kind": "exact_integer_fusion_tensor",
-            "based_ring_source_key": RING,
-            "rank": 1,
-            "labels": ["1"],
-            "unit_label": "1",
-            "coefficients": [["1", "1", "1", 1]],
-            "zero_coefficients_implicit": True,
-            "source_integer_tokens_exact": True,
-            "based_ring_axioms_verified_by_this_source_projection": False,
-            "detail_page_scientific_fields_complete": False,
+        assert ring_projection["fusion_tensor"] == {
+            "rank": 1, "labels": ["1"], "unit_label": "1",
+            "coefficients": [["1", "1", "1", 1]], "zero_coefficients_implicit": True,
         }
-        fusion_assertion = ring_items[
-            "based-ring:fusion-tensor"]["assertion"]
-        assert fusion_assertion["comparison_mode"] == (
-            "EXACT_EQUALITY_REQUIRED")
-        assert fusion_assertion["coordinate_ordering"] == (
-            NATIVE.explicit_profiles("DECLARED", [
-                "anyonwiki-multtab-canonical-lexicographic@v1-candidate"]))
-
+        assert ring_projection["multtab_raw"] == b"1,1,1,1\n"
+        assert [(field["column"], field["token"], field["source_assertion"])
+                for field in ring_projection["fields"]] == [
+                    ("FC", "T", True), ("PFC", "F", False), ("UFC", "", None),
+                    ("BFC", "T", True), ("MFC", "F", False)]
+        # F is the source's negative assertion, not our theorem. Blank is
+        # absent, never the same statement as F; all five columns are separate.
         _must_fail(lambda: replay_session.replay(_change(
-            ring, ["items", 0, "assertion", "assertion_payload", "coefficients"],
+            ring, ["projection", "fields", 2, "source_assertion"], False)))
+        _must_fail(lambda: replay_session.replay(_change(
+            ring, ["projection", "fusion_tensor", "coefficients"],
             [["1", "1", "1", 2]])))
-        fusion_field = next(index for index, field in enumerate(ring["raw_fields"])
-                            if field["source_field_occurrence_key"] == "based-ring/fusion-tensor")
         _must_fail(lambda: replay_session.replay(_change(
-            ring, ["raw_fields", fusion_field, "raw"], b"1,1,1,2\\n")))
-        expected_tokens = {
-            "ring-categorifiability-status:fc": "T",
-            "ring-categorifiability-status:bfc": "T",
-        }
-        for key, token in expected_tokens.items():
-            payload = _payload(ring_items[key])
-            assert payload["claim_kind"] == (
-                "independent_structure_positive_existence_over_complex")
-            assert payload["source_token"] == token
-            assert payload["source_boolean"] is True
-            assert payload["source_polarity"] == (
-                "SOURCE_POSITIVE_EXISTENTIAL_AT_LEAST_ONE")
-            assert payload["same_witness_as_other_columns_asserted"] is False
-        for key in (
-                "ring-categorifiability-status:pfc",
-                "ring-categorifiability-status:mfc"):
-            negative = ring_items[key]
-            assert negative["item_kind"] == "SCIENTIFIC_ASSERTION"
-            assert len(negative["raw_field_keys"]) == 1
-            payload = _payload(negative)
-            assert payload["source_boolean"] is False
-            assert payload["source_token"] == "F"
-            assert payload["source_polarity"] == (
-                "SOURCE_NEGATIVE_BOOLEAN_ASSERTION_NO_THEOREM_AUTHORITY")
-            assert payload["source_correctness_authority_asserted"] is False
-            assert payload["source_nonexistence_asserted"] is True
-            assert payload["nonexistence_theorem_authority_asserted"] is False
-            assert payload["same_witness_as_other_columns_asserted"] is False
-            raw_field = next(
-                field for field in ring["raw_fields"]
-                if field["source_field_occurrence_key"] == negative["raw_field_keys"][0])
-            assert raw_field["raw"] == b"F"
-        blank = ring_items["ring-categorifiability-status:ufc"]
-        assert blank["item_kind"] == "SOURCE_FIELD_ABSENT"
-        assert blank["raw_field_keys"] == []
+            ring, ["projection", "multtab_raw"], b"1,1,1,2\n")))
 
-        category_summary = replay_session.replay(
-            category)
-        assert category_summary["semantic_scope"] == (
+        assert replay_session.replay(category) == CATEGORY_ID
+        category_projection = category["projection"]
+        assert category_projection["semantic_scope"] == (
             "listed_category_existence_and_positive_properties_only")
-        assert category_summary["assertion_item_count"] == 4
-        assert category_summary["non_assertion_item_count"] == 2
-        category_items = {
-            item["native_item_key"]: item
-            for item in category["items"]}
-        for name in ("braided", "spherical", "modular"):
-            item = category_items["listed-category:property:" + name]
-            assert item["item_kind"] == "SCIENTIFIC_ASSERTION"
-            assert _payload(item)["source_boolean"] is True
-        for name in ("unitary", "ribbon"):
-            item = category_items["listed-category:property:" + name]
-            assert item["item_kind"] == "SOURCE_FIELD_ABSENT"
-            assert item["raw_field_keys"] == []
+        assert {field["property"]: field["source_assertion"]
+                for field in category_projection["fields"]} == {
+                    "braided": True, "unitary": None, "spherical": True,
+                    "ribbon": None, "modular": True}
 
-        aggregate_summary = replay_session.replay(
-            aggregate)
-        assert aggregate_summary == {
-            "source_id": "anyonwiki",
-            "source_local_occurrence_id": AGGREGATE_ID,
-            "semantic_scope": (
-                "aggregate_category_numeric_solution_occurrence"),
-            "assertion_item_count": 5,
-            "non_assertion_item_count": 1,
-            "raw_field_count": 6,
-            "category_reference_role_granted": False,
-            "novelty_role_granted": False,
-            "writer_authority_granted": False,
-            "product_authority_granted": False,
+        assert replay_session.replay(aggregate) == AGGREGATE_ID
+        aggregate_projection = aggregate["projection"]
+        assert aggregate_projection["semantic_scope"] == (
+            "aggregate_category_numeric_solution_occurrence")
+        assert {key: aggregate_projection[key] for key in (
+                "category_path_raw", "structconst_raw", "pentsol_raw",
+                "pivsol_raw", "hexsol_raw", "individual_zip_raw")} == {
+            "category_path_raw": b"FusionCategories/FR_1_1_0_1/cat_1_1_1",
+            "structconst_raw": b"1 1 1\n",
+            "pentsol_raw": b"1 1 1 1 1 1 1.0 0.0\n",
+            "pivsol_raw": b"1 1.0 0.0\n",
+            "hexsol_raw": b"1 1 1 1.0 0.0\n",
+            "individual_zip_raw": b"nested-zip-fixture",
         }
-        aggregate_items = {
-            item["native_item_key"]: item
-            for item in aggregate["items"]}
-        aggregate_fields = {
-            field["source_field_occurrence_key"]: field
-            for field in aggregate["raw_fields"]}
-        assert aggregate_fields["aggregate-category/existence"]["raw"] == b"FusionCategories/FR_1_1_0_1/cat_1_1_1"
-        assert aggregate_fields["aggregate-category/fusion-support"]["raw"] == b"1 1 1\n"
-        assert aggregate_fields["aggregate-category/f-symbol"]["raw"] == b"1 1 1 1 1 1 1.0 0.0\n"
-        assert aggregate_fields["aggregate-category/pivotal-symbol"]["raw"] == b"1 1.0 0.0\n"
-        assert aggregate_fields["aggregate-category/r-symbol"]["raw"] == b"1 1 1 1.0 0.0\n"
-        assert aggregate_fields["aggregate-category/individual-zip"]["raw"] == b"nested-zip-fixture"
-        assert aggregate_items[
-            "aggregate-category:individual-zip"]["item_kind"] == (
-                "SOURCE_METADATA_NONASSERTION")
-        for key in (
-                "aggregate-category:f-symbol",
-                "aggregate-category:pivotal-symbol",
-                "aggregate-category:r-symbol"):
-            item = aggregate_items[key]
-            assert item["assertion"]["comparison_mode"] == (
-                "PRECISION_CERTIFIED_AGREEMENT_REQUIRED")
-            payload = _payload(item)
-            assert payload["finite_decimal_lexemes_preserved_exactly"] is True
-            assert payload["source_exact_algebraic_values_asserted"] is False
-            assert payload["source_correctness_authority_asserted"] is False
-            assert payload["listed_occurrence_inherited"] is False
-            assert payload["category_identity_asserted"] is False
-
-        no_r_summary = replay_session.replay(
-            aggregate_no_r)
-        assert no_r_summary["assertion_item_count"] == 4
-        assert no_r_summary["non_assertion_item_count"] == 2
-        assert no_r_summary["raw_field_count"] == 5
-        no_r_items = {
-            item["native_item_key"]: item
-            for item in aggregate_no_r["items"]}
-        absent_r = no_r_items["aggregate-category:r-symbol"]
-        assert absent_r["item_kind"] == "SOURCE_FIELD_ABSENT"
-        assert absent_r["raw_field_keys"] == []
-        assert absent_r["non_assertion"]["detail_profile"] == (
-            "anyonwiki-aggregate-optional-r-source-field-absent-not-false-"
-            "not-nonexistence@v1-candidate")
-
-        # One changed decimal lexeme is not an equivalent source datum.
-        f_field = next(index for index, field in enumerate(aggregate["raw_fields"])
-                       if field["source_field_occurrence_key"] == "aggregate-category/f-symbol")
+        # These are decimal lexemes, not an exact algebraic presentation.
+        # The individual ZIP is packaging; it is not an additional assertion.
+        assert aggregate_projection["f_summary"]["coordinate_label_count"] == 6
+        assert aggregate_projection["pivotal_summary"]["coordinate_label_count"] == 1
+        assert aggregate_projection["r_summary"]["coordinate_label_count"] == 3
+        assert replay_session.replay(aggregate_no_r) == AGGREGATE_NO_R_ID
+        assert aggregate_no_r["projection"]["hexsol_raw"] is None
+        assert aggregate_no_r["projection"]["r_summary"] is None
         _must_fail(lambda: replay_session.replay(_change(
-            aggregate, ["raw_fields", f_field, "raw"], b"1 1 1 1 1 1 2.0 0.0\\n")))
+            aggregate_no_r, ["projection", "hexsol_raw"], b"F")))
+        _must_fail(lambda: replay_session.replay(_change(
+            aggregate_no_r, ["projection", "r_summary"], False)))
+        _must_fail(lambda: replay_session.replay(_change(
+            aggregate, ["projection", "pentsol_raw"], b"1 1 1 1 1 1 2.0 0.0\n")))
         omitted = deepcopy(aggregate)
-        omitted["items"] = [item for item in omitted["items"]
-                            if item["native_item_key"] != "aggregate-category:f-symbol"]
-        omitted["raw_fields"] = [field for field in omitted["raw_fields"]
-                                 if field["source_field_occurrence_key"] != "aggregate-category/f-symbol"]
+        del omitted["projection"]["pentsol_raw"]
         _must_fail(lambda: replay_session.replay(omitted))
 
-        # Missing optional R cannot be promoted to a nonexistence assertion.
-        forged_r = deepcopy(aggregate_no_r)
-        forged_r["items"] = [deepcopy(aggregate_items["aggregate-category:r-symbol"])
-                              if item["native_item_key"] == "aggregate-category:r-symbol" else item
-                              for item in forged_r["items"]]
-        item = next(item for item in forged_r["items"]
-                    if item["native_item_key"] == "aggregate-category:r-symbol")
-        item["assertion"]["assertion_payload"] = {
-            "schema": PRIMARY.ASSERTION_PAYLOAD_SCHEMA,
-            "claim_kind": "forged_absent_r_negative_assertion",
-            "source_boolean": False, "source_nonexistence_asserted": True,
-        }
-        forged_field = deepcopy(aggregate_fields["aggregate-category/r-symbol"])
-        forged_field["raw"] = b"F"
-        forged_r["raw_fields"].append(forged_field)
-        forged_r["raw_fields"].sort(key=lambda row: row["source_field_occurrence_key"])
-        _must_fail(lambda: replay_session.replay(forged_r))
-
         _must_fail(lambda: PRIMARY._numeric_solution_summary(
-            b"1 1 1 1 1 1 algebraic 0.0\n", 1, 6,
-            "malformed F fixture"))
+            b"1 1 1 1 1 1 algebraic 0.0\n", 1, 6, "malformed F fixture"))
         _must_fail(lambda: REPLAY._independent_numeric_summary(
-            b"1 1 1 1 1 1 algebraic 0.0\n", 1, 6,
-            "malformed F fixture"))
+            b"1 1 1 1 1 1 algebraic 0.0\n", 1, 6, "malformed F fixture"))
 
-        modular_summary = replay_session.replay(
-            modular)
-        assert modular_summary["semantic_scope"] == (
+        assert replay_session.replay(modular) == MODULAR_ID
+        assert modular["projection"]["semantic_scope"] == (
             "fusion_ring_associated_s_t_row_only")
-        assert modular_summary["assertion_item_count"] == 2
-        assert modular_summary["non_assertion_item_count"] == 0
-        for item in modular["items"]:
-            assert item["assertion"]["subject"]["subject_level"] == (
-                "fusion-ring-associated-s-t-row@v1-candidate")
-            payload = _payload(item)
-            assert payload["category_existence_asserted"] is False
-            assert payload["category_identity_asserted"] is False
-        assert modular["authority"] == NATIVE.AUTHORITY
-        assert modular_summary["category_reference_role_granted"] is False
-        assert modular_summary["novelty_role_granted"] is False
+        assert modular["authority"] == PRIMARY.AUTHORITY
 
         # Current producer source is not an input or a read-time version lock.
         with patch.object(PRIMARY, "_read", side_effect=without_current_producer):
             rebuilt = PRIMARY.build_record_profile(
-                universe, MODULAR_ID, root=root, artifact_root=artifact_root,
+                universe, MODULAR_ID, root=root,
                 source_registry=registry, semantic_profile_path=semantic)
         assert rebuilt == modular
-        assert replay_session.replay(rebuilt) == modular_summary
+        assert replay_session.replay(rebuilt) == MODULAR_ID
         _must_fail(lambda: session.build_many([RING_ID, RING_ID]))
 
-        # No source item may be omitted, duplicated or promoted in subject.
+        # Missing fields, promoted scope and duplicate source data are not
+        # accepted just because the source occurrence ID still matches.
         omitted = deepcopy(modular)
-        omitted["items"] = omitted["items"][:1]
-        raw_key = omitted["items"][0]["raw_field_keys"][0]
-        omitted["raw_fields"] = [field for field in omitted["raw_fields"]
-                                 if field["source_field_occurrence_key"] == raw_key]
+        del omitted["projection"]["twist_tokens"]
         _must_fail(lambda: replay_session.replay(omitted))
-        forged = deepcopy(modular)
-        forged["items"][0]["assertion"]["assertion_payload"] = {
-            "schema": PRIMARY.ASSERTION_PAYLOAD_SCHEMA,
-            "claim_kind": "forged_category_existence_from_s_t_row",
-            "source_boolean": True,
-        }
-        _must_fail(lambda: replay_session.replay(forged))
+        _must_fail(lambda: replay_session.replay(_change(
+            modular, ["projection", "semantic_scope"], "category_existence")))
         duplicate = deepcopy(modular)
-        duplicate["items"].append(deepcopy(duplicate["items"][0]))
-        duplicate["items"][-1]["native_item_key"] = "renamed-duplicate"
+        duplicate["projection"]["extra_s_matrix"] = deepcopy(duplicate["projection"]["s_tokens"])
         _must_fail(lambda: replay_session.replay(duplicate))
 
         # Compare all fields with exact types, including payloads, original
@@ -610,11 +530,9 @@ def main():
             changed["snapshot"].clear()
             changed["record"].clear()
             changed["projection"].clear()
-            changed["items"].clear()
-            changed["raw_fields"].clear()
             assert session.build(original["record"]["record_id"]) == original
             replay_session.replay(original)
-        assert mutation_count > 2000
+        assert mutation_count > 0  # Every actual leaf is mutated, not a fixed old envelope size.
         for malformed in (None, [], b'{"a":1,"a":2}', b'{"a":0.1}', b'{"a":NaN}'):
             _must_raise(REPLAY.AnyonWikiNativeClaimIndependentRejected,
                         lambda: replay_session.replay(malformed))
@@ -623,7 +541,7 @@ def main():
         original_concept = open(concept_path, "rb").read()
         FIXTURE._write(concept_path, original_concept + b"changed\n")
         _must_fail(lambda: PRIMARY.build_record_profile(
-            universe, RING_ID, root=root, artifact_root=artifact_root,
+            universe, RING_ID, root=root,
             source_registry=registry, semantic_profile_path=semantic))
         FIXTURE._write(concept_path, original_concept)
 
@@ -648,12 +566,12 @@ def main():
         _must_raise(
             PRIMARY.AnyonWikiNativeClaimOperationalUnavailable,
             lambda: PRIMARY.AnyonWikiNativeClaimSession(
-            universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
             source_registry=registry, semantic_profile_path=missing_path))
         _must_raise(
             REPLAY.AnyonWikiNativeClaimIndependentOperationalUnavailable,
             lambda: REPLAY.AnyonWikiNativeClaimReplaySession(
-            universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
             source_registry=registry, semantic_profile_path=missing_path))
 
         forged_hash = json.loads(json.dumps(semantic_document))
@@ -662,10 +580,10 @@ def main():
         forged_hash_path = os.path.join(base, "forged-history-hash.json")
         FIXTURE._save(forged_hash_path, forged_hash)
         _must_fail(lambda: PRIMARY.AnyonWikiNativeClaimSession(
-            universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
             source_registry=registry, semantic_profile_path=forged_hash_path))
         _must_fail(lambda: REPLAY.AnyonWikiNativeClaimReplaySession(
-            universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
             source_registry=registry,
             semantic_profile_path=forged_hash_path))
 
@@ -676,11 +594,11 @@ def main():
             base, "forged-history-transition.json")
         FIXTURE._save(forged_transition_path, forged_transition)
         _must_fail(lambda: PRIMARY.AnyonWikiNativeClaimSession(
-            universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
             source_registry=registry,
             semantic_profile_path=forged_transition_path))
         _must_fail(lambda: REPLAY.AnyonWikiNativeClaimReplaySession(
-            universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
             source_registry=registry,
             semantic_profile_path=forged_transition_path))
 
@@ -691,7 +609,7 @@ def main():
                 _icon("Unknown"), "", _icon("Spherical"), "",
                 _icon("Modular")])
         invalid = PRIMARY.AnyonWikiNativeClaimSession(
-            universe, root=root, artifact_root=artifact_root,
+            universe, root=root,
             source_registry=registry, semantic_profile_path=semantic)
         _must_fail(lambda: invalid.build(RING_ID))
         _must_fail(lambda: invalid.build(CATEGORY_ID))

@@ -11,6 +11,7 @@ NOCAT schema definitions, pivot partition and complete witness references;
 those producer checks do not grant a no-categorification verdict.
 """
 import functools
+from itertools import islice
 import json
 import math
 import os
@@ -229,6 +230,53 @@ def validate_spec_v3(doc):
     return _multiplicity_index_bounds(doc, SPEC_V3)
 
 
+class IncompletePresentation(jsonschema.ValidationError):
+    """Full coordinate counts failed; examples help repair data, not prove it."""
+
+    def __init__(self, message, coordinate_diagnostics):
+        super().__init__(message)
+        self.coordinate_diagnostics = coordinate_diagnostics
+
+
+def _missing_coordinates(doc, products, table):
+    """Stream missing nonunit coordinates of an already shape-checked input.
+
+    No expected-key set or multiplicity-sized iterator pools are constructed.
+    Acceptance uses complete block counts; this iterator only supplies examples.
+    """
+    unit = doc["unit"]
+    scalar = doc["indexing"] == "scalar@v1"
+    for (a, b), outputs in products.items():
+        if unit in (a, b):
+            continue
+        if table == "R":
+            for c, nab in outputs.items():
+                nba = 1 if scalar else products.get((b, a), {}).get(c, 0)
+                for alpha in range(1, nab + 1):
+                    for beta in range(1, nba + 1):
+                        key = "|".join((a, b, c) + (() if scalar else (str(alpha), str(beta))))
+                        if key not in doc[table]:
+                            yield key
+            continue
+        for c in doc["labels"]:
+            if c == unit:
+                continue
+            for e, nab in outputs.items():
+                for f, nbc in products.get((b, c), {}).items():
+                    for d, nec in products.get((e, c), {}).items():
+                        naf = products.get((a, f), {}).get(d, 0)
+                        if not naf:
+                            continue
+                        for alpha in range(1, nab + 1):
+                            for beta in range(1, nec + 1):
+                                for gamma in range(1, nbc + 1):
+                                    for delta in range(1, naf + 1):
+                                        indices = () if scalar else tuple(map(str, (alpha, beta, gamma, delta)))
+                                        key = "|".join((a, b, c, d, e, f) + indices)
+                                        if key not in doc[table]:
+                                            yield key
+
+
 def validate_complete_spec_v3(doc, *, braided):
     """Check complete strict-unit scalar or matrix N/F(/R) accounting.
 
@@ -239,6 +287,8 @@ def validate_complete_spec_v3(doc, *, braided):
     like associativity, coherence and rigidity, belong to exact verification;
     this structural reader neither verifies nor removes them.
     No associativity or commutativity of the untrusted N is assumed.
+    An incomplete table reports full counts and at most eight missing examples
+    per table through IncompletePresentation, shared by ordinary method feedback.
     """
     if type(braided) is not bool:
         raise ValueError("complete presentation needs an explicit braided boolean")
@@ -266,7 +316,7 @@ def validate_complete_spec_v3(doc, *, braided):
                     (a, b, labels[4]), (labels[4], c, labels[3]),
                     (b, c, labels[5]), (a, labels[5], labels[3]))
                 if any(not products.get((x, y), {}).get(z, 0) for x, y, z in supports):
-                    raise jsonschema.ValidationError("complete presentation has an out-of-universe " + name + " entry")
+                    raise jsonschema.ValidationError("complete presentation has an out-of-universe %s entry %r" % (name, key))
     nonunit = [label for label in doc["labels"] if label != unit]
     successors = {}
     for a, b in products:
@@ -290,9 +340,15 @@ def validate_complete_spec_v3(doc, *, braided):
                       for (a, b), outputs in products.items() if unit not in (a, b)
                       for c, nab in outputs.items()) if braided else 0)
     if nonunit_counts["F"] != expected_f or nonunit_counts["R"] != expected_r:
-        raise jsonschema.ValidationError(
+        diagnostics = {name: {
+            "missing_count": expected - nonunit_counts[name],
+            "missing_examples": list(islice(_missing_coordinates(doc, products, name), 8)),
+        } for name, expected in (("F", expected_f), ("R", expected_r))
+            if expected != nonunit_counts[name]}
+        raise IncompletePresentation(
             "presentation does not materialize its complete %s universe (F %d/%d, R %d/%d)"
-            % ("N/F/R" if braided else "N/F", nonunit_counts["F"], expected_f, nonunit_counts["R"], expected_r))
+            % ("N/F/R" if braided else "N/F", nonunit_counts["F"], expected_f, nonunit_counts["R"], expected_r),
+            diagnostics)
     return doc
 
 

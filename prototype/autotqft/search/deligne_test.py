@@ -6,7 +6,6 @@ from autotqft.identity import spine as FUSION
 
 import unittest
 import copy
-import random
 import io
 import itertools
 import json
@@ -620,27 +619,6 @@ class StackedScalarTest(unittest.TestCase):
             selected = SCALAR.selected_presentation(CI.canonical_bytes(value))
             self.assertIsNotNone(selected)
             self.assertEqual(SCALAR.check_braided(selected)["outcome"], expected)
-
-    def test_fusion_support_join_equals_full_coordinate_oracle(self):
-        rng = random.Random(8419)
-        for rank in range(1, 6):
-            labels = [str(i) for i in range(rank)]
-            for _ in range(20):
-                # Not assumed associative, commutative or unit-normalized.
-                rows = [[a, b, c, rng.randrange(2)] for a in labels for b in labels for c in labels
-                        if rng.randrange(3) == 0]
-                support = {tuple(row[:3]) for row in rows if row[3]}
-                nonunit = labels[1:]
-                expected_f = {"|".join((a, b, c, d, e, f))
-                              for a in nonunit for b in nonunit for c in nonunit
-                              for d in labels for e in labels for f in labels
-                              if (a, b, e) in support and (e, c, d) in support
-                              and (b, c, f) in support and (a, f, d) in support}
-                expected_r = {"|".join((a, b, c)) for a in nonunit for b in nonunit
-                              for c in labels if (a, b, c) in support}
-                self.assertEqual(SPEC._coordinate_universe({"labels": labels, "unit": "0", "N": rows}),
-                                 (expected_f, expected_r))
-
 
 class MatrixDeligneTest(unittest.TestCase):
     @staticmethod

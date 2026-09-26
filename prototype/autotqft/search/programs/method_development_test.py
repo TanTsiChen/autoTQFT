@@ -387,15 +387,56 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             with self.subTest(coordinates=coordinates):
                 self.assertIn("coefficient_coordinates", VERBS._literal_bounds(spec, coefficient_coordinates=coordinates))
 
-    def test_incomplete_feedback_does_not_call_explicit_units_unexpected(self):
-        from autotqft.search.programs.method_development import verbs
+    def test_incomplete_feedback_covers_both_profiles_and_indexings(self):
         from autotqft.search.deligne_test import _z2
-        spec = _z2()
-        spec["F"] = {"1|x|x|1|x|1": {"rat": [1, 1]}}
-        spec["R"]["1|x|x"] = {"rat": [1, 1]}
-        self.assertEqual(verbs._scalar_diagnostics(spec), {"F": {
-            "missing_count": 1, "missing_examples": ["x|x|x|x|1|1"],
-            "unexpected_count": 0, "unexpected_examples": []}})
+        from autotqft.search.deligne_test import MatrixDeligneTest
+        for original in (_z2(), MatrixDeligneTest._rational_control()):
+            for owner in (VERBS.FUSION, VERBS.BRAIDED):
+                spec = copy.deepcopy(original)
+                if not owner.braided:
+                    spec["R"] = {}
+                missing = next(iter(spec["F"]))
+                spec["F"].pop(missing)  # Includes a required zero in the matrix control.
+                suffix = "|1|1|1|1" if spec["indexing"] == "multiplicity@v2" else ""
+                spec["F"]["1|x|1|x|x|x" + suffix] = {"rat": [1, 1]}
+                statement = dict(STATEMENT, output_profile=owner.PRESENTATION_PROFILE)
+                with self.subTest(indexing=spec["indexing"], profile=owner.PRESENTATION_PROFILE), tempfile.TemporaryDirectory() as root:
+                    worker = WORKER.Worker(root, PROGRAM)
+                    _propose(worker, "def construct(p):\n    return {}", name="missing-channel", statement=statement)
+                    # Execution is a transport double; completeness and feedback
+                    # use real owners, with no mathematical-verdict substitute.
+                    with patch.object(VERBS.CONFINED, "isolated_python", return_value=(
+                            {"status": "completed", "exit_code": 0}, {"output-spec.json": json.dumps(spec).encode()})), \
+                            patch.object(BRIDGE, "run_real", side_effect=AssertionError("incomplete data reached verification")):
+                        run = _call(worker, "run_method", {"name": "missing-channel", "slots": 1, "parameters": [{"n": 2}]})
+                    row, = run["experiments"]
+                    self.assertEqual((row["classification"], run["candidates"], run["slots_charged"]), ("invalid_output", [], 1))
+                    diagnostics = row["coordinate_diagnostics"]
+                    self.assertEqual(set(diagnostics), {"F"})
+                    self.assertEqual(diagnostics["F"]["missing_count"], 1)
+                    self.assertEqual(diagnostics["F"]["missing_examples"], [missing])
+                    self.assertEqual(diagnostics["F"].get("unexpected_count", 0), 0)
+                    with patch.object(subprocess, "Popen", side_effect=AssertionError("feedback re-ran work")):
+                        feedback = _call(worker, "feedback", {"name": "missing-channel"})
+                    self.assertEqual(feedback["experiments"][0]["coordinate_diagnostics"], row["coordinate_diagnostics"])
+                    self.assertEqual(feedback["counts"], {"invalid_output": 1})
+                    self.assertEqual(worker.ledger["validations"], [])
+                    self.assertEqual(json.loads((worker.run_root / row["path"] / "spec.json").read_bytes()), spec)
+                    # Matching counts do not excuse an unsupported channel.
+                    invalid = copy.deepcopy(original)
+                    if not owner.braided:
+                        invalid["R"] = {}
+                    parts = missing.split("|")
+                    parts[4 if spec["indexing"] == "scalar@v1" else 6] = "x" if spec["indexing"] == "scalar@v1" else "3"
+                    wrong = "|".join(parts)
+                    invalid["F"][wrong] = invalid["F"].pop(missing)
+                    with patch.object(VERBS.CONFINED, "isolated_python", return_value=(
+                            {"status": "completed", "exit_code": 0}, {"output-spec.json": json.dumps(invalid).encode()})):
+                        rejected = _call(worker, "run_method", {"name": "missing-channel", "slots": 1, "parameters": [{"n": 2}]})
+                    row, = rejected["experiments"]
+                    self.assertEqual((row["classification"], rejected["candidates"]), ("invalid_output", []))
+                    self.assertIn(wrong, row["reason"])
+                    self.assertNotIn("coordinate_diagnostics", row)
 
     def test_execution_grant_is_launch_owned_frozen_and_not_shared_default(self):
         grant = {'backends': ['python', 'julia'], 'seconds': 90,
@@ -1272,8 +1313,27 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
             value['spec']['%s'] = {key: {'rat': [0, 1]} for key in value['spec']['%s']}
         return value
 ''' % (field, field))
-                _propose(worker, source,
-                         name=name, statement=statement)
+                version = 1
+                if name in ("fusion", "braided"):
+                    # The same full path starts with a missing matrix channel,
+                    # reads the actual intake feedback, then repairs its source.
+                    incomplete = copy.deepcopy(spec)
+                    missing = next(iter(incomplete[field]))
+                    incomplete[field].pop(missing)
+                    _propose(worker, "def construct(p):\n    return " + repr(incomplete), name=name, statement=statement)
+                    rejected = _call(worker, "run_method", {"name": name, "slots": 1, "parameters": [{"n": 2}]})
+                    self.assertEqual(rejected["candidates"], [])
+                    feedback = _call(worker, "feedback", {"name": name})
+                    self.assertEqual(feedback["counts"], {"invalid_output": 1})
+                    self.assertEqual(feedback["experiments"][0]["coordinate_diagnostics"], {field: {
+                        "missing_count": 1, "missing_examples": [missing]}})
+                    self.assertEqual(worker.ledger["validations"], [])
+                    revision = _call(worker, "revise_method", {"name": name, "python_source": source,
+                        "rationale": "Restore the exact missing matrix coordinate reported by intake.",
+                        "addresses": [rejected["experiments"][0]["reference"]]})
+                    version = revision["version"]
+                else:
+                    _propose(worker, source, name=name, statement=statement)
                 run, validations = _run_and_validate(worker, name, [{"n": 2}])
                 self.assertEqual(run["experiments"][0]["classification"], "candidate_written")
                 envelope = CI.loads_canonical_document((Path(tmp) / "candidates" / "0001-candidate.json").read_bytes())
@@ -1449,11 +1509,12 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                     self.assertEqual(_call(reuser, "list_methods", {})["methods"], [])
                     with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": tmp,
                             "AUTOTQFT_RETAINED_ROOTS": os.pathsep.join((str(proof_root.parent), str(category_root.parent)))}):
-                        listed, = _call(reuser, "list_methods", {})["methods"]
+                        listed, = [row for row in _call(reuser, "list_methods", {})["methods"]
+                                   if row["version"] == version]
                         self.assertTrue(listed["available"])
                         parent_input = {"parent.json": (execution.receipt["receipt_id"] if constructor.braided
                                                        else validation["retained_root_reference"])}
-                        request = {"method_root": Path(tmp).name, "name": name, "version": 1, "slots": 1,
+                        request = {"method_root": Path(tmp).name, "name": name, "version": version, "slots": 1,
                                    "input_files": parent_input}
                         applied = _call(reuser, "apply_method", dict(request, parameters=[{"n": 3}]))
                         self.assertEqual(applied["slots_charged"], 1)
@@ -1462,7 +1523,7 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                         self.assertEqual(reused["outcome"], "unresolved")
                         self.assertEqual(reused["retained_root"], "validations/0001")
                         self.assertEqual(_call(reuser, "feedback", {
-                            "name": name, "version": 1, "method_root": Path(tmp).name})["counts"],
+                            "name": name, "version": version, "method_root": Path(tmp).name})["counts"],
                             {"complete_verified_identity_unresolved": 1})
                         self.assertEqual(category_handoff.inspect_category_run(reuser.run_root)["complete_category_input_ordinals"], [1])
                         # A later counterexample is feedback, not authority over
@@ -1746,7 +1807,7 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
             statement = dict(STATEMENT, output_profile=VERBS.BRAIDED.PRESENTATION_PROFILE, max_rank=24)
             _propose(worker, SOURCE_OK, statement=statement)
             # No second expected-coordinate universe is built on successful intake.
-            with patch.object(VERBS.SPEC, "coordinate_universe", side_effect=AssertionError("duplicate preflight")):
+            with patch.object(VERBS.CONTRACT, "_missing_coordinates", side_effect=AssertionError("successful intake enumerated diagnostics")):
                 run, validations = _run_and_validate(worker, "cyclic-pointed", [{"n": 2}])
             self.assertEqual(len(run["candidates"]), 1)
             self.assertEqual(validations[0]["outcome"], "verifier_positive_identity_terminal")

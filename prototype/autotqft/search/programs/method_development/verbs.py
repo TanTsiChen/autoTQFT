@@ -20,6 +20,7 @@ import time
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
+from autotqft.evidence import category_contract as CONTRACT
 from autotqft.evidence import files as EVIDENCE_FILES
 from autotqft.backends import confined as CONFINED
 from autotqft.backends import julia_process as JULIA
@@ -30,7 +31,6 @@ from autotqft.search.programs.retained import retained_roots
 from autotqft.search.programs import validate as VALIDATE
 from autotqft.search.programs.method_development import candidate_outcome
 from autotqft.verification import closed_object as CLOSED
-from autotqft.verification import scalar_spec as SPEC
 
 PROGRAM_NAME = "method-development"
 ROOT_DIRECTORY = "method-experiments"
@@ -722,10 +722,10 @@ def _output_bounds(spec, statement, splitting_basis=None, coefficient_coordinate
     labels = spec.get("labels")
     if (type(labels) is not list or not labels or any(type(label) is not str for label in labels) or
             len(set(labels)) != len(labels)):
-        return "invalid_output", "labels must be a non-empty list of distinct strings", None
+        return "invalid_output", "labels must be a non-empty list of distinct strings"
     rank = len(labels)
     if rank > statement["max_rank"]:
-        return "unsupported_output", "rank %d exceeds the method's declared max_rank %d" % (rank, statement["max_rank"]), None
+        return "unsupported_output", "rank %d exceeds the method's declared max_rank %d" % (rank, statement["max_rank"])
     bounds = (("N", rank ** 3),)
     if spec.get("indexing") == "scalar@v1":
         bounds += (("F", rank ** 6), ("R", rank ** 3))
@@ -733,31 +733,14 @@ def _output_bounds(spec, statement, splitting_basis=None, coefficient_coordinate
         table = spec.get(name)
         size = len(table) if isinstance(table, (list, dict)) else 0
         if size > bound:
-            return "invalid_output", "%s has %d entries; a rank-%d presentation has at most %d" % (name, size, rank, bound), None
+            return "invalid_output", "%s has %d entries; a rank-%d presentation has at most %d" % (name, size, rank, bound)
     exceeded = _literal_bounds(spec, splitting_basis, coefficient_coordinates, near_group_source,
                                max_literal_degree=max_literal_degree, max_literal_bits=max_literal_bits)
     if exceeded is not None:
-        return "invalid_output", "presentation exceeds the exact-literal bounds: " + exceeded, None
+        return "invalid_output", "presentation exceeds the exact-literal bounds: " + exceeded
     if _mentions_home(spec):
-        return "invalid_output", "presentation carries a local filesystem path; nothing personal enters a candidate", None
-    return None, None, None
-
-
-def _scalar_diagnostics(spec):
-    """Missing/extra nonunit examples on a rejected bounded scalar output only."""
-    try:
-        universe = SPEC.coordinate_universe(spec)
-    except SPEC.CompleteScalarSpecRejected:
-        return None
-    diagnostics = {}
-    for name, arity in (("F", 3), ("R", 2)):
-        given = {key for key in spec[name] if spec["unit"] not in key.split("|")[:arity]}
-        missing = sorted(set(universe[name]) - given)
-        extra = sorted(given - set(universe[name]))
-        if missing or extra:
-            diagnostics[name] = {"missing_count": len(missing), "missing_examples": missing[:8],
-                                 "unexpected_count": len(extra), "unexpected_examples": extra[:8]}
-    return diagnostics
+        return "invalid_output", "presentation carries a local filesystem path; nothing personal enters a candidate"
+    return None, None
 
 
 def _seconds(params, worker):
@@ -879,23 +862,19 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
             return
     try:
         grant = _grant(worker)
-        cls, reason, diagnostics = _output_bounds(spec, statement, **auxiliary,
+        cls, reason = _output_bounds(spec, statement, **auxiliary,
             max_literal_degree=grant.get("max_literal_degree", MAX_LITERAL_DEGREE),
             max_literal_bits=grant.get("max_literal_bits", MAX_LITERAL_BITS))
         if cls is not None:
             record.update(classification=cls, reason=reason)
-            if diagnostics:
-                record["coordinate_diagnostics"] = diagnostics
             return
         constructor = _PRESENTATIONS[statement["output_profile"]]
         try:
             parameter = constructor.build_parameter(provenance, record["input"], spec, **auxiliary)
         except ValueError as exc:
             record.update(classification="invalid_output", reason=str(exc)[:500])
-            diagnostics = (_scalar_diagnostics(spec)
-                           if constructor.braided and spec.get("indexing") == "scalar@v1" else None)
-            if diagnostics:
-                record["coordinate_diagnostics"] = diagnostics
+            if isinstance(exc.__cause__, CONTRACT.IncompletePresentation):
+                record["coordinate_diagnostics"] = exc.__cause__.coordinate_diagnostics
             return
         candidate_ordinal = len(worker.ledger["candidates"]) + 1
         stem = "%04d" % candidate_ordinal

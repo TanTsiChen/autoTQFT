@@ -18,37 +18,10 @@ class CompleteScalarSpecRejected(ValueError):
     """The document is not one complete canonical scalar N/F/R presentation."""
 
 
-def _coordinate_universe(document):
-    labels = document["labels"]
-    unit = document["unit"]
-    # Join the four nonzero fusion supports, rather than enumerate labels^6.
-    # This is the same coordinate universe even for a nonassociative proposal;
-    # neither associativity nor pointedness is assumed here.
-    fusion = {}
-    for a, b, c, value in document["N"]:
-        if value > 0:
-            fusion.setdefault((a, b), set()).add(c)
-    nonunit = [label for label in labels if label != unit]
-    f_keys = {
-        "|".join((a, b, c, d, e, f))
-        for a in nonunit for b in nonunit for c in nonunit
-        for e in fusion.get((a, b), ()) for f in fusion.get((b, c), ())
-        for d in fusion.get((e, c), set()) & fusion.get((a, f), set())
-    }
-    r_keys = {
-        "|".join((a, b, c))
-        for a in nonunit for b in nonunit for c in fusion.get((a, b), ())
-    }
-    return f_keys, r_keys
-
-
-def _validate_common(document, *, braided=None):
+def _validate_common(document, *, braided):
     try:
         CI.canonical_bytes(document)
-        if braided is None:
-            CONTRACT.validate_spec_v3(document)
-        else:
-            CONTRACT.validate_complete_spec_v3(document, braided=braided)
+        CONTRACT.validate_complete_spec_v3(document, braided=braided)
     except (TypeError, ValueError, jsonschema.ValidationError) as exc:
         raise CompleteScalarSpecRejected(
             "complete scalar presentation fails spec@v3") from exc
@@ -59,18 +32,6 @@ def _validate_common(document, *, braided=None):
             document["unrecognised"] != []):
         raise CompleteScalarSpecRejected(
             "presentation is not resolved multiplicity-free scalar data")
-
-
-def coordinate_universe(document):
-    """The complete scalar F and R coordinate key sets one presentation must carry.
-
-    Runs the common structural validation first; the returned sets are a
-    diagnostic for a proposer that emitted an incomplete or oversized
-    coordinate table.  They are not a validity statement.
-    """
-    _validate_common(document)
-    expected_f, expected_r = _coordinate_universe(document)
-    return {"F": sorted(expected_f), "R": sorted(expected_r)}
 
 
 def validate_complete(document):

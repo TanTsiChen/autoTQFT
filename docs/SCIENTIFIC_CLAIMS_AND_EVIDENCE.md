@@ -9,7 +9,15 @@ lattice-realization evidence
 
 ## 1. Purpose
 
-This document defines what the project is allowed to claim, what evidence is required for each kind of claim, and how uncertainty, refutation, disagreement, and incomplete work are represented.
+This policy distinguishes what evidence supports each scientific claim and how
+uncertainty, refutation, disagreement and incomplete work must remain visible.
+Its generic record names refer to the [candidate core model](CORE_MODEL.md),
+not a running registry or a first-research-release implementation checklist.
+Current category research uses the [existing stage owners](ARCHITECTURE.md#one-complete-category-through-the-actual-owners):
+complete supplied/constructed data, exact proof, optional scoped identity and
+retained evidence. Do not add parallel claim/run/approval records around that
+chain merely to instantiate this draft vocabulary. A separately selected
+product contract may adopt the necessary mappings under its own scope.
 
 The central rule is:
 
@@ -52,12 +60,11 @@ No transition between these layers is implicit. In particular:
 
 ## 3. The proposition is the unit of verification
 
-Every machine-specified claim MUST identify the exact proposition being evaluated and MUST
-conform to the `ScientificClaim` envelope in
-[CORE_MODEL.md](CORE_MODEL.md) — *immutable only upon release through the
-rule-evolution gate; until then both documents are drafts and conformance is
-design-intent (normativity regime, 2026-07-24)* — this policy does not define a
-second claim schema. In particular, the canonical fields encode the subject, versioned
+Every machine-specified claim MUST identify the exact proposition being
+evaluated. The proposed `ScientificClaim` envelope in
+[CORE_MODEL.md](CORE_MODEL.md#2-canonical-claim-envelope) expresses these
+distinctions for a future shared product contract; current research uses its
+actual receipt/result contracts, not an additional envelope. The proposed fields encode the subject, versioned
 proposition and parameters, subject/domain scope, logical quantifier,
 assumptions, outcome scheme and payload, method, evidence, dependencies,
 producer, and provenance. Reviews, disputes, lifecycle, evidence-validity,
@@ -180,163 +187,81 @@ A single status field cannot faithfully represent scientific outcome, execution
 state, applicability, evidence validity, current-policy coverage, and
 disagreement. The project therefore uses separate axes.
 
-CORE owns the canonical enums and status/outcome schemes reproduced in this
-section for scientific interpretation. These lists are explanatory mirrors, not
-parallel schema definitions; released machine-readable values are generated
-from or checked against the CORE registry, and any extension is made there.
+CORE owns the proposed [outcome vocabulary](CORE_MODEL.md#22-outcome-schemes)
+and [operational/view axes](CORE_MODEL.md#3-orthogonal-operational-and-view-axes).
+The distinctions below are scientific meanings, not duplicate enum definitions
+or an implemented CORE registry. Current consumers use their actual declared
+schemas and typed outcomes; a draft vocabulary does not authorize renaming
+stored results or adding wrappers.
 
 ### 4.1 Exact scientific outcome
 
-For an exact mathematical proposition, the atomic scientific outcome is one of:
-
-```text
-PROVED
-DISPROVED
-UNRESOLVED
-```
-
-- `PROVED` requires accepted proof evidence for precisely the stated proposition.
-- `DISPROVED` requires accepted refutation evidence for precisely the stated proposition.
-- `UNRESOLVED` means that neither has been established under the referenced method and evidence. It is not a weak negative result.
-
-An automatic exact checker normally returns `PROVED` or `DISPROVED` for a
-closed, decidable predicate with complete input. A completed registered method
-for an existential completion or equivalence question may return `UNRESOLVED`.
-A timeout or resource-limited run instead records `RESOURCE_LIMIT` and emits no
-new exact outcome; a view may still show the proposition on the open frontier.
+`PROVED` and `DISPROVED` require accepted evidence for the exact proposition;
+`UNRESOLVED` establishes neither and is not a weak negative. A completed
+existential method may remain unresolved. Operational failure supplies no
+mathematical refutation, irrespective of its owning receipt's status spelling.
 
 ### 4.2 Run status
 
-Execution state is recorded independently:
-
-```text
-COMPLETED
-INPUT_INCOMPLETE
-INPUT_INVALID
-UNSUPPORTED
-RESOURCE_LIMIT
-EXECUTION_ERROR
-CANCELLED
-```
-
-`NOT_RUN` is not a finalized execution status. It is a derived requested-check
-view state when no `ExecutionRunRecord` exists. Only a completed run with valid
-evidence may establish a run-produced machine exact outcome. A human argument
-or literature import may assert an exact proposition in its own epistemic class
-without a run, but it cannot enter the strict machine-exact view until a new
-admitted replay run produces a corresponding machine claim. `UNSUPPORTED`,
-`RESOURCE_LIMIT`, and `EXECUTION_ERROR` MUST NOT be mapped to `DISPROVED`.
+Execution state describes completion, invalid/incomplete input, unsupported
+capability, resource limits, errors or cancellation. Absence of a run is not a
+completed attempt. A completed, valid proof stage establishes its scoped result;
+a later identity or assembly failure does not erase that proof. Human arguments
+and literature assertions retain their own epistemic class until an admitted
+exact check supplies machine evidence.
 
 ### 4.3 Applicability
 
-```text
-APPLICABLE
-INAPPLICABLE
-APPLICABILITY_UNDETERMINED
-```
-
-For example, a bosonic modularity predicate may be inapplicable to an object intentionally specified only as an unbraided fusion-category candidate.
+Applicability is separate from truth and execution. For example, bosonic
+modularity may be inapplicable to an input specified only as a fusion category.
+An unassessed applicability condition cannot be silently treated as satisfied.
 
 ### 4.4 Claim lifecycle
 
-```text
-ACTIVE
-SUPERSEDED
-RETRACTED
-```
-
-Lifecycle is derived from append-only events; the original assertion and its
-outcome are immutable. Supersession changes which claim a view prefers, not what
-the historical run asserted.
+Supersession or retraction changes a claim's current use, not what the
+historical run asserted. Preserve the original assertion and the reason for
+the changed status; do not edit its outcome in place.
 
 ### 4.5 Evidence validity
 
-```text
-VALID
-UNDER_REVIEW
-INVALIDATED
-VALIDITY_UNDETERMINED
-```
-
-A relevant checker bug, corrupted input, or retracted dependency can invalidate
-the evidence path without rewriting the historical outcome. A profile or policy
+A relevant checker bug, corrupted input or retracted dependency can invalidate
+the evidence path without rewriting the historical outcome. A policy/profile
 update alone does not invalidate evidence for an older scoped claim.
 
 ### 4.6 Evidence availability
 
-```text
-AVAILABLE
-ACCESS_RESTRICTED
-GOVERNED_UNAVAILABLE
-MISSING_OR_CORRUPT
-```
-
-Availability is evaluated at a declared cutoff and access context. Restricted
-evidence may remain valid and replayable by authorized roles. Governed deletion
-or missing/corrupt bytes remove live replay eligibility without rewriting the
-claim's historical outcome or automatically deciding mathematical truth.
+Availability is assessed at a declared cutoff and access context. Restricted
+evidence may remain replayable by authorized roles. Governed deletion or
+missing/corrupt bytes remove live replay eligibility without deciding
+mathematical truth or rewriting the historical outcome.
 
 ### 4.7 Current-policy coverage
 
-```text
-EVALUATED_UNDER_CURRENT_POLICY
-NOT_EVALUATED_UNDER_CURRENT_POLICY
-```
-
-This axis states whether an active claim has been assessed under the policy,
-profile, catalog, or hypothesis snapshot selected by a current view. It is not a
-truth value. An older claim remains interpretable under its recorded scope.
+This states whether a claim has been evaluated under the policy/profile,
+catalogue or hypothesis snapshot selected by a current view. It is not a truth
+value; an older claim remains interpretable under its recorded scope.
 
 ### 4.8 Agreement
 
-Disagreement is a property of a set of claims, not an atomic checker outcome:
-
-```text
-NO_CONFLICT_KNOWN
-CONFLICTING_CLAIMS
-```
-
-Conflicting claims MUST coexist until resolved. A view MUST NOT silently select the preferred result without displaying the policy used.
+Conflict is a relation among claims, not an atomic checker verdict. Conflicting
+claims coexist until resolved. A view must expose its selection policy rather
+than silently display only a preferred result.
 
 ### 4.9 Revalidation job
 
-```text
-NOT_REQUESTED
-QUEUED
-RUNNING
-COMPLETED
-FAILED
-CANCELLED
-```
-
-This is an operational job axis. `FAILED` does not change the old claim or
-produce a scientific refutation; a successful revalidation emits a new run and
-new immutable claim.
+Requested, queued, running, completed, failed or cancelled revalidation is
+operational state. Failure does not change the old claim or refute its subject;
+a successful revalidation retains its own actual run and evidence. A source
+refactor alone does not require such a job.
 
 ## 5. Verification profiles form a versioned DAG
 
 There is no universal scalar "verification level." Different mathematical structures branch, and one object may satisfy several profiles simultaneously.
 
-A verification profile uses the CORE-owned shared envelope reproduced here for
-readability. This policy defines its scientific interpretation; it does not own
-a parallel schema. Domain owners register typed requirement payloads referenced
-by the envelope:
-
-```text
-VerificationProfile
-  schema_id_and_version
-  profile_id_and_version
-  profile_owner_id
-  intended_structure_id_and_version
-  prerequisite_profile_refs[]
-  required_input_contract_refs[]
-  applicability_contract_ref
-  atomic_predicate_refs[]
-  predicate_aggregation_rule_ref
-  allowed_mathematical_evidence_semantics_refs[]
-  nonacceptance_semantics_ref
-  domain_requirement_payload_refs[]
-```
+A verification profile states its mathematical structure, required inputs,
+applicability, predicates, aggregation and nonacceptance meanings. CORE owns
+the proposed shared envelope; this policy interprets those responsibilities
+without repeating its fields or requiring a second schema in current research.
 
 The aggregation rule and allowed evidence semantics are mathematical and
 backend-neutral. Concrete certificate formats, proof-assistant identity,
@@ -444,12 +369,15 @@ message, an empty error list, or a missing certificate-check result is not proof
 Certificate bytes, checker output, coverage, and the completed execution record
 must be persisted and bound before a claim can be admitted.
 
-For a batch predicate, the admitted checker independently reconstructs the
-complete equation-instance manifest from the canonical subject and released
-predicate/profile definitions, or checks a separate coverage certificate from
-an admitted enumerator. The proof/refutation binds that manifest digest and the
-expected and executed counts. It cannot trust the synthesis engine's own list
-of equations as evidence that no required instance was omitted.
+For a batch predicate, the checker derives the complete required domain from
+the exact subject and qualified predicate definitions, or checks sufficient
+coverage evidence. It cannot trust the proposer's equation list or a matching
+count alone. Streaming, block structure and qualified mathematical reductions
+may discharge the full proposition without materializing or hashing every
+equation instance. A sufficient reduction checks all its premises and records
+the actual proof route and coverage; it must not pretend that omitted direct
+equations were executed. See the [complete matrix proof boundary](design/multiplicity.md#complete-splitting-basis-certificates).
+A failed supplied reduction witness alone is not a refutation of the category.
 
 ### 6.3 Refutation certificates
 
@@ -489,7 +417,11 @@ engines operating on declared artifacts. Candidate-specific code written ad hoc
 by a human or language model MUST NOT directly produce a publishable exact
 verdict.
 
-New code may become part of a trusted engine only after the normal promotion process: a mathematical specification, review, conformance tests, negative and metamorphic tests, versioning, and release. The provenance of the source code does not by itself grant or remove trust; promotion evidence does.
+New trusted-checker code needs its mathematical specification, applicable
+qualification, adverse controls and reviewed adoption before canonical use.
+Ordinary untrusted proposal/method revision is not such an adoption. Source
+origin neither grants nor removes trust, and a source refactor alone does not
+require a new scientific record format or reminted completed results.
 
 An unsupported mathematical primitive MUST yield `UNSUPPORTED`. The system MUST NOT silently generate a special checker and continue at the same trust level.
 
@@ -525,8 +457,9 @@ than an interchangeable display label.
 
 If an upstream claim is retracted or its evidence is invalidated, dependent
 data MUST be discoverable by dependency traversal and MUST NOT remain silently
-presented as current strict results. A policy-only change instead schedules
-re-evaluation without invalidating the historical scoped claim.
+presented as current strict results. A policy-only change may require
+re-evaluation for a newly selected claim or view; it does not invalidate or
+automatically rerun the historical scoped claim.
 
 Claims that “all relevant data were generated” MUST bind a versioned
 `TopologicalDataRequest` and `TopologicalDataManifest`. The system separately
@@ -581,13 +514,14 @@ Review labels such as `HUMAN_ENDORSED`, `DISPUTED`, and `NEEDS_RECHECK` describe
 
 ### 8.3 Language-model contributions
 
-Scope correction (2026-07-26): language models may act as untrusted planners
-and candidate proposers inside the autonomous loop. The guarded canonical data
-path, frozen verifier, and completeness certificates remain mechanical.
-Runtime proposal is not authority, and its absence or failure has no negative
-or coverage meaning. Main-agent control is required; permanent specialized
-proposal is experimental
-(`docs/design/agentic-theory-control-and-proposal-experiments.md`).
+Language models may supply complete data, formulas/programs, structured ansatze,
+mathematical reductions and untrusted experimental methods. Every category
+still crosses the ordinary complete exact acceptance path; experimental code
+cannot change trusted acceptance or completed DBs. Useful partial research and
+typed failures are retained at their own scope. Model absence or failure has no
+negative-category or coverage meaning. Permanent specialized proposal remains
+an empirical choice under the [research policy](design/agentic-theory-control-and-proposal-experiments.md),
+not a mandatory agent/memory architecture.
 
 A language model MAY propose candidates, proof strategies, analysis specifications, competing hypotheses, annotations, or code changes. Such outputs MUST be marked with provenance such as `LLM_PROPOSED` and treated as untrusted until processed through the appropriate exact, software, numerical, or human review path.
 
@@ -599,14 +533,14 @@ planning. Model agreement, vote count, call count, and response length remain
 proposal-process observations; they do not increase the epistemic class of a
 claim.
 
-Every consequential LLM task MUST bind a versioned operational specification
-that declares its scientific purpose, required outputs or coverage, allowed
-inputs and tools, downstream admission path, and completion/stopping policy.
-The invocation record binds the resolved input and prompt/template digests,
-model/provider release identity, decoding and tool policy, retrieval snapshot,
-all output and continuation references, provider finish reasons, selection
-history, and privacy/egress assessment. Raw credentials, local paths, or
-deployment endpoints are not valid provenance.
+Use the existing task/run contract to state purpose, required outputs or
+coverage, permitted inputs/tools, downstream checks and stopping policy.
+Retain actual effective model/run settings, consequential inputs/outputs,
+failures and selection history required by the scientific claim. Record
+unavailable provider metadata honestly; do not invent reproducibility or add
+a new version/hash envelope for each invocation. Preserve existing byte
+bindings where they identify actual evidence. Credentials and unnecessary
+machine-local details are never scientific provenance.
 
 Provider completion and task completion MUST NOT be conflated. If context was
 omitted, output or a chunk set was truncated, planned calls were skipped, or a
@@ -642,9 +576,11 @@ availability and live eligibility explicitly.
 
 ## 9. Hamiltonian specification and implementation claims
 
-Before asking whether a lattice model realizes a TQFT, the project MUST first
-bind a typed `TQFTPresentation` to a `RealizationTargetSpec`, then establish what
-Hamiltonian was actually simulated.
+A target-specific realization assessment must identify the interpreted TQFT,
+comparison scope and Hamiltonian actually simulated. A well-defined model may
+be proposed or studied before a target is chosen; this supplies observations,
+not an implicit target-realization claim. The typed names below describe those
+responsibilities, not extra records around the current physical-model contract.
 
 The canonical scientific object SHOULD be a declarative Hamiltonian specification containing, as applicable:
 
@@ -717,8 +653,12 @@ For a generic lattice model, finite numerical data do not uniquely determine the
 
 The project therefore uses the term **numerical evidence assessment**, not `lattice verifier`, for the high-level inference step.
 
-The numerical evidence dependency graph MUST keep the following artifacts and
-records distinct:
+The following conceptual target-comparison dependency map keeps scientific
+responsibilities distinct; it is not the current serialized workflow or a
+requirement to create one artifact per name. Physical model definition, blind
+numerical planning and observations can proceed without target input. The
+[actual role and information boundary](design/realization-protocol.md#agent-roles-and-information-boundaries)
+keeps target knowledge in the separate comparison stage:
 
 ```text
 RealizationTargetSpec + HypothesisSetSnapshot
@@ -983,7 +923,10 @@ Test sets, benchmarks, the proposal archive, profile-qualified or refuted catalo
 
 For a test, benchmark, or other collection whose policy permits membership
 changes, adding or excluding an item creates a new snapshot and does not rewrite
-an old score or claim. Proposal-archive membership is permanent; catalog
+an old score or claim. Admitted proposal-archive membership is historical;
+temporary staging and every experimental copy are not thereby permanent
+scientific records. Preserve the source and selection history needed by the
+claim under the existing storage lifecycle. Catalog
 snapshots are re-derived from claims and policy rather than hand-edited. In
 particular:
 
@@ -1001,28 +944,15 @@ Both cases may schedule re-evaluation and MUST retain the historical result.
 
 ## 13. Aggregation and human-readable presentation
 
-Top-level status is a materialized view, not stored truth. A view is computed from:
+Top-level status is a derived view, not stored truth. It must identify its
+actual subjects, evidence, dependencies, policy and collection scope, exposing
+conflicts and unavailable or unevaluated requirements. CORE owns the proposed
+[shared view derivation](CORE_MODEL.md#7-view-derivation-rule); it is not a
+requirement to install that whole registry/ledger design around current results.
 
-\[
-\text{Summary}
-=
-\operatorname{Aggregate}(
-  \text{claims at a declared ledger cutoff},
-  \text{mathematical-profile, proposition, and method-assurance registries},
-  \text{statement-bound method-assurance evidence and achieved assurance},
-  \text{lifecycle, evidence-validity, and evidence-availability records},
-  \text{selected-policy coverage},
-  \text{review, dispute, conflict, and agreement policy},
-  \text{collection and hypothesis snapshots},
-  \text{aggregation policy}
-).
-\]
-
-All inputs are resolved at the same declared historical cutoff, and the result
-exposes every referenced version. This is the canonical derivation rule in
-`CORE_MODEL.md`, not a hand-edited catalog field.
-
-Every human-readable theory page SHOULD display at least:
+Human-readable pages display the applicable scientific information below.
+Missing requirements of the claimed profile remain explicit; unrelated
+numerical or product fields need not be manufactured for an exact category:
 
 - proved, disproved, and unresolved propositions;
 - subject/domain scope and logical quantifier;
@@ -1127,15 +1057,20 @@ If a positive-gap extrapolation and a gapless extrapolation are both reasonable 
 
 ## 16. Policy extension rule
 
-New theory classes, certificate kinds, Hamiltonian primitives, numerical observables, or evidence standards require versioned extensions to this policy or its registries. Existing status meanings MUST NOT be silently broadened.
+Changes to an accepted scientific meaning, input domain or evidence standard
+need explicit qualification and any corresponding contract revision. Existing
+status meanings MUST NOT be silently broadened. A new proposal or untrusted
+method using current complete-data contracts does not need a new registry,
+profile or assurance layer. Refactoring source without changing those meanings
+does not itself require schema versions or reminted evidence.
 
 When a new subtlety is discovered, the project SHOULD:
 
 1. record the risk and affected claims;
 2. define the missing proposition, scope, or evidence rule;
 3. add a regression or adversarial fixture;
-4. version the relevant profile or policy;
-5. re-evaluate dependent claims;
+4. revise the relevant profile or policy when its scientific meaning changes;
+5. re-evaluate actually affected dependent claims;
 6. preserve the prior history.
 
 This policy is successful when every scientific conclusion can answer, without relying on prose or authority alone:

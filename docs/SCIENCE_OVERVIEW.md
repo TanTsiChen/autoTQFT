@@ -1,8 +1,9 @@
 # Scientific overview
 
 autoTQFT aims to automate propose-and-verify research for topological phases.
-Category proposal/search and exact verification supply fixed targets for
-model proposal, with general lattice models as the development mainline.
+Category proposal/search and exact verification supply mathematical inputs for
+model proposal; separately qualified physical interpretations supply target
+predictions. General lattice models are the development mainline.
 Verifiable finite-size numerical characterization then assesses whether a
 candidate supports the intended TQFT or another legitimate TQFT at low energy,
 excludes a stated realization claim, or leaves the interpretation unresolved.
@@ -104,16 +105,19 @@ The active scientific loop is:
 ```text
 method-labelled untrusted proposal
   -> cheap exact necessary rejection
-  -> deterministic complete exact N/F or N/F/R
+  -> construction or necessary completion to complete exact N/F or N/F/R
   -> qualified canonical exact verification
-  -> exact identity/equivalence at a declared scope
+  -> scoped identity/equivalence where computed
   -> content-bound retained evidence
 ```
 
 For the first braided pilots, a positive terminal requires complete exact
 `N/F/R`. A family name, symmetry parameter, based ring, ansatz, partial table,
 model response, or numerical seed remains a proposal until deterministic code
-completes the asserted profile and the exact verifier accepts it.
+materializes any missing data and the exact verifier accepts the complete
+asserted profile. Already complete supplied data need no missing-data solve.
+Complete verified N/F or N/F/R can be retained with identity unresolved; this
+does not establish distinctness, novelty or a physical TQFT.
 
 This strict terminal boundary is compatible with nonexhaustive discovery.
 The scientific focus is symmetry/structured construction with an LLM category
@@ -146,8 +150,9 @@ if claimed, remains relative to the declared family and assumptions.
 The coordinates have complementary claims, not equal current resource
 priority. Symmetry plus LLM method research is the primary development focus.
 Bounded enumeration remains useful for controls, local problems and explicit
-coverage questions. Both meet at exact category identity/equivalence; finding
-one category does not require classifying the surrounding domain.
+coverage questions. Both use the same complete verification/evidence boundary;
+an identity claim additionally needs its scoped exact comparison. Finding one
+category does not require classifying the surrounding domain.
 
 ## Proposal methods
 
@@ -205,7 +210,11 @@ alone does not reveal how close a symbolic call is to completion.
 
 Performance work therefore freezes an exact workload and its expected
 scientific projection, exposes meaningful internal phases or basis/queue/degree
-movement, and requires byte/accounting equality after the optimization. A
+movement, and compares complete mathematical results, assumptions and accounting
+after the optimization. Byte equality is required where bytes are the contract,
+not for every internal arithmetic representation. Qualified sufficient
+reductions must check all premises and cover the full asserted proposition;
+they need not execute every unreduced equation individually. A
 backend failure or resource limit is an algorithmic observation, not a category
 nonexistence proof.
 
@@ -232,15 +241,17 @@ accounting, exact verification, identity, mutation resistance, and retained
 evidence. Passing known controls is necessary instrument qualification; it is
 not discovery.
 
-A source-blind candidate becomes scientifically interesting only after the
-same terminal chain succeeds. External-source reproduction can then measure
-coverage and scoped novelty without providing answers to the proposer. The
-external benchmark is valuable but does not block trial search development.
+A complete-category success is counted only after the declared proof boundary.
+Partial constructions, useful methods, exact obstructions and failures can
+already be scientific research outputs without becoming accepted categories.
+External comparison can measure coverage and scoped novelty without providing
+answers to a source-blind proposer. The external benchmark is valuable but does
+not block trial search development.
 
 ## From category to realization
 
-Once a category has the required exact profile, a registered construction may
-produce a typed TQFT presentation. A realization target then states which
+Once a category has the required exact profile, a qualified construction or
+explicitly scoped physical interpretation may supply a TQFT target. It states which
 topological data, symmetry action, anomaly, boundary/defect content, and
 observable conventions a Hamiltonian is intended to reproduce.
 

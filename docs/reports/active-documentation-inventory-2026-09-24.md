@@ -185,17 +185,17 @@ pass or a requirement to change the file.
 | [docs/INSTALL_AND_OPERATE.md](../../docs/INSTALL_AND_OPERATE.md) | 3183 | Verify live commands and grants; remove retired operational recipes without changing evidence. |
 | [docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md](../../docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md) | 918 | Keep future product policy distinct from the ordinary research path. |
 | [docs/PRIVACY_AND_INFORMATION_POLICY.md](../../docs/PRIVACY_AND_INFORMATION_POLICY.md) | 127 | Check current portable-publication rules; preserve necessary scientific provenance. |
-| [docs/PROJECT_CONSTITUTION.md](../../docs/PROJECT_CONSTITUTION.md) | 407 | Align overarching science, three distinct research responsibilities and minimal implementation. |
+| [docs/PROJECT_CONSTITUTION.md](../../docs/PROJECT_CONSTITUTION.md) | 407 | [Reconciled](#scientific-and-release-doctrine--2026-09-26): preserve scientific responsibilities, not permanent historical implementations or speculative product prerequisites. |
 | [docs/README.md](../../docs/README.md) | 272 | Corrected here: inventory routing, NF/NFR scope, campaign attribution and retired directory reference. |
 | [docs/REPOSITORY_GOVERNANCE.md](../../docs/REPOSITORY_GOVERNANCE.md) | 247 | [Reviewed/corrected](#design-authority-and-validation-guidance--2026-09-26): actual hook and scoped-gate ownership; remove absent harvest workflow. |
 | [docs/RISK_REGISTER.md](../../docs/RISK_REGISTER.md) | 81 | Corrected here: remove competing task-status column; retain risks and scoped controls. |
 | [docs/ROADMAP.md](../../docs/ROADMAP.md) | 2125 | Keep release obligations and order explicit; preserve P1-A/P1-R and bounded external/enumeration work. |
-| [docs/SCIENCE_OVERVIEW.md](../../docs/SCIENCE_OVERVIEW.md) | 347 | State discoveries and method improvement as goals, not guaranteed novelty or classification. |
-| [docs/SCIENTIFIC_CLAIMS_AND_EVIDENCE.md](../../docs/SCIENTIFIC_CLAIMS_AND_EVIDENCE.md) | 1143 | Check claim boundaries and evidence requirements without redundant runtime envelopes. |
+| [docs/SCIENCE_OVERVIEW.md](../../docs/SCIENCE_OVERVIEW.md) | 347 | [Reconciled](#scientific-and-release-doctrine--2026-09-26): complete validity is usable without identity; partial research is not positive category yield. |
+| [docs/SCIENTIFIC_CLAIMS_AND_EVIDENCE.md](../../docs/SCIENTIFIC_CLAIMS_AND_EVIDENCE.md) | 1143 | [Reconciled](#scientific-and-release-doctrine--2026-09-26): current evidence owners, complete predicates and qualified reductions; no mandatory duplicate envelopes. |
 | [docs/SCIENTIFIC_REFERENCES.md](../../docs/SCIENTIFIC_REFERENCES.md) | 581 | Maintain research citations and scope; do not replace source inspection with model inference. |
 | [docs/SCIENTIFIC_REFERENCE_POLICY.md](../../docs/SCIENTIFIC_REFERENCE_POLICY.md) | 161 | Check reference/evidence duties against current scientific work, not universal process overhead. |
 | [docs/SYSTEM_OVERVIEW.md](../../docs/SYSTEM_OVERVIEW.md) | 240 | Corrected here: actual untrusted method reuse; remove duplicated pilot chronology. |
-| [docs/THEORY_AND_REALIZATION_CONTRACTS.md](../../docs/THEORY_AND_REALIZATION_CONTRACTS.md) | 880 | Reconcile category, typed TQFT, lattice and numerical claim boundaries. |
+| [docs/THEORY_AND_REALIZATION_CONTRACTS.md](../../docs/THEORY_AND_REALIZATION_CONTRACTS.md) | 880 | [Reconciled](#scientific-and-release-doctrine--2026-09-26): block invertibility, genuine-multiplicity gauge scope and current versus proposed contracts. |
 | [docs/VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md](../../docs/VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md) | 722 | [Assurance reconciliation](#scientific-assurance-guidance--2026-09-26): preserve stricter profiles and separate certificate checking, differential qualification and stored-evidence reopening. |
 | [docs/WRITE_PROTOCOL_AND_INTEGRITY.md](../../docs/WRITE_PROTOCOL_AND_INTEGRITY.md) | 544 | [Reconciled](#core-vocabulary-and-write-boundaries--2026-09-26): actual immutable research evidence and byte contracts are distinct from the unselected future writer protocol. |
 | [docs/decisions/README.md](../../docs/decisions/README.md) | 106 | Keep navigation/supersession; do not maintain another current implementation-status table. |
@@ -1191,3 +1191,44 @@ Lifecycle, 73 registered scientific-reference dependencies, 337 local links,
 This closes the selected public-output/module-guidance unit, not all 120 active
 documents, independent receiving or whole P1-A/P1-R. No executable change,
 new model experiment, DB conversion, numerical modification or full gate.
+
+## Scientific and release doctrine — 2026-09-26
+
+Review all four scientific/release guides against the current stage owners.
+Complete N/F or N/F/R remains usable without a proved identity; useful partial
+research is not an accepted category. Preserve full predicate coverage,
+independent qualification and physical hypotheses, not a mandatory second
+claim/registry framework or every historical implementation. A qualified
+sufficient reduction checks its premises and full proposition without requiring
+materialization and hashing of every unreduced equation. Ordinary source
+refactors do not remint completed evidence or trigger automatic revalidation.
+Shared physical/numerical distinctions are aligned with the existing contracts;
+no numerical implementation or receiving authority changes.
+
+The theory contract contained an actual matrix/scalar distinction error:
+braiding isomorphisms require invertible R blocks, not nonzero entries. The
+current `Verify.jl` already checks each complete block's exact determinant.
+[EGNO, Definition 8.1.1](https://math.mit.edu/~etingof/egnobookfinal.pdf)
+supplies the isomorphism requirement. A bounded public read of the original
+rank-7/multiplicity-3 affine-local result checks all eight nonunit
+genuine-multiplicity R blocks independently over the rationals: each has
+determinant -1, while together they contain 24 zero entries. The check takes
+0.029 s, forbids subprocesses and preserves all seven original files. This
+demonstrates the documentation defect, not a new complete category proof.
+The scalar rescaling formula is also explicitly restricted to multiplicity
+one; it cannot establish general product-GL quotient coverage. The scalar
+pseudo-unitary classification route does not qualify every matrix input.
+
+Three typed-failure controls pass in 0.490 s: exception-chain classification,
+stacking backend failure and unreadable retained input. The existing bounded
+finite-symmetry evidence controls pass with mocked exact stage dependencies;
+they are not a fresh native qualification. Lifecycle and 73 registered
+scientific-reference dependencies pass. Reuse unchanged high-multiplicity proof
+and actual-consumer qualification rather than launch another large proof or
+model experiment for these prose changes.
+
+Conclude this doctrine unit. It changes no executable source, category data,
+trust boundary or physical claim, and does not close the whole-repository
+refactor or replace independent receiving. Return to an actual scientific
+capability or complete source responsibility; remaining other-owner prose
+review remains a bounded release obligation, not the default next task.

@@ -2246,3 +2246,16 @@ do not restore the deleted candidate-specific fallback or infer physical
 qualification from supplied metadata. No executable or numerical change is
 requested. Sender's bounded tests and unchanged high-multiplicity evidence
 have distinct scopes; independent acceptance of this guidance is not recorded.
+
+## Scientific-doctrine receiving — 2026-09-26
+
+The [four-guide correction](active-documentation-inventory-2026-09-24.md#scientific-and-release-doctrine--2026-09-26)
+aligns current complete matrix research with its real proof/result owners.
+Review block invertibility rather than entrywise nonvanishing, scalar versus
+matrix gauge scope, usable complete proofs without identity, and qualified
+sufficient reductions without mandatory per-equation hash manifests. Proposed
+generic records do not create additional current runtime requirements.
+Shared physical and numerical claim distinctions still need the receiving
+owner's co-review; no numerical implementation or new physical qualification
+is delivered. Reuse the scoped original-data and typed-failure checks above.
+This is local documentation delivery, not independent acceptance or publication.

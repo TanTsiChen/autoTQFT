@@ -6,13 +6,21 @@
 
 *[Normativity regime, 2026-07-24 (docs/DOCUMENTATION.md): the MUST/SHOULD keywords in this draft are DESIGN-INTENT — binding only where a committed validator/hook/gate enforces them; the document becomes an immutable reference only upon versioned release through the rule-evolution gate.]*
 
-Scope: scientific type boundaries, the initial categorical lane, construction
+Scope: scientific type boundaries, categorical research, construction
 claims, exact completion problems, topological data, and lattice-realization
-targets
+targets. The generic record/profile names below are a candidate shared model,
+not the current API or an implementation checklist. Current research uses the
+[stage-owned category chain](ARCHITECTURE.md#one-complete-category-through-the-actual-owners)
+and [public category input](design/category-proposal-input.md), including complete
+matrix N/F and N/F/R with unknown identity. New proposals and methods use those
+owners without a second claim, registry, assembly or admission framework. The
+scientific distinctions below apply to their actual claims; the roadmap owns
+first-release acceptance and separately selected product work.
 
 ## 1. Why this boundary is mandatory
 
-The project begins many searches from fusion rules, but a based ring, a fusion
+Research may begin from fusion rules, structured constructions or complete
+supplied/generated data. A based ring, a fusion
 category, a modular tensor category, and a TQFT are not interchangeable types.
 A deterministic checker can be perfectly correct about a category while a user
 interface incorrectly promotes that result to an unspecified TQFT. Strong typing
@@ -24,7 +32,7 @@ its chiral central charge `c` — the unitary-branch terminal object; the classi
 deliverable spans unitary and non-unitary, ADR 0011/0013), the object/realization
 split, and how each realization route is evidenced and graded.
 
-The initial scientific path is therefore:
+The conceptual dependency of a target-specific realization claim is:
 
 ```text
 CategoricalPresentation
@@ -160,14 +168,17 @@ before such an object can enter lattice admission.
 
 ## 3. Initial categorical input contract
 
-The full fusion-category lane targets `FusionCategoryPresentationSpec@v1`.
-Schema validity and mathematical validity are deliberately separate. An earlier
-released implementation MAY use an explicitly narrower profile whose name and
-applicability declare restrictions such as multiplicity-free or selected exact
-domains. Such a release MUST NOT claim generic v1 coverage. The presentation
-schema SHOULD nevertheless represent multiplicity, non-self-duality, explicit
-bases, and nonorthogonal Hermitian metrics from the start so unsupported
-features remain typed rather than erased.
+The proposed `FusionCategoryPresentationSpec@v1` below describes a shared
+scientific vocabulary, not the implemented `spec@v3` schema. Current complete
+scalar and multiplicity-indexed inputs cross the same exact verification owner;
+see the [matrix contract](design/multiplicity.md). Schema validity and
+mathematical validity remain separate. Every implemented profile states its
+domain and cannot claim broader coverage by borrowing a draft profile name.
+Preserve multiplicity, non-self-duality, bases, coefficient embeddings and any
+supplied metrics at their actual checked scope; unsupported features are not
+erased. Current exact-value and coefficient-tower interfaces do not require a
+new primitive-element presentation or a generic assembly record merely to fit
+the candidate serialization below.
 
 ### 3.1 Based-ring input and `BasedRingProfile@v1`
 
@@ -368,18 +379,21 @@ contracts control its interpretation.
 
 - Pivotal and spherical structures are separate exact propositions.
 - Braiding requires typed natural isomorphisms and exact hexagon checks.
-- Every braiding eigenvalue $R^{ab}_c$ on an allowed channel MUST be exactly
-  nonzero (invertible): a braiding isomorphism has no zero component, and, as
-  with the associator (§3.3 predicate 4), the hexagon equations alone do not
-  force it. This invertibility is a distinct atomic predicate from the hexagon
-  coherence; checking the hexagon while omitting it is not sufficient.
+- Every admissible braiding block $R^{ab}_c$ MUST be exactly invertible. For
+  multiplicity one this means a nonzero scalar; for higher multiplicity it
+  means a nonsingular matrix, whose entries may be zero. Check the full block,
+  not entrywise nonvanishing. Invertibility and both hexagons are distinct
+  obligations. This is the coordinate form of the isomorphism requirement in
+  [EGNO, Definition 8.1.1](https://math.mit.edu/~etingof/egnobookfinal.pdf);
+  the [matrix contract](design/multiplicity.md#1-what-lifts-mathematically)
+  fixes the repository's ordered bases and joint F/R gauge convention.
 - Ribbon structure requires a compatible twist, braiding, and duality.
 - A registered ribbon theorem may derive a canonical pivotal/spherical
   structure, but that inference MUST emit explicit dependent claims; it is not
   obtained from a display label.
 - Modular non-degeneracy (an invertible/non-degenerate $S$ matrix, equivalently
   the trivial-Müger-center predicate) is a separate predicate on a
-  braided/ribbon presentation, distinct from the per-eigenvalue $R$
+  braided/ribbon presentation, distinct from each braiding block's
   invertibility above.
 
 ### 4.2 Unitary presentation versus unitarizability
@@ -428,8 +442,12 @@ compatibility and exact unitarity equations. A theorem that derives unitary
 braiding or a canonical ribbon structure may replace direct equations only via
 a theorem-application certificate whose applicability premises are checked.
 
-Pseudo-unitarity is a verified classification predicate (ADR 0011), distinct
-from and weaker than the full unitarizability of §4.2. For a simple object
+Pseudo-unitarity is a classification predicate (ADR 0011), distinct
+from and weaker than the full unitarizability of §4.2. The following implemented
+classification route has the scalar parent scope recorded by the
+[refinement owner](design/categorical-refinement-profiles.md#retained-claim-scoped-implementation-snapshot);
+it does not qualify automatic matrix classification or a physical interpretation
+of every complete matrix category. For a simple object
 $a$, let
 
 \[
@@ -519,12 +537,16 @@ A checkable orbit-coverage proof MUST discharge the following obligations; the
 checker re-derives them rather than trusting the solver:
 
 1. **Explicit gauge action.** Declare the gauge group acting on the unknowns —
-   for $F$-symbols the nonzero vertex rescalings $u^{ab}_{c}$ with
+   for multiplicity-free $F$-symbols the nonzero vertex rescalings $u^{ab}_{c}$ with
    $[F^{abc}_d]_{ef}\mapsto
    \dfrac{u^{ab}_{e}\,u^{ec}_{d}}{u^{bc}_{f}\,u^{af}_{d}}\,[F^{abc}_d]_{ef}$ —
    modulo the subgroup acting trivially, together with any further declared
    equivalence (fusion-ring relabeling automorphisms, Galois, mirror) and whether
-   each is quotiented.
+   each is quotiented. With genuine multiplicity, the full vertex-basis group
+   is $\prod_{a,b,c:N_{ab}^c>0}GL(N_{ab}^c)$; scalar rescaling covers only a
+   subgroup. Use the [matrix gauge convention](design/multiplicity.md#1-what-lifts-mathematically)
+   and prove coverage for the actual declared group. A scalar gauge-fixing
+   argument cannot establish a general matrix quotient or obstruction.
 2. **Gauge fixing with its nonvanishing hypotheses.** State which unknowns are
    fixed to which values and the exact nonvanishing conditions that make the
    fixing admissible.

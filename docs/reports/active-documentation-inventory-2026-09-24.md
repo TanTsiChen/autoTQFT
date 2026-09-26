@@ -209,7 +209,7 @@ pass or a requirement to change the file.
 | [docs/design/anyonwiki-sl2-source-blind-product-projection-and-comparison.md](../../docs/design/anyonwiki-sl2-source-blind-product-projection-and-comparison.md) | 212 | [Reconciled](#external-comparison-and-benchmark-scope--2026-09-26): direct complete scalar projection and actual two-path fibre/comparison replace retired causal-package prerequisites; independent assurance is proposition-specific. |
 | [docs/design/categorical-refinement-profiles.md](../../docs/design/categorical-refinement-profiles.md) | 524 | [Current-owner reconciliation](#classification-refinement-and-storage-boundaries) separates retained predicates/scalar completeness from retired adapters and open matrix/product scope; no new theorem audit. |
 | [docs/design/category-proposal-input.md](../../docs/design/category-proposal-input.md) | 676 | Check complete NF/NFR, multiplicities, bases, construction information and physical nonpredictions. |
-| [docs/design/characterization-and-construction-lineage.md](../../docs/design/characterization-and-construction-lineage.md) | 189 | Keep intrinsic claims, construction provenance, source match and novelty distinct. |
+| [docs/design/characterization-and-construction-lineage.md](../../docs/design/characterization-and-construction-lineage.md) | 189 | [Reconciled](#structured-research-and-lineage-instructions--2026-09-26): current result/consumer boundaries replace obsolete current-DAG and registry chronology; separately selected product-migration duties remain. |
 | [docs/design/classifier-and-registry.md](../../docs/design/classifier-and-registry.md) | 110 | [Reconciled](#classification-refinement-and-storage-boundaries) against complete matrix validity, narrower scalar classification and current exact owners; no compulsory registry or generic-classification claim. |
 | [docs/design/equivalence-v2-candidate-pair-decision.md](../../docs/design/equivalence-v2-candidate-pair-decision.md) | 456 | [Reconciled](#matrix-and-witness-contracts--2026-09-26): current scoped pair use, partial outcomes, deadline and shared/independent proof components; no global rule release. |
 | [docs/design/external-database-scientific-benchmark-completeness.md](../../docs/design/external-database-scientific-benchmark-completeness.md) | 245 | [Reconciled](#external-comparison-and-benchmark-scope--2026-09-26): retain complete-union acceptance separately from M3; scoped exact proofs remain useful before product release. |
@@ -228,9 +228,9 @@ pass or a requirement to change the file.
 | [docs/design/replayable-witnesses.md](../../docs/design/replayable-witnesses.md) | 399 | [Reconciled](#matrix-and-witness-contracts--2026-09-26): actual exact replay and shared proposition compiler, preserving all mathematical obligations. |
 | [docs/design/ring-enumerator.md](../../docs/design/ring-enumerator.md) | 143 | [Reviewed](#bounded-enumeration-instructions--2026-09-26): finite denominator, current Python/native owners, whole-subtree recovery and completed-read boundary. |
 | [docs/design/ring-pipeline.md](../../docs/design/ring-pipeline.md) | 286 | [Reviewed](#bounded-enumeration-instructions--2026-09-26): scalar completion/coverage stays distinct from matrix witness research; unresolved identity does not prevent positive retention. |
-| [docs/design/single-construction-retention-review.md](../../docs/design/single-construction-retention-review.md) | 137 | Maintained receiving design, despite its name; align latest implementation and actual acceptance. |
+| [docs/design/single-construction-retention-review.md](../../docs/design/single-construction-retention-review.md) | 137 | [Reviewed](#structured-research-and-lineage-instructions--2026-09-26): current direct complete-result chain, recorded mathematical method inputs and actual receiving cutoff remain distinct. |
 | [docs/design/symbolic-study.md](../../docs/design/symbolic-study.md) | 226 | Check the existing lattice research calculation/tool path; do not reintroduce retired producer stacks. |
-| [docs/design/symmetry-native-proposal-lane.md](../../docs/design/symmetry-native-proposal-lane.md) | 326 | Check structured construction, supported operations and complete independent verification. |
+| [docs/design/symmetry-native-proposal-lane.md](../../docs/design/symmetry-native-proposal-lane.md) | 326 | [Reconciled](#structured-research-and-lineage-instructions--2026-09-26): complete validity, construction coverage, identity and discovery have claim-specific requirements; revisions can occur between executions in one research run. |
 | [docs/design/theory-development-execution-plan.md](../../docs/design/theory-development-execution-plan.md) | 690 | Keep concrete scientific questions and whole-responsibility contractions aligned with roadmap, without duplicate chronology. |
 
 ### Runtime instructions
@@ -283,7 +283,7 @@ pass or a requirement to change the file.
 | [rings/README.md](../../rings/README.md) | 50 | [Corrected](#bounded-enumeration-instructions--2026-09-26): replace retired writer/CLI references and lossless-resume claim with the maintained read-only canon boundary. |
 | [schema/README.md](../../schema/README.md) | 78 | [Reviewed/corrected](#core-vocabulary-and-write-boundaries--2026-09-26): current exact category owners replace retired flat/KB compatibility instructions; exploratory schemas stay nonauthoritative. |
 | [sources/README.md](../../sources/README.md) | 192 | [Reviewed](#external-comparison-and-benchmark-scope--2026-09-26): current source-only claims, retained commands and targeted FP scope; five CLI help checks pass without capture or full-source replay. |
-| [symmetry/README.md](../../symmetry/README.md) | 26 | Check structured-search input/output ownership and scope. |
+| [symmetry/README.md](../../symmetry/README.md) | 26 | [Corrected](#structured-research-and-lineage-instructions--2026-09-26): implementation changes alone do not require successor DBs or invalidate completed evidence. |
 | [tasks/README.md](../../tasks/README.md) | 73 | Keep task events/checkpoint operational, not scientific evidence or a competing roadmap. |
 
 ### Maintained examples
@@ -1118,3 +1118,36 @@ whole-owner P1-R plan and later receiving remain unfinished. The next selected
 instruction boundary is structured symmetry construction, construction lineage
 and retained/public inputs, checked against actual high-multiplicity research
 consumers. It is not another model study or a reason to repeat closed proofs.
+
+## Structured research and lineage instructions — 2026-09-26
+
+Read the four documents listed above in full against the current construction,
+retention, selected-method-input and public category consumers. Correct three
+active instruction defects: implementation changes were described as requiring
+successor releases; partial identity was a blanket family-coverage veto; and
+the lineage design still described the physical DAG/CR-1 cluster as retained,
+although `983573062` removed it. Old prototype chronology is not an instruction
+to rebuild that framework. Separately selected migration, exactly-once product
+identity, source disposition and admitted-view duties remain explicit.
+
+The revised chain distinguishes full N/F or N/F/R validity, attempted-parameter
+accounting, complete construction coverage, selected equivalence and novelty.
+Missing R in an N/F-only output and unknown identity are not category failures.
+Method revision is allowed between fixed executions within one research run;
+experimental code still cannot change trusted acceptance. Retained auxiliary
+inputs are available research data, not individually certified by their mere
+presence, and fresh outputs receive full checking.
+
+The existing bounded retained-result controls pass in **3.47 s**, covering
+construction/proof/identity joins, mutations, single construction and completed
+reads. Their patched proof/identity dependencies do not constitute new native
+mathematical qualification. Reuse the unchanged executable consumers and the
+[prior actual five-root qualification](method-development-loop-2026-09-17.md#retained-mathematical-inputs-reach-method-research--2026-09-26),
+including rank-18/multiplicity-17 and rank-17/multiplicity-16 inputs with unknown
+identity. No category proof, model trial, DB conversion, full gate or numerical
+implementation was repeated or changed for this prose correction.
+
+Conclude this four-document boundary. It removes misleading research and
+storage prerequisites, not executable source or outstanding whole-repository
+P1-R debt. Later independent receiving and the remaining active-document
+review are still open; no new scientific theorem or broader capability is claimed.

@@ -84,6 +84,15 @@ by falling into the bare-proof path. Generated-method feedback and selected
 matrix parents must retain their candidate/proof/profile joins. Optional
 unavailable diagnostics are not a category failure.
 
+Selected category inputs for generated methods use the existing complete-output
+shape: `spec` plus available recorded `splitting_basis`,
+`coefficient_coordinates` and `near_group_source`. Missing material is not
+reconstructed. Recording auxiliary inputs alone does not certify their claims:
+fresh outputs must check their own premises and full category, including when
+the parent's ordinary proof did not use a supplied reduction. See the
+[method-input delivery](../reports/theory-incremental-receiving-2026-09-24.md#retained-mathematical-method-inputs--2026-09-26)
+for its qualification and separate receiving boundary.
+
 Keep construction groups, invertible objects, universal grading, exact
 splitting bases and double-braiding data at their distinct scopes. They do not
 automatically specify a categorical action, microscopic symmetry, positive

@@ -2224,3 +2224,14 @@ Receive the module guide with its linked operating/design instructions; reuse
 the sender's complete process-free 115-ring read and original-byte check.
 No new R4 campaign, publication writer or full-chain implementation is requested.
 This is local guidance delivery, not recorded independent acceptance.
+
+## Structured-research guidance receiving — 2026-09-26
+
+The [construction/lineage correction](active-documentation-inventory-2026-09-24.md#structured-research-and-lineage-instructions--2026-09-26)
+separates usable complete category evidence from identity, construction coverage,
+novelty and later product migration. Receive the four linked instructions with
+the current research/output contract, not as new scientific authority or a
+request to revive the retired DAG/registry prototypes. Implementation-only
+changes do not require successor DBs. The method-input shape still has its
+separate delivery/acceptance scope above. No executable or numerical change,
+new model experiment or DB rewrite is requested by this guidance increment.

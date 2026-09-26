@@ -394,8 +394,12 @@ confuse its supplied-tensor identities with source-category coherence. The
 also pass their complete exact predicates: dimension 18, center dimension six,
 full-rank regular trace, all 18 recovered basis maps and all 186,624 action
 product equations. Reuse these values, not another timing of the same step.
-Next construct explicit primitive projectors/matrix units and determine the
-complete module/tensor construction and original-gauge F/R binding. Qualify
+The [central splitting follow-through](reports/splitting-basis-pentagon-study-2026-09-21.md#central-projectors-and-the-necessary-cubic-extension)
+now gives four exact projectors and an independently checked cubic-extension
+requirement for the last 12-dimensional ideal. Do not repeat root searches
+over the insufficient original/multiquadratic field. Construct the needed
+splitting extension and matrix units, then determine the complete module/tensor
+construction and original-gauge F/R binding. Qualify
 the resulting ambient structure independently; the already proved supplied
 ambient N/F does not establish that identification. Decide the mathematical
 route and complete cost before adding an ambient certificate or large solve.

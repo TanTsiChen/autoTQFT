@@ -86,8 +86,13 @@ now constructs an 18-dimensional associative algebra with nondegenerate regular
 trace and a six-dimensional center, and its faithful original-coordinate action.
 All 104,976 scalar associativity predicates and 186,624 matrix-product equations
 pass, including discriminating adverse controls. The complete action process
-takes 3.87 s /53 MB; retained values replay unchanged. This is not a module
-category, primitive splitting or complete center proof. The intake retains
+takes 3.87 s /53 MB; retained values replay unchanged. The subsequent
+[central splitting](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#central-projectors-and-the-necessary-cubic-extension)
+constructs four exact central projectors with ideal dimensions [1,1,4,12].
+An independent mod-157 certificate proves that splitting the last summand
+requires a cubic extension beyond the current coefficient algebra. This is
+not a category obstruction, complete splitting, module category or center
+proof. The intake retains
 337 original F blocks in about 29 MiB, not the full 1.67-GB tree. A justified
 proof reduction still precedes any heavy launch. No new discovery, compulsory
 release case, external-DB target or framework is implied.

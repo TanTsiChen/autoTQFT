@@ -868,3 +868,54 @@ representation alone proves none of these category-level assertions. Reuse
 this closed finite calculation; decide the next constructive route and full
 cost before any large solve or new production certificate. Whole P1-A/P1-R,
 the 31 retained obligations and the unchanged contraction ceilings remain open.
+
+### Central projectors and the necessary cubic extension
+
+The six-dimensional center now has a normalized basis with all structure
+constants in the original degree-48 field K. Dividing its six earlier basis
+elements by radical monomials with masks `[1,0,1,1,4,7]` gives this descent;
+every product is checked by reconstruction in the full 18-dimensional algebra.
+The six generators have exact minimal-polynomial degrees `[2,1,3,3,4,4]`.
+Complete power-space elimination and all original algebra coordinates check
+each relation. The normalization and first four-dimensional central ideal take
+1.28 s /37,814,272 bytes peak RSS, including the earlier finite-algebra controls.
+
+Native Nemo/Hecke factorization proposes roots for generators 2 and 4. The
+first cubic splits into three linear factors over K; the second quartic is
+`t * q(t)`, with q an irreducible cubic over K. Factor reconstruction and
+root substitution pass. The native process takes 5.72 s /764,952,576 bytes
+peak RSS, zero swaps, with factoring/norm/gcd progress. This is one small
+selected native kernel, not a new backend or a generic center solver.
+
+The cubic obstruction also has an independent finite-field certificate:
+at the prime **157**, the original field generator has residue **3** and
+the defining polynomial's derivative has residue **63**. All relevant
+rational denominators are invertible there. The monic cubic reduces to
+`t^3 + 132*t + 58`, and exhaustive evaluation at all 157 residues finds no
+root. The simple field root gives a degree-one local embedding; a root of
+the monic cubic over K would be integral there and reduce to a forbidden
+residue root. Thus q is irreducible over K independently of the native
+factorizer. Each field component of the current multiquadratic coefficient
+algebra has power-of-two degree over K, so it cannot contain a cubic root.
+An additional degree-three subextension is necessary for full splitting;
+the complete splitting field has not yet been constructed.
+
+Exact spectral formulas give **four orthogonal central projectors summing
+to the unit**, with ideal dimensions **[1,1,4,12]** and center dimensions
+**[1,1,1,3]**. All products, centrality against every algebra basis element
+and complete ranks pass. The cubic controls the remaining 12-dimensional
+summand; it is not a failed category equation. Altering a projector fails
+idempotency, and altering the annihilating polynomial produces a nonzero
+unit residual. The Python qualification takes 1.44 s /78,544,896 bytes,
+zero swaps, including the base algebra checks. Read-only value replay also
+passes, preserving the compressed projector output.
+
+The same small intake retains `module_center.py`, the selected native factor
+driver, `module_center_projectors.py`, exact roots/projectors, the modular
+certificate and logs. No new F blocks, checkout or category DB are needed;
+the worker and sole observer have ended. These are constructive finite-algebra
+results, not simple fusion objects, matrix units, a module category or proof
+of the supplied center. Next construct the necessary splitting field and
+matrix units, then qualify the complete module/tensor/original-F/R chain. Do not
+repeat factorization over an insufficient field, launch generic pentagons,
+or add this optional case to the mandatory release conditions.

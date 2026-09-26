@@ -675,3 +675,24 @@ ledger and privacy checks pass; reference bindings are not theorem proofs.
 The broader active-document pass, mathematical-reference qualification and
 whole-gap executable replacement plan remain open; prose contraction is not
 an executable P1-R reduction.
+
+### Research instructions and complete matrix input
+
+Source `6cabe329` corrects three active category-proposer skills and the existing
+method-description strings against their actual consumers. Free exploration
+uses the served-program catalogue instead of a second, incomplete constructor
+list. The bounded symmetry program is not a global lane/rank ceiling. The
+method skill routes format details to `describe` and distinguishes its kit's
+implicit-unit convention from complete inputs, which may retain admissible
+explicit unit coordinates. Such coordinates remain subject to exact verification;
+they cannot replace missing nonunit coordinates or certify themselves.
+
+Seventeen focused method/advertisement, worker and complete-input tests pass
+(13 in 0.631 s; four in 0.244 s). A separate genuine-multiplicity Rep(A4)
+intake control retains four explicit unit entries, including two zeros, and
+rejects an equally sized table missing four nonunit entries. Existing native
+unit-value controls were inspected, not rerun. All three skill validators and
+source-lifecycle/privacy checks pass. No native coherence campaign or model
+yield experiment ran. The skills contract by 62 lines in total; executable
+size remains 454 files /213,662 lines. This closes the selected instruction
+defects, not the 120-document semantic pass, P1-A or physical P1-R.

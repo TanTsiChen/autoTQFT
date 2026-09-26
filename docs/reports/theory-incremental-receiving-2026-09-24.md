@@ -1789,3 +1789,17 @@ categories, repeat of unaffected numerical work or new release gate is needed.
 This is sender qualification, not a downstream accepting commit. Keep it
 separate from the still-running nonintegral tensor study and the open
 whole-repository contraction decision.
+
+## Complete-matrix research instructions — sender qualified
+
+Source `6cabe329` aligns the category-proposer skills and method descriptions
+with existing served programs, unrestricted complete-matrix rank intake and
+admissible explicit unit coordinates. There is no new mathematical acceptance,
+permission, data format or execution layer. The [scoped qualification](active-documentation-inventory-2026-09-24.md#research-instructions-and-complete-matrix-input)
+records 17 focused tests, a genuine-multiplicity intake control and all three
+skill validations; it does not claim improved model yield.
+
+Receive these instructions with the actual program catalogue and method
+description. Check the combined category-proposer preparation/worker exposure;
+no category reconstruction or unaffected numerical run is required. Actual
+receiving remains separate from this sender qualification and earlier A--E.

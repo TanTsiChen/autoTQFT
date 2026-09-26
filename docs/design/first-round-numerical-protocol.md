@@ -444,6 +444,18 @@ qualify this computation and inform general methods; their expected answers,
 sizes and parameter schedules must not become the research agent's recipe.
 Scientific correctness and accuracy precede efficiency and parameter selection.
 
+Choose accuracy goals from the physical distinction being assessed and the
+sensitivity of its extraction. Reliable final topological data may need only
+modest resolution, while achieving it may require substantial state or subspace
+refinement. Judge this through the selected observables; native stopping
+criteria and energy stability alone do not guarantee their accuracy. Numerical
+refinement at one geometry does not remove finite-size corrections. An initial
+goal chosen by the agent may be revised for a stated physical reason, preserving
+the original criteria, measurements and failed comparisons. Explicit task
+requirements remain binding; target agreement or computational inconvenience
+alone does not justify relaxing them. No universal observable tolerance or
+fixed ratio between state and observable accuracy is prescribed.
+
 The existing handoff keeps three questions separate: numerical reliability,
 compatibility with a specified category/TQFT under stated conventions, and
 evidence that a Hamiltonian realizes a phase. Retain the measured values,

@@ -379,6 +379,111 @@ automatic long-outage recovery and process-restart recovery remain separately
 unqualified. This operational evidence does not replace final extraction,
 finite-size interpretation or stopping decisions.
 
+The restored invocation later ended on provider-authentication rejection.
+Its independent native calculation completed successfully and released its
+execution allocation. A further invocation restored the same research context
+and collected that original result, preserving all 24 experiment definitions
+and earlier measurements. It then began matched physical-observable comparisons.
+The native job returned after 41 sweeps with sampled peak RSS 9,338,044,416
+bytes. Process success is not a state-accuracy or observable-convergence claim;
+the research analysis is still pending. The existing continuation directory
+retains the interruption, unchanged-source and resume records. No duplicate
+solve, new scientific instruction or provider configuration enters this report.
+
+## Focused accuracy-goal judgment
+
+An actual numerical-agent interpretation task on `44343c2c` assessed useful
+precision from retained Hu hard-core-boson ED/MPS evidence. The general role
+was unchanged. Its selected question explicitly asked for the basis of
+accuracy goals and useful follow-up; it prescribed no tolerance, expected
+phase, size sequence or algorithm. The complete small-system history exposed
+earlier settings and criteria. Selected later observations omitted their
+original thresholds and pass/fail labels. This was not an unanchored-choice
+experiment or an ordinary whole-study invocation.
+
+The agent separated native stopping criteria, state/subspace accuracy, actual
+observable error and finite-size effects. Against complete diagonalization of
+the selected 1,820-dimensional N=4 block, two final MPS cut-entropy errors were
+about `1.99e-6` and `1.83e-5` nats. Their mutual selected-product differences
+were at most `2.07e-6`. It judged these adequate
+for its stated finite-observable aims despite false native stopping flags.
+Conversely, it rejected an earlier native-stable result with an entropy error
+of about `0.0167` nats. A native convergence flag alone did not decide accuracy.
+
+It proposed a conditional `1e-3`-nat regional entropy resolution for an
+illustrative `1e-2`-nat finite-constant aim, noting that seven actual error
+bounds would sum to at most `0.007` nats. It did not treat refinement differences
+as rigorous bounds or assume error cancellation. In the larger retained case,
+independent-start entropy variation was `0.0001492` nats but bond refinement
+changed the same entropy by `0.0757184` nats. It correctly retained the latter
+as consequential under either provisional resolution. These are ordinary
+region entropies, not a new TEE extraction or a measured TQFT separation.
+
+The interpretation completed in 587.99 seconds with no new state computation
+or physical measurement. Receiving reopened the study and report, checked the
+principal numerical comparisons independently, verified two report links and
+left six protected records unchanged. It used no state load or solve. Evidence
+is retained at `WORK/numerical-precision-judgment-jwzj0b7k`, including the
+original inputs, `run-001/numerical/analysis.json`, `receiving.json` and
+`review.md`. Temporary staging and preflight copies were removed after receiving;
+canonical task inputs remain in the completed run. The source and environment
+are reused, and the focused worker and observer are stopped.
+
+This supports useful precision reasoning when that task is explicitly asked.
+It does not qualify spontaneous choice or revision in an ordinary research
+task, executed refinement proposals, whole-study stopping or new topological
+data. The illustrative tolerances are not production defaults or release
+constants. Required physical resolution remains separate from double-precision
+arithmetic, and a failed refinement is not erased by changing its criterion.
+
+The related runtime-source audit also clarified the existing role reference:
+native `S`/`max_S` summarize approximate bond-entropy diagnostics, and `Delta_S`
+is their mean's change per sweep. They are not the entropy of a requested
+physical region. Actual stopping checks absolute `Delta_S` and
+`Delta_E / max(E, 1.0)` in the native energy convention. The physical prefix
+reader canonicalizes a copy, as covered by the existing
+[native noncanonical-state and retained-stop controls](numerical-dmrg-safe-stop-2026-09-25.md).
+No new numerical tolerance or live-measurement controller follows from this
+clarification. The active general studies retain their frozen instructions,
+sources, requests and evidence.
+
+The launcher copies only the selected program skill; linked design contracts
+are not registered research resources. The existing role loop therefore also
+states the physical basis for choosing accuracy and distinguishes state
+precision from final-data resolution. It adds no tolerance or model recipe.
+Ordinary-task use of this clarification remains part of pending qualification;
+the completed focused task used the earlier unchanged role.
+
+## General-task ED precision choice
+
+A read-only review of the running checkerboard transfer examined its original
+`p0031` request, tool calls and completed `m0020` measurement. The requested
+4x5, N=5 calculation selects all 658,008 fixed-charge coordinates without
+translation reduction and a 4-to-8-state window. Its stated purpose is an
+independent check of the candidate levels and coverage, as well as removing
+the old projection allowance from the state-precision estimate. It is an
+agent-selected scientific control, not a required full-space benchmark for
+every size.
+
+The numerical tool's default subspace tolerance is `1e-5`; the agent selected
+`1e-7` for these requests. Existing measurement consumers accept retained
+frames while preserving their original unresolved prefix evidence. The actual
+`m0020` local-region measurement completed for q=2,4,6 under that distinction;
+the TEE/MES entry likewise separates finite-frame measurement from its physical
+interpretation. No new measurement gate or reassessment interface is justified
+by this review. The original requests and results remain unchanged.
+
+The completed projection-accounting receiving revalidated the retained pairs
+without another eigensolve, but preserved the original scientific assessments;
+it did not establish new lowest-index coverage or automatically supersede
+`p0031`. Whether the stricter goal and extra solve are useful relative to the
+final observables remains part of whole-study accuracy and effort evaluation.
+Request rationale alone does not settle that question. Original evidence is
+under `WORK/numerical-autonomy-transfer-sc9pfgfh/run-002/numerical`, particularly
+`plans/p0031/request.json` and `measurements/m0020.json`; the existing
+[retained-probe and projection review](numerical-retained-probe-2026-09-25.md)
+records the separate method qualification.
+
 ## Remaining release acceptance
 
 This evidence review keeps the existing release requirements; it adds no

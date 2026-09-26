@@ -134,7 +134,9 @@ controls, TypeScript compilation and eight actual DSH controls pass. A one-time
 retained-category conversion preserves its scientific bytes and physical
 predictions; the original measurements remain unchanged, with no new solve or
 state load. Actual C collection confirms the results. The combined ordinary
-G0/G1 remains pending; earlier receiving and gate evidence retain their scopes.
+G0/G1 passes on `44343c2c` in 1759.98 seconds, with unchanged tracked source;
+collection confirms stopped processes and a 3.679 GB sampled peak. Later
+research-role clarification retains its separate qualification scope.
 The subsequent [retained-probe reassessment](docs/reports/numerical-retained-probe-2026-09-25.md)
 uses all valid existing degree observations, preserves contrary evidence and
 keeps historical prefixes readable. Its 159 affected tests and actual 4x5
@@ -172,13 +174,16 @@ a developer-prescribed scientific step. Its warm chi=768 request returned
 after 41 native sweeps without meeting the native stability test. Measured
 local-observable and half-torus entropy changes also exceed the role's
 unchanged tolerances. The agent selected a same-size, same-bond warm
-continuation to separate sweep and bond sensitivity; that request is running
-and has not yet met its native stability goals. A subsequent transport failure
+continuation to separate sweep and bond sensitivity; that request has returned
+after 41 native sweeps and its physical-observable comparison is underway.
+A subsequent transport failure
 ended the research invocation after five native retries, while C computation
 continued. The original context was restored and the same running job actually
 reviewed, without a replacement solve. Focused native/real-DSH controls confirm
 longer selective retries preserve completed tool writes; shared long-outage
-policy remains open. Final analysis remains pending. The unified numerical increment
+policy remains open. After a later provider-authentication failure, the study
+again restored its original context and collected the completed native job;
+it did not repeat the solve. Final analysis remains pending. The unified numerical increment
 passes G0/G1 in 1793.874 seconds with unchanged source. A fresh general Hu
 checkerboard task now uses that qualified source and the shared execution
 pool, without reference answers or a developer-selected scientific schedule.
@@ -352,6 +357,13 @@ and demonstrate retained-MPS refinement against complete small ED. Continuous
 and segmented runs reach the same finite-bond state, with repeated compilation
 cost in the segmented path. These developer results do not select a universal
 sweep policy or qualify autonomous observable refinement.
+
+A [focused accuracy-goal judgment](docs/reports/numerical-autonomy-e2e-closeout-2026-09-24.md#focused-accuracy-goal-judgment)
+qualifies retained-evidence reasoning about useful observable precision,
+including disagreement between native stopping flags and small-system ED
+accuracy. It sets no universal tolerance. Prior numerical settings were
+visible; ordinary-task precision selection and executed adaptive follow-up
+remain unqualified by this selected interpretation task.
 
 Retained developer evidence includes the
 [ED/MPS closeout](docs/reports/numerical-ed-mps-developer-closeout-2026-09-22.md),

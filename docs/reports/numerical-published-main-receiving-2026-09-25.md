@@ -4,7 +4,8 @@ The numerical increment through executable `237de269` now locally receives
 published main `a7005ea1` (PRs #70–#72), in addition to the earlier receiving
 below. The tested category-to-numerical-comparison handoff and shared DSH
 consumers pass. This integration changes no numerical solver, measurement
-algorithm or research instruction. Its combined ordinary gate remains pending.
+algorithm or research instruction. Its combined ordinary gate passes on
+`44343c2c`; subsequent research-role clarification is separately scoped below.
 
 ## Receiving PRs #70–#72
 
@@ -62,6 +63,23 @@ commit remains reachable on its retained branch. Existing source/environment
 and scientific states are reused. Both general research episodes keep their
 original frozen sources. Local integration, ordinary-gate acceptance, whole
 autonomous-extraction qualification and remote publication remain distinct.
+
+The coherent local merge `44343c2c` passes ordinary G0/G1 in 1759.98 seconds
+with unchanged tracked source. Actual C collection verifies the terminal
+artifact and stopped owned processes. Sampled peak RSS is 3,678,535,680 bytes
+against the 5 GB estimate, with two configured threads. Sixty CPU samples
+are incomplete; this is a functional gate, not a parallel-efficiency result.
+Evidence is retained at `WORK/numerical-published-main-gate-9mdjmp36`, including
+preparation, gate output, collection and lifecycle records. The completed gate
+releases its source dependency; the reused checkout and environment remain
+available for numerical development. No scientific states were copied.
+
+The later [accuracy-goal clarification](numerical-autonomy-e2e-closeout-2026-09-24.md#focused-accuracy-goal-judgment)
+changes the existing general role and its contract without changing numerical
+algorithms. Its retained-evidence interpretation control used the earlier role;
+ordinary-task use of the revised wording is not covered by this gate or that
+focused control. Both final general-study analyses, current-capability use and
+whole-extraction acceptance remain open.
 
 ## Earlier receiving of PRs #66–#69
 

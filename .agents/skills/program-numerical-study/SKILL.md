@@ -73,8 +73,11 @@ order can contribute degeneracy and can coexist with intrinsic order.
 Use the same research loop for every supported model: identify an uncertainty
 that matters to the physical conclusion, check which applicable observations
 could distinguish the explanations, choose justified work, inspect its result,
-then revise the question or freeze a scoped analysis. Compare complete added
-costs at the needed precision, including missing states, sectors or sizes.
+then revise the question or freeze a scoped analysis.
+Choose and explain accuracy goals from the physical distinction and the
+sensitivity of its extraction. State precision and final-data resolution need
+not coincide. Compare complete added costs at the needed precision, including
+missing states, sectors or sizes.
 Retained spectroscopy, direct physical actions, fixed-region entropies,
 within-span MES optimization and new path/geometry solves are work choices,
 not compulsory stages. Reuse qualified states and measurements where they
@@ -128,7 +131,13 @@ ED's full-vector `max_dimension` scope. `auto` continues to select ED.
 
 DMRG returns one variational MPS, its energy, native sweep/truncation/canonical
 diagnostics and chain-prefix entropies. Native stability is distinct from state
-or observable accuracy. First-sweep energy change is undefined. The binary HDF5
+or observable accuracy. In the qualified TeNPy backend, live `S`/`max_S` are
+statistics of its approximate bond-entropy diagnostics; `Delta_S` is the change
+of their mean per sweep, not the change of a selected physical region's entropy.
+`max_S_err` tests absolute `abs(Delta_S)`; `max_E_err` tests
+`abs(Delta_E / max(E, 1.0))`, using the native energy convention. These are
+stopping criteria, not promised errors of the state or measured observables.
+First-sweep energy change is undefined. The binary HDF5
 state remains bound in the original run and history, outside the text catalogue.
 `dmrg_krylov_warning` exposes a native warning about the reconstructed local
 solver vector's norm before renormalization. Its values remain in

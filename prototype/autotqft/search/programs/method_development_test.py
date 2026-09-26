@@ -61,7 +61,7 @@ STATEMENT = {
                      "parameter_schema": {"type": "object", "required": ["n"], "additionalProperties": False,
                                           "properties": {"n": {"type": "integer", "minimum": 2, "maximum": 3},
                                                          "k": {"type": "integer"}}}},
-    "output_profile": "scalar-N/F/R", "intended_benefit": "cyclic pointed categories outside the existing constructors",
+    "output_profile": "complete-exact-nfr-presentation@v1", "intended_benefit": "cyclic pointed categories outside the existing constructors",
     "max_rank": 4,
 }
 
@@ -408,7 +408,7 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             self.assertIn("specified generator", described["conventions"]["research_scope"])
             self.assertIn("presentation(labels, unit, fusion, F, R", described["conventions"]["source_contract"])
             self.assertEqual(set(described["limits"]["output_profiles"]), {
-                "scalar-N/F/R", "complete-exact-nf-presentation@v1",
+                "complete-exact-nf-presentation@v1",
                 "complete-exact-nfr-presentation@v1", "untrusted-research-report"})
             self.assertEqual(described["statement_template"]["output_profile"],
                              "complete-exact-nfr-presentation@v1")
@@ -430,8 +430,10 @@ class MethodDevelopmentAdvertisementTest(unittest.TestCase):
             worker = WORKER.Worker(root, PROGRAM)
             _refused(self, worker, "propose_method", {"name": "Bad Name", "statement": STATEMENT, "python_source": SOURCE_OK, "rationale": "r"}, "invalid_request")
             _refused(self, worker, "propose_method", {"name": "finite-symmetry", "statement": STATEMENT, "python_source": SOURCE_OK, "rationale": "r"}, "invalid_request")
-            bad_statement = dict(STATEMENT, output_profile="matrix-N/F")
-            _refused(self, worker, "propose_method", {"name": "m", "statement": bad_statement, "python_source": SOURCE_OK, "rationale": "r"}, "invalid_request")
+            for profile in ("matrix-N/F", "scalar-N/F/R"):
+                _refused(self, worker, "propose_method", {"name": "m",
+                    "statement": dict(STATEMENT, output_profile=profile),
+                    "python_source": SOURCE_OK, "rationale": "r"}, "invalid_request")
             for bad in ({k: v for k, v in STATEMENT.items() if k != "max_rank"},
                         dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)):
                 self.assertIn("max_rank", _refused(self, worker, "propose_method", {
@@ -673,6 +675,41 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                                                   "version": 1, "report_reference": reference})
             self.assertEqual(read["experiments"][0]["report"]["data"], {"value": 4})
 
+    def test_retired_statement_is_readable_and_explicitly_adapted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            first, second = Path(tmp) / "prior", Path(tmp) / "next"
+            producer, receiver = WORKER.Worker(first, PROGRAM), WORKER.Worker(second, PROGRAM)
+            _propose(producer, SOURCE_OK)
+            # Model a recorded earlier statement, not a current executable alias.
+            old = dict(STATEMENT, output_profile="scalar-N/F/R")
+            directory = first / "method-experiments/cyclic-pointed/v0001"
+            (directory / "STATEMENT.json").write_bytes(CI.canonical_bytes(old))
+            producer.checkpoint()
+            original = {p.relative_to(first): p.read_bytes() for p in first.rglob("*") if p.is_file()}
+            selection = {"method_root": "prior", "name": "cyclic-pointed", "version": 1}
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(first)}):
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("read executed")), \
+                        patch.object(VERBS, "_statement", side_effect=AssertionError("read re-admitted history")), \
+                        patch.object(VERBS, "_source", side_effect=AssertionError("read re-admitted source")):
+                    read = _call(receiver, "read_method", selection)
+                self.assertEqual(read["statement"], old)
+                self.assertEqual(read["source"], SOURCE_OK)
+                self.assertTrue(read["untrusted"])
+                request = dict(selection, slots=1, parameters=[{"n": 2}])
+                _refused(self, receiver, "apply_method", request, "invalid_request")
+                _refused(self, producer, "run_method", {"name": "cyclic-pointed",
+                    "slots": 1, "parameters": [{"n": 2}]}, "invalid_request")
+                self.assertEqual(receiver.ledger["method_development"]["reuses"], [])
+                self.assertFalse((second / "method-experiments/reused").exists())
+                _call(receiver, "propose_method", {"name": "adapted", "statement": {
+                    **read["statement"], "output_profile": VERBS.BRAIDED.PRESENTATION_PROFILE},
+                    "python_source": read["source"], "rationale": "Use the complete NFR input contract.",
+                    "predecessor": selection})
+                run, proofs = _run_and_validate(receiver, "adapted", [{"n": 2}])
+                self.assertEqual(run["experiments"][0]["classification"], "candidate_written")
+                self.assertEqual(proofs[0]["outcome"], "verifier_positive_identity_terminal")
+            self.assertEqual(original, {p.relative_to(first): p.read_bytes() for p in first.rglob("*") if p.is_file()})
+
     def test_prior_native_source_read_does_not_grant_native_execution(self):
         with tempfile.TemporaryDirectory() as tmp:
             first = Path(tmp) / "prior"
@@ -853,6 +890,9 @@ def construct(p):
                             path.write_bytes(damaged)
                         try:
                             with patch.object(CONFINED, "isolated_python", side_effect=AssertionError("unreadable input executed")):
+                                _refused(self, consumer, "read_method",
+                                         {key: request[key] for key in ("method_root", "name", "version")},
+                                         "invalid_request")
                                 _refused(self, consumer, "apply_method", request, "invalid_request")
                             consumer.checkpoint()
                             retained = json.loads((consumer.run_root / "worker/ledger.json").read_text())
@@ -1724,7 +1764,7 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
             self.assertEqual(row["classification"], "execution_unavailable")
             self.assertEqual(row["reason"], "no backend here")
             # The worker's own failure to ingest an output is retained as ingestion_failure.
-            with patch.object(VERBS.PRESENTED, "build_parameter", side_effect=RuntimeError("ingestion broke")):
+            with patch.object(VERBS.BRAIDED, "build_parameter", side_effect=RuntimeError("ingestion broke")):
                 row = _call(worker, "run_method", {"name": "narrow", "slots": 1, "parameters": [{"n": 2}]})["experiments"][0]
             self.assertEqual(row["classification"], "ingestion_failure")
             self.assertIn("RuntimeError", row["reason"])

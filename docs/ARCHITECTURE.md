@@ -206,6 +206,12 @@ Fresh artifact addresses use the existing input-byte reference, not an optional
 proposal `parameter_id`. Completed readers use the address actually recorded
 in the result, while checking its schema and original byte binding.
 
+Presented input has only complete N/F and N/F/R profiles; scalar/multiplicity
+indexing selects the appropriate mathematics, not another proposal family.
+Recorded method inspection reads untrusted research without current execution
+admission. Running or applying a method checks the current statement; adapting
+an obsolete profile uses ordinary explicit proposal, not a compatibility runner.
+
 Completed readers check the recorded inputs, mathematical obligations and proof
 subjects. They do not reconstruct today's parameter, implementation declaration
 or receipt to compare serialized shapes. Optional historical fields stay in

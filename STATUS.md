@@ -23,7 +23,7 @@ matrix scope nor activate M4, publication or novelty.
 | Readable research outputs | The existing method collector/feedback supports a bounded `untrusted-research-report`, with no dummy category, verdict or qualification. Rank-11/multiplicity-9 workload analysis, native exact research, malformed/private/oversized/read controls and the full 19-test method loop pass. This is not a classification engine. |
 | Retained construction-program work | Parent-bound A4-in-S4 quotient gauging for original cyclic cocycle powers zero and one constructs and proves complete rank-21/multiplicity-two N/F/R through the public worker. It requires the complete original parent gauge and an explicit transposition section; other gauging inputs remain unsupported. Power one supplies projective graded splitting evidence, not ordinary representation metadata. Independent receiving is recorded at `58d6a885` /`2e9e1a27`; selected browser/CLI consumers are separately received at `61eedbe2`, not a real-model gauging study. Orbifold is unsupported and extension only covers its pointed Z2 x Z4 stratum; `T-DSH-P3` is not closed. |
 | Candidate-local algebra research | Exact known-simple retractions support repeated algebra summands. The nonpointed affine local-module study yields complete rank-7/max-multiplicity-3 N/F/R from the original model-generated rank-11/max-9 parent. Independent fusion and adverse F/R checks, confined execution and actual public reads pass. Its independent receiving is published in PR #76; identity remains uncomputed. No general condensation, physical qualification or discovery is claimed. |
-| Whole-repository quality | The current tree has **454 executable sources /213,662 lines**, including tests, above both approved P1-R ceilings. The [scalar-modular replacement](docs/reports/p1r-release-target-review-2026-09-21.md#one-scalar-modular-projection-with-complete-consumers--2026-09-26) removes one file /429 lines with independent mathematics retained. The [private scalar-stream replacement](docs/reports/p1r-release-target-review-2026-09-21.md#one-private-scalar-return-stream--2026-09-26) removes another 128 executable lines; complete native results, witnesses, persistent attempts and actual archive/identity consumers pass. Neither supplies the sufficient **154-file /93,662-line** whole-gap plan. The [whole-owner decision input](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26) identifies concrete cross-session replacement responsibilities without relaxing the ceilings or deleting necessary independent mathematics. |
+| Whole-repository quality | The current tree has **454 executable sources /213,669 lines**, including tests, above both approved P1-R ceilings. Qualified [whole-responsibility replacements](docs/reports/p1r-release-target-review-2026-09-21.md) retain their scoped evidence. The latest complete-input consolidation removes a duplicate execution profile but adds seven source/test lines; it is not substantial physical contraction. The **154-file /93,669-line** gap still lacks a sufficient [owner-coordinated replacement plan](docs/reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26). No ceiling is relaxed or necessary independent mathematics removed. |
 
 The [implementation sequence](docs/ROADMAP.md#sustained-execution-and-self-review)
 joins these gaps with actual receiving, substantive contraction and retained
@@ -319,7 +319,7 @@ qualified source-theorem consumer above is the later public proof extension.
 
 ## Current code state
 
-The theory source is `9e8fae9d`, on the received main `1daef8c4` baseline.
+The received main baseline is `1daef8c4`; subsequent theory changes remain local.
 PRs #70–#72, #76–#81 and #82–#86 are closed at their recorded scopes;
 their old pending checks are not the current queue. Later theory-only
 contractions, instruction changes and optional Haagerup research remain
@@ -363,8 +363,8 @@ retains every session's disposition, contributions, failures and open questions.
 
 ### Repository contraction and scientific evidence
 
-The census remains **454 executable sources /213,662 lines**, including tests,
-against **300 /120,000**. The outstanding **154-file /93,662-line** gap has no
+The current census is **454 executable sources /213,669 lines**, including tests,
+against **300 /120,000**. The outstanding **154-file /93,669-line** gap has no
 sufficient owner-coordinated replacement plan yet. The smaller running core and
 the physical whole repository are different measurements. Neither lifecycle
 labels nor this status contraction closes physical P1-R.
@@ -518,12 +518,18 @@ public reads. Complete supplied data do not need a missing-data solve. Scalar
 braided results support SP2; matrix identity remains claim-scoped. Unknown
 identity does not invalidate a complete positive proof or establish distinctness.
 
-Generated methods accept complete scalar/matrix N/F and N/F/R. Only the older
-`scalar-N/F/R` profile requires multiplicity-free input and rank at most 16.
-General matrix profiles use the method's declared rank and launch-owned
+Generated methods use the two complete N/F and N/F/R profiles for both scalar
+and matrix data; the duplicate presented-scalar execution route is retired.
+These profiles use the method's declared rank and launch-owned
 execution/output limits. Authorized source reuse proves neither the method
 nor a new output; every candidate crosses ordinary acceptance. Optional
 splitting/source evidence must satisfy its qualified proof premises. The
+[complete-input qualification](docs/reports/p1r-release-target-review-2026-09-21.md#one-complete-input-admission-path--2026-09-26)
+passes method/native and public-category controls, retains scalar diagnostics
+and SP2 identity, and reopens the original retired-route result unchanged.
+Historical method reading is not current execution admission; adaptation uses
+an explicit new proposal, not a runtime alias. Independent receiving remains
+open for this local increment. The
 [research policy](docs/design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 and [method receiving](docs/reports/method-development-receiving-2026-09-17.md)
 retain the confinement, feedback, typed-nonresult and consumer boundaries.

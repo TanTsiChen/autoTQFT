@@ -1463,8 +1463,13 @@ keys `method-development-natural`, `method-development-injected` (a labelled
 controlled failure) and `method-development-reuse` exercise this scoped loop.
 The statement may select `complete-exact-nf-presentation@v1` or
 `complete-exact-nfr-presentation@v1` for scalar or matrix `spec@v3` output.
-The existing `scalar-N/F/R` profile keeps its scalar/rank-16 scope; the general
-profiles use the method's explicit `max_rank` and existing output/literal limits.
+Both profiles use the method's explicit `max_rank` and existing output/literal
+limits; there is no separate scalar execution profile or rank-16 ceiling.
+Prior statements and source remain inspectable with `read_method`, without
+current execution admission. To reuse a retired `scalar-N/F/R` statement,
+read it and propose a new method with `complete-exact-nfr-presentation@v1`,
+the same mathematical scope and an explicit predecessor. This is an ordinary
+method adaptation, not a compatibility runner or an edit to original results.
 Matrix methods can return dicts directly or use the same bundled kit with
 `indexing="multiplicity@v2"`. Supply four multiplicity indices to `fkey` and two
 to `rkey`. `coordinate_universe(..., braided=False)` enumerates N/F keys only;

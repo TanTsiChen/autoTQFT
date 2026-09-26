@@ -16,11 +16,9 @@ _ORIGINS = ("generated-method", "reused-generated-method", "deterministic-constr
 
 
 class _Presented:
-    def __init__(self, name, *, braided, scalar_only=False):
-        self.name, self.braided, self.scalar_only = name, braided, scalar_only
-        self.MAX_RANK = 16 if scalar_only else None
-        self.FAMILY = "untrusted-presented-%s-presentation@v1" % (
-            "scalar-braided" if scalar_only else name)
+    def __init__(self, name, *, braided):
+        self.name, self.braided = name, braided
+        self.FAMILY = "untrusted-presented-%s-presentation@v1" % name
         self.CONSTRUCTOR_ROUTE = "presented-%s-passthrough-constructor@v1" % name
         self.PRESENTATION_PROFILE = "complete-exact-%s-presentation@v1" % ("nfr" if braided else "nf")
         for kind in ("parameter", "stratum", "construction"):
@@ -29,7 +27,7 @@ class _Presented:
     def stratum_document(self):
         return {"schema": self.STRATUM_SCHEMA, "stratum_id": self.FAMILY, "body": {
             "family": self.FAMILY, "constructor_route": self.CONSTRUCTOR_ROUTE,
-            "finite": False, "max_rank": self.MAX_RANK,
+            "finite": False, "max_rank": None,
             "scope": "one complete presented category; no method correctness, coverage or novelty claim",
         }}
 
@@ -56,10 +54,6 @@ class _Presented:
                 raise ValueError("presented method input must be a JSON object")
             if not isinstance(spec, dict):
                 raise ValueError("presented presentation must be a JSON object")
-            if self.MAX_RANK is not None and len(spec.get("labels", [])) > self.MAX_RANK:
-                raise ValueError("presented rank is unsupported by the scalar experimental profile")
-            if self.scalar_only and spec.get("indexing") != "scalar@v1":
-                raise ValueError("presented scalar contract requires scalar@v1")
             try:
                 CONTRACT.validate_complete_spec_v3(spec, braided=self.braided)
             except (ValueError, jsonschema.ValidationError) as exc:
@@ -83,6 +77,5 @@ class _Presented:
         }}
 
 
-SCALAR = _Presented("scalar", braided=True, scalar_only=True)
 FUSION = _Presented("fusion", braided=False)
 BRAIDED = _Presented("braided", braided=True)

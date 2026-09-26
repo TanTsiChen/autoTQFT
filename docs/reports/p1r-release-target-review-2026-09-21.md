@@ -731,3 +731,65 @@ were removed. Actual source is recoverable from `087cd6ef` and `917107d4`;
 original scientific data and environments are unchanged. Focused source,
 lifecycle, privacy and diff checks pass. No full gate, independent downstream
 acceptance or remote publication is claimed.
+
+## One complete-input admission path — 2026-09-26
+
+The replacement over `04c36ab2` removes the separate presented-scalar family
+and generated-method `scalar-N/F/R` execution profile. Existing complete N/F
+and N/F/R profiles already accept both scalar and multiplicity coordinates.
+The scientific distinction remains in the complete spec, not in a duplicate
+proposal route. Scalar exact predicates and SP2 identity, matrix proof and
+unresolved identity, complete zero/unit accounting, declared method rank and
+launch resource limits remain. No native mathematics or result format changes.
+The old scalar-only rank-16 ceiling is no longer a separate method choice.
+
+Recorded-method inspection is separated from current execution admission.
+`read_method` reads untrusted original research; `run_method` and `apply_method`
+check the current statement before execution or reuse accounting. A researcher
+may explicitly adapt a retired statement through existing `propose_method`
+and predecessor fields. No execution alias, automatic migration, inherited
+verification or new method-management layer is added. Scalar missing-coordinate
+feedback follows actual scalar indexing through the generic N/F/R profile.
+
+A semion result produced on `04c36ab2` reopens and exports identically after
+the old execution route is removed, with the live constructor catalogue empty
+and process launch forbidden. Its eight original files are unchanged. The
+retained reader's existing supplied-spec/proof binding is deliberately kept;
+it is not permission to execute an obsolete proposal contract.
+
+The first 26 focused checks pass in 1.367 s; the actual category-input consumer
+suite passes 48 tests in 64.012 s. They include scalar positive/negative and
+operational outcomes, complete matrix input, method advertisement/adaptation
+and read-only public consumers. These are regression controls, not a new
+category discovery or independent qualification of unchanged mathematics.
+The bounded driver, original control result and logs are retained under
+`WORK/theory-presented-profile.5q6DQz`; no checkout or scientific DB was copied.
+
+The full method-development module passes **39 tests in 930.431 s**, including
+real native confinement, matrix proof/revision/reuse and selected comparisons.
+This is a measured full-module regression cost, not a constructor benchmark.
+A subsequent boundary probe reproduced an uncaught UTF-8 decode error in the
+new read-only path. Decoding now stays inside the existing typed read failure
+boundary; the extended damaged-input/retry control and three history/adaptation
+controls pass **4 tests in 0.675 s**. The full module was not repeated for that
+read-only correction; no native mathematics changed. All test workers ended.
+
+The ordinary skill validator could not import PyYAML in the available Python
+environments. Existing Ruby YAML validates the unchanged two-field frontmatter
+and scaffold checks; the changed instructions were reviewed against actual
+verbs. No package was installed or shared environment changed.
+
+Self-review: one duplicate execution responsibility is gone, but source and
+tests together grow **7 lines**, to **454 files /213,669 lines**. No substantial
+physical contraction or speedup is claimed. Stop this unit rather than treating
+another nearby profile/helper change as the default next task. The whole-gap
+replacement plan and actual receiving remain open.
+
+The maintained theory execution design also contracts **690 → 241 lines**.
+It now states current implementation/qualification boundaries and links dated
+evidence instead of repeating completed-case timelines and instructions as a
+second task queue. R4 localization/zero-stratum/reconstruction conditions,
+source-proof premises, finite partitions, complete coordinate requirements and
+the original scientific scopes remain. The one incoming historical section
+link is preserved. This is documentation maintenance, not executable savings
+or another mathematical qualification; Roadmap/checkpoint retain their owners.

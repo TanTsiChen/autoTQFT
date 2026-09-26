@@ -13,6 +13,11 @@ prerequisite for receiving a qualified increment.
 
 ## Receiver quick start
 
+The latest complete-input simplification is described in
+[the receiving scope below](#complete-input-profile-contraction--sender-qualified).
+It changes current method admission, not complete-category formats or native
+mathematics. Earlier independently received scopes remain closed.
+
 For the later documentation-only work on `9e8fae9d`, review the separate
 [development-allocation correction](#development-allocation-correction--2026-09-26).
 Earlier scientific/implementation receiving below retains its original scope.
@@ -1922,3 +1927,28 @@ and complete scientific preservation argument, together with the
 [requested cross-owner budgets](#whole-repository-contraction-coordination).
 Haagerup remains optional and deferred; arbitrary matrix completion, general
 UMTC classification and a guaranteed new discovery were not added as gates.
+
+## Complete-input profile contraction — sender qualified
+
+The implementation over `04c36ab2` retains only the existing complete N/F and
+N/F/R method profiles for both scalar and matrix input. The separate
+presented-scalar execution family is removed, not aliased. The
+[whole-path qualification](p1r-release-target-review-2026-09-21.md#one-complete-input-admission-path--2026-09-26)
+preserves scalar proof/identity, matrix evidence, typed failures and original
+completed-result reads. This is not a new category format or native kernel.
+
+Receive the current profile advertisement, execution and research instructions
+together. Check actual method discovery, scalar/matrix validation, failure
+feedback and public category reads on the combined source. Original methods
+remain readable as untrusted research; restarting a retired profile requires
+an explicit new proposal with the current profile, not mutation of its source
+record or inherited verification. No all-history migration, original DB rewrite,
+numerical rerun or new model trial is required. Return the actual accepting
+commit; local qualification is not independent receiving or P1-R closeout.
+
+The [theory execution design](../design/theory-development-execution-plan.md)
+is reduced to current implementation boundaries, retaining the case-specific
+mathematical constraints and routing old chronology to existing reports.
+Review it as development guidance, not new runtime quotas or an expansion of
+the first release into arbitrary classification, every historical campaign or
+all remaining optional case studies. No numerical implementation is included.

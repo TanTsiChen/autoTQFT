@@ -51,9 +51,8 @@ qualification are separate claims; never self-approve them.
 
 - `complete-exact-nf-presentation@v1` requires complete N/F with R empty.
   `complete-exact-nfr-presentation@v1` requires complete N/F/R. Both accept
-  scalar or genuine-multiplicity indexing; the separate `scalar-N/F/R`
-  profile retains its narrower advertised bounds. Read the actual grant
-  before selecting a high-rank/high-multiplicity workload.
+  scalar or genuine-multiplicity indexing. Read the declared method bounds
+  and actual grant before selecting a high-rank/high-multiplicity workload.
 - Return a complete `spec@v3` directly, or use `autotqft_method_kit` for
   exact literals, keys and assembly. Every admissible nonunit F/R coordinate
   is required, including zero entries and every multiplicity index. The kit
@@ -117,10 +116,15 @@ required. `autotqft_method_development_list_methods` reads the run index, not
 source, detailed outcomes or executable availability. Inspect an actual version
 with `autotqft_method_development_read_method`: source, helpers, assumptions,
 rationale and outcomes are research evidence, not fresh proof.
+Reading recorded research does not require its statement or source to satisfy
+today's execution contract; applying it does.
 
 To adapt it, call `propose_method` with a new local name, explicit source,
 statement, rationale and `predecessor: {method_root, name, version}`. It uses
 the current helper kit and launch grant, not old verdicts or permissions.
+For a retired `scalar-N/F/R` statement, select the appropriate current complete
+N/F or N/F/R profile while preserving its actual mathematical scope. Do not
+rewrite the prior method or inherit its verification results.
 A withdrawn approach may motivate a new method without re-enabling the old one.
 
 For unchanged execution in a later run, use

@@ -575,16 +575,20 @@ class StudyHandoffTest(unittest.TestCase):
             self.assertEqual(handoff.reopen_numerical(numerical.run_root, physical)['attempts'], [])
         self.assertEqual(before, {p: p.read_bytes() for p in before})
 
-    def test_hypothesis_only_reanalysis_preserves_complete_history_without_new_operations(self):
+    def test_legacy_informed_reanalysis_preserves_complete_history_for_comparison(self):
         physical = self.numerical.numerical_session.document
         policy = {**self.numerical.numerical_session.policy, 'max_runs': 0}
         model = self.root/'proposal/lattice/revisions/r0001/model.json'
         history = handoff.study_history(handoff.reopen_numerical(self.numerical.run_root, physical), physical)
         research = {'question': 'Reinterpret the retained spectrum under an explicit hypothesis.',
                     'resources': {'hypothesis.json': {'kind': 'reference', 'text': '{"q":2}'}}}
-        prepare_task(model, self.root/'interpretation-only-input', policy, history=history,
-                     history_run=self.numerical.run_root, research=research)
-        fresh = Worker(self.root/'interpretation-only', 'numerical-study', numerical_task=self.root/'interpretation-only-input')
+        original_validator = numerical_program.validate_research
+        # Reconstruct a legacy record, then use today's unmodified readers.
+        with patch.object(numerical_program, 'validate_research',
+                          side_effect=lambda value, **_: original_validator(value)):
+            prepare_task(model, self.root/'interpretation-only-input', policy, history=history,
+                         history_run=self.numerical.run_root, research=research)
+            fresh = Worker(self.root/'interpretation-only', 'numerical-study', numerical_task=self.root/'interpretation-only-input')
         analysis = {'observations': 'The supplied q is a hypothesis; the original finite evidence and failure remain unchanged.',
                     'limitations': 'No new observation or TQFT identification.', 'next_questions': 'Discriminating evidence remains needed.'}
         before = self.snapshot()
@@ -602,16 +606,15 @@ class StudyHandoffTest(unittest.TestCase):
         self.assertNotIn('Blind interpretation and limits', report)
         self.assertEqual(retained['studies'][0], history['studies'][0])
         self.assertEqual(json.loads(retained['studies'][1]['files']['inputs/research.json']), research)
-        with self.assertRaisesRegex(ValueError, 'cannot be exported as blind'):
+        with self.assertRaisesRegex(ValueError, 'supplied or unknown'):
             handoff.blind_history(reopened, physical)
         comparison = self.quantity_worker(numerical_run=fresh.run_root)
         comparison.dispatch('target-comparison.assess', comparison_args(comparison)); comparison.checkpoint()
         handoff.reopen_comparison(comparison.run_root)
         handoff.prepare_feedback_task(self.root/'interpretation-feedback', comparison_run=comparison.run_root)
-        prepare_task(model, self.root/'next-interpretation-input', policy, history=retained, history_run=fresh.run_root)
-        next_worker = Worker(self.root/'next-interpretation', 'numerical-study', numerical_task=self.root/'next-interpretation-input')
-        next_worker.dispatch('numerical-study.analyze', analysis); next_worker.checkpoint()
-        numerical_program.validate_history(handoff.study_history(handoff.reopen_numerical(next_worker.run_root, physical), physical), physical)
+        with self.assertRaisesRegex(ValueError, 'supplied or unknown'):
+            prepare_task(model, self.root/'next-interpretation-input', policy, history=retained, history_run=fresh.run_root)
+        self.assertFalse((self.root/'next-interpretation-input').exists())
         prepare_task(model, self.root/'empty-input', policy)
         empty = Worker(self.root/'empty-study', 'numerical-study', numerical_task=self.root/'empty-input')
         with self.assertRaises(WorkerRefused):
@@ -843,7 +846,7 @@ class StudyHandoffTest(unittest.TestCase):
     def test_prepared_hypothesis_can_precede_current_study_without_preceding_history(self):
         physical = self.numerical.numerical_session.document
         history = handoff.study_history(handoff.reopen_numerical(self.numerical.run_root, physical), physical)
-        research = {'question': 'Evaluate a hypothesis derived from the retained pilot.',
+        research = {'question': 'Evaluate a hypothesis derived from the retained pilot.', 'target_answers': 'not_supplied',
                     'resources': {'hypothesis.md': {'kind': 'reference',
                         'text': 'A possible mechanism suggested after the original pilot, before this new study.'}}}
         prepare_task(self.root/'proposal/lattice/revisions/r0001/model.json', self.root/'hypothesis-input',
@@ -1645,7 +1648,7 @@ class EpisodeHandoffTest(unittest.TestCase):
     def test_actual_followup_uses_complete_blind_history_without_target_feedback(self):
         episode = handoff.inspect_episode(**self.sources)
         self.assertEqual(episode["decision"], "continue")
-        route = self.prepare(target_blind=True)
+        route = self.prepare()
         self.assertTrue(route["task_created"])
         self.assertEqual(route["history_studies"], 1)
         worker = self.execute()
@@ -1665,36 +1668,21 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(done["attempts"], [{"plan": "p0001", "status": "computed"}])
         self.assertEqual(self.author.ledger["lattice_proposal"]["revisions"], [])
 
-    def test_selected_hypothesis_and_informed_history_need_explicit_allowance(self):
-        packet = {'question': 'Test the conditional two-state hypothesis, preserving alternatives.',
-                  'target_answers': 'supplied',
-                  'resources': {'hypothesis.json': {'kind': 'reference', 'text': '{"q": 2, "scope": "unverified finite hypothesis"}'}}}
-        with self.assertRaisesRegex(ValueError, 'Explicitly allow target context'):
+    def test_target_packets_are_refused_without_a_research_override(self):
+        packet = {'question': 'Use a supplied manifold hypothesis.', 'target_answers': 'supplied',
+                  'resources': {'hypothesis.json': {'kind': 'reference', 'text': '{"q": 2}'}}}
+        with self.assertRaisesRegex(ValueError, 'New numerical research'):
             self.prepare('rejected-packet', research=packet)
         self.assertFalse((self.root/'rejected-packet').exists())
-        route = self.prepare(research=packet, target_blind=False)
-        worker = self.execute()
-        research = worker.dispatch('numerical-study.describe', {})['research']
-        self.assertEqual(research['current'], {'resource': 'inputs/research.json',
-            **route['input_bindings']['research.json'], 'target_answers': 'supplied'})
-        self.assertEqual(json.loads(worker.numerical_session.resources['inputs/research.json']), packet)
-        exposed = b'\n'.join(worker.numerical_session.resources.values())
-        self.assertNotIn(b'TARGET_AWARE_COMPARISON_CANARY', exposed)
-        self.assertNotIn(b'TARGET_AWARE_PROPOSER_CANARY', exposed)
-        self.sources['numerical_run'] = worker.run_root
-        self.compare_and_respond('aware', 'continue')
-        episode = handoff.inspect_episode(**self.sources)
-        self.assertEqual(episode['candidate_summary']['research_context'], research)
-        with self.assertRaisesRegex(ValueError, 'cannot be exported as blind'):
-            self.prepare('refused-blind')
-        self.assertFalse((self.root/'refused-blind').exists())
-        self.prepare('aware-next', target_blind=False)
-        later = self.execute(task='aware-next', run='aware-later')
-        exposure = later.dispatch('numerical-study.describe', {})['research']
-        self.assertIsNone(exposure['current'])
-        self.assertEqual(exposure['history'][-1]['target_answers'], 'supplied')
-        self.assertEqual(later.numerical_session.resources['history/s0002/inputs/research.json'],
-                         worker.numerical_session.resources['inputs/research.json'])
+        with self.assertRaises(TypeError):
+            self.prepare('removed-override', target_blind=False)
+        self.assertFalse((self.root/'removed-override').exists())
+        packet['target_answers'] = 'not_supplied'
+        for kind in ('category', 'physical_interpretation', 'target_aware_analysis'):
+            packet['resources']['hypothesis.json']['kind'] = kind
+            with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, 'independent comparison'):
+                self.prepare('rejected-kind', research=packet)
+        self.assertFalse((self.root/'rejected-kind').exists())
 
     def test_general_research_survives_restricted_continuation_without_target_import(self):
         packet = {'question': 'Assess finite spectral reliability and useful follow-up questions.',
@@ -1717,21 +1705,13 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertIn('not\\_supplied', report)
         self.assertNotIn('explicit hypotheses supplied', report)
 
-    def test_allowance_alone_does_not_copy_targets_and_old_packets_remain_unknown(self):
-        self.prepare(target_blind=False)
-        self.assertFalse((self.root/'next-input/research.json').exists())
+    def test_unknown_packets_are_refused_but_historical_format_remains_readable(self):
         for packet in ({'question': 'Legacy unclassified context.', 'resources': {}},
                        {'question': 'Invalid declaration.', 'resources': {}, 'target_answers': 'unknown'}):
             with self.subTest(packet=packet), self.assertRaises(ValueError):
                 self.prepare('refused-context', research=packet)
-        packet = {'question': 'Legacy unclassified context.', 'resources': {}}
-        self.prepare('legacy-input', research=packet, target_blind=False)
-        worker = self.execute(task='legacy-input', run='legacy-run')
-        self.assertEqual(worker.dispatch('numerical-study.describe', {})['research']['current']['target_answers'], 'unknown')
-        self.sources['numerical_run'] = worker.run_root
-        self.compare_and_respond('legacy', 'continue')
-        with self.assertRaisesRegex(ValueError, 'unknown target context'):
-            self.prepare('legacy-restricted')
+        self.assertFalse((self.root/'refused-context').exists())
+        numerical_program.validate_research({'question': 'Legacy unclassified context.', 'resources': {}})
 
     def test_default_numerical_inputs_do_not_depend_on_undisclosed_target(self):
         inputs = []
@@ -1757,14 +1737,14 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(inputs[0], inputs[1])
 
     def test_loop_carries_selected_packet_once_and_preserves_its_history(self):
-        packet = {'question': 'Test the stated conditional manifold without forcing a cutoff.',
-                  'target_answers': 'supplied', 'resources': {'hypothesis.json': {
-                    'kind': 'reference', 'text': '{"q": 9, "scope": "adverse finite hypothesis, not an achieved count"}'}}}
+        packet = {'question': 'Assess finite evidence and useful next questions.',
+                  'target_answers': 'not_supplied', 'resources': {'method.json': {
+                    'kind': 'reference', 'text': '{"scope": "Convergence does not establish lowest-index coverage."}'}}}
         calls = []
         root = self.root/'selected-loop'
         result = research_loop.run_loop(root, sources=self.sources,
             policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 1, 'quality_tolerance': 1e-9},
-            max_rounds=2, target_blind=False, numerical_research=packet,
+            max_rounds=2, numerical_research=packet,
             launch=self.loop_launcher(['continue', 'stop'], calls, research=packet))
         self.assertEqual(result['status'], 'stopped_by_proposer', result)
         self.assertEqual(json.loads((root/'step-0001/numerical-input/research.json').read_bytes()), packet)
@@ -2328,31 +2308,30 @@ class EpisodeHandoffTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'initial=True'):
             self.run_loop('ambiguous-history', previous_numerical_run=old)
 
-    def test_fresh_numerical_history_preserves_declared_target_exposure(self):
-        self.prepare('informed-input', target_blind=False, research={
-            'question': 'Consider a supplied target hypothesis in this transport control.',
-            'resources': {'hypothesis.txt': {'kind': 'reference',
-                          'text': 'The supplied target predicts four ground states.'}},
-            'target_answers': 'supplied'})
-        previous = self.execute(task='informed-input', run='informed-run').run_root
+    def test_fresh_numerical_research_refuses_original_informed_history(self):
+        # Reconstruct a legacy producer using the historical format validator,
+        # then exercise today's real reader and intake without this override.
+        original_validator = numerical_program.validate_research
+        with patch.object(numerical_program, 'validate_research',
+                          side_effect=lambda value, **_: original_validator(value)):
+            self.prepare('informed-input', research={
+                'question': 'Legacy supplied target hypothesis.', 'target_answers': 'supplied',
+                'resources': {'hypothesis.txt': {'kind': 'reference',
+                              'text': 'The supplied target predicts four ground states.'}}})
+            previous = self.execute(task='informed-input', run='informed-run').run_root
+        study = handoff.reopen_numerical(previous, self.numerical.numerical_session.document)
+        self.assertEqual(json.loads(study['files']['inputs/research.json'])['target_answers'], 'supplied')
         sources = {key: value for key, value in self.sources.items()
                    if key not in {'numerical_run', 'comparison_run', 'feedback_run'}}
-        for allow in (False, True):
-            with self.subTest(allow=allow):
-                root, calls = self.root/('fresh-informed' if allow else 'fresh-restricted'), []
-                result = research_loop.run_loop(root, sources=sources,
-                    policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 1, 'quality_tolerance': 1e-9},
-                    initial=True, previous_numerical_run=previous, target_blind=not allow, max_rounds=0,
-                    launch=self.loop_launcher(['stop'], calls, initial=True))
-                if allow:
-                    self.assertEqual(result['status'], 'stopped_by_proposer', result)
-                    history = json.loads((root/'step-0000/numerical-input/history.json').read_bytes())
-                    self.assertEqual(json.loads(history['studies'][-1]['files']['inputs/research.json'])['target_answers'], 'supplied')
-                else:
-                    self.assertEqual(result['status'], 'stage_incomplete', result)
-                    self.assertEqual(result['stage'], 'prepare_initial')
-                    self.assertEqual(calls, [])
-                    self.assertFalse((root/'step-0000/numerical-input').exists())
+        root, calls = self.root/'fresh-restricted', []
+        result = research_loop.run_loop(root, sources=sources,
+            policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 1, 'quality_tolerance': 1e-9},
+            initial=True, previous_numerical_run=previous, max_rounds=0,
+            launch=self.loop_launcher(['stop'], calls, initial=True))
+        self.assertEqual(result['status'], 'stage_incomplete', result)
+        self.assertEqual(result['stage'], 'prepare_initial')
+        self.assertEqual(calls, [])
+        self.assertFalse((root/'step-0000/numerical-input').exists())
 
     def test_initial_candidate_receives_a_completed_study_without_recomputation(self):
         sources = {key: value for key, value in self.sources.items()
@@ -2360,7 +2339,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         calls = []
         result = research_loop.run_loop(self.root / "initial-receive", sources=sources,
             policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
-            max_rounds=0, initial=True, target_blind=True, completed_numerical_run=self.sources["numerical_run"],
+            max_rounds=0, initial=True, completed_numerical_run=self.sources["numerical_run"],
             launch=self.loop_launcher(["continue"], calls, initial=True))
         self.assertEqual(calls, ["target-comparison", "lattice-proposal"])
         self.assertEqual(result["status"], "round_limit_reached")
@@ -2373,7 +2352,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         calls = []
         result = research_loop.run_loop(self.root / "interrupted", sources=sources,
             policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
-            max_rounds=0, initial=True, target_blind=True, completed_numerical_run=self.sources["numerical_run"],
+            max_rounds=0, initial=True, completed_numerical_run=self.sources["numerical_run"],
             launch=self.loop_launcher([], calls, initial=True, failure="target-comparison"))
         self.assertEqual(result["status"], "stage_incomplete")
         old = self.root / "interrupted/step-0000"

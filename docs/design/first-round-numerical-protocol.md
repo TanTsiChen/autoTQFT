@@ -1,7 +1,8 @@
 # Numerical research and evidence
 
 The numerical agent chooses experiments from the physical Hamiltonian, general
-knowledge and retained evidence. Supplied target answers are withheld by default. `numerical_program` binds each selected instance,
+knowledge and retained evidence. Preset low-energy TQFT answers must not enter
+numerical research. `numerical_program` binds each selected instance,
 method and allocation, exposes independent observations and size analysis,
 and freezes the interpretation for separate target-aware comparison.
 [`observables.py`](../../prototype/autotqft/realization/observables.py) owns
@@ -21,14 +22,22 @@ The numerical task contains the normalized physical model and numeric research
 limits. Individual `create_experiment` calls select shapes, boundary conditions, declared
 parameters and dense or qualified iterative options. Definitions and local
 operators remain the supplied physical model. Optional `research.json` carries
-a selected question and resources with their declared target exposure. A relevant
-conditional hypothesis may inform window, precision and size choices when
-explicitly selected; it is neither an automatic input nor a required later stage. They
-cannot establish spectral coverage or ground-space identity, change numerical
-quality criteria, or replace competing explanations. The input/history boundary
-is specified in [Numerical input](numerical-input.md#separate-numerical-session).
-Original hypotheses, observations and analyses remain frozen; a later comparison
-assesses the original target and explicitly labelled alternatives separately.
+a selected question and resources. Target predictions and benchmark solutions
+belong to independent evaluation/comparison, not numerical research inputs,
+history or continuation feedback. The agent may form hypotheses from its own
+Hamiltonian analysis, general physics and observations. Those hypotheses do
+not establish spectral coverage, ground-space identity or a phase. Preserve
+historical exposure truthfully; informed records cannot be relabelled blind.
+The input/history boundary is specified in
+[Numerical input](numerical-input.md#separate-numerical-session).
+
+Preparation, continuation and direct worker intake enforce this boundary:
+optional research packets explicitly declare `target_answers: not_supplied`
+and carry general references only. There is no target-disclosure override.
+Historical readers preserve the original exposure declaration and observations
+for separate target-aware comparison; relabelling does not make informed
+history eligible for new numerical research. The supplier remains responsible
+for free-text/reference contents; no declaration proves ignorance.
 
 The solver, error, coverage and observable requirements below apply to each
 selected operation. A low-energy partial spectrum or selected DMRG state is
@@ -47,7 +56,7 @@ motivate DMRG; ED need not establish a phase before the study continues.
 The same numerical research role coordinates the two method modules and reads
 their intermediate diagnostics, uncertainties and retained-state references.
 An ED candidate state count is evidence to investigate, not a required DMRG
-answer. Target-data disclosure retains the boundary above.
+answer. Independent target comparison retains the boundary above.
 
 ### Research scale, method choice and stopping
 
@@ -117,6 +126,15 @@ need a question they can usefully resolve. An inconclusive affordable study
 may be parked with its evidence and limits. Insufficient resources,
 nonconvergence and unresolved finite-size effects do not refute the phase.
 Do not keep expanding until a literature answer or preferred conclusion appears.
+This is a verifier in a search across many Hamiltonians, not an obligation to
+finish a publication-level investigation of every candidate. Before further
+refinement, assess whether the attainable new evidence could change the scoped
+physical conclusion, distinguish a consequential alternative or improve the
+proposer's next decision. Additional accurate digits with no such consequence
+are not a sufficient reason to continue. A promising supported candidate,
+evidence against a tested interpretation, and an explicit unresolved question
+can each provide useful feedback at their actual evidential scope. This does
+not lower numerical correctness requirements or turn an estimate into a limit.
 
 For a search over many Hamiltonians, assess the feedback loop as a whole:
 queue delay, computation, measurement, agent/tool latency and cumulative cost,
@@ -444,17 +462,61 @@ qualify this computation and inform general methods; their expected answers,
 sizes and parameter schedules must not become the research agent's recipe.
 Scientific correctness and accuracy precede efficiency and parameter selection.
 
+An evaluator nevertheless needs the benchmark's expected physical regime,
+candidate TQFT, finite reference data and competing explanations to judge the
+agent's scientific reasoning. A scalar accuracy threshold alone cannot assess
+whether the evidence distinguishes those explanations. Keep this reference
+knowledge in developer/evaluator material, outside ordinary blind role inputs
+and model-independent tool/harness logic. Known topology does not force every
+small instance to display it, and failing to recover it is neither automatically
+a tool defect nor sufficient evidence against the bulk phase.
+
 Choose accuracy goals from the physical distinction being assessed and the
 sensitivity of its extraction. Reliable final topological data may need only
 modest resolution, while achieving it may require substantial state or subspace
-refinement. Judge this through the selected observables; native stopping
-criteria and energy stability alone do not guarantee their accuracy. Numerical
-refinement at one geometry does not remove finite-size corrections. An initial
-goal chosen by the agent may be revised for a stated physical reason, preserving
-the original criteria, measurements and failed comparisons. Explicit task
-requirements remain binding; target agreement or computational inconvenience
-alone does not justify relaxing them. No universal observable tolerance or
-fixed ratio between state and observable accuracy is prescribed.
+refinement. Correct Hamiltonian/operator action, relevant low-state and sector
+accounting, valid measurement conventions and truthful uncertainty remain
+essential. Their validity is distinct from requesting many digits in every
+final observable. All numerical arithmetic remains double precision.
+
+Keep the meaning of a numerical check distinct from an empirical physical
+comparison threshold. A looser desired S/T resolution does not authorize a
+different rank, silently discarded directions or hidden leakage. Report the
+measured defects, conditioning and the criteria actually applied. ED and MPS
+should expose equivalent diagnostics where they implement the same operation;
+no single status or shared tolerance replaces the physical assessment below.
+
+TQFT supplies universal low-energy, long-distance data; finite lattice
+observations can have physical corrections. For example, the
+[TEE construction](https://arxiv.org/abs/hep-th/0510092) distinguishes the
+universal constant from terms vanishing with region size, while the
+[flat-band modular study](https://arxiv.org/abs/1305.2255) investigates universal
+modular information across a phase. Effective-theory applicability is not a
+license to absorb an incorrect state or measurement into a fitting tolerance.
+Separate numerical error, physical finite-size/geometry dependence and
+extraction assumptions. Refining a state at one geometry cannot eliminate
+physical finite-size effects.
+
+Judge useful precision through the actual observable and the physical
+distinction at issue. Native stopping criteria and energy stability alone do
+not guarantee accuracy; conversely, failing an unnecessarily tight native or
+developer benchmark threshold need not defeat a weaker physical claim whose
+accuracy is independently supported. A benchmark's tight comparison criterion
+is not automatically a production tolerance or a phase-identification gate.
+When adequate controls support the same scoped interpretation under justified
+uncertainty, further precision is optional unless an explicit task requires it.
+If ambiguity instead comes from geometry or missing physical premises, assess
+a discriminating comparison or an unresolved endpoint rather than polish the
+same scalar indefinitely. No universal tolerance, significance percentage,
+fixed state/observable accuracy ratio or requirement for every native flag is
+prescribed.
+
+An initial goal chosen by the agent may be revised for a stated physical reason,
+preserving the original criteria, measurements and failed comparisons. Explicit
+task requirements remain binding; target agreement or computational inconvenience
+alone does not justify relaxing them. Assess support for intrinsic order and
+discrimination among relevant interpretations at the resolution actually
+achieved; do not demand a unique classification when the data cannot supply it.
 
 The existing handoff keeps three questions separate: numerical reliability,
 compatibility with a specified category/TQFT under stated conventions, and
@@ -588,7 +650,7 @@ required for that assessment nor sufficient to establish its scale hierarchy.
 
 | Observable or check | Required spectral/state information | Further input or computation |
 | --- | --- | --- |
-| Candidate ground-manifold multiplicity, internal splitting and exterior gap | Ordered low energies extending beyond every candidate manifold; state/sector coverage and error information | Expand the low-energy window when its edge leaves isolation unresolved. Compare the same physical family over useful sizes/geometries. A supplied multiplicity can motivate a conditional request; it cannot establish completeness or justify dropping competing prefixes. |
+| Candidate ground-manifold multiplicity, internal splitting and exterior gap | Ordered low energies extending beyond every candidate manifold; state/sector coverage and error information | Expand the low-energy window when its edge leaves isolation unresolved. Compare the same physical family over useful sizes/geometries. An agent-generated multiplicity hypothesis can motivate a conditional request; it cannot establish completeness or justify dropping competing prefixes. |
 | Local distinguishability within a candidate manifold | All q orthonormal candidate vectors with their relative phases and physical basis maps | Compute the full q-by-q projected operator matrices, including off-diagonal elements. Excited eigenvectors are unnecessary. |
 | Equal-time connected correlations | The selected pure state or all q vectors defining the declared ensemble P/q | Apply physical operator products or use region density matrices. Do not replace a product of physical operators by a product of their ground-space projections. |
 | Nonlocal strings and loops | Selected states or a declared subspace/ensemble, with the physical operator word and ordering | Contract the full ordered product, including fermionic signs. A string expectation alone does not identify an anyon or a topological Wilson loop; that interpretation needs a justified microscopic operator. |
@@ -2061,12 +2123,16 @@ real LLM, or the number of tools exercised. A guided study can run real ED/DMRG
 and traverse every interface while leaving research planning untested. A
 complete autonomous study can use a modest physical instance if the agent
 reaches a justified endpoint without a prescribed research route.
+The [development retrospective](../reports/numerical-test-strategy-retrospective-2026-09-26.md)
+records why both boundaries matter: directed successes were overextended into
+autonomy claims, then unfinished E2E became an unnecessary development dependency.
 
 | Changed claim or behavior | Required evidence | What it does not establish |
 | --- | --- | --- |
 | A solver call, Hamiltonian action, measurement formula, error estimate or retained-result reader | Focused positive/adverse controls against full small ED, a qualified independent reference or an already qualified composition; exercise the affected public consumers. | Correct tool output does not show that an agent selects it or interprets it well. |
 | Execution, retained-state reuse, reconnection or handoff across owners | Focused integration through the actual affected execution and consumer path, including the relevant failure/recovery case. Use native calculations where mocks cannot check the claim. | A scripted complete path or reopening old output is not a new autonomous study. |
-| Scientific planning, tool discovery/selection, interpretation, target exposure, continuation or stopping | Focused controls for known defects, followed by a general-task autonomous episode that gives the affected decision a real opportunity to occur. | A prescribed next calculation or an operator-chosen endpoint cannot qualify that decision. |
+| A selected scientific judgment: precision, applicability, evidence interpretation, refinement or stopping at a supplied decision point | A focused actual-agent task with relevant retained or newly computed evidence, positive/adverse cases as appropriate, and independent assessment. Leave the decision being tested open. | Supplying the question or starting evidence does not test whether the agent would discover that question, select that evidence or manage the complete study. |
+| Whole-study planning, discovery and prioritization of questions, coordinated tool use, research-level continuation and stopping | An ordinary general-task episode giving the changed behavior a meaningful opportunity, through actual execution and a scientifically assessed usable endpoint. Reuse applicable focused controls. | A prescribed route, developer-selected endpoint, incomplete invocation or scripted full path cannot qualify autonomous completion. |
 
 For each development unit, state in the existing work record what could change
 for a scientific consumer, which tests exercise it, and which earlier evidence
@@ -2075,18 +2141,22 @@ agent-visible behavior normally need the first two rows only. Documentation,
 formatting and equivalent refactoring do not require a new LLM study merely
 because they changed a commit. Agent-consumed instructions are behavioral
 inputs even when stored as Markdown. A changed numerical result or error/status
-meaning needs autonomous follow-through when it can materially change research
-choices not covered by the existing qualification. If that dependency is
-uncertain, test the affected decision through the general task before claiming
-it is covered.
+meaning needs actual-agent follow-through when it can materially change research
+choices not covered by the existing qualification. First isolate the affected
+decision where possible. If the claim concerns discovering that decision or its
+interaction with the rest of the research loop, retain whole-study acceptance
+as a separate obligation. Uncertainty does not automatically make a complete
+E2E the prerequisite for fixing or testing the local behavior.
 
 Start complete autonomous qualification as soon as the intended research path
 is usable; do not defer its first run until all components appear finished.
-Repeat relevant complete studies for consequential changes to general
-instructions, model/settings that affect scientific decisions, scientific tool
-access, evidence exposure or interpretation/stopping behavior, when focused
-tests fail to explain an observed
-study-level defect, and when expanding the claimed autonomous capability.
+Repeat relevant complete studies when consequential changes to general
+instructions, model/settings, tool access, evidence exposure or stopping alter
+the research loop beyond the scope of existing evidence; when focused controls
+cannot explain an observed study-level failure; or when the claimed autonomous
+capability expands. A local interpretation correction normally gets its focused
+decision test first; a complete episode is needed for its broader research claim,
+not automatically for every changed interpretation or tool.
 Changes within one delivery may share this qualification. At release, review
 complete-study evidence against the delivered behavior: rerun affected paths,
 and reuse unaffected evidence with the intervening changes accounted for.
@@ -2105,6 +2175,17 @@ ED/DMRG and take substantial time; it is classified by the question and
 controlled variables, not by runtime. Keep production research instructions
 general and the running source unchanged.
 
+In the existing work record, name the next independent focused question and
+the particular E2E result still awaited. Record a concrete dependency if the
+focused work really needs that result; unfinished release acceptance alone is
+not one. Resource contention may delay another heavy calculation, while source
+review, small controls and retained-evidence analysis continue. Review E2E
+findings as they arrive and turn reproducible defects into focused regressions
+immediately. Do not wait for the final analysis to start their repair. Track
+calculation, resource waiting, provider interruption and repetitive review
+separately; none alone measures development throughput. No fixed test-time
+ratio, automatic walltime termination or additional scheduler follows.
+
 The numerical E2E boundary is physical task input, autonomous study through real
 execution, and a scientifically assessed, reopenable result usable by the
 downstream consumer. A full-chain E2E also exercises target-aware comparison and
@@ -2122,6 +2203,14 @@ candidate count, refinement schedule, reference size, measurement sequence,
 desired result or case-specific stopping rule. The role owns those decisions.
 Selected follow-up questions remain valid scientific tasks, but their executions
 qualify the supplied question rather than independent end-to-end planning.
+Instruction breadth and evidence scope are separate: deterministic tests can
+prescribe parameters, and a judgment test can ask whether supplied observations
+are adequate. If it also supplies the required answer, next refinement or
+stopping decision, it tests execution of that recipe instead. Use relevant
+contrasting evidence to test judgment, without leaking benchmark answers or
+turning evaluator preferences into mandatory scientific conclusions. Explicit
+precision requirements are valid task inputs but cannot demonstrate autonomous
+selection of the same requirements.
 
 Evaluate the complete episode outside the research context against reviewed
 Hu/Xiao and independent references, including useful positive extraction,
@@ -2155,6 +2244,9 @@ Evaluate the whole trajectory, including whether it:
 - manages actual jobs, retained states, interruptions and collection correctly;
 - pursues feasible, consequential follow-up rather than repeatedly abstaining,
   repeating the same diagnostic or expanding size without a scientific reason;
+- recognizes when observable precision already supports the scoped physical
+  decision, when more accurate states remain necessary, and when a geometry or
+  applicability limitation cannot be repaired by more digits at the same size;
 - ends with supported conclusions and explicit remaining uncertainty, leaving
   evidence usable by the ordinary public readers and affected consumers.
 

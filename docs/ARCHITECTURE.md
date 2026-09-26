@@ -646,9 +646,10 @@ This connection does not choose scientific shape families or forecast runtime.
 without full-vector addressability. The optional `mps` adapter consumes it
 through TeNPy's MPO, two-site DMRG, contractions and native HDF5 persistence.
 It owns no second physical compiler, convergence policy or scheduling layer.
-ED retains full-vector indexing checks. MPS measurements currently cover
-ordered products and physical-chain prefixes; sweep stability is a native
-diagnostic. This method API is not yet a numerical-study tool route.
+ED retains full-vector indexing checks. The numerical study exposes native
+MPS solving and the physical-region, candidate-span and action measurements
+described above. Sweep stability remains a native diagnostic, distinct from
+state accuracy, spectral coverage and measured-observable convergence.
 
 The live `matrix_free`, `low_energy` and `low_energy_run` owners provide the
 D action, adaptive solver and original returned-state archive. Monomial action
@@ -767,18 +768,19 @@ bound predecessor. It can record a research decision without resubmitting an
 unchanged model. These joins establish correspondence and integrity, not phase
 identification, upstream access isolation or scientific admission.
 `study_handoff` also reopens complete category-to-decision episodes and prepares
-continue/revise/stop transitions. New numerical tasks withhold supplied target
-answers by default. Explicitly selected research uses the existing question and
-resource packet; no category, proposal or comparison material is imported
-automatically. Its supplier declaration distinguishes general research from
-supplied target answers; older undeclared packets retain unknown exposure.
-An unchanged model retains complete original numerical history and eligible
-states. Supplied or unknown historical exposure needs explicit allowance and
-cannot be relabelled blind. No preliminary ED or later disclosure stage is
-required. Conditional q can guide a selected request but cannot establish
-coverage, a ground space or a gap. Comparison retains separate original-target
-and alternative assessments using the same axes. The execution backend and
-solver methods keep their separate numerical owners.
+continue/revise/stop transitions. New numerical research must exclude preset
+target answers and target-aware feedback; category predictions belong to the
+separate comparison role. Preparation and direct worker intake enforce the
+[first-release policy](ROADMAP.md#numerical-topological-extraction-release):
+optional research packets explicitly declare no supplied target answers and
+carry general references only. The disclosure override is removed, including
+continuations. Question/resource packets and eligible numerical history carry
+physical inputs and observed evidence. Retain historical exposure as declared; do not
+turn informed history into blind evidence by changing its label. No
+preliminary ED or later disclosure stage is required. Self-generated hypotheses
+do not establish coverage, a ground space or a gap. Comparison retains separate
+original-target and alternative assessments using the same axes. The execution
+backend and solver methods keep their separate numerical owners.
 `research_loop` is a bounded driver over these public handoffs and the shared
 DSH launcher. It can start from an explicitly selected checked candidate via
 `prepare_initial_task`, or continue a completed episode. Initial requests are

@@ -192,20 +192,28 @@ export function profileDrift(input: {
 
 const CANDIDATE_OUTCOMES = new Set(['proposed', 'malformed_or_off_stratum', 'exact_parameter_rejection', 'complete_materialization_only', 'unsupported', 'verifier_rejection', 'unresolved', 'verifier_positive_identity_terminal'])
 
+/** Only the pinned host's error ending is retried; stopping is not an outage. */
+export function numericalTurnOutcome(kind: string | null): 'completed' | 'failed' | 'interrupted' {
+  return kind === 'completed' ? 'completed' : kind === 'error' ? 'failed' : 'interrupted'
+}
+
 /** C supplies attention times; only the existing numerical agent interprets outputs.
  * The harness retries unchanged waiting requests; it never selects new work,
  * changes scientific settings, reviews, collects, cancels or freezes results.
- * A failed/interrupted agent turn returns with its accepted jobs unchanged.
+ * Failed inference backs off while execution/retry remains supervised. An
+ * explicit interruption returns with accepted jobs unchanged.
  */
 export async function reviewNumericalJobs(
   call: (method: string, params: Record<string, unknown>) => Promise<unknown>,
-  followup: (message: string) => Promise<boolean>,
+  followup: (message: string) => Promise<'completed' | 'failed' | 'interrupted'>,
   sleep: (ms: number) => Promise<void> = ms => new Promise(resolve => setTimeout(resolve, ms)),
   now: () => number = Date.now,
 ): Promise<void> {
   // If a model ignores a due review, remind it at the declared cadence rather
   // than issuing consecutive inference turns against the same observation.
   const reminded = new Map<string, { token: string; at: number }>()
+  let retryAt: number | null = null
+  let failures = 0
   for (;;) {
     const ledger = await call('ledger', {}) as WorkerLedger
     const study = ledger.numerical_study
@@ -242,9 +250,19 @@ export async function reviewNumericalJobs(
         reminded.set(key, { token, at: now() + job.review.interval_seconds * 1000 })
       } else delay = Math.min(delay, at - now())
     }
-    if (due.length > 0) {
-      const completed = await followup(`Numerical job review is due: ${due.join(', ')}. Review the study even if job state or output has not changed. Inspect relevant execution evidence, elapsed waiting/computation time, resource estimates and the remaining scientific questions. For PREPARED work, retain the request while reassessing requirements, priorities and useful independent work; this harness retries temporary resource waits. Revise memory_bytes only when cost evidence justifies it, preserving scientific settings. For running work, assess initialization, numerical progress and whether continued computation remains justified. Record the evidence, decision and next review interval for waiting or running jobs; use a short interval until numerical initialization is confirmed. For terminal jobs, collect and assess the original output. Scientific correctness and accuracy come first; elapsed time, estimate overruns or silence alone do not justify cancellation or a physical conclusion. Choose subsequent work or a supported stopping decision yourself.`)
-      if (!completed) return
+    if (retryAt !== null) delay = Math.min(delay, Math.max(1, retryAt - now()))
+    if ((due.length > 0 || retryAt !== null) && now() >= (retryAt ?? 0)) {
+      const recovery = retryAt === null ? '' : 'The previous inference turn failed. Re-read retained job and evidence state before continuing; do not duplicate already accepted work. '
+      const outcome = await followup(`${recovery}Numerical job review is due: ${due.length ? due.join(', ') : pending.map(([key]) => key).join(', ')}. Review the study even if job state or output has not changed. Inspect relevant execution evidence, elapsed waiting/computation time, resource estimates and the remaining scientific questions. For PREPARED work, retain the request while reassessing requirements, priorities and useful independent work; this harness retries temporary resource waits. Revise memory_bytes only when cost evidence justifies it, preserving scientific settings. For running work, assess initialization, numerical progress and whether continued computation remains justified. Record the evidence, decision and next review interval for waiting or running jobs; use a short interval until numerical initialization is confirmed. For terminal jobs, collect and assess the original output. Scientific correctness and accuracy come first; elapsed time, estimate overruns or silence alone do not justify cancellation or a physical conclusion. Choose subsequent work or a supported stopping decision yourself.`)
+      if (outcome === 'interrupted') return
+      if (outcome === 'failed') {
+        const backoff = Math.min(300_000, 30_000 * 2 ** Math.min(failures++, 4))
+        retryAt = now() + backoff
+        internals.stderr.write(`autotqft-run: numerical inference unavailable; retry in ${backoff / 1000}s. Accepted jobs remain supervised.\n`)
+      } else {
+        retryAt = null
+        failures = 0
+      }
     } else await sleep(delay)
   }
 }
@@ -289,14 +307,15 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
   try {
     agent.followup(createUserMessage({ content: [{ type: 'text', text: config.task }], source: { kind: 'user' } }))
     await agent.whenIdle()
-    if (worker.config.program === 'numerical-study' && ledger.turn_end_kind === 'completed') {
+    if (worker.config.program === 'numerical-study' && numericalTurnOutcome(ledger.turn_end_kind) !== 'interrupted') {
       await reviewNumericalJobs((method, params) => worker.call(method, params), async message => {
         agent.followup(createUserMessage({ content: [{ type: 'text', text: message }], source: { kind: 'user' } }))
         await agent.whenIdle()
-        return ledger.turn_end_kind === 'completed'
+        return numericalTurnOutcome(ledger.turn_end_kind)
       })
     }
-    terminal = ledger.turn_end_kind === 'completed' ? 'completed' : ledger.turn_end_kind === 'interrupted' ? 'interrupted' : 'failed'
+    terminal = worker.config.program === 'numerical-study' ? numericalTurnOutcome(ledger.turn_end_kind)
+      : ledger.turn_end_kind === 'completed' ? 'completed' : ledger.turn_end_kind === 'interrupted' ? 'interrupted' : 'failed'
   } finally {
     // Export the durable in-memory session log as plain JSONL into the run
     // root (the backend's write-behind file may lag); keep the backend copy too.

@@ -34,6 +34,9 @@
 # previews can break their JSON and point to files these isolated roles cannot
 # read. Preserve the complete returned value instead of a head/tail replacement.
 - { id: spill-policy, disabled: true }
+# The pressure pruner can also cut a just-requested structured result before
+# the model reads it. Keep explicit pagination and ordinary history summaries.
+- { id: tool-result-pruner, disabled: true }
 # Base rows whose tools are neither shell, filesystem, web, nor delegation but
 # have no role in a proposal session: background jobs, agent messaging and
 # interruption, agent listing, and plan mode. A tool the registry holds

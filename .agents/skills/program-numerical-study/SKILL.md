@@ -1,6 +1,6 @@
 ---
 name: program-numerical-study
-description: Investigate Hamiltonians through numerical experiments, retained evidence and scoped analyses, with optional selected hypotheses.
+description: Investigate Hamiltonians through numerical experiments, retained evidence and scoped analyses, with optional general research questions.
 ---
 
 # Numerical study
@@ -31,15 +31,12 @@ Use complete physical definitions, general theory and eligible experience to
 develop your own hypotheses. Recognizing a model is permitted; supplied target
 answers and evaluator references remain outside ordinary inputs.
 
-An optional `inputs/research.json` carries a selected question and resources.
-Its `target_answers` declaration is `not_supplied`, `supplied`, or unknown when
-omitted in older inputs. Read the relevant resources with `read.json_path`.
-The declaration records the supplier's selection, not a content audit or proof
-of ignorance. A general methods note need not contain target answers.
-Selected conditional predictions may help a concrete unresolved question;
-there is no mandatory disclosure stage or preliminary ED. Retain their
-assumptions and distinguish post-data explanations from predictions tested on
-additional evidence. An expected answer is not a measurement.
+An optional `inputs/research.json` carries a general question and references,
+explicitly declared `target_answers: not_supplied`. It must not supply preset
+TQFT answers or target-aware interpretation. A declaration is not a content
+audit: if a resource supplies an expected phase or result, identify the exposure
+and do not use it as blind evidence. General methods and hypotheses developed
+from the Hamiltonian and observed data remain appropriate.
 
 When `describe.history` is nonempty, inspect the original frozen analyses
 and all attempts through the listed `history/s...` resources. Earlier studies
@@ -93,12 +90,9 @@ these repository links are not registered numerical resources.
 `create_experiment` freezes the shape, boundaries,
 declared parameter values, method and rationale for one experiment. Omitted
 instance values retain the supplied values. Definitions and local operators
-cannot change here. A conditional target multiplicity can guide requested
-windows, precision and size choices. It does not establish numerical coverage,
-the ground manifold or an exterior gap. Test competing q and physical
-explanations when the data leave them unresolved. When a target is explicitly
-supplied, disagreement can motivate an alternative TQFT hypothesis, but does
-not establish it. Report supported finite findings and useful next questions;
+cannot change here. Choose candidate multiplicities from the physical problem
+and measured spectra; test competing q and explanations when unresolved.
+A hypothesis does not establish coverage, a ground manifold or an exterior gap. Report supported finite findings and useful next questions;
 neither blanket uncertainty nor premature phase identification substitutes for
 assessing the available evidence.
 
@@ -513,8 +507,12 @@ scientific value and useful independent work; submission order does not create
 a scientific dependency. Preserve accuracy and the original pending request
 while making those decisions. Record the evidence, decision and next interval.
 Admission requests a new startup review even after a longer waiting interval;
-use short intervals until numerical initialization is confirmed. Provider interruption leaves the
-checkpoint and accepted computation available for a later trusted relaunch.
+use short intervals until numerical initialization is confirmed. When repeated
+reviews cannot change a decision, lengthen the interval according to expected
+progress while retaining timely checks. Useful independent work need not wait
+for an unrelated job; a true prerequisite can justify waiting. Failed inference
+is retried by the host while accepted computations continue. After recovery or
+a trusted relaunch, inspect retained state before issuing new work.
 
 `control` records `review`, requests `stop` at a whole-stage boundary, or
 explicitly `cancel`s the job's owned processes. Finite DMRG also honors an

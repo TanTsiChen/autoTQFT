@@ -507,11 +507,12 @@ def read_result(record, read, physical, request=None):
     return values
 
 
-def validate_research(research):
+def validate_research(research, *, for_research=False):
     """Validate explicit research text, without asserting its scientific claims.
 
     Reuse the realization resource kinds. The entire input is bound once;
-    nested citations grant no filesystem or other-role access.
+    nested citations grant no filesystem or other-role access. Historical
+    readers preserve exposure; new research excludes target-aware inputs.
     """
     if (not isinstance(research, dict) or set(research) - {'target_answers'} != {'question', 'resources'} or
             not isinstance(research['question'], str) or not research['question'].strip() or
@@ -519,6 +520,8 @@ def validate_research(research):
         raise ValueError('Research requires a question and explicit text resources.')
     if 'target_answers' in research and research['target_answers'] not in ('not_supplied', 'supplied'):
         raise ValueError('Declare target_answers as not_supplied or supplied; omission retains unknown exposure.')
+    if for_research and research.get('target_answers') != 'not_supplied':
+        raise ValueError('New numerical research requires target_answers=not_supplied; supplied or unknown target context remains comparison evidence only.')
     seen = set()
     for name, resource in research['resources'].items():
         # Keep this transport check local: detached numerical jobs do not
@@ -530,6 +533,8 @@ def validate_research(research):
                 resource['kind'] not in {'category', 'physical_interpretation', 'reference', 'target_aware_analysis'} or
                 not isinstance(resource['text'], str) or not resource['text'].strip()):
             raise ValueError('Invalid or ambiguous research resource.')
+        if for_research and resource['kind'] != 'reference':
+            raise ValueError('Category, physical-interpretation and target-aware resources belong to independent comparison, not numerical research.')
         seen.add(name.casefold())
 
 
@@ -547,7 +552,7 @@ def research_context(inputs, history=None, *, research=None):
             'scope': 'Bound research inputs and supplier declarations, not a content or independence certification. An omitted declaration remains unknown. Absence of a packet is not proof of complete target ignorance; supplied hypotheses are not measured evidence.'}
 
 
-def validate_history(history, document):
+def validate_history(history, document, *, for_research=False):
     """Check a closed catalogue exported from frozen numerical studies.
 
     The trusted handoff must reopen the original studies before supplying this
@@ -610,7 +615,7 @@ def validate_history(history, document):
             else:
                 read({"resource": "inputs/" + name, **ref})
         if 'research.json' in inputs:
-            validate_research(json.loads(files['inputs/research.json']))
+            validate_research(json.loads(files['inputs/research.json']), for_research=for_research)
         if ordinal and "history.json" not in inputs:
             raise ValueError("A numerical continuation must bind its prior history.")
         if json.loads(files["inputs/model.json"]) != document:
@@ -662,10 +667,10 @@ def prepare_task(model_path, output, policy, *, history=None, history_run=None, 
     """Prepare the physical model and explicitly selected research inputs."""
     validate_policy(policy)
     if research is not None:
-        validate_research(research)
+        validate_research(research, for_research=True)
     document = prepare_numerical_input(load(model_path))
     if history is not None:
-        validate_history(history, document)
+        validate_history(history, document, for_research=True)
     previous = None
     if history_run is not None:
         from autotqft.realization.study_handoff import study_history, reopen_numerical
@@ -789,10 +794,10 @@ def task_inputs(task_root):
     policy = json.loads(files["policy.json"])
     validate_policy(policy)
     if 'research.json' in files:
-        validate_research(json.loads(files['research.json']))
+        validate_research(json.loads(files['research.json']), for_research=True)
     if "history.json" in files:
         history = json.loads(files["history.json"])
-        validate_history(history, document)
+        validate_history(history, document, for_research=True)
         if 'frames' in present:
             from autotqft.realization.resource_read import read_file
             if (task / 'frames').is_symlink() or not (task / 'frames').is_dir():

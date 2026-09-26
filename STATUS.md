@@ -106,6 +106,11 @@ topological order described by TQFT**, within the
 The implementation supports useful finite studies. **The complete autonomous
 topological-extraction release is not yet qualified.** Scientific correctness
 and observable accuracy take precedence over effort optimization.
+The current [first-release boundary](docs/ROADMAP.md#first-release-benchmark-and-publication-boundary)
+requires passed Hu-model benchmarks and useful general research, not exhaustive
+precision or every historical improvement. The legacy explicit target-context
+intake remains implemented and must close for new numerical research; the
+latest strict no-target policy is not yet a delivered guarantee.
 
 | Capability | Implemented and tested scope | Remaining qualification or limitation |
 | --- | --- | --- |
@@ -165,19 +170,50 @@ independent work; C does not choose science. All 113 affected Python tests and
 11 harness controls pass, including real waiting/running jobs and interruption
 recovery. The ordinary G0/G1 passes on `6338f2ca` in 2028.62 seconds; actual C
 collection confirms unchanged source, stopped gate processes and a 3.927 GB
-sampled peak. Both general research hosts now use this correction with their
+sampled peak. Both general research hosts used this correction with their
 original tasks, contexts and pending compute requests. Repeated unchanged-wait
 reviews and startup/periodic numerical reviews are observed. The checkerboard
 role independently submits its existing warm and independent-start MPS
-controls; the warm run is advancing, with convergence still unresolved.
+controls. The warm run has now returned after 21361.74 seconds with native
+sweep stability unmet; the restored role collected it and began matched
+observable comparisons. The independent-start request was later stopped at a
+native checkpoint during the first-release scope review described below.
 The subsequent inspection refinement avoids repeating all historical review
 notes at every status check. Earlier applied reviews remain explicitly
 retrievable; interventions and unresolved/failed controls remain in the default
 view. All 203 affected Python tests and three actual DSH/C reconnection controls
 pass. Real waiting-request snapshots reduce a paired response from 76.1 KB to
-5.8 KB with other state fields unchanged. Its ordinary gate remains pending;
-the active studies retain their frozen source.
-The active scientific studies and final extraction acceptance remain open. The
+5.8 KB with other state fields unchanged. Its ordinary G0/G1 passes on
+`72ddada3` in 2015.74 seconds; C collection confirms unchanged source and
+stopped gate processes. The restored checkerboard host used that source;
+the honeycomb host and original computation sources were not hot-patched.
+The [capability and test-efficiency audit](docs/reports/numerical-autonomy-e2e-closeout-2026-09-24.md#capability-and-test-efficiency-audit)
+separates delivered finite tools, physical applicability, missing recovery
+qualification and inefficient repeated waiting reviews. An additional actual
+tool-event audit confirms that generic context-pressure pruning can cut a
+requested structured page before inference. The pruner is now disabled;
+ordinary history summarization and explicit pagination stay enabled. All 88
+shared harness controls pass (one existing skip), including complete-page
+positive/adverse controls and actual C supervision after inference failure.
+New research intake also excludes supplied/unknown target context and
+category/target-aware resources, including continuations and direct workers;
+original informed evidence remains readable for separate comparison.
+The existing host retries error-ended inference with bounded backoff while
+retaining accepted jobs; explicit interruption does not trigger a retry.
+The ordinary gate and unprescribed retained-evidence decision review are the
+remaining P0 qualification steps.
+
+The later large-size continuations have now ended by explicit developer scope
+review, not autonomous stopping or a time/memory threshold. Two prepared
+requests (honeycomb bond-1024 continuation and checkerboard direct 4x5 ED) were
+withdrawn before dispatch. Checkerboard 6x6 independent-start bond-256 DMRG
+returned at a native checkpoint and retained a 37,492,128-byte MPS with
+`native_sweep_stable=false`. All three terminal inventories reopen, processes
+are stopped and reservations released; the two associated inference hosts
+have ended. The scientific uncertainties remain. Task priorities, meaningful
+review cadence, interruption recovery and useful feedback are explicit
+first-release work, not closed by ending these runs. Final extraction
+acceptance remains open. The
 [completed honeycomb general study](docs/reports/numerical-autonomy-e2e-closeout-2026-09-24.md#completed-honeycomb-general-study)
 now supplies a final finite-system assessment from 23 solves, 73 measurements
 and 38 measurement/size comparisons, without a supplied topological answer or
@@ -191,12 +227,13 @@ Hamiltonian checks confirm the agent's C6 reduction without upgrading prefix
 coverage. Recovery collected original computations after provider interruptions;
 no replacement solve was needed. The final worker and observer are stopped.
 This establishes the observed finite research and stopping decisions, with
-later-capability use and complete release acceptance still open. Shared
-automatic long-outage recovery also remains unqualified.
+later-capability use and complete release acceptance still open. Same-host inference-failure recovery is qualified by actual C controls; host
+loss still requires an explicit relaunch from the retained context.
 
 The separate general Hu checkerboard task uses its original qualified source
 and the shared execution pool, without reference answers or a developer-selected
-scientific schedule. This model transfer remains ongoing. It has already
+scientific schedule. This model transfer was curtailed at the scope review;
+its completed measurements remain partial evidence. It had already
 selected finite MES searches and a physical quarter-turn without supplied
 topological answers. An [independent saved-state audit](docs/reports/numerical-autonomy-e2e-closeout-2026-09-24.md#general-transfer-finite-mes-and-physical-rotation)
 reproduces the complete complex action and MES entropies within 3.29e-14 and
@@ -211,7 +248,13 @@ release acceptance.
 
 The [quantity-level goal review](docs/ROADMAP.md#quantity-level-focused-development-and-goal-correction)
 corrects an E2E-heavy execution emphasis: method accuracy and improvement remain
-active developer work for each observable. The local increment now qualifies
+active developer work for each observable. The
+[before/after retrospective](docs/reports/numerical-test-strategy-retrospective-2026-09-26.md)
+confirms substantive parallel development, earlier autonomy overclaims and a
+later planning drift toward awaiting complete studies. It does not establish
+a numerical productivity ratio. Test selection now distinguishes individual
+agent decisions from whole-study planning, and the next work record separates
+independent focused work from the specific E2E evidence awaited. The local increment now qualifies
 retained two-/three-cut MES-overlap comparisons and controlled Hu ED/native-MPS
 span-error measurements. Target-free derived dimensions and conditional
 denominator-error propagation are now locally qualified in the existing
@@ -220,6 +263,14 @@ applicability/precision questions and useful autonomous use remain open.
 Other reviewed questions require focused experiments before claiming a code
 defect or adding an optimization. These tasks do not wait for either general
 study. Their eventual autonomous use remains a separate requirement.
+The [source alignment audit](docs/reports/numerical-test-strategy-retrospective-2026-09-26.md#implementation-alignment-audit)
+adds seven passing actual numerical/API controls and a small public ED probe.
+The latter reproduces rejection of an explicit projection-check tolerance that
+the MPS route accepts; the interface inconsistency remains open. Raw matrices
+and defects survive, and the target consumer already permits conditional
+comparisons. Threshold coupling is not evidence of a wrong active-study rank.
+The audit calls for consistent diagnostic controls and qualified physical
+judgment, without globally relaxing precision or adding another solver.
 The [actual shallow-MES controls](docs/reports/numerical-sector-and-dmrg-controls-2026-09-24.md#actual-shallow-mes-direction-controls)
 also confirm that accurate entropy can coexist with unresolved state directions
 in both ED and native MPS; the current optimizer does not promote this scatter

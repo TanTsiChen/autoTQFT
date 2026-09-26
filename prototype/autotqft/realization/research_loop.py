@@ -490,7 +490,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
              successor_revision=None, successor_checks=(), completed_numerical_run=None, initial=False,
              proposal_brief=None, proposal_task=None, research_run=None, max_check_rounds=None,
              max_research_rounds=None, interpretation=None, interpretation_profile=None,
-             proposal_resources=(), research_runs=(), completed_candidate_check_run=None, target_blind=True,
+             proposal_resources=(), research_runs=(), completed_candidate_check_run=None,
              numerical_research=None, previous_numerical_run=None):
     """Execute at most max_rounds *additional* study/comparison/feedback rounds.
 
@@ -510,10 +510,10 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
 
     launch(program, prepared_task, fresh_run) returns the process exit code.
     It must enforce the isolated role boundary. Numerical research receives
-    no supplied target answers by default. An explicitly selected numerical_research
+    no supplied target answers. An explicitly selected numerical_research
     packet accompanies the first numerical task of this invocation; later tasks
     retain actual same-model history without automatically adding target feedback.
-    Supplied or unknown target context needs target_blind=False. Numerical policy
+    Supplied or unknown target context is refused. Numerical policy
     is supplied independently by its owner. Every launch uses a fresh
     directory; an incomplete stage is retained and never automatically retried.
     With initial=True, previous_numerical_run supplies a completed study as
@@ -523,7 +523,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
     An explicitly supplied completed next study may be reopened against the
     freshly prepared input, then consumed without repeating its computation.
     """
-    numerical_research = study_handoff.numerical_research(numerical_research, target_blind=target_blind)
+    numerical_research = study_handoff.numerical_research(numerical_research)
     if type(max_rounds) is not int or max_rounds < 0:
         raise ValueError("Select a nonnegative additional-round allocation.")
     if previous_numerical_run is not None and not initial:
@@ -596,7 +596,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
             "policy": deepcopy(policy), "additional_round_limit": max_rounds,
             "proposal_brief": proposal_brief, "check_round_limit": max_check_rounds,
             "research_round_limit": max_research_rounds,
-            "target_blind": target_blind, "numerical_research": numerical_research,
+            "numerical_research": numerical_research,
             "proposal_task": str(proposal_task) if proposal_task is not None else None,
             "research_runs": [str(Path(run).resolve()) for run in selected_research],
             "completed_numerical_run": str(completed_numerical_run) if completed_numerical_run else None,
@@ -783,12 +783,12 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
             if episode is None or automatic:
                 route = study_handoff.prepare_initial_task(directory / "numerical-input", policy=policy,
                     previous_numerical_run=current["numerical_run"] if episode else previous_numerical_run,
-                    target_blind=target_blind, research=numerical_research,
+                    research=numerical_research,
                     **category_sources, **{k: selected[k] for k in ("proposal_run", "revision", "checks")})
             else:
                 route = study_handoff.prepare_followup_task(directory / "numerical-input", policy=policy,
                     successor_revision=successor_revision, successor_checks=successor_checks,
-                    target_blind=target_blind, research=numerical_research, **current)
+                    research=numerical_research, **current)
             store(str(directory.relative_to(root) / "route.json"), route)
             if not route["task_created"]:
                 return finish(route["status"], pending_step=directory.name)
@@ -962,9 +962,6 @@ def main():
     for flag in ("numerical-run", "comparison-run", "feedback-run"):
         parser.add_argument("--" + flag)
     parser.add_argument("--initial", action="store_true", help="Start the first study from the explicit checked candidate; omit completed-episode inputs.")
-    disclosure = parser.add_mutually_exclusive_group()
-    disclosure.add_argument("--target-blind", action="store_true", default=True, help="Default: no supplied target answers or unknown historical exposure.")
-    disclosure.add_argument("--allow-target-context", action="store_false", dest="target_blind", help="Explicitly permit selected hypotheses or existing informed/unknown history; imports no target automatically.")
     parser.add_argument("--numerical-research", help="Selected question/resources JSON for the first numerical task; declare target_answers. Separate from proposal context.")
     parser.add_argument("--validation", type=int)
     parser.add_argument("--check", action="append", default=[])
@@ -1028,7 +1025,6 @@ def main():
                       completed_candidate_check_run=args.completed_candidate_check_run,
                       previous_numerical_run=args.previous_numerical_run,
                       initial=args.initial, max_check_rounds=args.max_check_rounds,
-                      target_blind=args.target_blind,
                       numerical_research=json.loads(Path(args.numerical_research).read_bytes()) if args.numerical_research else None,
                       max_research_rounds=args.max_research_rounds,
                       proposal_brief=Path(args.proposal_brief).read_text() if args.proposal_brief else None,

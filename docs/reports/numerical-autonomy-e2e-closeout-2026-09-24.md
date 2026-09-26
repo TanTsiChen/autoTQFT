@@ -664,12 +664,131 @@ Three real DSH/Python/C interruption and reconnection controls pass in 18.53
 seconds with the narrower view, covering quiet complete ED, quiet partial ED
 and an unchanged resource wait. TypeScript compilation passes. This change
 needs focused/public-consumer qualification, not a new scientific E2E episode;
-the existing general studies continue unchanged. The ordinary gate on this
-increment remains to be collected.
+the existing general studies continue unchanged. The ordinary G0/G1 on
+`72ddada3` passes in 2015.74 seconds. Actual C collection confirms unchanged
+tracked source, stopped processes and a 3,700,948,992 B sampled RSS peak.
 Evidence is retained under
 `WORK/numerical-periodic-review-4vl6lg2m/inspection-validation`; the existing
 qualified environment is reused. This is an operational interface improvement,
 not evidence that scientific extraction or autonomous stopping is complete.
+
+## Capability and test-efficiency audit
+
+The 2026-09-26 review checks executable `72ddada3`, its current contracts,
+original numerical records and actual role tool events. It is a development
+audit, not scientific steering of either research role. Evaluator evidence is
+under `WORK/numerical-periodic-review-4vl6lg2m/inspection-validation`, including
+`capability-flow-audit.local.json` and `pruning-audit.json`. The snapshot ends
+at approximately 12:45 UTC; later progress does not change the classification.
+
+### What is implemented, missing, or physically conditional
+
+| Area | Disposition | Consequence for development |
+| --- | --- | --- |
+| ED physical compiler, finite spaces, standard Hermitian solvers, warm window expansion and supported joint sectors | Implemented, with complete small ED and independent/qualified-composition controls. No new solver defect is established by this audit. | Reuse the qualified kernels and regressions; add a change only for a reproduced accuracy, applicability or full-cost problem. |
+| Candidate low-energy spans, GSD/gap and geometry/size evidence | Implemented finite evidence and comparison tools. Complete asymptotic phase identification is not an implemented automatic inference. | Qualify the role's handling of competing q, coverage and physical size effects. Do not add a universal gap-ratio rule or require an exact global certificate for every useful empirical result. |
+| Finite DMRG | Native TeNPy solve, retained-state continuation, independent starts, orthogonality references, progress, explicit safe stopping and measurements are implemented. Live parameter editing, saved-environment continuation and out-of-core DMRG are not implemented. | Prioritize observable precision and useful parameter decisions. These absent extensions are not prerequisites to the declared finite capability; pursue one only for a demonstrated need. No universal sweep/bond ladder or adoption of native max-sweep defaults has been agreed. |
+| TEE, MES, complex S, relative T and derived dimensions | Applicable finite ED/MPS methods and comparison paths are implemented and have the focused evidence listed above. | Method correctness, attainable numerical precision, physical applicability and autonomous use are separate. A finite entropy constant, q optimizer minima or an arbitrary rotation overlap does not supply missing physical premises. |
+| Finite-size analysis | Geometry grouping, gap/splitting comparisons, conditional interval fits, empirical entropy fits and declared-correspondence modular comparisons exist. | Neither a universal correction-law selector nor automatic anyon matching exists or is required. Test justified agent choices using retained evidence; implement another analysis only when its scientific consumer is concrete. |
+| Research agency | General tasks can select methods, parameters and measurements, reuse evidence, compare results and stop. The completed honeycomb assessment supplies actual positive and adverse decisions. | Whole-study transfer and consequential later-tool use remain unqualified. More instructions or tool calls are not evidence of improvement. Assess useful decisions and transfer of reviewed experience. |
+| Runtime | C owns admitted computation, reservations and observations; the existing harness retries pending requests and wakes the role on its selected review clock. | Long-outage host recovery remains incomplete. Repeated low-information reviews are a behavior/efficiency problem; structured-result pruning is a demonstrated harness defect. Neither requires a scientific scheduler in C. |
+
+### What the long studies actually cost and establish
+
+During the current honeycomb host invocation, 72 tool-using turns span roughly
+7 hours 20 minutes. Of those, 61 contain only inspection, review controls and
+optional task bookkeeping. The role issues 164 inspection calls and 124 control
+calls; 114 reviews select another 300-second interval. This is not a count of
+scientific experiments. The original larger-bond request has waited about
+11 hours 20 minutes without a numerical driver. The latest notes retain a
+justified request, distinguish host headroom from pool capacity, and decline
+unhelpful filler experiments, but repeating those decisions every five minutes
+adds little autonomous-science qualification.
+
+The supplementary charge-sector ED request illustrates the distinction:
+about 4 hours 8 minutes of waiting precede 677.93 seconds of calculation.
+Its measured peak is 11.34 GB against an 18 GB reservation. Neither its queue
+time nor the waiting DMRG request is an eigensolver performance result.
+Temporary resource scarcity must continue to mean waiting, not physical
+infeasibility. This audit does not justify shrinking an estimate to the
+momentary free memory or interrupting another session's work.
+
+Checkerboard warm DMRG supplies different evidence: 21361.74 seconds of actual
+computation, chi=256 and 101 recorded sweeps, with native stability still false.
+The role's last pre-interruption review distinguishes renewed energy/entropy
+drift from a transient plateau and explicitly permits exceeding the wall-time
+estimate. After operational recovery it collects the original result, starts
+the already prepared independent-start control, and compares the retained
+chi=128/256 states. It observes energy, density and entropy changes rather than
+equating normal termination with convergence. These decisions are useful
+qualification evidence; no successful phase identification follows from them.
+
+The conservative DMRG estimate merits a focused accounting review. This warm
+run reports about 13.91 GB in the method estimate versus 2.76 GB sampled RSS;
+environment and local-solve upper terms contribute about 7.55 GB and 3.07 GB.
+Dense bounds over unknown charge populations explain an important source of
+slack. They are not proved erroneous by one peak. Inspect native charged tensor
+storage and simultaneous workspaces on retained representative cases before
+changing the bound. Reuse this calibration across sizes; do not require a new
+pilot for every production request.
+
+The original checkerboard role fails at 09:36 UTC because of provider quota;
+the first recovery encounters a credential-renewal failure. The successful
+fresh host restores the same scientific study after 12:39 UTC. The admitted
+DMRG completes independently, but pending submissions and agent reviews do not
+recover automatically with the terminated host. This is a real operational
+limitation, distinct from a numerical error. Reuse the existing provider retry
+and study-reopen paths, with selective error handling and no duplicated job or
+tool write; do not build a separate numerical supervisor.
+
+### Development was not computationally blocked by E2E
+
+While these studies were open, scoped work delivered Renyi-2 comparisons,
+canonical MPS preparation reuse, MES direction refinement, complex-S and cut
+comparisons, retained spectral-probe/projection corrections, native safe
+stopping, canonical entropy fixes and periodic review. Their tests use small
+complete references or retained Hu inputs and do not depend on the final E2E
+analysis. Thus the interval was not entirely idle. However, treating a pending
+general episode as the default next action is a planning error: only its
+specific autonomous-release claim depends on its completion.
+
+Use three existing test scopes. Kernel/estimator changes need focused numerical
+positive and adverse controls. Cross-owner execution changes need actual
+integration and failure/recovery controls. Scientific choices need general-task
+agent use: short retained-evidence studies can isolate precision, applicability
+or stopping decisions, but only a complete appropriate episode qualifies
+whole-study behavior. Keep the instruction general and the expected decision
+on the evaluator side; a short test must not become a prescribed recipe.
+
+The audit also completes a local focused repair: disable the installed generic
+tool-result pruner in the shared role bundle, preserving explicit pagination
+and ordinary history summarization. Original role events show that pruning can
+replace a requested numerical result by invalid head/tail JSON; they do not
+establish an observed wrong physical conclusion. The actual DSH/worker test
+explicitly invokes the installed pruning pass at the pre-step boundary. With
+the pruner enabled it removes a middle error allowance; with the ordinary
+repaired profile the complete value reaches the scripted model, which then
+finishes a small ED/public analysis. This checks delivery, not autonomous
+interpretation or the pressure threshold itself. The corrected control passes
+in 3.06 seconds, and 57 other composition/policy/drift controls pass in the
+88.09-second affected run. That earlier run's sole failure was the new fixture
+incorrectly expecting a result larger than the existing 8000-character page
+limit in one page; the corrected quoted-text fixture fits one page while its
+serialized tool result exceeds the pruner threshold. Original logs remain.
+No existing test is weakened. The configuration's ordinary gate and delivery
+remain pending, and the active research sources are unchanged.
+
+Continue a long qualification calculation only while its pending evidence
+answers a named unresolved capability question. Its duration alone is neither
+acceptance evidence nor a reason to kill a scientific job. When an episode
+exposes a defect, retain that finding and develop the fix immediately. Preserve
+the frozen source and distinguish assisted continuation from independent
+behavior. Give admitted computations their numerical reviews, lengthen
+unchanged-wait reasoning intervals when appropriate, and keep lightweight
+operational retry and prompt startup/terminal notification independent of that
+reasoning cadence. No universal interval, timeout or per-size benchmark gate
+is introduced. Current method work follows the revised
+[development sequence](../ROADMAP.md#quantity-level-focused-development-and-goal-correction).
 
 ## Remaining release acceptance
 
@@ -679,7 +798,8 @@ honeycomb study and the unfinished checkerboard study have different scopes:
 
 The earlier source-difference review compared the checkerboard study's
 `de72607a` with executable `237de269`. The controlled host continuation above
-now exposes `6338f2ca` to both ongoing roles, while original results and pending
+exposed `6338f2ca` to both roles; the restored checkerboard host now uses
+`72ddada3`, while original results and pending
 compute requests retain their producing sources and quality evidence. A host
 update does not retrospectively upgrade old numerical results. The remaining
 general-use questions concern Renyi-2 comparisons, complete complex-S/cut

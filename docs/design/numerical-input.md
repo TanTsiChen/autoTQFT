@@ -849,24 +849,24 @@ for a phase. Original source/model correspondence stays with the trusted caller.
 The input loader refuses extra files, links, source metadata and non-normalized
 model identifiers inside the physical model. Optional `research.json` carries
 one `question`, a `resources` mapping from flat text filenames to `{kind,
-text}`, and a supplier declaration `target_answers`: `not_supplied` or `supplied`.
-Older packets without that declaration retain unknown exposure. Kinds reuse `category`, `physical_interpretation`, `reference` and
-`target_aware_analysis`. The standard full-chain handoff omits this packet. It does not copy category
-answers, proposal rhetoric, references or comparison feedback into numerical access.
-Explicitly selected general research can declare `not_supplied`; the supplier
-must check the entire question and accessible resources, including indirect answers.
-This declaration records responsibility, not machine verification of prose. It grants no arbitrary path or
-other-role tool access and makes no claim that its hypotheses are true.
-`describe.research` records current and historical input exposure.
-`describe.research_question` and `research_resources` expose the question and
-exact JSON-path selectors for the supplied text. The numerical
-agent develops its own explanations from physical inputs, general knowledge and
-eligible evidence. A relevant selected hypothesis can guide a particular
-question; q does not prove coverage, GSD or a gap. No later disclosure or pilot
-ED is compulsory. The default `target_blind=True` (also `--target-blind`) refuses
-supplied or unknown packet exposure. `target_blind=False` /
-`--allow-target-context` explicitly permits that context without importing any
-upstream material. Informed history remains informed even with no new packet.
+text}`, and `target_answers: not_supplied`. New research accepts general
+`reference` resources only. Category, physical-interpretation and target-aware
+resources stay with independent comparison. The standard handoff omits this
+packet and never copies category answers, proposal rhetoric or comparison
+feedback into numerical access. The supplier checks the entire question and
+accessible references, including indirect answers; a declaration or resource
+kind cannot certify arbitrary prose. No keyword classifier is used.
+
+Public preparation and direct worker intake enforce the same restriction on
+current packets and every included historical packet. Informed or unknown
+history cannot become a new research input by omitting the current packet.
+Existing evidence readers still retain original `supplied` or unknown exposure
+and historical resource kinds; reading evidence is not permission to disclose
+it to a research agent. There is no disclosure override or later target stage.
+`describe.research` records exposure, and `research_question`/
+`research_resources` expose the selected general text through exact selectors.
+The numerical agent develops its own explanations from H, general physics and
+observations; a hypothesis establishes neither coverage, GSD nor a gap.
 
 These three explicit study limits have distinct purposes: `max_cells` checks
 geometry before expanding it, `max_dimension` bounds the actual solved space

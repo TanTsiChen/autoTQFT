@@ -1234,11 +1234,11 @@ class JobsTest(unittest.TestCase):
         with self.assertRaises(WorkerRefused):
             worker.dispatch("numerical-study.read", {"resource": "computation/worker/ledger.json"})
 
-    def test_informed_inputs_survive_detached_computation_and_reconnection(self):
+    def test_general_research_survives_detached_computation_and_reconnection(self):
         from autotqft.realization.study_handoff import blind_history as restricted_history, study_history
-        research = {'question': 'Test a supplied two-state hypothesis without treating it as evidence.',
-                    'target_answers': 'supplied',
-                    'resources': {'hypothesis.json': {'kind': 'reference', 'text': '{"q":2}'}}}
+        research = {'question': 'Assess the physical low-energy spectrum.',
+                    'target_answers': 'not_supplied',
+                    'resources': {'method.json': {'kind': 'reference', 'text': 'Compare finite spectra and their accuracy.'}}}
         task, receipt, job = self.prepare('informed', research=research)
         expected = (task/'research.json').read_bytes()
         submitted = self.worker('informed-submission', task, receipt)
@@ -1254,11 +1254,10 @@ class JobsTest(unittest.TestCase):
         self.assertEqual(result['files']['inputs/research.json'], expected)
         self.assertEqual(result['runs'], computation['runs'])
         context = reopened.dispatch('numerical-study.describe', {})['research']
-        self.assertEqual(context['current'], {'resource': 'inputs/research.json', **numerical.binding(expected), 'target_answers': 'supplied'})
+        self.assertEqual(context['current'], {'resource': 'inputs/research.json', **numerical.binding(expected), 'target_answers': 'not_supplied'})
         history = study_history(result, reopened.numerical_session.document)
         numerical.validate_history(history, reopened.numerical_session.document)
-        with self.assertRaisesRegex(ValueError, 'cannot be exported as blind'):
-            restricted_history(result, reopened.numerical_session.document)
+        self.assertEqual(restricted_history(result, reopened.numerical_session.document), history)
 
     def test_default_preview_uses_available_parallel_budget_without_reserving(self):
         task = self.root / 'automatic-task'

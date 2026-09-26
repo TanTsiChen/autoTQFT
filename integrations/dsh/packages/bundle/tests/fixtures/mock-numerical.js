@@ -4,6 +4,7 @@ import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
 class NumericalMock extends LlmAdapter {
   step = 0
   frozenProbe = false
+  recovering = false
   async resolveModel(provider, model) { return { provider, id: model, name: model } }
   async *stream(options) {
     if (this.step > 50) throw new Error('Scripted numerical guide did not make progress')
@@ -26,7 +27,29 @@ class NumericalMock extends LlmAdapter {
       for (const study of history) call('read', { resource: study.analysis_resource, characters: 200000 })
       if (history.length) call('read', { resource: 'inputs/comparison.json' })
     }
-    if (process.env.AUTOTQFT_MOCK_RETAINED_JOB === '1') {
+    if (process.env.AUTOTQFT_MOCK_LONG_RESULT === '1') {
+      switch (this.step++) {
+        case 0:
+          call('read', { resource: 'inputs/research.json', json_path: ['resources', 'precision.json'], characters: 8000 })
+          break
+        case 1: {
+          const entry = values.find(v => v.resource === 'inputs/research.json' && typeof v.text === 'string')
+          if (!entry) throw new Error('The requested complete numerical record was cut before the model could read it')
+          if (entry.next_offset !== null) throw new Error('This complete-page fixture unexpectedly needs another page')
+          const record = JSON.parse(JSON.parse(entry.text).text)
+          if (record.error_bound !== .25 || record.before !== 'a"'.repeat(600) || record.after !== 'b"'.repeat(600))
+            throw new Error('The middle or endpoints of the numerical record changed')
+          call('create_experiment', { shape: [1, 1], reason: 'Small public-worker control after a complete structured read.' })
+          break
+        }
+        case 2: call('run', { experiment_id: 'p0001' }); break
+        case 3:
+          call('analyze', { observations: 'The complete requested record, including its middle error_bound=0.25, reached the model.',
+            limitations: 'Scripted tool-delivery control; no autonomous scientific interpretation.',
+            next_questions: 'Retain explicit resource pagination and ordinary history summarization.' })
+          break
+      }
+    } else if (process.env.AUTOTQFT_MOCK_RETAINED_JOB === '1') {
       const request = JSON.parse(process.env.AUTOTQFT_MOCK_MEASUREMENT_REQUEST ??
         '{"experiment_id":"history/s0001/p0001","kind":"entanglement","qs":[1],"regions":[[0]],"reason":"Saved-state execution/manifest control; no new eigensolve or phase inference."}')
       if (this.step === 0) call('describe', {})
@@ -94,7 +117,7 @@ class NumericalMock extends LlmAdapter {
       const partial = Boolean(direct.policy.low_energy)
       const selectedShape = partial ? [4, 1] : [1, 2]
       const memory = (partial ? 512 : 256) * 1024 ** 2
-      const resumed = Object.keys(direct.jobs).length > 0
+      const resumed = Object.keys(direct.jobs).length > 0 || this.recovering
       const last = values.at(-1)
       const review = () => {
         if (!last?.at_eof) {
@@ -113,9 +136,13 @@ class NumericalMock extends LlmAdapter {
         if ([4, 8].includes(this.step)) call('inspect', { experiment_id: 'p0001' })
         if ([5, 9].includes(this.step)) call('progress', { experiment_id: 'p0001', stage: 0, offset: 0 })
         if ([6, 10].includes(this.step)) review()
-        // Each empty turn yields to the harness timer. Fail inference after
-        // two due reviews; the held real computation must remain independent.
-        if (this.step >= 12) throw new Error('Scripted provider interruption during a numerical review')
+        // Fail once after two real reviews; the same host must retry without
+        // recreating the accepted numerical request.
+        if (this.step >= 12) {
+          this.recovering = true
+          this.step = 1
+          throw new Error('Scripted transient provider failure during a numerical review')
+        }
       } else if (this.step <= 3) {
         if (this.step === 1) call('inspect', { experiment_id: 'p0001' })
         if (this.step === 2) call('progress', { experiment_id: 'p0001', stage: 0, offset: 0 })
@@ -123,7 +150,12 @@ class NumericalMock extends LlmAdapter {
       } else switch (this.step - 3) {
         case 1: call('collect', { experiment_id: 'p0001' }); break
         case 2:
-          if (!last?.computation_collected) throw new Error('The original experiment must be collected first')
+          if (!last?.computation_collected) {
+            // A return can precede final process/reservation release. Yield
+            // and re-inspect instead of treating collect readiness as a result.
+            this.step = 0
+            break
+          }
           call('measure', { experiment_id: 'p0001', kind: 'local', qs: [1, 2], factor_indices: [0], pairs: [], memory_bytes: 256 * 1024 ** 2, reason: 'Measure selected returned prefixes without diagonalizing again.' }); break
         case 3:
           if (last?.status !== 'computed') throw new Error('Expected retained-state measurements')
@@ -192,4 +224,15 @@ class NumericalMock extends LlmAdapter {
 
 export const name = 'autotqft-mock-numerical'
 export const inject = ['llm']
-export function apply(ctx) { ctx.llm.registerAdapter(['autotqft-mock'], new NumericalMock()) }
+export function apply(ctx) {
+  ctx.llm.registerAdapter(['autotqft-mock'], new NumericalMock())
+  if (process.env.AUTOTQFT_MOCK_LONG_RESULT === '1') {
+    // Exercise the installed pressure-pruning pass at the real pre-step seam,
+    // without paying for an LLM summarizer or fabricating a context window.
+    ctx.on('agent/pre-step', async ({ agent }, next) => {
+      if (!ctx.get('compaction')?.config.auto) throw new Error('Ordinary history compaction must remain enabled')
+      ctx.get('toolResultPruner')?.pruneSession(agent.session)
+      return next()
+    })
+  }
+}

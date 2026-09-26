@@ -1854,18 +1854,20 @@ class NumericalProgramTest(unittest.TestCase):
         self.worker.checkpoint()
         self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['size_analyses']), 2)
 
-    def informed_worker(self):
-        research = {"question": "Test a proposed two-state low-energy manifold; do not assume it exists.",
+    def research_worker(self, *, legacy=False):
+        research = {"question": "Assess the finite low-energy spectrum and its uncertainty.",
                     "resources": {"hypothesis.json": {"kind": "reference",
-                        "text": json.dumps({"q": 2, "status": "unverified test hypothesis"})}}}
+                        "text": json.dumps({"method": "Compare the finite spectrum and original error evidence."})}}}
+        if not legacy:
+            research['target_answers'] = 'not_supplied'
         numerical.prepare_task(self.source, self.root / "informed-input", POLICY, research=research)
         self.worker = Worker(self.root / "informed-run", "numerical-study",
                              numerical_task=self.root / "informed-input")
         return research
 
-    def test_explicit_hypothesis_is_readable_without_changing_the_physical_operator(self):
+    def test_general_research_is_readable_without_changing_the_physical_operator(self):
         original = self.worker.numerical_session.document
-        research = self.informed_worker()
+        research = self.research_worker()
         self.assertEqual(self.worker.numerical_session.document, original)
         description = self.call('describe')
         current = description['research']['current']
@@ -1888,9 +1890,33 @@ class NumericalProgramTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             numerical.prepare_task(self.source, self.root / 'bad-research', POLICY, research=malformed)
 
+    def test_direct_preparation_and_worker_refuse_target_context(self):
+        for ordinal, (exposure, kind) in enumerate([
+                ('supplied', 'reference'), (None, 'reference'),
+                ('not_supplied', 'category'), ('not_supplied', 'physical_interpretation'),
+                ('not_supplied', 'target_aware_analysis')]):
+            research = {'question': 'Explicit context intake control.',
+                        'resources': {'note.txt': {'kind': kind, 'text': 'Selected context.'}}}
+            if exposure is not None:
+                research['target_answers'] = exposure
+            with self.subTest(exposure=exposure, kind=kind):
+                rejected = self.root / ('rejected-%s' % ordinal)
+                with self.assertRaises(ValueError):
+                    numerical.prepare_task(self.source, rejected, POLICY, research=research)
+                self.assertFalse(rejected.exists())
+                staged = self.root / ('staged-%s' % ordinal)
+                numerical.prepare_task(self.source, staged, POLICY)
+                (staged/'research.json').write_bytes(numerical.encoded(research))
+                with self.assertRaises(ValueError):
+                    Worker(self.root / ('worker-%s' % ordinal), 'numerical-study', numerical_task=staged)
+
     def test_informed_history_reopens_without_becoming_a_blind_study(self):
         from autotqft.realization import study_handoff as handoff
-        research = self.informed_worker()
+        original_validator = numerical.validate_research
+        # Historical fixture production only; today's reader remains unchanged.
+        with patch.object(numerical, 'validate_research',
+                          side_effect=lambda value, **_: original_validator(value)):
+            research = self.research_worker(legacy=True)
         experiment_id = self.call('create_experiment', shape=[1, 1], reason='Complete finite reference for a hypothesis test.')
         self.call('run', experiment_id=experiment_id['experiment_id'])
         self.call('analyze', observations='The exact finite spectrum is retained.',
@@ -1903,27 +1929,18 @@ class NumericalProgramTest(unittest.TestCase):
         numerical.validate_history(history, physical)
         with self.assertRaisesRegex(ValueError, 'supplied or unknown'):
             handoff.blind_history(study, physical)
-        numerical.prepare_task(self.source, self.root / 'informed-history', {**POLICY, 'max_runs': 0},
-                               history=history, history_run=self.worker.run_root)
-        next_worker = Worker(self.root / 'informed-history-run', 'numerical-study',
-                             numerical_task=self.root / 'informed-history')
-        context = next_worker.dispatch('numerical-study.describe', {})['research']
-        self.assertIsNone(context['current'])
-        self.assertEqual(len(context['history']), 1)
-        raw = next_worker.dispatch('numerical-study.read', {'resource': context['history'][0]['resource']})
-        self.assertEqual(json.loads(raw['text']), research)
-        with patch.object(dense, 'solve', side_effect=AssertionError('Reuse the original data')):
-            next_worker.dispatch('numerical-study.compare_sizes', {
-                'experiment_ids': ['history/s0001/p0001'], 'qs': [1, 2], 'reason': 'Compare hypotheses on retained levels.'})
-            next_worker.dispatch('numerical-study.analyze', {
-                'observations': 'Two prefix descriptions from one original spectrum.',
-                'limitations': 'These are not independent studies or identified TQFTs.', 'next_questions': 'Discriminating observations.'})
-            next_worker.checkpoint()
-            next_study = handoff.reopen_numerical(next_worker.run_root, physical)
-            numerical.validate_history(handoff.study_history(next_study, physical), physical)
-        self.assertEqual(handoff.reopen_numerical(self.worker.run_root, physical)['files'], original)
         with self.assertRaisesRegex(ValueError, 'supplied or unknown'):
-            handoff.blind_history(next_study, physical)
+            numerical.prepare_task(self.source, self.root / 'informed-history', {**POLICY, 'max_runs': 0},
+                                   history=history, history_run=self.worker.run_root)
+        self.assertFalse((self.root/'informed-history').exists())
+        # A manually staged task cannot bypass the public preparation check.
+        direct = self.root/'direct-history'; direct.mkdir()
+        (direct/'model.json').write_bytes(numerical.encoded(physical))
+        (direct/'policy.json').write_bytes(numerical.encoded(POLICY))
+        (direct/'history.json').write_bytes(numerical.encoded(history))
+        with self.assertRaisesRegex(ValueError, 'supplied or unknown'):
+            Worker(self.root/'direct-run', 'numerical-study', numerical_task=direct)
+        self.assertEqual(handoff.reopen_numerical(self.worker.run_root, physical)['files'], original)
 
     def test_physical_plan_full_execution_and_frozen_analysis(self):
         self.assertEqual([p["name"] for p in self.worker.hello({})["programs"]], ["numerical-study"])

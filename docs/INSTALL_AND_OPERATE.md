@@ -1877,35 +1877,22 @@ and authentication outside Git. The pinned DSH and pnpm executables must be
 on the launch environment's `PATH`, including inside tmux.
 
 An input root contains `model.json` and `policy.json`, with optional
-`research.json` and the preparer's `history.json`. The research file contains a
-`question`, a `resources` mapping and a `target_answers` declaration
-(`not_supplied` or `supplied`; omission in older packets means unknown). Each resource has a flat JSON/Markdown/text
-filename and exactly `kind` and `text`; supported kinds are `category`,
-`physical_interpretation`, `reference` and `target_aware_analysis`. Use the
-preparation CLI's `--research FILE` or `prepare_task(..., research=packet)`;
-do not modify prepared inputs in place. The ordinary full-chain handoff supplies
-no research packet and does not copy upstream category, proposal or feedback.
-An explicitly selected packet carries only the question and relevant resources.
-The declaration is the supplier's statement, not an automated content audit. Hypotheses guide research but confer no numerical
-coverage, precision or phase evidence.
+`research.json` and the preparer's `history.json`. A new research packet has a
+`question`, `resources`, and `target_answers: not_supplied`. Each flat
+JSON/Markdown/text resource has exactly `kind: reference` and `text`. Use
+`--research FILE` or `prepare_task(..., research=packet)`; do not edit prepared
+inputs. Supply general questions, physical observations and method references,
+not preset TQFT answers or target-aware interpretations. The supplier must
+review the actual text; declarations are not automated content certification.
 
-The history retains each original study's inputs and exposure, including earlier
-research packets. `describe` lists the research question and resource selectors;
-`read.json_path` reads selected parts. Full-chain preparation defaults to
-`target_blind=True` / `--target-blind`: selected general research must declare
-`not_supplied`; supplied or unknown historical packet exposure is refused.
-Use `--numerical-research FILE` (Python `research=packet` for handoffs,
-`numerical_research=packet` for the loop) to select a packet. Use
-`--allow-target-context` (Python `target_blind=False`) for a selected hypothesis
-or informed/unknown history. The allowance itself imports no target material.
-A loop supplies the selected packet to its first numerical task only; subsequent
-unchanged-model tasks retain it in original history. To select another question,
-prepare a fresh continuation. No baseline ED or later disclosure is mandatory.
-Omission never certifies that an older unrecorded context was blind. The launcher still supplies a fixed
-generic task and refuses ambient category slots or a free-form replacement.
-It creates a fresh home/session and copies only the
-numerical skill. The bundle also disables ambient user/project skill roots
-and automatic AGENTS/CLAUDE loading.
+Both direct worker intake and full-chain preparation reject supplied/unknown
+exposure and target-aware resource kinds, including original packets inside
+history. The former disclosure switches are removed. Historical readers still
+preserve original exposure for independent comparison, without relabelling it
+blind. The ordinary handoff copies no upstream target material. The launcher
+supplies the fixed general task, refuses ambient category slots or a free-form
+replacement, and creates a fresh home/session with only the numerical skill.
+Ambient user/project skills and automatic AGENTS/CLAUDE loading remain disabled.
 
 `guide` lists operations, experiments and attempts without choosing a research order.
 Each experiment retains its physical instance and frozen numerical options; every
@@ -2476,8 +2463,14 @@ attention or resource availability, apart from time spent in tool/model calls.
 It neither assesses output nor records reviews automatically. Review meaningful
 startup and recent numerical diagnostics; reading every progress page is not a
 convergence criterion.
-Provider failure ends this reviewing session without cancelling its jobs;
-relaunch explicitly with the retained context when inference is available.
+With pending jobs, an inference-error ending retains this host's supervision
+and admission retry. Reasoning retries after 30 seconds, backing off to at most
+five minutes; the next turn re-reads the current ledger without replaying tool
+writes. The host logs unavailable inference explicitly. This does not certify
+that a due scientific review occurred. Explicit interruption, abort or a
+blocked/unclassified ending is not retried. If the host exits, relaunch an
+unfinished study explicitly with its retained context and C connection.
+Account/credential changes remain local operator choices.
 `control` also supports whole-stage stop or explicit cancellation; the current
 whole study is one stage. There is no
 solver resume, live retuning or host-reboot recovery.
@@ -2711,8 +2704,8 @@ and `--feedback-run`. Keep the category validation, proposal/revision, scoped
 checks and independently supplied numerical policy. The driver reopens the
 category/candidate/check joins, creates the first physical input without supplied
 target answers or invented history, and runs numerical study, comparison and
-lattice proposer feedback. Selected hypothesis-assisted research uses
-`--numerical-research FILE --allow-target-context`; it is optional.
+lattice proposer feedback. An optional general research question uses
+`--numerical-research FILE`, subject to the same no-target input boundary.
 Its first stage is `step-0000`; `round-0000.json` appears only when all three
 outputs reopen. `initial-request.json` retains the requested source selectors,
 policy and optional completed-study path even if preparation or the first

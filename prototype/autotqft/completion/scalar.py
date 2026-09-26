@@ -426,8 +426,6 @@ def propose_scalar_braiding(
     return complete_scalar_return(prepared, output)
 
 
-COMMAND_SCHEMA = (
-    "scientific-scalar-category-proposal-campaign-command@v1-candidate")
 SNAPSHOT_SCHEMA = (
     "scientific-causal-proposal-campaign-snapshot@v1-candidate")
 SESSION_PROFILE = "persistent-untrusted-direct-scalar-fr-proposer@v1-candidate"
@@ -694,30 +692,19 @@ class CausalProposalCampaignSession:
             "worker_process_started_count": 0,
             "worker_restart_count": 0,
             "request_count": 0,
-            "sealed_request_count": 0,
-            "last_sealed_request_ordinal": 0,
             "fusion_request_count": 0,
             "braiding_request_count": 0,
             "fusion_atlas_request_count": 0,
             "fusion_main_slice_request_count": 0,
             "fusion_empty_request_count": 0,
             "raw_engine_candidates_seen": 0,
-            "temporary_input_file_write_count": 0,
-            "temporary_input_byte_count": 0,
-            "temporary_output_file_read_count": 0,
-            "temporary_output_byte_count": 0,
-            "request_directory_cleanup_count": 0,
             "worker_protocol_log_line_count": 0,
             "worker_progress_event_count": 0,
             "worker_progress_observer_failure_count": 0,
             "worker_poison_count": 0,
             "snapshot_elapsed_ns": 0,
             "worker_startup_elapsed_ns": 0,
-            "request_transport_write_elapsed_ns": 0,
             "proposal_roundtrip_elapsed_ns": 0,
-            "result_transport_read_elapsed_ns": 0,
-            "request_cleanup_elapsed_ns": 0,
-            "explicit_fsync_count": 0,
         }
         try:
             if (
@@ -788,7 +775,9 @@ class CausalProposalCampaignSession:
             except OSError:
                 pass  # Optional display channel; raw worker logging remains.
             self._telemetry["worker_process_started_count"] = 1
-            self._read_marker("AUTOTQFT_PROPOSAL_CAMPAIGN_READY direct-fr")
+            if self._read_response() != "ready":
+                raise CausalProposalCampaignUnavailable(
+                    "persistent proposer worker did not become ready")
             self._telemetry["worker_startup_elapsed_ns"] = (
                 time.perf_counter_ns() - started)
         except CausalProposalCampaignRejected:
@@ -896,13 +885,14 @@ class CausalProposalCampaignSession:
             return None
         return observer
 
-    def _read_marker(
-            self, expected, *, progress_observer=None,
+    def _read_response(
+            self, *, progress_observer=None,
             progress_context=None, first_event_ordinal=1,
             started_nanoseconds=None):
-        """Read one control response; native stderr has no protocol authority.
+        """Read one exact return; native stderr has no protocol authority.
 
-        The bounded stdout reader is identical with or without an observer.
+        Scientific returns are not truncated by a diagnostic line-size limit.
+        The stdout reader is identical with or without an observer.
         Native output is drained in chunks from the existing regular log:
         neither an unterminated line nor a forged marker can swallow or create
         a response. Only a bounded tail and counters survive a long native line.
@@ -915,7 +905,7 @@ class CausalProposalCampaignSession:
 
         def read_response():
             try:
-                received.put((control.readline(1024), None))
+                received.put((control.readline(), None))
             except Exception as exc:
                 received.put((None, exc))
 
@@ -1040,12 +1030,16 @@ class CausalProposalCampaignSession:
             if error is not None:
                 raise CausalProposalCampaignUnavailable(
                     "persistent proposer control channel failed") from error
-            if line != expected + "\n":
+            try:
+                if not line.endswith("\n"):
+                    raise ValueError("unterminated response")
+                response = CI.loads_exact_json(line)
+            except (TypeError, ValueError) as exc:
                 raise CausalProposalCampaignUnavailable(
                     "persistent proposer control response is absent, "
-                    "truncated, or unexpected")
+                    "truncated, or not exact JSON") from exc
             emit("REQUEST_RESPONSE_RECEIVED", None)
-            return
+            return response
 
     def _abort(self):
         process = self._process
@@ -1148,32 +1142,18 @@ class CausalProposalCampaignSession:
         request_id = "request-%06d" % self._request_ordinal
         request_directory = os.path.join(self._root, request_id)
         input_path = os.path.join(request_directory, "input.spec.json")
-        output_path = os.path.join(request_directory, "proposal-result.json")
-        transport_started = time.perf_counter_ns()
         try:
             os.mkdir(request_directory)
             with open(input_path, "xb") as handle:
                 handle.write(input_raw)
-            self._telemetry["temporary_input_file_write_count"] += 1
-            self._telemetry["temporary_input_byte_count"] += len(input_raw)
-            self._telemetry["request_transport_write_elapsed_ns"] += (
-                time.perf_counter_ns() - transport_started)
             if dispatch_observer is not None:
                 dispatch_observer()
             progress_context = {
                 "request_id": request_id,
                 "mode": mode,
             }
-            command = {
-                "schema": COMMAND_SCHEMA,
-                "command": "propose",
-                "request_id": request_id,
-                "mode": mode,
-                "input_path": input_path,
-                "output_path": output_path,
-            }
             roundtrip_started = time.perf_counter_ns()
-            self._process.stdin.write(CI.canonical_json(command) + "\n")
+            self._process.stdin.write(CI.canonical_json([mode, input_path]) + "\n")
             self._process.stdin.flush()
             progress_observer = self._emit_progress(
                 progress_observer,
@@ -1184,20 +1164,13 @@ class CausalProposalCampaignSession:
                         time.perf_counter_ns() - roundtrip_started),
                     message=None,
                     **progress_context))
-            self._read_marker(
-                "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT " + request_id,
+            output = self._read_response(
                 progress_observer=progress_observer,
                 progress_context=progress_context,
                 first_event_ordinal=2,
                 started_nanoseconds=roundtrip_started)
             self._telemetry["proposal_roundtrip_elapsed_ns"] += (
                 time.perf_counter_ns() - roundtrip_started)
-            read_started = time.perf_counter_ns()
-            with open(output_path, "rb") as handle:
-                output_raw = handle.read()
-            output = CI.loads_exact_json(output_raw.decode("utf-8"))
-            if CI.canonical_bytes(output) != output_raw:
-                raise ValueError("persistent proposer output is not canonical")
             validate_category_output(output, mode, input_document)
             witnesses = {}
             witness_directory = Path(request_directory) / (
@@ -1209,25 +1182,15 @@ class CausalProposalCampaignSession:
                 for path in sorted(witness_directory.rglob("*")):
                     if path.is_file():
                         witnesses[path.relative_to(request_directory).as_posix()] = path.read_bytes()
-            self._telemetry["result_transport_read_elapsed_ns"] += (
-                time.perf_counter_ns() - read_started)
-            self._telemetry["temporary_output_file_read_count"] += 1
-            self._telemetry["temporary_output_byte_count"] += len(output_raw)
         except (
                 AttributeError, KeyError, TypeError, BrokenPipeError, OSError, ValueError,
                 CausalProposalCampaignUnavailable) as exc:
             self._poison(
                 "persistent proposer failed during one request", exc)
         finally:
-            cleanup_started = time.perf_counter_ns()
             if os.path.isdir(request_directory):
                 shutil.rmtree(request_directory)
-                self._telemetry["request_directory_cleanup_count"] += 1
-            self._telemetry["request_cleanup_elapsed_ns"] += (
-                time.perf_counter_ns() - cleanup_started)
         self._telemetry["request_count"] += 1
-        self._telemetry["sealed_request_count"] += 1
-        self._telemetry["last_sealed_request_ordinal"] = self._request_ordinal
         self._telemetry[mode + "_request_count"] += 1
         self._telemetry["raw_engine_candidates_seen"] += output[
             "raw_engine_candidates_seen"]
@@ -1240,21 +1203,10 @@ class CausalProposalCampaignSession:
         if self._poisoned or self._process is None:
             self._abort()
             return
-        request_id = "close-%06d" % (self._request_ordinal + 1)
-        command = {
-            "schema": COMMAND_SCHEMA,
-            "command": "close",
-            "request_id": request_id,
-            "mode": None,
-            "input_path": None,
-            "output_path": None,
-        }
         try:
-            self._process.stdin.write(CI.canonical_json(command) + "\n")
-            self._process.stdin.flush()
-            self._read_marker(
-                "AUTOTQFT_PROPOSAL_CAMPAIGN_CLOSED " + request_id)
-            if self._process.wait() != 0:
+            self._process.stdin.close()
+            trailing = self._process.stdout.read()
+            if self._process.wait() != 0 or trailing:
                 raise CausalProposalCampaignUnavailable(
                     "persistent proposer worker did not close cleanly")
         except (AttributeError, BrokenPipeError, OSError, ValueError) as exc:

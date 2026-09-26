@@ -1815,11 +1815,21 @@ For each actual replacement, return the owned baseline, successor, removed
 responsibility, source/test net budget, qualification and affected consumers
 in the existing owner report. Reconcile nonoverlapping budgets before calling
 the whole-gap plan sufficient. A concrete remaining conflict needs a user
-decision; no target is relaxed here. Latest local pointers observed for routing
-are full-chain `40ce4951` and numerical `b514f831`; this is not receiving their
-unpublished work or certifying their complete sources. No other worktree was
-modified. These responses remain open, independently of sender-side transport
-qualification and the ongoing finite tensor study.
+decision; no target is relaxed here. Latest local delivery refs observed for
+routing are full-chain `6fb80af8` and numerical `25ed806e`. The former has the
+scoped receiving return below; merely observing the latter does not receive
+or qualify its source. No other worktree was modified. Replacement budgets
+remain open, independently of completed transport qualification and optional
+tensor research.
+
+The theory-owned [scalar whole-responsibility review](p1r-release-target-review-2026-09-21.md#scalar-whole-responsibility-decision--2026-09-26)
+now concludes without a supported further replacement. Its nine-source region
+is not a savings allocation: complete request/return accounting, causal parent
+joins, original evidence and whole-ring recovery have different consumers.
+This removes the presumed next scalar rewrite from the active queue, not these
+scientific obligations. No code, schema or DB conversion needs receiving from
+that decision. The related [nine-program instruction review](active-documentation-inventory-2026-09-24.md#theory-program-instructions--2026-09-26)
+also leaves the checked runtime instructions and interfaces unchanged.
 
 ## Private scalar return stream — sender qualified
 

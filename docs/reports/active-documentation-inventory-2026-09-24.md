@@ -243,19 +243,19 @@ pass or a requirement to change the file.
 | [.agents/skills/deepseek-harness/references/extension-points.md](../../.agents/skills/deepseek-harness/references/extension-points.md) | 142 | Check real extension surfaces; no new framework from hypothetical extensibility. |
 | [.agents/skills/deepseek-harness/references/plugin-authoring.md](../../.agents/skills/deepseek-harness/references/plugin-authoring.md) | 125 | Check actual plugin schema and local program entrypoints. |
 | [.agents/skills/deepseek-harness/references/python-sdk.md](../../.agents/skills/deepseek-harness/references/python-sdk.md) | 100 | Verify selected SDK examples against the configured dependency. |
-| [.agents/skills/program-extension/SKILL.md](../../.agents/skills/program-extension/SKILL.md) | 53 | Keep its declared finite construction scope separate from arbitrary extension capability. |
-| [.agents/skills/program-finite-symmetry/SKILL.md](../../.agents/skills/program-finite-symmetry/SKILL.md) | 132 | Check advertised families and complete-data contracts against the manifest and verbs. |
-| [.agents/skills/program-free-exploration/SKILL.md](../../.agents/skills/program-free-exploration/SKILL.md) | 25 | Keep existing supported tool union and budgets; no parallel proposal store. |
-| [.agents/skills/program-gauging/SKILL.md](../../.agents/skills/program-gauging/SKILL.md) | 26 | Keep unsupported operations explicit; no manufactured G-crossed/gauging completion. |
+| [.agents/skills/program-extension/SKILL.md](../../.agents/skills/program-extension/SKILL.md) | 53 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): finite Z2 x Z4 parameter scope, not arbitrary extensions. |
+| [.agents/skills/program-finite-symmetry/SKILL.md](../../.agents/skills/program-finite-symmetry/SKILL.md) | 132 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): advertised families, complete parameter denominator and common validation. |
+| [.agents/skills/program-free-exploration/SKILL.md](../../.agents/skills/program-free-exploration/SKILL.md) | 25 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): served program union includes generated-method research, not unsupported stubs. |
+| [.agents/skills/program-gauging/SKILL.md](../../.agents/skills/program-gauging/SKILL.md) | 26 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): original-parent A4-in-S4 zero/power-one operation, not arbitrary gauging. |
 | [.agents/skills/program-lattice-proposal/SKILL.md](../../.agents/skills/program-lattice-proposal/SKILL.md) | 294 | Check actual category resources, independent checks and useful feedback; preserve role information limits. |
-| [.agents/skills/program-method-development/SKILL.md](../../.agents/skills/program-method-development/SKILL.md) | 194 | Recheck current index/read/reuse/grant semantics; no extra qualification, quotas or note-dependent execution. |
+| [.agents/skills/program-method-development/SKILL.md](../../.agents/skills/program-method-development/SKILL.md) | 194 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): complete matrix inputs, optional proof/arithmetic inputs, typed feedback and authorized untrusted reuse. |
 | [.agents/skills/program-numerical-study/SKILL.md](../../.agents/skills/program-numerical-study/SKILL.md) | 686 | Co-review current blind numerical research, study controls and permitted inputs. |
 | [.agents/skills/program-operator/SKILL.md](../../.agents/skills/program-operator/SKILL.md) | 65 | Keep human operations separate from research authority and compute lifetime. |
-| [.agents/skills/program-orbifold/SKILL.md](../../.agents/skills/program-orbifold/SKILL.md) | 23 | Keep current unsupported composition explicit and distinct from implemented constructors. |
+| [.agents/skills/program-orbifold/SKILL.md](../../.agents/skills/program-orbifold/SKILL.md) | 23 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): explicitly unsupported entry, not a new release requirement. |
 | [.agents/skills/program-proposal-check/SKILL.md](../../.agents/skills/program-proposal-check/SKILL.md) | 96 | Check independent physical proposal checks and their nonclaims. |
-| [.agents/skills/program-rings/SKILL.md](../../.agents/skills/program-rings/SKILL.md) | 23 | Do not advertise retired public execution as a live bounded-enumeration worker. |
-| [.agents/skills/program-stacking/SKILL.md](../../.agents/skills/program-stacking/SKILL.md) | 104 | Check complete retained parents, products/subcategories and exact lineage without inherited validity. |
-| [.agents/skills/program-symmetry/SKILL.md](../../.agents/skills/program-symmetry/SKILL.md) | 27 | Check actual symmetry family bindings; no generic group/root-data promise. |
+| [.agents/skills/program-rings/SKILL.md](../../.agents/skills/program-rings/SKILL.md) | 23 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): unsupported worker entry does not claim the separate bounded solver is absent. |
+| [.agents/skills/program-stacking/SKILL.md](../../.agents/skills/program-stacking/SKILL.md) | 104 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): explicit matrix/NF products and full subcategories preserve profile and original parent data. |
+| [.agents/skills/program-symmetry/SKILL.md](../../.agents/skills/program-symmetry/SKILL.md) | 27 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): shared A1/fixed SO(5)2 inputs, not a general root-data constructor. |
 | [.agents/skills/program-target-comparison/SKILL.md](../../.agents/skills/program-target-comparison/SKILL.md) | 93 | Preserve target-aware comparison after blind evidence and unresolved alternatives. |
 | [.claude/skills/refutation-dossier/SKILL.md](../../.claude/skills/refutation-dossier/SKILL.md) | 79 | Confirmed stale executable/schema references; repair before use while retaining external-error proof requirements. |
 | [.claude/skills/ring-campaign/SKILL.md](../../.claude/skills/ring-campaign/SKILL.md) | 37 | Keep bounded science, 32-GB/time-first policy and actual conservative resume. |
@@ -956,3 +956,47 @@ unchanged at **454 /213,895**. Continue toward the approved whole-chain release;
 do not infer that more proposed storage infrastructure or a fresh optional
 model/category study is required. Shared-document receiving is routed through
 the existing incremental packet.
+
+### Theory program instructions — 2026-09-26
+
+On `1de51f91`, the nine category-program skills in the inventory above were
+read in full against their manifests, served worker union and actual shared
+verbs. The method-policy and operator descriptions were also checked at the
+affected input/grant/feedback boundaries. This is a public-interface and
+instruction review, not a new theorem audit, model study or claim that every
+other active document has been reviewed.
+
+The inspected instructions already expose complete scalar/matrix NF/NFR,
+all multiplicity indices and zeros, optional splitting/source/arithmetic
+inputs with different premises, launch-owned intake/execution limits, and
+readable typed failures. Method feedback reads original negative evidence;
+unavailable diagnostics do not become refutations. Complete positive matrix
+proofs remain usable with unresolved identity. Authorized method inspection
+and reuse carry no validity or inherited permission. No new runtime layer,
+method qualification, memory system or direct-data constructor is required
+by this review.
+
+Finite-family instructions agree with the shared family owner, rather than
+promising arbitrary group/root-data construction. The symmetry and extension
+entries select that same owner. Stacking retains explicit matrix/NF inputs
+and profile-aware complete children/products; gauging remains the scoped
+original-parent operation. Unsupported rings/orbifold worker entries neither
+refute categories nor establish a separate constructor release requirement.
+The free-exploration worker excludes those stubs and includes the existing
+generated-method program.
+
+All nine skills are **reviewed unchanged**. Eighteen existing controls pass
+in **0.721 s**: the full `MethodDevelopmentAdvertisementTest` class plus
+worker tests for family choices, extension parameters, the five quantum-group
+inputs, unsupported programs, paged denominator, free-exploration and manifest
+admission. They check real routing/intake and synthetic operational/feedback
+boundaries, not large-category coherence. Previous fixed-source method,
+matrix and complete-consumer qualification remains the scientific evidence;
+no source snapshot, native proof or new model run was needed.
+
+Decision: conclude this instruction unit without an artificial edit or another
+entrypoint. No newly demonstrated high-multiplicity framework defect arises
+at these inspected boundaries. The remaining complete scientific-contract
+review, later actual receiving and sufficient whole-owner contraction plan
+remain open. This is documentation-review progress, **not executable
+contraction or whole P1-A/P1-R completion**.

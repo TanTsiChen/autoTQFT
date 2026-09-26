@@ -919,3 +919,53 @@ lines, with no new executable file. The census is **454 /213,895**, leaving
 data-holding responsibility and its scaling problem, not the missing whole-gap
 replacement plan. This sender-side unit is concluded and handed off; further
 listing optimizations are not automatically selected.
+
+## Scalar whole-responsibility decision — 2026-09-26
+
+The finite review on `1de51f91` concludes the proposed nine-source scalar
+replacement investigation. The current region is **6,297 lines**, not a
+prospective saving. No simpler whole-responsibility successor was established;
+**no additional saving is assigned and no rewrite is scheduled from this
+investigation**. This is not a proof that every implementation detail is
+irreducible. A later replacement needs new source-backed evidence, not the
+region's size or the existence of several validation functions.
+
+The actual boundaries explain why the proposed single batch/receipt record
+does not by itself replace the current chain:
+
+| Owner | Necessary responsibility not supplied by the next stage |
+| --- | --- |
+| `completion/contract.py` | Fix query quantifier, profile, exact input/parent and complete ordered materializations, including duplicate occurrences and certificate scope. It also serves completion, coverage, quotient and finite-symmetry consumers outside bounded attempts. |
+| `evidence/scalar_batch.py` | Retain and reopen the complete returned inventory before selection; reject missing/aliased evidence and incomplete publication. A completed empty return is not an emptiness proof. |
+| `search/scalar_attempt.py` | Record before dispatch, bind the actual invocation and original positive F parent to dependent R, and join ordinary verifier receipts to their complete archived subjects. Selected wrappers are process-local locators, not another saved proof format. |
+| `search/bounded_scalar.py` | Account for every ring, every returned F and every proved-parent R batch, including empty/negative branches; bind survivor identities to those occurrences. Whole-ring recovery reuses complete producer work and re-verifies it, whereas completed reads do not compare today's source or execute algebra. |
+
+Python paths are under `prototype/autotqft/`. The source review follows the
+fresh and recorded flows, complete summary joins, original-parent identity
+consumer, publication failures and conservative recovery. The earlier
+35-line summary cut and 128-line private-stream cut have already removed
+their respective predecessors; they are not new work or evidence of another
+large removable representation. Independent coverage/quotient mathematics
+cannot be replaced by a successful single-presentation receipt.
+
+Bounded checks on the unchanged source pass: `scalar_batch_test.controls()`
+and `physical_controls()`, `scalar_attempt_test.check_python()`, and six
+`BoundedScalarTests` excluding the native dependency-observation control,
+together in **27.774 s**. They exercise archive inventory, duplicate/empty
+returns, request-before-launch, exact positive-parent joins, corruption,
+interruption, complete-ring recovery and read-only completed results.
+`prototype/solver_verifier_contract_test.py` also passes. Synthetic worker
+controls and rational Python checks are not a new native mathematical
+qualification. The already qualified native return/identity/negative-witness
+controls above remain unchanged; no native rerun or category copy was needed.
+
+Self-review decision: **conclude**, rather than continue field-level edits or
+start expensive replacement tests without a whole-chain benefit. The adjacent
+agent-input/feedback review finds no new missing matrix capability in the
+inspected public interfaces; its scope is recorded in the
+[active-document review](active-documentation-inventory-2026-09-24.md#theory-program-instructions--2026-09-26).
+Remaining current-contract reconciliation, actual receiving and the sufficient
+owner-coordinated P1-R replacement plan remain release work. The executable
+census stays **454 /213,895**, with the full **154 /93,895** gap outstanding.
+No science, original result, release requirement or other owner's source is
+removed, and no whole-repository completion is claimed.

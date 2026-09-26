@@ -1053,11 +1053,11 @@ unaffected evidence can be reused after checking its applicability to the
 delivered behavior. Historical branch success alone does not qualify our tools
 or agent.
 
-| Hu benchmark family | Required scientific test scope | Evidence to reuse and remaining acceptance |
+| Hu benchmark family | Required scientific test scope | Qualified evidence and limits |
 | --- | --- | --- |
 | Toric code | Low-energy manifold/gap, appropriate entropy/MES and full complex S/relative T; adverse state, region and action controls. | Existing exact ED/native-MPS controls provide the baseline. They cannot alone qualify interacting-model extraction or agent autonomy. |
-| Honeycomb hard-core bosons | Interacting finite-state accuracy, useful complex S and relative T with justified action/cut conventions, applicable entropy and size interpretation. | Reuse the original finite 4x4 ED reference and retained ED/MPS refinements. Useful general-agent extraction and stopping on the delivered behavior still require acceptance; no automatic 6x6 or higher-bond obligation. |
-| Checkerboard hard-core bosons | Candidate-space/sector correctness, finite MES and complex S, ED/MPS accuracy and useful geometry/size reasoning. | Reuse original two-cut evidence and actual native controls. The curtailed large-size transfer is partial evidence. A reference without a qualified T route supplies no T requirement or invented T answer. |
+| Honeycomb hard-core bosons | Interacting finite-state accuracy, useful complex S and relative T with justified action/cut conventions, applicable entropy and size interpretation. | Reuse the original finite 4x4 ED reference and retained ED/MPS refinements. The completed general study and independent receiving qualify useful finite extraction and a conditional endpoint; no automatic 6x6 or higher-bond obligation. |
+| Checkerboard hard-core bosons | Candidate-space/sector correctness, finite MES and complex S, ED/MPS accuracy and useful geometry/size reasoning. | The original q=4 ED/MES/complex-S reference and independently checked native controls qualify finite extraction. The curtailed large-size transfer is partial evidence. A reference without a qualified T route supplies no T requirement or invented T answer. |
 | Honeycomb spinless fermions | Fermionic signs and sectors, finite state/measurement correctness, available complex S and appropriate physical interpretation. | Reuse matched small ED and original retained finite evidence. The original large reference size is not a compulsory new solve; fermionic conventions and unavailable T remain explicit. |
 
 All four families need applicable actual computation/measurement checks and
@@ -1168,52 +1168,35 @@ probe are qualified at their focused scope. See the
 No new C scheduler or partial-freezing interface was needed.
 
 The [P1 receiving record](reports/numerical-p1-autonomous-qualification-2026-09-26.md)
-now checks the retained four-family evidence and a complete general ED study
-with independently verified extraction and agent-chosen stopping. Reuse those
-results at their stated scope. Consequential independent comparison and actual
-lattice-proposer feedback now pass receiving without a new numerical solve.
-The immediate remaining work is final ordinary checks and local delivery; no
-repeat of the large campaign or model-specific precision policy is required.
-The qualification sequence is:
+closes the ordered first numerical release locally:
 
-1. **P1: Finish necessary finite-tool and physical-decision checks.** The
-   [projection-check correction](reports/numerical-projection-checks-2026-09-26.md)
-   now passes actual ED/MPS and retained-reader controls, keeping numerical
-   rank, physical-gate validity, measured defects and empirical checks distinct.
-   Reuse that qualification; do not globally loosen thresholds. Map the Hu families to the
-   quantity table and reuse passed controls. On retained refinements, test
-   decisions without suggesting the next action or expected phase: insufficient
-   k versus wrong lowest-k, state error versus finite-size effects, shallow MES
-   directions, complex S versus stable relative phases, and adequate modest
-   precision versus unnecessary polishing. Include justified changes of size,
-   geometry or method, warm continuation and useful stopping. The agent chooses
-   k, bond dimension, truncation and sweeps for the observation. Reference
-   physics stays in the evaluator's
-   [benchmark review](reports/numerical-test-strategy-retrospective-2026-09-26.md#physical-benchmark-knowledge-belongs-to-the-evaluator).
-   Independent quantity-level and decision tests continue alongside any selected
-   representative E2E; they do not wait for it.
-2. **P1: Pass the Hu benchmark and representative autonomous study.** Apply
-   the [mandatory benchmark scope](#first-release-benchmark-and-publication-boundary)
-   to all four families; add missing tests and reuse unaffected qualifications.
-   Use the same general task instruction and tools, without target answers,
-   state counts, size ladders or prescribed measurement paths. Assess useful
-   extraction, physical judgment, parameter choices, task priorities, reviews
-   and an agent-chosen endpoint. Decision tests cannot establish spontaneous
-   whole-study planning; representative complete studies qualify that claim
-   and transfer. The curtailed large campaign supplies partial evidence only.
-   Do not restart its requests merely to finish its record. Select the shortest
-   adequate Hu case for the remaining autonomous claim, without a scientific
-   runtime deadline. Focused development continues while that study runs.
-3. **Release node: Check delivered behavior and hand off.** Require Hu
-   benchmark acceptance, applicable ED/native-MPS extraction, useful blind
-   research and actual supervision/recovery. Read results through independent
-   target comparison and consequential proposer feedback, preserving errors,
-   conventions, uncertainty and accurate mismatches. Run affected consumers and
-   applicable repository checks on the delivery head; unaffected solves need
-   not repeat. State supported routes and real limitations. Only then qualify
-   the first numerical release; earlier tested increments are integration
-   deliveries. No new physics, perfect intermediate archive, per-size campaign
-   or second release framework is required.
+1. **Finite methods and physical decisions are qualified.** The ED/MPS
+   projection correction separates empirical checks, numerical rank and physical
+   gates; current direct/C/native controls and original Hu data pass. Reused
+   per-quantity controls, actual warm refinements and unprescribed decisions
+   retain state, coverage, MES-direction, phase and geometry distinctions.
+2. **The Hu benchmark and representative general studies are received.**
+   All four families have applicable actual finite and agent-judgment evidence
+   at the table's scopes. The completed honeycomb ED/DMRG and new neutral-input
+   general ED studies choose useful measurements and endpoints. Independent
+   references verify the observations. Curtailed large continuations remain
+   partial evidence; no all-model autonomy or universal TQFT inference follows.
+3. **Actual downstream use and local delivery pass.** Nine quantitative
+   comparisons and a consequential lattice-proposer response preserve the
+   original numerical observations, both vacuum/chirality branches and physical
+   uncertainty. Shared harness controls and final G0/G1 on `25ed806e` pass;
+   actual C collection confirms stopped processes and unchanged source. The
+   delivery checkout builds the identical eleven JavaScript files using the
+   qualified environment, and its public receiving passes after cleanup.
+
+The next developer change needs a reproduced defect, an unmet scientific
+capability required by a concrete candidate, or a measured accuracy/whole-cost
+benefit. Use the shortest adequate focused check and repeat general research
+when the changed claim requires it. Candidate-specific precision, size growth,
+geometry and further physical inference belong to numerical research; they do
+not automatically reopen the development release or require a new campaign.
+Remote publication, full-chain acceptance of this delivery and whole-project
+release retain their separate owners and authorization.
 
 Each focused unit records the named question, reference, achieved precision,
 actual cost, physical limitations and whether a code change is warranted.
@@ -1260,9 +1243,10 @@ label-covariance checks. The [controlled-span measurements](reports/numerical-se
 separately qualify matched ED/native-MPS entropy and MES sensitivity without
 a new optimizer. Native complementary-partition reuse also passes 306 affected
 tests and original Hu entropy/MES controls; parity-unresolved diagnostics keep
-their original partition. Physical justification of sector identity, remaining method
-accuracy/applicability, interpretation of finite discrepancies and useful
-autonomous use remain open.
+their original partition. Physical justification of sector identity and
+interpretation of finite discrepancies remain study-specific duties. The
+first-release receiving above supplies the applicable later method and
+actual-agent qualification; these earlier increments alone did not.
 
 Earlier finite ED work retains its scoped qualification. The
 [geometry/MES](reports/numerical-ed-science-closure-2026-09-14.md),

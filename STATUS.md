@@ -103,9 +103,12 @@ there is no implicit migration or rewriting of completed evidence.
 Numerical scope: reliable ED/DMRG evidence for **2+1D gapped intrinsic
 topological order described by TQFT**, within the
 [topological comparison boundary](docs/design/first-round-numerical-protocol.md#topological-comparison-boundary).
-The implementation supports useful finite studies. **The complete autonomous
-topological-extraction release is not yet qualified.** Scientific correctness
-and observable accuracy take precedence over effort optimization.
+The **first numerical release is locally qualified at its declared finite
+research scope**: accurate ED/DMRG observations, applicable topological-data
+extraction, useful target-blind research and independent comparison/feedback.
+This does not establish autonomous phase identification for every Hamiltonian
+or certify thermodynamic limits. Scientific correctness and necessary
+observable accuracy take precedence over effort optimization.
 The current [first-release boundary](docs/ROADMAP.md#first-release-benchmark-and-publication-boundary)
 requires passed Hu-model benchmarks and useful general research, not exhaustive
 precision or every historical improvement. P0 has locally qualified strict
@@ -118,9 +121,9 @@ remains readable for independent comparison.
 | Physical representation and ED | Shared finite local spaces and physical chain ordering, fermionic signs, dense/sparse/matrix-free Hermitian ED, supported conserved sectors and joint translation blocks. Small full ED, independent package references and actual execution controls are retained. | A converged partial eigensystem still needs lowest-index coverage evidence. QuSpin remains an independent benchmark, not a production dependency. |
 | Low-energy windows, GSD and gap | Adaptive requested-state windows, competing manifold sizes, splitting/exterior-gap evidence, sector unions and geometry-aware size comparisons. Optional `finite_size.assess` fits declared inverse-power interval models with a remainder assumption. | This is not a general scaling-model selector or unconditional thermodynamic gap/GSD certification. Fixed-width growth and two-dimensional growth remain distinct. |
 | Finite DMRG | Native TeNPy MPO/MPS execution, explicit supported charges, retained-MPS warm starts, orthogonality-constrained candidates, sweep diagnostics, variance and ED comparisons. Existing native contraction choices have [matched finite cost and full-ED controls](docs/reports/numerical-native-contraction-2026-09-24.md). Explicit completed-iteration stopping, retention and warm continuation pass [actual C and native controls](docs/reports/numerical-dmrg-safe-stop-2026-09-25.md), including corrected prefix entropies for noncanonical mixer returns. | Variational candidates do not provide a complete ordered spectrum. The API requires explicit `max_sweeps` and `chi_max`; a different sweep policy has not been decided. Warm starts reuse completed MPS, not saved DMRG environments or partial sweeps, and can retain an excited state in an additional invariant subspace. Native defaults remain unchanged; autonomous use of the new stop remains unqualified. |
-| EE, TEE and quantum dimensions | ED/native-MPS physical-region entropies, finite KP/LW subtractions, refinement/region/size comparisons; optional empirical area-law intercepts retain residuals, conditioning, state-error propagation and range sensitivity. Conditional dimensions can also be derived from measured S. | An entropy intercept is not automatically thermodynamic TEE. Region/width applicability, other justified correction models and autonomous use remain open; S-derived dimensions are dependent evidence. |
+| EE, TEE and quantum dimensions | ED/native-MPS physical-region entropies, finite KP/LW subtractions, refinement/region/size comparisons; optional empirical area-law intercepts retain residuals, conditioning, state-error propagation and range sensitivity. Conditional dimensions can also be derived from measured S. | An entropy intercept is not automatically thermodynamic TEE. Region/width applicability and other correction models require study-specific evidence; S-derived dimensions are dependent evidence. |
 | MES and modular data | Candidate-subspace MES, overlap and qualified physical-action routes; full complex S, conditional modular-word/relative-T extraction, same-geometry refinement and cross-size comparisons, and a separate target-aware consumer. Generator and cut comparisons retain their separate conventions; same-geometry cuts reuse measured physical-ray correspondence. | Cross-size comparisons require caller-justified column correspondence, which the tool does not certify. Two-cut data remain overlaps with unresolved S identification. State quality, coverage, MES ambiguity, physical-action leakage and conventions remain consequential. Finite computed matrices alone do not qualify their universal limits. |
-| Scientific role and execution | One numerical research role operates ED and DMRG through existing study tools and minimal C jobs, with progress review, retained-state reuse, collection, analysis and downstream handoff. | Actual guided roles qualify scoped decisions. Complete general-task planning, useful extraction and justified stopping remain under assessment; universal abstention is insufficient. |
+| Scientific role and execution | One numerical research role operates ED and DMRG through existing study tools and minimal C jobs, with progress review, retained-state reuse, collection, analysis and downstream handoff. | Complete general ED and honeycomb ED/DMRG studies qualify useful planning, extraction and stopping, alongside scoped other-family decisions and actual recovery controls. This is not all-model cold-start autonomy; universal abstention is insufficient. |
 
 The published numerical baseline includes PR #65 at `6426df9b`; its
 [combined delivery](docs/reports/numerical-permutation-twist-delivery-2026-09-23.md)
@@ -156,7 +159,8 @@ affected controls pass across the recorded run and corrected-fixture retry;
 the original large block reopens in 11.77 seconds without a solve or changed
 scientific labels. Its G0/G1 passes on `237de269` in 1765.02 seconds; actual
 C collection confirms the result, stopped processes and unchanged source.
-Autonomous-extraction qualification and remote publication remain open.
+Those increments alone do not qualify general research; the P1 receiving below
+supplies that separate evidence. Remote publication remains separate.
 
 The [autonomy qualification correction](docs/reports/numerical-autonomy-qualification-correction-2026-09-23.md)
 withdraws broader autonomy claims from developer-selected follow-ups while
@@ -227,8 +231,14 @@ original assessment reopens unchanged. The actual lattice-proposer response
 now completes on `25ed806e`, retaining the unchanged model, both chirality/vacuum
 branches and state/geometry uncertainty. Public receiving preserves all 302
 numerical resources and 649 protected original files; independent comparison
-arithmetic passes. Final ordinary checks and local delivery remain open. These
-results do not qualify arbitrary interacting precision or the curtailed
+arithmetic passes. Final G0/G1 passes on `25ed806e` in 1836.46 seconds;
+actual C collection confirms unchanged source, stopped processes and a
+3,823,239,168-byte sampled peak. The local delivery reuses the qualified
+environment, reproduces all eleven built JavaScript files and passes public
+receiving after temporary cleanup. Current status, roadmap and continuity
+share the strict numerical-input boundary. This closes local first-release
+receiving; remote publication and whole-project release remain separate.
+The results do not qualify arbitrary interacting precision or the curtailed
 larger-bond research. See the
 [P0 qualification](docs/reports/numerical-test-strategy-retrospective-2026-09-26.md#p0-implementation-and-qualification).
 

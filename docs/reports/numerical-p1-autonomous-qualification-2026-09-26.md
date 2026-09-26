@@ -1,10 +1,12 @@
 # Numerical P1: general research and retained Hu evidence
 
-The new general study completes useful finite extraction and chooses its own
-endpoint. Independent receiving verifies its actual states, entropies and full
-complex matrices. This closes the representative ED planning/extraction test;
-it does not turn an exactly soluble example into evidence for every interacting
-model, certify a thermodynamic phase or finish downstream release receiving.
+The first numerical release is locally qualified for accurate finite ED/DMRG
+observations, applicable topological-data extraction and useful target-blind
+research. The four-family controls, representative complete studies and actual
+comparison-to-lattice-proposer feedback have their independent receiving below.
+Final ordinary checks pass on `25ed806e`. This does not certify a thermodynamic
+phase or autonomous extraction for every Hamiltonian; exact controls do not
+substitute for the retained interacting-model evidence.
 
 ## Input and actual research
 
@@ -182,25 +184,35 @@ target-blind research at the declared scope. It does not require a positive
 phase verdict on every benchmark, but an applicable unimplemented or incorrect
 extraction route cannot be excused as physical uncertainty.
 
-| Goal requirement | Actual evidence and supported claim | Remaining delivery check |
+| Goal requirement | Actual evidence and supported claim | Acceptance and limits |
 | --- | --- | --- |
 | ED/MPS projection and numerical duties | `fb7e19dd` separates empirical projection checks, numerical rank and physical-gate validity; 296 affected tests and twelve original Hu cases pass. `af643133` supplies useful typed action diagnostics, with actual direct/C and native controls. | None for these finite mechanisms; their ordinary gates are collected. |
 | Necessary quantity-level numerical qualification on the four Hu families | Original independent finite references, matched ED/native-MPS states, entropy/subtraction and MES contractions, positive interacting complex-S/relative-T routes, and adverse span/geometry/action controls are retained. The table above and the roadmap's quantity table identify each family's applicable scope. Fermionic graded translations and unidentified two-cut overlaps are not relabelled S/T. | The named finite methods have positive/adverse qualification at the stated scopes. Universal fermionic modular interpretation, unavailable actions and bulk limits are not inferred from them. |
 | Physical decisions, parameters, reuse and supervision | Actual small ED/MPS accuracy and warm-continuation decisions; unprescribed retained-evidence review; the complete honeycomb study; and the new neutral-input six-solve study. Real waiting/running/inference-failure controls exercise periodic review, preserved jobs and recovery. | No cost-optimality or universal precision-policy claim. Developer-ended large continuations remain assisted tests. |
 | Representative general study and transfer | The original general honeycomb ED/DMRG episode and new complete ED episode choose measurements and endpoints. Independent finite references and actual other-family decisions qualify transfer at their stated scopes. Focused projection/action development continues during general-study receiving. | No all-model cold-start autonomy claim or new large campaign. |
-| Independent TQFT comparison, useful feedback and local delivery | Nine actual quantity comparisons and consequential proposer response pass public receiving and independent arithmetic. Shared harness tests pass 88 with one existing skip; current inputs exclude supplied target context and answer-bearing model names. | Final ordinary gate on `25ed806e`, current documentation/checkpoint and local delivery commit remain to be collected. |
+| Independent TQFT comparison, useful feedback and local delivery | Nine actual quantity comparisons and consequential proposer response pass public receiving and independent arithmetic. Shared harness tests pass 88 with one existing skip; current inputs exclude supplied target context and answer-bearing model names. | Final G0/G1 on `25ed806e` and actual C collection pass. Current documentation/checkpoint and the local delivery preserve the tested executable behavior; publication remains separate. |
 
 The current-document review also removes an obsolete hypothesis-informed
-development queue, its earlier intake recommendation and continuity instruction. These conflicted
-with the implemented input boundary; no new scientific-input mode or prompt
+development queue, its earlier intake recommendation and continuity
+instruction. These conflicted with the implemented input boundary; no new scientific-input mode or prompt
 recipe is introduced.
 
-## Remaining delivery and lifecycle
+## Local delivery and lifecycle
 
-Collect the terminal-request correction's ordinary checks and close current
-status/checkpoint/local delivery. Numerical research receives no resulting
-target-aware feedback. No new scheduler, solver, target-specific harness or
-duplicate category classifier is needed.
+Final ordinary G0/G1 passes on executable `25ed806e` in 1836.46 seconds.
+Actual C collection verifies the original terminal result, unchanged source,
+stopped processes and a sampled peak of 3,823,239,168 bytes. The documentation
+closeout preserves that executable tree. The reused delivery checkout builds
+all eleven JavaScript files identically to the tested checkout; its public
+comparison/feedback receiving also passes. The initial build attempt before
+linking the existing dependencies is retained as a setup failure, not a code
+regression. No dependency reinstall or duplicated environment is needed.
+
+Lifecycle inventory, 71 scientific-reference dependencies, twenty privacy
+self-controls, scoped privacy review, document links, ledger validation and
+diff checks pass. This closes local first-release receiving at the scopes
+above. Numerical research receives no target-aware comparison feedback.
+Publication and whole-project release remain separate decisions.
 
 Evidence is under work key `numerical-periodic-review-4vl6lg2m`, in
 `p1-autonomy` (original general study, independent receiving and execution
@@ -213,5 +225,9 @@ ended. Comparison and proposer session exports/native traces are retained;
 their ended temporary homes and exact duplicate task staging are removed
 (61,643,644 bytes). Public receiving passes again after cleanup with all
 original evidence unchanged. An inactive checkout is reused for documentation
-while the ordinary gate's source stays immutable. This is local developer
-qualification, not remote publication or a whole-project release.
+while the ordinary gate's source stays immutable through its completed run.
+After collection and a process check, the ended expanded gate checkout is
+removed; its actual source and all preceding producing commits remain
+Git-recoverable. The built delivery checkout and qualified shared environment
+remain available. This is local numerical release qualification, not remote
+publication or a whole-project release.

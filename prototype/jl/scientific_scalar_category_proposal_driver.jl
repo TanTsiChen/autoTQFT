@@ -277,63 +277,6 @@ function proposal_request(mode, input_path, output_directory = nothing)
     end
 end
 
-const PROPOSAL_CAMPAIGN_COMMAND_SCHEMA =
-    "scientific-scalar-category-proposal-campaign-command@v1-candidate"
-
-function _campaign_path(root, value; must_exist)
-    value isa String && !isempty(value) ||
-        error("proposal campaign path is absent")
-    direct = abspath(value)
-    relative = relpath(direct, root)
-    (relative == ".." || startswith(relative, "../") ||
-     startswith(relative, "..\\")) &&
-        error("proposal campaign path escapes its session root")
-    if must_exist
-        isfile(direct) || error("proposal campaign input is absent")
-        realpath(direct) == direct ||
-            error("proposal campaign input traverses a symlink")
-    else
-        ispath(direct) && error("proposal campaign output already exists")
-        parent = dirname(direct)
-        isdir(parent) || error("proposal campaign output parent is absent")
-        realpath(parent) == parent ||
-            error("proposal campaign output parent traverses a symlink")
-    end
-    direct
-end
-
-function _campaign_command(line, root)
-    command = JSON.parse(line)
-    command isa AbstractDict || error("proposal campaign command is not an object")
-    Set(keys(command)) == Set([
-        "schema", "command", "request_id", "mode", "input_path",
-        "output_path"]) ||
-        error("proposal campaign command fields changed")
-    command["schema"] == PROPOSAL_CAMPAIGN_COMMAND_SCHEMA ||
-        error("unsupported proposal campaign command schema")
-    command["command"] in ("propose", "close") ||
-        error("unsupported proposal campaign command")
-    request_id = command["request_id"]
-    request_id isa String && occursin(r"^[a-z0-9-]+$", request_id) ||
-        error("proposal campaign request identity is invalid")
-    if command["command"] == "close"
-        command["mode"] === nothing ||
-            error("proposal campaign close command supplied a mode")
-        command["input_path"] === nothing ||
-            error("proposal campaign close command supplied an input")
-        command["output_path"] === nothing ||
-            error("proposal campaign close command supplied an output")
-        return command
-    end
-    command["mode"] in ("fusion", "braiding", "fusion_atlas", "fusion_main_slice", "fusion_empty") ||
-        error("unsupported scalar completion mode")
-    command["input_path"] = _campaign_path(
-        root, command["input_path"]; must_exist = true)
-    command["output_path"] = _campaign_path(
-        root, command["output_path"]; must_exist = false)
-    command
-end
-
 """Drain request diagnostics before restoring the result-channel descriptor."""
 function _with_proposal_diagnostics(f)
     redirect_stdout(stderr) do
@@ -348,42 +291,31 @@ function _with_proposal_diagnostics(f)
     end
 end
 
-"""Reuse the exact proposer in one process; stdout is control-only."""
+"""Private Python-owned input files; one exact JSON result per request.
+
+The caller validates requests and owns their fresh directories. Native code
+decodes the mathematical input and computes the complete return. EOF closes
+the worker; operational failure is a nonzero exit, never an empty result.
+"""
 function proposal_session(session_root)
-    session_root = realpath(session_root)
     isdir(session_root) || error("proposal campaign session root is absent")
     Solve.C4_EXACT_GB_PROGRESS_IO[] = stderr
     Solve.C4_NATIVE_PROTOCOL_ENABLED[] = true
-    println("AUTOTQFT_PROPOSAL_CAMPAIGN_READY direct-fr")
+    println(Solve.canonical_json("ready"))
     flush(stdout)
     for line in eachline(stdin)
-        command = _campaign_command(line, session_root)
-        request_id = command["request_id"]
-        if command["command"] == "close"
-            println("AUTOTQFT_PROPOSAL_CAMPAIGN_CLOSED " * request_id)
-            flush(stdout)
-            return
-        end
+        mode, input_path = JSON.parse(line)
         # Redirect the native descriptor too, not only Julia println calls.
         # A Singular protocol fragment need not end with a newline.
-        mode = command["mode"]
         output_directory = mode in ("fusion_atlas", "fusion_main_slice", "fusion_empty") ?
-            joinpath(dirname(command["output_path"]),
+            joinpath(dirname(input_path),
                      mode == "fusion_empty" ? "nocat" : "f_completeness") : nothing
-        output_directory === nothing || !ispath(output_directory) ||
-            error("proposal witness directory already exists")
         result = _with_proposal_diagnostics() do
-            proposal_request(mode, command["input_path"], output_directory)
+            proposal_request(mode, input_path, output_directory)
         end
-        ispath(command["output_path"]) &&
-            error("proposal campaign output appeared before write")
-        open(command["output_path"], "w") do handle
-            write(handle, Solve.canonical_json(result))
-        end
-        println("AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT " * request_id)
+        println(Solve.canonical_json(result))
         flush(stdout)
     end
-    error("proposal campaign command stream ended without explicit close")
 end
 
 function main()

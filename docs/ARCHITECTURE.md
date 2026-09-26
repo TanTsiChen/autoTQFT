@@ -2239,8 +2239,12 @@ reach it. Cyclic exact validation announces each bounded x block and its finite
 residual denominator before potentially long algebraic arithmetic.
 
 One native scalar completion worker supports ordinary F/R, atlas, main-slice
-and global-empty queries. Stdout is control-only; diagnostics and typed progress
-use stderr. Its finally block
+and global-empty queries. The Python owner passes the mode and its private
+input path; the worker returns one complete exact JSON document on stdout.
+There is no command envelope, result-file/marker handshake or close message:
+EOF ends the private stream. Mathematical witnesses still use the request's
+fresh output directory and retain their ordinary independent replay.
+Diagnostics and typed progress use stderr. Its finally block
 flushes C stdio while diagnostic redirection is still active, including errors.
 Before requests, the driver unwraps Julia's stderr context, drains queued Julia
 writes and sets a pipe endpoint to blocking through libuv. This prevents the
@@ -2252,12 +2256,15 @@ attempts retain their request progress. Observer failure has no scientific
 effect. An opaque native call with only entry/return
 events still does not expose its internal completion percentage.
 
-Python owns process lifetime, one bounded response reader and optional exit
+Python owns process lifetime, one exact response reader and optional exit
 diagnostics beside raw stderr. Observation failure cannot fabricate a response,
 mask a process failure or mint a negative result. There is no diagnostic
 authority envelope or generic durable supervisor. Optional native-tail parsing
 and typed observation construction share this failure boundary: either may
 fail without losing the raw progress tail or aborting the scientific request.
+Diagnostic buffering is bounded; complete scientific returns are not clipped
+to that display bound. The receiving owner validates each returned category
+batch before retention, separately from the untrusted worker's mathematics.
 
 Resume reuses only a whole independently validated/reopened unit under identical
 scientific inputs, source/runtime/rules and denominator. Partial Singular bases,

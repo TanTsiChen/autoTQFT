@@ -24,11 +24,11 @@ class _ShortProgressWriter(io.BytesIO):
         return super().write(bytes(raw[:7]))
 
 
-_MARKER = "AUTOTQFT_PROPOSAL_CAMPAIGN_RESULT request-000003"
+_RESPONSE = '{"complete_presentations":[]}'
 
 
 @contextmanager
-def _progress_worker(chunks, control=_MARKER + "\n", returncode=0):
+def _progress_worker(chunks, control=_RESPONSE + "\n", returncode=0):
     """Real independent descriptors, including native writes without newline."""
     script = (
         "import json,sys,time\n"
@@ -72,8 +72,8 @@ def _progress_worker(chunks, control=_MARKER + "\n", returncode=0):
 
 
 def _read_progress(session, observer=None):
-    session._read_marker(
-        _MARKER, progress_observer=observer,
+    return session._read_response(
+        progress_observer=observer,
         progress_context={"request_id": "request-000003", "mode": "fusion"},
         first_event_ordinal=2, started_nanoseconds=time.perf_counter_ns())
 
@@ -138,16 +138,16 @@ def _cheap_progress_controls():
         _read_progress(session)
         assert session._telemetry["worker_progress_event_count"] == 1
 
-    # Native markers are only data. Multi-megabyte unterminated native output
+    # Native JSON is only data. Multi-megabyte unterminated native output
     # cannot eat the independent response, with or without a display observer.
     long_protocol = "s-" * (1024 * 1024 + 97)
     for suffix in ("", "\n"):
         events = []
         with _progress_worker([
-                (0, _MARKER + "\n"), (0, long_protocol + suffix)]) as session:
-            _read_progress(session, events.append)
+                (0, _RESPONSE + "\n"), (0, long_protocol + suffix)]) as session:
+            assert _read_progress(session, events.append) == json.loads(_RESPONSE)
         assert events[0]["event_kind"] == "WORKER_PROGRESS"
-        assert events[0]["message"] == _MARKER
+        assert events[0]["message"] == _RESPONSE
         assert events[-1]["event_kind"] == "REQUEST_RESPONSE_RECEIVED"
         native = [event for event in events if
                   event["event_kind"] == "WORKER_NATIVE_PROTOCOL_PROGRESS"]
@@ -161,14 +161,20 @@ def _cheap_progress_controls():
     with _progress_worker([(0, long_protocol)]) as session:
         _read_progress(session)
 
-    for control in ("", _MARKER, "wrong\n", "s" * 2048 + _MARKER + "\n"):
-        with _progress_worker([(0, _MARKER + "\n")], control) as session:
+    for control in ("", _RESPONSE, "wrong\n", "s" * 2048 + _RESPONSE + "\n",
+                    '{"a":1,"a":2}\n', '{"a":0.5}\n'):
+        with _progress_worker([(0, _RESPONSE + "\n")], control) as session:
             try:
                 _read_progress(session)
             except PROPOSER.CausalProposalCampaignUnavailable:
                 pass
             else:
                 raise AssertionError("native or malformed control was accepted")
+    # Complete scientific returns have no diagnostic-tail or 1-KiB marker cap.
+    large = {"complete_presentations": ["x" * (2**21)]}
+    for observer in (None, broken_observer):
+        with _progress_worker([(0, lines)], CI.canonical_json(large) + "\n") as session:
+            assert _read_progress(session, observer) == large
     with _progress_worker([(0, "native diagnostic")], "", 7) as session:
         try:
             _read_progress(session)

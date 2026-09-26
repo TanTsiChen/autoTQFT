@@ -369,8 +369,6 @@ class StackedScalarTest(unittest.TestCase):
                     with patch.object(PRODUCTS, "multiply", side_effect=AssertionError("unclosed arithmetic")):
                         with self.assertRaises(STACKED.DeligneProductRejected):
                             STACKED.product_spec(left, right, simple_pairs=chosen)
-                        with self.assertRaises(ParameterRejected):
-                            STACKED.build_parameter("left", left, "right", right, simple_pairs=chosen)
                     continue
                 actual = STACKED.product_spec(left, right, simple_pairs=list(reversed(chosen)))
                 expected = copy.deepcopy(whole)
@@ -383,16 +381,10 @@ class StackedScalarTest(unittest.TestCase):
                     for field in ("ring", "cat"):
                         expected[field] = "tensor-closed(" + expected[field] + ")"
                 self.assertEqual(CI.canonical_bytes(actual), CI.canonical_bytes(expected))
-                with patch.object(PRODUCTS, "multiply", side_effect=AssertionError("proposal constructed F/R")), \
-                        patch.object(SPEC, "validate_complete", wraps=SPEC.validate_complete) as checks:
-                    selected_parameter = STACKED.build_parameter("left", left, "right", right,
-                                                                simple_pairs=list(reversed(chosen)))
-                self.assertEqual([c.args[0] for c in checks.call_args_list], [left, right])
                 with patch.object(SPEC, "validate_complete", wraps=SPEC.validate_complete) as checks:
-                    selected_construction = STACKED.construct(selected_parameter)["body"]
+                    selected_spec = STACKED.product_spec(left, right, simple_pairs=list(reversed(chosen)))
                 self.assertEqual([c.args[0] for c in checks.call_args_list], [left, right, expected])
-                self.assertEqual(selected_construction["spec"], expected)
-                self.assertFalse(selected_construction["structural_checks"]["ambient_product_verified"])
+                self.assertEqual(selected_spec, expected)
                 # The public parent-restriction constructor retains the very
                 # same complete child, including unit-output coordinates.
                 restricted = SUBCATEGORY.restrict_spec(whole, list(reversed(expected["labels"])))
@@ -516,10 +508,7 @@ class StackedScalarTest(unittest.TestCase):
 
     def test_product_of_two_pointed_v4_is_complete_rank_sixteen(self):
         left, right = _v4(0), _v4(1)
-        parameter = STACKED.build_parameter("finite-symmetry-verified-category-sha256-" + "a" * 64, left,
-                                            "finite-symmetry-verified-category-sha256-" + "b" * 64, right)
-        construction = STACKED.construct(parameter)
-        spec = construction["body"]["spec"]
+        spec = STACKED.product_spec(left, right)
         SPEC.validate_complete(spec)
         self.assertEqual(len(spec["labels"]), 16)
         self.assertEqual(spec["unit"], "0*0")
@@ -528,38 +517,34 @@ class StackedScalarTest(unittest.TestCase):
         self.assertEqual(len(spec["R"]), 15 ** 2)
         # A braiding coordinate is the product of the factor coordinates.
         self.assertEqual(spec["R"]["e12*e12|e12*e12|0*0"]["rat"][0], left["R"]["e12|e12|0"]["rat"][0] * right["R"]["e12|e12|0"]["rat"][0])
-        # Deterministic: same inputs give the same construction id.
-        self.assertEqual(STACKED.construct(parameter), construction)
+        self.assertEqual(STACKED.product_spec(left, right), spec)
 
     def test_malformed_or_incomplete_factor_is_refused(self):
         left = _v4(0)
         broken = dict(left); broken["R"] = dict(left["R"]); broken["R"]["e12|e12|0"] = {"root": {"poly": [1, 0, 1], "index": 0}}
         with self.assertRaises(ValueError):
-            STACKED.build_parameter("finite-symmetry-verified-category-sha256-" + "a" * 64, broken,
-                                    "finite-symmetry-verified-category-sha256-" + "b" * 64, left)
+            STACKED.product_spec(broken, left)
         incomplete = dict(left); incomplete["F"] = dict(list(left["F"].items())[:-1])
         with self.assertRaises(ValueError):
-            STACKED.build_parameter("finite-symmetry-verified-category-sha256-" + "a" * 64, incomplete,
-                                    "finite-symmetry-verified-category-sha256-" + "b" * 64, left)
+            STACKED.product_spec(incomplete, left)
 
     def test_nested_products_and_delimiter_collisions_keep_all_objects(self):
         z2 = _z2()
-        two = STACKED.construct(STACKED.build_parameter("a", z2, "b", z2))["body"]["spec"]
-        three = STACKED.construct(STACKED.build_parameter("ab", two, "c", z2))["body"]["spec"]
+        two = STACKED.product_spec(z2, z2)
+        three = STACKED.product_spec(two, z2)
         SPEC.validate_complete(three)
         self.assertEqual((len(three["labels"]), len(three["N"]), len(three["F"]), len(three["R"])),
                          (8, 64, 343, 49))
         self.assertEqual(len(set(three["labels"])), 8)
-        tricky = STACKED.construct(STACKED.build_parameter(
-            "left", _z2(unit="a", label="a*b"), "right", _z2(unit="b*c", label="c")))
-        self.assertEqual(len(set(tricky["body"]["spec"]["labels"])), 4)
-        SPEC.validate_complete(tricky["body"]["spec"])
+        tricky = STACKED.product_spec(_z2(unit="a", label="a*b"), _z2(unit="b*c", label="c"))
+        self.assertEqual(len(set(tricky["labels"])), 4)
+        SPEC.validate_complete(tricky)
 
     def test_rational_products_need_no_native_backend(self):
         with patch.object(PRODUCTS, "_native_products", side_effect=AssertionError("native rational multiplication")):
             self.assertEqual(PRODUCTS.multiply([[{"rat": [-2, 3]}, {"rat": [3, 4]}]]),
                              [{"rat": [-1, 2]}])
-            STACKED.construct(STACKED.build_parameter("a", _z2(), "b", _z2()))
+            STACKED.product_spec(_z2(), _z2())
             self.assertEqual(PRODUCTS.multiply(iter([[{"rat": [2, 1]}, {"rat": [3, 1]}]])),
                              [{"rat": [6, 1]}])
 
@@ -608,9 +593,8 @@ class StackedScalarTest(unittest.TestCase):
         with patch.object(PRODUCTS, "_native_products", side_effect=AssertionError("phase CAS call")):
             self.assertEqual(PRODUCTS.multiply(pairs), expected)
             self.assertEqual(PRODUCTS.multiply(pairs, allow_native=False), expected)
-            product = STACKED.construct(STACKED.build_parameter(
-                "semion", _z2(semion=True), "semion", _z2(semion=True)))
-            SPEC.validate_complete(product["body"]["spec"])
+            product = STACKED.product_spec(_z2(semion=True), _z2(semion=True))
+            SPEC.validate_complete(product)
         self.assertEqual(pairs, original)
         result = PRODUCTS.multiply(pairs)
         result[0]["rat"][0] = 99
@@ -625,28 +609,17 @@ class StackedScalarTest(unittest.TestCase):
         self.assertEqual(values, [{"rat": [-1, 1]}, root(6), {"rat": [2, 1]},
                                   {"rat": [0, 1]}, {"rat": [-1, 1]}])
         self.assertIsNot(values[0], values[-1])
-        parameter = STACKED.build_parameter("semion", _z2(semion=True), "semion", _z2(semion=True))
-        construction = STACKED.construct(parameter)
-        spec = construction["body"]["spec"]
+        spec = STACKED.product_spec(_z2(semion=True), _z2(semion=True))
         SPEC.validate_complete(spec)
         self.assertEqual((len(spec["N"]), len(spec["F"]), len(spec["R"])), (16, 27, 9))
         self.assertEqual(spec["R"]["x*x|x*x|1*1"], {"rat": [-1, 1]})
-        self.assertFalse(construction["body"]["structural_checks"]["all_coordinates_exact_rational"])
+        self.assertTrue(any("rat" not in value for table in ("F", "R") for value in spec[table].values()))
         changed = copy.deepcopy(spec)
         changed["R"]["x*x|x*x|1*1"] = {"rat": [1, 1]}
         for value, expected in ((spec, "PROVED"), (changed, "DISPROVED")):
             selected = SCALAR.selected_presentation(CI.canonical_bytes(value))
             self.assertIsNotNone(selected)
             self.assertEqual(SCALAR.check_braided(selected)["outcome"], expected)
-
-    def test_previous_description_does_not_constrain_current_exact_coordinates(self):
-        parameter = STACKED.build_parameter("a", _z2(), "b", _z2())
-        parameter["body"]["stratum_id"] = "previous-rational-description"
-        parameter["parameter_id"] = "previous-experiment"
-        with patch.object(PRODUCTS, "multiply", side_effect=AssertionError("arithmetic on parameter read")):
-            self.assertEqual(STACKED.validate_parameter(parameter), parameter)
-        parameter["body"]["left"]["spec"] = _z2(semion=True)
-        self.assertEqual(STACKED.validate_parameter(parameter), parameter)
 
     def test_fusion_support_join_equals_full_coordinate_oracle(self):
         rng = random.Random(8419)
@@ -667,15 +640,6 @@ class StackedScalarTest(unittest.TestCase):
                               for c in labels if (a, b, c) in support}
                 self.assertEqual(SPEC._coordinate_universe({"labels": labels, "unit": "0", "N": rows}),
                                  (expected_f, expected_r))
-
-    def test_selected_product_checks_closure_not_description(self):
-        parameter = STACKED.build_parameter("a", _z2(), "b", _z2(),
-                                           simple_pairs=[["1", "1"], ["x", "x"]])
-        parameter["body"]["stratum_id"] = "old-catalogue"
-        self.assertEqual(STACKED.validate_parameter(parameter), parameter)
-        parameter["body"]["simple_pairs"] = [["1", "1"], ["x", "1"], ["1", "x"]]
-        with self.assertRaises(ParameterRejected):
-            STACKED.validate_parameter(parameter)
 
 
 class MatrixDeligneTest(unittest.TestCase):
@@ -784,8 +748,6 @@ class MatrixDeligneTest(unittest.TestCase):
             broken[table].pop(next(iter(broken[table])))
             with self.assertRaises(ValueError):
                 STACKED.product_spec(broken, unit)
-        with self.assertRaises(ParameterRejected):
-            STACKED.build_parameter("matrix", matrix, "unit", unit)
 
 
 class MatrixBraidingStructureTest(unittest.TestCase):

@@ -26,15 +26,11 @@ MODEL_RULESET = "dsh-tools-on-retained-pair-selection@v1"
 def _product_parameter(left, right, simple_pairs=None):
     """Use one product algorithm and the existing complete-data proof boundary.
 
-    General products are explicit complete-data proposals, not a new retained
-    construction certificate. Their origin is deterministic, not an LLM method.
-    The old scalar parameter contract and default pair selection stay intact.
+    Products are explicit complete-data proposals, not a second retained
+    construction protocol. Their origin is deterministic, not an LLM method.
     """
     braided = all(row.get("categorical_profile", "braided-fusion-category-validity@v1") ==
                   "braided-fusion-category-validity@v1" for row in (left, right))
-    if braided and all(row["spec"]["indexing"] == "scalar@v1" for row in (left, right)):
-        return CONSTRUCTOR, CONSTRUCTOR.build_parameter(
-            left["result_id"], left["spec"], right["result_id"], right["spec"], simple_pairs=simple_pairs)
     spec = CONSTRUCTOR.product_spec(left["spec"], right["spec"],
                                     simple_pairs=simple_pairs, braided=braided)
     method = {"method_id": "deterministic-deligne-product@v1",
@@ -59,10 +55,9 @@ def describe(params, worker, program):
     return {"authority": AUTHORITY, "program": m["name"], "coordinate": m["coordinate"],
             "denominator": m["denominator"], "output_profile": m["output_profile"],
             "theorem_dependencies": m["theorem_dependencies"], "constructor_state": m["constructor_state"],
-            "family": CONSTRUCTOR.FAMILY, "constructor_route": CONSTRUCTOR.CONSTRUCTOR_ROUTE,
             "operations": ["whole_deligne_product", "full_fusion_subcategory", "tensor_closed_product_subcategory"],
             "profiles": "Products and full subcategories accept complete scalar or matrix N/F and N/F/R parents. An explicit pair containing an NF factor produces NF, forgetting any other factor's braiding; two braided factors produce NFR. Matrix Hom indices use the lexicographic tensor-product basis. Default pairs remain scalar braided, so no larger matrix product is silently launched. A proof-only parent is named by its receipt_id in result_id; it has no asserted category identity.",
-            "product_subcategory_selection": "Use product_subcategories with left_id, right_id and explicit simple_pairs. Unit, dual and every positive tensor summand must stay inside the selection. Construct and verify the child's complete N/F or N/F/R directly; do not first validate a larger ambient product or infer its validity from the child. General products materialize during propose and use the existing complete-data proposal/proof boundary; proposal_cost records local construction and artifact cost, separate from validation and model cost.",
+            "product_subcategory_selection": "Use product_subcategories with left_id, right_id and explicit simple_pairs. Unit, dual and every positive tensor summand must stay inside the selection. Construct and verify the child's complete N/F or N/F/R directly; do not first validate a larger ambient product or infer its validity from the child. Every product materializes once during propose and uses the existing complete-data proposal/proof boundary; proposal_cost records local construction and artifact cost, separate from validation and model cost.",
             "subcategory_selection": "list_subcategories(parent_id) pages every embedded full fusion subcategory, with its ambient centralizer and internal transparent center when computable. Unsupported optional arithmetic keeps the full fusion list and marks braiding_transparency.status=not_computed; omitted centralizers, centers and nondegeneracy are unknown, not negative. Use the full count and next_ordinal; no identity quotient or child validity follows from this conditional exact selection floor.",
             "how": "Call list_retained (include_structure=true for exact N, invertible fusion group, adjoint/universal grading, self-braiding and transparency/centralizers), then propose with slots and one of pairs, subcategories or product_subcategories. invertible_fusion_group.simple_labels selects the maximal pointed full subcategory. fusion_grading.adjoint_simple_labels selects the adjoint full subcategory; the neutral grading degree is 1, and nonneutral components need not be fusion subcategories. Grading and invertible groups are distinct and neither supplies a physical symmetry action or identifies the constructor group. Intersect centralizing_simple_objects rows to select a full subcategory's centralizer, not necessarily the ambient transparent center. Omit all selection options for deterministic pairs. Validation owns complete child construction, exact checking, identity and retention; no ambient coverage follows."}
 
@@ -220,7 +215,6 @@ def propose(params, worker, program):
     root.mkdir(parents=True, exist_ok=True)
     ordinal = len(worker.ledger["candidates"])
     out = []
-    constructor = CONSTRUCTOR
     selections = (product_subcategories if product_subcategories is not None else
                   subcategories if subcategories is not None else pairs)
     for selection in selections:

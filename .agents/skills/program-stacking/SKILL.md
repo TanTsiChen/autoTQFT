@@ -42,7 +42,7 @@ accounting.
    is `[left_result_id, right_result_id]`; omit `pairs` for deterministic
    enumeration of scalar braided unordered pairs in identity order. Matrix or
    N/F products require explicit pairs; listing such a parent never launches a
-   potentially large product automatically. General products materialize their
+   potentially large product automatically. All products materialize their
    complete data during propose, before the ordinary verifier is called. Allow
    for the full construction cost; each slot's proposal_cost records local wall,
    Python and child CPU cost separately from validation and model cost. Their
@@ -92,15 +92,16 @@ product labels remain injective. This is not qualification of arbitrary ranks.
 The selected rank-16 pointed product has also reached a retained identity,
 after exact kernel optimizations; the earlier short-budget run was unresolved
 (see `docs/reports/dsh-phase-exit-2026-09-07.md`, section 4). Do not infer a
-uniform rank limit or reuse its timing as an ETA. A `validate` result with `verification_proved: true`,
-`stage_reached: identity`, and outcome `unresolved` means the exact verifier
-proved the product and the identity stage stopped under its declared wall
-budget; report it exactly that way. It is neither a rejection nor a retained
-root.
+uniform rank limit or reuse its timing as an ETA. A `validate` result with
+`verification_proved: true` and identity `not_computed` is a complete positive
+proof, not a rejection or distinct-category claim. Read the reason to distinguish
+unsupported identity from a stopped calculation. A returned `retained_root`
+retains the category and construction even without identity; a
+`complete_verification_root` retains the proof separately.
 
-Call validate directly after propose. Legacy scalar parameters are constructed
-there; general product data already materialized by propose is passed unchanged.
-Both receive ordinary verification, identity and retention. The redundant unverified materialize
+Call validate directly after propose. Complete product data already materialized
+by propose is passed unchanged, with ordinary verification, identity where
+available and retention. The redundant unverified materialize
 verb is retired. A returned complete_verification_root names independently
 reopenable whole verification evidence, even if identity later fails; it is
 not a retained category identity, automatic resume or a database update.

@@ -486,14 +486,17 @@ does not rerun its verifier or skip evidence checks. Explicit construction and
 method selections retain the selected complete inputs.
 `stacking.propose` accepts their explicit full `subcategories`, `pairs` and
 `product_subcategories` selections. Default pair enumeration remains scalar
-braided only. Explicit matrix or N/F products materialize complete data during
-proposal; allow for that cost before validation. Each candidate slot's
+braided only. All products materialize complete data once during proposal;
+allow for that cost before validation. Each candidate slot's
 `proposal_cost` records local wall/Python/child CPU cost separately from
 verification and model cost. If either factor is N/F-only, the product is
 N/F-only; two braided factors produce N/F/R. These are deterministic
 constructions selected by the proposer, not generated method-code claims.
 All outputs still need full ordinary verification. Selecting a complete
 product subcategory avoids ambient F/R construction, not child predicates.
+Fresh scalar products no longer use a separate delayed construction protocol;
+old completed results retain their recorded proof and source, without a
+constructor call or format rewrite on read.
 `list_subcategories` does not report braiding or nondegeneracy for N/F-only
 parents. Historical assertions or rank/N mappings are not verified categories.
 Unreadable results remain operational nonresults, not category nonexistence or

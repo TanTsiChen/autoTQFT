@@ -25,6 +25,7 @@ from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
 from autotqft.search import deligne as STACKED
+from autotqft.search.presented import BRAIDED as PRESENTED
 from autotqft.search import subcategory as SUBCATEGORY
 from autotqft.search.representation import DIHEDRAL, S3_DOUBLE
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC_MODULE
@@ -282,9 +283,10 @@ def main():
         unit_spec = copy.deepcopy(pointed_spec)
         unit = unit_spec["unit"]
         unit_spec.update(labels=[unit], N=[[unit, unit, unit, 1]], F={}, R={})
-        stacked = STACKED.build_parameter(
-            RESULT.ID_PREFIX + "a" * 64, pointed_spec,
-            RESULT.ID_PREFIX + "b" * 64, unit_spec)
+        stacked = PRESENTED.build_parameter(
+            {"method_id": "deterministic-deligne-product@v1", "origin": "deterministic-construction"},
+            {"left_id": RESULT.ID_PREFIX + "a" * 64, "right_id": RESULT.ID_PREFIX + "b" * 64},
+            STACKED.product_spec(pointed_spec, unit_spec))
         control_file, control_candidate = _write_source(
             source, "control", pointed, POINTED,
             "deterministic_enumerator", "pointed-test-control@v1")
@@ -590,7 +592,7 @@ def main():
                 ("quadratic-z3-z3",
                  POINTED_QUADRATIC_Z3_Z3.build_parameter([1, 1], 0),
                  POINTED_QUADRATIC_Z3_Z3, (81, 512, 64)),
-                ("stacked", stacked, STACKED, (16, 27, 9)),
+                ("stacked", stacked, PRESENTED, (16, 27, 9)),
                 ("braided-subcategory", SUBCATEGORY.BRAIDED.build_parameter(
                     control["result_id"], pointed_spec, pointed_spec["labels"]),
                  SUBCATEGORY.BRAIDED, (16, 27, 9)),

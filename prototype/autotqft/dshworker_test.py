@@ -830,6 +830,7 @@ class DshWorkerTest(unittest.TestCase):
     def test_stacking_direct_product_subcategory_keeps_each_selection_and_failure(self):
         from autotqft.evidence import exact_json as CI
         from autotqft.search import deligne as STACKED
+        from autotqft.search.presented import BRAIDED
         from autotqft.search.deligne_test import _z2
         from autotqft.search.programs import retained as RETAINED
         from autotqft.backends import algebraic_products as PRODUCTS
@@ -841,11 +842,12 @@ class DshWorkerTest(unittest.TestCase):
                       dict(valid, simple_pairs=[["x", "x"]]), dict(valid, left_id="unknown")]
         with tempfile.TemporaryDirectory() as root, \
                 patch.object(RETAINED, "retained_roots", return_value=rows) as retained, \
-                patch.object(PRODUCTS, "multiply", side_effect=AssertionError("proposal constructed F/R")):
+                patch.object(PRODUCTS, "multiply", wraps=PRODUCTS.multiply) as arithmetic:
             worker = WORKER.Worker(root, "stacking")
             out = worker.dispatch("stacking.propose", {"slots": len(selections), "product_subcategories": selections})
             self.assertEqual([r["outcome"] for r in out["candidates"]],
                              ["proposed"] * 2 + ["malformed_or_off_stratum"] * 5)
+            self.assertEqual(arithmetic.call_count, 2)
             retained.assert_called_with(worker, result_ids={"left", "right", "unknown"},
                                         unavailable=[], include_representation=False)
             self.assertEqual(len(worker.ledger["candidates"]), len(selections))
@@ -856,8 +858,10 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(row["product_subcategory"], choice)
                 self.assertEqual(row["producer_kind"], "untrusted_worker")
             parameter = CI.loads_exact_json((Path(root)/"candidates/0001-parameter.json").read_text())
-            self.assertEqual(parameter, STACKED.build_parameter("left", rows[0]["spec"], "right", rows[1]["spec"],
-                                                               simple_pairs=valid["simple_pairs"]))
+            self.assertEqual(parameter, BRAIDED.build_parameter(
+                {"method_id": "deterministic-deligne-product@v1", "origin": "deterministic-construction"},
+                valid, STACKED.product_spec(rows[0]["spec"], rows[1]["spec"], simple_pairs=valid["simple_pairs"])))
+            self.assertTrue(all(row["proposal_cost"]["wall_seconds"] > 0 for row in out["candidates"]))
             for extra in ({"pairs": []}, {"subcategories": []}):
                 with self.assertRaises(WORKER.WorkerRefused):
                     worker.dispatch("stacking.propose", {"slots": 1, "product_subcategories": [valid], **extra})
@@ -878,23 +882,15 @@ class DshWorkerTest(unittest.TestCase):
                     OSError("process unavailable"), MemoryError("resource unavailable"))
         for failure in failures:
             with self.subTest(failure=type(failure).__name__), tempfile.TemporaryDirectory() as root, \
-                    patch.object(RETAINED, "retained_roots", return_value=[row]):
+                    patch.object(RETAINED, "retained_roots", return_value=[row]), \
+                    patch.object(PRODUCTS, "_native_products", side_effect=failure):
                 worker = WORKER.Worker(root, "stacking")
                 candidate = worker.dispatch("stacking.propose", {"slots": 1})["candidates"][0]
-                params = {"candidate_record_id": candidate["candidate_record_id"]}
-                with patch.object(WORKER, "Worker", return_value=worker), \
-                        patch.object(PRODUCTS, "_native_products", side_effect=failure):
-                    replies = _serve(root, "stacking", [
-                        {"id": 4, "method": "ledger", "params": {}},
-                        {"id": 2, "method": "stacking.validate", "params": params},
-                        {"id": 3, "method": "ledger", "params": {}},
-                        {"id": 9, "method": "shutdown", "params": {}}])
-                self.assertEqual(replies[2]["result"]["outcome"], "unresolved")
-                self.assertEqual(replies[2]["result"]["stage_reached"], "completion")
-                self.assertFalse(replies[2]["result"]["verification_proved"])
-                self.assertEqual(replies[4]["result"]["candidates"][0]["outcome"], "proposed")
-                self.assertEqual(replies[3]["result"]["candidates"][0]["outcome"], "unresolved")
-                self.assertEqual(replies[2]["result"]["identity"], {"status": "not_computed"})
+                self.assertEqual(candidate["outcome"], "unresolved")
+                self.assertNotIn("candidate_record_id", candidate)
+                self.assertGreater(candidate["proposal_cost"]["wall_seconds"], 0)
+                self.assertEqual(worker.ledger["validations"], [])
+                self.assertFalse(list((Path(root) / "candidates").iterdir()))
                 self.assertFalse(list(Path(root).rglob("RESULT.json")))
 
     def test_selected_retained_reads_do_not_grant_header_authority(self):
@@ -1224,7 +1220,7 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(len(list(RETAINED.retained_roots(worker, result_ids={parents[0][1]}))), 1)
 
 
-    def test_complete_matrix_products_use_the_existing_presented_proof_consumer(self):
+    def test_complete_products_share_the_presented_proof_consumer(self):
         from autotqft.completion import representations as REP, contract as CONTRACT
         from autotqft.evidence import exact_json as CI
         from autotqft.verification import closed_object as CLOSED
@@ -1240,7 +1236,8 @@ class DshWorkerTest(unittest.TestCase):
             proofs.mkdir()
             identifiers, original = {}, {}
             for name, spec, braided in (("nf", dict(source, R={}), False),
-                                        ("nfr", source, True), ("z2", _z2(), True)):
+                                        ("nfr", source, True), ("z2", _z2(), True),
+                                        ("z2nf", dict(_z2(), R={}), False), ("semion", _z2(semion=True), True)):
                 raw = CI.canonical_bytes(spec)
                 subject = CONTRACT.artifact_reference(raw,
                     "complete-exact-nfr-presentation@v1" if braided else "complete-exact-nf-presentation@v1")
@@ -1258,16 +1255,20 @@ class DshWorkerTest(unittest.TestCase):
                 "left_id": identifiers["nf"], "right_id": identifiers["z2"],
                 "simple_pairs": [[a, _z2()["unit"]] for a in source["labels"]]}]})["candidates"]
             self.assertEqual(candidates[-1]["outcome"], "proposed")
+            candidates += worker.dispatch("stacking.propose", {"slots": 2, "pairs": [
+                [identifiers[name], identifiers["semion"]] for name in ("z2", "z2nf")]})["candidates"]
             self.assertTrue(all(row["proposal_cost"]["wall_seconds"] > 0 for row in candidates))
             parameters = [CI.loads_canonical_document((Path(root) / "candidates" /
                 (f"{row['ordinal']:04d}-parameter.json")).read_bytes()) for row in candidates]
-            for parameter, braided, rank in zip(parameters, (False, True, True, False), (8, 8, 8, 4)):
+            for parameter, braided, rank, multiplicity in zip(parameters,
+                    (False, True, True, False, True, False), (8, 8, 8, 4, 4, 4), (2, 2, 2, 2, 1, 1)):
                 constructor = PRESENTED.BRAIDED if braided else PRESENTED.FUSION
                 self.assertEqual(parameter["schema"], constructor.PARAMETER_SCHEMA)
                 self.assertEqual(parameter["body"]["method"]["origin"], "deterministic-construction")
-                self.assertEqual(parameter["body"]["spec"]["indexing"], "multiplicity@v2")
+                self.assertEqual(parameter["body"]["spec"]["indexing"],
+                                 "multiplicity@v2" if multiplicity == 2 else "scalar@v1")
                 self.assertEqual(len(parameter["body"]["spec"]["labels"]), rank)
-                self.assertEqual(max(row[3] for row in parameter["body"]["spec"]["N"]), 2)
+                self.assertEqual(max(row[3] for row in parameter["body"]["spec"]["N"]), multiplicity)
                 self.assertEqual(bool(parameter["body"]["spec"]["R"]), braided)
             with patch.object(WORKER, "Worker", return_value=worker), \
                     patch.object(DELIGNE, "product_spec", side_effect=AssertionError("validation reconstructed proposal")):
@@ -1278,7 +1279,8 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertNotIn("error", replies[i], replies[i])
                 result = replies[i]["result"]
                 self.assertTrue(result["verification_proved"], result)
-                self.assertEqual(result["identity"]["status"], "not_computed")
+                if parameter["body"]["spec"]["indexing"] == "multiplicity@v2" or not parameter["body"]["spec"]["R"]:
+                    self.assertEqual(result["identity"]["status"], "not_computed")
                 exported = export_category_input(Path(root) / result["complete_verification_root"])
                 self.assertEqual(exported["complete_presentation"], parameter["body"]["spec"])
             with patch("subprocess.Popen", side_effect=AssertionError("read started a process")), \
@@ -1286,7 +1288,7 @@ class DshWorkerTest(unittest.TestCase):
                     patch.object(PRESENTED.BRAIDED, "construct", side_effect=AssertionError("read constructed proposal")), \
                     patch.object(PRESENTED.FUSION, "construct", side_effect=AssertionError("read constructed proposal")):
                 receiving = HANDOFF.inspect_category_run(root)
-                self.assertEqual(receiving["complete_category_input_ordinals"], [1, 2, 3, 4])
+                self.assertEqual(receiving["complete_category_input_ordinals"], [1, 2, 3, 4, 5, 6])
                 ids = [row["candidate_record_id"] for row in candidates[1:3]]
                 partition = VALIDATE.read_matrix_partition(root, ids, "braided_fusion_category")
                 self.assertEqual(partition["status"], "COMPLETE")

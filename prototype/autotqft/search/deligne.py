@@ -1,39 +1,29 @@
 """Complete scalar/matrix Deligne products in an explicit tensor-product basis.
 
-A parameter names two retained verified scalar presentations (their exact
-``spec@v3`` bytes are embedded). The shared constructor materializes complete
+Two complete factor presentations supply the inputs. The constructor materializes complete
 exact N/F or N/F/R of a Deligne product: objects are label pairs, fusion
 multiplicities multiply, and every associator and braiding coordinate is the
 product of the factor coordinates (unit-input blocks use the strict identity).
 Rational and canonically indexed algebraic coordinates use exact products.
 Construction is complete coordinate materialization, never validity. Matrix
 fusion bases use (left_index - 1) * right_multiplicity + right_index.
-The legacy parameter contract below remains scalar braided; general complete
-outputs use the existing presented-data proposal/proof consumer.
+All outputs use the existing presented-data proposal/proof consumer.
 An explicit tensor-closed set of simple pairs selects a complete full
 subcategory directly. Omitting that selection continues to mean the whole
-product, including for all historical parameters.
+product.
 # scientific-ref: EGNO_reverse_braiding_deligne_product@tensor_categories_2015
 """
 
 from __future__ import annotations
 
 from itertools import product
-from typing import Any
 
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
-from autotqft.search.candidate import ParameterRejected, parameter_body
 from autotqft.evidence import category_contract as CONTRACT
 from autotqft.backends import algebraic_products as PRODUCTS
 from autotqft.verification import scalar_spec as SPEC
-
-PARAMETER_SCHEMA = "symmetry-stacked-scalar-parameter@v1-candidate"
-STRATUM_SCHEMA = "symmetry-stacked-scalar-stratum@v1-candidate"
-CONSTRUCTION_SCHEMA = "symmetry-stacked-scalar-construction@v1-candidate"
-FAMILY = "deligne-product-of-two-scalar-braided-presentations@v1"
-CONSTRUCTOR_ROUTE = "stacked-scalar-deligne-product-constructor@v1"
 
 class DeligneProductRejected(ValueError):
     """The parameter, a factor or the selected set is outside the input domain."""
@@ -54,25 +44,7 @@ def _copy_exact(value):
         raise DeligneProductRejected("Deligne value is not exact JSON") from exc
 
 
-def stratum_document(*, rational_only=False, tensor_closed=False):
-    body = {
-        "authority": "frozen_stratum_description_no_verdict",
-        "family": FAMILY,
-        "constructor_route": CONSTRUCTOR_ROUTE,
-        "parameter_rule": (
-            "unordered pairs of retained verified scalar braided presentations with rational coordinates, enumerated in retained-root identity order"
-            if rational_only else
-            "unordered pairs of complete scalar braided presentations with exact algebraic coordinates; factor references describe proposal provenance, not validity"),
-        "value_domain": "rational" if rational_only else "exact_algebraic",
-        "finite": False,
-    }
-    if tensor_closed:
-        body["parameter_rule"] = (
-            "two complete scalar braided presentations and an explicit unit-, dual- and tensor-closed set of simple pairs; construct the complete full subcategory, not the ambient product")
-    return {"schema": STRATUM_SCHEMA, "stratum_id": FAMILY, "body": body}
-
-
-def _factor_spec(spec, where, *, braided=True, scalar_only=False):
+def _factor_spec(spec, where, *, braided=True):
     exact = _copy_exact(spec)
     if not braided:
         # Forget a supplied braiding explicitly when selecting the NF profile.
@@ -84,37 +56,7 @@ def _factor_spec(spec, where, *, braided=True, scalar_only=False):
             CONTRACT.validate_complete_spec_v3(exact, braided=braided)
     except (TypeError, ValueError, jsonschema.ValidationError) as exc:
         raise DeligneProductRejected("Deligne factor spec is not complete (%s)" % where) from exc
-    if scalar_only and (exact["indexing"] != "scalar@v1" or exact["multiplicity_free"] is not True):
-        _reject("stacked scalar factor must be a scalar multiplicity-free spec (%s)" % where)
     return exact
-
-
-def build_parameter(left_id, left_spec, right_id, right_spec, *, simple_pairs=None):
-    left, right = _copy_exact(left_spec), _copy_exact(right_spec)
-    body = {
-        "family": FAMILY,
-        "left": {"retained_root_id": left_id, "spec": left},
-        "right": {"retained_root_id": right_id, "spec": right},
-        "requested_output": "complete-exact-nfr-presentation@v1",
-    }
-    if simple_pairs is not None:
-        body["simple_pairs"] = _copy_exact(simple_pairs)
-    document = {"schema": PARAMETER_SCHEMA, "body": body}
-    return validate_parameter(document)
-
-
-def validate_parameter(document):
-    body = parameter_body(document, PARAMETER_SCHEMA, FAMILY)
-    try:
-        for side in ("left", "right"):
-            if not isinstance(body[side]["retained_root_id"], str) or not body[side]["retained_root_id"]:
-                _reject("Deligne factor needs a provenance identifier")
-            _factor_spec(body[side]["spec"], side, scalar_only=True)
-        if "simple_pairs" in body:
-            _product_structure(body["left"]["spec"], body["right"]["spec"], body["simple_pairs"])
-    except (KeyError, TypeError, ValueError, jsonschema.ValidationError) as exc:
-        raise ParameterRejected("invalid Deligne parameter") from exc
-    return document
 
 
 def _product_structure(left, right, simple_pairs):
@@ -260,39 +202,3 @@ def _product_complete_specs(left, right, simple_pairs=None, *, braided=True):
     except Exception as exc:
         raise DeligneProductUnavailable("Deligne product construction did not complete") from exc
     return spec
-
-
-def _structural_checks(parameter, spec):
-    return {
-        "left_rank": len(parameter["body"]["left"]["spec"]["labels"]),
-        "right_rank": len(parameter["body"]["right"]["spec"]["labels"]),
-        "product_rank": len(spec["labels"]),
-        "n_coordinate_count": len(spec["N"]),
-        "f_nonunit_coordinate_count": len(spec["F"]),
-        "r_nonunit_coordinate_count": len(spec["R"]),
-        "all_coordinates_exact_rational": all(
-            set(value) == {"rat"} for table in (spec["F"], spec["R"]) for value in table.values()),
-        "complete_spec_validated": True,
-    }
-
-
-def _construction_document(parameter):
-    body_p = parameter["body"]
-    spec = _product_complete_specs(body_p["left"]["spec"], body_p["right"]["spec"],
-                                   body_p.get("simple_pairs"))
-    body = {
-        "constructor_route": CONSTRUCTOR_ROUTE,
-        "structural_checks": _structural_checks(parameter, spec),
-        "spec": spec,
-    }
-    if "simple_pairs" in body_p:
-        body["structural_checks"].update(
-            ambient_product_rank=len(body_p["left"]["spec"]["labels"]) * len(body_p["right"]["spec"]["labels"]),
-            output_scope="complete_full_tensor_subcategory_of_product",
-            ambient_product_verified=False)
-    return {"schema": CONSTRUCTION_SCHEMA, "body": body}
-
-
-def construct(parameter):
-    exact = validate_parameter(parameter)
-    return _construction_document(exact)

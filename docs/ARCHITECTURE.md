@@ -242,6 +242,11 @@ An N/F factor selects N/F; braiding requires both braided factors. Explicit
 product subcategories need only materialize the whole selected child, not the
 ambient product, but still require full parent inputs and child verification.
 Selection order follows the parent labels; it does not reorder matrix bases.
+All product proposals, scalar or matrix, materialize once and enter the
+existing `search.presented` NF/NFR boundary. The proposal records factor IDs,
+the selected pairs when present, deterministic construction origin and cost;
+it does not retain another copy of each factor or a scalar-only construction
+protocol. Validation checks the unchanged complete output, not a reconstruction.
 Original retained reads do not rerun these constructors.
 
 The ordinary construction record may retain group definitions, vector-space

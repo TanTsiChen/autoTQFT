@@ -278,8 +278,6 @@ class StructuredBoundaryTest(unittest.TestCase):
             elif c in (COMPLETION.SUBCATEGORY.SCALAR, COMPLETION.SUBCATEGORY.FUSION,
                         COMPLETION.SUBCATEGORY.BRAIDED):
                 args = ("parent", spec, spec["labels"])
-            elif c is COMPLETION.STACKED_SCALAR:
-                args = ("left", spec, "right", spec)
             elif c is COMPLETION.A4_QUOTIENT_GAUGING:
                 # This only checks the parameter boundary. The constructor
                 # separately checks the actual A4 parent and its full gauge.
@@ -296,7 +294,7 @@ class StructuredBoundaryTest(unittest.TestCase):
                  patch("hashlib.sha256", side_effect=AssertionError("builder hashes input")):
                 p = c.build_parameter(*args, **kwargs)
             parameters.append((c, p))
-        self.assertEqual(len(parameters), 21)
+        self.assertEqual(len(parameters), 20)
         for c, p in parameters:
             with self.subTest(schema=p["schema"]):
                 self.assertNotIn("parameter_id", p)
@@ -328,7 +326,6 @@ class StructuredBoundaryTest(unittest.TestCase):
         pointed = COMPLETION.POINTED_QUADRATIC.V4
         ty = COMPLETION.BRAIDED_TY.V4
         child = COMPLETION.SUBCATEGORY.SCALAR
-        stacked = COMPLETION.STACKED_SCALAR
         # Faults occur after the real parameter checks, including inside the
         # matrix-capable representation path; no costly double is constructed.
         cases = (
@@ -338,7 +335,6 @@ class StructuredBoundaryTest(unittest.TestCase):
             (REP.A4_DOUBLE.build_parameter(), REP.REP, "quantum_double"),
             (child.build_parameter("parent", z2(), ["1", "x"]),
              COMPLETION.SUBCATEGORY, "_restrict_complete_spec"),
-            (stacked.build_parameter("left", z2(), "right", z2()), stacked, "_product_complete_specs"),
         )
         for parameter, owner, operation in cases:
             for error in (ValueError, KeyError, TypeError):

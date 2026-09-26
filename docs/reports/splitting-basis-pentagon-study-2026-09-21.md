@@ -1380,3 +1380,88 @@ for its root orbit, not a complete induced category, novelty, a new release
 gate or executable P1-R contraction. Mixed tensor pairs, complete induced
 associators, independent ambient identification and original target F/R binding
 remain open; do not expand every orbit without a scientific consumer.
+
+### Mixed noninvertible quotient and action-law transport
+
+The mixed pair `(3,4)` is outside the diagonal orbit of `(3,3)` under the
+checked coefficient automorphism. Its complete calculation reuses the
+unchanged seven-file source in the balanced-pair archive, the original
+coefficient algebra and the existing F intake. No new source F files are needed.
+All **151,866** projector positions and **5,425,407** balancing positions are
+accounted for, including both directions of the relation-kernel equality.
+The quotient dimensions in original simple-label order are
+`[0,3,3,4,4,4,3,3,3,3,3,3]`.
+
+The complete descended action has **4,257** coordinates. All **151,902**
+associativity entries pass, including **81** with zero intermediate support;
+all **120** unit entries and **303,732** splitting-map linearity entries pass.
+The six full Hom systems contain **5,031** equations. Explicit forward/inverse
+maps identify the action with representatives **0,3,4,5**, once each, rather
+than the diagonal pair's **2,3,4,5**. Both direct-sum intertwining directions
+cover **8,514** equations; all six wrong-map controls and the changed nonunit
+action are rejected. This is finite action-tensor evidence, not a fusion rule
+derived from dimensions or assumed source-category coherence.
+
+| Complete process | Wall time | Peak RSS |
+| --- | ---: | ---: |
+| Mixed quotient, including serialization | 790.94 s | 1,169,522,688 bytes |
+| Mixed action, direct laws and decomposition | 819.70 s | 1,945,681,920 bytes |
+| Saved-result complete decomposition check | 8.49 s | 247,316,480 bytes |
+
+All report zero swaps. The last process reconstructs the direct sum from the
+original six actions, checks every map/inverse and rejects changed action and
+inverse controls without modifying the saved bytes. The quotient uses all
+4,167 selected F blocks /333,875 entries; the actual action plan uses
+4,403 /334,150, with no missing input. Preliminary same-support admission used
+the larger 4,456-block bound, not a clipped execution denominator.
+
+**Mathematical reduction.** The already necessary full direct-sum isomorphism
+can transport action laws. Write its grade-wise maps as `J,Q`, with both
+inverse identities, and the direct-sum action as `D`. Every action channel
+checks both intertwiner equations, so the descended action is `d = J D Q`.
+In each composable pair, the intermediate `Q J` cancels. Original F and algebra
+multiplication coefficients commute with the copy-space maps; hence the full
+associativity residual is conjugated in the same way. Mixed-copy and
+zero-intermediate entries remain covered. This argument needs actual complete
+inverse/intertwiner maps, not Hom dimensions, a singular map or a saved
+success token; it does not assume a field for the 24-dimensional coefficient
+algebra or a globally coherent source category.
+
+The experimental replacement freshly checks every unit and associativity
+entry of each used original summand, once per distinct summand, after the
+full decomposition has succeeded. On original `(3,3)`, **43,200** summand
+associativity and **39** unit checks cover all **152,010** target associativity
+entries. The result explicitly records direct versus transported predicates.
+All complete action values, quotient splittings, Hom bases, direct-sum maps,
+original denominators and adverse outcomes equal the original direct route;
+only elapsed time and the new proof-method accounting differ. No second
+action DB is written. This complete read/construct/check/compare process takes
+**557.01 s /1,903,919,104 bytes**, versus the recorded direct process's
+**750.77 s /1,915,256,832 bytes**. The latter also wrote its result, whereas the
+new comparison reads it; these are complete but distinct terminal operations,
+not a controlled universal speedup ratio. The new run overlapped the mixed-pair
+worker, and its main raw-descent responsibility remains unchanged.
+
+Independent rational Q[C2] controls cover all 81 two-by-two matrices over
+`{-1,0,1}` under four invertible rational changes: **56** lawful and **268**
+unlawful transported cases. Altered actions/inverses and a singular-intertwiner
+counterexample check the required premises. A fresh current-format `(0,0)`
+control also compares every original value: direct and transported action
+paths take **6.08 /6.12 s**, with no small-case speedup. An initial attempt
+using the historical `(0,0)` packaging lacked explicit quotient inclusion
+data and was refused; the calibration was regenerated, not handled with a
+new legacy reader. These controls do not independently qualify all ambient F
+coefficients or establish a complete induced category.
+
+New pair results, actual candidate source, controls and logs remain in
+`WORK/theory-mixed-pair.OY9L3Q5y`; its compressed quotient/action occupy
+81,925,948 /7,841,093 bytes. Original inputs and earlier complete results are
+reused unchanged. Both theory workers and passive observers are closed.
+The four regenerated small calibration outputs were removed after complete
+comparison and dependency checks; their source, inputs and logs remain, so
+they are reproducible. No original science or new mixed-pair output was removed.
+The law-transport source is a qualified bounded method experiment, not a new
+canonical verifier, parallel production framework or mandatory release gate.
+Complete induced F data, independently qualified ambient identification and
+original target F/R binding remain open. No novelty, broader model advantage
+or executable P1-R reduction is claimed.

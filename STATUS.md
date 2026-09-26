@@ -68,7 +68,7 @@ one complete paired measurement, not a universal speedup. Independent receiving
 at `11560aee` separately passes the whole matrix suite and actual original-result
 consumers without repeating this benchmark.
 
-The current [nonintegral Haagerup-center study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#exact-cubic-root-transport-of-a-noninvertible-quotient)
+The current [nonintegral Haagerup-center study](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#mixed-noninvertible-quotient-and-action-law-transport)
 has checked the supplied rank-12/multiplicity-2 ring/R domain and embedding
 conventions, a candidate algebra and its full bimodule section, an
 18-dimensional endomorphism algebra, its necessary cubic splitting, six
@@ -77,21 +77,20 @@ intertwiner spaces. These are checked finite tensor identities, not source
 center coherence. The separately supplied rank-6 ambient N/F is publicly
 verified, but is not yet identified with the induced module category.
 
-The complete `(0,0)` quotient/action is isomorphic to representative 1, not
-the same-dimensional representative 0. The larger `(3,3)` quotient/action has
-explicit full maps to representatives 2, 3, 4 and 5, once each. Both directions
-of relation-kernel equality, all action laws, inverse and adverse controls
-are checked. One induced associator `(0,0,3)` also passes all 13,923 descent
-and 390 intertwiner equations in a 49.06-second complete process.
+Complete quotient/action maps give `(0,0) -> 1`, `(3,3)` and `(4,4) -> 2+3+4+5`,
+and the new mixed `(3,4) -> 0+3+4+5`, with each summand once. These include full
+relation-kernel, action, inverse, adverse and saved-result checks, not just
+matching dimensions. One induced associator `(0,0,3)` is also completely checked.
 
-A checked order-three coefficient automorphism exactly cycles representatives
-3, 4 and 5 while fixing the original F/R, algebra and section. Full comparison
-with a separately computed pair qualifies reuse. It now generates the complete
-noninvertible `(4,4)` quotient/action from `(3,3)` in **56.99 s /2.74 GB**, including
-all 151,989 splitting and 8,550 map checks and serialization. Saved-result inverse
-transport recovers every original scientific value. This avoids repeating that
-large projector calculation, but assumes its already checked source result;
-it is neither a categorical autoequivalence nor a from-scratch speedup claim.
+Two qualified finite reductions reuse actual structure: a coefficient
+automorphism transports `(3,3)` to `(4,4)` in **56.99 s /2.74 GB**; full
+direct-sum isomorphisms with freshly checked summand laws cover all **152,010**
+target action laws through **43,200** summand equations. The latter complete
+`(3,3)` comparison takes **557.01 s /1.90 GB**, versus the recorded direct path's
+750.77 s. The [report](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#mixed-noninvertible-quotient-and-action-law-transport)
+retains exact premises, all costs and the differing terminal read/write work.
+Neither is a categorical autoequivalence, universal speedup, trusted
+acceptance shortcut or new production owner.
 
 The remaining products/associators, independent ambient identification and
 original target F/R binding remain open. A full generic proof would have

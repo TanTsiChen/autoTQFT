@@ -288,7 +288,10 @@ end
                 changed = deepcopy(result)
                 changed["evidence"]["based_ring_isomorphism_count"] = 1
                 write_json(r,changed)
-                @test MatrixEquivalencePersistedReplay.replay_pair_result(a,b,profile,changed)["replay_state"] == "REPLAY_REJECTED"
+                # This conditional kernel proves the witness, not producer
+                # accounting. The Python recorded-replay boundary rejects a
+                # supplied-witness record claiming an exhaustive map count.
+                @test MatrixEquivalencePersistedReplay.replay_pair_result(a,b,profile,changed) == replay
             end
             for defect in (:oversized, :missing, :singular, :unit, :wrong_map, :wrong_gauge)
                 wrong = deepcopy(witnesses[1])

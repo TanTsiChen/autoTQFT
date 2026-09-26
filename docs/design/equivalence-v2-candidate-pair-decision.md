@@ -218,11 +218,13 @@ Galois action permutes embeddings without changing consistency).
   hit records `STRUCTURED_PERMUTATION_THEN_EXACT_WITNESS_REPLAY`; both use
   exact QQBar arithmetic only. A witness obtained after the polynomial search
   separately records the QQ Gröbner step. Artifact provenance therefore never
-  implies that a solver ran on either fast path. Persisted replay does not test
-  only the declared relabelling in isolation: it reconstructs the producer's
-  deterministic first direct hit and pair-wide structured proposal order, and
-  rejects a valid witness paired with a route that the producer could not have
-  emitted for those exact inputs.
+  implies that a solver ran on either fast path. Persisted replay checks the
+  supplied complete label bijection, invertible gauges and every F/R equation.
+  It does not enumerate other maps or reconstruct the producer's first hit,
+  structured search order, or slicing policy. Route and arithmetic observations
+  describe the original execution; witness validity does not prove those
+  observations. A fresh positive replay therefore reports no recomputed
+  exhaustive map count.
 - **DISTINCT** — terminal through a complete necessary-invariant exclusion
   (self-braiding at the braided profile, or nonisomorphic based rings), or
   when EVERY remaining `sigma` produces the unit ideal,
@@ -256,11 +258,18 @@ exact pair and two positive receipt identities are byte-bound to the same
 presentations and requested profile; both presentations are still fully parsed
 and exact values reconstructed.  Only the already proved object predicates
 C1--C5 are skipped. A supplied positive witness receives the full exact
-check above, without unrelated exhaustive search. Search-generated results
-retain their existing route and map accounting; self-braiding exclusions receive
-fresh exact multiset reconstruction, and other negatives receive exhaustive
+check above, without unrelated exhaustive search, as does a search-generated
+positive witness. Self-braiding exclusions receive fresh exact multiset
+reconstruction, and other negatives receive exhaustive
 map and certificate replay. A historical terminal pair or database is not eligible merely
 because it contains the same presentation values.
+
+The Python boundary checks the exact result, original parent bindings and
+optional coefficient-home observations. The native mathematical replay checks
+the fields of the applicable witness or obstruction, not equality of its entire
+outer evidence dictionary. Extra execution observations cannot invalidate a
+proof, and cannot replace any missing mathematical field. Exact inner
+certificates, all-map negative coverage and F/R profile boundaries remain checked.
 
 A multiplicity-free pair is decided by the same code path; the released
 scalar `equivalence@v1` invariants stay authoritative in the SP2 identity owner and

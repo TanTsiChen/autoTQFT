@@ -135,6 +135,11 @@ classification remains an implementation/research gap; finite categorification
 theorems do not supply the missing computed coverage. Sampling representatives
 is not an exact partition or a proof of inequivalence.
 
+Complete verified presentations remain usable with identity explicitly
+unresolved. Identity is required for the selected equivalence, distinctness or
+exhaustive-quotient claim, not a prerequisite to retaining every positive
+category or using it in method research.
+
 A completed occurrence reader must join its recorded logical N/F/R to the
 actual presentation bytes selected by its original F and dependent-R archives.
 Matching archive references, a based-ring identity or coordinate counts alone

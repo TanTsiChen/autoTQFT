@@ -1345,6 +1345,21 @@ derived T versus admitted rational candidates, not exact decimal-source
 identity, S, or category equivalence. Replaying that historical report requires
 its producing source, not a permanent compatibility layer on current main.
 
+### Finite based-ring enumeration and canon
+
+To check the complete retained rank-1--7 canon from the repository root:
+
+```sh
+PYTHONPATH=prototype "$AUTOTQFT_PYTHON" -B -m autotqft.search.rings canon-validate
+```
+
+This read-only command checks every recorded member and its based-ring
+mathematics; it does not launch Julia, enumerate new rings, resume a campaign
+or require the historical source/runtime. Its 115-ring result is N-only
+finite coverage, not complete categories. `canon-build` and `canon-promote`
+are separate writer operations, not alternatives for reading or repairing the
+original canon, and require the corresponding publication authority.
+
 The multiplicity-free L0 algorithms use one Python command,
 `python -m autotqft.search.rings` with `PYTHONPATH=prototype` and the configured
 exact Julia environment. Its `run` action retains reference v1;

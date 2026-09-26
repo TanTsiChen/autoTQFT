@@ -226,8 +226,8 @@ pass or a requirement to change the file.
 | [docs/design/numerical-input.md](../../docs/design/numerical-input.md) | 1123 | Co-review blind physical inputs, resources, lifetime and result meaning; do not copy other owner's uncommitted policy. |
 | [docs/design/realization-protocol.md](../../docs/design/realization-protocol.md) | 1228 | Check physical handoffs and separate exact category evidence from finite-size realization assessment. |
 | [docs/design/replayable-witnesses.md](../../docs/design/replayable-witnesses.md) | 399 | [Reconciled](#matrix-and-witness-contracts--2026-09-26): actual exact replay and shared proposition compiler, preserving all mathematical obligations. |
-| [docs/design/ring-enumerator.md](../../docs/design/ring-enumerator.md) | 143 | Keep finite denominators, mathematical reductions and current entrypoints; no global high-rank enumeration goal. |
-| [docs/design/ring-pipeline.md](../../docs/design/ring-pipeline.md) | 286 | Distinguish R4 completed scopes, generic remaining algebra and retired pipeline commands. |
+| [docs/design/ring-enumerator.md](../../docs/design/ring-enumerator.md) | 143 | [Reviewed](#bounded-enumeration-instructions--2026-09-26): finite denominator, current Python/native owners, whole-subtree recovery and completed-read boundary. |
+| [docs/design/ring-pipeline.md](../../docs/design/ring-pipeline.md) | 286 | [Reviewed](#bounded-enumeration-instructions--2026-09-26): scalar completion/coverage stays distinct from matrix witness research; unresolved identity does not prevent positive retention. |
 | [docs/design/single-construction-retention-review.md](../../docs/design/single-construction-retention-review.md) | 137 | Maintained receiving design, despite its name; align latest implementation and actual acceptance. |
 | [docs/design/symbolic-study.md](../../docs/design/symbolic-study.md) | 226 | Check the existing lattice research calculation/tool path; do not reintroduce retired producer stacks. |
 | [docs/design/symmetry-native-proposal-lane.md](../../docs/design/symmetry-native-proposal-lane.md) | 326 | Check structured construction, supported operations and complete independent verification. |
@@ -258,7 +258,7 @@ pass or a requirement to change the file.
 | [.agents/skills/program-symmetry/SKILL.md](../../.agents/skills/program-symmetry/SKILL.md) | 27 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): shared A1/fixed SO(5)2 inputs, not a general root-data constructor. |
 | [.agents/skills/program-target-comparison/SKILL.md](../../.agents/skills/program-target-comparison/SKILL.md) | 93 | Preserve target-aware comparison after blind evidence and unresolved alternatives. |
 | [.claude/skills/refutation-dossier/SKILL.md](../../.claude/skills/refutation-dossier/SKILL.md) | 79 | Confirmed stale executable/schema references; repair before use while retaining external-error proof requirements. |
-| [.claude/skills/ring-campaign/SKILL.md](../../.claude/skills/ring-campaign/SKILL.md) | 37 | Keep bounded science, 32-GB/time-first policy and actual conservative resume. |
+| [.claude/skills/ring-campaign/SKILL.md](../../.claude/skills/ring-campaign/SKILL.md) | 37 | [Reviewed unchanged](#bounded-enumeration-instructions--2026-09-26): existing 32-GB/time-first, denominator, typed-failure and conservative recovery instructions agree. |
 | [.claude/skills/witness-replay/SKILL.md](../../.claude/skills/witness-replay/SKILL.md) | 34 | Verify actual replay command and trust scope; do not infer independent generators from a process replay. |
 
 ### Host guides
@@ -280,7 +280,7 @@ pass or a requirement to change the file.
 | [prototype/README.md](../../prototype/README.md) | 202 | Verify live packages versus claim-scoped mathematics; retain needed code without duplicate stacks. |
 | [prototype/jl/README.md](../../prototype/jl/README.md) | 172 | Check measured selected native ownership and historical kernel boundaries. |
 | [prototype/lean/README.md](../../prototype/lean/README.md) | 80 | Keep GENERATED/NOT_CHECKED distinct from checked proof and verify selected commands. |
-| [rings/README.md](../../rings/README.md) | 50 | Check finite ring inventory semantics and its actual downstream consumers. |
+| [rings/README.md](../../rings/README.md) | 50 | [Corrected](#bounded-enumeration-instructions--2026-09-26): replace retired writer/CLI references and lossless-resume claim with the maintained read-only canon boundary. |
 | [schema/README.md](../../schema/README.md) | 78 | [Reviewed/corrected](#core-vocabulary-and-write-boundaries--2026-09-26): current exact category owners replace retired flat/KB compatibility instructions; exploratory schemas stay nonauthoritative. |
 | [sources/README.md](../../sources/README.md) | 192 | [Reviewed](#external-comparison-and-benchmark-scope--2026-09-26): current source-only claims, retained commands and targeted FP scope; five CLI help checks pass without capture or full-source replay. |
 | [symmetry/README.md](../../symmetry/README.md) | 26 | Check structured-search input/output ownership and scope. |
@@ -1088,3 +1088,33 @@ All-active-document completion, subsequent actual receiving and the sufficient
 owner-coordinated P1-R plan/execution remain open. The next finite review is
 the retained bounded-enumeration instructions and their actual current entry;
 it must preserve those scientific duties without restarting closed R4 work.
+
+## Bounded-enumeration instructions — 2026-09-26
+
+Read both ring design contracts, `rings/README.md`, the ring-campaign skill and
+the corresponding operator instructions against the current Python/native
+entrypoints. The mathematical contracts already distinguish finite N coverage,
+generic scalar completion, full matrix witness verification and claim-specific
+quotients. They do not require high-rank enumeration before symmetry/method
+research. The pipeline now explicitly preserves positive complete results when
+identity is unresolved.
+
+The module README still called the removed `category_l0_release.py` and named
+the retired native control owner. It also promised lossless resume. Replace
+those instructions with `autotqft.search.rings`, reuse the operator guide for
+the exact command, and distinguish completed canon reads from conservative
+whole-subtree recovery and separately authorized writers. Interrupted subtree
+work is not recovered; original completed evidence is not regenerated.
+
+On unchanged executable head `d66f4dc9`, the current `canon-validate` operation
+reads all **115 rings /seven ranks** in **0.295 s**, with subprocess creation
+and current-source lookup explicitly forbidden. All **nine original JSON files
+/183,238 bytes** remain unchanged. Both public ring and bounded-cohort CLI
+help paths pass. No native enumeration, R4 completion, writer, large comparison,
+full gate or independent receiving was run; no new scientific result follows.
+
+Conclude this bounded obligation. The active-document review, sufficient
+whole-owner P1-R plan and later receiving remain unfinished. The next selected
+instruction boundary is structured symmetry construction, construction lineage
+and retained/public inputs, checked against actual high-multiplicity research
+consumers. It is not another model study or a reason to repeat closed proofs.

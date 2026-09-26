@@ -2214,3 +2214,13 @@ auxiliary inputs through run/apply, and keep changed-output negative feedback
 and the original-data read-only controls. Reuse qualified unchanged mathematics;
 no new model trial or large-category proof is requested. Record the accepting
 commit separately; local delivery is not independent acceptance or publication.
+
+## Bounded-enumeration guidance receiving — 2026-09-26
+
+The [instruction correction](active-documentation-inventory-2026-09-24.md#bounded-enumeration-instructions--2026-09-26)
+replaces removed canon entrypoints and the lossless-resume overclaim. It changes
+no executable source, category contract, released canon or numerical consumer.
+Receive the module guide with its linked operating/design instructions; reuse
+the sender's complete process-free 115-ring read and original-byte check.
+No new R4 campaign, publication writer or full-chain implementation is requested.
+This is local guidance delivery, not recorded independent acceptance.

@@ -59,7 +59,7 @@ declared threading bounds; scheduling does not change the mathematical cover.
 The Python owner independently verifies each complete accepted ring and its
 canonical identity. This independent check establishes validity/identity, not
 independent search completeness. See the
-[operating commands](../INSTALL_AND_OPERATE.md) for `run`, candidate-profile
+[operating commands](../INSTALL_AND_OPERATE.md#finite-based-ring-enumeration-and-canon) for `run`, candidate-profile
 actions, `replay`, `compare-replay`, `status`, `build`, `validate` and `canon-*`.
 
 Progress is verdict-inert. Incremental search exposes its existing

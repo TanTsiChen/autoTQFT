@@ -1045,3 +1045,37 @@ the high-multiplicity generated-method input path can reuse already retained
 mathematical proof inputs, rather than forcing a method to rediscover them;
 establish the actual gap before expanding the contract. The deferred bounded-
 enumeration instructions and whole-owner replacement plan remain visible duties.
+
+## Selected scientific/reference responsibility decision — 2026-09-26
+
+The follow-through on `d66f4dc9` establishes no complete replacement for the
+inspected flat scientific/reference boundaries. It does not establish that the
+whole 83-source region is irreducible. In particular:
+
+- `source_universe.load_source_universe` returns the checked source inventory
+  and decoded comparisons together; `prepare_reference_inputs` consumes those
+  values. Its source-bound occurrences, roles and exact comparison inputs are
+  not redundant with numerical recognition or category verification.
+- The complete based-ring fibre shares the primary product-guided search with
+  `identity.spine`, but its second fixed-order search supplies a distinct check.
+  Structural derivation and independent enumeration reconciliation also have
+  different propositions. Common N validation does not replace those proofs.
+- The sampled causal-attempt, completeness and solver/verifier controls call
+  maintained owners. Their old filenames do not make them exclusive tests of
+  a retired protocol. No deletion or projected saving is assigned to them.
+
+The bounded source-universe controls pass in **0.93 s**, including nine
+source-role cases, exact mappings, occurrence accounting and corrupted-input
+refusal. This is a local fixture check, not a fresh external campaign or new
+independent mathematical qualification.
+
+Decision: **conclude this candidate replacement investigation** and complete
+the already identified bounded-enumeration instruction duty. The
+[instruction review](active-documentation-inventory-2026-09-24.md#bounded-enumeration-instructions--2026-09-26)
+corrects an actually removed public entrypoint and overbroad recovery wording;
+it does not restart R4. The executable census remains **454 /213,857** and the
+unallocated whole-repository gap **154 /93,857**. No source size, documentation
+cut or failed replacement proposal is counted as executable contraction.
+The sufficient owner-coordinated replacement plan and actual later receiving
+remain open. A demonstrated high-multiplicity research obstacle takes priority
+over further general audits or speculative cuts at this boundary.

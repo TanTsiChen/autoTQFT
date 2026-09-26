@@ -51,13 +51,14 @@ fixed target while theory development continues independently. Keep exact
 category validity, numerical support, and product/database authority distinct;
 progress in one does not establish the others.
 
-The theory goal is whole-repository P1-A/P1-R implementation, qualification,
-integration and closeout. Symmetry plus LLM category proposal should advance
-the construction and proof of scientifically useful high-rank/multiplicity
-categories; low-rank demonstrations are controls, not the final objective.
-Do not replace that focus with a higher-rank census, repeated small model
-calibrations or endless local wrapper cuts. A finished case study or a scoped
-developer release is not whole-repository closeout. Other-owner acceptance
+The theory delivery is an extensible, replaceable agent-facing research chain
+with qualified tools, through whole-repository P1-A/P1-R closeout. Symmetry
+plus LLM category proposal targets useful high-rank/genuine-multiplicity
+exploration; a difficult example tests or improves that ability, not an
+obligation to solve every category problem. Low-rank demonstrations remain
+controls. Refactoring serves clear ownership and the minimum necessary logic
+and implementation, not endless wrapper cuts or counts alone. A case study
+or local refactor does not close the whole release. Other-owner acceptance
 remains an obligation, not permission to edit another session's worktree.
 
 Optional research tools must preserve existing scientific paths. Review actual
@@ -90,10 +91,12 @@ a timer that kills calculations or requires repetitive progress messages.
 Separate **choosing a task** from executing it. Before continuing, compare the
 proposed unit with at least one concrete open alternative using existing evidence:
 
-- What scientific question, usable capability, release gap or maintenance
-  responsibility will change? What is lost if this unit is not done now?
-- Why choose it over the alternative? Would it still be the first choice
-  without the time already invested in this case?
+- What scientific question, usable agent capability, release gap or whole-chain
+  maintenance responsibility will change? Is it release-required at its agreed
+  scope, continuing research, or maintenance? What is lost if it is not done now?
+- Why choose it over an alternative from the project's actual open needs,
+  rather than only another step in the same case? Would it still be first
+  without the time already invested? Should we leave this route altogether?
 - What evidence ends the unit, and what dependency, cost or scope change
   requires reconsideration? A negative or inconclusive result may answer the
   question; success need not mean a new category or a model advantage.

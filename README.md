@@ -133,10 +133,11 @@ selects useful work against alternatives; an optional case's next subproblem
 does not automatically become the project's next task.
 
 The [first matrix research release](docs/ROADMAP.md#first-matrix-research-release)
-requires usable high-rank/multiplicity-bearing construction and method research,
-complete exact verification, scoped identity, actual receiving and whole-repository
-P1-A/P1-R closeout. It does not promise arbitrary-rank completion or discovery
-on demand. The [earlier scalar qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md)
+delivers a minimal, extensible agent-facing framework for high-rank/multiplicity
+research: usable methods, complete exact verification, scoped identity, actual
+receiving and whole-repository P1-A/P1-R closeout. It is not a promise to solve
+every category problem or discover a new category on demand.
+The [earlier scalar qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md)
 retains its bounded local M3 evidence; it is not qualification of the expanded
 matrix release, remote publication, production activation or refactor completion.
 

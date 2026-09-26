@@ -127,7 +127,7 @@ class RepresentationConstructor:
         parameter = self.validate_parameter(parameter)
         if self._dihedral:
             n = parameter["body"]["rotation_order"]
-            spec, data = REP.dihedral(n, with_construction_data=True)
+            spec, data = REP.group_representation("dihedral", n, with_construction_data=True)
             checks = {"rotation_order": n, "group_order": 2*n,
                       "rank": len(spec["labels"]), "symmetric_braiding": True}
         elif self._s4:

@@ -331,7 +331,7 @@ class StructuredBoundaryTest(unittest.TestCase):
         cases = (
             (pointed.build_parameter([0, 0], 0), pointed, "_f_value"),
             (ty.all_parameters()[0], COMPLETION.BRAIDED_TY, "_constructed_spec_for"),
-            (REP.DIHEDRAL.build_parameter(3), REP.REP, "dihedral"),
+            (REP.DIHEDRAL.build_parameter(3), REP.REP, "group_representation"),
             (REP.A4_DOUBLE.build_parameter(), REP.REP, "quantum_double"),
             (child.build_parameter("parent", z2(), ["1", "x"]),
              COMPLETION.SUBCATEGORY, "_restrict_complete_spec"),

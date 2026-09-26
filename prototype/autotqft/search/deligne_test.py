@@ -102,7 +102,7 @@ class StackedScalarTest(unittest.TestCase):
     def test_grading_distinguishes_invertibles_and_keeps_whole_adjoint_children(self):
         from autotqft.completion import representations as REP
         from autotqft.search.braided_ty import V4 as TY
-        parents = [REP.dihedral(3), REP.dihedral(6),
+        parents = [REP.group_representation("dihedral", 3), REP.group_representation("dihedral", 6),
                    TY.construct(TY.all_parameters()[0])["body"]["spec"]]
         for parent, adjoint_rank, group_order, invertibles in zip(parents, (3, 3, 4), (1, 2, 2), (2, 4, 4)):
             view = FUSION.fusion_grading(parent)
@@ -136,7 +136,7 @@ class StackedScalarTest(unittest.TestCase):
         from autotqft.completion import representations as REP
         from autotqft.search.braided_ty import V4 as TY
         subjects = [_z2(), _z2(semion=True), _v4(0),
-                    REP.dihedral(3), REP.dihedral(6),
+                    REP.group_representation("dihedral", 3), REP.group_representation("dihedral", 6),
                     TY.construct(TY.all_parameters()[0])["body"]["spec"]]
         # An independent finite group law also exercises noncommutative N.
         permutations = list(itertools.permutations(range(3)))
@@ -206,7 +206,7 @@ class StackedScalarTest(unittest.TestCase):
         subjects = [_z2(), _z2(semion=True),
                     *[POINTED.construct(p)["body"]["spec"] for p in POINTED.all_parameters()],
                     *[V4.construct(p)["body"]["spec"] for p in V4.all_parameters()],
-                    REP.dihedral(3), REP.quantum_double(), TY.construct(TY.all_parameters()[0])["body"]["spec"]]
+                    REP.group_representation("dihedral", 3), REP.quantum_double(), TY.construct(TY.all_parameters()[0])["body"]["spec"]]
         for spec in subjects:
             before = CI.canonical_bytes(spec)
             result = FUSION.braiding_transparency(spec)

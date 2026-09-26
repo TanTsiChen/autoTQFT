@@ -545,7 +545,7 @@ def check_python():
     from autotqft.completion import scalar as COMPLETION
     from autotqft.evidence.scalar_batch_test import category_output
     scalar = OBJECT.SCALAR
-    braided = REP.dihedral(3)
+    braided = REP.group_representation("dihedral", 3)
     fusion = dict(braided, R={})
 
     def item(name, spec, role):

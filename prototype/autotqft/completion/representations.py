@@ -23,35 +23,6 @@ from autotqft.evidence import exact_json as CI
 from autotqft.verification import scalar_spec as SPEC
 
 
-def _dihedral_modules(n):
-    if type(n) is not int or n < 3:
-        raise ValueError("dihedral rotation order must be an integer >= 3")
-    scalars = {"A": (0, 1), "B": (0, -1)}
-    if n % 2 == 0:
-        scalars.update(C=(n//2, 1), D=(n//2, -1))
-    doubles = {"V%d" % k: [k, n-k] for k in range(1, (n + 1) // 2)}
-    labels = list(scalars) + list(doubles)
-    weights = {**{name: [charge] for name, (charge, _) in scalars.items()}, **doubles}
-    reflections = {name: Matrix([[sign]]) for name, (_, sign) in scalars.items()}
-    reflections.update({name: Matrix([[0, 1], [1, 0]]) for name in doubles})
-    dimensions = {name: len(weights[name]) for name in labels}
-    assert sum(d*d for d in dimensions.values()) == 2*n
-    for name in labels:
-        s, charges = reflections[name], weights[name]
-        assert s*s == eye(dimensions[name])
-        assert all(s[i,j] == 0 or (charges[i]+charges[j]) % n == 0
-                   for i in range(len(charges)) for j in range(len(charges)))
-    # Fourier orthogonality: rotation sums vanish except for equal charges;
-    # For r^k*s, each diagonal reflection entry carries its rotation charge.
-    for a,b in product(labels, repeat=2):
-        rotation = sum(x == y for x in weights[a] for y in weights[b])
-        reflection = sum(reflections[a][i,i]*reflections[b][j,j]
-                         for i,j in product(range(dimensions[a]), range(dimensions[b]))
-                         if weights[a][i] == weights[b][j])
-        assert rotation + reflection == 2*int(a == b)
-    return labels, dimensions, weights, reflections
-
-
 def _observation(stage_observer):
     def observe(phase, completed, total):
         if stage_observer is not None:
@@ -274,9 +245,10 @@ def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe
 
 def dihedral_fusion(rotation_order, *, stage_observer=None):
     """Full dense N for the dihedral group of order 2*rotation_order."""
-    labels, dimensions, weights, reflections = _dihedral_modules(rotation_order)
-    diagonal = {a: [(weights[a][i], int(reflections[a][i,i]))
-                    for i in range(dimensions[a]) if reflections[a][i,i]] for a in labels}
+    labels, dimensions, images, _, weights, _ = _charge_modules("dihedral", rotation_order)
+    reflections = {a: images[a][0].to_list() for a in labels}
+    diagonal = {a: [(weights[a][i], int(reflections[a][i][i]))
+                    for i in range(dimensions[a]) if reflections[a][i][i]] for a in labels}
     observe = _observation(stage_observer)
     observe("CHARACTER_PRODUCTS", 0, len(labels)**2)
     fusion = {}
@@ -295,42 +267,6 @@ def dihedral_fusion(rotation_order, *, stage_observer=None):
         if b == labels[-1]:
             observe("CHARACTER_PRODUCTS", (labels.index(a)+1)*len(labels), len(labels)**2)
     return fusion
-
-
-def dihedral(rotation_order, *, stage_observer=None, with_construction_data=False):
-    """One complete symmetric Rep(D_n), optionally with its exact splitting data.
-
-    The optional pair contains the unchanged spec and untrusted construction
-    coordinates. A supplied metric is not a verifier or physical verdict.
-    """
-    observe = _observation(stage_observer)
-    labels, dimensions, weights, reflections = _dihedral_modules(rotation_order)
-    images = {a:[DM.from_Matrix(value).convert_to(S.QQ).to_sparse()] for a,value in reflections.items()}
-    maps, fusion = _generator_intertwiners(labels,dimensions,images,S.QQ,observe,
-                                         weights,rotation_order,column_major=False)
-    assert all(n in (0,1) for n in fusion.values())
-    def braid(a, b):
-        da, db = dimensions[a], dimensions[b]
-        rows = [[S.QQ.zero for _ in range(da*db)] for _ in range(da*db)]
-        for i, j in product(range(da), range(db)):
-            rows[j*da+i][i*db+j] = S.QQ.one
-        return _dm(rows, S.QQ)
-    spec = _complete(labels, dimensions, maps, fusion, S.QQ, braid,
-                     "Rep-D%d-order-%d" % (rotation_order,2*rotation_order),
-                     "rational-intertwiner-basis", observe)
-    for a, b, c in product(labels[1:], labels[1:], labels):
-        if fusion[a,b,c]:
-            left, right = spec["R"]["|".join((a,b,c))]["rat"], spec["R"]["|".join((b,a,c))]["rat"]
-            assert left[0]*right[0] == left[1]*right[1]
-    if with_construction_data:
-        data = _representation_construction_data(
-            "dihedral-representation", (labels, dimensions, weights, reflections),
-            rotation_order)
-        metrics = {a: _eye(dimensions[a], S.QQ) for a in labels}
-        data["fusion_basis"] = _fusion_basis_data(
-            labels, maps, metrics, S.QQ, observe)
-        return spec, data
-    return spec
 
 
 def _compose(left, right):
@@ -1623,12 +1559,14 @@ def _charge_modules(kind,n):
     if type(n) is not int or n < (3 if kind == 'dihedral' else 2):
         raise ValueError('invalid cyclic-normal-subgroup parameter')
     if kind=='dihedral':
-        old,_,old_weights,old_reflections=_dihedral_modules(n)
-        labels=(['1','e'] if n%2 else ['x00','x01','x10','x11'])
-        labels += [f'r{j}' for j in range(1,(n+1)//2)]
-        rename=dict(zip(old,labels))
-        weights={rename[a]:list(old_weights[a]) for a in old}
-        reflections={rename[a]:old_reflections[a].tolist() for a in old}
+        scalars = {"A": (0, 1), "B": (0, -1)}
+        if n % 2 == 0:
+            scalars.update(C=(n//2, 1), D=(n//2, -1))
+        doubles = {f"V{k}": [k, n-k] for k in range(1, (n+1)//2)}
+        labels = list(scalars) + list(doubles)
+        weights = {**{a: [charge] for a, (charge, _) in scalars.items()}, **doubles}
+        reflections = {a: [[sign]] for a, (_, sign) in scalars.items()}
+        reflections.update({a: [[0, 1], [1, 0]] for a in doubles})
         rotation=n
         field=S.QQ
     else:
@@ -1770,7 +1708,8 @@ def _assert_cyclic_covector(actions):
     raise ValueError("the first covector does not generate the full dual module")
 
 
-def group_representation(kind, parameter=None, *, name=None, stage_observer=None):
+def group_representation(kind, parameter=None, *, name=None, stage_observer=None,
+                         with_construction_data=False):
     """Complete N/F/R in the exact generator-derived inclusion/projection gauge.
 
     Supports dihedral n>=3, dicyclic n>=2, A4, and affine groups of odd prime
@@ -1778,22 +1717,22 @@ def group_representation(kind, parameter=None, *, name=None, stage_observer=None
     every remaining Hom, F and R coordinate is constructed. This is an
     untrusted presentation, not a family census, verifier or TQFT declaration.
     Larger parameters still require their own cost/observability preflight.
+    Dihedral data optionally include the group, modules and exact splitting
+    basis/metrics in the same gauge; those coordinates are not a verdict.
     """
     if kind not in ("dihedral","dicyclic","a4","affine"):
         raise ValueError("unsupported representation family")
     if name is not None and (type(name) is not str or not name):
         raise ValueError("representation name must be a nonempty string")
+    if with_construction_data and kind != "dihedral":
+        raise ValueError("construction data are supported only for dihedral representations")
     observe = _observation(stage_observer)
     weights=None
     if kind in ('dihedral','dicyclic','affine'):
         labels,dimensions,images,field,weights,rotation=_charge_modules(kind,parameter)
     else:labels,dimensions,images,field=_a4_generator_modules(parameter)
-    if name is None:
-        name = ("Rep(A4)" if kind == "a4" else
-                f"Rep(Aff1(F{parameter}))" if kind == "affine" else
-                f"Rep(Dic{parameter})" if kind == "dicyclic" else
-                f"Rep(D{2*parameter})")
-    maps,fusion=_generator_intertwiners(labels,dimensions,images,field,observe,weights,rotation if weights is not None else None)
+    maps,fusion=_generator_intertwiners(labels,dimensions,images,field,observe,
+        weights,rotation if weights is not None else None,column_major=kind != "dihedral")
     matrix=any(n>1 for n in fusion.values())
     if matrix:
         for a in labels:
@@ -1817,11 +1756,31 @@ def group_representation(kind, parameter=None, *, name=None, stage_observer=None
         rows=[[field.zero]*(da*db) for _ in range(da*db)]
         for i,j in product(range(da),range(db)):rows[j*da+i][i*db+j]=field.one
         return _dm(rows,field)
-    spec=_complete(labels,dimensions,maps,fusion,field,braid,name+'-fusion-ring',
-        name+('-charge-orbit-CG-gauge' if kind == 'affine' else
-              '-independent-exact-CG-gauge' if matrix else '-deterministic-CG-gauge'),observe,
+    if kind == "dihedral" and name is None:
+        ring, category = f"Rep-D{parameter}-order-{2*parameter}", "rational-intertwiner-basis"
+    else:
+        name = name or ("Rep(A4)" if kind == "a4" else
+                       f"Rep(Aff1(F{parameter}))" if kind == "affine" else f"Rep(Dic{parameter})")
+        ring = name+'-fusion-ring'
+        category = name+('-charge-orbit-CG-gauge' if kind == 'affine' else
+            '-independent-exact-CG-gauge' if matrix else '-deterministic-CG-gauge')
+    spec=_complete(labels,dimensions,maps,fusion,field,braid,ring,category,observe,
         projections=matrix,cyclic_evaluation=matrix)
-    spec['N'].sort()
+    if kind == "dihedral":
+        assert not matrix
+        for a,b,c in product(labels[1:],labels[1:],labels):
+            if fusion[a,b,c]:
+                left,right = spec["R"]["|".join((a,b,c))]["rat"],spec["R"]["|".join((b,a,c))]["rat"]
+                assert left[0]*right[0] == left[1]*right[1]
+    else:
+        spec['N'].sort()
+    if with_construction_data:
+        reflections = {a: images[a][0].to_Matrix() for a in labels}
+        data = _representation_construction_data(
+            "dihedral-representation", (labels,dimensions,weights,reflections), parameter)
+        metrics = {a: _eye(dimensions[a],field) for a in labels}
+        data["fusion_basis"] = _fusion_basis_data(labels,maps,metrics,field,observe)
+        return spec,data
     return spec
 
 

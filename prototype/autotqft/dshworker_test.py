@@ -564,7 +564,7 @@ class DshWorkerTest(unittest.TestCase):
                 DIHEDRAL.validate_parameter({**parameter, "body": {**parameter["body"], "rotation_order": 13}})
         with tempfile.TemporaryDirectory() as root:
             worker = WORKER.Worker(root, "free-exploration")
-            with patch.object(REP, "dihedral", side_effect=AssertionError("construction during proposal")):
+            with patch.object(REP, "group_representation", side_effect=AssertionError("construction during proposal")):
                 records = worker.dispatch("finite-symmetry.propose", {
                     "family": "dihedral-representation", "slots": 10})["candidates"]
             self.assertEqual([r["point_ordinal"] for r in records], list(range(1, 11)))

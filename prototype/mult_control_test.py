@@ -609,6 +609,13 @@ def group_controls():
     def broken(*_args):
         raise RuntimeError("intentional observation failure")
     assert REP.group_representation("dicyclic",2,stage_observer=broken)==spec
+    for kind,n in (("a4",None),("affine",5),("dicyclic",2)):
+        try:
+            REP.group_representation(kind,n,with_construction_data=True)
+        except ValueError as exc:
+            assert "construction data" in str(exc)
+        else:
+            raise AssertionError("unimplemented construction metadata was promised")
 
 
 def quotient_gauging_controls():

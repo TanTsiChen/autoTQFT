@@ -435,7 +435,7 @@ def check_rational_backend():
     from autotqft.completion import representations as REP
 
     for order in (3, 4, 6, 8, 10, 11):
-        parent = REP.dihedral(order)
+        parent = REP.group_representation("dihedral", order)
         assert any(value == rat(0) for value in parent["F"].values()) == (order != 4)
         weights = {tuple(key.split("|")): Fraction((-1 if i % 2 else 1) * (i % 3 + 1))
                    for i, key in enumerate(parent["R"])}
@@ -468,7 +468,7 @@ def check_rational_backend():
                 assert actual == expected
             expected = actual
             print("COMPLETE_RATIONAL_IDENTITY_PASS", order, variant, flush=True)
-    assert IDENTITY._python_kernel(REP.dihedral(12)) is None
+    assert IDENTITY._python_kernel(REP.group_representation("dihedral", 12)) is None
 
 
 def check_eisenstein_backend():
@@ -534,8 +534,8 @@ def check_ninth_field_backend():
     parent = E3.construct(E3.all_parameters()[0])["body"]["spec"]
     assert tuple(len(parent[k]) for k in ("N", "F", "R")) == (88, 722, 71)
     assert IDENTITY._python_kernel(parent) is None  # Native grouped-batch policy remains.
-    assert IDENTITY._python_kernel(REP.dihedral(12)) is None
-    assert IDENTITY._python_kernel(REP.dihedral(12), single_input=True) is None
+    assert IDENTITY._python_kernel(REP.group_representation("dihedral", 12)) is None
+    assert IDENTITY._python_kernel(REP.group_representation("dihedral", 12), single_input=True) is None
     vertex = next(tuple(row[:3]) for row in parent["N"]
                   if row[0] != parent["unit"] and row[1] != parent["unit"])
     _check_eighth_degree_orbit(parent, vertex, conjugate_distinct=True)

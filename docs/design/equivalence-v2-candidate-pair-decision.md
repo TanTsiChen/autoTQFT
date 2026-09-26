@@ -55,6 +55,14 @@ gauge system. The historical standalone route,
 which verifies both endpoints before the same pair engine, remains the
 differential/full-verification oracle.
 
+In one free-exploration run, the two proved candidates may come from different
+served proposal programs. Fresh validation remains producer-owned; comparison
+uses the original candidate/construction/proof joins, not a copied candidate or
+the caller's program label. Method feedback includes touching comparisons while
+its selected-partition denominator remains that method/version. The complete
+recorded pair/partition reader is origin-neutral. No foreign-run input authority
+or new global identity follows.
+
 The pair binds exactly these two original positive parents, not the ambient
 supplied-family manifest. Adding or removing an unrelated supplied parent
 cannot change the pair proposition or its evidence. The selected partition

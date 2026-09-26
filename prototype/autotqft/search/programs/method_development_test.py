@@ -321,6 +321,31 @@ class MethodCoordinateKitTest(unittest.TestCase):
 
 
 class MethodDevelopmentAdvertisementTest(unittest.TestCase):
+    def test_cross_program_comparison_still_requires_original_proofs(self):
+        # Dispatch only: synthetic positive metadata must not supply proof.
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, "free-exploration")
+            worker.ledger["candidates"] = [
+                {"candidate_record_id": key, "program": program}
+                for key, program in (("generated", PROGRAM), ("constructed", "stacking"))]
+            worker.ledger["validations"] = [{"candidate_record_id": key} for key in ("generated", "constructed")]
+            request = dict(candidate_record_ids=["generated", "constructed"],
+                           categorical_profile="braided_fusion_category", seconds=1)
+            for caller in (PROGRAM, "stacking"):
+                for state in ("complete_verified_identity_unresolved", "terminal_complete_verified_identity"):
+                    with patch.object(VALIDATE, "candidate_outcome", return_value=(state, {"ordinal": 1})), \
+                            patch.object(VALIDATE, "_matrix_parent", side_effect=ValueError("missing original proof")) as parent, \
+                            patch.object(PAIR, "execute_exact_matrix_presentation_pair", side_effect=AssertionError("unproved pair")):
+                        result = worker.dispatch(caller + ".compare_matrix", request)
+                    parent.assert_called_once()
+                    self.assertEqual((result["outcome"], result["stage"]), ("unresolved", "parents"))
+                    self.assertIsNone(result["record"])
+                    self.assertEqual(result["artifacts"], {})
+                with self.assertRaises(WORKER.WorkerRefused):
+                    worker.dispatch(caller + ".compare_matrix", request)  # no positive metadata
+                with self.assertRaises(WORKER.WorkerRefused):
+                    worker.dispatch(caller + ".compare_matrix", dict(request, candidate_record_ids=["generated", "foreign"]))
+
     def test_literal_grant_covers_the_whole_matrix_output(self):
         spec = {"labels": ["1"], "F": {}, "R": {}}
         limits = {"max_literal_degree": 128, "max_literal_bits": 512}
@@ -1415,7 +1440,7 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
         source = ("def construct(parameters):\n    k = parameters.get('k', 0)\n"
                   "    return None if k < 0 else " + repr([base, permuted, third]) + "[k % 3]")
         with tempfile.TemporaryDirectory(prefix="method-matrix-comparison-") as tmp:
-            worker = WORKER.Worker(tmp, PROGRAM)
+            worker = WORKER.Worker(tmp, "free-exploration")
             _propose(worker, source, name="matrix-pair", statement=statement)
             run, validations = _run_and_validate(worker, "matrix-pair", [{"n": 2, "k": k} for k in (0,1,2,3,-1)])
             self.assertEqual([v["verification_outcome"] for v in validations], ["PROVED"]*4)
@@ -1582,6 +1607,38 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                 worker.checkpoint()
             self.assertEqual(worker.ledger["validations"], prior_validations)
             self.assertEqual({p.relative_to(tmp):p.read_bytes() for p in (Path(tmp)/"verification").rglob("*") if p.is_file()}, originals)
+
+            # A deterministic full subcategory and a generated nonabelian gauge
+            # presentation meet at the same complete proof/C7 boundary. Neither
+            # candidate is copied into the other program or revalidated there.
+            structured = worker.dispatch("stacking.propose", {"slots": 1, "subcategories": [{
+                "parent_id": validations[0]["retained_root_reference"], "simple_labels": base["labels"]}]})["candidates"][0]
+            structured_id = structured["candidate_record_id"]
+            with self.assertRaises(WORKER.WorkerRefused):
+                _call(worker, "validate", {"candidate_record_id": structured_id})
+            cross_request = dict(request, candidate_record_ids=[keys[1], structured_id])
+            with self.assertRaises(WORKER.WorkerRefused):
+                _call(worker, "compare_matrix", cross_request)  # not yet validated
+            valid = worker.dispatch("stacking.validate", {"candidate_record_id": structured_id})
+            self.assertEqual(valid["verification_outcome"], "PROVED", valid)
+            original_candidates = copy.deepcopy(worker.ledger["candidates"])
+            original_validations = copy.deepcopy(worker.ledger["validations"])
+            complete_proofs = {p.relative_to(tmp): p.read_bytes() for p in (Path(tmp)/"verification").rglob("*") if p.is_file()}
+            with patch.object(CLOSED, "execute_closed_presentation", side_effect=AssertionError("comparison reverified parents")):
+                cross = _call(worker, "compare_matrix", cross_request)
+            self.assertEqual(cross["outcome"], "EQUIVALENT", cross)
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("recorded cross-program read ran algebra")):
+                self.assertEqual(VALIDATE.read_matrix_comparison(tmp, cross)["outcome"], "EQUIVALENT")
+                selected = VALIDATE.read_matrix_partition(tmp, cross_request["candidate_record_ids"], profile)
+                self.assertEqual((selected["status"], len(selected["classes"])), ("COMPLETE", 1))
+                feedback = _call(worker, "feedback", {"name": "matrix-pair"})
+            self.assertIn(cross, [{"authority": cross["authority"], **row} for row in feedback["matrix_comparisons"]])
+            self.assertEqual(feedback["counts"], {"complete_verified_identity_unresolved": 4, "invalid_output": 1})
+            _refused(self, worker, "feedback", dict(feedback_request, selected_partition=dict(
+                selection, candidate_record_ids=cross_request["candidate_record_ids"])), "invalid_request")
+            self.assertEqual(worker.ledger["candidates"], original_candidates)
+            self.assertEqual(worker.ledger["validations"], original_validations)
+            self.assertEqual({p.relative_to(tmp): p.read_bytes() for p in (Path(tmp)/"verification").rglob("*") if p.is_file()}, complete_proofs)
 
     def test_general_scalar_profile_uses_existing_terminal(self):
         with tempfile.TemporaryDirectory() as root:

@@ -96,14 +96,18 @@ qualification is required and no successful experiment certifies a whole
 method domain. A failed presentation does not rule out all completions of N.
 
 Use `autotqft_method_development_compare_matrix` only for a needed pair of
-complete positive matrix proofs in this run/program. Read
+complete positive matrix proofs in this run. In free-exploration the two
+candidates may come from different proposal programs; first validate each
+through its own producer's verb. Comparison does not copy candidates into
+another program or repeat their validity proof. Read
 `describe.selected_equivalence`: select the explicit fusion or braided profile,
 total `seconds` budget and, when known, a complete exact `supplied_witness`.
 Witness checking avoids gauge search; a failed witness is unresolved, not
 `DISTINCT`. Do not launch pair solving merely because validity proofs exist.
 
-For a finite selection, read `describe.selected_partition` and supply that
-selection to `feedback`. It uses checked proofs/comparisons and equivalence
+For a finite selection within this method/version, read
+`describe.selected_partition` and supply that selection to `feedback`.
+It uses checked proofs/comparisons and equivalence
 paths without replaying algebra. The optional source-theorem route needs its
 own complete premises. Missing pair evidence never separates classes; N/F/R
 is never silently projected to N/F. All failed, duplicate and pair costs remain

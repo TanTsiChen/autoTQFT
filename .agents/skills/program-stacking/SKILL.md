@@ -67,9 +67,11 @@ accounting.
    retention on one candidate; budgeted per run.
 5. For selected matrix children with complete positive proofs and unresolved
    identity, `autotqft_stacking_compare_matrix` uses the shared exact NF/NFR
-   comparison owner. Select two own candidate IDs, an explicit categorical
+   comparison owner. Select two same-run candidate IDs, including a generated
+   method's candidate in free-exploration, an explicit categorical
    profile and wall allowance; optionally supply a complete exact label/basis
-   witness. Identical complete subjects need no algebra. A failed witness or
+   witness. Validate each candidate through its own producer's verb first;
+   comparison reuses those proofs. Identical complete subjects need no algebra. A failed witness or
    interrupted solve is unresolved, not distinctness. This supplies a selected
    pair claim, never a global category identity or novelty.
 

@@ -430,6 +430,7 @@ def read_matrix_partition(run_root, candidate_record_ids, categorical_profile,
     "type": "object", "additionalProperties": False,
     "properties": {
         "candidate_record_ids": {"type": "array", "minItems": 2, "maxItems": 2,
+                                 "description": "Two complete positive matrix candidates from this run, including different served proposal programs. Fresh validation remains with each producer's validate verb.",
                                  "items": {"type": "string"}},
         "categorical_profile": {"type": "string", "enum": list(_MATRIX_PROPOSITIONS)},
         "supplied_witness": {"type": "object", "additionalProperties": False,
@@ -443,7 +444,8 @@ def read_matrix_partition(run_root, candidate_record_ids, categorical_profile,
     "required": ["candidate_record_ids", "categorical_profile", "seconds"],
 })
 def compare_matrix(params, worker, program):
-    """Compare two full proved NF or NFR presentations; no global identity or novelty claim."""
+    """Compare two full proved same-run matrix presentations across proposal methods; no global identity or novelty claim."""
+    del program  # the caller's tool namespace is not a mathematical parent scope
     from autotqft.dshworker import WorkerRefused
     ids, seconds = params.get("candidate_record_ids"), params.get("seconds")
     profile, witness = params.get("categorical_profile"), params.get("supplied_witness")
@@ -458,10 +460,10 @@ def compare_matrix(params, worker, program):
     selected = []
     for key in ids:
         candidate = next((r for r in worker.ledger["candidates"] if r.get("candidate_record_id") == key), None)
-        if candidate is None or candidate.get("program") != program.manifest["name"]:
-            raise WorkerRefused("invalid_request", "comparison endpoint must belong to this program and run")
+        if candidate is None:
+            raise WorkerRefused("invalid_request", "comparison endpoint must belong to this run")
         outcome, validation = candidate_outcome([r for r in worker.ledger["validations"] if r["candidate_record_id"] == key])
-        if outcome != "complete_verified_identity_unresolved":
+        if outcome not in {"complete_verified_identity_unresolved", "terminal_complete_verified_identity"}:
             raise WorkerRefused("invalid_request", "comparison needs two complete positive matrix proofs")
         selected.append((candidate, validation))
     comparisons = worker.ledger.setdefault("matrix_comparisons", [])

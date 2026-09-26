@@ -37,7 +37,10 @@ is closed after receiving main at `f620214b` and repairing two stale gauging
 test fixtures. The report records passing segmented receiving checks, not an
 uninterrupted gate on the later scientific head. Independent receiving of the later mathematical batches is recorded in
 the [receiving report](docs/reports/theory-quotient-receiving-2026-09-25.md);
-final-head publication checks remain separate.
+PRs #82--#86 preserve those separate review boundaries. The #86 input-cleanup
+finding is repaired through one fresh report/run lifetime, with 35
+affected/related controls passing; final-head publication checks and further
+independent review remain separate.
 
 The next [complete splitting-proof simplification](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-splitting-proof-without-duplicate-associator-work)
 is qualified locally at `43ebae84`: the checked complete basis/tree equations

@@ -276,7 +276,7 @@ accounted evidence run used 3600 s) or it ends as the typed nonresult
 The executable `PLAN` defines each request and its expected outcome, including
 method research, revision and reuse controls. For each selected entry it:
 
-1. starts the web surface in tmux session `autotqft-dsh-e2e-<program>` with
+1. starts the web surface in its own tmux session `autotqft-dsh-e2e-<program>-<unique suffix>` with
    `compute` and `progress` windows;
 2. opens the printed URL in Chromium through Playwright and behaves like an
    operator: checks the workspace, preset, and model labels, types the
@@ -293,7 +293,9 @@ method research, revision and reuse controls. For each selected entry it:
 4. reopens the actual evidence through the public category-input reader,
    requiring an identity only for entries that claim one; keeps screenshots,
    the worker ledger and the outputs needed by subsequent entries, and
-5. closes the browser, kills the tmux session, and deletes the run root.
+5. closes the browser and its own tmux/worker processes. Stopped original runs
+   remain readable by later entries; the driver removes its `runs/` directory
+   after the complete chain unless `--keep` was selected.
 
 ```sh
 source .autotqft/env.local
@@ -304,7 +306,8 @@ python integrations/dsh/e2e/dsh_e2e.py --model <model-id> --effort high --route 
 ```
 
 The `gauging` entry needs an original-gauge D(A4) parent and is opt-in:
-select `--programs gauging --retained-roots <original-root>`. Supplied roots
+select `--programs gauging --retained-roots <parent-directory>`, where that
+directory contains the original retained roots. Supplied roots
 are read in place and are never removed by the driver. The scoped operation
 checks the selected parent's complete data; a name or matching fusion ring
 does not establish eligibility. Other research can use supplied categories
@@ -312,9 +315,13 @@ or method-development without this construction. A positive complete proof
 with unknown identity remains usable input, without proving novelty or a
 physical TQFT realization.
 
-The report root (default `$AUTOTQFT_WORK/dsh-runs/e2e-reports/<timestamp>`)
-holds `e2e-report.json`, `screenshots/<program>/*.png`, and
-`ledgers/<program>.json`. The test is claim-scoped and runs outside the
+The report root must be fresh and separate from every supplied input. Its
+default is `$AUTOTQFT_WORK/dsh-runs/e2e-reports/<timestamp>-<unique suffix>`.
+It holds `e2e-report.json`, `screenshots/<ordinal>-<program>/*.png`, and
+`ledgers/<ordinal>-<program>.json`. Original run outputs and server logs are
+under `runs/`; no retained-proof copies or method transfers are made. To reuse
+an earlier kept report, supply its parent directories as inputs and choose a
+new report output. The test is claim-scoped and runs outside the
 ordinary gate because it spends real model calls and verifier CPU.
 
 ## Checks

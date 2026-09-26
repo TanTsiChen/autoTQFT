@@ -337,42 +337,48 @@ The browser interpreter does not need the repository's Python dependencies.
 
 The driver's executable `PLAN` defines the selected requests and expected
 outcomes, including method research, revision and reuse. Each entry
-starts a web surface in tmux session `autotqft-dsh-e2e-<program>`, opens the
+starts a web surface in its own tmux session `autotqft-dsh-e2e-<program>-<unique suffix>`, opens the
 URL in Chromium, checks the workspace, preset, and model labels, types the
 request from section 2.1, clicks **Allow once** whenever asked, waits for the
 expected typed outcome in the worker ledger and for the model to stop, checks
 that the assistant transcript shows the outcome, reopens any retained root
 through the evidence owner, and then closes the browser, kills the tmux
-session and the worker's process group, and deletes the run root and the
-server log.
+session and the worker's process group. The stopped original run stays
+readable for later entries until the whole chain ends.
 
 Useful flags: `--programs a,b` to select, `--headed --slow-ms 50` to watch
-the browser, `--keep` to retain run roots and logs, `--report-root DIR`,
+the browser, `--keep` to retain original run roots and logs, `--report-root DIR`
+to select a fresh output separate from supplied inputs,
 `--timeout` (default 1200 s per program), `--idle-grace` (default 90 s: the
 driver fails a program fast when the model stops without the outcome).
 
 The parent-consuming `gauging` entry is opt-in: use
-`--programs gauging --retained-roots <original-root>` with a complete
-original-gauge D(A4) parent. The driver reads supplied roots in place and
+`--programs gauging --retained-roots <parent-directory>` containing a complete
+original-gauge D(A4) parent root. The driver reads supplied roots in place and
 does not delete them. Its complete-verification check reopens the actual
 proof even when category identity is unsupported or unresolved; that check
 does not establish identity, novelty or a physical phase. Other category
 research remains independent of this scoped construction.
 
-The report root (`$AUTOTQFT_WORK/dsh-runs/e2e-reports/<stamp>` by default)
-holds `e2e-report.json`, `screenshots/<program>/*.png` (landing, typed, sent,
-approval, outcome, final), and `ledgers/<program>.json`. Exit code 0 means
-every program passed. Do not clean run roots with a glob such as `e2e-*`; it
-matches `e2e-reports`.
+The report root (`$AUTOTQFT_WORK/dsh-runs/e2e-reports/<stamp>-<unique suffix>`
+by default) holds `e2e-report.json`, `screenshots/<ordinal>-<program>/*.png`
+(landing, typed, sent, approval, outcome, final), and
+`ledgers/<ordinal>-<program>.json`. Original runs and their server logs live
+under `runs/`, which is removed after all entries finish unless `--keep` is
+set. Later entries use those original roots directly, without copied proof
+containers or moved method files. Prior reports are never reused as output:
+select a new report directory when consuming their retained inputs.
+Exit code 0 means every program passed.
 
 ## 6. Cleanup
 
 - Browser surface: `tmux kill-session -t <session>`; the run root stays.
 - Accounted run: nothing to stop; the run root is the evidence.
-- End-to-end test: everything except the report root is removed by the
-  driver; with `--keep`, delete `<work root>/dsh-runs/e2e-<program>-*` and
-  `<work root>/dsh-runs/logs/e2e-*.log` yourself (the logs carry the
-  tokenized URL).
+- End-to-end test: the driver removes only its newly created
+  `<report root>/runs` after the chain finishes, including failure exits.
+  With `--keep`, that directory retains the original outputs and server logs
+  (which carry tokenized URLs). Remove it only after all consumers finish;
+  supplied parent directories never belong to this cleanup.
 - If a session was killed mid-validation, check `pgrep -f autotqft.dshworker`
   and the Julia processes it spawned; the driver kills the worker's process
   group, a manual `tmux kill-session` does not.

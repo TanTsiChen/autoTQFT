@@ -13,6 +13,28 @@ DRIVER = Path(__file__).with_name("dsh_e2e.py")
 PYTHON = os.environ.get("AUTOTQFT_PYTHON", sys.executable)
 
 
+def create_category(driver, root):
+    """One real, small complete category; browser transport is not involved."""
+    code = """
+from pathlib import Path
+import sys
+from autotqft.evidence import exact_json, finite_symmetry
+from autotqft.search import candidate
+from autotqft.search.pointed_quadratic import BICHARACTER
+root=Path(sys.argv[1]); source=root/'input'; source.mkdir(parents=True)
+parameter=BICHARACTER.all_parameters()[0]
+(source/'parameter.json').write_bytes(exact_json.canonical_bytes(parameter))
+proposal=candidate.build_parameter_candidate(str(source),'parameter.json',
+    BICHARACTER.PARAMETER_SCHEMA,'symmetry_coordinate','deterministic_enumerator',
+    'browser-complete-reader-control@v1')
+(source/'candidate.json').write_bytes(exact_json.canonical_bytes(proposal))
+finite_symmetry.run_real('candidate.json',source_root=source,output_directory=root/'result')
+"""
+    result = driver["repository_python"](PYTHON, code, str(root))
+    if result.returncode:
+        raise RuntimeError(result.stderr)
+
+
 def isolated_driver(code, *arguments, document=None):
     environment = dict(os.environ)
     environment.pop("PYTHONPATH", None)
@@ -155,24 +177,8 @@ class BrowserDriverTest(unittest.TestCase):
         import tempfile
 
         driver = runpy.run_path(str(DRIVER))
-        code = """
-from pathlib import Path
-import sys
-from autotqft.evidence import exact_json, finite_symmetry
-from autotqft.search import candidate
-from autotqft.search.pointed_quadratic import BICHARACTER
-root=Path(sys.argv[1]); source=root/'input'; source.mkdir()
-parameter=BICHARACTER.all_parameters()[0]
-(source/'parameter.json').write_bytes(exact_json.canonical_bytes(parameter))
-proposal=candidate.build_parameter_candidate(str(source),'parameter.json',
-    BICHARACTER.PARAMETER_SCHEMA,'symmetry_coordinate','deterministic_enumerator',
-    'browser-complete-reader-control@v1')
-(source/'candidate.json').write_bytes(exact_json.canonical_bytes(proposal))
-finite_symmetry.run_real('candidate.json',source_root=source,output_directory=root/'result')
-"""
         with tempfile.TemporaryDirectory() as temporary:
-            result = driver["repository_python"](PYTHON, code, temporary)
-            self.assertEqual(result.returncode, 0, result.stderr)
+            create_category(driver, temporary)
             reopened = driver["reopen_retained"](PYTHON, temporary, "result")
             self.assertTrue(reopened["reopened"], reopened)
             self.assertTrue(reopened["identity_id"], reopened)
@@ -209,7 +215,7 @@ finite_symmetry.run_real('candidate.json',source_root=source,output_directory=ro
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "selected interpreter unavailable")
 
-    def test_kept_and_transferred_method_roots_remain_readable(self):
+    def test_original_method_run_remains_readable_until_the_chain_ends(self):
         import runpy
         import tempfile
         from types import SimpleNamespace
@@ -255,8 +261,8 @@ finite_symmetry.run_real('candidate.json',source_root=source,output_directory=ro
                 self.assertEqual(len(roots), 1)
                 kept_root = Path(roots[0])
                 original_root = Path(result["run_root"])
-                self.assertEqual(original_root.exists(), keep)
-                self.assertEqual(kept_root, original_root if keep else report / "method-roots" / entry["key"])
+                self.assertTrue(original_root.exists())
+                self.assertEqual(kept_root, original_root)
                 self.assertEqual(original, {p.relative_to(kept_root): p.read_bytes()
                                             for p in kept_root.rglob("*") if p.is_file()})
                 consumer = WORKER.Worker(root / "consumer", "method-development")
@@ -266,6 +272,209 @@ finite_symmetry.run_real('candidate.json',source_root=source,output_directory=ro
                     selected = consumer.dispatch("method-development.read_method", {
                         "method_root": kept_root.name, "name": "example", "version": 1})
                     self.assertEqual(selected["source"], "def construct(p): return p")
+
+    def test_main_rejects_reused_or_overlapping_reports_before_running(self):
+        import contextlib
+        import io
+        import runpy
+        import tempfile
+        from unittest.mock import Mock, patch
+
+        main = runpy.run_path(str(DRIVER))["main"]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            prior = root / "prior"
+            original = prior / "retained" / "parent"
+            original.mkdir(parents=True)
+            sentinel = original / "proof"
+            sentinel.write_bytes(b"original proof bytes")
+            alias = root / "alias"
+            alias.symlink_to(prior, target_is_directory=True)
+            for report, inputs in ((prior, original), (original, original),
+                                   (original / "new-report", original), (alias, original),
+                                   (root / "alias" / "retained" / "new-report", prior / "retained"),
+                                   (prior, root / "unrelated-input")):
+                for keep in (False, True):
+                    runner = Mock()
+                    with self.subTest(report=report, keep=keep), patch.dict(os.environ, {
+                            "AUTOTQFT_PYTHON": PYTHON, "AUTOTQFT_WORK": str(root), "AUTOTQFT_DSH_BIN": "scripted"}), \
+                            patch.dict(main.__globals__, {"run_program": runner,
+                                "resolve_model_options": lambda *a: dict(model="scripted", route="scripted", effort="max")}), \
+                            patch("shutil.which", return_value="tmux"), contextlib.redirect_stderr(io.StringIO()):
+                        with self.assertRaises(SystemExit) as refused:
+                            main(["--programs", "gauging", "--report-root", str(report),
+                                  "--retained-roots", str(inputs)] + (["--keep"] if keep else []))
+                    self.assertEqual(refused.exception.code, 2)
+                    runner.assert_not_called()
+                    self.assertEqual(sentinel.read_bytes(), b"original proof bytes")
+            self.assertEqual(list(original.iterdir()), [sentinel])
+
+    def test_main_owns_only_fresh_runs_on_success_failure_and_interruption(self):
+        import contextlib
+        import io
+        import runpy
+        import tempfile
+        from unittest.mock import patch
+
+        for finish in ("passed", "failed", "interrupt"):
+            for keep in (False, True):
+                with self.subTest(finish=finish, keep=keep), tempfile.TemporaryDirectory() as temporary:
+                    root = Path(temporary)
+                    original = root / "original"
+                    original.mkdir()
+                    sentinel = original / "proof"
+                    sentinel.write_bytes(b"original")
+                    report = root / "report"
+                    main = runpy.run_path(str(DRIVER))["main"]
+
+                    def run(entry, index, args, destination, parents, methods):
+                        self.assertEqual(parents, [str(original.resolve())])
+                        self.assertTrue(sentinel.is_file())
+                        (destination / "runs" / "owned-output").write_text("temporary")
+                        if finish == "interrupt":
+                            raise KeyboardInterrupt
+                        return {"program": entry["program"], "status": finish, "seconds": 0}
+
+                    with patch.dict(os.environ, {"AUTOTQFT_PYTHON": PYTHON, "AUTOTQFT_WORK": str(root),
+                            "AUTOTQFT_DSH_BIN": "scripted"}), patch.dict(main.__globals__, {
+                            "run_program": run, "resolve_model_options": lambda *a: dict(model="scripted", route="scripted", effort="max")}), \
+                            patch("shutil.which", return_value="tmux"), contextlib.redirect_stdout(io.StringIO()):
+                        argv = ["--programs", "gauging", "--report-root", str(report), "--retained-roots", str(original)]
+                        if keep:
+                            argv.append("--keep")
+                        if finish == "interrupt":
+                            with self.assertRaises(KeyboardInterrupt):
+                                main(argv)
+                        else:
+                            self.assertEqual(main(argv), 0 if finish == "passed" else 1)
+                            self.assertTrue((report / "e2e-report.json").is_file())
+                    self.assertEqual((report / "runs").exists(), keep)
+                    self.assertEqual(sentinel.read_bytes(), b"original")
+
+    def test_chain_reuses_the_original_category_before_failure_cleanup(self):
+        import contextlib
+        import io
+        import runpy
+        import tempfile
+        from unittest.mock import Mock, patch
+        from autotqft import dshworker as WORKER
+
+        driver = runpy.run_path(str(DRIVER))
+        main = driver["main"]
+        for keep in (False, True):
+            with self.subTest(keep=keep), tempfile.TemporaryDirectory() as temporary:
+                report = Path(temporary) / "report"
+                observed = {}
+
+                def server(program, port, run_root, log, model, route, effort, parents, identity, **kw):
+                    def start():
+                        if program == "finite-symmetry":
+                            create_category(driver, run_root)
+                            observed["root"] = run_root
+                            observed["original"] = {p.relative_to(run_root): p.read_bytes()
+                                                    for p in run_root.rglob("*") if p.is_file()}
+                            return "scripted-browser"
+                        # The next program reads the actual original proof via
+                        # the existing worker, before any chain-owned cleanup.
+                        self.assertEqual(parents, str(observed["root"]))
+                        worker = WORKER.Worker(run_root, "stacking")
+                        with patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": parents}):
+                            listing = worker.dispatch("stacking.list_retained", {})
+                        self.assertEqual(len(listing["retained"]), 1)
+                        observed["read"] = True
+                        self.assertEqual(observed["original"], {p.relative_to(observed["root"]): p.read_bytes()
+                                         for p in observed["root"].rglob("*") if p.is_file()})
+                        raise RuntimeError("controlled consumer startup failure after reading its parent")
+                    return Mock(session="scripted", start=Mock(side_effect=start))
+
+                operator = Mock()
+                operator.labels.return_value = {"workspace": True, "preset": True, "model_button": "scripted"}
+                operator.transcript.return_value = "verifier_positive_identity_terminal"
+                with patch.dict(os.environ, {"AUTOTQFT_PYTHON": PYTHON, "AUTOTQFT_WORK": temporary,
+                        "AUTOTQFT_DSH_BIN": "scripted"}), patch.dict(main.__globals__, {
+                        "Server": server, "Operator": Mock(return_value=operator),
+                        "wait_outcome": Mock(return_value=({"satisfied": True, "retained_root": "result"}, 0, "satisfied")),
+                        "resolve_model_options": lambda *a: dict(model="scripted", route="scripted", effort="max")}), \
+                        patch("shutil.which", return_value="tmux"), contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(main(["--programs", "finite-symmetry,stacking", "--report-root", str(report)]
+                                          + (["--keep"] if keep else [])), 1)
+                    if keep:
+                        # Reuse the previous kept report with a fresh output.
+                        # Failure cleanup must preserve its original proof.
+                        observed["read"] = False
+                        self.assertEqual(main(["--programs", "stacking", "--report-root", str(report / "next-report"),
+                                               "--retained-roots", str(observed["root"])]), 1)
+                        self.assertFalse((report / "next-report" / "runs").exists())
+                self.assertTrue(observed.get("read"), json.loads((report / "e2e-report.json").read_text()))
+                self.assertEqual(observed["root"].exists(), keep)
+                self.assertFalse((report / "retained").exists())
+                self.assertFalse((report / "method-roots").exists())
+                statuses = [row["status"] for row in json.loads((report / "e2e-report.json").read_text())["results"]]
+                self.assertEqual(statuses, ["passed", "failed"])
+
+    def test_default_reports_do_not_reuse_a_timestamp(self):
+        import contextlib
+        import io
+        import runpy
+        import tempfile
+        from unittest.mock import Mock, patch
+
+        main = runpy.run_path(str(DRIVER))["main"]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with patch.dict(os.environ, {"AUTOTQFT_PYTHON": PYTHON, "AUTOTQFT_WORK": str(root),
+                    "AUTOTQFT_DSH_BIN": "scripted"}), patch.dict(main.__globals__, {
+                    "run_program": Mock(return_value={"program": "gauging", "status": "failed", "seconds": 0}),
+                    "resolve_model_options": lambda *a: dict(model="scripted", route="scripted", effort="max")}), \
+                    patch("shutil.which", return_value="tmux"), patch("time.strftime", return_value="same-time"), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                for _ in range(2):
+                    self.assertEqual(main(["--programs", "gauging", "--work-root", str(root)]), 1)
+            reports = list((root / "e2e-reports").iterdir())
+            self.assertEqual(len(reports), 2)
+            self.assertTrue(all((r / "e2e-report.json").is_file() and not (r / "runs").exists() for r in reports))
+
+    def test_program_refuses_an_existing_run_without_stopping_or_removing_it(self):
+        import runpy
+        import tempfile
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+
+        driver = runpy.run_path(str(DRIVER))
+        run = driver["run_program"]
+        entry = next(e for e in driver["PLAN"] if e["key"] == "gauging")
+        with tempfile.TemporaryDirectory() as temporary:
+            report = Path(temporary)
+            prior = report / "runs" / "01-gauging"
+            prior.mkdir(parents=True)
+            (prior / "proof").write_bytes(b"retained bytes")
+            server = Mock()
+            with patch.dict(run.__globals__, {"Server": server}):
+                result = run(entry, 0, SimpleNamespace(model="scripted", route="scripted", effort="max"),
+                             report, [str(report / "inputs")], [])
+            self.assertEqual(result["status"], "failed")
+            self.assertEqual((prior / "proof").read_bytes(), b"retained bytes")
+            server.assert_not_called()
+
+    def test_server_does_not_claim_another_invocations_session(self):
+        import runpy
+        import tempfile
+        from unittest.mock import Mock, patch
+
+        server_type = runpy.run_path(str(DRIVER))["Server"]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            first = server_type("gauging", 3000, root / "one", root / "one.log", "scripted", "scripted", "max", "", None)
+            second = server_type("gauging", 3001, root / "two", root / "two.log", "scripted", "scripted", "max", "", None)
+            self.assertNotEqual(first.session, second.session)
+            shell = Mock(return_value=Mock(returncode=1, stderr="controlled startup failure", stdout=""))
+            with patch.dict(os.environ, {"AUTOTQFT_DSH_BIN": "scripted"}), \
+                    patch.dict(first.start.__globals__, {"sh": shell}):
+                with self.assertRaises(RuntimeError):
+                    first.start()
+                first.stop()
+            self.assertEqual(len(shell.call_args_list), 1)
+            self.assertEqual(shell.call_args.args[0][:2], ["tmux", "new-session"])
 
 
 if __name__ == "__main__":

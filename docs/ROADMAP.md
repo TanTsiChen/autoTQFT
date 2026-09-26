@@ -302,6 +302,9 @@ is introduced. Do not repeat its closed baseline/qualification or call it
 arbitrary gauging. Deliver the increment with the obsolete browser fixture
 called out for its owner; independent category/task/lattice-worker receiving
 now passes at the [recorded scope](reports/theory-quotient-receiving-2026-09-25.md).
+Review the published batches #82--#86 in dependency order. The #86 cleanup
+repair preserves supplied inputs and shares original run outputs directly;
+qualify its final head before completing that PR's independent review.
 
 The [nonzero cocycle extension question](reports/fusion-closure-and-single-construction-2026-09-13.md#nonzero-quotient-cocycles-exact-construction-premises)
 now has finite positive witnesses through S4/V4 = S3. The selected power-one

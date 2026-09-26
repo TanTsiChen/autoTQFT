@@ -167,8 +167,8 @@ pass or a requirement to change the file.
 | Document | Baseline lines | Disposition / review focus |
 | --- | ---: | --- |
 | [AGENTS.md](../../AGENTS.md) | 472 | Reconcile shared invariants with current minimality rule; do not add common memory architecture. |
-| [CLAUDE.md](../../CLAUDE.md) | 6 | Keep as a router; verify it does not duplicate or override AGENTS. |
-| [CONTRIBUTING.md](../../CONTRIBUTING.md) | 159 | Check contributor workflow, claim-selected validation and scoped publication. |
+| [CLAUDE.md](../../CLAUDE.md) | 6 | [Reviewed unchanged](#design-authority-and-validation-guidance--2026-09-26): router only, no duplicated policy. |
+| [CONTRIBUTING.md](../../CONTRIBUTING.md) | 159 | [Reviewed unchanged](#design-authority-and-validation-guidance--2026-09-26): current scoped contribution/validation boundaries. |
 | [PROJECT_CONTINUITY.md](../../PROJECT_CONTINUITY.md) | 965 | Keep durable lessons; remove repeated incident chronology and obsolete standing obligations. |
 | [README.md](../../README.md) | 202 | Align first-release scope, high-rank/multiplicity focus and current entrypoints. |
 | [STATUS.md](../../STATUS.md) | 1615 | Keep qualified scope and actual receiving status; contract repeated experiment chronology into evidence links. |
@@ -177,8 +177,8 @@ pass or a requirement to change the file.
 | [docs/CANDIDATE_SEARCH_DESIGN.md](../../docs/CANDIDATE_SEARCH_DESIGN.md) | 269 | [Proposal/composition reconciliation](#complete-composition-and-proposal-accounting): complete matrix NF/NFR support, narrower family interface, preserved subcategory profiles and closed-study contraction. |
 | [docs/CORE_MODEL.md](../../docs/CORE_MODEL.md) | 1006 | Separate required mathematical representations from future product entities. |
 | [docs/CREDIBILITY_GRADING.md](../../docs/CREDIBILITY_GRADING.md) | 319 | Preserve claim-specific assurance; avoid routine duplicate verification. |
-| [docs/DESIGN_BASELINE.md](../../docs/DESIGN_BASELINE.md) | 112 | Reconcile scientific premise and minimal implementation with current release scope. |
-| [docs/DESIGN_LESSONS.md](../../docs/DESIGN_LESSONS.md) | 75 | Keep genuinely reusable design lessons; route current status elsewhere. |
+| [docs/DESIGN_BASELINE.md](../../docs/DESIGN_BASELINE.md) | 112 | [Reconciled](#design-authority-and-validation-guidance--2026-09-26): actual first matrix release, retired gate mirror and scoped future product mechanisms. |
+| [docs/DESIGN_LESSONS.md](../../docs/DESIGN_LESSONS.md) | 75 | [Reconciled](#design-authority-and-validation-guidance--2026-09-26): scientific records do not imply a memory framework or all-history test obligation. |
 | [docs/DOCUMENTATION.md](../../docs/DOCUMENTATION.md) | 125 | Corrected here: scope all maintained prose by function, not filename or directory. |
 | [docs/FULLCHAIN_PARALLEL_WORK.md](../../docs/FULLCHAIN_PARALLEL_WORK.md) | 370 | Reconcile independent session work and incremental receiving; owner co-review, not symmetric software. |
 | [docs/HANDOVER.md](../../docs/HANDOVER.md) | 233 | Keep concise current entrypoints and actual acceptance boundaries. |
@@ -187,7 +187,7 @@ pass or a requirement to change the file.
 | [docs/PRIVACY_AND_INFORMATION_POLICY.md](../../docs/PRIVACY_AND_INFORMATION_POLICY.md) | 127 | Check current portable-publication rules; preserve necessary scientific provenance. |
 | [docs/PROJECT_CONSTITUTION.md](../../docs/PROJECT_CONSTITUTION.md) | 407 | Align overarching science, three distinct research responsibilities and minimal implementation. |
 | [docs/README.md](../../docs/README.md) | 272 | Corrected here: inventory routing, NF/NFR scope, campaign attribution and retired directory reference. |
-| [docs/REPOSITORY_GOVERNANCE.md](../../docs/REPOSITORY_GOVERNANCE.md) | 247 | Check real gate applicability; no historical compatibility or product gate by default. |
+| [docs/REPOSITORY_GOVERNANCE.md](../../docs/REPOSITORY_GOVERNANCE.md) | 247 | [Reviewed/corrected](#design-authority-and-validation-guidance--2026-09-26): actual hook and scoped-gate ownership; remove absent harvest workflow. |
 | [docs/RISK_REGISTER.md](../../docs/RISK_REGISTER.md) | 81 | Corrected here: remove competing task-status column; retain risks and scoped controls. |
 | [docs/ROADMAP.md](../../docs/ROADMAP.md) | 2125 | Keep release obligations and order explicit; preserve P1-A/P1-R and bounded external/enumeration work. |
 | [docs/SCIENCE_OVERVIEW.md](../../docs/SCIENCE_OVERVIEW.md) | 347 | State discoveries and method improvement as goals, not guaranteed novelty or classification. |
@@ -856,3 +856,24 @@ immediate release value than an actual whole-responsibility replacement.
 The remaining owner-coordinated implementation plan must establish real
 successors and preserved scientific obligations; no savings are assigned to
 large exact kernels merely because they are large or claim-scoped.
+
+### Design authority and validation guidance — 2026-09-26
+
+The bounded review on `1548b25d` reads the design baseline, lessons,
+contributor/router and repository-governance guides against the actual shell
+gate, native hook, harness delegate and current first-release scope. It removes
+three obsolete instructions: the retired static gate inventory, an absent
+machine-attested harvest-commit path, and indiscriminate milestone testing of
+all historical checks. The baseline now distinguishes qualified mathematical
+evidence, consumer acceptance, publication and product activation. It no longer
+prescribes future canonical registries as a foundation requirement. Future
+product designs and actual retained-evidence checks are not removed.
+
+`CLAUDE.md` and `CONTRIBUTING.md` need no change at this scope. The three changed
+guides route policy to its existing owners; no executable, new gate, registry,
+runtime permission or numerical implementation changes. Native-hook/delegation
+controls and shell syntax pass; all **25** local links in those three guides,
+all **73** registered scientific-reference bindings, scoped privacy and diff
+checks pass. This is not a full scientific gate or all-document approval.
+The unit ends here. Further assurance-guide reconciliation and substantive
+whole-owner contraction remain separate work, not reasons to expand this edit.

@@ -40,6 +40,13 @@ copies and reads failure feedback from the original proof. See the [bounded inta
 for source, tests and the remaining receiving action. These increments are
 not received by `6fb80af8`; neither is an instruction to merge unrelated work.
 
+The subsequent [design-authority guidance correction](active-documentation-inventory-2026-09-24.md#design-authority-and-validation-guidance--2026-09-26)
+removes obsolete gate-inventory and harvest-commit instructions from three
+current guides. Shared-document receiving should preserve the actual
+claim-selected gate policy and product/research distinction; there is no
+executable gate or scientific acceptance change and no new full-chain or
+numerical implementation requested.
+
 Source-native, character/modular/transport and complete-input method
 contractions are no longer pending implementation deliveries. Partial
 nonintegral tensor work is received as scoped research, not as a complete

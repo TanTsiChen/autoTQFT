@@ -107,11 +107,11 @@ function _gauge_action_matrix(keys, labels, unit, Nc)
     M
 end
 
-"""Indices of a maximal independent set of keys (pivot rows of the gauge action matrix); fixing those
-F-symbols to 1 kills the gauge freedom so the pentagon ideal is 0-dimensional.  Among all such
-bases, prefer M1-unit rows: their zero strata are already excluded by associator invertibility, so
-this matroid-greedy order minimizes the number of explicit lower-stratum proof obligations without
-changing the gauge slice.  (Uses Nemo rref; independent of the polynomial ring.)"""
+"""Indices of a maximal independent set of gauge-action rows. Setting their F-symbols to 1
+is valid on the chart where all selected entries are nonzero; this function alone proves neither
+global coverage nor zero-dimensionality. Prefer M1-unit rows, whose zero strata are excluded by
+associator invertibility. Other selected pivots require separate zero-stratum coverage before a
+global nonexistence claim. (Uses Nemo rref; independent of the polynomial ring.)"""
 function gauge_fixed_keys(keys, labels, unit, Nc)
     units = m1_unit_keys(keys)
     order = vcat([i for i in eachindex(keys) if i in units],

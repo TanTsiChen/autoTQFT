@@ -1609,3 +1609,23 @@ outside this receiving cutoff. Whole P1-A/P1-R, broader composition obligations
 and joint release remain open; no broad task state is closed merely by this
 acknowledgement. The receiver's existing small patches and logs remain under
 `WORK/theory-gauging-receiving-y7cfw_q6`; no source or category copy is needed.
+
+## Bounded theory audit and catalogue correction — awaiting co-review
+
+The [2026-09-25 theory audit](theory-scientific-architecture-review-2026-09-25.md)
+closes its finite review scope, not whole P1-A/P1-R or all active documentation.
+This delivery corrects the orbifold manifest and runtime skill: current pointed
+extension and original-parent gauging are not a qualified composition. The
+entry stays unsupported; its identifier, verbs, result types, category contracts
+and scientific data are unchanged. Two mathematical source comments are also
+corrected to match existing missing-coordinate and nonzero-chart checks.
+
+Full-chain should review actual menu/describe/skill exposure and the remaining
+`T-DSH-P3` scope, with no new constructor inferred from a catalogue name. Sender
+controls pass the three affected worker selectors (unsupported behavior,
+manifest schema and advertised choices) plus all presented-input controls:
+16 tests in 0.829 s. Receiver need only check the affected combined-source
+consumer; there is no reason to reconstruct categories, copy DBs or repeat the
+closed A--E scientific campaigns for this descriptive change. Record actual
+acceptance separately. No numerical implementation or physical-interpretation
+change is included, and the broader scientific/P1-R findings remain theory work.

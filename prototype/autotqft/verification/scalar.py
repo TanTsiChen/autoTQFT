@@ -9,8 +9,8 @@ necessary condition, so the fusion input is first run through
 F-symbol convention (multiplicity-free): `[F^{abc}_d]_{ef}` is the associator
 matrix element for reassociating `(ab)c -> d` through `e in a*b` into
 `a(bc) -> d` through `f in b*c`. F-symbols with a unit external leg take the
-standard gauge value (a Kronecker delta), so a fixture only lists the all-nonunit
-symbols. Missing or fusion-forbidden symbols are 0.
+standard gauge value (a Kronecker delta). Every admissible nonunit entry must
+be supplied, including zeros; only fusion-forbidden entries are implicitly 0.
 
 Pentagon (summed over h):
   [F^{fcd}_e]_{gl} [F^{abl}_e]_{fk}

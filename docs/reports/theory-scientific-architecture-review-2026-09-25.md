@@ -1,0 +1,205 @@
+# Theory scientific and architecture review — 2026-09-25
+
+## Decision and scope
+
+This bounded theory review is **closed**, with the findings below. It extends
+the [first chain review](active-documentation-inventory-2026-09-24.md#scientific-and-architecture-review-of-the-current-chain)
+at source `0e81f9ae026520ea0b605aa5e494e284a0b7c7ce` through the main mathematical
+responsibilities, their actual consumers and targeted native controls. The
+closeout changes descriptions only, not mathematical predicates or protocols.
+No new mathematical false acceptance or false refutation was reproduced in
+the inspected paths. This is bounded evidence, not a proof of absence of bugs.
+
+Review completion is not remediation completion, P1-A/P1-R completion, general
+matrix completion, universal high-rank performance, or a whole-repository
+scientific qualification. Numerical/lattice implementations, every historical
+experiment and all 120 active documents have not been independently audited
+here. Their owners and remaining obligations are unchanged. No model campaign,
+large algebraic search, external-DB reproduction or remote publication runs
+as part of this review.
+
+## Mathematical responsibility review
+
+The actual chain is method-labelled proposal, necessary construction/completion,
+complete data accounting, qualified exact proof, scoped identity where computed,
+and retained evidence. Complete supplied data skip missing-data solving.
+Positive proof with unresolved identity is retained without a distinctness or
+novelty claim. The following dispositions distinguish executable support from
+coverage and practical cost.
+
+| Responsibility and inspected owner | Supported proposition | Remaining boundary |
+| --- | --- | --- |
+| Complete intake: `search/presented.py`, `candidate.py` | Complete scalar/matrix NF or NFR, including required zeros; matrix-capable profiles have no global rank ceiling. | An accepted input profile is not a feasible completion algorithm. The legacy scalar proposal profile remains narrower. |
+| Research methods: `method_development/verbs.py`, `kit.py`, `backends/confined.py`, `programs/validate.py` | Confined candidate-specific source, selected retained inputs, complete outputs or explicitly untrusted reports; ordinary proof owners decide validity. | Degree 64 and 256-bit exact-literal limits are real intake restrictions. Default 60 s /2 GiB /1 MiB output execution grants are configurable, but changing grants does not change literal limits. No general model advantage is established. |
+| Fusion ring: `verification/based_ring.py`, `coordinates.py` | Complete unit, duality and associativity accounting, with absent tensor entries interpreted as the declared zeros; an independent implementation qualifies the ring checks. | Ring validity alone does not establish existence of F, R or a physical theory. |
+| Scalar completion/coverage: `completion/scalar.py`, `Solve.jl`, `Witness.jl`, scalar coverage owners | Multiplicity-free solving, exact positive proposals and separately checked scoped emptiness/coverage certificates, including required lower strata. | An empty candidate list, failed solve or successful main chart alone is not nonexistence. This is not a generic matrix completion solver. |
+| Matrix equations: `MatrixFusionScheme.jl`, `verification/matrix_polynomials.py` | Complete finite matrix equations for fixed N, inverse blocks and rigidity conditions; independent full polynomial/path controls exist. | Encoding a finite system does not solve it efficiently. A general executable arbitrary-N matrix F/R completion path is absent. |
+| Matrix proof: `Verify.jl` | Full coordinate domains, units, zeros, inverse/rigidity checks, complete pentagons and both requested hexagons, using exact field embeddings. | High rank and multiplicity can still produce prohibitive predicate counts. Skipping zero terms or proving unit identities is not permission to sample the remaining equations. |
+| Sufficient structured proofs: `Verify.jl`, `CyclicNearGroupInvariantArtifact.jl` | Complete tensor-factor, splitting-basis or selected near-group theorem premises bind every actual F coordinate. Graded splitting also checks the full ambient cocycle; R remains a separate obligation. | Ordinary/graded vector-space splitting is not a universal shortcut for nonintegral categories. Near-group proof requires its stated finite-abelian premises, multiplicity equal to the group order and the positive dimension branch. A family label is never sufficient. |
+| Identity: `MatrixEquivalence.jl`, `presentation_pair.py`, `selected_partition.py` | Exact full-gauge witnesses; sound self-braiding exclusions; exhaustive selected ring-map/full-GL negative certificates where computed; finite pair/partition conclusions. | Failed witness search is inconclusive. Unit-ideal replay checks the emitted equations, not an independent compiler. Selected partitions are not global classification, Galois equivalence or novelty. |
+| Refinements: `Verify.jl`, `ScalarRefinements.jl` | Exact supplied pivotal/spherical, balancing/ribbon and compatible-metric checks, with separately scoped scalar enumeration and quotienting. | NF/NFR does not automatically imply unitarity, modularity or physical realization. Failure of one metric is not nonunitarizability; general matrix refinement enumeration is not supplied by the scalar owner. |
+| Retention/attempt resume: `evidence/finite_symmetry.py`, `scalar_batch.py`, `search/bounded_scalar.py` | Original proposal/proof/parent joins; completed reads do not re-run constructors or require current-source equality. Resume skips qualified whole attempt units only. | Evidence hashes bind bytes, not mathematics. Keep conservative attempt checks separate from completed DB reads; no broad new hash/version gate is justified. |
+| External/reference work: source-native and comparison owners, retained reports | Source occurrence, parsing, exact datum, mapping and complete local proof are distinct claims. The original finite R4 campaign has closed evidence. | Source Boolean tokens, decimal compatibility or bounded misses do not refute/identify a category. No external-union closure follows, and original R4 closure is not unrestricted rank-4 classification. |
+| Public receiving: `realization/category_input.py` and receiving contracts | Read-only complete NF/NFR, exact bases/metrics and optional construction information retain their original proof and gauge. | Construction group, invertible objects, grading and physical symmetry are not interchangeable. No category proof alone supplies a lattice or numerical result. |
+
+The native matrix proof's splitting route checks complete binary bases and
+every F-tree equation; it does not assume the conclusion of coherence. Unsuitable
+optional splitting evidence falls back to the generic route. In contrast,
+explicitly selected near-group source proof returns a nonresult for unsupported
+source/gauge rather than silently starting a large generic proof. Backend
+failures remain operational in either route. These different fallback policies
+serve different declared inputs and are not contradictory acceptance rules.
+
+Source inspection was checked against existing qualified evidence, not used to
+replace it. The [high-multiplicity receiving record](theory-high-multiplicity-receiving-2026-09-25.md)
+retains complete affine, matrix-pair, source-theorem and actual generated-method
+consumer controls. Its real fixed-NF braiding-completion experiment is a useful
+known-case model result, not proof of general completion or model superiority.
+The [agent-search campaign review](theory-search-campaign-review-2026-09-22.md)
+preserves the original research contribution separately from later qualification
+and adoption. Its S16 conclusion is eight classes among fifteen presentations,
+not a novelty result. The original finite R4 totals remain 71 NF presentations,
+31 F classes, 38 R domains, 119 NFR presentations and 55 joint classes; no
+restart is needed merely to establish an audit baseline.
+
+## Findings and dispositions
+
+1. **Corrected misleading descriptions, without changing execution.** The
+   orbifold manifest/skill asserted a composition of current `gauging` and
+   `extension` operations whose input contracts do not compose. They now say
+   unsupported, with no qualified separate operation or theorem dependency.
+   The identifier, verbs and typed nonresult remain unchanged. The Python
+   scalar verifier's introductory comment incorrectly described missing
+   admissible coordinates as zero; implementation already rejects them.
+   `Solve.jl`'s gauge-pivot comment overstated global coverage/zero-dimensionality;
+   it now states the nonzero chart and separate zero-stratum obligations.
+   These were real scope/documentation defects, not reproduced proof defects.
+2. **Highest scientific gap: case-directed matrix completion and efficient
+   complete verification outside current sufficient-proof domains.** Generic
+   polynomial infrastructure and some successful high-multiplicity cases do
+   not close this gap. Continue the selected nonintegral tensor-reconstruction
+   question using the existing checked algebra, section, actions and Hom spaces.
+   First assess a noninvertible pair's complete workload and mathematical
+   reduction, then obtain a complete quotient/action result or precise failure.
+   Induced associators, independent ambient qualification and original F/R
+   binding remain necessary before a category proof. The optional Haagerup
+   lead is not promoted to a mandatory release case or a new two-billion-entry
+   generic pentagon run. A new model call needs a specific unmet question.
+3. **Method capability and performance bounds must remain explicit.** The
+   generated-method path can express full matrices but has the limits above.
+   No selected current input was shown blocked by a literal bound in this pass.
+   Change a bound with a concrete scientific case and affected controls, not
+   by adding another generic execution framework. Source-blind labels describe
+   permitted inputs; they do not establish a model's lack of prior exposure.
+4. **P1-R has concrete excess dependencies but still lacks a sufficient
+   whole-gap replacement plan.** Read-only finite-symmetry evidence imports
+   the entire completion family catalogue; scalar refinements obtain `Verify`
+   and `solve_refinement_character_system` through the whole solver; the
+   primary verifier loads near-group target code containing construction/search
+   work for selected field-coordinate helpers. These are whole-consumer review
+   targets, not permission to delete
+   the mathematical helpers or move them behind more wrappers. Complete output,
+   retained reads, independent checks and measured full-path cost decide each
+   cutover. Removing an import alone is not physical source contraction.
+5. **No new release blocker follows from the tool menu.** `T-DSH-P3` remains
+   scope reconciliation with the full-chain owner, not a requirement to build
+   an independent orbifold wrapper. Unsupported menu entries and narrower
+   profile summaries must not be mistaken for missing underlying mathematics.
+   Do not repeat the already-received browser/operator fix at `61eedbe2`.
+
+The physical census remains **455 executable sources /213,860 lines**, tests
+included, against **300 /120,000**: a **155-file /93,860-line** gap. Neither the
+audit nor description corrections remove executable responsibilities. The
+[whole-owner budget review](p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25)
+still needs qualified replacements sufficient for the goal. Unique mathematical
+and independent proof roles are not deletion quotas. Other-owner changes require
+their acceptance; this theory review does not authorize editing their worktrees.
+
+### Dependency measurements, not contraction claims
+
+Three fresh Python processes imported the worker and called
+`Worker(None, program).hello({})`. Unique first-party Python source counts were
+47 /16,723 lines for finite symmetry, 47 /18,057 for method development and
+52 /18,639 for free exploration. Repeat startup calls took 0.25--0.28 s and
+loaded no `realization` module. These are startup dependency footprints, not complete
+executed-path coverage or proof that startup is the scientific bottleneck.
+
+Recursive static literal/`joinpath(@__DIR__, ...)` includes give the following
+unique physical native closures. All includes in these traversals resolved;
+shared sources are counted once per entry, not summed across entries. This is
+not a Julia compilation/allocation trace.
+
+| Native entry | Unique sources | Physical lines |
+| --- | ---: | ---: |
+| `scientific_local_verification_driver.jl` | 13 | 11,707 |
+| `scalar_identity_driver.jl` | 6 | 3,301 |
+| `matrix_equivalence_driver.jl` | 11 | 12,470 |
+| `scientific_scalar_category_proposal_driver.jl` | 13 | 21,723 |
+| `src/ScalarRefinements.jl` | 17 | 25,856 |
+
+The current nine-source scalar-attempt/retention/coverage boundary is 6,289
+lines, including its controls. It is one possible whole-responsibility unit,
+not 6,289 preapproved deletions. The already-removed matrix-equivalence solver
+dependency and repeated scalar summary fields cannot be counted again.
+Python remains the control/evidence owner; exact or independent native kernels
+need workload-qualified replacement, not a blanket language migration.
+
+## Fresh verification evidence
+
+Commands used the configured Python and Julia environments, with native
+threading set to one. Logs are retained under
+`WORK/theory-audit-closeout.onp5WZ2h`; actual source is recoverable at the
+baseline above. Tests completed before source edits; the edits change only
+prose/comments and the unsupported catalogue's descriptive theorem list.
+
+| Check | Result | Wall seconds | Peak RSS bytes |
+| --- | --- | ---: | ---: |
+| `jl/matrix_hexagon_test.jl` | 6,794 assertions: complete domain, explicit zeros/unit entries, scalar embedding, order-three transport and genuine Rep(A4) | 28.65 | 1,849,278,464 |
+| `jl/matrix_equivalence_parent_receipt_test.jl` | 173 assertions: fields, self-braiding, full matrix witnesses and parent-bound C7 | 75.56 | 2,113,961,984 |
+| `jl/refinement_checker_test.jl` | 92 assertions: pivotal/spherical/ribbon, non-self-dual and complete multiplicity blocks | 10.04 | 929,677,312 |
+| `jl/unitary_witness_test.jl` | 78 assertions: nonunitary gauge, child-specific physical structures, genuine multiplicity and complete Cuntz metric | 16.64 | 1,624,915,968 |
+| `autotqft/verification/matrix_polynomials_test.py` | Six complete tensors /12,101 path predicates; 595 strict-unit identities; full polynomial reconstruction and 15 adverse mutations | 4.29 | 177,618,944 |
+| `autotqft/verification/coordinates_test.py` | Complete dense/sparse ring and independent/adverse controls | 0.14 | 29,638,656 |
+| `autotqft.identity.selected_partition_test` | Four tests, including missing and contradictory edges | 0.020 test time | Not measured |
+
+All measured processes report zero swaps. Timings describe these controls, not
+a universal performance benchmark. The source-theorem large controls, original
+Z17 proof, full R4, real model runs and all retained DBs were not rerun. Reuse
+their existing scoped qualification. The earlier 40 Python chain controls,
+73 reference bindings and lifecycle census are recorded separately in the first
+review; reference registration is not theorem verification. No full development
+gate or publication qualification is claimed here.
+
+After the descriptive corrections, three affected worker selectors plus all
+presented-input controls pass: **16 tests in 0.829 s**. Unsupported proposals
+still create no candidate; schema/advertisement and complete-data positive and
+negative paths are unchanged. The lifecycle inventory (455 sources), 73
+reference bindings, ledger (3,400 events /283 tasks /32 open), checkpoint JSON,
+451 local documentation links/anchors, diff whitespace and privacy checks
+pass; the privacy self-test has 20 cases.
+The logs and this report are the only new retained audit material; no source
+checkout or scientific database was copied, and temporary test inputs are
+scoped by the existing tests. No own compute/watcher remains active.
+
+## Execution and receiving
+
+The [roadmap](../ROADMAP.md#sustained-execution-and-self-review) remains the order
+owner. With this bounded review closed, resume candidate-directed high-rank /
+genuine-multiplicity science and its mathematical cost reduction. Contract a
+demonstrated whole dependency alongside that science; do not first reopen a
+blanket audit or repeat a closed pilot. Qualify all affected equations, negatives,
+original reads and complete-path costs before adopting a replacement.
+
+Full-chain receiving should inspect the corrected catalogue descriptions and
+any later change to actual category inputs through the
+[existing receiving packet](theory-incremental-receiving-2026-09-24.md).
+Identifiers, complete proof types and category bytes do not change in this
+closeout; receiver acceptance is not inferred from local tests. Numerical
+co-review is needed only when shared physical interpretation changes, which it
+does not here. No numerical implementation work is transferred to theory.
+
+`T-SCI-ARCH-REVIEW` remains a continuing maintenance responsibility; this finite
+review does not stay open until all research is solved. Review again at a
+material capability/whole-consumer change and on the combined release head.
+The remaining active-document semantic review and whole P1-A/P1-R targets
+stay open, without a new audit service, registry or per-edit gate.

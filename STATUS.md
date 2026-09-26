@@ -32,6 +32,17 @@ bounded obligations. Its issue review does not adopt the full proposals in
 acceptance, shared source or completed data. External-database exhaustion and
 a guaranteed new discovery are not prerequisites for this research release.
 
+The [bounded theory scientific/architecture review](docs/reports/theory-scientific-architecture-review-2026-09-25.md)
+is closed. It covers the main mathematical responsibilities and targeted exact
+matrix, equivalence and physical-refinement controls; no new proof defect was
+reproduced in that scope. Three misleading descriptions are corrected without
+changing acceptance. General matrix completion, nonintegral proof efficiency,
+whole-responsibility dependency contraction and the sufficient whole P1-R
+replacement plan remain open. This is neither whole-repository qualification
+nor completion of the 120-document semantic review. Resume substantive
+high-rank/genuine-multiplicity work with coupled mathematics and P1-R, not
+another blanket audit or a restart of closed R4/model controls.
+
 The [local return of published PRs 76–81](docs/reports/theory-incremental-receiving-2026-09-24.md#published-receiving-return--prs-7681)
 is closed after receiving main at `f620214b` and repairing two stale gauging
 test fixtures. The report records passing segmented receiving checks, not an

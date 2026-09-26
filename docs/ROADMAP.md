@@ -193,6 +193,15 @@ category/TQFT and affected public contracts. Full-chain/numerical owners retain
 their implementations and record their own acceptance; this session does not
 edit their worktrees or implement numerical/lattice behavior.
 
+The [2026-09-25 bounded theory audit](reports/theory-scientific-architecture-review-2026-09-25.md)
+is closed, not waiting for all research or P1-R to finish. Its remaining
+findings enter the work units below: candidate-directed nonintegral/matrix
+completion and proof efficiency first; whole-consumer contraction of measured
+dependencies alongside it. The corrected orbifold description still requires
+full-chain scope reconciliation, not a duplicate constructor. Reopen only the
+affected review at a material capability/change boundary, then review the
+combined release head; do not insert another blanket audit ahead of science.
+
 Use the following work units. After bounded P0 correctness/receiving closeout,
 start substantive high-rank/genuine-multiplicity P1-A research, development and
 testing. Mathematical and performance improvements belong to that same unit.
@@ -1890,7 +1899,7 @@ unit; a replacement task must retain the actual unfinished scientific work.
 | --- | --- | --- |
 | Complete discovery, symmetry, method-neutral proposal and solver interface | `T-DISCOVERY`, `T-SYM`, `T-AI-PROPOSE`, `T-SV-EXEC`, `T-LIT-KNOWLEDGE` | P1-A/P1-R now; generic R4 has the explicit P1-C delivery above. Literature-informed and answer-blind methods retain distinct input contracts. |
 | Mathematical foundations and exact group-tool reuse | `T-SCI-REF`, `T-GAP-CAP-AUDIT` | P0 global screening and each affected algorithm decision; use primary mathematical sources and fixed-workload controls, not a new generic CAS adapter. |
-| Continuing scientific and architecture review | `T-SCI-ARCH-REVIEW` | Review affected claims and whole responsibilities at substantial capability, external-design receiving and refactoring boundaries; review the combined public chain and active documents at a release candidate. Follow the [existing self-review rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review). Each bounded review produces findings and an execution correction; the ongoing maintenance task is not an indefinitely open release gate. The [current review](reports/active-documentation-inventory-2026-09-24.md#scientific-and-architecture-review-of-the-current-chain) distinguishes catalogue integration from scientific qualification. |
+| Continuing scientific and architecture review | `T-SCI-ARCH-REVIEW` | Review affected claims and whole responsibilities at substantial capability, external-design receiving and refactoring boundaries; review the combined public chain and active documents at a release candidate. Follow the [existing self-review rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review). Each bounded review produces findings and an execution correction; the ongoing maintenance task is not an indefinitely open release gate. The [2026-09-25 theory review is closed](reports/theory-scientific-architecture-review-2026-09-25.md), with scientific/architecture remediation and the all-active-document review still open. |
 | Contributed DSH construction-scope reconciliation | `T-DSH-P3` | The selected original-parent A4-in-S4 gauging and A–E receiving are qualified; general gauging and the old orbifold entry are not. First reconcile the original catalogue's condensation/gauging terminology and overlapping crossed-extension/equivariantization proposal with the actual mathematical operation and public consumers. A menu name or successful unsupported E2E is not a separate scientific or release obligation. The pointed Z2 x Z4 `extension` is not a general crossed extension. Preserve the historical task and genuine unfinished requirements; propose any task/scope change explicitly after this review rather than implementing an independent orbifold wrapper or silently declaring completion. |
 | Optional operator integration | `T-DSH-OPERATOR` | Reconcile its remaining integration/publication scope with the owning full-chain session. Preserve category-role isolation; operator completion supplies neither scientific acceptance nor a reason to delay disjoint theory development. |
 | Mathematical construction research | `T-SYMBOLIC-STUDY` | Optional tools and retained methods inside lattice construction research. The dedicated symbolic producer is retired; actual construction progress and consequential reuse determine further capability work. Independent of category enumeration and F study completion. |

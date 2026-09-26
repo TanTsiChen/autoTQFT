@@ -1101,3 +1101,42 @@ The method skill's frontmatter is unchanged and its instructions were reviewed
 against the actual consumer. The optional helper still cannot run without
 PyYAML; no dependency was installed
 or validator pass claimed. Lifecycle, privacy and 73 reference bindings pass.
+
+## Complete method-input publication — 2026-09-26
+
+Source `7c57e174` repairs a reproduced research-loop blocker, not a mathematical
+kernel. A failed first write previously left a registered method at version
+zero; revision and reuse could leave partial directories that blocked retries.
+All six Python/Julia proposal, revision and reuse combinations fail the new
+control on `05ac699b`. One small owner-local directory-publication boundary now
+stages complete inputs and renames them into place before registration. Failed
+publication leaves neither an occupied version nor incomplete method metadata;
+existing source, versions and outcomes remain unchanged. There is no new
+schema, source lock, generic transaction service or attempt-resume mechanism.
+This does not promise crash recovery of an executing method or all filesystem
+failures; it fixes publication of method definitions and copies.
+
+Qualification:
+
+- **17 focused controls, 0.718 s**, including all six failure/retry combinations
+  and complete scalar/matrix coordinate controls.
+- **Eight actual method-loop controls, 1.448 s**: failure/revision, authorized
+  reuse, malformed/missing inputs, accounting, expanded experiment numbers,
+  conclusions and launch-owned native grants.
+- **One real native method-loop control, 97.167 s** (97.47 s total process wall,
+  maximum RSS 2,176,270,336 bytes, zero swaps). It performs Julia failure and
+  revision, complete multiplicity-two N/F verification, fresh-run reuse and
+  verification, immutable producer reads and an exact research-report return.
+  The known Rep(A4) input is a qualification control, not model research or a
+  discovered category. Unchanged high-multiplicity proof qualification is reused.
+
+The frozen-source compute exits zero. The passive watcher reads the canonical
+category events but rejects noncanonical standalone method diagnostic JSON;
+the original log retains those native events. Do not mistake that observation
+limitation for a computation failure or a passed general watcher qualification.
+After terminal, process and open-file checks, the compute and watcher were
+closed and their clean 92-MiB checkout removed. Source remains recoverable from
+Git; `WORK/theory-method-publication.GFuEtK55` retains 36 KiB of log, drivers and
+exit status, with no extra category DB. No full gate or independent receiving
+is claimed. The repair adds 87 source/test lines: **454 /213,944**, not a
+physical contraction or whole P1-A/P1-R closeout.

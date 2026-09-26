@@ -2259,3 +2259,17 @@ Shared physical and numerical claim distinctions still need the receiving
 owner's co-review; no numerical implementation or new physical qualification
 is delivered. Reuse the scoped original-data and typed-failure checks above.
 This is local documentation delivery, not independent acceptance or publication.
+
+## Complete method-input publication receiving — 2026-09-26
+
+Receive `7c57e174` with the existing method research loop. The
+[source and qualification](method-development-loop-2026-09-17.md#complete-method-input-publication--2026-09-26)
+cover failed publication and successful retries of Python/Julia definitions,
+revisions and authorized copies. The actual multiplicity-two native loop passes
+failure, revision, full proof and cross-run reuse. There is no tool/schema,
+grant, category acceptance or numerical implementation change. Check the
+consumer's ordinary method dispatch and final ledger, reusing unchanged native
+mathematics; do not rerun a model study or demand large-category reproof for a
+file-publication repair. The prior malformed-input and positive reuse-accounting
+boundaries remain. This does not add general process/crash recovery. Record an
+actual accepting commit separately; sender qualification is not receiving.

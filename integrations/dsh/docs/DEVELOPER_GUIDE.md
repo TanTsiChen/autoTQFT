@@ -118,7 +118,11 @@ and on the browser surface `agent-presets.default`.
 The trailing marker is ignored by Python; it lets an operator find the
 process tree by run root. Environment: `PYTHONPATH=<checkout>/prototype`,
 `AUTOTQFT_RUN_ROOT`, `AUTOTQFT_PROGRAM`, `PYTHONDONTWRITEBYTECODE=1`, and
-when set `AUTOTQFT_IDENTITY_WALL_SECONDS` and `AUTOTQFT_RETAINED_ROOTS`.
+when set `AUTOTQFT_IDENTITY_WALL_SECONDS`, `AUTOTQFT_RETAINED_ROOTS` and
+`AUTOTQFT_METHOD_ROOTS`. Method-development/free-exploration additionally
+receive the launch-owned `AUTOTQFT_METHOD_EXECUTION` grant and selected native
+environment. These host settings are not forwarded to generated source; see
+the [method operating boundary](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research).
 For `lattice-proposal`, `AUTOTQFT_LATTICE_TASK` names the prepared resource
 snapshot; the launcher removes category retained-root/identity settings.
 
@@ -132,7 +136,7 @@ end of input.
 
 | method | params | result |
 |---|---|---|
-| `hello` | none | module, module sha256, Python version, checkout commit, dirty flag, selected program, served programs with advertised verbs |
+| `hello` | none | module, Python version, checkout commit/kind, dirty flag, selected program, served programs with advertised verbs; no source hash or immutability certification |
 | `list_programs` | none | every manifest: name, coordinate, constructor state, firewall class, verbs, served flag |
 | `<program>.<verb>` | the verb's JSON arguments | the verb's canonical result (always carries `authority`) |
 | `ledger` | none | candidates, validations, program proposals, typed errors (tracebacks omitted) |
@@ -148,6 +152,11 @@ cancellation signal). A refusal is raised in verbs as `WorkerRefused(cls,
 reason)`; the server recognizes it by shape so the class survives the
 `python -m` entry point (the module runs as `__main__` and re-enters through
 the package module).
+
+The existing `autotqft-worker.config.requestTimeoutMs` controls the bridge
+timer. Timeout/cancellation drops that reply as `unresolved`; it does not
+itself terminate Python or an exact kernel. This is separate from the confined
+method's execution limit and from the identity subprocess budget.
 
 The worker checkpoints `worker/ledger.json` after every request and before
 each validation starts; the run surface reads the ledger over the protocol
@@ -171,7 +180,7 @@ description.
 | `verbs[]` | Binding and tool schemas; lattice uses author/check/propose, numerics uses create_experiment/run/analyze, comparison uses assess, and category verification remains separate |
 | `allowed_dsh_tools` | dsh tools the program may see (`skill`, `todo_write`); shell, file, web, delegation, and workflow tools are forbidden by the schema |
 | `skill` | `.agents/skills/program-<name>/SKILL.md` |
-| `denominator`, `output_profile`, `theorem_dependencies`, `backends`, `heavy` | declared scope; a heavy program refuses to run outside a frozen snapshot |
+| `denominator`, `output_profile`, `theorem_dependencies`, `backends`, `heavy` | declared scope; the accounted surface refuses `heavy: true` programs, not a check of actual cost or source immutability. The launch owner applies known-long rules to every selected workload, including those served by `heavy: false` programs |
 
 Tool names: `autotqft_<program with dashes as underscores>_<verb>`, plus
 `autotqft_list_programs` and the policy canary `autotqft_policy_canary`.

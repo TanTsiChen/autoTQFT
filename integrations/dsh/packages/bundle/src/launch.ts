@@ -310,7 +310,7 @@ function main(): number {
   else delete env.AUTOTQFT_ALLOCATION
   if (!separateRole && args.retainedRoots !== '') env.AUTOTQFT_RETAINED_ROOTS = args.retainedRoots
   else delete env.AUTOTQFT_RETAINED_ROOTS
-  // Authorized method roots: earlier run roots whose qualified generated methods
+  // Authorized method roots: earlier run roots whose untrusted generated methods
   // the method-development program may reuse; every reused output is validated again.
   if (!separateRole && args.methodRoots !== '') env.AUTOTQFT_METHOD_ROOTS = args.methodRoots
   else delete env.AUTOTQFT_METHOD_ROOTS

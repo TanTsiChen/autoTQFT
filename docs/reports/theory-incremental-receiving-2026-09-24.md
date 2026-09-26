@@ -2295,3 +2295,15 @@ outputs, and complete positive proofs still do not establish identity or
 physical interpretation. Record the receiver's actual accepting commit
 separately; sender qualification and this packet do not establish acceptance
 or publication. Whole P1-A/P1-R closure remains open.
+
+## Matrix research operating-guidance receiving — 2026-09-26
+
+Receive the scoped [operating reconciliation](active-documentation-inventory-2026-09-24.md#matrix-research-operating-instructions--2026-09-26)
+with the matrix method increments above. This is documentation and source
+comments only: actual launch/selected-input grants and request timeout, typed
+failure meanings, complete evidence versus host accounting, and no self-approved
+scientific claims. The real keyless launch/config probe and selected existing
+checks pass; do not rerun large proofs or a model experiment for this prose.
+Full-chain should co-review its shared host instructions and record an accepting
+commit. Other-role semantics, independent acceptance and remote publication are
+not asserted by this sender-side review.

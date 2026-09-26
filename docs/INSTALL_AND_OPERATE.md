@@ -1478,189 +1478,143 @@ yield report counts all requests. Neither view rewrites prior retained proofs.
 
 ### Generated category method research
 
-`--method-roots a:b` (or `AUTOTQFT_METHOD_ROOTS`) names earlier run roots whose
-generated methods may be applied as untrusted source. Every
-admitted method experiment charges one proposal slot, including failures;
-every complete output still needs ordinary validation. The interactive e2e
-keys `method-development-natural`, `method-development-injected` (a labelled
-controlled failure) and `method-development-reuse` exercise this scoped loop.
-The statement may select `complete-exact-nf-presentation@v1` or
-`complete-exact-nfr-presentation@v1` for scalar or matrix `spec@v3` output.
-Both profiles use the method's explicit `max_rank` and existing output/literal
-limits; there is no separate scalar execution profile or rank-16 ceiling.
-Prior statements and source remain inspectable with `read_method`, without
-current execution admission. To reuse a retired `scalar-N/F/R` statement,
-read it and propose a new method with `complete-exact-nfr-presentation@v1`,
-the same mathematical scope and an explicit predecessor. This is an ordinary
-method adaptation, not a compatibility runner or an edit to original results.
-Matrix methods can return dicts directly or use the same bundled kit with
-`indexing="multiplicity@v2"`. Supply four multiplicity indices to `fkey` and two
-to `rkey`. `coordinate_universe(..., braided=False)` enumerates N/F keys only;
-`presentation(..., R=None)` assembles N/F without asserting a braiding. Matrix
-zero entries remain explicit. The helpers use implicit unit blocks and perform
-no solving or scientific verification.
-For a matrix method, `construct(parameters)` may instead return an object with
-`spec` and optional `splitting_basis`, `coefficient_coordinates` or
-`near_group_source` objects. A source theorem and a splitting basis are mutually
-exclusive coherence witnesses; coefficient coordinates can accompany either.
-They share the existing combined output-byte grant and privacy/literal bounds.
-Accepted complete output is retained in the candidate and its original proof,
-not another experiment `spec.json`. Exact counterexample feedback reopens that
-proof without rerunning algebra or requiring a mutable output copy. A bounded,
-privacy-checked output that fails intake remains diagnostic material, including
-its auxiliary inputs; it is never a category result.
-The basis uses the [closed verifier layout](design/multiplicity.md#complete-splitting-basis-certificates);
-false premises fall back to full pentagons, not a category rejection.
-Coefficient coordinates use the same exact `fields`/`values` document as
-`--coefficient-coordinates` above; `method-development.describe` explains its
-power-basis format. Fields, embeddings and original value images are checked,
-then the selected complete proof predicates; malformed coordinates yield a
-nonresult, not a category refutation. `near_group_source` uses the explicit
-finite-abelian source theorem described above, including complete source/F
-checks and no generic fallback. Every auxiliary input is retained and bound to the
-actual proof. This is an explicit method choice, not automatic inference or
-permission to omit F/R. No additional output file, backend or verification
-authority is granted. Scalar inputs cannot carry these matrix-only options.
-For a case-study calculation that returns analysis rather than complete
-category data, set the method statement's `output_profile` to
-`untrusted-research-report` and omit `max_rank`. The same `construct(parameters)`
-entrypoint returns one JSON object under the existing execution/output grant;
-finite JSON numbers are allowed. `run_method` reports `research_report` and
-its byte count, with no candidate or verification verdict. Read a single
-body with `feedback` using its `name`, optional `version`, and
-`report_reference` from the experiment record. Default feedback returns only
-metadata. The returned body is explicitly untrusted, including any apparent
-verdict it contains; malformed, private, non-finite, oversized or unavailable
-output is not a mathematical negative. Report-only methods use the same
-authorized reuse mechanism as construction methods; neither is certified by
-its history. Use the existing revision/conclusion loop for further research. The yield
-report counts successful research reports separately from failed executions
-and category yield.
+Use `--program free-exploration` for symmetry constructors and generated
+methods under one budget, or `--program method-development` for methods
+alone. The existing
+[runtime skill](../.agents/skills/program-method-development/SKILL.md)
+owns the propose/run/validate/feedback/revise loop; its `describe` tool
+supplies the actual statement, coordinate conventions and effective limits.
+This is the high-rank/genuine-multiplicity research entrypoint, not another
+launcher or a fixed constructor menu.
 
-For a large parent or prior calculation, `run_method` and `apply_method` accept
-`input_files`, for example `{"parent.json":"<retained-result-or-receipt-id>",
-"algebra.json":"<path-returned-for-this-run-report>"}`. The existing
-`AUTOTQFT_RETAINED_ROOTS` and current run's complete validations/proofs supply
-authorized category inputs; a report selection must match this run's ledger.
-Names are flat JSON filenames other than `parameters.json`. The method reads
-them from its working directory, and the selection is shared by every slot
-of the call. Small per-slot parameters retain their 4,096-byte bound. A
-retained category file is `{spec, ...}` with any recorded `splitting_basis`,
-`coefficient_coordinates` and `near_group_source`, using the existing complete
-method-output shape; read `value['spec']` for its category data. Missing
-mathematical inputs are not regenerated. Reports keep their own JSON shape.
-A changed output receives fresh verification of all auxiliary premises; the
-parent's proof is not transferred to it. The earlier bare-spec input shape
-is retired; adapt a saved method explicitly if it expects that shape. A
-report/algebra is untrusted: check the exact parent, basis and mathematical
-premises before using it. Invalid/missing inputs are not category negatives.
-No arbitrary host path, extra write permission or input hash graph is added.
+Choose a specific mathematical question, the complete output profile, selected
+inputs, measured/estimated complete-path cost and an ending condition before
+launch. Reuse qualified work where it answers that question. A research run
+need not produce a new category or solve arbitrary fusion rings; hypotheses,
+exact counterexamples and typed nonresults remain useful at their actual scope.
+Use the [local route configuration](#local-codex-login-for-model-tests);
+do not put credentials in the question, source or run directory.
 
-Execution remains confined with no child processes. Python is the unchanged
-default. For an explicitly scoped method study, the launch owner may set
-`AUTOTQFT_METHOD_EXECUTION` to JSON with `backends` (a nonempty subset
-of `['python', 'julia']`), `seconds`, `memory_bytes` and `output_bytes` (positive
-integers). For example, `{"backends":["python","julia"],"seconds":180,"memory_bytes":4294967296,"output_bytes":8388608}`
-grants three minutes, 4 GiB sampled RSS and 8 MiB per file; these are an example
-allocation, not scientific or machine-wide limits. Absence preserves the
-Python-only 60-second/2-GiB/1-MiB method profile. `describe` records the grant;
-`run_method` / `apply_method` may select a shorter `seconds`, not raise it.
-The same launch grant optionally sets positive integer `max_literal_degree`
-and `max_literal_bits`; omitted values remain 64 and 256. These are intake
-resource limits, not limits of category theory or exact verification. They
-apply together to F/R, splitting bases, coefficient coordinates and near-group
-source inputs. For example, a degree-128/393-bit complete matrix output needs
-at least degree 128 and 393 bits, as well as enough `output_bytes` for its
-entire emitted data. Use `describe.limits` to inspect effective values.
-A method cannot raise these limits through its source, statement, tool call
-or retained predecessor. Larger limits do not waive canonical-value checks,
-complete coordinates or ordinary verification, and do not guarantee short
-exact-algebra runtime; choose them for the actual scientific workload.
-Select the actual question and complete workload before changing the grant,
-following the approximately 32-GB time-first policy and aggregate headroom.
-Known-long work still requires immutable source, actual tmux computation and
-qualified internal progress. Match the host request deadline to the planned
-call; a larger execution grant alone does not enlarge that transport deadline.
+From the selected checkout, in the computation's named tmux window:
 
-The DSH worker forwards this grant only to category method-development and
-free-exploration. Julia additionally uses the selected `JULIA_BIN`,
-`JULIA_VERIFY_PROJECT` and explicit `JULIA_DEPOT_PATH`; these paths are not
-forwarded to generated code. The backend copies only the project/manifest,
-reads installed package/artifact trees, and disables package cache writes and
-precompile children. Supply `julia_source` instead of `python_source`, defining
-`construct(parameters)` and returning the complete JSON-compatible spec.
-`include("SpecIO.jl")` loads the existing exact JSON codec and `Exact.jl`
-dependency copied with the selected method version. Authorized reuse copies
-those same helper bytes; they are not verifier authority or access to the
-host checkout. Return one declared output. Put auxiliary construction evidence
-inside an untrusted research-report object rather than writing extra sidecars.
-Emit JSON lines on stderr for expensive internal phases. Every run retains
-the actual execution outcome, source/input and dependency description; an
-unavailable native backend never selects an unrestricted fallback. Original
-method source remains available, and reuse requires the new launch's own
-grant. Shared lattice diagnostic defaults are not changed by this setting.
+```sh
+source .autotqft/env.local
+# Set research_question to the selected mathematical question, not a generic
+# instruction to keep searching. Select optional input roots and grants below.
+node integrations/dsh/packages/bundle/lib/launch.js --mode run \
+  --program free-exploration --slots 4 \
+  --run-root "$AUTOTQFT_WORK/dsh-runs/method-$(date +%Y%m%d-%H%M%S)" \
+  "${research_question:?Set the selected mathematical question before launch}"
+```
 
-Full matrix proofs are retained even when identity is unsupported. Method
-reuse has no qualification, proof-reopening or source/statement hash gate.
-`list_methods` reads each authorized run's existing index once and lists names,
-versions, languages and explicit withdrawal status, without source or feedback
-processing. Availability here is not an executable-source check.
-`read_method` selects `method_root`, `name` and `version` to return actual
-source, helper contents, rationale, lineage and detailed recorded outcomes;
-omit `method_root` for a method in this run. An optional `report_reference`
-reads one untrusted research report. Reads do not execute code or replay proofs.
-An unavailable rationale is reported, not an execution veto. To derive a method,
-use `propose_method` with explicit source, statement,
-rationale and `predecessor: {method_root, name, version}`. The local successor
-uses current helpers and its own grant and
-inherits no verdict. It leaves the predecessor unchanged. Withdrawn research
-can be inspected or inform a changed derivative, but cannot be applied unchanged.
-`apply_method` copies the selected source/kit/statement once into this run,
-then executes it under this run's confinement and grant. Repeated inputs are
-allowed without a version change. Only the existing launch allocation and
-execution grants bound research; there are no separate method-count,
-version-count or per-version experiment quotas. Original outcomes remain
-visible as untrusted history; an explicit
-`withdrawn` conclusion blocks reuse. Every generated category still requires
-full verification. A counterexample refutes that output, not every input of
-the method, and never invalidates an earlier complete proof.
-Identity remains unresolved where unsupported and does not count as a
-distinct search terminal. The [candidate-specific research policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
-permits candidate-specific methods and mathematical reductions. Current
-source revisions, optional reports and launch-granted Python/Julia execution
-are implemented through this loop. Additional backend access or trusted-kernel
-adoption needs its own implementation and qualification; do not confuse it
-with the already available experimental interface or grant it from prose.
-Changing permissions or bypassing confinement is not an operational substitute.
-Do not infer new commands, native access or trusted-verifier write authority
-from the roadmap. Existing credentials and environments remain unchanged.
-Validation reports `verification_outcome`, `verification_receipt_id` and
-`complete_verification_root` only from the fresh attempt's reopened execution.
-Method feedback's optional `diagnose` reads its original first failure; it
-does not rerun verification. Human-readable rejection text cannot substitute
-for bound negative evidence. Older experiments lacking that evidence remain
-readable on their producing revision, without invented attachments or a new run.
-The method-yield report uses the same typed outcome classifier as feedback;
-it reports recorded outcomes without replaying or granting a
-verdict. Its `complete_verified_identity_unresolved` column keeps complete
-proofs separate from identity-terminal yield and distinctness. Missing typed
-evidence does not become a counterexample from prose.
-Diagnostic CPU measures recorded feedback work, including historical verifier
-re-runs where applicable; current feedback reads the original evidence.
-`--identity-budget <seconds>` (or `AUTOTQFT_IDENTITY_WALL_SECONDS`) declares a
-wall budget for the exact identity subprocess; exhaustion is reported as the
-typed nonresult `unresolved`, never as a verdict. `--slots` is the run's
-proposal budget, `--allocation` applies a controller-written split, and
-`--dsh-patch` mounts one overlay (the composition smoke's keyless model).
-`AUTOTQFT_DSH_BIN` (the pinned CLI) and `AUTOTQFT_DSH_CHECKOUT` (the pinned
-source clone) belong in `.autotqft/env.local`.
-Relay routes come from environment variable names only (`ANTHROPIC_BASE_URL`,
-`ANTHROPIC_AUTH_TOKEN`, `AUTOTQFT_ANTHROPIC_MODEL`, `AUTOTQFT_CODEX_BASE_URL`,
-`AUTOTQFT_CODEX_MODEL`, `OPENAI_API_KEY`); `DSH_HOME` always lives under the
-run root outside the checkout; telemetry is disabled by the launcher. A run
-root without `autotqft-dsh-run.json` is a failed attempt. Nothing produced on
-this surface carries scientific, execution, resume, writer, or product
-authority.
+The launcher uses the local route/model/effort selection. Known-long work
+requires a suitable frozen source and meaningful internal progress under the
+[heavy-task rules](#heavy-computations); an empty/new run root does not
+freeze the checkout. `--slots` bounds proposal allocation, not rank or
+multiplicity. Every admitted method input, including execution or intake
+failure, consumes a slot; the default validation budget is one per slot.
+
+Select inputs without copying databases or opening the host filesystem:
+
+- `--retained-roots a:b` (or `AUTOTQFT_RETAINED_ROOTS`) selects parent
+  directories of retained results/proofs. In free exploration, use the served
+  `list_retained` tool to obtain the selected result/receipt IDs.
+- `--method-roots a:b` (or `AUTOTQFT_METHOD_ROOTS`) selects earlier run roots
+  for optional source inspection, derivation or unchanged reuse. It is not a
+  required memory system or a qualification of the methods.
+- `run_method` / `apply_method` `input_files` maps flat JSON filenames
+  other than `parameters.json` to those IDs or to this run's selected report
+  references. Retained inputs are `{spec, ...}`, preserving any recorded
+  `splitting_basis`, `coefficient_coordinates` and `near_group_source`.
+  Read `value['spec']`; absent auxiliary inputs are not regenerated.
+  Small per-slot parameters remain bounded at 4,096 bytes. Reports keep their
+  own JSON shape and have no mathematical authority.
+
+State what information was supplied. Externally informed inputs are not
+source-blind research merely because access is confined. A parent's proof does
+not transfer to changed output. Reuse requires a fresh launch grant and fresh
+category verification; explicit withdrawal prevents unchanged application, not
+inspection or a reasoned derivative.
+
+The launch owner may set `AUTOTQFT_METHOD_EXECUTION` to JSON with required
+`backends` (a nonempty subset of `["python","julia"]`), `seconds`,
+`memory_bytes` and `output_bytes` (positive integers). For example:
+
+```sh
+export AUTOTQFT_METHOD_EXECUTION='{"backends":["python","julia"],"seconds":180,"memory_bytes":4294967296,"output_bytes":8388608}'
+```
+
+Set it **before** the launcher. These example 3-minute/4-GiB/8-MiB limits
+are per method execution, not host limits or a recommended allocation for every
+matrix problem. Omission keeps Python-only 60 seconds/2 GiB/1 MiB;
+each call's `seconds` defaults to `min(30, grant)`, and cannot raise the grant.
+Optional `max_literal_degree` and `max_literal_bits` default to 64 and 256.
+A complete degree-128/393-bit output needs at least those larger literal
+limits and enough output space for its full spec and auxiliary inputs.
+Use `describe.execution_grant` and `describe.limits` before execution.
+Category statements separately declare `max_rank`; there is no hidden
+rank-16 ceiling. None of these operational bounds is a mathematical limit.
+
+These grants apply only to category method research, not exact verification
+or lattice/numerical execution. Julia additionally needs the configured
+`JULIA_BIN`, `JULIA_VERIFY_PROJECT` and explicit `JULIA_DEPOT_PATH`.
+Generated Python/Julia uses only the supplied files and advertised installed
+libraries: no network, child processes, package installation, host checkout,
+credentials or writes to trusted source. The optional bundled kit and Julia
+exact codec perform assembly/arithmetic, not verification. No backend failure
+permits an unrestricted fallback. Select resources under the approximately
+32-GB time-first policy, considering concurrent work.
+
+The worker bridge separately defaults to a 3,600,000-ms **per-request**
+deadline. For a selected longer call, use the existing `--dsh-patch <file>`
+startup overlay with the `autotqft-worker` row:
+
+```yaml
+- id: autotqft-worker
+  config:
+    python: !!js process.env.AUTOTQFT_PYTHON
+    checkout: !!js process.env.AUTOTQFT_CHECKOUT
+    runRoot: !!js process.env.AUTOTQFT_RUN_ROOT
+    program: !!js process.env.AUTOTQFT_PROGRAM
+    requestTimeoutMs: 7200000
+```
+
+The overlay replaces this row's config, so retain its four launch bindings;
+a timeout-only config loses the interpreter/checkout settings.
+Two hours is an example, not a new default. A multi-slot call includes all
+its sequential executions and intake; validation includes completion, proof,
+identity and retention. Raising only the method grant does not raise this
+deadline. A bridge timeout/cancellation reports `unresolved` and drops a late
+reply; it does not itself stop the Python/native computation. Inspect the
+actual process and `worker.log` before restarting. `--identity-budget <seconds>`
+bounds only the exact identity subprocess, not completion or verification.
+
+For category output choose `complete-exact-nf-presentation@v1` or
+`complete-exact-nfr-presentation@v1`, scalar or matrix. Supply every required
+coordinate, including zeros and multiplicity indices. Complete data are
+verified, not solved again. Optional matrix inputs expose only their
+[qualified mathematical reductions](design/multiplicity.md#complete-splitting-basis-certificates);
+they do not omit F/R or grant acceptance. For analysis alone use
+`untrusted-research-report`, without `max_rank`; read a selected body through
+`feedback(report_reference=...)`. It has no category verdict.
+
+Read complete verification and identity separately. A complete matrix proof
+with unresolved identity remains usable category evidence; the method-yield
+report calls it `complete_verified_identity_unresolved`, not distinctness or
+novelty. Missing-coordinate feedback identifies incomplete data, not a
+nonexistence theorem. Only the original bound `DISPROVED` verification
+supplies a mathematical counterexample; contract or resource failure does not.
+Feedback reads that original evidence without another algebra run.
+Use [category handoff](#category-program-handoff) for the complete output and
+its actual physical-interpretation status.
+
+The final `autotqft-dsh-run.json` accounts for a one-shot session; it does not
+prove a category. Its absence means accounting is unavailable: check whether
+the launch is live, interrupted or web-mode (which writes no such manifest).
+Do not discard original proofs or infer a mathematical failure from this.
+Agent source, assertions and reports remain untrusted. Qualified verification
+and evidence owners retain their own scientific authority; neither host
+completion nor a positive proof grants product/database release.
 
 ### Operator surface
 

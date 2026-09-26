@@ -112,7 +112,7 @@ validate a finite-symmetry slot and then stack it with itself.
 | outcome | meaning |
 |---|---|
 | `verifier_positive_identity_terminal` | the exact verifier proved the complete presentation, identity was computed, and the evidence owner retained a root under `validations/<n>/`; `retained_root_reference` is its result id |
-| `verifier_rejection` | the exact verifier disproved or refused the presentation itself (a real negative about that candidate) |
+| `verifier_rejection` | a typed parameter/contract refusal or a bound verifier rejection; only a complete `DISPROVED` receipt is a mathematical counterexample |
 | `unresolved` | a runtime, resource, or budget stop; `stage_reached` says where (`completion`, `verification`, `identity`, `retention`) and `verification_proved` says whether the exact verifier had already returned PROVED |
 | `unsupported` | the candidate's route or family is outside the verifier's declared domain |
 
@@ -135,6 +135,10 @@ all parameter points when direct mathematical input suffices. The closed S1
 reopenable proof under `verification/NNNN`. It can survive a later identity
 failure; that does not make an unresolved slot a successful category search.
 An identity stage label by itself never establishes `verification_proved`.
+Method feedback names a complete positive proof with unknown identity
+`complete_verified_identity_unresolved`; it remains usable category input.
+Inspect the typed receipt, not the reason text, to distinguish
+`mathematical_counterexample` from `contract_rejection`.
 
 ### 2.3 The identity budget
 
@@ -240,8 +244,11 @@ and apply, or use as explicit predecessors of changed local methods.
 A run uses `run_method` for its own methods; repeated inputs are allowed.
 Historical outcomes are feedback, not method certification; every reused category
 is validated again. Explicit withdrawal blocks unchanged application, not
-inspection and reasoned derivation. See the
-[method guide](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research).
+inspection and reasoned derivation. For symmetry plus generated high-rank/matrix
+research, follow the existing
+[method launch instructions](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research):
+selected inputs, confined Python/Julia grants, the separate request deadline,
+complete N/F versus N/F/R and downstream handoff.
 
 Read the manifest with any JSON tool, or summarize many runs:
 

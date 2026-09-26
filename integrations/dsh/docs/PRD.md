@@ -305,7 +305,7 @@ authority flags.
 | FR-12 | Allocation controller per ADR 0051 D3 | C |
 | FR-13 | Method-development loop: confined experimental execution, typed feedback, bounded revision and authorized untrusted-source reuse; every category independently validated | S |
 | NFR-1 | Phase 1 TypeScript under roughly 1,500 lines in one package of subpath modules; Python worker under 400 lines; two contracts | M |
-| NFR-2 | Heavy programs refuse to start outside a frozen snapshot and a named `tmux` session | M |
+| NFR-2 | The launch owner runs known-long workloads from suitable frozen source in named `tmux`, with qualified internal progress. The accounted surface currently refuses programs labelled `heavy: true`; that flag is neither a workload cost model nor an immutability check. Follow the repository's operating rules, not a new source/version lock. | M |
 | NFR-3 | No credentials, endpoints, or personal paths in tracked files; telemetry hard-disabled | M |
 | NFR-4 | Every `.ts` and `.py` source classified; a pin test compares installed dsh versions to `pin.json`; G0/G1 passes; the TypeScript tests are the claim-scoped G2 selector `g2-dsh-bundle-vitest` run explicitly when `integrations/dsh` changes (decision 47) | M |
 | NFR-5 | Package tests per dsh conventions: unit tests over the real tool registry, and a composition smoke that boots the real profile through the pinned CLI with the real bundle, the real worker, and a keyless scripted model, then asserts the worker process tree is disposed | M |

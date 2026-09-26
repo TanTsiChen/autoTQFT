@@ -189,7 +189,9 @@ empty workspace, and execs `dsh`. The run root receives `candidates/`,
 `policy/budget.json`, `worker/ledger.json`, `worker.log`,
 `session/session.jsonl`, `session/tool-ledger.json`, and
 `autotqft-dsh-run.json` last; the per-run `DSH_HOME` is then deleted unless
-`--keep-home` is given. A run root without the manifest is a failed attempt.
+`--keep-home` is given. An absent manifest leaves one-shot accounting unknown,
+not necessarily failed: inspect the live process and launch mode. Web launches
+write no such manifest. Existing complete proofs retain their own meaning.
 
 The browser surface:
 
@@ -337,5 +339,7 @@ PYTHONPATH=prototype "$AUTOTQFT_PYTHON" scripts/dsh_yield_report.py "$AUTOTQFT_W
 PYTHONPATH=prototype "$AUTOTQFT_PYTHON" scripts/dsh_allocation_controller.py --program finite-symmetry "$AUTOTQFT_WORK/dsh-runs"   # allocation per ADR 0051 D3
 ```
 
-Nothing here grants scientific, execution, resume, writer, or product
-authority.
+The host and agent do not decide validity or grant release authority. They
+invoke the qualified scientific owners and report their original evidence;
+host completion, complete verification, identity and product release remain
+separate claims.

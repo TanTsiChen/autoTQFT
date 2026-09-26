@@ -6,8 +6,8 @@ Separate proposal, numerical, comparison and check-production sessions bind
 their realization-owned tools; none is served in the category exploration union.
 Category verbs return record ids, run-root paths, typed outcomes and identity
 status. The realization roles return only their scoped resources and results.
-Every result carries the untrusted authority literal; no verb can write
-scientific validity or admission state.
+Tool results are untrusted; validation reports the qualified owners' bound
+evidence. Neither the agent nor this worker self-approves validity or admission.
 
 Process hygiene: an exact backend child that shares this process's standard
 descriptors can flip them to non-blocking mode; the request reader therefore

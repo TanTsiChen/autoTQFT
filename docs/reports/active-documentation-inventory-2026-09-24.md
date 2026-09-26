@@ -182,7 +182,7 @@ pass or a requirement to change the file.
 | [docs/DOCUMENTATION.md](../../docs/DOCUMENTATION.md) | 125 | Corrected here: scope all maintained prose by function, not filename or directory. |
 | [docs/FULLCHAIN_PARALLEL_WORK.md](../../docs/FULLCHAIN_PARALLEL_WORK.md) | 370 | Reconcile independent session work and incremental receiving; owner co-review, not symmetric software. |
 | [docs/HANDOVER.md](../../docs/HANDOVER.md) | 233 | [Reconciled](#public-category-and-module-guidance--2026-09-26): current research/receiving boundaries, whole-chain repair and qualified-progress reuse; remove a competing episode/defect queue. |
-| [docs/INSTALL_AND_OPERATE.md](../../docs/INSTALL_AND_OPERATE.md) | 3183 | Verify live commands and grants; remove retired operational recipes without changing evidence. |
+| [docs/INSTALL_AND_OPERATE.md](../../docs/INSTALL_AND_OPERATE.md) | 3183 | [Theory research entrypoints reconciled](#matrix-research-operating-instructions--2026-09-26): selected inputs, grants, actual request overlay and complete-result meanings. Broader installation/full-chain/numerical command review remains. |
 | [docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md](../../docs/KNOWLEDGE_BASE_AND_GOVERNANCE.md) | 918 | Keep future product policy distinct from the ordinary research path. |
 | [docs/PRIVACY_AND_INFORMATION_POLICY.md](../../docs/PRIVACY_AND_INFORMATION_POLICY.md) | 127 | Check current portable-publication rules; preserve necessary scientific provenance. |
 | [docs/PROJECT_CONSTITUTION.md](../../docs/PROJECT_CONSTITUTION.md) | 407 | [Reconciled](#scientific-and-release-doctrine--2026-09-26): preserve scientific responsibilities, not permanent historical implementations or speculative product prerequisites. |
@@ -245,7 +245,7 @@ pass or a requirement to change the file.
 | [.agents/skills/deepseek-harness/references/python-sdk.md](../../.agents/skills/deepseek-harness/references/python-sdk.md) | 100 | Verify selected SDK examples against the configured dependency. |
 | [.agents/skills/program-extension/SKILL.md](../../.agents/skills/program-extension/SKILL.md) | 53 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): finite Z2 x Z4 parameter scope, not arbitrary extensions. |
 | [.agents/skills/program-finite-symmetry/SKILL.md](../../.agents/skills/program-finite-symmetry/SKILL.md) | 132 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): advertised families, complete parameter denominator and common validation. |
-| [.agents/skills/program-free-exploration/SKILL.md](../../.agents/skills/program-free-exploration/SKILL.md) | 25 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): served program union includes generated-method research, not unsupported stubs. |
+| [.agents/skills/program-free-exploration/SKILL.md](../../.agents/skills/program-free-exploration/SKILL.md) | 25 | [Research scope reconciled](#matrix-research-operating-instructions--2026-09-26): report qualified owner results, without self-approval or inferred novelty/release. |
 | [.agents/skills/program-gauging/SKILL.md](../../.agents/skills/program-gauging/SKILL.md) | 26 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): original-parent A4-in-S4 zero/power-one operation, not arbitrary gauging. |
 | [.agents/skills/program-lattice-proposal/SKILL.md](../../.agents/skills/program-lattice-proposal/SKILL.md) | 294 | Check actual category resources, independent checks and useful feedback; preserve role information limits. |
 | [.agents/skills/program-method-development/SKILL.md](../../.agents/skills/program-method-development/SKILL.md) | 194 | [Reviewed unchanged](#theory-program-instructions--2026-09-26): complete matrix inputs, optional proof/arithmetic inputs, typed feedback and authorized untrusted reuse. |
@@ -265,11 +265,11 @@ pass or a requirement to change the file.
 
 | Document | Baseline lines | Disposition / review focus |
 | --- | ---: | --- |
-| [integrations/dsh/README.md](../../integrations/dsh/README.md) | 326 | Check current plugin/program use, role boundaries and method research without mandatory memory layers. |
-| [integrations/dsh/docs/DEVELOPER_GUIDE.md](../../integrations/dsh/docs/DEVELOPER_GUIDE.md) | 470 | Verify actual integration points, new-run grants and affected-consumer checks. |
-| [integrations/dsh/docs/OPERATOR_GUIDE.md](../../integrations/dsh/docs/OPERATOR_GUIDE.md) | 385 | Verify portable commands, local credentials and separate operational authority. |
-| [integrations/dsh/docs/PRD.md](../../integrations/dsh/docs/PRD.md) | 417 | Reconcile intended capabilities with current science-first scope; do not promote future features to release gates. |
-| [integrations/dsh/docs/TROUBLESHOOTING.md](../../integrations/dsh/docs/TROUBLESHOOTING.md) | 214 | Check failure paths and remedies against current launch/config interfaces. |
+| [integrations/dsh/README.md](../../integrations/dsh/README.md) | 326 | [Category research boundary reviewed](#matrix-research-operating-instructions--2026-09-26): absent accounting is not failure; host and qualified proof authority are distinct. Other roles retain owner co-review. |
+| [integrations/dsh/docs/DEVELOPER_GUIDE.md](../../integrations/dsh/docs/DEVELOPER_GUIDE.md) | 470 | [Theory worker guidance reconciled](#matrix-research-operating-instructions--2026-09-26): current hello, method grants, deadlines and actual heavy-flag behavior. |
+| [integrations/dsh/docs/OPERATOR_GUIDE.md](../../integrations/dsh/docs/OPERATOR_GUIDE.md) | 385 | [Theory outcomes/entrypoints reconciled](#matrix-research-operating-instructions--2026-09-26); remaining other-role operations need owner co-review. |
+| [integrations/dsh/docs/PRD.md](../../integrations/dsh/docs/PRD.md) | 417 | [Heavy-source requirement clarified](#matrix-research-operating-instructions--2026-09-26); remaining intended capabilities need current-scope reconciliation. |
+| [integrations/dsh/docs/TROUBLESHOOTING.md](../../integrations/dsh/docs/TROUBLESHOOTING.md) | 214 | [Theory failure meanings corrected](#matrix-research-operating-instructions--2026-09-26): actual receipts/stages, unknown accounting and workload-dependent cost. |
 
 ### Module guides
 
@@ -1232,3 +1232,48 @@ trust boundary or physical claim, and does not close the whole-repository
 refactor or replace independent receiving. Return to an actual scientific
 capability or complete source responsibility; remaining other-owner prose
 review remains a bounded release obligation, not the default next task.
+
+## Matrix research operating instructions — 2026-09-26
+
+This unit over `d52ece43` reconciles the existing generated-method launch guide,
+the category parts of the five DSH guides, free-exploration skill and two source
+comments. It changes no executable behavior, schema, exact acceptance or stored
+result. INSTALL owns commands/grants; the existing method skill and `describe`
+own the research workflow and actual formats. Repeated tool-level recipes are
+replaced by those links, not a new guide, launcher or permission mechanism.
+
+Corrected distinctions: missing final accounting is not necessarily a failed
+run; web mode writes no such manifest; agent assertions do not inherit authority,
+but the delegated exact owners' original complete proofs remain meaningful.
+`INPUT_INVALID` or a parameter refusal is not a mathematical counterexample;
+only a bound complete `DISPROVED` receipt supports that claim. Complete validity
+can survive unknown identity. A heavy flag is not source immutability or a cost
+model, and old rank-specific timings do not justify substituting a low-rank
+question. The worker hello no longer advertises a removed module hash.
+
+The launch template names the actual union/method entrypoints, optional selected
+parent/method inputs, method/literal grants, complete NF/NFR and handoff. The
+separate bridge deadline uses the existing startup overlay. An executable probe
+caught that a timeout-only overlay replaces the whole config and loses the
+interpreter binding; the corrected example retains all four launch bindings.
+The real keyless launcher now resolves 7,200,000 ms, preserves a selected
+degree-128/512-bit method grant, and disposes its worker. No method execution,
+native proof, model call or credentials were needed for that probe.
+
+TypeScript compilation and seven selected existing checks pass (1.65 s;
+36 other tests deselected), including the real DSH/worker grant smoke. Four
+Python controls pass in 0.076 s: exception typing, launch-owned grants, method
+outcome classification and preterminal/invalid-manifest accounting. Existing
+complete matrix and original high-multiplicity qualifications remain the
+scientific evidence; these interface checks do not repeat or replace them.
+Lifecycle, 73 scientific-reference bindings, 20 privacy controls and diff checks
+pass. The disposable keyless run is removed; no scientific data or extra DB is
+created. Source comments leave the executable census at 454 /213,992.
+
+Conclude this finite operating unit. Remaining active-document semantic review
+includes the competing theory execution-plan instructions and other-owner
+full-chain/numerical contracts, skills, commands and maintained examples, followed
+by combined refinement. The 120-document inventory is not blanket approval.
+Actual receiving and the sufficient owner-coordinated whole P1-R replacement
+plan remain open. Another optional model/case study or diagnostic optimization
+is not justified merely to create activity after the qualified research loop.

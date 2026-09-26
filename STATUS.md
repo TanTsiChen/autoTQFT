@@ -218,8 +218,13 @@ relative T, measured correspondence and an agent-chosen endpoint. Independent
 bit-level/state/circuit checks pass; three retained interacting-family studies
 also reopen unchanged. The study exposes a correctable gate-ordering diagnostic,
 now covered by 153 numerical tests, three actual C controls and twelve input
-checks. Consequential downstream feedback and the correction's delivery-head
-gate remain open; these results do not qualify arbitrary interacting precision
+checks; G0/G1 passes on `af643133`. Actual downstream comparison freezes nine
+quantity comparisons, but an unnecessary closing inference request fails after
+the assessment is complete and blocks the next stage. The existing host
+completion mechanism now covers successful comparison freezes: two actual CLI
+controls and all 88 shared harness tests pass, with one existing skip. The
+original assessment reopens unchanged. Its actual proposer response and the
+new host correction's delivery checks remain open; these results do not qualify arbitrary interacting precision
 or the curtailed larger-bond research. See the
 [P0 qualification](docs/reports/numerical-test-strategy-retrospective-2026-09-26.md#p0-implementation-and-qualification).
 

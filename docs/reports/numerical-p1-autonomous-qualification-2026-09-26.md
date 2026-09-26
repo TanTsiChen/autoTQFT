@@ -99,11 +99,51 @@ ideal toric data and correct abstention alone would not qualify it. A known
 applicable tool failure remains a development obligation. Neither all-model
 autonomy nor universal precision calibration is inferred from this finite set.
 
+## Actual downstream comparison and terminal-request correction
+
+The independent comparison role reads the original completed honeycomb study
+and a separately verified rank-two category. It freezes nine quantitative
+comparisons and a scientific assessment. The assessment retains suggestive
+finite support, both chirality/vacuum possibilities, consequential state and
+geometry uncertainty, and the distinction between a finite mismatch and a
+bulk refutation. It does not feed the target into the original researcher.
+The proposer response remains a separate acceptance step.
+
+The original host then makes an unnecessary model request after `assess` has
+returned `status: frozen`. That request fails with a provider error; the CLI
+returns failure 266.85 seconds after the assessment call and never starts its
+next feedback stage. Public receiving nevertheless reopens the complete
+91,104-byte assessment, all nine quantities and 302 original numerical
+resources. The scientific result is complete; its execution failure remains
+recorded and is not relabelled as a successful run.
+
+The tool adapter now uses its existing `concludeTurn` mechanism after either
+a successfully frozen numerical analysis or a successfully frozen target
+comparison. Rejected finalization does not conclude the turn. No extra retry,
+scheduler, recovery state or completion authority is added. An already
+submitted same-batch write still encounters the owner's frozen-result check.
+
+Two actual CLI controls pass in 30.36 seconds, including failed citation
+validation followed by a successful freeze, refusal of the same-batch repeat,
+absence of the injected post-freeze model failure, feedback and a restricted
+numerical continuation. The complete shared harness suite passes 88 tests
+with one existing skip in 194.69 seconds; TypeScript builds. These are actual
+transport/recovery controls with a scripted model, not new scientific agency.
+The package runner's initial attempt to alter the shared dependency tree is
+retained as a launch failure; the qualified installed compiler/test runner is
+reused directly, without reinstalling dependencies.
+
+The preceding diagnostic code `af643133` also passes G0/G1 in 1884.82 seconds.
+Actual C collection verifies unchanged source, stopped processes and a sampled
+peak of 3,808,608,256 bytes. The new terminal-request correction and actual
+proposer response retain their own receiving obligation. Evidence is under
+the same work key in `p1-feedback` and `p1-finalization`.
+
 ## Remaining delivery and lifecycle
 
-Finish consequential independent category comparison and lattice-proposer
-feedback through the current public interfaces, then collect the ordinary
-gate for the diagnostic correction and complete local receiving. The numerical
+Consume the already frozen independent comparison in the lattice-proposer
+feedback role, then collect the terminal-request correction's ordinary checks
+and complete local receiving. The numerical
 researcher receives no resulting target-aware feedback. No new scheduler,
 solver, target-specific harness or duplicate category classifier is needed.
 

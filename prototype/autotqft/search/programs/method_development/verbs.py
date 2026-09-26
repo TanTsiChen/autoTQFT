@@ -23,7 +23,7 @@ from autotqft.completion import contract as COMPLETION
 from autotqft.backends import confined as CONFINED
 from autotqft.backends import julia_process as JULIA
 from autotqft.search import candidate as CANDIDATE
-from autotqft.search.presented import SCALAR as PRESENTED, FUSION, BRAIDED
+from autotqft.search.presented import FUSION, BRAIDED
 from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.search.programs.retained import retained_roots
 from autotqft.search.programs import validate as VALIDATE
@@ -52,8 +52,7 @@ _NAME = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 _KIT_SOURCE = (Path(__file__).with_name("kit.py")).read_text(encoding="utf-8")
 _JULIA_CODECS = ("SpecIO.jl", "Exact.jl")
 _JULIA_SOURCE = Path(__file__).resolve().parents[4] / "jl" / "src"
-_PRESENTATIONS = {"scalar-N/F/R": PRESENTED,
-                  FUSION.PRESENTATION_PROFILE: FUSION,
+_PRESENTATIONS = {FUSION.PRESENTATION_PROFILE: FUSION,
                   BRAIDED.PRESENTATION_PROFILE: BRAIDED}
 REPORT_PROFILE = "untrusted-research-report"
 _INPUT_FILES_SCHEMA = {
@@ -124,10 +123,10 @@ CONVENTIONS = {
     "research_report": "Declare output_profile=untrusted-research-report and omit max_rank for a calculation returning a diagnostic JSON object, not a category. Use the same construct(parameters) function and confined execution grant. Finite JSON numbers are allowed; all assertions, errors, timings and conclusions remain untrusted. No candidate, category verdict, distinctness or experimental category-method certification is granted. run_method returns report metadata; feedback with report_reference=<experiment reference> reads one bounded report. Revision and further in-run calculations use the existing verbs. Do not fabricate a category to carry analysis.",
     "near_group_source": "A complete matrix proposal may also return near_group_source: an existing cyclic-near-group-exact-invariants@v1-candidate or abelian-near-group-exact-invariants@v1-candidate object. This explicitly selects the qualified finite-abelian positive-source theorem, with multiplicity equal to group order. Every source equation, complete N/F domain, normalized unit, rigidity and normal-gauge F coordinate is checked; complete binary-basis coherence then proves all pentagons. Different labels/gauge or invalid source give a nonresult, never refutation or automatic generic fallback. Do not combine with splitting_basis. Optional coefficient_coordinates must cover source values/conjugates; separately requested R uses ordinary full checks. Keep complete N/F or N/F/R in spec; the source is not a category by itself. Byte/literal grants apply to the combined output. No identity, novelty or physical claim follows.",
     "splitting_basis": "For a complete matrix N/F or N/F/R, construct(parameters) may return {spec: <the unchanged complete spec@v3>, splitting_basis: <an untrusted JSON object>} instead of the spec alone. This is still one output under the same combined byte grant. The basis object supplies simple_modules rows (label, positive integer vector_space_dimension) and fusion_basis (indexing=multiplicity@v2, channels with labels=[a,b,c] and injections, one (d_a*d_b)-by-d_c exact matrix per multiplicity). Tensor rows have left index first/right index fastest, with J_ab^c: V_c -> V_a tensor V_b and left_tree_i=sum_j right_tree_j*F[i,j]. An optional graded_associator member supplies multiplication_table (finite group, zero-based indices), unit, object_grades (each label maps to one index per vector coordinate), and values[g][h][k] (the actual ambient associator, not its inverse). The verifier checks all group laws, normalized nonzero cocycle values, grade-preserving injections and the triple equality with this associator multiplying the left tree. Without that member the ambient associator is identity. Every binary basis and triple equality is checked; false/missing premises use generic pentagons. Full input, rigidity, F invertibility and both requested hexagons remain. This neither proves module/metric/UMTC claims nor supplies missing F or R. A scalar presentation cannot use this optional input.",
-    "presentation": "Complete spec@v3 with scalar@v1 or multiplicity@v2 indexing: labels (distinct strings without '|'), unit, N as rows [a,b,c,n] for every nonzero fusion multiplicity, F and R tables, ring and cat strings, unrecognised []. Declare complete-exact-nf-presentation@v1 (R empty, no braiding claim) or complete-exact-nfr-presentation@v1. The retained scalar-N/F/R profile still requires scalar@v1, multiplicity_free true and rank <=16. A complete matrix proof with unsupported identity is usable category evidence, not a distinct search terminal or a theorem about the method.",
-    "F_key": "a|b|c|d|e|f is the scalar F^{abc}_d from ((a b) c) with the intermediate e in a*b to (a (b c)) with the intermediate f in b*c; d must lie in e*c and in a*f. Coordinates with the unit in position a, b or c are implicit (Kronecker gauge, value 1) and must not be listed; every other allowed coordinate must be listed.",
-    "R_key": "a|b|c is the eigenvalue of the braiding a*b -> b*a in the channel c for nonunit a and b; unit legs are implicit 1 and must not be listed.",
-    "matrix_keys": "F: a|b|c|d|e|f|alpha|beta|gamma|delta, source row (e,alpha,beta) and target column (f,gamma,delta), bounded by N_ab^e,N_ec^d,N_bc^f,N_af^d. R: a|b|c|alpha|beta, source row alpha<=N_ab^c, target column beta<=N_ba^c. Indices are canonical 1-based positive decimal integers; include zero entries. Unit F/R blocks are implicit Kronecker identities, not all-ones blocks. Omit them. Matrix pentagons/hexagons contract every intermediate object and multiplicity index; the scalar equations below are not matrix formulas. Return the exact dict directly or use the optional kit with indexing='multiplicity@v2'. Its fkey takes four additional indices, rkey two; coordinate_universe enumerates complete matrix keys. Set braided=False for N/F keys and pass R=None to presentation for N/F-only output. Helpers assemble data and grant no proof.",
+    "presentation": "Complete spec@v3 with scalar@v1 or multiplicity@v2 indexing: labels (distinct strings without '|'), unit, N as rows [a,b,c,n] for every nonzero fusion multiplicity, F and R tables, ring and cat strings, unrecognised []. Declare complete-exact-nf-presentation@v1 (R empty, no braiding claim) or complete-exact-nfr-presentation@v1. Both profiles accept scalar@v1 or multiplicity@v2 under the declared method and launch bounds. A complete matrix proof with unsupported identity is usable category evidence, not a distinct search terminal or a theorem about the method.",
+    "F_key": "a|b|c|d|e|f is the scalar F^{abc}_d from ((a b) c) with the intermediate e in a*b to (a (b c)) with the intermediate f in b*c; d must lie in e*c and in a*f. Every allowed nonunit coordinate must be listed, including zero. Unit legs may be implicit normalized identities; explicit admissible unit coordinates are preserved for exact verification. The helper kit omits unit blocks.",
+    "R_key": "a|b|c is the eigenvalue of the braiding a*b -> b*a in the channel c for nonunit a and b; unit legs may be implicit 1. Explicit admissible unit values are preserved for exact verification; the helper kit omits them.",
+    "matrix_keys": "F: a|b|c|d|e|f|alpha|beta|gamma|delta, source row (e,alpha,beta) and target column (f,gamma,delta), bounded by N_ab^e,N_ec^d,N_bc^f,N_af^d. R: a|b|c|alpha|beta, source row alpha<=N_ab^c, target column beta<=N_ba^c. Indices are canonical 1-based positive decimal integers; include zero entries. Normalized unit F/R blocks are Kronecker identities, not all-ones blocks. They may be implicit or supplied explicitly for exact checking; the helper kit omits them. Matrix pentagons/hexagons contract every intermediate object and multiplicity index; the scalar equations below are not matrix formulas. Return the exact dict directly or use the optional kit with indexing='multiplicity@v2'. Its fkey takes four additional indices, rkey two; coordinate_universe enumerates complete matrix keys. Set braided=False for N/F keys and pass R=None to presentation for N/F-only output. Helpers assemble data and grant no proof.",
     "pentagon": "for all a,b,c,d,e; f in a*b; g in f*c with N(g,d,e); k with N(a,k,e); l in c*d with N(b,l,k): F(f,c,d,e,g,l)*F(a,b,l,e,f,k) = sum over h in b*c with N(a,h,g) and N(h,d,k) of F(a,b,c,g,f,h)*F(a,h,d,e,g,k)*F(b,c,d,k,h,l).",
     "hexagons": "for all a,b,c,d; e in c*a with N(e,b,d); g in c*b with N(a,g,d): R(c,a,e)*F(a,c,b,d,e,g)*R(c,b,g) = sum over f in a*b of F(c,a,b,d,e,f)*F(a,b,c,d,f,g)*R(c,f,d), and the same equation with every R replaced by its inverse and the braiding arguments swapped (R(a,c,e), R(b,c,g), R(f,c,d)).",
     "exact_literals": "{\"rat\": [p, q]} with q > 0 and gcd(p, q) = 1, or {\"coeffs\": [c0, ..., cn], \"root_order\": \"real_imag_lex_exact@v1\", \"root_index\": k} for an irreducible primitive integer polynomial with positive leading coefficient (ascending coefficients, degree >= 2) and the 1-based index of the selected root in the order of increasing real part then increasing imaginary part. autotqft_method_kit.root_of_unity(order, exponent) and rational(p, q) produce these. Bounds: polynomial degree at most %d, every integer at most %d bits; labels at most %d characters, ring and cat at most %d." % (MAX_LITERAL_DEGREE, MAX_LITERAL_BITS, MAX_LABEL_CHARS, MAX_NAME_CHARS),
@@ -308,8 +307,6 @@ def _statement(statement):
             _refuse("invalid_request", "research reports do not declare a category max_rank")
     elif "max_rank" not in statement:
         _refuse("invalid_request", "a category method must declare max_rank")
-    elif constructor.MAX_RANK is not None and statement["max_rank"] > constructor.MAX_RANK:
-        _refuse("invalid_request", "statement exceeds the scalar profile's rank ceiling")
     schema = statement["input_domain"]["parameter_schema"]
     try:
         _check_schema(schema, 0, [0])
@@ -456,7 +453,7 @@ def describe(params, worker, program):
         "execution": capability,
         "execution_grant": CI.copy_exact(grant),
         "limits": {"max_slots_per_run_call": MAX_SLOTS, "max_seconds_per_execution": grant["seconds"],
-                   "max_source_bytes": MAX_SOURCE_BYTES, "max_rank": "each method's declared max_rank; scalar-N/F/R <=16",
+                   "max_source_bytes": MAX_SOURCE_BYTES, "max_rank": "each method's declared max_rank",
                    "output_profiles": [*_PRESENTATIONS, REPORT_PROFILE],
                    "max_input_bytes": MAX_INPUT_BYTES, "max_output_bytes": grant["output_bytes"],
                    "max_literal_degree": MAX_LITERAL_DEGREE, "max_literal_bits": MAX_LITERAL_BITS,
@@ -710,9 +707,6 @@ def _output_bounds(spec, statement, splitting_basis=None, coefficient_coordinate
     rank = len(labels)
     if rank > statement["max_rank"]:
         return "unsupported_output", "rank %d exceeds the method's declared max_rank %d" % (rank, statement["max_rank"]), None
-    constructor = _PRESENTATIONS[statement["output_profile"]]
-    if constructor.MAX_RANK is not None and rank > constructor.MAX_RANK:
-        return "unsupported_output", "rank %d exceeds the family ceiling %d" % (rank, PRESENTED.MAX_RANK), None
     bounds = (("N", rank ** 3),)
     if spec.get("indexing") == "scalar@v1":
         bounds += (("F", rank ** 6), ("R", rank ** 3))
@@ -880,7 +874,8 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
         parameter = constructor.build_parameter(provenance, record["input"], spec, **auxiliary)
     except ValueError as exc:
         record.update(classification="invalid_output", reason=str(exc)[:500])
-        diagnostics = _scalar_diagnostics(spec) if constructor is PRESENTED else None
+        diagnostics = (_scalar_diagnostics(spec)
+                       if constructor.braided and spec.get("indexing") == "scalar@v1" else None)
         if diagnostics:
             record["coordinate_diagnostics"] = diagnostics
         return
@@ -1023,6 +1018,7 @@ def run_method(params, worker, program):
     slots, inputs = _inputs(params)
     seconds = _seconds(params, worker)
     directory = _version_directory(worker, version)
+    statement = _statement(_read_json(directory / "STATEMENT.json"))
     ruleset = "%s:%s@v%d" % (RULESET_GENERATED, method["name"], version["version"])
     language = version.get("language", "python")
     input_files = params.get("input_files", {})
@@ -1030,7 +1026,7 @@ def run_method(params, worker, program):
     experiments, written = _execute(
         worker, name=method["name"], version=version["version"],
         provenance=_method_provenance(method["name"], version["version"], "generated-method"),
-        statement=_read_json(directory / "STATEMENT.json"), program_raw=_version_program(directory, language),
+        statement=statement, program_raw=_version_program(directory, language),
         directory=directory, inputs=inputs, seconds=seconds, ruleset=ruleset, reuse_of=None, language=language,
         input_files=input_files, copied_inputs=copied_inputs)
     worker.checkpoint()
@@ -1273,7 +1269,7 @@ def _authorized_method_root(worker, selection):
 
 
 def _read_method(root, name, version):
-    """Read selected execution inputs, without explanatory notes or history."""
+    """Read recorded inputs; current execution admission belongs to the caller."""
     relative = "%s/%s/v%04d/" % (ROOT_DIRECTORY, name, version)
 
     def read(filename):
@@ -1286,8 +1282,8 @@ def _read_method(root, name, version):
     if language not in ("python", "julia"):
         raise ValueError("unsupported method language")
     extension = "py" if language == "python" else "jl"
-    statement = _statement(json.loads(read("STATEMENT.json")))
-    source = _source(read("method." + extension + ".txt").decode("utf-8"), language)
+    statement = json.loads(read("STATEMENT.json"))
+    source = read("method." + extension + ".txt")
     kit = read("kit.py.txt") if language == "python" else b""
     codecs = {filename: read(filename) for filename in _JULIA_CODECS} if language == "julia" else {}
     return {"language": language, "statement": statement, "source_raw": source,
@@ -1316,6 +1312,7 @@ def read_method(params, worker, program):
         root, ledger = worker.run_root, worker.ledger
     try:
         method = _read_method(root, name, version)
+        source = method["source_raw"].decode("utf-8")
         helpers = ({"kit.py": method["kit_raw"].decode("utf-8")} if method["language"] == "python"
                    else {key: raw.decode("utf-8") for key, raw in method["codecs"].items()})
         if ledger is None:
@@ -1363,7 +1360,7 @@ def read_method(params, worker, program):
             **{key: method[key] for key in ("language", "statement", "predecessor", "addresses")},
             "rationale": rationale, "rationale_unavailable": note_error,
             "concluded": original.get("concluded"), "historical_outcomes": counts, "experiments": experiments,
-            "source": method["source_raw"].decode("utf-8"), "helpers": helpers,
+            "source": source, "helpers": helpers,
             "note": "Recorded research, not rechecked proof or method certification. Missing recorded diagnostics are not recomputed. "
                     "Use propose_method with predecessor and explicit source/statement to start a local method; "
                     "it uses the current helper kit and launch grant and inherits no outcomes or authority."}
@@ -1432,12 +1429,13 @@ def apply_method(params, worker, program):
             _refuse("invalid_request", "method explicitly withdrawn")
         if reuse is None:
             method = _read_method(root, name, version)
-            language, statement = method["language"], method["statement"]
-            program_raw = _program_text(method["source_raw"],
+            language, statement = method["language"], _statement(method["statement"])
+            source = _source(method["source_raw"].decode("utf-8"), language)
+            program_raw = _program_text(source,
                 kit_source=method["kit_raw"].decode("utf-8"), language=language)
         else:
             language = reuse["language"]
-            statement = _read_json(directory / "STATEMENT.json")
+            statement = _statement(_read_json(directory / "STATEMENT.json"))
             program_raw = _version_program(directory, language)
     except (OSError, ValueError, TypeError, KeyError) as exc:
         _refuse("invalid_request", "method input unavailable: " + type(exc).__name__)

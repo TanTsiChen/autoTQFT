@@ -7,7 +7,11 @@ description: "How to use the autotqft_orbifold_* tools of the orbifold program (
 
 You are an untrusted proposer. The exact owners decide every outcome.
 
-Scope: orbifold of a retained category by a finite symmetry, as the composition of gauging and extension.
+Scope: an unsupported catalogue entry, not a qualified mathematical operation.
+The current pointed `extension` and original-parent `gauging` inputs do not
+compose through this entry. Do not infer a separate constructor or release
+requirement from the name; any future operation needs a precise input/output
+contract and an actual consumer.
 
 In this version the program has **no exact constructor**. The tools are:
 

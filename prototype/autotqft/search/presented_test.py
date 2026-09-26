@@ -1,11 +1,9 @@
 """Complete untrusted scalar/matrix N/F(/R) through existing stage owners.
 
-The family binds one complete scalar presentation emitted by an untrusted
-generated method.  These controls check the exact parameter contract, the
-refusals that keep structural invalidity and oversized ranks out of the
-chain, and one real vertical through the unchanged bridge: a presented
-semion presentation reaches a retained identity and a wrong associator is a
-DISPROVED verifier rejection, never a nonresult.
+The two profiles bind complete N/F or N/F/R independently of scalar/matrix
+indexing. These controls check exact input accounting and the shared scientific
+chain: a semion reaches retained identity, an incorrect associator is DISPROVED,
+and operational failures remain nonresults.
 """
 
 from __future__ import annotations
@@ -20,7 +18,7 @@ from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import finite_symmetry as RESULT
 from autotqft.search import candidate as CANDIDATE
-from autotqft.search.presented import SCALAR as PRESENTED, FUSION, BRAIDED
+from autotqft.search.presented import FUSION, BRAIDED
 from autotqft.search.programs import validate as VALIDATE
 
 METHOD = {"method_id": "cyclic-pointed", "version_id": "method-version-sha256-" + "a" * 64,
@@ -65,24 +63,24 @@ def write_candidate(root, stem, parameter, ruleset="dsh-generated-method@v1:test
 
 class PresentedScalarTest(unittest.TestCase):
     def test_parameter_contract_round_trip(self):
-        parameter = PRESENTED.build_parameter(METHOD, {"n": 2, "semion": True}, z2(semion=True))
-        self.assertEqual(parameter["schema"], PRESENTED.PARAMETER_SCHEMA)
-        self.assertEqual(PRESENTED.validate_parameter(parameter), parameter)
+        parameter = BRAIDED.build_parameter(METHOD, {"n": 2, "semion": True}, z2(semion=True))
+        self.assertEqual(parameter["schema"], BRAIDED.PARAMETER_SCHEMA)
+        self.assertEqual(BRAIDED.validate_parameter(parameter), parameter)
         self.assertNotIn("parameter_id", parameter)
         self.assertNotIn("stratum_id", parameter["body"])
-        construction = PRESENTED.construct(parameter)
-        self.assertEqual(construction["schema"], PRESENTED.CONSTRUCTION_SCHEMA)
+        construction = BRAIDED.construct(parameter)
+        self.assertEqual(construction["schema"], BRAIDED.CONSTRUCTION_SCHEMA)
         self.assertEqual(construction["body"]["spec"], z2(semion=True))
-        self.assertEqual(construction["body"]["constructor_route"], PRESENTED.CONSTRUCTOR_ROUTE)
+        self.assertEqual(construction["body"]["constructor_route"], BRAIDED.CONSTRUCTOR_ROUTE)
         self.assertTrue(construction["body"]["structural_checks"]["passthrough"])
         # The completion table binds the family exactly once, by its parameter schema.
-        family = COMPLETION.FAMILIES[PRESENTED.PARAMETER_SCHEMA]
-        self.assertIs(family["constructor"], PRESENTED)
-        self.assertEqual(family["route"], PRESENTED.CONSTRUCTOR_ROUTE)
+        family = COMPLETION.FAMILIES[BRAIDED.PARAMETER_SCHEMA]
+        self.assertIs(family["constructor"], BRAIDED)
+        self.assertEqual(family["route"], BRAIDED.CONSTRUCTOR_ROUTE)
         # Method input is untrusted data, not a self-sealed experiment record.
         altered = CI.loads_canonical_document(CI.canonical_bytes(parameter))
         altered["body"]["input_parameters"]["n"] = 3
-        self.assertEqual(PRESENTED.validate_parameter(altered), altered)
+        self.assertEqual(BRAIDED.validate_parameter(altered), altered)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             envelope = write_candidate(root, "bound", parameter)
@@ -94,37 +92,33 @@ class PresentedScalarTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not one complete canonical spec@v3"):
             incomplete = z2()
             incomplete["F"] = {}
-            PRESENTED.build_parameter(METHOD, {}, incomplete)
+            BRAIDED.build_parameter(METHOD, {}, incomplete)
         with self.assertRaisesRegex(ValueError, "must be a JSON object"):
-            PRESENTED.build_parameter(METHOD, {}, [1, 2])
-        with self.assertRaisesRegex(ValueError, "unsupported"):
-            # A complete presentation above the declared ceiling is refused as unsupported.
-            PRESENTED.build_parameter(METHOD, {}, cyclic_trivial(PRESENTED.MAX_RANK + 1))
-        self.assertEqual(len(PRESENTED.build_parameter(METHOD, {}, cyclic_trivial(PRESENTED.MAX_RANK))["body"]["spec"]["labels"]),
-                         PRESENTED.MAX_RANK)
+            BRAIDED.build_parameter(METHOD, {}, [1, 2])
         for broken in (dict(METHOD, origin="human"), {k: v for k, v in METHOD.items() if k != "origin"},
                        dict(METHOD, method_id="")):
             with self.assertRaises(ValueError):
-                PRESENTED.build_parameter(broken, {}, z2())
+                BRAIDED.build_parameter(broken, {}, z2())
         with self.assertRaisesRegex(ValueError, "JSON object"):
-            PRESENTED.build_parameter(METHOD, ["not", "an", "object"], z2())
-        PRESENTED.build_parameter(METHOD, {"pad": "x" * 20000}, z2())
+            BRAIDED.build_parameter(METHOD, ["not", "an", "object"], z2())
+        BRAIDED.build_parameter(METHOD, {"pad": "x" * 20000}, z2())
 
     def test_real_vertical_and_mathematical_counterexample(self):
         """The unchanged bridge decides a presented spec: retained identity or DISPROVED."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "candidates"
             root.mkdir()
-            write_candidate(root, "semion", PRESENTED.build_parameter(METHOD, {"n": 2, "semion": True}, z2(semion=True)))
+            write_candidate(root, "semion", BRAIDED.build_parameter(METHOD, {"n": 2, "semion": True}, z2(semion=True)))
             output = Path(tmp) / "semion-output"
             summary = RESULT.run_real("semion-candidate.json", source_root=os.fspath(root),
                                       output_directory=os.fspath(output))
             self.assertEqual(summary["disposition"], "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
             self.assertEqual(RESULT.reopen(output), summary)
             inspected = RESULT.inspect_retained_result(output, summary)
-            self.assertEqual(inspected["result"]["body"]["constructor_route"], PRESENTED.CONSTRUCTOR_ROUTE)
-            self.assertEqual(inspected["result"]["body"]["parameter_schema"], PRESENTED.PARAMETER_SCHEMA)
-            write_candidate(root, "wrong", PRESENTED.build_parameter(METHOD, {"n": 2, "wrong": True}, z2(wrong_associator=True)))
+            self.assertEqual(inspected["result"]["body"]["constructor_route"], BRAIDED.CONSTRUCTOR_ROUTE)
+            self.assertEqual(inspected["result"]["body"]["parameter_schema"], BRAIDED.PARAMETER_SCHEMA)
+            self.assertEqual(inspected["complete_spec_raw"], CI.canonical_bytes(z2(semion=True)))
+            write_candidate(root, "wrong", BRAIDED.build_parameter(METHOD, {"n": 2, "wrong": True}, z2(wrong_associator=True)))
             with self.assertRaises(RESULT.FiniteSymmetryVerifiedCategoryRejected) as caught:
                 RESULT.run_real("wrong-candidate.json", source_root=os.fspath(root),
                                 output_directory=os.fspath(Path(tmp) / "wrong-output"))
@@ -166,8 +160,6 @@ class PresentedMatrixTest(unittest.TestCase):
             BRAIDED.build_parameter(METHOD, {}, nf)  # Missing R never becomes complete N/F/R.
         with self.assertRaises(ValueError):
             FUSION.build_parameter(METHOD, {}, z2())  # No silently discarded braiding.
-        with self.assertRaises(ValueError):
-            PRESENTED.build_parameter(METHOD, {}, nf)  # Existing scalar scope stays scalar.
         missing = CI.copy_exact(nf)
         missing["F"].pop(next(iter(missing["F"])))
         with self.assertRaises(ValueError):
@@ -214,21 +206,6 @@ class PresentedMatrixTest(unittest.TestCase):
         spec = cyclic_trivial(17)
         self.assertEqual(len(BRAIDED.build_parameter(METHOD, {}, spec)["body"]["spec"]["labels"]), 17)
 
-    def test_general_braided_scalar_terminal(self):
-        # The shared braided profile may use the already qualified scalar
-        # identity route when its actual coordinates are scalar.
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            parameter = BRAIDED.build_parameter(METHOD, {}, z2(semion=True))
-            write_candidate(root, "input", parameter)
-            terminal = root / "terminal"
-            summary = RESULT.run_real("input-candidate.json", source_root=root,
-                                      output_directory=terminal)
-            self.assertEqual(summary["disposition"], "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
-            inspected = RESULT.inspect_retained_result(terminal)
-            self.assertEqual(inspected["complete_spec_raw"], CI.canonical_bytes(z2(semion=True)))
-            self.assertEqual(inspected["result"]["body"]["parameter_schema"], BRAIDED.PARAMETER_SCHEMA)
-
 class StructuredBoundaryTest(unittest.TestCase):
     def test_scalar_decoder_failures_are_nonresults_at_f_and_r(self):
         from autotqft.verification import scalar as SCALAR, closed_object as CLOSED
@@ -253,7 +230,7 @@ class StructuredBoundaryTest(unittest.TestCase):
                             raise failure
                         return decode(item)
                     root = Path(tmp)
-                    parameter = PRESENTED.build_parameter(METHOD, {}, spec)
+                    parameter = BRAIDED.build_parameter(METHOD, {}, spec)
                     write_candidate(root, "input", parameter)
                     with patch.object(SCALAR, "exact_value", side_effect=fail_at_selected_value):
                         with self.assertRaises((MemoryError, RESULT.FiniteSymmetryVerifiedCategoryRejected)) as caught:
@@ -273,17 +250,17 @@ class StructuredBoundaryTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            parameter = PRESENTED.build_parameter(METHOD, {}, z2())
+            parameter = BRAIDED.build_parameter(METHOD, {}, z2())
             write_candidate(root, "input", parameter)
             output = root / "category"
             summary = RESULT.run_real("input-candidate.json", source_root=root, output_directory=output)
             view = export_category_input(output)
             original = {p.name: p.read_bytes() for p in output.iterdir()}
-            for families in ({}, {**COMPLETION.FAMILIES, PRESENTED.PARAMETER_SCHEMA:
-                                 dict(COMPLETION.FAMILIES[PRESENTED.PARAMETER_SCHEMA], route="renamed")}):
+            for families in ({}, {**COMPLETION.FAMILIES, BRAIDED.PARAMETER_SCHEMA:
+                                 dict(COMPLETION.FAMILIES[BRAIDED.PARAMETER_SCHEMA], route="renamed")}):
                 with patch.object(COMPLETION, "FAMILIES", families), \
-                     patch.object(PRESENTED, "CONSTRUCTION_SCHEMA", "retired"), \
-                     patch.object(PRESENTED, "PRESENTATION_PROFILE", "retired"), \
+                     patch.object(BRAIDED, "CONSTRUCTION_SCHEMA", "retired"), \
+                     patch.object(BRAIDED, "PRESENTATION_PROFILE", "retired"), \
                      patch("subprocess.Popen", side_effect=AssertionError("recorded read launched backend")):
                     self.assertEqual(RESULT.reopen(output), summary)
                     self.assertEqual(export_category_input(output), view)
@@ -296,7 +273,7 @@ class StructuredBoundaryTest(unittest.TestCase):
             c = family["constructor"]
             spec = z2() if getattr(c, "braided", True) else dict(z2(), R={})
             kwargs = {}
-            if c in (PRESENTED, FUSION, BRAIDED):
+            if c in (FUSION, BRAIDED):
                 args = (METHOD, {}, spec)
             elif c in (COMPLETION.SUBCATEGORY.SCALAR, COMPLETION.SUBCATEGORY.FUSION,
                         COMPLETION.SUBCATEGORY.BRAIDED):
@@ -319,7 +296,7 @@ class StructuredBoundaryTest(unittest.TestCase):
                  patch("hashlib.sha256", side_effect=AssertionError("builder hashes input")):
                 p = c.build_parameter(*args, **kwargs)
             parameters.append((c, p))
-        self.assertEqual(len(parameters), 22)
+        self.assertEqual(len(parameters), 21)
         for c, p in parameters:
             with self.subTest(schema=p["schema"]):
                 self.assertNotIn("parameter_id", p)
@@ -334,7 +311,7 @@ class StructuredBoundaryTest(unittest.TestCase):
                     # do not invent a legacy contract for the new operation.
                     if c is not COMPLETION.A4_QUOTIENT_GAUGING:
                         self.assertEqual(c.validate_parameter(old), old)
-                if c in (PRESENTED, FUSION, BRAIDED):
+                if c in (FUSION, BRAIDED):
                     self.assertEqual(COMPLETION.complete_parameter(old)["body"]["spec"],
                                      p["body"]["spec"])
                 for malformed in (dict(p["body"], requested_output="partial"),

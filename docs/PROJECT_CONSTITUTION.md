@@ -73,6 +73,13 @@ scientific mission. A scientifically necessary calculation is not dropped for
 poor return on effort; an unnecessary defensive mechanism is not promoted
 merely because it can be made comprehensive.
 
+Necessity is relative to the claimed result, not a command to finish every
+optional research question before delivery. Selecting or deferring a question
+does not weaken its proof obligations or silently remove an agreed release
+requirement. Development allocation follows the
+[task-selection rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review);
+scientific adequacy and whether a task should run next are different decisions.
+
 Every proposed, accepted, implemented, or released decision remains
 scientifically auditable. Acceptance records what was authorized at one rule
 gate; it is not immunity from later counterexamples, stronger theorem checks,

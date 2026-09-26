@@ -29,7 +29,7 @@ and runtime observation. These do not themselves grant scientific authority.
 | `autotqft.search` | method-labelled candidates and finite-symmetry constructors |
 | `autotqft.completion` | complete-coordinate accounting and exact materialization |
 | `autotqft.verification` | complete-spec validation, exact verification, receipts |
-| `autotqft.identity` | exact based-ring/gauge/SP2 identity |
+| `autotqft.identity` | exact based-ring/scalar SP2 and scoped matrix witnesses, comparisons and partitions |
 | `autotqft.evidence` | canonical bytes, references, atomic retention, reopen |
 | `autotqft.backends` | shared exact arithmetic and native execution boundary |
 
@@ -53,10 +53,9 @@ the same closed-object proof owner and Python Corollary-5 source identity.
 Its fusion-only scoped identity is not scalar SP2 or unrestricted GL. See the
 [operator commands](../docs/INSTALL_AND_OPERATE.md) and
 [consumer qualification](../docs/reports/cyclic-matrix-public-consumer-2026-09-08.md).
-This is also the fresh Z5 route. The old Z5 verification module only reads
-completed historical results and exports their positive parents; its fresh
-producer and native replay launcher are retired. General C7 and selected
-partition mathematics remain distinct from the Corollary-5 identity.
+This is also the fresh Z5 route. Obsolete Z5 workflow readers use their
+producing Git revision, not a second current verification module. General C7
+and selected partitions remain distinct from the Corollary-5 source identity.
 
 `autotqft.search.pointed_quadratic` shares one exact finite-abelian
 implementation across the V4, `Z/2 x Z/4` and `Z/3 x Z/3` profiles. All 123
@@ -69,12 +68,17 @@ aggregate or continuation wrapper. Its complete V4 and TY-V4 results remain
 at their original data/producing-source boundary. Current selection uses the
 common finite-symmetry worker, constructors and retained-category bridge.
 
-`autotqft.search.metaplectic` admits one fixed odd-metaplectic `so(5)_2`
-feasibility parameter and binds its published formula source and exact complete
-spec. It has no generic family or campaign surface. The common completion
-stage invokes the existing Julia process adapter for exact materialization;
-the common verifier, identity, retention, and reopen stages keep their existing
-authority.
+`autotqft.search.quantum_group` owns the A1 and fixed odd-metaplectic
+`so(5)_2` parameter routes. `autotqft.completion.quantum_group` materializes
+their exact formulas through the shared Julia process adapter. The fixed
+SO(5) point is not a general metaplectic solver. Both use ordinary complete
+verification, identity and retained reads; no family label supplies validity.
+
+For complete supplied data or constructions beyond the built-in menu, use
+the existing [generated-method interface](../docs/INSTALL_AND_OPERATE.md#generated-category-method-research).
+Its complete N/F and N/F/R profiles both accept scalar or genuine-multiplicity
+coordinates. Authorized experiments can revise methods and return research
+reports, but every category crosses the same complete acceptance path.
 
 ## Exact Julia boundary
 
@@ -98,8 +102,9 @@ The shared quantum-group materializer uses:
 
 The shared closed-object executor also owns the general/matrix `Verify.jl`
 kernel and its coefficient-field substrate; see the architecture for that
-complete closure. The cyclic Cuntz generator and its invariant/target modules
-also serve the qualified supplied-source matrix consumer. Other Julia files in this directory are claim-scoped experiments,
+complete closure. The near-group generator uses checked complete normal-gauge
+formulas, not the retired literal Cuntz expansion, for supplied finite-abelian
+sources. Other Julia files in this directory are claim-scoped experiments,
 qualification/replay implementations, or historical scientific surfaces. They
 must not be imported into the live closure merely because they already exist.
 See [the Julia guide](jl/README.md).
@@ -148,7 +153,7 @@ These tests do not launch a model or establish new-category yield.
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.julia_process_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.metaplectic_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.quantum_group_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_v4_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.proposal_test
@@ -167,8 +172,11 @@ Use the exact Julia project for a focused kernel test:
 julia --project=prototype/jl prototype/jl/scalar_identity_test.jl
 ```
 
-The command that proves a particular claim is named by its owning test,
-report, or gate; there is no implicit “run every prototype file” contract.
+These are test entrypoints, not a quick-start command bundle. Some run complete
+native construction/proof controls and have known-long histories; choose the
+affected test and follow the frozen-source/monitoring policy before launch.
+The command that proves a claim is named by its owner; there is no implicit
+“run every prototype file” contract.
 
 ## Scientific development rules
 

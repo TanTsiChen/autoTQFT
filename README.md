@@ -45,11 +45,15 @@ The current theory loop is:
 
 ```text
 method-labelled untrusted proposal
-  -> deterministic exact completion to complete N/F or N/F/R
+  -> construction or necessary completion to complete N/F or N/F/R
   -> qualified exact verification
-  -> exact identity/equivalence and deduplication
+  -> scoped identity/equivalence where computed
   -> retained result and claim-selected evidence
 ```
+
+Complete supplied data need no missing-data solve. Complete positive results
+remain usable when identity is unresolved, without a distinctness or novelty
+claim.
 
 The bounded-enumeration/coverage lane and the symmetry/structured-construction
 lane are both scientific search coordinates. “Category” names their common
@@ -68,8 +72,8 @@ Generated complete matrix intake, selected fusion comparison and explicitly
 granted Python/Julia method experiments now use the existing exact owners.
 The completed high-multiplicity generated-method study qualifies its named
 known-case question, not general research effectiveness, novelty or model
-advantage. Broader usefulness and formal consumer acceptance remain open;
-constructors and execution controls alone do not imply them.
+advantage. [Status](STATUS.md) records the qualified scopes and actual receiving;
+neither a constructor nor an earlier acceptance qualifies later increments.
 Only complete verifier-positive categories count as positive scientific
 outputs. Proposal/failure records and incomplete attempts remain separately
 labelled diagnostic evidence, never category results.
@@ -124,12 +128,16 @@ do not serialize disjoint rapid-search or repository development.
 The goal remains whole-repository P1-A/P1-R implementation, qualification,
 integration and closeout. A scalar pilot, high-multiplicity case study or local
 refactor is an intermediate result, not completion of either whole goal.
+The [development decision rule](PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
+selects useful work against alternatives; an optional case's next subproblem
+does not automatically become the project's next task.
 
 The [first matrix research release](docs/ROADMAP.md#first-matrix-research-release)
-requires usable high-rank/multiplicity-bearing construction and method research,
-complete exact verification, scoped identity, actual receiving and whole-repository
-P1-A/P1-R closeout. It does not promise arbitrary-rank completion or discovery
-on demand. The [earlier scalar qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md)
+delivers a minimal, extensible agent-facing framework for high-rank/multiplicity
+research: usable methods, complete exact verification, scoped identity, actual
+receiving and whole-repository P1-A/P1-R closeout. It is not a promise to solve
+every category problem or discover a new category on demand.
+The [earlier scalar qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md)
 retains its bounded local M3 evidence; it is not qualification of the expanded
 matrix release, remote publication, production activation or refactor completion.
 
@@ -147,7 +155,8 @@ the tools-on proposal arm, program interfaces and rank-16 stacking evidence.
 It uses the same scientific owners. The closed fixed S1 experiment retains
 its original evidence. New tool-free category proposal questions use the general
 development-local or release-API contract; host and transport changes confer
-no mathematical authority.
+no mathematical authority. Its tool catalogue is not the scientific capability
+or release checklist; see the [catalogue review](docs/reports/active-documentation-inventory-2026-09-24.md#scientific-and-architecture-review-of-the-current-chain).
 
 ## Trust and completeness
 

@@ -440,3 +440,356 @@ mathematics, affected original-result checks and credible net budgets. Any
 remaining conflict between required capability and the ceilings needs an
 explicit decision. The ceilings remain unchanged; neither this review nor
 sender-side science/reader gains close P1-R or authorize other-owner edits.
+
+### Qualified source-native responsibility replacement
+
+The subsequent [single-projection replacement](theory-search-campaign-review-2026-09-22.md#single-source-projection-with-independent-replay)
+retires the complete duplicate raw-field/item/assertion layer and its shared
+vocabulary. The two independent source interpreters and their actual complete
+and focused consumers survive; no category or source-history mathematics is
+deleted. All 2,745 records have identical normalized scientific values and
+original bytes before/after. This removes one executable file and 1,110 net
+physical lines, including the changed controls; the whole tree is now
+**455 files /213,928 lines**.
+
+The ordinary complete consumer improves from 43.966 to 33.621 seconds in one
+paired measurement, with both RSS peaks below 0.5 GB; this is not a solver
+speedup or lower-memory claim. Source authentication is done once per immutable
+operation-local byte cache, not bypassed. The replacement has actual primary,
+independent and complete-accounting consumers, not a proposed deletion budget.
+
+The subsequent [source-extraction replacement](theory-search-campaign-review-2026-09-22.md#source-extraction-without-temporary-replay-artifacts)
+retires all three temporary producer self-replays, consolidates persistence and
+removes derived-file dependencies from source-only interpretation. Complete
+three-source bytes and independent scientific values agree; the net reduction
+including new adverse controls is 68 lines, not a large structural contraction.
+The current census is **455 files /213,860 lines**.
+
+The remaining **155-file /93,860-line** gap still has no sufficient qualified
+whole-owner replacement plan. This unit does not close P1-R, relax the
+300/120,000 ceilings, make relabelling count as shrinkage, or authorize changes
+to the numerical/full-chain implementations.
+
+## Complete character-consumer replacement — 2026-09-26
+
+Implementation `136f6012` removes the complete labelled-character producer
+from `Solve` and the `ScalarRefinements -> Solve` dependency. The existing
+`ExactIdeals` owner now supplies untrusted Smith/root point extraction to both
+scalar refinement and the binomial hexagon fast path. `Verify` exposes the
+existing complete input decoder; its independent relation-lattice, index,
+assignment and distinctness checks still qualify every solved or empty return.
+The refinement consumer also reuses `Verify.SpecIO` rather than loading a
+second copy. No new source, compatibility alias or acceptance framework is
+added. Smith reduction already existed: this is ownership simplification,
+not a newly discovered reduction or removal of the native exact backend.
+
+The reused immutable baseline is `4b00bc7f`; the selected six source/test files
+are mathematically unchanged from the immediate predecessor `00daf69e` (only
+a gauge-scope docstring differs). Qualification on the actual candidate gives:
+
+- **1,434 focused assertions pass**: complete pivotal/balancing sets, original
+  parent/child values, residual gauge and lineage, empty/positive-dimensional
+  outcomes, and the genuine-multiplicity A4 character consumer. Added controls
+  cover coupled Laurent equations, negative powers, invalid inputs, exact
+  addressability nonresults and observation failures.
+- A separate process compares **all** exact returned mathematical values and
+  evidence for the original Z3 refinement, matrix A4 character and adverse
+  outcomes. Canonical output bytes agree; original fixture bytes are unchanged.
+  This is complete before/after comparison, not algorithmic independence.
+- The entire `positive_completeness_test.jl` passes, including binomial
+  hexagon counts, independent complete-set witnesses, nonbinomial fallback,
+  zero/empty strata and progress-failure controls. The process takes **67.41 s**,
+  peak RSS **2,795,978,752 bytes**, zero swaps.
+
+Single-process cost observations include startup and complete consumer work:
+
+| Workload | Baseline seconds /peak RSS bytes | Candidate seconds /peak RSS bytes |
+| --- | ---: | ---: |
+| Character/refinement solver controls | 28.51 /1,298,153,472 | 27.92 /1,277,624,320 |
+| Full scalar refinement controls | 34.45 /1,568,686,080 | 32.97 /1,426,538,496 |
+| Complete-output comparison producer | 33.48 /1,548,926,976 | 32.02 /1,510,096,896 |
+
+The candidate first row includes 15 additional assertions. These observations
+do not establish a general speedup. First attempts exposed one stale test-only
+`Solve.emit_spec` call and an optional import-count probe with no observations;
+both were corrected without changing mathematical acceptance. Their logs remain.
+
+Across all six executable files the physical change is **186 inserted /231
+removed: net 45 lines removed, zero files removed**. The census is now
+**455 /214,209**, leaving **155 /94,209** against the unchanged ceilings.
+Neither a narrower dependency closure nor this small physical saving supplies
+the still-missing sufficient whole-owner replacement plan. No general matrix
+refinement/identity, new category, universal completion or P1-A/P1-R closeout
+is claimed. High-rank/genuine-multiplicity science remains first after concrete
+correctness repairs; the next unit is not an automatic scalar cleanup quota.
+
+Logs, the bounded differential driver and compared outputs remain in
+`WORK/theory-character-consumer.smbvEkkr`. The reused baseline/environment are
+unchanged. After successful terminal output, the owned compute/observer and
+the sole temporary candidate checkout were removed; exact source is recoverable
+at `136f6012`. No DB or original scientific result is copied or rewritten.
+This is sender-local qualification, not a full pre-push gate, independent
+downstream acceptance or remote publication.
+
+## Completed public reads without constructor-catalogue loading — 2026-09-26
+
+Commit `07dae3a4` removes the retained-result owner's module-level dependency
+on the complete structured-constructor catalogue. Only fresh completion imports
+that catalogue. Retained subcategory reads still check the exact parent and
+selected restriction through their existing mathematical owner. The redundant
+family lookup wrapper is removed; source/proof/identity bindings, recorded
+profiles, file checks and serialized data do not change. No legacy reader,
+registry, schema or reconstruction-on-read path is added.
+
+The complete finite-symmetry control suite passes in **3.89 s**, including
+three real pointed/product/subcategory terminals. Each is exported again in a
+fresh interpreter that asserts the constructor catalogue was not imported;
+all complete values and original files agree. Existing changed-spec,
+changed-proof, interrupted publication and typed-stage controls still pass.
+The full presented-input/public-category suites also pass **63 tests in
+71.138 s** (71.52 s process, peak RSS 1,817,018,368 bytes). This invocation
+includes native controls and is not the older approximately six-second
+consumer selector. Its committed source stayed unchanged throughout the run;
+future equivalent full invocations must use the longer observed cost.
+
+A separate fixed-source comparison against `b11523b3` reopens original results
+through `export_category_input`, with process launch and reconstruction
+forbidden. It compares every canonical output byte, not a selected projection:
+
+| Original result | Rank /maximum multiplicity | Complete F /R coordinates | Exported bytes |
+| --- | ---: | ---: | ---: |
+| Affine supplied-algebra local modules | 7 /3 | 3,367 /97 | 356,512 |
+| Original Z17 source-theorem proof | 18 /17 | 118,101 /0 | 63,524,805 |
+| Original-parent nonzero quotient operation | 21 /2 | 705,920 /1,810 | 77,951,818 |
+
+All **21 original files** remain unchanged and all three identity states remain
+explicitly `not_computed`. Baseline/candidate complete processes take
+**12.28 /12.22 s**, peak RSS **1,569,423,360 /1,558,052,864 bytes**, zero swaps.
+These similar costs establish no meaningful speedup. This qualifies the
+existing reader, not a new proof of those categories or independent receiving.
+
+The two executable files change by **26 inserted /16 removed lines**: tests
+included, the tree **grows by 10 lines** to **455 /214,219**. Removing an
+unnecessary dependency is useful architectural work but does not supply the
+still-missing **155-file /94,219-line** whole-gap replacement plan. The agreed
+ceilings and other owners' responsibilities remain unchanged.
+
+`WORK/theory-retained-reader.cIWgggm2` retains the bounded driver and measured
+log. Temporary complete comparison outputs were deleted after byte equality;
+the 7.3 MiB selected-source expansion was removed after both processes ended.
+Source is recoverable from `07dae3a4` and `b11523b3`. No original DB, shared
+environment or other session's worktree was changed; no remote publication or
+whole P1-A/P1-R closure is claimed.
+
+## One scalar modular projection with complete consumers — 2026-09-26
+
+Commit `832b73d7` retires the 416-line legacy modular checker and its exclusive
+string-input protocol. R5 characterization and the metamorphic/complete-identity
+consumers now use the existing canonical scalar N/F/R projection. Required
+type flags, fusion-subcategory factorization and twist-vector Galois information
+remain; the latter uses already-proved exact phases instead of another root
+search. Invalid presentations and unavailable arithmetic remain typed failures,
+not an inferred profile exclusion. No completed data are rewritten, and no
+compatibility wrapper, new schema or live owner is added. Old replay source is
+recoverable at `f22c72c2`.
+
+The complete gauge consumer exposed a real cutover cost: scaled primitive
+16th roots became unrelated `RootOf` generators during common-field construction.
+The exact formula for `a*x^(2^k)+c`, with rational `c/a>0`, keeps its complete
+roots as a positive radius times primitive `2^(k+1)`-th roots. Positive scaling
+preserves every real/imaginary root index. The general isolating-root path
+remains for other inputs; this is an arithmetic reduction, not a category rule.
+All **319 selected polynomials /976 roots** agree with the complete generic
+isolating/order reference, including every index and selected canonical
+roundtrip. Original modular data, R5 flags/relations and exact invariants agree
+on all four original examples. Independent full S-unitarity/Verlinde sums
+remain as qualification controls, separately from the production projection.
+
+| Complete consumer | Measured process result |
+| --- | --- |
+| Exact-field, literal and cyclotomic controls | PASS, 9.43 s /97,337,344-byte RSS |
+| Complete root-order and exact modular comparison | PASS, 9.18 s /103,596,032-byte RSS |
+| Completeness, unavailable-field and R5 failure semantics | PASS, 5.78 s /398,704,640-byte RSS; includes non-self-dual Z3, symmetric exclusion and invalid R |
+| R5 standalone characterization | PASS, 2.53 s /89,194,496-byte RSS |
+| All 18 exact relabel/gauge/conjugation controls | PASS, 3.20 s /90,341,376-byte RSS |
+| Original complete native gauge/identity consumers | PASS, 107.23 s /1,780,514,816-byte RSS |
+
+The earlier diagnostic gauge run was interrupted while constructing the
+redundant common field; it is not a completed timing baseline. After the
+reduction, the new 3.18--3.20 s exact control is comparable to the old 2.75 s
+string/tolerance control, not a claimed overall speedup. No scientific worker
+was interrupted. The full native qualification used fixed selected source;
+the final comment/progress edits and additional R5 controls passed separately.
+
+Tests included, this removes **one executable file /429 physical lines net**:
+**454 /213,790** remains **154 files /93,790 lines** above the unchanged target.
+This is a complete duplicated responsibility removed, not the sufficient
+whole-gap plan or whole P1-R completion. No independent source/math assurance
+is replaced by agreement with the proposer.
+
+`WORK/theory-modular-owner.DDdZWVW5` retains the finite comparison driver and
+qualification/cost logs. The first frozen run stopped on a missing read-only
+campaign-input link; adding that input allowed the remaining controls to pass.
+It was an isolated test setup omission, not a category failure. The owned
+worker/observer are closed; the 11.4 MiB selected source, 52 KiB old-source
+expansion and 26,792-byte temporary comparison data were removed after success.
+Actual scientific source remains recoverable from the two commits above.
+No original fixture or DB was deleted. No full pre-push gate, independent downstream
+acceptance or remote publication is claimed.
+
+## Whole-owner replacement decision input — 2026-09-26
+
+The qualified transport replacement `917107d4` over `087cd6ef` has **454 executable
+files /213,662 physical lines**, including tests. The regions below partition
+that census; they are not overlapping include closures or a deletion budget.
+
+| Physical responsibility region | Files /lines | Replacement boundary |
+| --- | ---: | --- |
+| Theory/shared Python package, excluding lattice and realization | 110 /51,199 | Actual proposal, completion, proof, identity and retained-read consumers; remove repeated ownership, not their complete denominators |
+| Native mathematical owners | 39 /36,558 | Exact fields, constructions, predicates and independent witnesses; an algorithm/representation replacement needs complete mathematical and cost comparisons |
+| Native drivers and controls | 63 /22,474 | Private execution protocols and mathematical controls are distinct; current scalar stream replacement removes a protocol, not its independent mathematics |
+| Flat scientific/reference sources | 83 /31,092 | Current source-native interpretation, independent checks and scientific controls; obsolete packaging can retire with current complete consumers |
+| Realization | 96 /57,202 | Numerical and full-chain owners review their research/execution responsibilities and independent controls |
+| Lattice | 12 /2,467 | Full-chain owner preserves the physical-input and independent-interpretation contract |
+| Integration | 22 /4,974 | Full-chain owner reviews actual worker/browser consumers and lifecycle; no theory-side replacement framework |
+| Operations | 29 /7,696 | Shared owners review actual callers and necessary safety/lifecycle checks; no presumed deletion of operating tools |
+
+The last four regions total **159 /72,339**. If they remained unchanged, the
+three theory regions and flat sources, currently **295 /141,323**, would have
+to fit **141 /47,661**. Thus theory alone would need to remove about two thirds
+of its present executable lines, not merely its private transport wrappers.
+This is a concrete joint-planning input, not an impossibility proof or a
+proposal to relax the ceilings.
+
+The current native review rules out two unsafe shortcuts. `Witness` combines
+untrusted membership proposals with necessary independent Laurent/ideal replay,
+zero-stratum and quotient proofs; its entire 5,844 lines cannot be booked as a
+retirement. `GaugeClasses` includes full matrix gauge witnesses and scalar
+finite-family/refinement orbits, whereas `ScalarIdentity` owns canonical
+single-presentation identities. Shared algebraic ingredients do not make these
+different propositions interchangeable. Neither whole file is proved redundant.
+
+At the next shared receiving boundary, each owner must identify the successor
+for a complete responsibility, the predecessor and exclusive controls it can
+actually remove, retained independent mathematics, original-result consumers,
+and a measured or source-backed net budget. Theory supplies the exact return,
+proof and category-meaning checks; full-chain coordinates shared consumers and
+the numerical owner supplies its own replacements. Use the existing receiving
+packet and reports, not a new audit registry or per-file approval process.
+Only combine these **nonoverlapping actual replacements** into a sufficient
+whole-gap plan. Do not assign fictional savings merely to make the table fit.
+
+The remaining **154-file /93,662-line** plan is still not established. The
+next cross-owner action is that concrete responsibility decision, not another
+summary of source counts, a new broad test gate, an unsolicited subagent or a
+theory takeover of numerical/full-chain code. Independent high-rank/multiplicity
+science and qualified theory-owned replacements continue meanwhile.
+
+## One private scalar return stream — 2026-09-26
+
+Commit `917107d4` replaces the complete private worker handshake, rather than
+adding a new transport beside it. Python sends the selected mode and its
+private input path; Julia returns one complete exact JSON document. EOF ends
+the serial worker. The command envelope, request-result file/marker pair,
+explicit close message and their exclusive telemetry are removed. Mathematical
+input validation, complete return validation, native diagnostic isolation,
+proof witness files, exact parent binding and typed operational failures remain
+with their existing owners. No public schema, database format, compatibility
+alias, generic supervisor or verifier mathematics changes. Conservative
+attempt resume is not broadened.
+
+A fixed-source baseline/candidate comparison covers all six complete returns:
+VecZ2 fusion and braiding, an unsupported supplied-parent query, atlas,
+main-slice and empty-query output. Every JSON value and mathematical witness
+agrees. Complete process costs are **37.67 /37.70 s**, peak RSS
+**1,631,715,328 /1,708,408,832 bytes**. This demonstrates preserved results,
+not a speed or memory improvement.
+
+| Actual changed-chain control | Measured process result |
+| --- | --- |
+| Native scalar execution, all request modes, complete F/R, diagnostic buffering, failure and interruption | PASS, 181.48 s /1,725,153,280-byte RSS |
+| Persistent attempt and progress, including large exact returns and failed observers | PASS, 67.09 s /1,747,959,808-byte RSS |
+| Complete scalar and braided attempts, parent binding and original reads | PASS, 97.83 s /1,693,138,944-byte RSS |
+| Native archive identity consumer: three occurrences /two distinct archives | PASS, 52.69 s /1,795,653,632-byte RSS |
+| Existing rank-one/VecZ2/R4_010 negative-witness transfer and nonterminal controls | PASS, 131.12 s /1,964,490,752-byte RSS |
+
+The final row checks the current two-query producer, all sibling accounting,
+global F proof and full witnesses; it neither restarts rank-four enumeration
+nor grants empty-locus authority to a solver response. Seven existing bounded
+attempt/resume controls also pass in 56.017 s. Exact JSON rejects truncation,
+duplicate keys and floating values; a complete two-megabyte scientific return
+is not clipped to a diagnostic display limit. Native two-megabyte diagnostics
+remain separate from the scientific channel. Observer failure cannot approve
+or reject mathematics.
+
+Executable source and tests shrink by **128 physical lines**, with no file
+removed: **454 /213,662**. The whole **154-file /93,662-line** gap remains open.
+`WORK/theory-scalar-stream.PxzaPDyM` retains the bounded comparison driver and
+three measured logs. After all workers ended, the owned progress terminal,
+15 MiB selected-source expansion and 10,513-byte temporary comparison output
+were removed. Actual source is recoverable from `087cd6ef` and `917107d4`;
+original scientific data and environments are unchanged. Focused source,
+lifecycle, privacy and diff checks pass. No full gate, independent downstream
+acceptance or remote publication is claimed.
+
+## One complete-input admission path — 2026-09-26
+
+The replacement over `04c36ab2` removes the separate presented-scalar family
+and generated-method `scalar-N/F/R` execution profile. Existing complete N/F
+and N/F/R profiles already accept both scalar and multiplicity coordinates.
+The scientific distinction remains in the complete spec, not in a duplicate
+proposal route. Scalar exact predicates and SP2 identity, matrix proof and
+unresolved identity, complete zero/unit accounting, declared method rank and
+launch resource limits remain. No native mathematics or result format changes.
+The old scalar-only rank-16 ceiling is no longer a separate method choice.
+
+Recorded-method inspection is separated from current execution admission.
+`read_method` reads untrusted original research; `run_method` and `apply_method`
+check the current statement before execution or reuse accounting. A researcher
+may explicitly adapt a retired statement through existing `propose_method`
+and predecessor fields. No execution alias, automatic migration, inherited
+verification or new method-management layer is added. Scalar missing-coordinate
+feedback follows actual scalar indexing through the generic N/F/R profile.
+
+A semion result produced on `04c36ab2` reopens and exports identically after
+the old execution route is removed, with the live constructor catalogue empty
+and process launch forbidden. Its eight original files are unchanged. The
+retained reader's existing supplied-spec/proof binding is deliberately kept;
+it is not permission to execute an obsolete proposal contract.
+
+The first 26 focused checks pass in 1.367 s; the actual category-input consumer
+suite passes 48 tests in 64.012 s. They include scalar positive/negative and
+operational outcomes, complete matrix input, method advertisement/adaptation
+and read-only public consumers. These are regression controls, not a new
+category discovery or independent qualification of unchanged mathematics.
+The bounded driver, original control result and logs are retained under
+`WORK/theory-presented-profile.5q6DQz`; no checkout or scientific DB was copied.
+
+The full method-development module passes **39 tests in 930.431 s**, including
+real native confinement, matrix proof/revision/reuse and selected comparisons.
+This is a measured full-module regression cost, not a constructor benchmark.
+A subsequent boundary probe reproduced an uncaught UTF-8 decode error in the
+new read-only path. Decoding now stays inside the existing typed read failure
+boundary; the extended damaged-input/retry control and three history/adaptation
+controls pass **4 tests in 0.675 s**. The full module was not repeated for that
+read-only correction; no native mathematics changed. All test workers ended.
+
+The ordinary skill validator could not import PyYAML in the available Python
+environments. Existing Ruby YAML validates the unchanged two-field frontmatter
+and scaffold checks; the changed instructions were reviewed against actual
+verbs. No package was installed or shared environment changed.
+
+Self-review: one duplicate execution responsibility is gone, but source and
+tests together grow **7 lines**, to **454 files /213,669 lines**. No substantial
+physical contraction or speedup is claimed. Stop this unit rather than treating
+another nearby profile/helper change as the default next task. The whole-gap
+replacement plan and actual receiving remain open.
+
+The maintained theory execution design also contracts **690 → 241 lines**.
+It now states current implementation/qualification boundaries and links dated
+evidence instead of repeating completed-case timelines and instructions as a
+second task queue. R4 localization/zero-stratum/reconstruction conditions,
+source-proof premises, finite partitions, complete coordinate requirements and
+the original scientific scopes remain. The one incoming historical section
+link is preserved. This is documentation maintenance, not executable savings
+or another mathematical qualification; Roadmap/checkpoint retain their owners.

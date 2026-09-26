@@ -450,6 +450,18 @@ and exercises the current complete query and invalid-source controls. It
 creates only disposable mapping artifacts, not a new selection envelope or
 category verdict. External captures are not required by ordinary G0/G1.
 
+For new source extraction, the three generator modules return
+`(document, artifact_bytes_by_relative_path)` without writing files. Their CLI
+entry points explicitly save once to the supplied output/artifact root, refusing
+to overwrite existing files. The redundant producer `--replay` option is
+retired; use `source_universe_anyonwiki_independent.py`,
+`source_universe_ghy_independent.py` or `source_universe_kac_independent.py`
+for independent source replay. Existing source-universe files, derived bytes
+and registry pins remain unchanged. Native source-claim readers take the source
+root and qualified inventory, not an artifact root; only consumers requiring
+derived comparisons open those artifacts. Ordinary shape validation is not
+independent source authentication.
+
 The pre-genesis own-reference catalog is historical. Its four exclusive
 producer/replay/release/test modules and two protocol schemas use qualified Git
 revision `d7de406f`, not current main. Reuse that frozen source and the existing
@@ -497,10 +509,12 @@ root. Scope external-source environment variables to those commands; ordinary
 source-blind category/identity checks must not inherit them. A shallow source
 capture can provide current table bytes but lack the history needed to
 establish their meaning; this is operational unavailability,
-not a source refutation. Current adapters exchange process-local dictionaries
-with original raw bytes and inline field/assertion values, not a serialized
-candidate or artifact closure. Independent reconstruction checks the entire
-value and its exact types. These are not verified categories. Historical
+not a source refutation. Current adapters exchange the original record and
+snapshot plus a single projection with raw bytes and parsed values, not a
+second raw-field/item graph. Its `source_assertion` is True, False or None:
+positive source claim, explicit source nonexistence claim, or absence.
+Independent reconstruction checks the entire value and its exact types, then
+returns the record ID. These are not verified categories. Historical
 `anyonwiki-source-record@v1` records use source `38cc20a6` or their producing
 revision; older generic native-profile records use `2e9fbf26` or their producing
 revision. Do not rewrite them or remint their IDs against current code. Source-only
@@ -1449,8 +1463,13 @@ keys `method-development-natural`, `method-development-injected` (a labelled
 controlled failure) and `method-development-reuse` exercise this scoped loop.
 The statement may select `complete-exact-nf-presentation@v1` or
 `complete-exact-nfr-presentation@v1` for scalar or matrix `spec@v3` output.
-The existing `scalar-N/F/R` profile keeps its scalar/rank-16 scope; the general
-profiles use the method's explicit `max_rank` and existing output/literal limits.
+Both profiles use the method's explicit `max_rank` and existing output/literal
+limits; there is no separate scalar execution profile or rank-16 ceiling.
+Prior statements and source remain inspectable with `read_method`, without
+current execution admission. To reuse a retired `scalar-N/F/R` statement,
+read it and propose a new method with `complete-exact-nfr-presentation@v1`,
+the same mathematical scope and an explicit predecessor. This is an ordinary
+method adaptation, not a compatibility runner or an edit to original results.
 Matrix methods can return dicts directly or use the same bundled kit with
 `indexing="multiplicity@v2"`. Supply four multiplicity indices to `fkey` and two
 to `rkey`. `coordinate_universe(..., braided=False)` enumerates N/F keys only;
@@ -1561,8 +1580,11 @@ full verification. A counterexample refutes that output, not every input of
 the method, and never invalidates an earlier complete proof.
 Identity remains unresolved where unsupported and does not count as a
 distinct search terminal. The [candidate-specific research policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
-also calls for experimental program patches and selected exact backends;
-those and broader public receiving require implementation and qualification.
+permits candidate-specific methods and mathematical reductions. Current
+source revisions, optional reports and launch-granted Python/Julia execution
+are implemented through this loop. Additional backend access or trusted-kernel
+adoption needs its own implementation and qualification; do not confuse it
+with the already available experimental interface or grant it from prose.
 Changing permissions or bypassing confinement is not an operational substitute.
 Do not infer new commands, native access or trusted-verifier write authority
 from the roadmap. Existing credentials and environments remain unchanged.

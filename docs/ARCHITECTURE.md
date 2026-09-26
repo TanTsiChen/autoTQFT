@@ -39,13 +39,13 @@ The maintained theory acceptance path within that research loop is:
 proposal                 untrusted, method-labelled
   |
   v
-exact completion         complete N/F or N/F/R for the asserted profile
+construction/completion  complete N/F or N/F/R; solve only missing data
   |
   v
 exact verification       qualified verdict for the frozen complete bytes
   |
   v
-identity/equivalence     exact deduplication at the declared scope
+identity/equivalence     scoped exact comparison where computed
   |
   v
 retained evidence        content-bound, root-last, reopenable
@@ -53,7 +53,9 @@ retained evidence        content-bound, root-last, reopenable
 
 No stage may infer a stronger claim from a prior stage's success. In
 particular, proposal success is not category existence, verifier success is not
-novelty, and one pair decision is not a global quotient.
+novelty, and one pair decision is not a global quotient. The identity step is
+not a retention prerequisite: the evidence owner retains complete positive
+N/F or N/F/R with an explicit unresolved identity when no such proof exists.
 
 Complete scalar identity uses the SP2 owner after complete exact verification.
 The old flat `identity.py` facade, ring-key codec and graded comparison protocol
@@ -80,7 +82,14 @@ validity or admission. Per-operation F and joint support-kernel tables remain
 separate; independent proof mathematics is not merged with the proposer.
 
 Claim-scoped `characterize.py` retains exact modular invariants, type flags,
-fusion-subcategory factorization and twist-vector Galois information. External
+fusion-subcategory factorization and twist-vector Galois information. It now
+consumes canonical scalar N/F/R through the existing source-blind modular
+projection, not a second modular checker. Exact phases are reused for the
+twist-vector orbit; this is not a categorical Galois classification. Invalid
+inputs, unsupported profiles and unavailable arithmetic remain distinct.
+The retired string-presentation checker is recoverable at `f22c72c2`; current
+test fixtures are mechanically converted without rewriting original data.
+Independent S-unitarity/Verlinde and native identity controls remain. External
 Kac checks use the source-capture/validation-derived separation and source-local
 comparison owners, not the retired mixed-layer corroboration oracle. Its old
 reference file remains readable by the historical audit; catalogue matches do
@@ -196,6 +205,12 @@ input bytes remain evidence, including an originally supplied presentation.
 Fresh artifact addresses use the existing input-byte reference, not an optional
 proposal `parameter_id`. Completed readers use the address actually recorded
 in the result, while checking its schema and original byte binding.
+
+Presented input has only complete N/F and N/F/R profiles; scalar/multiplicity
+indexing selects the appropriate mathematics, not another proposal family.
+Recorded method inspection reads untrusted research without current execution
+admission. Running or applying a method checks the current statement; adapting
+an obsolete profile uses ordinary explicit proposal, not a compatibility runner.
 
 Completed readers check the recorded inputs, mathematical obligations and proof
 subjects. They do not reconstruct today's parameter, implementation declaration
@@ -1476,8 +1491,15 @@ uses its data binding as a current-code lock or mathematical proof.
 
 The selected native `ScalarRefinements` consumer composes complete scalar
 pivotal/balancing enumeration, independent Smith/count checks, parent-stabilizer
-quotient and Drinfeld lineage. `ScalarIdentity` owns the parent-bound child
-keys and shares one canonical parent/minimizer calculation across all children
+quotient and Drinfeld lineage. It loads `Verify` directly, not the generic
+`Solve` owner. `ExactIdeals.solve_character_system` owns untrusted Smith/root
+point extraction, shared with the binomial hexagon consumer; each consumer
+independently checks the complete labelled solution list in `Verify` before
+reporting a solved or empty set. Input decoding is shared, not the independent
+completeness algorithm. The character operation also accepts the existing
+multiplicity-bearing equations; this does not extend scalar parent identity
+or lineage to general matrix categories. `ScalarIdentity` owns the parent-bound
+child keys and shares one canonical parent/minimizer calculation across all children
 in that operation. The consumer returns full mathematical values directly.
 The old `RefinementArtifacts` persistent bundle, dedicated writer/replayer and
 extra lineage/completeness envelopes are retired, with original data untouched
@@ -1556,7 +1578,16 @@ historical evidence, not an import or current-code lock. The shared universe
 boundary returns its checked document and decoded artifacts by mapping ID;
 both reference preparation and rank-window queries consume those values in
 the same operation, without another file read or a persistent cache.
-Primary source construction and the three independent source replayers remain.
+Source generation returns the checked document and encoded comparison bytes in
+memory. Only explicit `save_source_universe` persists that extraction; the three
+producer self-replay/temp-directory paths are retired. The three independent
+source replayers remain and consume the once-decoded comparison values.
+`validate_source_inventory` checks the declared occurrence structure without
+opening derived artifacts; it does not authenticate extraction. Source-native
+interpretation excludes `comparison_mappings` from its returned record and has
+no derived-file resolver. Complete source qualification still includes the
+source-specific independent replay and original snapshot/semantic evidence;
+an envelope check alone is not that qualification.
 Unknown ranks, missing N, ambiguity, incomplete mappings and unfavorable
 dispositions remain in the denominator. Per-object FP evidence has an
 independent native check; complete input is derived once per owning operation,
@@ -1574,20 +1605,24 @@ unchanged. Current source-blind retained selection belongs to
 complete proof/identity joins, not the old catalog's classifications. Neither
 inventory nor scoped identity equality establishes novelty or global coverage.
 
-The AnyonWiki source interpreter returns process-local values: the original
-record and snapshot, parsed projection, raw field bytes and typed scientific
-assertions/non-assertions. There is no candidate serialization, per-field
-artifact-ID graph, parse-envelope artifact or closed-map reassembly. The
-55-line shared vocabulary only arranges fields; it validates no science.
+The AnyonWiki source interpreter returns the original record and snapshot plus
+one process-local projection containing its original raw bytes and parsed
+values. Ring/property fields use `source_assertion`: True is a source claim,
+False is an explicit source nonexistence claim, and None is absence. Neither
+Boolean proves the source correct. There is no second field/item graph, shared
+item vocabulary, candidate serialization or per-field artifact envelope.
 The primary and independent source projections remain distinct;
 primary exact multiplication-table parsing has one owner in `db_anyonwiki`.
 Source-only intake preserves integer N and raw tokens without float conversion,
 duality inference or rational recognition. Numeric candidate construction is a
 separate option; source interpretation does not assert mathematical validity.
 Each interpreter validates its source universe and semantic/history inputs
-once. Independent reconstruction compares the complete returned value,
+once. Source bytes enter its private operation-local cache only after their
+original binding passes; each use still checks record/item attachment. Failed
+validation is not cached. Independent reconstruction compares the complete returned value,
 including raw binary bytes and exact scalar types; Boolean/integer coercion
-does not pass. No mutable primary cache escapes through the returned value.
+does not pass, then returns the checked source record ID rather than another
+summary envelope. No mutable primary cache escapes through the returned value.
 Producer source is not copied into every record or checked against today's
 checkout. Historical native-profile and `anyonwiki-source-record@v1` experiments
 use their producing revision, including `38cc20a6` for the latter;
@@ -2210,8 +2245,12 @@ reach it. Cyclic exact validation announces each bounded x block and its finite
 residual denominator before potentially long algebraic arithmetic.
 
 One native scalar completion worker supports ordinary F/R, atlas, main-slice
-and global-empty queries. Stdout is control-only; diagnostics and typed progress
-use stderr. Its finally block
+and global-empty queries. The Python owner passes the mode and its private
+input path; the worker returns one complete exact JSON document on stdout.
+There is no command envelope, result-file/marker handshake or close message:
+EOF ends the private stream. Mathematical witnesses still use the request's
+fresh output directory and retain their ordinary independent replay.
+Diagnostics and typed progress use stderr. Its finally block
 flushes C stdio while diagnostic redirection is still active, including errors.
 Before requests, the driver unwraps Julia's stderr context, drains queued Julia
 writes and sets a pipe endpoint to blocking through libuv. This prevents the
@@ -2223,12 +2262,15 @@ attempts retain their request progress. Observer failure has no scientific
 effect. An opaque native call with only entry/return
 events still does not expose its internal completion percentage.
 
-Python owns process lifetime, one bounded response reader and optional exit
+Python owns process lifetime, one exact response reader and optional exit
 diagnostics beside raw stderr. Observation failure cannot fabricate a response,
 mask a process failure or mint a negative result. There is no diagnostic
 authority envelope or generic durable supervisor. Optional native-tail parsing
 and typed observation construction share this failure boundary: either may
 fail without losing the raw progress tail or aborting the scientific request.
+Diagnostic buffering is bounded; complete scientific returns are not clipped
+to that display bound. The receiving owner validates each returned category
+batch before retention, separately from the untrusted worker's mathematics.
 
 Resume reuses only a whole independently validated/reopened unit under identical
 scientific inputs, source/runtime/rules and denominator. Partial Singular bases,

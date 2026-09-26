@@ -294,8 +294,14 @@ physical interpretation and novelty remain separate.
 
 Other parent gauges, arbitrary actions/cocycles and general gauging remain
 unsupported. `orbifold` is still unsupported; `extension` selects the declared
-Z2 x Z4 pointed constructor, not a general crossed extension. The scoped
-operation does not close the entire retained composition obligation.
+Z2 x Z4 pointed constructor, not a general crossed extension. These program
+names came from a contributed host catalogue, not a disjoint mathematical
+classification. Its original `gauging` entry described condensation, whereas
+`orbifold` described crossed extension followed by equivariantization. The
+current gauging construction must not be duplicated merely to fill the old
+orbifold entry. Review the exact remaining mathematical inputs and consumers
+under `T-DSH-P3`; the scoped operation neither proves arbitrary gauging nor
+silently closes that retained task. See the [catalogue audit](../reports/active-documentation-inventory-2026-09-24.md#scientific-and-architecture-review-of-the-current-chain).
 
 The shared Deligne product constructs complete scalar/matrix N/F or N/F/R in
 the lexicographic tensor-product Hom basis. Multiplicities multiply; F/R entries

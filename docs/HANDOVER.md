@@ -21,13 +21,16 @@ do not replace isolated scientific numerical planning and initial analysis.
 
 ## The scientific center
 
-The live loop is:
+Qualified category/TQFT inputs support lattice-model proposals, finite-size
+numerical characterization and evidence-based feedback. Category proof alone
+is not a physical realization result; the [session agreement](FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation)
+keeps these responsibilities distinct. The theory contribution to this loop is:
 
 ```text
 method-labelled untrusted proposal
-  -> deterministic exact completion to complete N/F or N/F/R
+  -> construction or necessary exact completion to complete N/F or N/F/R
   -> qualified exact verification
-  -> exact identity/equivalence at the declared scope
+  -> scoped identity/equivalence where computed
   -> content-bound retained evidence
 ```
 
@@ -95,6 +98,10 @@ current. Do not restore deleted flat owners through compatibility wrappers.
 
 The [roadmap](ROADMAP.md) is the only current ordered backlog and release map;
 read it rather than reconstructing priority from dated reports or task order.
+Apply the [development decision rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
+when selecting the next unit. A retained experiment's unfinished dependencies
+are not an instruction to resume it; first compare its expected outcome with
+an actual open capability or whole-responsibility gap.
 Use the [case-study policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 to distinguish intended isolated research permissions from implemented tools
 and trusted-source adoption. Generated complete matrix intake, scoped pair
@@ -114,13 +121,18 @@ running frozen-source studies when reconciling them.
 
 Start with the [incremental packet's receiver guide](reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start).
 It identifies the proposed source, campaign/scientific and implementation
-batches, the latest minimality/documentation correction, existing evidence,
-affected consumers and the receiver's required response.
-The [PR 70--72 closeout](reports/theory-incremental-receiving-2026-09-24.md#pr-70-72-main-closeout)
-records the published cutoff and its verification. The
-[post72 receiving report](reports/theory-post72-receiving-2026-09-25.md) separately
-records acceptance through `dd6f96bb`; subsequent owner work remains a later
-delivery. The packet records sender qualification, not inferred acceptance.
+batches, existing evidence, affected consumers and the receiver's response.
+The [development-allocation correction](reports/theory-incremental-receiving-2026-09-24.md#development-allocation-correction--2026-09-26)
+is a separate documentation handoff: shared decision semantics, not new runtime
+authority, mathematical qualification or acceptance of optional case results.
+Published matrix/method and quotient/comparison receiving is closed through
+main `1daef8c4` at the scopes in [Status](../STATUS.md#receiving-and-shared-baseline).
+Do not reopen those batches or infer acceptance of subsequent changes. The
+packet's current quick start separates later source-native and complete-consumer
+contraction, method admission and shared guidance. It records sender
+qualification, not another owner's acceptance or a whole-branch merge request.
+Old task/phase labels are reconciled against the [current release scope](ROADMAP.md#first-release-task-scope),
+not inherited as mandatory experiments or frameworks.
 Review independent batches without waiting for all campaign questions or whole P1-R to finish;
 integrate their actual dependencies and keep research usefulness separate
 from transport.

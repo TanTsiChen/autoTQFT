@@ -8,6 +8,12 @@ are in [PRD.md](PRD.md), decisions in [DECISIONS.md](DECISIONS.md),
 operation in [OPERATOR_GUIDE.md](OPERATOR_GUIDE.md), and dsh facts in the
 project skill `.agents/skills/deepseek-harness/`.
 
+Development follows the repository's
+[task-selection rule](../../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review).
+Its release/allocation decisions are not additional runtime experiment quotas,
+tool permissions or scientific verdicts; do not implement a second supervisor
+to enforce them through the research worker.
+
 ## 1. Layout
 
 ```text

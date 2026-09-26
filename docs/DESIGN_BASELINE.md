@@ -28,8 +28,8 @@ The durable direction is summarized by the
   qualification- or claim-selected, not a routine duplicate candidate path;
 - exact and numerical claims use different evidence standards;
 - proof, refutation and unresolved work are distinct;
-- one main agent supplies strategic control through mechanical action guards,
-  while specialized proposal roles remain replaceable experiments;
+- development sessions select work under the [shared decision rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review),
+  while runtime research roles retain their own input and authority boundaries;
 - proposal method is independent of category versus symmetry coordinates, and
   only a terminal complete exact asserted profile followed by canonical
   verification contributes to verified search yield;

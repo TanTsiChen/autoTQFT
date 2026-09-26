@@ -7,6 +7,27 @@ proposal implementations are retired and product activation is unimplemented
 **Purpose:** the concrete entity model, file/table structures, identity design, and write mechanics
 of the knowledge base — the level below the ADRs' principles.
 
+## Current research boundary
+
+Reviewed: 2026-09-25. The entity tables, DDL and product/genesis requirements
+below do not describe an active writer or prerequisites for ordinary matrix
+research. The current path retains a complete exact N/F or N/F/R presentation,
+its qualified verification and its actual identity/provenance scope through
+[complete-result evidence](../../prototype/autotqft/evidence/finite_symmetry.py).
+An unresolved identity may remain unresolved in a valid research result;
+it is not a duplicate-free product catalogue entry. Supplied-data studies and
+source-blind production retain distinct input/provenance contracts.
+
+Historical records remain evidence at their producing revisions, not a reason
+to preserve every old runtime or require every new candidate to carry a product
+registry/migration envelope. Necessary packaging conversion preserves complete
+scientific values and original data without a perpetual compatibility layer.
+Validate at the owning boundary; ordinary development does not require a
+current-code hash lock. Future product/annex admission, migration, independent
+union closure and one guarded writer remain separately scoped obligations in
+the ADRs and [roadmap](../ROADMAP.md#remaining-task-ledger-routing), not completed
+capabilities or additional universal M3 gates.
+
 ## 1. Entity model (domain-driven)
 
 Theory domain:
@@ -37,7 +58,7 @@ Source domain: `Source` (AW/GH/Kac + version pins), `SourceEntry` (one external-
 `ExternalCategoryMapping` (the separate stronger exact-identity claim).
 Realization domain (R phase): `Model`, `RealizationEdge` (model × spine × numerical evidence × grade).
 
-**Three hard design points forced by the domain:**
+**Scientific distinctions retained by the product design:**
 
 1. **Identity is layered but exact equivalence must collapse presentations:** labeled tables and
    gauge representatives resolve into one `Aut(N) ⋉ Gauge` spine under the selected released
@@ -136,12 +157,14 @@ replay API, or database. A future product increment must compile the minimum
 approved contract from live retained results rather than restore this proposal
 framework.
 
-The separate physical DAG codec and successor assembly/session sources remain
-because upstream CR-1 candidate records and historical artifacts bind their
-exact bytes. They have no scientific, writer, or product authority and form a
-later source-closed P1-R review boundary. The obsolete downstream scalar/A1
-release Runtime and its projection/audit graph were removed in P1-R74 rather
-than refreshed.
+The separate physical DAG codec, successor assembly/session and composite
+admission/runtime sources were also retired at `983573062`. Their historical
+CR-1 artifacts do not select a current runtime or require its restoration.
+Retiring that orchestration neither removes the retained mathematical
+obligations nor admits historical assertions as current proofs. Git retains
+the producing source. The obsolete downstream scalar/A1
+release Runtime and its projection/audit graph likewise were removed rather
+than refreshed. Do not queue these already completed retirements again.
 
 P1-R73 retired the separate proposal-only MC-4 claim-record/state/release/
 assembly and MC-5 edge-registry/record/catalog implementations as one closed
@@ -234,8 +257,9 @@ count cannot replace those projections.
   product coverage.
 - **Validation:** envelope schema + one schema per payload type + spine schema; jsonschema on every
   write.
-- **Concurrency:** single-writer discipline now (events serialize); SQLite transactions arrive with
-  the index; parallel ingestion workers, if ever needed, funnel through the event append.
+- **Concurrency:** a selected future canonical writer must preserve atomic
+  publication and consistent event ordering. This is not an active ingestion
+  service or a reason to restore the retired debug SQLite/index stack.
 
 ## 5. Historical build plan (gap → wave)
 
@@ -281,6 +305,14 @@ the **validation annex** (the union ledger, the one-by-one grade fixtures, close
 never in product records. The current debug-phase `kb/` legitimately carries validation metadata;
 at genesis those occurrences are archived and dispositioned to the annex. A
 debug record does not become a product record by stripping fields.
+
+Here `f_r_origin=solver` is the historical field spelling for independently
+generated product data, not a requirement to rerun a generic polynomial solver
+instead of using a qualified construction or generated mathematical method.
+Current research records preserve their actual construction, supplied-input
+and model/method provenance; they do not acquire product status through this
+legacy label. Product-scoped successor fields must follow the selected live
+consumer and accepted scientific policy, not preserve an obsolete encoding.
 
 Consequences:
 - Historical debug reports recorded rank-1..5 validation sweeps and 279

@@ -691,7 +691,15 @@ def loads_proved_parent_replay_receipt_artifact(raw):
     proposition = proof.get("closed_object_proposition_consumed_from_parent_receipts")
     supplied = kind == "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH" and proof.get("supplied_witness_only") is True
     self_braiding = kind == "EXACT_SELF_BRAIDING_TRACE_EXCLUSION"
-    valid_count = count is None if supplied or self_braiding else type(count) is int and count >= 0
+    witness = kind == "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH"
+    # Positive witnesses need no exhaustive search. Completed replays may
+    # record one; a fresh witness-only replay records no recomputed count.
+    if supplied or self_braiding:
+        valid_count = count is None
+    elif witness:
+        valid_count = count is None or type(count) is int and count > 0
+    else:
+        valid_count = type(count) is int and count >= 0
     if (not valid_count or
             proposition not in _ACCEPTED_PARENT_PROFILES[bindings["requested_profile"]]):
         raise MatrixPairEquivalenceRejected("matrix replay has invalid parent or map accounting")
@@ -704,8 +712,6 @@ def loads_proved_parent_replay_receipt_artifact(raw):
         if bindings["requested_profile"] != "braided_fusion_category":
             raise MatrixPairEquivalenceRejected("self-braiding replay has no braided parent premise")
     elif kind == "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH":
-        if not supplied and count < 1:
-            raise MatrixPairEquivalenceRejected("matrix witness has no admissible label map")
         expected["witness_checker_ruleset"] = "equivalence@v2-matrix-gauge-witness-dual-basis@proposal-v1"
         if supplied:
             expected["supplied_witness_only"] = True

@@ -298,7 +298,7 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Pin:** AMS first edition (2015), DOI [10.1090/surv/205](https://doi.org/10.1090/surv/205).
 - **Locator:** Examples 8.5.4 and 8.5.6, printed pages 207--208; equation (8.17).
 - **Repository role:** selected untwisted finite-group double constructions use conjugation-equivariant graded modules, conjugacy-class/centralizer representations, and braiding sending a homogeneous tensor to the grade action followed by exchange.
-- **Applicability:** explicit S3/A4 inputs over characteristic zero. Full group laws, grade covariance, character orthogonality, dimension sums, tensor splitting and all F/R coordinates are checked locally. The ordinary complete verifier remains mandatory. Construction lineage does not prove identity, novelty, a physical symmetry or a ribbon/TQFT interpretation. Matrix fusion metrics use the separately derived local inverse-transpose Gram identity, not a convention inferred from this source.
+- **Applicability:** selected finite-group inputs over characteristic zero, including S4. Full group laws, grade covariance, character orthogonality, dimension sums, tensor splitting and all F/R coordinates are checked locally. The ordinary complete verifier remains mandatory. Construction lineage does not prove identity, novelty, a physical symmetry or a ribbon/TQFT interpretation. Matrix fusion metrics use the separately derived local inverse-transpose Gram identity, not a convention inferred from this source.
 
 ### `EGNO_based_ring_adjoint_universal_grading@tensor_categories_2015_section_3_6`
 
@@ -563,6 +563,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Remark 2.2(ii), Theorem 3.2, Proposition 3.4, and Theorem 3.5.
 - **Repository role:** records the unitary-`F` basis criterion, automatic unitarity of a braiding on a unitary fusion category, the ribbon torsor, and uniqueness of the unitary ribbon structure.
 - **Applicability:** these are theorem applications only after the exact parent metric, braiding, ribbon child, and positivity hypotheses are checked; they do not prove that an arbitrary supplied metric exists or is complete.
+
+### `Gelaki_Naidu_Nikshych_relative_center@arxiv_0905_3117v1`
+
+- **Source:** Shlomo Gelaki, Deepak Naidu and Dmitri Nikshych, [*Centers of graded fusion categories*](https://arxiv.org/pdf/0905.3117v1).
+- **Pin:** arXiv:0905.3117v1, 19 May 2009.
+- **Locator:** Definition 2.10, equation (13), Theorems 3.3 and 3.5, Section 3.4.
+- **Repository role:** supplies the relative-center crossed extension and its equivariantization. The implemented case uses Vec(S4) graded by parity, with neutral Vec(A4), not arbitrary symmetry gauging.
+- **Applicability:** the local exact module construction checks the split section, induced conjugation action, relative fusion, crossed group identities and all output equivariant structures. It binds the supplied original-gauge D(A4) tables; final complete N/F/R needs ordinary exact verification. The citation grants no identity, novelty, physical qualification or blanket obstruction-vanishing claim for other inputs.
 
 ### `CruzFilipe_Heule_Hunt_Kaufmann_SchneiderKamp_LRAT@arxiv_1612_02353v1`
 

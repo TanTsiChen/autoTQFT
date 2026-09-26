@@ -220,8 +220,9 @@ projection bases retain their exact Frobenius Gram--Schmidt convention.
 This reduces seed construction, not the independent verifier's equations, and
 does not by itself widen the fixed S3-double family or prove a speedup.
 
-The selected untwisted-double consumer now applies those same owners to S3
-and A4. Conjugacy-class/centralizer data constructs full graded modules;
+The selected untwisted-double consumer applies those same owners to S3,
+A4 and the low-level S4 research constructor. Conjugacy-class/centralizer data
+constructs full graded modules, including matrix centralizer irreps;
 all fusion multiplicities select that many independent injections, and the
 complete tensor splitting determines every matrix F/R coordinate. The public
 A4 point has rank fourteen and maximum multiplicity two. It is a fixed known
@@ -232,6 +233,17 @@ their inverse-transpose convention is specified in the
 still checks the entire category. Its separate coefficient-field cost
 selection reduces arithmetic cost without pruning equations or accepting
 construction provenance as proof.
+
+S4's D8 centralizer requires its two-dimensional irrep; scalar characters are
+not complete. The [qualified rank-21/multiplicity-two output](../reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)
+has complete exact N/F/R and ordinary public proof, without adding a menu alias
+or claiming novelty. For the untwisted injection route, exact cyclic-vector
+spanning proves that a complete intertwiner is determined by its first column.
+Evaluating the last tensor-tree map there preserves every F/R coefficient;
+it is dual to the existing projection reduction, not a second algorithm.
+Full old/new output, noncyclic/adverse premises and matrix metrics are checked.
+Twisted associators retain full trees. The complete S4 constructor/encoding
+cost falls from about 306 to 105 seconds; verification has its own full cost.
 
 ## Closure operations
 
@@ -254,11 +266,25 @@ G-crossed braided extension and then equivariantization; a braided parent and
 a group name alone do not specify these data or remove the obstruction.
 See [Cui--Galindo--Plavnik--Wang, arXiv:1510.03475v3, Sections 3.3--3.4](https://arxiv.org/html/1510.03475v3#S3.SS3).
 Pointed isotropic-subgroup condensation is a different operation and cannot
-stand in for that two-stage construction. The current `gauging` and `orbifold`
-programs are unsupported entrypoints, while `extension` selects the declared
-Z2 x Z4 pointed constructor rather than a general crossed extension. Their
-names, existing double-category outputs and generated-method availability do
-not establish a missing construction/composition or its lineage.
+stand in for that two-stage construction. The current `gauging` program binds
+one operation: complete original-gauge untwisted D(A4), A4 normal in S4, and an
+explicit transposition section of the parity quotient C2. Section conjugation
+determines the action; a separate guessed action or cocycle is not accepted.
+The relative center consists of H-equivariant E-graded vector spaces, with
+grade multiplication, diagonal tensor action and strict vector-space
+associator. Exact finite-module formulas supply the crossed braiding and
+equivariantization; there is no duplicate intermediate tensor database.
+See [Gelaki--Naidu--Nikshych, Definition 2.10 and Theorems 3.3/3.5](https://arxiv.org/pdf/0905.3117v1).
+The complete parent tables bind before the final rank-21/multiplicity-two
+output is materialized. The construction retains relative fusion/action and
+equivariant restriction, not an independent standalone G-crossed tensor proof.
+The final complete N/F/R still requires its qualified exact proof; identity,
+physical interpretation and novelty remain separate.
+
+Other parent gauges, arbitrary actions/cocycles and general gauging remain
+unsupported. `orbifold` is still unsupported; `extension` selects the declared
+Z2 x Z4 pointed constructor, not a general crossed extension. The scoped
+operation does not close the entire retained composition obligation.
 
 The shared Deligne product constructs complete scalar/matrix N/F or N/F/R in
 the lexicographic tensor-product Hom basis. Multiplicities multiply; F/R entries

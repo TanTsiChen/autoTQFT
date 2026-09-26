@@ -17,7 +17,7 @@ from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search.presented import SCALAR as PRESENTED_SCALAR, FUSION as PRESENTED_FUSION, BRAIDED as PRESENTED_BRAIDED
 from autotqft.search import deligne as STACKED_SCALAR
 from autotqft.search import subcategory as SUBCATEGORY
-from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, A4_DOUBLE, S3_TWISTED_DOUBLE, A4_TWISTED_DOUBLE, S4
+from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, A4_DOUBLE, S3_TWISTED_DOUBLE, A4_TWISTED_DOUBLE, S4, A4_QUOTIENT_GAUGING
 
 
 BRAIDED_PRESENTATION_PROFILE = "complete-exact-nfr-presentation@v1"
@@ -51,6 +51,7 @@ FAMILIES = MappingProxyType({
         (S3_TWISTED_DOUBLE, "cyclic-inflation twisted S3 double"),
         (A4_TWISTED_DOUBLE, "cyclic-inflation twisted A4 double"),
         (S4, "S4-ring tensor construction"),
+        (A4_QUOTIENT_GAUGING, "parent-bound untwisted A4-in-S4 quotient gauging"),
         (POINTED_QUADRATIC.Z3_Z3, "pointed quadratic-form Z3 x Z3"),
         (QUANTUM_GROUP.A1, "A1/WZW"), (QUANTUM_GROUP.SO5, "odd metaplectic SO(5)"),
         (PRESENTED_SCALAR, "presented scalar"),

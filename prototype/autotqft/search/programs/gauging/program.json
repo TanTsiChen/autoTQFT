@@ -1,22 +1,24 @@
 {
  "schema": "autotqft-program@v1",
  "name": "gauging",
- "version": "0.1.0",
+ "version": "0.2.0",
  "coordinate": "symmetry",
  "firewall_class": "source_blind",
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
- "heavy": false,
+ "heavy": true,
  "lifecycle": "live-core",
- "description": "Program 4, finite-symmetry gauging: requires the selected coherent G-crossed input and equivariantization. No such operation is bound, so propose returns the typed nonresult unsupported. Boson-subgroup condensation is a distinct unimplemented operation; a fixed or cocycle-twisted double constructor does not supply this program's missing input and operation.",
+ "description": "Program 4, scoped quotient-induced gauging: a complete original-gauge untwisted D(A4) parent and transposition section in S4 determine a split C2 action. Exact H-equivariant E-graded modules construct the crossed relative center and its equivariantization, then the common constructor and verifier handle complete rank-21/multiplicity-two N/F/R. Other parents, gauges, actions, cocycles and general gauging are unsupported; no physical symmetry or novelty is inferred.",
  "verbs": [
-  {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs.unsupported", "function": "describe", "output_schema": {"type": "object"}},
-  {"name": "propose", "role": "propose", "firewall_class": "source_blind", "module": "autotqft.search.programs.unsupported", "function": "propose", "output_schema": {"type": "object"}}
+  {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs.gauging", "function": "describe", "output_schema": {"type": "object"}},
+  {"name": "list_retained", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.stacking.verbs", "function": "list_retained", "output_schema": {"type": "object"}},
+  {"name": "propose", "role": "propose", "firewall_class": "source_blind", "module": "autotqft.search.programs.gauging", "function": "propose", "output_schema": {"type": "object"}},
+  {"name": "validate", "role": "validate", "firewall_class": "none", "module": "autotqft.search.programs.validate", "function": "validate_candidate", "output_schema": {"type": "object"}}
  ],
  "allowed_dsh_tools": ["skill", "todo_write"],
  "skill": ".agents/skills/program-gauging/SKILL.md",
- "backends": [],
+ "backends": ["julia_process"],
  "denominator": {"kind": "budget"},
- "output_profile": "scalar-N/F/R",
- "theorem_dependencies": [],
- "constructor_state": "proposal_only"
+ "output_profile": "matrix-N/F/R",
+ "theorem_dependencies": ["Gelaki-Naidu-Nikshych, arXiv:0905.3117v1, Definition 2.10 and Theorems 3.3/3.5; only the checked untwisted split A4-in-S4 relative-center construction is bound"],
+ "constructor_state": "exists"
 }

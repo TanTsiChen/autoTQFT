@@ -5533,3 +5533,200 @@ an unexposed supported proposal question with a strong deterministic floor;
 full N/F or N/F/R, verification, identity and cost accounting remain mandatory.
 The reviewed L0 reference/incremental and SAT/DRUP/LRAT paths retain different
 mathematical/evidence roles and were not deleted by a filename or size heuristic.
+
+## Matrix-centralizer double and quotient-gauging baseline
+
+2026-09-25, over `6103c182`. This addresses a concrete dependency of retained
+`T-DSH-P3`: the untwisted split extension A4 normal in S4 with quotient C2.
+It is subsequent construction/method work, not a new result attributed to the
+Agentic Theory Research Campaign or a new-category discovery. The previous
+induction only handled scalar centralizer representations outside the identity
+class. S4's double-transposition centralizer is D8 and needs its two-dimensional
+irrep. General matrix induction replaces that scalar-only responsibility;
+the original S4 irreps are shared with its existing representation constructor.
+There is no second construction framework, native port, schema or family menu.
+
+The complete graded-module checks give rank 21, global dimension 576 and
+maximum multiplicity two. All 21 grade-preserving commutants are independently
+solved by exact linear equations; every one has dimension one. Full character
+orthogonality, all 441 tensor products and 194,481 associativity quartets pass.
+The completed presentation contains **1,731 N /705,920 F /1,810 R** entries.
+Exact module and fusion metrics use the actual nonorthonormal electric bases.
+Malformed centralizer representations, a duplicated simple and unsupported
+twisted S4 input are rejected at their own boundaries.
+
+The canonical public matrix verifier returns **PROVED** for all N/F/R.
+Its complete splitting-basis check covers 64,741 triple blocks and
+191,102,976 scalar equalities; the two hexagons cover 1,422,822 equalities
+on 64,741 path-space blocks. Wrong F and wrong R are DISPROVED; missing F is
+INPUT_INCOMPLETE. Those four native controls pass in a 61.65-second process,
+peak RSS 7,448,150,016 bytes, with the original input unchanged. Validity does
+not establish a novelty, categorical identity, unitary/modular profile or
+lattice realization. The public result explicitly retains unknown identity.
+
+### Same complete output at lower construction cost
+
+A checked cyclic vector determines an injection by its first column, dual to
+the existing cyclic-covector projection reduction. Exact row-span checking
+on the transposed action proves the premise; graded simplicity alone is not
+assumed to imply group irreducibility. Every injection, grade/group equation,
+splitting and multiplicity coefficient remains complete. Only the final map
+in an untwisted tensor tree is evaluated before composition. Twisted ambient
+associators keep the full-matrix route. Sparse exact rank tests nonsingularity
+without computing an unused determinant. Both directions share `_complete`;
+the projection-only switch is replaced rather than wrapped.
+
+| Complete measured stage | Full-tree baseline | Checked vector evaluation |
+| --- | ---: | ---: |
+| Construct complete spec and construction data | 303.797 s | 102.916 s |
+| Canonical encoding | 1.865 s | 1.867 s |
+| Whole producer process | 307.32 s | 106.24 s |
+| Maximum RSS | 785,809,408 B | 782,811,136 B |
+
+All **60,259,314 spec bytes and 5,907,240 construction bytes** are identical,
+not just a digest, selected coefficients or a matching ring. No second output
+copy is retained for the reduced run. The shared complete public proof takes
+134.892 s; its process including retention/original reads takes 140.77 s,
+peak RSS 7,480,213,504 bytes, zero swaps. Thus the roughly 2.9-fold measured
+improvement is a constructor result, not a claimed 2.9-fold end-to-end gain.
+These are complete single-run comparisons, not a universal complexity claim.
+
+Every old C2/C3/S3/A4 double and both existing S4 constructions agrees in its
+entire N/F/R and construction output with the original owner. The full
+mult-control suite passes in 73.791 s, including 2,498 exact rank/determinant
+comparisons, full/reduced output comparisons, twisted conventions and failed
+observers. The initial combined invocation later fails when the reused small
+snapshot lacks two committed historical KB fixtures; that exit is not relabelled
+as passing. Only those 8,801 fixture bytes are restored from Git, then the
+entire affected fusion-realization suite is rerun. No scientific data are
+changed to satisfy a fixture or current-code hash.
+
+That complete rerun passes in 43.06 s, peak RSS 107,823,104 bytes, including
+the original historical counterexample witnesses and all preceding metric,
+group, multiplicity, nonclosed-subset and observer controls. The independent
+native S4 adverse checks also pass; full G0/G1 is not rerun for this unit.
+
+### What the operation study establishes and does not establish
+
+[Gelaki--Naidu--Nikshych, Definition 2.10, Theorems 3.3/3.5 and Section 3.4](https://arxiv.org/pdf/0905.3117v1)
+supply the relative-center/equivariantization basis. The separate exact program
+checks the concrete split group/action, the full rank-18 relative fusion ring
+(965 nonzero N entries, maximum multiplicity two, dimension 288), and every
+simple's quotient-action intertwiner. Eight relative simples are fixed and
+the other ten form five pairs. All 21 final equivariant objects have checked
+restriction, reconstructed full S4 action and braiding correspondence. The
+strict crossed-braiding group identities are checked over every finite input,
+not sampled. This is module-level lineage, not a blanket classification.
+
+The original rank-14 D(A4) parent's full N/F/R and module coordinates agree
+with this neutral sector. Its seven original files and the six new proof files
+remain unchanged through public reads with subprocess creation forbidden.
+The lineage study takes 8.86 s, peak RSS 176,865,280 bytes. A full serialized
+relative-center F/crossed-R presentation, a parent-bound public gauging entry,
+its operation-specific adverse premises and independent receiving are **not
+delivered** by this study. A duplicate intermediate tensor database is not a
+new release requirement: explicit exact finite-module formulas may carry the
+construction when fully qualified. A fixed D(S4) alias cannot close the actual
+parent-bound operation and receiving obligations.
+No new LLM trial is justified merely to rediscover this known output.
+
+Evidence: `WORK/theory-quotient-gauging.sFuljn0j`, including complete source
+recovery, baseline/candidate costs, original-byte controls, `s4-proof`,
+`lineage.json` and the failed-then-corrected fixture history. The source expansion
+is reused, not a second whole checkout or environment. Short driver API/envelope
+mistakes remain diagnostic failures. Full G0/G1 and independent receiving are
+not claimed. No other-owner implementation or remote ref changes.
+
+Self-review: this advances an actual high-rank/multiplicity construction,
+its complete proof and an unresolved operation's mathematical lineage. It is
+not whole P1-A/P1-R closeout. Production gains 82 lines, controls 66, zero new
+executables: 456 files /213,511 physical lines, still 156 /93,511 above the
+unchanged ceilings. Sharing induction/S4 representations/tree evaluation is
+not physical contraction, and a sufficient whole-gap replacement plan is
+still missing. Next complete the scoped parent-bound operation through existing
+owners; preserve all 31 open obligations and mandatory whole-owner contraction.
+
+## Parent-bound quotient gauging through the public chain
+
+2026-09-25, subsequent to `3880553d`. The existing `gauging` program now takes
+one complete retained original-gauge untwisted D(A4) parent and an explicit
+transposition section in S4. It derives the split C2 action by conjugation;
+a group name, guessed action or missing parent is not a substitute. Parameter
+intake checks the complete matrix contract, and completion binds every actual
+parent N/F/R value before constructing the larger output. Description text
+and N-row order are not mathematical premises. A different valid gauge is
+outside this scoped constructor, not a refuted category.
+
+The original parent source, general matrix induction, relative characters
+and final recoupling share the existing Python mathematical owner. All six
+transposition sections pass exact relative-center/action checks. Tests cover
+the complete 18-simple relative associativity denominator, wrong H action,
+wrong equivariant action, a false trivial action, malformed sections and a
+changed parent F. Operational constructor failures remain unresolved.
+Finite-module tensor/crossed-braiding/equivariantization formulas and exact
+restrictions supply construction lineage under the cited relative-center
+theorem. They are not a separately serialized or independently certified
+G-crossed F/R presentation. No second intermediate tensor DB is required.
+
+### Actual public result and complete cost
+
+The real worker executes `gauging.propose` and `gauging.validate` on the original
+retained parent with section `[0,1,3,2]`. The complete output has rank 21,
+maximum multiplicity two and **1,731 N /705,920 F /1,810 R**. The canonical
+matrix verifier returns **PROVED**, including every splitting-basis premise
+and both complete hexagons. Its entire spec is byte-equal to the previous
+60,259,314-byte baseline. The worker's final `outcome=unresolved` is explicitly
+at identity: category validity is proved, exact identity is not computed.
+Neither a new category, LLM advantage nor physical symmetry is asserted.
+
+The public evidence owner now passes already supplied construction modules
+and fusion bases to the existing optional splitting-basis verifier. It does
+not rerun construction, add a second input envelope or trust a basis flag.
+The qualified native verifier checks all premises and retains its ordinary
+fallback. Reopening selects auxiliary inputs from the **recorded proof**, not
+today's preferred optimization; an older ordinary proof remains ordinary.
+Changed, missing or conflicting recorded basis inputs are refused.
+
+| Whole measured operation | Time |
+| --- | ---: |
+| Public proposal | 2.720 s |
+| Public completion, verification and retention | 254.942 s |
+| Public study including unchanged-original/result and actual worker reads | 284.977 s |
+| Final boundary controls plus the complete public study, whole process | 327.95 s |
+
+Peak process RSS is **7,665,664,000 bytes**, zero swaps. This is a complete
+single-run qualification, not a universal budget or a paired end-to-end
+speedup. The existing 306 ->105 s constructor comparison retains its narrower
+scope. Original seven-file parent and new seven-file retained category both
+remain byte-identical while public export, the actual worker reader and
+retained-result reopening run with subprocess creation and reconstruction
+forbidden. The canonical verifier artifacts remain readable at their retained
+locations; no completed input is rewritten.
+
+Full affected mult/fusion controls plus eight actual worker tests pass in
+350.49 s whole-process time, peak RSS 2,334,932,992 bytes. Final parent
+order/description, changed-F, one-slot intake and recorded-basis join controls
+pass in 41.358 s before the public study. The initial missing-parent unit
+test exposed an unchecked runtime parameter boundary; it was corrected before
+qualification. Lifecycle and scientific-reference checks pass. The skill's
+optional Python YAML checker lacked its dependency; Ruby's safe YAML reader
+checks the existing frontmatter instead. No full G0/G1 or browser/model E2E
+is claimed.
+
+Evidence is `WORK/theory-gauging-intake.9AFCqmR2`: `controls.log`,
+`qualification.log`, `public.json`, the actual `run/` candidate/validation/proof
+records and `RECOVERY.md`. It reuses the preceding slim source and qualified
+environment, with independent output/temp paths and one passive observer per
+worker; the ended observer is closed. The original parent and previous proof
+stay in their original stores. Source remains Git-recoverable; temporary
+expansion lifetime is recorded separately from scientific evidence retention.
+
+Self-review: the missing parent-bound operation is now implemented and
+qualified, not merely renamed from a double constructor. Independent receiving,
+its obsolete browser fixture, broader gauging/orbifold obligations and whole
+P1-A/P1-R remain open. This unit adds **439 executable lines, zero files**;
+census 456/213,950 leaves a physical gap of 156/93,950. No sufficient whole-gap
+replacement plan exists. Next investigate a genuinely unresolved cocycle
+extension question and replace whole source-native claim responsibilities in
+safe intervals; do not repeat these complete controls or launch a model only
+to reproduce the known untwisted witness.

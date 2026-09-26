@@ -903,7 +903,9 @@ producer/reader/consumer change against `d33c830c`; see the
 It changes intermediate bounded-cohort packaging, not complete category DBs,
 public N/F/R, matrix research inputs or physical meanings. Actual fresh,
 converted and whole-ring recovered outputs retain identical scientific values,
-receipts and identity accounting. No independent receiving is recorded.
+receipts and identity accounting. Independent receiving is recorded at
+`96dafc55`: seven bounded controls, scalar-attempt integration and the native
+causal-positive check pass. See the receiver's report noted below.
 
 If a receiver consumes this intermediate cohort format, use the producing
 reader for old experiments or the retained one-time conversion, checking its
@@ -1191,6 +1193,92 @@ qualification nor this request relaxes the ceilings or closes P1-R.
 This coordination does not block an independent scientific work unit and
 does not request a numerical solve, new execution framework or whole-branch
 merge. No owner response or receiving commit is inferred.
+
+## Independent receiving return — 2026-09-25
+
+The receiver's `docs/reports/theory-high-multiplicity-receiving-2026-09-25.md`
+is committed on `feat/matrix-method-coordinates-20260925`. Its accepting
+sources are `332e93dc` (nonpointed affine input), `96dafc55` (scalar records),
+`9fd0661b` (matrix equivalence and the selected S16 set), and `bbad8b71`
+(the coherent near-group interval `a644a159..6103c182`). This is actual local
+receiving, not inferred publication to main or whole release qualification.
+
+The latest interval passes 537 native source/field assertions, 135 constructor
+controls, 6,794 general matrix/hexagon assertions, 68 Python tests, complete
+public cyclic/noncyclic proof/retention and confined method/feedback checks.
+Five original category/task/lattice-worker inputs preserve 35 files, including
+rank-18/max-17, both rank-17/max-16 and rank-7/max-3. The original selected
+three-input/two-class partition preserves 45 files. Reads forbid construction,
+subprocesses and current-source requests; N/F versus N/F/R and unknown identity
+remain explicit. The report records complete costs and one corrected
+pre-computation invocation error. Evidence stays in the receiver-owned
+`WORK/matrix-research-receiving-ui7r2d4v`; no duplicate transfer is requested.
+
+These returns close the corresponding earlier sender-side receiving requests,
+not their unimplemented scientific scope. Theory `3880553d` and the subsequent
+parent-bound gauging work remain outside that batch. They need their own
+receiving decision. No numerical or lattice implementation is changed here.
+
+## Matrix-centralizer construction increment
+
+The [rank-21/multiplicity-two D(S4) study](fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)
+delivers complete 1,731 N /705,920 F /1,810 R through the current primary
+verifier and public reader. Reuse `WORK/theory-quotient-gauging.sFuljn0j/s4-proof`
+for receiving; the ordinary public reader returns complete data and unknown
+identity without construction or a subprocess. Existing S3/A4 outputs and the
+original seven-file D(A4) parent remain unchanged. The native verifier,
+public proof schema and family menu do not change in this increment.
+
+The sender's exact module/metric, full-output/cost, adverse and retained-read
+controls pass. The low-level constructor's separately retained group/module
+data are untrusted construction coordinates, not an already integrated public
+gauging record. The original A4 parent, quotient action and final S4 modules
+have checked case-study lineage; the later parent-bound operation is delivered
+separately below. Do not treat this ordinary primary proof as a completed gauging or
+physical interpretation contract. At receiving, compare actual task/worker
+consumption of the complete spec and retained unknown-identity scope, then
+record the accepting source. **No independent accepting commit yet.** There
+is no request to change numerical/lattice implementations or activate a product.
+
+## Parent-bound quotient-gauging receiving
+
+The subsequent [public operation](fusion-closure-and-single-construction-2026-09-13.md#parent-bound-quotient-gauging-through-the-public-chain)
+over `3880553d` delivers a real retained-parent/section proposal, shared exact
+construction, complete canonical N/F/R proof and current-format retained output.
+Review the scoped untwisted original-gauge D(A4) -> D(S4) contract; it does not
+accept arbitrary actions, cocycles, gauges or physical symmetry claims. The
+18-simple relative fusion/action and equivariant restriction are construction
+lineage, not a separately verified intermediate category. Identity remains
+`not_computed` even though complete category verification is PROVED.
+
+Reuse `WORK/theory-gauging-intake.9AFCqmR2/run` in place. Its `validations/0001`
+is the seven-file complete category; `verification/0001` contains its canonical
+proof. The sender's actual export, worker reader and proof reopening pass with
+process creation/reconstruction forbidden and all original/new category bytes
+unchanged. Full public validation takes 254.94 s; final qualification including
+boundary controls takes 327.95 s and about 7.14 GiB peak RSS. This is known-long
+relative to a browser smoke test, not an implicit permission to rerun it there.
+
+Receiver actions:
+
+1. Check the new program description/parameter schema/one-slot contract on the
+   combined source and actual task/worker consumption of the original result.
+   Preserve the complete parent, section, constructor data and unknown identity.
+2. Replace the stale gauging entry in `integrations/dsh/e2e/dsh_e2e.py`: it still
+   expects the former unconditional `unsupported` program and asks for a boson
+   condensation sketch. That is not the implemented gauging operation. Use a
+   current scoped input/refusal smoke; keep any real complete gauging/model run
+   separately declared. Do not restore a sketch compatibility dispatcher or
+   accept condensation as gauging to preserve that old fixture.
+3. Exercise optional constructed splitting-basis proof joins and old ordinary
+   result reads. Recorded proof evidence selects reopening inputs; a newer
+   optimization must not re-execute old results or demand a new version.
+4. Return the accepted interval/commit, actual consumer results and remaining
+   dependencies in the existing report. **Independent receiving is pending.**
+
+No numerical/lattice implementation or physical convention changes are part
+of this increment. Full browser/model E2E and whole G0/G1 were not run by the
+sender. The earlier `bbad8b71` receiving return does not cover this later code.
 
 ## Return record and final closeout
 

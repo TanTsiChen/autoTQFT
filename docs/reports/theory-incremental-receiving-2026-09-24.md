@@ -13,6 +13,10 @@ prerequisite for receiving a qualified increment.
 
 ## Receiver quick start
 
+For the later documentation-only work on `9e8fae9d`, review the separate
+[development-allocation correction](#development-allocation-correction--2026-09-26).
+Earlier scientific/implementation receiving below retains its original scope.
+
 **Requested action:** full-chain reviews and receives the qualified correction
 now, at the bounded scopes below. It need not wait for all P1-A/P1-R work or
 the remaining whole-repository documentation updates. No acceptance of these
@@ -1839,3 +1843,82 @@ Do not present either as a unitary TQFT target. The separately recorded
 constructor embedding passes only this necessary condition, not a positive
 physical or full-category qualification. These bounded mathematical findings
 are research feedback, not a new trusted classifier or an external-error claim.
+
+## Development allocation correction — 2026-09-26
+
+This documentation/task-only increment is based on `9e8fae9d`, not a
+new published or independently accepted head. It responds to the development
+history review, without changing category data, kernels, public contracts,
+runtime grants or any numerical/lattice implementation. The existing goal is
+re-established for whole P1-A/P1-R with the same scientific and physical
+acceptance; its execution rule now selects outcomes against alternatives.
+
+Review the revised [continuity rule](../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review),
+AGENTS/contributor entrypoints, the [session agreement](../FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation)
+and theory roadmap/checkpoint together. The shared meaning is: choose a useful
+outcome over another open task; name its ending/reconsideration condition;
+assess whole-path benefit before costly optimization; and reconsider optional
+cases instead of renewing them automatically. Runtime scientific agents keep
+their authorized questions and information boundaries. This creates no central
+supervisor, per-edit approval, scientific iteration quota or weaker verifier.
+
+Theory defers automatic Haagerup continuation while reconciling existing
+first-release evidence and actual missing outcomes. All original results and
+unresolved obligations remain. Neither the optional case nor this correction
+is an added release gate. The [targeted documentation record](active-documentation-inventory-2026-09-24.md#development-allocation-consistency--2026-09-26)
+separates this pass from the still-open full semantic review.
+
+Full-chain and numerical sessions should co-review the shared development
+meaning against their current owned instructions; do not copy theory's task
+order or checkpoint. Reconcile only the affected prose on the receiving source,
+preserving other-owner edits and earlier accepting commits. No category
+reconstruction, model run or numerical solve is needed for this documentation
+handoff. Return accepted scope/source and any concrete conflict through the
+existing receiving record. Receiving is pending; no acceptance is asserted
+on either session's behalf, and no remote publication is requested here.
+
+## First matrix release evidence reconciliation — 2026-09-26
+
+Source `9e8fae9d` is compared with the existing first-release requirements,
+not a newly enlarged release scope. Original accepting commits and retained
+receiving outputs are present. Earlier reports' then-pending statements are
+not current failures when their later receiving is already recorded.
+
+| Existing requirement | Evidence and actual remaining boundary |
+| --- | --- |
+| Complete scalar and genuine-multiplicity N/F, N/F/R | Shared verifier/intake and original Rep(A4), affine, D(A4), near-group and quotient controls qualify their declared domains. This is not universal completion or a claim that every algebraic domain has low cost. |
+| Nontrivial structured/generated construction | The generated rank-11/max-9 study, complete local modules and complete matrix constructors reach ordinary proof and public inputs. Known constructions do not establish novelty. |
+| Executable method research | [The actual R-completion study](theory-high-multiplicity-receiving-2026-09-25.md#fresh-real-agent-confirmation-on-the-corrected-head) closes normally at `3c399c24`, with revision/report tools, fresh independent verification and actual task/worker receiving. The initial accounting failure remains original evidence. No new model study is needed to re-demonstrate this capability. |
+| Exact correctness and useful performance | Existing independent matrix/adverse/gauge controls and complete-cost studies qualify the selected source, splitting and ordinary routes. Later source changes still need their affected combined qualification, not repetition of every closed experiment. |
+| Scoped identity and research results | Complete selected matrix witnesses, S16's eight-class finite set and optional reports have recorded consumers. Unknown identity and partial research remain explicitly nonclassifying. |
+| Actual downstream use | High-multiplicity A–F receiving and quotient/comparison A–E receiving are recorded at separate accepting commits and published through main `1daef8c4`. They do not accept later local source, interpretation or documentation changes. |
+| Whole-repository maintainability and handoff | Not complete: 454 executable sources /213,662 lines, no sufficient 154-file /93,662-line replacement plan, remaining active-document semantics and later receiving. All routed pre-release obligations remain; no scope is silently cancelled. |
+
+A current-source read check reuses five accepted complete categories: the
+rank-7/max-3 affine N/F/R, two rank-18/max-17 N/F and two rank-17/max-16 N/F
+results. Public export, actual task preparation and complete worker reads
+agree; all 35 original files are unchanged. Constructor calls, native process
+creation and current-source snapshots are forbidden during the check. The five
+cases complete in 7.376 seconds total. This is current consumer evidence, not
+a new category proof, independent receiving of later changes or a performance
+comparison. `WORK/theory-release-reconciliation.8SpkYX8N` retains only the
+read driver and its result; temporary task directories are removed. No category,
+environment or checkout was copied. Runtime/source roots were selected explicitly;
+the shared machine-local environment file was not changed.
+
+The review also found stale pending/native/model-receiving descriptions in
+the active `STATUS.md` code-state section. That whole section now records the
+current state and routes chronology to its existing reports, retaining its
+headings, campaign attribution, accepted sources, unresolved archive/physical
+boundaries and other-owner scope. It contracts from 516 to 191 lines; this is
+documentation maintainability, not executable P1-R savings.
+
+The nine-source scalar completion/attempt/cohort region is currently 6,297
+lines. Its earlier 35-line record reduction is already closed; the remaining
+request, batch, parent and coverage roles are not proved redundant merely by
+their size. No rewrite or line saving is justified merely by that size.
+The next physical-P1-R decision needs a concrete whole-responsibility successor
+and complete scientific preservation argument, together with the
+[requested cross-owner budgets](#whole-repository-contraction-coordination).
+Haagerup remains optional and deferred; arbitrary matrix completion, general
+UMTC classification and a guaranteed new discovery were not added as gates.

@@ -11,16 +11,17 @@ The theory side is built around one terminal-data-strict path:
 
 ```text
 method-labelled proposal
-  -> exact family/profile completion
+  -> construction or necessary exact completion
   -> complete coordinate accounting
   -> qualified exact verification
-  -> exact identity/equivalence
+  -> scoped identity/equivalence where computed
   -> retained, reopenable evidence
 ```
 
-The first braided experiments count only complete exact `N/F/R` presentations
-that receive a positive verifier outcome and identity accounting. Proposal
-method and search coordinate are independent labels:
+Complete supplied data skip missing-data solving. Positive complete N/F or
+N/F/R can be retained with identity explicitly unresolved; they do not count
+as proved distinct categories or novelty. Braided claims require complete R.
+Proposal method and search coordinate are independent labels:
 
 ```text
 coordinate = category | symmetry
@@ -35,6 +36,14 @@ proposal and mathematical method research focused on nontrivial high-rank/
 multiplicity inputs. Completed scalar controls and individual case studies are
 not that goal. See the [case-study policy](agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 for experimental code, backend and trusted-adoption boundaries.
+
+Development units follow the shared
+[selection and reconsideration rule](../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review).
+Use existing evidence to identify the missing outcome, compare an alternative
+task and state when the unit ends or is reconsidered. The cases below are scoped
+methods and controls, not an automatically renewed experiment queue. Scientific
+runtime agents keep their own authorized questions and information boundaries;
+development release criteria are not extra runtime iteration quotas.
 
 ## Dependency graph
 
@@ -630,7 +639,12 @@ the scientific question, weaken verification or hot-patch a running task.
 
 ## Performance rule
 
-Every optimization freezes a scientific projection before implementation.
+First inspect the whole cost and expected contribution. A cheap stage's local
+speedup does not justify expensive implementation/qualification unless another
+benefit, such as improved growth, a newly feasible domain or removal of duplicate
+responsibility, is demonstrated. Compare with an alternative open task before
+selecting the study; a no-benefit result can conclude it without another variant.
+For a selected optimization, freeze its scientific projection before implementation.
 Acceptance requires equivalent complete scientific output/accounting, focused
 mutations and a measured benefit on the target workload. A changed gauge or
 field needs exact transport, not an inappropriate byte-equality demand.

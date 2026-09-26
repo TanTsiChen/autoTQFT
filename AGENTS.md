@@ -25,8 +25,11 @@ at work-unit, interface-change and integration checkpoints.
 
 During sustained development, follow the
 [scientific-focus review](PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
-at complete work-unit boundaries and before new experiments. Keep the review
-in the existing checkpoint; it is not a separate framework or an agent role.
+at complete work-unit boundaries and before new experiments. Choose the next
+unit against an alternative open task; a case's next subproblem is not the
+project's default next task. Name the outcome, expected whole-path value and
+ending/reconsideration condition in the existing checkpoint. Review decisions,
+not activity counts; do not add a framework, reviewer agent or per-edit gate.
 
 ## Scientific invariants
 

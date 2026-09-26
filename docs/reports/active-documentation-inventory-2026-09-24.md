@@ -710,3 +710,40 @@ path or executable census changes, and the all-active semantic review remains
 open. The zero-tool proposal transport retains a distinct declared scientific
 input boundary from tool-using DSH; absence of internal imports alone does not
 justify retiring that capability.
+
+### Development allocation consistency — 2026-09-26
+
+This documentation/task-only correction is based on `9e8fae9d`. Review of
+development history found useful earlier matrix, source-proof and public
+consumer deliveries, followed by disproportionate work on optional-case
+intermediates and small local optimizations. From Haagerup intake `090c1d89`
+through that baseline, 34 of 45 nonmerge commits changed only Markdown/task
+records. This is not a time estimate or evidence that externally retained
+research programs did no work. The scientific findings remain valid at their
+recorded scopes; the correction concerns which task should be done next.
+
+The 120-path active inventory was searched for allocation, continuation,
+performance and release instructions, with affected context reviewed. Shared
+rules now have one owner in [Project continuity](../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review);
+developer entrypoints link to it. Roadmap, status and checkpoint no longer
+automatically schedule another Haagerup dependency. Constitution wording now
+distinguishes a selected claim's necessary proof from a duty to pursue every
+optional question. Two old pipeline diagrams also incorrectly made completion
+and resolved identity universal requirements; they now match the existing
+complete-input and explicit unknown-identity contracts.
+
+The next bounded unit reconciles existing first-release evidence with actual
+missing capability and whole-responsibility outcomes. No new scientific agent,
+quota, supervisor, registry or test gate was added. Mathematical acceptance,
+runtime grants, source/data and other sessions' implementations are unchanged.
+This targeted policy-consistency pass does not complete the broader active-
+document semantic review, executable P1-R or P1-A. Independent owner review is
+requested through the [existing receiving packet](theory-incremental-receiving-2026-09-24.md#development-allocation-correction--2026-09-26),
+not assumed from local documentation checks.
+
+Focused validation passes: 809 inline local links across the 18 changed
+Markdown documents; unchanged prior checkpoint evidence and retained backlog;
+ledger validation; lifecycle coverage for all 454 executable sources; and
+privacy/diff checks across the final documentation/task changes.
+No executable source, kernel, schema or mathematical datum changed, so no
+native qualification, model campaign or whole scientific gate was rerun.

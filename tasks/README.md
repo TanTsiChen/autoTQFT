@@ -46,7 +46,11 @@ required terminal evidence exists.
 ## Checkpoint boundary
 
 The checkpoint helps a new session recover broad coordination context. It may
-list completed milestones and remaining obligations, but it does not:
+list completed milestones and remaining obligations. For the selected unit,
+record its outcome, choice over an alternative, ending/reconsideration condition
+and next decision under the [shared rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review).
+Use the existing fields, not another task schema. An unfinished case is not a
+default resume instruction. The checkpoint does not:
 
 - authorize reuse of partial solver/compiler/verifier state;
 - keep a process alive;

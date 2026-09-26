@@ -100,8 +100,10 @@ required before a candidate-directed research delivery.
 ## Priority order
 
 After P0 correctness/receiving closeout, high-rank/genuine-multiplicity
-research, development and testing in P1-A has the highest priority across
-the theory session's workstreams, including P1-R. P1-R remains a mandatory
+scientific capability in P1-A has the highest priority across the theory
+session's workstreams. This does not give every high-rank case or local
+optimization automatic priority. Apply the [task-selection rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
+to actual capability, scientific-value and release gaps. P1-R remains a mandatory
 whole-repository quality goal and accompanies scientific delivery; general
 contraction is not a prerequisite for starting the next scientific unit.
 A bounded developer release or a completed case study is an intermediate
@@ -204,9 +206,10 @@ full-chain scope reconciliation, not a duplicate constructor. Reopen only the
 affected review at a material capability/change boundary, then review the
 combined release head; do not insert another blanket audit ahead of science.
 
-Use the following work units. After bounded P0 correctness/receiving closeout,
-start substantive high-rank/genuine-multiplicity P1-A research, development and
-testing. Mathematical and performance improvements belong to that same unit.
+Select work units using the existing release criteria and evidence, not the
+next unfinished subproblem of the current case. High-rank/genuine-multiplicity
+P1-A research remains first; mathematical and performance work must have a
+named scientific or whole-consumer benefit rather than a local speed target.
 P1-R proceeds alongside it and in safe independent intervals, not by a fixed
 equal alternation or a refactor-first rule. A repair may precede the selected
 science when its correctness or execution actually depends on that repair.
@@ -220,7 +223,9 @@ qualification or declaring a new blocker. A newly selected hard category is a
 research question, not automatically an added mandatory release case; name a
 missing advertised capability before making its result release-critical.
 Useful new mathematics must ultimately serve the actual proposal/completion/
-verification/feedback consumer, not remain only an isolated diagnostic.
+verification/feedback consumer before it counts as reusable agent capability.
+An independent research result can still be useful without becoming a tool;
+retain its actual scope rather than counting it as implementation or release.
 Neither this boundary nor a completed case closes retained pre-release work.
 In particular, the PRs 76--81 receiving return is closed at its documented
 scope; later independent receiving is a different dependency, not a reason to
@@ -229,8 +234,9 @@ repeat the closed combined checks.
 | Order | Work and responsibility | Completion evidence |
 | --- | --- | --- |
 | 0. Affected correctness and receiving baseline | Reconcile a demonstrated defect or a relevant incoming baseline without losing either owner's changes. Correct instructions affecting the selected claim before using them. | Complete affected positive/negative and original-read controls on the actual combined source; preserve the source and scope of each accepted contribution. |
-| 1A. Highest-priority scientific work | Select an unresolved high-rank/genuine-multiplicity construction, local completion, proof or retained operation, including useful campaign contributions. Reuse current exact mathematics and the existing generated-method/feedback path. A new model run needs a named unmet scientific question and a strong mathematical baseline. | A complete exact result or precise scoped failure, with assumptions, identity/physical limitations, attribution, full costs and usable retained/public output. A known constructor demo or an interface exercise alone is not the next research unit. |
-| Same unit: mathematics and performance | Review structure, field/gauge choice, exact block reductions and sufficient certificates before larger algebra. Python owns control/evidence; a native cutover must replace a complete consumer. | Preserve all predicates, zero strata, embeddings and failure semantics. Measure construction, conversions, verification, applicable identity and public reads under the approximately 32-GB time-first policy. Reject added machinery without demonstrated capability or useful complete-path benefit. |
+| Selection at a work-unit boundary | Reuse the [first-release evidence reconciliation](reports/theory-incremental-receiving-2026-09-24.md#first-matrix-release-evidence-reconciliation--2026-09-26). Name the missing outcome, one alternative open task and why the selected unit comes first; set its ending/reconsideration condition in the checkpoint. | Review changed evidence and actual missing conditions, not all closed controls again. No new broad audit, model campaign or qualification is created merely to repeat known support. |
+| 1A. Highest-priority scientific work | Address the selected high-rank/genuine-multiplicity capability or scientific question through current construction/completion/proof owners and the existing generated-method path. Use contributed methods where useful. A new model run needs an unmet question and a strong mathematical baseline. | Complete exact results or scoped informative failures, with assumptions, physical/identity limits, attribution and total cost. Reusable capability reaches its actual consumer. A known constructor demo, optional-case intermediate or local timing gain alone does not close a release requirement. |
+| Same unit: mathematics and performance | Inspect the complete bottleneck and potential benefit before implementation or expensive tests. Prefer a larger feasible domain, justified growth reduction, material whole-path gain or a simpler complete responsibility. Python owns control/evidence; a native cutover replaces a complete consumer. | Preserve every predicate, zero stratum, embedding and failure meaning. Qualify changed mathematics and full construction/conversion/proof/identity/read costs under the approximately 32-GB time-first policy. A failed optimization can end the experiment; testing remains proportionate to risk, not reduced to justify a small benefit. |
 | 1R. Supporting whole-responsibility contraction | Establish the still-missing quantified replacement plan against the [current physical gap](../STATUS.md#current-code-state). Name each obsolete producer/reader/protocol and its exclusive controls, surviving mathematics, replacement consumer, expected savings and owner. Implement qualified replacements alongside science without making the scalar contraction queue a default first step. | Remove the predecessor in the same unit; compare complete scientific output and full-path cost, including original-result reads. Record actual net executable files/lines. Necessary mathematics, independent checks and other-owner obligations cannot be deleted to satisfy the ceilings. |
 | 2. Retained obligations and actual receiving | Finish construction/composition, bounded enumeration, source-native/external/reference/GAP, refinements and real issues at their [routed scopes](#remaining-task-ledger-routing). Deliver qualified increments through the [existing receiving packet](reports/theory-incremental-receiving-2026-09-24.md). | Each pre-release obligation has evidence or an explicit approved scope change. Receiver checks the actual combined source and records its accepting commit. Pending receiving neither closes the task nor requires repeated sender experiments. |
 | 3. Joint release | Reconcile [release capabilities](#release-nodes), all retained tasks, actual public consumers, whole-repository contraction and current documentation. | Advertised profiles, affected original reads, claim-required assurance, receiving and storage closeout agree on the final source. A batch, pilot, documentation pass or E2E alone does not close the goal. Remote publication, DB release and product/API activation remain separately authorized. |
@@ -256,25 +262,21 @@ target or repeatedly substituting small cleanup trials for the missing plan.
 
 #### Current scientific question and closed dependencies
 
-The current selected lead is the authors' nonintegral rank-12/multiplicity-two
-Haagerup center. This is supplied-candidate method research, not source-blind
-discovery or an added release requirement. The
+The authors' nonintegral rank-12/multiplicity-two Haagerup center remains a
+retained optional research lead, not the default next development allocation.
+Its continuation is deferred pending task selection against actual first-release
+gaps and whole-responsibility work. This is supplied-candidate research, not
+source-blind discovery or a cancelled scientific obligation. The
 [existing study](reports/splitting-basis-pentagon-study-2026-09-21.md#exact-cubic-root-transport-of-a-noninvertible-quotient)
-retains the checked finite algebra, split actions, quotient/action maps,
-selected induced associator and exact cubic-root transport. Reuse those
-complete results; current measurements and limits belong in
-[status](../STATUS.md) and the report, not another run queue.
-
-The unresolved scientific task is useful remaining tensor products and induced
-associators, then independently qualified ambient identification and original-
-gauge target F/R binding. Equal dimensions, root permutations and the separate
-publicly verified rank-6 ambient N/F do not identify that induced category or
-prove the rank-12 source coherent. Review explicit tensor-generation/recoupling
-and qualified coefficient transport before repeating large projector work.
-The integer-dimensional vector-space certificate does not apply. Do not make
-all remaining pairs, another framework, full archive transfer or a repeated
-benchmark prerequisites to other high-rank/multiplicity science or P1-R.
-A failed ansatz is not nonexistence.
+retains complete finite algebra/action maps, selected associators, gauges and
+field transports; [status](../STATUS.md) owns current costs and boundaries.
+Full binary tensor maps and original-gauge F/R binding remain unproved. The
+proved non-real reference and the original source's necessary unitary obstruction
+must not be confused with full source coherence or positive physical qualification.
+If resumed, name the useful scientific result or reusable method being sought,
+its shortest complete dependency and its reconsideration condition. No automatic
+all-pairs sweep, generic two-billion-predicate run or new certificate framework
+follows from retaining this lead. A failed ansatz is not nonexistence.
 
 Already closed dependencies remain reusable evidence, not new queue entries:
 
@@ -312,12 +314,11 @@ interpretation stays closed at its recorded scope, without promotion to
 general matrix physical interpretation or renewed numerical implementation.
 
 Perform the [scientific-focus check](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
-after each whole unit, before heavy/model/integration work and roughly hourly
-during prolonged execution. Record only material decisions in the existing
-checkpoint/ledger: what scientific result, usable method, full-cost outcome,
-actual receiving or material responsibility retirement changed? Which
-required claims and physical gaps remain? Correct the allocation when drift
-appears; another review, wrapper or exposed model trial is not the delivery.
+at its declared boundaries. Record the selected outcome, alternative, ending
+condition and evidence-driven continue/conclude/defer/switch decision in the
+existing checkpoint. Do not renew an optional case from sunk effort, local
+progress or an unfinished dependency alone. Another review or timing record is
+not a substitute for the chosen scientific or whole-responsibility outcome.
 
 Known-long work reuses suitable immutable source and environments, with fresh
 external outputs, actual tmux compute, meaningful inner progress and one

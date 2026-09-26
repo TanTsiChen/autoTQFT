@@ -25,9 +25,9 @@ The live loop is:
 
 ```text
 method-labelled untrusted proposal
-  -> deterministic exact completion to complete N/F or N/F/R
+  -> construction or necessary exact completion to complete N/F or N/F/R
   -> qualified exact verification
-  -> exact identity/equivalence at the declared scope
+  -> scoped identity/equivalence where computed
   -> content-bound retained evidence
 ```
 
@@ -95,6 +95,10 @@ current. Do not restore deleted flat owners through compatibility wrappers.
 
 The [roadmap](ROADMAP.md) is the only current ordered backlog and release map;
 read it rather than reconstructing priority from dated reports or task order.
+Apply the [development decision rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
+when selecting the next unit. A retained experiment's unfinished dependencies
+are not an instruction to resume it; first compare its expected outcome with
+an actual open capability or whole-responsibility gap.
 Use the [case-study policy](design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 to distinguish intended isolated research permissions from implemented tools
 and trusted-source adoption. Generated complete matrix intake, scoped pair
@@ -114,8 +118,10 @@ running frozen-source studies when reconciling them.
 
 Start with the [incremental packet's receiver guide](reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start).
 It identifies the proposed source, campaign/scientific and implementation
-batches, the latest minimality/documentation correction, existing evidence,
-affected consumers and the receiver's required response.
+batches, existing evidence, affected consumers and the receiver's response.
+The [development-allocation correction](reports/theory-incremental-receiving-2026-09-24.md#development-allocation-correction--2026-09-26)
+is a separate documentation handoff: shared decision semantics, not new runtime
+authority, mathematical qualification or acceptance of optional case results.
 PRs #76--#81 are published on main `254cad54`: the affine, scalar-record,
 S16/near-group and matrix-method/accounting receiving scopes are closed there.
 Later S4/gauging/self-braiding theory increments retain their own receiving

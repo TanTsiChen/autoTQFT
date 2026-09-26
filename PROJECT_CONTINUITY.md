@@ -81,91 +81,75 @@ identifiers and immutable historical artifacts when citing them.
 
 ### Periodic scientific-focus review
 
-Review the current work after each complete scientific or refactoring delivery,
-before admitting a new model/heavy experiment, and before integration/release.
-During a long uninterrupted development unit, review roughly hourly or sooner
-when evidence changes the next decision. This is a reasoning checkpoint, not a
-timer that stops computations or requires repetitive progress messages.
+These are development decisions, not another runtime agent, approval service
+or experiment quota. Review after a complete work unit, before a new heavy/model
+experiment or integration, and when new dependencies or costs change the choice.
+During sustained work, roughly hourly is a fallback reasoning checkpoint, not
+a timer that kills calculations or requires repetitive progress messages.
 
-Whole-repository scientific and architecture review is a continuing maintenance
-responsibility, tracked by `T-SCI-ARCH-REVIEW`. Review the affected scientific
-claims, implementation, mathematical/performance assumptions and ownership
-after a substantial capability change, reception of an external design, or
-whole-consumer replacement. At a release candidate, reconcile the combined
-public chain and active documentation. Theory leads categorical semantics;
-full-chain and numerical owners review their implementations and shared
-consumers. Each review has a named baseline, finite scope, evidence, findings
-and next actions in existing work records. Completing that review does not
-require finishing future research or closing the recurring responsibility.
-Do not add a periodic all-tests gate, registry, review daemon or per-edit
-approval. Reuse adequate evidence; rerun changed propositions and consumers.
+Separate **choosing a task** from executing it. Before continuing, compare the
+proposed unit with at least one concrete open alternative using existing evidence:
 
-An integrated tool catalogue is not an accepted scientific taxonomy or a
-release checklist. Review contributed entries against actual mathematical
-inputs, outputs, implementations and evidence. An E2E that correctly returns
-`unsupported` proves that refusal path, not the named construction. Preserve
-useful contributions and attribution, but reconcile overlapping names and
-historical assumptions before turning an entry into a development obligation.
+- What scientific question, usable capability, release gap or maintenance
+  responsibility will change? What is lost if this unit is not done now?
+- Why choose it over the alternative? Would it still be the first choice
+  without the time already invested in this case?
+- What evidence ends the unit, and what dependency, cost or scope change
+  requires reconsideration? A negative or inconclusive result may answer the
+  question; success need not mean a new category or a model advantage.
 
-For category/TQFT work, high-rank/genuine-multiplicity research, development
-and testing has the highest priority after bounded P0 closeout, including over
-general repository contraction. Review whether the next allocation actually
-advances that science. P1-R remains a release obligation: couple it to affected
-scientific paths and use safe independent intervals, without a refactor-first
-or equal-alternation rule. A preceding repair needs an actual scientific or
-execution dependency. This does not change other sessions' owned priorities.
+The existing checkpoint needs only the selected outcome, choice over the
+alternative, ending/reconsideration condition and next decision. Do not add a
+scoring system, template file or duplicated task registry. At the boundary,
+choose continue, conclude, defer or switch from the evidence. Continued work
+means continued pursuit of the goal, not automatic renewal of the current
+case. New subproblems do not inherit priority merely by being dependencies of
+an optional study. A deferral preserves the task and original results; it is
+not mathematical refutation, deletion authority or cancellation of a release
+obligation. Routine in-scope choices need no human approval per iteration.
 
-Ask whether the last unit advanced an executable scientific consumer, removed
-material maintenance cost, or resolved a named correctness/performance gap;
-whether its full acceptance scope passed; and whether the next unit is still
-the highest-priority dependency of the current scientific/refactoring objective
-(and of the supported release while preparing one). Distinguish a new
-constructor from search integration, a kernel gain from whole-path cost, and a
-local delivery from receiving or publication. If successive units only add
-fixtures, wrappers or saturated family controls, redirect to the missing
-scientific consumer and its necessary implementation instead of increasing
-experiment size or automatically switching to unrelated contraction.
+Before performance implementation, inspect the complete cost and the proposed
+reduction's potential contribution, including preparation, conversion, proof,
+tests and maintenance. A tiny stage cannot materially accelerate the current
+whole path even if eliminated. A change that enables an otherwise infeasible
+domain, reduces growth or removes a duplicated responsibility has a different
+justification: name and qualify that benefit. Use cheap discriminating checks
+first, then the affected full controls. Do not compensate for a low-value
+change by weakening correctness tests or call a kernel gain a whole-path gain.
 
-Update the existing checkpoint with the conclusion and next unit. Add a ledger
-event only for a changed decision or material result, not an unchanged clock
-tick. Preserve the full remaining backlog. An inconclusive or unfavorable
-matched model result can complete an experiment; advance knowledge without
-requiring an LLM advantage, novelty, unrestricted enumeration or a new framework.
-Changing priority does not move an agreed TODO past release. Retained
-pre-release obligations need completion evidence or an explicit user-approved
-scope change; a closed method comparison does not close unfinished capability,
-refactoring, finite coverage, external-validation or receiving obligations.
+Review actual outcomes, not commits, test counts, report length or how much of
+an optional case remains. If successive units only extend local diagnostics or
+intermediate calculations while capabilities and release gaps stay unchanged,
+reselect the work before another launch. Research results can be valuable
+without becoming production tools, but cannot be counted as reusable agent
+capability or receiving. Useful existing methods need no new study per input.
 
-Ground scientific reviews in reproducible program checks where practical,
-including the complete relevant denominator and known/adverse controls for a
-new checker. Distinguish checked data from implications of cited theorems and
-from unresolved hypotheses; the reviewing agent's own derivation is not the
-sole evidence. Mechanization should serve the scientific claim, not require
-formalizing every argument or create another assurance framework.
+For theory, high-rank/genuine-multiplicity capability remains first after
+concrete P0 repairs; that priority is not an exemption for any chosen example.
+P1-R accompanies science and retains its whole-repository acceptance, without
+a fixed alternating quota or refactor-first gate. Only an actual dependency
+justifies a preceding repair. Keep all agreed pre-release obligations visible;
+changing them or adding a new mandatory case needs an explicit scope decision.
+Development release priorities do not become runtime scientific-agent search
+quotas or expose development context to a blind role. Other sessions retain
+their scientific priorities and implementation ownership.
 
-Study contributed methods before judging their value. A known-family output,
-failed ansatz or incorrect conclusion can still teach a construction, useful
-reduction, counterexample or implementation gap. Read the relevant original
-program, assumptions and failure evidence; separate understanding from replay,
-verification and adoption. A complete inventory is not complete assimilation,
-and the largest-rank or most promising novelty candidate must not eclipse the
-other contributions. Record useful lessons and remaining questions in the
-existing research report; do not create another review framework or require
-every archived computation to finish again before development can continue.
+Keep scientific review grounded in reproducible checks, complete denominators
+and appropriate independent evidence; distinguish data checks, theorem
+implications and unresolved hypotheses. Inspect contributed programs and
+assumptions before judging known results or failed methods. Neither the largest
+case nor a tool catalogue defines the scientific agenda. A supported refusal
+is not a qualified construction; an inventory is not scientific assimilation.
 
-Check whether each scientific unit advances the matrix proposal/research path
-or an actual hard candidate, and whether a whole-repository responsibility was
-retired or an owner acceptance progressed. Keep code-research permission,
-candidate validity and trusted implementation adoption separate under the
-[case-study policy](docs/design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research).
-Existing useful methods do not need a fresh case study for every candidate.
-
-The review must affect execution allocation. Repeatedly qualifying small
-receipt, hash or read helpers while whole responsibilities remain duplicated
-is drift even when every local check passes. Finish a material retain/replace/
-retire unit and remove its predecessor in the same delivery. Match test scope
-to the changed scientific proposition; do not rerun unrelated closed studies
-or stronger assurance campaigns after ordinary prose or control edits.
+`T-SCI-ARCH-REVIEW` remains the recurring scientific/architecture responsibility.
+Review affected claims and whole owners after a substantial capability change,
+external-design reception or replacement; review the combined public chain and
+active documents at release. Full-chain and numerical owners co-review their
+semantics. Record finite scope, evidence and the resulting decision in existing
+records, not a new all-tests gate, review daemon or framework. Reuse adequate
+evidence and test changed propositions/consumers. Add ledger events for changed
+decisions or material outcomes, not unchanged clock ticks. Completing one review
+does not complete future research or the whole release.
 
 ### Track concurrent theory development
 

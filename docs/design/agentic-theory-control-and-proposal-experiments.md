@@ -111,6 +111,14 @@ report does not discharge these extra hypotheses or certify its classifications.
 
 ## Candidate-specific method research
 
+Development allocation follows the
+[shared decision rule](../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review):
+choose a missing outcome over a concrete alternative, with an ending or
+reconsideration condition. This does not add runtime method quotas or release
+tasks to the scientific agent's authorized study. A useful case result and a
+reusable tool delivery are distinct; neither automatically creates another
+mandatory case or modifies trusted acceptance.
+
 The purpose is to construct and verify scientifically useful structured
 categories, especially at high rank or multiplicity, not to enlarge a global
 ring census. Begin with a named question, permitted inputs and code area,

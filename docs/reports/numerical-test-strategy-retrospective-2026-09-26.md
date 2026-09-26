@@ -548,22 +548,60 @@ disposed and collected. This preserves ownership; no demonstrated consumer
 need justifies a new partial-freezing interface.
 
 All 241 affected Python input, handoff and execution consumers pass in
-127.78 seconds. The ordinary G0/G1 and a short unprescribed agent review of
-retained Hu evidence are the remaining qualification steps. The latter permits no
-new solve as a focused-test restriction, explicitly not as a scientific stop
-criterion. It tests assessment and proposed organization from supplied
-observations, not discovery of those observations or whole-study autonomy.
+127.78 seconds. Ordinary G0/G1 passes on `66aa5ed5` in 1835.95 seconds;
+actual C collection confirms unchanged source, stopped processes and released
+resources. Together with the shared harness controls, this closes local P0.
+
+The actual agent review takes 620.41 seconds and completes 116 tool calls:
+one skill load, one description, 109 evidence reads, four todo updates and
+one final analysis. It has zero new worker errors, solves, jobs or measurements.
+No model-specific instruction, expected phase, next action or reference answer
+was supplied. Original history contains its own hypotheses; this is a review
+of that evidence, not a new independent or oracle-blind replication. The
+no-new-solve condition was explicitly a focused-test restriction.
+
+The agent distinguishes requested k, returned m and selected q, preserves
+unresolved spectral ordering, and separates same-bond observable stability from
+larger bond/geometry sensitivity. It recognizes useful finite positive evidence
+without promoting conditional matrices to universal S/T. It proposes source
+refinement rather than another identical-chi polishing run, useful independent
+analysis while heavy work waits, short startup reviews and later cadence tied
+to actual native sweep duration. It correctly declines to invent historical
+review timestamps absent from its registered evidence. Its proposed larger-bond
+continuation is not executed or cost-qualified and is not established as the
+best investment across a high-throughput search.
+
+Public receiving reopens 308 files, preserves all original bytes and checks
+both generated report links. Reopening passes again after deleting duplicate
+input staging and the ended test home; the public inputs, session export,
+analysis, original Hu states, logs and exact source remain. No owned inference
+or numerical test process remains. Local evidence is under
+`WORK/numerical-periodic-review-4vl6lg2m/p0-validation`; the original Hu evidence
+remains at the locations cited earlier in this report. The qualified source is
+recoverable from Git and reuses the existing numerical environment.
+
+This qualifies assessment and proposed organization from supplied observations,
+not discovery of those observations or spontaneous whole-study scheduling.
 All-family Hu extraction and representative autonomous research remain P1
-release requirements.
+release requirements. The next numerical work repairs the reproduced ED/MPS
+projection-check interface discrepancy and tests consequential physical
+judgments and applicable quantity extraction, without a new solver or model
+recipe. Caller migration is explicit: remove `target_blind`, `--target-blind`
+and `--allow-target-context`; any optional research packet must declare
+`target_answers: not_supplied` and contain general references only. Historical
+informed records remain eligible for independent comparison, not fresh
+numerical research.
 
 ## Evidence and disposition
 
 The linked reports retain the original inputs, controls, negative results and
-independent receiving. The actual waiting-turn audit is
+independent receiving, supplemented by the P0 qualification above. The actual
+waiting-turn audit is
 `WORK/numerical-periodic-review-4vl6lg2m/inspection-validation/capability-flow-audit.local.json`.
 Original launches, manifests, numerical artifacts and terminal records remain
 in the general, continuation, transfer and current-capability work units named
 in the E2E report. No state archive, environment or checkout is duplicated for
-this retrospective. No new solve or LLM invocation is needed to validate this
-development-policy change. Scientific sources/inputs remain unchanged; the
-explicit job withdrawals and native-checkpoint stop are recorded above.
+the retrospective. Its policy audit used existing records; the later P0
+agent decision review is recorded separately above. Scientific model inputs
+and original states remain unchanged. The explicit job withdrawals and
+native-checkpoint stop remain operational dispositions, not phase findings.

@@ -629,7 +629,10 @@ The existing DSH run surface follows C's due times and requests output review
 from the same numerical agent. It retries an unchanged prepared request after
 temporary resource occupation; it does not select experiments, revise estimates,
 acknowledge, collect or cancel jobs itself. Accepted computation survives
-provider/session failure; there is no separate agent dispatcher.
+provider failure. While uncollected jobs remain, error-ended inference retries
+with capped backoff in this same host; explicit interruption does not retry.
+Host loss still requires a trusted relaunch from retained context. No separate
+agent dispatcher is introduced.
 Synchronous `run` remains available for bounded experiments. Each submitted
 calculation is one whole stage for `stop`; there
 is no solver resume, live parameter edit or reboot recovery. Subsequent

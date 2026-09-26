@@ -1224,32 +1224,16 @@ The previously running large-size campaign has ended after scope review;
 its retained checkpoints establish neither an autonomous endpoint nor numerical
 convergence. It is not retained merely to finish a historical E2E record.
 
+P0 is locally closed: strict new-research intake, complete evidence delivery
+and existing-host supervision/recovery pass the affected dynamic controls and
+ordinary gate. The unprescribed retained-Hu decision review and independent-work
+probe are qualified at their focused scope. See the
+[P0 results](reports/numerical-test-strategy-retrospective-2026-09-26.md#p0-implementation-and-qualification).
+No new C scheduler or partial-freezing interface was needed.
+
 The next development sequence is:
 
-1. **P0: Correct the information boundary.** Close the legacy numerical
-   `--allow-target-context` / `target_blind=False` intake and conditional-target
-   role guidance for new research launches. Preserve truthful historical
-   exposure and separate target comparison. Check current, continuation and
-   resource/free-text intake through actual preparation/worker paths; a
-   declaration alone is not a content audit. Keep target-aware resources out
-   of input construction, without model-name filters or a semantic classifier.
-   Finish qualification of the complete-result configuration at the actual
-   inference-input boundary and shared-role consumers, retaining ordinary
-   summarization and explicit pagination. Short affected tests suffice here.
-2. **P0: Close demonstrated task-supervision gaps.** Test scientific priority
-   and dependencies rather than blind submission order: useful independent
-   work while a prerequisite is pending, and legitimate waiting otherwise.
-   Qualify startup checks, time-based review without new logs, useful adaptive
-   cadence, and inference-failure/reconnection recovery without duplicate jobs
-   or writes. The timer works; repeated low-information reviews and supervision
-   lost after a failed inference follow-up remain distinct issues. The agent
-   chooses science and review timing, the existing harness maintains attention
-   and retry, and C executes and reports resources/progress. Use short actual
-   jobs and fault/reconnect controls before another long E2E. Probe whether
-   independent pending work needlessly delays useful feedback before changing
-   the final-analysis boundary. No scientific C scheduler, automatic time kill
-   or per-size cost pilot. Temporary resource scarcity waits.
-3. **P1: Finish necessary finite-tool and physical-decision checks.** Repair
+1. **P1: Finish necessary finite-tool and physical-decision checks.** Repair
    the reproduced ED/MPS projection-check interface inconsistency in the
    existing owner, keeping numerical rank/conditioning, measured defects and
    physical discrimination distinct. Qualify small actual ED/MPS and retained
@@ -1263,8 +1247,9 @@ The next development sequence is:
    k, bond dimension, truncation and sweeps for the observation. Reference
    physics stays in the evaluator's
    [benchmark review](reports/numerical-test-strategy-retrospective-2026-09-26.md#physical-benchmark-knowledge-belongs-to-the-evaluator).
-   Items 2 and 3 can overlap when independent; neither waits for a model's E2E.
-4. **P1: Pass the Hu benchmark and representative autonomous study.** Apply
+   Independent quantity-level and decision tests continue alongside any selected
+   representative E2E; they do not wait for it.
+2. **P1: Pass the Hu benchmark and representative autonomous study.** Apply
    the [mandatory benchmark scope](#first-release-benchmark-and-publication-boundary)
    to all four families; add missing tests and reuse unaffected qualifications.
    Use the same general task instruction and tools, without target answers,
@@ -1276,7 +1261,7 @@ The next development sequence is:
    Do not restart its requests merely to finish its record. Select the shortest
    adequate Hu case for the remaining autonomous claim, without a scientific
    runtime deadline. Focused development continues while that study runs.
-5. **Release node: Check delivered behavior and hand off.** Require Hu
+3. **Release node: Check delivered behavior and hand off.** Require Hu
    benchmark acceptance, applicable ED/native-MPS extraction, useful blind
    research and actual supervision/recovery. Read results through independent
    target comparison and consequential proposer feedback, preserving errors,

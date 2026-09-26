@@ -188,8 +188,8 @@ pass. Real waiting-request snapshots reduce a paired response from 76.1 KB to
 stopped gate processes. The restored checkerboard host used that source;
 the honeycomb host and original computation sources were not hot-patched.
 The [capability and test-efficiency audit](docs/reports/numerical-autonomy-e2e-closeout-2026-09-24.md#capability-and-test-efficiency-audit)
-separates delivered finite tools, physical applicability, missing recovery
-qualification and inefficient repeated waiting reviews. An additional actual
+distinguishes delivered finite tools from physical applicability and records
+the review/recovery corrections below. An additional actual
 tool-event audit confirms that generic context-pressure pruning can cut a
 requested structured page before inference. The pruner is now disabled;
 ordinary history summarization and explicit pagination stay enabled. All 88
@@ -200,8 +200,16 @@ category/target-aware resources, including continuations and direct workers;
 original informed evidence remains readable for separate comparison.
 The existing host retries error-ended inference with bounded backoff while
 retaining accepted jobs; explicit interruption does not trigger a retry.
-The ordinary gate and unprescribed retained-evidence decision review are the
-remaining P0 qualification steps.
+All 241 affected Python consumers pass, and ordinary G0/G1 passes on `66aa5ed5`
+in 1835.95 seconds. An actual unprescribed agent review of original Hu
+honeycomb evidence completes in 620.41 seconds with no new solve, job or request
+error. It distinguishes same-bond observable stability from bond/geometry
+uncertainty and proposes evidence-based priorities and review cadence. Public
+receiving reopens 308 files with unchanged evidence and valid report links.
+P0 is locally closed; the quantity-level P1 and mandatory Hu benchmark release
+acceptance remain open. This focused review does not qualify whole-study
+scheduling or the proposed larger-bond research. See the
+[P0 qualification](docs/reports/numerical-test-strategy-retrospective-2026-09-26.md#p0-implementation-and-qualification).
 
 The later large-size continuations have now ended by explicit developer scope
 review, not autonomous stopping or a time/memory threshold. Two prepared
@@ -210,10 +218,10 @@ withdrawn before dispatch. Checkerboard 6x6 independent-start bond-256 DMRG
 returned at a native checkpoint and retained a 37,492,128-byte MPS with
 `native_sweep_stable=false`. All three terminal inventories reopen, processes
 are stopped and reservations released; the two associated inference hosts
-have ended. The scientific uncertainties remain. Task priorities, meaningful
-review cadence, interruption recovery and useful feedback are explicit
-first-release work, not closed by ending these runs. Final extraction
-acceptance remains open. The
+have ended. The scientific uncertainties remain. P0 qualifies the supervision
+mechanics and the focused assessment described above; complete research
+planning, useful feedback and final extraction acceptance remain P1 work.
+Ending these runs itself qualifies none of those scientific claims. The
 [completed honeycomb general study](docs/reports/numerical-autonomy-e2e-closeout-2026-09-24.md#completed-honeycomb-general-study)
 now supplies a final finite-system assessment from 23 solves, 73 measurements
 and 38 measurement/size comparisons, without a supplied topological answer or

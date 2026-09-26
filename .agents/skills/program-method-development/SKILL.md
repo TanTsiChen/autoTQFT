@@ -72,6 +72,11 @@ qualification are separate claims; never self-approve them.
   assertions remain untrusted. Do not fabricate a category to carry a report.
 - Keep parameters small. `input_files` maps a flat JSON filename to an
   authorized retained result/receipt ID or this run's report-experiment path.
+  A retained input uses the complete-output shape: `spec` plus any recorded
+  `splitting_basis`, `coefficient_coordinates` and `near_group_source`.
+  Read `value['spec']` for category data. Reuse auxiliary inputs only where
+  their mathematical premises still apply; each new output is verified afresh.
+  Absent inputs are not reconstructed. Reports keep their own JSON shape.
   Selected files reach each slot read-only; arbitrary host paths are forbidden.
   A report or algebra still needs its premises checked. Source-blind inputs
   must not acquire externally informed material through this mechanism.

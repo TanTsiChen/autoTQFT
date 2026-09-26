@@ -1530,6 +1530,13 @@ authorized category inputs; a report selection must match this run's ledger.
 Names are flat JSON filenames other than `parameters.json`. The method reads
 them from its working directory, and the selection is shared by every slot
 of the call. Small per-slot parameters retain their 4,096-byte bound. A
+retained category file is `{spec, ...}` with any recorded `splitting_basis`,
+`coefficient_coordinates` and `near_group_source`, using the existing complete
+method-output shape; read `value['spec']` for its category data. Missing
+mathematical inputs are not regenerated. Reports keep their own JSON shape.
+A changed output receives fresh verification of all auxiliary premises; the
+parent's proof is not transferred to it. The earlier bare-spec input shape
+is retired; adapt a saved method explicitly if it expects that shape. A
 report/algebra is untrusted: check the exact parent, basis and mathematical
 premises before using it. Invalid/missing inputs are not category negatives.
 No arbitrary host path, extra write permission or input hash graph is added.

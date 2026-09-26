@@ -642,6 +642,7 @@ def inspect_retained_result(output_directory, reopened=None):
         "source_parameter_raw": parameter_raw,
         "source_candidate_raw": candidate_raw,
         "complete_spec_raw": spec_raw,
+        "proof_inputs": proof["proof_inputs"],
         "parameter_reference": _copy_exact(references["source_parameter"]),
         "candidate_reference": _copy_exact(references["source_candidate"]),
         "complete_presentation_reference": _copy_exact(references["complete_presentation"]),
@@ -783,7 +784,10 @@ def _proved_proof(reference, receipt_raw, kernel_raw, *, categorical_profile="br
         failure.receipt_outcome = body["outcome"]
         failure.stage_reached = "verification"
         raise failure
-    return proof
+    return dict(proof, proof_inputs={key: value for key, value in (
+        ("splitting_basis", splitting_basis),
+        ("coefficient_coordinates", coefficient_coordinates),
+        ("near_group_source", near_group_source)) if value is not None})
 
 
 def _production_verify(source, resolved, environment):

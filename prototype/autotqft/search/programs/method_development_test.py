@@ -854,7 +854,7 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
         report_statement.pop('max_rank')
         source = '''import json
 def construct(p):
-    with open('parent.json') as f: spec = json.load(f)
+    with open('parent.json') as f: spec = json.load(f)['spec']
     if p.get('report'):
         with open('algebra.json') as f: data = json.load(f)
         assert data['unit'] == spec['unit']
@@ -1189,6 +1189,14 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                         source = source.replace("'splitting_basis': ", "'coefficient_coordinates': " + repr(coordinates) + ", 'splitting_basis': ")
                     else:
                         source = source.replace("    return spec", "    return {'spec': spec, 'coefficient_coordinates': " + repr(coordinates) + "}")
+                source = source.replace("def construct(parameters):\n", '''def construct(parameters):
+    if parameters.get('n') == 3:
+        import json
+        with open('parent.json') as f: value = json.load(f)
+        if parameters.get('k') == -1:
+            value['spec']['%s'] = {key: {'rat': [0, 1]} for key in value['spec']['%s']}
+        return value
+''' % (field, field))
                 _propose(worker, source,
                          name=name, statement=statement)
                 run, validations = _run_and_validate(worker, name, [{"n": 2}])
@@ -1271,6 +1279,16 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                         self.assertEqual(pooled["categorical_profile"], body["proposition_profile"])
                         self.assertFalse(pooled["complete_proof_only"])
                         self.assertIsNone(pooled["identity_id"])
+                        selected_inputs = {"result.json": validation["retained_root_reference"],
+                                           "proof.json": execution.receipt["receipt_id"]}
+                        selected = {key: json.loads(raw) for key, raw in
+                                    VERBS._input_files(worker, selected_inputs).items()}
+                        expected_input = {"spec": spec}
+                        if coordinates is not None:
+                            expected_input["coefficient_coordinates"] = coordinates
+                        if "splitting" in name:
+                            expected_input["splitting_basis"] = proposed_basis
+                        self.assertEqual(selected, {key: expected_input for key in selected_inputs})
                         self.assertIn('"not_computed"', category_input.render_category_input(exported))
                         selected, root = category_handoff.select_category(category_run=tmp, validation=1)
                         self.assertEqual(root, category_root)
@@ -1354,10 +1372,14 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                     # category claim even though its method input is fresh.
                     reuser = WORKER.Worker(Path(consumer) / "matrix-reuse", PROGRAM)
                     self.assertEqual(_call(reuser, "list_methods", {})["methods"], [])
-                    with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": tmp}):
+                    with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": tmp,
+                            "AUTOTQFT_RETAINED_ROOTS": os.pathsep.join((str(proof_root.parent), str(category_root.parent)))}):
                         listed, = _call(reuser, "list_methods", {})["methods"]
                         self.assertTrue(listed["available"])
-                        request = {"method_root": Path(tmp).name, "name": name, "version": 1, "slots": 1}
+                        parent_input = {"parent.json": (execution.receipt["receipt_id"] if constructor.braided
+                                                       else validation["retained_root_reference"])}
+                        request = {"method_root": Path(tmp).name, "name": name, "version": 1, "slots": 1,
+                                   "input_files": parent_input}
                         applied = _call(reuser, "apply_method", dict(request, parameters=[{"n": 3}]))
                         self.assertEqual(applied["slots_charged"], 1)
                         reused = _call(reuser, "validate", {"candidate_record_id": applied["candidates"][0]["candidate_record_id"]})
@@ -1370,7 +1392,10 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                         self.assertEqual(category_handoff.inspect_category_run(reuser.run_root)["complete_category_input_ordinals"], [1])
                         # A later counterexample is feedback, not authority over
                         # the earlier complete proof or future experiments.
-                        _, rejected = _run_and_validate(worker, name, [{"n": 3, "k": -1}])
+                        corrupted = _call(worker, "run_method", {"name": name, "slots": 1,
+                            "parameters": [{"n": 3, "k": -1}], "input_files": parent_input})
+                        rejected = [_call(worker, "validate", {"candidate_record_id": row["candidate_record_id"]})
+                                    for row in corrupted["candidates"]]
                         self.assertEqual(rejected[0]["verification_outcome"], "DISPROVED")
                         self.assertTrue(_call(reuser, "list_methods", {})["methods"][0]["available"])
                     self.assertEqual({p.name: p.read_bytes() for p in proof_root.iterdir() if p.is_file()}, original)

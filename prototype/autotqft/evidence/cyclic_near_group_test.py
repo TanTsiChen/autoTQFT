@@ -365,7 +365,7 @@ def source_method_controls(root, *, output=None):
                coefficient_coordinates=coordinates)) + "\n    if p['kind'] == 'conjugate':\n"
                "        value = " + repr(conjugate) + "\n"
                "    with open('conjugate.json' if p['kind'] == 'conjugate' else 'primary.json') as f:\n"
-               "        value['spec'] = json.load(f)\n    if p['kind'] == 'bad':\n"
+               "        value['spec'] = json.load(f)['spec']\n    if p['kind'] == 'bad':\n"
                "        value['near_group_source'] = " + repr(bad_source) + "\n"
                "        del value['coefficient_coordinates']\n    return value\n")
     statement = dict(subject="Complete normal-gauge Z3 near-group N/F with optional exact source evidence",

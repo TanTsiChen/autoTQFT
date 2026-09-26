@@ -191,6 +191,16 @@ saved certificate verdict or reported timing chooses validity. The method's
 `describe` output gives the existing exact coordinate format and operational
 literal/combined-byte limits; there is no new schema or proof authority.
 
+For continuation from an authorized retained parent, `input_files` supplies
+the same `{spec, optional mathematical inputs}` shape, whether the selected ID
+names a proof-only root or a complete retained result. Only inputs recorded
+in that proof are included; absence never triggers reconstruction. Reports
+keep their own JSON shape. A method must adapt or discard auxiliary inputs
+when changing the category's coordinates or gauge. Every new output crosses
+fresh full verification; a retained parent supplies data, not inherited
+validity or method certification. No parallel legacy bare-spec input format
+or source-version lock is maintained.
+
 An ansatz used to find a witness may deliberately restrict the search. It need
 not exhaust the original solution space. Claiming nonexistence, exhaustive
 coverage or replacing omitted verification equations requires the stronger

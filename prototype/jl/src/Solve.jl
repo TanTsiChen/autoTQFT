@@ -107,11 +107,11 @@ function _gauge_action_matrix(keys, labels, unit, Nc)
     M
 end
 
-"""Indices of a maximal independent set of keys (pivot rows of the gauge action matrix); fixing those
-F-symbols to 1 kills the gauge freedom so the pentagon ideal is 0-dimensional.  Among all such
-bases, prefer M1-unit rows: their zero strata are already excluded by associator invertibility, so
-this matroid-greedy order minimizes the number of explicit lower-stratum proof obligations without
-changing the gauge slice.  (Uses Nemo rref; independent of the polynomial ring.)"""
+"""Indices of a maximal independent set of gauge-action rows. Setting their F-symbols to 1
+is valid on the chart where all selected entries are nonzero; this function alone proves neither
+global coverage nor zero-dimensionality. Prefer M1-unit rows, whose zero strata are excluded by
+associator invertibility. Other selected pivots require separate zero-stratum coverage before a
+global nonexistence claim. (Uses Nemo rref; independent of the polynomial ring.)"""
 function gauge_fixed_keys(keys, labels, unit, Nc)
     units = m1_unit_keys(keys)
     order = vcat([i for i in eachindex(keys) if i in units],
@@ -3229,205 +3229,6 @@ function _hexagon_system(
         embedded_root, home.descriptor)
 end
 
-"""Extract every point of a complete exact character system.
-
-This is an untrusted producer. It uses a Smith transformation to diagonalize
-the full integer character matrix, enumerates every exact QQBar root of the
-diagonal equations, and maps the points back through the unimodular variable
-transformation. `Verify.verify_refinement_character_solution_list` then
-independently recomputes the relation lattice, Smith index, every equation,
-distinctness, and the final count before this function reports `SOLVED` or
-`EMPTY`.
-
-No character row is sampled or truncated. A positive-dimensional system or an
-addressability/library failure remains `UNRESOLVED`.
-"""
-function solve_refinement_character_system(labels, equations; progress = nothing)
-    A, constants, input_error =
-        Verify._refinement_character_matrix(labels, equations)
-    input_error === nothing ||
-        return (
-            status = :INPUT_INVALID,
-            solutions = Dict{String,Nemo.QQBarFieldElem}[],
-            evidence = Dict{String,Any}(
-                "detail" => input_error[2]))
-    nrows = Nemo.nrows(A)
-    nvariables = Nemo.ncols(A)
-    _c4_emit_progress(progress, "character_smith_start", 1, nrows, 0, 0;
-                      variable_count = nvariables)
-    smith_started = time_ns()
-    transformed = try
-        Nemo.snf_with_transform(A)
-    catch err
-        return (
-            status = :UNRESOLVED,
-            solutions = Dict{String,Nemo.QQBarFieldElem}[],
-            evidence = Dict{String,Any}(
-                "detail" =>
-                    "Smith transformation unavailable ($(nameof(typeof(err))))"))
-    end
-    D, U, V = transformed
-    _c4_emit_progress(progress, "character_smith_returned", 1, nrows, 0, 0;
-                      variable_count = nvariables,
-                      duration_nanoseconds = time_ns() - smith_started)
-    U * A * V == D ||
-        return (
-            status = :UNRESOLVED,
-            solutions = Dict{String,Nemo.QQBarFieldElem}[],
-            evidence = Dict{String,Any}(
-                "detail" => "Smith transformation failed its exact identity"))
-    rank = Int(Nemo.rank(A))
-    transformed_constants = Nemo.QQBarFieldElem[]
-    for i in 1:nrows
-        value = QQBAR(1)
-        for j in 1:nrows
-            exponent = BigInt(U[i, j])
-            exponent == 0 ||
-                (value *= constants[j]^exponent)
-        end
-        push!(transformed_constants, value)
-    end
-    if any(transformed_constants[i] != 1
-           for i in (rank + 1):nrows)
-        solutions = Dict{String,Nemo.QQBarFieldElem}[]
-        replay =
-            Verify.verify_refinement_character_solution_list(
-                labels, equations, solutions)
-        replay[1] == :PROVED ||
-            return (
-                status = :UNRESOLVED,
-                solutions = solutions,
-                evidence = Dict{String,Any}(
-                    "detail" =>
-                        "empty character proposal failed independent replay"))
-        return (
-            status = :EMPTY,
-            solutions = solutions,
-            evidence = Dict{String,Any}(
-                "rank" => rank,
-                "dimension" => -1,
-                "point_count" => BigInt(0),
-                "replay" => replay))
-    end
-    rank == nvariables ||
-        return (
-            status = :UNRESOLVED,
-            solutions = Dict{String,Nemo.QQBarFieldElem}[],
-            evidence = Dict{String,Any}(
-                "rank" => rank,
-                "dimension" => nvariables - rank,
-                "detail" =>
-                    "refinement character system is positive-dimensional"))
-
-    invariants = BigInt[]
-    root_lists = Vector{Vector{Nemo.QQBarFieldElem}}()
-    Qx, z = Nemo.polynomial_ring(QQBAR, "z")
-    _c4_emit_progress(progress, "character_roots_start", 1, nrows, 0, 0;
-                      variable_count = nvariables)
-    for i in 1:nvariables
-        diagonal = BigInt(D[i, i])
-        diagonal == 0 &&
-            return (
-                status = :UNRESOLVED,
-                solutions = Dict{String,Nemo.QQBarFieldElem}[],
-                evidence = Dict{String,Any}(
-                    "detail" =>
-                        "full-rank Smith form contains a zero diagonal"))
-        constant = transformed_constants[i]
-        if diagonal < 0
-            diagonal = -diagonal
-            constant = inv(constant)
-        end
-        diagonal <= typemax(Int) ||
-            return (
-                status = :UNRESOLVED,
-                solutions = Dict{String,Nemo.QQBarFieldElem}[],
-                evidence = Dict{String,Any}(
-                    "detail" =>
-                        "Smith invariant exceeds polynomial-exponent addressability"))
-        degree = Int(diagonal)
-        roots_exact = try
-            unique(Nemo.roots(QQBAR, z^degree - constant))
-        catch err
-            return (
-                status = :UNRESOLVED,
-                solutions = Dict{String,Nemo.QQBarFieldElem}[],
-                evidence = Dict{String,Any}(
-                    "detail" =>
-                        "exact diagonal root extraction failed ($(nameof(typeof(err))))"))
-        end
-        length(roots_exact) == degree ||
-            return (
-                status = :UNRESOLVED,
-                solutions = Dict{String,Nemo.QQBarFieldElem}[],
-                evidence = Dict{String,Any}(
-                    "detail" =>
-                        "exact diagonal root enumeration is incomplete"))
-        sort!(roots_exact; lt = Nemo.is_less_root_order)
-        push!(invariants, diagonal)
-        push!(root_lists, roots_exact)
-        if i == nvariables || i % max(1, cld(nvariables, 20)) == 0
-            _c4_emit_progress(progress, "character_roots_progress", 1, nrows, 0, 0;
-                              processed_count = i, input_count = nvariables)
-        end
-    end
-    point_count = prod(invariants; init = BigInt(1))
-    point_count <= typemax(Int) ||
-        return (
-            status = :UNRESOLVED,
-            solutions = Dict{String,Nemo.QQBarFieldElem}[],
-            evidence = Dict{String,Any}(
-                "point_count" => point_count,
-                "detail" =>
-                    "finite refinement set exceeds in-memory collection addressability"))
-
-    solutions = Dict{String,Nemo.QQBarFieldElem}[]
-    sizehint!(solutions, Int(point_count))
-    _c4_emit_progress(progress, "character_points_start", 1, nrows, 0, 0;
-                      input_count = Int(point_count))
-    for (index, roots_tuple) in enumerate(Iterators.product(root_lists...))
-        solution = Dict{String,Nemo.QQBarFieldElem}()
-        for j in 1:nvariables
-            value = QQBAR(1)
-            for k in 1:nvariables
-                exponent = BigInt(V[j, k])
-                exponent == 0 ||
-                    (value *= roots_tuple[k]^exponent)
-            end
-            solution[labels[j]] = value
-        end
-        push!(solutions, solution)
-        if index == point_count || index % max(1, cld(Int(point_count), 20)) == 0
-            _c4_emit_progress(progress, "character_points_progress", 1, nrows, 0, 0;
-                              processed_count = index, input_count = Int(point_count))
-        end
-    end
-    _c4_emit_progress(progress, "character_verification_start", 1, nrows, 0, 0;
-                      candidate_count = length(solutions))
-    replay =
-        Verify.verify_refinement_character_solution_list(
-            labels, equations, solutions)
-    _c4_emit_progress(progress, "character_verification_returned", 1, nrows, 0, 0;
-                      outcome = replay[1], candidate_count = length(solutions))
-    replay[1] == :PROVED ||
-        return (
-            status = :UNRESOLVED,
-            solutions = solutions,
-            evidence = Dict{String,Any}(
-                "point_count" => point_count,
-                "detail" =>
-                    "extracted character points failed independent replay",
-                "replay" => replay))
-    (
-        status = isempty(solutions) ? :EMPTY : :SOLVED,
-        solutions = solutions,
-        evidence = Dict{String,Any}(
-            "rank" => rank,
-            "dimension" => 0,
-            "smith_invariants" => invariants,
-            "point_count" => point_count,
-            "replay" => replay))
-end
 
 function solve_hexagon(
         labels, unit, Nd, Ftab;
@@ -3485,12 +3286,23 @@ function solve_hexagon(
         isempty(equations) && return nothing  # positive-dimensional torus
         _c4_emit_progress(progress, "character_solve_start", 1, length(equations), 0, 0;
                           input_count = length(gens), variable_count = m)
-        character = solve_refinement_character_system(names, equations; progress = progress)
+        A, constants, input_error = Verify.refinement_character_matrix(names, equations)
+        input_error === nothing || error("compiled hexagon characters have invalid exact input")
+        character = ExactIdeals.solve_character_system(A, constants; progress = progress)
+        status = character.status
+        if character.status in (:SOLVED, :EMPTY)
+            labelled = [Dict(zip(names, values)) for values in character.solutions]
+            _c4_emit_progress(progress, "character_verification_start", 1, length(equations), 0, 0;
+                              candidate_count = length(labelled))
+            replay = Verify.verify_refinement_character_solution_list(names, equations, labelled)
+            _c4_emit_progress(progress, "character_verification_returned", 1, length(equations), 0, 0;
+                              outcome = replay[1], candidate_count = length(labelled))
+            replay[1] == :PROVED || (status = :UNRESOLVED)
+        end
         _c4_emit_progress(progress, "character_solve_returned", 1, length(equations), 0, 0;
-                          outcome = character.status, candidate_count = length(character.solutions))
-        character.status in (:SOLVED, :EMPTY) && return [
-            Dict(rkeys[i] => solution[names[i]] for i in 1:m)
-            for solution in character.solutions]
+                          outcome = status, candidate_count = length(character.solutions))
+        status in (:SOLVED, :EMPTY) && return [
+            Dict(rkeys[i] => values[i] for i in 1:m) for values in character.solutions]
         get(character.evidence, "dimension", 0) > 0 && return nothing
     end
 

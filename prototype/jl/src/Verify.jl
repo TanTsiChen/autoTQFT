@@ -39,7 +39,7 @@ export verify_based_ring, verify_fusion_category, verify_braided,
        verify_compatible_unitary_witness_v2,
        verify_unitary_ribbon_child,
        verify_unitary_ribbon_child_v2,
-       verify_refinement_character_solution_list, rebuild_algnum,
+       refinement_character_matrix, verify_refinement_character_solution_list, rebuild_algnum,
        load_spec_document
 
 const QQBAR = QQBarField()
@@ -2060,7 +2060,8 @@ function _character_rows(
     equations
 end
 
-function _refinement_character_matrix(labels, equations)
+"""Decode the complete labelled Laurent-character input shared by producers/checkers."""
+function refinement_character_matrix(labels, equations)
     labels isa AbstractVector &&
         !isempty(labels) &&
         all(a -> a isa String, labels) &&
@@ -2145,7 +2146,7 @@ with that index. A positive-dimensional system remains `UNRESOLVED`.
 function verify_refinement_character_solution_list(
         labels, equations, solutions)
     A, constants, input_error =
-        _refinement_character_matrix(labels, equations)
+        refinement_character_matrix(labels, equations)
     input_error === nothing || return input_error
     solutions isa AbstractVector ||
         return (

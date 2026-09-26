@@ -173,7 +173,7 @@ pass or a requirement to change the file.
 | [README.md](../../README.md) | 202 | Align first-release scope, high-rank/multiplicity focus and current entrypoints. |
 | [STATUS.md](../../STATUS.md) | 1615 | Keep qualified scope and actual receiving status; contract repeated experiment chronology into evidence links. |
 | [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) | 2164 | Check actual module/language ownership and contractions; do not prescribe matching agent stacks. |
-| [docs/BENCHMARK_STRATEGY.md](../../docs/BENCHMARK_STRATEGY.md) | 542 | Keep source validation distinct from complete reproduction and from release prerequisites. |
+| [docs/BENCHMARK_STRATEGY.md](../../docs/BENCHMARK_STRATEGY.md) | 542 | [Reconciled](#external-comparison-and-benchmark-scope--2026-09-26): actual research accounting versus proposed collection/promotion protocols; no automatic model contest or whole-union prerequisite. |
 | [docs/CANDIDATE_SEARCH_DESIGN.md](../../docs/CANDIDATE_SEARCH_DESIGN.md) | 269 | [Proposal/composition reconciliation](#complete-composition-and-proposal-accounting): complete matrix NF/NFR support, narrower family interface, preserved subcategory profiles and closed-study contraction. |
 | [docs/CORE_MODEL.md](../../docs/CORE_MODEL.md) | 1006 | [Core/write boundary review](#core-vocabulary-and-write-boundaries--2026-09-26): remove obsolete current-writer and LLM-role claims; preserve scoped mathematics and separate proposed product entities. |
 | [docs/CREDIBILITY_GRADING.md](../../docs/CREDIBILITY_GRADING.md) | 319 | [Assurance reconciliation](#scientific-assurance-guidance--2026-09-26): component/proposition-specific independence, selected stronger claims and no automatic regrading. |
@@ -206,14 +206,14 @@ pass or a requirement to change the file.
 | --- | ---: | --- |
 | [docs/design/agent-harness.md](../../docs/design/agent-harness.md) | 84 | Corrected here: current matrix/method research and distinct role boundaries. |
 | [docs/design/agentic-theory-control-and-proposal-experiments.md](../../docs/design/agentic-theory-control-and-proposal-experiments.md) | 500 | [Reconciled](#complete-composition-and-proposal-accounting): complete NF/NFR and unresolved identity accounting, external-comparison firewall, closed calibrations; no new model allocation or grant. |
-| [docs/design/anyonwiki-sl2-source-blind-product-projection-and-comparison.md](../../docs/design/anyonwiki-sl2-source-blind-product-projection-and-comparison.md) | 212 | Retain source-blind and external-comparison scopes; reconcile actual producer/consumer paths. |
+| [docs/design/anyonwiki-sl2-source-blind-product-projection-and-comparison.md](../../docs/design/anyonwiki-sl2-source-blind-product-projection-and-comparison.md) | 212 | [Reconciled](#external-comparison-and-benchmark-scope--2026-09-26): direct complete scalar projection and actual two-path fibre/comparison replace retired causal-package prerequisites; independent assurance is proposition-specific. |
 | [docs/design/categorical-refinement-profiles.md](../../docs/design/categorical-refinement-profiles.md) | 524 | [Current-owner reconciliation](#classification-refinement-and-storage-boundaries) separates retained predicates/scalar completeness from retired adapters and open matrix/product scope; no new theorem audit. |
 | [docs/design/category-proposal-input.md](../../docs/design/category-proposal-input.md) | 676 | Check complete NF/NFR, multiplicities, bases, construction information and physical nonpredictions. |
 | [docs/design/characterization-and-construction-lineage.md](../../docs/design/characterization-and-construction-lineage.md) | 189 | Keep intrinsic claims, construction provenance, source match and novelty distinct. |
 | [docs/design/classifier-and-registry.md](../../docs/design/classifier-and-registry.md) | 110 | [Reconciled](#classification-refinement-and-storage-boundaries) against complete matrix validity, narrower scalar classification and current exact owners; no compulsory registry or generic-classification claim. |
 | [docs/design/equivalence-v2-candidate-pair-decision.md](../../docs/design/equivalence-v2-candidate-pair-decision.md) | 456 | [Reconciled](#matrix-and-witness-contracts--2026-09-26): current scoped pair use, partial outcomes, deadline and shared/independent proof components; no global rule release. |
-| [docs/design/external-database-scientific-benchmark-completeness.md](../../docs/design/external-database-scientific-benchmark-completeness.md) | 245 | Preserve bounded validation and distinct complete-reproduction obligations without universal blocking. |
-| [docs/design/external-source-snapshot-authentication-and-provenance-firewall.md](../../docs/design/external-source-snapshot-authentication-and-provenance-firewall.md) | 169 | Check source authority/access boundaries; no unnecessary current-code locks. |
+| [docs/design/external-database-scientific-benchmark-completeness.md](../../docs/design/external-database-scientific-benchmark-completeness.md) | 245 | [Reconciled](#external-comparison-and-benchmark-scope--2026-09-26): retain complete-union acceptance separately from M3; scoped exact proofs remain useful before product release. |
+| [docs/design/external-source-snapshot-authentication-and-provenance-firewall.md](../../docs/design/external-source-snapshot-authentication-and-provenance-firewall.md) | 169 | [Reconciled](#external-comparison-and-benchmark-scope--2026-09-26): snapshot authentication protects source bytes, not today's implementation; source-informed research and blind comparison have distinct access. |
 | [docs/design/first-round-numerical-protocol.md](../../docs/design/first-round-numerical-protocol.md) | 2467 | Co-review actual numerical release data, accuracy, coverage and decision scope with numerical owner. |
 | [docs/design/kb-schema-and-implementation.md](../../docs/design/kb-schema-and-implementation.md) | 313 | [Reconciled](#classification-refinement-and-storage-boundaries): current research retention is separate from historical encoding and future product requirements; retired DAG/assembly protocols are not pending cuts. |
 | [docs/design/lattice-contract-consumer-requirements.md](../../docs/design/lattice-contract-consumer-requirements.md) | 657 | Check category-to-lattice and physical-to-numerics requirements against actual consumers. |
@@ -282,7 +282,7 @@ pass or a requirement to change the file.
 | [prototype/lean/README.md](../../prototype/lean/README.md) | 80 | Keep GENERATED/NOT_CHECKED distinct from checked proof and verify selected commands. |
 | [rings/README.md](../../rings/README.md) | 50 | Check finite ring inventory semantics and its actual downstream consumers. |
 | [schema/README.md](../../schema/README.md) | 78 | [Reviewed/corrected](#core-vocabulary-and-write-boundaries--2026-09-26): current exact category owners replace retired flat/KB compatibility instructions; exploratory schemas stay nonauthoritative. |
-| [sources/README.md](../../sources/README.md) | 192 | Check source-local evidence, acquisition and external-claim scopes. |
+| [sources/README.md](../../sources/README.md) | 192 | [Reviewed](#external-comparison-and-benchmark-scope--2026-09-26): current source-only claims, retained commands and targeted FP scope; five CLI help checks pass without capture or full-source replay. |
 | [symmetry/README.md](../../symmetry/README.md) | 26 | Check structured-search input/output ownership and scope. |
 | [tasks/README.md](../../tasks/README.md) | 73 | Keep task events/checkpoint operational, not scientific evidence or a competing roadmap. |
 
@@ -1033,3 +1033,58 @@ existing pair owner if their original proof/profile joins hold, while retaining
 producer-owned fresh validation. Inspect the analogous feedback/reader paths
 and qualify a real multiplicity-bearing cross-program consumer. This takes
 priority over another general document pass or optional case continuation.
+
+## External comparison and benchmark scope — 2026-09-26
+
+After closing cross-program matrix qualification at `ccd360ca`, read the five
+documents named in the inventory above in full and trace the current scalar
+projection, complete ring fibre, two-path comparator and source-native intake.
+The later numerical documentation head `7afc78d1` records its own finite
+qualification; local theory receiving still ends at `6fb80af8`. Neither adds
+a whole-repository replacement budget or accepts subsequent theory increments.
+
+The source comparison guide still required a retired causal-family package,
+finite coverage, parent/child production history and C7 identity before any
+projection, and described a proposed Julia driver as the current primary.
+Current `project(specification)` instead consumes complete scalar N/F/R and
+performs full coherence and profile checks. The correction names that owner,
+its scalar boundary, complete-fibre comparison and the caller's evidence
+joins. A shape/flag validator is not a proof or source authentication; the
+historical `independent` filename is not independent assurance for the shared
+Python predicates. No old package or second acceptance path is restored.
+
+Adjacent guidance now distinguishes source-informed research from source-blind
+evaluation, complete verified yield from proved distinct yield, and finite
+external assertions from complete-union/product closure. Required source-byte
+authentication remains at its existing boundary without current-code locks.
+Proposed T0/acceptance envelopes, holdout promotion and whole-union genesis
+are not extra M3 implementation tasks. Their selected scientific obligations,
+complete denominators, exact conventions, independent assurance and original
+evidence remain; a proved local result is not withheld until product release.
+
+Current unchanged executable controls pass:
+
+| Control | Result |
+| --- | --- |
+| `source_universe_anyonwiki_test.py` | PASS, 0.94 s; occurrence/accounting, source membership, replay and mutations |
+| `external_record_native_claim_profile_anyonwiki_test.py` | PASS, 5.27 s; all-channel source semantics and 891 exact value mutations |
+| `solver_verifier_exact_modular_datum_comparison_test.py` | PASS, 8.26 s; original positive/nonmatch consumers, complete fibres, 319 polynomials /976 ordered roots and operational failures |
+| `completeness_semantics_test.py` | PASS, 5.29 s; complete input, profile and invalid/unavailable distinctions |
+
+Five documented CLI help paths also pass: environment check, source-universe
+check, GHY capture/replay, Kac source/derived actions and selected FP comparison.
+This checks command availability, not a new source capture, whole-source
+validation or native independent theorem rerun. Tests use their bounded
+fixtures; no original data, executable source, contract ID or result grade is
+changed. The executable census remains **454 /213,954**.
+
+All 73 scientific-reference bindings, 273 inline links/anchors in the changed
+documents, lifecycle, twenty privacy self-controls and scoped privacy/diff
+checks pass. This is not a full ordinary gate or independent receiving.
+
+Decision: conclude this five-document reconciliation and hand off the shared
+guidance delta. Do not turn it into a new campaign or collection framework.
+All-active-document completion, subsequent actual receiving and the sufficient
+owner-coordinated P1-R plan/execution remain open. The next finite review is
+the retained bounded-enumeration instructions and their actual current entry;
+it must preserve those scientific duties without restarting closed R4 work.

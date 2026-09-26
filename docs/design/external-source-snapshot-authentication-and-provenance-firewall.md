@@ -12,10 +12,12 @@ evidence
 
 ## 1. Why this boundary is necessary
 
-External databases are answer keys for validating autoTQFT. They are not
-proposal inputs and do not become true merely because an adapter can parse
-them. Before a source-local candidate may even claim that it represents the
-pinned external occurrence, the runtime must distinguish three layers:
+External databases supply assertions to validate, not unquestioned answers.
+They cannot seed a source-blind category proposal. Explicitly source-informed
+research has its own declared access and cannot be labelled source-blind;
+its complete outputs still require ordinary exact verification. Parsing a
+source never establishes its truth. Before a source-local candidate claims
+that it represents the pinned external occurrence, distinguish three layers:
 
 1. **authenticated source transport:** the exact files or responses that
    belong to the pinned source snapshot;
@@ -54,6 +56,12 @@ with the committed pin.
 
 Machine-local absolute paths are resolver inputs only. They never enter a
 scientific identity, receipt, or portable artifact.
+
+These bindings protect the named external evidence, not today's code or every
+intermediate operation. Authenticate at the owning intake boundary and reuse
+that checked input within the operation. Do not add producer-version locks,
+new authority envelopes or repeated whole-snapshot hashing to ordinary
+research merely because a downstream field is inspected.
 
 ## 3. Source-only projection
 

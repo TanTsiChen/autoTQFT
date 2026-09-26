@@ -3,7 +3,7 @@
 `sources/` contains versioned manifests and query contracts for external
 scientific inputs and validation. The external source bytes remain in a
 machine-local data workspace. They never become answers for a source-blind
-proposer or acquire product-database authority through a source pin.
+category proposer or acquire product-database authority through a source pin.
 
 The [realization design](../docs/design/realization-protocol.md#verified-external-inputs-for-development)
 also permits an explicitly external development target collection. Complete

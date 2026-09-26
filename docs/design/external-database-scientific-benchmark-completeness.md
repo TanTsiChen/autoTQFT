@@ -1,7 +1,8 @@
 # External-database scientific benchmark coverage and completeness
 
-Status: accepted Stage-1 design boundary. Current implementation evidence and
-remaining order are owned by
+Status: retained acceptance boundary for complete external-benchmark closure,
+not the first matrix research release's checklist. Current implementation
+evidence and remaining order are owned by
 [the roadmap](../ROADMAP.md),
 with the detailed parallel decomposition in the
 [theory-side development execution plan](theory-development-execution-plan.md).
@@ -10,8 +11,9 @@ with the detailed parallel decomposition in the
 
 The three external databases are finite scientific benchmarks for autoTQFT;
 they are not the scientific product and are not assumed to be complete
-classifications. Stage 1 must first show that autoTQFT can generate or complete
-its own topological data and then either:
+classifications. Claiming complete reproduction of the frozen external union
+requires autoTQFT to generate or complete its own topological data and then,
+for each asserted datum, either:
 
 1. reproduce every scientifically asserted external datum under an exact,
    explicitly enumerated compatible mapping; or
@@ -33,6 +35,14 @@ autoTQFT database, or all modular categories of unbounded rank are globally
 complete. It tests the system against a finite external evidence set while
 keeping the system's future rank, multiplicity, symmetry, and category-class
 domain open.
+
+The [first matrix research release](../ROADMAP.md#first-matrix-research-release)
+requires its selected external checks and retained scientific obligations,
+not this whole-union closure, a record-disposition service or genesis runs.
+Targeted source assertions can be validated or contradicted exactly without
+category enumeration; complete-category reproduction is a different claim.
+Neither a correct field nor a positive category proof decides every source
+record. Scope selected work through the roadmap, not the old Stage-1 label.
 
 ## 2. The benchmark denominator
 
@@ -174,9 +184,10 @@ There is no need to wait for final validation to use that budget. No wall-time,
 RAM, rank, fusion-multiplicity, or record-count budget is a permanent capability
 boundary.
 
-## 7. Stage-1 acceptance sequence
+## 7. Complete-benchmark acceptance sequence
 
-The implementation order is scientific rather than format-driven:
+When complete external-benchmark closure is selected, the acceptance sequence
+is scientific rather than format-driven:
 
 1. authenticate and inventory the exact three-source denominator;
 2. close exact source parsing and source-proposition evaluation for every
@@ -194,17 +205,18 @@ The implementation order is scientific rather than format-driven:
    status, and Stage-I claims rather than serving as a scheduling prerequisite
    for bounded verified search.
 
-The category-rank lane and the symmetry/Kac--Moody lane both remain required.
+The bounded-enumeration lane and the symmetry/structured-construction lane
+both remain required scientific capabilities.
 They are complementary scientific coordinates inside rapid search; neither
 replaces the other, and neither changes the benchmark acceptance standard.
 Deterministic, LLM-guided, literature-informed, GAP-backed, and human proposal
 methods may operate in either coordinate and acquire no completeness or
 verdict authority from their origin.
 
-### 7.1 Current denominator campaign
+### 7.1 Selecting a finite denominator campaign
 
-The first campaign after a real product/source sentinel must freeze two exact,
-separate finite domains:
+A selected coverage campaign must freeze two exact, separate finite domains;
+an earlier sentinel does not automatically schedule that campaign:
 
 1. every source-blind category currently present in the clean autoTQFT product;
    and
@@ -216,9 +228,10 @@ mapping fibre and reports four disjoint outcomes: covered, exact nonmatch,
 typed inapplicable, and typed unresolved. It may reveal that the current
 autoTQFT product is far too small to cover the external benchmark; that is a
 scientifically useful capability measurement, not a reason to shrink the
-external denominator or overstate a match. The resulting residuals drive
-solver/categorifier development, after which the campaign is repeated from a
-clean source-blind product.
+external denominator or overstate a match. The resulting residuals can motivate
+solver/categorifier research. Repeating the campaign requires an actual changed
+question or capability, not merely a new software revision; source-blind
+products retain their information boundary.
 
 This campaign is not an assertion-admission wrapper. A durable admission
 artifact should be introduced only when a downstream trust boundary,
@@ -226,20 +239,23 @@ assembler, or released replay actually consumes it. Merely renaming a
 process-local comparison creates no new proof and is not a prerequisite for
 measuring product coverage.
 
-## 8. Claims that must remain false before final closure
+## 8. Claims do not inherit authority from an earlier stage
 
-Until the corresponding released evidence exists, no intermediate source
-profile, parser receipt, validity receipt, process-local join, selector stream,
-or candidate dossier grants:
+A source pin, parser success, shape-valid receipt or local comparison does
+not by itself establish a stronger proposition. In particular:
 
-- source correctness or source completeness;
-- categorifiability or category existence;
-- blind-product reproduction;
-- category mapping, equivalence, or compatible-fibre completeness;
-- external-error or mathematical-nonexistence authority;
-- record disposition;
-- admission, release, current-view, writer, or product authority;
-- novelty, global census, universal classification, genesis, or union closure.
+- complete occurrence accounting does not prove source truth;
+- consistent N/S/T alone does not establish a category or complete F/R;
+- copied source values do not establish source-blind reproduction;
+- a modular match does not prove category equivalence or novelty;
+- one retained map does not prove complete compatible-fibre coverage;
+- a parse failure, unsupported operation or bounded miss is not an external
+  error or mathematical nonexistence proof; and
+- a scoped mathematical result does not activate record disposition,
+  admission, writer, product, global census, genesis or external-union closure.
 
-These false ceilings are part of scientific correctness, not defensive
-version-compatibility work.
+An actual complete proof still establishes its declared mathematical result
+before product release. Preserve that evidence and its quantifiers; do not
+erase a proved local conclusion merely because the broader benchmark is open.
+The current artifacts' declared authority ceilings and separate release
+requirements remain unchanged.

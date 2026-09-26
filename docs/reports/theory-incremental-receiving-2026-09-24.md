@@ -91,6 +91,16 @@ and public category format are unchanged; no numerical implementation or new
 identity framework is requested. This later increment is not accepted by the
 earlier receiving cutoff.
 
+The subsequent [external-comparison/benchmark reconciliation](active-documentation-inventory-2026-09-24.md#external-comparison-and-benchmark-scope--2026-09-26)
+corrects obsolete causal-package prerequisites and dual-implementation claims,
+and separates ordinary research from proposed collection/product protocols.
+Four bounded source/projection/comparison/failure controls and five CLI help
+paths pass; no executable or mathematical acceptance change is delivered.
+Shared-document review should preserve the current M3 scope, useful exact
+local conclusions, source-blind access and complete external-union obligations
+at their respective claims. This asks for no numerical/lattice implementation,
+new evaluation service, source capture or category recomputation.
+
 Source-native, character/modular/transport and complete-input method
 contractions are no longer pending implementation deliveries. Partial
 nonintegral tensor work is received as scoped research, not as a complete

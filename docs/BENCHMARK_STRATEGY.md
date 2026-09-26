@@ -1,8 +1,10 @@
 # Benchmark strategy
 
 **Audience:** scientific benchmark and test-set designers
-**Status:** draft exploratory strategy; no collection has been released
-**Purpose:** distinguish collection roles and questions future snapshots must answer
+**Status:** current research distinctions and proposed future collection policy;
+no collection protocol below is activated merely by this design
+**Purpose:** evaluate scientific methods at explicit scopes without turning
+every research run into a product-promotion workflow
 
 ## Purpose
 
@@ -10,28 +12,39 @@ autoTQFT needs several scientifically different collections. A single folder
 called `tests` cannot simultaneously serve correctness, regression, search
 evaluation, novelty assessment, and numerical inference.
 
-The current scientific validation benchmark is the complete native scientific
-content of the selected AnyonWiki, Gannon--Hoehn--Yamauchi, and Kac record
-union. It validates a source-blind product and does not provide proposal or
-solver inputs. Search-method evaluation and protected holdouts advance in
-parallel with this correctness benchmark; neither benchmark substitutes for
-the other. Bounded search evaluation may begin once its own exact
-local-validity/identity stage is connected, without waiting for terminal
-external-benchmark closure. See
+The complete external-union target covers the native scientific assertions
+of the selected AnyonWiki, Gannon--Hoehn--Yamauchi and Kac snapshots. Current
+research can instead select useful finite assertions without claiming union
+closure or enumerating categories. A source-blind reproduction never uses the
+comparison answers to construct its categories. Source-informed methods remain
+permitted with their different information access explicitly declared.
+Source validation, category reproduction and search-method evaluation are
+distinct. Neither whole-union exhaustion nor a new protected-holdout campaign
+is a prerequisite for the [first matrix research release](ROADMAP.md#first-matrix-research-release).
+Reuse adequate qualified studies and select new evaluations for named gaps. See
 [ADR 0048](decisions/0048-search-mainline-and-proportionate-exact-validation.md).
 
 Search-method evaluation uses the terminal numerator fixed by
 [ADR 0051](decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md):
 complete exact asserted category data, canonical exact verification, and exact
-internal identity/equivalence. For the first braided pilots this means
-complete `N/F/R`; partial fusion data, an ansatz, a family label, or a model
-response is not a positive. Report proposal-generation resources separately
+internal identity/equivalence **for a distinct-category numerator**. Report
+complete verified outputs separately from proved distinct identities: a valid
+N/F or N/F/R result with unresolved identity remains useful and retainable but
+cannot count as a new class. For braided claims require complete N/F/R;
+partial data, an ansatz, a family label or a model response is not a positive.
+Report proposal-generation resources separately
 from exactification, verification, equivalence, and asynchronous external
 comparison resources so a cheaper incomplete method cannot appear superior.
 LLM share is measured rather than permanent, and fake or answer-aware model
 fixtures never enter the real evaluation denominator.
 
-Every released collection snapshot is defined by an immutable,
+The remaining collection/promotion design specifies obligations only when its
+corresponding collection or stronger evaluation claim is selected. It is not
+an implemented generic acceptance service, an additional ordinary research
+gate, or a requirement to maintain all old tests. Current execution uses the
+existing method, verification, feedback and retained-result owners.
+
+Every separately released collection snapshot is defined by an immutable,
 content-addressed manifest. Where the collection policy permits manual addition,
 removal, correction, or relabeling, the change creates a new snapshot. The
 proposal archive is inclusion-only, and catalog membership is policy-derived;
@@ -52,9 +65,11 @@ to reduce compute, storage, or review cost.
 
 ### Regression suite
 
-Every confirmed implementation bug, convention error, parser ambiguity, or
-scientific edge case contributes a minimal regression artifact. Regression
-records are append-only except for explicit deprecation or supersession.
+Confirmed implementation bugs, convention errors, parser ambiguities and
+scientific edge cases need discriminating regression coverage in the owning
+consumer. Preserve the scientific obligation when replacing an implementation;
+obsolete protocol tests can retire with it. Necessary original evidence and
+recoverable producing source do not require perpetual current-code compatibility.
 
 ### Evaluation benchmark
 
@@ -89,11 +104,14 @@ of generated candidates.
 
 ### Proposal archive and work queue
 
-The proposal archive is the permanent, append-only logical set of all proposed,
-partially specified, unresolved, refuted, and profile-qualified candidates.
-Membership does not imply correctness or novelty. A separate operational work
-queue may select records needing action; it is a rebuildable view, not a
-scientific collection.
+Retain every attempted slot and outcome needed for the declared scientific
+comparison, including failures, duplicates and unresolved candidates; a
+winner-only summary cannot establish yield. Membership implies neither validity
+nor novelty. Current run ledgers and original results already supply this
+accounting; no global proposal archive or memory service is required. The
+separately proposed product archive is append-only logically, not a requirement
+to preserve every temporary checkout, staging copy or obsolete test output.
+Apply the existing storage lifecycle while preserving claim-required evidence.
 
 ### Profile-qualified and refuted catalog views
 
@@ -108,12 +126,13 @@ ambiguous and misleading finite-size cases, not only clean fixed points.
 
 ## T0 initial reference test set
 
-T0 is the first scientific asset milestone after the repository and governance
-bootstrap. It is not a folder of examples generated by the implementation. It
-is an independently curated, versioned reference set that constrains the first
-schemas, exact domains, profile boundaries, checker predicates, and failure
-semantics. T0 remains annex fixture design and cannot substitute for the
-source-blind product plus record-level external-union comparison.
+T0 is a proposed independently curated reference-collection milestone, not
+the current development order or a prerequisite to using qualified matrix
+tools. If selected, it constrains schemas, exact domains, profile boundaries,
+checker predicates and failure semantics; it is not merely examples generated
+by the implementation. It cannot substitute for source-blind reproduction or
+record-level external-union comparison. Existing controls retain their actual
+qualification without being reminted into a new T0 envelope.
 
 T0 has three distinct membership roles:
 
@@ -121,14 +140,15 @@ T0 has three distinct membership roles:
    enough to challenge the ontology, including entries not yet executable;
 2. the **executable-candidate/conformance subset** contains exact data and
    independently reviewed atomic oracle expectations representable by the
-   candidate schema; only a post-release checker replay creates its released
-   conformance successor; and
+   candidate schema; qualified checker execution supplies observed evidence,
+   while collection release remains separately authorized; and
 3. the **challenge/unsupported subset** contains deliberate boundary cases that
    must remain explicit rather than being simplified into the supported scope.
 
-BENCH owns the following minimum typed payload family. Exact field layouts are
-practice-driven P1 work, but every released schema preserves these semantic
-links and separations:
+For a future T0 collection, the proposed payload family below separates the
+necessary semantic information. These names are not implemented interfaces or
+additional P1-A/P1-R schemas to build now. A selected collection design must
+preserve these distinctions, reusing actual evidence owners where possible:
 
 | Payload | Minimum contract |
 |---|---|
@@ -355,16 +375,16 @@ classification accuracy.
 
 ## Design and LLM-strategy experiments
 
-The same versioned fixtures and realistic workloads SHOULD compare competing
-draft schemas, exact representations, certificate decompositions, backends,
-storage strategies, and LLM proposal/orchestration policies before one is
-adopted as current design. For theory search, deterministic L0 and
-symmetry-manifest machinery own completeness, while AI proposal remains an
-untrusted experiment. The evaluation must factor proposal placement (main
-agent, on-demand worker, specialized subagent) from representation (direct
-data, structured ansatz, restricted constructor); see
-`docs/design/agentic-theory-control-and-proposal-experiments.md`. Evaluation
-covers scientific correctness, refusal and failure semantics, coverage,
+Compare competing representations, certificates, backends or proposal methods
+on fixed meaningful workloads when an actual design/scientific question needs
+that comparison. Reuse existing qualification where sufficient; do not require
+a new benchmark or model contest for every change. Complete-output accounting,
+exact validity, finite search coverage and proposal origin remain different.
+When studying category-proposal placement or representation, separate those
+variables; the old main-agent/worker/specialist experiment is not a mandatory
+release recipe. Follow [the research policy](design/agentic-theory-control-and-proposal-experiments.md)
+and keep generated methods untrusted. Applicable evaluation covers scientific
+correctness, refusal and failure semantics, coverage,
 valid-candidate and obstruction yield, diversity, migration, replay, privacy,
 replaceability, and long-term extension behavior. Fastest or cheapest is not
 automatically best.
@@ -380,32 +400,19 @@ is not a verification score.
 
 ## Evaluation identity and protected acceptance surface
 
-Every consequential evaluation uses the shared `EvaluationIdentity` and
-`AcceptanceRecord` envelopes from [CORE_MODEL.md](CORE_MODEL.md). The benchmark
-owner defines a versioned immutable
-`GeneratorEvaluationAcceptanceExtension@v1`, referenced from the canonical
-record's `purpose_extension_refs`. It requires:
+An evaluation must identify the actual system, entrypoint, inputs, allowed
+information, evaluator, expected effects, raw evidence, complete denominator
+and relevant environment. A mutable alias or summary cannot substitute for
+the subject actually checked. Missing load-bearing evidence leaves the claim
+incomplete, not a lower-confidence pass. Existing source/result records can
+carry these facts; no per-operation hash lock or new evaluation envelope is
+required for ordinary development.
 
-```text
-system_under_test_digest
-real_entry_point_and_runtime_release
-benchmark_snapshot_digest
-family_partition_or_holdout_split
-evaluator_artifact_digest
-evaluation_policy_version
-required_effects_contract_version
-raw_evidence_manifest_digest
-derived_projection_digest
-anti_cheating_result_ref
-execution_environment_identity
-```
-
-These fields are the benchmark-owned extension payload; they do not redefine
-the shared envelope. Mutable aliases such as `latest`, a branch name, or a
-display label are insufficient. The result applies only to the bound candidate,
-entry path, evaluator, snapshot, and policy. A missing or mismatched
-load-bearing identity makes the attempt `INCOMPLETE` or rejected rather than
-producing a lower-confidence pass.
+`EvaluationIdentity`, `AcceptanceRecord` and a benchmark-owned extension are
+proposed product concepts in [CORE_MODEL.md](CORE_MODEL.md), not current
+research interfaces. If a separately authorized promotion consumer needs them,
+bind the facts above once through that shared owner instead of introducing a
+second benchmark registry or copying the same data through several wrappers.
 
 The evaluator, gold artifacts, acceptance predicates, protected holdout, and
 anti-cheating policy are evaluator-owned surfaces. A proposer or candidate
@@ -414,7 +421,8 @@ evaluator repair is a separate reviewed operation that creates a new evaluator
 identity and requires re-execution; it cannot retroactively turn an old failure
 into a pass.
 
-Anti-cheating is a required gate with explicit outcomes. The immutable
+For that proposed protected-generator promotion, anti-cheating has explicit
+outcomes. The immutable
 acceptance attempt requires a literal `PASS` bound to its evaluator, evidence,
 and ledger cutoff. Missing, not-run, stale-at-attempt, partial, unknown, failed,
 or errored anti-cheating evidence blocks that attempt. Live promotion also
@@ -426,10 +434,13 @@ successful completion of an unrelated test as a substitute.
 ## Necessary scientific effects, not one fixed trajectory
 
 Benchmarks SHOULD specify externally checkable necessary effects rather than one
-incidental sequence of tool calls. For an authoritative exact result, necessary
-effects include invocation of an admitted checker through the real entry path,
-a replayable certificate, claim--run--evidence closure, and durable raw
-artifacts. For an evidence workflow they include the required raw run,
+incidental sequence of tool calls. For current exact category research, these
+include complete qualified verification through the real entry path and
+reopening the required subject/proof evidence. An independently replayable
+certificate is required where the selected claim or assurance profile calls
+for one, not as a new protocol for every ordinary result. For a separately
+selected promotion, retain its additional claim--run--evidence requirements.
+For an evidence workflow necessary effects include the required raw run,
 extractor, analysis, and assessment identities. These effects are mandatory;
 their implementation route may vary.
 
@@ -512,9 +523,10 @@ a winner-only projection.
 
 The exact-verifier corpus and generator holdout therefore have deliberately
 different visibility. Public exact fixtures may guide checker development,
-while generator promotion must additionally pass the protected, family-aware
-holdout and then send every generated object through the unchanged exact
-checker. Neither surface may be used to weaken or edit the other.
+while a claim of protected-generator generalization needs its declared
+family-aware holdout. Ordinary exploratory method use does not first require
+generator promotion. Every positive generated category still passes the
+unchanged qualified exact checker. Neither surface may weaken the other.
 
 ## Promotion and correction
 
@@ -531,7 +543,8 @@ A fixture enters a released collection only with:
   appropriate to its role. Actual proof or refutation claims arise only from a
   later admitted checker run.
 
-A system or candidate is promoted only when its `AcceptanceRecord` is complete
+Under the separately selected product-promotion policy, a system or candidate
+is promoted only when its `AcceptanceRecord` is complete
 for the bound attempt and remains eligible at the promotion cutoff,
 all required family and global gates explicitly pass, anti-cheating explicitly
 passes, privacy-admitted raw evidence is retained and internally consistent, and the evaluated

@@ -658,28 +658,55 @@ def quotient_gauging_controls():
             pass
         else:
             raise AssertionError("wrong quotient action accepted")
+    quotient_parent_encoding_controls()
+    print("QUOTIENT_GAUGING_PASS all six sections, full relative fusion, adverse actions",flush=True)
+
+
+def quotient_parent_encoding_controls():
+    """Bind the actual full D(A4) parent, without constructing a second D(S4)."""
     parent_spec = REP.quantum_double(group="A4")
     saved = copy.deepcopy(parent_spec)
+    section = [0, 1, 3, 2]
     class ReachedLineage(Exception):
         pass
-    renamed = dict(parent_spec,ring="descriptive rename",cat="another note",N=list(reversed(parent_spec["N"])))
-    with patch.object(REP,"_a4_quotient_lineage",side_effect=ReachedLineage):
-        try:
-            REP.a4_quotient_gauging(renamed,section)
-        except ReachedLineage:
-            pass
-        else:
-            raise AssertionError("gauging did not bind the same complete parent")
-        bad = copy.deepcopy(parent_spec)
-        bad["F"][next(iter(bad["F"]))] = {"rat":[17,1]}
-        try:
-            REP.a4_quotient_gauging(bad,section)
-        except ValueError as exc:
-            assert "unsupported" in str(exc)
-        else:
-            raise AssertionError("a different parent reached the quotient operation")
+    rows = parent_spec["N"]
+    present = {tuple(row[:3]) for row in rows}
+    zeros = [[*key, 0] for key in product(parent_spec["labels"], repeat=3) if key not in present]
+    # Freeze the actually constructed reference, not a synthetic acceptance.
+    # The test targets the N/F/R binding; full module/quotient checks are above.
+    with patch.object(REP, "_complete_double", return_value=parent_spec), \
+            patch.object(REP,"_a4_quotient_lineage",side_effect=ReachedLineage):
+        for extra in ([], zeros[:1], zeros):
+            changed = dict(parent_spec, ring="descriptive rename", cat="another note",
+                           N=list(reversed(rows + extra)))
+            original = copy.deepcopy(changed)
+            try:
+                REP.a4_quotient_gauging(changed, section)
+            except ReachedLineage:
+                pass
+            else:
+                raise AssertionError("gauging did not bind the same complete parent")
+            assert changed == original
+        zero = zeros[0]
+        variants = [dict(parent_spec, N=rows + extra) for extra in (
+            [zero, zero], [zero, [*zero[:3], 1]], [["unknown", *zero[1:]]],
+            [[*zero[:3], False]], [[*zero[:3], 0.0]], [[*zero[:3], -1]])]
+        for field in ("F", "R", "N"):
+            bad = copy.deepcopy(parent_spec)
+            if field == "N":
+                bad[field][0][3] = 0
+            else:
+                bad[field][next(iter(bad[field]))] = {"rat":[17,1]}
+            variants.append(bad)
+        for bad in variants:
+            try:
+                REP.a4_quotient_gauging(bad,section)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("a different or malformed parent reached the quotient operation")
     assert parent_spec == saved
-    print("QUOTIENT_GAUGING_PASS all six sections, full relative fusion, adverse actions",flush=True)
+    print("QUOTIENT_PARENT_N_ENCODING_PASS full rank14/m2 N/F/R binding, zero rows and adverse controls", flush=True)
 
 
 def twisted_quotient_controls():

@@ -1026,3 +1026,41 @@ F/R binding remain open. In particular, matching the rank-six branching
 dimensions is not an identification with the separately verified ambient
 category. This optional research closes no new release condition and changes
 no production acceptance or P1-R census.
+
+### Complete intertwiner spaces of the six supplied actions
+
+Before using the primitive representatives in tensor reconstruction, a direct
+linear calculation checks that their supplied actions have no extra or hidden
+intertwiners. It uses the retained action matrices, not a theorem identifying
+the free-module endomorphism algebra with all module morphisms. For each of
+the 36 ordered pairs, every component of
+`X r_M = r_N (X tensor id_A)` is included, with all original fusion channels,
+unit channels, multiplicity indices and zero coefficients.
+
+There are **171 total component variables /5,967 full equations**. Elimination
+finds **165 pivots**, each with an explicitly checked multiplicative inverse
+in the existing 24-dimensional coefficient algebra. Nonzero is not assumed
+to imply invertible. The complete kernels are the six scalar identity spaces
+on the diagonal and zero off the diagonal. Each proposed kernel vector also
+passes every original equation: **1,323 direct residual checks**. The 32 pairs
+with a nonempty candidate-map domain reject a changed one-coordinate map;
+the other four pairs have no component variables, not a fabricated negative
+test. Complete pivot coordinates/values and kernels are retained.
+
+This proves the stated finite linear-algebra result over the coefficient
+algebra, hence under its complex specializations; it does not prove ambient
+semisimplicity, categorical simplicity, fusion rules or source coherence.
+In particular, a Schur endomorphism condition alone does not replace the
+missing tensor-category construction and independent qualification.
+
+The complete process, including coefficient setup and its finite controls,
+takes **4.45 s /73,531,392 bytes peak RSS**, zero swaps. Full-value read-only
+reconstruction takes **4.38 s /74,956,800 bytes**, zero swaps, with both the
+original actions and the 14,725-byte compressed new result unchanged. This
+replay is a persistence check, not independent mathematical qualification.
+The existing intake retains `module_intertwiners.py`, the complete output and
+logs; no source download, category DB or checkout is added. The owned compute
+and passive observer are closed after exit zero. Tensor products, induced
+associators, ambient identification and original F/R binding remain open.
+This optional scientific unit changes no production acceptance, M3 release
+condition or executable P1-R census.

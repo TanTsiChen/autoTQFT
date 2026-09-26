@@ -103,6 +103,10 @@ match the necessary branching matrix; the complete summand process takes
 4.45 s /52 MB. The subsequent [complete right-action check](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-right-action-identities-on-the-six-summands)
 passes all 45 unit, 21,996 map-linearity and 45,846 associativity predicates,
 including every outside-support intermediate channel, in 43.86 s /109 MB.
+The [complete intertwiner calculation](docs/reports/splitting-basis-pentagon-study-2026-09-21.md#complete-intertwiner-spaces-of-the-six-supplied-actions)
+then checks all 36 pairs /5,967 linear equations with unit pivots: only the
+six scalar identity spaces remain, with no off-diagonal intertwiners.
+Complete cost is 4.45 s /74 MB; this does not establish categorical simplicity.
 Balanced tensor products, induced associators and original target F/R binding
 remain missing: this is not a complete category proof. The intake retains
 1,037 original F blocks in about 78 MiB, not the full 1.67-GB tree. A justified

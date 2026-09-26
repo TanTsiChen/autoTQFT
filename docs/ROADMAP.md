@@ -245,9 +245,10 @@ target or repeatedly substituting small cleanup trials for the missing plan.
 The next selected lead is the authors' nonintegral rank-12/multiplicity-two
 Haagerup center. This is supplied-candidate method research, not source-blind
 discovery or an added release requirement. The
-[existing study](reports/splitting-basis-pentagon-study-2026-09-21.md#complete-right-action-identities-on-the-six-summands)
+[existing study](reports/splitting-basis-pentagon-study-2026-09-21.md#complete-intertwiner-spaces-of-the-six-supplied-actions)
 now supplies exact algebra/section identities, finite matrix-algebra splitting,
-original-coordinate primitive retractions and all six right-action identities.
+original-coordinate primitive retractions, all six right-action identities
+and their complete intertwiner spaces.
 The separate supplied rank-6 ambient N/F is already publicly verified. These
 facts do not prove that the induced module category is that ambient category
 or that the original rank-12 F/R data are coherent.

@@ -1700,10 +1700,27 @@ class JobsTest(unittest.TestCase):
     def test_submitted_plan_cannot_run_locally_but_other_experiments_remain_available(self):
         task, receipt, job = self.prepare()
         worker = self.worker("run", task, receipt)
+        with patch.object(execution, 'host_headroom', return_value={
+                'threads': 2, 'available_memory_bytes': 0, 'observed_at': time.time()}):
+            waiting = worker.dispatch('numerical-study.submit', {'experiment_id': 'p0001'})
+        self.assertEqual(waiting['last_observation']['reason'], 'waiting_for_resources')
+        review = worker.dispatch('numerical-study.control', {'experiment_id': 'p0001', 'action': 'review',
+            'observed_at': waiting['last_observation']['observed_at'], 'review_after_seconds': 600,
+            'review_notes': 'The original request is waiting. An independent finite control can proceed without its result.'})
+        self.assertEqual(review['result']['outcome'], 'applied')
         with self.assertRaises(WorkerRefused):
             worker.dispatch("numerical-study.run", {"experiment_id": "p0001"})
         second = worker.dispatch("numerical-study.create_experiment", {"reason": "Independent experiment after submission."})
         self.assertEqual(second["experiment_id"], "p0002")
+        independent = worker.dispatch('numerical-study.submit', {'experiment_id': 'p0002'})
+        self.job_ids.append(independent['job'])
+        self.assertEqual(self.done(independent['job'])['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual(worker.dispatch('numerical-study.collect', {'experiment_id': 'p0002'})['status'], 'computed')
+        still_waiting = worker.dispatch('numerical-study.inspect', {'experiment_id': 'p0001'})
+        self.assertEqual(still_waiting['job'], job)
+        self.assertEqual(still_waiting['last_observation']['state'], 'PREPARED')
+        self.assertEqual(still_waiting['review']['interval_seconds'], 600)
+        self.assertFalse(still_waiting['reservation_held'])
         unconnected = self.worker("unconnected", task)
         with self.assertRaises(WorkerRefused):
             unconnected.dispatch("numerical-study.submit", {"experiment_id": "p0001"})

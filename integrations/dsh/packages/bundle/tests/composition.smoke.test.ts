@@ -349,7 +349,7 @@ assert reopen(root/'validations/0001')['result_id']
     ['host_observation_unavailable', undefined],
     ['waiting_for_resources', 'nexec-' + 'a'.repeat(32)],
     ['host_observation_unavailable', 'nexec-' + 'a'.repeat(32)],
-  ])('polls unchanged %s for %s without inference, then reviews startup and completion', async (reason, job) => {
+  ])('reviews unchanged %s for %s on time, then startup, quiet computation and completion', async (reason, job) => {
     const key = job ?? 'p0001'
     let now = 100_000
     let collection: object | null = null
@@ -370,21 +370,36 @@ assert reopen(root/'validations/0001')['result_id']
       }
       return pending
     }, async message => {
-      expect(submissions).toBe(4)
       if (++reviews === 1) {
+        expect(submissions).toBe(1)
+        expect(message).toContain(reason)
+        pending.review = { next_review_at: 110, interval_seconds: 10, kind: reason }
+      } else if (reviews === 2) {
+        expect(now).toBe(110_000)
+        expect(submissions).toBe(3)
+        expect(pending.last_observation.state).toBe('PREPARED')
+        pending.review = { next_review_at: 3710, interval_seconds: 3600, kind: reason }
+      } else if (reviews === 3) {
+        expect(now).toBe(110_000) // Waiting reviews cannot postpone initialization.
+        expect(submissions).toBe(4)
         expect(message).toContain('startup')
+        pending.review = { next_review_at: 120, interval_seconds: 10, kind: 'periodic' }
+      } else if (reviews === 4) {
+        expect(now).toBe(120_000)
+        expect(message).toContain('periodic')
+        expect(pending.last_observation.state).toBe('RUNNING') // No new output or state change.
         pending.last_observation.state = 'SUCCEEDED'
         pending.review = { next_review_at: null, interval_seconds: 300, kind: null }
       } else {
-        expect(reviews).toBe(2)
+        expect(reviews).toBe(5)
         expect(message).toContain('SUCCEEDED')
         collection = {}; pending.computation_collected = true
       }
       return true
     }, async ms => { waits.push(ms); now += ms }, () => now)
-    expect(waits).toEqual([30_000, 30_000, 30_000])
+    expect(waits).toEqual([10_000, 10_000])
     expect(submissions).toBe(4)
-    expect(reviews).toBe(2)
+    expect(reviews).toBe(5)
   })
 
   it('reviews requirements while another authorized request waits for temporary capacity', async () => {
@@ -410,7 +425,7 @@ assert reopen(root/'validations/0001')['result_id']
     }, async message => {
       reviews++
       expect(message).toContain('p0002 (memory_requirements_need_review)')
-      expect(message).not.toContain('p0001')
+      expect(message).toContain('p0001 (waiting_for_resources)')
       return false // An interrupted model must leave both requests unchanged.
     }, async () => { throw new Error('A required review is already due') }, () => 100_000)
     expect(submissions).toBe(1)
@@ -501,7 +516,8 @@ for job in c['jobs'].values():
     }
   }, SMOKE_TIMEOUT_MS)
 
-  it.each([false, true])('disposes the numerical agent while computation survives and a fresh host collects it (partial: %s)', async (partial) => {
+  it.each([{ partial: false, waiting: false }, { partial: true, waiting: false }, { partial: false, waiting: true }])(
+    'reviews an unchanged job, preserves it after agent failure and reconnects (%j)', async ({ partial, waiting }) => {
     const parent = process.env.AUTOTQFT_C_INTEGRATION_TEST_OUTPUT ?? tmpdir()
     const root = mkdtempSync(join(parent, 'autotqft-persistent-composition-'))
     const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],
@@ -515,7 +531,12 @@ from autotqft.realization.numerical_execution import LocalExecution
 from autotqft.realization.numerical_jobs import prepare
 r=Path(sys.argv[1]); (r/'source.json').write_bytes(encoded(make_model()))
 prepare_task(r/'source.json',r/'task',POLICY)
-LocalExecution.create(r/'pool',threads=2,memory_bytes=512*1024**2)
+pool=LocalExecution.create(r/'pool',threads=${waiting ? 4 : 2},memory_bytes=512*1024**2)
+${waiting ? `(r/'hold.py').write_text("from pathlib import Path\\nimport time\\nwhile not Path('release').exists(): time.sleep(.02)\\nPath('answer').touch()\\n")
+occupant=pool.prepare(source_root=r,source_paths=['hold.py'],inputs={},threads=2,memory_bytes=384*1024**2,
+    stages=[{'id':'hold','argv':['python','../source/hold.py'],'required_outputs':['answer']}])
+(r/'occupant.json').write_bytes(encoded({'job':occupant['job']}))
+pool.submit(occupant['job'])` : ''}
 print(prepare(r/'task',r/'pool',r/'receipt.json',threads=2,memory_bytes=${partial ? 512 : 256}*1024**2,wall_seconds=120))
 `)
     expect(prepare.status, prepare.stderr).toBe(0)
@@ -553,6 +574,7 @@ print(prepare(r/'task',r/'pool',r/'receipt.json',threads=2,memory_bytes=${partia
         jobRoot = join(root, 'pool/jobs', job)
         if (!existsSync(join(jobRoot, 'state.json'))) return false
         const state = JSON.parse(readFileSync(join(jobRoot, 'state.json'), 'utf8'))
+        if (waiting) return state.state === 'PREPARED' && state.reason === 'waiting_for_resources'
         if (state.state !== 'RUNNING') return false
         // Operator-only fault injection holds the real tiny solver during
         // plugin disposal. No test stage or arbitrary code enters role tools.
@@ -562,23 +584,44 @@ print(prepare(r/'task',r/'pool',r/'receipt.json',threads=2,memory_bytes=${partia
       })
       expect(await first.done, readFileSync(join(root, 'submit.log'), 'utf8')).not.toBe(0)
       const session = readFileSync(join(root, 'submit/session/session.jsonl'), 'utf8')
-      expect(session).toContain('p0001 (startup)')
-      expect(session).toContain('p0001 (periodic)')
+      expect(session).toContain(waiting ? 'p0001 (waiting_for_resources)' : 'p0001 (startup)')
+      if (!waiting) expect(session).toContain('p0001 (periodic)')
       const reviews = readdirSync(join(jobRoot, 'controls')).filter(p => p.endsWith('.request.json'))
         .map(p => JSON.parse(readFileSync(join(jobRoot, 'controls', p), 'utf8')))
       expect(reviews).toHaveLength(2)
       expect(reviews.every(r => r.action === 'review' && r.review_notes.includes('Read stage 0'))).toBe(true)
       const pending = JSON.parse(readFileSync(join(root, 'submit/autotqft-dsh-run.json'), 'utf8')).body
       expect(pending.numerical_study.jobs.p0001.job).toBe(job)
-      expect(['SUBMISSION_UNKNOWN', 'RUNNING']).toContain(pending.numerical_study.jobs.p0001.state)
-      expect(JSON.parse(readFileSync(join(jobRoot, 'state.json'), 'utf8')).state).toBe('RUNNING')
+      expect(waiting ? ['PREPARED'] : ['SUBMISSION_UNKNOWN', 'RUNNING']).toContain(pending.numerical_study.jobs.p0001.state)
+      expect(JSON.parse(readFileSync(join(jobRoot, 'state.json'), 'utf8')).state).toBe(waiting ? 'PREPARED' : 'RUNNING')
       expect(pending.numerical_study.analysis).toBeNull()
       expect(pending.numerical_study.runs).toEqual([])
       expect(spawnSync('pgrep', ['-f', `autotqft.dshworker --run-root ${join(root, 'submit')}`], { encoding: 'utf8' }).stdout.trim()).toBe('')
       expect(existsSync(join(jobRoot, 'result.json'))).toBe(false)
-      const started = readFileSync(join(jobRoot, 'started.json'))
-      process.kill(-heldGroup!, 'SIGCONT'); heldGroup = undefined
+      let started: Buffer
+      if (waiting) {
+        expect(existsSync(join(jobRoot, 'started.json'))).toBe(false)
+        const resume = python(`
+from pathlib import Path
+import json,sys,time
+from autotqft.realization.numerical_execution import LocalExecution
+r=Path(sys.argv[1]); p=LocalExecution(r/'pool')
+occupant=json.loads((r/'occupant.json').read_bytes())['job']
+(r/'pool/jobs'/occupant/'work/release').touch()
+for _ in range(200):
+    if not p.reconcile(occupant)['reservation_held']: break
+    time.sleep(.02)
+else: raise AssertionError('The controlled occupant did not release resources')
+connection=json.loads((r/'receipt.json').read_bytes())
+p.submit(connection['jobs']['p0001']['job'])
+`)
+        expect(resume.status, resume.stderr).toBe(0)
+      } else {
+        started = readFileSync(join(jobRoot, 'started.json'))
+        process.kill(-heldGroup!, 'SIGCONT'); heldGroup = undefined
+      }
       await waitFor(() => existsSync(join(jobRoot, 'result.json')))
+      if (waiting) started = readFileSync(join(jobRoot, 'started.json'))
       const result = readFileSync(join(jobRoot, 'result.json'))
       expect(JSON.parse(result.toString()).state).toBe('SUCCEEDED')
       const producer = readFileSync(join(jobRoot, 'work/study/worker/ledger.json'))
@@ -592,7 +635,7 @@ print(prepare(r/'task',r/'pool',r/'receipt.json',threads=2,memory_bytes=${partia
       const finalReviews = readdirSync(join(jobRoot, 'controls')).filter(p => p.endsWith('.result.json'))
         .map(p => JSON.parse(readFileSync(join(jobRoot, 'controls', p), 'utf8')))
       expect(finalReviews.some(r => r.outcome === 'applied' && r.next_review_at === null)).toBe(true)
-      expect(readFileSync(join(jobRoot, 'started.json'))).toEqual(started)
+      expect(readFileSync(join(jobRoot, 'started.json'))).toEqual(started!)
       expect(readFileSync(join(jobRoot, 'result.json'))).toEqual(result)
       expect(readFileSync(join(jobRoot, 'work/study/worker/ledger.json'))).toEqual(producer)
       const reopened = python(`
@@ -611,7 +654,7 @@ assert summary['quality']['coverage'] == 'unresolved'
 assert json.loads(study['files']['runs/p0001/prefixes.json'])['lowest_indices_checked'] is False` : ''}
 `)
       expect(reopened.status, reopened.stderr).toBe(0)
-      expect(readdirSync(join(root, 'pool/jobs'))).toEqual([job])
+      expect(readdirSync(join(root, 'pool/jobs'))).toHaveLength(waiting ? 2 : 1)
     } finally {
       if (heldGroup !== undefined) process.kill(-heldGroup, 'SIGCONT')
       // Reconcile before cleanup; cancel only this test's owned job if needed.
@@ -620,14 +663,13 @@ from pathlib import Path
 import json, sys, time, uuid
 from autotqft.realization.numerical_execution import LocalExecution
 r=Path(sys.argv[1]); c=json.loads((r/'receipt.json').read_bytes()); p=LocalExecution(c['pool'])
-identity=c['jobs'].get('p0001')
-if not identity: raise SystemExit(0)
-v=p.reconcile(identity['job'])
-if v['reservation_held']:
-    p.control(identity['job'],control_id=uuid.uuid4().hex,action='cancel',expected_request=identity['request'],observed_at=v['last_observation']['observed_at'])
-    for _ in range(100):
-        if not p.reconcile(identity['job'])['reservation_held']: break
-        time.sleep(.1)
+for directory in (r/'pool/jobs').iterdir():
+    v=p.reconcile(directory.name)
+    if v['reservation_held']:
+        p.control(directory.name,control_id=uuid.uuid4().hex,action='cancel',expected_request=v['request'],observed_at=v['last_observation']['observed_at'])
+        for _ in range(100):
+            if not p.reconcile(directory.name)['reservation_held']: break
+            time.sleep(.1)
 `)
       if (!process.env.AUTOTQFT_C_INTEGRATION_TEST_OUTPUT) cleanup(root)
     }

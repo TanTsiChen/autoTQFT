@@ -507,8 +507,13 @@ full-frame convergence or coverage checks. Unparsed lines stay in operator
 logs; missing diagnostics cannot imply successful initialization or convergence.
 The existing run harness follows up when C reports a due review or an
 uncollected terminal job. It polls operational state while the agent is idle;
-it never records an assessment for you. Record a short next interval until
-numerical initialization is confirmed. Provider interruption leaves the
+it never records an assessment for you. Review waiting and running work on time
+even without new output. Reassess elapsed waiting/computation time, requirements,
+scientific value and useful independent work; submission order does not create
+a scientific dependency. Preserve accuracy and the original pending request
+while making those decisions. Record the evidence, decision and next interval.
+Admission requests a new startup review even after a longer waiting interval;
+use short intervals until numerical initialization is confirmed. Provider interruption leaves the
 checkpoint and accepted computation available for a later trusted relaunch.
 
 `control` records `review`, requests `stop` at a whole-stage boundary, or
@@ -521,7 +526,8 @@ warm-start interface can refine it later; other methods retain whole-stage
 stopping. C's boundary acknowledgement alone does not prove an early native
 return, and cancellation still promises no saved MPS. Bind `observed_at` to the
 observation and include inspected pages, observations, limitations and the
-reason to continue in `review_notes`. Choose `review_after_seconds` or retain
+reason for the next decision in `review_notes`. Waiting jobs accept reviews too.
+Choose `review_after_seconds` or retain
 the prepared interval (default 300 seconds). Startup often needs closer review.
 C records reminders and process samples; the numerical agent or its existing
 harness owns follow-up timing and scientific interpretation. There is no C LLM

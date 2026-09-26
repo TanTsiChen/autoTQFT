@@ -532,6 +532,65 @@ without another source/environment copy. No new production defect or need for
 a new scientific controller follows from this review. The checkerboard final
 analysis and consequential current-capability use remain open.
 
+## Time-based review of waiting and running work
+
+The 2026-09-26 behavior audit distinguishes live processes, an active reasoning
+turn and an actual solver. Both ongoing roles had ended their latest turn
+normally while their unchanged C requests remained `PREPARED`. Neither request
+had a dispatch record, numerical log or held reservation. The resource pool had
+no stale reservation. Temporary host memory availability was below the retained
+requirements; the requests had not failed and no solver was running.
+
+The checkerboard role had also prepared warm and independent-start MPS controls.
+Their inputs do not depend on its waiting ED control, and either one's complete
+requirement could fit the observed capacity. The role deferred them until the
+ED request gained admission. That order was a research choice, not a C dependency.
+The harness indefinitely skipped unchanged resource waits when selecting due
+reviews, so it never asked the idle agent to reconsider that arrangement.
+Prepared-job reviews were rejected, and running-job inspection returned the
+original interval even after the agent selected another cadence. The latter two
+defects were reproduced before the repair with actual C controls.
+
+The existing responsibilities now form one loop:
+
+1. The numerical agent chooses and explains experiments, parameters, resources
+   and priorities. Creating an experiment does not enqueue it or give C a
+   scientific schedule.
+2. C admits the selected request or retains it while resources are unavailable.
+   The existing harness retries that same waiting request independently of
+   reasoning calls.
+3. While the agent is idle, the harness follows the recorded next review time
+   for both waiting and running work, whether or not output has changed.
+   Admission requests prompt startup review, and terminal output requests
+   collection. One wake can cover multiple due jobs.
+4. The same agent examines evidence, elapsed waiting/computation time, estimated
+   remaining cost and scientific value. It decides whether to continue, change
+   subsequent work, use a supported stopping boundary or retain an unresolved
+   request. It records the assessment and next interval through `review`.
+
+C still does not choose experiments, interpret convergence or stop work on an
+estimate/clock threshold. A missed review does not stop computation. Synchronous
+tool calls and an active reasoning turn are not preempted by the idle-session
+timer; long supported operations belong in detached C jobs. Provider failure
+still requires trusted relaunch with the original task, context and connection;
+this correction adds no daemon, solver or automatic provider-restart service.
+
+All 113 affected Python tests pass in 130.04 seconds. Eleven harness controls
+pass in 17.28 seconds, including three actual DSH/Python/C interruption and
+reconnection cases: quiet complete ED, quiet partial ED and an unchanged resource
+wait. The waiting case records two applied timed reviews before any dispatch,
+then later runs and collects the original request after capacity is released.
+A public-worker control completes an independent calculation while retaining
+the first waiting request. Startup is not delayed by a long waiting interval;
+the agent-selected cadence survives reconnection. TypeScript compilation and
+the source-lifecycle inventory pass. These are mechanism controls, not autonomous
+scientific-decision evidence. General-study continuation remains to be observed.
+
+Evidence: `WORK/numerical-periodic-review-4vl6lg2m/python-tests.log` and
+`harness-tests.log`. Disposable test outputs are cleaned; original ongoing
+studies, requests and frozen compute sources remain unchanged. The ordinary
+development gate and controlled research-host update are separate next steps.
+
 ## Remaining release acceptance
 
 This evidence review keeps the existing release requirements; it adds no

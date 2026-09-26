@@ -1055,9 +1055,10 @@ def control(params, session):
     """Review, stop safely (DMRG can retain its current MPS), or cancel; bind observed_at.
 
     Repeating the same action and observed_at reconciles the same intervention.
-    A review records output/log references, observations and the reason to
-    continue in review_notes. It may choose the next interval (otherwise the prepared cadence) and
-    never changes computation. Confirm producer initialization after submission;
+    A review records evidence and the next decision in review_notes, including
+    elapsed waiting time, requirements and independent work for prepared jobs.
+    It may choose the next interval (otherwise the prepared cadence), even without
+    new output, and never changes computation. Confirm producer initialization after dispatch;
     process launch alone does not establish successful numerical initialization.
     Exceeding memory/time estimates does not itself justify stop/cancel. Assess
     actual numerical progress and configuration; elapsed time is not convergence.

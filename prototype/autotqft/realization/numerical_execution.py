@@ -712,21 +712,24 @@ class LocalExecution:
         reservation = _read(job / 'reservation.json') if (job / 'reservation.json').exists() else {}
         estimate = reservation.get('memory_bytes', state.get('memory_estimate_bytes', request['memory_bytes']))
         review_at, review_kind = None, None
-        if state['state'] == 'PREPARED':
-            review_at, review_kind = request['created_at'], state.get('reason', 'prepared')
-        if state["state"] not in TERMINAL and (job / "dispatch.json").exists():
+        review_interval = request.get('review_after_seconds') or DEFAULT_REVIEW_SECONDS
+        if state["state"] not in TERMINAL:
             # A review is an attention request. No agent heartbeat, acknowledgement
             # or decision is required for deterministic stages to keep running.
-            review_at = _read(job / "dispatch.json").get("submitted_at", request["created_at"])
-            review_kind = "startup"
-            reviewed = [c["result"] for c in controls
+            dispatched_at = (_read(job / "dispatch.json").get("submitted_at", request["created_at"])
+                             if (job / "dispatch.json").exists() else None)
+            review_at = request['created_at'] if dispatched_at is None else dispatched_at
+            review_kind = state.get('reason', 'prepared') if dispatched_at is None else 'startup'
+            reviewed = [c for c in controls
                         if c["request"]["action"] == "review" and c["result"] is not None
-                        and c["result"].get("outcome") == "applied"]
+                        and c["result"].get("outcome") == "applied"
+                        and (dispatched_at is None or c['result']['observed_at'] >= dispatched_at)]
             if reviewed:
-                review_at = max(reviewed, key=lambda r: r["observed_at"])["next_review_at"]
-                review_kind = "periodic"
-        if state["state"] in TERMINAL:
-            review_at, review_kind = None, None
+                latest = max(reviewed, key=lambda c: c['result']['observed_at'])
+                review_at = latest['result']['next_review_at']
+                review_interval = latest['request']['review_after_seconds']
+                if dispatched_at is not None:
+                    review_kind = 'periodic'
         startup = {"driver_started": (job / "started.json").exists(),
                    "stage_started": state.get("stage_process_group") is not None or bool(state.get("stages"))}
         return {"job": job_id, "request": _binding(job / "request.json"), "last_observation": state,
@@ -737,7 +740,7 @@ class LocalExecution:
                 "estimate_policy": request.get('estimate_policy', request.get('budget_policy', 'legacy_termination_thresholds')),
                 "review": {"due": review_at is not None and time.time() >= review_at,
                            "kind": review_kind, "next_review_at": review_at,
-                           "interval_seconds": request.get("review_after_seconds") or DEFAULT_REVIEW_SECONDS},
+                           "interval_seconds": review_interval},
                 "startup": startup,
                 "logs": [{"stage": int(path.stem), "byte_count": path.stat().st_size} for path in logs],
                 "capabilities": {"stop": "completed_stage_boundary", "cancel": "owned_process_group",
@@ -834,14 +837,10 @@ class LocalExecution:
                     _write(reply, {"outcome": "rejected", "reason": "unsupported_action_or_terminal_job",
                                    "request": _binding(path), "observed_at": time.time()})
                 elif action == "review":
-                    if not (job / "dispatch.json").exists() and not (job / "result.json").exists():
-                        _write(reply, {"outcome": "rejected", "reason": "job_not_submitted",
-                                       "request": _binding(path), "observed_at": time.time()})
-                    else:
-                        now = time.time()
-                        _write(reply, {"outcome": "applied", "reason": "observation_reviewed",
-                                       "request": _binding(path), "observed_at": now,
-                                       "next_review_at": None if (job / "result.json").exists() else now + review_after_seconds})
+                    now = time.time()
+                    _write(reply, {"outcome": "applied", "reason": "observation_reviewed",
+                                   "request": _binding(path), "observed_at": now,
+                                   "next_review_at": None if (job / "result.json").exists() else now + review_after_seconds})
                 elif not (job / "reservation.json").exists() and not (job / "dispatch.json").exists():
                     self._not_started(job, "CANCELLED" if action == "cancel" else "STOPPED", "explicit_control_before_dispatch")
                     _write(reply, {"outcome": "applied", "reason": "job_not_started",

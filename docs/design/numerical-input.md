@@ -621,8 +621,11 @@ qualification recorded in [status](../../STATUS.md). Connecting a research
 task validates its resources without selecting or preflighting an experiment;
 the agent's explicit experiment determines the method and actual compute estimate.
 
-The independent C driver continues periodic process/resource sampling. A
-submission immediately requests a startup review: confirm driver and stage
+The independent C driver continues periodic process/resource sampling. Prepared
+requests also have a review clock: elapsed waiting time, resource estimates,
+scientific priorities and useful independent work may need reconsideration even
+when state and logs have not changed. Admission immediately requests a startup
+review, overriding any later waiting-review time: confirm driver and stage
 launch, then inspect numerical initialization output and actual parameters.
 Process launch alone is not successful numerical initialization. Routine review
 has a configurable 300-second default cadence, independent of estimated finish
@@ -643,9 +646,10 @@ uses retained sweep energies/changes, discarded weights, bond dimensions and
 native stability/canonical-form diagnostics. Do not fabricate
 unavailable solver diagnostics or infer a hang from elapsed time alone.
 
-`control(action="review")` records inspected output/log references,
-observations and the reason to continue in `review_notes`, and schedules the
-next review for a running job. A terminal job can receive a final review note
+`control(action="review")` records inspected evidence, observations and the
+reason for the next decision in `review_notes`, and schedules the next review
+for a waiting or running job. The chosen interval is retained across reconnection
+and also paces reminders when a due review is ignored. A terminal job can receive a final review note
 without scheduling another review or changing its result. It does not alter
 numerical settings. Confirmed failure or an
 explicitly justified intervention uses the separate stop/cancel actions.
@@ -664,12 +668,17 @@ observations. Solver interpretation and scientific history belong to the
 numerical agent and its retained study records.
 
 The existing DSH run surface follows `next_review_at` while the numerical
-agent is idle. It polls at most 30 seconds apart to notice terminal transitions,
-then prompts the same agent for startup, periodic or uncollected terminal
-review. The agent reads numerical output and records its assessment through
+agent is idle. It polls at most 30 seconds apart, retries unchanged requests
+waiting for temporary resources, and prompts the same agent for due waiting,
+startup, periodic or uncollected terminal review. A time-based review does not
+require new output or a state change. The agent assesses progress or lack of
+progress, elapsed time, requirements and research priorities, then records its
+decision through
 the existing tools. A shorter chosen review interval takes effect immediately;
 an ignored unchanged reminder waits for the declared cadence instead of
-spinning. The harness performs no scientific operation on the agent's behalf.
+spinning. Waiting for one experiment does not impose a dependency on other
+experiments; choosing independent work remains the agent's decision. The harness
+performs no scientific operation on the agent's behalf.
 This is an active-session timer, not a service that restarts exited agents.
 Provider failure ends the reviewing turn and retains the unfinished context;
 accepted calculations continue independently. A trusted relaunch with the same

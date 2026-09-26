@@ -156,10 +156,14 @@ The [autonomy qualification correction](docs/reports/numerical-autonomy-qualific
 withdraws broader autonomy claims from developer-selected follow-ups while
 preserving their scientific results. The general-task assessment uses physical
 inputs and allowed resources, with reference answers on the evaluator side.
-The local review-loop correction now retries unchanged temporary resource
-waits without inference, while preserving requirement, startup, periodic and
-terminal review. Its prompt follows the skill's relevant-diagnostics policy.
-Focused and actual execution controls pass. The
+The [review-loop audit](docs/reports/numerical-autonomy-e2e-closeout-2026-09-24.md#time-based-review-of-waiting-and-running-work)
+corrects a wait-path gap: unchanged resource waits still retry, but also wake
+the agent at its chosen review time. Waiting reviews persist, the returned
+cadence follows the latest review, and admission immediately requests a new
+startup check. The same agent reassesses progress, elapsed time, estimates and
+independent work; C does not choose science. All 113 affected Python tests and
+11 harness controls pass, including real waiting/running jobs and interruption
+recovery. General-study follow-through on this correction remains open. The
 [completed honeycomb general study](docs/reports/numerical-autonomy-e2e-closeout-2026-09-24.md#completed-honeycomb-general-study)
 now supplies a final finite-system assessment from 23 solves, 73 measurements
 and 38 measurement/size comparisons, without a supplied topological answer or

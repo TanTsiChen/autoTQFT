@@ -416,7 +416,7 @@ def summarize_verified_attempt(attempt, verifications, role):
             row.proposal_id for row in verifications) != attempt.proposal_ids:
         raise ScalarAttemptRejected(
             "verified attempt omitted, reordered or replaced a proposal")
-    rows, raw_by_id = [], {}
+    receipts, raw_by_id = [], {}
     for verification in verifications:
         if (verification.attempt_id != attempt.attempt_id or
                 verification._batch_manifest_id != attempt.batch_manifest_id or
@@ -425,7 +425,6 @@ def summarize_verified_attempt(attempt, verifications, role):
                 "verification belongs to another archived attempt")
         selection = verification.selection
         receipt = verification.receipt
-        RECEIPT.validate_scoped(receipt)
         reference = selection["proposal_artifact"]
         if (receipt["body"]["subject"] != reference or
                 reference["artifact_id"] != verification.proposal_id):
@@ -438,52 +437,46 @@ def summarize_verified_attempt(attempt, verifications, role):
                 "verified attempt lost its complete proposal bytes") from exc
         _reference_matches_raw(reference, raw, "verified archived proposal")
         raw_by_id[verification.proposal_id] = raw
-        rows.append({
-            "proposal_reference": CI.copy_exact(reference),
-            "selection": CI.copy_exact(selection),
-            "receipt": CI.copy_exact(receipt),
-        })
-    return raw_by_id, {
-        "role": role,
-        "attempt_id": attempt.attempt_id,
-        "batch_manifest_id": attempt.batch_manifest_id,
+        receipts.append(CI.copy_exact(receipt))
+    summary = {
         "attempt_record_reference": record_reference(record),
         "proposal_bundle": attempt.proposal_bundle_reference,
-        "proposal_ids": list(attempt.proposal_ids),
-        "verification_rows": rows,
-        "all_archived_proposals_locally_verified": True,
+        "receipts": receipts,
     }
+    validate_verification_summary(summary, role)
+    return raw_by_id, summary
 
 
 def validate_verification_summary(summary, role):
-    """Check complete row order and exact receipt/route bindings, not validity."""
-    if role not in {"fusion", "braiding"} or summary["role"] != role:
-        raise ScalarAttemptRejected(
-            "causal attempt summary role changed")
-    rows = summary["verification_rows"]
-    proposal_ids = summary["proposal_ids"]
-    if (
-            len(rows) != len(proposal_ids) or
-            len(proposal_ids) != len(set(proposal_ids)) or
-            summary["all_archived_proposals_locally_verified"] is not True):
-        raise ScalarAttemptRejected(
-            "causal attempt batch accounting is incomplete")
+    """Check recorded receipts; only the original batch defines completeness."""
+    if role not in {"fusion", "braiding"}:
+        raise ScalarAttemptRejected("unknown verification role")
+    if (type(summary) is not dict or
+            set(summary) != {"attempt_record_reference", "proposal_bundle", "receipts"}
+            or type(summary["receipts"]) is not list):
+        raise ScalarAttemptRejected("invalid verification record")
+    for name, schema in (("attempt_record_reference", RECORD_SCHEMA),
+                         ("proposal_bundle", COMPLETION.BUNDLE_SCHEMA)):
+        try:
+            REFERENCE.validate(summary[name])
+            if summary[name]["artifact_schema"] != schema:
+                raise ValueError("archive type changed")
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ScalarAttemptRejected("verification record changed its archive reference") from exc
+    receipts = summary["receipts"]
     expected_routes = (
         {"shared-process-local-batch-exact-scalar-closed-object@v1",
          "exact-scalar-closed-object@v1"}
         if role == "fusion" else
         {OBJECT.CHILD_ROUTE, OBJECT.CHILD_VERIFICATION_ROUTE_PROFILE})
-    for index, row in enumerate(rows):
-        receipt = row["receipt"]
+    proposal_ids = []
+    for receipt in receipts:
         try:
             RECEIPT.validate_scoped(receipt)
         except (KeyError, TypeError, ValueError) as exc:
             raise ScalarAttemptRejected(
                 "stored canonical verifier receipt is malformed") from exc
         if (
-                row["proposal_reference"]["artifact_id"] !=
-                    proposal_ids[index] or
-                receipt["body"]["subject"] != row["proposal_reference"] or
                 receipt["body"]["verification_scope"] != "one_closed_presentation" or
                 receipt["body"]["verifier_role"] != (
                     "primary_exact" if role == "fusion" else "dependent_exact") or
@@ -495,7 +488,10 @@ def validate_verification_summary(summary, role):
                 receipt["body"]["solver_invoked"] is not False):
             raise ScalarAttemptRejected(
                 "causal attempt verification row changed its exact binding")
-    return rows
+        proposal_ids.append(receipt["body"]["subject"]["artifact_id"])
+    if proposal_ids != sorted(set(proposal_ids)):
+        raise ScalarAttemptRejected("verification receipts repeat or reorder a proposal")
+    return receipts
 
 
 def reopen_recorded_verifications(summary, base_directory, role):
@@ -506,27 +502,21 @@ def reopen_recorded_verifications(summary, base_directory, role):
     Search order, positive-parent dependency and route-specific process
     accounting remain obligations of the enclosing scientific consumer.
     """
-    rows = validate_verification_summary(summary, role)
+    receipts = validate_verification_summary(summary, role)
     state = _open_completed_attempt_state(
-        base_directory, summary["attempt_id"], summary["batch_manifest_id"])
+        base_directory, summary["attempt_record_reference"]["artifact_id"],
+        summary["proposal_bundle"]["artifact_id"])
     proposal_ids = state["proposal_ids"]
     modes = {"fusion"} | ADAPTER.COVERAGE_MODES if role == "fusion" else {"braiding"}
     if (_mode(state["request"]) not in modes or
             record_reference(state["record"]) != summary["attempt_record_reference"] or
             state["batch_state"]["root_reference"] != summary["proposal_bundle"] or
-            list(proposal_ids) != summary["proposal_ids"]):
+            [r["body"]["subject"] for r in receipts] != [
+                row["proposal_artifact"] for row in state["batch_state"]["batch"].bundle["proposals"]]):
         raise ScalarAttemptRejected(
             "recorded attempt differs from its complete archive")
-    selections = BATCH_ARCHIVE.select(state["batch_state"]["batch"])
-    raw_by_id = {}
-    for proposal_id, stored, selection in zip(proposal_ids, rows, selections):
-        reference = selection["proposal_artifact"]
-        if (stored["proposal_reference"] != reference or
-                stored["selection"] != selection):
-            raise ScalarAttemptRejected(
-                "recorded verification changed its archived selection")
-        raw_by_id[proposal_id] = state["batch_state"]["batch"].artifact_bytes(proposal_id)
-    return state, raw_by_id
+    return state, {key: state["batch_state"]["batch"].artifact_bytes(key)
+                   for key in proposal_ids}
 
 
 def reopen_archive_qualified_verifications(verifications):

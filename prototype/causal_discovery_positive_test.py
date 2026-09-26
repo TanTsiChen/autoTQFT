@@ -81,14 +81,14 @@ def main():
         assert opened.call_count == 2  # Publication and fresh verification.
         assert batch.call_count == 1
         assert len(batch.call_args.args[0]) == len(verifications) == 2
-        assert len(summary["verification_rows"]) == len(attempt.proposal_ids) == 2
+        assert len(summary["receipts"]) == len(attempt.proposal_ids) == 2
         assert all(row.receipt["body"]["outcome"] == "PROVED"
                    for row in verifications)
         assert all(
-            row["receipt"]["body"]["verification_route_profile"] ==
+            row["body"]["verification_route_profile"] ==
                 "exact-scalar-closed-object@v1"
-            and row["receipt"]["body"]["solver_invoked"] is False
-            for row in summary["verification_rows"])
+            and row["body"]["solver_invoked"] is False
+            for row in summary["receipts"])
         assert all(getattr(attempt, field) is False for field in (
             "scientific_authority", "causal_invocation_provenance_authority",
             "release_authority", "writer_authority", "product_authority"))
@@ -110,11 +110,9 @@ def main():
         assert opened.call_count == 1 and reopened == raw_by_id
         assert state["record"] == attempt.record
         for field, value in (
-                ("verification_rows", list(reversed(summary["verification_rows"]))),
-                ("verification_rows", summary["verification_rows"][:-1]),
-                ("proposal_ids", list(reversed(summary["proposal_ids"]))),
-                ("all_archived_proposals_locally_verified", False),
-                ("role", "braiding")):
+                ("receipts", list(reversed(summary["receipts"]))),
+                ("receipts", summary["receipts"][:-1]),
+                ("receipts", [summary["receipts"][0]] * 2)):
             changed = copy.deepcopy(summary)
             changed[field] = value
             _must_fail(lambda: ATTEMPT.reopen_recorded_verifications(changed, base, "fusion"))

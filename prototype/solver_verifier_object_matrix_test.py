@@ -47,7 +47,7 @@ def tensor_controls():
 include(joinpath(ARGS[1], "src", "Verify.jl"))
 include(joinpath(ARGS[1], "test_support", "MatrixPresentationFixtures.jl"))
 using .MatrixPresentationFixtures, Nemo, Test
-load(name)=Verify._load_spec_v3_matrix_envelope(joinpath(ARGS[2],name*".json"))
+load(name)=Verify._load_matrix_spec_envelope(joinpath(ARGS[2],name*".json"))
 fusion(x;kw...)=Verify._verify_fusion_category_v2_loaded(x;kw...)
 braid(x)=Verify._verify_braided_after_fusion_v2_loaded(x)
 function relabel(x, names)
@@ -177,8 +177,11 @@ data=JSON.parsefile(joinpath(ARGS[2],"basis.json"))
 wrong=JSON.parsefile(joinpath(ARGS[2],"wrong-basis.json"))
 cert=Verify._check_complete_splitting_basis(loaded,data)
 @assert (cert.channels,cert.triple_blocks,cert.scalar_equalities)==(19,94,1728)
-verified=Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=data)
+events=[]
+verified=Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=data,progress=e->push!(events,e))
 @assert verified[1]==:PROVED && occursin("complete splitting basis",verified[2])
+@assert any(e->e.phase=="COMPLETE_SPLITTING_BASIS" && e.state=="RETURNED",events)
+@assert !any(e->e.phase in ("MATRIX_ASSOCIATOR_INVERTIBILITY","MATRIX_PENTAGON_COUNT","MATRIX_PENTAGON"),events)
 @assert Verify._verify_braided_after_fusion_v2_loaded(loaded)[1]==:PROVED
 @assert Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=wrong)==Verify._verify_fusion_category_v2_loaded(loaded)
 @assert Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=data,progress=e->error("observer"))==verified
@@ -224,6 +227,17 @@ for bad in (nothing, [], Dict(), Dict("simple_modules"=>false),
     @assert Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=bad)==Verify._verify_fusion_category_v2_loaded(loaded)
 end
 unit=loaded.data[2]; x="0:3"; key=(unit,x,x,x,x,x)
+singular=deepcopy(loaded)
+block=singular.data[4][(x,x,x,unit,x,x)]
+@assert length(block)==4
+for index in keys(block)
+    block[index]=Verify.QQb(0)
+end
+@assert Verify._try_complete_splitting_basis(singular,data)===nothing
+empty!(events)
+rejected=Verify._verify_fusion_category_v2_loaded(singular;splitting_basis=data,progress=e->push!(events,e))
+@assert rejected[1]==:DISPROVED && occursin("associator not invertible",rejected[2])
+@assert any(e->e.phase=="MATRIX_ASSOCIATOR_INVERTIBILITY" && e.state=="FAILED",events)
 redundant=deepcopy(loaded)
 redundant.data[4][key]=Dict((1,1,1,1)=>Verify.QQb(1),(1,1,2,1)=>Verify.QQb(0))
 @assert Verify._verify_fusion_category_v2_loaded(redundant;splitting_basis=data)==verified
@@ -254,6 +268,15 @@ println("COMPLETE_SPLITTING_NATIVE_PASS coordinates=123 complex_gauge=true input
         certificate_ref, = [ref for ref in refs.values() if ref["artifact_schema"] == EXECUTOR.SPLITTING_BASIS_SCHEMA]
         assert execution.artifact_bytes(certificate_ref["artifact_id"]) == basis_raw
         _exercise_retention(execution)
+        # A valid splitting proof can bypass the proposed coordinate map,
+        # but never makes a malformed supplied field an acceptable input.
+        for polynomial in (["-1/1", "0/1", "1/1"], ["-2/1", "0/1", "1/1"]):
+            coordinates = CI.canonical_bytes({"fields": [{"polynomial": polynomial,
+                "root": {"rat": [1, 1]}}], "values": []})
+            rejected = EXECUTOR.execute_closed_presentation(subject, raw, "braided_fusion_category",
+                splitting_basis_raw=basis_raw, coefficient_home_raw=coordinates)
+            assert rejected.receipt["body"]["outcome"] == "IMPLEMENTATION_FAILURE"
+            _exercise_retention(rejected)
         with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("retained category ran a process")), \
                 mock.patch.object(BATCH, "snapshot_implementation", side_effect=AssertionError("current-source lock")):
             assert category_input.export_category_input(destination)["complete_presentation"] == spec
@@ -293,6 +316,144 @@ println("COMPLETE_SPLITTING_NATIVE_PASS coordinates=123 complex_gauge=true input
     print("COMPLETE_SPLITTING_PUBLIC_PASS full_NF_NFR=true fallback=true full_R=true evidence=true consumer=true")
 
 
+def graded_splitting_controls():
+    """Full nontrivial associators, genuine multiplicity and mixed vector grades."""
+    from itertools import product
+    import sympy as S
+    from autotqft.backends import exact_algebraic as ALGEBRAIC, julia_process as PROCESS
+    from autotqft.completion import representations as REP
+    from autotqft.search import deligne as PRODUCT
+    from autotqft.realization import category_input
+
+    examples = {}
+    for n in (2, 3):
+        labels = list(map(str, range(n)))
+        root = -1 if n == 2 else (-1 + S.sqrt(-3)) / 2
+        values = [[[ALGEBRAIC.serialize(S.expand(root ** (a * ((b+c)//n))))
+                    for c in range(n)] for b in range(n)] for a in range(n)]
+        spec = dict(schema="spec@v3", indexing="multiplicity@v2", labels=labels, unit="0",
+            ring="C%d" % n, cat="graded-control", N=[[str(a), str(b), str((a+b)%n), 1]
+                for a, b in product(range(n), repeat=2)],
+            F={"|".join(map(str, (a, b, c, (a+b+c)%n, (a+b)%n, (b+c)%n, 1, 1, 1, 1))): values[a][b][c]
+               for a, b, c in product(range(1, n), repeat=3)},
+            R={"1|1|0|1|1": ALGEBRAIC.serialize(S.I)} if n == 2 else {},
+            unrecognised=[], multiplicity_free=True)
+        basis = {"simple_modules": [{"label": a, "vector_space_dimension": 1} for a in labels],
+            "fusion_basis": {"indexing": "multiplicity@v2", "channels": [
+                {"labels": row[:3], "injections": [[[{"rat": [1, 1]}]]]} for row in spec["N"]]},
+            "graded_associator": {"unit": 0, "multiplication_table": [[(a+b)%n for b in range(n)] for a in range(n)],
+                "object_grades": {a: [int(a)] for a in labels}, "values": values}}
+        examples["c%d" % n] = (spec, basis)
+    semion, semion_basis = examples["c2"]
+    a4, data = REP.quantum_double(["0:1", "0:1p", "0:1pp", "0:3"], group="A4", with_construction_data=True)
+    spec = PRODUCT.product_spec(a4, semion)
+    basis = {"simple_modules": [{"label": a["label"] + "*" + q, "vector_space_dimension": a["vector_space_dimension"]}
+             for a in data["simple_modules"] for q in ("0", "1")],
+        "fusion_basis": {"indexing": "multiplicity@v2", "channels": [
+            {"labels": [row["labels"][0] + "*" + str(p), row["labels"][1] + "*" + str(q),
+                        row["labels"][2] + "*" + str((p+q)%2)], "injections": row["injections"]}
+            for row in data["fusion_basis"]["channels"] for p, q in product(range(2), repeat=2)]},
+        "graded_associator": copy.deepcopy(semion_basis["graded_associator"])}
+    basis["graded_associator"]["object_grades"] = {row["label"]: [int(row["label"][-1])] * row["vector_space_dimension"]
+                                                 for row in basis["simple_modules"]}
+    examples["multiplicity"] = spec, basis
+    # A normalized, non-conjugacy-invariant 2-cochain on the noncommutative S3
+    # group gives an exact coboundary. Rescale EACH vector-grade row of J by b;
+    # its coboundary is precisely the ambient associator needed for unchanged F.
+    spec, data = REP.quantum_double(group="S3", with_construction_data=True)
+    if spec["indexing"] == "scalar@v1":
+        spec = dict(spec, indexing="multiplicity@v2", F={k + "|1|1|1|1": v for k, v in spec["F"].items()},
+                    R={k + "|1|1": v for k, v in spec["R"].items()})
+    table, e = data["group"]["multiplication_table"], data["group"]["identity_index"]
+    order = len(table)
+    cochain = lambda g, h: S.Rational(1 if e in (g, h) else 2 + (2*g+h)%3)
+    grades = {row["label"]: row["basis_grading_indices"] for row in data["simple_modules"]}
+    channels = copy.deepcopy(data["fusion_basis"]["channels"])
+    for row in channels:
+        a, b, _ = row["labels"]
+        row["injections"] = [[[ALGEBRAIC.serialize(ALGEBRAIC.decode(v) * cochain(g, h)) for v in values]
+            for (g, h), values in zip(product(grades[a], grades[b]), row.pop("injection"), strict=True)]]
+    basis = {"simple_modules": [{"label": row["label"], "vector_space_dimension": row["vector_space_dimension"]}
+                                for row in data["simple_modules"]],
+        "fusion_basis": {"indexing": "multiplicity@v2", "channels": channels},
+        "graded_associator": {"unit": e, "multiplication_table": table, "object_grades": grades,
+            "values": [[[ALGEBRAIC.serialize(cochain(h, k)*cochain(g, table[h][k]) /
+                       (cochain(table[g][h], k)*cochain(g, h))) for k in range(order)]
+                        for h in range(order)] for g in range(order)]}}
+    examples["mixed-grades"] = spec, basis
+    with tempfile.TemporaryDirectory(prefix="graded-splitting-controls-") as temporary:
+        folder = Path(temporary)
+        for name, (spec, basis) in examples.items():
+            for kind, doc in (("spec", spec), ("basis", basis)):
+                (folder / (name + "-" + kind + ".json")).write_bytes(CI.canonical_bytes(doc))
+        native = folder / "controls.jl"
+        native.write_text('''
+include(joinpath(ARGS[1],"src","Verify.jl"))
+import JSON
+using Test
+load(name)=Verify._load_matrix_spec_envelope(joinpath(ARGS[2],name*"-spec.json"))
+basis(name)=JSON.parsefile(joinpath(ARGS[2],name*"-basis.json"))
+@testset "complete graded splitting proof" begin
+    for name in ("c2","c3","multiplicity","mixed-grades")
+        loaded,data=load(name),basis(name); original=deepcopy(loaded); events=[]
+        cert=Verify._check_complete_splitting_basis(loaded,data;progress=e->push!(events,e))
+        @test cert.associator_group_order==length(data["graded_associator"]["values"])
+        @test !isempty(events)
+        empty!(events)
+        full=Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=data,progress=e->push!(events,e))
+        @test full[1]==:PROVED && occursin("checked graded associator",full[2])
+        @test !any(e->e.phase in ("MATRIX_ASSOCIATOR_INVERTIBILITY","MATRIX_PENTAGON_COUNT","MATRIX_PENTAGON"),events)
+        @test Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=data,progress=e->error("observer"))==full
+        @test Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=Dict())[1]==:PROVED
+        @test loaded.data==original.data
+        strict=deepcopy(data); delete!(strict,"graded_associator")
+        @test Verify._try_complete_splitting_basis(loaded,strict)===nothing
+        if name!="c3"
+            @test Verify._verify_braided_after_fusion_v2_loaded(loaded)[1]==:PROVED
+        end
+    end
+    loaded,data=load("c3"),basis("c3")
+    for mutate in (
+        g->(g["unit"]=true), g->(g["unit"]=3),
+        g->(g["multiplication_table"][2][2]=0),
+        g->(g["multiplication_table"]=[[0,1,2],[1,0,0],[2,0,0]]),
+        g->(g["object_grades"]["0"]=[1]), g->(g["object_grades"]["1"]=[false]),
+        g->(g["object_grades"]["1"]=[2]), g->delete!(g["object_grades"],"1"),
+        g->(g["values"][1][1][1]=Dict("rat"=>[2,1])),
+        g->(g["values"][2][2][2]=Dict("rat"=>[0,1])),
+        g->(g["values"][2][2][2]=Dict("rat"=>[2,1])),
+        g->(g["values"][2][2][2]=Dict("rat"=>[1,0])), g->pop!(g["values"][2][2]))
+        bad=deepcopy(data); mutate(bad["graded_associator"])
+        @test Verify._try_complete_splitting_basis(loaded,bad)===nothing
+        @test Verify._verify_fusion_category_v2_loaded(loaded;splitting_basis=bad)[1]==:PROVED
+    end
+    inverse=deepcopy(data)
+    inverse["graded_associator"]["values"]=basis("c3")["graded_associator"]["values"][[1,3,2]]
+    @test Verify._try_complete_splitting_basis(loaded,inverse)===nothing
+    for raw in (nothing, false, [], Dict())
+        bad=deepcopy(data); bad["graded_associator"]=raw
+        @test Verify._try_complete_splitting_basis(loaded,bad)===nothing
+    end
+    wrong=deepcopy(loaded)
+    block=first(values(wrong.data[4])); key=first(keys(block)); block[key]+=1
+    @test Verify._try_complete_splitting_basis(wrong,data)===nothing
+    @test Verify._verify_fusion_category_v2_loaded(wrong;splitting_basis=data)[1]==:DISPROVED
+    @test Verify._verify_fusion_category_v2_loaded(load("multiplicity");splitting_basis=basis("multiplicity"))[1]==:PROVED
+end
+''', encoding="utf-8")
+        subprocess.run(PROCESS.configured_julia_command(dict(os.environ), native, Path(HERE) / "jl", folder,
+                                                       repo=Path(HERE).parent), check=True, env=dict(os.environ))
+        destination = folder / "complete-result"
+        assert EXECUTOR.main(["verify", str(folder / "multiplicity-spec.json"), str(destination),
+            "--profile", "braided_fusion_category", "--splitting-basis", str(folder / "multiplicity-basis.json")]) == 0
+        execution = EXECUTOR.reopen_closed_execution(destination)
+        assert execution.receipt["body"]["outcome"] == "PROVED"
+        _exercise_retention(execution)
+        with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("retained read executed algebra")):
+            assert category_input.export_category_input(destination)["complete_presentation"] == examples["multiplicity"][0]
+    print("GRADED_SPLITTING_PASS complete_cocycles=true multiplicity=true mixed_grades=true public_NFR=true")
+
+
 def main():
     certificate_path = os.path.join(
         HERE, "fixtures", "a4_neargroup_classification_certificate.json")
@@ -328,8 +489,8 @@ def main():
             kernel_reference["artifact_id"]).decode("utf-8"))
     assert kernel["indexing"] == "multiplicity@v2"
     assert kernel["fusion"]["outcome"] == "PROVED"
-    assert kernel["solver_invoked"] is False
-    assert kernel["equivalence_computed"] is False
+    assert kernel["categorical_profile"] == "fusion_category"
+    assert kernel["braided"] is None
     # Use the existing native arithmetic constructor/codec, not a second
     # Python implementation of number fields or exact coordinate recognition.
     with tempfile.TemporaryDirectory(prefix="matrix-coordinate-control-") as temporary:
@@ -407,6 +568,7 @@ JSON.print(stdout, CF.coefficient_home_coordinates(home; encode_scalar=Verify.Ex
         "fusion-object receipt, exact coordinate transport, retained positives/nonresults "
         "and no solver/set/equivalence authority passed")
     splitting_controls()
+    graded_splitting_controls()
     tensor_controls()
 
 

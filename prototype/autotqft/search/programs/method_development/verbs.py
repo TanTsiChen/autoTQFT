@@ -122,15 +122,17 @@ CONVENTIONS = {
         "State theorem hypotheses and the exact scope of every asserted obstruction. "
         "See docs/design/agentic-theory-control-and-proposal-experiments.md for the scientific boundary."),
     "research_report": "Declare output_profile=untrusted-research-report and omit max_rank for a calculation returning a diagnostic JSON object, not a category. Use the same construct(parameters) function and confined execution grant. Finite JSON numbers are allowed; all assertions, errors, timings and conclusions remain untrusted. No candidate, category verdict, distinctness or experimental category-method certification is granted. run_method returns report metadata; feedback with report_reference=<experiment reference> reads one bounded report. Revision and further in-run calculations use the existing verbs. Do not fabricate a category to carry analysis.",
-    "splitting_basis": "For a complete matrix N/F or N/F/R, construct(parameters) may return {spec: <the unchanged complete spec@v3>, splitting_basis: <an untrusted JSON object>} instead of the spec alone. This is still one output under the same combined byte grant. The basis object supplies simple_modules rows (label, positive integer vector_space_dimension) and fusion_basis (indexing=multiplicity@v2, channels with labels=[a,b,c] and injections, one (d_a*d_b)-by-d_c exact matrix per multiplicity). Tensor rows have left index first/right index fastest, with J_ab^c: V_c -> V_a tensor V_b and left_tree_i=sum_j right_tree_j*F[i,j]. The verifier checks every binary basis and triple equality; false/missing premises use generic pentagons. Full input, rigidity, F invertibility and both requested hexagons remain. This neither proves module/metric/UMTC claims nor supplies missing F or R. A scalar presentation cannot use this optional input.",
+    "near_group_source": "A complete matrix proposal may also return near_group_source: an existing cyclic-near-group-exact-invariants@v1-candidate or abelian-near-group-exact-invariants@v1-candidate object. This explicitly selects the qualified finite-abelian positive-source theorem, with multiplicity equal to group order. Every source equation, complete N/F domain, normalized unit, rigidity and normal-gauge F coordinate is checked; complete binary-basis coherence then proves all pentagons. Different labels/gauge or invalid source give a nonresult, never refutation or automatic generic fallback. Do not combine with splitting_basis. Optional coefficient_coordinates must cover source values/conjugates; separately requested R uses ordinary full checks. Keep complete N/F or N/F/R in spec; the source is not a category by itself. Byte/literal grants apply to the combined output. No identity, novelty or physical claim follows.",
+    "splitting_basis": "For a complete matrix N/F or N/F/R, construct(parameters) may return {spec: <the unchanged complete spec@v3>, splitting_basis: <an untrusted JSON object>} instead of the spec alone. This is still one output under the same combined byte grant. The basis object supplies simple_modules rows (label, positive integer vector_space_dimension) and fusion_basis (indexing=multiplicity@v2, channels with labels=[a,b,c] and injections, one (d_a*d_b)-by-d_c exact matrix per multiplicity). Tensor rows have left index first/right index fastest, with J_ab^c: V_c -> V_a tensor V_b and left_tree_i=sum_j right_tree_j*F[i,j]. An optional graded_associator member supplies multiplication_table (finite group, zero-based indices), unit, object_grades (each label maps to one index per vector coordinate), and values[g][h][k] (the actual ambient associator, not its inverse). The verifier checks all group laws, normalized nonzero cocycle values, grade-preserving injections and the triple equality with this associator multiplying the left tree. Without that member the ambient associator is identity. Every binary basis and triple equality is checked; false/missing premises use generic pentagons. Full input, rigidity, F invertibility and both requested hexagons remain. This neither proves module/metric/UMTC claims nor supplies missing F or R. A scalar presentation cannot use this optional input.",
     "presentation": "Complete spec@v3 with scalar@v1 or multiplicity@v2 indexing: labels (distinct strings without '|'), unit, N as rows [a,b,c,n] for every nonzero fusion multiplicity, F and R tables, ring and cat strings, unrecognised []. Declare complete-exact-nf-presentation@v1 (R empty, no braiding claim) or complete-exact-nfr-presentation@v1. The retained scalar-N/F/R profile still requires scalar@v1, multiplicity_free true and rank <=16. A complete matrix proof with unsupported identity is usable category evidence, not a distinct search terminal or a theorem about the method.",
     "F_key": "a|b|c|d|e|f is the scalar F^{abc}_d from ((a b) c) with the intermediate e in a*b to (a (b c)) with the intermediate f in b*c; d must lie in e*c and in a*f. Coordinates with the unit in position a, b or c are implicit (Kronecker gauge, value 1) and must not be listed; every other allowed coordinate must be listed.",
     "R_key": "a|b|c is the eigenvalue of the braiding a*b -> b*a in the channel c for nonunit a and b; unit legs are implicit 1 and must not be listed.",
-    "matrix_keys": "F: a|b|c|d|e|f|alpha|beta|gamma|delta, source row (e,alpha,beta) and target column (f,gamma,delta), bounded by N_ab^e,N_ec^d,N_bc^f,N_af^d. R: a|b|c|alpha|beta, source row alpha<=N_ab^c, target column beta<=N_ba^c. Indices are canonical 1-based positive decimal integers; include zero entries. Unit F/R blocks are implicit Kronecker identities, not all-ones blocks. Omit them. Matrix pentagons/hexagons contract every intermediate object and multiplicity index; the scalar equations below are not matrix formulas. Return the exact dict directly; kit presentation/fkey/rkey remain scalar helpers.",
+    "matrix_keys": "F: a|b|c|d|e|f|alpha|beta|gamma|delta, source row (e,alpha,beta) and target column (f,gamma,delta), bounded by N_ab^e,N_ec^d,N_bc^f,N_af^d. R: a|b|c|alpha|beta, source row alpha<=N_ab^c, target column beta<=N_ba^c. Indices are canonical 1-based positive decimal integers; include zero entries. Unit F/R blocks are implicit Kronecker identities, not all-ones blocks. Omit them. Matrix pentagons/hexagons contract every intermediate object and multiplicity index; the scalar equations below are not matrix formulas. Return the exact dict directly or use the optional kit with indexing='multiplicity@v2'. Its fkey takes four additional indices, rkey two; coordinate_universe enumerates complete matrix keys. Set braided=False for N/F keys and pass R=None to presentation for N/F-only output. Helpers assemble data and grant no proof.",
     "pentagon": "for all a,b,c,d,e; f in a*b; g in f*c with N(g,d,e); k with N(a,k,e); l in c*d with N(b,l,k): F(f,c,d,e,g,l)*F(a,b,l,e,f,k) = sum over h in b*c with N(a,h,g) and N(h,d,k) of F(a,b,c,g,f,h)*F(a,h,d,e,g,k)*F(b,c,d,k,h,l).",
     "hexagons": "for all a,b,c,d; e in c*a with N(e,b,d); g in c*b with N(a,g,d): R(c,a,e)*F(a,c,b,d,e,g)*R(c,b,g) = sum over f in a*b of F(c,a,b,d,e,f)*F(a,b,c,d,f,g)*R(c,f,d), and the same equation with every R replaced by its inverse and the braiding arguments swapped (R(a,c,e), R(b,c,g), R(f,c,d)).",
     "exact_literals": "{\"rat\": [p, q]} with q > 0 and gcd(p, q) = 1, or {\"coeffs\": [c0, ..., cn], \"root_order\": \"real_imag_lex_exact@v1\", \"root_index\": k} for an irreducible primitive integer polynomial with positive leading coefficient (ascending coefficients, degree >= 2) and the 1-based index of the selected root in the order of increasing real part then increasing imaginary part. autotqft_method_kit.root_of_unity(order, exponent) and rational(p, q) produce these. Bounds: polynomial degree at most %d, every integer at most %d bits; labels at most %d characters, ring and cat at most %d." % (MAX_LITERAL_DEGREE, MAX_LITERAL_BITS, MAX_LABEL_CHARS, MAX_NAME_CHARS),
-    "source_contract": "The Python source must define construct(parameters) returning the declared complete spec@v3, optional spec/splitting_basis pair or untrusted research-report JSON object. It is compiled as its own module (so a leading from __future__ import is allowed) and runs under python -I in a confined process with copied inputs, the interpreter's installed packages (sympy, numpy) readable, no network, no child processes, a wall-clock limit and a memory ceiling. It may import autotqft_method_kit: rational(p, q=1), integer(n), root_of_unity(order, exponent), fkey(a, b, c, d, e, f), rkey(a, b, c), coordinate_universe(labels, unit, fusion), presentation(labels, unit, fusion, F, R, ring='generated', cat='generated') where fusion lists [a, b, c, 1] rows and F, R map keys to exact literals.",
+    "coefficient_coordinates": "For a complete matrix N/F or N/F/R, the same output object may contain spec and optional coefficient_coordinates, independently of splitting_basis. Coordinates are untrusted arithmetic inputs, not a proof or saved verifier state. The object has fields and values arrays. Each field, base-first, has root (an exact literal) and polynomial (ascending, monic coefficients in the preceding field). Each values entry is [exact_literal, coordinate]. Coordinates use complete power-basis arrays recursively through the field tower, ending in canonical p/q strings over Q. Ordinary verification needs all nonrational F/R values and their conjugates; near_group_source fusion proof instead needs source values/conjugates, while any requested R still uses ordinary F/R arithmetic. Rational values need no separate coordinates and are embedded canonically. The verifier checks fields, embeddings and every actual value image, then the selected complete proof predicates; missing/incorrect coordinates cannot refute a category. The same combined byte and exact-literal limits apply, including each field polynomial. Scalar presentations cannot use this input.",
+    "source_contract": "The Python source must define construct(parameters) returning the declared complete spec@v3, a spec object with optional splitting_basis/coefficient_coordinates/near_group_source objects, or untrusted research-report JSON object. It is compiled as its own module (so a leading from __future__ import is allowed) and runs under python -I in a confined process with copied inputs, the interpreter's installed packages (sympy, numpy) readable, no network, no child processes, a wall-clock limit and a memory ceiling. It may import autotqft_method_kit: rational(p, q=1), integer(n), root_of_unity(order, exponent), fkey(a, b, c, d, e, f, *indices), rkey(a, b, c, *indices), coordinate_universe(labels, unit, fusion, indexing='scalar@v1', braided=True), presentation(labels, unit, fusion, F, R=None, ring='generated', cat='generated', indexing='scalar@v1'). Fusion lists [a,b,c,n] rows; indexing='multiplicity@v2' enables matrix coordinates. R=None selects N/F only; supplied R selects N/F/R. F/R map all allowed nonunit keys, including zeros, to exact literals. These helpers do not solve missing coordinates or test coherence.",
     "input_schema": "input_domain.parameter_schema is a bounded JSON Schema subset: keywords type, properties, required, additionalProperties (boolean), enum, const, minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, items, minItems, maxItems, minLength, maxLength, description, title; root type object; at most %d nodes and depth %d; no $ref, $defs, pattern or composition keywords." % (_SCHEMA_MAX_NODES, _SCHEMA_MAX_DEPTH),
 }
 
@@ -472,7 +474,7 @@ def describe(params, worker, program):
             "max_rank": 8,
         },
         "selected_equivalence": "compare_matrix selects two complete positive matrix candidates from this program/run, an explicit categorical_profile (fusion_category for NF or braided_fusion_category for NFR), and a total seconds budget. It reuses original proofs, decides one C7 pair and checks its certificate. Optional supplied_witness names target_candidate_record_id, a complete target_to_source_labels bijection and every invertible target_basis_gauge block including unit channels, with exact literals. This route checks all F/R equations without map enumeration or gauge solving; a failed witness is unresolved, never DISTINCT. Without a witness the existing bounded exact search applies. EQUIVALENT/DISTINCT concerns only the selected profile and pair, not permanent category identity, global partition or novelty. Every attempt and total cost stays in matrix_comparisons and method feedback.",
-        "selected_partition": "feedback optionally accepts selected_partition with distinct candidate_record_ids from the reported method/version and an explicit categorical_profile. It reads every selected original complete matrix proof and terminal scoped comparison, then returns COMPLETE or PAIR_REQUIRED with next_pair. Equivalence paths and identical complete presentations avoid unnecessary pair solves. Only the explicit finite selection is partitioned; all experiment outcomes and pair costs remain visible. No global identity, family coverage or novelty follows.",
+        "selected_partition": "feedback optionally accepts selected_partition with distinct candidate_record_ids from the reported method/version and an explicit categorical_profile. It reads every selected original complete matrix proof and terminal scoped comparison, then returns COMPLETE or PAIR_REQUIRED with next_pair. Equivalence paths and identical complete presentations avoid unnecessary pair solves. Optional identity_method=near_group_source is fusion-only: distinct representatives must carry canonical source/F theorem proofs on the same finite abelian group; finite full source orbits then supply theorem facts without reconstruction or a C7 solve. It is not a fallback for missing premises; automorphism costs depend on the group. Only the explicit finite selection is partitioned; all experiment outcomes and pair costs remain visible. No global identity, family coverage or novelty follows.",
         "authorized_method_roots": [r.name for r in _method_roots(worker)],
         "how": "Read the skill. Propose one method with a complete statement and source, run it on in-domain inputs, validate every written candidate, read feedback, revise with a reasoned rationale or conclude, or reuse an authorized method as untrusted source. Verify each category output; historical outcomes are feedback, not method certification. Unresolved identity stays explicit. Never self-approve validity, novelty or release.",
     }
@@ -629,7 +631,7 @@ def _bounded_int(value):
     return type(value) is int and value.bit_length() <= MAX_LITERAL_BITS
 
 
-def _literal_bounds(spec, splitting_basis=None):
+def _literal_bounds(spec, splitting_basis=None, coefficient_coordinates=None, near_group_source=None):
     """The first exact literal, label or name outside the declared bounds, or None.
 
     A literal inside the bounds costs the verifier's exact-literal validation
@@ -667,20 +669,34 @@ def _literal_bounds(spec, splitting_basis=None):
             problem = literal_problem(literal, "%s[%s]" % (table, key))
             if problem is not None:
                 return problem
-    pending = [splitting_basis]
+    pending = [(splitting_basis, "splitting_basis"), (coefficient_coordinates, "coefficient_coordinates"),
+               (near_group_source, "near_group_source")]
     while pending:
-        value = pending.pop()
-        problem = literal_problem(value, "splitting_basis")
+        value, where = pending.pop()
+        problem = literal_problem(value, where)
         if problem is not None:
             return problem
         if type(value) is dict:
-            pending.extend(value.values())
+            if "polynomial" in value and type(value["polynomial"]) is list and len(value["polynomial"]) > MAX_LITERAL_DEGREE + 1:
+                return "%s: field polynomial exceeds degree %d" % (where, MAX_LITERAL_DEGREE)
+            pending.extend((item, where) for item in value.values())
         elif type(value) is list:
-            pending.extend(value)
+            pending.extend((item, where) for item in value)
+        elif type(value) is int and not _bounded_int(value):
+            return "%s: integer exceeds %d bits" % (where, MAX_LITERAL_BITS)
+        elif where == "coefficient_coordinates" and type(value) is str:
+            if len(value) > 2 * (MAX_LITERAL_BITS + 1):
+                return "coefficient_coordinates: rational coordinate exceeds the literal bounds"
+            if "/" in value:
+                try:
+                    if not all(_bounded_int(int(part)) for part in value.split("/")):
+                        return "coefficient_coordinates: rational coordinate exceeds %d bits" % MAX_LITERAL_BITS
+                except ValueError:
+                    return "coefficient_coordinates: invalid rational coordinate"
     return None
 
 
-def _output_bounds(spec, statement, splitting_basis=None):
+def _output_bounds(spec, statement, splitting_basis=None, coefficient_coordinates=None, near_group_source=None):
     """Cheap declared resource and privacy bounds before complete validation.
 
     Cheap bounds (rank, table sizes, literal sizes, no local paths) come first
@@ -705,7 +721,7 @@ def _output_bounds(spec, statement, splitting_basis=None):
         size = len(table) if isinstance(table, (list, dict)) else 0
         if size > bound:
             return "invalid_output", "%s has %d entries; a rank-%d presentation has at most %d" % (name, size, rank, bound), None
-    exceeded = _literal_bounds(spec, splitting_basis)
+    exceeded = _literal_bounds(spec, splitting_basis, coefficient_coordinates, near_group_source)
     if exceeded is not None:
         return "invalid_output", "presentation exceeds the exact-literal bounds: " + exceeded, None
     if _mentions_home(spec):
@@ -839,19 +855,21 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
         record.update(classification="research_report", reason="Untrusted analysis, not a category proof or method certification.",
                       report_bytes=len(files["output-spec.json"]))
         return
-    splitting_basis = None
-    if set(spec) == {"spec", "splitting_basis"}:
-        spec, splitting_basis = spec["spec"], spec["splitting_basis"]
-        if type(spec) is not dict or type(splitting_basis) is not dict:
-            record.update(classification="invalid_output", reason="a matrix proposal needs spec and splitting_basis objects")
+    auxiliary = {}
+    if "spec" in spec:
+        auxiliary = {key: value for key, value in spec.items() if key != "spec"}
+        spec = spec["spec"]
+        if (set(auxiliary) - {"splitting_basis", "coefficient_coordinates", "near_group_source"} or
+                type(spec) is not dict or any(type(value) is not dict for value in auxiliary.values())):
+            record.update(classification="invalid_output", reason="a matrix proposal needs spec and optional splitting_basis/coefficient_coordinates/near_group_source objects")
             return
-        # The same bounded output contains both inputs. Preserve their exact
+        # The same bounded output contains all inputs. Preserve their exact
         # values in the existing spec/parameter records; no second collector.
         output_raw = CI.canonical_bytes(spec)
     else:
         output_raw = files["output-spec.json"]
     (experiment_dir / "spec.json").write_bytes(output_raw)
-    cls, reason, diagnostics = _output_bounds(spec, statement, splitting_basis)
+    cls, reason, diagnostics = _output_bounds(spec, statement, **auxiliary)
     if cls is not None:
         record.update(classification=cls, reason=reason)
         if diagnostics:
@@ -859,7 +877,7 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
         return
     constructor = _PRESENTATIONS[statement["output_profile"]]
     try:
-        parameter = constructor.build_parameter(provenance, record["input"], spec, splitting_basis=splitting_basis)
+        parameter = constructor.build_parameter(provenance, record["input"], spec, **auxiliary)
     except ValueError as exc:
         record.update(classification="invalid_output", reason=str(exc)[:500])
         diagnostics = _scalar_diagnostics(spec) if constructor is PRESENTED else None
@@ -1117,9 +1135,11 @@ def _reuse_row(worker, root_name, name, version):
         "selected_partition": {"type": "object", "additionalProperties": False,
             "properties": {
                 "candidate_record_ids": {"type": "array", "minItems": 1, "uniqueItems": True, "items": {"type": "string"}},
-                "categorical_profile": {"type": "string", "enum": ["fusion_category", "braided_fusion_category"]}},
+                "categorical_profile": {"type": "string", "enum": ["fusion_category", "braided_fusion_category"]},
+                "identity_method": {"type": "string", "enum": ["recorded_comparisons", "near_group_source"],
+                    "description": "Default recorded_comparisons uses original C7 and identical subjects. Explicit near_group_source requires fusion-only canonical source-theorem parents on the same finite abelian group; no generic solve or inferred physical/novelty claim."}},
             "required": ["candidate_record_ids", "categorical_profile"],
-            "description": "Optional finite selection from this method/version: complete matrix proofs and all terminal scoped comparisons are checked before reporting classes or the next missing pair. No algebra, global identity or coverage claim."},
+            "description": "Optional finite selection from this method/version: complete matrix proofs and all terminal scoped comparisons are checked before reporting classes or the next missing pair. No new category solve, global identity or coverage claim."},
     },
     "required": ["name"],
 })
@@ -1168,7 +1188,8 @@ def feedback(params, worker, program):
     selected_ids = {row.get("candidate_record_id") for row in rows} - {None}
     selection = params.get("selected_partition")
     if selection is not None:
-        if (type(selection) is not dict or set(selection) != {"candidate_record_ids", "categorical_profile"} or
+        if (type(selection) is not dict or set(selection) - {"candidate_record_ids", "categorical_profile", "identity_method"} or
+                not {"candidate_record_ids", "categorical_profile"} <= set(selection) or
                 type(selection["candidate_record_ids"]) is not list or
                 any(type(key) is not str or key not in selected_ids for key in selection["candidate_record_ids"])):
             _refuse("invalid_request", "selected_partition must explicitly select candidate ids of this method/version and an NF/NFR profile")

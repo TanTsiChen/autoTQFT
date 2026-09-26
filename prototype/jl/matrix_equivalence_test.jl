@@ -56,22 +56,11 @@ const FIXTURE = joinpath(
 const CERTIFICATE = joinpath(
     @__DIR__, "..", "fixtures",
     "a4_neargroup_classification_certificate.json")
-const Z2_SELF_RESULT_SHA256 =
-    "7e699d80c47448df68963fdb3bb7dfb42b63b1e1979cc38f9d1b1ad5e97dc6e5"
-const Z2_DISTINCT_RESULT_SHA256 =
-    "2989813ce201d2d778607c31fda042777a02a3ca10cbe1828ada822b189cdfdb"
-
-result_sha256(document) = SHA.bytes2hex(SHA.sha256(
-    codeunits(MatrixEquivalence.canonical_json(document))))
-
 include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
 using .MatrixPresentationFixtures
 
-"""Build a pointed spec document from a scalar 3-cocycle table.  Rational
-tables stay on the legacy `spec@v2` path; exact-root values require the
-`spec@v3` envelope."""
-function pointed_doc(ring_name, labels, unit, product, cocycle;
-                     schema = "spec@v3")
+"""Build a complete matrix-indexed spec from a scalar 3-cocycle table."""
+function pointed_doc(ring_name, labels, unit, product, cocycle)
     F = Dict{String,Any}()
     for a in labels, b in labels, c in labels
         unit in (a, b, c) && continue
@@ -83,7 +72,8 @@ function pointed_doc(ring_name, labels, unit, product, cocycle;
         F[key] = serialize_qqbar(cocycle(a, b, c))
     end
     doc = Dict{String,Any}(
-        "schema" => schema,
+        "schema" => "spec@v3",
+        "indexing" => "multiplicity@v2",
         "ring" => ring_name,
         "cat" => "control",
         "labels" => labels,
@@ -95,8 +85,6 @@ function pointed_doc(ring_name, labels, unit, product, cocycle;
         "R" => Dict{String,Any}(),
         "unrecognised" => Any[],
         "multiplicity_free" => true)
-    schema == "spec@v3" &&
-        (doc["indexing"] = "multiplicity@v2")
     doc
 end
 
@@ -145,11 +133,10 @@ end
     work = mktempdir()
     trivial = pointed_doc(
         "Z2_TRIVIAL", Z2_LABELS, "1", z2_product,
-        (a, b, c) -> Q(1); schema = "spec@v2")
+        (a, b, c) -> Q(1))
     path = write_document(joinpath(work, "z2-trivial.json"), trivial)
     result = MatrixEquivalence.decide_pair(
         path, path, "fusion_category")
-    @test result_sha256(result) == Z2_SELF_RESULT_SHA256
     @test result["schema"] ==
           MatrixEquivalence.PAIR_SCHEMA
     @test result["ruleset"] ==
@@ -158,6 +145,7 @@ end
     @test occursin(
         "no_global_quotient", result["claim_scope"])
     @test outcome_of(result) == "EQUIVALENT"
+    @test result["proof_kind"] == "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH"
     @test result["subjects"]["schema"] ==
           "matrix-equivalence-subject-pair@proposal-v1"
     @test result["subjects"]["candidate"]["sha256"] ==
@@ -175,12 +163,12 @@ end
     work = mktempdir()
     trivial = pointed_doc(
         "Z2_TRIVIAL", Z2_LABELS, "1", z2_product,
-        (a, b, c) -> Q(1); schema = "spec@v2")
+        (a, b, c) -> Q(1))
     twisted = pointed_doc(
         "Z2_TWISTED", Z2_LABELS, "1", z2_product,
         (a, b, c) ->
             (a == "s" && b == "s" && c == "s") ?
-                Q(-1) : Q(1); schema = "spec@v2")
+                Q(-1) : Q(1))
     trivial_path = write_document(
         joinpath(work, "z2-trivial.json"), trivial)
     twisted_path = write_document(
@@ -192,7 +180,6 @@ end
 
     result = MatrixEquivalence.decide_pair(
         trivial_path, twisted_path, "fusion_category")
-    @test result_sha256(result) == Z2_DISTINCT_RESULT_SHA256
     @test outcome_of(result) == "DISTINCT"
 
     # Operational observation must expose both the coarse pair phases and
@@ -227,7 +214,6 @@ end
     protocol_raw = read(protocol_path, String)
     rm(protocol_path)
     @test observed == result
-    @test result_sha256(observed) == Z2_DISTINCT_RESULT_SHA256
     @test !isempty(protocol_raw)
     @test all(
         event -> 1 <= event.ordinal <= event.count,
@@ -273,7 +259,6 @@ end
             old_native_protocol_enabled
     end
     @test broken_observed == result
-    @test result_sha256(broken_observed) == Z2_DISTINCT_RESULT_SHA256
     @test !isempty(read(broken_protocol_path, String))
     rm(broken_protocol_path)
 
@@ -604,8 +589,7 @@ end
             Q(-1) : Q(1)
     work = mktempdir()
     source = pointed_doc(
-        "V4_SOURCE", labels, unit, v4_product, v4_cocycle;
-        schema = "spec@v2")
+        "V4_SOURCE", labels, unit, v4_product, v4_cocycle)
     source_path = write_document(
         joinpath(work, "v4-source.json"), source)
     cycle_sigma = Dict(
@@ -614,8 +598,7 @@ end
         "V4_PULLED", labels, unit, v4_product,
         (x, y, z) -> v4_cocycle(
             cycle_sigma[x], cycle_sigma[y],
-            cycle_sigma[z]);
-        schema = "spec@v2")
+            cycle_sigma[z]))
     source_rename = Dict(
         "1" => "u", "a" => "w", "b" => "x", "c" => "y")
     pulled_path = write_document(

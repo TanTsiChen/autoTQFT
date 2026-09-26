@@ -87,6 +87,14 @@ During a long uninterrupted development unit, review roughly hourly or sooner
 when evidence changes the next decision. This is a reasoning checkpoint, not a
 timer that stops computations or requires repetitive progress messages.
 
+For category/TQFT work, high-rank/genuine-multiplicity research, development
+and testing has the highest priority after bounded P0 closeout, including over
+general repository contraction. Review whether the next allocation actually
+advances that science. P1-R remains a release obligation: couple it to affected
+scientific paths and use safe independent intervals, without a refactor-first
+or equal-alternation rule. A preceding repair needs an actual scientific or
+execution dependency. This does not change other sessions' owned priorities.
+
 Ask whether the last unit advanced an executable scientific consumer, removed
 material maintenance cost, or resolved a named correctness/performance gap;
 whether its full acceptance scope passed; and whether the next unit is still
@@ -95,7 +103,8 @@ the highest-priority dependency of the current scientific/refactoring objective
 constructor from search integration, a kernel gain from whole-path cost, and a
 local delivery from receiving or publication. If successive units only add
 fixtures, wrappers or saturated family controls, redirect to the missing
-consumer or whole-owner contraction instead of increasing experiment size.
+scientific consumer and its necessary implementation instead of increasing
+experiment size or automatically switching to unrelated contraction.
 
 Update the existing checkpoint with the conclusion and next unit. Add a ledger
 event only for a changed decision or material result, not an unchanged clock

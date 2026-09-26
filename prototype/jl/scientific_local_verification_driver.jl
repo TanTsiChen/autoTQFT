@@ -8,13 +8,17 @@ A batch alone can reuse its exact N-domain checks; a campaign reuses only
 the process. Dependent batches consume one proved parent without fusion replay.
 Single matrix inputs retain optional coefficient coordinates.
 The actual worker reports its runtime once. Python validates that observation
-before submitting the first request.
+before submitting the first request. Stdin/stdout carry one exact JSON request
+and response at a time; stderr retains mathematical progress. There are no
+command envelopes, request/result files or worker-selected output paths.
 
 The driver is an execution-topology adapter around ``Verify.jl``.  It does
 not change any equation or terminal outcome.  In primary mode it interns only
 the positive/negative based-ring result under the complete exact N-domain key;
-every surviving presentation still runs its own coordinate-completeness,
-rigidity, full-block determinant, and complete pentagon checks.  In dependent
+every surviving presentation still runs its own coordinate-completeness and
+rigidity checks, followed by full coherence equations or an explicitly supplied
+qualified sufficient witness. An unbound near-group source never triggers an
+automatic generic fallback. In dependent
 mode one already proved F parent is loaded and bound once, while every child
 still runs its own complete R/nondegeneracy and both-hexagon checks.
 
@@ -28,6 +32,9 @@ converted into mathematical refutations.
 """
 
 include(joinpath(@__DIR__, "src", "Verify.jl"))
+include(joinpath(@__DIR__, "src", "CyclicNearGroupCuntzCategory.jl"))
+include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantTarget.jl"))
+include(joinpath(@__DIR__, "src", "CyclicNearGroupInvariantArtifact.jl"))
 include(joinpath(@__DIR__, "exact_runtime_probe.jl"))
 include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 using .Verify
@@ -131,7 +138,7 @@ function _load_v3(
         Verify._load_spec_v3_scalar_envelope(
             path; document = document, progress = progress)
     elseif indexing == "multiplicity@v2"
-        Verify._load_spec_v3_matrix_envelope(
+        Verify._load_matrix_spec_envelope(
             path; document = document, progress = progress)
     else
         throw(Verify.SpecificationInputError(
@@ -152,7 +159,7 @@ end
 
 function verify_closed_object(
         path, profile; progress = nothing, coefficient_home = nothing,
-        splitting_basis = nothing,
+        splitting_basis = nothing, near_group_source_path = nothing,
         based_ring_cache, counters,
         scalar_only::Val{SCALAR_ONLY} = Val(false)) where {SCALAR_ONLY}
     (SCALAR_ONLY ? profile == "braided_fusion_category" :
@@ -174,6 +181,10 @@ function verify_closed_object(
         error("coefficient coordinates are supported only for the matrix arithmetic route")
     splitting_basis === nothing || indexing == "multiplicity@v2" ||
         error("splitting certificates are supported only for the matrix arithmetic route")
+    near_group_source_path === nothing || indexing == "multiplicity@v2" ||
+        error("near-group source proof requires matrix indexing")
+    near_group_source_path === nothing || splitting_basis === nothing ||
+        error("select one complete coherence witness, not two competing routes")
     loaded = if SCALAR_ONLY
         Verify._load_spec_v3_scalar_envelope(path; document = document, progress = progress)
     else
@@ -196,6 +207,10 @@ function verify_closed_object(
                 certified.verdict
             else
                 counters["fusion_presentation_evaluation_count"] += 1
+                near_group_source_path !== nothing ?
+                    CyclicNearGroupInvariantArtifact.verify_category_from_exact_invariant_artifact(
+                        loaded, near_group_source_path; based_ring=certified.domain,
+                        progress=progress, proposed_coefficient_home=coefficient_home) :
                 SCALAR_ONLY || indexing == "scalar@v1" ?
                     Verify._verify_fusion_category_loaded(
                         loaded, certified.domain; progress = progress) :
@@ -222,7 +237,7 @@ function verify_closed_object(
         Verify._verify_braided_after_fusion_loaded(
             loaded; progress = progress) :
         Verify._verify_braided_after_fusion_v2_loaded(
-            loaded; progress = progress)
+            loaded; progress = progress, coefficient_home = coefficient_home)
     braided = _stage(braided_verdict)
     _object_result(
         String(braided_verdict[1]), profile, indexing,
@@ -232,7 +247,8 @@ end
 
 function _primary_item(
         path, profile, based_ring_cache, counters; progress = nothing,
-        coefficient_path = nothing, splitting_path = nothing, scalar_only = Val(false))
+        coefficient_path = nothing, splitting_path = nothing,
+        near_group_source_path = nothing, scalar_only = Val(false))
     try
         profile in ("fusion_category", "braided_fusion_category") ||
             throw(Verify.SpecificationInputError(
@@ -272,7 +288,8 @@ function _primary_item(
         verify_closed_object(
             path, profile; based_ring_cache = based_ring_cache,
             counters = counters, progress = progress, coefficient_home = home,
-            splitting_basis = splittings, scalar_only = scalar_only)
+            splitting_basis = splittings, near_group_source_path = near_group_source_path,
+            scalar_only = scalar_only)
     catch error
         _item_failure("primary", profile, error)
     end
@@ -387,8 +404,7 @@ function _child_item(
     end
 end
 
-function _load_request(path)
-    request = JSON.parsefile(path)
+function _checked_request(request)
     Set(keys(request)) == Set([
         "schema", "mode", "items", "parent_path",
         "parent_receipt_path"]) ||
@@ -404,7 +420,7 @@ function _load_request(path)
     expected_fields = mode == "primary" ?
         Set(["item_id", "subject_path", "categorical_profile"]) :
         Set(["item_id", "subject_path"])
-    optional_paths = Set(["coefficient_path","splitting_path"])
+    optional_paths = Set(["coefficient_path","splitting_path","near_group_source_path"])
     all(row -> row isa AbstractDict && issubset(expected_fields,Set(keys(row))) &&
                (isempty(setdiff(Set(keys(row)),expected_fields)) ||
                 (mode == "primary" && issubset(setdiff(Set(keys(row)),expected_fields),optional_paths) &&
@@ -476,10 +492,11 @@ function verify_batch(
                 "primary-item-$(item_ordinal)")
             arithmetic = haskey(row, "coefficient_path") ? (; coefficient_path = row["coefficient_path"]) : (;)
             certificate = haskey(row, "splitting_path") ? (; splitting_path = row["splitting_path"]) : (;)
+            source = haskey(row, "near_group_source_path") ? (; near_group_source_path = row["near_group_source_path"]) : (;)
             domain = SCALAR_ONLY ? (; scalar_only = scalar_only) : (;)
             kernel = primary_evaluator(
                 row["subject_path"], row["categorical_profile"],
-                cache, counters; progress = progress, arithmetic..., certificate..., domain...)
+                cache, counters; progress = progress, arithmetic..., certificate..., source..., domain...)
             push!(results, Dict{String,Any}(
                 "item_id" => row["item_id"],
                 "subject_sha256" => _sha256_file(row["subject_path"]),
@@ -490,6 +507,9 @@ function verify_batch(
             end
             if haskey(row, "splitting_path")
                 results[end]["splitting_basis_sha256"] = _sha256_file(row["splitting_path"])
+            end
+            if haskey(row, "near_group_source_path")
+                results[end]["near_group_source_sha256"] = _sha256_file(row["near_group_source_path"])
             end
         end
         exact_n_domain_count = length(cache)
@@ -549,95 +569,23 @@ function verify_batch(
             "validated_campaign_result_completed" => true))
 end
 
-const CAMPAIGN_COMMAND_SCHEMA =
-    "scientific-local-verification-campaign-command@v1-candidate"
 const CAMPAIGN_BATCH_SCHEMA =
     "scientific-local-verification-campaign-batch@v1-candidate"
 const CAMPAIGN_BATCH_SCOPE =
     "one_immutable_batch_in_one_bound_persistent_exact_worker"
 
-function _within_root(root, path; must_exist)
-    path isa String && !isempty(path) ||
-        error("campaign worker path is absent")
-    direct = abspath(path)
-    relative = relpath(direct, root)
-    (relative == ".." || startswith(relative, "../") ||
-     startswith(relative, "..\\")) &&
-        error("campaign worker path escapes its session root")
-    if must_exist
-        isfile(direct) || error("campaign worker input file is absent")
-        realpath(direct) == direct ||
-            error("campaign worker input traverses a symlink")
-    else
-        ispath(direct) && error("campaign worker output already exists")
-        parent = dirname(direct)
-        isdir(parent) || error("campaign worker output parent is absent")
-        realpath(parent) == parent ||
-            error("campaign worker output parent traverses a symlink")
-    end
-    direct
-end
-
-function _command(line, session_root)
-    command = JSON.parse(line)
-    command isa AbstractDict || error("campaign command is not an object")
-    Set(keys(command)) == Set([
-        "schema", "command", "request_id", "request_path", "output_path"]) ||
-        error("campaign command fields changed")
-    command["schema"] == CAMPAIGN_COMMAND_SCHEMA ||
-        error("unsupported campaign command schema")
-    command["command"] in ("verify", "close") ||
-        error("unsupported campaign worker command")
-    request_id = command["request_id"]
-    request_id isa String && occursin(r"^[a-z0-9-]+$", request_id) ||
-        error("campaign request identity is invalid")
-    if command["command"] == "close"
-        command["request_path"] === nothing ||
-            error("close command supplied a request path")
-        command["output_path"] === nothing ||
-            error("close command supplied an output path")
-        return command
-    end
-    command["request_path"] = _within_root(
-        session_root, command["request_path"]; must_exist = true)
-    command["output_path"] = _within_root(
-        session_root, command["output_path"]; must_exist = false)
-    command
-end
-
 function _campaign_main(; scalar_only = Val(false))
-    length(ARGS) == 1 || error(
-        "usage: scientific_local_verification_driver.jl campaign " *
-        "SESSION_ROOT")
-    session_root = realpath(only(ARGS))
-    isdir(session_root) || error("campaign session root is absent")
-    open(joinpath(session_root, "runtime-observation.json"), "w") do handle
-        JSON.print(handle, ExactRuntimeProbe.observe_julia_runtime())
-    end
-    println("AUTOTQFT_CAMPAIGN_READY canonical")
+    isempty(ARGS) || error("verification worker takes no file-output paths")
+    JSON.print(stdout, ExactRuntimeProbe.observe_julia_runtime())
+    println()
     flush(stdout)
     for line in eachline(stdin)
-        command = _command(line, session_root)
-        if command["command"] == "close"
-            println("AUTOTQFT_CAMPAIGN_CLOSED " * command["request_id"])
-            flush(stdout)
-            return
-        end
-        request = _load_request(command["request_path"])
+        request = _checked_request(JSON.parse(line))
         result = verify_batch(request; scalar_only = scalar_only)
-        # The session directory is private to this single worker and the
-        # command validator has already rejected an existing output.  Recheck
-        # immediately before the only write; Julia has no Python-style `x`
-        # mode, so this is the narrow single-writer equivalent here.
-        ispath(command["output_path"]) &&
-            error("campaign worker output appeared before write")
-        open(command["output_path"], "w") do handle
-            JSON.print(handle, result)
-        end
-        println("AUTOTQFT_CAMPAIGN_RESULT " * command["request_id"])
+        JSON.print(stdout, result)
+        println()
         flush(stdout)
     end
-    error("campaign command stream ended without an explicit close")
 end
 
 if abspath(PROGRAM_FILE) == abspath(@__FILE__)

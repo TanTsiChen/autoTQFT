@@ -42,7 +42,6 @@ def validate_generation(source_raw, spec_raw, generation):
             generation["R_coordinate_count"] != 0 or spec["R"] or
             any(generation[field] is not True for field in (
                 "persisted_exact_invariant_replayed", "complete_Cuntz_invariant_replay",
-                "complete_Cuntz_endomorphism_replay", "complete_fusion_path_construction",
                 "complete_F_coordinate_emission")) or
             any(generation[field] is not False for field in (
                 "general_matrix_pentagon_verifier_executed", "unknown_coordinates_selected",

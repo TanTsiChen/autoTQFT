@@ -44,9 +44,12 @@ candidate
   -> retained outcome and public reopen
 ```
 
-The first braided experiments require complete exact `N/F/R`. A candidate that
+Braided positives require complete exact `N/F/R`; a fusion-only result instead
+requires complete exact `N/F` and carries no braiding claim. A candidate that
 stops at `N`, an ansatz, an invariant, or a numerical seed remains proposal or
-diagnostic material even if it is mathematically suggestive.
+diagnostic material even if it is mathematically suggestive. Preserve a complete
+positive when identity is unresolved, without counting it as a new distinct
+class or a physical TQFT.
 
 Every slot receives a typed disposition. Invalid, rejected, unresolved,
 unsupported, resource-exhausted, implementation failure, duplicate, and
@@ -163,14 +166,17 @@ separate exact necessary predicate does so.
 
 Completion is family/profile-specific but its output contract is common:
 
-- every required coordinate key is present exactly once;
+- every required coordinate key is present exactly once under the declared
+  normalized-unit convention;
 - exact values use canonical encodings;
 - source and constructor inputs are content-bound;
 - no undeclared truncation or sample cap is used; and
 - the complete spec can be validated without trusting producer state.
 
-Completion is not verification. A source theorem or constructor may justify
-how bytes were produced; the canonical verifier still checks coherence.
+Completion is not verification. The canonical verifier still discharges the
+complete coherence claim, either directly or through a qualified sufficient
+proof whose actual premises and full supplied-data binding it checks. A family
+name, source tuple or constructor assertion alone never replaces that check.
 
 For difficult structured candidates, study independent unknowns, matrix blocks,
 coefficient fields, gauge and exact expression growth before enlarging a CAS
@@ -210,10 +216,15 @@ Known source rows, product identities, post-freeze comparison answers, and gold
 witnesses remain outside its context unless the experiment explicitly studies
 literature-informed proposal.
 
-External comparison begins after terminal identity retention and uses a named
-authenticated source snapshot. It may finish asynchronously. It does not block
-early search development and does not retroactively change whether the
-candidate was complete or verifier-positive.
+External comparison uses a named authenticated source snapshot. In source-blind
+experiments it follows the declared blind-proposal boundary; literature-informed
+research instead preserves its explicit exposure. Complete positive data may
+be compared even when general category identity is unresolved: an
+N-isomorphism, compatible source datum or modular match is then recorded only
+at that narrower scope. Category-equivalence and novelty claims still require
+their own evidence. Comparison may finish asynchronously; it neither blocks
+early search development nor changes whether a candidate was complete or
+verifier-positive.
 
 ## Performance and observability
 

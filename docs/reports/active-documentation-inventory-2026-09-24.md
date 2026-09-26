@@ -75,7 +75,7 @@ URLs, or scientific content.
    retaining the precise external-error proposition and independent-evidence
    requirements. Do not restore deleted implementations merely to satisfy prose.
    Its explicitly historical emitter references are not themselves this defect.
-   This inventory does not yet change that skill.
+   The later documentation-only follow-through below repairs that instruction.
 
 5. **Role, directory and filename are not equivalent.**
    `single-construction-retention-review.md` is a current receiving design;
@@ -102,7 +102,8 @@ URLs, or scientific content.
    Review their intended current/example role and regenerate through the
    existing renderer where maintained. No input, view or scientific result
    was rewritten by this check; render differences alone are not a physical
-   or numerical defect.
+   or numerical defect. The [subsequent role review](#historical-generated-view-disposition)
+   resolves the five differences without regenerating historical views.
 
 Future product documents remain in scope as designs, not as implemented
 research requirements. Hashes at genuine retained-evidence boundaries are
@@ -289,21 +290,21 @@ pass or a requirement to change the file.
 
 | Document | Baseline lines | Disposition / review focus |
 | --- | ---: | --- |
-| [docs/design/examples/binary-cell-model.md](../../docs/design/examples/binary-cell-model.md) | 47 | Generated: differs from current rendering; reconcile role and regenerate through the existing renderer, not hand edits. |
+| [docs/design/examples/binary-cell-model.md](../../docs/design/examples/binary-cell-model.md) | 47 | Historical candidate-format view retained; see the subsequent generated-view disposition below. |
 | [docs/design/examples/cyclic-double-proposal-review.md](../../docs/design/examples/cyclic-double-proposal-review.md) | 211 | Maintained calibration, despite review in name; preserve mathematical scope and actual consumer checks. |
 | [docs/design/examples/edge-qubit-family.md](../../docs/design/examples/edge-qubit-family.md) | 122 | Check physical family/convention example against the authoring and numerical consumers. |
 | [docs/design/examples/first-open-lattice-proposal-task.md](../../docs/design/examples/first-open-lattice-proposal-task.md) | 219 | Separate reusable task guidance from original pilot bindings; do not turn pilot history into current priority. |
 | [docs/design/examples/honeycomb-fermion-conversion.md](../../docs/design/examples/honeycomb-fermion-conversion.md) | 719 | Preserve exact physical conversion assumptions and evidence scope. |
-| [docs/design/examples/honeycomb-lattice-model.md](../../docs/design/examples/honeycomb-lattice-model.md) | 65 | Generated: differs from current rendering; reconcile role and regenerate through the existing renderer, not hand edits. |
+| [docs/design/examples/honeycomb-lattice-model.md](../../docs/design/examples/honeycomb-lattice-model.md) | 65 | Historical candidate-format view retained; see the subsequent generated-view disposition below. |
 | [docs/design/examples/local-action-boundary-cases.md](../../docs/design/examples/local-action-boundary-cases.md) | 197 | Check maintained physical/action boundary controls against current interpreter. |
 | [docs/design/examples/operator-algebra-research-guide.md](../../docs/design/examples/operator-algebra-research-guide.md) | 113 | Check practical research-tool guidance without a parallel symbolic framework. |
 | [docs/design/examples/pointed-target-study.md](../../docs/design/examples/pointed-target-study.md) | 113 | Keep a calibration/example, not the ceiling of category-conditioned research. |
 | [docs/design/examples/reference-cell-supports.md](../../docs/design/examples/reference-cell-supports.md) | 311 | Check finite support/index conventions and maintained examples. |
 | [docs/design/examples/spinless-fermion-family.md](../../docs/design/examples/spinless-fermion-family.md) | 135 | Check physical/fermionic conventions and current authoring consumers. |
-| [docs/design/examples/square-boson-model.md](../../docs/design/examples/square-boson-model.md) | 54 | Generated: differs from current rendering; reconcile role and regenerate through the existing renderer, not hand edits. |
+| [docs/design/examples/square-boson-model.md](../../docs/design/examples/square-boson-model.md) | 54 | Historical candidate-format view retained; see the subsequent generated-view disposition below. |
 | [docs/design/examples/square-lattice-coupling-definition.md](../../docs/design/examples/square-lattice-coupling-definition.md) | 289 | Check explicit couplings and physical interpretation; keep original evidence separate. |
-| [docs/design/examples/square-lattice-model.md](../../docs/design/examples/square-lattice-model.md) | 76 | Generated: differs from current rendering; reconcile role and regenerate through the existing renderer, not hand edits. |
-| [docs/design/examples/toric-code-lattice-model.md](../../docs/design/examples/toric-code-lattice-model.md) | 55 | Generated: differs from current rendering; reconcile role and regenerate through the existing renderer, not hand edits. |
+| [docs/design/examples/square-lattice-model.md](../../docs/design/examples/square-lattice-model.md) | 76 | Historical candidate-format view retained; see the subsequent generated-view disposition below. |
+| [docs/design/examples/toric-code-lattice-model.md](../../docs/design/examples/toric-code-lattice-model.md) | 55 | Historical candidate-format view retained; see the subsequent generated-view disposition below. |
 | [harness/contracts/examples/lattice-v2/binary-cell.md](../../harness/contracts/examples/lattice-v2/binary-cell.md) | 55 | Generated: checked here against the actual input/recipe; current rendering matches. No edit needed at this scope. |
 | [harness/contracts/examples/lattice-v2/edge-qubits.md](../../harness/contracts/examples/lattice-v2/edge-qubits.md) | 63 | Generated: checked here against the actual input/recipe; current rendering matches. No edit needed at this scope. |
 | [harness/contracts/examples/lattice-v2/honeycomb-fermion.md](../../harness/contracts/examples/lattice-v2/honeycomb-fermion.md) | 73 | Generated: checked here against the actual input/recipe; current rendering matches. No edit needed at this scope. |
@@ -345,5 +346,85 @@ audit assumption, not repository code.
 No source, scientific database, proof, historical record or other session's
 worktree is changed by this unit. The immediate edits are prose only; there is
 no new model run, full qualification claim, remote publication or receiver
-acceptance. The stale skill, differing example views and full semantic review
-remain explicit work, not passes inferred from the link check.
+acceptance. The full semantic review remains explicit work, not a pass inferred
+from the link check. The subsequent disposition below closes the five-view question.
+
+### Stale runtime instruction repaired
+
+The existing `refutation-dossier` skill now routes to the current source-universe,
+source-native interpretation/replay and exact scientific proof owners. It no
+longer prescribes missing executables, a retired v2 dossier schema, automatic
+historical migration or exhaustive audits before recording an unresolved
+finding. Precise source applicability, our-side controls, independent exact
+contradiction and separate authorized release review remain necessary. No new
+admission consumer, framework or mathematical verdict is introduced.
+
+The skill validator, current local links and named API/CLI existence checks pass.
+The validator uses an isolated tool dependency because the scientific environment
+does not contain PyYAML; that environment and repository dependencies are
+unchanged. This closes finding 4 only, not the broader semantic pass.
+
+### Historical generated-view disposition
+
+The later review on `cc36b223` resolves finding 7. The operating guide already
+distinguishes the maintained `harness/contracts/examples/lattice-v2/` views
+from the original `lattice-model-candidate-1` views in `docs/design/examples/`,
+which it explicitly says not to regenerate. These five references are not
+stale v2 rendering targets. Preserve their original inputs and views, and use
+the current v2 examples for present authoring instructions.
+
+All five original inputs still interpret through the current public reader.
+An in-memory comparison accounts for all 150 table rows: differences are
+Markdown quoting, explicit offset/cell and field-key descriptions, additional
+contribution counts, operator-convention explanations and parentheses around
+the boson coefficient product. The interpreted contribution counts are
+6, 180, 54, 31 and 24 for binary-cell, honeycomb, boson, square-fermion and
+edge-qubit inputs respectively. No input, historical view, implementation,
+Hamiltonian or numerical result was changed. This is a documentation-role
+decision, not new physical qualification or a requirement to preserve a
+runtime compatibility layer. Broader active-document semantic review remains
+open; do not carry these five display differences as an unresolved release gate.
+
+### Candidate-local completion dependency corrected
+
+The follow-through also reviews the implemented capability and dependency
+paragraphs in `multiplicity.md` and `ring-pipeline.md`. The former still made
+a global quotient certificate and exhaustive fallback precede matrix-solver
+research, despite the current roadmap explicitly allowing a complete positive
+witness without surrounding classification. Its dependency diagram also put
+equivalence before completion. Those requirements are now confined to their
+actual negative/coverage claims. The ordinary complete exact checker remains
+mandatory for positive candidates; unresolved identity does not imply novelty.
+
+The ring guide now distinguishes the scalar-only generic completion worker
+from the complete matrix polynomial builder and the matrix proposal/verifier
+path. The retired `spec_to_v2` regression is explicitly historical, with the
+current all-indices-one control named instead. These corrections follow the
+actual `completion.scalar`, `MatrixFusionScheme`, `verification.matrix_polynomials`
+and `independent_scalar_c6.matrix_transport` boundaries; they do not implement
+a general matrix solver, retire a retained coverage obligation, or change a
+verification predicate. Unreviewed sections and the wider active-document pass
+are not claimed complete.
+
+### Current theory execution boundaries reconciled
+
+A complete-file read of `CANDIDATE_SEARCH_DESIGN.md`,
+`design/theory-development-execution-plan.md` and
+`design/symmetry-native-proposal-lane.md` against `84b02f80` found execution
+instructions lagging behind the already qualified source-proof and partition
+consumers. They still prescribed fresh F/metric replay for recorded parents,
+described public source proof as pending, or made a known scalar reference
+path appear to be the current matrix capability ceiling. Those statements
+now route to the actual complete canonical proof and explicitly scoped
+identity consumers. Literal Cuntz expansion is not restored as a requirement.
+
+The search guide also separates complete positive N/F from N/F/R and unknown
+identity. Authenticated external data may support a narrower N/field/modular
+comparison without first solving general category equivalence; source-blind
+proposal boundaries and stronger equivalence/novelty evidence remain intact.
+Closed selected R4/Z14 controls no longer read as automatic new assignments.
+Finite manifests constrain coverage, not every exploratory construction.
+No new mathematical theorem, execution grant, receiving verdict or blanket
+120-document pass follows. This review does not independently reprove every
+historical measurement cited by those guides. Broader semantic reconciliation
+and review on the actual receiving head remain open.

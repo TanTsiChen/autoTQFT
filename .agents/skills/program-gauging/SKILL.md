@@ -1,26 +1,38 @@
 ---
 name: program-gauging
-description: "How to use the autotqft_gauging_* tools of the gauging program (program 4). Proposal-only in this version: propose returns the typed nonresult unsupported. Load when the session's program is gauging."
+description: "Use the gauging program's scoped parent-bound A4-in-S4 quotient constructions at zero or selected power-one cocycle. Load when proposing or validating this operation; arbitrary gauging is unsupported."
 ---
 
 # Program gauging (program 4)
 
-You are an untrusted proposer. The exact owners decide every outcome.
+You are an untrusted category proposer. The exact owners decide every outcome.
 
-Scope: finite-symmetry gauging with a specified coherent G-crossed input and
-equivariantization. Boson-subgroup condensation is a distinct operation and is
-also unimplemented. A fixed or cocycle-twisted double constructor does not by
-itself implement the input and operation of this program.
+The supported operation starts from a complete retained original-gauge
+untwisted D(A4) or the existing cyclic power-one D(A4), with A4 normal in S4
+and quotient C2. A transposition section specifies the split action; the
+nonzero case includes its checked tensorator and original-parent transport.
+Exact relative-center modules and their
+equivariantization produce complete rank-21/max-multiplicity-2 N/F/R.
 
-In this version the program has **no exact constructor**. The tools are:
+Use the existing tools:
 
-1. `autotqft_gauging_describe`: scope, coordinate, and why the program is
-   proposal-only.
-2. `autotqft_gauging_propose` with `slots` and an optional `sketch`:
-   returns the typed nonresult `unsupported` and writes nothing. The sketch
-   is recorded in the worker ledger only.
+1. `autotqft_gauging_describe` for the exact scope; `list_retained` to select
+   an available complete parent. A family name alone is not a parent.
+2. `autotqft_gauging_propose` with `parent_id` and `section`, for example
+   `[0,1,3,2]`. One operation per call; optional `slots` must be 1. The neutral
+   section is identity. Optional `cyclic_cocycle` selects 0 (untwisted,
+   default) or 1 (the cyclic power-one parent and checked quotient extension).
+   It must match the actual complete parent, not just its family name. The
+   tensor action is derived; do not supply a guessed action or arbitrary cocycle.
+3. `autotqft_gauging_validate` with the returned `candidate_record_id`.
+   This constructs and completely verifies the output and retains the parent
+   binding, relative fusion/action and equivariant-module lineage. Projective
+   splitting coordinates are verifier inputs, not ordinary module/metric data. Runtime
+   failures are nonresults. A positive complete proof may still have
+   `identity.status=not_computed`; report both facts.
 
-Rules: call describe, then propose once with a short sketch of what you would
-have proposed, then report the `unsupported` outcome verbatim. An
-`unsupported` outcome is not a mathematical statement about any object. Do
-not invent N, F, or R coordinates and do not claim any category exists.
+Other parent gauges require an explicit transport not implemented here.
+Non-split extensions, arbitrary actions/cocycles, condensation and orbifolds
+remain outside this operation. The six transposition sections are not six
+new categories. Neither complete validity nor these construction-group data
+establish novelty, a physical symmetry action or a modular TQFT qualification.

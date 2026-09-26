@@ -192,23 +192,6 @@ def build_exact_presentation_pair(
     return validate_exact_presentation_pair(document)
 
 
-def pair_environment():
-    """Use the existing pair-kernel firewall, shared with the matrix consumer."""
-    environment = dict(os.environ)
-    relative = "prototype/theory_boundary_registry.json"
-    with open(os.path.join(_REPO, relative), "rb") as handle:
-        raw = handle.read()
-    registry = CI.loads_exact_json(raw.decode("utf-8"))
-    theory_controls = {
-        control
-        for entry in registry["entries"]
-        for control in entry["controls"]
-    }
-    for key in VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT | theory_controls:
-        environment.pop(key, None)
-    return environment
-
-
 def _runtime_reference(attestation):
     raw = CI.canonical_bytes(attestation)
     return REFERENCE.build(
@@ -273,6 +256,7 @@ _MATRIX_DRIVER = "prototype/jl/matrix_equivalence_parent_receipt_driver.jl"
 _MATRIX_TERMINAL_PROOFS = {
     "EQUIVALENT": {"EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH"},
     "DISTINCT": {
+        "EXACT_SELF_BRAIDING_TRACE_EXCLUSION",
         "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION",
         "EXACT_ALL_ISOMORPHISM_UNIT_IDEAL_ORBIT_EXCLUSION",
     },
@@ -402,6 +386,8 @@ def validate_matrix_kernel(
         if proof not in _MATRIX_TERMINAL_PROOFS[outcome]:
             raise MatrixPairEquivalenceRejected(
                 "terminal matrix pair lacks an exact proof")
+        if proof == "EXACT_SELF_BRAIDING_TRACE_EXCLUSION" and profile != "braided_fusion_category":
+            raise MatrixPairEquivalenceRejected("self-braiding does not exclude fusion equivalence")
     elif proof in set().union(*_MATRIX_TERMINAL_PROOFS.values()):
         raise MatrixPairEquivalenceRejected(
             "nonterminal matrix pair carries a terminal proof")
@@ -562,7 +548,7 @@ def execute_exact_matrix_presentation_pair(
     candidate_raw = resolved_family.subject_bytes(ordered_ids[0])
     reference_raw = resolved_family.subject_bytes(ordered_ids[1])
 
-    scientific_environment = pair_environment() if environment is None else dict(environment)
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
     try:
         runtime_attestation = RUNTIME.observe(
             scientific_environment,
@@ -600,6 +586,7 @@ _REPLAY_SCOPE = (
     "no_global_quotient_no_census_no_writer_no_product")
 _REPLAY_DRIVER = os.path.join(_HERE, "jl", "matrix_equivalence_replay_driver.jl")
 _REPLAY_KINDS = {
+    "EXACT_SELF_BRAIDING_TRACE_EXCLUSION": "FRESH_EXACT_SELF_BRAIDING_TRACE_EXCLUSION",
     "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH": "DUAL_LABEL_BASIS_EXACT_MATRIX_GAUGE_WITNESS",
     "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION": "FRESH_EXHAUSTIVE_UNIT_FIXING_BASED_RING_EXCLUSION",
     "EXACT_ALL_ISOMORPHISM_UNIT_IDEAL_ORBIT_EXCLUSION": "ALL_MAPS_EXACT_UNIT_IDEAL_ENGINE_FREE_REPLAY",
@@ -703,7 +690,16 @@ def loads_proved_parent_replay_receipt_artifact(raw):
     count = proof.get("unit_fixing_based_ring_isomorphism_count_recomputed")
     proposition = proof.get("closed_object_proposition_consumed_from_parent_receipts")
     supplied = kind == "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH" and proof.get("supplied_witness_only") is True
-    valid_count = count is None if supplied else type(count) is int and count >= 0
+    self_braiding = kind == "EXACT_SELF_BRAIDING_TRACE_EXCLUSION"
+    witness = kind == "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH"
+    # Positive witnesses need no exhaustive search. Completed replays may
+    # record one; a fresh witness-only replay records no recomputed count.
+    if supplied or self_braiding:
+        valid_count = count is None
+    elif witness:
+        valid_count = count is None or type(count) is int and count > 0
+    else:
+        valid_count = type(count) is int and count >= 0
     if (not valid_count or
             proposition not in _ACCEPTED_PARENT_PROFILES[bindings["requested_profile"]]):
         raise MatrixPairEquivalenceRejected("matrix replay has invalid parent or map accounting")
@@ -712,9 +708,10 @@ def loads_proved_parent_replay_receipt_artifact(raw):
                 "implementation_independent": False, "proved_parent_receipt_mode": True,
                 "repeated_object_verification_skipped": True, "proved_parent_pair_validation_independent": False,
                 "closed_object_proposition_consumed_from_parent_receipts": proposition}
-    if kind == "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH":
-        if not supplied and count < 1:
-            raise MatrixPairEquivalenceRejected("matrix witness has no admissible label map")
+    if self_braiding:
+        if bindings["requested_profile"] != "braided_fusion_category":
+            raise MatrixPairEquivalenceRejected("self-braiding replay has no braided parent premise")
+    elif kind == "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH":
         expected["witness_checker_ruleset"] = "equivalence@v2-matrix-gauge-witness-dual-basis@proposal-v1"
         if supplied:
             expected["supplied_witness_only"] = True

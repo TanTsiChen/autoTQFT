@@ -47,6 +47,8 @@ class AutotqftMockAdapter extends LlmAdapter {
   async * stream(options) {
     const results = options.messages.flatMap(message => message.content.filter(block => block.type === 'tool-result'))
     const text = results.map(block => block.content.filter(b => b.type === 'text').map(b => b.text).join('')).join('\n')
+    const record = /theory-candidate-sha256:[0-9a-f]{64}/.exec(text)
+    const needsValidation = process.env.AUTOTQFT_MOCK_VALIDATE === '1' && record !== null && !/"outcome": ?"(verifier_positive_identity_terminal|unresolved|verifier_rejection|unsupported)"/.test(text)
     if (process.env.AUTOTQFT_PROGRAM === 'method-development') {
       if (results.length === 0) yield* callBlocks([toolCall('method-description', 'autotqft_method_development_describe', {})], 0)
       else if (results.length === 1 && process.env.AUTOTQFT_MOCK_METHOD_REUSE) {
@@ -66,6 +68,7 @@ class AutotqftMockAdapter extends LlmAdapter {
           rationale: 'A disclosed interface control, not a research result.',
         })], 0)
       }
+      else if (needsValidation) yield* callBlocks([toolCall('method-validate', 'autotqft_method_development_validate', { candidate_record_id: record[0] })], 0)
       else yield* textBlocks(`Scripted category proposer inspected its execution grant: ${text.slice(0, 400)}`)
       return
     }
@@ -77,8 +80,7 @@ class AutotqftMockAdapter extends LlmAdapter {
       ], 0)
       return
     }
-    const record = /theory-candidate-sha256:[0-9a-f]{64}/.exec(text)
-    if (process.env.AUTOTQFT_MOCK_VALIDATE === '1' && record !== null && !/"outcome": ?"(verifier_positive_identity_terminal|unresolved|verifier_rejection|unsupported)"/.test(text)) {
+    if (needsValidation) {
       yield* callBlocks([toolCall('mock-validate', PREFIX + '_validate', { candidate_record_id: record[0] })], 0)
       return
     }

@@ -785,3 +785,406 @@ and discriminating controls add 48 executable lines, bringing the current census
 to 458 files /216,288 lines. The combined plain-data and selection unit removes
 70 lines net, not a material whole-P1-R contraction. Actual downstream receiving
 and substantive matrix method research remain open.
+
+## Plain coverage and quotient candidates
+
+The scalar F/R coverage and F/joint-FR quotient owners now consume plain
+mathematical candidate fields. Their producer, native consumer, archive reader
+and controls no longer carry an inner self-hashed ID, nested body, repeated
+canonicalizer or constant authority/verdict flags. The existing artifact
+reference binds retained bytes; its address is not a mathematical identity.
+Exact domains, ordered members, parent proofs, coverage routes, quotient claims
+and witness bytes are unchanged. All four schemas preserve every remaining
+mathematical property constraint. No new protocol version or compatibility
+layer is introduced.
+
+The complete fourteen-operation comparison covers native F/R, full-atlas and
+main-slice coverage, empty loci and separate quotients. Every complete domain,
+presentation, witness and mathematical kernel return agrees with the baseline.
+Baseline `d7e5853f` takes 369.957 s at 1,971,388,416 B peak child RSS; the first
+successful changed run takes 390.974 s at 1,958,920,192 B. This is not a speedup.
+The first changed run stopped on a test-only assumption that every R bundle
+embeds its coverage candidate; independent attached candidates are also valid.
+
+Final review found the empty-domain reader still reminted the preferred
+candidate address. A real renamed-address empty proof then exposed the same
+coupling in downstream terminal accounting. Both readers now preserve the
+actual original reference and check its data and complete evidence joins.
+The final affected seven native operations match the baseline, and real
+full/main-slice F/R archive, corruption, crash, collision, quantifier and
+missing-premise controls pass: 203.686 s, 1,872,150,528 B peak child RSS, zero
+swaps. The failed intermediate run remains evidence, not a mathematical
+negative or a completed performance baseline.
+
+Five original R4 accounting roots reopen without algebra or today's candidate
+producer: their six scientific accounting fields agree, all forty altered or
+missing-field/scope controls reject, and 921 original files remain unchanged.
+Nine complete current-format categories pass actual public task/worker reads
+with constructors, subprocesses and current address factories forbidden; all
+65 files remain unchanged. These reads take 17.846 s together. This checks
+recorded accounting and current category consumers, not a new R4 algebra
+proof, all historical-format compatibility or independent owner acceptance.
+Old nested C8/quotient candidates remain readable with their producing source.
+
+Evidence and recovery patches remain in
+`WORK/theory-set-claim-protocol.AUEjrJ` (964 KiB). The finished task and its one
+observer are closed. The 15-MiB expanded source copy was compared with the
+qualified working source and removed after consumers ended; Git plus the
+checked reverse-applicable patch recovers it. Original DBs, shared environments
+and other-owner worktrees are unchanged. Boundary, reference, lifecycle and
+focused privacy/diff checks pass; the full gate is not rerun.
+
+This removes 50 production lines and adds ten net control lines: **40 executable
+lines net, no files**. The census is 458 files /216,294 lines, still 158 files
+/96,294 lines over the agreed ceilings. This closes a real redundant protocol,
+not material whole-repository contraction. Self-review requires the next P1-R
+allocation to produce a quantified responsibility-level replacement plan, not
+another small metadata cut. Continue substantive high-rank/multiplicity
+research and independent receiving without repeating these qualified controls.
+
+## One exact matrix input
+
+The next whole-input replacement starts from `8852e428`. Current matrix
+construction already emits exact-root `spec@v3`; only the old Rep(A4) fixture
+and test producers still exercised the separate `spec@v2` acceptance chain.
+Remove that matrix schema, Python validator and scalar-to-v2 lift, duplicate
+native decimal-selector matrix decoder, version selector and exclusive
+`v2_checker_test.jl` driver. The ordinary pair and local-batch consumers now
+call the same exact matrix loader directly. The `multiplicity@v2` coordinate
+convention and its mathematical bounds do not change.
+
+This is not a blanket version purge. The scalar v1 producer is still the
+actual external numerical-recognition bridge and needs a separate complete
+producer/consumer and cost qualification. Raw recorded matrix-parent reads
+also remain distinct from fresh acceptance: reading old evidence does not
+execute an old verifier or prove a new claim. Fresh old-format input is refused
+as input, not refuted as a mathematical category. Original completed DBs and
+proof subjects are unchanged; full old-format replay uses its producing source.
+
+The Rep(A4) test fixture is converted once by the already committed
+`SpecIO.emit_matrix_spec`, not manually re-encoded. The producing native reader
+compares every original label, unit, fusion coefficient and F/R coordinate
+with the converted exact values: all 123 F and 15 R entries agree, including
+zeros and multiplicity indices. Both original and converted complete N/F/R
+prove. The selected eight complete/adverse cases retain their outcomes:
+complete, wrong F, missing F, missing R, unresolved coefficient, out-of-range
+index, incorrect strict-unit coordinate and a forbidden decimal selector.
+The final shared-loader run takes 21.81 s including startup, with
+1,503,281,152 B maximum RSS; the before run takes 20.11 s and
+1,502,199,808 B. Neither is a speedup claim. The workload includes exact
+conversion/equality and both original/converted verification, not just a
+parser microbenchmark.
+
+The first one-off negative test accidentally assigned the existing coefficient
+and was corrected to a genuinely different exact value. A later source copy
+omitted the existing rank-one-through-four ring fixtures needed by the symbolic
+equation-generation control; after that worker stopped, those unchanged inputs
+were supplied. This control does not solve or enumerate new R4 categories.
+Finally the real matrix-pair suite exposed two hard-coded complete-result SHA
+snapshots. They coupled the accepted mathematics to the retired input encoding.
+They are removed, not updated to new magic values. Full result equality with
+working/broken observation, exact input-byte binding, positive gauge-witness
+replay and all-isomorphism unit-ideal certificate replay remain the controls.
+
+All affected focused qualifications pass:
+
+| Complete qualification | Elapsed seconds |
+| --- | ---: |
+| Final exact-value/complete-verdict differential, all eight complete returns identical | 21.81 |
+| Nine native suites: matrix hexagon, independent F/R, full fusion scheme, pair decision, parent-receipt use, persisted replay, refinement checking/solving and unitary witness | 508.05 total |
+| Independent Python root selection, exact constructor reproduction, both Rep(A4) classes, ordinary complete N/F and N/F/R, actual matrix pair consumers and unchanged fixture reads | 154.82 |
+| Complete tensor-proof and fallback controls through the final shared loader | 86.32 |
+
+The last group has the largest reported RSS, 2,375,958,528 B. All terminal
+stages report zero swaps. Schema controls retain 96 independent complete-domain
+oracles and 115 malformed-input refusals. Boundary (69 entries), scientific
+reference (70 dependencies), lifecycle, privacy self-test (20 cases) and scoped
+diff/privacy checks pass. The fixed-result hashes are not replaced by weaker
+expected verdicts: the full independent gauge/cofactor replays remain. The
+only post-launch native-source difference is an explanatory `Exact.jl` comment;
+the qualified source patch retains the actual executed bytes.
+
+Qualification is retained in `WORK/theory-matrix-input.89Xcg1`: baseline
+`8852e428`, the exact source patch, one-time writer and value-comparison drivers,
+intermediate failures and terminal native/public logs. No whole-repository gate
+or independent receiver acceptance is claimed. The historical raw-parent
+reader is also checked separately; no original completed result is reminted.
+The completed worker and its sole observer are closed. Both approximately
+15 MiB expanded source copies are removed after reverse-patch recovery and
+no-consumer checks; about 1 MiB of necessary evidence remains. Baseline Git
+source plus the retained patch recovers the exact qualified implementation.
+
+This removes one executable file and **260 executable lines net**, plus the
+old matrix schema. The current census is **457 files /216,034 lines**, leaving
+157 files /96,034 lines above the unchanged ceilings. This input-chain
+retirement is a real reduction but does not establish enough
+savings for the whole-repository ceiling. The remaining physical gap still
+requires larger whole-responsibility replacements and other owners' work;
+independent proof mathematics is not redundant merely because another exact
+method exists. Do not restart the completed campaign/control studies to fill
+that planning gap or infer P1-A/P1-R completion from this unit.
+
+## Superseded L0 search option
+
+Starting from `e9cbee7c`, retire the intermediate partial-canonical/full-scan
+execution profile, its command and the recursion strategy selector. The
+independent reference enumerator and incremental partial-canonical algorithm
+remain. Every complete leaf still crosses the full associativity and native
+based-ring checks; Python independently checks the accepted based ring. The
+retired profile is refused, not aliased to another algorithm. Its historical
+attempts and qualifications use their producing Git source. No completed DB,
+reference release scope, default profile or activation decision changes.
+
+The original three-strategy rank-1--5 differential passes in 3.79 s. The new
+reference/incremental differential passes in 3.67 s, including independent
+equation-watch support, complete partition, first-difference pruning and
+failed-observer controls. A separate before/after capture compares all complete
+N tables, dualities, automorphism orders and per-subtree counters: all 466
+subtrees agree, with 33 rings, 2,416 nodes and 348,984 incremental equation
+checks. Both captures take 1.96 s. These timings do not establish a kernel
+speedup. Existing wider qualifications remain evidence at their original scope;
+this bounded comparison neither reruns nor enlarges them.
+
+The public campaign suite passes in 114.79 s, with 908,099,584 B maximum RSS.
+It covers interrupted whole-subtree recovery, immutable completed units,
+complete replay, one/two-thread agreement, broken progress consumption,
+cross-attempt comparison, malformed evidence and canonical publication/read.
+Evidence and the comparison driver remain in `WORK/theory-l0-profile.5YB1DUIE`;
+the initial one-off driver docstring error is retained separately. No full gate,
+new R4 completion, external census or independent receiving is claimed.
+
+This is an execution-option retirement, **not material P1-R contraction**:
+the test-inclusive net change is one line removed and no file removed. The
+current total is 457 executable files /216,033 lines. Self-review finds that
+this unit does not satisfy the planned whole-gap responsibility replacement;
+the 157-file /96,033-line gap remains without a sufficient quantified plan.
+Do not count another small option/protocol cut as solving that allocation
+problem or delete unique mathematics and independent controls to meet it.
+
+## Direct environment owner
+
+Starting from `6bac3c1a`, ordinary exact object, dependent, coverage, quotient
+and pair execution no longer reads or snapshots the global boundary registry.
+The 31 candidate-search environment controls now live directly in the existing
+`verification/environment.py`, alongside the external-source and prior-product
+rules. No new owner, wrapper, schema, lock or compatibility reader is added.
+The 2,986-line registry, its 503-line source-token/CLI classification test and
+its development-gate invocation are retired together. Historical sources and
+records remain recoverable from Git; original scientific DBs are not changed.
+
+This removes a global control-registration/source-scan responsibility, not
+mathematical verification. The retired test predominantly inspected registry
+shape, source strings and exact registered option spellings. Its diagnostic
+environment check moves to the existing solver/verifier behavioral controls;
+actual truncation/refusal, independent mathematics and category-result controls
+remain with their owning implementations. Historical fixture metadata is not
+a new scientific admission test.
+
+The former pair-specific environment parser also disappears. Its explicit
+environment path previously bypassed the isolation rule; both inherited and
+explicit environments now use the same shared rule before runtime observation
+and native execution. Relative to the old default pair environment, `KB_DIR`
+is additionally removed and stderr-only `AUTOTQFT_REPLAY_DEBUG` is retained.
+Operational runtime, thread and identity-time settings are not stripped. No
+pair mathematical input, kernel, scope or proof predicate changes.
+
+A full synthetic mapping with 47 keys confirms unchanged ordinary-verifier
+filtering and exactly those two default-pair differences. Explicit/default
+filtering performs no file access and does not mutate the caller's mapping.
+Focused contract, lifecycle, 70 scientific-reference dependencies, 20 privacy
+self-tests and the changed-file scan pass. Qualification uses one frozen
+source under `WORK/theory-environment-owner.wf92PzQr`:
+
+| Affected complete path | Result / elapsed |
+| --- | --- |
+| Matrix pair, braided/dependent parents and persisted replay; explicit/inherited hostile environments | Pass /198.66 s |
+| Python/native, exact-parent, worker cleanup/control and full one-shot scalar/matrix/dependent batches | Pass before the later persistent-test failure in the 231.44 s first verifier invocation |
+| Corrected persistent C1/C4/C5, worker poisoning, complete Rep(A4) dependent positive/negative and actual public task/worker reads | Pass /50.06 s |
+| Complete F/R coverage, separate quotients and actual empty-locus chain | Pass /138.86 s; all seven full mathematical returns equal the retained baseline |
+| spec@v3 ordinary/independent C6 and public fusion identities | Pass /70.90 s |
+| Original R4 accounting and current complete category/task/worker reads | Pass /17.52 s; five accounting roots /921 files and nine category roots /65 files unchanged |
+
+The set-claim baseline is reused from
+`WORK/theory-set-claim-protocol.AUEjrJ`, not reconstructed as new research.
+Original-result reads forbid subprocess execution; the category consumers also
+forbid reconstruction. Changed accounting fields and all existing negative
+bindings remain refused. The largest reported process RSS is 2,152,169,472 B,
+with zero swaps; this is not an aggregate memory bound or a speedup claim.
+
+The first verifier invocation passes complete one-shot controls, then fails
+an obsolete persistent-worker assertion: it labels a changed Julia version
+`9.9.9` as an unobserved worker. The unchanged runtime owner and its existing
+specialized tests treat versions as observations, not repository pins. A fresh
+programmatic diagnosis confirms that owner's bytes equal baseline `6bac3c1a`,
+records the changed version, rejects null/array/incomplete observations and
+forbids any fallback probe. The persistent test now checks a genuinely missing
+thread observation instead. Production runtime checks are unchanged. The
+initial failure log is retained; only affected/unreached selectors are resumed,
+not the already passed and unchanged matrix or one-shot suites.
+
+These are passing affected selectors across two invocations, not one
+uninterrupted full verifier suite or a whole-repository gate. No new category,
+R4 search, independent owner acceptance, product action or remote publication
+is claimed. The existing receiving packet keeps its earlier cutoff; this
+later implementation needs its own affected receiving check, not an expanded
+schema or compulsory repeat of scientific construction. The single temporary
+source expansion is recoverable from baseline plus retained patches and is
+removed after its compute and observer have ended; logs, complete comparison
+records and the failed-test diagnosis remain in the work unit.
+
+The current test-inclusive contraction is **one executable file /477 lines
+net**, plus the nonexecutable registry. The resulting census is **456 files
+/215,556 lines**, leaving **156 files /95,556 lines** above the unchanged
+ceilings. This closes neither the whole-gap replacement plan nor P1-A/P1-R.
+
+## Retired experiment contracts
+
+The 2026-09-24 unit from `2b6d3f23` removes 26 schema source files belonging to
+already retired seed-calibration, CR1 overlay/bridge, A1 qualification and L0
+qualification protocols. Their 5,758 lines are **nonexecutable**, not savings
+against the P1-R source ceiling. All 456 current executable files have no
+direct filename/schema-ID references to them; none of the 731 references in
+the 78 retained schemas targets a removed file. The path-level audit and each
+recoverable Git blob are recorded under
+`WORK/theory-retired-contracts.wrdKBUhl/audit.json`. Original qualifications,
+completed databases, current schemas and independent mathematical owners are
+unchanged. Historical protocol replay uses its producing revision; no replay
+of every historical qualification is claimed here.
+
+The only runtime change removes the incremental L0 plan's hard-coded hash and
+reopening of an old performance-activation review. The selected algorithm,
+full leaf associativity, independent reference recursion and output rules stay
+unchanged. Fresh cross-attempt comparison checks the recorded plan's own
+identity and every non-execution field; historical activation annotations may
+differ like source/runtime metadata. Unknown mathematical fields still fail.
+This is not relaxed attempt resume or a current-code lock on a completed DB.
+
+| Complete affected check | Result / elapsed |
+| --- | --- |
+| Pre-cut rank-3 incremental enumeration and original canon read | Four rings /five complete subtrees; 7.31 s |
+| Post-cut enumeration, fresh comparison of the original attempt, original canon read | Every leaf/counter equal; all 115 canon rings equal; original attempt bytes unchanged; 7.34 s |
+| Public L0 campaign, conservative recovery, replay, threading, failed observer, canonical publication/read and adverse controls | Pass /114.87 s |
+| Consumed schema and complete category controls | Pass /0.53 s; 96 complete-data oracles and 115 off-contract negatives |
+| Retained complete-category evidence controls | Pass /3.41 s |
+
+The after-cut comparison explicitly forbids reading the historical activation
+record. The largest measured process RSS is 915,947,520 B, with zero swaps.
+The before/after timings include different comparison work; they are not a
+kernel speedup claim. The first baseline launch selected the generally reused
+Julia project and was refused by the existing source-adjacent L0 project rule
+before producing a plan. The corrected run selects the checked-in project and
+reuses the qualified package depot. That separate runtime restriction is not
+changed by this unit.
+
+The local evidence root retains the complete comparison, audit, bounded
+drivers, logs and source patch against `2b6d3f23` (1.5 MiB). After the compute
+ended, exact patch/reverse-recovery and no-consumer checks passed; the 93 MiB
+temporary source moved to system Trash. It remains recoverable, not permanently
+reclaimed disk space. No broad census, category proof,
+full gate, independent receiving, publication or product activation is claimed.
+The executable delta is **zero files /15 lines removed**, giving **456 files
+/215,583 lines** and a remaining gap of **156 files /95,583 lines**. This is a
+qualified small cleanup, not the missing whole-responsibility contraction plan.
+
+## Scalar input retirement rejected on complete-path cost
+
+A bounded follow-up from `6b9dea61` tested retiring the remaining scalar v1
+producer/reader. The experimental numerical recognizer emitted exact indexed
+roots in current spec@v3; the native canonical writer converted four original
+regression fixtures. Four complete N/F and five selected AnyonWiki N/F/R
+inputs agreed in every exact N/F/R value, non-format metadata and full verifier
+outcome. Native gate, refinement, schema, recognition, number-field and nine
+original category/proof/task/worker reads passed. All 65 original retained
+files stayed unchanged, with subprocess and reconstruction forbidden on read.
+This finite comparison is not external-union closure or a source-blind search.
+
+The cutover is **not adopted**. Matched cold export plus full verification took
+0.53 + 7.91 s before, versus 3.37 + 9.09 s after. Profiling identified excess
+root-refinement precision in the Python recognizer; reducing that precision
+gave byte-identical exported inputs in 1.50 s, still about 10.6 s including
+verification versus the original 8.4 s. These single matched observations are
+not a universal performance theorem, but do not justify moving the default
+producer. Only 41 executable lines would have disappeared. The separate
+complete-value comparison has different work and is not a speedup baseline.
+
+All experimental main changes and fixture bytes were restored. Current v1
+support remains; no source contraction, DB migration or downstream acceptance
+is claimed. `WORK/theory-scalar-input.Le17Lssv` retains original/converted inputs,
+full comparisons, costs, failure logs and reversible patches against
+`6b9dea61`. The first comparison-driver serialization failure is retained
+separately; its exact mathematics had passed and the corrected driver reran.
+The frozen checkout is reused only after its consumers ended, for the next
+generated-method coordinate-intake qualification; actual source for each
+phase remains recoverable. The whole-gap P1-R plan is still missing: an
+unsuccessful candidate must not become an artificial barrier to implementing
+a concrete, already-qualified scientific consumer improvement.
+
+## Scalar verification record and bounded consumer
+
+The 2026-09-25 unit against `d33c830c` replaces duplicated serialized state
+across the scalar attempt producer, recorded reader and bounded cohort. One
+verification record now contains the original prelaunch-record reference,
+complete-batch reference and ordered exact receipts. Proposal IDs, selections,
+role tags and an all-verified Boolean no longer repeat those owners. Dependent
+R rows retain only request/parent ordinals and their verification record;
+original requests and positive receipts own the actual parent binding. The
+unused no-archive-reopen branch is removed rather than preserved as a bypass.
+
+The full batch still supplies every raw occurrence and the complete distinct
+proposal inventory. Empty returns, duplicate raw materializations, omitted or
+reordered receipts, wrong roles, original-parent substitutions and archive
+corruption remain checked. Exact solver/verifier/identity mathematics is
+unchanged. Complete DB formats are unchanged; old intermediate cohort
+packaging uses its producing source or a scoped one-time conversion. No legacy
+dispatcher, replacement envelope or new hash lock is introduced.
+
+| Complete affected check | Result / elapsed |
+| --- | --- |
+| Real rank-1/2 cohort before /after | 72.186 /68.512 s; all complete F/R presentations, original requests, materialization accounting, receipt predicates/outcomes, nine positive-occurrence identity kernels and invocation counts equal |
+| One-time old-cohort packaging conversion | Eight attempt records; all mathematical receipts, parent relationships, identities and non-packaging result fields preserved; completed read passes with subprocesses forbidden |
+| Real interrupted-cohort recovery | Pass /68.500 s; the completed R1 ring is reverified, the incomplete R2 ring is recomputed, and complete scientific output equals the fresh run |
+| Seven bounded-cohort controls | Pass /57.283 s; includes full synthetic rank-3/4 denominators, corruption, conservative recovery and current-source-independent completed reads; not a new R4 computation |
+| Complete scalar attempt and original-parent controls | Pass /102.12 s |
+| Persistent producer/prelaunch/archive controls | Pass /69.43 s |
+| Native complete-archive identity occurrence controls | Pass /52.93 s; three occurrences, two original archives, no repeated category proof during identity |
+| Actual two-F Vec(Z2) source-blind positive chain | Pass /30.53 s |
+| Python scalar/matrix batch and F/R type controls | Pass /0.84 s |
+
+Before/after cohort peaks are 1,980,858,368 /1,959,051,264 B of child RSS,
+with zero swaps; each leaves its 72 original files unchanged after reopening.
+These single observations under concurrent host work do not establish a
+speedup. Serialized verification records shrink from 96,257 to 81,137 bytes
+for the eight attempts; this is packaging reduction, not mathematical work
+saved. The one-time conversion writes a fresh derivative and never rewrites
+the original result. Its result differs only in the references to changed
+packaging.
+The recovery control preserves all 72 files of its original fresh result,
+imports no partial-state file and removes its disposable interrupted-input
+staging. Its new 70-file result reopens unchanged; peak child RSS is
+1,952,235,520 B, with zero swaps. Different file counts reflect reused versus
+new producer-session records, not a changed mathematical denominator.
+
+The orphaned `causal_discovery_positive_result_v1_candidate.schema.json`
+still described an already retired positive-result envelope and repeated
+verification rows. No current source, current document or other schema names
+it. It is removed with this consumer review, recoverable at `d33c830c`; its
+196 nonexecutable lines are not counted as P1-R executable savings. No original
+scientific result is removed.
+
+The six implementation/control files have **35 net executable lines removed,
+zero files removed**: current census **457 /216,147**, still **157 /96,147**
+above the agreed ceilings. This closes one redundant record responsibility,
+not all nine reviewed sources and not the missing whole-gap replacement plan.
+Scientific priority remains unresolved high-rank/genuine-multiplicity work.
+Evidence is `WORK/theory-scalar-consumer.xjsEMWyJ`: complete before/after values,
+costs, adverse/native logs, packaging conversion and bounded drivers. The
+existing theory publication checkout is reused as `d33c830c` plus the exact
+six-file patch, without a new full source copy or other-owner edits. Full
+G0/G1, independent receiving, publication and whole P1-A/P1-R completion are
+not claimed.
+After all consumers ended, the own compute/observer session closed and the
+1.3-MiB converted/recovered duplicate cohort staging was removed. Original
+before/after evidence, full recovered scientific values, reports, costs and
+reproduction drivers remain (about 2.3 MiB); the removed derivatives can be
+regenerated. Schema controls (96 coordinate oracles /115 adverse inputs),
+70 scientific-reference checks, lifecycle, ledger and privacy checks pass.

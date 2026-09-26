@@ -1,9 +1,10 @@
 """Exact embedded coefficient-field construction and coordinate replay.
 
 This single mathematical owner is shared by solver, construction and verifier
-consumers. Construction proposes a field and coordinates; a verifier must
-re-establish the embedding and every transported exact input. No category,
-coverage, persistence or resume authority is supplied here.
+consumers. CoefficientHome checks its field embedding on construction and
+provides the exact image map for that unchanged local field. Its coordinates
+remain proposals: consumers must check every transported actual input.
+No category, coverage, persistence or resume authority is supplied here.
 """
 module CoefficientFields
 import Nemo, Hecke
@@ -29,6 +30,26 @@ struct CoefficientHome
     embedding_root::Any
     val2field::Dict{Nemo.QQBarFieldElem,Any}
     descriptor::Any
+    image_equals::Function
+
+    function CoefficientHome(route, field, root, coordinates, descriptor;
+            progress=nothing)
+        selected = deepcopy(root)
+        phase = "COEFFICIENT_HOME_EMBEDDING_REPLAY"
+        started = time_ns()
+        _coefficient_home_progress(progress, phase, "FIELD", "embedding", 1, 1, "STARTED")
+        image_equals = try
+            field === nothing ? ((coordinate, value) -> QQBAR(coordinate) == value) :
+                embedded_value_checker(field, selected)
+        catch error
+            _coefficient_home_progress(progress, phase, "FIELD", "embedding", 1, 1, "FAILED";
+                message="elapsed_ns=$(time_ns() - started)")
+            rethrow(error)
+        end
+        _coefficient_home_progress(progress, phase, "FIELD", "embedding", 1, 1, "RETURNED";
+            message="elapsed_ns=$(time_ns() - started)")
+        new(route, field, selected, coordinates, descriptor, image_equals)
+    end
 end
 
 _qq_text(q) =
@@ -457,6 +478,9 @@ function coefficient_home_from_coordinates(document; decode_scalar, progress=not
         error("coefficient coordinate document has unknown or missing fields")
     document["fields"] isa AbstractVector && document["values"] isa AbstractVector ||
         error("coefficient fields and values must be arrays")
+    coordinates = Dict{Nemo.QQBarFieldElem,Any}()
+    home = CoefficientHome(COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE,
+        nothing, nothing, coordinates, nothing)
     K, embedding = Nemo.QQ, nothing
     for (ordinal, row) in enumerate(document["fields"])
         row isa AbstractDict && Set(keys(row)) == Set(["root", "polynomial"]) ||
@@ -476,15 +500,14 @@ function coefficient_home_from_coordinates(document; decode_scalar, progress=not
         root isa Nemo.QQBarFieldElem || error("coefficient root is not exact algebraic data")
         next_embedding = K === Nemo.QQ ? root : (base=embedding, generator=root)
         next_field, _ = Nemo.number_field(polynomial, "a"; cached=false, check=false)
-        # This existing checker proves irreducibility too: minimal-polynomial
-        # equality over QQ, or irreducibility over the checked preceding field.
-        is_faithful_embedding(next_field, next_embedding) ||
-            error("coefficient field embedding is not faithful")
-        K, embedding = next_field, next_embedding
+        # The one home owner checks this extension before it can become a
+        # successor's base, and retains the exact image map for its consumer.
+        home = CoefficientHome(COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE,
+            next_field, next_embedding, coordinates, nothing; progress=progress)
+        K, embedding = home.field, home.embedding_root
         _coefficient_home_progress(progress, phase, "FIELD", "coordinate-field",
             ordinal, length(document["fields"]), "RETURNED")
     end
-    coordinates = Dict{Nemo.QQBarFieldElem,Any}()
     for (ordinal, row) in enumerate(document["values"])
         phase = "COEFFICIENT_HOME_COORDINATE_DECODE"
         _coefficient_home_progress(progress, phase, "FIELD_VALUE", "coordinate-value",
@@ -497,8 +520,7 @@ function coefficient_home_from_coordinates(document; decode_scalar, progress=not
         _coefficient_home_progress(progress, phase, "FIELD_VALUE", "coordinate-value",
             ordinal, length(document["values"]), "RETURNED")
     end
-    CoefficientHome(COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE,
-        K === Nemo.QQ ? nothing : K, embedding, coordinates, nothing)
+    home
 end
 
 function _descriptor_int(value, label::String)
@@ -862,7 +884,7 @@ function _primitive_coefficient_home_ordered(
             "elapsed_ns=$(time_ns() - descriptor_started)")
     CoefficientHome(
         "embedded_primitive@v1", K, root,
-        val2field, descriptor)
+        val2field, descriptor; progress=progress)
 end
 
 # This is an operational refinement starting point, not a mathematical search
@@ -1280,7 +1302,7 @@ function _reduced_quadratic_home(ordered, minimal_polynomials;
     if radical===nothing
         return CoefficientHome(COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE,K,root,
             Dict{Nemo.QQBarFieldElem,Any}(v=>Nemo.coeff(p,0) for (v,p) in coordinates),
-            descriptor ? _embedded_field_descriptor(K,root) : nothing)
+            descriptor ? _embedded_field_descriptor(K,root) : nothing; progress=progress)
     end
     keep_relative && return relative_coefficient_home(K,root,t^2-square,radical,
         coordinates;progress=progress,descriptor=descriptor,keep_relative=true)
@@ -1564,13 +1586,14 @@ function relative_coefficient_home(
         val2field = Dict{Nemo.QQBarFieldElem,Any}(
             q => Nemo.evaluate(p, generator) for (q,p) in coordinates)
         home = CoefficientHome(COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE,
-            K, base_root, val2field, descriptor ? _embedded_field_descriptor(K, base_root) : nothing)
+            K, base_root, val2field, descriptor ? _embedded_field_descriptor(K, base_root) : nothing;
+            progress=progress)
     elseif keep_relative
         relative,generator=Nemo.number_field(factor,"b";cached=false,check=false)
         val2field=Dict{Nemo.QQBarFieldElem,Any}(
             q=>Nemo.evaluate(p,generator) for (q,p) in coordinates)
         home=CoefficientHome(COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE,relative,
-            (base=base_root,generator=value),val2field,nothing)
+            (base=base_root,generator=value),val2field,nothing; progress=progress)
     else
         relative, field, absolute_to_relative, selected_embedding = _relative_extension(
             K, embedding, factor, value; progress=progress, unit_id="explicit-relative")
@@ -1585,15 +1608,10 @@ function relative_coefficient_home(
         home = _finish_relative_home(field, selected_embedding, val2field;
             progress=progress, descriptor=descriptor)
     end
-    _coefficient_home_progress(progress, "COEFFICIENT_HOME_EXPLICIT_EMBEDDING_REPLAY",
-        "FIELD", "explicit-embedding", 1, 1, "STARTED")
-    image_equals=embedded_value_checker(home.field,home.embedding_root)
-    _coefficient_home_progress(progress, "COEFFICIENT_HOME_EXPLICIT_EMBEDDING_REPLAY",
-        "FIELD", "explicit-embedding", 1, 1, "RETURNED")
     for (ordinal, (q, coordinate)) in enumerate(home.val2field)
         _coefficient_home_progress(progress, "COEFFICIENT_HOME_EXPLICIT_COORDINATE_REPLAY",
             "FIELD_VALUE", "explicit-coordinate", ordinal, length(coordinates), "STARTED")
-        image_equals(coordinate,q) ||
+        home.image_equals(coordinate,q) ||
             error("explicit coefficient coordinate failed exact replay")
         _coefficient_home_progress(progress, "COEFFICIENT_HOME_EXPLICIT_COORDINATE_REPLAY",
             "FIELD_VALUE", "explicit-coordinate", ordinal, length(coordinates), "RETURNED")
@@ -1632,7 +1650,7 @@ function _finish_relative_home(K, embedding, val2field; progress=nothing, descri
     root, enumerated_roots = _exact_root_from_certified_embedding(K, embedding;
         progress=progress, ordered=descriptor)
     descriptor || return CoefficientHome(
-        COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE, K, root, val2field, nothing)
+        COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE, K, root, val2field, nothing; progress=progress)
     started = time_ns()
     _coefficient_home_progress(progress, "COEFFICIENT_HOME_DESCRIPTOR", "FIELD",
         "relative-descriptor", 1, 1, "STARTED"; message="field_degree=$(Nemo.degree(K))")
@@ -1640,7 +1658,8 @@ function _finish_relative_home(K, embedding, val2field; progress=nothing, descri
     _coefficient_home_progress(progress, "COEFFICIENT_HOME_DESCRIPTOR", "FIELD",
         "relative-descriptor", 1, 1, "RETURNED";
         message="field_degree=$(Nemo.degree(K)) elapsed_ns=$(time_ns()-started)")
-    CoefficientHome(COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE, K, root, val2field, descriptor)
+    CoefficientHome(COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE, K, root, val2field, descriptor;
+        progress=progress)
 end
 
 function _relative_coefficient_home_ordered(
@@ -1886,7 +1905,7 @@ function coefficient_home(
             K, root, val2field,
             K === nothing ? "QQ" :
             Dict{String,Any}(
-                "cyclotomic" => conductor))
+                "cyclotomic" => conductor); progress=progress)
     end
     _coefficient_home_progress(
         progress, "COEFFICIENT_HOME_ROUTE", "ROUTE",
@@ -2068,7 +2087,7 @@ function coefficient_home_from_descriptor(
         val2field[value] = preimage
     end
     CoefficientHome(
-        route, K, root, val2field, canonical)
+        route, K, root, val2field, canonical; progress=progress)
 end
 
 end

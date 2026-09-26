@@ -405,11 +405,11 @@ def native_controls():
                 if field in ("solver_route_profile", "member_proposition_profile"):
                     changed = _remint(ARCHIVE.FUSION, changed, **{field: "different-scope@v1"})
                 elif field in ("exact_coordinate_domain", "solver_request"):
-                    value = dict(changed["body"][field], artifact_id="different-parent")
+                    value = dict(changed[field], artifact_id="different-parent")
                     changed = _remint(ARCHIVE.FUSION, changed, **{field: value})
                 raw = CI.canonical_bytes(changed)
                 replacement = REFERENCE.build(
-                    "different-candidate" if field == "artifact_id" else changed["candidate_id"],
+                    "different-candidate" if field == "artifact_id" else ARCHIVE.FUSION.candidate_reference(changed)["artifact_id"],
                     "different-schema@v1" if field == "artifact_schema" else ref["artifact_schema"], raw)
                 body = fusion.bundle
                 body["certificate_candidates"][0]["artifact"] = replacement
@@ -419,7 +419,12 @@ def native_controls():
                            if r["artifact_id"] not in (ref["artifact_id"], fusion.bundle_reference["artifact_id"])]
                 altered.extend([(replacement, raw),
                     (COMPLETION.artifact_reference(bundle_raw, COMPLETION.BUNDLE_SCHEMA), bundle_raw)])
-                reject(lambda: ARCHIVE.reconstruct(altered))
+                if field == "artifact_id":
+                    renamed = ARCHIVE.reconstruct(altered)
+                    assert renamed.proposal_ids == fusion.proposal_ids
+                    assert all(renamed.artifact_bytes(key) == fusion.artifact_bytes(key) for key in fusion.proposal_ids)
+                else:
+                    reject(lambda: ARCHIVE.reconstruct(altered))
         verified = VERIFY.verify_one_proposal(fusion, fusion.proposal_ids[0])
         assert verified.receipt["body"]["outcome"] == "PROVED"
         braiding = retained(SCALAR.propose_scalar_braiding(

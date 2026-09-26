@@ -918,8 +918,10 @@ class MatrixBraidingStructureTest(unittest.TestCase):
                 self.assertEqual(CI.canonical_bytes(parameter), original_parameter)
                 CONTRACT.validate_complete_spec_v3(child, braided=constructor.braided)
                 with patch.object(constructor, "construct", side_effect=AssertionError("provenance read constructed data")):
-                    constructor.check_presentation(parameter, child)
-                    for field in ("unit", "cat", "N", "F", "R"):
+                    SUBCATEGORY.check_restriction(source, parameter["body"]["simple_labels"], child)
+                    SUBCATEGORY.check_restriction(source, parameter["body"]["simple_labels"],
+                                                 dict(child, ring="renamed", cat="renamed"))
+                    for field in ("unit", "N", "F", "R"):
                         changed = copy.deepcopy(child)
                         if field in ("F", "R"):
                             changed[field][next(iter(changed[field]), "unselected")] = {"rat": [17, 1]}
@@ -928,7 +930,7 @@ class MatrixBraidingStructureTest(unittest.TestCase):
                         else:
                             changed[field] = "wrong-parent-coordinate"
                         with self.subTest(field=field), self.assertRaises(ValueError):
-                            constructor.check_presentation(parameter, changed)
+                            SUBCATEGORY.check_restriction(source, parameter["body"]["simple_labels"], changed)
                 # Numeric simple labels must never be confused with Hom indices.
                 mapping = {a: str(i + 2) for i, a in enumerate(labels)}
                 transported = SUBCATEGORY.restrict_spec(source, labels, label_map=mapping,

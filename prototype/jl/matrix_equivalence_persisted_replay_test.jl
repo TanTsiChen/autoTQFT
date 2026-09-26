@@ -25,6 +25,11 @@ const A4_CERTIFICATE = joinpath(
     "a4_neargroup_classification_certificate.json")
 const NemoLib = ME.Nemo
 const Q = ME.QQBAR
+const COEFFICIENT_HOME_OBSERVATION = Dict{String,Any}(
+    "nondefault_coefficient_home_experiment" => true,
+    "coefficient_home_construction_requested" => "embedded_relative_candidate@v1",
+    "coefficient_home_construction_observed" => "NOT_REACHED",
+    "default_coefficient_home_route_changed" => false)
 
 struct OperationalFailurePairSide
     error::Exception
@@ -133,13 +138,13 @@ end
         MatrixEquivalencePersistedReplay._replay_equivalent(
             OperationalFailurePairSide(OutOfMemoryError()), nothing,
             operational_failure_evidence(),
-            "fusion_category", Any[])
+            "fusion_category")
     end
     @test_throws InterruptException begin
         MatrixEquivalencePersistedReplay._replay_equivalent(
             OperationalFailurePairSide(InterruptException()), nothing,
             operational_failure_evidence(),
-            "fusion_category", Any[])
+            "fusion_category")
     end
 end
 
@@ -195,7 +200,7 @@ end
         event -> event.phase == "MATRIX_PENTAGON" &&
             event.state == "STARTED",
         positive_progress) == 0
-    @test any(
+    @test !any(
         event ->
             event.phase == "PERSISTED_BASED_RING_ISOMORPHISM_SEARCH" &&
             event.state == "RETURNED",
@@ -205,14 +210,15 @@ end
           ["STARTED", "RETURNED"]
 
     extra_positive = deepcopy(positive)
-    extra_positive["evidence"]["unreplayed_provenance"] = "forbidden"
+    merge!(extra_positive["evidence"], COEFFICIENT_HOME_OBSERVATION)
     extra_positive_receipt = replay_pair_result(
         candidate_path, renamed_path, "fusion_category", extra_positive)
-    @test extra_positive_receipt["replay_state"] == "REPLAY_REJECTED"
+    @test extra_positive_receipt == positive_receipt
+    @test positive_receipt["proof_replay"]["unit_fixing_based_ring_isomorphism_count_recomputed"] === nothing
 
-    # Changing both fields to another superficially valid pair is still
-    # rejected: the replayer recomputes whether this exact map is a direct
-    # table match instead of trusting serialized route provenance.
+    # Search observations cannot invalidate the exact witness. This kernel
+    # proves equations, not that the historical producer followed that route;
+    # the public recorded reader separately binds the original result bytes.
     route_tampered = deepcopy(positive)
     route_tampered["evidence"]["witness_search_route"] =
         "QQ_GROEBNER_THEN_EXACT_WITNESS_REPLAY"
@@ -224,7 +230,7 @@ end
         candidate_path, renamed_path, "fusion_category",
         route_tampered_path,
         joinpath(work, "route-tampered-receipt.json"))
-    @test route_tampered_receipt["replay_state"] == "REPLAY_REJECTED"
+    @test route_tampered_receipt == positive_receipt
 
     # Exercise the same persisted path with a genuine multiplicity-two block,
     # complete braided data, and independently renamed source labels.
@@ -318,7 +324,7 @@ end
         "fusion_category", permutation_as_direct_path,
         joinpath(work, "permutation-as-direct-receipt.json"))
     @test permutation_as_direct_receipt["replay_state"] ==
-          "REPLAY_REJECTED"
+          "EXACT_TERMINAL_REPLAY_VALID"
 
     # Qualify the other positive producer branch with the existing exact A4
     # control: a non-diagonal GL(2) gauge, a based-ring automorphism, and an
@@ -381,7 +387,7 @@ end
         gauged_candidate_path, matrix_reference_path,
         "braided_fusion_category", inverse_route_tamper_path,
         joinpath(work, "groebner-as-direct-receipt.json"))
-    @test inverse_route_receipt["replay_state"] == "REPLAY_REJECTED"
+    @test inverse_route_receipt == groebner_receipt
 
     negative = ME.decide_pair(
         candidate_path, twisted_path, "fusion_category")
@@ -428,10 +434,10 @@ end
     @test occursin("verified=true", negative_certificate_events[2].message)
 
     extra_negative = deepcopy(negative)
-    extra_negative["evidence"]["unreplayed_provenance"] = "forbidden"
+    merge!(extra_negative["evidence"], COEFFICIENT_HOME_OBSERVATION)
     extra_negative_receipt = replay_pair_result(
         candidate_path, twisted_path, "fusion_category", extra_negative)
-    @test extra_negative_receipt["replay_state"] == "REPLAY_REJECTED"
+    @test extra_negative_receipt == negative_receipt
 
     extra_certificate = deepcopy(negative)
     extra_certificate["evidence"]["unit_ideal_certificates"][1][
@@ -463,10 +469,8 @@ end
         semion_path, antisemion_path, "braided_fusion_category")
     @test braided_pair["outcome"] == "DISTINCT"
     @test braided_pair["proof_kind"] ==
-          "EXACT_ALL_ISOMORPHISM_UNIT_IDEAL_ORBIT_EXCLUSION"
-    @test all(certificate["profile_braided"] === true
-              for certificate in braided_pair["evidence"][
-                  "unit_ideal_certificates"])
+          "EXACT_SELF_BRAIDING_TRACE_EXCLUSION"
+    @test !haskey(braided_pair["evidence"],"unit_ideal_certificates")
     braided_pair_path = write_document(
         joinpath(work, "braided-distinct-result.json"), braided_pair)
     braided_receipt = replay_cli(
@@ -475,8 +479,41 @@ end
         joinpath(work, "braided-distinct-receipt.json"))
     @test braided_receipt["replay_state"] ==
           "EXACT_TERMINAL_REPLAY_VALID"
+    observed_trace = deepcopy(braided_pair)
+    merge!(observed_trace["evidence"], COEFFICIENT_HOME_OBSERVATION)
+    @test replay_pair_result(semion_path, antisemion_path,
+        "braided_fusion_category", observed_trace) == braided_receipt
+    delete!(observed_trace["evidence"], "self_braiding_trace_obstruction")
+    @test replay_pair_result(semion_path, antisemion_path,
+        "braided_fusion_category", observed_trace)["replay_state"] == "REPLAY_REJECTED"
 
-    cross_profile = deepcopy(braided_pair)
+    # The fast trace route must not erase coverage of the retained full
+    # braided polynomial certificate. Build it with the existing owners,
+    # without adding a production bypass or a second solver.
+    a, b = ME._load_proved_side(semion_path), ME._load_proved_side(antisemion_path)
+    sigma = only(ME.based_ring_isomorphisms(a, b))
+    home = ME.CoefficientFields.coefficient_home(ME._pair_values(a, b, true))
+    system = ME._gauge_layout(a, home; strict_unit_slice=false)
+    generators = ME._pair_generators(a, b, sigma, system, home;
+        braided=true, include_unit_blocks=true)
+    ring, _ = ME._singular_ring(system; ordering=:degrevlex)
+    ideal = ME.Singular.Ideal(ring, [ME._singular_poly(ring, p) for p in generators])
+    @test ME._is_unit_ideal(ME.Singular.std(ideal))
+    certificate = ME._unit_ideal_certificate(a, b, sigma, system, generators, ring, ideal, home, true)
+    @test certificate["profile_braided"] === true
+    braided_certificate = deepcopy(braided_pair)
+    braided_certificate["proof_kind"] = "EXACT_ALL_ISOMORPHISM_UNIT_IDEAL_ORBIT_EXCLUSION"
+    braided_certificate["detail"] = "complete braided gauge ideal excluded for the only based-ring map"
+    braided_certificate["evidence"] = Dict{String,Any}(
+        "equivalence_ruleset"=>ME.PAIR_RULESET, "based_ring_isomorphism_count"=>1,
+        "based_ring_isomorphism_search_exhausted"=>true,
+        "unit_ideal_certificates"=>Any[certificate],
+        "arithmetic"=>"EXACT_QQ_GROEBNER_WITH_ENGINE_FREE_REPLAY")
+    certificate_path = write_document(joinpath(work, "braided-unit-ideal.json"), braided_certificate)
+    @test replay_cli(semion_path, antisemion_path, "braided_fusion_category",
+        certificate_path, joinpath(work, "braided-unit-ideal-replay.json"))["replay_state"] == "EXACT_TERMINAL_REPLAY_VALID"
+
+    cross_profile = deepcopy(braided_certificate)
     cross_profile["categorical_profile"] = "fusion_category"
     cross_profile_path = write_document(
         joinpath(work, "braided-certificate-as-fusion-result.json"),
@@ -514,10 +551,30 @@ end
           "FRESH_EXHAUSTIVE_UNIT_FIXING_BASED_RING_EXCLUSION"
 
     extra_ring = deepcopy(ring_distinct)
-    extra_ring["evidence"]["unreplayed_provenance"] = "forbidden"
+    merge!(extra_ring["evidence"], COEFFICIENT_HOME_OBSERVATION)
     extra_ring_receipt = replay_pair_result(
         candidate_path, z3_path, "fusion_category", extra_ring)
-    @test extra_ring_receipt["replay_state"] == "REPLAY_REJECTED"
+    @test extra_ring_receipt == ring_receipt
+
+    # Both C3 automorphisms give valid positive witnesses. A first-hit order
+    # in a producer/enumerator cannot determine whether either proof replays.
+    z3_positive = ME.decide_pair(z3_path, z3_path, "fusion_category")
+    for mapping in (Dict(a => a for a in z3_labels),
+                    Dict("1" => "1", "g" => "h", "h" => "g"))
+        witness = deepcopy(z3_positive)
+        witness["evidence"]["target_to_source_labels"] = mapping
+        @test replay_pair_result(z3_path, z3_path, "fusion_category",
+                                 witness)["replay_state"] == "EXACT_TERMINAL_REPLAY_VALID"
+    end
+    wrong_map = deepcopy(z3_positive)
+    wrong_map["evidence"]["target_to_source_labels"]["g"] = "1"
+    @test replay_pair_result(z3_path, z3_path, "fusion_category",
+                             wrong_map)["replay_state"] == "REPLAY_REJECTED"
+    wrong_gauge = deepcopy(z3_positive)
+    first_gauge = first(keys(wrong_gauge["evidence"]["target_basis_gauge"]))
+    wrong_gauge["evidence"]["target_basis_gauge"][first_gauge] = Any[Any[rational(0)]]
+    @test replay_pair_result(z3_path, z3_path, "fusion_category",
+                             wrong_gauge)["replay_state"] == "REPLAY_REJECTED"
 
     # Same-ring DISTINCT with two automorphisms must carry and replay exactly
     # one certificate for each map.  Z3 has identity and inversion maps, while

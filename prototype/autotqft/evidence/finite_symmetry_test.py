@@ -14,6 +14,7 @@ import tempfile
 from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
+from autotqft.evidence import category_contract as SPEC_CONTRACT
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 from autotqft.completion import finite_symmetry as COMPLETION, contract as CONTRACT
@@ -149,6 +150,44 @@ def _exercise_receipt_kernel_join():
             raise AssertionError("public proof accepted " + mutation)
 
 
+def _exercise_constructed_splitting_selection():
+    """Recorded proof inputs, not today's optimization, govern reopening."""
+    reference = _artifact("subject","spec@v3",b"{}")
+    data = {"simple_modules": [{"label":"1","vector_space_dimension":1}],
+            "fusion_basis": {"channels":[]}}
+    resolved = {"spec":{"indexing":"multiplicity@v2"},
+                "construction_data":{"construction":{"body":{"representation_data":data}}}}
+    witness = RESULT._constructed_splitting_basis(resolved)
+    assert witness == data
+    body = {"subject":reference,"outcome":"PROVED","execution_trace":[{"evidence_artifacts":[]}]}
+    # Mock only the already-qualified proof reader to isolate the exact join;
+    # native positive/adverse tests qualify the scientific basis proof itself.
+    with patch.object(CLOSED,"validate_proof",return_value={"receipt":{"body":body}}):
+        RESULT._proved_proof(reference,b"",b"",constructed=resolved)
+        raw = CI.canonical_bytes(witness)
+        body["execution_trace"][0]["evidence_artifacts"] = [REFERENCE.build(
+            "splitting-basis-sha256-"+hashlib.sha256(raw).hexdigest(),CLOSED.SPLITTING_BASIS_SCHEMA,raw)]
+        RESULT._proved_proof(reference,b"",b"",constructed=resolved)
+        wrong = copy.deepcopy(resolved)
+        wrong["construction_data"]["construction"]["body"]["representation_data"]["fusion_basis"] = {}
+        _rejects(lambda: RESULT._proved_proof(reference,b"",b"",constructed=wrong),"changed constructed basis")
+        _rejects(lambda: RESULT._proved_proof(reference,b"",b""),"absent recorded basis")
+        _rejects(lambda: RESULT._proved_proof(reference,b"",b"",constructed=resolved,splitting_basis={}),
+                 "different explicit basis")
+        # Projective coordinates use the existing untrusted splitting input,
+        # never the ordinary representation/metric contract.
+        projective = dict(witness,graded_associator={"unit":0,"multiplication_table":[[0]],
+            "object_grades":{"1":[0]},"values":[[[{"rat":[1,1]}]]]})
+        resolved["construction_data"]["construction"]["body"] = {"splitting_basis":projective}
+        assert RESULT._constructed_splitting_basis(resolved) == projective
+        raw = CI.canonical_bytes(projective)
+        body["execution_trace"][0]["evidence_artifacts"] = [REFERENCE.build(
+            "splitting-basis-sha256-"+hashlib.sha256(raw).hexdigest(),CLOSED.SPLITTING_BASIS_SCHEMA,raw)]
+        RESULT._proved_proof(reference,b"",b"",constructed=resolved)
+        projective["graded_associator"]["values"][0][0][0] = {"rat":[-1,1]}
+        _rejects(lambda: RESULT._proved_proof(reference,b"",b"",constructed=resolved),"changed recorded associator")
+
+
 def _identity(spec_raw):
     subject = CI.mint_identity(
         "autotqft.test.finite-symmetry-sp2.v1", "SP", {
@@ -217,12 +256,13 @@ def _reopen(output, operations):
 
 def main():
     _exercise_receipt_kernel_join()
+    _exercise_constructed_splitting_selection()
     result_schema = CI.loads_exact_json(
         RESULT._SCHEMA_PATH.read_text(encoding="utf-8"))
     # One result boundary now retains either full profile. Null identity is
     # not scalar SP2; the recorded request/proof determines NF versus NFR.
-    assert set(result_schema["properties"]["body"]["properties"]
-               ["parameter_schema"]["enum"]) == set(COMPLETION.FAMILIES)
+    assert result_schema["properties"]["body"]["properties"]["parameter_schema"] == {
+        "type": "string", "minLength": 1}
     stream = io.StringIO()
     with contextlib.redirect_stdout(stream):
         assert RESULT.main([]) == 0
@@ -398,8 +438,11 @@ def main():
             raise AssertionError("retained read entered construction or algebra")
 
         with patch.object(RESULT, "_resolve", no_work), \
+                patch.object(COMPLETION, "FAMILIES", {}), \
                 patch.object(POINTED, "construct", no_work), \
                 patch.object(POINTED, "validate_parameter", no_work), \
+                patch.object(SPEC_CONTRACT, "validate_complete_spec_v3", no_work), \
+                patch.object(RESULT.SPEC, "validate_complete", no_work), \
                 patch("subprocess.Popen", no_work):
             parameter_path.unlink()
             try:

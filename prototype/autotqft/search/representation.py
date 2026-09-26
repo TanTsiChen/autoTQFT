@@ -12,7 +12,12 @@ separate; no family name or proposed parameter supplies validity authority.
 
 from __future__ import annotations
 
+import sys
+
+import jsonschema
+
 from autotqft.completion import representations as REP
+from autotqft.evidence import category_contract as CONTRACT, exact_json as CI
 
 from autotqft.search.candidate import ParameterRejected, parameter_body
 _MISSING = object()
@@ -159,3 +164,54 @@ A4_DOUBLE = RepresentationConstructor("a4-drinfeld-double")
 S3_TWISTED_DOUBLE = RepresentationConstructor("s3-cyclic-twisted-double")
 A4_TWISTED_DOUBLE = RepresentationConstructor("a4-cyclic-twisted-double")
 S4 = RepresentationConstructor("s4-tensor-constructions")
+
+
+class _A4QuotientGauging:
+    """One parent-bound operation, not a general finite-group gauging menu."""
+
+    FAMILY = "untwisted-a4-in-s4-quotient-gauging@v1"
+    PARAMETER_SCHEMA = "symmetry-a4-quotient-gauging-parameter@v1-candidate"
+    CONSTRUCTION_SCHEMA = "symmetry-a4-quotient-gauging-construction@v1-candidate"
+    CONSTRUCTOR_ROUTE = "exact-a4-quotient-gauging-constructor@v1"
+    PRESENTATION_PROFILE = "complete-exact-nfr-presentation@v1"
+
+    def build_parameter(self, parent_id, parent, section, *, cyclic_cocycle=0):
+        document = {"schema": self.PARAMETER_SCHEMA, "body": {
+            "family": self.FAMILY, "requested_output": self.PRESENTATION_PROFILE,
+            "parent": {"retained_root_id": parent_id, "spec": parent}, "section": section,
+            **({"cyclic_cocycle":cyclic_cocycle} if cyclic_cocycle != 0 or type(cyclic_cocycle) is not int else {})}}
+        return CI.copy_exact(self.validate_parameter(document))
+
+    def validate_parameter(self, document):
+        body = parameter_body(document,self.PARAMETER_SCHEMA,self.FAMILY)
+        try:
+            required = {"family","requested_output","parent","section"}
+            if not required <= set(body) <= required | {"cyclic_cocycle"}:
+                raise ValueError("this operation derives its action; arbitrary actions or cocycles are unsupported")
+            power = body.get("cyclic_cocycle",0)
+            if type(power) is not int or power not in (0,1):
+                raise ValueError("select the untwisted or qualified power-one parent operation")
+            parent = body["parent"]
+            if (type(parent) is not dict or set(parent) != {"retained_root_id","spec"} or
+                    type(parent["retained_root_id"]) is not str or not parent["retained_root_id"]):
+                raise ValueError("a complete retained parent and its provenance identifier are required")
+            REP.a4_quotient_action(body["section"])
+            CONTRACT.validate_complete_spec_v3(parent["spec"],braided=True)
+        except (KeyError,TypeError,ValueError,jsonschema.ValidationError) as exc:
+            raise ParameterRejected("invalid scoped A4 quotient-gauging input") from exc
+        return document
+
+    def construct(self, parameter):
+        body = self.validate_parameter(parameter)["body"]
+        spec,data,lineage = REP.a4_quotient_gauging(
+            body["parent"]["spec"],body["section"],
+            cyclic_cocycle=body.get("cyclic_cocycle",0),
+            stage_observer=lambda phase,done,total: print("gauging",phase,done,total,file=sys.stderr,flush=True))
+        return {"schema": self.CONSTRUCTION_SCHEMA, "body": {
+            "constructor_route": self.CONSTRUCTOR_ROUTE, "spec": spec,
+            ("splitting_basis" if body.get("cyclic_cocycle",0) else "representation_data"): data,
+            "structural_checks": lineage,
+            "scientific_verdict": "NONE"}}
+
+
+A4_QUOTIENT_GAUGING = _A4QuotientGauging()

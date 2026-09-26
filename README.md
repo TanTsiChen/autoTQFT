@@ -57,9 +57,11 @@ output, not just enumeration. Existing `category_coordinate` artifact tags
 retain their historical meaning; no artifact rename is implied. LLM,
 deterministic, GAP-backed, literature-informed, and human proposals are
 replaceable methods inside those lanes; none is a validity authority.
-The development focus is symmetry/structured construction with an LLM category
-proposer, including high-rank and multiplicity-bearing categories. Low-rank
-examples calibrate the tools, not the discovery objective. The target research
+After P0 closeout, the highest-priority theory work is high-rank and
+genuine-multiplicity research, development and testing through symmetry/structured
+construction with an LLM category proposer. Repository refactoring accompanies
+that work and remains a release requirement, not its default prerequisite.
+Low-rank examples calibrate the tools, not the discovery objective. The target research
 loop accepts complete data, exact formulas/programs and structured ansatze,
 with candidate-specific mathematical improvements to completion and verification.
 Generated complete matrix intake, selected fusion comparison and explicitly

@@ -1,5 +1,21 @@
 # Numerical P1: general research and retained Hu evidence
 
+Follow-up scope: the subsequent approved
+[strict numerical-release goal](../ROADMAP.md#strict-numerical-release-acceptance)
+requires complete general research on each of the four Hu families and explicit
+runtime, precision and output-boundary acceptance. The local qualification
+below retains its original finite-method and representative-study scope; it
+is not acceptance of that stronger goal. In particular, the new toric episode
+contains no TEE request, the checkerboard transfer was developer-ended, and
+scoped fermion decisions do not qualify a complete autonomous MES/S study.
+
+The strict follow-through receives main at `1daef8c4` without an executable
+conflict. Shared task events are replayed through the canonical ledger writer.
+The combined tree passes 147 numerical input/interpretation/handoff tests in
+35.19 seconds and 66 DSH composition/policy/drift controls in 243.41 seconds,
+including actual quiet-job, waiting, inference-recovery and continuation
+controls. This is interface receiving, not new four-family scientific evidence.
+
 The first numerical release is locally qualified for accurate finite ED/DMRG
 observations, applicable topological-data extraction and useful target-blind
 research. The four-family controls, representative complete studies and actual

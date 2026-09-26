@@ -1016,18 +1016,12 @@ def promote(evidence_root):
 
 
 REFERENCE = "REFERENCE_V1"
-PARTIAL = "PARTIAL_CANONICAL_REFERENCE_V2"
 INCREMENTAL = "PARTIAL_CANONICAL_INCREMENTAL_ASSOCIATIVITY_V3"
 _AUTHORITIES = {name + "_authority": False for name in (
     "scientific", "exhaustion", "release", "writer", "product", "resume", "standalone")}
 _PROFILES = {
     REFERENCE: (L0_PLAN_SCHEMA, "l0-subtree-exhaustion@v1", L0_INDEX_SCHEMA,
                 L0_REPLAY_SCHEMA, ENUMERATOR_RULESET, "L0"),
-    PARTIAL: ("l0-partial-canonical-exhaustion-plan@v2-candidate",
-              "l0-partial-canonical-subtree@v2-candidate",
-              "l0-partial-canonical-index@v2-candidate",
-              "l0-partial-canonical-replay@v2-candidate",
-              "enum-multfree@v2-candidate-partial-canonical-lex-pruning", "L0PC2"),
     INCREMENTAL: ("l0-partial-canonical-exhaustion-plan@v3-incremental-associativity",
                   "l0-partial-canonical-subtree@v3-incremental-associativity",
                   "l0-partial-canonical-index@v3-incremental-associativity",
@@ -1107,25 +1101,6 @@ def _profile(plan):
     raise ValueError("unsupported L0 plan profile")
 
 
-def _activation_reference():
-    # This immutable review is historical evidence, not a lock on today's code
-    # or a new mathematical premise. It preserves the existing candidate scope.
-    name = "l0_incremental_associativity_activation_review_v1_candidate.json"
-    raw = Path(_HERE, name).read_bytes()
-    digest = "e2d921fb623b654a60757409299798580aa70af9fe320124b2fe9b8d0d38909b"
-    if _sha256(raw) != digest:
-        raise ValueError("incremental activation review bytes changed")
-    document = CI.loads_exact_json(raw.decode("utf-8"))
-    body = document["body"]
-    return {"schema": document["schema"], "review_id": document["review_id"],
-            "byte_count": len(raw), "sha256": digest,
-            "correctness_qualification_id": body["performance_qualification"]["correctness_qualification_id"],
-            "performance_qualification_id": body["performance_qualification"]["qualification_id"],
-            "rank_eight_scientific_projection_exact_equal": True,
-            "candidate_faster_observed": True,
-            "separate_versioned_activation_change_implemented": True}
-
-
 def _implementation_sources():
     names = ["prototype/autotqft/search/rings.py",
              "prototype/autotqft/backends/julia_process.py",
@@ -1147,7 +1122,6 @@ def _plan(native, rank, depth, snapshot, profile):
     layouts = []
     for li, layout in enumerate(shape["layouts"], 1):
         domain = {REFERENCE: "autotqft-l0-subtree@v1",
-                  PARTIAL: "autotqft-l0-partial-canonical-subtree@v2-candidate",
                   INCREMENTAL: "autotqft-l0-partial-canonical-subtree@v3-incremental-associativity"}[profile]
         prefixes = layout["prefixes"]
         subtrees = [{"subtree_index": si,
@@ -1167,8 +1141,7 @@ def _plan(native, rank, depth, snapshot, profile):
     if profile != REFERENCE:
         plan.update(runtime_profile=shape["runtime"], authorities=copy.deepcopy(_AUTHORITIES))
     if profile == INCREMENTAL:
-        plan.update(execution_profile=profile, incremental_associativity_activated=True,
-                    activation_evidence=_activation_reference())
+        plan["execution_profile"] = profile
     digest = _sha256(CI.canonical_bytes(plan))
     plan.update(plan_sha256=digest, plan_id=prefix_id + "P-sha256-" + digest)
     return plan, shape
@@ -1384,10 +1357,14 @@ def _replay_campaign(native, plan, root, *, comparison_snapshot=None):
         # field, including the complete layout/prefix cover, must reconstruct.
         body = {key: value for key, value in plan.items() if key not in {"plan_id", "plan_sha256"}}
         digest = _sha256(CI.canonical_bytes(body))
-        if (set(plan) != set(comparison) or plan["plan_sha256"] != digest or
+        if (plan["plan_sha256"] != digest or
                 plan["plan_id"] != _PROFILES[_profile(plan)][5] + "P-sha256-" + digest):
             raise ValueError("recorded L0 attempt identity is inconsistent")
-        execution_fields = {"code_snapshot", "implementation_sources", "runtime_profile", "plan_id", "plan_sha256"}
+        # Historical performance/activation annotations are not part of the
+        # enumerated mathematical workload. Retain them in the original bytes,
+        # just as we retain its old source/runtime, without reopening a review.
+        execution_fields = {"code_snapshot", "implementation_sources", "runtime_profile", "plan_id", "plan_sha256",
+                            "activation_evidence", "incremental_associativity_activated"}
         if CI.canonical_bytes({k: v for k, v in plan.items() if k not in execution_fields}) != CI.canonical_bytes(
                 {k: v for k, v in comparison.items() if k not in execution_fields}):
             raise ValueError("fresh L0 attempt has a different mathematical workload")
@@ -1439,9 +1416,8 @@ def _replay_campaign(native, plan, root, *, comparison_snapshot=None):
                       authorities=copy.deepcopy(_AUTHORITIES))
     if profile == INCREMENTAL:
         checks.update(incremental_associativity_profile_replayed=True,
-                      full_associativity_rechecked_at_every_leaf=True, activation_evidence_reopened=True)
-        result.update(**{key: plan[key] for key in (
-            "execution_profile", "incremental_associativity_activated", "activation_evidence")})
+                      full_associativity_rechecked_at_every_leaf=True)
+        result["execution_profile"] = plan["execution_profile"]
     return result
 
 
@@ -1459,7 +1435,7 @@ def main(arguments=None):
     parser = argparse.ArgumentParser(
         description="enumerate, replay, publish or read a finite based-ring window")
     commands = parser.add_subparsers(dest="action", required=True)
-    for action in ("run", "run-partial-v2", "run-incremental-v3"):
+    for action in ("run", "run-incremental-v3"):
         command = commands.add_parser(action)
         command.add_argument("rank", type=int)
         command.add_argument("root")
@@ -1489,11 +1465,11 @@ def main(arguments=None):
     promote_parser.add_argument("evidence_root")
     commands.add_parser("canon-validate")
     args = parser.parse_args(arguments)
-    if args.action in ("run", "run-partial-v2", "run-incremental-v3", "replay", "status", "compare-replay"):
+    if args.action in ("run", "run-incremental-v3", "replay", "status", "compare-replay"):
         _require_source_blind_environment()
         if args.action.startswith("run"):
             _clean_snapshot(args.code_snapshot)
-            profile = {"run": REFERENCE, "run-partial-v2": PARTIAL, "run-incremental-v3": INCREMENTAL}[args.action]
+            profile = {"run": REFERENCE, "run-incremental-v3": INCREMENTAL}[args.action]
             with _NativeSearch() as native:
                 plan, _shape = _plan(native, args.rank, args.prefix_depth, args.code_snapshot, profile)
                 summary = _run_campaign(native, plan, args.root, args.operational_max_new_subtrees)

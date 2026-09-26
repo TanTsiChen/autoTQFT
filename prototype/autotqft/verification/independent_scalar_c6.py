@@ -59,7 +59,6 @@ _COMPONENT_FILES = (
     "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/AtlasFIndependent.jl",
     "prototype/jl/src/AtlasRIndependent.jl",
-    "prototype/theory_boundary_registry.json",
     "prototype/schemas/spec_v3.schema.json",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
 )

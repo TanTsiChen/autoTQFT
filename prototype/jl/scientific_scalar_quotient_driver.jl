@@ -27,8 +27,6 @@ const FUSION = (
     scope="covered_scalar_fusion_family_global_presentation_quotient_only_no_identity_no_writer",
     lane="scalar_fusion_quotient", context="GLOBAL_FUSION_QUOTIENT",
     unit_id="global-fusion-quotient",
-    runtime_context="scalar_fusion_global_quotient_replay_process",
-    error_label="global-quotient",
     unrecomputed=("object_validity_recomputed", "solution_family_coverage_recomputed"),
     input_failure="a parent-proved scalar quotient input failed exact reconstruction",
     process_failure="the exact scalar global-quotient replay process did not close",
@@ -38,8 +36,6 @@ const BRAIDING = (
     scope="covered_scalar_fr_family_global_joint_presentation_quotient_no_identity_no_writer",
     lane="scalar_braiding_quotient", context="GLOBAL_JOINT_FR_QUOTIENT",
     unit_id="global-joint-fr-quotient",
-    runtime_context="scalar_braiding_global_joint_quotient_replay_process",
-    error_label="joint-quotient",
     unrecomputed=("fusion_validity_recomputed", "braided_child_validity_recomputed",
                   "per_parent_coverage_recomputed"),
     input_failure="a parent-proved joint-quotient input failed exact reconstruction",
@@ -79,28 +75,6 @@ function _result(profile, outcome, detail, checks; quotient = nothing)
         "global_quotient_replayed" => outcome == "PROVED",
         "category_identity_computed" => false,
         "writer_invoked" => false)
-end
-
-function _validate_runtime_request(profile, path)
-    runtime = JSON.parsefile(path)
-    Set(keys(runtime)) == Set([
-        "schema", "attestation_id", "observation_context", "body"]) ||
-        error("$(profile.error_label) runtime request fields changed")
-    runtime["schema"] == "exact-runtime-attestation@v1" ||
-        error("unsupported $(profile.error_label) runtime request")
-    runtime["observation_context"] ==
-        profile.runtime_context ||
-        error("$(profile.error_label) runtime context changed")
-    body = runtime["body"]
-    body isa AbstractDict || error("$(profile.error_label) runtime body is absent")
-    observed = ExactRuntimeProbe.observe_julia_runtime()
-    for key in (
-            "julia_runtime", "oscar_environment", "singular_runtime",
-            "platform", "thread_environment")
-        get(body, key, nothing) == observed[key] ||
-            error("$(profile.error_label) scientific runtime changed at $key")
-    end
-    runtime
 end
 
 function _load_domain(path; progress=nothing)
@@ -248,14 +222,16 @@ function main(args=ARGS)
         profile = BRAIDING
     else
         error("usage: scientific_scalar_quotient_driver.jl " *
-              "fusion DOMAIN PROPOSALS COUNT RUNTIME OUTPUT | " *
-              "braiding PAIRS COUNT RUNTIME OUTPUT")
+              "fusion DOMAIN PROPOSALS COUNT RUNTIME_OUTPUT OUTPUT | " *
+              "braiding PAIRS COUNT RUNTIME_OUTPUT OUTPUT")
     end
     runtime_path, output_path = args[end-1:end]
+    open(runtime_path, "w") do handle
+        JSON.print(handle, ExactRuntimeProbe.observe_julia_runtime())
+    end
     progress = _progress_callback(profile)
     operation = Verify.start_progress(progress, "QUOTIENT_CLASSIFICATION", () -> 1)
     result = try
-        _validate_runtime_request(profile, runtime_path)
         value = classify_quotient(
             profile, args[end-3], parse(Int, args[end-2]),
             profile === FUSION ? args[2] : nothing;

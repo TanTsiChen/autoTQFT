@@ -40,8 +40,6 @@ def _runtime_reference(runtime):
 class _ScalarCoverage:
     """Shared byte, runtime and receipt machinery for two fixed C8 profiles."""
 
-    CANDIDATE_CANONICALIZER = "autotqft-exact-json@v1"
-    CANDIDATE_DIGEST_ALGORITHM = "sha256"
     _OUTCOMES = {
         "PROVED", "INPUT_INVALID", "UNRESOLVED", "IMPLEMENTATION_FAILURE",
     }
@@ -57,7 +55,6 @@ class _ScalarCoverage:
         'prototype/schemas/scientific_solver_request_v1_candidate.schema.json',
         'prototype/schemas/scientific_solver_proposal_bundle_v1_candidate.schema.json',
         'prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json',
-        'prototype/theory_boundary_registry.json',
         'prototype/autotqft/backends/exact_runtime.py',
         'prototype/schemas/exact_runtime_attestation_v1.schema.json',
         'prototype/schemas/spec_v3.schema.json',
@@ -107,14 +104,6 @@ class _ScalarCoverage:
         jsonschema.Draft202012Validator.check_schema(schema)
         return jsonschema.Draft202012Validator(schema)
 
-    def _candidate_id(self, body):
-        return self._slug + "-candidate-sha256-" + _sha256(
-            CI.canonical_bytes([
-                "autotqft-scientific-" + self._slug + "-candidate@v1",
-                self.CANDIDATE_SCHEMA,
-                body,
-            ]))
-
     def _safe_logical_name(self, value):
         if (
                 not isinstance(value, str) or not value or
@@ -146,11 +135,17 @@ class _ScalarCoverage:
                 "persisted coverage candidate bytes are not canonical")
         return self.validate_candidate(document)
 
-    def candidate_reference(self, candidate):
+    def candidate_reference(self, candidate, *, recorded=None):
+        """Bind mathematical data to retained bytes, not a prescribed address."""
         self.validate_candidate(candidate)
         raw = CI.canonical_bytes(candidate)
+        if recorded is not None:
+            COMPLETION.validate_artifact_bytes(recorded, raw, "C8 candidate")
+            if recorded["artifact_schema"] != self.CANDIDATE_SCHEMA:
+                raise ScalarCoverageRejected("C8 candidate reference has another schema")
+            return recorded
         return REFERENCE.build(
-            candidate["candidate_id"], self.CANDIDATE_SCHEMA, raw)
+            self._slug + "-candidate-sha256-" + _sha256(raw), self.CANDIDATE_SCHEMA, raw)
 
     def validate_candidate(self, document):
         """One byte contract; F coverage and fixed-parent R retain distinct proofs."""
@@ -160,9 +155,7 @@ class _ScalarCoverage:
         except (TypeError, ValueError, jsonschema.ValidationError,
                 jsonschema.SchemaError) as exc:
             raise ScalarCoverageRejected("scalar coverage structural contract failed") from exc
-        body = document["body"]
-        if document["candidate_id"] != self._candidate_id(body):
-            raise ScalarCoverageRejected("scalar coverage candidate identity is stale")
+        body = document
         references = [body["solver_request"], body["exact_coordinate_domain"]]
         if self._kind == "braiding":
             references.extend([body["fusion_parent_subject"], body["fusion_parent_receipt"]])
@@ -174,8 +167,7 @@ class _ScalarCoverage:
                 REFERENCE.validate(reference)
         except (TypeError, ValueError, KeyError) as exc:
             raise ScalarCoverageRejected("scalar coverage has an invalid artifact reference") from exc
-        if (body["authority"] != self.CANDIDATE_AUTHORITY or
-                body["solver_request"]["artifact_schema"] != COMPLETION.REQUEST_SCHEMA or
+        if (body["solver_request"]["artifact_schema"] != COMPLETION.REQUEST_SCHEMA or
                 body["coverage_domain_profile"] != self.COVERAGE_DOMAIN_PROFILE):
             raise ScalarCoverageRejected("scalar coverage binds another proposition")
         if [row["solver_index"] for row in proposals] != list(range(1, len(proposals) + 1)):
@@ -241,7 +233,7 @@ class _ScalarCoverage:
                 raise ScalarCoverageRejected("coverage proposal reference is invalid") from exc
         request_body = request
         body = {
-            "authority": self.CANDIDATE_AUTHORITY,
+            "schema": self.CANDIDATE_SCHEMA,
             "solver_request": COMPLETION.document_reference(request),
             "exact_coordinate_domain": CI.copy_exact(request_body["exact_coordinate_domain"]),
             "presentation_profile": request_body["presentation_profile"],
@@ -253,21 +245,10 @@ class _ScalarCoverage:
                                   for index, ref in enumerate(proposals, 1)],
             "coverage": coverage,
             "witness_artifacts": sorted(witnesses, key=lambda row: row["logical_name"]),
-            "scientific_verdict": "NONE",
-            "solution_family_exhaustion_authority": False,
-            "exact_equivalence_authority": False,
-            "global_quotient_authority": False,
-            "category_identity_authority": False,
-            "admission_authority": False,
-            "writer_authority": False,
-            "product_authority": False,
         }
         if parent is not None:
             body["fusion_parent_subject"], body["fusion_parent_receipt"] = CI.copy_exact(list(parent))
-        return self.validate_candidate(dict(
-            schema=self.CANDIDATE_SCHEMA, canonicalizer=self.CANDIDATE_CANONICALIZER,
-            digest_algorithm=self.CANDIDATE_DIGEST_ALGORITHM,
-            candidate_id=self._candidate_id(body), body=body))
+        return self.validate_candidate(body)
 
     def _implementation_snapshot(self):
         raw_by_file = {relative: Path(_REPO, relative).read_bytes()
@@ -283,8 +264,8 @@ class _ScalarCoverage:
                 "autotqft-" + self._slug + "-implementation@v1", body])))
         document = {
             "schema": self.IMPLEMENTATION_SCHEMA,
-            "canonicalizer": self.CANDIDATE_CANONICALIZER,
-            "digest_algorithm": self.CANDIDATE_DIGEST_ALGORITHM,
+            "canonicalizer": CI.CANONICALIZER,
+            "digest_algorithm": CI.DIGEST_ALGORITHM,
             "implementation_id": implementation_id,
             "body": body,
         }
@@ -316,20 +297,19 @@ class _ScalarCoverage:
 
     def _run_kernel(self,
             domain_raw, candidate_raw, proposal_raw_in_order,
-            witness_bytes_by_logical_name, runtime_attestation, *,
+            witness_bytes_by_logical_name, *,
             implementation_snapshot, environment):
         # The public endpoint has already bound the portable candidate, complete
         # manifest and exact bytes. This private native bridge interprets those
         # coordinates and replays the mathematics; it is not a second admission API.
         try:
             runtime = BACKEND.JuliaProcessRuntime.from_environment(environment)
-        except BACKEND.ExactBackendProcessConfigurationError:
-            return self._implementation_failure(
-                "the pinned exact " + self._process_label + " runtime is unavailable")
+        except BACKEND.ExactBackendProcessConfigurationError as exc:
+            raise ScalarCoverageUnavailable(
+                "the configured exact " + self._process_label + " runtime is unavailable") from exc
         files = {
             self._domain_name: domain_raw,
             "coverage-candidate.json": candidate_raw,
-            "runtime-attestation.json": CI.canonical_bytes(runtime_attestation),
             **{"proposals/proposal-%06d.json" % i: raw
                for i, raw in enumerate(proposal_raw_in_order, 1)},
             **{"witnesses/" + name: raw
@@ -343,7 +323,7 @@ class _ScalarCoverage:
              proposal_root, witness_root, driver) = [
                 os.path.join(temporary, name) for name in (
                     self._domain_name, "coverage-candidate.json",
-                    "runtime-attestation.json", "coverage-kernel.json",
+                    "runtime-observation.json", "coverage-kernel.json",
                     "proposals", "witnesses", "jl/scientific_scalar_coverage_driver.jl")]
             for directory in (proposal_root, witness_root):
                 os.makedirs(directory, exist_ok=True)
@@ -353,18 +333,26 @@ class _ScalarCoverage:
                         proposal_root, witness_root, runtime_path, output_path),
                     cwd=_REPO, env=environment, check=False,
                     stdout=subprocess.DEVNULL, stderr=None)
-            except OSError:
-                return self._implementation_failure(
-                    "the exact " + self._process_label + " process could not start")
+            except OSError as exc:
+                raise ScalarCoverageUnavailable(
+                    "the exact " + self._process_label + " process could not start") from exc
+            try:
+                observation = CI.loads_exact_json(Path(runtime_path).read_text(encoding="utf-8"))
+                attestation = RUNTIME.observe(environment, repo=_REPO,
+                    observation_context=f"scalar_{self._kind}_solution_family_coverage_replay_process",
+                    native_observation=observation)
+            except (OSError, ValueError) as exc:
+                raise ScalarCoverageUnavailable(
+                    "the executing scalar C8 runtime could not be observed") from exc
             if completed.returncode != 0 or not os.path.isfile(output_path):
                 return self._implementation_failure(
-                    "the exact " + self._process_label + " process did not emit a result")
+                    "the exact " + self._process_label + " process did not emit a result"), attestation
             raw = open(output_path, "rb").read()
             try:
-                return CI.loads_exact_json(raw.decode("utf-8"))
+                return CI.loads_exact_json(raw.decode("utf-8")), attestation
             except (UnicodeDecodeError, ValueError):
                 return self._implementation_failure(
-                    "the exact " + self._process_label + " result was not exact JSON")
+                    "the exact " + self._process_label + " result was not exact JSON"), attestation
 
     def _validate_stage(self, stage, label):
         if not isinstance(stage, dict) or set(stage) != {"outcome", "detail"}:
@@ -450,7 +438,7 @@ class _ScalarCoverage:
 
     def validate_family_domain(self, request, bundle, candidate, *,
                                proposal_bytes_by_id, disposition_receipts_by_proposal_id,
-                               request_domain_bytes_by_id):
+                               request_domain_bytes_by_id, recorded_candidate_reference=None):
         """Bind the original finite return and every positive object premise.
 
         An embedded coverage candidate must match the producer bytes; when the
@@ -460,19 +448,20 @@ class _ScalarCoverage:
         try:
             request_reference = COMPLETION.document_reference(request)
             bundle_reference = COMPLETION.bundle_reference(bundle, request)
-            candidate_reference = self.candidate_reference(candidate)
+            bundled = [row["artifact"] for row in bundle["certificate_candidates"]
+                       if row["certificate_kind"] == "solution_family_coverage"]
+            if len(bundled) > 1:
+                raise ScalarCoverageRejected("C8 requires one embedded coverage candidate")
+            candidate_reference = self.candidate_reference(
+                candidate, recorded=bundled[0] if bundled else recorded_candidate_reference)
         except (TypeError, ValueError, KeyError) as exc:
             raise ScalarCoverageRejected("C8 request, bundle or candidate is invalid") from exc
-        request_body, bundle_body, body = request, bundle, candidate["body"]
+        request_body, bundle_body, body = request, bundle, candidate
         if (request_body["query_kind"] != "enumerate_declared_finite_solution_domain" or
                 bundle_body["execution_outcome"] != "COMPLETED" or
                 bundle_body["materialization_accounting"][
                     "all_raw_candidate_dispositions_accounted"] is not True):
             raise ScalarCoverageRejected("C8 requires complete finite-domain proposal accounting")
-        bundled = [row["artifact"] for row in bundle_body["certificate_candidates"]
-                   if row["certificate_kind"] == "solution_family_coverage"]
-        if bundled and sum(ref == candidate_reference for ref in bundled) != 1:
-            raise ScalarCoverageRejected("C8 candidate differs from the original bundled coverage")
         if (body["solver_request"] != request_reference or
                 body["exact_coordinate_domain"] != request_body["exact_coordinate_domain"] or
                 body["presentation_profile"] != request_body["presentation_profile"] or
@@ -557,7 +546,7 @@ class _ScalarCoverage:
             request, bundle, candidate, proposal_bytes_by_id=proposal_bytes_by_id,
             disposition_receipts_by_proposal_id=disposition_receipts_by_proposal_id,
             request_domain_bytes_by_id=request_domain_bytes_by_id)
-        body = candidate["body"]
+        body = candidate
         return self._execute_coverage(
             candidate, artifacts[body["exact_coordinate_domain"]["artifact_id"]],
             [artifacts[row["proposal_artifact"]["artifact_id"]] for row in body["proposal_bindings"]],
@@ -586,7 +575,7 @@ class _ScalarCoverage:
         if len(candidates) != 1:
             raise ScalarCoverageRejected("C8 receipt must bind one original coverage candidate")
         candidate = self.loads_candidate(read(candidates[0]["artifact_id"]))
-        request = COMPLETION.loads_exact_document(read(candidate["body"]["solver_request"]["artifact_id"]))
+        request = COMPLETION.loads_exact_document(read(candidate["solver_request"]["artifact_id"]))
         bundle = COMPLETION.loads_exact_document(read(body["subject"]["artifact_id"]), request=request)
         proposal_refs = [row["proposal_artifact"] for row in bundle["proposals"]]
         receipts = {}
@@ -603,6 +592,7 @@ class _ScalarCoverage:
             receipts[key] = parent
         expected, _, parents = self.validate_family_domain(
             request, bundle, candidate,
+            recorded_candidate_reference=candidates[0],
             proposal_bytes_by_id={ref["artifact_id"]: read(ref["artifact_id"]) for ref in proposal_refs},
             disposition_receipts_by_proposal_id=receipts,
             request_domain_bytes_by_id={
@@ -613,7 +603,7 @@ class _ScalarCoverage:
                 any(binding_refs.get(ref["artifact_id"]) != ref for ref in expected)):
             raise ScalarCoverageRejected("C8 receipt is detached from its exact original premises")
         self.validate_kernel(RECEIPT.recorded_kernel(
-            receipt, read, schema=self.KERNEL_SCHEMA), candidate["body"]["coverage_route"])
+            receipt, read, schema=self.KERNEL_SCHEMA), candidate["coverage_route"])
         return request, bundle, candidate, receipts
 
     def _execute_coverage(self, candidate, domain_raw, proposal_raws, *,
@@ -625,7 +615,7 @@ class _ScalarCoverage:
         Only witness bytes, process execution and receipt assembly are shared;
         an empty locus keeps its own subject, predicates and quantifier.
         """
-        witness_rows = candidate["body"]["witness_artifacts"]
+        witness_rows = candidate["witness_artifacts"]
         if (not isinstance(witness_bytes_by_logical_name, dict) or
                 set(witness_bytes_by_logical_name) != {
                     row["logical_name"] for row in witness_rows}):
@@ -643,24 +633,14 @@ class _ScalarCoverage:
 
         (implementation, implementation_raw, implementation_reference,
          component_closure, implementation_snapshot) = self._implementation_snapshot()
-        scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
-            environment, registry_raw=implementation_snapshot[
-                "prototype/theory_boundary_registry.json"])
-        try:
-            runtime = RUNTIME.observe(
-                scientific_environment,
-                observation_context=f"scalar_{self._kind}_solution_family_coverage_replay_process",
-                operational_timeout_seconds=None, repo=_REPO)
-        except (OSError, ValueError) as exc:
-            raise ScalarCoverageUnavailable(
-                "the exact scalar C8 runtime could not be attested") from exc
-        runtime_reference, runtime_raw = _runtime_reference(runtime)
-        kernel = self._run_kernel(
+        scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
+        kernel, runtime = self._run_kernel(
             domain_raw, CI.canonical_bytes(candidate), proposal_raws,
-            witness_bytes_by_logical_name, runtime,
+            witness_bytes_by_logical_name,
             implementation_snapshot=implementation_snapshot,
             environment=scientific_environment)
-        self.validate_kernel(kernel, candidate["body"]["coverage_route"])
+        runtime_reference, runtime_raw = _runtime_reference(runtime)
+        self.validate_kernel(kernel, candidate["coverage_route"])
         kernel_reference, kernel_raw = self._kernel_reference(kernel)
 
         if empty:
@@ -724,8 +704,6 @@ class _FusionCoverage(_ScalarCoverage):
     _implementation_profile = "fresh-sparsepolys-scalar-pentagon-family-cover@v1"
     CANDIDATE_SCHEMA = (
         "scientific-scalar-fusion-coverage-candidate@v1-candidate")
-    CANDIDATE_AUTHORITY = (
-        "untrusted_scalar_fusion_coverage_candidate_no_verdict_no_quotient_no_writer")
     COVERAGE_DOMAIN_PROFILE = (
         "all-nondegenerate-scalar-pentagon-solutions-mod-gauge@v1")
     KERNEL_SCHEMA = (
@@ -835,8 +813,6 @@ class _BraidingCoverage(_ScalarCoverage):
     _implementation_profile = "fresh-exact-per-f-scalar-hexagon-domain-cover-or-empty@v1"
     CANDIDATE_SCHEMA = (
         "scientific-scalar-braiding-coverage-candidate@v1-candidate")
-    CANDIDATE_AUTHORITY = (
-        "untrusted_scalar_braiding_coverage_candidate_no_verdict_no_quotient_no_writer")
     COVERAGE_DOMAIN_PROFILE = (
         "all-nondegenerate-scalar-hexagon-solutions-over-one-exact-f-parent@v1")
     KERNEL_SCHEMA = "scientific-scalar-braiding-coverage-kernel@v1-candidate"
@@ -1078,7 +1054,8 @@ class _BraidingCoverage(_ScalarCoverage):
 
         return parent_receipt, parent_receipt_reference
 
-    def validate_empty_domain(self, request, bundle, parent_reference, parent_receipt, candidate):
+    def validate_empty_domain(self, request, bundle, parent_reference, parent_receipt, candidate,
+                              *, recorded_candidate_reference=None):
         """Check the exact zero-return proposition, without proving emptiness.
 
         Direct empty queries carry their candidate in the producer bundle.
@@ -1088,18 +1065,21 @@ class _BraidingCoverage(_ScalarCoverage):
         request_body, parent_receipt_reference = self._validated_parent_request(
             request, parent_reference, parent_receipt,
             {"propose_empty_domain_certificate", "enumerate_declared_finite_solution_domain"})
+        embedded = request_body["query_kind"] == "propose_empty_domain_certificate"
         try:
             COMPLETION.validate_bundle(bundle, request)
-            candidate_reference = self.candidate_reference(candidate)
+            certificates = bundle["certificate_candidates"]
+            candidate_reference = self.candidate_reference(candidate, recorded=(
+                certificates[0]["artifact"] if embedded and len(certificates) == 1 else
+                recorded_candidate_reference))
         except (TypeError, ValueError, KeyError) as exc:
             raise ScalarCoverageRejected(
                 "empty R-locus bundle or candidate is invalid") from exc
-        embedded = request_body["query_kind"] == "propose_empty_domain_certificate"
         expected_route = ("exact-scalar-hexagon-emptiness@v1" if embedded else
                           "scalar-hexagon-enumeration-normal-return-batch@v1")
         request_reference = COMPLETION.document_reference(request)
         bundle_reference = COMPLETION.bundle_reference(bundle, request)
-        bundle_body, candidate_body = bundle, candidate["body"]
+        bundle_body, candidate_body = bundle, candidate
         accounting = bundle_body["materialization_accounting"]
         certificates = ([{
             "certificate_kind": "empty_locus", "artifact": candidate_reference,

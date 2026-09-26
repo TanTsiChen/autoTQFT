@@ -22,6 +22,7 @@ using .Exact, Nemo
 import JSON
 import Hecke
 export verify_based_ring, verify_fusion_category, verify_braided,
+       check_matrix_fusion_domain,
        verify_braided_v2,
        verify_modular, verify_modular_children, verify_modular_batch,
        verify_closed_scalar_object,
@@ -212,12 +213,12 @@ end
 # must never be evaluated modulo the machine word size.
 
 
-# ---- spec@v2 multiplicity lane: the matrix-valued pentagon rung (D3.2, docs/design/
-# multiplicity.md).  Index convention IS the spec@v2 contract's (db_schema.validate_spec_v2
-# is the authoritative bounds judge): F key a|b|c|d|e|f|al|be|ga|de addresses
+# ---- Matrix-valued pentagon rung (D3.2, docs/design/multiplicity.md).
+# The spec@v3 multiplicity@v2 index convention is:
+# F key a|b|c|d|e|f|al|be|ga|de addresses
 # [F^{abc}_d]_{(e,al,be),(f,ga,de)} with al<=N^{ab}_e, be<=N^{ec}_d, ga<=N^{bc}_f,
 # de<=N^{af}_d.  At all-indices-1 every formula below degenerates EXACTLY to the scalar
-# checker (the embedding regression in jl/v2_checker_test.jl locks this).
+# checker (the complete scalar embedding controls exercise both checkers).
 
 function load_spec_v2(path)
     _load_matrix_spec_envelope(path).data
@@ -233,53 +234,7 @@ function _canonical_index(s, key)
     v
 end
 
-function _load_spec_v2_envelope(path; document = nothing)
-    j, labels, unit, Nd, unrecognised, multiplicity_free =
-        _load_common(
-            path, "spec@v2";
-            document = document)
-    Nv(a, b, c) = get(Nd, (a, b, c), 0)
-    FM = Dict{NTuple{6,String},Dict{NTuple{4,Int},QQBarFieldElem}}()
-    for (k, x) in j["F"]
-        p = split(k, "|")
-        length(p) == 10 || throw(SpecificationInputError("F-symbol key $k does not have 10 segments"))
-        all(a -> a in labels, p[1:6]) ||
-            throw(SpecificationInputError("F-symbol key $k contains a label outside the basis"))
-        a, b, c, d, e, f = p[1:6]
-        idx = NTuple{4,Int}(_canonical_index(s, k) for s in p[7:10])
-        al, be, ga, de = idx
-        (al <= Nv(a, b, e) && be <= Nv(e, c, d) &&
-         ga <= Nv(b, c, f) && de <= Nv(a, f, d)) ||
-            throw(SpecificationInputError("F-symbol key $k has an out-of-range multiplicity index"))
-        block = get!(FM, NTuple{6,String}(p[1:6]),
-                     Dict{NTuple{4,Int},QQBarFieldElem}())
-        haskey(block, idx) && throw(SpecificationInputError("duplicate logical F-symbol key $k"))
-        block[idx] = rebuild(x)
-    end
-    RM = Dict{NTuple{3,String},Dict{NTuple{2,Int},QQBarFieldElem}}()
-    for (k, x) in j["R"]
-        p = split(k, "|")
-        length(p) == 5 || throw(SpecificationInputError("R-symbol key $k does not have 5 segments"))
-        all(a -> a in labels, p[1:3]) ||
-            throw(SpecificationInputError("R-symbol key $k contains a label outside the basis"))
-        a, b, c = p[1:3]
-        idx = NTuple{2,Int}(_canonical_index(s, k) for s in p[4:5])
-        row, col = idx
-        (row <= Nv(a, b, c) && col <= Nv(b, a, c)) ||
-            throw(SpecificationInputError(
-                "R-symbol key $k has an out-of-range source-row or target-column index"))
-        block = get!(RM, NTuple{3,String}(p[1:3]),
-                     Dict{NTuple{2,Int},QQBarFieldElem}())
-        haskey(block, idx) && throw(SpecificationInputError("duplicate logical R-symbol key $k"))
-        block[idx] = rebuild(x)
-    end
-    return (data = (labels, unit, Nd, FM, RM),
-            unrecognised = unrecognised,
-            multiplicity_free = multiplicity_free)
-end
-
-function _load_spec_v3_matrix_envelope(
-        path; document = nothing, progress = nothing)
+function _load_matrix_spec_envelope(path; document = nothing, progress = nothing)
     j, labels, unit, Nd, unrecognised, multiplicity_free =
         _load_common(
             path, "spec@v3";
@@ -366,20 +321,6 @@ function _load_spec_v3_matrix_envelope(
         unrecognised = unrecognised,
         multiplicity_free = multiplicity_free)
 end
-
-function _load_matrix_spec_envelope(path; progress = nothing)
-    document = load_spec_document(path)
-    schema = _spec_schema(document)
-    schema == "spec@v2" &&
-        return _load_spec_v2_envelope(
-            path; document = document)
-    schema == "spec@v3" &&
-        return _load_spec_v3_matrix_envelope(
-            path; document = document, progress = progress)
-    throw(SpecificationInputError(
-        "matrix checker supports spec@v2 and multiplicity spec@v3"))
-end
-
 
 """Process-local proof state for one exact, basis-labelled N domain.
 
@@ -587,11 +528,15 @@ function _matrix_f_coordinate_count(labels, unit, Nd; progress=nothing)
     total
 end
 
-function _verify_fusion_category_v2_loaded(
+"""Check complete N/F, normalized units and rigidity before a coherence proof.
+
+Return the first non-proof, or nothing. Both direct equations and a qualified
+source theorem must consume these same actual input checks.
+"""
+function check_matrix_fusion_domain(
         loaded,
         based_ring::Union{Nothing,_VerifiedBasedRingDomain} = nothing;
-        progress = nothing, coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome} = nothing,
-        splitting_basis = nothing)
+        progress = nothing)
     isempty(loaded.unrecognised) ||
         return (:INPUT_INCOMPLETE,
                 "exact specification has $(length(loaded.unrecognised)) unrecognised symbols")
@@ -659,11 +604,34 @@ function _verify_fusion_category_v2_loaded(
         iszero(FMel(a, da, a, a, unit, unit, 1, 1, 1, 1)) &&
             return (:DISPROVED, "rigidity: zero F-bubble for $a")
     end
+    nothing
+end
+
+function _verify_fusion_category_v2_loaded(
+        loaded,
+        based_ring::Union{Nothing,_VerifiedBasedRingDomain} = nothing;
+        progress = nothing, coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome} = nothing,
+        splitting_basis = nothing)
+    domain = check_matrix_fusion_domain(loaded, based_ring; progress=progress)
+    domain === nothing || return domain
+    labels, unit, Nd, FM, _ = loaded.data
+    Nv(a,b,c) = get(Nd,(a,b,c),0)
     # Honour explicitly supplied arithmetic/basis routes, including their
     # existing input-image checks. Tensor inference needs no auxiliary data.
     tensor = coefficient_home===nothing && splitting_basis===nothing ?
         _try_tensor_fusion(loaded; progress=progress) : nothing
     tensor === nothing || return tensor
+    certificate = splitting_basis === nothing ? nothing :
+        _try_complete_splitting_basis(loaded, splitting_basis; progress=progress)
+    if certificate !== nothing
+        # Complete binary bases and all triple equalities identify F with
+        # invertible changes of basis, not just solutions of the pentagon.
+        # No second F transport, determinant pass or unused pentagon count.
+        ambient=certificate.associator_group_order==0 ? "" :
+            ", checked graded associator on $(certificate.associator_group_order) group elements"
+        return (:PROVED,"all pentagon equations hold (multiplicity lane; complete splitting basis, " *
+            "$(certificate.triple_blocks) triple blocks, $(certificate.scalar_equalities) scalar equalities$ambient)")
+    end
     # This is an exact arithmetic route, not a category/family selector.
     # Input completeness and rigidity were checked above on the original data.
     large = any(
@@ -673,19 +641,14 @@ function _verify_fusion_category_v2_loaded(
     pentagon_count = _observed_exact_operation(progress, "MATRIX_PENTAGON_COUNT") do
         _matrix_pentagon_equation_count(labels, Nv)
     end
-    certificate = splitting_basis === nothing ? nothing :
-        _try_complete_splitting_basis(loaded, splitting_basis; progress=progress)
-    if certificate !== nothing || large || pentagon_count >= _MATRIX_COEFFICIENT_FIELD_MIN_PREDICATES || coefficient_home!==nothing
-        # The certificate image includes every F and splitting-map value. It
-        # has already discharged the same exact field/image obligations.
-        image = certificate === nothing ?
-            _matrix_coefficient_image(FM; progress=progress,coefficient_home=coefficient_home) : certificate.image
+    if large || pentagon_count >= _MATRIX_COEFFICIENT_FIELD_MIN_PREDICATES || coefficient_home!==nothing
+        image = _matrix_coefficient_image(FM; progress=progress,coefficient_home=coefficient_home)
         mapped = Dict(key => Dict(index => image.values[value]
             for (index,value) in block) for (key,block) in FM)
         transported = merge(loaded, (data=(labels,unit,Nd,mapped,loaded.data[5]),))
         return _verify_matrix_equations(
             transported, image.field, image.conjugates; progress=progress,
-            pentagon_count=pentagon_count, splitting_certificate=certificate)
+            pentagon_count=pentagon_count)
     end
     _verify_matrix_equations(loaded, QQBAR, nothing; progress=progress, pentagon_count=pentagon_count)
 end
@@ -808,13 +771,14 @@ struct _SplittingBasisRejected <: Exception
     detail::String
 end
 
-"""Check a sufficient pentagon certificate, not a family or unitarity claim.
+"""Check a sufficient fusion certificate, not a family or unitarity claim.
 
 Every binary splitting is a basis, and every supplied F is its exact triple
-change of basis. Both four-leaf pentagon paths then express the same basis
-change in ordinary vector spaces. Missing/false auxiliary premises select the
+change of basis, so each F block is invertible. The ambient category is ordinary vector spaces, or graded
+vector spaces with a fully checked finite-group associator. Both four-leaf
+pentagon paths then express the same basis change. False auxiliary premises select the
 generic route; they do not refute the category. The caller checks the original
-input, C1 and rigidity first, and still checks F invertibility and all R below.
+input, C1 and rigidity first; all R obligations remain separate.
 See docs/design/multiplicity.md#complete-splitting-basis-certificates.
 """
 function _try_complete_splitting_basis(loaded, data; progress=nothing)
@@ -863,6 +827,52 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
     convention="J_ab^c: V_c -> V_a tensor V_b; stored left tree i = sum_j right tree j * F[i,j]"
     require(get(basis,"injection_convention",convention)==convention,"injection convention")
     decoder = _ExactSpecValueDecoder()
+    multiplication=nothing; grades=Dict{String,Vector{Int}}(); ambient=nothing
+    if haskey(data,"graded_associator")
+        # scientific-ref:EGNO_graded_associator@tensor_categories_2015_example_2_3_8
+        # Values are the actual ambient associator, not its inverse. No group
+        # representation or source theorem is assumed by this certificate.
+        graded=data["graded_associator"]
+        require(graded isa AbstractDict,"graded associator object")
+        table=get(graded,"multiplication_table",nothing)
+        require(table isa AbstractVector && !isempty(table),"finite grading group")
+        order=length(table)
+        index(x)=x isa Integer && !(x isa Bool) && 0<=x<order
+        require(all(row isa AbstractVector && length(row)==order && all(index,row) for row in table),
+            "group table indices")
+        neutral=get(graded,"unit",nothing)
+        require(index(neutral),"group unit index")
+        neutral=Int(neutral)+1
+        multiplication=[Int(table[g][h])+1 for g in 1:order,h in 1:order]
+        require(all(multiplication[neutral,g]==multiplication[g,neutral]==g &&
+            any(multiplication[g,h]==multiplication[h,g]==neutral for h in 1:order)
+            for g in 1:order),"group unit and inverses")
+        tracker=start_progress(progress,"GRADING_GROUP",()->big(order)^3)
+        for g in 1:order,h in 1:order,k in 1:order
+            require(multiplication[multiplication[g,h],k]==multiplication[g,multiplication[h,k]],
+                "group associativity")
+            advance_progress!(tracker,(g,h,k))
+        end
+        finish_progress!(tracker)
+        raw_grades=get(graded,"object_grades",nothing)
+        require(raw_grades isa AbstractDict && Set(keys(raw_grades))==Set(labels),"object grade domain")
+        for a in labels
+            row=raw_grades[a]
+            require(row isa AbstractVector && length(row)==dims[a] && all(index,row),"object grade indices")
+            grades[a]=Int.(row).+1
+        end
+        require(grades[unit]==[neutral],"unit object grade")
+        raw=get(graded,"values",nothing)
+        require(raw isa AbstractVector && length(raw)==order &&
+            all(plane isa AbstractVector && length(plane)==order &&
+                all(row isa AbstractVector && length(row)==order for row in plane) for plane in raw),
+            "complete ambient associator")
+        ambient=[first(_decode_exact_spec_value_and_token!(decoder,raw[g][h][k]))
+            for g in 1:order,h in 1:order,k in 1:order]
+        require(all(!iszero,ambient),"invertible ambient associator")
+        require(all(ambient[neutral,g,h]==ambient[g,neutral,h]==ambient[g,h,neutral]==1
+            for g in 1:order,h in 1:order),"normalized ambient associator")
+    end
     decoded = Dict{Tuple{String,String,String},Any}()
     for ((a,b,c),row) in channels
         maps = basis["indexing"]=="scalar@v1" ? [get(row,"injection",nothing)] : get(row,"injections",nothing)
@@ -874,16 +884,33 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
             entries=Dict{Tuple{Int,Int},QQBarFieldElem}()
             for i in eachindex(raw), j in eachindex(raw[i])
                 v=first(_decode_exact_spec_value_and_token!(decoder,raw[i][j]))
-                iszero(v) || (entries[(i,j)]=v)
+                iszero(v) && continue
+                if ambient!==nothing
+                    require(multiplication[grades[a][div(i-1,dims[b])+1],grades[b][mod(i-1,dims[b])+1]]==grades[c][j],
+                        "grade-preserving splitting")
+                end
+                entries[(i,j)]=v
             end
             push!(converted,entries)
         end
         decoded[(a,b,c)]=converted
     end
     alphabet = vcat([v for block in values(F) for v in values(block)],
-        [v for channel in values(decoded) for m in channel for v in values(m)])
+        [v for channel in values(decoded) for m in channel for v in values(m)],
+        ambient===nothing ? QQBarFieldElem[] : vec(ambient))
     image = _matrix_coefficient_image(Dict("all"=>Dict(enumerate(alphabet)));progress=progress)
     K=image.field; Z=K(0); O=K(1)
+    if ambient!==nothing
+        ambient=map(v->image.values[v],ambient)
+        order=size(ambient,1)
+        tracker=start_progress(progress,"AMBIENT_COCYCLE",()->big(order)^4)
+        for g in 1:order,h in 1:order,k in 1:order,l in 1:order
+            require(ambient[multiplication[g,h],k,l]*ambient[g,h,multiplication[k,l]]==
+                ambient[g,h,k]*ambient[g,multiplication[h,k],l]*ambient[h,k,l],"ambient pentagon")
+            advance_progress!(tracker,(g,h,k,l))
+        end
+        finish_progress!(tracker)
+    end
     maps=Dict(key=>[Dict(ij=>image.values[v] for (ij,v) in m) for m in channel]
         for (key,channel) in decoded)
     tracker=start_progress(progress,"BINARY_SPLITTINGS",()->length(labels)^2)
@@ -924,6 +951,12 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
             end
         end
         filter!(p->!iszero(last(p)),out)
+        if left && ambient!==nothing
+            for ((i,j,k,l),v) in out
+                out[(i,j,k,l)]=v*ambient[grades[a][i],grades[b][j],grades[c][k]]
+            end
+        end
+        out
     end
     blocks=0; equations=big(0)
     tracker=start_progress(progress,"TRIPLE_TREE_EQUALITIES",()->length(labels)^4)
@@ -954,15 +987,16 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
         advance_progress!(tracker,(a,b,c,d))
     end
     finish_progress!(tracker)
-    (image=image,triple_blocks=blocks,scalar_equalities=equations,channels=length(channels))
+    (triple_blocks=blocks,scalar_equalities=equations,channels=length(channels),
+        associator_group_order=ambient===nothing ? 0 : size(ambient,1))
 end
 
-"""Re-establish a faithful exact image of every supplied coefficient and conjugate.
+"""Establish the exact image of every supplied coefficient and conjugate.
 
-The shared constructor proposes coordinates. Irreducibility, the exact
-primitive-root equation and every original QQBar image are checked here before
-number-field zero tests may decide any matrix equation. A supplied process-local
-CoefficientHome is equally untrusted; it bypasses only field rediscovery.
+CoefficientHome has checked the local field embedding, not its proposed
+coordinates. Every original QQBar image is checked here before number-field
+zero tests may decide a matrix equation. A changed field presentation needs
+its own checked embedding; no coordinate or category verdict is inherited.
 """
 function _matrix_coefficient_image(FM; progress=nothing,
         coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome}=nothing)
@@ -1016,14 +1050,13 @@ function _matrix_coefficient_image(FM; progress=nothing,
                 to_original(Nemo.gen(field)))
         end
     end
-    if home.field !== nothing
+    image_equals = if to_original !== nothing
         _observed_exact_operation(progress, "MATRIX_COEFFICIENT_FIELD_EMBEDDING") do
-            polynomial = Nemo.defining_polynomial(field)
-            Nemo.is_irreducible(polynomial) ||
-                error("matrix coefficient field is not a field")
-            CoefficientFields.is_faithful_embedding(field,embedding_root) ||
-                error("matrix coefficient embedding is not faithful")
+            # The presentation changed; the home map cannot check this field.
+            CoefficientFields.embedded_value_checker(field,embedding_root)
         end
+    else
+        home.image_equals
     end
     polynomial_ring,_ = Nemo.polynomial_ring(Nemo.QQ,"t")
     mapped = Dict{QQBarFieldElem,typeof(field(0))}()
@@ -1047,9 +1080,7 @@ function _matrix_coefficient_image(FM; progress=nothing,
                 error("matrix field coordinate transport is not exact")
             coordinate=transformed
         end
-        exact = home.field === nothing ? QQb(coordinate) == value :
-            CoefficientFields.embedded_value_equals(field,embedding_root,coordinate,value)
-        exact || error("matrix coefficient image is not exact")
+        image_equals(coordinate,value) || error("matrix coefficient image is not exact")
         mapped[value]=coordinate
         advance_progress!(tracker,ordinal)
     end
@@ -1166,8 +1197,7 @@ end
 # A function barrier gives both exact representations the same fully typed
 # equation loops. The original loaded N and complete F coordinates are retained.
 function _verify_matrix_equations(
-        loaded, coefficient_field, conjugate_values; pentagon_count, progress=nothing,
-        splitting_certificate=nothing)
+        loaded, coefficient_field, conjugate_values; pentagon_count, progress=nothing)
     labels,unit,Nd,FM,_=loaded.data
     Nv(a,b,c)=get(Nd,(a,b,c),0)
     Nc(a,b,c)=Nv(a,b,c)>0
@@ -1240,10 +1270,6 @@ function _verify_matrix_equations(
             orientation="matrix-block",block_dimension=length(rows),stats()...)
     end
     finish_progress!(associator_progress;stats()...)
-    if splitting_certificate !== nothing
-        return (:PROVED,"all pentagon equations hold (multiplicity lane; complete splitting basis, " *
-            "$(splitting_certificate.triple_blocks) triple blocks, $(splitting_certificate.scalar_equalities) scalar equalities)")
-    end
     # pentagon with multiplicity contractions: for every block (a,b,c,d,e,f|g,k,l) and
     # every external index tuple (m1,m2,m3; n1,r1,r2),
     #   sum_{n2} [F^{fcd}_e]_{(g,m2,m3),(l,n1,n2)} [F^{abl}_e]_{(f,m1,n2),(k,r1,r2)}
@@ -1505,7 +1531,7 @@ verify_braided(path; progress = nothing) =
     _prepare_scalar_braided_object(
         path; progress = progress).verdict
 
-"""Exact matrix hexagon checker for `spec@v2` and multiplicity `spec@v3`.
+"""Exact matrix hexagon checker for multiplicity `spec@v3`.
 
 The F convention is
 
@@ -1524,7 +1550,8 @@ The two block equations below reduce entry-for-entry to `verify_braided` when
 every fusion multiplicity is one.
 """
 function _verify_braided_after_fusion_v2_loaded(
-        loaded; progress = nothing)
+        loaded; progress = nothing,
+        coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome}=nothing)
     labels, unit, Nd, FM, RM = loaded.data
     # F and R need one faithful coefficient field. In particular, a real F
     # field need not contain the braiding phases. Reuse the exact image check
@@ -1532,8 +1559,17 @@ function _verify_braided_after_fusion_v2_loaded(
     # No family recognition, sampled equations or persistent proof cache.
     alphabet = unique([value for table in (FM, RM)
         for block in values(table) for value in values(block)])
+    # A caller may have supplied only F coordinates. Reuse its arithmetic
+    # proposal only when it covers the whole F/R alphabet and conjugates;
+    # otherwise retain ordinary joint-field construction. Coverage is not
+    # validity: the exact image checker below still checks every coordinate.
+    if coefficient_home !== nothing && !all(
+            value -> haskey(coefficient_home.val2field,value) || Nemo.degree(value)==1,
+            vcat(alphabet,conj.(alphabet)))
+        coefficient_home = nothing
+    end
     image = _matrix_coefficient_image(
-        Dict(:all => Dict(enumerate(alphabet))); progress=progress)
+        Dict(:all => Dict(enumerate(alphabet))); progress=progress, coefficient_home=coefficient_home)
     transport(table) = Dict(key => Dict(index => image.values[value]
         for (index,value) in block) for (key,block) in table)
     transported = merge(loaded,
@@ -1680,7 +1716,8 @@ function _verify_matrix_hexagons(loaded, coefficient_field; progress=nothing)
     (:PROVED, "both matrix hexagon equations hold on $checked path-space blocks")
 end
 
-function verify_braided_v2(path; progress = nothing)
+function verify_braided_v2(path; progress = nothing,
+        coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome}=nothing)
     loaded, input_error =
         _safe_load(
             input_path -> _load_matrix_spec_envelope(
@@ -1688,10 +1725,10 @@ function verify_braided_v2(path; progress = nothing)
             path)
     input_error === nothing || return input_error
     pentagon = _verify_fusion_category_v2_loaded(
-        loaded; progress = progress)
+        loaded; progress = progress, coefficient_home=coefficient_home)
     pentagon[1] == :PROVED || return pentagon
     _verify_braided_after_fusion_v2_loaded(
-        loaded; progress = progress)
+        loaded; progress = progress, coefficient_home=coefficient_home)
 end
 
 # ---- Exact pivotal/spherical refinement predicates (proposal implementation).
@@ -3076,7 +3113,7 @@ end
 # a SUPPLIED witness; failure rejects only that witness and is never a proof
 # that no compatible unitary structure exists.
 #
-# The spec@v2 convention writes F rows in the left-associated tree basis and
+# The multiplicity@v2 convention writes F rows in the left-associated tree basis and
 # columns in the right-associated tree basis, so F maps right coordinates to
 # left coordinates.  With
 #

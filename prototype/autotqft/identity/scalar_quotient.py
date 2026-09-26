@@ -24,18 +24,12 @@ from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
 from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
 
 _REPO = os.fspath(Path(__file__).resolve().parents[3])
-CANDIDATE_CANONICALIZER = "autotqft-exact-json@v1"
-CANDIDATE_DIGEST_ALGORITHM = "sha256"
 EQUIVALENCE_PROFILE = "joint-fr-equivalence@v1"
 _OUTCOMES = {"PROVED", "UNRESOLVED", "IMPLEMENTATION_FAILURE"}
 
 CANDIDATE_SCHEMAS = {
     "fusion": "scientific-scalar-fusion-quotient-candidate@v1-candidate",
     "braiding": "scientific-scalar-braiding-quotient-candidate@v1-candidate",
-}
-CANDIDATE_AUTHORITIES = {
-    "fusion": "untrusted_scalar_fusion_global_quotient_candidate_no_verdict_no_identity_no_writer",
-    "braiding": "untrusted_scalar_braiding_global_joint_quotient_candidate_no_verdict_no_identity_no_writer",
 }
 QUOTIENT_RULESETS = {
     "fusion": "equivalence@v1:Aut(N)_semidirect_Gauge",
@@ -74,7 +68,6 @@ _COMMON_COMPONENT_FILES = (
     "prototype/schemas/scientific_solver_request_v1_candidate.schema.json",
     "prototype/schemas/scientific_solver_proposal_bundle_v1_candidate.schema.json",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/theory_boundary_registry.json",
     "prototype/autotqft/backends/exact_runtime.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
@@ -129,12 +122,6 @@ def _schema_validator(kind):
     return jsonschema.Draft202012Validator(schema)
 
 
-def candidate_id(kind, body):
-    schema = CANDIDATE_SCHEMAS[kind]
-    return "scalar-" + kind + "-quotient-candidate-sha256-" + _sha256(
-        CI.canonical_bytes(["autotqft-scientific-scalar-" + kind + "-quotient-candidate@v1", schema, body]))
-
-
 def _artifact_bytes_match(reference, raw, label):
     if not isinstance(raw, bytes):
         raise ScalarQuotientRejected(label + " bytes are not frozen")
@@ -152,7 +139,7 @@ def _artifact_bytes_match(reference, raw, label):
 
 def _validate_braiding_coverage_group(execution, group_index):
     request, bundle, candidate, receipts = R_COVERAGE.read_covered_family(execution)
-    body = candidate["body"]
+    body = candidate
     parent_subject, parent_receipt = body["fusion_parent_subject"], body["fusion_parent_receipt"]
     pairs = [{
         "group_index": group_index,
@@ -365,10 +352,7 @@ def validate_candidate(kind, document):
         _schema_validator(kind).validate(document)
     except (TypeError, ValueError, jsonschema.ValidationError, jsonschema.SchemaError) as exc:
         raise ScalarQuotientRejected("scalar quotient candidate structural contract failed") from exc
-    body = document["body"]
-    if (document["candidate_id"] != candidate_id(kind, body) or
-            body["authority"] != CANDIDATE_AUTHORITIES[kind]):
-        raise ScalarQuotientRejected("scalar quotient candidate identity or authority changed")
+    body = document
     if kind == "fusion":
         _validate_fusion_bindings(body)
         count = len(body["proposal_bindings"])
@@ -383,24 +367,18 @@ def loads_candidate(kind, raw):
     return validate_candidate(kind, CI.loads_canonical_document(raw, "scalar quotient candidate"))
 
 
-def _candidate_reference(candidate):
-    raw = CI.canonical_bytes(candidate)
-    return REFERENCE.build(candidate["candidate_id"], candidate["schema"], raw)
+def candidate_reference(kind, candidate):
+    """Address retained bytes once; a proposal has no inner identity or authority."""
+    raw = CI.canonical_bytes(validate_candidate(kind, candidate))
+    return REFERENCE.build("scalar-" + kind + "-quotient-candidate-sha256-" + _sha256(raw),
+                           CANDIDATE_SCHEMAS[kind], raw)
 
 
 def _quotient_record(kind, premises, claim):
     """Retain the exact claim and its premises, not a second execution protocol."""
-    body = dict(
-        premises, authority=CANDIDATE_AUTHORITIES[kind],
-        quotient_ruleset=QUOTIENT_RULESETS[kind], quotient_claim=CI.copy_exact(claim),
-        scientific_verdict="NONE", solution_family_exhaustion_authority=False,
-        exact_equivalence_authority=False, global_quotient_authority=False,
-        category_identity_authority=False, admission_authority=False,
-        writer_authority=False, product_authority=False)
     return validate_candidate(kind, dict(
-        schema=CANDIDATE_SCHEMAS[kind], canonicalizer=CANDIDATE_CANONICALIZER,
-        digest_algorithm=CANDIDATE_DIGEST_ALGORITHM,
-        candidate_id=candidate_id(kind, body), body=body))
+        premises, schema=CANDIDATE_SCHEMAS[kind],
+        quotient_ruleset=QUOTIENT_RULESETS[kind], quotient_claim=CI.copy_exact(claim)))
 
 
 def snapshot_implementation(kind):
@@ -414,8 +392,8 @@ def snapshot_implementation(kind):
     }
     identifier = "scalar-" + kind + "-global-quotient-implementation-sha256-" + _sha256(
         CI.canonical_bytes(["autotqft-scalar-" + kind + "-global-quotient-implementation@v1", body]))
-    document = dict(schema=IMPLEMENTATION_SCHEMAS[kind], canonicalizer=CANDIDATE_CANONICALIZER,
-                    digest_algorithm=CANDIDATE_DIGEST_ALGORITHM, implementation_id=identifier, body=body)
+    document = dict(schema=IMPLEMENTATION_SCHEMAS[kind], canonicalizer=CI.CANONICALIZER,
+                    digest_algorithm=CI.DIGEST_ALGORITHM, implementation_id=identifier, body=body)
     raw = CI.canonical_bytes(document)
     reference = REFERENCE.build(identifier, document["schema"], raw)
     return document, raw, reference, [], sources
@@ -438,15 +416,14 @@ def _implementation_failure(kind, detail):
                 **dict.fromkeys(_FALSE_KERNEL_FLAGS + _NOT_RECOMPUTED[kind], False))
 
 
-def _run_kernel(kind, presentation_raws, runtime_attestation, *,
+def _run_kernel(kind, presentation_raws, *,
                 implementation_snapshot, environment, domain_raw=None):
     try:
         resolved = PROCESS.resolve_configured_julia_process(environment, repo=_REPO)
-    except PROCESS.ExactBackendProcessConfigurationError:
-        return _implementation_failure(kind, "the configured exact quotient runtime is unavailable")
+    except PROCESS.ExactBackendProcessConfigurationError as exc:
+        raise ScalarQuotientUnavailable("the configured exact quotient runtime is unavailable") from exc
     folder, stem = ("proposals", "proposal") if kind == "fusion" else ("pairs", "pair")
     files = {
-        "runtime-attestation.json": CI.canonical_bytes(runtime_attestation),
         **{folder + "/" + stem + "-%06d.json" % index: raw
            for index, raw in enumerate(presentation_raws, 1)},
         **{"jl/" + path.removeprefix("prototype/jl/"): implementation_snapshot[path]
@@ -462,20 +439,28 @@ def _run_kernel(kind, presentation_raws, runtime_attestation, *,
         output = root / "quotient-kernel.json"
         arguments = ([root / "coordinate-domain.spec.json"] if kind == "fusion" else []) + [
             root / folder, str(len(presentation_raws)),
-            root / "runtime-attestation.json", output]
+            root / "runtime-observation.json", output]
         try:
             completed = subprocess.run(
                 resolved.command(root / "jl/scientific_scalar_quotient_driver.jl", kind, *arguments),
                 cwd=_REPO, env=environment, check=False,
                 stdout=subprocess.DEVNULL, stderr=None)
-        except OSError:
-            return _implementation_failure(kind, "the exact quotient process could not start")
-        if completed.returncode != 0 or not output.is_file():
-            return _implementation_failure(kind, "the exact quotient process did not emit a result")
+        except OSError as exc:
+            raise ScalarQuotientUnavailable("the exact quotient process could not start") from exc
         try:
-            return CI.loads_exact_json(output.read_bytes().decode("utf-8"))
+            observation = CI.loads_exact_json((root / "runtime-observation.json").read_text(encoding="utf-8"))
+            attestation = RUNTIME.observe(environment, repo=_REPO,
+                observation_context=("scalar_fusion_global_quotient_replay_process" if kind == "fusion" else
+                                     "scalar_braiding_global_joint_quotient_replay_process"),
+                native_observation=observation)
+        except (OSError, ValueError) as exc:
+            raise ScalarQuotientUnavailable("the executing scalar quotient runtime could not be observed") from exc
+        if completed.returncode != 0 or not output.is_file():
+            return _implementation_failure(kind, "the exact quotient process did not emit a result"), attestation
+        try:
+            return CI.loads_exact_json(output.read_bytes().decode("utf-8")), attestation
         except (UnicodeDecodeError, ValueError):
-            return _implementation_failure(kind, "the exact quotient result was not exact JSON")
+            return _implementation_failure(kind, "the exact quotient result was not exact JSON"), attestation
 
 
 def validate_kernel(kind, kernel, expected_claim=None):
@@ -542,22 +527,11 @@ def _execute_quotient(kind, presentation_raws, *, premises, subject, bindings,
     """Compute and fully replay one quotient; keep F and joint F/R premises distinct."""
     (implementation, implementation_raw, implementation_reference,
      component_closure, implementation_snapshot) = snapshot_implementation(kind)
-    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
-        environment, registry_raw=implementation_snapshot[
-            "prototype/theory_boundary_registry.json"])
-    context = ("scalar_fusion_global_quotient_replay_process" if kind == "fusion" else
-               "scalar_braiding_global_joint_quotient_replay_process")
-    try:
-        runtime = RUNTIME.observe(
-            scientific_environment, observation_context=context,
-            operational_timeout_seconds=None, repo=_REPO)
-    except (OSError, ValueError) as exc:
-        raise ScalarQuotientUnavailable(
-            "the exact scalar quotient runtime could not be attested") from exc
-    runtime_reference, runtime_raw = _runtime_reference(runtime)
-    kernel = _run_kernel(
-        kind, presentation_raws, runtime, domain_raw=domain_raw,
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
+    kernel, runtime = _run_kernel(
+        kind, presentation_raws, domain_raw=domain_raw,
         implementation_snapshot=implementation_snapshot, environment=scientific_environment)
+    runtime_reference, runtime_raw = _runtime_reference(runtime)
     claim = kernel.get("quotient") if isinstance(kernel, dict) else None
     validate_kernel(kind, kernel, claim if claim is not None else {})
     if kernel["outcome"] != "PROVED":
@@ -565,7 +539,7 @@ def _execute_quotient(kind, presentation_raws, *, premises, subject, bindings,
             "exact " + kind + " quotient " + kernel["outcome"] + ": " + kernel["detail"])
     candidate = _quotient_record(kind, premises, claim)
     candidate_raw = CI.canonical_bytes(candidate)
-    candidate_ref = _candidate_reference(candidate)
+    candidate_ref = candidate_reference(kind, candidate)
     bindings = [candidate_ref, *bindings]
     subject = candidate_ref if subject is None else subject
     kernel_reference, kernel_raw = _kernel_reference(kind, kernel)
@@ -619,7 +593,7 @@ def execute_scalar_fusion_global_quotient(coverage_execution, *, environment=Non
     request_body = request
     if request_body["equivalence_profile"] != "fusion-equivalence@v1":
         raise ScalarQuotientRejected("fusion quotient was not predeclared by the enumeration request")
-    proposal_bindings = coverage["body"]["proposal_bindings"]
+    proposal_bindings = coverage["proposal_bindings"]
     premises = dict(
         solver_proposal_bundle=COMPLETION.bundle_reference(bundle, request),
         coverage_receipt=coverage_reference,
@@ -700,19 +674,20 @@ def _empty_terminal(execution):
             execution.artifact_bytes(request_reference["artifact_id"]))
         candidate = R_COVERAGE.loads_candidate(
             execution.artifact_bytes(candidate_reference["artifact_id"]))
-        candidate_body = candidate["body"]
+        candidate_body = candidate
         parent_subject = candidate_body["fusion_parent_subject"]
         parent_receipt_reference = candidate_body["fusion_parent_receipt"]
         parent_receipt = RECEIPT.loads_exact_document(
             execution.artifact_bytes(parent_receipt_reference["artifact_id"]), primary_only=False)
         expected = R_COVERAGE.validate_empty_domain(
-            request, bundle, parent_subject, parent_receipt, candidate)
+            request, bundle, parent_subject, parent_receipt, candidate,
+            recorded_candidate_reference=candidate_reference)
     except (UnicodeDecodeError, TypeError, ValueError, KeyError) as exc:
         raise ScalarQuotientRejected(
             "empty terminal request, zero bundle or parent is not exactly resolved") from exc
     if (
             bundle_reference != COMPLETION.bundle_reference(bundle, request) or
-            candidate_reference != R_COVERAGE.candidate_reference(candidate) or
+            candidate_reference != expected[2] or
             any(reference not in bound for reference in expected) or
             receipt_body["parent_receipt_ids"] != [parent_receipt["receipt_id"]]):
         raise ScalarQuotientRejected("empty terminal is detached from its exact F parent or evidence")
@@ -848,8 +823,6 @@ def terminal_braiding_partition(
         _validated_positive_quotient(
             joint_quotient_execution, groups, pairs))
     return {
-        "authority": (
-            "frozen_f_family_terminal_r_domain_accounting_input_no_algebra_no_identity_no_writer"),
         "fusion_parent_family": family_reference,
         "fusion_parent_members": members,
         "terminal_domains": terminals,
@@ -858,40 +831,31 @@ def terminal_braiding_partition(
         "accounting_semantics": (
             "exactly_one_terminal_r_domain_receipt_per_supplied_f_parent_"
             "positive_pairs_quotiented_once"),
-        "scientific_verdict": "NONE",
-        "solution_family_exhaustion_authority": False,
-        "exact_equivalence_authority": False,
-        "category_identity_authority": False,
-        "admission_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
     }
 
 
 def validate_recorded_braiding_partition(execution, checked_partition):
     """Bind a historical accounting receipt to a separately checked partition.
 
-    Original R4 archives retain their input envelope and receipt. Reconstruct
-    only that immutable wire form for comparison; do not execute its producer,
-    re-attest its runtime, rewrite the archive or infer missing algebra.
+    Original R4 archives retain their input envelope and receipt. Read and
+    compare their mathematical accounting, without regenerating the old producer
+    envelope, re-attesting its runtime, or rewriting the archive.
     ``checked_partition`` comes from ``terminal_braiding_partition`` over the
     actual complete parent/coverage/quotient evidence, not a summary count.
     """
     receipt, _ = _validated_execution_receipt(
         execution, ReceiptEvidence, "recorded terminal R-domain accounting")
     schema = "scientific-braiding-domain-accounting-input@v1-candidate"
-    input_id = "braiding-domain-accounting-input-sha256-" + _sha256(
-        CI.canonical_bytes([
-            "autotqft-scientific-braiding-domain-accounting-input@v1",
-            schema, checked_partition]))
-    raw = CI.canonical_bytes({
-        "schema": schema,
-        "canonicalizer": "autotqft-exact-json@v1",
-        "digest_algorithm": "sha256",
-        "input_id": input_id,
-        "body": checked_partition,
-    })
-    reference = REFERENCE.build(input_id, schema, raw)
+    reference = receipt["body"]["subject"]
+    raw = execution.artifact_bytes(reference["artifact_id"])
+    _artifact_bytes_match(reference, raw, "recorded R-domain accounting")
+    document = CI.loads_canonical_document(raw, "recorded R-domain accounting")
+    recorded = document.get("body")
+    if (reference["artifact_schema"] != schema or document.get("schema") != schema or
+            not isinstance(recorded, dict) or
+            not checked_partition.keys() <= recorded.keys() or
+            any(recorded[key] != value for key, value in checked_partition.items())):
+        raise ScalarQuotientRejected("recorded accounting changes the complete R-domain partition")
     parents = {row["parent_receipt_id"]
                for row in checked_partition["fusion_parent_members"]}
     parents.update(row["terminal_receipt"]["artifact_id"]
@@ -904,9 +868,7 @@ def validate_recorded_braiding_partition(execution, checked_partition):
             body["verification_scope"] != "family_materialization_accounting" or
             body["proposition_profile"] !=
                 "exact-terminal-braiding-domain-accounting-over-frozen-f-family@v1" or
-            body["subject"] != reference or
-            body["parent_receipt_ids"] != sorted(parents) or
-            execution.artifact_bytes(reference["artifact_id"]) != raw):
+            body["parent_receipt_ids"] != sorted(parents)):
         raise ScalarQuotientRejected(
             "recorded accounting differs from the checked complete R-domain partition")
     return checked_partition

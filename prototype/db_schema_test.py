@@ -1,6 +1,6 @@
 """Regression test for the Python<->Julia data contracts.
 
-Checks consumed legacy spec@v1/v2 inputs, exact-root spec@v3 and verdicts.  Valid documents pass and every off-contract mutation
+Checks external scalar spec@v1 inputs, exact-root spec@v3 and verdicts. Valid documents pass and every off-contract mutation
 is REJECTED (never silently accepted) -- so a boundary corruption is a clean error, not a mis-read.
 The producer-side Python validator and the exact Julia checker both enforce the contract; neither
 may rely on the other to make an off-contract object safe.  Run: python3 db_schema_test.py
@@ -25,13 +25,13 @@ def _spec():
             "unrecognised": [], "multiplicity_free": True}
 
 
-def _spec_v2():
+def _spec_v3_matrix():
     # a genuine multiplicity-2 channel: N(2,2,2) = 2; F/R entries address it with indices
-    return {"schema": "spec@v2", "ring": "FR_m", "cat": "cat_1", "labels": ["1", "2"], "unit": "1",
+    return {"schema": "spec@v3", "indexing": "multiplicity@v2", "ring": "FR_m", "cat": "cat_1", "labels": ["1", "2"], "unit": "1",
             "N": [["1", "1", "1", 1], ["1", "2", "2", 1], ["2", "1", "2", 1],
                   ["2", "2", "1", 1], ["2", "2", "2", 2]],
             "F": {"2|2|2|2|1|2|1|1|2|2": {"rat": [1, 2]}},
-            "R": {"2|2|2|1|2": {"coeffs": [1, 0, 1], "re": 0.0, "im": 1.0}},
+            "R": {"2|2|2|1|2": {"coeffs": [1, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": 2}},
             "unrecognised": [], "multiplicity_free": False}
 
 
@@ -55,18 +55,6 @@ def _spec_v3_scalar():
         "unrecognised": [],
         "multiplicity_free": True,
     }
-
-
-def _spec_v3_matrix():
-    out = _spec_v2()
-    out["schema"] = "spec@v3"
-    out["indexing"] = "multiplicity@v2"
-    out["R"]["2|2|2|1|2"] = {
-        "coeffs": [1, 0, 1],
-        "root_order": "real_imag_lex_exact@v1",
-        "root_index": 2,
-    }
-    return out
 
 
 def _verdicts():
@@ -110,11 +98,11 @@ def _schema_definition_reuse():
                     list(exc.absolute_schema_path))
         return None
 
-    documents = [None, {}, [], _spec(), _spec_v2(), _spec_v3_scalar(),
+    documents = [None, {}, [], _spec(), _spec_v3_scalar(),
                  _spec_v3_matrix(), _verdicts()]
     DBS._schema_validator.cache_clear()
     for filename in (
-            "spec.schema.json", "spec_v2.schema.json", "spec_v3.schema.json",
+            "spec.schema.json", "spec_v3.schema.json",
             "verdicts.schema.json", "fusion_category_realization.schema.json"):
         definition = DBS.schema(filename)
         expected = [outcome(lambda doc: jsonschema.validate(doc, definition), doc)
@@ -131,7 +119,7 @@ def _schema_definition_reuse():
     DBS.validate_spec_v3(changed)
     changed["unit"] = "not-a-label"
     _rejects(changed, DBS.validate_spec_v3, "mutated input after schema reuse")
-    print("db_schema_definition_reuse: all five consumed schema drafts/errors preserved; inputs rechecked")
+    print("db_schema_definition_reuse: all consumed schema drafts/errors preserved; inputs rechecked")
 
 
 def _complete_coordinate_controls():
@@ -294,30 +282,25 @@ def main():
     for mut, why in spec_negatives:
         s = _spec(); mut(s); _rejects(s, DBS.validate_spec, why)
 
-    DBS.validate_spec_v2(_spec_v2())                               # v2 positive
-    v2 = DBS.spec_to_v2(_spec())                                   # v1 -> v2 embedding
-    assert set(v2["F"]) == {"1|1|1|1|1|1|1|1|1|1"} and set(v2["R"]) == {"1|1|1|1|1"}, v2
-    assert v2["schema"] == "spec@v2"
-    DBS.validate_spec_v2(DBS.spec_to_v2(_spec_v2()))               # v2 passes through
     # R rows are source-basis indices and columns are target-basis indices.
     # This asymmetric shape control is not a based ring; it exists only to
     # make the cross-field schema convention observable before the based-ring
     # gate rejects the scientific proposal.
-    oriented_r = _spec_v2()
+    oriented_r = _spec_v3_matrix()
     next(row for row in oriented_r["N"]
          if row[:3] == ["2", "1", "2"])[3] = 2
     oriented_r["R"]["1|2|2|1|2"] = {"rat": [1, 1]}
-    DBS.validate_spec_v2(oriented_r)
+    DBS.validate_spec_v3(oriented_r)
     bad_oriented_r = json.loads(json.dumps(oriented_r))
     bad_oriented_r["R"]["1|2|2|2|1"] = {"rat": [1, 1]}
     _rejects(
-        bad_oriented_r, DBS.validate_spec_v2,
+        bad_oriented_r, DBS.validate_spec_v3,
         "R source-row index is incorrectly bounded by the target space")
 
-    spec_v2_negatives = [
-        (lambda d: d.__setitem__("schema", "spec@v1"), "v2 wrong version const"),
+    matrix_negatives = [
+        (lambda d: d.__setitem__("schema", "spec@v2"), "retired matrix envelope"),
         (lambda d: d["F"].__setitem__("2|2|2|2|1|2", {"rat": [1, 2]}),
-         "v1-shaped 6-part F key in a v2 doc (embedding is the reader's job)"),
+         "scalar-shaped 6-part F key in a matrix doc"),
         (lambda d: d["F"].__setitem__("2|2|2|2|1|2|1|1|3|2", {"rat": [1, 2]}),
          "gamma index 3 exceeds N(2,2,2)=2"),
         (lambda d: d["F"].__setitem__("2|2|2|2|1|2|0|1|2|2", {"rat": [1, 2]}),
@@ -331,19 +314,16 @@ def main():
         (lambda d: d["R"].__setitem__("2|2|1|1|2", {"rat": [1, 2]}),
          "R beta index 2 exceeds N(2,2,1)=1"),
     ]
-    for mut, why in spec_v2_negatives:
-        s = _spec_v2(); mut(s); _rejects(s, DBS.validate_spec_v2, why)
+    for mut, why in matrix_negatives:
+        s = _spec_v3_matrix(); mut(s); _rejects(s, DBS.validate_spec_document, why)
 
     DBS.validate_spec_v3(_spec_v3_scalar())
     DBS.validate_spec_v3(_spec_v3_matrix())
     DBS.validate_spec_document(_spec())
-    DBS.validate_spec_document(_spec_v2())
+    DBS.validate_spec_document(_spec_v3_matrix())
     DBS.validate_spec_document(_spec_v3_scalar())
     DBS.validate_scalar_spec(_spec())
     DBS.validate_scalar_spec(_spec_v3_scalar())
-    _rejects(
-        _spec_v2(), DBS.validate_scalar_spec,
-        "matrix-indexed legacy v2 is admitted to the scalar checker")
     _rejects(
         _spec_v3_matrix(), DBS.validate_scalar_spec,
         "matrix-indexed v3 is admitted to the scalar checker")
@@ -471,12 +451,12 @@ def main():
     for mut, why in verdict_negatives:
         v = _verdicts(); mut(v); _rejects(v, DBS.validate_verdicts, why)
 
-    n = (len(spec_negatives) + len(spec_v2_negatives) + 1 +
+    n = (len(spec_negatives) + len(matrix_negatives) + 1 +
          len(duplicate_spec_documents) +
          len(spec_v3_scalar_negatives) + 1 + 4 * len(invalid_values) +
          len(verdict_negatives))
     print("db_schema_test: all contract assertions pass "
-          "(legacy v1/v2 plus exact-root v3 positives valid, "
+          "(external scalar v1 and exact-root v3 positives valid, "
           "%d off-contract rejected)" % n)
 
 

@@ -256,3 +256,187 @@ The proposed gate relaxation is withdrawn, not accepted. Existing ceilings,
 P1-A scientific scope and retained pre-release obligations remain effective;
 no tighter core number has been justified or adopted yet. Do not restart closed
 model, enumeration or integration studies merely to reconsider this policy.
+
+## Follow-through allocation review — 2026-09-24
+
+After the S13 complete-field repair, retired experiment-contract cut and
+generated-method coordinate intake, the test-inclusive census is **456 files
+/215,690 lines**, leaving **156 files /95,690 lines** above the unchanged
+ceilings. The scalar v1 cutover experiment is rejected on complete-path cost;
+its possible savings are not counted. The following physical regions
+locate work; they are not a promised removal budget or a deletion list.
+
+| Physical region, including controls | Files | Lines |
+| --- | ---: | ---: |
+| Theory package and worker | 110 | 49,830 |
+| Native mathematical owners | 39 | 38,260 |
+| Native drivers and controls | 64 | 23,696 |
+| Flat scientific/reference sources | 85 | 32,179 |
+| Full-chain/numerical realization | 96 | 57,202 |
+| Lattice package | 12 | 2,467 |
+| Integration | 21 | 4,360 |
+| Repository operations | 29 | 7,696 |
+
+The source inspection has **not** established enough qualified replacements
+to close this gap. In particular, full-ideal solving, zero strata, witnesses,
+coverage and independent external interpreters are real mathematical
+responsibilities, not dead code inferred from a lifecycle label. Removing 26
+old schema sources saves no executable files and only the associated runtime
+cleanup saves 15 executable lines. Repeated small cuts are insufficient.
+
+Next qualify whole producer/consumer/control replacements, with complete
+outputs, failures and original-result checks. Theory owns its replacements;
+realization/lattice and affected shared integration need their owners' review
+and implementation. Do not invent untested line-saving estimates, relax the
+ceiling, weaken scientific scope or modify another owner's worktree to make
+the table fit. Actual material replacements, not this allocation review, must
+justify progress toward whole-repository closeout.
+
+## Concrete replacement work packages — 2026-09-24
+
+The receiving baseline `fcb873dd` contains 456 executable sources /215,705
+lines. A further literal-function review finds no large straightforward copy
+block. This does not establish semantic uniqueness or justify preserving every
+current layer. The first replacement instead removes a complete operational
+protocol: the complete-object worker's command/file handshake and redundant
+transport telemetry. Its four implementation/control sources shrink from
+4,108 to 3,855 lines, without deleting a mathematical predicate or changing
+the retained proof format. Qualification is recorded in the
+[execution-owner report](theory-execution-owner-contraction-2026-09-15.md#complete-object-stream-transport--2026-09-24).
+
+The next whole scalar-attempt unit consists of these existing sources, not a
+new registry or runner:
+
+| Existing responsibility and sources | Executable lines before replacement |
+| --- | ---: |
+| Request/bundle contract: `completion/contract.py` | 494 |
+| Complete batch archive: `evidence/scalar_batch.py` and its control | 743 |
+| Prelaunch attempt, archived selection and verification summary: `search/scalar_attempt.py` and both controls | 2,473 |
+| Bounded cohort, whole-ring reuse and completed reader: `search/bounded_scalar.py` and its control | 1,873 |
+| Cross-contract scientific controls: `prototype/solver_verifier_contract_test.py` | 671 |
+| Total, nine sources | 6,254 |
+
+Package paths above are under `prototype/autotqft/` unless explicitly prefixed.
+The proposed replacement is one complete returned batch plus actual receipt
+evidence, retaining the necessary prelaunch request and exact parent. It must
+first demonstrate that any removed attempt/selection/summary representation
+does not erase invocation provenance, complete denominators, adverse outcomes,
+read-only original results or the narrow resume boundary. Independent native
+mathematics and coverage/identity consumers are dependencies to qualify, not
+part of a presumed deletion budget. No line saving for this unimplemented
+package is booked.
+
+The complete regional accounting after the worker cut is:
+
+| Physical region, controls included | Files /lines | Replacement/ownership question |
+| --- | ---: | --- |
+| Python theory/shared package outside realization | 122 /52,172 | Complete producer/reader chains, starting with the nine-source unit; lattice/shared consumers retain their owners. |
+| Native sources, drivers and controls | 103 /61,843 | Preserve exact and independent kernels; review obsolete experiment routes and repeated control/representation machinery with complete mathematical comparisons. |
+| Flat scientific/reference corpus | 85 /32,179 | Collapse duplicated provenance/orchestration only where complete source-native decoding and independent scientific checks survive. |
+| Full-chain/numerical realization | 96 /57,202 | Owner-led replacements and actual public-consumer acceptance; no theory-side implementation changes. |
+| Shared harness/integration | 21 /4,360 | Coordinate shared consumers; no parallel theory orchestration framework. |
+| Operations | 29 /7,696 | Retire tools only with their real users/obligations closed; do not add another audit/gate system. |
+| Total | 456 /215,452 | Remaining gap: 156 files /95,452 lines. |
+
+These regions partition the census; the named work packages are subsets, not
+additional source. Leaving the last three regions unchanged would leave only
+154 files /50,742 lines for the first three regions, presently 310 /146,194.
+Thus this theory-dominated part alone would need a further 156-file /95,452-line
+reduction. That arithmetic is a feasibility question, not permission to delete
+necessary mathematics, discard tests or silently enlarge the ceilings.
+
+**The work is now ordered and its first replacement is concrete, but a
+scientifically qualified savings plan sufficient for the entire gap is still
+not established.** The 253-line cut must not be described as that missing plan.
+Track actual net removals, not source touched, nominal region size or hypothetical
+compression. The [roadmap](../ROADMAP.md#next-execution-sequence) owns execution
+order, alternating whole-responsibility replacement with meaningful unresolved
+high-rank/multiplicity research. No new model run, broad R4 search, other-owner
+edit or target relaxation follows from this accounting.
+
+## Scalar record replacement outcome — 2026-09-25
+
+The [scalar record/consumer qualification](theory-contract-redundancy-audit-2026-09-23.md#scalar-verification-record-and-bounded-consumer)
+removes duplicated summaries through their producer and actual bounded reader,
+including the now-unused archive-bypass branch. Complete fresh, converted and
+whole-ring recovered science is preserved. It saves **35 executable lines,
+zero executable files**, not the 6,254-line reviewed region. One orphaned
+196-line schema also retires, outside the executable census.
+
+Current census is **457 /216,147** against **300 /120,000**: the outstanding
+**157-file /96,147-line** gap still has no sufficient qualified replacement
+budget. This result does not justify successive field-level cuts as the main
+allocation. The current roadmap prioritizes unresolved high-rank/multiplicity
+science, with substantive whole-responsibility replacement alongside it; the
+earlier alternating-order wording above is a historical planning statement,
+not the current execution rule. Native solving/coverage and independent
+mathematics must be reviewed as complete claims, not treated as removable
+blocks merely to make the arithmetic fit. Other owners retain their code and
+acceptance responsibilities.
+
+## Whole near-group constructor replacement — 2026-09-25
+
+The [qualified formula replacement](source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement)
+removes the general Cuntz word algebra, literal operator/context/path expansion,
+paired coefficient transport and their exclusive controls together. The six
+affected executable files shrink from 5,840 to 2,634 physical lines: **3,206
+lines removed, zero files removed**. Full source equations, faithful fields,
+complete N/F, ordinary verification and public/original-result consumers remain.
+Selected full-path cost improves rather than trading time for smaller storage;
+the high-multiplicity differential covers the complete 118,101-coordinate F
+domain, without claiming its still-open pentagon proof.
+
+The whole census is now **457 files /212,942 lines**, leaving **157 files
+/92,942 lines** against the unchanged ceilings. This material mathematical
+replacement is not a sufficient whole-gap plan. It neither relaxes those
+ceilings nor permits removal of necessary independent mathematics or another
+owner's implementation. Further replacements proceed alongside the highest-
+priority high-rank/genuine-multiplicity research, not as repeated small helper
+cuts or a new default prerequisite to science.
+
+## Whole-owner budget boundary — 2026-09-25
+
+The current candidate over `d2cd1389`, including the complete source-residual
+and retained-reader controls, has **456 executable files /213,233 physical
+lines**. This is a physical newline count, including tests, not a dependency
+closure or a lifecycle relabelling. Separating lattice from theory corrects
+the earlier broad Python-region grouping:
+
+| Responsibility region | Files /physical lines | Necessary retained work |
+| --- | ---: | --- |
+| Theory/shared Python | 110 /50,231 | Proposal/completion, proof and identity consumers, retained reads and their independent/adverse controls |
+| Native theory | 102 /58,806 | Exact verification/fields, constructions, generic completion/coverage, polynomial witnesses and qualified independent mathematics |
+| Flat scientific/reference tools | 85 /32,228 | Source-native decoding/comparison, finite-ring methods and independent source/claim checks |
+| Realization, lattice, integration and shared operations | 159 /71,968 | Their owning sessions' implementations and shared-consumer qualification; not a theory deletion allocation |
+
+If the last region stayed unchanged, theory's three regions would have to
+fall from **297 /141,265** to at most **141 /48,032**. Even deleting *every*
+native and flat source would not satisfy the line ceiling without further
+Python cuts. That is arithmetic demonstrating the scale and need for joint
+responsibility planning, not permission to delete those scientific tools or
+a proof that the agreed target is impossible.
+
+The source inspection distinguishes three important replacement boundaries:
+
+- `Solve`/`Witness`/coverage contain both untrusted proposal algorithms and
+  necessary independent polynomial replay, zero-stratum and quotient proofs.
+  A proposed portfolio/transport retirement must name surviving current
+  consumers and qualify complete positive/empty/operational outcomes; source
+  size and agreement with the proposer do not make the replayer redundant.
+- Source-universe/native-claim/comparison tools distinguish authenticated
+  source occurrence, exact decoding and scientific interpretation. Shared
+  filesystem/provenance machinery may contract, but independently decoded
+  mathematical assertions cannot silently collapse to one implementation.
+- Completed matrix feedback previously repeated the entire presentation schema
+  after its original positive contract/coherence proof. A measured retained
+  read replacement removes that responsibility while keeping exact original
+  bindings. Its small net source change is not a solution to the whole gap.
+
+These are reviewed boundaries, **not a qualified 93,233-line savings budget**.
+The existing scalar nine-source region and these region totals must not be
+booked as deletions. The next whole P1-R planning delivery must identify
+actual replaceable responsibilities across the owning sessions, their retained
+mathematics, affected original-result checks and credible net budgets. Any
+remaining conflict between required capability and the ceilings needs an
+explicit decision. The ceilings remain unchanged; neither this review nor
+sender-side science/reader gains close P1-R or authorize other-owner edits.

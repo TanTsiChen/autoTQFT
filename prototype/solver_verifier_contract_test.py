@@ -4,7 +4,9 @@ from autotqft.completion import contract as COMPLETION
 import copy
 import hashlib
 import json
+import os
 import pickle
+from pathlib import Path
 from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
@@ -12,6 +14,7 @@ from autotqft.verification.receipt import ReceiptEvidence
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import closed_object as CLOSED
+from autotqft.verification import environment as ENVIRONMENT
 
 
 def rejects(action, label):
@@ -174,7 +177,35 @@ def direct_request_controls():
     print("direct-request controls: all supported routes and reminted quantifier/profile/parent mutations pass")
 
 
+def environment_controls():
+    forbidden = (ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT |
+                 ENVIRONMENT.PRIOR_PRODUCT_ENVIRONMENT |
+                 ENVIRONMENT.THEORY_CONTROL_ENVIRONMENT)
+    supplied = dict.fromkeys(forbidden, "must-not-reach-verifier")
+    retained = {"PATH": "runtime-path", "JULIA_BIN": "runtime-julia",
+                "JULIA_VERIFY_PROJECT": "runtime-project", "JULIA_NUM_THREADS": "1",
+                "AUTOTQFT_REPLAY_DEBUG": "1", "AUTOTQFT_IDENTITY_WALL_SECONDS": "17",
+                "AUTOTQFT_EXECUTION_THREADS": "1"}
+    supplied.update(retained)
+    original = supplied.copy()
+    with patch("builtins.open", side_effect=AssertionError("environment isolation opened a file")), \
+            patch.object(Path, "read_bytes", side_effect=AssertionError("environment isolation read bytes")):
+        assert ENVIRONMENT.scrub_source_blind(supplied) == retained
+        with patch.dict(os.environ, supplied, clear=True):
+            assert ENVIRONMENT.scrub_source_blind() == retained
+            assert dict(os.environ) == supplied
+        # Concrete regressions independent of the list used to make the input.
+        assert ENVIRONMENT.scrub_source_blind({
+            "KB_DIR": "prior-result", "ANYONWIKI_DIR": "external-input",
+            "AUTOTQFT_C4_CANDIDATE_WINDOW": "1", "AUTOTQFT_PENTAGON_ENGINE": "proposer",
+            "AUTOTQFT_PRESOLVE_UNITS": "1", "AUTOTQFT_REPLAY_DEBUG": "1",
+        }) == {"AUTOTQFT_REPLAY_DEBUG": "1"}
+    assert supplied == original
+    print("environment controls: source/prior-product/search inputs isolated; runtime and diagnostics retained")
+
+
 def main():
+    environment_controls()
     direct_request_controls()
     # Every query kind carries a distinct, mechanically checked quantifier.
     for query_kind in COMPLETION.QUERY_SCOPE:

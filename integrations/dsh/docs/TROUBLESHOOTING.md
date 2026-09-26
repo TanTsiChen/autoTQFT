@@ -14,7 +14,7 @@ operation and [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) for internals.
 | what was denied or budgeted | `<run root>/policy/budget.json` |
 | how the run was launched | `<run root>/launch.json` |
 | the accounted verdict | `<run root>/autotqft-dsh-run.json` (`terminal.state`, `session.turn_end_kind`) |
-| the e2e's view | `<report root>/e2e-report.json`, `screenshots/<program>/`, `ledgers/<program>.json` |
+| the e2e's view | `<report root>/e2e-report.json`, `screenshots/<ordinal>-<program>/`, `ledgers/<ordinal>-<program>.json` |
 
 A direct probe bypasses dsh entirely and is the fastest way to isolate a
 worker or owner problem:
@@ -153,8 +153,8 @@ also a `textbox`; select the composer by accessible name.
 
 **The driver reports `model_idle_without_outcome`.** The model stopped
 without calling the expected tool (it asked a question, refused, or
-reported early). Read `screenshots/<program>/NN-outcome.png` and
-`ledgers/<program>.json`; adjust the request in `PLAN` or the program's
+reported early). Read `screenshots/<ordinal>-<program>/NN-outcome.png` and
+`ledgers/<ordinal>-<program>.json`; adjust the request in `PLAN` or the program's
 skill.
 
 **The first visit shows an "Internal Testing Notice".** It is dsh's
@@ -166,9 +166,11 @@ own process group; `tmux kill-session` does not reach it. The driver kills
 the group; by hand: `pgrep -f "autotqft.dshworker --run-root <run root>"`,
 then `kill -TERM -- -<pgid>`.
 
-**Report directory vanished after cleanup.** Never remove run roots with a
-glob such as `e2e-*`; it matches `e2e-reports`. Delete the explicit
-`e2e-<program>-<stamp>` directories.
+**Report output is refused as reused or overlapping.** Choose a fresh report
+directory outside the supplied parent directories. An earlier kept report
+can supply inputs but cannot be reused as writable output. The driver cleans
+only its new `<report root>/runs` after the chain; `--keep` preserves that
+directory for later readers. Never clean inputs or reports with a broad glob.
 
 ## Manifest and gates
 

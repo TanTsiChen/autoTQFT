@@ -6,6 +6,7 @@ from pathlib import Path
 import pickle
 import subprocess
 import tempfile
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from solver_verifier_contract_test import changed_kernel_evidence, _remint as remint_document
@@ -25,12 +26,7 @@ def rejects(action, label):
 
 
 def _remint(coverage, candidate, **changes):
-    body = copy.deepcopy(candidate["body"])
-    body.update(changes)
-    return dict(schema=coverage.CANDIDATE_SCHEMA,
-                canonicalizer=coverage.CANDIDATE_CANONICALIZER,
-                digest_algorithm=coverage.CANDIDATE_DIGEST_ALGORITHM,
-                candidate_id=coverage._candidate_id(body), body=body)
+    return dict(copy.deepcopy(candidate), **changes)
 
 
 def _family(profile, reference, raw, receipt):
@@ -96,6 +92,11 @@ def _premise_controls(coverage, inputs):
     post_archive = remint_document(original, lambda body: body.update(certificate_candidates=[]))
     # Both forms are legitimate; provenance comes from the unchanged producer bundle.
     coverage.validate_family_domain(**dict(inputs, bundle=post_archive))
+    if original["certificate_candidates"]:
+        renamed = copy.deepcopy(original)
+        renamed["certificate_candidates"][0]["artifact"]["artifact_id"] = "renamed-coverage-artifact"
+        bindings, _, _ = coverage.validate_family_domain(**dict(inputs, bundle=renamed))
+        assert any(ref["artifact_id"] == "renamed-coverage-artifact" for ref in bindings)
     changed_candidate = _remint(coverage, inputs["candidate"],
         solver_route_profile="different-enumeration-route@v1")
     cases.append(("replacement of embedded candidate", dict(inputs, candidate=changed_candidate)))
@@ -108,9 +109,9 @@ def _premise_controls(coverage, inputs):
             candidate=_remint(coverage, inputs["candidate"], **{field: value}))))
     cases.append(("wrong candidate schema", dict(inputs, bundle=post_archive,
         candidate=dict(inputs["candidate"], schema="another-coverage-protocol@v1"))))
-    if inputs["candidate"]["body"]["witness_artifacts"]:
+    if inputs["candidate"]["witness_artifacts"]:
         for name in ("/outside.json", "../outside.json", "nested/../outside.json"):
-            body = copy.deepcopy(inputs["candidate"]["body"])
+            body = copy.deepcopy(inputs["candidate"])
             row = body["witness_artifacts"][0]
             original_name = row["logical_name"]
             def rename(value):
@@ -127,7 +128,7 @@ def _premise_controls(coverage, inputs):
             row["artifact"]["artifact_id"] = coverage.witness_artifact_id(name, row["artifact"]["sha256"])
             body["witness_artifacts"].sort(key=lambda item: item["logical_name"])
             cases.append(("internally consistent unsafe witness name", dict(inputs, bundle=post_archive,
-                candidate=dict(inputs["candidate"], body=body, candidate_id=coverage._candidate_id(body)))))
+                candidate=body)))
     for label, mutate in (
             ("incomplete materialization", lambda body: body["materialization_accounting"].update(
                 all_raw_candidate_dispositions_accounted=False)),
@@ -136,7 +137,7 @@ def _premise_controls(coverage, inputs):
         cases.append((label, dict(inputs, bundle=changed)))
     if coverage._kind == "fusion":
         # A duplicate byte string with a second origin/identity is not a second root.
-        reference = inputs["candidate"]["body"]["proposal_bindings"][0]["proposal_artifact"]
+        reference = inputs["candidate"]["proposal_bindings"][0]["proposal_artifact"]
         alias = dict(reference, artifact_id="byte-identical-proposal")
         alias_receipt = remint_document(receipt, lambda body: body.update(subject=alias))
         aliased_candidate = _remint(coverage, inputs["candidate"], proposal_bindings=[
@@ -187,7 +188,7 @@ def _retained_controls(coverage, execution, inputs):
             extended_candidate = _remint(coverage, candidate,
                 solver_request=COMPLETION.document_reference(extended_request))
             extended = _inputs(extended_request, coverage, extended_candidate,
-                [row["proposal_artifact"] for row in candidate["body"]["proposal_bindings"]],
+                [row["proposal_artifact"] for row in candidate["proposal_bindings"]],
                 receipts, inputs["proposal_bytes_by_id"],
                 {**inputs["request_domain_bytes_by_id"], optional["receipt_id"]: CI.canonical_bytes(optional)},
                 "extra-request-input/")
@@ -207,7 +208,7 @@ def _retained_controls(coverage, execution, inputs):
 def _archive_quotient(proposed, kind):
     with tempfile.TemporaryDirectory(prefix="autotqft-scalar-quotient-") as temporary:
         raw = CI.canonical_bytes(proposed)
-        reference = REFERENCE.build(proposed["candidate_id"], proposed["schema"], raw)
+        reference = QUOTIENT.candidate_reference(kind, proposed)
         path = Path(temporary, "candidate.json")
         FILES.write_bytes_new(path, raw)
 
@@ -217,7 +218,7 @@ def _archive_quotient(proposed, kind):
             return QUOTIENT.loads_candidate(kind, recorded)
 
         candidate = read()
-        assert candidate["body"]["exact_equivalence_authority"] is False
+        assert "exact_equivalence_authority" not in candidate and "candidate_id" not in candidate
         with path.open("r+b") as handle:
             first = handle.read(1)
             handle.seek(0)
@@ -228,7 +229,7 @@ def _archive_quotient(proposed, kind):
                 "a corrupt joint-quotient candidate archive" if kind == "braiding" else
                 "a corrupt fusion-quotient candidate archive")
     assert candidate == proposed
-    assert candidate["body"]["quotient_claim"] == {
+    assert candidate["quotient_claim"] == {
         "route": "trivial", "gauge_classes": [[1]], "orbits": [[1]],
         "automorphisms": [["1"]], "membership_witnesses": [{
             "source_class": 1, "source": 1, "automorphism": 1, "target_class": 1, "target": 1}]}
@@ -271,7 +272,7 @@ def _terminal_r_domains(parent_family, child_family, groups, coverage_execution,
     rejects(lambda: QUOTIENT.terminal_braiding_partition(parent_family, groups, [], coverage_execution),
             "coverage evidence substituted for the global quotient")
     partition = QUOTIENT.terminal_braiding_partition(parent_family, groups, [], quotient_execution)
-    assert partition["scientific_verdict"] == "NONE"
+    assert "scientific_verdict" not in partition and "authority" not in partition
     assert partition["terminal_domains"][0]["terminal_kind"] == "nonempty_solution_family"
     assert partition["positive_braided_family"] == child_family.manifest_reference()
     assert partition["global_joint_quotient_receipt"] == RECEIPT.document_reference(
@@ -344,7 +345,9 @@ def check(kind):
             {subject["artifact_id"]: object_receipt}, {subject["artifact_id"]: raw}, domain_bytes, origin)
     inputs = inputs_for(candidate)
     _premise_controls(coverage, inputs)
-    execution = coverage.execute_family_coverage(**inputs, witness_bytes_by_logical_name={})
+    with patch.object(COVERAGE.RUNTIME, "observe", wraps=COVERAGE.RUNTIME.observe) as observed:
+        execution = coverage.execute_family_coverage(**inputs, witness_bytes_by_logical_name={})
+    assert observed.call_count == 1 and "native_observation" in observed.call_args.kwargs
     _retained_controls(coverage, execution, inputs)
     if braided:
         changed = inputs_for(_remint(coverage, candidate, solver_route_profile="another-exact-hexagon-route@v1"))
@@ -381,8 +384,10 @@ def check(kind):
             ((key, object_execution.artifact_bytes(key)) for key in object_execution.artifact_ids))
         rejects(lambda: coverage.read_covered_family(primary),
                 "primary object evidence substituted for family coverage")
-    proof = (QUOTIENT.execute_scalar_braiding_global_quotient(family, groups) if braided else
-             QUOTIENT.execute_scalar_fusion_global_quotient(execution))
+    with patch.object(QUOTIENT.RUNTIME, "observe", wraps=QUOTIENT.RUNTIME.observe) as observed:
+        proof = (QUOTIENT.execute_scalar_braiding_global_quotient(family, groups) if braided else
+                 QUOTIENT.execute_scalar_fusion_global_quotient(execution))
+    assert observed.call_count == 1 and "native_observation" in observed.call_args.kwargs
     candidate_id, = [key for key in proof.artifact_ids
                     if key.startswith("scalar-" + kind + "-quotient-candidate-sha256-")]
     _archive_quotient(QUOTIENT.loads_candidate(kind, proof.artifact_bytes(candidate_id)), kind)
@@ -399,8 +404,7 @@ def check(kind):
         incomplete = dict(kernel, outcome=outcome, quotient=None,
             checks={"complete_membership_relation_replayed": False},
             exact_equivalence_relation_replayed=False, global_quotient_replayed=False)
-        with patch.object(QUOTIENT, "_run_kernel", return_value=incomplete), \
-                patch.object(QUOTIENT.RUNTIME, "observe", return_value=runtime), \
+        with patch.object(QUOTIENT, "_run_kernel", return_value=(incomplete, runtime)), \
                 patch("subprocess.Popen", side_effect=AssertionError("failure control launched algebra")):
             try:
                 if braided:
@@ -411,6 +415,32 @@ def check(kind):
                 assert outcome in str(exc)
             else:
                 raise AssertionError("unclosed quotient manufactured a proof")
+    # A successful process/positive kernel cannot replace its own missing or
+    # malformed runtime observation. No preliminary probe may mask this failure.
+    configured = SimpleNamespace(command=lambda *arguments: list(arguments))
+    for observation in (None, b'{', b'{}'):
+        def fake_process(arguments, **kwargs):
+            if observation is not None:
+                Path(arguments[-2]).write_bytes(observation)
+            Path(arguments[-1]).write_bytes(CI.canonical_bytes(kernel))
+            return SimpleNamespace(returncode=0)
+        with patch.object(COVERAGE.BACKEND.JuliaProcessRuntime, "from_environment", return_value=configured), \
+                patch.object(QUOTIENT.PROCESS, "resolve_configured_julia_process", return_value=configured), \
+                patch("subprocess.run", side_effect=fake_process), \
+                patch.object(COVERAGE.RUNTIME.PROCESS, "capture_process", side_effect=AssertionError("probe launched")):
+            for action, error in (
+                    (lambda: coverage._run_kernel(parent_raw, CI.canonical_bytes(candidate), [], {},
+                        implementation_snapshot=coverage._implementation_snapshot()[-1], environment=dict(os.environ)),
+                     COVERAGE.ScalarCoverageUnavailable),
+                    (lambda: QUOTIENT._run_kernel(kind, [], domain_raw=parent_raw,
+                        implementation_snapshot=QUOTIENT.snapshot_implementation(kind)[-1], environment=dict(os.environ)),
+                     QUOTIENT.ScalarQuotientUnavailable)):
+                try:
+                    action()
+                except error:
+                    pass
+                else:
+                    raise AssertionError("set claim retained a proof without the executing runtime")
     assert originals == {key: execution.artifact_bytes(key) for key in execution.artifact_ids}
     if braided:
         assert all(kernel[key] is False for key in (

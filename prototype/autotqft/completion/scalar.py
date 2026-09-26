@@ -382,7 +382,7 @@ def family_evidence(mode, request, output, input_document, witness_bytes):
                 "certificate_kind": "solution_family_coverage",
                 "artifact": reference}]
             retained_certificates = [(reference, CI.canonical_bytes(candidate))]
-            witnesses = candidate["body"]["witness_artifacts"]
+            witnesses = candidate["witness_artifacts"]
         else:
             # An empty family retains all elimination witnesses, not a
             # positive-family candidate or an inferred empty-locus verdict.

@@ -183,6 +183,32 @@ class PresentedMatrixTest(unittest.TestCase):
             FUSION.build_parameter(METHOD, {}, nf, splitting_basis=[])
         with self.assertRaises(ValueError):
             BRAIDED.build_parameter(METHOD, {}, z2(), splitting_basis={})
+        coordinates = {"fields": [], "values": []}
+        for auxiliary in ({"coefficient_coordinates": coordinates},
+                          {"coefficient_coordinates": coordinates, "splitting_basis": basis}):
+            parameter = FUSION.build_parameter(METHOD, {}, nf, **auxiliary)
+            self.assertEqual(FUSION.construct(parameter)["body"]["spec"], nf)
+            self.assertEqual(parameter["body"]["coefficient_coordinates"], coordinates)
+        coordinates["values"].append([{"rat": [1, 1]}, "1/1"])
+        self.assertNotEqual(parameter["body"]["coefficient_coordinates"], coordinates)
+        with self.assertRaises(ValueError):
+            FUSION.build_parameter(METHOD, {}, nf, coefficient_coordinates=[])
+        with self.assertRaises(ValueError):
+            BRAIDED.build_parameter(METHOD, {}, z2(), coefficient_coordinates={})
+        # Intake preserves an untrusted source; it does not prove its equations.
+        source = {"schema": "cyclic-near-group-exact-invariants@v1-candidate", "body": {}}
+        parameter = FUSION.build_parameter(METHOD, {}, nf, near_group_source=source,
+                                           coefficient_coordinates=coordinates)
+        self.assertEqual(parameter["body"]["near_group_source"], source)
+        self.assertEqual(FUSION.construct(parameter)["body"]["spec"], nf)
+        source["body"]["changed"] = True
+        self.assertNotEqual(parameter["body"]["near_group_source"], source)
+        for kwargs in ({"near_group_source": []},
+                       {"near_group_source": source, "splitting_basis": basis}):
+            with self.assertRaises(ValueError):
+                FUSION.build_parameter(METHOD, {}, nf, **kwargs)
+        with self.assertRaises(ValueError):
+            BRAIDED.build_parameter(METHOD, {}, z2(), near_group_source=source)
 
     def test_no_global_rank_ceiling_on_complete_profile(self):
         spec = cyclic_trivial(17)
@@ -204,6 +230,65 @@ class PresentedMatrixTest(unittest.TestCase):
             self.assertEqual(inspected["result"]["body"]["parameter_schema"], BRAIDED.PARAMETER_SCHEMA)
 
 class StructuredBoundaryTest(unittest.TestCase):
+    def test_scalar_decoder_failures_are_nonresults_at_f_and_r(self):
+        from autotqft.verification import scalar as SCALAR, closed_object as CLOSED
+
+        spec = z2()
+        spec["R"]["x|x|1"] = {"rat": [-1, 1]}
+        selected = SCALAR.selected_presentation(CI.canonical_bytes(spec))
+        self.assertEqual(SCALAR.check_stages(selected)[1]["outcome"], "PROVED")
+        decode = SCALAR.exact_value
+        for stage, value in (("F", 1), ("R", -1)):
+            malformed = CI.copy_exact(spec)
+            legacy = SCALAR.selected_presentation(CI.canonical_bytes(malformed))
+            field = "f_symbols" if stage == "F" else "r_symbols"
+            legacy[field][next(iter(legacy[field]))] = "("
+            predicate = SCALAR.check if stage == "F" else SCALAR.check_braiding_after_fusion
+            self.assertEqual(predicate(legacy)["outcome"], "INPUT_INVALID")
+            for error in (MemoryError, RuntimeError):
+                with self.subTest(stage=stage, error=error.__name__), tempfile.TemporaryDirectory() as tmp:
+                    failure = error("injected exact decoder failure")
+                    def fail_at_selected_value(item):
+                        if item == value:
+                            raise failure
+                        return decode(item)
+                    root = Path(tmp)
+                    parameter = PRESENTED.build_parameter(METHOD, {}, spec)
+                    write_candidate(root, "input", parameter)
+                    with patch.object(SCALAR, "exact_value", side_effect=fail_at_selected_value):
+                        with self.assertRaises((MemoryError, RESULT.FiniteSymmetryVerifiedCategoryRejected)) as caught:
+                            RESULT.run_real("input-candidate.json", source_root=root,
+                                            output_directory=root / "category",
+                                            verification_output_directory=root / "verification")
+                    self.assertEqual(VALIDATE.classify(caught.exception)[0], "unresolved")
+                    self.assertFalse((root / "category").exists())
+                    if error is RuntimeError:
+                        receipt = CLOSED.reopen_closed_execution(root / "verification").receipt
+                        self.assertEqual(receipt["body"]["outcome"], "IMPLEMENTATION_FAILURE")
+                    else:
+                        self.assertIs(caught.exception, failure)
+
+    def test_presented_result_survives_catalogue_retirement(self):
+        from autotqft.realization.category_input import export_category_input
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            parameter = PRESENTED.build_parameter(METHOD, {}, z2())
+            write_candidate(root, "input", parameter)
+            output = root / "category"
+            summary = RESULT.run_real("input-candidate.json", source_root=root, output_directory=output)
+            view = export_category_input(output)
+            original = {p.name: p.read_bytes() for p in output.iterdir()}
+            for families in ({}, {**COMPLETION.FAMILIES, PRESENTED.PARAMETER_SCHEMA:
+                                 dict(COMPLETION.FAMILIES[PRESENTED.PARAMETER_SCHEMA], route="renamed")}):
+                with patch.object(COMPLETION, "FAMILIES", families), \
+                     patch.object(PRESENTED, "CONSTRUCTION_SCHEMA", "retired"), \
+                     patch.object(PRESENTED, "PRESENTATION_PROFILE", "retired"), \
+                     patch("subprocess.Popen", side_effect=AssertionError("recorded read launched backend")):
+                    self.assertEqual(RESULT.reopen(output), summary)
+                    self.assertEqual(export_category_input(output), view)
+            self.assertEqual({p.name: p.read_bytes() for p in output.iterdir()}, original)
+
     def test_all_routes_use_coordinates_without_hash_or_catalogue_admission(self):
         # One point from every served route; no expensive double construction.
         parameters = []
@@ -218,6 +303,10 @@ class StructuredBoundaryTest(unittest.TestCase):
                 args = ("parent", spec, spec["labels"])
             elif c is COMPLETION.STACKED_SCALAR:
                 args = ("left", spec, "right", spec)
+            elif c is COMPLETION.A4_QUOTIENT_GAUGING:
+                # This only checks the parameter boundary. The constructor
+                # separately checks the actual A4 parent and its full gauge.
+                args = ("parent", spec, [1, 0, 2, 3])
             else:
                 row = c.stratum_document()["body"]["parameter_points"][0]
                 keys = (c.INPUT_KEYS if hasattr(c, "INPUT_KEYS") else
@@ -226,11 +315,11 @@ class StructuredBoundaryTest(unittest.TestCase):
                         ("matrix",) if c is COMPLETION.POINTED_BICHARACTER else
                         ("p_parameters", "q01_parameter"))
                 args, kwargs = (), {key: row[key] for key in keys}
-            with patch.object(c, "stratum_document", side_effect=AssertionError("builder loads catalogue")), \
+            with patch.object(c, "stratum_document", create=True, side_effect=AssertionError("builder loads catalogue")), \
                  patch("hashlib.sha256", side_effect=AssertionError("builder hashes input")):
                 p = c.build_parameter(*args, **kwargs)
             parameters.append((c, p))
-        self.assertEqual(len(parameters), 21)
+        self.assertEqual(len(parameters), 22)
         for c, p in parameters:
             with self.subTest(schema=p["schema"]):
                 self.assertNotIn("parameter_id", p)
@@ -238,10 +327,13 @@ class StructuredBoundaryTest(unittest.TestCase):
                 old = CI.copy_exact(p)
                 old["parameter_id"] = "previous-experiment"
                 old["body"]["stratum_id"] = "previous-description"
-                with patch.object(c, "stratum_document", side_effect=AssertionError("catalogue admission")), \
+                with patch.object(c, "stratum_document", create=True, side_effect=AssertionError("catalogue admission")), \
                      patch("hashlib.sha256", side_effect=AssertionError("parameter hashing")):
                     self.assertEqual(c.validate_parameter(p), p)
-                    self.assertEqual(c.validate_parameter(old), old)
+                    # Parent-bound gauging never had these historical fields;
+                    # do not invent a legacy contract for the new operation.
+                    if c is not COMPLETION.A4_QUOTIENT_GAUGING:
+                        self.assertEqual(c.validate_parameter(old), old)
                 if c in (PRESENTED, FUSION, BRAIDED):
                     self.assertEqual(COMPLETION.complete_parameter(old)["body"]["spec"],
                                      p["body"]["spec"])
@@ -307,23 +399,26 @@ class StructuredBoundaryTest(unittest.TestCase):
             child = c.construct(parameter)["body"]["spec"]
             with patch.object(c, "validate_parameter", side_effect=AssertionError("current validator")), \
                  patch.object(c, "construct", side_effect=AssertionError("current constructor")), \
+                 patch.object(COMPLETION, "FAMILIES", {}), \
+                 patch.object(COMPLETION.SUBCATEGORY, "_validate_complete", side_effect=AssertionError("current input schema")), \
                  patch("subprocess.Popen", side_effect=AssertionError("read launched a backend")):
                 self.assertEqual(RESULT.reopen(output), result)
-                c.check_presentation(parameter, child)
+                check = COMPLETION.SUBCATEGORY.check_restriction
+                check(spec, parameter["body"]["simple_labels"], child)
                 wrong = CI.copy_exact(child)
                 wrong["F"][next(iter(wrong["F"]))] = {"rat": [-1, 1]}
                 with self.assertRaises(ValueError):
-                    c.check_presentation(parameter, wrong)
+                    check(spec, parameter["body"]["simple_labels"], wrong)
                 reordered = CI.copy_exact(parameter)
                 reordered["body"]["simple_labels"].reverse()
-                c.check_presentation(reordered, child)
+                check(spec, reordered["body"]["simple_labels"], child)
                 reordered["body"]["simple_labels"] = [spec["unit"]]
                 with self.assertRaises(ValueError):
-                    c.check_presentation(reordered, child)
+                    check(spec, reordered["body"]["simple_labels"], child)
                 wrong = CI.copy_exact(child)
                 wrong["labels"].reverse()
                 with self.assertRaises(ValueError):
-                    c.check_presentation(parameter, wrong)
+                    check(spec, parameter["body"]["simple_labels"], wrong)
             stored = CI.loads_canonical_document((output / "CONSTRUCTION.json").read_bytes())
             self.assertNotIn("spec", stored["body"])
             self.assertNotIn("stratum", stored["body"])

@@ -303,7 +303,7 @@ class DshWorkerTest(unittest.TestCase):
                              "terminal_complete_verified_identity")
 
     def test_proposal_only_programs_refuse_as_unsupported(self):
-        for program in ("rings", "gauging", "orbifold"):
+        for program in ("rings", "orbifold"):
             with tempfile.TemporaryDirectory() as root:
                 replies = _serve(root, program, [
                     {"jsonrpc": "2.0", "id": 1, "method": "hello", "params": {}},
@@ -315,6 +315,70 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(replies[2]["result"]["constructor_state"], "proposal_only")
                 self.assertEqual(replies[3]["error"]["data"]["class"], "unsupported")
                 self.assertFalse((Path(root) / "candidates").exists())
+
+    def test_gauging_binds_complete_parent_and_explicit_split_section(self):
+        from autotqft.completion import finite_symmetry as COMPLETE, representations as REP
+        from autotqft.search.representation import A4_QUOTIENT_GAUGING as GAUGING
+        from autotqft.search import candidate as CANDIDATE
+        from autotqft.search.programs import retained as RETAINED, validate as VALIDATE
+        spec = REP.quantum_double(group="A4")
+        original = copy.deepcopy(spec)
+        row = {"result_id": "retained-parent", "spec": spec,
+               "categorical_profile": "braided-fusion-category-validity@v1"}
+        with tempfile.TemporaryDirectory() as root, patch.object(RETAINED,"retained_roots",return_value=[row]):
+            worker = WORKER.Worker(root,"gauging")
+            description = worker.dispatch("gauging.describe",{})
+            self.assertEqual(description["constructor_state"],"exists")
+            self.assertEqual(description["output_profile"],"matrix-N/F/R")
+            advertised = worker.registry["gauging"].advertise()
+            proposal = next(v for v in advertised["verbs"] if v["name"] == "propose")
+            self.assertEqual(proposal["parameters"]["properties"]["slots"]["maximum"],1)
+            for request in ({"slots":1}, {"parent_id":"retained-parent"},
+                            {"parent_id":"retained-parent","section":[0,1,2,3]},
+                            {"parent_id":"retained-parent","section":[1,2,3,0]},
+                            {"parent_id":"retained-parent","section":[0,1,3,2],"cyclic_cocycle":True},
+                            {"parent_id":"retained-parent","section":[0,1,3,2],"cyclic_cocycle":2},
+                            {"parent_id":"retained-parent","section":[0,1,3,2],"slots":2},
+                            {"parent_id":"retained-parent","section":[0,1,3,2],"action":[]}):
+                with self.assertRaises(WORKER.WorkerRefused):
+                    worker.dispatch("gauging.propose",request)
+            self.assertEqual(worker.ledger["candidates"],[])
+            self.assertFalse((Path(root)/"candidates").exists())
+            proposed = worker.dispatch("gauging.propose",{"parent_id":"retained-parent","section":[0,1,3,2]})
+            candidate = json.loads((Path(root)/proposed["candidates"][0]["artifact"]).read_bytes())
+            _,parameter,_ = CANDIDATE.load_parameter_candidate(candidate,root=Path(root)/"candidates")
+            self.assertEqual(parameter["body"]["parent"]["spec"],spec)
+            self.assertNotIn("cyclic_cocycle",parameter["body"])
+            self.assertEqual(candidate["body"]["requested_claim"]["presentation_profile"],"multiplicity@v2")
+            for invalid in (dict(parameter,body={**parameter["body"],"action":[]}),
+                            dict(parameter,body={**parameter["body"],"parent":{"retained_root_id":"name-only"}})):
+                with self.assertRaises(CANDIDATE.ParameterRejected):
+                    GAUGING.validate_parameter(invalid)
+            incomplete = copy.deepcopy(parameter)
+            incomplete["body"]["parent"]["spec"]["F"].pop(next(iter(spec["F"])))
+            with self.assertRaises(CANDIDATE.ParameterRejected):
+                GAUGING.validate_parameter(incomplete)
+            for failure,outcome in ((RuntimeError("backend failed"),"unresolved"),
+                                    (ValueError("parent gauge is unsupported"),"unsupported")):
+                with patch.object(REP,"a4_quotient_gauging",side_effect=failure):
+                    try:
+                        COMPLETE.complete_parameter(parameter)
+                    except COMPLETE.FiniteSymmetryCompletionUnavailable as exc:
+                        self.assertEqual(VALIDATE.classify(exc)[0],outcome)
+                    else:
+                        self.fail("gauging backend failure became a mathematical result")
+            self.assertEqual(worker.ledger["validations"],[])
+            proposed = worker.dispatch("gauging.propose",{
+                "parent_id":"retained-parent","section":[0,1,3,2],"cyclic_cocycle":1})
+            candidate = json.loads((Path(root)/proposed["candidates"][0]["artifact"]).read_bytes())
+            _,parameter,_ = CANDIDATE.load_parameter_candidate(candidate,root=Path(root)/"candidates")
+            self.assertEqual(parameter["body"]["cyclic_cocycle"],1)
+            with patch.object(REP,"a4_quotient_gauging",return_value=({},{},{})) as construct:
+                completed = GAUGING.construct(parameter)
+            self.assertEqual(construct.call_args.kwargs["cyclic_cocycle"],1)
+            self.assertIn("splitting_basis",completed["body"])
+            self.assertNotIn("representation_data",completed["body"])
+        self.assertEqual(spec,original)
 
     def test_finite_family_selection_preserves_occurrences_and_exact_parameters(self):
         from autotqft.evidence import exact_json as CI
@@ -1234,14 +1298,14 @@ class DshWorkerTest(unittest.TestCase):
                 {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
             ])
             programs = {p["name"]: p for p in replies[1]["result"]["programs"]}
-            self.assertEqual(set(programs), {"finite-symmetry", "symmetry", "stacking", "extension", "method-development", "free-exploration"})
+            self.assertEqual(set(programs), {"finite-symmetry", "symmetry", "stacking", "extension", "gauging", "method-development", "free-exploration"})
             self.assertTrue(all(p["constructor_state"] == "exists" for n, p in programs.items() if n != "free-exploration"))
             self.assertEqual([v["name"] for v in programs["free-exploration"]["verbs"]], ["describe"])
             method_verbs = {v["name"] for v in programs["method-development"]["verbs"]}
             self.assertTrue({"propose_method", "run_method", "validate", "feedback", "revise_method",
                              "list_methods", "apply_method", "compare_matrix"} <= method_verbs)
             self.assertEqual(replies[2]["result"]["constructor_backed_programs_in_this_session"],
-                             ["extension", "finite-symmetry", "method-development", "stacking", "symmetry"])
+                             ["extension", "finite-symmetry", "gauging", "method-development", "stacking", "symmetry"])
             self.assertEqual(replies[3]["result"]["candidates"][0]["outcome"], "proposed")
             self.assertIn("result", replies[4])
             self.assertEqual(replies[5]["error"]["data"]["class"], "invalid_request")
@@ -1251,7 +1315,7 @@ class DshWorkerTest(unittest.TestCase):
     def test_no_unverified_preview_is_advertised_or_executed(self):
         with tempfile.TemporaryDirectory() as root:
             worker = WORKER.Worker(root, "free-exploration")
-            for name in ("finite-symmetry", "symmetry", "extension", "stacking"):
+            for name in ("finite-symmetry", "symmetry", "extension", "stacking", "gauging"):
                 verbs = worker.registry[name].advertise()["verbs"]
                 self.assertNotIn("materialize", [row["name"] for row in verbs])
                 with self.assertRaises(WORKER.WorkerRefused):

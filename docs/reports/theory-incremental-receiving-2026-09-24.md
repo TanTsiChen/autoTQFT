@@ -124,13 +124,27 @@ review does not need a new solver run. Check the actual method/data code when
 receiving its earlier increments. Reconcile shared prose in place, without
 importing theory's chronology or overwriting the receiving worktree wholesale.
 
-**Not yet delivered as complete:** the all-active semantic documentation pass,
-the stale `refutation-dossier` skill repair, and reconciliation of five older
-generated views. Six maintained generated views match their current renderer;
-the other five differ without establishing a physical defect. Current links,
+**Not yet delivered as complete:** the all-active semantic documentation pass.
+The subsequent documentation-only
+[skill repair](active-documentation-inventory-2026-09-24.md#stale-runtime-instruction-repaired)
+removes the obsolete executable/schema guidance; it postdates this packet's
+`ba830a5c` cutoff and is not covered by an earlier acceptance. Six maintained
+generated views match their current renderer. The later
+[five-view role review](active-documentation-inventory-2026-09-24.md#historical-generated-view-disposition)
+confirms that the candidate-format originals are historical views explicitly
+retained by the operating guide; they are not pending regeneration or a new
+physical defect. Current links,
 privacy and lifecycle checks pass at the recorded scope. Theory addresses these
 residuals in the inventory's order and returns a coherent later increment;
 unrelated residuals do not gate receiving the correction now.
+
+A subsequent [matrix-dependency correction](active-documentation-inventory-2026-09-24.md#candidate-local-completion-dependency-corrected)
+aligns `multiplicity.md` and `ring-pipeline.md` with the existing roadmap:
+candidate-local completion and complete-data verification do not wait for
+global quotient classification. Negative/coverage claims keep their stronger
+premises, and a matrix polynomial builder is not advertised as a general
+matrix solver. This is theory design clarification, not numerical/lattice
+implementation, a new permission, or a new input contract.
 
 ## Existing evidence and concrete consumer checks
 
@@ -310,6 +324,164 @@ episode is required solely to accept an unchanged data field. A claimed
 improvement in research usefulness, however, needs an actual observation, not
 just successful transport.
 
+## Generated-method coefficient-coordinate follow-through
+
+The local follow-through from `6b9dea61` connects the already-qualified exact
+coefficient-coordinate input to the actual generated-method consumer. It
+changes the existing presented parameter, bounded method intake and complete
+evidence bridge. A method may return `spec` with `coefficient_coordinates`,
+`splitting_basis`, or both; no new schema, backend, verifier, saved state or
+scientific authority is introduced. Coordinates remain separate from the
+complete N/F/R subject. The existing native owner checks the field, embedding
+and all used images/conjugates before the ordinary predicates.
+
+Sender qualification uses the existing complete genuine-multiplicity matrix
+vertical: N/F and N/F/R, correct and false splitting premises with coordinates,
+zero-associator/braiding counterexamples, method reuse, feedback, full public
+category export and actual task/worker reads. Removing or changing coordinates
+from the candidate cannot silently reuse a differently bound receipt. The
+coordinate format and resource bounds are exposed by the existing `describe`
+operation. These scripted controls are not evidence of model discovery,
+novelty, new identity or a new universal performance gain.
+
+The first 19-check run took 350.184 s (2,149,056,512 B maximum process RSS, zero
+swaps): 18 passed, including the complete matrix vertical. The new wrong-image
+control omitted the required `multiplicity_free` field and therefore stopped
+before its intended verification. After correcting only that test, its real
+generated-method execution passes in 17.221 s: the exact owner rejects the
+wrong image as `IMPLEMENTATION_FAILURE`, and the worker reports `unresolved`
+with no positive category or mathematical refutation. The entire successful
+long vertical was not repeated. Existing complete evidence controls pass in
+3.46 s. Nine original category/proof/task/worker reads pass in 17.13 s, with
+all 65 original files unchanged and reconstruction/subprocess creation
+forbidden. Lifecycle, 70 registered references and 20 privacy mutation
+controls pass; a mistaken unittest invocation of the script-based reference
+control is retained, followed by its successful direct invocation.
+
+`WORK/theory-scalar-input.Le17Lssv/coordinates` retains logs, including failures.
+The rejected scalar-format experiment in the same work unit remains distinct;
+its source was restored before reuse. Git `6b9dea61` plus
+`coordinate-intake.patch` recovers the original frozen qualification source;
+`coordinate-intake-final.patch` includes the test correction. Production
+implementation is identical in both. No full gate, receiving commit, remote
+publication or P1-R contraction is claimed. The executable change is +107
+lines, of which 84 are controls, with no new executable file.
+After both phases and their consumers ended, patch recovery and unchanged
+production-source checks passed. The reused 93 MiB source expansion moved to
+system Trash after removing its read-only working permissions; it is
+recoverable, not permanently reclaimed space. The work root retains 2.2 MiB
+of necessary evidence and drivers. No live source dependency remains.
+
+Receiver action: on the actual combined source, use this existing vertical
+and retained-reader checks to confirm the optional input is preserved and
+never treated as a proof or physical interpretation. Older records lacking
+the optional field need no migration. Record the accepting commit and affected
+consumer scope separately; pending receiving must not block independent
+theory work or cause another S13 q=1 proof run.
+
+## Additional complete S13 evidence
+
+The [q=0 follow-through](theory-search-campaign-review-2026-09-22.md#s13-remaining-q0-complete-proofs)
+adds two complete original rank-16 N/F/R proofs on unchanged executable
+source `a298ffb9`. The evidence locations are
+`WORK/theory-s13-q0.mqmxXYez/{0003,0004}-proof`; use them in place.
+Sender checks cover all original coordinates, complete coherence, the public
+category exporter and no-process/no-current-source reopening after removal
+of the temporary checkout. No schema or interface changed. An affected
+receiver can read the complete records through the existing public input;
+neither another category solve nor a numerical study is needed for intake.
+These are new validity evidence, not new-category or equivalence claims.
+Independent receiving remains the receiver's recorded decision.
+
+## Set-claim execution follow-through
+
+The [runtime simplification](theory-execution-owner-contraction-2026-09-15.md#set-claim-worker-runtime-observation--2026-09-24)
+after `72b8f7d4` affects scalar F/R coverage and global-quotient execution only.
+Their private drivers emit the actual worker observation instead of consuming
+a separate probe's attestation. The Python consumers and drivers must be
+received together. Public categories, mathematical results and retained runtime
+records keep their existing formats; original R4 accounting and nine public
+category/task/worker reads pass without rewriting evidence. No numerical or
+lattice implementation is included. Receiver acceptance remains independent;
+this internal optimization does not require re-solving categories or repeating
+the sender's S13 proofs.
+
+## S16 proofs and exact-root implementation
+
+The later [S16 unit](theory-search-campaign-review-2026-09-22.md#s16-complete-proofs-and-direct-cyclotomic-embedding)
+delivers fourteen complete original rank-22 N/F/R proofs, closing validity for
+all fifteen originals without changing public schemas. Evidence is
+`WORK/theory-s16-coherence.c1VcEHtr/{0002,0003-after,0004,...,0015}/proof`;
+read it in place through the existing category input. The exact eight-group
+twist separation is a braided-class lower bound, not an exact identity
+partition or physical-profile certificate. These remain multiplicity-free
+known-family results, not a genuine-multiplicity or novelty claim.
+
+The shared native `standard_primitive_root` now directly calls Nemo's exact
+standard embedding instead of enumerating all roots. The sender qualifies
+35 old/new exact values, six complete construction outputs, all S16 proofs,
+original public reads and the native development gate. A receiver integrates
+the implementation and its gate controls together; no interface migration,
+category reconstruction or numerical study is required to receive the retained
+results. Independent combined-source acceptance is still the receiver's task.
+All temporary source/staging dependencies and both observers are closed;
+Git `cc36b223` plus the retained patch recovers the exact study source.
+
+## Full-chain ordinal repair received by theory
+
+The full-chain repair at `5795a7c3`, published to
+[PR #72](https://github.com/TanTsiChen/autoTQFT/pull/72), is received without
+conflict on theory `dc3a3299` as `624970f4`, retaining its original commit
+attribution. Only the existing ordinal matcher and its 30-line boundary
+regression enter this receiving unit; later theory coordinate-intake changes
+are preserved. A fresh fetch still places published main at `bf4108d6`,
+already an ancestor of the theory source, so no unrelated baseline merge is
+needed for this repair.
+
+Three focused `MethodDevelopmentLoopTest` controls pass on the combined source
+in 0.685 s: `test_experiment_numbers_expand_for_local_and_reused_methods`,
+`test_listing_is_index_only_and_explanatory_notes_do_not_gate_execution`, and
+`test_fresh_run_inspects_failure_and_derives_without_inheriting_authority`.
+They exercise `9999 -> 10000 -> 10001` through both local execution and
+authorized reuse, read the last feedback result, preserve the original result
+bytes, and retain grant/inspection boundaries. This is local receiving of the
+full-chain fix, not another theory implementation or acceptance of every
+later theory increment. The full method suite and G0/G1 were not rerun.
+Tests used disposable directories which clean on exit; no source snapshot,
+category copy, long worker or observer was added.
+
+The accompanying design correction distinguishes fixed-N mathematical
+decidability, complete equation generation and practical solving in the
+[owning design](../design/multiplicity.md#mathematical-decidability-and-executable-capability).
+It also corrects continuous-gauge and orbit-dimension wording; it changes no
+mathematical kernel, input format, verifier predicate or release scope.
+Candidate-local witnesses do not acquire a global coverage prerequisite.
+
+## Complete-object worker transport reduction
+
+The [execution-owner unit](theory-execution-owner-contraction-2026-09-15.md#complete-object-stream-transport--2026-09-24)
+replaces the private native verifier command/request-file/result-file protocol
+with a serial JSON stream and removes its unused Python transport telemetry.
+The Python controller, native driver and corresponding controls are one
+implementation change; do not mix their old and new private protocols.
+Native mathematical predicates, full batch accounting, evidence formats and
+public category input remain unchanged. Existing frozen computations continue
+with their original sources; completed DBs require neither rewriting nor
+current-code equality. The separate scalar completion worker is not converted.
+
+Sender checks cover complete Z3 and multiplicity-2 Rep(A4) NF/NFR, wrong R,
+all kernel/diagnostic/public scientific values, byte-identical original public
+exports, whole-operation failures and actual category/task/worker consumers.
+The complete coefficient-coordinate, splitting-basis, complex-gauge,
+generic-fallback and tensor-factor controls also pass on this source.
+Runtime observation and inner mathematical progress remain; ordinary EOF is
+not a mathematical outcome. No speedup or independent receiver acceptance is
+claimed. Receiving should exercise the existing actual category-input consumer
+on the combined source, preserving the complete NF/NFR distinction and unknown
+identity/physical scope. No numerical algorithm or lattice-proposer behavior
+needs modification. Record the accepting commit separately from this sender
+qualification; publication remains separately authorized.
+
 ## PR 72 chain-boundary audit
 
 This theory-side review covers all 14 review submissions, 15 inline comments
@@ -447,24 +619,875 @@ algorithms, lattice-proposer behavior, scientific predicates and completed DBs
 are unchanged. No publication, new-category result, real-LLM advantage or
 whole-repository P1-A/P1-R closeout follows from this work.
 
-### Scoped correction for the existing PR
+## PR 72 native-failure classification follow-through
 
-The correction based on PR head `a359cf44` carries only the three repairs
-above and their six implementation/test files. The already published fixes
-remain attributed to their original commits. Later theory coordinate intake,
-serial-verifier work, campaign results and other unpublished increments are
-not part of this publication delta.
+The refreshed review cutoff is PR head `3e99db5a`, against stacked base
+`51ce81fe`, through 2026-09-25 02:29:38 UTC: 15 submitted reviews, 16 inline
+comments/replies and 19 conversation comments. The
+[P2 review](https://github.com/TanTsiChen/autoTQFT/pull/72#pullrequestreview-5312077850)
+is reproducible. Three subsequent independent reviews
+([first](https://github.com/TanTsiChen/autoTQFT/pull/72#issuecomment-5825598079),
+[second](https://github.com/TanTsiChen/autoTQFT/pull/72#issuecomment-5825658174),
+[third](https://github.com/TanTsiChen/autoTQFT/pull/72#issuecomment-5825696948))
+confirm the same unchanged-head defect, not three new defects or a failure
+of the unpublished local repair. No-finding reviews cover useful controls
+but do not negate that reproduction. Earlier findings retain their recorded
+dispositions; no additional independent actionable finding was established.
 
-On this actual PR-based source, all ten selected browser/method controls pass
-in 1.334 s; real confined-Julia and process controls also pass. The broader
-102-test/native/runtime results above belong to the separately identified
-theory integration, not this differently assembled head. The ordinary G0/G1
-gate runs through the native Git pre-push hook on the clean final publication
-tip; its output is retained with the existing audit evidence. A development
-push does not claim a real-browser/model trial, scientific discovery, main
-merge, full-chain acceptance or whole P1-A/P1-R completion.
+The previous three repairs were published at `3e99db5a` under the user's
+one-time permission to run the gate after publication. That exact head's
+development G0/G1 gate subsequently passed: 2,027.54 s, maximum RSS
+2,722,889,728 B, no swaps, exit 0. This permission is consumed. The gate is
+evidence for that published head, not for the subsequent local repair below
+or a scientific release; a green gate did not cover the new counterexample.
+
+### Reproduced cause and bounded correction
+
+A valid A1 level-one parameter with an empty Julia dependency project is
+reported as `verifier_rejection`, although no verifier has run. Both the
+unchanged published production modules and the owned theory baseline
+`9df05087` reproduce seven failed assertions: one actual missing-dependency
+case and six malformed-output exceptions across the A1 and SO(5) routes.
+No false `DISPROVED` receipt or completed category was produced. The wrong
+operational row nevertheless feeds a sticky `contract_rejection` to method
+research, so this is a real search-feedback defect, not merely wording.
+
+The root cause is the completion router treating every constructor
+`ValueError`/`TypeError`/`KeyError` as bad input. The same conversion covers
+pointed, TY, representation, Deligne, subcategory and supplied-presentation
+routes. The local correction moves the single typed input refusal to the
+existing parameter owner (`candidate.ParameterRejected`) and removes the
+old whole-constructor rejection class. Each constructor keeps its existing
+mathematical checks. All other construction failures become the existing
+completion nonresult; the native subprocess also raises `RuntimeError` on
+nonzero exit. Classification checks the actual input exception type, not a
+class-name string. No extra parameter pass, backend-message allowlist, schema,
+hash/version check, retry manager or compatibility layer is added.
+
+The chain review follows input, construction, exact verification, identity,
+retention, worker accounting and method feedback. Its required distinctions
+are:
+
+| Event | Research meaning |
+| --- | --- |
+| Original parameter fails its declared input checks | Typed input/contract rejection; not a mathematical counterexample. |
+| Runtime, dependency, generated-output or implementation failure | `unresolved`; no proof, identity or negative mathematical conclusion follows. |
+| Qualified complete verifier returns a bound `DISPROVED` receipt | Counterexample for that exact presentation and profile only. |
+| Complete proof exists but identity does not finish | Preserve the proof and its scope; identity remains unresolved. |
+
+The existing scalar field-failure path, native verification transport,
+bound-receipt checks, identity nonresults, retained-data checks and bounded
+cohort accounting do not promote those operational exceptions to a category
+counterexample. They retain their existing owners and predicates. Generated
+method source remains untrusted; repair/reuse cannot inherit validity.
+Already written evidence and completed databases are not rewritten. An old
+misclassified attempt is not silently converted into a proof or repaired
+historical row; a corrected run should record fresh validation evidence.
+
+### Qualification and receiving
+
+The first six focused controls pass after the correction. Expanded tests on
+`9df05087` plus `constructor-fix.patch` then pass, with no skipped unittest
+controls:
+
+| Fixed-source checks | Result |
+| --- | --- |
+| Actual worker, dependency failure/repair, matrix products/subcategories and exception classification | 42 tests; 438.724 s. |
+| Presented/Deligne data, every served parameter schema, malformed native payloads and injected construction faults | 44 tests; 60.423 s. |
+| Method advertisement and execution/feedback loop, including complete matrix positives, F/R negatives, comparison/replay and wrong coordinate-image nonresults | 28 tests; 830.866 s. |
+| Public category input/handoff and bounded-cohort boundaries | 71 tests; 116.777 s. |
+| Actual A1/SO(5) construction, complete verification/identity, missing-F and negative-R controls | Command suite passes; process 178.14 s. |
+| Local pointed controls, native TY positive/negative controls, and finite-symmetry retention/reader controls | All three command suites pass. |
+
+That is 185 unittest tests plus four command suites. The real empty-project
+failure leaves no category/proof; restoring the environment lets the same
+input reach a complete verified terminal, and feedback no longer inherits an
+input rejection. The 21 served schemas still reject malformed parameters.
+The deliberate native coefficient-image failure is a passing nonresult
+control, not a failed suite. Across the five timed phases, maximum RSS is
+1,817,247,744 B with no swaps. No speedup is claimed.
+
+Lifecycle inventory and its controls, the privacy self-test/scoped scan,
+ledger validation and diff checks pass. Final diff review restores the existing
+incomplete-input diagnostic detail instead of abbreviating it; 12 selected
+presented-data, method-feedback and classification controls pass again on the
+owned source in 0.485 s. All other changed production/test files match the
+fixed snapshot; `constructor-final.patch` records this diagnostic-only delta
+and the closing documentation. The new repair has not run the full G0/G1
+gate, real browser or real-model research; the earlier gate pass belongs only
+to `3e99db5a`.
+
+The refreshed audit follows the same chain through supplied/generated data,
+native construction, bound verifier receipts, identity, retained results,
+worker validations and method/browser/yield feedback. No surviving runtime
+consumer catches the retired whole-constructor rejection type. Its two old
+fixture strings are inert diagnostic text, not runtime compatibility paths.
+The existing feedback owner already distinguishes input refusal from a
+receipt-backed mathematical counterexample; it needs no replacement layer.
+After correcting one indentation-only line in the Deligne parameter check,
+38 focused controls pass on the final owned source with no skips:
+
+- 11 constructor/input, classification, positive/negative and original-read
+  controls pass in 5.800 s. The real missing-dependency process fails, then
+  restoring the environment lets the same candidate complete successfully.
+- 27 method-feedback, refused/unreadable reuse, checkpoint, expanded ordinal,
+  path-alias, yield-report and browser-driver controls pass in 2.030 s.
+  These browser controls use the actual selected repository interpreter,
+  not a real browser/model campaign.
+
+This targeted rerun overlaps the earlier qualification; it is not 38 newly
+added tests or another full-suite pass. It creates no source snapshot or
+retained scientific DB, and its disposable test roots close on exit. The
+refresh adds no production logic or executable file. Publication and actual
+receiver acceptance remain outstanding; do not declare the remote P2 fixed
+until the scoped repair reaches the PR head.
+
+Evidence belongs to the existing `WORK/theory-pr72-chain-audit-Hcwa5Z` unit,
+with separate before/after logs, driver and recoverable source patches. Both
+the completed publication checkout and this test snapshot (about 92 MiB each)
+are removed after clean/source-recovery and no-live-consumer checks. The
+owned worker/watcher is closed and empty test staging is removed. Git commits
+`3e99db5a` / `9df05087` and the patches recover the actual sources; original
+DBs, environments and other owners' worktrees are unchanged. Production loses
+one line, regressions add 92, and no executable source file is added: a bounded
+correctness repair, not a whole-repository contraction result.
+
+These changes are local, not a push, merge or receiver acceptance. Full-chain should receive
+the scoped input/error boundary on its actual combined head, exercise the real
+worker failure/repair and method feedback, and record its acceptance commit.
+No numerical implementation or lattice-physical contract changes are needed.
+This is bounded P0 correctness work: high-rank/genuine-multiplicity research
+remains the next substantive priority, and whole P1-A/P1-R remains open.
+
+## PR 72 selection and recorded-address follow-through
+
+The constructor-failure repair above is published as `04267f38` from theory
+`9b2c0b68`. Its post-push G0/G1 passes in 2,019.42 s, maximum RSS
+2,754,494,464 bytes, zero swaps. The independent review confirms that runtime
+failures stay unresolved and a repaired backend can retry the same input.
+
+The subsequent whole-chain review first confirms two additional P2 defects on that
+head: directly supplied unordered subcategory selections pass full proof but
+fail retained membership, and an ignored old `parameter_id` can still collide
+with the internal construction artifact name. Neither produces a false proof.
+Scoped publication `f31d870f` fixes both without adding a framework or hash:
+existing validation returns parent-ordered selected labels without mutating
+the original proposal; retention uses the same selection meaning. Fresh input
+references reuse the already checked byte address. Completed readers use the
+recorded address, checking original bytes/schema and proof/construction joins.
+Complete presentation order, multiplicity indices and exact coordinates remain
+strict. Original DBs are not converted or rewritten for this repair.
+
+All 15 focused controls pass on the actual publication patch in 5.591 s and
+on the theory tree in 5.608 s. New regressions distinguish `04267f38` from
+the repair. All 82 Deligne/category-input controls and 16 handoff controls
+pass; a misspelled test-module invocation was corrected, not source behavior.
+Actual multiplicity-two Rep(A4) N/F and N/F/R paths with both defects injected
+reach full positive verification and public reads in 19.780 and 30.623 s.
+The combined driver takes 50.87 s, maximum RSS 2,139,668,480 bytes, zero swaps;
+identity remains uncomputed. Optional modules/bases and original parameter
+bytes stay intact. This is a regression qualification, not new category search.
+
+The proposal-entry review then finds a third P2 defect: direct matrix
+`stacking.propose` materializes before the common completion router, so damaged
+generated output could still become `malformed_or_off_stratum`. The existing
+product owner now validates inputs/selection first, then uses one operational
+failure boundary for materialization. It replaces the separate arithmetic and
+output catches without changing formulas, basis order or verification predicates.
+Invalid inputs still fail before arithmetic; failed arithmetic, implementation
+errors and malformed generated values remain unresolved and can retry after
+repair. No worker wrapper or new exception type is added.
+
+The final combined publication patch `cde45c12` passes all 112 selected complete
+input, Deligne, public-category, handoff and worker controls in 128.336 s
+(128.77 s driver wall, maximum RSS 1,968,996,352 bytes, zero swaps). The old
+product owner fails the new operational/nonresult control as expected. Three
+corresponding theory-tree controls also pass, in addition to the 15 above.
+The review covers all 21 structured parameter routes, complete-data input,
+selected tensor products, optional construction data, artifact maps, proof and
+identity joins, public reading and direct proposal materialization. No additional
+same-class defect is confirmed within this inspected scope. Together the
+repairs add two production lines and 96 regression lines, with no new executable
+file. Whole P1-R remains open at 457 files /216,182 lines.
+The unchanged scientific priority after this bounded P0 unit is high-rank and
+genuine-multiplicity research, not another general audit or saturated pilot.
+
+The `f31d870f` push gate was interrupted before publication when the third issue
+was confirmed; its partial log is not a gate result. The normal pre-push hook
+then passes on the complete `cde45c12`, including all 42 worker controls,
+13 complete-input controls, 31 method controls and the native scientific kernel.
+The fast-forward PR 72 push completes on that same unchanged head; gate plus
+push takes 1,974.44 s, maximum RSS 2,814,607,360 bytes, zero swaps. Remote head
+is confirmed and both remote privacy checks pass. No second bypass, merge or
+independent receiving is claimed.
+
+All logs and bounded reproductions stay in
+`WORK/theory-pr72-chain-audit-Hcwa5Z`, including `boundaries-push.log` and its
+zero terminal status. The existing publication checkout was reused and frozen
+through qualification; it remains the single reusable PR checkout. The observer
+and empty disposable roots are closed. Nine staged source copies left by the
+interrupted gate were checked against `f31d870f` and removed; they are fully
+Git-recoverable. Original DBs, environments and other owners' tasks are unchanged.
+The receiver should exercise direct selected inputs, original/public reads
+and operational-failure/repaired-retry slots on its combined head, then record
+the accepting commit. Scientific method and
+matrix-coordinate increments outside this repair still have their own handoff.
+
+## PR 70-72 main closeout
+
+On 2026-09-25, the authorized publication merged the reviewed stack in
+dependency order, retaining the original commits and research attribution:
+
+| Publication | Reviewed source | Main merge |
+| --- | --- | --- |
+| [PR #70](https://github.com/TanTsiChen/autoTQFT/pull/70): named campaign and scoped receiving | `9e348f0d` | `fdd03008` |
+| [PR #71](https://github.com/TanTsiChen/autoTQFT/pull/71): exact recoupling and matrix hexagons | `51ce81fe` | `4866a484` |
+| [PR #72](https://github.com/TanTsiChen/autoTQFT/pull/72): complete-category interfaces and method reuse | `cde45c12` | `a7005ea1` |
+
+Each merge tree equals its reviewed source. In particular, final main
+`a7005ea1` contains exactly the `cde45c12` tree qualified above; no new code
+was introduced during merging. The [independent final review](https://github.com/TanTsiChen/autoTQFT/pull/72#issuecomment-5827141724)
+reports 190 focused tests, native/contract controls and 43,008 kernel-trace
+combinations passing with no actionable findings. Its limited review scope
+does not replace the separately completed native G0/G1 gate. The repository
+checks on all three main merge commits also pass. An unchanged-tree merge
+does not require another scientific run to claim those existing results.
+
+This closes the published stack's P0 correctness, review and merge work.
+Previously recorded consumer acceptance keeps its exact scope; publication
+does not establish acceptance of later unpublished theory increments. The
+primary theory tree already carries the PR 72 repairs, while later matrix,
+campaign and contraction changes remain isolated. Its local Git history has
+not been remerged with this selectively extracted public stack. No other
+owner's worktree, original DB, branch or published history was rewritten.
+
+No active computation or temporary-source dependency is needed for this
+closeout. Existing evidence and the reusable publication checkout remain at
+the location above. Whole P1-A/P1-R and the expanded scientific release stay
+open. Next substantive work is unresolved high-rank/genuine-multiplicity
+science, with mathematical/performance work and supporting contraction;
+the remaining obligations retain the order in the roadmap.
+
+## Nonpointed affine local-module result for receiving
+
+The [2026-09-25 study](theory-search-campaign-review-2026-09-22.md#nonpointed-local-modules-of-the-affine-category)
+delivers a complete nonpointed rank-7/max-multiplicity-3 category from the
+retained model-generated affine parent and the specified algebra `x0 + x5`.
+Use `WORK/theory-affine-local.4LAXD3az/delivery/category` through the existing
+category reader. Complete N/F/R, ordinary positive proof and the algebra/parent
+lineage are present; identity and physical interpretation remain unresolved.
+The independent full fusion baseline and wrong-F/R proofs are separate evidence.
+
+Receiving requires no new theory interface or shared source change: the public
+proof/export/task/worker checks and the direct confined method qualification
+already use `cde45c12`, the tree published on main `a7005ea1`. Read the retained
+result rather than reconstructing it. If useful as a research method, select
+the experimental source in `public-method/method-experiments/affine-local-modules/v0001`
+and the declared parent input through the existing authorized method boundary;
+neither prior proof nor source reuse grants validity to a future output. One
+method returns complete data directly, without a report-extraction stage.
+
+Full-chain may receive this mathematical research input independently of the
+unpublished coordinate/worker/native-root changes and whole P1-R. Check its
+actual category/task/worker consumer and record the accepting source. Do not
+infer a lattice model, modularity, unitarity, novelty or general gauging from
+this operation. No numerical implementation or new model run is requested.
+Theory retains the roughly 5.1-MiB evidence and small experimental sources;
+there is no active worker or newly created frozen-checkout dependency.
+
+## Scalar record replacement for the bounded consumer
+
+The commit containing this section qualifies the six-file scalar
+producer/reader/consumer change against `d33c830c`; see the
+[complete-path report](theory-contract-redundancy-audit-2026-09-23.md#scalar-verification-record-and-bounded-consumer).
+It changes intermediate bounded-cohort packaging, not complete category DBs,
+public N/F/R, matrix research inputs or physical meanings. Actual fresh,
+converted and whole-ring recovered outputs retain identical scientific values,
+receipts and identity accounting. Independent receiving is recorded at
+`96dafc55`: seven bounded controls, scalar-attempt integration and the native
+causal-positive check pass. See the receiver's report noted below.
+
+If a receiver consumes this intermediate cohort format, use the producing
+reader for old experiments or the retained one-time conversion, checking its
+complete proof subjects and values; do not add a legacy runtime dispatcher or
+rewrite originals. Attempt resume remains restricted to its identical
+producer/control/runtime boundary. Public category consumers need only their
+affected regression on the combined source, not another numerical study or
+recomputation of completed categories. Receive this theory implementation
+separately from the affine scientific output and other owners' code.
+
+## S16 exact pair and inverse-free witness checker
+
+The [supplied-witness study](theory-search-campaign-review-2026-09-22.md#s16-supplied-equivalence-and-inverse-free-gauge-checking)
+adds an exact braided equivalence between original campaign `0004` and `0005`,
+not new category data, novelty or a physical profile. Existing complete parents
+and public pair/result/replay formats are unchanged. The qualified native
+checker replaces exact inverses by cross-multiplied equations only after every
+gauge block passes the same invertibility checks. Actual complete public,
+persisted, malformed-witness and genuine-multiplicity controls pass; the scoped
+full-path observation improves from 144.73 to 129.22 seconds.
+
+Receive the checker through affected matrix identity regressions on the actual
+combined source, and reopen the original parents/pair without reconstruction.
+No lattice or numerical implementation change, repeated category proof, new
+contract or production DB rewrite is required. The local result and source
+are retained under `WORK/theory-s16-witness.Pvkh16gg`; this packet records sender
+qualification, not a receiver's accepting commit or publication.
+
+The later [finite S16 partition](theory-search-campaign-review-2026-09-22.md#s16-finite-braided-partition)
+adds six more complete positive pair proofs on `2f7d5581`. The seven edges and
+qualified canonical-twist lower bound establish eight classes among the fifteen
+original presentations. `finite-partition.json` and `partition.py` in the same
+work root retain the finite deduction and subprocess-free original/pair join.
+This is research evidence, not a new runtime partition contract or a family-wide
+classification. Receiving should preserve that distinction and the original
+campaign attribution; no new lattice/numerical implementation is needed.
+The pair worker is closed; actual owner acceptance remains unrecorded.
+
+## Complete near-group formula constructor
+
+The later [source-theorem qualification](source-question-admission-audit-2026-09-11.md#source-theorem-coherence-qualification)
+is separate research evidence, not a new canonical category receipt or an
+instruction for a receiver to bypass ordinary verification. Its related
+matrix arithmetic change uses the existing local embedding checker once per
+complete image. It changes no input schema, complete coordinate domain,
+predicate count, receipt or public-reader contract. Receive that native change
+with the existing matrix/coordinate/adverse/read controls; no numerical or
+lattice implementation is requested. Actual independent receiving remains
+unrecorded.
+
+The [normal-gauge replacement](source-question-admission-audit-2026-09-11.md#complete-normal-gauge-formula-replacement)
+changes the supplied-source constructor, not trusted category acceptance.
+It emits the complete N/F domain directly after every source equation and
+the positive-dimension check. Literal Cuntz word/context/path expansion,
+paired coefficient transport and their exclusive controls retire together.
+Ordinary complete matrix verification remains mandatory. The implementation
+and its scientific controls stay with theory; no numerical/lattice change is
+requested.
+
+Receive the native generator and Python generation reader together. Fresh
+generation metadata names `complete_normal_gauge_formulas` and no longer
+claims literal endomorphism/path replay. This does not change complete category
+bytes, proof subjects, multiplicity indexing, source-orbit meaning or N/F
+versus N/F/R completeness. Original records remain unchanged and the new
+reader does not require the retired self-reports. No old-format dispatcher or
+new version/hash lock is needed.
+
+Complete original n=1, both n=3 orientations, noncyclic V4 and rank-18/max-17
+outputs agree. The last comparison covers all 118,101 F coordinates but no
+pentagons; it is not a Z17 positive result. The selected n=3 public cost falls
+from 68.721 to 48.797 s in one matched observation, including all 5,346
+ordinary pentagons, persistence and public reads. The new reader also opens
+the old complete result without algebra or original-file mutation. All 523
+native source/F controls and the complete 462.98-s public regression pass;
+evidence is under `WORK/theory-cuntz-formula-cut.5Uu71xNd`. The latter includes
+source/parent/metric and selected-partition checks, bad-input/failure cases,
+unchanged retained reads and noncyclic V4 with all 20,672 pentagons.
+
+The receiver checks the affected complete-input,
+task and worker readers on its combined source, preserving unknown identity
+and physical interpretation. Use the original retained evidence in place;
+do not reconstruct high-rank categories for a reader check. Record the
+accepting commit separately. This sender section is not receiving, publication
+or whole P1-A/P1-R completion.
+
+## Complete public near-group source proof
+
+The [public integration study](source-question-admission-audit-2026-09-11.md#public-source-theorem-proof-and-generated-method-consumer)
+supplies the canonical consumer missing from the prior source-theorem study.
+Receive the native domain/source checker, the existing closed-object transport
+and evidence owner, and presented/generated-method intake together. It is one
+optional proof input, not another acceptance framework. Ordinary inputs keep
+their direct route and completed original results are not rewritten.
+
+`near_group_source_raw` (CLI `--near-group-source`) selects the qualified
+finite-abelian positive-source theorem. All source equations, complete N/F,
+unit/rigidity checks and exact normal-gauge F binding remain mandatory. An
+unbound source or different gauge yields UNRESOLVED without an expensive
+generic fallback. A supplied splitting basis is an alternative, not a second
+simultaneous coherence witness. R retains its ordinary full checks. Generated
+methods carry the source in the same output and execution grant as the complete
+specification and optional coefficient coordinates.
+
+For actual receiving, check the following on the combined source:
+
+1. The small positive and false-source method controls retain their respective
+   complete-positive/identity-unknown and unresolved feedback, without granting
+   a method verdict or running missing-data completion.
+2. Original theorem-proof and generated-category roots reopen through the
+   public category exporter and actual task/worker input. Complete N/F(/R),
+   multiplicity indices, exact values and unknown identity remain intact.
+   Reading must not reconstruct, verify or modify those originals.
+3. A different valid gauge stays a sufficient-witness nonresult; wrong R does
+   not inherit N/F acceptance. Ordinary scalar/matrix and dependent-worker
+   consumers retain their existing semantics.
+
+Use original evidence under `WORK/theory-public-source-proof.8qx8yfFt` in place;
+`high-proof` is the new complete rank-18/max-multiplicity-17 N/F proof;
+`method-retry` retains the positive and false-source generated-method controls;
+`source-braided-positive` and `source-braided-wrong-R` retain the separate R
+controls. `high.json` and the study record the complete public 1,131.25-second,
+17,540,956,160-byte peak-RSS measurement, exact output counts and unchanged
+originals. Do not rerun that large proof merely to test a reader. No numerical/lattice implementation,
+physical interpretation, unrestricted identity, source-family classification
+or novelty is delivered. Record the receiver's accepting commit and consumer
+checks separately. Sender tests and this packet do not close independent
+receiving or whole P1-A/P1-R.
+
+## Complete noncyclic source follow-through
+
+The subsequent theory increment provides two complete noncyclic
+Z4 x Z4 +16 fusion categories, each rank 17, maximum multiplicity 16,
+305 N and 94,370 F coordinates. Their canonical source-theorem proofs,
+retained N/F and construction-group coordinates use existing contracts;
+there is no numerical/lattice implementation or new physical profile.
+See the [complete scientific and cost study](source-question-admission-audit-2026-09-11.md#complete-noncyclic-z4-x-z4-source-representatives).
+
+Read the original roots in `WORK/theory-noncyclic-source.E3m3og4W`:
+
+- `complete-0-1-1-1/category/verification`
+- `complete-2-1-2-1/category/verification`
+
+The parent `category` directories are accepted by the theory construction
+reader; the `verification` children are public category-exporter inputs.
+Check both through the actual task/worker consumer on the receiving source:
+complete values, multiplicity indices, the complete labelled invertible-group
+table, N/F rather than N/F/R, unknown saved identity and no physical interpretation.
+The theory construction reader additionally supplies explicit `[4,4]` label
+coordinates. The generic proof exporter supplies the N-derived multiplication
+table/inverses, not that named construction-coordinate field; the sender checks
+all 256 products against those coordinates. Do not claim that the public
+consumer already forwards a field it does not export.
+No constructor or verifier should run on reopening, and the original 22
+retained files must remain unchanged. Use these paths in place, not another
+category-data transfer copy. The source/coordinates and study programs remain
+with the scientific results; no frozen checkout is a receiving prerequisite.
+
+The mixed-associator study distinguishes these two particular categories,
+including up to Galois conjugation, without a general gauge solve. That study
+does not retroactively alter their saved public identity or supply a runtime
+classification contract. Wider novelty and the separate printed-formula
+diagnostic are not receiving claims. The existing family command now supplies
+its exact source to the canonical verifier and uses checked common-field
+arithmetic; a complete-output comparison measures 379.88 ->68.73 s on one
+unchanged input, not a universal bound. Sender qualification and any receiver
+accepting commit remain distinct; this packet does not claim acceptance.
+
+The subsequent selected-source consumer reads those canonical proofs without
+reconstructing F or rechecking metrics. Its API is
+`evidence.cyclic_near_group.selected_source_partition(selected_subjects, executions)`;
+the `partition` CLI accepts original proof roots. A three-presentation
+rank-17/max-16 control produces two classes in 1.210 s and leaves every original
+category identity/physical field unchanged. See the
+[qualification and retired protocol boundary](source-question-admission-audit-2026-09-11.md#canonical-source-proof-partition-consumer).
+The separate fresh/recorded source-parent API and standalone native replay
+are removed. Receiving checks should consume complete original proofs and
+reject an ordinary positive proof without source/F binding, not reconstruct
+the retired report. Neither this sender result nor a selected partition
+updates the downstream DB.
+
+The subsequent [actual worker integration](source-question-admission-audit-2026-09-11.md#generated-method-source-partition-feedback)
+adds explicit `identity_method=near_group_source` to the existing feedback
+selection; its implementation is the commit containing this subsection, based
+on `450821be`. Receive it with that qualified source consumer, not as a new
+verifier or permanent identity protocol. Three complete rank-17/max-16 inputs
+cross confined execution and canonical validation; the resulting two-class
+worker view takes 11.652 s. Default recorded comparisons, false-source
+nonresults, exact duplicates and all terminal C7 conflict checks remain.
+Every spec byte agrees across the two original address namespaces, and
+category identity remains unknown. Full-chain may check the retained worker
+ledger and public values in `WORK/theory-source-entrypoint.asBNCsQk/worker-feedback-02`
+without another native proof or model run. Keep source recovery and these
+qualification outputs until receiving ends; no permanent checkout or transfer
+copy is required. No accepting commit is recorded on the receiver's behalf.
+
+The later [source-residual and recorded-reader qualification](source-question-admission-audit-2026-09-11.md#complete-source-residual-sharing-and-recorded-feedback-cost)
+is the implementation commit containing this paragraph over `d2cd1389`.
+It changes no public fields or scientific predicates: native source residuals
+share exact commutative products, and retained reads consume their original
+complete positive proof instead of replaying today's generic presentation
+schema. Original proof, subject, construction and identity joins remain;
+fresh inputs retain full validation. The complete original rank-18/max-17
+kernel is unchanged; the actual three-parent worker partition reads in
+3.97 rather than 12.49 seconds with all 45 original files unchanged. Final
+native/reader controls pass, not a new full gate or independent receiving.
+Check affected original category/task/worker reads on the combined receiving
+source, including damaged-proof rejection. No category reconstruction,
+numerical implementation or new model trial is requested. Original evidence
+stays in the same work root; the receiver needs no copied DB or permanent
+source checkout. There is still no receiving commit for this increment.
+
+The next [complete field-binding increment](source-question-admission-audit-2026-09-11.md#complete-normal-gauge-field-image-binding)
+is the implementation commit containing this paragraph over `84b02f80`.
+Its single native formula stream serves construction and verification;
+checked source-field images replace building the entire expected QQBar F
+table. No public fields, proof scope or result format change. All supplied
+coordinates, zeros, field/conjugate premises and wrong-input behavior remain
+qualified. The same rank-18/max-17 kernel is PROVED in 695.98 rather than
+1,034.33 seconds in one complete pair. All 536 native regression assertions,
+four complete constructor differentials and public braided/wrong-R controls
+pass; this is not a full gate or a receiving result.
+
+Receive it with the source-proof changes above. The original complete evidence
+is `WORK/theory-normal-field.xj0mYuIv/normal-high-proof`; full-chain can check
+its actual category/task/worker consumers without reconstruction or a new
+model run. Keep complete N/F distinct from N/F/R, unknown identity unchanged,
+and damaged-evidence rejection intact. The same delivery reconciles the
+current candidate/symmetry/execution design guides with the already qualified
+source-theorem and selected-comparison boundaries; it does not request new
+numerical behavior, physical interpretation or adoption of every theory edit.
+Evidence and actual source are recoverable; no live checkout dependency or
+extra DB copy is needed. An accepting source and consumer result are still
+required from the receiver.
+
+The subsequent [one-owner embedding increment](source-question-admission-audit-2026-09-11.md#one-local-field-embedding-owner)
+is the implementation commit containing this paragraph over `6219e21f`.
+The existing native coefficient home checks its field once and carries a local
+exact image function. Actual coordinates/conjugates remain untrusted; a changed
+field is checked afresh. No public field, proof schema or reader format changes.
+The complete original rank-18/max-17 proof agrees with its entire baseline
+kernel in 433.11 rather than 695.98 s; peak RSS rises from 11.72 to 18.33 GB,
+within the time-first policy. Complete native/source/hexagon and public matrix
+controls pass, including valid splitting proofs with invalid proposed fields.
+This is not a full gate, physical qualification or downstream acceptance.
+
+The original new proof is `WORK/theory-field-owner.Jm359uAl/owner-high-proof`;
+the preceding proof and inputs stay in their original locations. Receive the
+native change with its source-proof dependencies, then check actual original
+category/task/worker reads and damaged-evidence behavior on the combined head.
+No reconstruction, numerical run, model trial, DB copy or new receiving
+framework is needed. All workers ended; actual source is Git/patch-recoverable.
+There is no accepting commit for this later increment yet.
+
+## Whole-repository contraction coordination
+
+The [whole-owner budget review](p1r-release-target-review-2026-09-21.md#whole-owner-budget-boundary--2026-09-25)
+separates theory's mathematical obligations from realization, lattice,
+integration and shared operations. That latter region currently contains
+159 executable files /71,968 physical lines, including controls. This is an
+ownership boundary, not an assigned deletion quota. Theory must not implement
+those owners' replacements or remove necessary independent mathematics to
+compensate for their retained code.
+
+The next joint P1-R planning response should name concrete whole-responsibility
+replacements, not merely acknowledge the census:
+
+- Theory: completion/coverage and identity, then source-native external
+  intake; preserve independent witness replay, zero-stratum premises and
+  necessary decoders. No whole-region deletion saving is established.
+- Full-chain: its proposal/workflow/public-consumer and shared integration
+  responsibilities, with the numerical owner for shared execution consumers.
+- Numerical: its owned execution/method/measurement responsibilities;
+  theory reviews affected category semantics only.
+
+For each actual replacement, identify the retired producer, reader, protocol
+and exclusive controls; the surviving scientific consumer; expected net
+file/line savings; and complete-output, failure and original-read checks.
+Use the existing owners' work records and return a combined quantified plan.
+Do not count touched lines, dependency-only cuts, all files in a region or
+unimplemented proposals as savings. If the combined plan cannot meet the
+unchanged 300-file /120,000-line ceilings while retaining required science,
+bring that concrete gap for an explicit scope decision. Neither sender-side
+qualification nor this request relaxes the ceilings or closes P1-R.
+
+This coordination does not block an independent scientific work unit and
+does not request a numerical solve, new execution framework or whole-branch
+merge. No owner response or receiving commit is inferred.
+
+## Independent receiving return — 2026-09-25
+
+The receiver's `docs/reports/theory-high-multiplicity-receiving-2026-09-25.md`
+is committed on `feat/matrix-method-coordinates-20260925`. Its accepting
+sources are `332e93dc` (nonpointed affine input), `96dafc55` (scalar records),
+`9fd0661b` (matrix equivalence and the selected S16 set), and `bbad8b71`
+(the coherent near-group interval `a644a159..6103c182`). This is actual local
+receiving, not inferred publication to main or whole release qualification.
+
+The latest interval passes 537 native source/field assertions, 135 constructor
+controls, 6,794 general matrix/hexagon assertions, 68 Python tests, complete
+public cyclic/noncyclic proof/retention and confined method/feedback checks.
+Five original category/task/lattice-worker inputs preserve 35 files, including
+rank-18/max-17, both rank-17/max-16 and rank-7/max-3. The original selected
+three-input/two-class partition preserves 45 files. Reads forbid construction,
+subprocesses and current-source requests; N/F versus N/F/R and unknown identity
+remain explicit. The report records complete costs and one corrected
+pre-computation invocation error. Evidence stays in the receiver-owned
+`WORK/matrix-research-receiving-ui7r2d4v`; no duplicate transfer is requested.
+
+These returns close the corresponding earlier sender-side receiving requests,
+not their unimplemented scientific scope. Theory `3880553d` and the subsequent
+parent-bound gauging work remain outside that batch. They need their own
+receiving decision. No numerical or lattice implementation is changed here.
+
+## Matrix-centralizer construction increment
+
+The [rank-21/multiplicity-two D(S4) study](fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)
+delivers complete 1,731 N /705,920 F /1,810 R through the current primary
+verifier and public reader. Reuse `WORK/theory-quotient-gauging.sFuljn0j/s4-proof`
+for receiving; the ordinary public reader returns complete data and unknown
+identity without construction or a subprocess. Existing S3/A4 outputs and the
+original seven-file D(A4) parent remain unchanged. The native verifier,
+public proof schema and family menu do not change in this increment.
+
+The sender's exact module/metric, full-output/cost, adverse and retained-read
+controls pass. The low-level constructor's separately retained group/module
+data are untrusted construction coordinates, not an already integrated public
+gauging record. The original A4 parent, quotient action and final S4 modules
+have checked case-study lineage; the later parent-bound operation is delivered
+separately below. Do not treat this ordinary primary proof as a completed gauging or
+physical interpretation contract. At receiving, compare actual task/worker
+consumption of the complete spec and retained unknown-identity scope, then
+record the accepting source. **No independent accepting commit yet.** There
+is no request to change numerical/lattice implementations or activate a product.
+
+## Parent-bound quotient-gauging receiving
+
+The subsequent [public operation](fusion-closure-and-single-construction-2026-09-13.md#parent-bound-quotient-gauging-through-the-public-chain)
+over `3880553d` delivers a real retained-parent/section proposal, shared exact
+construction, complete canonical N/F/R proof and current-format retained output.
+Review the scoped untwisted original-gauge D(A4) -> D(S4) contract; it does not
+accept arbitrary actions, cocycles, gauges or physical symmetry claims. The
+18-simple relative fusion/action and equivariant restriction are construction
+lineage, not a separately verified intermediate category. Identity remains
+`not_computed` even though complete category verification is PROVED.
+
+Reuse `WORK/theory-gauging-intake.9AFCqmR2/run` in place. Its `validations/0001`
+is the seven-file complete category; `verification/0001` contains its canonical
+proof. The sender's actual export, worker reader and proof reopening pass with
+process creation/reconstruction forbidden and all original/new category bytes
+unchanged. Full public validation takes 254.94 s; final qualification including
+boundary controls takes 327.95 s and about 7.14 GiB peak RSS. This is known-long
+relative to a browser smoke test, not an implicit permission to rerun it there.
+
+Receiver actions:
+
+1. Check the new program description/parameter schema/one-slot contract on the
+   combined source and actual task/worker consumption of the original result.
+   Preserve the complete parent, section, constructor data and unknown identity.
+2. Replace the stale gauging entry in `integrations/dsh/e2e/dsh_e2e.py`: it still
+   expects the former unconditional `unsupported` program and asks for a boson
+   condensation sketch. That is not the implemented gauging operation. Use a
+   current scoped input/refusal smoke; keep any real complete gauging/model run
+   separately declared. Do not restore a sketch compatibility dispatcher or
+   accept condensation as gauging to preserve that old fixture.
+3. Exercise optional constructed splitting-basis proof joins and old ordinary
+   result reads. Recorded proof evidence selects reopening inputs; a newer
+   optimization must not re-execute old results or demand a new version.
+4. Return the accepted interval/commit, actual consumer results and remaining
+   dependencies in the existing report. **Independent receiving is pending.**
+
+No numerical/lattice implementation or physical convention changes are part
+of this increment. Full browser/model E2E and whole G0/G1 were not run by the
+sender. The earlier `bbad8b71` receiving return does not cover this later code.
+
+## Graded splitting and projective recoupling receiving
+
+The [graded associator increment](fusion-closure-and-single-construction-2026-09-13.md#graded-ambient-splitting-proof-and-projective-recoupling)
+extends the existing optional `splitting_basis` input, not the retained category
+format or representation-data contract. Missing `graded_associator` keeps the
+ordinary proof. When supplied, every finite group, cocycle, vector grade and
+complete splitting premise is checked; requested R remains an ordinary full
+verification obligation. The method description exposes the same input.
+
+At receiving, check the actual combined verifier/method auxiliary consumer and
+original proof reopening; an older result must not acquire a new certificate
+or require reconstruction. Reuse the sender's complete matrix, adverse and
+original-read evidence rather than restarting S4. The generalized constructor
+preserves complete old cyclic outputs; it does not yet add a public nonzero
+A4-in-S4 gauging parameter. No physical interpretation or numerical/lattice
+implementation change is requested. Record the accepting source and actual
+consumer scope separately. **Independent receiving remains pending.**
+
+The sender's `WORK/theory-graded-splitting.PwVb0YTJ` holds bounded controls,
+drivers and source recovery information, not a new persistent category DB.
+The earlier local full-chain matrix/NF kit and unknown-identity retention
+increments (`1d42c7382`, `86ec4f22c`, `3c399c24b`) need a separate scoped theory
+receiving check before use; inspecting their changes does not merge or
+independently qualify them here.
+
+The subsequent [fixed-field scalar codec](fusion-closure-and-single-construction-2026-09-13.md#fixed-field-scalar-encoding-for-the-twisted-candidate)
+is an implementation-only increment: complete old construction bytes and
+264 actual scalar inputs agree with their respective old/independent checks.
+Full affected producer tests pass. It adds no category input field, native
+process, physical meaning or stored-data migration. Receiving should check
+the actual combined constructor/import boundary and original result reads;
+do not restart unchanged S4/category proofs merely for this codec change.
+The [new complete twisted candidate](fusion-closure-and-single-construction-2026-09-13.md#complete-nonzero-twisted-s4-category)
+now has canonical complete rank-21/max-multiplicity-2 N/F/R proof on `121b2cb1`.
+Use its original `WORK/theory-twisted-qualified.gNpodKhw/proof` in place for
+the combined category-input/task/worker read. Its identity is uncomputed;
+receiving must not infer physical qualification, novelty or a completed
+parent-bound nonzero gauging operation. Sender export is process-free and
+preserves all six proof files; its full construction/proof/read cost is
+526.15 s, peak RSS 8.07 GB. No repeat construction or copy of the roughly
+73-MB spec is required merely for receiving. **Independent receiving remains
+pending.** Sender source is Git-recoverable. The single slim source also
+served the now-completed parent-transport study and is reserved only for the
+immediate nonzero-operation cutover, not indefinitely for these completed
+categories. Those standalone-category and parent-transport workers ended;
+the subsequent public-operation qualification below has its own scoped run.
+
+The sender additionally closes the
+[neutral-parent gauge transport](fusion-closure-and-single-construction-2026-09-13.md#exact-original-parent-gauge-transport):
+two complete rank-14 proofs and all 497 binary gauges pass the existing native
+braided-equivalence and persisted-reader path. Evidence lives in
+`WORK/theory-twisted-parent.nJvcCLV4`; the two parent records are distinct
+complete presentations, not redundant copies. The receiving owner may read
+their complete pair certificate in place. No new input format, physical
+meaning or published nonzero-gauging parameter is introduced by this study.
+Retain this distinction when receiving the standalone rank-21 category.
+
+## Selected nonzero quotient operation receiving
+
+This local increment over `c335cf78` extends the existing `gauging` operation,
+not the finite-family catalogue or a second method framework. The complete
+original cyclic A4 power-one parent is selected through `list_retained` and
+its receipt/result ID; `propose` accepts the existing explicit transposition
+`section` and `cyclic_cocycle=1`. Omission or zero preserves the untwisted
+operation. Power two, other gauges and arbitrary action/cocycle inputs remain
+unsupported, not mathematically refuted.
+
+The changed scientific owners are `completion/representations.py`, the
+existing representation proposal binding and the finite-symmetry proof-input
+reader. The program description and skill advertise only this scope. The
+constructor checks the finite quotient cochain, complete crossed/tensorator
+phase and actual group-word identities, exact neutral-to-original-parent
+module maps and the complete equivariant restrictions. It then uses the same
+full recoupling and canonical verifier. Its projective `splitting_basis`
+contains the complete six-element ambient associator; it is an untrusted
+proof input, **not** the ordinary `representation_data`/metric contract.
+Original construction bytes also retain the finite lineage and parent maps.
+
+The whole affected producer controls, all six sections and phase/module
+adverse cases pass. The actual [public worker qualification](fusion-closure-and-single-construction-2026-09-13.md#nonzero-public-operation-qualification)
+also passes in `WORK/theory-nonzero-gauging.tAow6fs5`, reading the original
+parent from `WORK/theory-twisted-parent.nJvcCLV4/original`. Its result at
+`run/validations/0001` has full rank-21/multiplicity-2 canonical PROVED N/F/R,
+identical complete baseline bytes, six unchanged parent and seven unchanged
+result files under process-free export/handoff/reopen. Proposal through all
+final reads takes 616.06 s; the full controls-plus-public process takes
+871.21 s, peak RSS 7.42 GB, zero swaps. Identity remains not_computed.
+Both worker and observer ended. **Independent receiving remains pending**;
+no receiving commit or publication is inferred.
+
+The subsequent [projective cyclic-vector performance increment](fusion-closure-and-single-construction-2026-09-13.md#cyclic-evaluation-with-projective-graded-associators)
+over `25d446e4` changes only the shared constructor and its controls, not the
+input/output contract or canonical verifier. Complete validation falls from
+586.07 to 363.02 seconds; all seven newly returned result files are byte-equal
+to the original result named above, with guarded original/current reads. Use
+that original DB for receiving. The performance test's duplicate run and
+temporary source need no receiver dependency or permanent retention. Its
+qualified source, full comparison driver, cost summary and logs remain
+recoverable. This sender result does not fill in independent acceptance.
+
+The receiving owner should:
+
+- Check the combined parameter/tool description and unchanged zero-cocycle
+  route; bad power/section/parent and backend failure keep their distinct
+  nonresults. Replace the obsolete browser expectation that every gauging
+  request is unsupported; this remains the full-chain owner's implementation.
+- Read the retained complete N/F/R and its original proof through actual
+  category-input/task/worker consumers, preserving the exact gauge,
+  multiplicities, unknown identity and all original files. Reuse originals
+  in place; neither another full construction nor a transferred DB copy is
+  required merely to receive this increment.
+- Keep optional projective construction information separate from ordinary
+  representations, physical symmetry, ribbon/unitarity/modularity and novelty.
+  Record the actual accepting source and consumer checks in the existing
+  receiving report. This is independent receiving, not a numerical solve or
+  evidence that lattice construction quality improved.
+
+## Exact self-braiding pair receiving
+
+The [zero/power-one rank-21 comparison](fusion-closure-and-single-construction-2026-09-13.md#exact-self-braiding-obstruction-for-the-two-quotient-outputs)
+over `334751e9` adds a scoped negative route in the existing matrix pair and
+persisted-replay owners. Receive the Python reader together with both native
+owners: `EXACT_SELF_BRAIDING_TRACE_EXCLUSION` replays as
+`FRESH_EXACT_SELF_BRAIDING_TRACE_EXCLUSION`, at the braided profile only.
+Its map count is null because the complete self-trace multiset excludes every
+map without enumerating them. Equal multisets are inconclusive; this is not
+a fusion-only exclusion or a new global identity rule.
+
+Use the two original public DBs named above and the small retained pair at
+`WORK/theory-self-braiding.fgTwDgs1/pair.json` with `pair/`. No copied category
+DB, constructor rerun, new partition API or physical metadata is needed.
+The actual public comparison and native replay pass; the separate literal
+check confirms the witness's zero/one counts, and process-free original reads
+preserve all 26 files. Receiver checks should preserve both complete validity
+and unknown global identity while allowing this selected braided distinction.
+The existing actual method-worker N/F and N/F/R comparison/feedback regression
+also passes, including supplied witnesses and operational nonresults; that is
+sender qualification, not receiver acceptance or a new model study.
+Record actual consumer acceptance separately; **independent receiving remains
+pending**. Neither this handoff nor known-family distinction establishes novelty.
 
 ## Return record and final closeout
+
+### Local verifier simplification after the published receiving baseline
+
+Theory `43ebae84` qualifies the
+[complete splitting sufficiency change](splitting-basis-pentagon-study-2026-09-21.md#complete-splitting-proof-without-duplicate-associator-work).
+It removes only associator work implied by an already checked complete
+certificate; missing/broken certificates still take the full generic path.
+The complete rank-21 original proof gives identical kernel bytes and lower
+full-call cost, with all tree equalities and both hexagons retained. This
+changes no input/output schema, category gauge, DB or process-free reader.
+Receive it with the existing native matrix owner and its positive/adverse
+controls, not an independent category-data copy or another performance run.
+The later S4/gauging/self-braiding receiving boundaries above still apply.
+Neither these sender results nor the new Haagerup input diagnosis supply
+independent acceptance, physical qualification or a new complete category.
+
+### Published receiving return — PRs 76–81
+
+On 2026-09-25, the independently reviewed affine, scalar-record, matrix/S16,
+near-group, matrix/NF kit and unknown-identity run-accounting batches merged in
+dependency order on main `254cad54`. Their respective merge commits are
+`07868b6d`, `13c9c171`, `3aa2fd47`, `795fdc32`, `a414393a` and `254cad54`.
+Each resulting tree equals its reviewed/gated head; all six post-merge repository
+checks pass. The receiver's [original scope and evidence](theory-high-multiplicity-receiving-2026-09-25.md)
+remain the acceptance record. Later S4/gauging/self-braiding deliveries remain
+outside this return. No original category proof is rebuilt or rewritten.
+
+The theory worktree combines that main with its local `cd58e0a0` science.
+It retains the graded splitting and original-parent gauging path, adopts the
+matrix/NF helper and run-accounting fix, and preserves elapsed-time reporting
+in the shared coefficient embedding. Incoming task notes use the existing
+writer; all 31 open tasks remain. Fifteen focused controls and lifecycle/task
+checks pass, as do the full finite-symmetry evidence controls, privacy self-test
+and TypeScript build. The bounded combined receiving qualification is now
+complete, with these explicit source/test boundaries:
+
+- The full initial run at `f620214b` passes the hygiene/scientific prefix and
+  42 of 43 worker controls. Its sole failure assumes gauging is still absent
+  from the executable method roster. Test-only `cf4358ad` repairs the roster
+  and negative-intake control; both pass in 0.293 s on the reused frozen source.
+- The continuation exposes a second old fixture: every constructor is assumed
+  to have a finite stratum catalogue. Parent-bound gauging has none. Test-only
+  `4ebc48fd` uses its actual parameter boundary, still prohibits parameter
+  hashing/catalogue admission, and adds no production compatibility or dummy
+  stratum. All 13 presented-parameter tests pass in 0.738 s.
+- The remaining frozen `cf4358ad` checks pass: all 38 method-loop tests
+  (1,034.567 s), the native development scientific kernel, TypeScript build
+  and six actual scripted-model CLI composition controls (11.82 s). The other
+  19 composition tests were not selected; this is not whole browser E2E or a
+  real-model usefulness study.
+
+The one-shot continuation shell did not stop at the second fixture error;
+its final gate banner alone is **not** evidence that every preceding command
+passed. The explicit repaired-suite result and the separate remaining results
+close the receiving checks. This is segmented qualification, not one
+uninterrupted full-gate pass on the later mathematical head. `43ebae84` has
+its separate complete affected-science qualification above; a future push
+still uses the ordinary final-head publication gate.
+
+`WORK/theory-main-receiving.lSCUMtXv` retains the compressed original failure,
+continuation and repaired-suite logs, commands and local environment reference
+(104 KB). The worker and sole observer ended; the 92-MB frozen source was
+removed and remains recoverable from Git at the named commits. No category DB
+was copied or removed. This closes the bounded return, not independent
+receiving of the later S4/gauging/trace/splitting increment, whole P1-A/P1-R,
+publication of the new local changes or a new scientific result.
 
 Use one short entry per received batch in the receiver's existing report or
 task record; no new schema is needed:

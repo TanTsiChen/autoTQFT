@@ -4,20 +4,60 @@
   "title": "Untrusted exact scalar R-family coverage candidate over one proved F parent",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "schema", "canonicalizer", "digest_algorithm", "candidate_id", "body"
-  ],
+  "required": ["schema","solver_request","fusion_parent_subject","fusion_parent_receipt","exact_coordinate_domain","presentation_profile","member_proposition_profile","solver_route_profile","coverage_domain_profile","coverage_route","proposal_bindings","coverage","witness_artifacts"],
   "properties": {
     "schema": {
       "const": "scientific-scalar-braiding-coverage-candidate@v1-candidate"
     },
-    "canonicalizer": {"const": "autotqft-exact-json@v1"},
-    "digest_algorithm": {"const": "sha256"},
-    "candidate_id": {
-      "type": "string",
-      "pattern": "^scalar-braiding-coverage-candidate-sha256-[0-9a-f]{64}$"
+    "solver_request": {
+      "$ref": "#/$defs/artifactReference"
     },
-    "body": {"$ref": "#/$defs/body"}
+    "fusion_parent_subject": {
+      "$ref": "#/$defs/artifactReference"
+    },
+    "fusion_parent_receipt": {
+      "$ref": "#/$defs/artifactReference"
+    },
+    "exact_coordinate_domain": {
+      "$ref": "#/$defs/artifactReference"
+    },
+    "presentation_profile": {
+      "$ref": "#/$defs/profile"
+    },
+    "member_proposition_profile": {
+      "$ref": "#/$defs/profile"
+    },
+    "solver_route_profile": {
+      "$ref": "#/$defs/profile"
+    },
+    "coverage_domain_profile": {
+      "const": "all-nondegenerate-scalar-hexagon-solutions-over-one-exact-f-parent@v1"
+    },
+    "coverage_route": {
+      "enum": [
+        "trivial",
+        "replayed_hexagon_witness",
+        "replayed_hexagon_empty_witness"
+      ]
+    },
+    "proposal_bindings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/proposalBinding"
+      }
+    },
+    "coverage": {
+      "type": "object"
+    },
+    "witness_artifacts": {
+      "type": "array",
+      "maxItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/witnessArtifact"
+      }
+    }
   },
   "$defs": {
     "profile": {
@@ -67,63 +107,6 @@
         },
         "witness_kind": {"enum": ["empty", "vdim"]},
         "artifact": {"$ref": "#/$defs/artifactReference"}
-      }
-    },
-    "body": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "authority", "solver_request", "fusion_parent_subject",
-        "fusion_parent_receipt", "exact_coordinate_domain",
-        "presentation_profile", "member_proposition_profile",
-        "solver_route_profile", "coverage_domain_profile",
-        "coverage_route", "proposal_bindings", "coverage",
-        "witness_artifacts", "scientific_verdict",
-        "solution_family_exhaustion_authority",
-        "exact_equivalence_authority", "global_quotient_authority",
-        "category_identity_authority", "admission_authority",
-        "writer_authority", "product_authority"
-      ],
-      "properties": {
-        "authority": {
-          "const": "untrusted_scalar_braiding_coverage_candidate_no_verdict_no_quotient_no_writer"
-        },
-        "solver_request": {"$ref": "#/$defs/artifactReference"},
-        "fusion_parent_subject": {"$ref": "#/$defs/artifactReference"},
-        "fusion_parent_receipt": {"$ref": "#/$defs/artifactReference"},
-        "exact_coordinate_domain": {"$ref": "#/$defs/artifactReference"},
-        "presentation_profile": {"$ref": "#/$defs/profile"},
-        "member_proposition_profile": {"$ref": "#/$defs/profile"},
-        "solver_route_profile": {"$ref": "#/$defs/profile"},
-        "coverage_domain_profile": {
-          "const": "all-nondegenerate-scalar-hexagon-solutions-over-one-exact-f-parent@v1"
-        },
-        "coverage_route": {
-          "enum": [
-            "trivial", "replayed_hexagon_witness",
-            "replayed_hexagon_empty_witness"
-          ]
-        },
-        "proposal_bindings": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {"$ref": "#/$defs/proposalBinding"}
-        },
-        "coverage": {"type": "object"},
-        "witness_artifacts": {
-          "type": "array",
-          "maxItems": 1,
-          "uniqueItems": true,
-          "items": {"$ref": "#/$defs/witnessArtifact"}
-        },
-        "scientific_verdict": {"const": "NONE"},
-        "solution_family_exhaustion_authority": {"const": false},
-        "exact_equivalence_authority": {"const": false},
-        "global_quotient_authority": {"const": false},
-        "category_identity_authority": {"const": false},
-        "admission_authority": {"const": false},
-        "writer_authority": {"const": false},
-        "product_authority": {"const": false}
       }
     }
   }

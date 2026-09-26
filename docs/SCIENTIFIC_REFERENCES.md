@@ -9,13 +9,21 @@ This is a dependency index, not a literature search corpus or a claim of
 bibliographic completeness. Its use and review rules are owned by the
 [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
+### `Python_FLINT_certified_balls@0.9.0`
+
+- **Source:** python-flint developers, [Arb ball arithmetic](https://python-flint.readthedocs.io/en/latest/arb.html), [Acb rectangular enclosures and `exp_pi_i`](https://python-flint.readthedocs.io/en/latest/acb.html#flint.acb.exp_pi_i), and [versioned Arb comparison implementation](https://github.com/flintlib/python-flint/blob/0.9.0/src/flint/types/arb.pyx).
+- **Pin:** python-flint 0.9.0, the declared project dependency; documentation and installed implementation inspected 2026-09-25.
+- **Locator:** `acb` enclosure definition, `acb.exp_pi_i`, exact rational construction, precision contexts, and `arb.__richcmp__`/FLINT strict interval comparisons.
+- **Repository role:** the exact scalar codec evaluates rational polynomials of a specified cyclotomic generator in certified balls. Only a strictly signed enclosure of an already algebraically nonzero real or imaginary component decides its sign. Precision increases without a fixed cutoff.
+- **Applicability:** a local finite argument, not the ball library, establishes the complete distinct root set, every minimal-polynomial equality, and exact real-part ties. Field coordinates and the generator's cyclotomic polynomial must match. This is exact scalar ordering, not approximate physical numerics, a numerical root selector, category validity or identity. Other fields retain the existing generic exact codec.
+
 ### `Mason_Ng_twisted_double@arxiv_math_0002246v1_eq4_12`
 
 - **Source:** Geoffrey Mason and Siu-Hung Ng, [*Group Cohomology and Gauge Equivalence of some Twisted Quantum Doubles*](https://arxiv.org/pdf/math/0002246v1).
 - **Pin:** arXiv:math/0002246v1, inspected 2026-09-22.
 - **Locator:** Section 2, equations (4)--(12), PDF pages 6--7: multiplication and tensor-action transgressions, inverse-cocycle associator and universal R.
-- **Repository role:** `completion.representations` constructs selected cyclic-quotient twists of graded modules. The quotient homomorphism and normalized cyclic 3-cocycle are checked exactly. Projective inverse actions, tensor actions, associator and braiding all enter complete N/F/R materialization; the ordinary verifier remains independent of these formulas.
-- **Applicability:** the implemented cyclic inflation is not all cohomology classes, general symmetry gauging or an arbitrary G-crossed extension algorithm. Projective graded modules must not be exported as ordinary group representations or used with their old splitting certificate. A completed presentation does not establish identity, novelty, compatible unitarity or a physical realization.
+- **Repository role:** `completion.representations` constructs selected cyclic-quotient twists and recouples supplied checked projective graded modules. Tensor phases act on output grades, inverse phases on input grades, and the actual associator is the inverse cocycle. Complete N/F/R materialization and the S3 coboundary control use these conventions; the ordinary verifier remains independent of these construction formulas.
+- **Applicability:** the public cyclic inflation is not all cohomology classes, general symmetry gauging or an arbitrary G-crossed extension algorithm. Projective graded modules must not be exported as ordinary group representations or used with a strict splitting certificate. A sufficient graded certificate instead checks its complete ambient cocycle and splitting premises independently. A completed presentation does not establish identity, novelty, compatible unitarity or a physical realization.
 
 ### `SLEPc_Hermitian_block_methods@3.25.1`
 
@@ -216,9 +224,9 @@ bibliographic completeness. Its use and review rules are owned by the
 
 - **Source:** David E. Evans and Terry Gannon, [*Near-group fusion categories and their doubles*](https://arxiv.org/abs/1208.1500).
 - **Pin:** arXiv:1208.1500v1.
-- **Locator:** Theorem 1, equations (2.4)--(2.6), for the Cuntz generators and endomorphism action; Theorem 4 for sufficiency; Corollary 5, equations (3.2)--(3.6), for the `n'=n` reduction, exact automorphism equivalence, and the pairing and exact `a`, `b`, `c` invariants; the computational paragraph immediately following Corollary 5 for the nonzero-coordinate modulus and the recommendation to solve the linear equations (3.3) before the nonlinear remainder; Proposition 6 and Table 2 only for the bounded `Z3+3` calibration context.
-- **Repository role:** supplies the source convention for reconstructing a cyclic `Z_n+n` Cuntz endomorphism from exact low-dimensional `n'=n` invariants, the exact cyclic-automorphism branch action, and the constrained phase/linear-first proposal reductions whose accepted invariants can be compiled through canonical orthogonal inclusion paths into a complete matrix F presentation.
-- **Applicability:** the generic compiler mechanically checks the nondegenerate symmetric cyclic pairing and every equation (3.2)--(3.4), reconstructs all images of the `2n` Cuntz generators from (2.4)--(2.6), and exactly replays the Cuntz relations and both endomorphism covariance identities before extracting F coordinates. The phase and linear-first routes are untrusted numerical proposers: observed affine dimensions or small residuals are not source theorems and receive no validity authority. Exact `Z1+1` and both conjugate `Z3+3` systems are current controls; the latter remain the bounded Table 2 calibration. A separate ordinary matrix verifier must still check every complete pentagon presentation. The source and compiler do not supply a braiding, an exhaustive category quotient, novelty, external comparison, admission, census, lifecycle, or product authority; numerical table entries are never treated as exact category data.
+- **Locator:** Theorem 1, equations (2.4)--(2.6), for the Cuntz generators and endomorphism action; Proposition 1 for the reconstruction's sufficient premises; Corollary 5, equations (3.2)--(3.6), for the `n'=n` reduction and exact automorphism equivalence. Its following computational paragraph motivates solving linear source equations before the nonlinear remainder. Proposition 6 and Table 2 supply bounded calibration context, not exact input values.
+- **Repository role:** fixes the finite-abelian source convention and canonical inclusion gauge. Complete source equations lead to the eight tensor-word formulas for a complete matrix F proposal. The sufficient reconstruction also grounds the [scoped source-theorem coherence qualification](reports/source-question-admission-audit-2026-09-11.md#source-theorem-coherence-qualification), with complete actual F binding; its public proof/retention route is not yet integrated. The same source convention supports exact branch automorphisms and phase/linear-first proposal research.
+- **Applicability:** check the nondegenerate symmetric pairing, all source equations and the positive dimension root. Normal-gauge formula generation alone is not verification. The scoped theorem qualification additionally binds every supplied F coordinate through the actual complete intertwiner bases, with exact trivial-group, conjugate Z3 and noncyclic V4 controls; the ordinary public path still uses complete matrix verification. Numeric fits, family membership and formula generation alone confer no category, braiding, coverage, identity, novelty, physical or release authority.
 
 ### `Ciamprone_Giannone_Pinzari_KLF@arxiv_2101.10016v15`
 
@@ -306,7 +314,15 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Pin:** AMS first edition (2015), DOI [10.1090/surv/205](https://doi.org/10.1090/surv/205).
 - **Locator:** Examples 8.5.4 and 8.5.6, printed pages 207--208; equation (8.17).
 - **Repository role:** selected untwisted finite-group double constructions use conjugation-equivariant graded modules, conjugacy-class/centralizer representations, and braiding sending a homogeneous tensor to the grade action followed by exchange.
-- **Applicability:** explicit S3/A4 inputs over characteristic zero. Full group laws, grade covariance, character orthogonality, dimension sums, tensor splitting and all F/R coordinates are checked locally. The ordinary complete verifier remains mandatory. Construction lineage does not prove identity, novelty, a physical symmetry or a ribbon/TQFT interpretation. Matrix fusion metrics use the separately derived local inverse-transpose Gram identity, not a convention inferred from this source.
+- **Applicability:** selected finite-group inputs over characteristic zero, including S4. Full group laws, grade covariance, character orthogonality, dimension sums, tensor splitting and all F/R coordinates are checked locally. The ordinary complete verifier remains mandatory. Construction lineage does not prove identity, novelty, a physical symmetry or a ribbon/TQFT interpretation. Matrix fusion metrics use the separately derived local inverse-transpose Gram identity, not a convention inferred from this source.
+
+### `EGNO_graded_associator@tensor_categories_2015_example_2_3_8`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych and Victor Ostrik, [*Tensor Categories*, author-final edition](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Pin:** AMS first edition (2015), DOI [10.1090/surv/205](https://doi.org/10.1090/surv/205); inspected 2026-09-25.
+- **Locator:** Example 2.3.8 and Exercise 2.3.9, printed page 28, equations (2.18)--(2.21).
+- **Repository role:** the optional graded splitting-basis proof realizes complete F in finite-group graded vector spaces with the supplied ambient associator. The exact group laws, complete normalized nonzero 3-cocycle, grade-preserving binary splittings and every triple-tree equality are checked, not inherited from a constructor or a family name.
+- **Applicability:** values describe the actual left-to-right ambient associator, not its inverse. The local injective-tree argument transfers its checked pentagon to all category coefficients; original complete-input, rigidity, F invertibility and requested R checks remain mandatory. This sufficient certificate supplies no representation, identity, unitarity, physical interpretation or novelty claim.
 
 ### `EGNO_based_ring_adjoint_universal_grading@tensor_categories_2015_section_3_6`
 
@@ -571,6 +587,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Remark 2.2(ii), Theorem 3.2, Proposition 3.4, and Theorem 3.5.
 - **Repository role:** records the unitary-`F` basis criterion, automatic unitarity of a braiding on a unitary fusion category, the ribbon torsor, and uniqueness of the unitary ribbon structure.
 - **Applicability:** these are theorem applications only after the exact parent metric, braiding, ribbon child, and positivity hypotheses are checked; they do not prove that an arbitrary supplied metric exists or is complete.
+
+### `Gelaki_Naidu_Nikshych_relative_center@arxiv_0905_3117v1`
+
+- **Source:** Shlomo Gelaki, Deepak Naidu and Dmitri Nikshych, [*Centers of graded fusion categories*](https://arxiv.org/pdf/0905.3117v1).
+- **Pin:** arXiv:0905.3117v1, 19 May 2009.
+- **Locator:** Definition 2.10, equation (13), Theorems 3.3 and 3.5, Section 3.4.
+- **Repository role:** supplies the relative-center crossed extension and its equivariantization. The implemented case uses Vec(S4) graded by parity, with neutral Vec(A4), at zero or the selected power-one cocycle inflated through S4/V4=S3; not arbitrary symmetry gauging. Definition 2.10 diagrams (10)--(12) fix the crossed-braiding convention; the code uses the inverse tensor structure J:T(XY)->T(X)T(Y).
+- **Applicability:** the local exact module construction checks the split section, relative fusion, conjugation tensorator, crossed phase and actual group-word identities, and all output equivariant structures. The nonzero neutral component binds the original cyclic D(A4) gauge through complete module intertwiners; its full F/R gauge transport is separately qualified. The associator is the inverse DPR cocycle. Final complete N/F/R still needs canonical exact verification; the theorem does not certify a supplied cochain, standalone crossed tensor artifact, identity, novelty, physical qualification or obstruction-vanishing for other inputs.
 
 ### `CruzFilipe_Heule_Hunt_Kaufmann_SchneiderKamp_LRAT@arxiv_1612_02353v1`
 

@@ -290,3 +290,166 @@ It closes explicit method-to-proof use of the certificate, not automatic
 certificate discovery, formal full-chain receiving or physical P1-R. The next
 allocation must address a complete responsibility and the selected research
 result gap; another helper cut does not resolve the 171-file /99,359-line gap.
+
+### Same-call coefficient-image reuse: not adopted
+
+The 2026-09-24 experiment against `a298ffb9` passed a checked coefficient image
+from the complete F check into R when it covered every F/R value and conjugate.
+A larger R field retained the original joint-image check. A simultaneous
+explicit coordinate proposal retained its separate exact-image obligation;
+the splitting certificate could not silently replace that input. No equations,
+field embeddings, category input, persisted proof or public contract changed.
+
+For the retained D(A4) presentation (rank 14, multiplicity 2, 497 N rows,
+62,317 F entries and 539 R entries), four fresh public executions compared the
+actual baseline source with the candidate. Each included verification,
+persistence, complete reopening and category-input export. Complete native
+kernels and exported presentations/construction information agreed exactly;
+the two original input files remained unchanged.
+
+| Complete public path | Baseline, seconds | Candidate, seconds |
+| --- | ---: | ---: |
+| Generic matrix proof | 64.373 | 64.248 |
+| Complete splitting-basis proof | 32.254 | 32.639 |
+
+The same 0.031-second splitting preparation preceded both certificate cases.
+These single cold pairs show no meaningful full-path benefit. They are not a
+statistical regression finding, universal cost statement or independent
+mathematical qualification. The extra mutable holder and fallback branches
+are therefore **not adopted**; all four edited source/test files were restored
+exactly to the baseline. No 86-line addition or P1-R saving is claimed.
+
+The first candidate passed 6,809 native assertions (37.31 s), the full public
+matrix controls (427.03 s), and the persistent/dependent batch controls,
+including 43,008 outcome/index/route combinations (51.55 s). The final
+simultaneous-input guard passed its affected native/public splitting controls
+(185.75 s) and the four complete cost paths. A new test first raised KeyError
+by assuming rational coordinates were always explicitly stored; correcting
+the test to supply a deliberately wrong image preserved the production
+semantics. The failed run and its exact patch are retained. The largest cost
+process RSS was 3,843,702,784 bytes, with zero swaps. No full gate, downstream
+acceptance, category novelty or release closure is claimed.
+
+Evidence is in `WORK/theory-matrix-image.8NjyTyAC`: `cost.json`, `cost.log`,
+the matrix/public/batch logs, `splitting-final.log`, `splitting-final02.log`,
+and phase-specific implementation patches. `qualified-implementation.patch`
+applies cleanly to `a298ffb9` and recovers the final tested candidate. The
+compute completed with exit 0 and its read-only observer was closed. This
+negative study closes the candidate, not the still-missing whole-gap P1-R
+replacement plan; do not repeat it without a new measured bottleneck.
+
+## Complete splitting proof without duplicate associator work
+
+2026-09-25, over received main/theory merge `f620214b`. Unlike the rejected
+image-holder experiment above, this change removes work already implied by
+the certificate rather than carrying mutable arithmetic state across stages.
+Complete binary splittings realize both triple trees as invertible matrices.
+The full triple equalities identify their change of basis with the direct sum
+of transposed F blocks tensored with positive-dimensional identities. Thus
+each F block is invertible. In the graded case the intervening ambient
+associator is also checked invertible. The
+[local proof and premises](../design/multiplicity.md#complete-splitting-basis-certificates)
+give the precise scope; no unitarity or constructor verdict is assumed.
+
+`Verify` now returns after that sufficient proof. It removes the downstream
+certificate argument, duplicate F transport and invertibility traversal, and
+unused generic pentagon count. Missing/rejected certificates keep the full
+generic path. Original input completeness, C1, rigidity, supplied-field
+validation and both hexagons remain mandatory at their existing boundaries.
+No spec, receipt, executor, cache, DB reader or public API is added or changed.
+
+The whole matrix-object suite passes in **557.13 s**, peak RSS
+**2,258,468,864 B**, zero swaps. It includes complete public NF/NFR and retained
+consumers, all 123 single-coordinate F adverses in a complex non-diagonal
+gauge, zero/duplicate/singular/wrong-gauge bases, operational failures, wrong R,
+69 graded-ambient controls and 83 tensor/generic-fallback controls. A newly
+singular two-dimensional F block rejects the supplied certificate and is
+refuted by the unchanged generic invertibility predicate. Valid certificates
+do not emit the retired duplicate phases; broken observers do not change results.
+
+The complete paired measurement reopens the **original** power-one rank-21,
+maximum-multiplicity-2 proof in place: N=1,731, F=705,920, R=1,810. Both paths
+check all 64,741 triple blocks /191,102,976 scalar tree equalities and
+**1,422,822** hexagon predicates. Their complete scientific kernel bytes equal
+the original kernel, not only its positive Boolean.
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| Complete public verification call, s | 163.938 | 146.813 |
+| Whole process including original reopening/output, s | 165.03 | 147.97 |
+| Peak RSS, bytes | 7,032,864,768 | 5,807,357,952 |
+| Swaps | 0 | 0 |
+
+The former path spends 9.649 s counting unused pentagons and 2.698 s on
+64,741 redundant invertibility blocks, including 36,787 determinants.
+The new path omits those phases; the complete basis and hexagon work remain.
+This single cold pair measures about 10.4% lower call time, not a statistical
+or universal speedup. Neither path reconstructs the category or persists a
+second category DB. This is not independent verification, discovery,
+downstream receiving or whole P1-A/P1-R closure.
+
+`WORK/theory-splitting-sufficiency.jujLGgxb` retains the small driver/patch,
+compressed complete qualification and paired logs, and two cost summaries. The before
+run reuses the receiving source/environment; the after run uses one slim
+snapshot with exactly the tested executable changes. The original proof stays
+at `WORK/theory-nonzero-gauging.tAow6fs5/run/verification/0001`. The qualified
+implementation is committed at `43ebae84`; its 15-MB temporary source was
+retired after both workers finished. The retained study is 672 KB, with source
+recoverable from Git and the patch. No new permanent source/environment or
+category copy remains.
+
+## Next non-group candidate: bounded Haagerup-center intake
+
+The next scientific lead is the authors' complete
+[Haagerup-center data](https://github.com/FabianMaeurer/F-Symbols-Double-Haagerup/tree/80dcdbed43194f3641099fdd6d732ee4b950cbba),
+not a further repeat of the closed S4 construction. The
+[2026 paper](https://arxiv.org/html/2601.20012v1#S3) supplies explicit symbols and
+describes a center construction after reducing the parent's coefficient field.
+This is literature-informed, supplied-candidate method research, not a blind
+proposal or our discovery. Do not launch a full center reconstruction or adopt
+an external verifier's verdict merely because the data are published.
+
+The 6,264-byte fusion table at source `80dcdbed` passes the current complete
+integer based-ring checker. A 0.177-second sizing calculation gives rank 12,
+maximum multiplicity 2, 1,281 positive N coefficients, 1,630,329 F and 1,401 R
+coordinates including units. The counts match the authors' reported totals;
+our implicit-unit convention instead requires 1,626,161 F and 1,378 R entries.
+The largest F block is 18-dimensional. The full generic pentagon denominator
+is **2,078,909,772** scalar predicates. This is a workload diagnosis, not a
+runtime estimate or a category proof: no supplied F/R has yet been checked.
+An additional exact positive-dimension calculation checks every one of the
+144 fusion products and gives global FP dimension `(1287+351 sqrt(13))/2`.
+The strictly positive total fusion matrix has characteristic polynomial
+`(t-1)^10 (t^2-119t+1)`. Its unique positive normalized eigenvector is
+nonintegral, excluding a positive-integer dimension character. The combined
+bounded diagnostic takes 0.324 s; it uses exact arithmetic, not numerical
+diagonalization or a comparison tolerance.
+
+First settle coefficient-field/complex-embedding and path-basis conventions,
+complete input decoding and actual cost. Then select a candidate-specific
+mathematical reduction or qualified existing backend before a full run. The
+current positive-integer vector-space splitting certificate is inapplicable
+to this nonintegral case; this is a mathematical boundary, not a rank cap.
+No new framework, compulsory external-DB target or language migration follows
+from this lead. `WORK/theory-haagerup-intake.2hGrqhmC` retains the small source
+tables, bounded diagnostics and results.
+
+A successful complete recursive-tree read supersedes the first capped listing
+and failed request: the algebraic F directory has **19,696 files /1,668,455,789
+bytes**, versus 2,267,090,869 bytes for its numerical duplicate. Neither F tree
+was downloaded. The 868,072-byte exact R table is enough for a bounded next
+check: all **1,401** declared coordinates are present exactly once, all **1,281**
+blocks are invertible in the declared degree-48 field (1,241 scalar and 40
+two-dimensional), and all 23 unit blocks are identity. Exact polynomial
+factorization checks irreducibility; the complete small check takes 0.075 s.
+It neither selects a complex embedding nor verifies F or the hexagons, and is
+not a complete braided-category proof. The first local parser attempt failed
+on the README's LaTeX exponents before any algebra; the corrected parser uses
+only explicitly checked polynomial/rational syntax, not arbitrary evaluation.
+
+The next intake must settle the full coefficient embedding and F-index/unit
+conventions, then establish whether the supplied construction exposes a
+checked smaller ambient-category proof. The existing integer-vector-space
+certificate cannot simply be relabelled for nonintegral dimensions. Any new
+sufficient route needs complete premise and original-F binding checks before
+it can replace generic pentagons; otherwise the full verifier stays the owner.

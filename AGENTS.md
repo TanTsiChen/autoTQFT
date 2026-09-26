@@ -113,10 +113,15 @@ support finite family-parameter coverage. Neither covers the other.
 Both produce categories. Preserve existing `category_coordinate` identifiers
 in immutable contracts; use the less ambiguous lane names in current prose.
 
-The development focus is symmetry plus LLM category proposal and mathematical
-method research for nontrivial high-rank/multiplicity inputs, not a larger
-global census. Low-rank enumeration remains a control or a useful finite
-subproblem. Whole-repository P1-A/P1-R closeout remains the goal; a completed
+After P0 correctness/receiving closeout, the highest priority across the theory
+session's workstreams is high-rank/genuine-multiplicity research, development
+and testing through symmetry plus LLM proposal and mathematical methods.
+P1-R remains mandatory, but general contraction does not precede this science
+by default. Refactor alongside the selected scientific work and in safe
+independent intervals; a preceding repair needs a concrete scientific dependency,
+not a fixed one-science/one-refactor rotation. Low-rank enumeration remains a
+control or a useful finite subproblem. Whole-repository P1-A/P1-R closeout
+remains the goal; a completed
 pilot or theory-only contraction is not a substitute. Follow the existing
 [case-study policy](docs/design/agentic-theory-control-and-proposal-experiments.md#candidate-specific-method-research)
 for isolated experimental code and selected backends. Planned access is not

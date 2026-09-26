@@ -72,7 +72,8 @@ not automatic adoption of a constructor or verifier into trusted source.
 
 For each selected point, the constructor must:
 
-1. validate the point against the frozen manifest;
+1. validate the selected inputs and construction premises, including the
+   frozen manifest when making a finite coverage claim;
 2. derive the complete simple-object and fusion domain;
 3. materialize every required exact coordinate for its complete `N/F` or `N/F/R` profile;
 4. bind conventions, roots/fields, gauges, and source/theorem inputs;
@@ -86,14 +87,16 @@ complete coverage and checker are qualified; sampling is not a replacement.
 
 ## Maintained finite-symmetry reference path
 
-The live implementation under `prototype/autotqft/` supports small
-finite-symmetry scalar families, pointed and elementary-2 braided
-Tambara--Yamagami families, and selected quantum-group constructions:
+The live implementation under `prototype/autotqft/` accepts structured
+parameters and complete supplied/generated scalar or matrix presentations.
+Pointed, braided Tambara--Yamagami and selected quantum-group families remain
+controls on this same path, not its high-rank/multiplicity capability ceiling:
 
-- `search` validates parameters and constructs exact family data;
-- `completion` accounts for the complete presentation;
-- `verification` invokes the qualified exact scalar checker;
-- `identity` computes exact SP2 identity; and
+- `search` supplies untrusted parameters, complete data or finite programs;
+- `completion` materializes and accounts for the complete presentation;
+- `verification` invokes the qualified exact scalar/matrix checker;
+- `identity` uses SP2 for its scalar domain and qualified pair/source methods
+  at their declared scopes; unsupported identity remains unresolved; and
 - `evidence` retains and publicly reopens the result.
 
 These known examples qualify the common path. Campaign activation remains a
@@ -139,10 +142,15 @@ The same complete compiler accepts a supplied noncyclic finite-abelian
 `G+|G|` source. Its separate explicit input has canonical invariant factors
 `q1 | q2 | ...`, each at least two, the whole bicharacter and exact `a,b,c`.
 Coordinates use mixed-radix order with the first factor varying fastest.
-The old cyclic schema is unchanged. Source equations, all Cuntz relations,
-every F coordinate and complete general verification remain mandatory.
-The group reduction proves the rho-unitary identity for every factor generator
-and every phase recurrence; checking only the first generator is insufficient.
+The old cyclic schema is unchanged. All source equations, the positive-dimension
+premise, every F coordinate and complete exact verification remain mandatory.
+The current normal-gauge formula owner replaces literal Cuntz operator/path
+expansion. Its qualified source-theorem proof checks every actual premise and
+binds the supplied complete N/F; it discharges all pentagons by binary-basis
+coherence rather than requiring both literal replay and direct contraction.
+That qualification includes the full finite-abelian group law and bicharacter,
+not just the first factor generator. An unrelated gauge or bad auxiliary source
+is unresolved under this sufficient proof, not a negative category verdict.
 This forward construction does not claim exhaustive category classification,
 braiding or a physical TQFT. Non-blind sources retain their actual exposure;
 constructor availability does not admit a model experiment automatically.
@@ -188,10 +196,11 @@ without an irreducibility or algebraically closed field assumption.
 The complete intertwining equations and tensor decompositions justify applying
 that argument to the two tree bases and the ordinary tensor-factor flip.
 Every F/R coefficient is still determined and checked, including zeroes and
-all multiplicity indices. Generic injection/Reynolds/twisted constructions do
-not acquire this tree-evaluation restriction. Exact sparse rank checks decide
-the required nonsingularity without computing unused determinant values. This changes
-construction cost, not the complete independent category-verifier predicates.
+all multiplicity indices. Other constructors need their own checked cyclic
+and intertwining premises; family membership is not sufficient. Exact sparse
+rank checks decide the required nonsingularity without computing unused
+determinant values. This changes construction cost, not the complete
+independent category-verifier predicates.
 
 The separate finite-group Reynolds basis owner uses a checked row/column
 reduction only while selecting elementary seeds. Write an intertwiner as
@@ -212,8 +221,9 @@ projection bases retain their exact Frobenius Gram--Schmidt convention.
 This reduces seed construction, not the independent verifier's equations, and
 does not by itself widen the fixed S3-double family or prove a speedup.
 
-The selected untwisted-double consumer now applies those same owners to S3
-and A4. Conjugacy-class/centralizer data constructs full graded modules;
+The selected untwisted-double consumer applies those same owners to S3,
+A4 and the low-level S4 research constructor. Conjugacy-class/centralizer data
+constructs full graded modules, including matrix centralizer irreps;
 all fusion multiplicities select that many independent injections, and the
 complete tensor splitting determines every matrix F/R coordinate. The public
 A4 point has rank fourteen and maximum multiplicity two. It is a fixed known
@@ -225,11 +235,26 @@ still checks the entire category. Its separate coefficient-field cost
 selection reduces arithmetic cost without pruning equations or accepting
 construction provenance as proof.
 
+S4's D8 centralizer requires its two-dimensional irrep; scalar characters are
+not complete. The [qualified rank-21/multiplicity-two output](../reports/fusion-closure-and-single-construction-2026-09-13.md#matrix-centralizer-double-and-quotient-gauging-baseline)
+has complete exact N/F/R and ordinary public proof, without adding a menu alias
+or claiming novelty. For the graded-double injection route, exact cyclic-vector
+spanning proves that a complete intertwiner is determined by its first column.
+Evaluating the last tensor-tree map preserves every F/R coefficient; it is
+dual to the projection reduction, not a second algorithm. The same argument
+applies to projective modules after the actual associator transports both
+trees to the same tensor action. Exact operator-span checks are still required;
+neither a twist label nor an arbitrary invertible tensor is that premise.
+Full-matrix differential and noncyclic/phase/associator adverse controls qualify
+the selected constructors. The independent verifier still checks complete
+matrices, not cyclic-vector evaluations. The [measured construction studies](../reports/fusion-closure-and-single-construction-2026-09-13.md#cyclic-evaluation-with-projective-graded-associators)
+keep producer, proof and whole public-path costs separate.
+
 ## Closure operations
 
 Extensions, equivariantization, de-equivariantization, condensation, centers,
-cosets, and gauging can generate new proposals. Each operation needs a
-versioned construction contract that states:
+cosets, and gauging can generate new proposals. Each operation needs declared
+mathematical inputs and outputs that state:
 
 - exact premises and input profiles;
 - generated complete output data;
@@ -246,11 +271,31 @@ G-crossed braided extension and then equivariantization; a braided parent and
 a group name alone do not specify these data or remove the obstruction.
 See [Cui--Galindo--Plavnik--Wang, arXiv:1510.03475v3, Sections 3.3--3.4](https://arxiv.org/html/1510.03475v3#S3.SS3).
 Pointed isotropic-subgroup condensation is a different operation and cannot
-stand in for that two-stage construction. The current `gauging` and `orbifold`
-programs are unsupported entrypoints, while `extension` selects the declared
-Z2 x Z4 pointed constructor rather than a general crossed extension. Their
-names, existing double-category outputs and generated-method availability do
-not establish a missing construction/composition or its lineage.
+stand in for that two-stage construction. The current `gauging` program binds
+one operation: complete original-gauge D(A4) with cyclic cocycle power zero or
+the selected power one, A4 normal in S4, and an explicit transposition section
+of the parity quotient C2. `cyclic_cocycle` defaults to zero; power one must be
+selected explicitly and match the entire original parent. Section conjugation
+determines the action; a separate guessed action or arbitrary cocycle is not
+accepted. The untwisted relative center uses H-equivariant E-graded vector
+spaces with diagonal tensor action and strict vector-space associator. Power
+one uses the checked S3 quotient cocycle, projective module actions, tensorator
+and nontrivial graded associator, with exact transport back to the original
+parent gauge. Complete finite phase/group-word checks qualify the crossed
+braiding convention. These finite-module formulas supply equivariantization;
+there is no duplicate intermediate tensor database.
+See [Gelaki--Naidu--Nikshych, Definition 2.10 and Theorems 3.3/3.5](https://arxiv.org/pdf/0905.3117v1).
+The complete parent tables bind before the final rank-21/multiplicity-two
+output is materialized. The construction retains relative fusion/action and
+equivariant restriction, not an independent standalone G-crossed tensor proof.
+The projective graded splitting basis is not ordinary representation metadata.
+The final complete N/F/R still requires its qualified exact proof; identity,
+physical interpretation and novelty remain separate.
+
+Other parent gauges, arbitrary actions/cocycles and general gauging remain
+unsupported. `orbifold` is still unsupported; `extension` selects the declared
+Z2 x Z4 pointed constructor, not a general crossed extension. The scoped
+operation does not close the entire retained composition obligation.
 
 The shared Deligne product constructs complete scalar/matrix N/F or N/F/R in
 the lexicographic tensor-product Hom basis. Multiplicities multiply; F/R entries

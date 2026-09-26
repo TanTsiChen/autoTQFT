@@ -304,7 +304,6 @@ prototype/jl/cyclic_near_group_cuntz_category_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_invariant_artifact_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_invariant_target_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_exactification_test.jl,claim-scoped
-prototype/jl/cyclic_near_group_source_parent_check.jl,live-core
 prototype/jl/cyclic_near_group_z14_constrained_survivor.jl,claim-scoped
 prototype/jl/development_push_scientific_kernel.jl,claim-scoped
 prototype/jl/exact_runtime_probe.jl,live-core
@@ -383,7 +382,6 @@ prototype/jl/src/Witness.jl,claim-scoped
 prototype/jl/sysimage_runtime_fingerprint.jl,claim-scoped
 prototype/jl/test_support/MatrixPresentationFixtures.jl,claim-scoped
 prototype/jl/unitary_witness_test.jl,claim-scoped
-prototype/jl/v2_checker_test.jl,claim-scoped
 prototype/jl/verify_batch.jl,claim-scoped
 prototype/jl/verify_scalar_progress_test.jl,claim-scoped
 prototype/jl/witness_replay.jl,claim-scoped
@@ -428,7 +426,6 @@ prototype/source_universe_kac_independent.py,claim-scoped
 prototype/source_universe_kac_test.py,claim-scoped
 prototype/source_universe_test.py,claim-scoped
 prototype/spec_v3_e2e_test.py,claim-scoped
-prototype/theory_boundary_registry_test.py,claim-scoped
 prototype/trace_form_independent_test.py,claim-scoped
 prototype/verify_modular.py,claim-scoped
 scripts/check_environment.py,live-core

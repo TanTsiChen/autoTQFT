@@ -82,7 +82,8 @@ println("overflow gate   -> ", r)
 overflow_spec_path = joinpath(mktempdir(), "overflow_assoc_bad.json")
 open(overflow_spec_path, "w") do stream
     JSON.print(stream, Dict{String,Any}(
-        "schema" => "spec@v2",
+        "schema" => "spec@v3",
+        "indexing" => "multiplicity@v2",
         "ring" => "machine-wraparound-adversarial",
         "cat" => "not-a-category",
         "labels" => ["1", "a", "b"],
@@ -450,7 +451,7 @@ wrong_lane["multiplicity_free"] = false
     write_json_fixture(wrong_lane, "wrong_lane.json"))[1] == :INPUT_INVALID
 
 bad_v2_index = deepcopy(base_doc)
-bad_v2_index["schema"] = "spec@v2"
+bad_v2_index["indexing"] = "multiplicity@v2"
 bad_v2_index["F"] = Dict(k * "|01|1|1|1" => v for (k, v) in bad_v2_index["F"])
 bad_v2_index["R"] = Dict(k * "|1|1" => v for (k, v) in bad_v2_index["R"])
 @assert Solve.Verify.verify_fusion_category_v2(
@@ -802,6 +803,24 @@ end
 @test_throws Solve.Verify.Exact.ExactInputError Solve.Verify.Exact.qqbar_from(
     [1, 0, 1], 3.0, 0.0)
 root_order = Solve.Verify.Exact.EXACT_ROOT_ORDER
+@testset "standard positive cyclotomic embedding" begin
+    Qb = Solve.QQBAR
+    Zx, x = Nemo.polynomial_ring(Nemo.ZZ, "x")
+    for n in [collect(3:32); 48; 60; 120; 144; 240; 256]
+        z = Solve.Verify.Exact.standard_primitive_root(n)
+        primitive = Nemo.roots(Qb, Nemo.cyclotomic(n, x))
+        upper = filter(r -> Nemo.is_less_imag(Qb(0), r), primitive)
+        # This replays the old mathematical selection without expensive
+        # materialization of each algebraic real part.
+        @test count(r -> Nemo.is_equal_real(r, z), upper) == 1
+        @test all(r -> !Nemo.is_less_real(z, r), upper)
+        @test Nemo.root_of_unity_as_args(z) == (n, 1)
+        @test conj(z) == z^(n-1)
+    end
+    for n in (true, false, -1, 0, 1, 2, big(typemax(Int))+1)
+        @test_throws Solve.Verify.Exact.ExactInputError Solve.Verify.Exact.standard_primitive_root(n)
+    end
+end
 let q = Solve.QQBAR
     i = Nemo.root_of_unity(q, 4)
     tiny = q(1) / q(2)^160

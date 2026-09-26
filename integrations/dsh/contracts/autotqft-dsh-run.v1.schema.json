@@ -377,7 +377,8 @@
            "string",
            "null"
           ],
-          "minLength": 1
+          "minLength": 1,
+          "description": "Retained complete category result, when available. A result may carry complete verification while exact identity remains not_computed."
          }
         }
        },
@@ -451,9 +452,6 @@
            "properties": {
             "status": {
              "const": "not_computed"
-            },
-            "retained_root_reference": {
-             "type": "null"
             }
            }
           }

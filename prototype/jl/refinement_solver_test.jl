@@ -1,15 +1,14 @@
 #!/usr/bin/env julia
 # Complete Laurent-character extraction and independent count replay for the
 # proposed categorical-refinement child lane.
-include(joinpath(@__DIR__, "src", "Solve.jl"))
-include(joinpath(@__DIR__, "src", "GaugeClasses.jl"))
-using .Solve
-using .GaugeClasses
+include(joinpath(@__DIR__, "src", "ScalarRefinements.jl"))
+using .ScalarRefinements
 using Nemo
 using Test
 
-const V = Solve.Verify
-const Q = Solve.QQBAR
+const V = ScalarRefinements.Verify
+const Q = ScalarRefinements.SpecIO.Exact.QQb
+const GaugeClasses = ScalarRefinements.GaugeClasses
 
 function pointed_z3()
     labels = ["1", "a", "b"]
@@ -39,7 +38,7 @@ end
     pivotal_system = V.pivotal_character_system(
         labels, "1", Nd, F)
     @test pivotal_system[1] == :PROVED
-    pivotal = Solve.solve_refinement_character_system(
+    pivotal = complete_character_system(
         labels, pivotal_system[3]["equations"])
     @test pivotal.status == :SOLVED
     @test length(pivotal.solutions) == 3
@@ -54,7 +53,7 @@ end
     balancing_system = V.balancing_character_system(
         labels, "1", Nd, R)
     @test balancing_system[1] == :PROVED
-    balanced = Solve.solve_refinement_character_system(
+    balanced = complete_character_system(
         labels, balancing_system[3]["equations"])
     @test balanced.status == :SOLVED
     @test length(balanced.solutions) == 3
@@ -344,7 +343,7 @@ end
             labels, "1", Nd, R)
     @test balancing_system[1] == :PROVED
     balanced =
-        Solve.solve_refinement_character_system(
+        complete_character_system(
             labels, balancing_system[3]["equations"])
     @test balanced.status == :SOLVED
     @test length(balanced.solutions) == 4
@@ -419,7 +418,7 @@ end
         ("t", "t", "t", "t", "t", "t") => -inverse_d)
     system = V.pivotal_character_system(labels, "1", Nd, F)
     @test system[1] == :PROVED
-    solved = Solve.solve_refinement_character_system(
+    solved = complete_character_system(
         labels, system[3]["equations"])
     @test solved.status == :SOLVED
     @test length(solved.solutions) == 1
@@ -455,7 +454,7 @@ end
             Q(-1) : Q(1)
     end
     parent_path = joinpath(mktempdir(), "v4-cocycle.json")
-    Solve.emit_spec(
+    V.SpecIO.emit_spec(
         labels, "1", Nd, F, parent_path;
         ring = "V4", cat = "V4-cocycle-control")
     @test V.verify_fusion_category(parent_path)[1] == :PROVED
@@ -463,7 +462,7 @@ end
     system = V.pivotal_character_system(
         labels, "1", Nd, F)
     @test system[1] == :PROVED
-    solved = Solve.solve_refinement_character_system(
+    solved = complete_character_system(
         labels, system[3]["equations"])
     @test solved.status == :SOLVED
     @test length(solved.solutions) == 4
@@ -499,7 +498,7 @@ end
     system = V.pivotal_character_system_v2(
         labels, unit, Nd, FM)
     @test system[1] == :PROVED
-    solved = Solve.solve_refinement_character_system(
+    solved = complete_character_system(
         labels, system[3]["equations"])
     @test solved.status == :SOLVED
     @test length(solved.solutions) == 1
@@ -514,7 +513,7 @@ end
          channel = ("u", "u", "u")),
         (row = Dict("u" => 1), constant = Q(-1),
          channel = ("u", "u", "u"))]
-    empty_result = Solve.solve_refinement_character_system(
+    empty_result = complete_character_system(
         ["u"], inconsistent)
     @test empty_result.status == :EMPTY
     @test isempty(empty_result.solutions)
@@ -523,13 +522,49 @@ end
     positive_dimensional = [
         (row = Dict("x" => 1), constant = Q(1),
          channel = ("x", "x", "x"))]
-    unresolved = Solve.solve_refinement_character_system(
+    unresolved = complete_character_system(
         ["x", "y"], positive_dimensional)
     @test unresolved.status == :UNRESOLVED
     @test unresolved.evidence["dimension"] == 1
     @test V.verify_refinement_character_solution_list(
         ["x", "y"], positive_dimensional, Any[])[1] ==
           :UNRESOLVED
+end
+
+@testset "shared exact character consumer and observation" begin
+    @test !isdefined(ScalarRefinements, :Solve)
+    labels = ["x$i" for i in 1:12]
+    equations = [(row=Dict(labels[i]=>1, labels[i+1]=>-1), constant=Q(2)) for i in 1:11]
+    push!(equations, (row=Dict(labels[end]=>3), constant=Q(1)))
+    events = String[]
+    result = complete_character_system(labels, equations;
+        progress=(event, _args...; _details...)->push!(events, event))
+    @test result.status == :SOLVED && result.evidence["point_count"] == 3
+    @test all(point[labels[i]] == Q(2)^(12-i)*point[labels[end]]
+              for point in result.solutions for i in 1:12)
+    @test Set(point[labels[end]] for point in result.solutions) ==
+        Set(root_of_unity(Q,3)^i for i in 0:2)
+    @test all(event in events for event in ("character_smith_start", "character_smith_returned",
+        "character_roots_progress", "character_points_progress", "character_verification_returned"))
+    @test complete_character_system(labels, equations;
+        progress=(_args...; _details...)->error("broken observer")) == result
+    negative_power = complete_character_system(["x"], [(row=Dict("x"=>-2), constant=Q(4))])
+    @test Set(p["x"] for p in negative_power.solutions) == Set([Q(1//2), Q(-1//2)])
+    @test complete_character_system(["x"], [(row=Dict{String,Int}(), constant=Q(-1))]).status == :EMPTY
+    for (names, rows) in ((["x"], NamedTuple[]), (["x","x"], equations),
+                          (["x"], [(row=Dict("x"=>1), constant=Q(0))]))
+        @test complete_character_system(names, rows).status == :INPUT_INVALID
+    end
+    too_large = complete_character_system(["x"],
+        [(row=Dict("x"=>BigInt(typemax(Int))+1), constant=Q(1))])
+    @test too_large.status == :UNRESOLVED && isempty(too_large.solutions)
+    # Small diagonal root lists, but a complete point set cannot be indexed.
+    many = ["x$i" for i in 1:64]
+    too_many = complete_character_system(many, [(row=Dict(x=>2), constant=Q(1)) for x in many])
+    @test too_many.status == :UNRESOLVED && isempty(too_many.solutions)
+    @test too_many.evidence["point_count"] == big(2)^64
+    @test_throws ArgumentError ScalarRefinements.ExactIdeals.solve_character_system(
+        Nemo.zero_matrix(Nemo.ZZ,1,1), Nemo.QQBarFieldElem[])
 end
 
 println("REFINEMENT SOLVER TESTS PASS")

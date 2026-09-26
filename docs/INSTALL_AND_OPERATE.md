@@ -1481,6 +1481,11 @@ For a matrix method, `construct(parameters)` may instead return an object with
 `near_group_source` objects. A source theorem and a splitting basis are mutually
 exclusive coherence witnesses; coefficient coordinates can accompany either.
 They share the existing combined output-byte grant and privacy/literal bounds.
+Accepted complete output is retained in the candidate and its original proof,
+not another experiment `spec.json`. Exact counterexample feedback reopens that
+proof without rerunning algebra or requiring a mutable output copy. A bounded,
+privacy-checked output that fails intake remains diagnostic material, including
+its auxiliary inputs; it is never a category result.
 The basis uses the [closed verifier layout](design/multiplicity.md#complete-splitting-basis-certificates);
 false premises fall back to full pentagons, not a category rejection.
 Coefficient coordinates use the same exact `fields`/`values` document as

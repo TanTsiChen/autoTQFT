@@ -19,7 +19,6 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import files as EVIDENCE_FILES
-from autotqft.completion import contract as COMPLETION
 from autotqft.backends import confined as CONFINED
 from autotqft.backends import julia_process as JULIA
 from autotqft.search import candidate as CANDIDATE
@@ -839,7 +838,6 @@ def _version_program(directory, language):
 
 def _ingest(worker, record, files, statement, provenance, ruleset, candidates_root, experiment_dir, written):
     """Turn the confined execution's output file into a candidate or a typed class."""
-    state = _state(worker)
     spec, problem = _decode_output(files["output-spec.json"], _grant(worker)["output_bytes"])
     if problem is not None:
         record.update(classification=problem[0], reason=problem[1])
@@ -866,52 +864,51 @@ def _ingest(worker, record, files, statement, provenance, ruleset, candidates_ro
                 type(spec) is not dict or any(type(value) is not dict for value in auxiliary.values())):
             record.update(classification="invalid_output", reason="a matrix proposal needs spec and optional splitting_basis/coefficient_coordinates/near_group_source objects")
             return
-        # The same bounded output contains all inputs. Preserve their exact
-        # values in the existing spec/parameter records; no second collector.
-        output_raw = CI.canonical_bytes(spec)
-    else:
-        output_raw = files["output-spec.json"]
-    (experiment_dir / "spec.json").write_bytes(output_raw)
-    grant = _grant(worker)
-    cls, reason, diagnostics = _output_bounds(spec, statement, **auxiliary,
-        max_literal_degree=grant.get("max_literal_degree", MAX_LITERAL_DEGREE),
-        max_literal_bits=grant.get("max_literal_bits", MAX_LITERAL_BITS))
-    if cls is not None:
-        record.update(classification=cls, reason=reason)
-        if diagnostics:
-            record["coordinate_diagnostics"] = diagnostics
-        return
-    constructor = _PRESENTATIONS[statement["output_profile"]]
     try:
-        parameter = constructor.build_parameter(provenance, record["input"], spec, **auxiliary)
-    except ValueError as exc:
-        record.update(classification="invalid_output", reason=str(exc)[:500])
-        diagnostics = (_scalar_diagnostics(spec)
-                       if constructor.braided and spec.get("indexing") == "scalar@v1" else None)
-        if diagnostics:
-            record["coordinate_diagnostics"] = diagnostics
-        return
-    candidate_ordinal = len(worker.ledger["candidates"]) + 1
-    stem = "%04d" % candidate_ordinal
-    (candidates_root / (stem + "-parameter.json")).write_bytes(CI.canonical_bytes(parameter))
-    envelope = CANDIDATE.build_parameter_candidate(
-        os.fspath(candidates_root), stem + "-parameter.json", constructor.PARAMETER_SCHEMA,
-        "symmetry_coordinate", "untrusted_worker", ruleset,
-        presentation_profile=spec["indexing"],
-        blocking_profile="braided_fusion_category" if constructor.braided else "fusion_category")
-    (candidates_root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
-    candidate = {"ordinal": candidate_ordinal, "program": PROGRAM_NAME,
-                 "method": record["name"], "version": record["version"], "experiment": record["reference"],
-                 "reuse_of": record["reuse_of"],
-                 "candidate_record_id": envelope["candidate_record_id"],
-                 "artifact": "candidates/" + stem + "-candidate.json",
-                 "outcome": "proposed", "ruleset": ruleset, "producer_kind": "untrusted_worker"}
-    worker.ledger["candidates"].append(dict(candidate))
-    written.append(candidate)
-    del state
-    record.update(classification="candidate_written", reason=None,
-                  candidate_record_id=envelope["candidate_record_id"], artifact=candidate["artifact"],
-                  rank=len(spec["labels"]))
+        grant = _grant(worker)
+        cls, reason, diagnostics = _output_bounds(spec, statement, **auxiliary,
+            max_literal_degree=grant.get("max_literal_degree", MAX_LITERAL_DEGREE),
+            max_literal_bits=grant.get("max_literal_bits", MAX_LITERAL_BITS))
+        if cls is not None:
+            record.update(classification=cls, reason=reason)
+            if diagnostics:
+                record["coordinate_diagnostics"] = diagnostics
+            return
+        constructor = _PRESENTATIONS[statement["output_profile"]]
+        try:
+            parameter = constructor.build_parameter(provenance, record["input"], spec, **auxiliary)
+        except ValueError as exc:
+            record.update(classification="invalid_output", reason=str(exc)[:500])
+            diagnostics = (_scalar_diagnostics(spec)
+                           if constructor.braided and spec.get("indexing") == "scalar@v1" else None)
+            if diagnostics:
+                record["coordinate_diagnostics"] = diagnostics
+            return
+        candidate_ordinal = len(worker.ledger["candidates"]) + 1
+        stem = "%04d" % candidate_ordinal
+        (candidates_root / (stem + "-parameter.json")).write_bytes(CI.canonical_bytes(parameter))
+        envelope = CANDIDATE.build_parameter_candidate(
+            os.fspath(candidates_root), stem + "-parameter.json", constructor.PARAMETER_SCHEMA,
+            "symmetry_coordinate", "untrusted_worker", ruleset,
+            presentation_profile=spec["indexing"],
+            blocking_profile="braided_fusion_category" if constructor.braided else "fusion_category")
+        (candidates_root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
+        candidate = {"ordinal": candidate_ordinal, "program": PROGRAM_NAME,
+                     "method": record["name"], "version": record["version"], "experiment": record["reference"],
+                     "reuse_of": record["reuse_of"],
+                     "candidate_record_id": envelope["candidate_record_id"],
+                     "artifact": "candidates/" + stem + "-candidate.json",
+                     "outcome": "proposed", "ruleset": ruleset, "producer_kind": "untrusted_worker"}
+        worker.ledger["candidates"].append(dict(candidate))
+        written.append(candidate)
+        record.update(classification="candidate_written", reason=None,
+                      candidate_record_id=envelope["candidate_record_id"], artifact=candidate["artifact"],
+                      rank=len(spec["labels"]))
+    finally:
+        # Accepted data live in the candidate, then the original proof. Keep
+        # only failed intake output here, including its auxiliary inputs.
+        if record.get("classification") != "candidate_written":
+            (experiment_dir / "spec.json").write_bytes(files["output-spec.json"])
 
 
 def _execute(worker, *, name, version, provenance, statement, program_raw, directory, inputs, seconds,
@@ -1086,7 +1083,6 @@ def _diagnose(worker, record, validation):
                 row.get("validation_ordinal") == validation["ordinal"] and
                 row.get("verification_receipt_id") == validation["verification_receipt_id"]):
             return row
-    spec_path = worker.run_root / record["path"] / "spec.json"
     row = {"name": record["name"], "reference": record["reference"], "reuse_of": record.get("reuse_of"),
            "verification_receipt_id": validation["verification_receipt_id"],
            "validation_ordinal": validation["ordinal"],
@@ -1094,7 +1090,8 @@ def _diagnose(worker, record, validation):
            "diagnostic_only": True, "evidence": False, "cpu_seconds": 0.0}
     cpu0 = time.process_time()
     try:
-        raw = CI.canonical_bytes(json.loads(spec_path.read_text(encoding="utf-8")))
+        # Validation binds the candidate to this receipt. Reopening owns the
+        # original subject; an extra experiment copy adds no proof authority.
         if row["complete_verification_root"] != "verification/%04d" % validation["ordinal"]:
             raise ValueError("verification root differs from the selected attempt")
         execution = CLOSED.reopen_closed_execution(worker.run_root / row["complete_verification_root"])
@@ -1103,7 +1100,6 @@ def _diagnose(worker, record, validation):
         profile = {CLOSED.PROPOSITION_PROFILES["fusion_category"]: FUSION.PRESENTATION_PROFILE,
                    CLOSED.PROPOSITION_PROFILES["braided_fusion_category"]: BRAIDED.PRESENTATION_PROFILE}.get(body["proposition_profile"])
         reference = body["subject"]
-        COMPLETION.validate_artifact_bytes(reference, raw, "negative method presentation")
         if (receipt["receipt_id"] != row["verification_receipt_id"] or reference["artifact_schema"] != profile or
                 profile not in (FUSION.PRESENTATION_PROFILE, BRAIDED.PRESENTATION_PROFILE) or
                 body["outcome"] != "DISPROVED"):

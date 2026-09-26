@@ -247,6 +247,9 @@ def _run_and_validate(worker, name, inputs, version=None):
     if version is not None:
         params["version"] = version
     run = _call(worker, "run_method", params)
+    for experiment in run["experiments"]:
+        if experiment["classification"] == "candidate_written":
+            assert not (worker.run_root / experiment["path"] / "spec.json").exists()
     validations = [_call(worker, "validate", {"candidate_record_id": c["candidate_record_id"]}) for c in run["candidates"]]
     return run, validations
 
@@ -1666,6 +1669,7 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
             execution = VERBS.CLOSED.reopen_closed_execution(proof_root)
             self.assertEqual(execution.receipt["receipt_id"], validations[0]["verification_receipt_id"])
             self.assertEqual(execution.receipt["body"]["outcome"], "DISPROVED")
+            self.assertFalse((worker.run_root / run["experiments"][0]["path"] / "spec.json").exists())
             with patch.object(VERBS.CLOSED, "execute_closed_presentation",
                               side_effect=AssertionError("feedback recomputed the category")), \
                     patch.object(subprocess, "Popen", side_effect=AssertionError("feedback started a process")):
@@ -1683,6 +1687,16 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
             self.assertEqual(diagnosis["braided"]["outcome"], "DISPROVED")
             self.assertIn("residue", diagnosis["first_failure"])
             self.assertGreaterEqual(diagnosis["cpu_seconds"], 0.0)
+            # Diagnosis selects the original complete attempt, never a later
+            # mutable experiment copy or today's candidate input.
+            state = worker.ledger["method_development"]
+            saved_id = worker.ledger["validations"][0]["verification_receipt_id"]
+            state["diagnoses"].clear()
+            worker.ledger["validations"][0]["verification_receipt_id"] = "wrong-receipt"
+            wrong = _call(worker, "feedback", {"name": "cyclic-pointed"})
+            self.assertEqual(wrong["experiments"][0]["diagnosis"]["status"], "unavailable")
+            worker.ledger["validations"][0]["verification_receipt_id"] = saved_id
+            state["diagnoses"].clear()
             _call(worker, "feedback", {"name": "cyclic-pointed"})
             self.assertEqual(len(worker.ledger["method_development"]["diagnoses"]), 1)
             for failure in (OSError("controlled evidence write failure"), None):
@@ -1791,6 +1805,8 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
             self.assertEqual(row["coordinate_diagnostics"]["R"]["missing_count"], 1)
             self.assertEqual(run["candidates"], [])
             self.assertEqual(run["slots_charged"], 1)
+            rejected_spec = json.loads((worker.run_root / row["path"] / "spec.json").read_bytes())
+            self.assertEqual(rejected_spec["F"], {})
             _propose(worker, SOURCE_NULL, name="null")
             row = _call(worker, "run_method", {"name": "null", "slots": 1, "parameters": [{"n": 2}]})["experiments"][0]
             self.assertEqual(row["classification"], "invalid_output")
@@ -1841,6 +1857,12 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
                 self.assertIn(reason, row["reason"])
                 self.assertEqual(result["candidates"], [])
                 self.assertFalse((aux_worker.run_root / row["path"] / "spec.json").exists())
+            result = _call(aux_worker, "run_method", {"name": "auxiliary", "slots": 1,
+                                                     "parameters": [{"basis": {}}]})
+            row, = result["experiments"]
+            self.assertEqual(row["classification"], "invalid_output")
+            self.assertEqual(json.loads((aux_worker.run_root / row["path"] / "spec.json").read_bytes()),
+                             {"spec": {}, "splitting_basis": {}})
             # Ordinary source with a dataclass and future annotations executes.
             _propose(worker, SOURCE_DATACLASS, name="dataclass")
             row = _call(worker, "run_method", {"name": "dataclass", "slots": 1, "parameters": [{"n": 2}]})["experiments"][0]
@@ -1857,6 +1879,7 @@ open(io->JSON.print(io,documents),ARGS[3],"w")
             self.assertEqual(row["classification"], "ingestion_failure")
             self.assertIn("RuntimeError", row["reason"])
             self.assertTrue((Path(tmp) / "controls" / row["path"] / "result.json").is_file())
+            self.assertTrue((worker.run_root / row["path"] / "spec.json").is_file())
             self.assertEqual(worker.ledger["candidates"], [])
             # An empty method_root means a method of this run (models fill optional fields).
             self.assertEqual(_call(worker, "feedback", {"name": "narrow", "method_root": ""})["reuse_of"], None)
